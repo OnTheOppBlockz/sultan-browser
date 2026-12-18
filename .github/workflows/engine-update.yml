@@ -1,0 +1,60 @@
+# Once a week: if the browser engine (Electron, with its built-in Chromium) has a new security
+# patch within the same major version, move Sultan onto it and publish a new Sultan version.
+# Installed copies then pick it up through the normal automatic update.
+# Major engine versions (e.g. 45 -> 46) are not taken automatically: they need testing first.
+name: Engine security updates
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"   # Mondays, 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Look for a newer engine patch
+        id: check
+        shell: bash
+        run: |
+          before=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version")
+          npm update electron --ignore-scripts --no-audit --no-fund
+          after=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version")
+          echo "Engine: $before -> $after"
+          if [ "$before" = "$after" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "from=$before" >> "$GITHUB_OUTPUT"
+            echo "to=$after" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: New Sultan version with the patched engine
+        if: steps.check.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm version patch --no-git-tag-version
+          v=$(node -p "require('./package.json').version")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Sultan $v: engine security update (Electron ${{ steps.check.outputs.from }} -> ${{ steps.check.outputs.to }})"
+          git push origin HEAD:main
+          # Pushes made by this job don't start other workflows on their own, so start the release build directly
+          gh workflow run release.yml --ref main

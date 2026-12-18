@@ -425,7 +425,56 @@ function notify(message) {
 // How many ads and trackers were stopped on each tab's current page (shown on the shield)
 const blockedCount = new Map(); // tab id -> count
 let blockedTimer = null;
+// When an ad frame, picture or player is blocked, the empty space it would have filled is folded away too
+// (the element, and wrappers around it that held nothing else). Runs in an isolated world the page can't see.
+const COLLAPSE_TYPES = new Set(['subFrame', 'image', 'media', 'object']);
+const collapseQueue = new Map(); // webContents id -> Set of blocked addresses
+let collapseTimer = null;
+const COLLAPSE_JS = (urls) => `(() => {
+  const urls = new Set(${JSON.stringify(urls)});
+  const fold = (el) => { el.style.setProperty('display', 'none', 'important'); el.setAttribute('data-sultan-blocked', ''); };
+  const shown = (el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed';
+  for (const el of document.querySelectorAll('iframe, frame, img, embed, object, video, source')) {
+    let src = '';
+    try { src = el.currentSrc || el.src || el.data || ''; } catch (e) { continue; }
+    if (!src || !urls.has(src)) continue;
+    let box = el.tagName === 'SOURCE' ? el.parentElement : el;
+    if (!box) continue;
+    const r = box.getBoundingClientRect();
+    fold(box);
+    // Climb through wrappers that only held this ad (no visible text, nothing else shown, not much bigger)
+    for (let up = box.parentElement, i = 0; up && i < 4 && up !== document.body && up !== document.documentElement; up = up.parentElement, i++) {
+      if ((up.innerText || '').trim().length > 0) break;
+      const others = [...up.children].filter((c) => !c.hasAttribute('data-sultan-blocked') && shown(c));
+      if (others.length) break;
+      const ur = up.getBoundingClientRect();
+      if (r.width && r.height && (ur.width > r.width * 1.6 + 40 || ur.height > r.height * 1.6 + 40)) break;
+      fold(up);
+    }
+  }
+})();`;
+function queueCollapse(details) {
+  if (!COLLAPSE_TYPES.has(details.resourceType) || !details.webContentsId) return;
+  let set = collapseQueue.get(details.webContentsId);
+  if (!set) collapseQueue.set(details.webContentsId, set = new Set());
+  set.add(details.url);
+  if (!collapseTimer) collapseTimer = setTimeout(runCollapse, 250);
+}
+function runCollapse() {
+  collapseTimer = null;
+  for (const [id, set] of collapseQueue) {
+    const wc = webContents.fromId(id);
+    if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') continue;
+    const js = COLLAPSE_JS([...set].slice(-200));
+    const run = () => { try { if (!wc.isDestroyed()) wc.executeJavaScriptInIsolatedWorld(1999, [{ code: js }]).catch(() => {}); } catch { /* gone */ } };
+    run();
+    setTimeout(run, 1200); // again once late layouts have settled
+  }
+  collapseQueue.clear();
+}
+
 function countBlocked(details) {
+  queueCollapse(details);
   const id = details.webContentsId;
   if (!id) return;
   blockedCount.set(id, (blockedCount.get(id) || 0) + 1);

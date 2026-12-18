@@ -188,10 +188,10 @@ Windows Settings > Apps > Sultan > Uninstall.
 
 ## Honest limits
 
-- The ad blocker stops ads loading and hides the boxes the filter lists know about. A site's own, unusual ad boxes can still show up empty.
-- Theater mode works on most players but not every site's custom player.
+- The ad blocker stops ads loading, hides the boxes the filter lists know about, and folds away the empty space a blocked ad frame or picture leaves behind. A site that builds ads in an unusual way can still leave a gap now and then.
+- Theater mode enlarges the site's whole player, keeping its own buttons, including players embedded from another site. Press Esc or Alt+T to leave. A very unusual player may still not fit perfectly.
 - The blurred cover and screenshot protection deter casual snooping; they don't stop someone watching your screen in person.
-- Sultan runs on Electron 45 (Chromium 156), the newest version as of December 2026. Security fixes for the built-in Chromium arrive with Sultan updates, which install by themselves, so a release with a newer engine should be published every month or two (see For developers). Settings > About shows which version you're on, and Sultan reminds you (at most every 2 weeks) once the engine is about 5 months old.
+- Sultan runs on Electron 45 (Chromium 156). Engine security patches are picked up automatically: once a week GitHub checks for one and, if there is, publishes a new Sultan version, which your installed Sultan downloads by itself. Moving to a new major engine version (e.g. 46) is done by hand after testing. Settings > About shows which version you're on.
 - Pause-on-unplug needs Windows to list your headphones as their own audio device. Bluetooth and USB headphones always are; on some laptops, wired headphones in the headphone jack share the speakers' device and won't trigger it.
 - Sultan hides your browsing from other people using your PC, not from your network or the sites you visit.
 

@@ -626,20 +626,62 @@ const togglePip = () => runInPage(`(() => {
   return 'Picture-in-picture on';
 })()`);
 
-const toggleTheater = () => runInPage(`(() => {
+// Theater mode: the site's whole player (with its own buttons) fills the window. Works for a plain
+// <video>, for custom players built around one, and for players embedded from another site in a frame.
+const THEATER_JS = () => `(() => {
+  const off = () => {
+    document.getElementById('__sultan_theater')?.remove();
+    document.querySelectorAll('.__sultan_t, .__sultan_ta').forEach((e) => e.classList.remove('__sultan_t', '__sultan_ta'));
+    document.querySelectorAll('video.__sultan_tv').forEach((v) => { v.classList.remove('__sultan_tv'); if ('__sc0' in v) v.controls = v.__sc0; });
+    if (window.__sultanTheaterEsc) { removeEventListener('keydown', window.__sultanTheaterEsc, true); window.__sultanTheaterEsc = null; }
+    return 'Theater mode off';
+  };
+  if (document.getElementById('__sultan_theater')) return off();
+
+  const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40 && getComputedStyle(e).visibility !== 'hidden'; };
+  const area = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; };
   const v = ${FIND_VIDEO};
-  if (!v) return 'No video found';
-  let s = document.getElementById('__sultan_theater');
-  if (s) { s.remove(); v.classList.remove('__sultan_t'); v.controls = !!v.__sc0; return 'Theater mode off'; }
-  v.__sc0 = v.controls;
-  s = document.createElement('style');
-  s.id = '__sultan_theater';
-  s.textContent = '.__sultan_t{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;z-index:2147483646!important;background:#000!important;object-fit:contain!important}html,body{overflow:hidden!important}';
-  document.documentElement.appendChild(s);
-  v.classList.add('__sultan_t');
-  v.controls = true;
-  return 'Theater mode on';
-})()`);
+  let box = null;
+  if (v && shown(v)) {
+    // Climb to the player around the video: same width, at most a control bar taller, no article text
+    const vr = v.getBoundingClientRect();
+    box = v;
+    for (let up = v.parentElement, i = 0; up && i < 8 && up !== document.body && up !== document.documentElement; up = up.parentElement, i++) {
+      const r = up.getBoundingClientRect();
+      if (r.width > vr.width * 1.15 + 24 || r.height > vr.height * 1.35 + 90) break;
+      if (r.width < vr.width * 0.9 || r.height < vr.height * 0.9) break;
+      box = up;
+    }
+  } else {
+    // The video is inside a frame from another site: use the biggest player-shaped frame on the page
+    const frames = [...document.querySelectorAll('iframe')].filter((f) => {
+      if (!shown(f)) return false;
+      const r = f.getBoundingClientRect();
+      const ratio = r.width / r.height;
+      return r.width >= 320 && ratio > 1.1 && ratio < 2.6;
+    }).sort((a, b) => area(b) - area(a));
+    box = frames[0] || (v || null);
+  }
+  if (!box) return 'No video found';
+
+  const st = document.createElement('style');
+  st.id = '__sultan_theater';
+  st.textContent =
+    '.__sultan_t{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:0!important;z-index:2147483646!important;background:#000!important}' +
+    '.__sultan_t video,.__sultan_tv{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000!important}' +
+    // Ancestors that would trap or hide a full-window element (transforms, filters, stacking) are neutralised
+    '.__sultan_ta{transform:none!important;filter:none!important;contain:none!important;perspective:none!important;will-change:auto!important;backdrop-filter:none!important;z-index:2147483646!important;clip-path:none!important;mask:none!important}' +
+    'html,body{overflow:hidden!important}';
+  document.documentElement.appendChild(st);
+  box.classList.add('__sultan_t');
+  for (let up = box.parentElement; up && up !== document.documentElement; up = up.parentElement) up.classList.add('__sultan_ta');
+  if (v && box === v) { v.__sc0 = v.controls; v.controls = true; v.classList.add('__sultan_tv'); }
+  else if (v && box.contains(v)) v.classList.add('__sultan_tv');
+  window.__sultanTheaterEsc = (e) => { if (e.key === 'Escape' && document.getElementById('__sultan_theater') && !document.fullscreenElement) { e.stopPropagation(); off(); } };
+  addEventListener('keydown', window.__sultanTheaterEsc, true);
+  return 'Theater mode on (Esc or Alt+T to leave)';
+})()`;
+const toggleTheater = () => runInPage(THEATER_JS());
 
 const fmtTime = `const fmt = (t) => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s; };`;
 
