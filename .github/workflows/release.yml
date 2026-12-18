@@ -21,20 +21,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Tag this version (skips everything if it was already released)
+        id: tag
+        shell: bash
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          if git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null 2>&1; then
+            echo "$v was already released; nothing to build."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            git tag "$v"
+            git push origin "$v"
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.tag.outputs.new == 'true'
         with:
           node-version: 22
           cache: npm
 
       - name: Install
+        if: steps.tag.outputs.new == 'true'
         run: npm ci
 
       - name: Build the installer and publish the release
+        if: steps.tag.outputs.new == 'true'
         run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Keep the installer as a download on this run too
+        if: steps.tag.outputs.new == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Sultan-Setup
