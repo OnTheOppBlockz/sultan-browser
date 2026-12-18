@@ -58,6 +58,7 @@ const DEFAULT_SETTINGS = {
   videoSave: 'ask',       // the video button: ask, or always 'private' / 'file'
   restoreTabs: false,     // reopen your tabs after unlocking (saved encrypted)
   recoveryNagOff: false,  // stop reminding me to create a recovery key
+  tourDone: false,        // the welcome guide has been shown once
   panicKey: LOCK_KEY,     // lock and wipe, from any app
   bossKey: BOSS_KEY,      // boss key, from any app
   clearClipboard: true,   // empty the clipboard when Sultan locks
@@ -66,7 +67,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone',
 ];
 
 const DECOY_FAVORITES = [
@@ -1876,7 +1877,8 @@ ipcMain.handle('init', (e) => {
   const restoreTabs = mode === 'real' && settings.restoreTabs ? lastTabs : [];
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
-  return { mode, settings, favorites, restoreTabs, intrusion, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
+  return { mode, settings, favorites, restoreTabs, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {

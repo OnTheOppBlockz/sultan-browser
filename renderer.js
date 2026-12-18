@@ -1774,6 +1774,12 @@ function renderSettings(body) {
   bkLoad.addEventListener('click', () => runBackup(true));
   body.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote);
 
+  // Help: the welcome guide again
+  body.append(el('div', { className: 'section-title', textContent: 'Help' }));
+  const tourBtn = el('button', { className: 'btn ghost', textContent: 'Show the welcome guide' });
+  tourBtn.addEventListener('click', () => { closeModal(); openTour(); });
+  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Welcome guide', el('div', { className: 'hint', textContent: 'The panic and boss keys, sound, the recovery key and updates, in one page.' })), tourBtn));
+
   // Shortcut reference, with the two keys that work from any app made changeable
   body.append(el('div', { className: 'section-title', textContent: 'Shortcuts' }));
   for (const [which, label, hint] of [
@@ -1877,6 +1883,51 @@ function renderSettings(body) {
 document.getElementById('btn-settings').addEventListener('click', () => { closePanel(); closeQuick(); openModal('Settings', renderSettings); });
 
 // "CommandOrControl+Shift+X" -> "Ctrl+Shift+X"
+/* ====================== welcome guide ====================== */
+// Shown once after the first unlock, and again from Settings > Help. The essentials, nothing else.
+function openTour() {
+  saveSetting({ tourDone: true });
+  openModal('Welcome to Sultan', (body) => {
+    body.classList.add('tour');
+    const card = (icon, title, text, extra) => {
+      const c = el('div', { className: 'tour-card' },
+        el('div', { className: 'tour-icon', innerHTML: icon }),
+        el('div', { className: 'tour-text' }, el('div', { className: 'tour-title' }, title), el('div', { className: 'hint', textContent: text })));
+      if (extra) c.querySelector('.tour-text').append(extra);
+      return c;
+    };
+    const kbd = (k) => el('kbd', { className: 'tour-key', textContent: prettyKey(k) });
+    const I = (d) => '<svg viewBox="0 0 24 24">' + d + '</svg>';
+    body.append(el('div', { className: 'hint tour-intro', textContent: 'Five things worth knowing. You can open this again any time from Settings > Help.' }));
+    body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),
+      el('span', {}, 'Panic key: ', kbd(settings.panicKey || 'CommandOrControl+Shift+X')),
+      'Locks Sultan instantly and wipes the session, from any app, even when Sultan is in the background.'));
+    body.append(card(I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+      el('span', {}, 'Boss key: ', kbd(settings.bossKey || 'CommandOrControl+Shift+B')),
+      'Swaps to a harmless-looking document and mutes sound. Press it again to come back.'));
+    body.append(card(I('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M16 9l6 6M22 9l-6 6"/>'),
+      el('span', {}, 'Sound starts off: ', kbd('Alt+M')),
+      'Sultan is silent until you switch sound on, so it never surprises you. The speaker button at the top glows when a video is playing muted.'));
+    const rec = el('button', { className: 'btn', textContent: recoverySet ? 'Recovery key: done' : 'Create recovery key' });
+    rec.disabled = !!recoverySet;
+    rec.addEventListener('click', () => {
+      closeModal(); openModal('Settings', renderSettings);
+      const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key');
+      if (title) title.scrollIntoView({ block: 'start' });
+    });
+    body.append(card(I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>'),
+      'Make a recovery key',
+      'It is the only way back in if you forget your password. Write it on paper and keep it away from this PC.', el('div', { className: 'tour-action' }, rec)));
+    body.append(card(I('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
+      'Updates install themselves',
+      'When a new version is ready you\u2019ll see \u201cSultan x.y.z is ready\u201d. Click Restart now, or it installs next time you close Sultan.'));
+    const go = el('button', { className: 'btn', textContent: 'Got it' });
+    go.addEventListener('click', closeModal);
+    body.append(el('div', { className: 'row tour-end' }, el('div', { className: 'label' }), go));
+  });
+  modalCleanup = () => modalBody.classList.remove('tour');
+}
+
 function prettyKey(k) { return String(k || '').replace(/CommandOrControl|Control/g, 'Ctrl'); }
 function refreshKeyHints() {
   document.getElementById('btn-lock').title = 'Lock now (' + prettyKey(settings.panicKey || 'CommandOrControl+Shift+X') + ' from anywhere)';
@@ -2265,6 +2316,9 @@ window.sultan.onRedirectBlocked((url) => {
     const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key');
     if (title) title.scrollIntoView({ block: 'start' });
   });
+
+  // The welcome guide, once (the decoy never shows it)
+  if (mode === 'real' && !settings.tourDone && !init.skipTour) setTimeout(() => { if (!document.body.classList.contains('boss')) openTour(); }, 700);
 
   // Tell Sultan which tabs are open, so they can be reopened next time (only used with the switch on)
   if (mode === 'real') {

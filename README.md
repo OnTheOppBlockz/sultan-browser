@@ -20,6 +20,8 @@ A private, password-locked browser for Windows, with an Opera GX-inspired look. 
 3. Optional: set a **decoy password** in Settings. Typing it on the lock screen opens a plain, harmless-looking browser instead of the real one.
 4. Optional: bring your bookmarks over from Opera GX, Chrome, Edge or Brave in **Settings > Import favorites**.
 
+On the first start a short **welcome guide** shows the panic key, boss key, sound and recovery key. You can open it again any time from **Settings > Help**.
+
 ## 3. Updates (automatic)
 
 You don't need to do anything.
@@ -58,6 +60,8 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 - **The update bar never appears:** check that **Settings > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
 - **Netflix, Disney+ or other DRM-protected video won't play:** this is a limit of the engine Sultan is built on and can't be fixed.
 - **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
+- **No sound:** Sultan starts every session muted. Press **Alt+M** or click the speaker button at the top (it glows when a video plays muted). To start with sound: **Settings > Start every session muted** off.
+- **A page froze:** after a few seconds a bar says *"This page isn't responding"*. Click **Reload page** (or **Wait** if it's just slow). The rest of Sultan keeps working either way.
 
 ## 6. Uninstalling
 
