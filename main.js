@@ -25,6 +25,9 @@ const FILTER_LISTS = [
   'https://easylist.to/easylist/easyprivacy.txt',
   'https://ublockorigin.github.io/uAssets/filters/filters.txt',
   'https://ublockorigin.github.io/uAssets/filters/badware.txt',
+  'https://ublockorigin.github.io/uAssets/filters/privacy.txt',
+  'https://ublockorigin.github.io/uAssets/filters/unbreak.txt',
+  'https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt',
   'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=1&mimetype=plaintext',
 ];
 
@@ -401,7 +404,7 @@ const LIST_MAX_AGE = 7 * 24 * 3600 * 1000;
 // and fresh ones are downloaded in the background. Only the very first run waits for a download.
 async function initBlocker() {
   if (!ElectronBlocker) return;
-  const cache = userFile('adblock-engine.bin');
+  const cache = userFile('adblock-engine-2.bin'); // -2: more lists and the anti-ad scripts (refetched once)
   let age = Infinity;
   try { age = Date.now() - fs.statSync(cache).mtimeMs; } catch { /* no saved lists yet */ }
   if (age !== Infinity) {
@@ -412,7 +415,11 @@ async function initBlocker() {
     try {
       // Tests point SULTAN_FILTER_LISTS at local lists (this workspace can't reach the real ones)
       const lists = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : FILTER_LISTS;
-      const fresh = await ElectronBlocker.fromLists(fetch, lists);
+      // uBlock Origin's script library comes with the lists; tests use a local copy
+      const fetchFn = process.env.SULTAN_RESOURCES
+        ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : fetch(u, o))
+        : fetch;
+      const fresh = await ElectronBlocker.fromLists(fetchFn, lists);
       blocker = fresh;
       writeFileSafe(cache, Buffer.from(fresh.serialize()));
     } catch (err) {
@@ -489,6 +496,61 @@ function sendBlocked() {
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('blocked-counts', Object.fromEntries(blockedCount));
 }
 
+/* ---------- uBlock Origin's anti-ad scripts ("scriptlets"), as Brave and uBlock use them ---------- */
+// The filter lists name small scripts from uBlock's own library for particular sites: they switch off
+// pop-under and redirect scripts, ad loaders and anti-adblock checks before the page's own code runs.
+// The page preload asks for them synchronously at the very start of every page.
+ipcMain.on('sultan:scriptlets', (e, pageUrl) => {
+  // A synchronous answer is sent the moment it is first assigned, so it is assigned exactly once, at the end
+  let code = '';
+  try {
+    if (e.sender.getType() === 'webview' && settings.adblock && blocker) {
+      const u = new URL(String(pageUrl));
+      if (/^https?:$/.test(u.protocol) && !blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) {
+        let domain = u.hostname;
+        try { domain = siteOf(u.href); } catch { /* keep host */ }
+        const { scripts } = blocker.getCosmeticsFilters({
+          url: u.href, hostname: u.hostname, domain,
+          getBaseRules: false, getRulesFromDOM: false, getRulesFromHostname: true,
+          getInjectionRules: true, getExtendedRules: false,
+        });
+        if (scripts && scripts.length) code = scripts.join('\n;\n');
+      }
+    }
+  } catch { /* no scripts for this page */ }
+  e.returnValue = code;
+});
+
+/* ---------- whole ad pages ("strict blocking", like uBlock and Brave) ---------- */
+// If a click, redirect or script sends the tab to an address that the lists block as a whole site
+// (e.g. ||popads.net^), the page doesn't load: Sultan shows "stopped an ad page" with Go back / Open anyway.
+const strictBlocked = new Map(); // webContents id -> address stopped there last
+const strictBypass = new Set();  // sites you chose "Open anyway" for (until Sultan locks)
+function strictAdPage(details) {
+  if (!blocker || details.resourceType !== 'mainFrame') return false;
+  let u;
+  try { u = new URL(details.url); } catch { return false; }
+  if (!/^https?:$/.test(u.protocol) || strictBypass.has(u.hostname)) return false;
+  let from = '';
+  try { from = details.webContents ? details.webContents.getURL() : ''; } catch { /* closing */ }
+  // "Open anyway" / "Try again" on Sultan's own notice for this very address
+  if (/\/error\.html\?/.test(from)) {
+    try { if (new URL(from).searchParams.get('u') === details.url) { strictBypass.add(u.hostname); return false; } } catch { /* ignore */ }
+  }
+  try {
+    const { Request } = require('@ghostery/adblocker');
+    // Judged as the site itself (first-party, like uBlock's strict blocking): rules meant only for a site
+    // when it's embedded elsewhere ($third-party) or only for certain kinds of files never block the page.
+    const hit = (type) => {
+      const r = blocker.match(Request.fromRawDetails({ url: details.url, sourceUrl: details.url, type }));
+      const f = r && r.match && r.filter;
+      return !!(f && f.isHostnameAnchor() && !f.hasFilter() && !f.isRedirect() && !f.isException());
+    };
+    return hit('sub_frame') && hit('image') && hit('script');
+  } catch { return false; }
+}
+ipcMain.handle('adblock:why', (e, wcId, url) => (fromUI(e) && strictBlocked.get(Number(wcId)) === url ? 'adpage' : ''));
+
 // Blocking can be paused for single sites (kept encrypted with your other per-site settings)
 function blockingPausedFor(details) {
   let pageUrl = details.resourceType === 'mainFrame' ? details.url : '';
@@ -563,6 +625,13 @@ function setupSession() {
       return cb({});
     };
 
+    if (adblockOn && blocker && strictAdPage(details)) {
+      strictBlocked.set(details.webContentsId, details.url);
+      countBlocked(details);
+      // Chromium stops the navigation silently, so the tab is told to show the notice itself
+      if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('ad-page-blocked', details.webContentsId, details.url);
+      return cb({ cancel: true });
+    }
     if (adblockOn && blocker) {
       return blocker.onBeforeRequest(details, (result) => {
         if (result && result.cancel) countBlocked(details);
@@ -1549,6 +1618,7 @@ function rememberTabs(panic) {
 
 async function lockNow(opts = {}) {
   closeSignInWindows();
+  strictBypass.clear(); strictBlocked.clear();
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
   rememberTabs(!!opts.panic);
   openTabs = [];

@@ -19,6 +19,7 @@ const MESSAGES = {
   '-202': ['Connection isn’t private', 'The site’s security certificate can’t be trusted, so Sultan won’t load it.'],
   '-200': ['Connection isn’t private', 'The site’s security certificate doesn’t match its address, so it won’t be loaded.'],
   '-201': ['Connection isn’t private', 'Your device’s clock may be wrong, or the site’s certificate has a problem.'],
+  '2001': ['Sultan stopped an ad page', 'Something tried to send this tab to an address on the ad and malware lists (the same lists Brave and uBlock Origin use), so it was stopped before it could take over the tab.'],
   '1001': ['This page crashed', 'The page stopped working, usually because it ran out of memory. Try again, or close some tabs first.'],
   '-501': ['Connection isn’t private', 'The site’s security certificate is invalid, so it won’t be loaded.'],
 };
@@ -33,3 +34,13 @@ document.title = title;
 const retry = document.getElementById('retry');
 if (!/^https?:\/\//i.test(target)) retry.hidden = true;
 retry.addEventListener('click', () => { location.href = target; });
+// A stopped ad page: "Go back" first, "Open anyway" if you really wanted it
+if (code === 2001) {
+  retry.textContent = 'Open anyway';
+  retry.classList.add('ghost');
+  const back = document.createElement('button');
+  back.id = 'back';
+  back.textContent = 'Go back';
+  back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
+  retry.before(back);
+}

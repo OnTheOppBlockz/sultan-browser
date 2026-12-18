@@ -305,10 +305,13 @@ function newTab(url = START_PAGE) {
   });
   view.addEventListener('did-start-loading', () => tab.classList.add('loading'));
   view.addEventListener('did-stop-loading', () => tab.classList.remove('loading'));
-  view.addEventListener('did-fail-load', (e) => {
+  view.addEventListener('did-fail-load', async (e) => {
     if (!e.isMainFrame || e.errorCode === -3) return; // -3 = cancelled (e.g. a download or a newer click)
+    let code = e.errorCode;
+    // -20 = blocked: was it a whole ad page that Sultan stopped?
+    if (code === -20) { try { if (await window.sultan.adblockWhy(view.getWebContentsId(), e.validatedURL) === 'adpage') code = 2001; } catch { /* keep -20 */ } }
     const page = new URL('error.html', location.href);
-    page.search = new URLSearchParams({ c: e.errorCode, d: e.errorDescription, u: e.validatedURL, ...errorTheme() }).toString();
+    page.search = new URLSearchParams({ c: code, d: code === 2001 ? '' : e.errorDescription, u: e.validatedURL, ...errorTheme() }).toString();
     go(view, page.href);
   });
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
@@ -2227,6 +2230,15 @@ document.getElementById('hangbar-reload').addEventListener('click', async () => 
   let ended = false;
   try { ended = await window.sultan.endHungTab(t.view.getWebContentsId()); } catch { /* gone */ }
   if (!ended) { const u = t.reloadAfterEnd; t.reloadAfterEnd = null; try { t.view.reloadIgnoringCache(); } catch { if (u) go(t.view, u); } }
+});
+
+// A whole ad page was stopped: show "Sultan stopped an ad page" in that tab
+window.sultan.onAdPageBlocked((wcId, url) => {
+  const t = tabs.find((x) => { try { return x.view.getWebContentsId() === wcId; } catch { return false; } });
+  if (!t) return;
+  const page = new URL('error.html', location.href);
+  page.search = new URLSearchParams({ c: 2001, d: '', u: url, ...errorTheme() }).toString();
+  go(t.view, page.href);
 });
 
 window.sultan.onPopupBlocked((url) => {

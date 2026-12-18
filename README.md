@@ -126,8 +126,10 @@ Windows Settings > Apps > Sultan > Uninstall.
 - Disguise mode: shows as "Documents" with a document icon in the taskbar.
 
 **Blocking**
-- EasyList, EasyPrivacy and uBlock filter lists (via Ghostery's maintained blocker engine), plus your own domains.
-- Ad boxes are hidden too, not just emptied, using the lists' hiding rules (never their scripts). When an ad frame, picture or video is blocked, the empty space it leaves (and wrappers that held only the ad) is folded away, so the page closes up.
+- The same filter lists Brave uses by default: EasyList, EasyPrivacy, uBlock filters, uBlock Badware, uBlock Privacy, uBlock Unbreak and uBlock Quick fixes, plus Peter Lowe's list and your own domains (via Ghostery's maintained blocker engine). They refresh weekly.
+- **uBlock Origin's anti-ad scripts ("scriptlets")**, as in Brave and uBlock: for the sites the lists name, small scripts from uBlock's own library run before the page's own code and switch off pop-under and redirect scripts, ad loaders and anti-adblock checks.
+- **Whole ad pages are stopped** ("strict blocking", like uBlock and Brave): if a click, redirect or script sends the tab to a site the lists block as a whole, you get *"Sultan stopped an ad page"* with **Go back** and **Open anyway**, instead of the ad taking over the tab. Sites that are only blocked when embedded elsewhere still open normally when you visit them.
+- Ad boxes are hidden too, not just emptied, using the lists' hiding rules. When an ad frame, picture or video is blocked, the empty space it leaves (and wrappers that held only the ad) is folded away, so the page closes up.
 - The number on the shield shows how many ads and trackers were stopped on the page you're looking at.
 - The shield button opens a small menu: switch blocking off everywhere, or **pause it on just this site** when a player won't work. Paused sites are remembered encrypted ("Forget" in Settings clears them).
 - Popups to other sites are blocked (you get a notice; Alt+O opens the last one if you wanted it).

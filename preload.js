@@ -55,6 +55,8 @@ contextBridge.exposeInMainWorld('sultan', {
   onToast: (fn) => on('toast', fn),
   onPopupBlocked: (fn) => on('popup-blocked', fn),
   onTabHung: (fn) => on('tab-hung', fn),
+  adblockWhy: (wcId, url) => ipcRenderer.invoke('adblock:why', wcId, url),
+  onAdPageBlocked: (fn) => on('ad-page-blocked', fn),
   endHungTab: (wcId) => ipcRenderer.invoke('tab:end-hung', wcId),
   onUpdateReady: (fn) => on('update-ready', fn),
   installUpdate: () => ipcRenderer.invoke('update:install'),

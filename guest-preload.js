@@ -92,6 +92,19 @@ const { ipcRenderer, contextBridge } = require('electron');
 })();
 /* IDENTITY-END */
 
+/* ---------- uBlock Origin's anti-ad scripts for this site (as in Brave / uBlock) ---------- */
+// Asked for synchronously and run in the page itself before any of its own scripts.
+(function sultanScriptlets() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  let code = '';
+  try { code = ipcRenderer.sendSync('sultan:scriptlets', location.href) || ''; } catch { return; }
+  if (!code) return;
+  // Run synchronously in the page's own world, before any of its scripts. The function is rebuilt from its
+  // text inside the page by Electron, so the site's script rules (CSP) can't block it.
+  try { contextBridge.executeInMainWorld({ func: new Function(code) }); return; } catch { /* fall back below */ }
+  try { require('electron').webFrame.executeJavaScript(code).catch(() => {}); } catch { /* page gone */ }
+})();
+
 
 // Only https sites (and localhost for testing) are ever autofilled or captured
 const secureContext = () => location.protocol === 'https:' || location.hostname === 'localhost';
