@@ -1,0 +1,182 @@
+# Sultan
+
+A private, password-locked browser for Windows, with an Opera GX-inspired look.
+
+## Install and automatic updates
+
+1. Open **github.com/OnTheOppBlockz/sultan-browser/releases** and download the newest **Sultan-Setup-x.y.z.exe**.
+2. Run it. Windows may say "Windows protected your PC" (the app isn't code-signed): click **More info**, then **Run anyway**. This only happens on the first install.
+3. From then on Sultan updates itself: every few hours it checks this page, downloads a new version quietly, and shows **"Sultan x.y.z is ready"**. Click **Restart now**, or it installs next time you close Sultan. Your password, favorites, logins and settings are kept.
+4. You can switch this off in Settings > "Update Sultan automatically".
+
+Every change pushed to the `main` branch is built into a new installer on GitHub's Windows machines (see `.github/workflows/release.yml`). A new version number in `package.json` makes a new release.
+
+## Running from the source folder (without installing)
+
+- **Start Sultan.bat**: double-click to start Sultan (installs its parts the first time).
+- **Update Sultan.bat**: download a new Sultan-with-AI zip into Downloads, close Sultan, double-click this. It copies the new files over this folder and starts Sultan. Your password, favorites, logins and settings are not in this folder, so they stay.
+
+## Try it on your PC
+
+1. Install Node.js LTS from https://nodejs.org (accept the defaults).
+2. Unzip this folder, open a terminal in it (in File Explorer, type `cmd` in the address bar and press Enter).
+3. Run:
+
+```
+npm install
+npm start
+```
+
+The very first `npm start` downloads Sultan's engine (Electron 45, about 100 MB) once, which takes a minute. The first launch asks you to create a password. The first unlock downloads the ad-block lists (a few seconds), then refreshes them weekly.
+
+## Turn it into a Windows installer (.exe)
+
+Once you're happy with it:
+
+```
+npm run dist
+```
+
+This creates `dist\Sultan-Setup-1.0.0.exe`. Double-click it to install Sultan with a desktop shortcut and Start menu entry. (First build takes a few minutes while it downloads build tools.)
+
+Want a single file with no installation? Run `npm run dist:portable` instead for `dist\Sultan-Portable-1.0.0.exe`.
+
+**If something goes wrong**
+- *"Cannot create symbolic link / required privilege is not held":* open the terminal as Administrator, or turn on Developer Mode in Windows Settings, then run `npm run dist` again.
+- *"Windows protected your PC" when you run the installer:* this appears for any app without a paid code-signing certificate. Click **More info**, then **Run anyway**.
+- Antivirus blocks the build: allow the project folder and try again.
+
+To uninstall: Windows Settings > Apps > Sultan. This also deletes your password, settings and favorites.
+
+## Look and feel
+
+- Gaming-browser design inspired by Opera GX: near-black interface, angular (cut-corner) shapes everywhere, one strong accent colour with a neon glow, slanted tabs with a glowing line on the active one, thin outline icons, and panels that slide out from the sidebar.
+- **Quick setup** (palette icon, top right): 8 theme colours (Crimson, Magenta, Violet, Azure, Cyan, Toxic, Amber, Ice), start-page wallpaper, and quick switches. The lock screen and start page follow your colour.
+- **Sultan start page** (Quick setup > New tabs open > Sultan page): living wallpaper (Neon grid, Particles, Aurora, Data rain or Plain), clock, a search box (your chosen search engine), speed-dial cards made from your first 10 favorites, and your newest Watch later items.
+- **Sultan Control** (gauge icon): live CPU and memory gauges, a RAM limiter (idle tabs sleep when Sultan goes over 1–6 GB), a network limiter (1 / 5 / 10 / 25 Mbit/s), automatic tab sleep, and a hot-tabs list showing each tab's memory with Sleep and Close buttons.
+- Optional interface sounds (off by default): soft synthesised clicks and blips. Switch on in Quick setup.
+- Fonts: Bahnschrift and Segoe UI, both built into Windows 10 and 11.
+- Light on your PC: start-page wallpapers run at 30 fps and pause whenever Sultan isn't the window in front or the tab isn't showing; background tabs use almost no CPU; ad-block lists load instantly and refresh in the background.
+
+## Features
+
+**Lock and privacy**
+- Password stored only as a salted scrypt hash. Wrong guesses are slowed down.
+- Ctrl+Shift+X locks and wipes everything from any app, even when Sultan isn't focused. You can change this panic key and the boss key in Settings > Shortcuts (handy if another app or game uses them).
+- Auto-lock after idle time (5 / 10 / 20 / 60 minutes or never), with a warning 15 seconds before so it never catches you mid-read.
+- Locks straight away when the PC goes to sleep, the lid closes, or Windows locks (Win+L). Switch in Settings.
+- Nothing saved: cookies, history and cache live in memory only and are wiped on lock and quit.
+- **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, logins and Watch later stay.
+- Decoy password: set one in Settings. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
+- Encrypted favorites: stored with AES-256-GCM using a key derived from your password. Rename one with its pencil, and drag them into the order you want (the first 10 are your speed dials).
+- **Import bookmarks** at the bottom of the Favorites panel: straight from Opera GX, Opera, Chrome, Edge or Brave when they're on this PC, or from an exported bookmarks file. Duplicates are skipped.
+- Change your password in Settings at any time.
+- The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.
+- **Erase Sultan** (Settings): deletes everything on purpose, after your password and a second click.
+- **Encrypted backup** (Settings > Backup): exports your favorites, logins, Watch later list and remembered video settings to one `.sultanbackup` file, encrypted with your Sultan password. Restoring needs the password the backup was made with, adds to what you already have and never overwrites anything. Keep the file off this PC (a USB stick, for example).
+- Pauses and mutes when your headphones disconnect, so a video never carries on through the speakers. Switch in Settings.
+- Clears the clipboard when Sultan locks, if you copied something in Sultan (text you copied in other apps is left alone). Switch in Settings.
+- Optional: lock when the window is minimised (off by default, switch in Settings).
+- **Recovery key:** create one in Settings > Recovery key and write it down (it's shown once and never saved by Sultan). If you forget your password, click "Forgot password?" on the lock screen, enter the key and choose a new password. Your favorites and logins stay. Without a recovery key, a forgotten password can't be recovered, so until you make one, a bar after unlocking reminds you ("Don't ask again" stops it).
+- **Know if someone tried to get in:** if wrong passwords were typed on the lock screen while you were away, Sultan tells you after you unlock: how many, and when the last one was. (A typo you make yourself right before unlocking isn't reported.)
+- **Erase after 5 wrong attempts** (on by default, switch in Settings): 5 wrong passwords or recovery keys in a row erase your password, favorites, logins, private videos, settings and recovery key, and Sultan starts fresh. The count survives restarts, the lock screen warns you from the third wrong attempt, and the decoy password never counts as wrong.
+- Files are saved crash-safe (written in full, then swapped in), so a power cut can't corrupt your password, favorites or logins.
+- Screenshots and screen sharing see a black window (toggle in Settings).
+- No camera, mic, location, notification or device (USB, Bluetooth, serial) access for any site, and sites can't even check whether you have them. Pages and the browser window both run sandboxed.
+- Tested: after browsing with cookies, site storage, databases and caches and then closing Sultan, no trace of the pages or site addresses is left anywhere in Sultan's data folder.
+- WebRTC IP leak protection, encrypted DNS (so visited sites don't land in Windows' own DNS cache), plain http upgraded to https, third-party cookies blocked.
+- Videos are kept out of Windows' media pop-up (the box that appears when you press the volume keys, which would show the video's title and picture, even on the Windows lock screen). Because of that, your keyboard's play/pause media keys don't control Sultan; use Alt+K.
+- Websites see an ordinary Chrome. Sultan's name (and the engine's) is removed from what the browser tells sites, so it doesn't appear in their logs, doesn't make you stand out, and sites that refuse unusual browsers (such as Google sign-in) work normally.
+- Only one Sultan can run at a time.
+
+**Saved logins**
+- Every time you sign in somewhere, Sultan asks whether to save it (Save / Not now), and fills it in next time you visit that exact site.
+- It only asks once the sign-in has worked, so a wrong password is never offered. It also handles two-step sign-ins (email first, password on the next page) and sites that sign you in without reloading, and offers to update a saved login when your password changes.
+- Logins are encrypted with your Sultan password (AES-256-GCM), only held in memory while unlocked, and never filled in decoy mode.
+- Open the key icon in the sidebar to search, show, add or delete logins. Turn the feature off in Settings.
+- **Import your logins** from Chrome, Edge, Opera GX or Brave: export your passwords there (Settings > Passwords > Export), then choose "Import from a CSV file" in the key panel. Afterwards Sultan offers to delete that file, since it holds your passwords in plain text.
+- Only https sites are filled, and only on the exact site the login was saved for.
+
+**Quick hide**
+- Boss key (Ctrl+Shift+B): swaps to a fake budget document, mutes sound and renames the window. Press again to return.
+- Blur and mute on focus loss: switch to another app and the page is replaced by a blurred snapshot.
+- Disguise mode: shows as "Documents" with a document icon in the taskbar.
+
+**Blocking**
+- EasyList, EasyPrivacy and uBlock filter lists (via Ghostery's maintained blocker engine), plus your own domains.
+- Ad boxes are hidden too, not just emptied, using the lists' hiding rules (never their scripts).
+- The number on the shield shows how many ads and trackers were stopped on the page you're looking at.
+- The shield button opens a small menu: switch blocking off everywhere, or **pause it on just this site** when a player won't work. Paused sites are remembered encrypted ("Forget" in Settings clears them).
+- Popups to other sites are blocked (you get a notice; Alt+O opens the last one if you wanted it).
+- Sign-in windows are the exception: "Sign in with Google" (and Apple, Microsoft, Facebook, Discord, X and GitHub) opens as a small window that stays linked to the site, so the login completes. It uses Sultan's private session, hides with the boss key, and closes when Sultan locks. Being sent to these sign-in pages and back is never treated as a hijack by the redirect guard.
+- Google refuses to sign in browsers built on Electron ("This browser or app may not be secure"). On Google's sign-in pages only, Sultan therefore shows itself as an up-to-date Firefox, to Google's server and to the page's scripts. Every other site still sees ordinary Chrome. PayPal checkout windows are allowed like sign-in windows.
+- Redirect guard: a page can only send you to another site if you clicked a link (or submitted a form) going there. Stops "click anywhere" ads and tab-under tricks that swap your tab for an ad. Alt+O opens a stopped address. Switch it off in Settings if a site misbehaves.
+- Download guard blocks .exe, .msi, .bat, .scr and other program files.
+
+**Video tools**
+- Picture-in-picture (Alt+P; the boss key and locking close it, since it floats above other apps), theater mode (Alt+T), speed down/up (Alt+[ and Alt+]), sound (Alt+M).
+- Works the same on every site: back / forward 10 seconds (Alt+J / Alt+L), play / pause (Alt+K).
+- **Loop a section** (loop button or Alt+R): press at the start, again at the end, and the video repeats that part; press a third time to stop.
+- **Remembers your speed, volume and zoom per site**: each site opens at the zoom, and its videos at the speed and volume, you last used there (never above the volume limit). Stored encrypted; "Forget" in Settings clears them, and there's a switch to turn it off.
+- Starts muted, with a volume limit (default 60%). Only the tab you're looking at can make sound.
+
+**Watch later**
+- Right-click any link and choose "Save link to Watch later" to save it without opening it, or press Alt+W to save the page you're on (also in the page's right-click menu).
+- The play-circle icon in the sidebar opens the list: click to watch (Ctrl+click for a new tab), drag to reorder, X when you're done, Clear all.
+- Kept separately from your favorites and encrypted with your password. The decoy browser has its own empty list that's never saved.
+
+**Who's in this**
+- The people button in the toolbar (or Alt+I) lists the performer names the site itself shows on the page: its structured data, "Pornstars / Models / Starring" credits and performer links. Click a name to search for it with your search engine.
+- It only reads the page's own text. Nothing is sent anywhere and no pictures are analysed, so it finds nothing on pages that don't credit anyone.
+- Right-click any image and choose "Search image with Google Lens" to see where it appears online. This sends the image's address to Google, which nothing else in Sultan does without you asking.
+
+**Private videos**
+- When you press the download arrow, Sultan asks where to save: **Private videos** or a normal file. To skip the question, set "Video button saves to" in Settings.
+- Private videos are encrypted with your password (AES-256-GCM, in 1 MB pieces) and kept in Sultan's own folder. Other people using your PC can't find or play them, not even with another video player: they only play inside Sultan, and only while it's unlocked. The list of titles is encrypted too.
+- The film icon in the sidebar lists them: click to play (with seeking; it carries on where you stopped), pencil to rename, arrow to export a normal copy (for example to a USB stick), X twice to delete.
+- Each private video keeps the performer names the page listed (the same ones "Who's in this" finds), shown under its title. The search box finds videos by title or by name.
+- **Add from your PC…** copies videos you already have (MP4, M4V, WebM, MOV) into Private videos. The originals stay where they were, so delete them yourself if you only want the private copy.
+- Exporting a video whose sound came separately gives two files, the picture and the sound (VLC can play them together).
+- They're not in the backup file (they'd make it huge). Erase Sultan and the 5-wrong-passwords wipe delete them too.
+
+**Saving videos**
+- The download arrow in the toolbar (or Alt+D) saves the video you're watching, named after the page it's on. You choose where it goes.
+- **Streamed videos too:** many sites send video in small pieces (HLS). Start the video playing, then press the download arrow: Sultan picks the best quality, fetches the pieces and joins them into one file (`.ts`, which plays in VLC and most players, or `.mp4` for newer-style streams). Progress, Pause and Cancel are in the Downloads panel.
+- If a page also plays preview clips, Sultan takes the longest stream, which is the video itself.
+- Some sites send the sound separately from the picture. Those can be saved to **Private videos**, where Sultan plays both together (as a normal file they're refused, so you never get a silent video).
+- Some streams can't be saved, and Sultan says why: encrypted streams and live streams. Videos in the DASH format (.mpd) aren't supported yet.
+- Videos saved as a normal file are ordinary files in the folder you pick, so anyone using your PC can find them there; Private videos avoid that. Only save content you have the right to keep.
+
+**Downloads**
+- The downloads icon in the sidebar shows this session's downloads with progress, Pause / Resume / Cancel, and Open / Show in folder when done. A dot on the icon means something is downloading.
+
+**Browsing**
+- Pick your search engine in Settings: Google (the default), DuckDuckGo, Brave Search, Bing or Startpage. The address bar, the Sultan page and right-click searches all follow it.
+- New tabs and the Home button open your search engine's home page (google.com by default). Quick setup switches new tabs to the Sultan page instead.
+- Address-bar suggestions as you type: a search, open tabs ("Switch to tab"), favorites, Watch later, and pages from this session. Arrow keys and Enter pick one.
+- Favorites and Watch later get a search box once they hold more than 6 items.
+- History (clock icon) lists this session's pages. It lives in memory only and is wiped when you lock or close Sultan.
+- Drag tabs to reorder them. A speaker on a tab shows it's playing (crossed out when muted or in the background); click it to pause that tab without switching to it. With lots of tabs, the strip scrolls with the mouse wheel and tabs without an icon show a letter badge.
+- **Reopen my tabs** (Settings, off by default): your open tabs are saved encrypted when Sultan locks or closes and come back after unlocking. The tab you were on loads; the others wait asleep until you click them. The panic key never saves tabs.
+- Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
+- Find in page, zoom, tab icons, right-click menus for pages and tabs, reopen closed tab, and Sultan remembers its window size.
+- Settings has a search box at the top: type a word ("clipboard", "backup") to see just those settings.
+- Shortcuts: Ctrl+T / Ctrl+W new and close tab, Ctrl+Shift+T reopen, Ctrl+Tab and Ctrl+1–9 switch tabs, Ctrl+L address bar, Ctrl+F find, Ctrl+D favorite, Ctrl + / − / 0 zoom, F5 reload, Alt+Left/Right back/forward, F11 full screen. They work even while a page has focus. The full list is in Settings.
+- A clean error page for sites that can't be reached or pages that crash.
+
+## Customize
+
+- Your own blocked domains: create `blocklist.txt` in `%APPDATA%\Sultan` (one domain per line).
+- Theme colours: `ACCENTS` in `theme.js`. Wallpapers: `PAINT` in `start.js`.
+- Search engines: `ENGINES` in `renderer.js` and `main.js`.
+- Filter lists: `FILTER_LISTS` in `main.js`.
+- Fake boss-key page: the `#boss` block in `index.html`.
+
+## Honest limits
+
+- The ad blocker stops ads loading and hides the boxes the filter lists know about. A site's own, unusual ad boxes can still show up empty.
+- Theater mode works on most players but not every site's custom player.
+- The blurred cover and screenshot protection deter casual snooping; they don't stop someone watching your screen in person.
+- Sultan runs on Electron 45 (Chromium 156), the newest version as of December 2026. Chrome and Edge update themselves; Sultan doesn't. Every month or two, run `npm update` and then `npm run dist` again so the built-in Chromium gets security fixes. Settings > About shows which version you're on, and Sultan reminds you (at most every 2 weeks) once the engine is about 5 months old.
+- Pause-on-unplug needs Windows to list your headphones as their own audio device. Bluetooth and USB headphones always are; on some laptops, wired headphones in the headphone jack share the speakers' device and won't trigger it.
+- Sultan hides your browsing from other people using your PC, not from your network or the sites you visit.

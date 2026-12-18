@@ -1,0 +1,84 @@
+{
+  "name": "sultan-browser",
+  "productName": "Sultan",
+  "version": "1.1.0",
+  "description": "Sultan - a private, password-locked browser",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.sultan.browser",
+    "productName": "Sultan",
+    "artifactName": "Sultan-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "guest-preload.js",
+      "signin-preload.js",
+      "start.js",
+      "theme.js",
+      "renderer.js",
+      "lock.js",
+      "error.js",
+      "*.html",
+      "styles.css",
+      "blocklist.txt",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/sultan.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sultan",
+      "deleteAppDataOnUninstall": true
+    },
+    "portable": {
+      "artifactName": "Sultan-Portable-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "OnTheOppBlockz",
+        "repo": "sultan-browser",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "electron-updater": "^6.8.11",
+    "hls.js": "^1.5.20",
+    "tldts-experimental": "^7.0.0"
+  },
+  "author": "Sultan",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OnTheOppBlockz/sultan-browser.git"
+  }
+}

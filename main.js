@@ -1,0 +1,2506 @@
+const {
+  app, BrowserWindow, Menu, ipcMain, session, globalShortcut, nativeImage, webContents, dialog, shell, protocol,
+  clipboard, screen, powerMonitor,
+} = require('electron');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const os = require('os');
+
+let ElectronBlocker = null;
+let tld = null;
+try { tld = require('tldts-experimental'); } catch { /* falls back to a simple check */ }
+try { ({ ElectronBlocker } = require('@ghostery/adblocker-electron')); } catch {
+  try { ({ ElectronBlocker } = require('@cliqz/adblocker-electron')); } catch { /* run npm install */ }
+}
+
+// A partition name WITHOUT the "persist:" prefix lives in memory only:
+// no cookies, history, cache or logins are ever written to disk.
+const PARTITION = 'sultan-private';
+const LOCK_KEY = 'CommandOrControl+Shift+X';
+const BOSS_KEY = 'CommandOrControl+Shift+B';
+
+const FILTER_LISTS = [
+  'https://easylist.to/easylist/easylist.txt',
+  'https://easylist.to/easylist/easyprivacy.txt',
+  'https://ublockorigin.github.io/uAssets/filters/filters.txt',
+  'https://ublockorigin.github.io/uAssets/filters/badware.txt',
+  'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=1&mimetype=plaintext',
+];
+
+const RISKY_EXT = new Set([
+  '.exe', '.msi', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh',
+  '.ps1', '.jar', '.apk', '.dll', '.hta', '.lnk', '.reg', '.cpl', '.msp', '.appx', '.msix',
+]);
+
+const DEFAULT_SETTINGS = {
+  blurOnFocusLoss: true,
+  captureProtection: true,
+  startMuted: true,
+  volumeCap: 60,
+  disguise: false,
+  adblock: true,
+  downloadGuard: true,
+  blockThirdPartyCookies: true,
+  saveLogins: true,
+  startPage: 'google',
+  searchEngine: 'google', // google, duckduckgo, brave, bing or startpage
+  netLimit: 0,            // Mbit/s, 0 = off
+  ramLimitMB: 0,          // 0 = off; otherwise idle tabs sleep when Sultan uses more than this
+  autoSleepMinutes: 0,    // 0 = off
+  wipeOnFailures: true,   // erase everything after 5 wrong passwords or recovery keys
+  redirectGuard: true,    // stop pages sending you to another site unless you clicked a link there
+  lockOnSleep: true,      // lock when the PC sleeps or Windows locks
+  wallpaper: 'grid',      // start page background
+  uiSounds: false,        // GX-style interface sounds
+  rememberVideo: true,    // remember video speed and volume per site
+  pauseOnUnplug: true,    // pause + mute when headphones disconnect
+  videoSave: 'ask',       // the video button: ask, or always 'private' / 'file'
+  restoreTabs: false,     // reopen your tabs after unlocking (saved encrypted)
+  recoveryNagOff: false,  // stop reminding me to create a recovery key
+  panicKey: LOCK_KEY,     // lock and wipe, from any app
+  bossKey: BOSS_KEY,      // boss key, from any app
+  clearClipboard: true,   // empty the clipboard when Sultan locks
+  lockOnMinimize: false,  // lock when the window is minimised
+  autoUpdate: true,       // installed Sultan checks GitHub for new versions and installs them on restart
+  idleMinutes: 10,
+};
+const BOOLEAN_SETTINGS = [
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate',
+];
+
+const DECOY_FAVORITES = [
+  { title: 'Wikipedia', url: 'https://www.wikipedia.org/' },
+  { title: 'BBC News', url: 'https://www.bbc.com/news' },
+  { title: 'Weather', url: 'https://weather.com/' },
+];
+
+let lockWin = null;
+let mainWin = null;
+let settings = { ...DEFAULT_SETTINGS };
+let mode = 'real';            // 'real' or 'decoy' (duress password)
+let bossActive = false;
+let vaultKey = null;          // only in memory, only while unlocked
+let favorites = [];
+let logins = [];              // saved logins: only ever stored encrypted, only in memory while unlocked
+let watchLater = [];          // videos saved to watch later (encrypted with the vault)
+let videoPrefs = {};          // remembered speed/volume per site (encrypted with the vault)
+let openTabs = [];            // the tabs open right now (memory only), reported by the browser window
+let lastTabs = [];            // tabs to reopen after unlocking (encrypted with the vault, only if you switch it on)
+let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
+let blocker = null;
+let blocklist = new Set();
+let blockerReady = Promise.resolve();
+let opening = false;           // an unlock is in progress (stops a double Enter opening two windows)
+const downloads = new Map();   // this session's downloads (memory only)
+const videoNames = new Map();  // video address -> page title, for naming saved videos
+let downloadSeq = 0;
+
+const userFile = (name) => path.join(app.getPath('userData'), name);
+
+// Write to a temporary file, then swap it in: a crash or power cut mid-save can't leave a half-written file
+function writeFileSafe(file, data) {
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, file);
+}
+
+/* ====================== settings ====================== */
+
+function loadSettings() {
+  try {
+    settings = { ...DEFAULT_SETTINGS, ...JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')) };
+    // The face scan was removed: forget any AWS keys an earlier version stored, and rewrite the file without them
+    const old = ['awsAccessKey', 'awsSecretKey', 'awsRegion'].filter((k) => k in settings);
+    if (old.length) { for (const k of old) delete settings[k]; saveSettings(); }
+  } catch {
+    settings = { ...DEFAULT_SETTINGS };
+  }
+}
+
+function saveSettings() {
+  try { writeFileSafe(userFile('settings.json'), JSON.stringify(settings)); } catch { /* ignore */ }
+}
+
+const ENGINES = {
+  google: { name: 'Google', home: 'https://www.google.com/', q: 'https://www.google.com/search?q=' },
+  duckduckgo: { name: 'DuckDuckGo', home: 'https://duckduckgo.com/', q: 'https://duckduckgo.com/?q=' },
+  brave: { name: 'Brave Search', home: 'https://search.brave.com/', q: 'https://search.brave.com/search?q=' },
+  bing: { name: 'Bing', home: 'https://www.bing.com/', q: 'https://www.bing.com/search?q=' },
+  startpage: { name: 'Startpage', home: 'https://www.startpage.com/', q: 'https://www.startpage.com/do/search?query=' },
+};
+const engine = () => ENGINES[settings.searchEngine] || ENGINES.google;
+
+function sanitizeSettings(patch) {
+  const out = {};
+  for (const key of BOOLEAN_SETTINGS) {
+    if (typeof patch[key] === 'boolean') out[key] = patch[key];
+  }
+  if (Number.isFinite(patch.volumeCap)) out.volumeCap = Math.min(100, Math.max(10, Math.round(patch.volumeCap)));
+  if ([0, 5, 10, 20, 60].includes(patch.idleMinutes)) out.idleMinutes = patch.idleMinutes;
+  if (['google', 'sultan'].includes(patch.startPage)) out.startPage = patch.startPage;
+  if (Object.keys(ENGINES).includes(patch.searchEngine)) out.searchEngine = patch.searchEngine;
+  if (['ask', 'private', 'file'].includes(patch.videoSave)) out.videoSave = patch.videoSave;
+  if ([0, 1, 5, 10, 25].includes(patch.netLimit)) out.netLimit = patch.netLimit;
+  if ([0, 5, 10, 30].includes(patch.autoSleepMinutes)) out.autoSleepMinutes = patch.autoSleepMinutes;
+  if ([0, 1024, 2048, 3072, 4096, 6144].includes(patch.ramLimitMB)) out.ramLimitMB = patch.ramLimitMB;
+  if (['grid', 'particles', 'aurora', 'rain', 'none'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
+  return out;
+}
+
+/* ====================== identity (title + icon) ====================== */
+
+const icon = (name) => nativeImage.createFromPath(path.join(__dirname, 'assets', name));
+
+function titleNow() {
+  if (bossActive) return 'Q3 Budget Review - Documents';
+  if (mode === 'decoy') return 'Browser';
+  return settings.disguise ? 'Documents' : 'Sultan';
+}
+
+function iconNow() {
+  return icon(bossActive || mode === 'decoy' || settings.disguise ? 'disguise.png' : 'sultan.png');
+}
+
+function applyIdentity(win) {
+  if (!win || win.isDestroyed()) return;
+  win.setTitle(titleNow());
+  win.setIcon(iconNow());
+}
+
+// Network limiter: caps download/upload speed for every open tab (via the browser's own throttling)
+function throttleContents(wc) {
+  try {
+    if (wc.isDestroyed() || wc.getType() !== 'webview') return;
+    if (!settings.netLimit && !wc.debugger.isAttached()) return; // nothing to turn off
+    if (!wc.debugger.isAttached()) wc.debugger.attach('1.3');
+    const bytesPerSecond = settings.netLimit ? (settings.netLimit * 1000 * 1000) / 8 : -1;
+    wc.debugger.sendCommand('Network.enable')
+      .then(() => wc.debugger.sendCommand('Network.emulateNetworkConditions', {
+        offline: false, latency: 0, downloadThroughput: bytesPerSecond, uploadThroughput: bytesPerSecond,
+      }))
+      .catch(() => { /* tab is closing */ });
+  } catch { /* ignore */ }
+}
+
+function applyNetworkLimit() {
+  for (const wc of webContents.getAllWebContents()) throttleContents(wc);
+}
+
+function applySettings() {
+  applyNetworkLimit();
+  for (const win of [mainWin, lockWin]) {
+    if (win && !win.isDestroyed()) {
+      win.setContentProtection(!!settings.captureProtection);
+      applyIdentity(win);
+    }
+  }
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('settings', settings);
+}
+
+/* ====================== password + vault ====================== */
+
+const hashPassword = (password, salt) => crypto.scryptSync(password, salt, 64);
+
+function readAuth() {
+  try { return JSON.parse(fs.readFileSync(userFile('auth.json'), 'utf8')); } catch { return null; }
+}
+function writeAuth(auth) { writeFileSafe(userFile('auth.json'), JSON.stringify(auth)); }
+
+function makeRecord(password) {
+  const salt = crypto.randomBytes(16);
+  return { salt: salt.toString('hex'), hash: hashPassword(password, salt).toString('hex') };
+}
+
+function matches(record, password) {
+  try {
+    const attempt = hashPassword(password, Buffer.from(record.salt, 'hex'));
+    return crypto.timingSafeEqual(attempt, Buffer.from(record.hash, 'hex'));
+  } catch {
+    return false;
+  }
+}
+
+function deriveVaultKey(password, auth) {
+  return crypto.scryptSync(password, Buffer.from(auth.vaultSalt, 'hex'), 32);
+}
+
+// Favorites and logins are encrypted with their own random key. That key is stored twice, each copy
+// locked (AES-256-GCM): once with your password and, if you create one, once with your recovery key.
+function wrapKey(key, kek) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', kek, iv);
+  const enc = Buffer.concat([c.update(key), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), enc]).toString('hex');
+}
+function unwrapKey(hex, kek) {
+  try {
+    const buf = Buffer.from(String(hex), 'hex');
+    const d = crypto.createDecipheriv('aes-256-gcm', kek, buf.subarray(0, 12));
+    d.setAuthTag(buf.subarray(12, 28));
+    return Buffer.concat([d.update(buf.subarray(28)), d.final()]);
+  } catch { return null; }
+}
+// Password record + the vault key locked with that password
+function passwordRecord(password, key) {
+  const rec = { ...makeRecord(password), vaultSalt: crypto.randomBytes(16).toString('hex') };
+  rec.wrap = wrapKey(key, deriveVaultKey(password, rec));
+  return rec;
+}
+
+/* ---- recovery key: 32 random characters, shown once, never stored by Sultan ---- */
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function base32Encode(buf) {
+  let bits = 0; let value = 0; let out = '';
+  for (const byte of buf) { value = (value << 8) | byte; bits += 8; while (bits >= 5) { out += B32[(value >>> (bits - 5)) & 31]; bits -= 5; } }
+  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
+  return out;
+}
+// Forgiving input: any case, any spaces or dashes, and 0/1/8 read as O/I/B (they never appear in a key)
+const normalizeRecoveryKey = (text) => String(text || '').toUpperCase().replace(/0/g, 'O').replace(/1/g, 'I').replace(/8/g, 'B').replace(/[^A-Z2-7]/g, '');
+const recoveryKek = (key, salt) => crypto.scryptSync(normalizeRecoveryKey(key), Buffer.from(salt, 'hex'), 32);
+function newRecovery(vaultKeyToLock) {
+  const key = base32Encode(crypto.randomBytes(20)); // 160 bits
+  const salt = crypto.randomBytes(16).toString('hex');
+  return { key, record: { salt, wrap: wrapKey(vaultKeyToLock, recoveryKek(key, salt)) } };
+}
+
+/* ---- wrong attempts and the wipe ---- */
+const WIPE_AFTER = 5;
+function readFailures() {
+  try { return Math.max(0, Number(JSON.parse(fs.readFileSync(userFile('lockout.json'), 'utf8')).failures) || 0); } catch { return 0; }
+}
+function writeFailures(n) {
+  let first = Date.now();
+  try { if (n > 1) first = Number(JSON.parse(fs.readFileSync(userFile('lockout.json'), 'utf8')).first) || first; } catch { /* new streak */ }
+  try { if (n) writeFileSafe(userFile('lockout.json'), JSON.stringify({ failures: n, first, last: Date.now() })); else fs.unlinkSync(userFile('lockout.json')); } catch { /* ignore */ }
+}
+function readFailureTimes() {
+  try { const d = JSON.parse(fs.readFileSync(userFile('lockout.json'), 'utf8')); return { first: Number(d.first) || Number(d.last) || 0, last: Number(d.last) || 0 }; } catch { return { first: 0, last: 0 }; }
+}
+// Wrong passwords typed while you were away (not the typo you just made): shown once after unlocking
+let intrusionNote = null;
+function noteIntrusion() {
+  const count = readFailures();
+  const { first, last } = readFailureTimes();
+  // The first wrong try was more than 2 minutes ago, so it wasn't just you mistyping now
+  intrusionNote = count && first && Date.now() - first > 2 * 60 * 1000 ? { count, last } : null;
+}
+const attemptsLeft = () => (settings.wipeOnFailures ? Math.max(0, WIPE_AFTER - readFailures()) : null);
+
+function wipeEverything() {
+  for (const f of ['auth.json', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
+    try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
+  }
+  settings = { ...DEFAULT_SETTINGS };
+  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; openTabs = []; privateVideos = [];
+  try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
+  try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
+  applySettings();
+  registerGlobalKeys(); // back to the default panic and boss keys
+}
+
+// Counts a wrong password or recovery code; wipes after the limit (the count survives restarts)
+function registerFailure(error) {
+  const n = readFailures() + 1;
+  writeFailures(n);
+  if (settings.wipeOnFailures && n >= WIPE_AFTER) {
+    wipeEverything();
+    return { ok: false, wiped: true, error: 'Too many wrong attempts. Sultan erased everything and has been reset.' };
+  }
+  return { ok: false, error, remaining: attemptsLeft() };
+}
+const attemptDelay = () => new Promise((r) => setTimeout(r, Math.min(readFailures(), 5) * 1000));
+
+// Favorites and logins are stored encrypted (AES-256-GCM) with a key derived from your password.
+function loadVault() {
+  favorites = [];
+  logins = [];
+  watchLater = [];
+  videoPrefs = {};
+  privateVideos = [];
+  if (!vaultKey) return;
+  try {
+    const buf = fs.readFileSync(userFile('vault.bin'));
+    const decipher = crypto.createDecipheriv('aes-256-gcm', vaultKey, buf.subarray(0, 12));
+    decipher.setAuthTag(buf.subarray(12, 28));
+    const plain = Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]);
+    const data = JSON.parse(plain.toString('utf8'));
+    if (Array.isArray(data)) { favorites = data; } // older format: favorites only
+    else {
+      favorites = Array.isArray(data.favorites) ? data.favorites : [];
+      logins = Array.isArray(data.logins) ? data.logins : [];
+      watchLater = Array.isArray(data.watchLater) ? data.watchLater : [];
+      videoPrefs = data.videoPrefs && typeof data.videoPrefs === 'object' ? data.videoPrefs : {};
+      lastTabs = Array.isArray(data.lastTabs) ? data.lastTabs : [];
+      privateVideos = Array.isArray(data.privateVideos) ? data.privateVideos : [];
+    }
+  } catch {
+    favorites = [];
+    logins = [];
+    watchLater = [];
+    videoPrefs = {};
+  }
+}
+
+function encryptVault(key) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, privateVideos }), 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), enc]);
+}
+
+function saveVault() {
+  if (!vaultKey) return; // decoy mode never writes anything
+  writeFileSafe(userFile('vault.bin'), encryptVault(vaultKey));
+}
+
+/* ====================== blocking ====================== */
+
+function loadBlocklist() {
+  // Bundled list + your own optional list in the Sultan data folder (blocklist.txt)
+  const lines = [];
+  for (const file of [path.join(__dirname, 'blocklist.txt'), userFile('blocklist.txt')]) {
+    try { lines.push(...fs.readFileSync(file, 'utf8').split(/\r?\n/)); } catch { /* optional */ }
+  }
+  blocklist = new Set(lines.map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith('#')));
+}
+
+function isBlockedHost(hostname) {
+  const parts = hostname.toLowerCase().split('.');
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (blocklist.has(parts.slice(i).join('.'))) return true;
+  }
+  return false;
+}
+
+// "Same site" = same registrable domain (so a.example.co.uk and b.example.co.uk match, but two different .co.uk sites don't)
+function siteOf(u) {
+  const host = new URL(u).hostname.toLowerCase();
+  if (tld) { const d = tld.getDomain(host, { allowPrivateDomains: true }); if (d) return d; } // github.io, blogspot.com etc. count per site
+  return /^[\d.]+$/.test(host) || !host.includes('.') ? host : host.split('.').slice(-2).join('.');
+}
+function sameSite(a, b) {
+  try { return siteOf(a) === siteOf(b); } catch { return false; }
+}
+
+function isThirdParty(details) {
+  if (details.resourceType === 'mainFrame') return false;
+  const top = details.webContents && !details.webContents.isDestroyed() ? details.webContents.getURL() : '';
+  if (!top || top.startsWith('file:')) return false;
+  return !sameSite(top, details.url);
+}
+
+const LIST_MAX_AGE = 7 * 24 * 3600 * 1000;
+
+// Unlock never waits for the weekly list refresh: last week's lists are used straight away
+// and fresh ones are downloaded in the background. Only the very first run waits for a download.
+async function initBlocker() {
+  if (!ElectronBlocker) return;
+  const cache = userFile('adblock-engine.bin');
+  let age = Infinity;
+  try { age = Date.now() - fs.statSync(cache).mtimeMs; } catch { /* no saved lists yet */ }
+  if (age !== Infinity) {
+    try { blocker = ElectronBlocker.deserialize(await fs.promises.readFile(cache)); } catch { blocker = null; }
+  }
+  if (blocker && age <= LIST_MAX_AGE) return;
+  const refresh = (async () => {
+    try {
+      // Tests point SULTAN_FILTER_LISTS at local lists (this workspace can't reach the real ones)
+      const lists = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : FILTER_LISTS;
+      const fresh = await ElectronBlocker.fromLists(fetch, lists);
+      blocker = fresh;
+      writeFileSafe(cache, Buffer.from(fresh.serialize()));
+    } catch (err) {
+      console.error('Ad-block lists could not be refreshed' + (blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
+    }
+  })();
+  if (!blocker) await refresh;
+}
+
+function notify(message) {
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('toast', message);
+}
+
+// How many ads and trackers were stopped on each tab's current page (shown on the shield)
+const blockedCount = new Map(); // tab id -> count
+let blockedTimer = null;
+function countBlocked(details) {
+  const id = details.webContentsId;
+  if (!id) return;
+  blockedCount.set(id, (blockedCount.get(id) || 0) + 1);
+  if (!blockedTimer) blockedTimer = setTimeout(sendBlocked, 400); // a few updates a second at most
+}
+function sendBlocked() {
+  blockedTimer = null;
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('blocked-counts', Object.fromEntries(blockedCount));
+}
+
+// Blocking can be paused for single sites (kept encrypted with your other per-site settings)
+function blockingPausedFor(details) {
+  let pageUrl = details.resourceType === 'mainFrame' ? details.url : '';
+  if (!pageUrl) { try { pageUrl = details.webContents ? details.webContents.getURL() : ''; } catch { /* closing */ } }
+  let host = '';
+  try { host = new URL(pageUrl).hostname; } catch { return false; }
+  const p = videoPrefs[siteKey(host)];
+  return !!(p && p.noBlock);
+}
+
+// Sites see an ordinary Chrome, not "Sultan" or "Electron": that would name the app in every
+// site's logs, make you easy to recognise, and make some sites (Google sign-in) refuse to work
+const cleanUserAgent = () => app.userAgentFallback
+  .replace(/ Sultan\/\S+/gi, '').replace(/ Electron\/\S+/g, '')
+  .replace(/Chrome\/(\d+)\.[\d.]+/, 'Chrome/$1.0.0.0'); // Chrome itself only shows the main version
+
+// Google refuses to sign in "embedded" browsers built on Electron, even when they look like Chrome.
+// On Google's sign-in pages only, Sultan shows itself as an up-to-date Firefox, which Google accepts.
+// (Firefox ships a new version every 4 weeks; the number is worked out from today's date.)
+function firefoxUserAgent(now = Date.now()) {
+  const v = 128 + Math.max(0, Math.floor((now - Date.UTC(2024, 6, 9)) / (28 * 864e5)));
+  const os = process.platform === 'win32' ? 'Windows NT 10.0; Win64; x64'
+    : process.platform === 'darwin' ? 'Macintosh; Intel Mac OS X 10.15' : 'X11; Linux x86_64';
+  return `Mozilla/5.0 (${os}; rv:${v}.0) Gecko/20100101 Firefox/${v}.0`;
+}
+const GOOGLE_SIGNIN_HOSTS = new Set(['accounts.google.com', 'accounts.youtube.com']);
+function isGoogleSignIn(u) {
+  try { const x = new URL(u); return x.protocol === 'https:' && GOOGLE_SIGNIN_HOSTS.has(x.hostname.toLowerCase()); } catch { return false; }
+}
+// Pages read the browser name in the tab itself, so it is switched when a tab goes to or leaves Google sign-in
+function matchUserAgent(wc, url) {
+  try {
+    const want = isGoogleSignIn(url) ? firefoxUserAgent() : app.userAgentFallback;
+    if (wc.getUserAgent() !== want) wc.setUserAgent(want);
+  } catch { /* closed */ }
+}
+
+function setupSession() {
+  const ses = session.fromPartition(PARTITION);
+  app.userAgentFallback = cleanUserAgent();
+  ses.setUserAgent(app.userAgentFallback);
+
+  // No camera, mic, location or notifications. Fullscreen only (for video).
+  ses.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'fullscreen'));
+  // Sites asking "may I?" (permission checks) get the same answer, so none can even see that
+  // camera, mic, location, notifications or other devices exist
+  ses.setPermissionCheckHandler((_wc, permission) => permission === 'fullscreen');
+  ses.setDevicePermissionHandler(() => false);
+
+  ses.webRequest.onBeforeRequest((details, cb) => {
+    let url;
+    try { url = new URL(details.url); } catch { return cb({}); }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return cb({});
+    if (/\.m3u8$/i.test(url.pathname)) noteStream(details.webContentsId, details.url);
+
+    const adblockOn = settings.adblock && !blockingPausedFor(details);
+    if (adblockOn && isBlockedHost(url.hostname)) { countBlocked(details); return cb({ cancel: true }); }
+
+    const upgrade = () => {
+      if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) { // this PC's own services stay on http
+        url.protocol = 'https:';
+        return cb({ redirectURL: url.toString() });
+      }
+      return cb({});
+    };
+
+    if (adblockOn && blocker) {
+      return blocker.onBeforeRequest(details, (result) => {
+        if (result && result.cancel) countBlocked(details);
+        if (result && (result.cancel || result.redirectURL)) return cb(result);
+        upgrade();
+      });
+    }
+    upgrade();
+  });
+
+  // Third-party cookies: never sent, never stored
+  ses.webRequest.onBeforeSendHeaders((details, cb) => {
+    let headers = null;
+    if (settings.blockThirdPartyCookies && isThirdParty(details)) {
+      headers = { ...details.requestHeaders };
+      for (const k of Object.keys(headers)) if (k.toLowerCase() === 'cookie') delete headers[k];
+    }
+    // Google sign-in: every request there says Firefox, and leaves out the Chrome-only hints (Firefox never sends them)
+    if (isGoogleSignIn(details.url)) {
+      headers = headers || { ...details.requestHeaders };
+      for (const k of Object.keys(headers)) {
+        const l = k.toLowerCase();
+        if (l === 'user-agent' || l.startsWith('sec-ch-ua')) delete headers[k];
+      }
+      headers['User-Agent'] = firefoxUserAgent();
+    }
+    cb(headers ? { requestHeaders: headers } : {});
+  });
+
+  ses.webRequest.onHeadersReceived((details, cb) => {
+    // Playlists that don't end in .m3u8 still say what they are in their content type
+    const type = Object.entries(details.responseHeaders || {}).find(([k]) => k.toLowerCase() === 'content-type');
+    if (type && /mpegurl/i.test(String(type[1]))) noteStream(details.webContentsId, details.url);
+    if (settings.blockThirdPartyCookies && isThirdParty(details)) {
+      const headers = { ...details.responseHeaders };
+      for (const k of Object.keys(headers)) if (k.toLowerCase() === 'set-cookie') delete headers[k];
+      return cb({ responseHeaders: headers });
+    }
+    cb({});
+  });
+
+  // Download guard: block programs and scripts (the usual "update your player" malware)
+  ses.on('will-download', (_e, item) => {
+    const name = item.getFilename();
+    if (settings.downloadGuard && RISKY_EXT.has(path.extname(name).toLowerCase())) {
+      item.cancel();
+      notify('Blocked risky download: ' + name);
+      return;
+    }
+    // Saved with the video button: suggest the page's title as the file name
+    let saveName = name;
+    const title = videoNames.get(item.getURL());
+    if (title !== undefined) {
+      videoNames.delete(item.getURL());
+      const ext = path.extname(name).toLowerCase() || '.mp4';
+      const clean = String(title).replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+      if (clean) saveName = clean + ext;
+      item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), saveName) });
+    }
+    // Tests set SULTAN_DOWNLOAD_DIR to skip the Save dialog (it can't be driven automatically)
+    if (process.env.SULTAN_DOWNLOAD_DIR) item.setSavePath(path.join(process.env.SULTAN_DOWNLOAD_DIR, saveName));
+    const id = ++downloadSeq;
+    downloads.set(id, item);
+    const report = (state) => {
+      if (!mainWin || mainWin.isDestroyed()) return;
+      mainWin.webContents.send('download', {
+        id, name: item.getFilename(), state: state || item.getState(), paused: item.isPaused(),
+        received: item.getReceivedBytes(), total: item.getTotalBytes(), path: item.getSavePath() ? path.basename(item.getSavePath()) : '',
+      });
+    };
+    report('progressing');
+    item.on('updated', (_e, state) => report(state));
+    item.once('done', (_e, state) => {
+      report(state);
+      if (state === 'completed') notify('Saved: ' + name);
+      else if (state === 'interrupted') notify('Download failed: ' + name);
+    });
+  });
+}
+
+async function wipeSession() {
+  const ses = session.fromPartition(PARTITION);
+  try {
+    await ses.clearStorageData();
+    await ses.clearCache();
+    await ses.clearAuthCache();
+  } catch { /* ignore */ }
+}
+
+/* ====================== hiding ad boxes (cosmetic filtering) ====================== */
+// Blocking the ad itself can leave an empty box. The filter lists also say which page elements are
+// ads, so Sultan hides those too: it reads the page's class and id names (read only) and adds the
+// matching "hide this" styles. Pages with blocking paused are left alone.
+const cosmeticsKey = new Map(); // tab id -> the style sheet added to its current page
+async function applyCosmetics(wc) {
+  if (!settings.adblock || !blocker || wc.isDestroyed()) return;
+  let u;
+  try { u = new URL(wc.getURL()); } catch { return; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
+  const pref = videoPrefs[siteKey(u.hostname)];
+  if (pref && pref.noBlock) return;
+  let dom;
+  try {
+    dom = await wc.executeJavaScript(`(() => {
+      const c = new Set(), i = new Set(), h = new Set();
+      for (const e of document.querySelectorAll('[class], [id], a[href]')) {
+        if (c.size > 4000) break;
+        if (e.id) i.add(e.id);
+        for (const x of e.classList) c.add(x);
+        if (e.tagName === 'A' && h.size < 500) h.add(e.href);
+      }
+      return { classes: [...c], ids: [...i], hrefs: [...h] };
+    })()`);
+  } catch { return; }
+  let styles = '';
+  try {
+    let domain = u.hostname;
+    try { domain = siteOf(u.href); } catch { /* keep host */ }
+    ({ styles } = blocker.getCosmeticsFilters({
+      url: u.href, hostname: u.hostname, domain, classes: dom.classes, ids: dom.ids, hrefs: dom.hrefs,
+      getInjectionRules: false, getExtendedRules: false, // only "hide this" rules, never scripts
+    }));
+  } catch { return; }
+  if (!styles || wc.isDestroyed()) return;
+  try {
+    const old = cosmeticsKey.get(wc.id);
+    if (old && old.url === u.href) await wc.removeInsertedCSS(old.key).catch(() => {});
+    const key = await wc.insertCSS(styles, { cssOrigin: 'user' });
+    cosmeticsKey.set(wc.id, { key, url: u.href });
+  } catch { /* page went away */ }
+}
+
+/* ====================== saving streamed videos (HLS) ====================== */
+// Many sites send video as a playlist of small pieces. Sultan notes the playlists each tab loads,
+// then fetches the pieces in order and joins them into one file. Encrypted streams, live streams
+// and streams with separate sound are left alone.
+const streamsSeen = new Map(); // tab id -> [{ url, at }] (memory only)
+function noteStream(wcId, url) {
+  if (!wcId) return;
+  const list = (streamsSeen.get(wcId) || []).filter((s) => s.url !== url);
+  list.push({ url, at: Date.now() });
+  streamsSeen.set(wcId, list.slice(-12));
+}
+app.on('web-contents-created', (_e, wc) => {
+  wc.once('destroyed', () => { streamsSeen.delete(wc.id); cosmeticsKey.delete(wc.id); blockedCount.delete(wc.id); });
+  if (wc.getType() === 'webview') {
+    wc.on('dom-ready', () => applyCosmetics(wc));
+    wc.on('did-finish-load', () => applyCosmetics(wc)); // again once ads that load late are in
+  }
+  // A new page forgets the old page's streams
+  wc.on('did-start-navigation', (e) => {
+    if (!e.isMainFrame || e.isSameDocument) return;
+    streamsSeen.delete(wc.id);
+    if (blockedCount.has(wc.id)) { blockedCount.delete(wc.id); sendBlocked(); } // a new page starts at 0
+  });
+});
+
+function parsePlaylist(text, base) {
+  const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines[0] !== '#EXTM3U') return null;
+  const abs = (u) => new URL(u, base).href;
+  const attrs = (line) => {
+    const out = {};
+    for (const m of line.replace(/^#[^:]*:/, '').matchAll(/([A-Z0-9-]+)=("[^"]*"|[^,]*)/g)) out[m[1]] = m[2].replace(/^"|"$/g, '');
+    return out;
+  };
+  const pl = { variants: [], audio: [], segments: [], keyed: false, ended: false, map: null, byteRange: false, duration: 0 };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith('#EXT-X-STREAM-INF')) {
+      const a = attrs(l);
+      const uri = lines[i + 1] && !lines[i + 1].startsWith('#') ? lines[++i] : null;
+      if (uri) pl.variants.push({ url: abs(uri), bandwidth: Number(a.BANDWIDTH) || 0, height: Number((a.RESOLUTION || '').split('x')[1]) || 0, audio: a.AUDIO || '' });
+    } else if (l.startsWith('#EXT-X-MEDIA') && /TYPE=AUDIO/.test(l)) {
+      const a = attrs(l);
+      if (a.URI) pl.audio.push({ group: a['GROUP-ID'] || '', url: abs(a.URI), def: a.DEFAULT === 'YES' });
+    } else if (l.startsWith('#EXT-X-KEY') || l.startsWith('#EXT-X-SESSION-KEY')) {
+      if (!/METHOD=NONE/.test(l)) pl.keyed = true;
+    } else if (l.startsWith('#EXT-X-MAP')) {
+      const a = attrs(l);
+      if (a.URI) pl.map = abs(a.URI);
+    } else if (l.startsWith('#EXT-X-BYTERANGE')) {
+      pl.byteRange = true;
+    } else if (l.startsWith('#EXTINF:')) {
+      const d = parseFloat(l.slice(8)) || 0;
+      pl.duration += d;
+      (pl.durations = pl.durations || []).push(d);
+    } else if (l === '#EXT-X-ENDLIST') {
+      pl.ended = true;
+    } else if (!l.startsWith('#')) {
+      pl.segments.push(abs(l));
+    }
+  }
+  return pl;
+}
+
+async function fetchStreamPart(ses, url, referrer, asText, signal) {
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (signal && signal.aborted) throw new Error('cancelled');
+    try {
+      // Sent like the page's own player would: with the page as referrer and origin
+      let origin = '';
+      try { origin = new URL(referrer).origin; } catch { /* no page */ }
+      const headers = referrer ? { Referer: referrer, ...(origin && origin !== new URL(url).origin ? { Origin: origin } : {}) } : {};
+      const r = await ses.fetch(url, { credentials: 'include', headers, referrer: referrer || undefined, signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return asText ? await r.text() : Buffer.from(await r.arrayBuffer());
+    } catch (err) {
+      if (signal && signal.aborted) throw new Error('cancelled');
+      lastErr = err; await new Promise((res) => setTimeout(res, 400 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
+
+// Works out which stream the tab is playing and checks it can be saved. A page can load several
+// (hover previews, ads), so the longest one is taken to be the video you're watching.
+async function pickStream(ses, wcId, pageUrl, allowSeparate) {
+  const seen = (streamsSeen.get(wcId) || []).slice().reverse().slice(0, 8);
+  if (!seen.length) return { error: 'No streamed video found. Start the video playing, then try again.' };
+  const read = async (url) => { try { return parsePlaylist(await fetchStreamPart(ses, url, pageUrl, true), url); } catch { return null; } };
+  const lists = new Map(); // url -> parsed playlist
+  for (const s of seen) if (!lists.has(s.url)) { const pl = await read(s.url); if (pl) lists.set(s.url, pl); }
+  // Quality of each variant, from the master playlists that list them
+  const heightOf = new Map();
+  const soundOf = new Map();   // picture-only variant -> its separate sound playlist
+  const notMain = new Set();   // sound playlists, and picture-only ones we can't use
+  let problem = null;
+  for (const pl of [...lists.values()].filter((p) => p.variants.length)) {
+    if (pl.keyed) { problem = problem || 'encrypted'; continue; }
+    const best = pl.variants.slice().sort((a, b) => (b.height - a.height) || (b.bandwidth - a.bandwidth))[0];
+    for (const a of pl.audio) notMain.add(a.url);
+    const group = best.audio ? pl.audio.filter((a) => a.group === best.audio) : [];
+    if (group.length) {
+      if (!allowSeparate) { for (const v of pl.variants) notMain.add(v.url); problem = problem || 'audio'; continue; }
+      const sound = group.find((a) => a.def) || group[0];
+      soundOf.set(best.url, sound.url);
+      if (!lists.has(sound.url)) { const m = await read(sound.url); if (m) lists.set(sound.url, m); }
+    }
+    for (const v of pl.variants) heightOf.set(v.url, { height: v.height, bandwidth: v.bandwidth, best: v === best });
+    if (!lists.has(best.url)) { const m = await read(best.url); if (m) lists.set(best.url, m); }
+  }
+  const candidates = [...lists.entries()].filter(([url, pl]) => pl.segments.length && !notMain.has(url))
+    .map(([url, pl]) => ({ url, pl, height: (heightOf.get(url) || {}).height || 0, bandwidth: (heightOf.get(url) || {}).bandwidth || 0,
+      sound: soundOf.has(url) && lists.get(soundOf.get(url)) ? { url: soundOf.get(url), pl: lists.get(soundOf.get(url)) } : null }));
+  // Longest first (rounded, so two qualities of the same video tie), then the best quality
+  candidates.sort((a, b) => (Math.round(b.pl.duration) - Math.round(a.pl.duration)) || (b.height - a.height) || (b.bandwidth - a.bandwidth));
+  const media = candidates[0];
+  if (!media) {
+    if (problem === 'encrypted') return { error: 'This video is encrypted, so it can’t be saved.' };
+    if (problem === 'audio') return { error: 'This site sends the sound separately from the picture. Save it to Private videos instead: Sultan plays both together there.' };
+    return { error: 'The video couldn’t be read. Try again while it plays.' };
+  }
+  if (media.pl.keyed) return { error: 'This video is encrypted, so it can’t be saved.' };
+  if (media.pl.byteRange) return { error: 'This video is stored in a way Sultan can’t save yet.' };
+  if (!media.pl.ended) return { error: 'This is a live stream, so it can\u2019t be saved.' };
+  if (media.sound && (media.sound.pl.keyed || !media.sound.pl.ended || media.sound.pl.byteRange)) return { error: 'The sound of this video can\u2019t be saved.' };
+  return { media };
+}
+
+// A download in the Downloads panel, with the same controls as a normal one
+class StreamDownload {
+  constructor(ses, media, savePath, referrer, sink, name) {
+    Object.assign(this, { ses, media, savePath, referrer, name });
+    this.sink = sink || new FileSink(savePath);
+    this.state = 'progressing'; this.paused = false; this.cancelled = false;
+    this.received = 0; this.total = 0; this.done = 0; this.waiters = [];
+    this.listeners = [];
+    this.abort = new AbortController();
+  }
+  getFilename() { return this.name || path.basename(this.savePath); }
+  getSavePath() { return this.savePath; }
+  getState() { return this.state; }
+  isPaused() { return this.paused; }
+  canResume() { return this.paused && this.state === 'progressing'; }
+  getReceivedBytes() { return this.received; }
+  getTotalBytes() { return this.total; }
+  pause() { this.paused = true; this.emit(); }
+  resume() { this.paused = false; this.waiters.splice(0).forEach((w) => w()); this.emit(); }
+  cancel() {
+    if (this.state !== 'progressing') return;
+    this.cancelled = true;
+    this.abort.abort(); // stop the pieces already on their way
+    this.resume();
+  }
+  on(fn) { this.listeners.push(fn); }
+  emit() { this.listeners.forEach((fn) => fn(this.state)); }
+  async waitIfPaused() { while (this.paused && !this.cancelled) await new Promise((r) => this.waiters.push(r)); }
+  async run() {
+    const parts = (this.media.pl.map ? [this.media.pl.map] : []).concat(this.media.pl.segments);
+    this.partLens = [];          // size of each piece, in order (lets Sultan play a private copy piece by piece)
+    const results = new Map();   // pieces fetched but not written yet
+    let next = 0;                // next piece to fetch
+    let written = 0;             // pieces written to the file, in order
+    let failed = null;
+    const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+    const worker = async () => {
+      while (!this.cancelled && !failed) {
+        await this.waitIfPaused();
+        if (this.cancelled || failed || next >= parts.length) return;
+        if (next - written > 24) { await nap(50); continue; } // don't run far ahead (keeps memory low)
+        const i = next++;
+        try {
+          const buf = await fetchStreamPart(this.ses, parts[i], this.referrer, false, this.abort.signal);
+          results.set(i, buf);
+          this.received += buf.length;
+          this.done++;
+          this.total = Math.round((this.received / this.done) * parts.length);
+          this.emit();
+        } catch (err) { failed = err; }
+      }
+    };
+    const writer = async () => {
+      while (written < parts.length) {
+        if (this.cancelled || failed) return;
+        const buf = results.get(written);
+        if (!buf) { await nap(30); continue; }
+        results.delete(written);
+        await this.sink.append(buf);
+        this.partLens.push(buf.length);
+        written++;
+      }
+    };
+    try {
+      await Promise.all([writer(), worker(), worker(), worker(), worker()]);
+      if (this.cancelled) throw new Error('cancelled');
+      if (failed) throw failed;
+      await this.sink.close();
+      this.total = this.received;
+      this.state = 'completed';
+    } catch {
+      this.sink.abort();
+      this.state = this.cancelled ? 'cancelled' : 'interrupted';
+    }
+    this.emit();
+    return this.state;
+  }
+}
+
+ipcMain.handle('stream:save', async (e, wcId) => {
+  if (!fromUI(e) || mode !== 'real') return { error: 'Not available.' };
+  const wc = webContents.fromId(Number(wcId));
+  if (!wc || wc.getType() !== 'webview') return { error: 'No video found.' };
+  const ses = session.fromPartition(PARTITION);
+  const pageUrl = wc.getURL();
+  const found = await pickStream(ses, wc.id, pageUrl);
+  if (found.error) return found;
+  const ext = found.media.pl.map ? '.mp4' : '.ts';
+  const title = (wc.getTitle() || 'video').replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'video';
+  let savePath;
+  if (process.env.SULTAN_DOWNLOAD_DIR) savePath = path.join(process.env.SULTAN_DOWNLOAD_DIR, title + ext);
+  else {
+    const r = await dialog.showSaveDialog(mainWin, {
+      title: 'Save video', defaultPath: path.join(app.getPath('downloads'), title + ext),
+      filters: [{ name: ext === '.mp4' ? 'MP4 video' : 'MPEG-TS video (plays in VLC and most players)', extensions: [ext.slice(1)] }],
+    });
+    if (r.canceled || !r.filePath) return { cancelled: true };
+    savePath = r.filePath;
+  }
+  const item = new StreamDownload(ses, found.media, savePath, pageUrl);
+  trackDownload(item);
+  return { ok: true, name: item.getFilename(), height: found.media.height || 0 };
+});
+
+/* ====================== private videos (encrypted, only playable in Sultan) ====================== */
+// Each video is stored in pieces of 1 MB, every piece encrypted on its own (AES-256-GCM, with a key
+// made from your vault key and the video's id), so any part can be decrypted for seeking without the
+// rest. Nothing is ever written to disk unencrypted. The list of videos lives in the encrypted vault.
+const PIECE = 1024 * 1024;
+const PIECE_STORED = PIECE + 28; // 12-byte IV + data + 16-byte tag
+const videoDir = () => userFile('videos');
+const videoFile = (id) => path.join(videoDir(), id + '.svid');
+const videoKey = (id) => Buffer.from(crypto.hkdfSync('sha256', vaultKey, Buffer.from(id), Buffer.from('sultan-video'), 32));
+const pieceAad = (id, n) => Buffer.from(id + ':' + n);
+
+class VaultSink {
+  constructor(id) { // id: the video's id, or id + '-a' for its separate sound
+    this.id = id; this.key = videoKey(id); this.buf = []; this.bufLen = 0; this.n = 0; this.size = 0;
+    fs.mkdirSync(videoDir(), { recursive: true });
+    this.tmp = videoFile(id) + '.part';
+    fs.writeFileSync(this.tmp, Buffer.alloc(0));
+  }
+  async writePiece(plain) {
+    const iv = crypto.randomBytes(12);
+    const c = crypto.createCipheriv('aes-256-gcm', this.key, iv);
+    c.setAAD(pieceAad(this.id, this.n++));
+    const enc = Buffer.concat([c.update(plain), c.final()]);
+    await fs.promises.appendFile(this.tmp, Buffer.concat([iv, enc, c.getAuthTag()]));
+  }
+  async append(data) {
+    this.buf.push(data); this.bufLen += data.length; this.size += data.length;
+    if (this.bufLen < PIECE) return;
+    let all = Buffer.concat(this.buf);
+    while (all.length >= PIECE) { await this.writePiece(all.subarray(0, PIECE)); all = all.subarray(PIECE); }
+    this.buf = all.length ? [Buffer.from(all)] : []; this.bufLen = all.length;
+  }
+  async close() {
+    if (this.bufLen) await this.writePiece(Buffer.concat(this.buf));
+    this.buf = []; this.bufLen = 0;
+    fs.renameSync(this.tmp, videoFile(this.id));
+  }
+  abort() { try { fs.unlinkSync(this.tmp); } catch { /* not there */ } }
+}
+class FileSink {
+  constructor(file) { this.file = file; this.tmp = file + '.part'; fs.writeFileSync(this.tmp, Buffer.alloc(0)); }
+  async append(data) { await fs.promises.appendFile(this.tmp, data); }
+  async close() { fs.renameSync(this.tmp, this.file); }
+  abort() { try { fs.unlinkSync(this.tmp); } catch { /* not there */ } }
+}
+
+// Reads bytes [start, end] of a private video, decrypting only the pieces needed
+async function readVideoRange(entry, start, end, fd, key) { // entry: { id, size } of one stored file
+  const out = [];
+  for (let n = Math.floor(start / PIECE); n * PIECE <= end; n++) {
+    const plainLen = Math.min(PIECE, entry.size - n * PIECE);
+    const stored = Buffer.alloc(plainLen + 28);
+    await fd.read(stored, 0, stored.length, n * PIECE_STORED);
+    const d = crypto.createDecipheriv('aes-256-gcm', key, stored.subarray(0, 12));
+    d.setAAD(pieceAad(entry.id, n));
+    d.setAuthTag(stored.subarray(12 + plainLen));
+    const plain = Buffer.concat([d.update(stored.subarray(12, 12 + plainLen)), d.final()]);
+    const from = Math.max(0, start - n * PIECE);
+    const to = Math.min(plainLen, end - n * PIECE + 1);
+    out.push(plain.subarray(from, to));
+  }
+  return Buffer.concat(out);
+}
+
+const VIDEO_TYPES = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska' };
+function registerVideoProtocol() {
+  const ses = session.fromPartition(PARTITION);
+  ses.protocol.handle('sultan-video', async (req) => {
+    const notFound = () => new Response('Not available', { status: 404 });
+    if (mode !== 'real' || !vaultKey) return notFound(); // locked or decoy: nothing plays
+    if (/^https?:/i.test(req.referrer || '')) return notFound(); // a web page can't embed your videos
+    let id; let what;
+    try { [, id, what] = new URL(req.url).pathname.split('/'); } catch { return notFound(); }
+    const entry = privateVideos.find((v) => v.id === id);
+    if (!entry) return notFound();
+    const page = (body, type) => new Response(body, { status: 200, headers: { 'Content-Type': type, 'Cache-Control': 'no-store' } });
+    if (what === 'play') return page(playerPage(entry), 'text/html; charset=utf-8');
+    if (what === 'player.js') {
+      try { return page(await fs.promises.readFile(require.resolve('hls.js/dist/hls.min.js')), 'text/javascript'); } catch { return notFound(); }
+    }
+    if (what === 'master.m3u8' && entry.sound) {
+      return page('#EXTM3U\n#EXT-X-VERSION:6\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="Sound",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,AUDIO="a"\nindex.m3u8\n', 'application/vnd.apple.mpegurl');
+    }
+    if (what === 'index.m3u8' || (what === 'audio.m3u8' && entry.sound)) {
+      if (!entry.hls) return notFound();
+      const lay = what === 'audio.m3u8' ? entry.sound : entry.hls;
+      const dataName = what === 'audio.m3u8' ? 'adata' : 'data';
+      // A playlist of the original pieces, as byte ranges of the one stored file
+      const lines = ['#EXTM3U', '#EXT-X-VERSION:6', '#EXT-X-PLAYLIST-TYPE:VOD',
+        '#EXT-X-TARGETDURATION:' + Math.ceil(Math.max(1, ...lay.parts.map((x) => x[0])))];
+      let off = 0;
+      if (lay.init) { lines.push('#EXT-X-MAP:URI="' + dataName + '",BYTERANGE="' + lay.init + '@0"'); off = lay.init; }
+      for (const [dur, len] of lay.parts) { lines.push('#EXTINF:' + dur.toFixed(3) + ',', '#EXT-X-BYTERANGE:' + len + '@' + off, dataName); off += len; }
+      lines.push('#EXT-X-ENDLIST');
+      return page(lines.join('\n') + '\n', 'application/vnd.apple.mpegurl');
+    }
+    const file = what === 'adata' && entry.sound ? { id: entry.id + '-a', size: entry.sound.size } : { id: entry.id, size: entry.size };
+    const size = file.size;
+    let start = 0; let end = size - 1; let partial = false;
+    const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+    if (m) {
+      partial = true;
+      if (m[1]) start = Number(m[1]);
+      if (m[2]) end = Math.min(size - 1, Number(m[2]));
+      if (!m[1] && m[2]) { start = Math.max(0, size - Number(m[2])); end = size - 1; }
+      if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+      end = Math.min(end, start + 8 * PIECE - 1); // answer in pieces of up to 8 MB; the player asks for more
+    }
+    let fd;
+    try {
+      fd = await fs.promises.open(videoFile(file.id), 'r');
+      const body = await readVideoRange(file, start, end, fd, videoKey(file.id));
+      const headers = { 'Content-Type': what === 'adata' ? 'audio/mp4' : entry.mime || 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': String(body.length), 'Cache-Control': 'no-store' };
+      if (partial) headers['Content-Range'] = 'bytes ' + start + '-' + (start + body.length - 1) + '/' + size;
+      return new Response(body, { status: partial ? 206 : 200, headers });
+    } catch { return notFound(); } finally { if (fd) await fd.close().catch(() => {}); }
+  });
+}
+
+// The page a private video plays in (served from the same private address, so nothing else can read it)
+function playerPage(entry) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(entry.title)}</title>
+<style>html,body{margin:0;height:100%;background:#000}video{width:100%;height:100%;object-fit:contain;background:#000;outline:none}</style></head>
+<body><video id="v" controls autoplay></video>
+${entry.hls ? '<script src="player.js"></script>' : ''}
+<script>
+const v = document.getElementById('v');
+${entry.hls
+    ? "if (window.Hls && Hls.isSupported()) { const h = new Hls({ enableWorker: false }); h.loadSource('" + (entry.sound ? 'master' : 'index') + ".m3u8'); h.attachMedia(v); } else { v.src = 'index.m3u8'; }"
+    : "v.src = 'data';"}
+// Carry on where you stopped last time
+const resumeAt = ${Number(entry.pos) || 0};
+if (resumeAt > 0) v.addEventListener('loadedmetadata', () => { if (resumeAt < v.duration - 15) v.currentTime = resumeAt; }, { once: true });
+</script></body></html>`;
+}
+
+function addPrivateVideo(entry) {
+  privateVideos.unshift(entry);
+  saveVault();
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('videos-changed', privateVideos);
+}
+const cleanTitle = (t) => String(t || 'video').replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'video';
+
+// A direct video file, fetched straight into the vault (never written to disk in the clear)
+class DirectToVault {
+  constructor(ses, url, referrer, sink, name) {
+    Object.assign(this, { ses, url, referrer, sink, name });
+    this.state = 'progressing'; this.paused = false; this.cancelled = false; this.received = 0; this.total = 0;
+    this.listeners = []; this.waiters = []; this.abort = new AbortController();
+  }
+  getFilename() { return this.name; } getSavePath() { return ''; } getState() { return this.state; } isPaused() { return this.paused; }
+  canResume() { return this.paused && this.state === 'progressing'; } getReceivedBytes() { return this.received; } getTotalBytes() { return this.total; }
+  pause() { this.paused = true; this.emit(); }
+  resume() { this.paused = false; this.waiters.splice(0).forEach((w) => w()); this.emit(); }
+  cancel() { if (this.state !== 'progressing') return; this.cancelled = true; this.abort.abort(); this.resume(); }
+  on(fn) { this.listeners.push(fn); } emit() { this.listeners.forEach((fn) => fn(this.state)); }
+  async run() {
+    try {
+      let origin = '';
+      try { origin = new URL(this.referrer).origin; } catch { /* none */ }
+      const r = await this.ses.fetch(this.url, { credentials: 'include', signal: this.abort.signal, headers: this.referrer ? { Referer: this.referrer, ...(origin && origin !== new URL(this.url).origin ? { Origin: origin } : {}) } : {} });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      this.total = Number(r.headers.get('content-length')) || 0;
+      this.mime = (r.headers.get('content-type') || '').split(';')[0];
+      const reader = r.body.getReader();
+      let last = 0;
+      for (;;) {
+        while (this.paused && !this.cancelled) await new Promise((res) => this.waiters.push(res));
+        if (this.cancelled) throw new Error('cancelled');
+        const { done, value } = await reader.read();
+        if (done) break;
+        await this.sink.append(Buffer.from(value));
+        this.received += value.length;
+        if (Date.now() - last > 250) { last = Date.now(); this.emit(); }
+      }
+      await this.sink.close();
+      this.total = this.received;
+      this.state = 'completed';
+    } catch {
+      this.sink.abort();
+      this.state = this.cancelled ? 'cancelled' : 'interrupted';
+    }
+    this.emit();
+    return this.state;
+  }
+}
+
+function trackDownload(item, onDone) {
+  const id = ++downloadSeq;
+  downloads.set(id, item);
+  const report = (state) => {
+    if (!mainWin || mainWin.isDestroyed()) return;
+    mainWin.webContents.send('download', {
+      id, name: item.getFilename(), state, paused: item.isPaused(), received: item.getReceivedBytes(), total: item.getTotalBytes(),
+      path: item.getSavePath() ? path.basename(item.getSavePath()) : 'Private videos', private: !item.getSavePath(),
+    });
+  };
+  item.on(report);
+  report('progressing');
+  item.run().then((state) => {
+    if (state === 'completed') { if (onDone) onDone(); notify((item.getSavePath() ? 'Saved: ' : 'Saved to Private videos: ') + item.getFilename()); }
+    else if (state === 'interrupted') notify('Saving the video failed: ' + item.getFilename());
+  });
+  return id;
+}
+
+// Save to the private vault (encrypted), for both streamed and direct videos
+ipcMain.handle('video:save-private', async (e, wcId, directUrl, peopleIn) => {
+  const people = Array.isArray(peopleIn) ? peopleIn.map((n) => String(n).replace(/\s+/g, ' ').trim().slice(0, 40)).filter(Boolean).slice(0, 8) : [];
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { error: 'Not available.' };
+  const wc = webContents.fromId(Number(wcId));
+  if (!wc || wc.getType() !== 'webview') return { error: 'No video found.' };
+  const ses = session.fromPartition(PARTITION);
+  const pageUrl = wc.getURL();
+  const title = cleanTitle(wc.getTitle());
+  const id = crypto.randomBytes(12).toString('hex');
+  if (directUrl) {
+    if (!originOf(directUrl)) return { error: 'This video can’t be saved.' };
+    const sink = new VaultSink(id);
+    const ext = (path.extname(new URL(directUrl).pathname).toLowerCase() || '.mp4').slice(0, 6);
+    const item = new DirectToVault(ses, directUrl, pageUrl, sink, title + ext);
+    trackDownload(item, () => {
+      // Odd addresses (".php?id=…") get a proper video extension from what the server said it is
+      const mime = VIDEO_TYPES[ext] || (item.mime && item.mime.startsWith('video/') ? item.mime : 'video/mp4');
+      const finalExt = VIDEO_TYPES[ext] ? ext : (Object.keys(VIDEO_TYPES).find((k) => VIDEO_TYPES[k] === mime) || '.mp4');
+      addPrivateVideo({ id, title, people, ext: finalExt, mime, size: sink.size, added: Date.now() });
+    });
+    return { ok: true };
+  }
+  const found = await pickStream(ses, wc.id, pageUrl, true);
+  if (found.error) return found;
+  if (mode !== 'real' || !vaultKey) return { error: 'Sultan was locked.' }; // locked while looking for the stream
+  const ext = found.media.pl.map ? '.mp4' : '.ts';
+  const layout = (item, pl) => {
+    const lens = item.partLens.slice();
+    const init = pl.map ? lens.shift() : 0;
+    const durs = pl.durations || [];
+    return { init, parts: lens.map((len, i) => [durs[i] || 0, len]) };
+  };
+  const sink = new VaultSink(id);
+  const item = new StreamDownload(ses, found.media, '', pageUrl, sink, title + ext);
+  if (!found.media.sound) {
+    trackDownload(item, () => addPrivateVideo({ id, title, people, ext, mime: VIDEO_TYPES[ext], size: sink.size, added: Date.now(), hls: layout(item, found.media.pl) }));
+    return { ok: true, height: found.media.height || 0 };
+  }
+  // Picture and sound come separately: save both, encrypted, and play them together
+  const aSink = new VaultSink(id + '-a');
+  const aItem = new StreamDownload(ses, found.media.sound, '', pageUrl, aSink, title + ' (sound)');
+  let finished = 0;
+  const both = () => {
+    if (++finished < 2) return;
+    addPrivateVideo({ id, title, people, ext, mime: VIDEO_TYPES[ext], size: sink.size, added: Date.now(), hls: layout(item, found.media.pl),
+      sound: { size: aSink.size, ...layout(aItem, found.media.sound.pl) } });
+  };
+  const watchFail = (a, b) => a.on((state) => { if (state === 'interrupted' || state === 'cancelled') { b.cancel(); try { fs.unlinkSync(videoFile(id)); } catch { /* not there */ } try { fs.unlinkSync(videoFile(id + '-a')); } catch { /* not there */ } } });
+  watchFail(item, aItem); watchFail(aItem, item);
+  trackDownload(item, both);
+  trackDownload(aItem, both);
+  return { ok: true, height: found.media.height || 0 };
+});
+
+ipcMain.handle('videos:list', (e) => (fromUI(e) && mode === 'real' ? privateVideos : []));
+// Where you stopped watching (saved a few seconds after it changes, encrypted with the list)
+let positionTimer = null;
+ipcMain.handle('videos:position', (e, p) => {
+  if (!fromUI(e) || mode !== 'real' || !p) return;
+  const v = privateVideos.find((x) => x.id === p.id);
+  const t = Number(p.t);
+  if (!v || !Number.isFinite(t) || t < 0) return;
+  v.pos = t;
+  clearTimeout(positionTimer);
+  positionTimer = setTimeout(saveVault, 3000);
+});
+// Add a video file from your PC (it's copied in encrypted; the original stays where it is)
+const IMPORTABLE = ['.mp4', '.m4v', '.webm', '.mov'];
+ipcMain.handle('videos:import', async (e) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { error: 'Not available.' };
+  let files;
+  if (process.env.SULTAN_DIALOG_PATH) files = [process.env.SULTAN_DIALOG_PATH];
+  else {
+    const r = await dialog.showOpenDialog(mainWin, { title: 'Add videos to Private videos', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Videos that play in Sultan', extensions: IMPORTABLE.map((x) => x.slice(1)) }] });
+    if (r.canceled || !r.filePaths.length) return { cancelled: true };
+    files = r.filePaths;
+  }
+  let added = 0;
+  for (const file of files) {
+    const ext = path.extname(file).toLowerCase();
+    if (!IMPORTABLE.includes(ext)) continue;
+    const id = crypto.randomBytes(12).toString('hex');
+    const sink = new VaultSink(id);
+    try {
+      for await (const chunk of fs.createReadStream(file, { highWaterMark: PIECE })) await sink.append(chunk);
+      await sink.close();
+      addPrivateVideo({ id, title: cleanTitle(path.basename(file, ext)), ext, mime: VIDEO_TYPES[ext] || 'video/mp4', size: sink.size, added: Date.now() });
+      added++;
+    } catch { sink.abort(); }
+  }
+  return added ? { ok: true, added } : { error: 'Only MP4, M4V, WebM and MOV videos can be added (those are the ones Sultan can play).' };
+});
+ipcMain.handle('videos:remove', (e, id) => {
+  if (!fromUI(e) || mode !== 'real') return privateVideos;
+  privateVideos = privateVideos.filter((v) => v.id !== id);
+  const clean = String(id).replace(/[^a-f0-9]/g, '');
+  try { fs.unlinkSync(videoFile(clean)); } catch { /* already gone */ }
+  try { fs.unlinkSync(videoFile(clean + '-a')); } catch { /* had no separate sound */ }
+  saveVault();
+  return privateVideos;
+});
+ipcMain.handle('videos:rename', (e, id, title) => {
+  if (!fromUI(e) || mode !== 'real') return privateVideos;
+  const v = privateVideos.find((x) => x.id === id);
+  const clean = cleanTitle(title);
+  if (v && clean) { v.title = clean; saveVault(); }
+  return privateVideos;
+});
+// Export: decrypt a copy to a normal file you choose (for example to keep on a USB stick)
+ipcMain.handle('videos:export', async (e, id) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { error: 'Not available.' };
+  const v = privateVideos.find((x) => x.id === id);
+  if (!v) return { error: 'That video is gone.' };
+  let file;
+  if (process.env.SULTAN_DOWNLOAD_DIR) file = path.join(process.env.SULTAN_DOWNLOAD_DIR, v.title + v.ext);
+  else {
+    const r = await dialog.showSaveDialog(mainWin, { title: 'Export video', defaultPath: path.join(app.getPath('downloads'), v.title + v.ext) });
+    if (r.canceled || !r.filePath) return { cancelled: true };
+    file = r.filePath;
+  }
+  const copyOut = async (stored, out) => {
+    let fd;
+    try {
+      fd = await fs.promises.open(videoFile(stored.id), 'r');
+      const key = videoKey(stored.id);
+      const sink = new FileSink(out);
+      for (let pos = 0; pos < stored.size; pos += 8 * PIECE) await sink.append(await readVideoRange(stored, pos, Math.min(stored.size, pos + 8 * PIECE) - 1, fd, key));
+      await sink.close();
+    } finally { if (fd) await fd.close().catch(() => {}); }
+  };
+  try {
+    await copyOut({ id: v.id, size: v.size }, file);
+    if (v.sound) {
+      // Separate sound goes next to it (open both in a player like VLC, or join them with a tool like ffmpeg)
+      const soundFile = file.replace(/\.[^.\\/]+$/, '') + ' (sound).m4a';
+      await copyOut({ id: v.id + '-a', size: v.sound.size }, soundFile);
+      return { ok: true, name: path.basename(file) + ' + ' + path.basename(soundFile) };
+    }
+    return { ok: true, name: path.basename(file) };
+  } catch { return { error: 'The video couldn\u2019t be exported.' }; }
+});
+
+// The video button asks where to save: privately inside Sultan, or as a normal file
+ipcMain.handle('video:save-menu', (e) => new Promise((resolve) => {
+  if (!fromUI(e)) { resolve(null); return; }
+  const pick = (a) => () => resolve(a);
+  Menu.buildFromTemplate([
+    { label: 'Save to Private videos (encrypted, only plays in Sultan)', click: pick('private') },
+    { label: 'Save as a normal file…', click: pick('file') },
+  ]).popup({ window: mainWin, callback: () => resolve(null) });
+}));
+
+/* ====================== hotkeys (work even while a page has focus) ====================== */
+
+function hotkeyFor(input) {
+  if (input.type !== 'keyDown') return null;
+  const k = String(input.key).toLowerCase();
+  if (k === 'f5' && !input.alt) return 'reload';
+  if (k === 'f11') return 'fullscreen';
+  if (input.control && !input.alt) {
+    if (k === '=' || k === '+') return 'zoom-in';
+    if (k === '-' || k === '_') return 'zoom-out';
+    if (!input.shift) {
+      if (k === 't') return 'new-tab';
+      if (k === 'w') return 'close-tab';
+      if (k === 'l') return 'focus-url';
+      if (k === 'tab' || k === 'pagedown') return 'next-tab';
+      if (k === 'pageup') return 'prev-tab';
+      if (k === 'r') return 'reload';
+      if (k === 'f') return 'find';
+      if (k === 'd') return 'bookmark';
+      if (k === '0') return 'zoom-reset';
+      if (/^[1-9]$/.test(k)) return 'tab-' + k;
+    } else {
+      if (k === 'tab') return 'prev-tab';
+      if (k === 't') return 'reopen-tab';
+      if (k === 'delete') return 'fresh-start';
+    }
+  }
+  if (input.alt && !input.control && !input.shift) {
+    if (k === 'p') return 'pip';
+    if (k === 't') return 'theater';
+    if (k === '[') return 'slower';
+    if (k === ']') return 'faster';
+    if (k === 'm') return 'mute';
+    if (k === 'o') return 'open-blocked';
+    if (k === 'w') return 'watch-later';
+    if (k === 'j') return 'skip-back';
+    if (k === 'l') return 'skip-forward';
+    if (k === 'k') return 'play-pause';
+    if (k === 'r') return 'ab-loop';
+    if (k === 'i') return 'whos-in';
+    if (k === 'd') return 'save-video';
+    if (k === 'arrowleft') return 'back';
+    if (k === 'arrowright') return 'forward';
+  }
+  return null;
+}
+
+function hotkeyHandler(event, input) {
+  const name = hotkeyFor(input);
+  if (name === 'fullscreen' && mainWin && !mainWin.isDestroyed()) {
+    event.preventDefault();
+    mainWin.setFullScreen(!mainWin.isFullScreen());
+    return;
+  }
+  if (name && mainWin && !mainWin.isDestroyed()) {
+    event.preventDefault();
+    mainWin.webContents.send('hotkey', name);
+  }
+}
+
+/* ====================== windows ====================== */
+
+function createLockWindow() {
+  lockWin = new BrowserWindow({
+    width: 420,
+    height: 540,
+    resizable: false,
+    maximizable: false,
+    title: titleNow(),
+    icon: iconNow(),
+    backgroundColor: '#0b0a0f',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: false,
+    },
+  });
+  lockWin.setContentProtection(!!settings.captureProtection);
+  lockWin.on('page-title-updated', (e) => e.preventDefault());
+  lockWin.loadFile(path.join(__dirname, 'lock.html'));
+  lockWin.on('closed', () => { lockWin = null; });
+}
+
+// Remember the window size and position (only if it is still on a connected screen)
+function savedBounds() {
+  const b = settings.windowBounds;
+  if (!b || ![b.x, b.y, b.width, b.height].every(Number.isFinite)) return null;
+  const visible = screen.getAllDisplays().some((d) => {
+    const a = d.workArea;
+    return b.x + 100 <= a.x + a.width && b.y + 60 <= a.y + a.height && b.x + b.width - 100 >= a.x && b.y >= a.y - 20;
+  });
+  return visible ? b : null;
+}
+
+function saveBounds() {
+  if (!mainWin || mainWin.isDestroyed() || mainWin.isFullScreen() || mainWin.isMinimized()) return;
+  settings.windowBounds = { ...mainWin.getNormalBounds(), maximized: mainWin.isMaximized() };
+  saveSettings();
+}
+
+function createMainWindow() {
+  const bounds = savedBounds();
+  mainWin = new BrowserWindow({
+    width: bounds ? bounds.width : 1280,
+    height: bounds ? bounds.height : 800,
+    ...(bounds ? { x: bounds.x, y: bounds.y } : {}),
+    minWidth: 860,
+    minHeight: 520,
+    title: titleNow(),
+    icon: iconNow(),
+    backgroundColor: '#0b0a0f',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#0b0a0f', symbolColor: '#d9d4e4', height: 40 },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      webviewTag: true,
+      sandbox: true,
+      spellcheck: false,
+    },
+  });
+  if (bounds && bounds.maximized) mainWin.maximize();
+  mainWin.setContentProtection(!!settings.captureProtection);
+  mainWin.on('page-title-updated', (e) => e.preventDefault());
+  mainWin.on('close', saveBounds);
+  // The browser window itself never opens new windows or leaves its own page:
+  // anything like that would run outside the private, ad-blocked session
+  mainWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  mainWin.webContents.on('will-navigate', (e) => e.preventDefault());
+  mainWin.loadFile(path.join(__dirname, 'index.html'));
+
+  mainWin.webContents.on('before-input-event', hotkeyHandler);
+  mainWin.on('focus', () => { clipEnter(); mainWin.webContents.send('win-focus', true); });
+  mainWin.on('blur', () => { clipLeave(); mainWin.webContents.send('win-focus', false); });
+  mainWin.on('minimize', () => { if (settings.lockOnMinimize && mode === 'real') setImmediate(lockNow); });
+  clipEnter(); // a new window opens in front
+
+  // Locked-down webviews: no node, no preloads, our private partition only.
+  mainWin.webContents.on('will-attach-webview', (_e, webPreferences, params) => {
+    // The only script pages ever get is ours (login autofill); it exposes nothing to the page itself
+    webPreferences.preload = path.join(__dirname, 'guest-preload.js');
+    webPreferences.spellcheck = false; // no dictionaries loaded (or downloaded) for every tab
+    webPreferences.nodeIntegration = false;
+    webPreferences.nodeIntegrationInSubFrames = false;
+    webPreferences.contextIsolation = true;
+    webPreferences.sandbox = true;
+    webPreferences.webSecurity = true;
+    webPreferences.allowRunningInsecureContent = false;
+    webPreferences.webviewTag = false;
+    params.partition = PARTITION;
+  });
+
+  mainWin.on('closed', () => { mainWin = null; });
+}
+
+async function openAfterAuth() {
+  if (opening || (mainWin && !mainWin.isDestroyed())) return;
+  opening = true;
+  try {
+    // Give the ad-block lists a few seconds to finish loading (first run downloads them)
+    await Promise.race([blockerReady, new Promise((r) => setTimeout(r, 8000))]);
+    createMainWindow();
+    remindIfEngineOld();
+    tellUpdateReady();
+    if (lockWin) lockWin.close();
+  } finally {
+    opening = false;
+  }
+}
+
+/* ---- clipboard: forget what you copied in Sultan when it locks ---- */
+// Only clears it when the clipboard was changed while Sultan was in front, and nothing
+// newer was copied in another app since, so text you copied elsewhere is never lost.
+// Works with both clipboard APIs: the newer promise-based one (Electron 44+) and the older one.
+async function clipSig() {
+  try {
+    if (typeof clipboard.availableFormats === 'function') {
+      return clipboard.availableFormats().join(',') + '|' + clipboard.readText() + '|' + JSON.stringify(clipboard.readImage().getSize());
+    }
+    const parts = [];
+    for (const item of await clipboard.read()) {
+      for (const type of item.types) {
+        let v = '';
+        try {
+          const blob = await item.getType(type);
+          v = typeof blob === 'string' ? blob : blob && typeof blob.size === 'number' ? blob.size + ':' + (/^text\//.test(type) ? await blob.text() : '') : '';
+        } catch { /* type went away */ }
+        parts.push(type + '=' + v);
+      }
+    }
+    return parts.join('|');
+  } catch { return ''; }
+}
+// Clipboard checks run one after another, in the order they happened
+let clipChain = Promise.resolve();
+const clipQueue = (fn) => { clipChain = clipChain.then(fn).catch(() => {}); return clipChain; };
+let clipOnEnter = null;   // clipboard when Sultan came to the front
+let clipOnLeave = null;   // clipboard when Sultan went to the background, if Sultan changed it
+function clipEnter() { clipQueue(async () => { clipOnEnter = await clipSig(); }); }
+function clipLeave() {
+  clipQueue(async () => {
+    const now = await clipSig();
+    if (clipOnEnter !== null && now !== clipOnEnter) clipOnLeave = now;
+    clipOnEnter = null;
+  });
+}
+function clearSultanClipboard() {
+  if (!settings.clearClipboard) return;
+  const focused = !!(mainWin && !mainWin.isDestroyed() && mainWin.isFocused()); // decided now, before the window closes
+  clipQueue(async () => {
+    const now = await clipSig();
+    const changedHere = focused ? (clipOnEnter !== null && now !== clipOnEnter) : (clipOnLeave !== null && now === clipOnLeave);
+    if (changedHere) { try { clipboard.clear(); } catch { /* nothing to clear */ } }
+    clipOnEnter = null;
+    clipOnLeave = null;
+  });
+}
+
+function flushVideoPrefs() {
+  if (videoPrefsTimer) { clearTimeout(videoPrefsTimer); videoPrefsTimer = null; saveVault(); }
+  if (positionTimer) { clearTimeout(positionTimer); positionTimer = null; saveVault(); } // private video positions
+}
+
+// Remembers your tabs for next time (only with the switch on; the panic key never does)
+function rememberTabs(panic) {
+  if (mode !== 'real' || !vaultKey) return;
+  const next = !panic && settings.restoreTabs ? openTabs.slice(0, 40) : [];
+  if (JSON.stringify(next) === JSON.stringify(lastTabs)) return;
+  lastTabs = next;
+  saveVault();
+}
+
+async function lockNow(opts = {}) {
+  closeSignInWindows();
+  flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
+  rememberTabs(!!opts.panic);
+  openTabs = [];
+  // Private videos still being saved stop now: their key is about to be forgotten
+  for (const item of downloads.values()) { if ((item instanceof StreamDownload || item instanceof DirectToVault) && !item.getSavePath() && item.getState() === 'progressing') try { item.cancel(); } catch { /* done */ } }
+  try { app.clearRecentDocuments(); } catch { /* not on this system */ } // Windows jump list: no recent files
+  clearSultanClipboard();
+  // Open the lock window first so the app never has zero windows (which would quit it)
+  bossActive = false;
+  mode = 'real';
+  vaultKey = null;
+  favorites = [];
+  logins = [];
+  watchLater = [];
+  videoPrefs = {};
+  lastTabs = [];
+  privateVideos = [];
+  if (!lockWin) createLockWindow();
+  if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
+  faviconCache.clear();
+  downloads.clear();
+  applyIdentity(lockWin);
+  await wipeSession();
+}
+
+function toggleBoss() {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  bossActive = !bossActive;
+  applyIdentity(mainWin);
+  try {
+    mainWin.setTitleBarOverlay({ color: bossActive ? '#185abd' : '#0b0a0f', symbolColor: bossActive ? '#ffffff' : '#d9d4e4', height: 40 });
+  } catch { /* not supported */ }
+  mainWin.webContents.send('boss', bossActive);
+  // An open sign-in window would give the game away: hide it with the boss page, bring it back after
+  for (const w of signInWins) { try { if (!w.isDestroyed()) { if (bossActive) w.hide(); else w.show(); } } catch { /* gone */ } }
+}
+
+/* ====================== watch later ====================== */
+
+// Saved in the encrypted vault (memory only in the decoy browser)
+function addWatchLater(url, title) {
+  if (!isWebUrl(url)) return false;
+  const clean = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  let host = url;
+  try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { /* keep */ }
+  watchLater = watchLater.filter((w) => w.url !== url);
+  watchLater.unshift({ title: clean || host, url, added: Date.now() });
+  watchLater = watchLater.slice(0, 500);
+  saveVault();
+  if (mainWin && !mainWin.isDestroyed()) {
+    mainWin.webContents.send('later-changed', watchLater);
+    mainWin.webContents.send('toast', 'Saved to Watch later');
+  }
+  return true;
+}
+
+/* ====================== right-click menus ====================== */
+
+const isWebUrl = (u) => /^https?:\/\//i.test(String(u || ''));
+
+function showPageMenu(contents, params) {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  const send = (channel, ...args) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(channel, ...args); };
+  const nav = contents.navigationHistory;
+  const canBack = nav ? nav.canGoBack() : contents.canGoBack();
+  const canForward = nav ? nav.canGoForward() : contents.canGoForward();
+  const sep = { type: 'separator' };
+  const items = [];
+
+  if (isWebUrl(params.linkURL)) {
+    items.push({ label: 'Open link in new tab', click: () => send('open-tab', params.linkURL) });
+    items.push({ label: 'Save link to Watch later', click: () => addWatchLater(params.linkURL, params.linkText || params.titleText) });
+    items.push({ label: 'Copy link address', click: () => clipboard.writeText(params.linkURL) });
+    items.push(sep);
+  }
+  if (params.mediaType === 'image') {
+    items.push({ label: 'Copy image', click: () => contents.copyImageAt(params.x, params.y) });
+    if (isWebUrl(params.srcURL)) items.push({ label: 'Copy image address', click: () => clipboard.writeText(params.srcURL) });
+    // Google Lens: sends the image's address to Google (only when you choose this)
+    if (isWebUrl(params.srcURL)) items.push({ label: 'Search image with Google Lens', click: () => send('open-tab', 'https://lens.google.com/uploadbyurl?url=' + encodeURIComponent(params.srcURL)) });
+    items.push(sep);
+  }
+  if (params.mediaType === 'video' || params.mediaType === 'audio') {
+    if (mode === 'real') items.push({ label: 'Save video\u2026', click: () => send('hotkey', 'save-video') });
+    if (isWebUrl(params.srcURL)) items.push({ label: 'Copy video address', click: () => clipboard.writeText(params.srcURL) });
+    items.push(sep);
+  }
+  if (params.isEditable) {
+    items.push({ role: 'undo' }, { role: 'redo' }, sep, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' });
+  } else if (params.selectionText) {
+    const text = params.selectionText.trim();
+    items.push({ role: 'copy' });
+    items.push({
+      label: 'Search ' + engine().name + ' for \u201c' + (text.length > 30 ? text.slice(0, 30) + '\u2026' : text) + '\u201d',
+      click: () => send('open-tab', engine().q + encodeURIComponent(text)),
+    });
+  } else {
+    items.push({ label: 'Save page to Watch later', enabled: isWebUrl(contents.getURL()), click: () => addWatchLater(contents.getURL(), contents.getTitle()) });
+    items.push(sep);
+    items.push({ label: 'Back', enabled: canBack, click: () => (nav ? nav.goBack() : contents.goBack()) });
+    items.push({ label: 'Forward', enabled: canForward, click: () => (nav ? nav.goForward() : contents.goForward()) });
+    items.push({ label: 'Reload', click: () => contents.reload() });
+    items.push(sep, { role: 'selectAll' });
+  }
+  while (items.length && items[items.length - 1].type === 'separator') items.pop();
+  Menu.buildFromTemplate(items).popup({ window: mainWin });
+}
+
+/* ====================== per-page protections ====================== */
+
+/* ====================== redirect guard ====================== */
+
+// What you just clicked (links) or submitted (forms), per tab, for a few seconds.
+// A page may only take you to another site, or open one in a new tab, if it matches one of these.
+const navIntents = new Map(); // webContents id -> [{ site, at }]
+const INTENT_MS = 4000;
+
+function addIntent(wc, url) {
+  try {
+    const site = siteOf(url);
+    const list = (navIntents.get(wc.id) || []).filter((x) => Date.now() - x.at < INTENT_MS);
+    list.push({ site, at: Date.now() });
+    navIntents.set(wc.id, list.slice(-8));
+  } catch { /* not a URL */ }
+}
+function hasIntent(wc, url) {
+  try {
+    const site = siteOf(url);
+    return (navIntents.get(wc.id) || []).some((x) => x.site === site && Date.now() - x.at < INTENT_MS);
+  } catch { return false; }
+}
+
+/* ---------- "Sign in with Google" and similar: sign-in windows are allowed ---------- */
+// These pages only ever ask you to log in. They open as a small popup window that must stay
+// linked to the site that opened it, or the site never learns that you signed in.
+const SIGNIN_HOSTS = ['accounts.google.com', 'appleid.apple.com', 'login.microsoftonline.com', 'login.live.com', 'account.live.com'];
+const SIGNIN_PATHS = [
+  [/(^|\.)facebook\.com$/, /\/dialog\/oauth/],
+  [/^(www\.)?discord\.com$/, /^\/(api\/)?oauth2\//],
+  [/^(www\.|api\.)?(x|twitter)\.com$/, /^\/(i\/)?oauth/],
+  [/^github\.com$/, /^\/login(\/oauth)?/],
+  [/(^|\.)paypal\.com$/, /^\/(checkoutnow|webapps\/hermes|signin|connect|agreements|pay)/], // PayPal checkout windows
+];
+function isSignIn(u) {
+  try {
+    const { protocol, hostname, pathname } = new URL(u);
+    if (protocol !== 'https:') return false;
+    const host = hostname.toLowerCase();
+    if (SIGNIN_HOSTS.includes(host)) return true;
+    return SIGNIN_PATHS.some(([h, p]) => h.test(host) && p.test(pathname));
+  } catch { return false; }
+}
+const signInWins = new Set();
+function closeSignInWindows() {
+  for (const w of signInWins) { try { if (!w.isDestroyed()) w.destroy(); } catch { /* gone */ } }
+  signInWins.clear();
+}
+
+// Pure decision (easy to test): should a page-made navigation from `from` to `to` be stopped?
+function redirectBlocked({ from, to, intended, enabled }) {
+  if (!enabled || intended) return false;
+  // Going to a sign-in page, and the sign-in page sending you back to the site, are never hijacks
+  if (isSignIn(to) || isSignIn(from)) return false;
+  if (!/^https?:/i.test(String(from)) || !/^https?:/i.test(String(to))) return false; // our own pages, about:blank etc.
+  return !sameSite(from, to);
+}
+
+// The page script reports clicks and form submits synchronously, so they always arrive before the navigation
+ipcMain.on('nav-intent', (e, url) => {
+  // The page waits for this answer, so it must always be sent, whatever happens
+  try { if (e.sender.getType() === 'webview' && typeof url === 'string') addIntent(e.sender, url); } catch { /* ignore */ }
+  e.returnValue = true;
+});
+
+app.on('web-contents-created', (_e, contents) => {
+  if (contents.getType() !== 'webview') return;
+  contents.once('destroyed', () => navIntents.delete(contents.id));
+
+  // Stop sites from discovering your real IP through WebRTC
+  contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+
+  contents.once('dom-ready', () => throttleContents(contents));
+  contents.on('context-menu', (_e, params) => showPageMenu(contents, params));
+  contents.on('before-input-event', hotkeyHandler);
+
+  // Popups: new tabs are allowed on the same site, or to a site you just clicked a link to
+  contents.setWindowOpenHandler(({ url }) => {
+    if (isSignIn(url) && mainWin && !mainWin.isDestroyed()) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 520, height: 680, parent: mainWin, modal: false, show: true,
+          autoHideMenuBar: true, backgroundColor: '#ffffff', icon: iconNow(),
+          title: 'Sign in',
+          webPreferences: { session: session.fromPartition(PARTITION), preload: path.join(__dirname, 'signin-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+        },
+      };
+    }
+    if (mainWin && !mainWin.isDestroyed()) {
+      if (sameSite(contents.getURL(), url) || hasIntent(contents, url)) mainWin.webContents.send('open-tab', url);
+      else mainWin.webContents.send('popup-blocked', url);
+    }
+    return { action: 'deny' };
+  });
+
+  contents.on('did-start-navigation', (ev, legacyUrl, _inPage, isMain) => {
+    const main = ev && typeof ev.isMainFrame === 'boolean' ? ev.isMainFrame : isMain;
+    if (main) matchUserAgent(contents, (ev && ev.url) || legacyUrl);
+  });
+  contents.on('will-redirect', (ev, legacyUrl, _inPage, isMain) => {
+    const main = ev && typeof ev.isMainFrame === 'boolean' ? ev.isMainFrame : isMain;
+    if (main) matchUserAgent(contents, (ev && ev.url) || legacyUrl);
+  });
+
+  contents.on('did-create-window', (win) => {
+    signInWins.add(win);
+    win.once('closed', () => signInWins.delete(win));
+    try { win.setContentProtection(!!settings.captureProtection); } catch { /* ignore */ }
+    try { win.removeMenu(); } catch { /* ignore */ }
+    const wc = win.webContents;
+    wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+    matchUserAgent(wc, wc.getURL());
+    wc.on('did-start-navigation', (ev) => { if (ev && ev.isMainFrame) matchUserAgent(wc, ev.url); });
+    wc.on('will-redirect', (ev) => { if (ev && ev.isMainFrame) matchUserAgent(wc, ev.url); });
+    // The sign-in window can't open more windows or wander off to unrelated sites
+    wc.setWindowOpenHandler(({ url }) => {
+      if (isSignIn(url)) { setImmediate(() => { try { wc.loadURL(url); } catch { /* closed */ } }); }
+      return { action: 'deny' };
+    });
+    wc.on('will-navigate', (ev) => { if (ev.url && !/^https:/i.test(ev.url) && !/^about:blank/.test(ev.url)) ev.preventDefault(); });
+  });
+
+  contents.on('will-navigate', (e, legacyUrl) => {
+    const url = (e && e.url) || legacyUrl;
+    if (e && e.isMainFrame === false) return;
+    // Pages can't send you to local files (except our own start pages)
+    if (url.startsWith('file:') && !/\/start(-decoy)?\.html(#.*)?$/.test(url)) { e.preventDefault(); return; }
+    // Redirect guard: stop scripts and ads hijacking the tab to another site
+    if (redirectBlocked({ from: contents.getURL(), to: url, intended: hasIntent(contents, url), enabled: settings.redirectGuard })) {
+      e.preventDefault();
+      if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('redirect-blocked', url);
+    }
+  });
+});
+
+/* ====================== IPC ====================== */
+
+// Every call is checked against the window it came from: pages inside tabs can never reach these
+const fromUI = (e) => !!mainWin && !mainWin.isDestroyed() && e.sender === mainWin.webContents;
+const fromLock = (e) => !!lockWin && !lockWin.isDestroyed() && e.sender === lockWin.webContents;
+const loginsAllowed = (e) => fromUI(e) && mode === 'real' && !!vaultKey;
+
+ipcMain.handle('auth:state', (e) => {
+  if (!fromLock(e)) return { hasPassword: true };
+  const auth = readAuth();
+  return { hasPassword: !!auth, recovery: !!(auth && auth.recovery), remaining: attemptsLeft(), panicKey: validKey(settings.panicKey) ? settings.panicKey : LOCK_KEY };
+});
+
+ipcMain.handle('auth:setup', (e, password) => {
+  if (!fromLock(e)) return { ok: false, error: 'Not available.' };
+  if (readAuth()) return { ok: false, error: 'Password already set.' };
+  if (typeof password !== 'string' || password.length < 6) return { ok: false, error: 'Use at least 6 characters.' };
+  const key = crypto.randomBytes(32);
+  writeAuth(passwordRecord(password, key));
+  writeFailures(0);
+  mode = 'real';
+  vaultKey = key;
+  loadVault();
+  openAfterAuth();
+  return { ok: true };
+});
+
+ipcMain.handle('auth:verify', async (e, password) => {
+  if (!fromLock(e) || opening) return { ok: false, error: '' };
+  const pw = String(password);
+  await attemptDelay();
+  const auth = readAuth();
+  if (!auth) return { ok: false, error: 'No password set.' };
+
+  if (matches(auth, pw)) {
+    let key;
+    if (auth.wrap) {
+      key = unwrapKey(auth.wrap, deriveVaultKey(pw, auth));
+      if (!key) return { ok: false, error: 'Sultan\'s key file is damaged, so your favorites and logins can\'t be opened.' };
+    } else {
+      // Older Sultan: the vault was locked straight with the password. Keep that key and store it locked.
+      if (!auth.vaultSalt) auth.vaultSalt = crypto.randomBytes(16).toString('hex');
+      key = deriveVaultKey(pw, auth);
+      writeAuth({ ...auth, ...passwordRecord(pw, key) });
+    }
+    noteIntrusion();
+    writeFailures(0);
+    mode = 'real';
+    vaultKey = key;
+    loadVault();
+    openAfterAuth();
+    return { ok: true };
+  }
+
+  if (auth.duress && matches(auth.duress, pw)) {
+    writeFailures(0); // looks exactly like a normal unlock
+    mode = 'decoy';
+    vaultKey = null;
+    favorites = DECOY_FAVORITES.map((f) => ({ ...f }));
+    watchLater = [];
+    videoPrefs = {};
+    privateVideos = [];
+    logins = [];
+    openAfterAuth();
+    return { ok: true };
+  }
+
+  return registerFailure('Wrong password.');
+});
+
+// Forgotten password: your recovery key lets you choose a new one
+ipcMain.handle('auth:recover', async (e, { key, password } = {}) => {
+  if (!fromLock(e) || opening) return { ok: false, error: '' };
+  const auth = readAuth();
+  if (!auth || !auth.recovery) return { ok: false, error: 'No recovery key has been created.' };
+  if (typeof password !== 'string' || password.length < 6) return { ok: false, error: 'Use at least 6 characters for the new password.' };
+  if (normalizeRecoveryKey(key).length !== 32) return { ok: false, error: 'A recovery key is 32 letters and numbers. Check you typed all of it.' };
+  await attemptDelay();
+  const vk = unwrapKey(auth.recovery.wrap, recoveryKek(key, auth.recovery.salt));
+  if (!vk) return registerFailure('That recovery key is wrong.');
+  if (auth.duress && matches(auth.duress, password)) return { ok: false, error: 'That is your decoy password. Choose a different one.' };
+  writeAuth({ ...auth, ...passwordRecord(password, vk) });
+  noteIntrusion();
+  writeFailures(0);
+  mode = 'real';
+  vaultKey = vk;
+  loadVault();
+  openAfterAuth();
+  return { ok: true };
+});
+
+/* ---- recovery key (Settings, only while unlocked) ---- */
+ipcMain.handle('recovery:create', (e) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false, error: 'Not available.' };
+  const auth = readAuth();
+  if (!auth) return { ok: false, error: 'No password set.' };
+  const { key, record } = newRecovery(vaultKey);
+  auth.recovery = record; // a new key replaces the old one, which stops working
+  writeAuth(auth);
+  return { ok: true, key: key.match(/.{4}/g).join('-') };
+});
+ipcMain.handle('recovery:remove', (e) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false };
+  const auth = readAuth();
+  if (auth) { delete auth.recovery; writeAuth(auth); }
+  return { ok: true };
+});
+
+ipcMain.handle('init', (e) => {
+  if (!fromUI(e)) return null;
+  const auth = readAuth();
+  const restoreTabs = mode === 'real' && settings.restoreTabs ? lastTabs : [];
+  const intrusion = mode === 'real' ? intrusionNote : null;
+  intrusionNote = null; // shown once
+  return { mode, settings, favorites, restoreTabs, intrusion, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+});
+
+ipcMain.handle('settings:set', (e, patch) => {
+  if (!fromUI(e)) return settings;
+  if (mode !== 'real' || !patch || typeof patch !== 'object') return settings;
+  settings = { ...settings, ...sanitizeSettings(patch) };
+  saveSettings();
+  applySettings();
+  return settings;
+});
+
+ipcMain.handle('duress:set', (e, password) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false, error: 'Not available.' };
+  const auth = readAuth();
+  if (!auth) return { ok: false, error: 'No password set.' };
+  if (password === '') { delete auth.duress; writeAuth(auth); return { ok: true, cleared: true }; }
+  if (typeof password !== 'string' || password.length < 6) return { ok: false, error: 'Use at least 6 characters.' };
+  if (matches(auth, password)) return { ok: false, error: 'Must be different from your main password.' };
+  auth.duress = makeRecord(password);
+  writeAuth(auth);
+  return { ok: true };
+});
+
+ipcMain.handle('vault:add', (e, fav) => {
+  if (!fromUI(e) || !fav) return favorites;
+  try {
+    const url = new URL(String(fav.url));
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return favorites;
+    favorites = favorites.filter((f) => f.url !== url.toString());
+    favorites.unshift({ title: String(fav.title || url.hostname).slice(0, 80), url: url.toString() });
+    favorites = favorites.slice(0, 200);
+    saveVault();
+  } catch { /* ignore bad input */ }
+  return favorites;
+});
+
+ipcMain.handle('vault:remove', (e, url) => {
+  if (!fromUI(e)) return favorites;
+  favorites = favorites.filter((f) => f.url !== url);
+  saveVault();
+  return favorites;
+});
+
+/* ---- import bookmarks from another browser ---- */
+// Reads Chrome / Edge / Brave / Opera GX bookmark files (JSON) and exported bookmark pages (HTML)
+function bookmarkSources() {
+  const roam = process.env.APPDATA || app.getPath('appData');
+  const local = process.env.LOCALAPPDATA || path.join(path.dirname(roam), 'Local');
+  return [
+    ['Opera GX', path.join(roam, 'Opera Software', 'Opera GX Stable', 'Bookmarks')],
+    ['Opera', path.join(roam, 'Opera Software', 'Opera Stable', 'Bookmarks')],
+    ['Chrome', path.join(local, 'Google', 'Chrome', 'User Data', 'Default', 'Bookmarks')],
+    ['Edge', path.join(local, 'Microsoft', 'Edge', 'User Data', 'Default', 'Bookmarks')],
+    ['Brave', path.join(local, 'BraveSoftware', 'Brave-Browser', 'User Data', 'Default', 'Bookmarks')],
+  ].filter(([, f]) => { try { return fs.statSync(f).isFile(); } catch { return false; } });
+}
+function parseBookmarks(text) {
+  const out = [];
+  try {
+    const data = JSON.parse(text);
+    const walk = (n) => {
+      if (!n || typeof n !== 'object') return;
+      if (n.type === 'url' && n.url) out.push({ title: n.name || n.url, url: n.url });
+      for (const c of n.children || []) walk(c);
+    };
+    for (const r of Object.values(data.roots || {})) walk(r);
+    return out;
+  } catch { /* not JSON: try an exported bookmarks page */ }
+  for (const m of String(text).matchAll(/<A\s[^>]*HREF="([^"]+)"[^>]*>([^<]*)<\/A>/gi)) {
+    const dec = (t) => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    out.push({ title: dec(m[2]) || dec(m[1]), url: dec(m[1]) });
+  }
+  return out;
+}
+ipcMain.handle('bookmarks:sources', (e) => (fromUI(e) && mode === 'real' ? bookmarkSources().map(([name]) => name) : []));
+ipcMain.handle('bookmarks:import', async (e, from) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { error: 'Not available.' };
+  let file;
+  if (from === 'file') {
+    if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
+    else {
+      const r = await dialog.showOpenDialog(mainWin, { title: 'Import bookmarks', properties: ['openFile'], filters: [{ name: 'Bookmarks', extensions: ['html', 'htm', 'json', '*'] }] });
+      if (r.canceled || !r.filePaths.length) return { cancelled: true };
+      file = r.filePaths[0];
+    }
+  } else {
+    const src = bookmarkSources().find(([name]) => name === from);
+    if (!src) return { error: 'No bookmarks found for ' + from + '.' };
+    file = src[1];
+  }
+  let text;
+  try { text = await fs.promises.readFile(file, 'utf8'); } catch { return { error: 'That file couldn’t be read.' }; }
+  let added = 0;
+  for (const b of parseBookmarks(text)) {
+    if (!isWebUrl(b.url) || favorites.some((f) => f.url === b.url)) continue;
+    favorites.push({ title: String(b.title).replace(/\s+/g, ' ').trim().slice(0, 200) || b.url, url: b.url });
+    added++;
+  }
+  if (added) saveVault();
+  return { ok: true, added, favorites };
+});
+
+ipcMain.handle('vault:rename', (e, url, title) => {
+  if (!fromUI(e)) return favorites;
+  const clean = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const fav = favorites.find((f) => f.url === url);
+  if (fav && clean) { fav.title = clean; saveVault(); }
+  return favorites;
+});
+// New order from dragging in the Favorites panel (the first 10 are the start page speed dials)
+ipcMain.handle('vault:order', (e, urls) => {
+  if (!fromUI(e) || !Array.isArray(urls)) return favorites;
+  const rank = new Map(urls.map((u, i) => [u, i]));
+  favorites = [...favorites].sort((a, b) => (rank.has(a.url) ? rank.get(a.url) : 1e6) - (rank.has(b.url) ? rank.get(b.url) : 1e6));
+  saveVault();
+  return favorites;
+});
+
+// Snapshot of a tab, used for the blurred "window lost focus" cover
+ipcMain.handle('capture', async (e, id) => {
+  if (!fromUI(e)) return null;
+  try {
+    const wc = webContents.fromId(id);
+    if (!wc || wc.getType() !== 'webview') return null;
+    const img = await wc.capturePage();
+    return img.resize({ width: 480 }).toDataURL();
+  } catch {
+    return null;
+  }
+});
+
+/* ---- saved logins (encrypted vault; only the browser window can ask for them) ---- */
+
+// Sultan Control: live CPU / memory for the whole app and for each tab
+ipcMain.handle('control:stats', (e) => {
+  if (!fromUI(e)) return null;
+  const metrics = app.getAppMetrics();
+  const byPid = new Map(metrics.map((m) => [m.pid, m]));
+  let cpu = 0;
+  let memKB = 0;
+  for (const m of metrics) { cpu += m.cpu.percentCPUUsage || 0; memKB += (m.memory && m.memory.workingSetSize) || 0; }
+  const tabs = [];
+  for (const wc of webContents.getAllWebContents()) {
+    if (wc.isDestroyed() || wc.getType() !== 'webview') continue;
+    const m = byPid.get(wc.getOSProcessId());
+    tabs.push({ id: wc.id, memMB: m ? Math.round(m.memory.workingSetSize / 1024) : 0, cpu: m ? Math.round(m.cpu.percentCPUUsage * 10) / 10 : 0 });
+  }
+  return { cpu: Math.round(cpu * 10) / 10, memMB: Math.round(memKB / 1024), totalMemMB: Math.round(os.totalmem() / 1048576), cores: os.cpus().length, tabs };
+});
+// Right-click menu for a tab; resolves with the chosen action (or null)
+ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
+  if (!fromUI(e) || !info) { resolve(null); return; }
+  const pick = (action) => () => resolve(action);
+  Menu.buildFromTemplate([
+    { label: 'Reload', click: pick('reload') },
+    { label: 'Duplicate tab', click: pick('duplicate') },
+    { label: 'Put tab to sleep', enabled: !!info.canSleep, click: pick('sleep') },
+    { label: 'Save to Watch later', enabled: !!info.isWeb, click: pick('later') },
+    { label: 'Add to favorites', enabled: !!info.isWeb, click: pick('favorite') },
+    { type: 'separator' },
+    { label: 'Close tab', click: pick('close') },
+    { label: 'Close other tabs', enabled: info.count > 1, click: pick('close-others') },
+    { label: 'Close tabs to the right', enabled: !!info.hasRight, click: pick('close-right') },
+  ]).popup({ window: mainWin, callback: () => resolve(null) });
+}));
+
+// Tab icons are fetched here, through the private session (never from the window itself)
+const faviconCache = new Map();
+ipcMain.handle('favicon', async (e, url) => {
+  if (!fromUI(e) || !isWebUrl(url)) return null;
+  if (faviconCache.has(url)) return faviconCache.get(url);
+  try {
+    const res = await session.fromPartition(PARTITION).fetch(url, { credentials: 'omit' });
+    if (!res.ok) return null;
+    let type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!/^image\//.test(type)) { if (/\.ico(\?|$)/i.test(url)) type = 'image/x-icon'; else return null; }
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (!buf.length || buf.length > 200 * 1024) return null;
+    const data = 'data:' + type + ';base64,' + buf.toString('base64');
+    if (faviconCache.size > 300) faviconCache.clear();
+    faviconCache.set(url, data);
+    return data;
+  } catch { return null; }
+});
+
+
+function originOf(value) {
+  try {
+    const url = new URL(String(value));
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin : null;
+  } catch { return null; }
+}
+
+const loginSummary = () => logins
+  .map(({ origin, username, updated }) => ({ origin, username, updated }))
+  .sort((a, b) => a.origin.localeCompare(b.origin) || a.username.localeCompare(b.username));
+
+ipcMain.handle('logins:for', (e, origin) => {
+  if (!loginsAllowed(e)) return [];
+  return logins
+    .filter((l) => l.origin === origin)
+    .sort((a, b) => b.updated - a.updated)
+    .map(({ username, password }) => ({ username, password }));
+});
+
+ipcMain.handle('logins:list', (e) => (loginsAllowed(e) ? loginSummary() : []));
+
+ipcMain.handle('logins:save', (e, login) => {
+  if (!loginsAllowed(e) || !login) return [];
+  const origin = originOf(login.origin || login.url);
+  const username = String(login.username || '').slice(0, 200);
+  const password = String(login.password || '').slice(0, 500);
+  if (!origin || !username || !password) return loginSummary();
+  logins = logins.filter((l) => !(l.origin === origin && l.username === username));
+  logins.push({ origin, username, password, updated: Date.now() });
+  saveVault();
+  return loginSummary();
+});
+
+// Import logins exported from Chrome, Edge, Opera GX, Brave or Firefox as a CSV file
+function parseCsv(text) {
+  const rows = []; let row = []; let cell = ''; let q = false;
+  text = String(text).replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim()));
+}
+let lastImportedCsv = null;
+ipcMain.handle('logins:import', async (e) => {
+  if (!loginsAllowed(e)) return { error: 'Not available.' };
+  let file;
+  if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
+  else {
+    const r = await dialog.showOpenDialog(mainWin, { title: 'Import logins (CSV)', properties: ['openFile'], filters: [{ name: 'Exported passwords', extensions: ['csv'] }] });
+    if (r.canceled || !r.filePaths.length) return { cancelled: true };
+    file = r.filePaths[0];
+  }
+  let rows;
+  try { rows = parseCsv(await fs.promises.readFile(file, 'utf8')); } catch { return { error: 'That file couldn’t be read.' }; }
+  const head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+  const col = (...names) => head.findIndex((h) => names.includes(h));
+  const iUrl = col('url', 'login_uri', 'website', 'origin');
+  const iUser = col('username', 'login_username', 'user', 'email');
+  const iPass = col('password', 'login_password');
+  if (iUrl < 0 || iUser < 0 || iPass < 0) return { error: 'That doesn’t look like a passwords file (it needs url, username and password columns).' };
+  let added = 0;
+  for (const r of rows) {
+    const origin = originOf(r[iUrl]);
+    const username = String(r[iUser] || '').slice(0, 200);
+    const password = String(r[iPass] || '').slice(0, 500);
+    if (!origin || !username || !password) continue;
+    if (logins.some((l) => l.origin === origin && l.username === username)) continue;
+    logins.push({ origin, username, password, updated: Date.now() });
+    added++;
+  }
+  if (added) saveVault();
+  lastImportedCsv = file;
+  return { ok: true, added, list: loginSummary() };
+});
+// The exported file holds your passwords in plain text: offer to delete it
+ipcMain.handle('logins:delete-csv', (e) => {
+  if (!loginsAllowed(e) || !lastImportedCsv) return false;
+  try { fs.unlinkSync(lastImportedCsv); lastImportedCsv = null; return true; } catch { return false; }
+});
+
+ipcMain.handle('logins:reveal', (e, { origin, username }) => {
+  if (!loginsAllowed(e)) return '';
+  const found = logins.find((l) => l.origin === origin && l.username === username);
+  return found ? found.password : '';
+});
+
+ipcMain.handle('logins:remove', (e, { origin, username }) => {
+  if (!loginsAllowed(e)) return [];
+  logins = logins.filter((l) => !(l.origin === origin && l.username === username));
+  saveVault();
+  return loginSummary();
+});
+
+ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false, error: 'Not available.' };
+  const auth = readAuth();
+  if (!auth || !matches(auth, String(oldPw || ''))) return { ok: false, error: 'Your current password is wrong.' };
+  if (typeof newPw !== 'string' || newPw.length < 6) return { ok: false, error: 'Use at least 6 characters.' };
+  if (auth.duress && matches(auth.duress, newPw)) return { ok: false, error: 'That is your decoy password. Choose a different one.' };
+  // Favorites and logins keep their key; only the copy locked with your password changes (one crash-safe write)
+  try { writeAuth({ ...auth, ...passwordRecord(newPw, vaultKey) }); } catch { return { ok: false, error: 'The password could not be changed. Your old password still works.' }; }
+  return { ok: true };
+});
+
+/* ---- open tabs (for "Reopen my tabs") ---- */
+ipcMain.on('tabs:report', (e, list) => {
+  if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
+  openTabs = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 40)
+    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active }));
+});
+
+/* ---- panic and boss keys (work from any app; you can choose them) ---- */
+// Accepts things like "CommandOrControl+Shift+X" or "Alt+F9": at least Ctrl or Alt, then one key
+const KEY_RE = /^((CommandOrControl|Control|Alt|Shift)\+){1,3}([A-Z0-9]|F([1-9]|1[0-9]|2[0-4])|Space|Delete|Insert|Home|End|PageUp|PageDown|Escape|Backspace|`|-|=|\[|\]|;|'|,|\.|\/)$/;
+function validKey(k) { return typeof k === 'string' && KEY_RE.test(k) && /(CommandOrControl|Control|Alt)\+/.test(k); }
+function registerGlobalKeys() {
+  globalShortcut.unregisterAll();
+  const panic = validKey(settings.panicKey) ? settings.panicKey : LOCK_KEY;
+  const boss = validKey(settings.bossKey) ? settings.bossKey : BOSS_KEY;
+  let okPanic = false; let okBoss = false;
+  try { okPanic = globalShortcut.register(panic, () => lockNow({ panic: true })); } catch { /* bad key */ } // panic: wipe and lock (and forget open tabs)
+  try { okBoss = globalShortcut.register(boss, () => toggleBoss()); } catch { /* bad key */ }             // boss key: decoy page + mute
+  return { okPanic, okBoss };
+}
+// While you press a new key in Settings, the current ones are switched off so they don't fire
+ipcMain.handle('keys:pause', (e, paused) => { if (fromUI(e)) { if (paused) globalShortcut.unregisterAll(); else registerGlobalKeys(); } });
+ipcMain.handle('keys:set', (e, which, key) => {
+  if (!fromUI(e) || mode !== 'real' || !['panicKey', 'bossKey'].includes(which)) return { ok: false, error: 'Not available.' };
+  const next = key === 'default' ? (which === 'panicKey' ? LOCK_KEY : BOSS_KEY) : String(key || '');
+  if (!validKey(next)) return { ok: false, error: 'Use Ctrl or Alt with one other key.' };
+  const other = which === 'panicKey' ? settings.bossKey : settings.panicKey;
+  if (next === other) return { ok: false, error: 'That’s already your ' + (which === 'panicKey' ? 'boss key' : 'panic key') + '.' };
+  const before = settings[which];
+  settings[which] = next;
+  const r = registerGlobalKeys();
+  if (!(which === 'panicKey' ? r.okPanic : r.okBoss)) {
+    settings[which] = before;
+    registerGlobalKeys();
+    return { ok: false, error: 'Another app is already using that key. Pick a different one.' };
+  }
+  saveSettings();
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('settings', settings);
+  return { ok: true, key: next };
+});
+
+/* ---- about + engine age ---- */
+// Chromium ships a new major version every 4 weeks (138 was 24 June 2025), so the version tells us
+// roughly how old Sultan's engine is, without going online.
+function engineAgeDays(chromeVersion, now = Date.now()) {
+  const major = parseInt(String(chromeVersion || ''), 10);
+  if (!Number.isFinite(major) || major < 100) return 0;
+  const released = Date.UTC(2025, 5, 24) + (major - 138) * 28 * 86400000;
+  return Math.max(0, Math.floor((now - released) / 86400000));
+}
+const ENGINE_OLD_DAYS = 150; // Electron supports only its 3 newest versions (about 24 weeks)
+ipcMain.handle('app:about', (e) => (fromUI(e) ? {
+  version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome,
+  ageDays: engineAgeDays(process.versions.chrome), old: engineAgeDays(process.versions.chrome) > ENGINE_OLD_DAYS,
+} : null));
+// Once every 2 weeks at most, after unlocking, if the engine is getting old
+/* ====================== automatic updates ====================== */
+// Only the installed Sultan updates itself (not `npm start`). New versions come from the GitHub
+// releases of OnTheOppBlockz/sultan-browser: downloaded quietly, installed when Sultan restarts or quits.
+let updater = null;
+let updateReady = null; // version waiting to be installed
+function setupUpdater() {
+  if (process.env.SULTAN_FAKE_UPDATE) { updateReady = process.env.SULTAN_FAKE_UPDATE; return; } // tests only
+  if (!app.isPackaged || updater) return;
+  try { updater = require('electron-updater').autoUpdater; } catch { return; }
+  updater.autoDownload = true;
+  updater.autoInstallOnAppQuit = true;
+  updater.allowDowngrade = false;
+  updater.logger = null;
+  updater.on('update-downloaded', (info) => { updateReady = info && info.version; tellUpdateReady(); });
+  updater.on('error', () => { /* offline or GitHub unreachable: try again later */ });
+  const check = () => { if (settings.autoUpdate) updater.checkForUpdates().catch(() => {}); };
+  setTimeout(check, 15000);
+  setInterval(check, 4 * 3600 * 1000);
+}
+// The notice only shows in the real browser: the decoy never mentions Sultan
+function tellUpdateReady() {
+  if (updateReady && mode === 'real' && vaultKey && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('update-ready', updateReady);
+}
+ipcMain.handle('update:state', (e) => (fromUI(e) && mode === 'real' && vaultKey ? updateReady : null));
+ipcMain.handle('update:install', (e) => {
+  if (!fromUI(e) || !updater || !updateReady) return false;
+  setImmediate(() => { try { updater.quitAndInstall(true, true); } catch { /* ignore */ } });
+  return true;
+});
+
+function remindIfEngineOld() {
+  const age = engineAgeDays(process.versions.chrome);
+  if (age <= ENGINE_OLD_DAYS || mode !== 'real') return;
+  if (Date.now() - (Number(settings.engineReminded) || 0) < 14 * 86400000) return;
+  settings.engineReminded = Date.now();
+  saveSettings();
+  const months = Math.round(age / 30);
+  setTimeout(() => notify('Sultan\u2019s engine is about ' + months + ' months old. Update it for the latest security fixes: see Settings > About.'), 4000);
+}
+
+/* ---- erase everything now (Settings) ---- */
+ipcMain.handle('wipe:now', (e, password) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false, error: 'Not available.' };
+  const auth = readAuth();
+  if (!auth || !matches(auth, String(password || ''))) return { ok: false, error: 'That isn\u2019t your Sultan password.' };
+  wipeEverything();
+  setImmediate(async () => {
+    await lockNow({ panic: true });
+    try { fs.unlinkSync(userFile('settings.json')); } catch { /* not there */ } // closing re-saved the window size
+  });
+  return { ok: true };
+});
+
+/* ---- encrypted backup ---- */
+// One file holding favorites, logins, Watch later and remembered video settings, encrypted
+// with your Sultan password (AES-256-GCM, key from scrypt). Nothing else (no history, no settings).
+const BACKUP_MAGIC = Buffer.from('SULTANBK1');
+const BACKUP_KDF = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+function sealBackup(password, payload) {
+  const salt = crypto.randomBytes(16);
+  const iv = crypto.randomBytes(12);
+  const key = crypto.scryptSync(password, salt, 32, BACKUP_KDF);
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+  c.setAAD(BACKUP_MAGIC);
+  const body = Buffer.concat([c.update(JSON.stringify(payload), 'utf8'), c.final()]);
+  return Buffer.concat([BACKUP_MAGIC, salt, iv, c.getAuthTag(), body]);
+}
+function openBackup(password, file) {
+  const m = BACKUP_MAGIC.length;
+  if (file.length < m + 44 || !file.subarray(0, m).equals(BACKUP_MAGIC)) throw new Error('format');
+  const salt = file.subarray(m, m + 16);
+  const iv = file.subarray(m + 16, m + 28);
+  const tag = file.subarray(m + 28, m + 44);
+  const key = crypto.scryptSync(password, salt, 32, BACKUP_KDF);
+  const d = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  d.setAAD(BACKUP_MAGIC);
+  d.setAuthTag(tag);
+  const text = Buffer.concat([d.update(file.subarray(m + 44)), d.final()]).toString('utf8'); // throws on a wrong password
+  return JSON.parse(text);
+}
+// Merges a backup into what you have: nothing you already saved is overwritten
+function mergeBackup(data) {
+  const n = { favorites: 0, logins: 0, watchLater: 0 };
+  const okUrl = (u) => typeof u === 'string' && isWebUrl(u);
+  for (const f of Array.isArray(data.favorites) ? data.favorites : []) {
+    if (!f || !okUrl(f.url) || favorites.some((x) => x.url === f.url)) continue;
+    favorites.push({ title: String(f.title || f.url).slice(0, 200), url: f.url }); n.favorites++;
+  }
+  for (const l of Array.isArray(data.logins) ? data.logins : []) {
+    if (!l || typeof l.origin !== 'string' || !/^https?:\/\//.test(l.origin) || typeof l.password !== 'string') continue;
+    const username = String(l.username || '');
+    if (logins.some((x) => x.origin === l.origin && x.username === username)) continue;
+    logins.push({ origin: l.origin, username, password: l.password, updated: Number(l.updated) || Date.now() }); n.logins++;
+  }
+  for (const w of Array.isArray(data.watchLater) ? data.watchLater : []) {
+    if (!w || !okUrl(w.url) || watchLater.some((x) => x.url === w.url)) continue;
+    watchLater.push({ title: String(w.title || w.url).slice(0, 140), url: w.url, added: Number(w.added) || Date.now() }); n.watchLater++;
+  }
+  watchLater = watchLater.slice(0, 500);
+  if (data.videoPrefs && typeof data.videoPrefs === 'object') {
+    for (const [k, v] of Object.entries(data.videoPrefs)) if (!videoPrefs[k] && v && typeof v === 'object') videoPrefs[k] = v;
+  }
+  return n;
+}
+// Tests can set SULTAN_DIALOG_PATH to skip the file picker (the picker can't be driven automatically)
+async function pickFile(save) {
+  if (process.env.SULTAN_DIALOG_PATH) return process.env.SULTAN_DIALOG_PATH;
+  const day = new Date().toISOString().slice(0, 10);
+  const filters = [{ name: 'Sultan backup', extensions: ['sultanbackup'] }];
+  const r = save
+    ? await dialog.showSaveDialog(mainWin, { title: 'Save Sultan backup', defaultPath: path.join(app.getPath('documents'), 'Sultan backup ' + day + '.sultanbackup'), filters })
+    : await dialog.showOpenDialog(mainWin, { title: 'Restore Sultan backup', properties: ['openFile'], filters });
+  if (r.canceled) return null;
+  return save ? r.filePath : r.filePaths[0];
+}
+ipcMain.handle('backup:export', async (e, password) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false, error: 'Not available.' };
+  const auth = readAuth();
+  if (!auth || !matches(auth, String(password || ''))) return { ok: false, error: 'That isn\u2019t your Sultan password.' };
+  const file = await pickFile(true);
+  if (!file) return { ok: false, cancelled: true };
+  try {
+    writeFileSafe(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites, logins, watchLater, videoPrefs }));
+  } catch { return { ok: false, error: 'The backup couldn\u2019t be saved there. Try another folder.' }; }
+  return { ok: true, counts: { favorites: favorites.length, logins: logins.length, watchLater: watchLater.length } };
+});
+ipcMain.handle('backup:import', async (e, password) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false, error: 'Not available.' };
+  const file = await pickFile(false);
+  if (!file) return { ok: false, cancelled: true };
+  let raw;
+  try { raw = fs.readFileSync(file); } catch { return { ok: false, error: 'That file couldn\u2019t be opened.' }; }
+  if (raw.length > 50 * 1024 * 1024) return { ok: false, error: 'That isn\u2019t a Sultan backup.' };
+  let data;
+  try { data = openBackup(String(password || ''), raw); } catch (err) {
+    return { ok: false, error: err.message === 'format' ? 'That isn\u2019t a Sultan backup.' : 'Wrong password for this backup.' };
+  }
+  const added = mergeBackup(data || {});
+  saveVault();
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('later-changed', watchLater);
+  return { ok: true, added, favorites };
+});
+
+/* ---- remembered video speed / volume per site ---- */
+// Keyed by site (example.com), kept in the encrypted vault; the decoy keeps them in memory only
+const siteKey = (host) => String(host || '').toLowerCase().replace(/^www\./, '').slice(0, 120);
+let videoPrefsTimer = null;
+ipcMain.handle('video:pref-get', (e, host) => (fromUI(e) ? videoPrefs[siteKey(host)] || null : null));
+ipcMain.handle('video:pref-set', (e, host, pref) => {
+  if (!fromUI(e) || !pref || typeof pref !== 'object') return;
+  const k = siteKey(host);
+  if (!k) return;
+  const cur = { ...(videoPrefs[k] || {}) };
+  const rate = Number(pref.rate);
+  const volume = Number(pref.volume);
+  if (Number.isFinite(rate) && rate >= 0.25 && rate <= 4) cur.rate = Math.round(rate * 100) / 100;
+  if (Number.isFinite(volume) && volume >= 0 && volume <= 1) cur.volume = Math.round(volume * 100) / 100;
+  const zoom = Number(pref.zoom);
+  if (Number.isFinite(zoom) && zoom >= 0.5 && zoom <= 3) cur.zoom = Math.round(zoom * 100) / 100;
+  videoPrefs[k] = cur;
+  const keys = Object.keys(videoPrefs);
+  if (keys.length > 300) delete videoPrefs[keys[0]];
+  clearTimeout(videoPrefsTimer);                 // slider drags send many changes: write once they settle
+  videoPrefsTimer = setTimeout(saveVault, 1500);
+});
+ipcMain.handle('video:pref-clear', (e) => { if (fromUI(e)) { videoPrefs = {}; saveVault(); } });
+
+/* ---- fresh start: clear cookies, cache and logins-in-progress without locking ---- */
+ipcMain.handle('session:fresh', async (e) => {
+  if (!fromUI(e)) return false;
+  for (const wc of webContents.getAllWebContents()) navIntents.delete(wc.id);
+  faviconCache.clear();
+  await wipeSession();
+  return true;
+});
+
+/* ---- ad blocker: pause on one site ---- */
+ipcMain.handle('shield-menu', (e, host) => new Promise((resolve) => {
+  if (!fromUI(e)) { resolve(null); return; }
+  const k = siteKey(host);
+  const paused = !!(k && videoPrefs[k] && videoPrefs[k].noBlock);
+  const pick = (action) => () => resolve(action);
+  Menu.buildFromTemplate([
+    { label: 'Block ads and trackers', type: 'checkbox', checked: !!settings.adblock, click: pick('toggle-all') },
+    { label: k ? 'Pause blocking on ' + k : 'Pause blocking on this site', type: 'checkbox', checked: paused, enabled: !!k && !!settings.adblock, click: pick('toggle-site') },
+  ]).popup({ window: mainWin, callback: () => resolve(null) });
+}));
+ipcMain.handle('adblock:site', (e, host, pause) => {
+  if (!fromUI(e)) return false;
+  const k = siteKey(host);
+  if (!k) return false;
+  const cur = { ...(videoPrefs[k] || {}) };
+  if (pause) cur.noBlock = true; else delete cur.noBlock;
+  if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
+  saveVault();
+  return !!pause;
+});
+ipcMain.handle('adblock:site-get', (e, host) => {
+  if (!fromUI(e)) return false;
+  const p = videoPrefs[siteKey(host)];
+  return !!(p && p.noBlock);
+});
+
+/* ---- watch later ---- */
+ipcMain.handle('later:list', (e) => (fromUI(e) ? watchLater : []));
+ipcMain.handle('later:add', (e, item) => { if (fromUI(e) && item) addWatchLater(String(item.url || ''), item.title); return watchLater; });
+ipcMain.handle('later:order', (e, urls) => {
+  if (!fromUI(e) || !Array.isArray(urls)) return watchLater;
+  const rank = new Map(urls.map((u, i) => [u, i]));
+  watchLater = [...watchLater].sort((a, b) => (rank.has(a.url) ? rank.get(a.url) : 1e6) - (rank.has(b.url) ? rank.get(b.url) : 1e6));
+  saveVault();
+  return watchLater;
+});
+ipcMain.handle('later:remove', (e, url) => {
+  if (!fromUI(e)) return watchLater;
+  watchLater = url === '*' ? [] : watchLater.filter((w) => w.url !== url);
+  saveVault();
+  return watchLater;
+});
+
+/* ---- downloads panel ---- */
+ipcMain.handle('download:action', (e, { id, action } = {}) => {
+  if (!fromUI(e)) return false;
+  const item = downloads.get(Number(id));
+  if (!item) return false;
+  try {
+    if (action === 'cancel') item.cancel();
+    else if (action === 'pause') item.pause();
+    else if (action === 'resume' && item.canResume()) item.resume();
+    else if (action === 'show' && item.getState() === 'completed' && item.getSavePath()) shell.showItemInFolder(item.getSavePath());
+    else if (action === 'open' && item.getState() === 'completed' && item.getSavePath()) shell.openPath(item.getSavePath());
+    else if (action === 'forget') downloads.delete(Number(id));
+    else return false;
+    return true;
+  } catch { return false; }
+});
+
+// "Save video": same as a browser's Save video as... for plain video files
+ipcMain.handle('video:download', (e, id, url) => {
+  if (!fromUI(e) || !originOf(url)) return false;
+  const wc = webContents.fromId(id);
+  if (!wc || wc.getType() !== 'webview') return false;
+  videoNames.set(url, wc.getTitle()); // name the file after the page, not the video's address
+  wc.downloadURL(url);
+  return true;
+});
+
+ipcMain.on('lock', (e) => { if (fromUI(e)) lockNow(); });
+
+/* ====================== auto-lock ====================== */
+
+// Pure decision, easy to test: lock after N idle minutes, but never during fullscreen or while sound plays
+function idleShouldLock({ idleSeconds, idleMinutes, fullscreen, audible }) {
+  if (!idleMinutes) return false;
+  if (idleSeconds < idleMinutes * 60) return false;
+  return !(fullscreen || audible);
+}
+
+const IDLE_WARN_SECONDS = 15;
+let idleWarned = false;
+function idleCheck() {
+  try {
+    if (!mainWin || mainWin.isDestroyed()) return;
+    const audible = webContents.getAllWebContents().some((wc) => !wc.isDestroyed() && wc.getType() === 'webview' && wc.isCurrentlyAudible());
+    const state = { idleSeconds: powerMonitor.getSystemIdleTime(), idleMinutes: settings.idleMinutes, fullscreen: mainWin.isFullScreen(), audible };
+    if (idleShouldLock(state)) { idleWarned = false; lockNow(); return; }
+    // A heads-up shortly before the auto-lock, so it never catches you mid-read
+    const warnAt = { ...state, idleSeconds: state.idleSeconds + IDLE_WARN_SECONDS };
+    if (idleShouldLock(warnAt)) {
+      if (!idleWarned) { idleWarned = true; notify('Locking in ' + IDLE_WARN_SECONDS + ' seconds. Move the mouse to stay unlocked.'); }
+    } else idleWarned = false;
+  } catch { /* ignore */ }
+}
+
+/* ====================== lifecycle ====================== */
+
+// Keep what's playing out of Windows' media pop-up (the box that appears when you press the volume
+// keys, which shows the video's title and picture, also on the Windows lock screen). Side effect:
+// your keyboard's play/pause media keys don't control Sultan's videos; use Alt+K instead.
+app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService');
+
+// sultan-video://v/<id>/<name> plays a private video, decrypted on the fly (see "private videos")
+protocol.registerSchemesAsPrivileged([{ scheme: 'sultan-video', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } }]);
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit(); // a second Sultan would fight over the same data; the first one keeps running
+} else {
+  app.on('second-instance', () => {
+    const win = mainWin || lockWin;
+    if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.focus(); }
+  });
+
+  app.whenReady().then(() => {
+    Menu.setApplicationMenu(null);
+
+    // Encrypted DNS so lookups aren't sent in plain text
+    app.configureHostResolver({
+      secureDnsMode: 'secure',
+      secureDnsServers: ['https://cloudflare-dns.com/dns-query'],
+    });
+
+    loadSettings();
+    loadBlocklist();
+    setupSession();
+    registerVideoProtocol();
+    applyNetworkLimit();
+    blockerReady = initBlocker();
+    createLockWindow();
+    setupUpdater();
+
+    setInterval(idleCheck, 10000);
+    // Lid closed, PC asleep, or Win+L: lock straight away so Sultan is never open underneath
+    for (const ev of ['suspend', 'lock-screen']) {
+      powerMonitor.on(ev, () => { if (settings.lockOnSleep && mainWin && !mainWin.isDestroyed()) lockNow(); });
+    }
+    registerGlobalKeys();
+  });
+}
+
+app.on('before-quit', () => { flushVideoPrefs(); rememberTabs(false); wipeSession(); try { app.clearRecentDocuments(); } catch { /* not on this system */ } });
+app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('window-all-closed', () => {
+  if (!lockWin && !mainWin) app.quit();
+});
+
+module.exports = { firefoxUserAgent, isGoogleSignIn, isSignIn, parsePlaylist, engineAgeDays, idleShouldLock, sameSite, redirectBlocked, initBlocker, getBlocker: () => blocker, normalizeRecoveryKey, sealBackup, openBackup };

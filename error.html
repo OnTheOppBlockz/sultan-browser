@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Can’t reach this page</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<style>
+  :root { --accent: #e8b84a; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; color: #f3eefb;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(90% 70% at 50% 0%, #2a1a3d 0%, #0d0a14 65%);
+  }
+  main { width: min(520px, 88vw); }
+  .icon {
+    width: 56px; height: 56px; border-radius: 0; display: grid; place-items: center; margin-bottom: 20px;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    background: #17121f; border: 1px solid #30263f; color: var(--accent); font-size: 28px; font-weight: 700;
+  }
+  h1 { margin: 0 0 10px; font-size: 26px; font-weight: 600; }
+  p { margin: 0 0 8px; color: #b6adc9; line-height: 1.55; }
+  .url { word-break: break-all; color: #8f86a3; font-size: 13px; margin-top: 14px; }
+  .code { color: #6f6684; font-size: 12px; margin-top: 4px; }
+  button {
+    margin-top: 22px; padding: 12px 28px; border: 0; border-radius: 0; cursor: pointer;
+    background: var(--accent); color: var(--on-accent, #0d0a14); font-weight: 700; font-size: 13px;
+    text-transform: uppercase; letter-spacing: .08em;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+  button:hover { filter: brightness(1.08); }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+  <main>
+    <div class="icon">!</div>
+    <h1 id="title">Can’t reach this page</h1>
+    <p id="detail"></p>
+    <div class="url" id="url"></div>
+    <div class="code" id="code"></div>
+    <button id="retry">Try again</button>
+  </main>
+  <script src="error.js"></script>
+</body>
+</html>

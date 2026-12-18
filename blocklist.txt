@@ -1,0 +1,29 @@
+# Sultan ad & popup blocklist. One domain per line; subdomains are blocked too.
+# Add your own below. Lines starting with # are ignored.
+
+exoclick.com
+exosrv.com
+trafficjunky.net
+trafficjunky.com
+juicyads.com
+popads.net
+popcash.net
+propellerads.com
+propellerclick.com
+adsterra.com
+adsco.re
+clickadu.com
+hilltopads.net
+mgid.com
+adcash.com
+a-ads.com
+ero-advertising.com
+plugrush.com
+tsyndicate.com
+realsrv.com
+syndication.exoclick.com
+doubleclick.net
+googlesyndication.com
+google-analytics.com
+googletagmanager.com
+facebook.net

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New tab</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<style>
+  :root {
+    --accent: #fa1e4e; --accent-2: #ff5a36; --on-accent: #fff; color-scheme: dark;
+    --hud: "Bahnschrift", "Barlow Semi Condensed", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
+    --ui: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { color: #ece8f4; font: 13px var(--ui); background: #07060a; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(0,0,0,.65)); }
+  main { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; padding: 11vh 28px 40px; }
+  #clock { font: 300 76px/1 var(--hud); letter-spacing: .06em; text-shadow: 0 0 30px color-mix(in srgb, var(--accent) 55%, transparent); }
+  #date { margin: 8px 0 30px; color: #a49db4; font: 600 12px var(--hud); letter-spacing: .3em; text-transform: uppercase; }
+
+  form { width: min(640px, 100%); position: relative; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 40%, transparent)); }
+  .frame { padding: 1px; background: var(--accent);
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+  input { display: block; width: 100%; height: 52px; padding: 0 22px 0 52px; border: 0; outline: none; color: #fff; font: 16px var(--ui);
+    background: rgba(10, 9, 14, .92);
+    clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); }
+  input::placeholder { color: #7d7790; }
+  .glass { position: absolute; left: 19px; top: 17px; width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2; }
+
+  #dials { margin-top: 44px; width: min(1000px, 100%); display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .tile { display: block; text-decoration: none; color: #ece8f4; position: relative; outline: none; }
+  .card { height: 104px; position: relative; display: grid; place-items: center; overflow: hidden;
+    background: linear-gradient(145deg, hsl(var(--h) 60% 26%), hsl(var(--h) 55% 10%));
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: transform .15s; }
+  .card::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 10px, rgba(255,255,255,.035) 10px 11px); }
+  .card b { font: 700 40px var(--hud); color: hsl(var(--h) 90% 82%); text-shadow: 0 0 18px hsl(var(--h) 90% 50% / .6); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(14, 12, 19, .9); border-bottom: 2px solid transparent; transition: border-color .15s; }
+  .bar span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+  .bar small { color: #7d7790; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+  .tile:hover .card, .tile:focus-visible .card { transform: translateY(-2px); }
+  .tile:hover .bar, .tile:focus-visible .bar { border-color: var(--accent); }
+  .empty { margin-top: 44px; padding: 9px 16px; color: #cfc9db; font-size: 13px; text-align: center; background: rgba(10, 9, 14, .78);
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+  .empty b { color: #fff; font-weight: 600; }
+  #later { margin-top: 26px; width: min(1000px, 100%); display: flex; flex-direction: column; gap: 4px; }
+  #later h2 { margin: 0 0 6px; font: 600 11px var(--hud); letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+  #later a { display: flex; align-items: baseline; gap: 12px; padding: 9px 14px; text-decoration: none; color: #ece8f4; font-size: 13px;
+    background: rgba(14, 12, 19, .82); border-left: 2px solid transparent; transition: border-color .15s, background .15s; outline: none; }
+  #later a span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #later a small { color: #7d7790; font-size: 11px; }
+  #later a:hover, #later a:focus-visible { border-color: var(--accent); background: rgba(24, 20, 32, .92); }
+  .hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; color: #5f5a70; font-size: 12px; }
+  @media (max-height: 640px) { main { padding-top: 6vh; } #clock { font-size: 56px; } }
+</style>
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="vignette"></div>
+  <main>
+    <div id="clock">--:--</div>
+    <div id="date"></div>
+    <form action="https://www.google.com/search" method="get">
+      <div class="frame"><input name="q" type="search" placeholder="Search Google" autocomplete="off" autofocus></div>
+      <svg class="glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    </form>
+    <div id="dials"></div>
+    <nav id="later" hidden></nav>
+  </main>
+  <div class="hint">Nothing is saved. Ctrl+Shift+X locks instantly.</div>
+  <script src="start.js"></script>
+</body>
+</html>

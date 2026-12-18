@@ -1,0 +1,253 @@
+// Sultan start page: living wallpaper, clock, search and speed-dial cards (from your favorites).
+// Everything it shows arrives in the page address (#...), so nothing is fetched and nothing leaves the PC.
+let data = {};
+try { data = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { data = {}; }
+
+const HEX = /^#[0-9a-f]{6}$/i;
+if (Array.isArray(data.a) && HEX.test(data.a[0]) && HEX.test(data.a[1])) {
+  document.documentElement.style.setProperty('--accent', data.a[0]);
+  document.documentElement.style.setProperty('--accent-2', data.a[1]);
+  if (HEX.test(data.a[2] || '')) document.documentElement.style.setProperty('--on-accent', data.a[2]);
+}
+const WALLPAPER = ['grid', 'particles', 'aurora', 'rain', 'none'].includes(data.w) ? data.w : 'grid';
+
+/* ---------------- speed dial ---------------- */
+const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+const dials = document.getElementById('dials');
+const items = (Array.isArray(data.d) ? data.d : []).slice(0, 10);
+for (const d of items) {
+  let url;
+  try { url = new URL(String(d.url)); } catch { continue; }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+  const host = url.hostname.replace(/^www\./, '');
+  const title = String(d.title || host).slice(0, 60);
+  const a = document.createElement('a');
+  a.className = 'tile';
+  a.href = url.href;
+  a.style.setProperty('--h', hueOf(host));
+  const card = document.createElement('div');
+  card.className = 'card';
+  const letter = document.createElement('b');
+  letter.textContent = (title.trim()[0] || '?').toUpperCase();
+  card.append(letter);
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  const name = document.createElement('span');
+  name.textContent = title;
+  const small = document.createElement('small');
+  small.textContent = host;
+  bar.append(name, small);
+  a.append(card, bar);
+  dials.append(a);
+}
+if (!dials.children.length) {
+  const empty = document.createElement('div');
+  empty.className = 'empty';
+  empty.innerHTML = 'Your favorites show up here. Press <b>Ctrl+D</b> on any page to add one.';
+  dials.replaceWith(empty);
+}
+
+/* ---------------- watch later ---------------- */
+const later = (Array.isArray(data.l) ? data.l : []).slice(0, 5);
+const laterBox = document.getElementById('later');
+for (const w of later) {
+  let url;
+  try { url = new URL(String(w.url)); } catch { continue; }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+  const a = document.createElement('a');
+  a.href = url.href;
+  const name = document.createElement('span');
+  name.textContent = String(w.title || url.hostname).slice(0, 80);
+  const small = document.createElement('small');
+  small.textContent = url.hostname.replace(/^www\./, '');
+  a.append(name, small);
+  laterBox.append(a);
+}
+if (laterBox.children.length) {
+  const head = document.createElement('h2');
+  head.textContent = 'Watch later';
+  laterBox.prepend(head);
+  laterBox.hidden = false;
+}
+
+/* ---------------- search engine ---------------- */
+// Searches go to the engine you picked in Settings (only https engines Sultan knows are accepted)
+const form = document.querySelector('form');
+if (Array.isArray(data.s) && /^https:\/\/(www\.google\.com|duckduckgo\.com|search\.brave\.com|www\.bing\.com|www\.startpage\.com)\//.test(String(data.s[1]))) {
+  const [engineName, engineQ] = [String(data.s[0]).slice(0, 30), String(data.s[1])];
+  form.querySelector('input').placeholder = 'Search ' + engineName;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = form.querySelector('input').value.trim();
+    if (q) location.href = engineQ + encodeURIComponent(q);
+  });
+}
+
+/* ---------------- clock ---------------- */
+const clock = document.getElementById('clock');
+const date = document.getElementById('date');
+function tick() {
+  const now = new Date();
+  clock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  date.textContent = now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+}
+tick();
+setInterval(tick, 10000);
+
+/* ---------------- living wallpapers ---------------- */
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cssCache = {};
+const css = (name) => cssCache[name] || (cssCache[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#fa1e4e');
+const rgba = (hex, a) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
+let w = 0;
+let h = 0;
+let t0 = performance.now();
+let state = {};
+
+// Soft wallpapers don't need full sharpness: fewer pixels = far less work per frame
+const SCALE = { grid: 1.5, rain: 1, particles: 1, aurora: 0.5, none: 1 };
+let cache = null; // parts of the picture that never move, drawn once per resize
+
+function resize() {
+  const dpr = Math.min(SCALE[WALLPAPER], window.devicePixelRatio || 1);
+  w = window.innerWidth; h = window.innerHeight;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  state = {};
+  cache = null;
+  if (WALLPAPER === 'particles') {
+    state.dots = Array.from({ length: Math.round(Math.min(80, (w * h) / 20000)) }, () => ({
+      x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: 1 + Math.random() * 1.6,
+    }));
+  }
+  if (WALLPAPER === 'rain') {
+    const cols = Math.ceil(w / 18);
+    state.drops = Array.from({ length: cols }, () => ({ y: Math.random() * h, v: 1.2 + Math.random() * 2.8, len: 40 + Math.random() * 140 }));
+  }
+}
+
+const PAINT = {
+  // Synthwave-style perspective grid with a horizon glow
+  grid(time) {
+    if (!w || !h || !canvas.width || !canvas.height) return; // tab not laid out yet
+    const c1 = css('--accent');
+    const horizon = h * 0.56;
+    if (!cache) { // still parts: drawn once per resize into an off-screen canvas
+      cache = document.createElement('canvas');
+      cache.width = canvas.width; cache.height = canvas.height;
+      const g = cache.getContext('2d');
+      g.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+      const sky = g.createLinearGradient(0, 0, 0, horizon);
+      sky.addColorStop(0, '#07060a'); sky.addColorStop(1, rgba(c1, 0.22));
+      g.fillStyle = sky; g.fillRect(0, 0, w, horizon);
+      g.fillStyle = '#060508'; g.fillRect(0, horizon, w, h - horizon);
+      const sun = g.createRadialGradient(w / 2, horizon, 0, w / 2, horizon, w * 0.32);
+      sun.addColorStop(0, rgba(c1, 0.45)); sun.addColorStop(1, rgba(c1, 0));
+      g.fillStyle = sun; g.fillRect(0, 0, w, h);
+      g.strokeStyle = rgba(c1, 0.55); g.lineWidth = 1;
+      for (let i = -20; i <= 20; i++) { // lines converging on the horizon
+        g.globalAlpha = 0.7 - Math.abs(i) * 0.025;
+        g.beginPath(); g.moveTo(w / 2 + i * 6, horizon); g.lineTo(w / 2 + i * (w / 14), h); g.stroke();
+      }
+      g.globalAlpha = 1;
+      g.fillStyle = rgba(c1, 0.8); g.fillRect(0, horizon - 1, w, 2);
+    }
+    if (!state.drawnSky) { ctx.drawImage(cache, 0, 0, w, h); state.drawnSky = true; } // sky never changes
+    // only the ground (where the lines move) is redrawn each frame
+    const sy = cache.height / h;
+    const top = Math.floor(horizon + 1);
+    ctx.drawImage(cache, 0, top * sy, cache.width, (h - top) * sy, 0, top, w, h - top);
+    ctx.strokeStyle = rgba(c1, 0.55); ctx.lineWidth = 1;
+    const shift = ((time / 1000) * 0.35) % 1;
+    for (let i = 0; i < 18; i++) { // the only moving part: lines rushing towards you
+      const p = (i + shift) / 18;
+      const y = horizon + (h - horizon) * p * p;
+      ctx.globalAlpha = Math.min(1, p * 1.6);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  },
+  particles() {
+    const c1 = css('--accent');
+    const c2 = css('--accent-2');
+    ctx.fillStyle = '#07060a'; ctx.fillRect(0, 0, w, h);
+    const glow = ctx.createRadialGradient(w * 0.15, h, 0, w * 0.15, h, w * 0.7);
+    glow.addColorStop(0, rgba(c1, 0.18)); glow.addColorStop(1, rgba(c1, 0));
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+    const dots = state.dots || [];
+    ctx.lineWidth = 1;
+    for (let i = 0; i < dots.length; i++) {
+      const a = dots[i];
+      if (!still) { a.x += a.vx * 2; a.y += a.vy * 2; if (a.x < 0 || a.x > w) a.vx *= -1; if (a.y < 0 || a.y > h) a.vy *= -1; } // x2: same speed at 30 fps
+      for (let j = i + 1; j < dots.length; j++) {
+        const b = dots[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < 130) { ctx.strokeStyle = rgba(c1, (1 - dist / 130) * 0.35); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+      }
+      ctx.fillStyle = i % 2 ? c1 : c2; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.2832); ctx.fill();
+    }
+  },
+  aurora(time) {
+    const c1 = css('--accent');
+    const c2 = css('--accent-2');
+    ctx.fillStyle = '#06050a'; ctx.fillRect(0, 0, w, h);
+    const s = time / 1000;
+    const blobs = [
+      [0.25 + Math.sin(s * 0.13) * 0.12, 0.75 + Math.cos(s * 0.11) * 0.08, 0.55, c1, 0.42],
+      [0.75 + Math.cos(s * 0.09) * 0.12, 0.25 + Math.sin(s * 0.12) * 0.1, 0.5, c2, 0.32],
+      [0.55 + Math.sin(s * 0.07) * 0.2, 0.55 + Math.sin(s * 0.1) * 0.1, 0.35, c1, 0.2],
+    ];
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [x, y, r, color, a] of blobs) {
+      const g = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * Math.max(w, h));
+      g.addColorStop(0, rgba(color, a)); g.addColorStop(1, rgba(color, 0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  },
+  rain() {
+    const c1 = css('--accent');
+    if (!cache) { // one raindrop, drawn once and stretched for every column
+      cache = document.createElement('canvas'); cache.width = 2; cache.height = 128;
+      const g = cache.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, rgba(c1, 0)); grad.addColorStop(1, rgba(c1, 0.55));
+      g.fillStyle = grad; g.fillRect(0, 0, 2, 128);
+    }
+    ctx.fillStyle = 'rgba(6,5,9,0.35)'; ctx.fillRect(0, 0, w, h); // trails
+    (state.drops || []).forEach((d, i) => {
+      if (!still) { d.y += d.v * 2; if (d.y - d.len > h) { d.y = -Math.random() * 200; d.v = 1.2 + Math.random() * 2.8; } } // x2: same speed at 30 fps
+      ctx.drawImage(cache, i * 18 + 8, d.y - d.len, 1.5, d.len);
+    });
+  },
+  none() { ctx.fillStyle = '#0b0a0f'; ctx.fillRect(0, 0, w, h); },
+};
+
+// 30 frames a second is smooth for a background and halves the work; paused while Sultan isn't in front
+const FRAME_MS = 1000 / 30;
+let last = 0;
+let paused = false;
+let running = false;
+function frame(now) {
+  running = false;
+  if (paused || document.hidden) return;
+  if (now - last >= FRAME_MS - 2) {
+    last = now;
+    try { PAINT[WALLPAPER](now - t0); } catch { cache = null; } // never let one bad frame stop the animation
+  }
+  if (!still && WALLPAPER !== 'none') { running = true; requestAnimationFrame(frame); }
+}
+function kick() { if (!running && !paused && !document.hidden && !still && WALLPAPER !== 'none') { running = true; requestAnimationFrame(frame); } }
+// Sultan tells the page when its window loses or regains focus
+window.addEventListener('sultan-window-focus', (e) => { paused = !e.detail; if (!paused) kick(); });
+window.addEventListener('resize', () => { resize(); try { PAINT[WALLPAPER](performance.now() - t0); } catch { /* next frame retries */ } kick(); });
+document.addEventListener('visibilitychange', kick);
+resize();
+if (WALLPAPER === 'rain') { ctx.fillStyle = '#060509'; ctx.fillRect(0, 0, w, h); }
+try { PAINT[WALLPAPER](0); } catch { /* drawn on the first frame instead */ }
+kick();

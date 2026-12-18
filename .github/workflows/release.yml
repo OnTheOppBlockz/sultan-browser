@@ -1,0 +1,42 @@
+# Builds the Windows installer on every push to main and publishes it as a GitHub release.
+# The installed Sultan checks these releases and updates itself.
+# A release is only made when the version in package.json is new.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the installer and publish the release
+        run: npx electron-builder --win nsis --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Keep the installer as a download on this run too
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sultan-Setup
+          path: dist/*.exe
+          if-no-files-found: error

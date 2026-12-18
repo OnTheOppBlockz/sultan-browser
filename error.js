@@ -1,0 +1,35 @@
+const params = new URLSearchParams(location.search);
+const code = Number(params.get('c'));
+const target = params.get('u') || '';
+
+// Theme colour from Sultan (checked to be a plain #rrggbb colour)
+const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null);
+if (hex(params.get('a'))) document.documentElement.style.setProperty('--accent', params.get('a'));
+if (hex(params.get('o'))) document.documentElement.style.setProperty('--on-accent', params.get('o'));
+
+const MESSAGES = {
+  '-105': ['Can’t find this site', 'The address couldn’t be found. Check the spelling, or your internet connection.'],
+  '-106': ['You’re offline', 'Your device isn’t connected to the internet.'],
+  '-102': ['Connection refused', 'The site didn’t accept the connection.'],
+  '-109': ['Address unreachable', 'The site can’t be reached from your network.'],
+  '-118': ['Connection timed out', 'The site took too long to respond.'],
+  '-100': ['Connection closed', 'The connection was closed unexpectedly.'],
+  '-101': ['Connection reset', 'The connection was reset while loading.'],
+  '-20': ['Blocked', 'This was blocked by the content blocker. You can switch it off with the shield button.'],
+  '-202': ['Connection isn’t private', 'The site’s security certificate can’t be trusted, so Sultan won’t load it.'],
+  '-200': ['Connection isn’t private', 'The site’s security certificate doesn’t match its address, so it won’t be loaded.'],
+  '-201': ['Connection isn’t private', 'Your device’s clock may be wrong, or the site’s certificate has a problem.'],
+  '1001': ['This page crashed', 'The page stopped working, usually because it ran out of memory. Try again, or close some tabs first.'],
+  '-501': ['Connection isn’t private', 'The site’s security certificate is invalid, so it won’t be loaded.'],
+};
+
+const [title, detail] = MESSAGES[String(code)] || ['Can’t reach this page', 'Something went wrong while loading the page.'];
+document.getElementById('title').textContent = title;
+document.getElementById('detail').textContent = detail;
+document.getElementById('url').textContent = target;
+document.getElementById('code').textContent = params.get('d') ? params.get('d') : '';
+document.title = title;
+
+const retry = document.getElementById('retry');
+if (!/^https?:\/\//i.test(target)) retry.hidden = true;
+retry.addEventListener('click', () => { location.href = target; });
