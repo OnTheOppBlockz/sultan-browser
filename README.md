@@ -25,9 +25,11 @@ A private, password-locked browser for Windows, with an Opera GX-inspired look. 
 You don't need to do anything.
 
 - Every few hours Sultan checks for a new version and downloads it quietly in the background.
+- Security fixes for Sultan's built-in Chromium engine come the same way: GitHub checks for them every week and publishes a new Sultan version when there is one.
 - When it's ready, a bar appears: **"Sultan x.y.z is ready"**. Click **Restart now**, or just keep going: it installs by itself the next time you close Sultan.
 - Your password, favorites, logins, Watch later list and settings are always kept.
-- To turn it off: **Settings > Update Sultan automatically**.
+- To turn it off: **Settings > Update Sultan automatically**. (Not recommended: you would also miss the security fixes.)
+- To see which version you have: **Settings**, scroll to the bottom (About). The newest version is always on the [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest).
 
 ## 4. The keys worth remembering
 
@@ -39,7 +41,7 @@ You don't need to do anything.
 | Ctrl+D | Add the page to favorites |
 | Alt+W | Save the page to Watch later |
 | Alt+D | Save the video on the page |
-| Alt+T / Alt+P | Theater mode / picture-in-picture |
+| Alt+T / Alt+P | Theater mode (Esc leaves it) / picture-in-picture |
 | Alt+J / Alt+L | Video back / forward 10 seconds |
 | Alt+M | Sound on / off |
 | Alt+O | Open the popup or redirect Sultan just blocked (if you wanted it) |
@@ -51,6 +53,9 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 - **A site won't play a video or log in:** click the **shield** in the address bar and choose to pause blocking for that site, then reload.
 - **"Sign in with Google" says the browser isn't secure:** close the window and try once more. If it keeps happening, sign in to that site with email and password instead.
 - **A popup you wanted was blocked:** press **Alt+O**.
+- **An empty gap where an ad was:** most are folded away automatically. If one stays, it does no harm; send a screenshot of the site so it can be added.
+- **Theater mode doesn't fit a player well:** press **Esc** and use the player's own fullscreen button instead.
+- **The update bar never appears:** check that **Settings > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
 - **Netflix, Disney+ or other DRM-protected video won't play:** this is a limit of the engine Sultan is built on and can't be fixed.
 - **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
 
@@ -118,7 +123,7 @@ Windows Settings > Apps > Sultan > Uninstall.
 
 **Blocking**
 - EasyList, EasyPrivacy and uBlock filter lists (via Ghostery's maintained blocker engine), plus your own domains.
-- Ad boxes are hidden too, not just emptied, using the lists' hiding rules (never their scripts).
+- Ad boxes are hidden too, not just emptied, using the lists' hiding rules (never their scripts). When an ad frame, picture or video is blocked, the empty space it leaves (and wrappers that held only the ad) is folded away, so the page closes up.
 - The number on the shield shows how many ads and trackers were stopped on the page you're looking at.
 - The shield button opens a small menu: switch blocking off everywhere, or **pause it on just this site** when a player won't work. Paused sites are remembered encrypted ("Forget" in Settings clears them).
 - Popups to other sites are blocked (you get a notice; Alt+O opens the last one if you wanted it).
@@ -128,7 +133,7 @@ Windows Settings > Apps > Sultan > Uninstall.
 - Download guard blocks .exe, .msi, .bat, .scr and other program files.
 
 **Video tools**
-- Picture-in-picture (Alt+P; the boss key and locking close it, since it floats above other apps), theater mode (Alt+T), speed down/up (Alt+[ and Alt+]), sound (Alt+M).
+- Picture-in-picture (Alt+P; the boss key and locking close it, since it floats above other apps), theater mode (Alt+T: the site's whole player fills the window with its own buttons, including players embedded from another site; Esc leaves it), speed down/up (Alt+[ and Alt+]), sound (Alt+M).
 - Works the same on every site: back / forward 10 seconds (Alt+J / Alt+L), play / pause (Alt+K).
 - **Loop a section** (loop button or Alt+R): press at the start, again at the end, and the video repeats that part; press a third time to stop.
 - **Remembers your speed, volume and zoom per site**: each site opens at the zoom, and its videos at the speed and volume, you last used there (never above the volume limit). Stored encrypted; "Forget" in Settings clears them, and there's a switch to turn it off.
@@ -201,8 +206,8 @@ Windows Settings > Apps > Sultan > Uninstall.
 
 **How releases work.** Every push to `main` runs `.github/workflows/release.yml` on GitHub's Windows machines. If the version in `package.json` is new, it tags it, builds the installer, uploads it with `latest.yml` to a new release, and publishes it. Installed copies (`electron-updater`) find it from there. A push without a new version number builds nothing.
 
-**Run from source.** Install Node.js LTS, then in this folder run `npm install` and `npm start` (the first start downloads the Electron engine, about 100 MB). On Windows, `Start Sultan.bat` does the same with a double-click. Data is stored in `%APPDATA%\Sultan`, the same place the installed app uses.
+**Run from source.** Install Node.js LTS, then in this folder run `npm install` and `npm start` (the first start downloads the Electron engine, about 100 MB). On Windows, `Start Sultan.bat` does the same with a double-click. Data is stored in `%APPDATA%\Sultan`, the same place the installed app uses. A copy run from source never updates itself; only the installed app does.
 
-**Keeping the engine current.** The build uses the exact versions in `package-lock.json`. To move to a newer Electron (and Chromium), run `npm install electron@latest --save-dev`, test, raise the version in `package.json`, and push.
+**Engine security patches (automatic).** `.github/workflows/engine-update.yml` runs every Monday (and can be started by hand under Actions). If a newer Electron patch exists within the same major version, it updates `package-lock.json`, raises the patch version, pushes, and starts the release build. Major versions (e.g. 45 to 46) are moved by hand: run `npm install electron@46 --save-dev`, test, raise the version in `package.json`, and push.
 
 **Build an installer locally.** `npm run dist` creates `dist\Sultan-Setup-x.y.z.exe`. If it fails with "Cannot create symbolic link", turn on Developer Mode in Windows Settings or use an Administrator terminal.
