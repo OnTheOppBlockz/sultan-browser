@@ -1439,7 +1439,16 @@ function createMainWindow() {
 
   mainWin.webContents.on('before-input-event', hotkeyHandler);
   mainWin.on('focus', () => { clipEnter(); mainWin.webContents.send('win-focus', true); });
-  mainWin.on('blur', () => { clipLeave(); mainWin.webContents.send('win-focus', false); });
+  mainWin.on('blur', () => {
+    clipLeave();
+    // Moving to one of Sultan's own sign-in windows isn't leaving Sultan: no blur, no mute
+    setTimeout(() => {
+      if (!mainWin || mainWin.isDestroyed() || mainWin.isFocused()) return;
+      const f = BrowserWindow.getFocusedWindow();
+      if (f && signInWins.has(f)) return;
+      mainWin.webContents.send('win-focus', false);
+    }, 60);
+  });
   mainWin.on('minimize', () => { if (settings.lockOnMinimize && mode === 'real') setImmediate(lockNow); });
   clipEnter(); // a new window opens in front
 
@@ -1774,6 +1783,27 @@ app.on('web-contents-created', (_e, contents) => {
       return { action: 'deny' };
     });
     wc.on('will-navigate', (ev) => { if (ev.url && !/^https:/i.test(ev.url) && !/^about:blank/.test(ev.url)) ev.preventDefault(); });
+    // Leaving the sign-in pages: a site's own sign-in finish page closes itself within moments. If the
+    // window instead stays on an ordinary page (e.g. Gmail after signing in to Google), that page
+    // moves into a normal Sultan tab and the small window closes.
+    let moveTimer = null;
+    const checkMove = () => {
+      clearTimeout(moveTimer);
+      let url = '';
+      try { url = wc.getURL(); } catch { return; }
+      if (!/^https?:/i.test(url) || isSignIn(url)) return;
+      moveTimer = setTimeout(() => {
+        if (win.isDestroyed()) return;
+        let now = '';
+        try { now = wc.getURL(); } catch { return; }
+        if (!/^https?:/i.test(now) || isSignIn(now)) return;
+        if (mainWin && !mainWin.isDestroyed()) { mainWin.webContents.send('open-tab', now); mainWin.focus(); }
+        win.destroy();
+      }, 2500);
+    };
+    wc.on('did-navigate', checkMove);
+    wc.on('did-navigate-in-page', checkMove);
+    win.once('closed', () => clearTimeout(moveTimer));
   });
 
   contents.on('will-navigate', (e, legacyUrl) => {
