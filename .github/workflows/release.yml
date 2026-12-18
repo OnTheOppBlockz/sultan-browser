@@ -35,7 +35,20 @@ jobs:
             git tag "$v"
             git push origin "$v"
             # Create the release first (as a draft), so the uploads below can't race each other creating it
-            gh release create "$v" --draft --title "Sultan ${v#v}" --notes "Sultan ${v#v}. Installed copies update themselves; to install for the first time, download Sultan-Setup-${v#v}.exe below."
+            n="${v#v}"
+            {
+              echo "## Sultan $n"
+              echo
+              echo "**Already have Sultan?** Nothing to do. It downloads this update by itself and shows *\"Sultan $n is ready\"*. Click **Restart now**, or it installs the next time you close Sultan."
+              echo
+              echo "**Installing for the first time?**"
+              echo "1. Under **Assets** below, download **Sultan-Setup-$n.exe** and open it."
+              echo "2. If Windows says *\"Windows protected your PC\"*, click **More info**, then **Run anyway** (only on the first install)."
+              echo "3. Start Sultan from the desktop icon, create your password, then make a recovery key in Settings."
+              echo
+              echo "Full guide: see the README on the repository's front page."
+            } > notes.md
+            gh release create "$v" --draft --title "Sultan $n" --notes-file notes.md
             echo "new=true" >> "$GITHUB_OUTPUT"
             echo "version=$v" >> "$GITHUB_OUTPUT"
           fi
