@@ -53,6 +53,12 @@
   #later a:hover, #later a:focus-visible { border-color: var(--accent); background: rgba(24, 20, 32, .92); }
   .hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; color: #5f5a70; font-size: 12px; }
   @media (max-height: 640px) { main { padding-top: 6vh; } #clock { font-size: 56px; } }
+  /* GX-style speed dial: no clock, search higher up, bigger tiles */
+  body.no-clock #clock, body.no-clock #date { display: none; }
+  body.no-clock main { padding-top: 15vh; }
+  body.no-clock form { width: min(720px, 100%); }
+  body.no-clock #dials { margin-top: 40px; width: min(1120px, 100%); grid-template-columns: repeat(auto-fit, 210px); justify-content: center; gap: 16px; }
+  body.no-clock .card { height: 122px; }
 </style>
 </head>
 <body>

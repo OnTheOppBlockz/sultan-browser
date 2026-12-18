@@ -9,12 +9,14 @@ if (Array.isArray(data.a) && HEX.test(data.a[0]) && HEX.test(data.a[1])) {
   document.documentElement.style.setProperty('--accent-2', data.a[1]);
   if (HEX.test(data.a[2] || '')) document.documentElement.style.setProperty('--on-accent', data.a[2]);
 }
+// GX-style by default: no big clock; the search box and speed dial move up
+if (!data.c) document.body.classList.add('no-clock');
 const WALLPAPER = ['grid', 'particles', 'aurora', 'rain', 'none'].includes(data.w) ? data.w : 'grid';
 
 /* ---------------- speed dial ---------------- */
 const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 const dials = document.getElementById('dials');
-const items = (Array.isArray(data.d) ? data.d : []).slice(0, 10);
+const items = (Array.isArray(data.d) ? data.d : []).slice(0, 12);
 for (const d of items) {
   let url;
   try { url = new URL(String(d.url)); } catch { continue; }

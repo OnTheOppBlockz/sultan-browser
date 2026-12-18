@@ -59,6 +59,7 @@ const DEFAULT_SETTINGS = {
   restoreTabs: false,     // reopen your tabs after unlocking (saved encrypted)
   recoveryNagOff: false,  // stop reminding me to create a recovery key
   tourDone: false,        // the welcome guide has been shown once
+  startClock: false,      // big clock on the Sultan page (Opera GX's speed dial has none)
   panicKey: LOCK_KEY,     // lock and wipe, from any app
   bossKey: BOSS_KEY,      // boss key, from any app
   clearClipboard: true,   // empty the clipboard when Sultan locks
@@ -67,7 +68,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock',
 ];
 
 const DECOY_FAVORITES = [

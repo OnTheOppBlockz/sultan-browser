@@ -33,7 +33,7 @@ function computeStartPage() {
     const a = SultanTheme.ACCENTS[accentIndex];
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: favorites.slice(0, 10).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], a: [a.color, a.color2, a.on], w: settings.wallpaper || 'grid' };
+    const payload = { d: favorites.slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], a: [a.color, a.color2, a.on], w: settings.wallpaper || 'grid', c: !!settings.startClock };
     return new URL('start.html', location.href).href + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
@@ -2028,7 +2028,7 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'New tabs open', el('div', { className: 'hint', textContent: 'The wallpaper shows on the Sultan page.' })), start));
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Quick switches' }));
-  for (const [key, label] of [['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
+  for (const [key, label] of [['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     box.setAttribute('aria-label', label);
     box.addEventListener('change', async () => { await saveSetting({ [key]: box.checked }); sound('click'); });
