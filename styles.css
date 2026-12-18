@@ -170,6 +170,13 @@ body.plain .crest span {
 #btn-mute .x { display: none; }
 #btn-mute.is-muted .waves { display: none; }
 #btn-mute.is-muted .x { display: inline; }
+/* A video is playing in this tab but Sultan is muted: the button glows so it's easy to find */
+#btn-mute.attention { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); animation: sultan-pulse 1.6s ease-in-out infinite; }
+@keyframes sultan-pulse { 50% { box-shadow: 0 0 0 1px var(--accent), 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); } }
+#soundhint { position: fixed; z-index: 60; width: 260px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel, #17131c); color: var(--text, #eee); font: inherit; font-size: 13px; text-align: left; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+#soundhint svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#soundhint:hover { background: color-mix(in srgb, var(--accent) 14%, var(--panel, #17131c)); }
+@media (prefers-reduced-motion: reduce) { #btn-mute.attention { animation: none; } }
 #btn-quick.active { color: var(--accent); background: var(--tint); }
 
 /* address bar: chamfered frame with a real border (frame colour shows through a 1px gap) */
@@ -211,16 +218,16 @@ body.plain .crest span {
 .sg.sel svg, .sg.sel .k { color: var(--accent); }
 
 /* find bar + save-login bar */
-#findbar, #savebar, #nagbar, #updatebar {
+#findbar, #savebar, #nagbar, #updatebar, #hangbar {
   flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 14px;
   background: var(--panel); border-bottom: 1px solid var(--edge);
 }
 #find-input { flex: 1; min-width: 0; height: 30px; border: 0; background: transparent; color: var(--text); font: 14px var(--ui); outline: none; }
 #find-input::placeholder { color: var(--faint); }
 #find-count { color: var(--muted); font-size: 12px; min-width: 70px; text-align: right; margin-right: 4px; font-variant-numeric: tabular-nums; }
-#savebar, #nagbar, #updatebar { gap: 10px; border-left: 3px solid var(--accent); }
-#nagbar span#nagbar-text, #updatebar span#updatebar-text { flex: 1; min-width: 0; font-size: 13px; }
-#nagbar .btn, #updatebar .btn { padding: 6px 14px; }
+#savebar, #nagbar, #updatebar, #hangbar { gap: 10px; border-left: 3px solid var(--accent); }
+#nagbar span#nagbar-text, #updatebar span#updatebar-text, #hangbar span#hangbar-text { flex: 1; min-width: 0; font-size: 13px; }
+#nagbar .btn, #updatebar .btn, #hangbar .btn { padding: 6px 14px; }
 #savebar span#savebar-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .savebar-icon { color: var(--accent); display: grid; }
 #savebar .btn { padding: 6px 16px; }

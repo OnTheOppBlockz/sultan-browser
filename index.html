@@ -99,6 +99,12 @@
       <button class="btn ghost" id="savebar-no">Not now</button>
     </div>
 
+    <div id="hangbar" hidden>
+      <span class="savebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      <span id="hangbar-text">This page isn't responding.</span>
+      <button class="btn" id="hangbar-reload">Reload page</button>
+      <button class="btn ghost" id="hangbar-wait">Wait</button>
+    </div>
     <div id="updatebar" hidden>
       <span class="savebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></span>
       <span id="updatebar-text">A new version of Sultan is ready.</span>
@@ -167,6 +173,7 @@
   </div>
 
   <div id="toast" role="status" hidden></div>
+  <button id="soundhint" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M16 9l6 6M22 9l-6 6"/></svg><span><b>Sound is off.</b> Click here or press Alt+M</span></button>
 
   <script src="theme.js"></script>
   <script src="renderer.js"></script>

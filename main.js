@@ -1727,6 +1727,10 @@ app.on('web-contents-created', (_e, contents) => {
     if (main) matchUserAgent(contents, (ev && ev.url) || legacyUrl);
   });
 
+  // A page whose script is stuck: tell the window so it can offer "Wait" or "Reload page"
+  contents.on('unresponsive', () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('tab-hung', contents.id, true); });
+  contents.on('responsive', () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('tab-hung', contents.id, false); });
+
   contents.on('did-create-window', (win) => {
     signInWins.add(win);
     win.once('closed', () => signInWins.delete(win));
@@ -2249,6 +2253,13 @@ function setupUpdater() {
 function tellUpdateReady() {
   if (updateReady && mode === 'real' && vaultKey && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('update-ready', updateReady);
 }
+// "Reload page" on a frozen tab: end its stuck page process; the window then loads the page again
+ipcMain.handle('tab:end-hung', (e, wcId) => {
+  if (!fromUI(e)) return false;
+  const wc = webContents.fromId(Number(wcId));
+  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return false;
+  try { wc.forcefullyCrashRenderer(); return true; } catch { return false; }
+});
 ipcMain.handle('update:state', (e) => (fromUI(e) && mode === 'real' && vaultKey ? updateReady : null));
 ipcMain.handle('update:install', (e) => {
   if (!fromUI(e) || !updater || !updateReady) return false;

@@ -76,6 +76,7 @@ function applyAudio() {
   for (const t of tabs) { try { t.view.setAudioMuted(mute || t.id !== activeId); } catch { /* not ready yet */ } }
   muteBtn.classList.toggle('is-muted', muted);
   for (const t of tabs) updateTabAudio(t);
+  updateSoundHint();
   muteBtn.title = (muted ? 'Sound off' : 'Sound on') + ' (Alt+M)';
 }
 
@@ -131,6 +132,28 @@ function injectCap(view) {
 
 document.getElementById('btn-mute').addEventListener('click', toggleMute);
 function toggleMute() { muted = !muted; applyAudio(); toast(muted ? 'Sound off' : 'Sound on'); }
+
+/* ---------- "sound is off" notice: a video plays in the tab you're watching while Sultan is muted ---------- */
+// The mute button glows while that's the case, and a clickable notice appears under it the first few times.
+const soundHint = document.getElementById('soundhint');
+let soundHintShown = 0;
+let soundHintTimer = null;
+function activePlaying() { const t = tabs.find((x) => x.id === activeId); return !!(t && t.playing && !t.sleeping); }
+function updateSoundHint(justStarted) {
+  const silent = muted && !bossOn && activePlaying();
+  muteBtn.classList.toggle('attention', silent);
+  if (!silent) { soundHint.hidden = true; return; }
+  if (justStarted && soundHintShown < 3 && !document.body.classList.contains('boss')) {
+    soundHintShown++;
+    const r = muteBtn.getBoundingClientRect();
+    soundHint.style.left = Math.max(8, Math.round(r.left + r.width / 2 - 130)) + 'px';
+    soundHint.style.top = Math.round(r.bottom + 8) + 'px';
+    soundHint.hidden = false;
+    clearTimeout(soundHintTimer);
+    soundHintTimer = setTimeout(() => { soundHint.hidden = true; }, 9000);
+  }
+}
+soundHint.addEventListener('click', () => { soundHint.hidden = true; if (muted) toggleMute(); });
 
 /* ====================== tabs ====================== */
 
@@ -216,11 +239,11 @@ function newTab(url = START_PAGE) {
     try { view.executeJavaScript(`document.querySelectorAll('video, audio').forEach((m) => m.pause())`).catch(() => {}); } catch { /* gone */ }
     t.playing = false; updateTabAudio(t);
   });
-  view.addEventListener('media-started-playing', () => { t.playing = true; updateTabAudio(t); });
+  view.addEventListener('media-started-playing', () => { t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
   view.addEventListener('media-paused', async () => {
     let still = false;
     try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }
-    t.playing = !!still; updateTabAudio(t);
+    t.playing = !!still; updateTabAudio(t); updateSoundHint();
   });
   view.addEventListener('did-start-navigation', (e) => { if (e.isMainFrame && !e.isInPlace) { t.playing = false; updateTabAudio(t); } });
 
@@ -244,6 +267,12 @@ function newTab(url = START_PAGE) {
     if (data) { favEl.src = data; favEl.hidden = false; }
   });
   view.addEventListener('render-process-gone', () => {
+    t.hung = false; if (activeId === id) updateHangBar();
+    if (t.reloadAfterEnd) { // you chose "Reload page" on a frozen tab
+      const back = t.reloadAfterEnd; t.reloadAfterEnd = null;
+      setTimeout(() => go(view, back), 150);
+      return;
+    }
     const page = new URL('error.html', location.href);
     page.search = new URLSearchParams({ c: 1001, d: 'The page crashed', u: t.sleeping ? t.sleepUrl : safeUrl(view), ...errorTheme() }).toString();
     go(view, page.href);
@@ -349,6 +378,7 @@ function activate(id) {
   }
   applyAudio();
   updateShield();
+  if (typeof updateHangBar === 'function') updateHangBar();
 }
 
 function safeUrl(view) {
@@ -2102,6 +2132,45 @@ window.sultan.onToast(toast);
 
 // Popups to other sites are blocked; Alt+O opens the most recent one if it was something you wanted
 let lastBlockedPopup = '';
+/* ---------- frozen pages: offer to wait or reload ---------- */
+const hangBar = document.getElementById('hangbar');
+function updateHangBar() {
+  const t = current();
+  hangBar.hidden = !(t && t.hung && !t.hangWaiting);
+}
+window.sultan.onTabHung((wcId, hung) => {
+  const t = tabs.find((x) => { try { return x.view.getWebContentsId() === wcId; } catch { return false; } });
+  if (!t) return;
+  t.hung = hung;
+  if (!hung) t.hangWaiting = false;
+  updateHangBar();
+});
+// Electron doesn't report frozen embedded pages reliably, so Sultan checks the tab you're looking at
+// itself: a tiny question every 3 seconds; no answer within 5 seconds means the page is stuck.
+function pingActiveTab() {
+  const t = current();
+  if (!t || t.sleeping || t.pingPending || document.hidden) return;
+  try { if (t.view.isLoading() || !/^https?:/.test(t.view.getURL())) return; } catch { return; }
+  t.pingPending = true;
+  let answered = false;
+  Promise.resolve().then(() => t.view.executeJavaScript('1')).catch(() => {}).then(() => {
+    answered = true; t.pingPending = false;
+    if (t.hung) { t.hung = false; t.hangWaiting = false; updateHangBar(); }
+  });
+  setTimeout(() => { if (!answered && tabs.includes(t)) { t.hung = true; updateHangBar(); } }, 5000);
+}
+setInterval(pingActiveTab, 3000);
+document.getElementById('hangbar-wait').addEventListener('click', () => { const t = current(); if (t) t.hangWaiting = true; updateHangBar(); });
+document.getElementById('hangbar-reload').addEventListener('click', async () => {
+  const t = current();
+  if (!t) return;
+  t.reloadAfterEnd = safeUrl(t.view) || t.sleepUrl;
+  hangBar.hidden = true;
+  let ended = false;
+  try { ended = await window.sultan.endHungTab(t.view.getWebContentsId()); } catch { /* gone */ }
+  if (!ended) { const u = t.reloadAfterEnd; t.reloadAfterEnd = null; try { t.view.reloadIgnoringCache(); } catch { if (u) go(t.view, u); } }
+});
+
 window.sultan.onPopupBlocked((url) => {
   lastBlockedPopup = url;
   let host = url;

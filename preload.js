@@ -54,6 +54,8 @@ contextBridge.exposeInMainWorld('sultan', {
   onWinFocus: (fn) => on('win-focus', fn),
   onToast: (fn) => on('toast', fn),
   onPopupBlocked: (fn) => on('popup-blocked', fn),
+  onTabHung: (fn) => on('tab-hung', fn),
+  endHungTab: (wcId) => ipcRenderer.invoke('tab:end-hung', wcId),
   onUpdateReady: (fn) => on('update-ready', fn),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   updateState: () => ipcRenderer.invoke('update:state'),
