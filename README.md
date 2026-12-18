@@ -1,52 +1,66 @@
 # Sultan
 
-A private, password-locked browser for Windows, with an Opera GX-inspired look.
+A private, password-locked browser for Windows, with an Opera GX-inspired look. Nothing you do is saved to disk, it hides instantly with one key, and it keeps itself up to date.
 
-## Install and automatic updates
+---
 
-1. Open **github.com/OnTheOppBlockz/sultan-browser/releases** and download the newest **Sultan-Setup-x.y.z.exe**.
-2. Run it. Windows may say "Windows protected your PC" (the app isn't code-signed): click **More info**, then **Run anyway**. This only happens on the first install.
-3. From then on Sultan updates itself: every few hours it checks this page, downloads a new version quietly, and shows **"Sultan x.y.z is ready"**. Click **Restart now**, or it installs next time you close Sultan. Your password, favorites, logins and settings are kept.
-4. You can switch this off in Settings > "Update Sultan automatically".
+## 1. Install Sultan
 
-Every change pushed to the `main` branch is built into a new installer on GitHub's Windows machines (see `.github/workflows/release.yml`). A new version number in `package.json` makes a new release.
+1. Go to the **[Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest)**.
+2. Under **Assets**, click **Sultan-Setup-x.y.z.exe** to download it (x.y.z is the newest version number).
+3. Open the downloaded file.
+4. If Windows shows **"Windows protected your PC"**: click **More info**, then **Run anyway**. (This appears because Sultan isn't signed with a paid certificate. It only happens on the first install, never for updates.)
+5. Click through the installer. You can keep all the defaults.
+6. Start Sultan from the **desktop icon** or the **Start menu**.
 
-## Running from the source folder (without installing)
+## 2. First start
 
-- **Start Sultan.bat**: double-click to start Sultan (installs its parts the first time).
-- **Update Sultan.bat**: download a new Sultan-with-AI zip into Downloads, close Sultan, double-click this. It copies the new files over this folder and starts Sultan. Your password, favorites, logins and settings are not in this folder, so they stay.
+1. **Create your password.** You need it every time you open Sultan, so pick one you won't forget.
+2. **Create your recovery key right away:** open **Settings** (sliders icon in the left sidebar) > **Recovery key** > **Create recovery key**. Write the key on paper and keep it away from the PC. It is the only way back in if you forget your password.
+3. Optional: set a **decoy password** in Settings. Typing it on the lock screen opens a plain, harmless-looking browser instead of the real one.
+4. Optional: bring your bookmarks over from Opera GX, Chrome, Edge or Brave in **Settings > Import favorites**.
 
-## Try it on your PC
+## 3. Updates (automatic)
 
-1. Install Node.js LTS from https://nodejs.org (accept the defaults).
-2. Unzip this folder, open a terminal in it (in File Explorer, type `cmd` in the address bar and press Enter).
-3. Run:
+You don't need to do anything.
 
-```
-npm install
-npm start
-```
+- Every few hours Sultan checks for a new version and downloads it quietly in the background.
+- When it's ready, a bar appears: **"Sultan x.y.z is ready"**. Click **Restart now**, or just keep going: it installs by itself the next time you close Sultan.
+- Your password, favorites, logins, Watch later list and settings are always kept.
+- To turn it off: **Settings > Update Sultan automatically**.
 
-The very first `npm start` downloads Sultan's engine (Electron 45, about 100 MB) once, which takes a minute. The first launch asks you to create a password. The first unlock downloads the ad-block lists (a few seconds), then refreshes them weekly.
+## 4. The keys worth remembering
 
-## Turn it into a Windows installer (.exe)
+| Key | What it does |
+|---|---|
+| **Ctrl+Shift+X** | **Panic:** locks Sultan and wipes the session instantly, from any app |
+| **Ctrl+Shift+B** | **Boss key:** swaps to a harmless-looking document and mutes sound. Press again to come back |
+| Ctrl+T / Ctrl+W | New tab / close tab |
+| Ctrl+D | Add the page to favorites |
+| Alt+W | Save the page to Watch later |
+| Alt+D | Save the video on the page |
+| Alt+T / Alt+P | Theater mode / picture-in-picture |
+| Alt+J / Alt+L | Video back / forward 10 seconds |
+| Alt+M | Sound on / off |
+| Alt+O | Open the popup or redirect Sultan just blocked (if you wanted it) |
 
-Once you're happy with it:
+The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll also find the full list.
 
-```
-npm run dist
-```
+## 5. If something goes wrong
 
-This creates `dist\Sultan-Setup-1.0.0.exe`. Double-click it to install Sultan with a desktop shortcut and Start menu entry. (First build takes a few minutes while it downloads build tools.)
+- **A site won't play a video or log in:** click the **shield** in the address bar and choose to pause blocking for that site, then reload.
+- **"Sign in with Google" says the browser isn't secure:** close the window and try once more. If it keeps happening, sign in to that site with email and password instead.
+- **A popup you wanted was blocked:** press **Alt+O**.
+- **Netflix, Disney+ or other DRM-protected video won't play:** this is a limit of the engine Sultan is built on and can't be fixed.
+- **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
 
-Want a single file with no installation? Run `npm run dist:portable` instead for `dist\Sultan-Portable-1.0.0.exe`.
+## 6. Uninstalling
 
-**If something goes wrong**
-- *"Cannot create symbolic link / required privilege is not held":* open the terminal as Administrator, or turn on Developer Mode in Windows Settings, then run `npm run dist` again.
-- *"Windows protected your PC" when you run the installer:* this appears for any app without a paid code-signing certificate. Click **More info**, then **Run anyway**.
-- Antivirus blocks the build: allow the project folder and try again.
+Windows Settings > Apps > Sultan > Uninstall.
 
-To uninstall: Windows Settings > Apps > Sultan. This also deletes your password, settings and favorites.
+**Warning:** uninstalling erases everything Sultan stored: your password, favorites, logins and private videos. Updates never do this, only a real uninstall.
+
+---
 
 ## Look and feel
 
@@ -177,6 +191,18 @@ To uninstall: Windows Settings > Apps > Sultan. This also deletes your password,
 - The ad blocker stops ads loading and hides the boxes the filter lists know about. A site's own, unusual ad boxes can still show up empty.
 - Theater mode works on most players but not every site's custom player.
 - The blurred cover and screenshot protection deter casual snooping; they don't stop someone watching your screen in person.
-- Sultan runs on Electron 45 (Chromium 156), the newest version as of December 2026. Chrome and Edge update themselves; Sultan doesn't. Every month or two, run `npm update` and then `npm run dist` again so the built-in Chromium gets security fixes. Settings > About shows which version you're on, and Sultan reminds you (at most every 2 weeks) once the engine is about 5 months old.
+- Sultan runs on Electron 45 (Chromium 156), the newest version as of December 2026. Security fixes for the built-in Chromium arrive with Sultan updates, which install by themselves, so a release with a newer engine should be published every month or two (see For developers). Settings > About shows which version you're on, and Sultan reminds you (at most every 2 weeks) once the engine is about 5 months old.
 - Pause-on-unplug needs Windows to list your headphones as their own audio device. Bluetooth and USB headphones always are; on some laptops, wired headphones in the headphone jack share the speakers' device and won't trigger it.
 - Sultan hides your browsing from other people using your PC, not from your network or the sites you visit.
+
+---
+
+## For developers
+
+**How releases work.** Every push to `main` runs `.github/workflows/release.yml` on GitHub's Windows machines. If the version in `package.json` is new, it tags it, builds the installer, uploads it with `latest.yml` to a new release, and publishes it. Installed copies (`electron-updater`) find it from there. A push without a new version number builds nothing.
+
+**Run from source.** Install Node.js LTS, then in this folder run `npm install` and `npm start` (the first start downloads the Electron engine, about 100 MB). On Windows, `Start Sultan.bat` does the same with a double-click. Data is stored in `%APPDATA%\Sultan`, the same place the installed app uses.
+
+**Keeping the engine current.** The build uses the exact versions in `package-lock.json`. To move to a newer Electron (and Chromium), run `npm install electron@latest --save-dev`, test, raise the version in `package.json`, and push.
+
+**Build an installer locally.** `npm run dist` creates `dist\Sultan-Setup-x.y.z.exe`. If it fails with "Cannot create symbolic link", turn on Developer Mode in Windows Settings or use an Administrator terminal.

@@ -2214,7 +2214,7 @@ function remindIfEngineOld() {
   settings.engineReminded = Date.now();
   saveSettings();
   const months = Math.round(age / 30);
-  setTimeout(() => notify('Sultan\u2019s engine is about ' + months + ' months old. Update it for the latest security fixes: see Settings > About.'), 4000);
+  setTimeout(() => notify('Sultan\u2019s engine is about ' + months + ' months old. It needs a Sultan update with a newer engine for the latest security fixes: see Settings > About.'), 4000);
 }
 
 /* ---- erase everything now (Settings) ---- */

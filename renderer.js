@@ -1796,8 +1796,8 @@ function renderSettings(body) {
     if (!a) return;
     const age = a.ageDays < 45 ? 'up to date' : 'about ' + Math.round(a.ageDays / 30) + ' months old';
     about.textContent = 'Sultan ' + a.version + '  \u00b7  Chromium ' + a.chrome + '  \u00b7  Electron ' + a.electron + ' (' + age + '). ' +
-      (a.old ? 'This engine no longer gets security fixes. In the Sultan folder run \u201cnpm install electron@latest\u201d, then \u201cnpm run dist\u201d, and reinstall.'
-             : 'Security fixes come with newer versions: every month or two, run \u201cnpm update\u201d and \u201cnpm run dist\u201d again.');
+      (a.old ? 'This engine no longer gets security fixes. A Sultan update with a newer engine fixes this, and installs by itself once it is published.'
+             : 'Security fixes arrive with Sultan updates, which install by themselves.');
     about.classList.toggle('warn', !!a.old);
   });
 }
