@@ -24,6 +24,8 @@ jobs:
       - name: Tag this version (skips everything if it was already released)
         id: tag
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           v="v$(node -p "require('./package.json').version")"
           if git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null 2>&1; then
@@ -32,7 +34,10 @@ jobs:
           else
             git tag "$v"
             git push origin "$v"
+            # Create the release first (as a draft), so the uploads below can't race each other creating it
+            gh release create "$v" --draft --title "Sultan ${v#v}" --notes "Sultan ${v#v}. Installed copies update themselves; to install for the first time, download Sultan-Setup-${v#v}.exe below."
             echo "new=true" >> "$GITHUB_OUTPUT"
+            echo "version=$v" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-node@v4
@@ -50,6 +55,13 @@ jobs:
         run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the release (installed copies see it from now on)
+        if: steps.tag.outputs.new == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "${{ steps.tag.outputs.version }}" --draft=false --latest
 
       - name: Keep the installer as a download on this run too
         if: steps.tag.outputs.new == 'true'

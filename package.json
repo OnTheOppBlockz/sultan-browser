@@ -66,7 +66,7 @@
         "provider": "github",
         "owner": "OnTheOppBlockz",
         "repo": "sultan-browser",
-        "releaseType": "release"
+        "releaseType": "draft"
       }
     ]
   },
