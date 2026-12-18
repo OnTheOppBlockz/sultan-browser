@@ -112,10 +112,13 @@ if (navigator.mediaDevices) {
 
 // Keeps every video/audio element at or below the volume limit
 const capScript = (percent) => `(() => {
-  window.__sultanCap = ${percent / 100};
-  if (window.__sultanCapOn) return;
-  window.__sultanCapOn = true;
-  const clamp = (m) => { if (m.volume > window.__sultanCap) m.volume = window.__sultanCap; };
+  // kept under a symbol, not a named global, so pages listing window's properties don't see Sultan
+  const K = Symbol.for('\u200b');
+  const st = window[K] || (Object.defineProperty(window, K, { value: { cap: 1, on: false } }), window[K]);
+  st.cap = ${percent / 100};
+  if (st.on) return;
+  st.on = true;
+  const clamp = (m) => { if (m.volume > st.cap) m.volume = st.cap; };
   const hook = (m) => {
     if (m.__sc) return; m.__sc = 1; clamp(m);
     m.addEventListener('volumechange', () => clamp(m));
@@ -768,7 +771,7 @@ async function applyVideoPref(view) {
       const p = window.__sultanPref || {};
       document.documentElement.dataset.sultanApplied = Date.now();
       if (p.rate) m.playbackRate = p.rate;
-      if (p.volume != null) m.volume = Math.min(p.volume, window.__sultanCap || 1);
+      if (p.volume != null) m.volume = Math.min(p.volume, (window[Symbol.for('\u200b')] || { cap: 1 }).cap);
     };
     document.addEventListener('loadedmetadata', (e) => { if (e.target.tagName === 'VIDEO') put(e.target); }, true);
     document.querySelectorAll('video').forEach((m) => { if (m.readyState >= 1) put(m); });
@@ -1671,6 +1674,10 @@ function renderSettings(body) {
   for (const [value, e] of Object.entries(ENGINES)) eng.append(el('option', { value, textContent: e.name, selected: (settings.searchEngine || 'google') === value }));
   eng.addEventListener('change', () => saveSetting({ searchEngine: eng.value }));
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Search engine', el('div', { className: 'hint', textContent: 'Used by the address bar, the Sultan page and right-click searches. DuckDuckGo, Brave Search and Startpage don\u2019t track your searches.' })), eng));
+  const gid = el('select');
+  for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
+  gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
+  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
 
   // Duress password
   body.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));

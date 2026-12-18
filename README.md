@@ -53,7 +53,7 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 ## 5. If something goes wrong
 
 - **A site won't play a video or log in:** click the **shield** in the address bar and choose to pause blocking for that site, then reload.
-- **"Sign in with Google" says the browser isn't secure:** close the window and try once more. If it keeps happening, sign in to that site with email and password instead.
+- **"Sign in with Google" says the browser isn't secure** ("Anmeldung nicht möglich"): close the sign-in window and try once more. If it keeps happening, open **Settings > Google sign-in shows Sultan as**, switch it (Google Chrome / Firefox), and try again. As a last resort, sign in to that site with email and password.
 - **A popup you wanted was blocked:** press **Alt+O**.
 - **An empty gap where an ad was:** most are folded away automatically. If one stays, it does no harm; send a screenshot of the site so it can be added.
 - **Theater mode doesn't fit a player well:** press **Esc** and use the player's own fullscreen button instead.
@@ -132,7 +132,7 @@ Windows Settings > Apps > Sultan > Uninstall.
 - The shield button opens a small menu: switch blocking off everywhere, or **pause it on just this site** when a player won't work. Paused sites are remembered encrypted ("Forget" in Settings clears them).
 - Popups to other sites are blocked (you get a notice; Alt+O opens the last one if you wanted it).
 - Sign-in windows are the exception: "Sign in with Google" (and Apple, Microsoft, Facebook, Discord, X and GitHub) opens as a small window that stays linked to the site, so the login completes. It uses Sultan's private session, hides with the boss key, and closes when Sultan locks. Being sent to these sign-in pages and back is never treated as a hijack by the redirect guard.
-- Google refuses to sign in browsers built on Electron ("This browser or app may not be secure"). On Google's sign-in pages only, Sultan therefore shows itself as an up-to-date Firefox, to Google's server and to the page's scripts. Every other site still sees ordinary Chrome. PayPal checkout windows are allowed like sign-in windows.
+- Google refuses to sign in browsers it takes for an "embedded" app browser ("This browser or app may not be secure"). Sultan therefore shows every site a complete, ordinary Google Chrome: the brand name, the `window.chrome` details and the request headers a real Chrome has (the engine underneath really is Chrome's). If Google still refuses, Settings > "Google sign-in shows Sultan as" can switch Google's sign-in pages to an ordinary Firefox instead.
 - Redirect guard: a page can only send you to another site if you clicked a link (or submitted a form) going there. Stops "click anywhere" ads and tab-under tricks that swap your tab for an ad. Alt+O opens a stopped address. Switch it off in Settings if a site misbehaves.
 - Download guard blocks .exe, .msi, .bat, .scr and other program files.
 

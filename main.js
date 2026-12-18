@@ -45,6 +45,7 @@ const DEFAULT_SETTINGS = {
   saveLogins: true,
   startPage: 'google',
   searchEngine: 'google', // google, duckduckgo, brave, bing or startpage
+  googleIdentity: 'chrome', // how Sultan presents itself on Google's sign-in pages: 'chrome' or 'firefox'
   netLimit: 0,            // Mbit/s, 0 = off
   ramLimitMB: 0,          // 0 = off; otherwise idle tabs sleep when Sultan uses more than this
   autoSleepMinutes: 0,    // 0 = off
@@ -142,6 +143,7 @@ function sanitizeSettings(patch) {
   if ([0, 5, 10, 20, 60].includes(patch.idleMinutes)) out.idleMinutes = patch.idleMinutes;
   if (['google', 'sultan'].includes(patch.startPage)) out.startPage = patch.startPage;
   if (Object.keys(ENGINES).includes(patch.searchEngine)) out.searchEngine = patch.searchEngine;
+  if (['chrome', 'firefox'].includes(patch.googleIdentity)) out.googleIdentity = patch.googleIdentity;
   if (['ask', 'private', 'file'].includes(patch.videoSave)) out.videoSave = patch.videoSave;
   if ([0, 1, 5, 10, 25].includes(patch.netLimit)) out.netLimit = patch.netLimit;
   if ([0, 5, 10, 30].includes(patch.autoSleepMinutes)) out.autoSleepMinutes = patch.autoSleepMinutes;
@@ -513,13 +515,21 @@ function firefoxUserAgent(now = Date.now()) {
   return `Mozilla/5.0 (${os}; rv:${v}.0) Gecko/20100101 Firefox/${v}.0`;
 }
 const GOOGLE_SIGNIN_HOSTS = new Set(['accounts.google.com', 'accounts.youtube.com']);
+const CHROME_MAJOR = (process.versions.chrome || '0').split('.')[0];
+const CHROME_PLATFORM = process.platform === 'win32' ? '"Windows"' : process.platform === 'darwin' ? '"macOS"' : '"Linux"';
+function chromeBrandHeader(full) {
+  const v = (n) => (full ? n + '.0.0.0' : n);
+  return `"Chromium";v="${v(CHROME_MAJOR)}", "Google Chrome";v="${v(CHROME_MAJOR)}", "Not_A Brand";v="${v('24')}"`;
+}
+// The page preloads ask which identity to show (answered synchronously, before the page's own scripts run)
+ipcMain.on('sultan:identity', (e) => { e.returnValue = { google: settings.googleIdentity === 'firefox' ? 'firefox' : 'chrome' }; });
 function isGoogleSignIn(u) {
   try { const x = new URL(u); return x.protocol === 'https:' && GOOGLE_SIGNIN_HOSTS.has(x.hostname.toLowerCase()); } catch { return false; }
 }
 // Pages read the browser name in the tab itself, so it is switched when a tab goes to or leaves Google sign-in
 function matchUserAgent(wc, url) {
   try {
-    const want = isGoogleSignIn(url) ? firefoxUserAgent() : app.userAgentFallback;
+    const want = isGoogleSignIn(url) && settings.googleIdentity === 'firefox' ? firefoxUserAgent() : app.userAgentFallback;
     if (wc.getUserAgent() !== want) wc.setUserAgent(want);
   } catch { /* closed */ }
 }
@@ -570,8 +580,23 @@ function setupSession() {
       headers = { ...details.requestHeaders };
       for (const k of Object.keys(headers)) if (k.toLowerCase() === 'cookie') delete headers[k];
     }
-    // Google sign-in: every request there says Firefox, and leaves out the Chrome-only hints (Firefox never sends them)
-    if (isGoogleSignIn(details.url)) {
+    // Every request names the browser the way Google Chrome does (the engine's own hints only say "Chromium")
+    const chromeHints = settings.googleIdentity !== 'firefox' || !isGoogleSignIn(details.url);
+    if (chromeHints && /^https:/i.test(details.url)) {
+      // A real Chrome sends these three on every secure request; Sultan's engine leaves them out when the
+      // browser name is customised, which is itself a sign of an unusual browser. So they are always set.
+      headers = headers || { ...details.requestHeaders };
+      for (const k of Object.keys(headers)) {
+        const l = k.toLowerCase();
+        if (l === 'sec-ch-ua' || l === 'sec-ch-ua-mobile' || l === 'sec-ch-ua-platform') delete headers[k];
+        else if (l === 'sec-ch-ua-full-version-list') headers[k] = chromeBrandHeader(true);
+      }
+      headers['sec-ch-ua'] = chromeBrandHeader(false);
+      headers['sec-ch-ua-mobile'] = '?0';
+      headers['sec-ch-ua-platform'] = CHROME_PLATFORM;
+    }
+    // Optional: on Google sign-in, every request there says Firefox, and leaves out the Chrome-only hints
+    if (!chromeHints) {
       headers = headers || { ...details.requestHeaders };
       for (const k of Object.keys(headers)) {
         const l = k.toLowerCase();
