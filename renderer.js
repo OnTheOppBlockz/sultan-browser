@@ -1599,7 +1599,7 @@ function renderHistory(body) {
   filter.addEventListener('input', draw);
   const clear = el('button', { className: 'btn ghost small', textContent: 'Clear' });
   clear.addEventListener('click', () => { history.length = 0; keepHistorySoon(); draw(); });
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label hint', textContent: 'Kept in memory only and wiped when you lock or close Sultan.' }), clear), filter, list);
+  body.append(el('div', { className: 'row' }, el('div', { className: 'label hint', textContent: settings.keepHistory === false ? 'Kept in memory only and wiped when you lock or close Sultan.' : 'Kept encrypted with your password. Settings > Keep history turns this off.' }), clear), filter, list);
   draw();
 }
 
