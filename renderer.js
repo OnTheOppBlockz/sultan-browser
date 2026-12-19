@@ -336,23 +336,17 @@ function enableTabPreview(tab, t) {
 function enableTabDrag(tab, t) {
   let startX = 0;
   let moved = false;
-  tab.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('.close, .audio')) return;
-    startX = e.clientX;
-    moved = false;
-    tab.setPointerCapture(e.pointerId);
-  });
-  tab.addEventListener('pointermove', (e) => {
-    if (!tab.hasPointerCapture(e.pointerId)) return;
-    if (!moved && Math.abs(e.clientX - startX) < 6) return;
-    if (!moved) { moved = true; tab.classList.add('dragging'); }
+  let cover = null;
+  let splitDrop = false;
+  const hint = () => document.getElementById('split-hint');
+  const reorder = (e) => {
     for (const other of tabsEl.children) {
       if (other === tab) continue;
       if (other.classList.contains('pinned') !== tab.classList.contains('pinned')) continue; // pinned and loose tabs don't mix
       const r = other.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right) continue;
       const before = e.clientX < r.left + r.width / 2;
-      // move the other tab, never the dragged one (moving it would drop the mouse capture)
+      // move the other tab, never the dragged one
       if (before && other.previousElementSibling !== tab) tabsEl.insertBefore(other, tab.nextElementSibling);
       else if (!before && other.nextElementSibling !== tab) tabsEl.insertBefore(other, tab);
       // keep the tab list in the same order as the strip (Ctrl+1-9 and closing follow it)
@@ -360,12 +354,44 @@ function enableTabDrag(tab, t) {
       tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
       break;
     }
-  });
-  const end = (e) => {
-    if (tab.hasPointerCapture(e.pointerId)) tab.releasePointerCapture(e.pointerId);
-    tab.classList.remove('dragging');
   };
-  tab.addEventListener('pointerup', end);
+  const move = (e) => {
+    if (!moved && Math.abs(e.clientX - startX) < 6) return;
+    if (!moved) {
+      moved = true; tab.classList.add('dragging');
+      // a see-through cover takes the mouse, so dragging over a web page keeps working
+      cover = el('div', { className: 'drag-cover tab-drag' });
+      document.body.append(cover);
+      cover.addEventListener('pointermove', move);
+      cover.addEventListener('pointerup', end);
+      cover.addEventListener('pointercancel', end);
+    }
+    // dragged down onto the page's right half: drop to show it beside the current tab (split screen)
+    const views = document.getElementById('views').getBoundingClientRect();
+    splitDrop = tabs.length > 1 && e.clientY > views.top + 30 && e.clientX > views.left + views.width / 2 && e.clientX < views.right;
+    hint().hidden = !splitDrop;
+    if (!splitDrop && e.clientY < views.top) reorder(e);
+  };
+  const end = () => {
+    if (cover) { cover.remove(); cover = null; }
+    tab.classList.remove('dragging');
+    hint().hidden = true;
+    if (moved && splitDrop) {
+      // the tab you dragged goes on the right, beside the one you were on
+      let base = current();
+      if (!base || base === t) base = tabs.filter((x) => x !== t).sort((a, b) => b.lastActive - a.lastActive)[0];
+      if (base) { if (activeId !== base.id) activate(base.id); startSplit(t); }
+    }
+    splitDrop = false;
+  };
+  tab.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('.close, .audio')) return;
+    startX = e.clientX;
+    moved = false;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => { if (tab.hasPointerCapture(e.pointerId)) move(e); });
+  tab.addEventListener('pointerup', (e) => { if (tab.hasPointerCapture(e.pointerId)) tab.releasePointerCapture(e.pointerId); end(); });
   tab.addEventListener('pointercancel', end);
 }
 
