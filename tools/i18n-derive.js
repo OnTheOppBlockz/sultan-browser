@@ -55,6 +55,8 @@ if (fs.existsSync(path.join(SRC, 'pt-BR.txt'))) write('pt-PT', apply(read('pt-BR
 if (fs.existsSync(path.join(SRC, 'zh-CN.txt'))) {
   const OpenCC = require('opencc-js');
   const conv = OpenCC.Converter({ from: 'cn', to: 'twp' });
-  write('zh-TW', read('zh-CN').split('\n').map((l) => { const m = l.match(/^(\d+\|)(.*)$/); return m ? m[1] + conv(m[2]) : l; }).join('\n'));
+  // Taiwan wording OpenCC leaves out in some phrases, and Taiwan's quotation marks
+  const tw = (t) => apply(conv(t), [[/搜索/g, '搜尋'], [/標籤頁/g, '分頁'], [/收藏夾/g, '收藏'], [/“/g, '「'], [/”/g, '」'], [/視頻/g, '影片']]);
+  write('zh-TW', read('zh-CN').split('\n').map((l) => { const m = l.match(/^(\d+\|)(.*)$/); return m ? m[1] + tw(m[2]) : l; }).join('\n'));
 }
 console.log('derived: en-GB, es-419' + (fs.existsSync(path.join(SRC, 'pt-PT.txt')) ? ', pt-PT' : '') + (fs.existsSync(path.join(SRC, 'zh-TW.txt')) ? ', zh-TW' : ''));
