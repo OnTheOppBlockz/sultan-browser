@@ -1,0 +1,758 @@
+1|Shrani
+2|Ne zdaj
+3|Ta stran se ne odziva.
+4|Znova naloži stran
+5|Počakaj
+6|Nova različica Sultana je pripravljena.
+7|Znova zaženi zdaj
+8|Pozneje
+9|Ključa za obnovitev še nimate. Če pozabite geslo, boste priljubljene in prijave izgubili za vedno.
+10|Ustvari ga
+11|Ne sprašuj več
+12|Spustite za prikaz drug ob drugem
+13|Hitre nastavitve
+14|Pregled proračuna za 3. četrtletje
+15|Oddelek
+16|Proračun
+17|Dejansko
+18|Odstopanje
+19|Opombe
+20|Trženje
+21|Pod proračunom
+22|Operativa
+23|Podražitev dobavitelja
+24|Razvoj
+25|Zaposlovanje zamuja
+26|Prodaja
+27|Potni stroški
+28|Podpora
+29|Po načrtu
+30|Skupaj
+31|Povzetek: skupna poraba je 0,3 % pod načrtom. Operativa mora pred načrtovanjem 4. četrtletja preveriti stvar z nabavo.
+32|Zvok je izklopljen.
+33|Kliknite tukaj ali pritisnite Alt+M
+34|Stranska vrstica Sultan
+35|Sultan Control: procesor, pomnilnik, omrežje in zavihki
+36|Priljubljene (Ctrl+D doda stran)
+37|Ogled pozneje (Alt+W shrani stran, ali desni klik na povezavo)
+38|Zasebni videoposnetki (šifrirani, predvajajo se le v Sultanu)
+39|Shranjene prijave
+40|Prenosi
+41|Zgodovina
+42|Nastavitev stranske vrstice: izberite, kateri gumbi so prikazani
+43|Blokiranje oglasov in sledilnikov: vklopljeno
+44|Nastavitve
+45|Zakleni zdaj (Ctrl+Shift+X od koder koli)
+46|Nov zavihek (Ctrl+T)
+47|Iskanje po odprtih zavihkih (Ctrl+preslednica)
+48|Nazaj (Alt+levo)
+49|Naprej (Alt+desno)
+50|Znova naloži (F5)
+51|Začetna stran
+52|Iščite z Googlom ali vnesite naslov
+53|Prevedi to stran
+54|Premor
+55|Pojdi tja
+56|Zvok (Alt+M)
+57|Počasneje (Alt+[)
+58|Hitreje (Alt+])
+59|Ponavljanje odseka: pritisnite na začetku, znova na koncu in še enkrat za ustavitev (Alt+R)
+60|Slika v sliki (Alt+P)
+61|Shrani videoposnetek (Alt+D)
+62|Kino način (Alt+T)
+63|Kdo nastopa: imena iz napisov same strani (Alt+I)
+64|Hitre nastavitve: tema, ozadje in zvoki
+65|Najdi na strani
+66|Prejšnje (Shift+Enter)
+67|Naslednje (Enter)
+68|Zapri (Esc)
+69|Pripni: obdrži ob strani
+70|Nazaj
+71|Znova naloži
+72|Odpri v zavihku
+73|Povlecite za spremembo velikosti
+74|Iskanje po odprtih zavihkih
+75|Nalaganje …
+76|Odkleni
+77|Caps Lock je vklopljen
+78|Ste pozabili geslo?
+79|Ponastavi geslo
+80|Nazaj na odklepanje
+81|Geslo
+82|Pokaži geslo
+83|Ponovite geslo
+84|Ključ za obnovitev
+85|Novo geslo
+86|Ponovite novo geslo
+87|Nov zavihek
+88|Kar hrani Sultan, je šifrirano z vašim geslom. Ctrl+Shift+X takoj zaklene.
+89|Iskanje z Googlom
+90|Te strani ni mogoče doseči
+91|Poskusi znova
+92|Iskanje po spletu
+93|Speči zavihek
+94|Ta zavihek spi
+95|Zaustavljen je bil zaradi varčevanja s pomnilnikom. Kliknite zavihek, da ga zbudite.
+96|Hrani zgodovino
+97|Zvok izkl.
+98|Zvok vkl.
+99|(Alt+M)
+100|Slušalke odklopljene: zaustavljeno in utišano. Alt+M znova vklopi zvok.
+101|Nedavno zaprto
+102|· znova odpri
+103|· spi
+104|Noben odprt zavihek se ne ujema
+105|Stran se je sesula
+106|Predvaja se utišano
+107|Predvaja se
+108|· kliknite za premor
+109|Glavni
+110|Delovni prostor
+111|(delovni prostor)
+112|Do 8 delovnih prostorov
+113|Razdeljen zaslon: kliknite stran, ki jo želite uporabiti. Za vrnitev desno kliknite zavihek > Zapri razdeljen zaslon.
+114|Povlecite za spremembo velikosti · dvoklik zapre razdeljen zaslon
+115|Dodano med priljubljene
+116|Povečava
+117|Ni zadetkov
+118|Najprej odprite spletno stran
+119|Shranjeno med priljubljene
+120|Preklopi na zavihek
+121|Priljubljeno
+122|Ogled pozneje
+123|Obiskano
+124|Ni videoposnetka
+125|Hitrost
+126|Slika v sliki izkl.
+127|Slika v sliki vkl.
+128|Kino način izkl.
+129|Kino način vkl. (izhod z Esc ali Alt+T)
+130|Zaustavljeno
+131|Ponavljanje izkl.
+132|Začetek ponavljanja
+133|: na koncu znova pritisnite Alt+R
+134|Ponavljanje preklicano: konec mora biti za začetkom
+135|Ponavljanje
+136|(Alt+R ustavi)
+137|Najprej odprite stran z videoposnetkom
+138|Kdo nastopa
+139|Imena, ki jih stran navaja v svojih napisih. Nič se ne pošilja nikamor in nobena slika se ne analizira.
+140|Ta stran ne navaja nastopajočih.
+141|Iskanje
+142|Kopiraj ime
+143|Kopirano
+144|Kopiranje ni uspelo
+145|Posodobi shranjeno geslo za
+146|Shrani prijavo za
+147|Posodobi
+148|Prijava shranjena
+149|Kartica shranjena
+150|Naslov shranjen
+151|Ni bilo mogoče shraniti
+152|Dodaj spletno mesto
+153|Ime (npr. Moje mesto)
+154|Naslov (npr. example.com)
+155|Dodaj
+156|Vnesite naslov spletnega mesta.
+157|To ni videti kot spletni naslov.
+158|»
+159|« dodano v hitro izbiranje
+160|Prikaže se na začetni strani in med priljubljenimi, šifrirano z vašim geslom.
+161|Ime
+162|Naslov
+163|Iskanje po shranjenih prijavah
+164|Ni zadetkov.
+165|Shranjenih prijav še ni. Prijavite se na spletno mesto in Sultan vam bo ponudil, da jo shrani.
+166|Pokaži
+167|Skrij
+168|Izbriši
+169|Naslov spletnega mesta (https://...)
+170|Uporabniško ime ali e-pošta
+171|Dodaj prijavo
+172|Dodano.
+173|Vnesite spletno mesto, uporabniško ime in geslo.
+174|Uvozi iz datoteke CSV …
+175|V Chromu, Edgu, Operi GX ali Bravu: Nastavitve > Gesla > Izvozi gesla. Nato tukaj izberite to datoteko.
+176|Uvoženo:
+177|Ta datoteka še vedno vsebuje vaša gesla kot navadno besedilo:
+178|Izbriši datoteko
+179|Datoteka je izbrisana.
+180|Datoteke ni bilo mogoče izbrisati. Izbrišite jo sami.
+181|Šifrirano z vašim geslom za Sultan. Samodejno izpolnjeno točno na spletnem mestu, za katero je bilo shranjeno.
+182|Dodaj prijavo
+183|Uvozi
+184|To spletno mesto uporablja obliko pretakanja, ki je Sultan še ne zna shraniti
+185|Iskanje video toka …
+186|Shranjevanje v Zasebne videoposnetke: glejte Prenose
+187|Shranjevanje
+188|videoposnetek: glejte Prenose
+189|Izberite, kam shraniti videoposnetek
+190|Tega videoposnetka ni mogoče shraniti
+191|Dodaj to stran
+192|Zaznamki
+193|Šifrirano z vašim geslom. Prvih 12 je prikazanih tudi kot hitro izbiranje na začetni strani Sultana.
+194|Priljubljenih še ni. Na kateri koli strani pritisnite Ctrl+D, da jo dodate.
+195|Iskanje po priljubljenih
+196|Odstrani
+197|Preimenuj
+198|Uvozi zaznamke:
+199|Ničesar novega za uvoz
+200|Iz datoteke …
+201|Priljubljene
+202|Shranjeni šifrirano z vašim geslom v Sultanovi mapi. Predvajajo se le tukaj in le, ko je Sultan odklenjen. Za dodajanje uporabite možnost »Shrani v Zasebne videoposnetke« pri gumbu za video.
+203|Dodaj iz računalnika …
+204|Dodajanje …
+205|Dodano:
+206|Zasebnih videoposnetkov še ni.
+207|Iskanje po zasebnih videoposnetkih
+208|Predvajaj
+209|· ustavljeno pri
+210|Izvozi navadno kopijo
+211|Izvažanje …
+212|Izvoženo:
+213|(ta kopija je navadna, nešifrirana datoteka)
+214|Kliknite znova za brisanje
+215|Kliknite znova za brisanje »
+216|Zasebni videoposnetki
+217|dni nazaj
+218|Shranjeno za pozneje
+219|Šifrirano z vašim geslom. Desno kliknite povezavo in izberite »Shrani povezavo v Ogled pozneje«.
+220|Ničesar še ni shranjenega. Pri videoposnetku pritisnite Alt+W ali desno kliknite povezavo.
+221|Iskanje v Ogled pozneje
+222|Odstrani (ogledano)
+223|Počisti vse
+224|Kliknite znova za brisanje
+225|Najprej odprite stran
+226|Iskanje po zgodovini
+227|Zaenkrat nič. Obiskane strani so prikazane tukaj, dokler ne zaklenete Sultana.
+228|Zaenkrat nič. Obiskane strani so prikazane tukaj, šifrirane z vašim geslom.
+229|Počisti
+230|Hrani se le v pomnilniku in se izbriše, ko Sultan zaklenete ali zaprete.
+231|Šifrirano z vašim geslom. Nastavitve > Hrani zgodovino to izklopi.
+232|GB
+233|kB
+234|MB
+235|Predpomnilnik (slike in datoteke, ki so jih shranila spletna mesta)
+236|Piškotki in prijave (vas odjavi)
+237|Shramba spletnih mest (lastni podatki spletnih mest)
+238|Nedavno zaprti zavihki
+239|Počisti
+240|Izberite, kaj želite počistiti.
+241|Počiščeno. Vaše priljubljene, shranjene prijave in zasebni videoposnetki so nedotaknjeni.
+242|Zdaj ni mogoče počistiti.
+243|Čiščenje
+244|Pomnilnik
+245|Sprotna poraba Sultana na tem računalniku. Nastavite omejitve in uspavajte zavihke, ki jih ne uporabljate.
+246|Zahtevni zavihki
+247|Omejevalnik RAM
+248|Ko Sultan porabi več od tega, zaspijo zavihki, ki jih najdlje niste uporabili (nikoli tisti, ki ga gledate, in nikoli tisti, ki predvaja zvok).
+249|Izkl.
+250|Omejevalnik procesorja
+251|Ko Sultan stalno porablja več procesorja od tega, zaspi najbolj zaposlen zavihek v ozadju (nikoli tisti, ki ga gledate, in nikoli tisti, ki predvaja zvok).
+252|Omejevalnik omrežja
+253|Omeji hitrost prenosa in nalaganja za vsak zavihek.
+254|Spanje zavihkov
+255|Zavihki, ki jih toliko časa niste pogledali, se izpraznijo, da se prihrani pomnilnik.
+256|Nikoli
+257|5 minut
+258|10 minut
+259|30 minut
+260|Spi
+261|Uspavaj
+262|Zapri
+263|% CPE ·
+264|Sultan Control
+265|Omejevalnik RAM je uspaval »
+266|zavihek
+267|«
+268|Omejevalnik procesorja je uspaval »
+269|Prenosi te seje. Seznam se ob zaklepu pozabi; datoteke ostanejo tam, kamor ste jih shranili (zasebni videoposnetki ostanejo v Zasebnih videoposnetkih).
+270|Prenosov še ni. Na strani z videoposnetkom uporabite gumb za shranjevanje videa (Alt+D).
+271|Počisti dokončane
+272|Zaustavljeno ·
+273|Končano ·
+274|Preklicano
+275|Ni uspelo
+276|Nadaljuj
+277|Prekliči
+278|Odpri
+279|Pokaži v mapi
+280|Odstrani s seznama
+281|Zaklep in brisanje
+282|Po 5 napačnih geslih izbriši vse
+283|Štejejo tudi napačni ključi za obnovitev. Zaklenjeni zaslon opozori od tretjega napačnega poskusa. Vaše vabno geslo nikoli ne šteje kot napačno.
+284|Zakleni, ko računalnik preide v spanje ali se Windows zaklene
+285|Zaprt pokrov, spanje ali Win+L takoj zaklene Sultan.
+286|Zakleni ob pomanjšanju
+287|Pomanjšanje okna zaklene Sultan.
+288|Ob zaklepu počisti odložišče
+289|Odstrani kopirano povezavo ali besedilo, da ga pozneje ni mogoče prilepiti drugam.
+290|Skrivanje
+291|Zamegli in utišaj, ko Sultan izgubi fokus
+292|Takoj ko preklopite drugam, stran skrije za zamegljeno tančico.
+293|Blokiraj posnetke zaslona in deljenje zaslona
+294|Sultan je na posnetkih zaslona in snemanjih črn.
+295|Prikaži kot »Dokumenti« v opravilni vrstici
+296|Spremeni naslov in ikono okna.
+297|Blokiranje
+298|Blokiraj oglase in sledilnike
+299|Uporablja sezname EasyList, EasyPrivacy in uBlock, ki se posodabljajo vsak teden.
+300|Razkrinkaj prikrite sledilnike
+301|Nekatera spletna mesta skrijejo sledilnik za svoj naslov. Sultan preveri, kam v resnici vodi (prek šifriranega DNS), in ga blokira, kot Brave.
+302|Netflix, Disney+ in drugo zaščiteno pretakanje
+303|Uporablja Googlov modul Widevine, ki ga Sultan enkrat prenese in posodablja. Začne delovati po ponovnem zagonu.
+304|Ustavi preusmeritve na druga spletna mesta
+305|Strani vas lahko pošljejo na drugo spletno mesto le, če ste tam kliknili povezavo. Preprečuje, da bi oglasi ugrabili zavihek. Alt+O odpre ustavljeni naslov.
+306|Blokiraj tvegane prenose
+307|Ustavi datoteke .exe, .msi, .bat, .scr in druge programe.
+308|Blokiraj piškotke tretjih oseb
+309|Nekateri predvajalniki jih potrebujejo; izklopite, če se videoposnetek ne naloži.
+310|Jezik in pisanje
+311|Preverjaj črkovanje med tipkanjem
+312|Rdeče podčrtaje in predloge (desni klik na besedo) v vašem jeziku in angleščini. Slovarji se enkrat prenesejo z Googla; kar tipkate, nikoli ne zapusti vašega računalnika.
+313|Ponudi prevajanje strani
+314|Na straneh v drugem jeziku se v naslovni vrstici pojavi gumb za prevod. Šele ko ga kliknete, se besedilo strani pošlje Google Prevajalniku.
+315|Izpolnjuj naslove in kartice
+316|Ponudi shranjene naslove in kartice v obrazcih za naročanje. Šifrirani so z vašim geslom; varnostne kode kartic se nikoli ne shranijo.
+317|Zavihki, prijave in vmesnik
+318|Po odklepu znova odpri moje zavihke
+319|Zapomni si odprte zavihke, šifrirane z vašim geslom, in jih naslednjič znova odpre. Tipka za paniko jih nikoli ne shrani.
+320|Ostani prijavljen na spletnih mestih
+321|Prijave vaših spletnih mest se hranijo šifrirane z vašim geslom, zato se po zaklepu ni treba znova prijaviti. Izkl.: vsak zaklep vas povsod odjavi.
+322|Zgodovina se hrani šifrirana z vašim geslom. Izkl.: ob vsakem zaklepu se pozabi.
+323|Ponudi shranjevanje in izpolnjevanje prijav
+324|Shranjene prijave so šifrirane z vašim geslom in se ob zaklepu izbrišejo iz pomnilnika.
+325|Zvoki vmesnika
+326|Mehki kliki in piski, ko uporabljate Sultanove gumbe, plošče in zavihke.
+327|Samodejno posodabljaj Sultan
+328|Nameščeni Sultan vsakih nekaj ur na GitHubu preveri nove različice, jih tiho prenese in namesti ob ponovnem zagonu. Geslo, priljubljene in prijave ostanejo.
+329|Video in zvok
+330|Vsako sejo začni utišano
+331|Zvok je izklopljen, dokler ga ne vklopite.
+332|Zaustavi, ko se slušalke odklopijo
+333|Zaustavi in utiša videoposnetke, ko slušalke izvlečete ali se Bluetooth slušalke odklopijo, da se nič ne predvaja skozi zvočnike. Deluje, ko Windows prikaže slušalke kot ločeno napravo.
+334|Zapomni si hitrost, glasnost in povečavo za vsako spletno mesto
+335|Vsako spletno mesto se odpre s povečavo, njegovi videoposnetki pa s hitrostjo in glasnostjo, ki ste jo tam nazadnje uporabili. Shranjeno šifrirano.
+336|Iskanje po nastavitvah
+337|Omejitev glasnosti
+338|Videoposnetki nikoli ne bodo glasnejši od tega.
+339|Pozabi
+340|Pozabljeno
+341|Zapomnjene nastavitve spletnih mest
+342|Izbriše hitrost videa, glasnost in povečavo, ki si jih je Sultan zapomnil za vsako spletno mesto.
+343|20 minut
+344|1 ura
+345|Samodejni zaklep po
+346|Šteje čas brez uporabe miške ali tipkovnice na tem računalniku. Nikoli ne zaklene v celozaslonskem načinu ali med predvajanjem zvoka.
+347|Stran Sultan
+348|Kaj odprejo novi zavihki in gumb Domov: domačo stran vašega iskalnika ali stran Sultan.
+349|Vprašaj vsakič
+350|Navadna datoteka
+351|Gumb za video shrani v
+352|Zasebni videoposnetki so šifrirani in se predvajajo le v Sultanu. Navadna datoteka gre v mapo po vaši izbiri.
+353|Iskalnik
+354|Uporabljajo ga naslovna vrstica, stran Sultan in iskanje z desnim klikom. DuckDuckGo, Brave Search in Startpage ne sledijo vašemu iskanju.
+355|Google Chrome (privzeto)
+356|Googlova prijava prikaže Sultan kot
+357|Če Google pravi »Ta brskalnik ali aplikacija morda ni varna«, preklopite to, zaprite okno za prijavo in poskusite znova.
+358|Vabno geslo
+359|Spremeni vabno geslo
+360|Nastavi vabno geslo
+361|Vabno geslo je nastavljeno.
+362|Če ga vnesete na zaklenjenem zaslonu, se odpre preprost brskalnik brez vaših priljubljenih in nastavitev.
+363|Vabno geslo shranjeno.
+364|Vabno geslo odstranjeno.
+365|Spremeni geslo
+366|Trenutno geslo
+367|Novo geslo (vsaj 6 znakov)
+368|Ključ za obnovitev deluje tudi po spremembi.
+369|Novi gesli se ne ujemata.
+370|Geslo spremenjeno. Ob naslednjem odklepu uporabite novo.
+371|Kopiraj
+372|Ključ za obnovitev kopiran. Prilepite ga na varno mesto, nato počistite odložišče.
+373|Kopiranje ni uspelo. Ključ si raje zapišite.
+374|Shranil sem ga
+375|Zapišite ga ali ga hranite na varnem mestu zunaj tega računalnika. Prikaže se le enkrat in kdor koli ga ima, lahko ponastavi vaše geslo.
+376|Ključ za obnovitev ustvarjen
+377|Ključa za obnovitev še ni
+378|Če pozabite geslo, uporabite »Ste pozabili geslo?« na zaklenjenem zaslonu. Nov ključ razveljavi starega.
+379|Brez njega pozabljeno geslo pomeni, da priljubljene in prijave izgubite za vedno.
+380|Ustvari nov ključ
+381|Ustvari ključ za obnovitev
+382|Ključa za obnovitev ni bilo mogoče ustvariti
+383|Varnostna kopija
+384|Vaše geslo za Sultan
+385|Izvozi varnostno kopijo …
+386|Obnovi iz varnostne kopije …
+387|Shrani priljubljene, prijave, seznam Ogled pozneje in nastavitve videa v eno datoteko, šifrirano z vašim geslom za Sultan. Za obnovitev vnesite geslo, s katerim je bila kopija narejena. Obnovitev doda k obstoječemu in nikoli ničesar ne prepiše.
+388|Najprej vnesite geslo.
+389|Obnovljeno:
+390|element Ogled pozneje
+391|Ničesar novega za obnovitev: vse iz te varnostne kopije že imate.
+392|Varnostna kopija shranjena:
+393|Pomoč
+394|Pokaži pozdravni vodnik
+395|Pozdravni vodnik
+396|Tipka za paniko in tipka šef, zvok, ključ za obnovitev in posodobitve na eni strani.
+397|Bližnjice
+398|Tipka za paniko
+399|Zaklene in izbriše iz katere koli aplikacije.
+400|Tipka šef
+401|Kliknite, nato pritisnite novo kombinacijo tipk
+402|Privzeto
+403|Pritisnite tipke …
+404|Držite Ctrl ali Alt in pritisnite tipko. Esc prekliče.
+405|Nov zavihek / zapri zavihek
+406|Znova odpri nazadnje zaprt zavihek
+407|Naslednji zavihek, skok na zavihek
+408|Naslovna vrstica
+409|Dodaj stran med priljubljene
+410|Iskanje po odprtih zavihkih
+411|Povečaj / pomanjšaj / ponastavi
+412|Znova naloži, nazaj / naprej
+413|Celozaslonski način
+414|Slika v sliki / kino način
+415|Video počasneje / hitreje
+416|Zvok vkl. / izkl.
+417|Shrani videoposnetek na strani
+418|Odpri nazadnje blokirano pojavno okno ali preusmeritev
+419|Shrani stran v Ogled pozneje
+420|Video: 10 sekund nazaj / naprej
+421|Video: predvajaj / premor
+422|Video: ponavljanje odseka (začetek, konec, ustavi)
+423|Kdo nastopa (imena iz napisov strani)
+424|Svež začetek: zapri vse zavihke, počisti piškotke in zgodovino (ostane odklenjeno)
+425|Izbriši Sultan
+426|Izbriši vse
+427|S tega računalnika izbriše geslo, priljubljene, prijave, seznam Ogled pozneje, zasebne videoposnetke, shranjene zavihke, nastavitve in ključ za obnovitev ter začne znova. Če želite kaj obdržati, najprej naredite varnostno kopijo. Tega ni mogoče razveljaviti.
+428|Kliknite znova za brisanje
+429|O programu
+430|posodobljeno
+431|mesecev star
+432|· Chromium
+433|· Electron
+434|Ta pogon ne prejema več varnostnih popravkov. Posodobitev Sultana z novejšim pogonom to odpravi in se namesti sama, ko izide.
+435|Varnostni popravki prihajajo s posodobitvami Sultana, ki se namestijo same.
+436|Zaščiteno pretakanje (Widevine):
+437|, različica
+438|nastavljanje …
+439|nastavitev ni uspela (preverite internetno povezavo in znova zaženite Sultan)
+440|izklopljeno
+441|v tej različici ni na voljo
+442|Delovni prostori
+443|Ločeni nabori zavihkov, med katerimi preklapljate na vrhu stranske vrstice. Dodajte ga v meniju … stranske vrstice.
+444|Meni Sultan
+445|Kliknite logotip zgoraj levo in imate vse na enem mestu.
+446|GX Control
+447|Sprotni grafi in stikalo na vsakem omejevalniku.
+448|Mini predvajalnik
+449|Glasba s spletnega mesta v stranski vrstici dobi predvajaj/premor v orodni vrstici.
+450|Lastno ozadje
+451|Hitre nastavitve > Vaša slika … (shranjena šifrirano).
+452|Senčilniki strani
+453|Hitre nastavitve > Senčilnik strani: Noč, Mono, Živahno ali Retro čez spletne strani.
+454|Nov videz
+455|Ostrejše plošče, meniji in kartice, bližje Operi GX.
+456|Novosti v tej posodobitvi. Vse, kar ste imeli, je še vedno tukaj.
+457|Gremo
+458|Dobrodošli v Sultanu
+459|Pet stvari, ki jih je vredno vedeti. To lahko kadar koli znova odprete v Nastavitve > Pomoč.
+460|Tipka za paniko:
+461|Takoj zaklene Sultan in izbriše sejo iz katere koli aplikacije, tudi ko je Sultan v ozadju.
+462|Tipka šef:
+463|Preklopi na nedolžen dokument in utiša zvok. Pritisnite znova za vrnitev.
+464|Zvok se začne izklopljen:
+465|Sultan je tiho, dokler ne vklopite zvoka, zato vas nikoli ne preseneti. Gumb zvočnika na vrhu zasveti, ko se videoposnetek predvaja utišano.
+466|Ključ za obnovitev: narejen
+467|Ustvarite ključ za obnovitev
+468|To je edina pot nazaj, če pozabite geslo. Zapišite ga na papir in ga hranite stran od tega računalnika.
+469|Posodobitve se namestijo same
+470|Ko bo nova različica pripravljena, boste videli »Sultan x.y.z je pripravljen«. Kliknite Znova zaženi zdaj ali pa se bo namestila ob naslednjem zaprtju Sultana.
+471|Razumem
+472|Zakleni zdaj (
+473|od koder koli)
+474|ali vnesite naslov
+475|Stranska vrstica
+476|Odstrani ta delovni prostor (njegovi zavihki se premaknejo v Glavni)
+477|Še en delovni prostor
+478|npr. Zasebno, Delo, Sprostitev
+479|Preklapljajte na vrhu stranske vrstice. Vsak delovni prostor ima svoje zavihke.
+480|Dodajte enega in stranska vrstica bo na vrhu dobila gumbe delovnih prostorov: vsak ima svoje zavihke (Glavni je tisti, ki ga imate zdaj).
+481|Spletna mesta v stranski vrstici
+482|Odstrani iz stranske vrstice
+483|npr. discord.com/app
+484|Najprej odprite spletno mesto
+485|Spletno mesto se odpre v plošči ob strani in teče naprej, medtem ko brskate. Desno kliknite ikono, da ga odstranite.
+486|(spletno mesto v stranski vrstici)
+487|To ni spletni naslov
+488|Stranska vrstica sprejme do 8 spletnih mest
+489|Odpni: prikaži čez stran
+490|Blokiranje oglasov in sledilnikov: izklopljeno
+491|Blokiranje oglasov in sledilnikov: zaustavljeno na
+492|Blokiranje zaustavljeno na
+493|Blokiranje znova vklopljeno za
+494|Sultan pozablja
+495|ob vsakem zaklepu: prijava in zgodovina se ne hranita
+496|se znova hrani kot druga spletna mesta
+497|Elementi, ki ste jih skrili na
+498|so znova prikazani
+499|Neonska mreža
+500|Delci
+501|Dež podatkov
+502|Preprosto
+503|Barva teme
+504|Izberite poljubno barvo
+505|Izberite poljubno barvo poudarka
+506|Ozadje začetne strani
+507|Vaša slika …
+508|Uporabi sliko s tega računalnika
+509|Vaša slika je zdaj ozadje začetne strani
+510|Te slike ni bilo mogoče uporabiti
+511|Novi zavihki odprejo
+512|Ozadje se prikaže na strani Sultan.
+513|Senčilnik strani
+514|Noč
+515|Živahno
+516|Hitra stikala
+517|Gumb za izvlek na videoposnetkih
+518|Predogled zavihkov ob premiku miške
+519|Slike spletnih mest v hitrem izbiranju
+520|Temne strani (spletna mesta s temnim videzom)
+521|Ura na strani Sultan
+522|Zamegli, ko Sultan izgubi fokus
+523|Zaženi utišano
+524|Vse nastavitve
+525|Svež začetek: zavihki zaprti, piškotki in zgodovina počiščeni
+526|Ni zaprtega zavihka za ponovno odpiranje
+527|Zavihek
+528|Brskalnik
+529|Znova odpri zaprt zavihek
+530|Iskanje po zavihkih
+531|Prevedi stran
+532|Bralni način
+533|Natisni …
+534|Videoposnetek na tej strani
+535|Kino
+536|Izvleci
+537|Ponavljaj
+538|− Hitrost
+539|Hitrost +
+540|Hitre nastavitve (videz in barva)
+541|Zakleni Sultan
+542|Zapri Sultan
+543|Blokirano pojavno okno na
+544|(Alt+O ga odpre)
+545|Ta stran vas je hotela poslati na
+546|napačno geslo je bilo
+547|napačnih gesel je bilo
+548|vnesenih na zaklenjenem zaslonu, medtem ko vas ni bilo (zadnjič
+549|V redu
+550|Shranjenih priljubljenih in prijav ni bilo mogoče odpreti (datoteka je poškodovana). Sultan je ni spreminjal in je ne bo prepisal. Zaklenite in znova odklenite; če težava ostane, se nič novega ne bo shranilo, dokler ni odpravljena.
+551|je pripravljen. Znova zaženite, da ga uporabite (ali pa se namesti ob naslednjem zaprtju Sultana). Odklenete z običajnim geslom.
+552|Bralni način deluje pri člankih na spletnih mestih
+553|Na tej strani ni bilo najdenega članka za bralni način
+554|Pokaži izvirnik
+555|Prevedi to stran v
+556|Prevesti je mogoče le spletne strani
+557|Prevod ni uspel. Preverite internetno povezavo in poskusite znova.
+558|Jezik
+559|Meniji, nastavitve in Sultanove strani. Chromovi deli (pregledovalnik PDF, tiskanje, črkovanje) se zamenjajo po ponovnem zagonu.
+560|Jezik sistema Windows (
+561|Enako kot Sultan
+562|Jezik sistema Windows
+563|Znova zaženite Sultan, da boste vse videli v novem jeziku.
+564|Jezik Sultana
+565|Prevajaj strani v
+566|Jezik, v katerega gumb za prevod prevaja strani.
+567|Naslovi in kartice
+568|Uredi
+569|Ničesar še ni shranjenega. Tukaj dodajte naslov ali kartico ali pa vam bo Sultan po izpolnitvi obrazca ponudil, da ga shrani.
+570|Dodaj naslov
+571|Dodaj kartico
+572|Ime na kartici
+573|Številka kartice (pustite prazno, da obdržite ••••
+574|Številka kartice
+575|Mesec (MM)
+576|Leto (LLLL)
+577|Polno ime
+578|Podjetje (neobvezno)
+579|Ulica in hišna številka
+580|Poštna številka
+581|Kraj
+582|Regija (neobvezno)
+583|Država
+584|E-pošta
+585|Telefon
+586|Varnostna koda (CVC) se nikoli ne shrani: vnesete jo vsakič.
+587|Želite shraniti to kartico v Sultan?
+588|Želite shraniti ta naslov v Sultan?
+589|Zadnji poskus. Še eno napačno geslo ali ključ za obnovitev izbriše vse v Sultanu.
+590|preostalih poskusov, preden Sultan izbriše vse.
+591|Ustvarite geslo za zaščito Sultana.
+592|Ustvari geslo
+593|Za nadaljevanje vnesite geslo.
+594|Vnesite ključ za obnovitev in izberite novo geslo.
+595|Gesli se ne ujemata.
+596|Odpiranje …
+597|Geslo spremenjeno. Odpiranje …
+598|ponovite geslo
+599|Skrij geslo
+600|prekratko
+601|Moč gesla:
+602|zaklene Sultan iz katere koli aplikacije
+603|Tukaj bodo prikazane vaše priljubljene. Na kateri koli strani pritisnite
+604|, da jo dodate.
+605|Tega spletnega mesta ni mogoče najti
+606|Naslova ni bilo mogoče najti. Preverite črkovanje ali internetno povezavo.
+607|Niste povezani
+608|Vaša naprava ni povezana z internetom.
+609|Povezava zavrnjena
+610|Spletno mesto ni sprejelo povezave.
+611|Naslov ni dosegljiv
+612|Spletno mesto iz vašega omrežja ni dosegljivo.
+613|Povezava je potekla
+614|Spletno mesto se je predolgo odzivalo.
+615|Povezava zaprta
+616|Povezava se je nepričakovano zaprla.
+617|Povezava ponastavljena
+618|Povezava je bila med nalaganjem ponastavljena.
+619|Blokirano
+620|To je blokiral blokator vsebine. Izklopite ga lahko z gumbom ščita.
+621|Povezava ni zasebna
+622|Varnostnemu potrdilu spletnega mesta ni mogoče zaupati, zato ga Sultan ne bo naložil.
+623|Varnostno potrdilo spletnega mesta se ne ujema z njegovim naslovom, zato ne bo naloženo.
+624|Ura vaše naprave je morda napačna ali pa ima potrdilo spletnega mesta težavo.
+625|Sultan je ustavil oglasno stran
+626|Nekaj je poskušalo poslati ta zavihek na naslov s seznamov oglasov in zlonamerne programske opreme (istih seznamov, ki jih uporabljata Brave in uBlock Origin), zato je bilo ustavljeno, preden bi lahko prevzelo zavihek.
+627|Ta stran se je sesula
+628|Stran je nehala delovati, običajno zaradi pomanjkanja pomnilnika. Poskusite znova ali najprej zaprite nekaj zavihkov.
+629|Varnostno potrdilo spletnega mesta je neveljavno, zato ne bo naloženo.
+630|Pri nalaganju strani je šlo nekaj narobe.
+631|Vseeno odpri
+632|Nazaj
+633|Vreme
+634|Preveč napačnih poskusov. Sultan je izbrisal vse in je bil ponastavljen.
+635|Tvegan prenos blokiran:
+636|Shranjeno:
+637|Prenos ni uspel:
+638|Ni pretočnega videoposnetka. Zaženite videoposnetek in poskusite znova.
+639|Ta videoposnetek je šifriran, zato ga ni mogoče shraniti.
+640|To spletno mesto pošilja zvok ločeno od slike. Raje ga shranite v Zasebne videoposnetke: tam Sultan predvaja oboje skupaj.
+641|Videoposnetka ni bilo mogoče prebrati. Poskusite znova med predvajanjem.
+642|Ta videoposnetek je shranjen na način, ki ga Sultan še ne zna shraniti.
+643|To je prenos v živo, zato ga ni mogoče shraniti.
+644|Zvoka tega videoposnetka ni mogoče shraniti.
+645|Ni na voljo.
+646|Ni videoposnetka.
+647|Shrani videoposnetek
+648|Videoposnetek MP4
+649|Videoposnetek MPEG-TS (predvaja se v VLC in večini predvajalnikov)
+650|Shranjeno v Zasebne videoposnetke:
+651|Shranjevanje videoposnetka ni uspelo:
+652|Tega videoposnetka ni mogoče shraniti.
+653|Sultan je bil zaklenjen.
+654|Dodaj videoposnetke v Zasebne videoposnetke
+655|Videoposnetki, ki se predvajajo v Sultanu
+656|Dodati je mogoče le videoposnetke MP4, M4V, WebM in MOV (te Sultan zna predvajati).
+657|Tega videoposnetka ni več.
+658|Izvozi videoposnetek
+659|Videoposnetka ni bilo mogoče izvoziti.
+660|Shrani v Zasebne videoposnetke (šifrirano, predvaja se le v Sultanu)
+661|Shrani kot navadno datoteko …
+662|To je skoraj cela stran, zato jo je Sultan pustil pri miru
+663|Tam ni ničesar za skriti
+664|Skrito na
+665|Ni predlogov za črkovanje
+666|Dodaj v slovar
+667|Odpri povezavo v novem zavihku
+668|Shrani povezavo v Ogled pozneje
+669|Kopiraj naslov povezave
+670|Kopiraj sliko
+671|Kopiraj naslov slike
+672|Išči sliko z Google Lens
+673|Shrani videoposnetek …
+674|Kopiraj naslov videoposnetka
+675|: »
+676|Shrani stran v Ogled pozneje
+677|Naprej
+678|Prevedi v
+679|Skrij ta element (oglas, ki se je izmuznil)
+680|Prijava
+681|Geslo je že nastavljeno.
+682|Uporabite vsaj 6 znakov.
+683|Geslo ni nastavljeno.
+684|Sultanova datoteka ključev je poškodovana, zato priljubljenih in prijav ni mogoče odpreti.
+685|Napačno geslo.
+686|Ključ za obnovitev ni bil ustvarjen.
+687|Za novo geslo uporabite vsaj 6 znakov.
+688|Ključ za obnovitev ima 32 črk in številk. Preverite, ali ste vnesli celotnega.
+689|Ta ključ za obnovitev je napačen.
+690|To je vaše vabno geslo. Izberite drugo.
+691|Mora se razlikovati od glavnega gesla.
+692|Uvozi zaznamke
+693|Ni zaznamkov za
+694|Te datoteke ni bilo mogoče prebrati.
+695|Podvoji zavihek
+696|Odpni zavihek
+697|Pripni zavihek
+698|Zapri razdeljen zaslon
+699|Razdeli zaslon s tem zavihkom
+700|Razširi otok zavihkov
+701|Strni otok v en zavihek
+702|Uspavaj zavihek
+703|Shrani v Ogled pozneje
+704|Dodaj med priljubljene
+705|Zapri zavihek
+706|Zapri druge zavihke
+707|Zapri zavihke na desni
+708|Uvozi prijave (CSV)
+709|Izvožena gesla
+710|To ni videti kot datoteka z gesli (potrebuje stolpce url, username in password).
+711|Trenutno geslo je napačno.
+712|Gesla ni bilo mogoče spremeniti. Staro geslo še vedno deluje.
+713|Uporabite Ctrl ali Alt z eno drugo tipko.
+714|To je že vaša
+715|tipka šef
+716|tipka za paniko
+717|To tipko že uporablja druga aplikacija. Izberite drugo.
+718|Sultanov pogon je star približno
+719|mesecev. Za najnovejše varnostne popravke potrebuje posodobitev Sultana z novejšim pogonom: glejte Nastavitve > O programu.
+720|To ni vaše geslo za Sultan.
+721|Varnostna kopija Sultana
+722|Shrani varnostno kopijo Sultana
+723|Obnovi varnostno kopijo Sultana
+724|Varnostne kopije tja ni bilo mogoče shraniti. Poskusite drugo mapo.
+725|Te datoteke ni bilo mogoče odpreti.
+726|To ni varnostna kopija Sultana.
+727|Napačno geslo za to varnostno kopijo.
+728|Zaustavi blokiranje na
+729|Zaustavi blokiranje na tem spletnem mestu
+730|Pozabi me na
+731|(prijava in zgodovina se ne hranita)
+732|Pozabi me na tem spletnem mestu
+733|Pokaži
+734|skritih elementov na
+735|Zaklep čez
+736|s. Premaknite miško, da ostanete odklenjeni.
+737|Tiskanje ni uspelo:
+738|Manjše besedilo
+739|Večje besedilo
+740|Barve
+741|Zapri bralni način
+742|min branja
+743|Ta številka kartice ni videti pravilna.
+744|Izpolnite vsaj ime, ulico, e-pošto ali telefon.
+745|Upravljanje naslovov in kartic …
+746|Shranjeno v Sultanu
+747|Razveljavi
+748|Uveljavi
+749|Izreži
+750|Prilepi
+751|Izberi vse
+752|šibko
+753|v redu
+754|močno
+755|. Izvirne datoteke so še vedno tam, kjer so bile: izbrišite jih, če želite le zasebno kopijo.
+756|. Datoteko hranite na varnem mestu, npr. na ključku USB.
+757|. Meni ščita ga lahko znova prikaže.
+758|Znova prikaži skrite elemente na
