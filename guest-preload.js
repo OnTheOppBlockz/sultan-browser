@@ -95,6 +95,20 @@ const { ipcRenderer, contextBridge } = require('electron');
 /* ---------- Sultan's own start page: the "Add a site" tile asks the Sultan window to open its form ---------- */
 if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   addEventListener('message', (e) => { if (e.source === window && e.data && e.data.sultanStart === 'add-site') ipcRenderer.sendToHost('start-add-site'); });
+  // Speed-dial pictures (like Opera GX): Sultan hands them over from your encrypted vault
+  const showPictures = async () => {
+    let pics = [];
+    try { pics = await ipcRenderer.invoke('start:pictures'); } catch { return; }
+    if (!Array.isArray(pics) || !pics.length) return;
+    for (const tile of document.querySelectorAll('a.tile')) {
+      const p = pics.find((x) => x.url === tile.href);
+      const card = tile.querySelector('.card');
+      if (!p || !card || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.pic)) continue;
+      card.style.backgroundImage = 'url("' + p.pic + '")';
+      tile.classList.add('pic');
+    }
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', showPictures, { once: true }); else showPictures();
 }
 
 /* ---------- video pop-out (like Opera GX): a button on the video you point at ---------- */

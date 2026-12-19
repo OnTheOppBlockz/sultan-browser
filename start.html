@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>New tab</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'self'">
 <style>
   :root {
     --accent: #fa1e4e; --accent-2: #ff5a36; --on-accent: #fff; color-scheme: dark;
@@ -40,6 +40,10 @@
   .bar span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
   .bar small { color: #7d7790; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
   .tile:hover .card, .tile:focus-visible .card { transform: translateY(-2px); }
+  /* a picture of the site, like GX's speed dials; the letter steps aside */
+  .tile.pic .card { background-size: cover; background-position: center top; }
+  .tile.pic .card b { display: none; }
+  .tile.pic .card::after { background: linear-gradient(180deg, transparent 55%, rgba(8, 6, 12, .55)); }
   .tile:hover .bar, .tile:focus-visible .bar { border-color: var(--accent); }
   .empty { margin-top: 44px; padding: 9px 16px; color: #cfc9db; font-size: 13px; text-align: center; background: rgba(10, 9, 14, .78);
     clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }

@@ -3,6 +3,7 @@ const {
   clipboard, screen, powerMonitor,
 } = require('electron');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
@@ -67,6 +68,7 @@ const DEFAULT_SETTINGS = {
   darkSites: false,       // ask websites for their dark design (Opera GX's "force dark pages")
   sidebarHide: [],        // sidebar buttons switched off in sidebar setup
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
+  dialPictures: true,     // speed dials show a picture of the site (taken while you're on it, kept in your encrypted vault)
   videoPopout: true,      // "Pop out" button on videos you point at (like Opera GX's video pop-out)
   panicKey: LOCK_KEY,     // lock and wipe, from any app
   bossKey: BOSS_KEY,      // boss key, from any app
@@ -76,7 +78,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'videoPopout',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'dialPictures', 'videoPopout',
 ];
 
 const DECOY_FAVORITES = [
@@ -1699,6 +1701,7 @@ async function lockNow(opts = {}) {
   bossActive = false;
   mode = 'real';
   vaultKey = null;
+  dialPicTaken.clear();
   favorites = [];
   logins = [];
   watchLater = [];
@@ -2084,6 +2087,8 @@ ipcMain.handle('settings:set', (e, patch) => {
   settings = { ...settings, ...sanitizeSettings(patch) };
   saveSettings();
   applySettings();
+  // Speed-dial pictures turned off: the stored pictures are deleted too
+  if (!settings.dialPictures && vaultKey && favorites.some((f) => f.pic)) { for (const f of favorites) delete f.pic; dialPicTaken.clear(); try { saveVault(); } catch { /* next save */ } }
   return settings;
 });
 
@@ -2382,14 +2387,44 @@ ipcMain.on('tabs:report', (e, list) => {
 });
 // Tab previews: a small picture of a tab's page, made in memory only (never saved)
 ipcMain.handle('tab:preview', async (e, wcId) => {
-  if (!fromUI(e) || !settings.tabPreviews) return null;
+  if (!fromUI(e) || (!settings.tabPreviews && !settings.dialPictures)) return null;
   const wc = webContents.fromId(Number(wcId));
   if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return null;
   try {
     const img = await wc.capturePage();
     if (!img || img.isEmpty()) return null;
-    return img.resize({ width: 288, quality: 'good' }).toDataURL();
+    keepDialPicture(wc, img);
+    return settings.tabPreviews ? img.resize({ width: 288, quality: 'good' }).toDataURL() : null;
   } catch { return null; }
+});
+// Speed-dial pictures (like Opera GX): while a favorite's site is in front, its picture is kept with that favorite
+// in your encrypted vault, refreshed at most once per unlock. The decoy browser never keeps any.
+const dialPicTaken = new Set();
+let dialSaveTimer = null;
+function keepDialPicture(wc, img) {
+  if (!settings.dialPictures || mode !== 'real' || !vaultKey || wc.isLoading()) return;
+  let host;
+  try { const u = new URL(wc.getURL()); if (!/^https?:$/.test(u.protocol)) return; host = u.hostname.replace(/^www\./, ''); } catch { return; }
+  const fav = favorites.slice(0, 12).find((f) => { try { return new URL(f.url).hostname.replace(/^www\./, '') === host; } catch { return false; } });
+  if (!fav || dialPicTaken.has(fav.url)) return;
+  const size = img.getSize();
+  if (size.width < 200 || size.height < 120) return;
+  // a 16:10 picture from the top of the page, the shape of a speed-dial card
+  const h = Math.min(size.height, Math.round(size.width * 0.625));
+  const pic = img.crop({ x: 0, y: 0, width: size.width, height: h }).resize({ width: 420, quality: 'good' }).toJPEG(72);
+  if (!pic || pic.length > 120000) return;
+  dialPicTaken.add(fav.url);
+  fav.pic = 'data:image/jpeg;base64,' + pic.toString('base64');
+  clearTimeout(dialSaveTimer);
+  dialSaveTimer = setTimeout(() => { try { if (vaultKey) saveVault(); } catch { /* next save keeps it */ } }, 1500);
+}
+// The Sultan start page asks for the pictures (only Sultan's own start page gets them)
+ipcMain.handle('start:pictures', (e) => {
+  try {
+    if (e.sender.getType() !== 'webview' || mode !== 'real' || !settings.dialPictures) return [];
+    if (e.sender.getURL().split('#')[0] !== pathToFileURL(path.join(__dirname, 'start.html')).href) return [];
+  } catch { return []; }
+  return favorites.slice(0, 12).filter((f) => typeof f.pic === 'string' && f.pic.startsWith('data:image/jpeg;base64,')).map((f) => ({ url: f.url, pic: f.pic }));
 });
 // Pinned tabs: kept with your vault (the decoy browser never keeps any)
 ipcMain.handle('pins:set', (e, list) => {

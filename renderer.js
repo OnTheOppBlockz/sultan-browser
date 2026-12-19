@@ -282,7 +282,7 @@ function watchPreview() {
 let snapBusy = false;
 async function snapActive() {
   const t = current();
-  if (!t || t.sleeping || snapBusy || settings.tabPreviews === false || document.hidden || document.body.classList.contains('boss') || document.body.classList.contains('covered')) return;
+  if (!t || t.sleeping || snapBusy || (settings.tabPreviews === false && settings.dialPictures === false) || document.hidden || document.body.classList.contains('boss') || document.body.classList.contains('covered')) return;
   snapBusy = true;
   try { const d = await window.sultan.tabPreview(t.view.getWebContentsId()); if (d) t.previewData = d; } catch { /* gone */ } finally { snapBusy = false; }
 }
@@ -2291,7 +2291,7 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'New tabs open', el('div', { className: 'hint', textContent: 'The wallpaper shows on the Sultan page.' })), start));
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Quick switches' }));
-  for (const [key, label] of [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
+  for (const [key, label] of [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     box.setAttribute('aria-label', label);
     box.addEventListener('change', async () => { await saveSetting({ [key]: box.checked }); sound('click'); });

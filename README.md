@@ -45,6 +45,9 @@ You don't need to do anything.
 - **Any accent colour:** Quick setup > *Custom* opens a colour picker, like GX's.
 - **Dark pages:** Quick setup (palette icon) > *Dark pages* asks websites for their dark design, like Opera GX's *force dark pages*.
 - **Start page:** like GX's speed dial: search field (a red bar runs under it while you type), your favorites as tiles, and a **+ Add a site** tile to add one by name and address. A clock can be switched on in Quick setup.
+- **Speed-dial pictures:** once you've had a favorite's site in front for a moment, its start-page tile shows a picture of the site instead of a letter. The pictures are kept with your favorites in the encrypted vault (never in the decoy browser). Settings > *Pictures of the sites on speed dials* turns this off and deletes them.
+- **Tab icons:** every tab shows an icon: the site's own, a letter badge if the site has none, or the Sultan mark on Sultan's own pages.
+- **Mouse side buttons:** the back/forward buttons on the side of your mouse go back and forward.
 
 ## 4. The keys worth remembering
 
