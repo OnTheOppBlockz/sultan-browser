@@ -3088,6 +3088,15 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
   return !!pause;
 });
 // Video tools: run in the frame that really holds the video (the page, or an embedded player from another site)
+ipcMain.handle('video:all-frames', async (e, wcId, code) => {
+  if (!fromUI(e) || typeof code !== 'string' || code.length > 20000) return false;
+  const wc = webContents.fromId(Number(wcId));
+  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return false;
+  let frames = [];
+  try { frames = wc.mainFrame.framesInSubtree.filter((f) => f !== wc.mainFrame); } catch { return false; }
+  await Promise.all(frames.slice(0, 40).map((f) => f.executeJavaScript(code, false).catch(() => {})));
+  return true;
+});
 ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
   if (!fromUI(e) || typeof scoreCode !== 'string' || typeof code !== 'string') return null;
   const wc = webContents.fromId(Number(wcId));

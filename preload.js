@@ -82,6 +82,7 @@ contextBridge.exposeInMainWorld('sultan', {
   wallpaperSet: (pic) => ipcRenderer.invoke('wallpaper:set', pic),
   workspacesSet: (list) => ipcRenderer.invoke('workspaces:set', list),
   videoRun: (wcId, scoreCode, code, opts) => ipcRenderer.invoke('video:run', wcId, scoreCode, code, opts),
+  videoAllFrames: (wcId, code) => ipcRenderer.invoke('video:all-frames', wcId, code),
   tabPreview: (wcId) => ipcRenderer.invoke('tab:preview', wcId),
   backupExport: (password) => ipcRenderer.invoke('backup:export', password),
   backupImport: (password) => ipcRenderer.invoke('backup:import', password),

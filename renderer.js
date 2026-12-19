@@ -1196,6 +1196,10 @@ async function applyVideoPref(view) {
     document.querySelectorAll('video').forEach((m) => { if (m.readyState >= 1) put(m); });
   })()`;
   try { view.executeJavaScript(code).catch(() => {}); } catch { /* not ready */ }
+  // embedded players (frames from another site) get it too, also the ones that load a little later
+  let id = -1;
+  try { id = view.getWebContentsId(); } catch { return; }
+  for (const wait of [0, 2500, 7000]) setTimeout(() => { window.sultan.videoAllFrames(id, code).catch(() => {}); }, wait);
 }
 function rememberVideoPref(view, pref) {
   if (settings.rememberVideo === false || !pref) return;
