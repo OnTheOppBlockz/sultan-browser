@@ -55,6 +55,7 @@
     <header class="top">
       <div class="tabs" id="tabs"></div>
       <button class="tab-plus" id="btn-newtab" title="New tab (Ctrl+T)"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+      <button class="tab-plus tab-find" id="btn-tabsearch" title="Search in open tabs (Ctrl+Space)"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="M15 15l4.5 4.5"/></svg></button>
     </header>
 
     <div class="toolbar">
@@ -177,6 +178,7 @@
   </div>
 
   <div id="toast" role="status" hidden></div>
+  <div id="tabsearch" hidden><div class="ts-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="tabsearch-input" type="text" placeholder="Search in open tabs" autocomplete="off" spellcheck="false"></div><div id="tabsearch-list"></div></div>
   <div id="tabpreview" hidden><div class="tp-img"></div><div class="tp-title"></div><div class="tp-host"></div></div>
   <button id="soundhint" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M16 9l6 6M22 9l-6 6"/></svg><span><b>Sound is off.</b> Click here or press Alt+M</span></button>
 

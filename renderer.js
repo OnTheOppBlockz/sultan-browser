@@ -199,6 +199,51 @@ function savePins() {
   window.sultan.pinsSet(list).catch(() => {});
 }
 
+/* ---------- search in tabs (Ctrl+Space, as in Opera GX) ---------- */
+const tabSearch = document.getElementById('tabsearch');
+const tabSearchInput = document.getElementById('tabsearch-input');
+const tabSearchList = document.getElementById('tabsearch-list');
+let tabSearchSel = 0;
+function tabSearchMatches() {
+  const q = tabSearchInput.value.trim().toLowerCase();
+  return tabs.map((t) => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }))
+    .filter(({ t, url }) => !q || (t.title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q))
+    .sort((a, b) => (b.t.lastActive || 0) - (a.t.lastActive || 0)); // most recently used first
+}
+function drawTabSearch() {
+  const items = tabSearchMatches();
+  tabSearchSel = Math.max(0, Math.min(tabSearchSel, items.length - 1));
+  tabSearchList.replaceChildren(...items.map(({ t, url }, i) => {
+    let host = '';
+    try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { /* local page */ }
+    const row = el('div', { className: 'ts-row' + (i === tabSearchSel ? ' sel' : '') + (t.id === activeId ? ' current' : '') },
+      el('span', { className: 'ts-title', textContent: (t.pinned ? '\u{1F4CC} ' : '') + (t.title || 'New tab') }),
+      el('span', { className: 'ts-host', textContent: t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host }));
+    row.addEventListener('mousedown', (e) => { e.preventDefault(); closeTabSearch(); activate(t.id); });
+    return row;
+  }));
+  if (!items.length) tabSearchList.append(el('div', { className: 'ts-empty', textContent: 'No open tab matches' }));
+}
+function openTabSearch() {
+  closePanel(); closeQuick(); hidePreview();
+  tabSearchInput.value = '';
+  tabSearchSel = 0;
+  drawTabSearch();
+  tabSearch.hidden = false;
+  tabSearchInput.focus();
+}
+function closeTabSearch() { tabSearch.hidden = true; }
+document.getElementById('btn-tabsearch').addEventListener('mousedown', (e) => { e.preventDefault(); if (tabSearch.hidden) openTabSearch(); else closeTabSearch(); });
+tabSearchInput.addEventListener('input', () => { tabSearchSel = 0; drawTabSearch(); });
+tabSearchInput.addEventListener('keydown', (e) => {
+  const items = tabSearchMatches();
+  if (e.key === 'ArrowDown') { e.preventDefault(); tabSearchSel = Math.min(items.length - 1, tabSearchSel + 1); drawTabSearch(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); tabSearchSel = Math.max(0, tabSearchSel - 1); drawTabSearch(); }
+  else if (e.key === 'Enter') { e.preventDefault(); const it = items[tabSearchSel]; closeTabSearch(); if (it) activate(it.t.id); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeTabSearch(); }
+});
+tabSearchInput.addEventListener('blur', () => setTimeout(closeTabSearch, 120));
+
 /* ---------- tab previews: hover a tab to see its page (like Opera GX) ---------- */
 const tabPreview = document.getElementById('tabpreview');
 let previewTimer = null;
@@ -1931,6 +1976,7 @@ function renderSettings(body) {
     ['Ctrl+L', 'Address bar'],
     ['Ctrl+F', 'Find in page'],
     ['Ctrl+D', 'Add page to favorites'],
+    ['Ctrl+Space', 'Search in your open tabs'],
     ['Ctrl+ + / \u2212 / 0', 'Zoom in / out / reset'],
     ['F5, Alt+\u2190 / \u2192', 'Reload, back / forward'],
     ['F11', 'Full screen'],
@@ -2315,6 +2361,7 @@ const HOTKEYS = {
   reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else t.view.reload(); } },
   find: openFind,
   bookmark: bookmarkPage,
+  'tab-search': openTabSearch,
   'zoom-in': () => zoom(1),
   'zoom-out': () => zoom(-1),
   'zoom-reset': () => zoom(0),

@@ -1400,6 +1400,7 @@ function hotkeyFor(input) {
       if (k === 'r') return 'reload';
       if (k === 'f') return 'find';
       if (k === 'd') return 'bookmark';
+      if (k === ' ' || k === 'space') return 'tab-search';
       if (k === '0') return 'zoom-reset';
       if (/^[1-9]$/.test(k)) return 'tab-' + k;
     } else {

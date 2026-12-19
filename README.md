@@ -52,6 +52,7 @@ You don't need to do anything.
 | **Ctrl+Shift+B** | **Boss key:** swaps to a harmless-looking document and mutes sound. Press again to come back |
 | Ctrl+T / Ctrl+W | New tab / close tab |
 | Ctrl+D | Add the page to favorites |
+| Ctrl+Space | Search in your open tabs (or the magnifier in the tab bar) |
 | Alt+W | Save the page to Watch later |
 | Alt+D | Save the video on the page |
 | Alt+T / Alt+P | Theater mode (Esc leaves it) / picture-in-picture |
