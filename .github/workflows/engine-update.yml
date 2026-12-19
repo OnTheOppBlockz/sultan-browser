@@ -38,12 +38,12 @@ jobs:
           before=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version")
           major=$(echo "$before" | cut -d. -f1)
           tags=$(git ls-remote --tags https://github.com/castlabs/electron-releases \
-            | grep -oE "refs/tags/v[0-9]+\.[0-9]+\.[0-9]+\+wvcus$" | sed 's#refs/tags/v##' | sort -V)
+            | grep -oE "refs/tags/v[0-9]+\.[0-9]+\.[0-9]+\+wvcus$" | sed 's#refs/tags/v##' | sort -V || true)
           # newest patch of the current major
-          patch=$(echo "$tags" | grep -E "^${major}\." | tail -1)
+          patch=$(echo "$tags" | grep -E "^${major}\." | tail -1 || true)
           # the next major, if it has had its first fixes already
           next=$((major + 1))
-          nextv=$(echo "$tags" | grep -E "^${next}\." | grep -vE "^${next}\.0\.0\+" | tail -1)
+          nextv=$(echo "$tags" | grep -E "^${next}\." | grep -vE "^${next}\.0\.0\+" | tail -1 || true)
           if [ -n "$nextv" ]; then after="$nextv"; kind="major"; else after="${patch:-$before}"; kind="patch"; fi
           echo "Engine: $before -> $after ($kind)"
           if [ "$before" = "$after" ]; then
