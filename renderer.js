@@ -2732,6 +2732,16 @@ window.sultan.onRedirectBlocked((url) => {
     bar.querySelector('#nagbar-later').textContent = 'OK';
     bar.hidden = false;
   }
+  // The saved data couldn't be opened (damaged file): say so; Sultan leaves the files alone
+  if (init.vaultProblem) {
+    const bar = document.getElementById('nagbar');
+    bar.querySelector('#nagbar-text').textContent = 'Your saved favorites and logins couldn\u2019t be opened (the file is damaged). Sultan left it untouched and won\u2019t save over it. Lock and unlock again; if this stays, nothing new is saved until it\u2019s sorted.';
+    bar.classList.add('alert');
+    bar.querySelector('#nagbar-go').hidden = true;
+    bar.querySelector('#nagbar-never').hidden = true;
+    bar.querySelector('#nagbar-later').textContent = 'OK';
+    bar.hidden = false;
+  }
   // A new version was downloaded in the background: offer to restart into it
   const showUpdate = (version) => {
     if (mode !== 'real' || !version) return;

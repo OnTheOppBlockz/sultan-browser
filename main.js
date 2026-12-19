@@ -318,6 +318,9 @@ function wipeEverything() {
   for (const f of ['auth.json', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
+  // the previous vault copy and any damaged copies go too
+  try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
+  vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
   vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = [];
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
@@ -339,39 +342,49 @@ function registerFailure(error) {
 const attemptDelay = () => new Promise((r) => setTimeout(r, Math.min(readFailures(), 5) * 1000));
 
 // Favorites and logins are stored encrypted (AES-256-GCM) with a key derived from your password.
+// The previous copy is kept too (vault.prev.bin): if the newest one is ever damaged (a power cut mid-write),
+// the previous one opens instead. If neither opens, Sultan never writes over them (so nothing is lost for good).
+let vaultBroken = false;
+function readVaultFile(name) {
+  const buf = fs.readFileSync(userFile(name));
+  const decipher = crypto.createDecipheriv('aes-256-gcm', vaultKey, buf.subarray(0, 12));
+  decipher.setAuthTag(buf.subarray(12, 28));
+  const plain = Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]);
+  return JSON.parse(plain.toString('utf8'));
+}
 function loadVault() {
   favorites = [];
   logins = [];
   watchLater = [];
   videoPrefs = {};
   privateVideos = [];
+  vaultBroken = false;
   if (!vaultKey) return;
-  try {
-    const buf = fs.readFileSync(userFile('vault.bin'));
-    const decipher = crypto.createDecipheriv('aes-256-gcm', vaultKey, buf.subarray(0, 12));
-    decipher.setAuthTag(buf.subarray(12, 28));
-    const plain = Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]);
-    const data = JSON.parse(plain.toString('utf8'));
-    if (Array.isArray(data)) { favorites = data; } // older format: favorites only
-    else {
-      favorites = Array.isArray(data.favorites) ? data.favorites : [];
-      logins = Array.isArray(data.logins) ? data.logins : [];
-      watchLater = Array.isArray(data.watchLater) ? data.watchLater : [];
-      videoPrefs = data.videoPrefs && typeof data.videoPrefs === 'object' ? data.videoPrefs : {};
-      lastTabs = Array.isArray(data.lastTabs) ? data.lastTabs : [];
-      pinnedTabs = Array.isArray(data.pinnedTabs) ? data.pinnedTabs : [];
-      sidePanels = Array.isArray(data.sidePanels) ? data.sidePanels : [];
-      siteCookies = Array.isArray(data.siteCookies) ? data.siteCookies : [];
-      keptHistory = Array.isArray(data.history) ? data.history : [];
-      siteStorage = data.siteStorage && typeof data.siteStorage === 'object' && !Array.isArray(data.siteStorage) ? data.siteStorage : {};
-      privateVideos = Array.isArray(data.privateVideos) ? data.privateVideos : [];
-    }
-  } catch {
-    favorites = [];
-    logins = [];
-    watchLater = [];
-    videoPrefs = {};
+  let data = null;
+  const exists = (n) => { try { return fs.statSync(userFile(n)).size > 0; } catch { return false; } };
+  for (const name of ['vault.bin', 'vault.prev.bin']) {
+    if (!exists(name)) continue;
+    try { data = readVaultFile(name); if (name !== 'vault.bin') console.error('vault.bin could not be opened; using the previous copy'); break; } catch { /* try the previous copy */ }
   }
+  if (!data) {
+    if (exists('vault.bin') || exists('vault.prev.bin')) {
+      vaultBroken = true; // keep the files untouched; nothing will be written over them this time
+      try { fs.copyFileSync(userFile('vault.bin'), userFile('vault.damaged-' + Date.now() + '.bin')); } catch { /* best effort */ }
+    }
+    return;
+  }
+  if (Array.isArray(data)) { favorites = data; return; } // older format: favorites only
+  favorites = Array.isArray(data.favorites) ? data.favorites : [];
+  logins = Array.isArray(data.logins) ? data.logins : [];
+  watchLater = Array.isArray(data.watchLater) ? data.watchLater : [];
+  videoPrefs = data.videoPrefs && typeof data.videoPrefs === 'object' ? data.videoPrefs : {};
+  lastTabs = Array.isArray(data.lastTabs) ? data.lastTabs : [];
+  pinnedTabs = Array.isArray(data.pinnedTabs) ? data.pinnedTabs : [];
+  sidePanels = Array.isArray(data.sidePanels) ? data.sidePanels : [];
+  siteCookies = Array.isArray(data.siteCookies) ? data.siteCookies : [];
+  keptHistory = Array.isArray(data.history) ? data.history : [];
+  siteStorage = data.siteStorage && typeof data.siteStorage === 'object' && !Array.isArray(data.siteStorage) ? data.siteStorage : {};
+  privateVideos = Array.isArray(data.privateVideos) ? data.privateVideos : [];
 }
 
 function encryptVault(key) {
@@ -383,7 +396,15 @@ function encryptVault(key) {
 
 function saveVault() {
   if (!vaultKey) return; // decoy mode never writes anything
-  writeFileSafe(userFile('vault.bin'), encryptVault(vaultKey));
+  if (vaultBroken) return; // never write over a vault that couldn't be opened
+  const file = userFile('vault.bin');
+  const tmp = file + '.tmp';
+  const data = encryptVault(vaultKey);
+  // written in full and flushed to the disk before it replaces the old one; the old one becomes the previous copy
+  const fd = fs.openSync(tmp, 'w');
+  try { fs.writeSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  try { if (fs.existsSync(file)) fs.renameSync(file, userFile('vault.prev.bin')); } catch { /* keep going */ }
+  fs.renameSync(tmp, file); // (a crash right between the two leaves the previous copy, which opens instead)
 }
 
 /* ====================== blocking ====================== */
@@ -2276,7 +2297,7 @@ ipcMain.handle('init', (e) => {
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, settings, favorites, restoreTabs, pinned, panels, history: keptHist, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  return { mode, settings, favorites, restoreTabs, pinned, panels, history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
