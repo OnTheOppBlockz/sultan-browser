@@ -1564,6 +1564,19 @@ function createMainWindow() {
 
   mainWin.webContents.on('before-input-event', hotkeyHandler);
   mainWin.on('focus', () => { clipEnter(); mainWin.webContents.send('win-focus', true); });
+  // If Sultan's own window crashes, it never stays open half-broken: it locks (wiping the session as usual),
+  // and the lock screen comes back so you can carry on
+  mainWin.webContents.on('render-process-gone', (_e, details) => {
+    if (details && details.reason === 'clean-exit') return;
+    console.error('Sultan window stopped (' + (details && details.reason) + '): locking');
+    setImmediate(() => { lockNow({ crashed: true }).catch(() => {}); });
+  });
+  // The back/forward buttons on the side of many mice (Windows and Linux report them as "app commands")
+  mainWin.on('app-command', (_e, cmd) => {
+    if (!mainWin || mainWin.isDestroyed()) return;
+    if (cmd === 'browser-backward') mainWin.webContents.send('hotkey', 'back');
+    else if (cmd === 'browser-forward') mainWin.webContents.send('hotkey', 'forward');
+  });
   mainWin.on('blur', () => {
     clipLeave();
     // Moving to one of Sultan's own sign-in windows isn't leaving Sultan: no blur, no mute
