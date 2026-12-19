@@ -1,0 +1,758 @@
+1|Salvesta
+2|Mitte praegu
+3|See leht ei reageeri.
+4|Laadi leht uuesti
+5|Oota
+6|Sultani uus versioon on valmis.
+7|Taaskäivita kohe
+8|Hiljem
+9|Taastevõtit veel pole. Kui unustad parooli, kaovad lemmikud ja sisselogimised jäädavalt.
+10|Loo kohe
+11|Ära rohkem küsi
+12|Lase lahti, et kuvada kõrvuti
+13|Kiirseadistus
+14|3. kvartali eelarve ülevaade
+15|Osakond
+16|Eelarve
+17|Tegelik
+18|Erinevus
+19|Märkmed
+20|Turundus
+21|Alla eelarve
+22|Tegevus
+23|Tarnija hinnatõus
+24|Arendus
+25|Värbamine viibib
+26|Müük
+27|Reisikulud
+28|Tugi
+29|Graafikus
+30|Kokku
+31|Kokkuvõte: kogukulud on plaanist 0,3% väiksemad. Tegevusüksus peab enne 4. kvartali planeerimist hangetega asja üle vaatama.
+32|Heli on välja lülitatud.
+33|Klõpsa siin või vajuta Alt+M
+34|Sultani külgriba
+35|Sultan Control: protsessor, mälu, võrk ja vahekaardid
+36|Lemmikud (Ctrl+D lisab lehe)
+37|Vaata hiljem (Alt+W salvestab lehe, või paremklõps lingil)
+38|Privaatsed videod (krüptitud, mängivad ainult Sultanis)
+39|Salvestatud sisselogimised
+40|Allalaadimised
+41|Ajalugu
+42|Külgriba seadistus: vali, millised nupud on nähtaval
+43|Reklaami- ja jälgimisblokeerija: sees
+44|Seaded
+45|Lukusta kohe (Ctrl+Shift+X kõikjalt)
+46|Uus vahekaart (Ctrl+T)
+47|Otsi avatud vahekaartidelt (Ctrl+tühik)
+48|Tagasi (Alt+vasak)
+49|Edasi (Alt+parem)
+50|Laadi uuesti (F5)
+51|Avaleht
+52|Otsi Google'ist või sisesta aadress
+53|Tõlgi see leht
+54|Paus
+55|Mine sinna
+56|Heli (Alt+M)
+57|Aeglasemalt (Alt+[)
+58|Kiiremini (Alt+])
+59|Korda lõiku: vajuta alguses, uuesti lõpus ja veel kord peatamiseks (Alt+R)
+60|Pilt pildis (Alt+P)
+61|Salvesta video (Alt+D)
+62|Kinorežiim (Alt+T)
+63|Kes mängivad: nimed lehe enda tiitritest (Alt+I)
+64|Kiirseadistus: teema, taustapilt ja helid
+65|Otsi lehelt
+66|Eelmine (Shift+Enter)
+67|Järgmine (Enter)
+68|Sulge (Esc)
+69|Kinnita: hoia lehe kõrval
+70|Tagasi
+71|Laadi uuesti
+72|Ava vahekaardil
+73|Lohista suuruse muutmiseks
+74|Otsi avatud vahekaartidelt
+75|Laadimine…
+76|Ava lukk
+77|Caps Lock on sees
+78|Unustasid parooli?
+79|Lähtesta parool
+80|Tagasi lukust avamise juurde
+81|Parool
+82|Näita parooli
+83|Korda parooli
+84|Taastevõti
+85|Uus parool
+86|Korda uut parooli
+87|Uus vahekaart
+88|Kõik, mida Sultan hoiab, on krüptitud sinu parooliga. Ctrl+Shift+X lukustab kohe.
+89|Otsi Google'ist
+90|Sellele lehele ei pääse
+91|Proovi uuesti
+92|Otsi veebist
+93|Uinuv vahekaart
+94|See vahekaart magab
+95|See peatati mälu säästmiseks. Klõpsa vahekaardil, et see äratada.
+96|Säilita ajalugu
+97|Heli väljas
+98|Heli sees
+99|(Alt+M)
+100|Kõrvaklapid lahutatud: peatatud ja vaigistatud. Alt+M lülitab heli uuesti sisse.
+101|Hiljuti suletud
+102|· ava uuesti
+103|· magab
+104|Ükski avatud vahekaart ei sobi
+105|Leht jooksis kokku
+106|Mängib vaigistatult
+107|Mängib
+108|· klõpsa peatamiseks
+109|Põhi
+110|Tööruum
+111|(tööruum)
+112|Kuni 8 tööruumi
+113|Poolitatud ekraan: klõpsa poolel, mida soovid kasutada. Tagasi minekuks paremklõpsa vahekaarti > Välju poolitatud ekraanist.
+114|Lohista suuruse muutmiseks · topeltklõps väljub poolitatud ekraanist
+115|Lisatud lemmikutesse
+116|Suum
+117|Vasteid pole
+118|Ava esmalt veebileht
+119|Salvestatud lemmikutesse
+120|Lülitu vahekaardile
+121|Lemmik
+122|Vaata hiljem
+123|Külastatud
+124|Videot ei leitud
+125|Kiirus
+126|Pilt pildis väljas
+127|Pilt pildis sees
+128|Kinorežiim väljas
+129|Kinorežiim sees (väljumiseks Esc või Alt+T)
+130|Peatatud
+131|Kordus väljas
+132|Korduse algus
+133|: vajuta lõpus uuesti Alt+R
+134|Kordus tühistatud: lõpp peab tulema pärast algust
+135|Kordab
+136|(Alt+R peatab)
+137|Ava esmalt videoleht
+138|Kes mängivad
+139|Nimed, mida leht oma tiitrites loetleb. Midagi ei saadeta kuhugi ja pilte ei analüüsita.
+140|See leht ei loetle esinejaid.
+141|Otsi
+142|Kopeeri nimi
+143|Kopeeritud
+144|Kopeerimine ebaõnnestus
+145|Uuenda salvestatud parooli:
+146|Salvesta sisselogimine:
+147|Uuenda
+148|Sisselogimine salvestatud
+149|Kaart salvestatud
+150|Aadress salvestatud
+151|Salvestamine ebaõnnestus
+152|Lisa sait
+153|Nimi (nt Minu sait)
+154|Aadress (nt example.com)
+155|Lisa
+156|Sisesta saidi aadress.
+157|See ei näe välja nagu veebiaadress.
+158|„
+159|” lisati kiirvalikusse
+160|See kuvatakse avalehel ja lemmikutes, krüptituna sinu parooliga.
+161|Nimi
+162|Aadress
+163|Otsi salvestatud sisselogimistest
+164|Vasteid pole.
+165|Salvestatud sisselogimisi veel pole. Logi saidile sisse ja Sultan pakub selle salvestamist.
+166|Näita
+167|Peida
+168|Kustuta
+169|Saidi aadress (https://...)
+170|Kasutajanimi või e-post
+171|Lisa sisselogimine
+172|Lisatud.
+173|Sisesta sait, kasutajanimi ja parool.
+174|Impordi CSV-failist…
+175|Chrome'is, Edge'is, Opera GX-is või Brave'is: Seaded > Paroolid > Ekspordi paroolid. Seejärel vali see fail siin.
+176|Imporditud:
+177|Selles failis on sinu paroolid endiselt lihttekstina:
+178|Kustuta fail
+179|Fail kustutati.
+180|Faili ei saanud kustutada. Kustuta see ise.
+181|Krüptitud sinu Sultani parooliga. Täidetakse automaatselt täpselt sellel saidil, mille jaoks need salvestati.
+182|Lisa sisselogimine
+183|Impordi
+184|See sait kasutab voogedastusvormingut, mida Sultan veel salvestada ei oska
+185|Videovoo otsimine…
+186|Salvestamine privaatsetesse videotesse: vaata allalaadimisi
+187|Salvestamine:
+188|video: vaata allalaadimisi
+189|Vali, kuhu video salvestada
+190|Seda videot ei saa salvestada
+191|Lisa see leht
+192|Järjehoidjad
+193|Krüptitud sinu parooliga. Esimesed 12 kuvatakse ka kiirvalikuna Sultani avalehel.
+194|Lemmikuid veel pole. Vajuta mis tahes lehel Ctrl+D, et see lisada.
+195|Otsi lemmikutest
+196|Eemalda
+197|Nimeta ümber
+198|Impordi järjehoidjad:
+199|Midagi uut importida pole
+200|Failist…
+201|Lemmikud
+202|Salvestatud krüptituna sinu parooliga Sultani enda kausta. Mängivad ainult siin ja ainult siis, kui Sultan on lukust lahti. Lisamiseks kasuta videonupu valikut „Salvesta privaatsetesse videotesse”.
+203|Lisa arvutist…
+204|Lisamine…
+205|Lisatud:
+206|Privaatseid videoid veel pole.
+207|Otsi privaatsetest videotest
+208|Esita
+209|· peatus kohal
+210|Ekspordi tavaline koopia
+211|Eksportimine…
+212|Eksporditud:
+213|(see koopia on tavaline krüptimata fail)
+214|Kustutamiseks klõpsa uuesti
+215|Kustutamiseks klõpsa uuesti: „
+216|Privaatsed videod
+217|päeva tagasi
+218|Salvestatud hilisemaks
+219|Krüptitud sinu parooliga. Paremklõpsa lingil ja vali „Salvesta link loendisse Vaata hiljem”.
+220|Midagi pole veel salvestatud. Vajuta videol Alt+W või paremklõpsa lingil.
+221|Otsi loendist Vaata hiljem
+222|Eemalda (vaadatud)
+223|Tühjenda kõik
+224|Tühjendamiseks klõpsa uuesti:
+225|Ava esmalt leht
+226|Otsi ajaloost
+227|Veel mitte midagi. Külastatud lehed kuvatakse siin, kuni lukustad Sultani.
+228|Veel mitte midagi. Külastatud lehed kuvatakse siin, krüptituna sinu parooliga.
+229|Tühjenda
+230|Hoitakse ainult mälus ja kustutatakse, kui lukustad või sulged Sultani.
+231|Krüptitud sinu parooliga. Seaded > Säilita ajalugu lülitab selle välja.
+232|GB
+233|KB
+234|MB
+235|Vahemälu (saitide salvestatud pildid ja failid)
+236|Küpsised ja sisselogimised (logib sind välja)
+237|Saidi salvestusruum (saitide enda andmed)
+238|Hiljuti suletud vahekaardid
+239|Puhasta
+240|Vali, mida puhastada.
+241|Puhastatud. Lemmikud, salvestatud sisselogimised ja privaatsed videod on puutumata.
+242|Praegu ei saa puhastada.
+243|Puhastaja
+244|Mälu
+245|Sultani reaalajas kasutus selles arvutis. Määra piirangud ja pane kasutamata vahekaardid magama.
+246|Rasked vahekaardid
+247|RAM-i piiraja
+248|Kui Sultan kasutab sellest rohkem, jäävad kõige kauem kasutamata vahekaardid magama (mitte kunagi see, mida vaatad, ega see, mis heli mängib).
+249|Väljas
+250|Protsessori piiraja
+251|Kui Sultan kasutab pidevalt sellest rohkem protsessorit, jääb taustal kõige koormatum vahekaart magama (mitte kunagi see, mida vaatad, ega see, mis heli mängib).
+252|Võrgu piiraja
+253|Piirab iga vahekaardi alla- ja üleslaadimise kiirust.
+254|Vahekaartide uni
+255|Vahekaardid, mida sa nii kaua vaadanud pole, laaditakse mälu säästmiseks maha.
+256|Mitte kunagi
+257|5 minutit
+258|10 minutit
+259|30 minutit
+260|Magab
+261|Pane magama
+262|Sulge
+263|% CPU ·
+264|Sultan Control
+265|RAM-i piiraja pani magama: „
+266|vahekaart
+267|”
+268|Protsessori piiraja pani magama: „
+269|Selle seansi allalaadimised. Loend unustatakse lukustamisel; failid jäävad sinna, kuhu need salvestasid (privaatsed videod jäävad privaatsetesse videotesse).
+270|Allalaadimisi veel pole. Kasuta videoga lehel video salvestamise nuppu (Alt+D).
+271|Tühjenda lõpetatud
+272|Peatatud ·
+273|Valmis ·
+274|Tühistatud
+275|Ebaõnnestus
+276|Jätka
+277|Tühista
+278|Ava
+279|Näita kaustas
+280|Eemalda loendist
+281|Lukustamine ja kustutamine
+282|Kustuta kõik pärast 5 valet parooli
+283|Valed taastevõtmed lähevad samuti arvesse. Lukustuskuva hoiatab alates kolmandast valest katsest. Sinu peibutusparool ei lähe kunagi valeks arvesse.
+284|Lukusta, kui arvuti läheb unerežiimi või Windows lukustub
+285|Kaane sulgemine, unerežiim või Win+L lukustab Sultani kohe.
+286|Lukusta minimeerimisel
+287|Akna minimeerimine lukustab Sultani.
+288|Tühjenda lõikelaud lukustamisel
+289|Eemaldab kopeeritud lingi või teksti, et seda ei saaks hiljem mujale kleepida.
+290|Peitmine
+291|Hägusta ja vaigista, kui Sultan kaotab fookuse
+292|Peidab lehe hägusa loori taha kohe, kui mujale lülitud.
+293|Blokeeri ekraanipildid ja ekraani jagamine
+294|Sultan on ekraanipiltidel ja -salvestistel must.
+295|Kuva tegumiribal kui „Dokumendid”
+296|Muudab akna pealkirja ja ikooni.
+297|Blokeerimine
+298|Blokeeri reklaamid ja jälgijad
+299|Kasutab nimekirju EasyList, EasyPrivacy ja uBlock, mida uuendatakse iga nädal.
+300|Paljasta varjatud jälgijad
+301|Mõned saidid peidavad jälgija oma aadressi taha. Sultan kontrollib, kuhu see tegelikult viib (krüptitud DNS-i kaudu), ja blokeerib selle, nagu Brave.
+302|Netflix, Disney+ ja muu kaitstud voogedastus
+303|Kasutab Google'i Widevine'i moodulit, mille Sultan laadib alla ühe korra ja hoiab ajakohasena. Jõustub pärast taaskäivitamist.
+304|Peata ümbersuunamised teistele saitidele
+305|Lehed saavad sind teisele saidile saata ainult siis, kui klõpsasid seal lingil. Takistab reklaamidel vahekaarti kaaperdamast. Alt+O avab peatatud aadressi.
+306|Blokeeri riskantsed allalaadimised
+307|Peatab .exe-, .msi-, .bat-, .scr- ja muud programmifailid.
+308|Blokeeri kolmanda osapoole küpsised
+309|Mõned mängijad vajavad neid; lülita välja, kui video ei laadi.
+310|Keel ja kirjutamine
+311|Kontrolli kirjutamisel õigekirja
+312|Punased allajoonimised ja soovitused (paremklõps sõnal) sinu keeles ja inglise keeles. Sõnaraamatud laaditakse Google'ist alla ühe korra; see, mida kirjutad, ei lahku kunagi sinu arvutist.
+313|Paku lehtede tõlkimist
+314|Teises keeles lehtedel ilmub aadressiribale tõlkenupp. Alles siis, kui sellel klõpsad, saadetakse lehe tekst Google'i tõlkesse.
+315|Täida aadresse ja kaarte
+316|Pakub tellimusvormidel sinu salvestatud aadresse ja kaarte. Need on krüptitud sinu parooliga; kaartide turvakoode ei salvestata kunagi.
+317|Vahekaardid, sisselogimised ja liides
+318|Ava mu vahekaardid pärast lukust avamist uuesti
+319|Jätab meelde sinu avatud vahekaardid, krüptituna sinu parooliga, ja avab need järgmisel korral uuesti. Paanikaklahv ei salvesta neid kunagi.
+320|Püsi saitidel sisselogituna
+321|Sinu saitide sisselogimised hoitakse krüptituna sinu parooliga, nii et pärast lukustamist ei pea uuesti sisse logima. Väljas: iga lukustamine logib sind kõikjalt välja.
+322|Ajalugu hoitakse krüptituna sinu parooliga. Väljas: see unustatakse iga lukustamisega.
+323|Paku sisselogimiste salvestamist ja täitmist
+324|Salvestatud sisselogimised on krüptitud sinu parooliga ja kustutatakse lukustamisel mälust.
+325|Liidese helid
+326|Pehmed klõpsud ja piiksud, kui kasutad Sultani nuppe, paneele ja vahekaarte.
+327|Uuenda Sultanit automaatselt
+328|Installitud Sultan kontrollib iga paari tunni tagant GitHubist uusi versioone, laadib need vaikselt alla ja installib taaskäivitamisel. Sinu parool, lemmikud ja sisselogimised jäävad alles.
+329|Video ja heli
+330|Alusta iga seanssi vaigistatult
+331|Heli on väljas, kuni selle sisse lülitad.
+332|Peata, kui kõrvaklapid lahutatakse
+333|Peatab ja vaigistab videod, kui kõrvaklapid eemaldatakse või Bluetooth-kõrvaklapid lahutatakse, et midagi ei mängiks kõlaritest. Töötab, kui Windows kuvab kõrvaklapid eraldi seadmena.
+334|Jäta kiirus, helitugevus ja suum iga saidi jaoks meelde
+335|Iga sait avaneb suumiga ning selle videod kiiruse ja helitugevusega, mida seal viimati kasutasid. Salvestatud krüptituna.
+336|Otsi seadetest
+337|Helitugevuse piirang
+338|Videod ei mängi kunagi sellest valjemini.
+339|Unusta
+340|Unustatud
+341|Meeldejäetud saidiseaded
+342|Kustutab video kiiruse, helitugevuse ja suumi, mille Sultan iga saidi jaoks meelde jättis.
+343|20 minutit
+344|1 tund
+345|Automaatne lukustus pärast
+346|Loendab aega, mil selles arvutis hiirt ega klaviatuuri ei kasutata. Ei lukusta kunagi täisekraanil ega heli mängimise ajal.
+347|Sultani leht
+348|Mida avavad uued vahekaardid ja nupp Avaleht: sinu otsingumootori avalehte või Sultani lehte.
+349|Küsi iga kord
+350|Tavaline fail
+351|Videonupp salvestab kohta
+352|Privaatsed videod on krüptitud ja mängivad ainult Sultanis. Tavaline fail läheb sinu valitud kausta.
+353|Otsingumootor
+354|Kasutavad aadressiriba, Sultani leht ja paremklõpsuotsingud. DuckDuckGo, Brave Search ja Startpage ei jälgi sinu otsinguid.
+355|Google Chrome (vaikimisi)
+356|Google'i sisselogimine näeb Sultanit kui
+357|Kui Google ütleb „See brauser või rakendus ei pruugi olla turvaline”, muuda seda, sulge sisselogimisaken ja proovi uuesti.
+358|Peibutusparool
+359|Muuda peibutusparooli
+360|Määra peibutusparool
+361|Peibutusparool on määratud.
+362|Kui sisestad selle lukustuskuval, avaneb lihtne brauser ilma sinu lemmikute ja seadeteta.
+363|Peibutusparool salvestatud.
+364|Peibutusparool eemaldatud.
+365|Muuda parooli
+366|Praegune parool
+367|Uus parool (vähemalt 6 märki)
+368|Sinu taastevõti töötab ka pärast muutmist.
+369|Uued paroolid ei ühti.
+370|Parool muudetud. Kasuta järgmisel lukust avamisel uut.
+371|Kopeeri
+372|Taastevõti kopeeritud. Kleebi see turvalisse kohta ja tühjenda seejärel lõikelaud.
+373|Kopeerimine ebaõnnestus. Kirjuta võti käsitsi üles.
+374|Salvestasin selle
+375|Kirjuta see üles või hoia turvalises kohas väljaspool seda arvutit. Seda näidatakse ainult üks kord ja igaüks, kellel see on, saab sinu parooli lähtestada.
+376|Taastevõti loodud
+377|Taastevõtit veel pole
+378|Kui unustad parooli, kasuta lukustuskuval valikut „Unustasid parooli?”. Uus võti muudab vana kehtetuks.
+379|Ilma selleta tähendab unustatud parool, et lemmikud ja sisselogimised on jäädavalt kadunud.
+380|Loo uus võti
+381|Loo taastevõti
+382|Taastevõtit ei saanud luua
+383|Varukoopia
+384|Sinu Sultani parool
+385|Ekspordi varukoopia…
+386|Taasta varukoopiast…
+387|Salvestab lemmikud, sisselogimised, Vaata hiljem loendi ja videoseaded ühte faili, krüptituna sinu Sultani parooliga. Taastamiseks sisesta parool, millega varukoopia tehti. Taastamine lisab olemasolevale ega kirjuta kunagi midagi üle.
+388|Sisesta esmalt parool.
+389|Taastatud:
+390|Vaata hiljem kirje
+391|Midagi uut taastada pole: sul on selle varukoopia sisu juba olemas.
+392|Varukoopia salvestatud:
+393|Abi
+394|Näita tervitusjuhendit
+395|Tervitusjuhend
+396|Paanika- ja ülemuseklahv, heli, taastevõti ja uuendused ühel lehel.
+397|Otseteed
+398|Paanikaklahv
+399|Lukustab ja kustutab mis tahes rakendusest.
+400|Ülemuseklahv
+401|Klõpsa ja vajuta siis uut klahvikombinatsiooni
+402|Vaikimisi
+403|Vajuta klahve…
+404|Hoia all Ctrl või Alt ja vajuta klahvi. Esc tühistab.
+405|Uus vahekaart / sulge vahekaart
+406|Ava viimati suletud vahekaart uuesti
+407|Järgmine vahekaart, hüppa vahekaardile
+408|Aadressiriba
+409|Lisa leht lemmikutesse
+410|Otsi oma avatud vahekaartidelt
+411|Suumi sisse / välja / lähtesta
+412|Laadi uuesti, tagasi / edasi
+413|Täisekraan
+414|Pilt pildis / kinorežiim
+415|Video aeglasemalt / kiiremini
+416|Heli sisse / välja
+417|Salvesta lehel olev video
+418|Ava viimati blokeeritud hüpikaken või ümbersuunamine
+419|Salvesta leht loendisse Vaata hiljem
+420|Video: 10 sekundit tagasi / edasi
+421|Video: esita / paus
+422|Video: korda lõiku (algus, lõpp, stopp)
+423|Kes mängivad (nimed lehe tiitritest)
+424|Värske algus: sulge kõik vahekaardid, kustuta küpsised ja ajalugu (jääb lukust lahti)
+425|Kustuta Sultan
+426|Kustuta kõik
+427|Kustutab sellest arvutist sinu parooli, lemmikud, sisselogimised, Vaata hiljem loendi, privaatsed videod, salvestatud vahekaardid, seaded ja taastevõtme ning alustab uuesti. Tee esmalt varukoopia, kui soovid midagi alles hoida. Seda ei saa tagasi võtta.
+428|Kustutamiseks klõpsa uuesti
+429|Teave
+430|ajakohane
+431|kuud vana
+432|· Chromium
+433|· Electron
+434|See mootor ei saa enam turvaparandusi. Uuema mootoriga Sultani uuendus parandab selle ja installib end ise kohe, kui see avaldatakse.
+435|Turvaparandused tulevad koos Sultani uuendustega, mis installivad end ise.
+436|Kaitstud voogedastus (Widevine):
+437|, versioon
+438|seadistamine…
+439|seadistamine ebaõnnestus (kontrolli internetiühendust ja taaskäivita Sultan)
+440|välja lülitatud
+441|pole selles versioonis saadaval
+442|Tööruumid
+443|Eraldi vahekaartide komplektid, mida vahetatakse külgriba ülaosas. Lisa uus külgriba … menüüst.
+444|Sultani menüü
+445|Klõpsa vasakus ülanurgas logol ja kõik on ühes kohas.
+446|GX Control
+447|Reaalajas graafikud ja lüliti igal piirajal.
+448|Minimängija
+449|Külgriba saidi muusika saab tööriistaribale esita/paus nupu.
+450|Oma taustapilt
+451|Kiirseadistus > Sinu pilt… (hoitakse krüptituna).
+452|Lehe varjutajad
+453|Kiirseadistus > Lehe varjutaja: Öö, Mono, Erk või Retro veebilehtede peal.
+454|Uus välimus
+455|Teravamad paneelid, menüüd ja kaardid, lähemal Opera GX-ile.
+456|Selle uuenduse uudised. Kõik, mis sul oli, on endiselt alles.
+457|Alustame
+458|Tere tulemast Sultanisse
+459|Viis asja, mida tasub teada. Saad selle igal ajal uuesti avada menüüst Seaded > Abi.
+460|Paanikaklahv:
+461|Lukustab Sultani kohe ja kustutab seansi mis tahes rakendusest, isegi kui Sultan on taustal.
+462|Ülemuseklahv:
+463|Lülitub süütu välimusega dokumendile ja vaigistab heli. Vajuta uuesti, et tagasi tulla.
+464|Heli algab väljalülitatuna:
+465|Sultan on vaikne, kuni lülitad heli sisse, nii et see ei üllata sind kunagi. Ülemine kõlarinupp helendab, kui video mängib vaigistatult.
+466|Taastevõti: valmis
+467|Loo taastevõti
+468|See on ainus tee tagasi, kui unustad parooli. Kirjuta see paberile ja hoia sellest arvutist eemal.
+469|Uuendused installivad end ise
+470|Kui uus versioon on valmis, näed teadet „Sultan x.y.z on valmis”. Klõpsa Taaskäivita kohe või see installitakse järgmisel Sultani sulgemisel.
+471|Selge
+472|Lukusta kohe (
+473|kõikjalt)
+474|või sisesta aadress
+475|Külgriba
+476|Eemalda see tööruum (selle vahekaardid liiguvad Põhi-ruumi)
+477|Veel üks tööruum
+478|nt Privaatne, Töö, Puhkus
+479|Vaheta külgriba ülaosas. Igal tööruumil on oma vahekaardid.
+480|Lisa üks ja külgriba ülaossa tulevad tööruumi nupud: igaühel oma vahekaardid (Põhi on see, mis sul praegu on).
+481|Saidid külgribal
+482|Eemalda külgribalt
+483|nt discord.com/app
+484|Ava esmalt veebisait
+485|Sait avaneb lehe kõrval paneelis ja töötab edasi, kui sirvid. Selle eemaldamiseks paremklõpsa ikoonil.
+486|(külgriba sait)
+487|See ei ole veebiaadress
+488|Külgribale mahub kuni 8 saiti
+489|Vabasta: näita lehe peal
+490|Reklaami- ja jälgimisblokeerija: väljas
+491|Reklaami- ja jälgimisblokeerija: peatatud saidil
+492|Blokeerimine peatatud saidil
+493|Blokeerimine taas sees saidil
+494|Sultan unustab saidi
+495|iga lukustamisega: sisselogimist ega ajalugu ei hoita
+496|hoitakse taas nagu teisi saite
+497|Peidetud elemendid saidil
+498|on taas nähtaval
+499|Neoonvõrk
+500|Osakesed
+501|Andmevihm
+502|Lihtne
+503|Teema värv
+504|Vali mis tahes värv
+505|Vali mis tahes rõhuvärv
+506|Avalehe taustapilt
+507|Sinu pilt…
+508|Kasuta pilti sellest arvutist
+509|Sinu pilt on nüüd avalehe taustapilt
+510|Seda pilti ei saanud kasutada
+511|Uued vahekaardid avavad
+512|Taustapilt kuvatakse Sultani lehel.
+513|Lehe varjutaja
+514|Öö
+515|Erk
+516|Kiirlülitid
+517|Videote eraldamise nupp
+518|Vahekaardi eelvaade kursori viimisel
+519|Saitide pildid kiirvalikus
+520|Tumedad lehed (tumeda kujundusega saidid)
+521|Kell Sultani lehel
+522|Hägusta, kui Sultan kaotab fookuse
+523|Alusta vaigistatult
+524|Kõik seaded
+525|Värske algus: vahekaardid suletud, küpsised ja ajalugu kustutatud
+526|Pole suletud vahekaarti, mida uuesti avada
+527|Vahekaart
+528|Brauser
+529|Ava suletud vahekaart uuesti
+530|Otsi vahekaartidelt
+531|Tõlgi leht
+532|Lugemisrežiim
+533|Prindi…
+534|Video sellel lehel
+535|Kino
+536|Eralda
+537|Korda
+538|− Kiirus
+539|Kiirus +
+540|Kiirseadistus (välimus ja värv)
+541|Lukusta Sultan
+542|Sulge Sultan
+543|Blokeeriti hüpikaken aadressile
+544|(Alt+O avab selle)
+545|See leht tahtis sind saata aadressile
+546|vale parool sisestati
+547|vale parooli sisestati
+548|lukustuskuval, kui olid eemal (viimati
+549|OK
+550|Salvestatud lemmikuid ja sisselogimisi ei saanud avada (fail on kahjustatud). Sultan ei puutunud seda ega kirjuta sellele üle. Lukusta ja ava uuesti; kui see jääb nii, ei salvestata midagi uut enne, kui see on lahendatud.
+551|on valmis. Taaskäivita selle kasutamiseks (või see installitakse järgmisel Sultani sulgemisel). Avad luku oma tavalise parooliga.
+552|Lugemisrežiim töötab veebisaitide artiklitega
+553|Sellelt lehelt ei leitud lugemisrežiimi jaoks artiklit
+554|Näita originaali
+555|Tõlgi see leht keelde
+556|Tõlkida saab ainult veebilehti
+557|Tõlkimine ei õnnestunud. Kontrolli internetiühendust ja proovi uuesti.
+558|Keel
+559|Menüüd, seaded ja Sultani lehed. Chrome'i enda osad (PDF-vaatur, printimine, õigekiri) vahetuvad pärast taaskäivitamist.
+560|Windowsi keel (
+561|Sama mis Sultanil
+562|Windowsi keel
+563|Taaskäivita Sultan, et näha kõike uues keeles.
+564|Sultani keel
+565|Tõlgi lehed keelde
+566|Keel, millesse tõlkenupp lehti tõlgib.
+567|Aadressid ja kaardid
+568|Muuda
+569|Midagi pole veel salvestatud. Lisa siia aadress või kaart või lase Sultanil pakkuda salvestamist pärast vormi täitmist.
+570|Lisa aadress
+571|Lisa kaart
+572|Nimi kaardil
+573|Kaardi number (jäta tühjaks, et säilitada ••••
+574|Kaardi number
+575|Kuu (KK)
+576|Aasta (AAAA)
+577|Täisnimi
+578|Ettevõte (valikuline)
+579|Tänav ja maja number
+580|Postiindeks
+581|Linn
+582|Maakond või piirkond (valikuline)
+583|Riik
+584|E-post
+585|Telefon
+586|Turvakoodi (CVC) ei salvestata kunagi: sisestad selle iga kord.
+587|Kas salvestada see kaart Sultanisse?
+588|Kas salvestada see aadress Sultanisse?
+589|Viimane katse. Veel üks vale parool või taastevõti kustutab Sultanis kõik.
+590|katset jäänud, enne kui Sultan kõik kustutab.
+591|Loo parool Sultani kaitsmiseks.
+592|Loo parool
+593|Jätkamiseks sisesta parool.
+594|Sisesta taastevõti ja vali uus parool.
+595|Paroolid ei ühti.
+596|Avamine…
+597|Parool muudetud. Avamine…
+598|korda parooli
+599|Peida parool
+600|liiga lühike
+601|Parooli tugevus:
+602|lukustab Sultani mis tahes rakendusest
+603|Sinu lemmikud kuvatakse siin. Vajuta
+604|mis tahes lehel, et see lisada.
+605|Seda saiti ei leita
+606|Aadressi ei leitud. Kontrolli õigekirja või internetiühendust.
+607|Oled võrguühenduseta
+608|Sinu seade pole internetiga ühendatud.
+609|Ühendus keelduti
+610|Sait ei võtnud ühendust vastu.
+611|Aadress pole kättesaadav
+612|Sait pole sinu võrgust kättesaadav.
+613|Ühendus aegus
+614|Saidil kulus vastamiseks liiga kaua.
+615|Ühendus suleti
+616|Ühendus suleti ootamatult.
+617|Ühendus lähtestati
+618|Ühendus lähtestati laadimise ajal.
+619|Blokeeritud
+620|Selle blokeeris sisublokeerija. Saad selle kilbinupuga välja lülitada.
+621|Ühendus pole privaatne
+622|Saidi turvasertifikaati ei saa usaldada, seega Sultan seda ei laadi.
+623|Saidi turvasertifikaat ei vasta selle aadressile, seega seda ei laadita.
+624|Sinu seadme kell võib olla vale või saidi sertifikaadil on probleem.
+625|Sultan peatas reklaamilehe
+626|Miski üritas saata selle vahekaardi reklaami- ja pahavaranimekirjades olevale aadressile (samad nimekirjad, mida kasutavad Brave ja uBlock Origin), seega see peatati enne, kui see sai vahekaardi üle võtta.
+627|See leht jooksis kokku
+628|Leht lakkas töötamast, tavaliselt mälu lõppemise tõttu. Proovi uuesti või sulge enne mõned vahekaardid.
+629|Saidi turvasertifikaat on kehtetu, seega seda ei laadita.
+630|Lehe laadimisel läks midagi valesti.
+631|Ava ikkagi
+632|Mine tagasi
+633|Ilm
+634|Liiga palju valesid katseid. Sultan kustutas kõik ja lähtestati.
+635|Riskantne allalaadimine blokeeritud:
+636|Salvestatud:
+637|Allalaadimine ebaõnnestus:
+638|Voogedastatud videot ei leitud. Käivita video ja proovi uuesti.
+639|See video on krüptitud, seega seda ei saa salvestada.
+640|See sait saadab heli pildist eraldi. Salvesta see hoopis privaatsetesse videotesse: seal mängib Sultan mõlemat koos.
+641|Videot ei saanud lugeda. Proovi uuesti, kui see mängib.
+642|See video on salvestatud viisil, mida Sultan veel salvestada ei oska.
+643|See on otseülekanne, seega seda ei saa salvestada.
+644|Selle video heli ei saa salvestada.
+645|Pole saadaval.
+646|Videot ei leitud.
+647|Salvesta video
+648|MP4-video
+649|MPEG-TS-video (mängib VLC-s ja enamikus mängijates)
+650|Salvestatud privaatsetesse videotesse:
+651|Video salvestamine ebaõnnestus:
+652|Seda videot ei saa salvestada.
+653|Sultan lukustati.
+654|Lisa videoid privaatsetesse videotesse
+655|Sultanis mängivad videod
+656|Lisada saab ainult MP4-, M4V-, WebM- ja MOV-videoid (neid oskab Sultan mängida).
+657|Seda videot enam pole.
+658|Ekspordi video
+659|Videot ei saanud eksportida.
+660|Salvesta privaatsetesse videotesse (krüptitud, mängib ainult Sultanis)
+661|Salvesta tavalise failina…
+662|See on peaaegu kogu leht, seega jättis Sultan selle rahule
+663|Seal pole midagi peita
+664|Peidetud saidil
+665|Õigekirjasoovitusi pole
+666|Lisa sõnaraamatusse
+667|Ava link uuel vahekaardil
+668|Salvesta link loendisse Vaata hiljem
+669|Kopeeri lingi aadress
+670|Kopeeri pilt
+671|Kopeeri pildi aadress
+672|Otsi pilti Google Lensiga
+673|Salvesta video…
+674|Kopeeri video aadress
+675|: „
+676|Salvesta leht loendisse Vaata hiljem
+677|Edasi
+678|Tõlgi keelde
+679|Peida see element (läbi pääsenud reklaam)
+680|Logi sisse
+681|Parool on juba määratud.
+682|Kasuta vähemalt 6 märki.
+683|Parooli pole määratud.
+684|Sultani võtmefail on kahjustatud, seega lemmikuid ja sisselogimisi ei saa avada.
+685|Vale parool.
+686|Taastevõtit pole loodud.
+687|Kasuta uues paroolis vähemalt 6 märki.
+688|Taastevõti koosneb 32 tähest ja numbrist. Kontrolli, kas sisestasid selle täielikult.
+689|See taastevõti on vale.
+690|See on sinu peibutusparool. Vali teine.
+691|Peab erinema sinu peaparoolist.
+692|Impordi järjehoidjad
+693|Järjehoidjaid ei leitud:
+694|Seda faili ei saanud lugeda.
+695|Klooni vahekaart
+696|Vabasta vahekaart
+697|Kinnita vahekaart
+698|Välju poolitatud ekraanist
+699|Poolita ekraan selle vahekaardiga
+700|Laienda vahekaartide saart
+701|Ahenda saar üheks vahekaardiks
+702|Pane vahekaart magama
+703|Salvesta loendisse Vaata hiljem
+704|Lisa lemmikutesse
+705|Sulge vahekaart
+706|Sulge teised vahekaardid
+707|Sulge paremal olevad vahekaardid
+708|Impordi sisselogimised (CSV)
+709|Eksporditud paroolid
+710|See ei näe välja nagu paroolifail (vaja on veerge url, username ja password).
+711|Sinu praegune parool on vale.
+712|Parooli ei saanud muuta. Sinu vana parool töötab endiselt.
+713|Kasuta Ctrl- või Alt-klahvi koos ühe teise klahviga.
+714|See on juba sinu
+715|ülemuseklahv
+716|paanikaklahv
+717|Seda klahvi kasutab juba teine rakendus. Vali teine.
+718|Sultani mootor on umbes
+719|kuud vana. Uusimate turvaparanduste jaoks on vaja uuema mootoriga Sultani uuendust: vaata Seaded > Teave.
+720|See pole sinu Sultani parool.
+721|Sultani varukoopia
+722|Salvesta Sultani varukoopia
+723|Taasta Sultani varukoopia
+724|Varukoopiat ei saanud sinna salvestada. Proovi teist kausta.
+725|Seda faili ei saanud avada.
+726|See pole Sultani varukoopia.
+727|Vale parool selle varukoopia jaoks.
+728|Peata blokeerimine saidil
+729|Peata blokeerimine sellel saidil
+730|Unusta mind saidil
+731|(sisselogimist ega ajalugu ei hoita)
+732|Unusta mind sellel saidil
+733|Näita
+734|peidetud elementi saidil
+735|Lukustub
+736|sekundi pärast. Liiguta hiirt, et lukust lahti jääda.
+737|Printimine ei õnnestunud:
+738|Väiksem tekst
+739|Suurem tekst
+740|Värvid
+741|Sulge lugemisrežiim
+742|min lugemist
+743|See kaardi number ei tundu õige.
+744|Täida vähemalt nimi, tänav, e-post või telefon.
+745|Halda aadresse ja kaarte…
+746|Salvestatud Sultanisse
+747|Võta tagasi
+748|Tee uuesti
+749|Lõika
+750|Kleebi
+751|Vali kõik
+752|nõrk
+753|rahuldav
+754|tugev
+755|. Algsed failid on endiselt oma kohal: kustuta need, kui soovid ainult privaatset koopiat.
+756|. Hoia faili turvalises kohas, näiteks USB-mälupulgal.
+757|. Kilbimenüü saab selle uuesti kuvada.
+758|Näita peidetud elemente uuesti saidil
