@@ -73,6 +73,8 @@ contextBridge.exposeInMainWorld('sultan', {
   wipeNow: (password) => ipcRenderer.invoke('wipe:now', password),
   reportTabs: (list) => ipcRenderer.send('tabs:report', list),
   pinsSet: (list) => ipcRenderer.invoke('pins:set', list),
+  panelsSet: (list) => ipcRenderer.invoke('panels:set', list),
+  historyKeep: (list) => ipcRenderer.invoke('history:keep', list),
   tabPreview: (wcId) => ipcRenderer.invoke('tab:preview', wcId),
   backupExport: (password) => ipcRenderer.invoke('backup:export', password),
   backupImport: (password) => ipcRenderer.invoke('backup:import', password),

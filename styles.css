@@ -599,3 +599,26 @@ body.boss #tabsearch, body.covered #tabsearch { display: none !important; }
 .tab-plus.tab-find { margin-left: 2px; }
 .ts-head { padding: 10px 10px 4px; font: 600 10.5px var(--hud); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 .ts-row.closed .ts-title { color: var(--muted); }
+
+/* Sites in the sidebar (GX-style web panels) */
+.sidepanels { display: contents; }
+.side-btn.wp-btn { position: relative; }
+.side-btn.wp-btn img, .side-btn.wp-btn .ph { width: 20px; height: 20px; }
+.side-btn.wp-btn .ph { display: grid; place-items: center; font: 700 11px var(--hud, sans-serif); color: #fff;
+  background: hsl(var(--h, 300) 45% 34%); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
+.side-btn.wp-btn.live::after { content: ""; position: absolute; right: 7px; bottom: 7px; width: 5px; height: 5px; background: var(--accent); box-shadow: 0 0 6px var(--accent); transform: rotate(45deg); }
+.webpanel { --c: 14px; position: absolute; top: 0; bottom: 0; left: 0; width: 420px; z-index: 31; display: flex; flex-direction: column;
+  background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 24px 0 60px rgba(0,0,0,.55); animation: slide-in .16s ease-out;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%); }
+.webpanel h2 { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.webpanel .wp-actions { display: flex; gap: 2px; flex: none; }
+.wp-views { flex: 1; min-height: 0; position: relative; background: #fff; }
+.wp-views webview { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wp-views webview:not(.on) { visibility: hidden; }
+.sidesetup .wp-row .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidesetup .wp-del { background: none; border: 0; color: #8d879c; cursor: pointer; padding: 2px 4px; }
+.sidesetup .wp-del:hover { color: var(--accent); }
+.sidesetup .wp-add { display: flex; gap: 6px; padding-top: 8px; }
+.sidesetup .wp-add input { flex: 1; min-width: 0; }
+.sidesetup .wp-hint { color: #8d879c; font-size: 11.5px; padding: 6px 0 0; }
+body.plain .sidepanels, body.plain #webpanel { display: none !important; }

@@ -48,7 +48,13 @@ function refreshStartPage() { START_PAGE = computeStartPage(); }
 
 let tabs = [];
 let activeId = null;
-const history = []; // this session only: { url, title, at } — never written anywhere
+const history = []; // { url, title, at }: kept in your encrypted vault with "Keep history" on, otherwise this session only
+let historyTimer = null;
+function keepHistorySoon() {
+  if (mode !== 'real') return;
+  clearTimeout(historyTimer);
+  historyTimer = setTimeout(() => { window.sultan.historyKeep(settings.keepHistory === false ? [] : history.slice(0, 2000)).catch(() => {}); }, 1500);
+}
 let nextId = 1;
 
 let muted = true;      // the speaker button
@@ -452,7 +458,7 @@ function newTab(url = START_PAGE) {
     titleEl.textContent = t.title;
     setBadge();
     const h = history.find((x) => x.url === safeUrl(view));
-    if (h) h.title = t.title;
+    if (h) { h.title = t.title; keepHistorySoon(); }
   });
   view.addEventListener('did-start-loading', () => tab.classList.add('loading'));
   view.addEventListener('did-stop-loading', () => tab.classList.remove('loading'));
@@ -494,7 +500,8 @@ function remember(url, title) {
   const i = history.findIndex((x) => x.url === url);
   if (i !== -1) history.splice(i, 1);
   history.unshift({ url, title: title && title !== 'New tab' ? title : '', at: Date.now() });
-  if (history.length > 300) history.pop();
+  if (history.length > 2000) history.pop();
+  keepHistorySoon();
 }
 
 const SLEEP_PAGE = new URL('sleep.html', location.href).href;
@@ -1569,15 +1576,16 @@ async function saveToLater() {
 
 function renderHistory(body) {
   body.replaceChildren();
-  const filter = el('input', { className: 'field', type: 'search', placeholder: 'Search this session\u2019s history' });
+  const filter = el('input', { className: 'field', type: 'search', placeholder: 'Search history' });
   const list = el('div');
   const draw = () => {
     const q = filter.value.trim().toLowerCase();
     const shown = history.filter((h) => !q || (h.title + ' ' + h.url).toLowerCase().includes(q)).slice(0, 150);
     list.replaceChildren();
-    if (!shown.length) list.append(el('div', { className: 'empty', textContent: history.length ? 'No matches.' : 'Nothing yet. Pages you visit appear here until you lock Sultan.' }));
+    if (!shown.length) list.append(el('div', { className: 'empty', textContent: history.length ? 'No matches.' : (settings.keepHistory === false ? 'Nothing yet. Pages you visit appear here until you lock Sultan.' : 'Nothing yet. Pages you visit appear here, kept encrypted with your password.') }));
     for (const h of shown) {
-      const time = new Date(h.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const d = new Date(h.at);
+      const time = (d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString([], { day: '2-digit', month: '2-digit' }) + ' ') + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const open = el('button', { className: 'open', title: h.url }, letterTile(h.title, h.url),
         el('span', { className: 'txt' }, el('span', { textContent: h.title || h.url }), el('small', { textContent: time + '  \u00b7  ' + h.url.replace(/^https?:\/\//, '') })));
       open.addEventListener('click', () => { const cur = current(); if (cur) go(cur.view, h.url); closePanel(); });
@@ -1586,7 +1594,7 @@ function renderHistory(body) {
   };
   filter.addEventListener('input', draw);
   const clear = el('button', { className: 'btn ghost small', textContent: 'Clear' });
-  clear.addEventListener('click', () => { history.length = 0; draw(); });
+  clear.addEventListener('click', () => { history.length = 0; keepHistorySoon(); draw(); });
   body.append(el('div', { className: 'row' }, el('div', { className: 'label hint', textContent: 'Kept in memory only and wiped when you lock or close Sultan.' }), clear), filter, list);
   draw();
 }
@@ -1797,6 +1805,8 @@ const TOGGLES = [
   ['blockThirdPartyCookies', 'Block third-party cookies', 'Some players need these; turn off if a video won\u2019t load.'],
   'Tabs, logins and interface',
   ['restoreTabs', 'Reopen my tabs after unlocking', 'Remembers your open tabs, encrypted with your password, and reopens them next time. The panic key never saves them.'],
+  ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
+  ['keepHistory', 'Keep history', 'History is kept encrypted with your password. Off: it\u2019s forgotten every time you lock.'],
   ['saveLogins', 'Offer to save and fill logins', 'Saved logins are encrypted with your password and wiped from memory when you lock.'],
   ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
   ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
@@ -2395,6 +2405,7 @@ function closePictureInPicture() {
 async function freshStart() {
   const old = tabs.slice();
   history.length = 0;
+  keepHistorySoon();
   closedTabs.length = 0;
   for (const t of old) { try { t.view.remove(); t.tab.remove(); } catch { /* gone */ } }
   tabs = [];
@@ -2536,6 +2547,7 @@ window.sultan.onRedirectBlocked((url) => {
   }
 
   onSettings();
+  if (Array.isArray(init.history)) history.push(...init.history.slice(0, 2000));
   // Pinned tabs come back first, asleep until you click them (so they cost nothing at start)
   for (const p of Array.isArray(init.pinned) ? init.pinned : []) {
     newTab(SLEEP_PAGE);

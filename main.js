@@ -68,6 +68,8 @@ const DEFAULT_SETTINGS = {
   darkSites: false,       // ask websites for their dark design (Opera GX's "force dark pages")
   sidebarHide: [],        // sidebar buttons switched off in sidebar setup
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
+  keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
+  keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
   dialPictures: true,     // speed dials show a picture of the site (taken while you're on it, kept in your encrypted vault)
   videoPopout: true,      // "Pop out" button on videos you point at (like Opera GX's video pop-out)
   panicKey: LOCK_KEY,     // lock and wipe, from any app
@@ -78,7 +80,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'dialPictures', 'videoPopout',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout',
 ];
 
 const DECOY_FAVORITES = [
@@ -99,6 +101,9 @@ let watchLater = [];          // videos saved to watch later (encrypted with the
 let videoPrefs = {};          // remembered speed/volume per site (encrypted with the vault)
 let openTabs = [];            // the tabs open right now (memory only), reported by the browser window
 let lastTabs = [];            // tabs to reopen after unlocking (encrypted with the vault, only if you switch it on)
+let siteCookies = [];         // sign-in cookies kept between unlocks (encrypted with the vault)
+let keptHistory = [];         // history kept between unlocks (encrypted with the vault)
+let sidePanels = [];          // sites you keep in the sidebar, GX-style web panels (encrypted with the vault)
 let pinnedTabs = [];          // pinned tabs (encrypted with the vault): reopened at every unlock
 let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
 let blocker = null;
@@ -311,7 +316,7 @@ function wipeEverything() {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; openTabs = []; privateVideos = [];
+  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; siteCookies = []; keptHistory = []; openTabs = []; privateVideos = [];
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
   applySettings();
@@ -352,6 +357,9 @@ function loadVault() {
       videoPrefs = data.videoPrefs && typeof data.videoPrefs === 'object' ? data.videoPrefs : {};
       lastTabs = Array.isArray(data.lastTabs) ? data.lastTabs : [];
       pinnedTabs = Array.isArray(data.pinnedTabs) ? data.pinnedTabs : [];
+      sidePanels = Array.isArray(data.sidePanels) ? data.sidePanels : [];
+      siteCookies = Array.isArray(data.siteCookies) ? data.siteCookies : [];
+      keptHistory = Array.isArray(data.history) ? data.history : [];
       privateVideos = Array.isArray(data.privateVideos) ? data.privateVideos : [];
     }
   } catch {
@@ -365,7 +373,7 @@ function loadVault() {
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, privateVideos }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, privateVideos }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -810,6 +818,66 @@ function setupSession() {
     });
   });
 }
+
+/* ---------- staying signed in (all sites), kept encrypted in your vault ---------- */
+// The browsing session itself lives only in memory. So you don't have to sign in again after every
+// lock, the sites' cookies are copied into your encrypted vault when Sultan locks or closes (and every
+// couple of minutes, in case the PC crashes), and put back when you unlock. Never in the decoy browser.
+let keepTimer = null;
+async function keepSignIns() {
+  if (mode !== 'real' || !vaultKey) return;
+  if (!settings.keepSignedIn) { if (siteCookies.length) { siteCookies = []; saveVault(); } return; }
+  let list = [];
+  try { list = await session.fromPartition(PARTITION).cookies.get({}); } catch { return; }
+  const next = list.filter((c) => c && c.name && c.domain && String(c.value).length < 8192).slice(0, 4000).map((c) => ({
+    name: c.name, value: c.value, domain: c.domain, hostOnly: !!c.hostOnly, path: c.path || '/', secure: !!c.secure,
+    httpOnly: !!c.httpOnly, sameSite: c.sameSite || 'unspecified', ...(c.session || !c.expirationDate ? {} : { expirationDate: c.expirationDate }),
+  }));
+  if (!vaultKey || mode !== 'real') return; // locked meanwhile
+  if (JSON.stringify(next) === JSON.stringify(siteCookies)) return;
+  siteCookies = next;
+  saveVault();
+}
+async function restoreSignIns() {
+  if (mode !== 'real' || !vaultKey || !settings.keepSignedIn || !siteCookies.length) return;
+  const jar = session.fromPartition(PARTITION).cookies;
+  const now = Date.now() / 1000;
+  await Promise.all(siteCookies.map(async (c) => {
+    if (c.expirationDate && c.expirationDate < now) return;
+    const host = String(c.domain).replace(/^\./, '');
+    const details = { url: (c.secure ? 'https://' : 'http://') + host + (c.path || '/'), name: c.name, value: c.value, path: c.path || '/',
+      secure: c.secure, httpOnly: c.httpOnly, sameSite: ['unspecified', 'no_restriction', 'lax', 'strict'].includes(c.sameSite) ? c.sameSite : 'unspecified' };
+    if (!c.hostOnly) details.domain = c.domain;
+    if (c.expirationDate) details.expirationDate = c.expirationDate;
+    try { await jar.set(details); } catch { /* a cookie the engine won't take back is skipped */ }
+  }));
+}
+let keepSoonTimer = null;
+let cookieWatch = false;
+function startKeepTimer() {
+  clearInterval(keepTimer);
+  keepTimer = setInterval(() => { keepSignIns().catch(() => {}); }, 2 * 60 * 1000);
+  // a sign-in (or sign-out) is kept a few seconds after it happens, so even a crash or a power cut can't lose it
+  if (!cookieWatch) {
+    cookieWatch = true;
+    session.fromPartition(PARTITION).cookies.on('changed', () => {
+      if (mode !== 'real' || !vaultKey || !settings.keepSignedIn) return;
+      clearTimeout(keepSoonTimer);
+      keepSoonTimer = setTimeout(() => { keepSignIns().catch(() => {}); }, 4000);
+    });
+  }
+}
+// History, kept in the vault when "Keep history" is on
+ipcMain.handle('history:keep', (e, list) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return false;
+  const next = settings.keepHistory && Array.isArray(list)
+    ? list.filter((h) => h && isWebUrl(String(h.url))).slice(0, 2000).map((h) => ({ url: String(h.url).slice(0, 2000), title: String(h.title || '').slice(0, 200), at: Number(h.at) || Date.now() }))
+    : [];
+  if (JSON.stringify(next) === JSON.stringify(keptHistory)) return true;
+  keptHistory = next;
+  saveVault();
+  return true;
+});
 
 async function wipeSession() {
   const ses = session.fromPartition(PARTITION);
@@ -1688,6 +1756,8 @@ async function openAfterAuth() {
   try {
     // Give the ad-block lists a few seconds to finish loading (first run downloads them)
     await Promise.race([blockerReady, new Promise((r) => setTimeout(r, 8000))]);
+    await restoreSignIns(); // you're still signed in to your sites
+    startKeepTimer();
     createMainWindow();
     remindIfEngineOld();
     tellUpdateReady();
@@ -1761,6 +1831,8 @@ function rememberTabs(panic) {
 
 async function lockNow(opts = {}) {
   closeSignInWindows();
+  clearTimeout(keepSoonTimer);
+  await keepSignIns(); // before the key is forgotten and the session wiped
   strictBypass.clear(); strictBlocked.clear();
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
   rememberTabs(!!opts.panic);
@@ -1780,6 +1852,9 @@ async function lockNow(opts = {}) {
   videoPrefs = {};
   lastTabs = [];
   pinnedTabs = [];
+  sidePanels = [];
+  siteCookies = [];
+  keptHistory = [];
   privateVideos = [];
   if (!lockWin) createLockWindow();
   if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
@@ -2149,10 +2224,12 @@ ipcMain.handle('init', (e) => {
   const auth = readAuth();
   const restoreTabs = mode === 'real' && settings.restoreTabs ? lastTabs.filter((t) => !t.pinned) : [];
   const pinned = mode === 'real' ? pinnedTabs : [];
+  const panels = mode === 'real' ? sidePanels : [];
+  const keptHist = mode === 'real' && settings.keepHistory ? keptHistory : [];
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, settings, favorites, restoreTabs, pinned, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  return { mode, settings, favorites, restoreTabs, pinned, panels, history: keptHist, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
@@ -2499,6 +2576,16 @@ ipcMain.handle('start:pictures', (e) => {
     if (e.sender.getURL().split('#')[0] !== pathToFileURL(path.join(__dirname, 'start.html')).href) return [];
   } catch { return []; }
   return favorites.slice(0, 12).filter((f) => typeof f.pic === 'string' && f.pic.startsWith('data:image/jpeg;base64,')).map((f) => ({ url: f.url, pic: f.pic }));
+});
+// Sidebar web panels: kept with your vault (the decoy browser never keeps any)
+ipcMain.handle('panels:set', (e, list) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
+  const next = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 8)
+    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 80) }));
+  if (JSON.stringify(next) === JSON.stringify(sidePanels)) return true;
+  sidePanels = next;
+  saveVault();
+  return true;
 });
 // Pinned tabs: kept with your vault (the decoy browser never keeps any)
 ipcMain.handle('pins:set', (e, list) => {
@@ -2887,7 +2974,11 @@ if (!gotLock) {
   });
 }
 
-app.on('before-quit', () => { flushVideoPrefs(); rememberTabs(false); wipeSession(); try { app.clearRecentDocuments(); } catch { /* not on this system */ } });
+let quitKept = false;
+app.on('before-quit', (ev) => {
+  // stay signed in: the sign-in cookies are put in the vault before Sultan closes
+  if (!quitKept && mode === 'real' && vaultKey && settings.keepSignedIn) { ev.preventDefault(); quitKept = true; keepSignIns().finally(() => app.quit()); return; }
+  flushVideoPrefs(); rememberTabs(false); wipeSession(); try { app.clearRecentDocuments(); } catch { /* not on this system */ } });
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', () => {
   if (!lockWin && !mainWin) app.quit();

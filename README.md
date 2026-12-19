@@ -84,7 +84,7 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 
 Windows Settings > Apps > Sultan > Uninstall.
 
-**Warning:** uninstalling erases everything Sultan stored: your password, favorites, logins and private videos. Updates never do this, only a real uninstall.
+Uninstalling (or installing Sultan again over itself) keeps your data: password, favorites, logins, sign-ins, history and private videos, all encrypted. To erase it for good as well, delete the folder `%APPDATA%\Sultan` afterwards (type that into the Explorer address bar).
 
 ---
 
@@ -105,7 +105,7 @@ Windows Settings > Apps > Sultan > Uninstall.
 - Ctrl+Shift+X locks and wipes everything from any app, even when Sultan isn't focused. You can change this panic key and the boss key in Settings > Shortcuts (handy if another app or game uses them).
 - Auto-lock after idle time (5 / 10 / 20 / 60 minutes or never), with a warning 15 seconds before so it never catches you mid-read.
 - Locks straight away when the PC goes to sleep, the lid closes, or Windows locks (Win+L). Switch in Settings.
-- Nothing saved: cookies, history and cache live in memory only and are wiped on lock and quit.
+- **Stay signed in** (on by default): the browsing session lives in memory, but your sites' sign-ins (cookies) are copied into your encrypted vault a few seconds after you sign in, and put back when you unlock. So locking or closing Sultan doesn't sign you out. Settings > *Stay signed in to sites* off: every lock signs you out everywhere, as in older versions. Cache and site storage are still wiped on every lock.
 - **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, logins and Watch later stay.
 - Decoy password: set one in Settings. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
 - Encrypted favorites: stored with AES-256-GCM using a key derived from your password. Rename one with its pencil, and drag them into the order you want (the first 12 are your speed dials).
@@ -200,7 +200,7 @@ Windows Settings > Apps > Sultan > Uninstall.
 - New tabs and the Home button open your search engine's home page (google.com by default). Quick setup switches new tabs to the Sultan page instead.
 - Address-bar suggestions as you type: a search, open tabs ("Switch to tab"), favorites, Watch later, and pages from this session. Arrow keys and Enter pick one.
 - Favorites and Watch later get a search box once they hold more than 6 items.
-- History (clock icon) lists this session's pages. It lives in memory only and is wiped when you lock or close Sultan.
+- History (clock icon) lists the pages you visited. With *Keep history* on (the default) it's kept encrypted with your password between unlocks; off, it's forgotten every time you lock. *Clear* empties it.
 - Drag tabs to reorder them. A speaker on a tab shows it's playing (crossed out when muted or in the background); click it to pause that tab without switching to it. With lots of tabs, the strip scrolls with the mouse wheel and tabs without an icon show a letter badge.
 - **Reopen my tabs** (Settings, off by default): your open tabs are saved encrypted when Sultan locks or closes and come back after unlocking. The tab you were on loads; the others wait asleep until you click them. The panic key never saves tabs.
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
