@@ -1,6 +1,6 @@
 const {
   app, BrowserWindow, Menu, ipcMain, session, globalShortcut, nativeImage, webContents, dialog, shell, protocol, nativeTheme,
-  clipboard, screen, powerMonitor,
+  clipboard, screen, powerMonitor, net,
 } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -74,6 +74,7 @@ const DEFAULT_SETTINGS = {
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
+  cnameUncloak: true,     // look through a site's own addresses that really point to a tracker (Brave's "CNAME uncloaking")
   pageFilter: 'none',     // "shaders" like GX's: a look laid over web pages (none, night, mono, vivid, retro)
   seenVersion: '',        // the last Sultan version whose "What's new" you saw
   dialPictures: true,     // speed dials show a picture of the site (taken while you're on it, kept in your encrypted vault)
@@ -86,7 +87,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout',
 ];
 
 const DECOY_FAVORITES = [
@@ -697,6 +698,70 @@ function strictAdPage(details) {
     return hit('sub_frame') && hit('image') && hit('script');
   } catch { return false; }
 }
+/* ---------- disguised trackers ("CNAME uncloaking", as in Brave and uBlock on Firefox) ---------- */
+// Some sites hide a tracker behind an address of their own (metrics.site.com) that is really just a pointer
+// (a DNS "CNAME") to the tracker's server. Sultan looks the pointer up, over the same encrypted DNS it uses
+// for everything, and judges the request by where it really goes.
+const cnameCache = new Map();   // host -> { targets: [...], at }
+const cnamePending = new Map(); // host -> Promise
+const CNAME_TTL = 60 * 60 * 1000;
+const cnameTestMap = (() => { try { return process.env.SULTAN_CNAME_MAP ? JSON.parse(process.env.SULTAN_CNAME_MAP) : null; } catch { return null; } })();
+async function cnameOnce(host) {
+  if (cnameTestMap) return cnameTestMap[host] ? [String(cnameTestMap[host])] : []; // automated tests only
+  const res = await net.fetch('https://cloudflare-dns.com/dns-query?type=CNAME&name=' + encodeURIComponent(host), { headers: { accept: 'application/dns-json' } });
+  if (!res.ok) return [];
+  const j = await res.json();
+  return (Array.isArray(j.Answer) ? j.Answer : []).filter((a) => a && a.type === 5 && typeof a.data === 'string').map((a) => a.data.replace(/\.$/, '').toLowerCase());
+}
+function cnameTargets(host) {
+  const hit = cnameCache.get(host);
+  if (hit && Date.now() - hit.at < CNAME_TTL) return Promise.resolve(hit.targets);
+  if (cnamePending.has(host)) return cnamePending.get(host);
+  const p = (async () => {
+    // follow the chain a few steps (pointers can point to pointers)
+    const out = [];
+    let cur = host;
+    for (let i = 0; i < 4; i++) {
+      let next = [];
+      try { next = await cnameOnce(cur); } catch { break; }
+      if (!next.length || out.includes(next[0])) break;
+      out.push(next[0]);
+      cur = next[0];
+    }
+    cnameCache.set(host, { targets: out, at: Date.now() });
+    if (cnameCache.size > 3000) cnameCache.delete(cnameCache.keys().next().value);
+    return out;
+  })().finally(() => cnamePending.delete(host));
+  cnamePending.set(host, p);
+  return p;
+}
+// Only a site's own sub-addresses can hide a tracker this way; everything else is judged as it is
+function maybeCloaked(details, url) {
+  if (details.resourceType === 'mainFrame' || settings.cnameUncloak === false || !blocker) return false;
+  let top = '';
+  try { top = details.webContents ? details.webContents.getURL() : ''; } catch { return false; }
+  if (!/^https?:/.test(top)) return false;
+  let topHost = '';
+  try { topHost = new URL(top).hostname; } catch { return false; }
+  return url.hostname !== topHost && sameSite(top, url.href);
+}
+async function cloakedTracker(details, url) {
+  const targets = await cnameTargets(url.hostname);
+  if (!targets.length) return false;
+  const { Request } = require('@ghostery/adblocker');
+  let top = '';
+  try { top = details.webContents.getURL(); } catch { /* closing */ }
+  const type = { script: 'script', image: 'image', xhr: 'xmlhttprequest', subFrame: 'sub_frame', stylesheet: 'stylesheet', ping: 'ping', media: 'media', font: 'font', webSocket: 'websocket' }[details.resourceType] || 'other';
+  for (const t of targets) {
+    if (sameSite('https://' + t + '/', top)) continue; // still the site itself
+    if (isBlockedHost(t)) return true;
+    const real = new URL(url.href); real.hostname = t;
+    const r = blocker.match(Request.fromRawDetails({ url: real.href, sourceUrl: top, type }));
+    if (r && r.match && !(r.filter && r.filter.isException && r.filter.isException())) return true;
+  }
+  return false;
+}
+
 ipcMain.handle('adblock:why', (e, wcId, url) => (fromUI(e) && strictBlocked.get(Number(wcId)) === url ? 'adpage' : ''));
 
 // Blocking can be paused for single sites (kept encrypted with your other per-site settings)
@@ -773,7 +838,7 @@ function setupSession() {
     }
 
     const upgrade = () => {
-      if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) { // this PC's own services stay on http
+      if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) && !url.hostname.endsWith('.localhost')) { // this PC's own services stay on http
         url.protocol = 'https:';
         return cb({ redirectURL: url.toString() });
       }
@@ -786,6 +851,17 @@ function setupSession() {
       // Chromium stops the navigation silently, so the tab is told to show the notice itself
       if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('ad-page-blocked', details.webContentsId, details.url);
       return cb({ cancel: true });
+    }
+    if (adblockOn && blocker && maybeCloaked(details, url)) {
+      // waits at most a moment for the answer: a slow lookup never holds the page up
+      return Promise.race([cloakedTracker(details, url).catch(() => false), new Promise((r) => setTimeout(() => r(false), 350))]).then((cloaked) => {
+        if (cloaked) { countBlocked(details); return cb({ cancel: true }); }
+        blocker.onBeforeRequest(details, (result) => {
+          if (result && result.cancel) countBlocked(details);
+          if (result && (result.cancel || result.redirectURL)) return cb(result);
+          upgrade();
+        });
+      });
     }
     if (adblockOn && blocker) {
       return blocker.onBeforeRequest(details, (result) => {
