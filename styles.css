@@ -117,8 +117,8 @@ body.plain .crest span {
   content: ""; position: absolute; right: 7px; top: 9px; bottom: 7px; width: 1px; background: var(--edge);
   transform: skewX(24deg);
 }
-.tab:hover { background: #17141d; color: var(--text); }
-.tab.active { background: var(--chrome); color: var(--text); z-index: 1; }
+.tab:hover { background-color: #17141d; color: var(--text); }
+.tab.active { background-color: var(--chrome); color: var(--text); z-index: 1; }
 .tab.active::before { display: none; }
 .tab.active::after { /* glowing accent line */
   content: ""; position: absolute; left: 0; right: 10px; top: 0; height: 2px; background: var(--accent);
@@ -656,3 +656,8 @@ body.boss .split-bar, body.covered .split-bar { display: none !important; }
   background: rgba(var(--accent-rgb), .14); box-shadow: inset 0 0 0 2px var(--accent); }
 .split-hint span { padding: 8px 14px; background: var(--panel); color: var(--text); font: 600 13px var(--ui, sans-serif); box-shadow: 0 0 0 1px var(--accent); }
 .drag-cover.tab-drag { cursor: grabbing; }
+/* tab islands */
+.tab.island { background-image: linear-gradient(hsl(var(--isl, 300) 75% 58% / .9), hsl(var(--isl, 300) 75% 58% / .9));
+  background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 calc(100% - 3px); }
+.tab.island.island-end { background-size: calc(100% - 12px) 2px; }
+body.plain .tab.island { box-shadow: none; }

@@ -619,6 +619,29 @@ function showUrl(url) {
   if ((allSelected || (focused && urlEl.dataset.fresh === '1')) && text) urlEl.select(); // keep "type to replace" working while a page loads
 }
 
+/* ---------- tab islands (like Opera GX): a page and the tabs opened from its links share a coloured line ---------- */
+function refreshIslands() {
+  const byId = new Map(tabs.map((t) => [t.id, t]));
+  const rootOf = (t) => { let r = t, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
+  const order = [...tabsEl.children].map((el) => tabs.find((t) => t.tab === el)).filter(Boolean);
+  let i = 0;
+  while (i < order.length) {
+    const root = rootOf(order[i]);
+    let j = i + 1;
+    while (j < order.length && !order[j].pinned && rootOf(order[j]) === root) j++;
+    const island = j - i >= 2 && !order[i].pinned;
+    for (let k = i; k < j; k++) {
+      const el = order[k].tab;
+      el.classList.toggle('island', island);
+      el.classList.toggle('island-start', island && k === i);
+      el.classList.toggle('island-end', island && k === j - 1);
+      if (island) el.style.setProperty('--isl', String((root.id * 137 + 20) % 360)); // golden-angle steps: neighbouring islands get clearly different colours else el.style.removeProperty('--isl');
+    }
+    i = j;
+  }
+}
+new MutationObserver(() => refreshIslands()).observe(tabsEl, { childList: true });
+
 /* ---------- split screen: two tabs side by side (like Opera's split screen) ---------- */
 var splitPair = null; // [left tab id, right tab id] (var: read by functions that can run before this line)
 function startSplit(t) {
