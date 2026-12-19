@@ -2557,6 +2557,7 @@ ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
     { label: 'Duplicate tab', click: pick('duplicate') },
     { label: info.pinned ? 'Unpin tab' : 'Pin tab', enabled: !!(info.isWeb || info.pinned), click: pick('pin') },
     info.split === 'in' ? { label: 'Exit split screen', click: pick('unsplit') } : { label: 'Split screen with this tab', enabled: !!info.canSplit, click: pick('split') },
+    ...(info.island ? [info.island === 'collapsed' ? { label: 'Unfold tab island', click: pick('island-unfold') } : { label: 'Fold tab island into one tab', click: pick('island-fold') }] : []),
     { label: 'Put tab to sleep', enabled: !!info.canSleep, click: pick('sleep') },
     { label: 'Save to Watch later', enabled: !!info.isWeb, click: pick('later') },
     { label: 'Add to favorites', enabled: !!info.isWeb, click: pick('favorite') },

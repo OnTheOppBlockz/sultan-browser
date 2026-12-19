@@ -385,7 +385,7 @@ function enableTabDrag(tab, t) {
     splitDrop = false;
   };
   tab.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('.close, .audio')) return;
+    if (e.button !== 0 || e.target.closest('.close, .audio, .isl-count')) return;
     startX = e.clientX;
     moved = false;
     tab.setPointerCapture(e.pointerId);
@@ -479,6 +479,7 @@ function newTab(url = START_PAGE, opts = {}) {
       isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(view)),
       pinned: !!t.pinned,
       split: splitPair ? (splitPair.includes(t.id) ? 'in' : 'other') : '',
+      island: (() => { const isl = islandOf(t); return isl ? (collapsedIslands.has(isl.root.id) ? 'collapsed' : 'open') : ''; })(),
       canSplit: tabs.length > 1,
     });
     tabAction(t, action);
@@ -597,6 +598,7 @@ function activate(id) {
   }
   applyAudio();
   updateShield();
+  if (typeof refreshIslands === 'function') refreshIslands();
   if (typeof updateHangBar === 'function') updateHangBar();
 }
 
@@ -620,6 +622,15 @@ function showUrl(url) {
 }
 
 /* ---------- tab islands (like Opera GX): a page and the tabs opened from its links share a coloured line ---------- */
+const el_ = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+const collapsedIslands = new Set(); // ids of island roots folded into one tab
+function islandOf(t) {
+  const byId = new Map(tabs.map((x) => [x.id, x]));
+  const rootOf = (x) => { let r = x, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
+  const root = rootOf(t);
+  const members = tabs.filter((x) => rootOf(x) === root && !x.pinned);
+  return members.length >= 2 ? { root, members } : null;
+}
 function refreshIslands() {
   const byId = new Map(tabs.map((t) => [t.id, t]));
   const rootOf = (t) => { let r = t, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
@@ -630,8 +641,13 @@ function refreshIslands() {
     let j = i + 1;
     while (j < order.length && !order[j].pinned && rootOf(order[j]) === root) j++;
     const island = j - i >= 2 && !order[i].pinned;
+    const folded = island && collapsedIslands.has(root.id);
     for (let k = i; k < j; k++) {
       const el = order[k].tab;
+      el.classList.toggle('island-hidden', folded && order[k] !== root && order[k].id !== activeId);
+      const badge = el.querySelector('.isl-count');
+      if (folded && order[k] === root) { const n = j - i - 1; if (badge) badge.textContent = '+' + n; else el.querySelector('.title').after(el_('span', 'isl-count', '+' + n)); }
+      else if (badge) badge.remove();
       el.classList.toggle('island', island);
       el.classList.toggle('island-start', island && k === i);
       el.classList.toggle('island-end', island && k === j - 1);
@@ -641,6 +657,7 @@ function refreshIslands() {
   }
 }
 new MutationObserver(() => refreshIslands()).observe(tabsEl, { childList: true });
+tabsEl.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.isl-count'); if (!b) return; const t = tabs.find((x) => x.tab.contains(b)); if (t) { collapsedIslands.delete(t.id); refreshIslands(); } });
 
 /* ---------- split screen: two tabs side by side (like Opera's split screen) ---------- */
 var splitPair = null; // [left tab id, right tab id] (var: read by functions that can run before this line)
@@ -704,6 +721,7 @@ function tabAction(t, action) {
   else if (action === 'favorite') { window.sultan.vaultAdd({ title: t.title, url }).then((f) => { favorites = f; refreshStartPage(); toast('Added to favorites'); }); }
   else if (action === 'pin') setPinned(t, !t.pinned);
   else if (action === 'split') startSplit(t);
+  else if (action === 'island-fold' || action === 'island-unfold') { const isl = islandOf(t); if (isl) { if (action === 'island-fold') collapsedIslands.add(isl.root.id); else collapsedIslands.delete(isl.root.id); refreshIslands(); } }
   else if (action === 'unsplit') endSplit();
   else if (action === 'sleep') sleepTab(t);
   else if (action === 'close') closeTab(t.id);

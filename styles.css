@@ -666,3 +666,6 @@ body.plain .tab.island { box-shadow: none; }
   padding: 4px 9px; cursor: pointer; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
 .settings-nav button:hover { color: #fff; border-color: var(--accent); }
 .section-title { scroll-margin-top: 8px; }
+.tab.island-hidden { display: none; }
+.tab .isl-count { flex: none; font: 700 10px/16px var(--hud, sans-serif); padding: 0 5px; color: #fff; cursor: pointer;
+  background: hsl(var(--isl, 300) 70% 40%); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
