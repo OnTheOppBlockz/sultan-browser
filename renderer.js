@@ -422,7 +422,8 @@ function newTab(url = START_PAGE, opts = {}) {
   const audioBtn = tab.querySelector('.audio');
   audioBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    try { view.executeJavaScript(`document.querySelectorAll('video, audio').forEach((m) => m.pause())`).catch(() => {}); } catch { /* gone */ }
+    const pauseAll = `document.querySelectorAll('video, audio').forEach((m) => m.pause())`;
+    try { view.executeJavaScript(pauseAll).catch(() => {}); window.sultan.videoAllFrames(view.getWebContentsId(), pauseAll).catch(() => {}); } catch { /* gone */ }
     t.playing = false; updateTabAudio(t);
   });
   view.addEventListener('media-started-playing', () => { t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
