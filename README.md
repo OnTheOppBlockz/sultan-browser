@@ -148,8 +148,9 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - Disguise mode: shows as "Documents" with a document icon in the taskbar.
 
 **Blocking**
-- The same filter lists Brave uses by default: EasyList, EasyPrivacy, uBlock filters, uBlock Badware, uBlock Privacy, uBlock Unbreak and uBlock Quick fixes, plus Peter Lowe's list and your own domains (via Ghostery's maintained blocker engine). They refresh weekly.
+- The same filter lists Brave uses by default: EasyList, EasyPrivacy, uBlock filters, uBlock Badware, uBlock Privacy, uBlock Unbreak and uBlock Quick fixes, plus Peter Lowe's list, EasyList Cookie and your own domains (via Ghostery's maintained blocker engine). They refresh weekly.
 - **uBlock Origin's anti-ad scripts ("scriptlets")**, as in Brave and uBlock: for the sites the lists name, small scripts from uBlock's own library run before the page's own code and switch off pop-under and redirect scripts, ad loaders and anti-adblock checks.
+- **Cookie banners are hidden** ("We use cookies…" pop-overs), with the EasyList Cookie list, as Brave does by default.
 - **Pop-up ad rules**, as in Brave and uBlock: the lists name thousands of pop-up ad sites. A new tab or window to one of them stays shut even when you really clicked, which stops the see-through ad link laid over a video player.
 - **Tracking tags come off links** (fbclid, gclid, msclkid and the rest of Brave's list) before the page opens, so the site can't tie your visit to the ad or post you came from.
 - **Extended hiding rules**, as Brave and uBlock support: the lists' rules plain CSS can't express (e.g. "hide the post that contains *Sponsored*", "hide the box two levels above this ad label") are applied too, also to content a page adds later. They run in Sultan's own isolated world, so the site can't see them.

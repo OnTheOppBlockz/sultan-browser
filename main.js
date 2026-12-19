@@ -30,6 +30,7 @@ const FILTER_LISTS = [
   'https://ublockorigin.github.io/uAssets/filters/unbreak.txt',
   'https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt',
   'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=1&mimetype=plaintext',
+  'https://secure.fanboy.co.nz/fanboy-cookiemonster.txt', // EasyList Cookie: hides cookie banners (Brave does this by default too)
 ];
 
 const RISKY_EXT = new Set([
@@ -460,25 +461,32 @@ async function initBlocker() {
     try { blocker = ElectronBlocker.deserialize(await fs.promises.readFile(cache)); } catch { blocker = null; }
   }
   loadPopupRules();
-  if (blocker && age <= LIST_MAX_AGE && popupRulesLoaded) return;
+  // a new Sultan that uses more (or other) lists fetches them once, in the background
+  const lists = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : FILTER_LISTS;
+  let sameLists = false;
+  try { sameLists = fs.readFileSync(userFile('adblock-lists.json'), 'utf8') === JSON.stringify(lists); } catch { /* not noted yet */ }
+  if (blocker && age <= LIST_MAX_AGE && popupRulesLoaded && sameLists) return;
   const refresh = (async () => {
     try {
-      // Tests point SULTAN_FILTER_LISTS at local lists (this workspace can't reach the real ones)
-      const lists = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : FILTER_LISTS;
+      // (tests point SULTAN_FILTER_LISTS at local lists: this workspace can't reach the real ones)
       // uBlock Origin's script library comes with the lists; tests use a local copy
       const baseFetch = process.env.SULTAN_RESOURCES
         ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : fetch(u, o))
         : fetch;
       // The lists' pop-up rules ($popup) are read here too: the blocking engine leaves them out
       const listTexts = [];
+      const OPTIONAL_LIST = /fanboy-cookiemonster/; // if only the cookie-banner list can't be fetched, the rest still loads
       const fetchFn = async (u, o) => {
-        const res = await baseFetch(u, o);
+        let res;
+        try { res = await baseFetch(u, o); } catch (err) { if (OPTIONAL_LIST.test(String(u))) return new Response(''); throw err; }
+        if (!res.ok && OPTIONAL_LIST.test(String(u))) return new Response('');
         if (lists.includes(String(u)) && res && res.ok) { try { listTexts.push(await res.clone().text()); } catch { /* skip this list's pop-up rules */ } }
         return res;
       };
       const fresh = await ElectronBlocker.fromLists(fetchFn, lists, { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
       blocker = fresh;
       writeFileSafe(cache, Buffer.from(fresh.serialize()));
+      writeFileSafe(userFile('adblock-lists.json'), JSON.stringify(lists));
       if (listTexts.length) {
         const rules = parsePopupRules(listTexts);
         popupBlock = rules.block; popupAllow = rules.allow; popupThird = rules.third; popupRulesLoaded = true;
