@@ -635,3 +635,15 @@ body.plain .sidepanels, body.plain #webpanel { display: none !important; }
 .drag-cover { position: fixed; inset: 0; z-index: 9999; cursor: ew-resize; }
 .cleaner .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .cleaner .row .label, .cleaner .row .hint { flex: 1; }
+
+/* split screen */
+.views { --split: 50%; }
+.views.split webview.split-left { right: auto; width: calc(var(--split) - 2px); }
+.views.split webview.split-right { left: calc(var(--split) + 2px); width: auto; right: 0; }
+.views.split webview.split-left:not(.split-focus), .views.split webview.split-right:not(.split-focus) { filter: brightness(.82); }
+.split-bar { display: none; position: absolute; top: 0; bottom: 0; left: calc(var(--split) - 4px); width: 8px; z-index: 5; cursor: ew-resize;
+  background: linear-gradient(90deg, transparent 2px, var(--edge) 2px 6px, transparent 6px); }
+.views.split .split-bar { display: block; }
+.split-bar:hover { background: linear-gradient(90deg, transparent 2px, var(--accent) 2px 6px, transparent 6px); }
+.tab.split .title::before { content: "\25E7  "; color: var(--accent); }
+body.boss .split-bar, body.covered .split-bar { display: none !important; }

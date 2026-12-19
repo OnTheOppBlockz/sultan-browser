@@ -79,7 +79,8 @@ const shouldMute = () => muted || bossOn || (settings.blurOnFocusLoss && focusLo
 function applyAudio() {
   const mute = shouldMute();
   // Only the tab you're looking at can ever make sound
-  for (const t of tabs) { try { t.view.setAudioMuted(mute || t.id !== activeId); } catch { /* not ready yet */ } }
+  const audible = (t) => t.id === activeId || (typeof splitPair !== 'undefined' && splitPair && splitPair.includes(t.id) && splitPair.includes(activeId));
+  for (const t of tabs) { try { t.view.setAudioMuted(mute || !audible(t)); } catch { /* not ready yet */ } }
   // sidebar sites (messengers) may make sound too, but follow mute, blur and the boss key like tabs
   try { for (const v of panelViews.values()) { try { v.setAudioMuted(mute); } catch { /* not ready yet */ } } } catch { /* not set up yet */ }
   muteBtn.classList.toggle('is-muted', muted);
@@ -451,6 +452,8 @@ function newTab(url = START_PAGE) {
       hasRight: tabs.indexOf(t) < tabs.length - 1,
       isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(view)),
       pinned: !!t.pinned,
+      split: splitPair ? (splitPair.includes(t.id) ? 'in' : 'other') : '',
+      canSplit: tabs.length > 1,
     });
     tabAction(t, action);
   });
@@ -474,6 +477,7 @@ function newTab(url = START_PAGE) {
     go(view, page.href);
   });
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
+  view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
   view.addEventListener('dom-ready', () => { applyAudio(); injectCap(view); applyVideoPref(view); });
   view.addEventListener('did-navigate', () => {
     if (t.pinned) savePins(); // a pinned tab remembers where it is
@@ -510,7 +514,7 @@ const SLEEP_PAGE = new URL('sleep.html', location.href).href;
 
 // Hot-tab killer: an inactive tab is unloaded to free memory, and reloads when you click it
 function sleepTab(t) {
-  if (t.sleeping || t.id === activeId) return false;
+  if (t.sleeping || t.id === activeId || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId))) return false;
   const url = safeUrl(t.view);
   if (!/^https?:/.test(url)) return false;
   t.sleeping = true;
@@ -540,11 +544,18 @@ function activate(id) {
   if (typeof hidePreview === 'function') hidePreview();
   if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
   activeId = id;
+  const pair = splitPair && splitPair.includes(id) ? splitPair : null; // split screen: both tabs of the pair are shown
+  document.getElementById('views').classList.toggle('split', !!pair);
   for (const t of tabs) {
     const on = t.id === id;
-    if (on) { t.lastActive = Date.now(); wakeTab(t); }
+    const shown = on || (pair && pair.includes(t.id));
+    if (shown) { t.lastActive = Date.now(); wakeTab(t); }
     t.tab.classList.toggle('active', on);
-    t.view.classList.toggle('active', on);
+    t.view.classList.toggle('active', !!shown);
+    t.view.classList.toggle('split-left', !!pair && t.id === pair[0]);
+    t.view.classList.toggle('split-right', !!pair && t.id === pair[1]);
+    t.view.classList.toggle('split-focus', !!pair && on);
+    t.tab.classList.toggle('split', !!splitPair && splitPair.includes(t.id));
     if (on) showUrl(safeUrl(t.view));
     if (on) t.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
@@ -572,10 +583,49 @@ function showUrl(url) {
   if ((allSelected || (focused && urlEl.dataset.fresh === '1')) && text) urlEl.select(); // keep "type to replace" working while a page loads
 }
 
+/* ---------- split screen: two tabs side by side (like Opera's split screen) ---------- */
+var splitPair = null; // [left tab id, right tab id] (var: read by functions that can run before this line)
+function startSplit(t) {
+  // the tab you right-clicked goes beside the one you're on (or beside the last one you used)
+  let base = current();
+  if (!base || base === t) base = tabs.filter((x) => x !== t).sort((a, b) => b.lastActive - a.lastActive)[0];
+  if (!base) return;
+  splitPair = [base.id, t.id];
+  document.getElementById('views').style.setProperty('--split', '50%');
+  activate(base.id);
+  toast('Split screen: click a side to use it. Right-click a tab > Exit split screen to go back.');
+}
+function endSplit() {
+  if (!splitPair) return;
+  splitPair = null;
+  activate(activeId);
+}
+// the divider between the two pages can be dragged (a see-through cover takes the mouse while dragging)
+(() => {
+  const views = document.getElementById('views');
+  const bar = document.createElement('div');
+  bar.className = 'split-bar';
+  bar.title = 'Drag to resize · double-click to exit split screen';
+  views.append(bar);
+  bar.addEventListener('dblclick', endSplit);
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const r = views.getBoundingClientRect();
+    const cover = document.createElement('div');
+    cover.className = 'drag-cover';
+    document.body.append(cover);
+    cover.addEventListener('pointermove', (ev) => { views.style.setProperty('--split', Math.round(Math.max(20, Math.min(80, (ev.clientX - r.left) / r.width * 100))) + '%'); });
+    const up = () => cover.remove();
+    cover.addEventListener('pointerup', up); cover.addEventListener('pointerleave', up);
+  });
+})();
+
 function closeTab(id) {
   const i = tabs.findIndex((t) => t.id === id);
   if (i === -1) return;
   const [t] = tabs.splice(i, 1);
+  if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (/^https?:/.test(lastUrl)) { closedTabs.push({ url: lastUrl, title: t.title || lastUrl }); if (closedTabs.length > 10) closedTabs.shift(); }
   t.tab.remove();
@@ -594,6 +644,8 @@ function tabAction(t, action) {
   else if (action === 'later') { window.sultan.laterAdd({ title: t.title, url }).then((l) => { watchLater = l; refreshStartPage(); }); }
   else if (action === 'favorite') { window.sultan.vaultAdd({ title: t.title, url }).then((f) => { favorites = f; refreshStartPage(); toast('Added to favorites'); }); }
   else if (action === 'pin') setPinned(t, !t.pinned);
+  else if (action === 'split') startSplit(t);
+  else if (action === 'unsplit') endSplit();
   else if (action === 'sleep') sleepTab(t);
   else if (action === 'close') closeTab(t.id);
   else if (action === 'close-others') tabs.filter((x) => x !== t && !x.pinned).forEach((x) => closeTab(x.id)); // pinned tabs stay
