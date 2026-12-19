@@ -1,6 +1,8 @@
 # Sultan
 
-A private, password-locked browser for Windows, with an Opera GX-inspired look. Nothing you do is saved to disk, it hides instantly with one key, and it keeps itself up to date.
+A private, password-locked browser for Windows, with an Opera GX-inspired look. What it keeps (favorites, logins, sign-ins, history) is encrypted with your password, it hides instantly with one key, and it keeps itself up to date.
+
+**Deutsch, kurz:** [Kurzanleitung auf Deutsch](#kurzanleitung-auf-deutsch) ganz unten.
 
 ---
 
@@ -246,3 +248,15 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 **Engine security patches (automatic).** `.github/workflows/engine-update.yml` runs every Monday (and can be started by hand under Actions). If a newer Electron patch exists within the same major version, it updates `package-lock.json`, raises the patch version, pushes, and starts the release build. Major versions (e.g. 45 to 46) are moved by hand: run `npm install electron@46 --save-dev`, test, raise the version in `package.json`, and push.
 
 **Build an installer locally.** `npm run dist` creates `dist\Sultan-Setup-x.y.z.exe`. If it fails with "Cannot create symbolic link", turn on Developer Mode in Windows Settings or use an Administrator terminal.
+
+---
+
+## Kurzanleitung auf Deutsch
+
+- **Installieren:** Unter *Releases* die Datei `Sultan-Setup-….exe` laden und öffnen. Danach nie wieder von Hand installieren: Sultan holt sich Updates selbst. Wenn unten „… is ready“ erscheint, auf *Restart* klicken.
+- **Deine Daten** (Passwort-Tresor, Favoriten, Logins, Anmeldungen, Verlauf) sind mit deinem Passwort verschlüsselt und bleiben bei Updates, Neu-Installation und Deinstallation erhalten. Sultan hält immer eine zweite Kopie. Unter *Settings* am besten einen **Wiederherstellungsschlüssel** erstellen.
+- **Angemeldet bleiben:** Ist an. Sperren oder Schließen meldet dich nirgends mehr ab. Abschalten unter *Settings > Stay signed in to sites*.
+- **Sperren:** Strg+Umschalt+X (aus jeder App). **Chef-Taste** (Tarnung): Strg+Umschalt+B.
+- **Werbung:** Blocker wie bei Brave (Listen, Pop-up-Regeln, Cookie-Banner, Tracking-Anhänge). Rutscht doch etwas durch: Rechtsklick darauf > *Hide this element*. Spielt ein Video nicht: Schild-Symbol > Blocker für diese Seite pausieren.
+- **GX-Sachen:** Seitenleiste „…“ (Discord, Telegram, WhatsApp, Spotify … mit einem Klick), Split-Screen (Tab auf die rechte Bildhälfte ziehen), Sultan Control (CPU-, RAM- und Netzwerk-Limiter, Cleaner, Hot Tabs), Tab-Suche mit Strg+Leertaste, Video-Pop-out, eigene Akzentfarbe (Paletten-Symbol oben rechts).
+- **Kein Ton:** Sultan startet stumm. Alt+M oder das Lautsprecher-Symbol oben.
