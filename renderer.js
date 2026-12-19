@@ -2635,6 +2635,7 @@ const SOUNDS = {
   tab: [[900, 1300, 0.05, 0.045]],
   open: [[520, 880, 0.07, 0.05], [880, 1320, 0.06, 0.035, 0.05]],
   close: [[880, 520, 0.07, 0.045]],
+  key: [[2600, 2000, 0.018, 0.025]], // a soft tick while you type in Sultan's own boxes, like GX's keyboard sounds
 };
 function sound(kind) {
   if (!settings.uiSounds || mode === 'decoy' || bossOn || focusLost) return;
@@ -2658,6 +2659,8 @@ function sound(kind) {
 }
 // soft click for toolbar buttons
 document.querySelectorAll('.toolbar .nav-btn:not(#btn-quick)').forEach((b) => b.addEventListener('click', () => sound('click')));
+// typing in Sultan's own boxes (address bar, search fields): a soft tick per key, like GX (never in web pages)
+document.addEventListener('keydown', (e) => { if (e.target && (e.target.tagName === 'INPUT' && e.target.type !== 'password') && !e.ctrlKey && !e.altKey && !e.metaKey && (e.key.length === 1 || e.key === 'Backspace')) sound('key'); }, true);
 
 /* ====================== focus-loss cover + boss key ====================== */
 
