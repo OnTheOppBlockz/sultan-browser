@@ -309,7 +309,7 @@ function enableTabPreview(tab, t) {
       const r = tab.getBoundingClientRect();
       tabPreview.style.left = Math.max(8, Math.min(window.innerWidth - 312, r.left)) + 'px';
       tabPreview.style.top = Math.round(r.bottom + 6) + 'px';
-      tabPreview.querySelector('.tp-title').textContent = t.title || 'New tab';
+      tabPreview.querySelector('.tp-title').textContent = t.title || T('New tab');
       let host = '';
       try { host = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)).hostname.replace(/^www\./, ''); } catch { /* local page */ }
       tabPreview.querySelector('.tp-host').textContent = t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host;
@@ -408,9 +408,10 @@ function newTab(url = START_PAGE, opts = {}) {
   const tab = document.createElement('div');
   tab.className = 'tab';
   tab.tabIndex = 0;
-  tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title">New tab</span><button class="audio" hidden title="Pause this tab\u2019s video"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title"></span><button class="audio" hidden title="Pause this tab\u2019s video"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 
-  const t = { id, view, tab, title: 'New tab', sleeping: false, sleepUrl: '', lastActive: Date.now() };
+  const t = { id, view, tab, title: T('New tab'), sleeping: false, sleepUrl: '', lastActive: Date.now() };
+  tab.querySelector('.title').textContent = t.title;
   t.ws = Number.isInteger(opts.ws) ? opts.ws : currentWs;
   tabs.push(t);
 
@@ -488,7 +489,7 @@ function newTab(url = START_PAGE, opts = {}) {
   });
   view.addEventListener('page-title-updated', (e) => {
     if (t.sleeping) return;
-    t.title = e.title || 'New tab';
+    t.title = e.title || T('New tab');
     titleEl.textContent = t.title;
     setBadge();
     const h = history.find((x) => x.url === safeUrl(view));
@@ -509,6 +510,7 @@ function newTab(url = START_PAGE, opts = {}) {
   view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
   view.addEventListener('dom-ready', () => { applyAudio(); injectCap(view); applyVideoPref(view); });
   view.addEventListener('did-navigate', () => {
+    t.pageLang = ''; t.translated = '';
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
     if (t.pinned) savePins(); // a pinned tab remembers where it is
     remember(safeUrl(view), t.title);
@@ -546,7 +548,7 @@ function remember(url, title) {
   if (!/^https?:/.test(url)) return;
   const i = history.findIndex((x) => x.url === url);
   if (i !== -1) history.splice(i, 1);
-  history.unshift({ url, title: title && title !== 'New tab' ? title : '', at: Date.now() });
+  history.unshift({ url, title: title && title !== 'New tab' && title !== T('New tab') ? title : '', at: Date.now() });
   if (history.length > 2000) history.pop();
   keepHistorySoon();
 }
@@ -624,6 +626,7 @@ function showUrl(url) {
   const allSelected = focused && urlEl.value.length > 0 && urlEl.selectionStart === 0 && urlEl.selectionEnd === urlEl.value.length;
   document.getElementById('url-wrap').classList.toggle('secure', /^https:/.test(text));
   if (urlEl.value !== text) urlEl.value = text;
+  updateTranslateBtn();
   if ((allSelected || (focused && urlEl.dataset.fresh === '1')) && text) urlEl.select(); // keep "type to replace" working while a page loads
 }
 
@@ -1293,12 +1296,14 @@ let savebarTimer;
 
 const hostOf = (origin) => { try { return new URL(origin).hostname; } catch { return origin; } };
 
-function hideSavebar() { savebar.hidden = true; pendingLogin = null; clearTimeout(savebarTimer); }
+function hideSavebar() { savebar.hidden = true; pendingLogin = null; pendingAutofill = null; clearTimeout(savebarTimer); }
+let pendingAutofill = null;
 
 async function offerSave(login) {
   const existing = await window.sultan.loginsFor(login.origin);
   const same = existing.find((c) => c.username === login.username);
   if (same && same.password === login.password) return; // already saved
+  pendingAutofill = null;
   pendingLogin = login;
   savebarText.textContent = (same ? 'Update the saved password for ' : 'Save the login for ') + login.username + ' on ' + hostOf(login.origin) + '?';
   savebarSave.textContent = same ? 'Update' : 'Save';
@@ -1309,6 +1314,7 @@ async function offerSave(login) {
 
 savebarSave.addEventListener('click', async () => {
   if (pendingLogin) { await window.sultan.loginsSave(pendingLogin); toast('Login saved'); }
+  else if (pendingAutofill) { const r = await window.sultan.autofillSave(pendingAutofill.kind, pendingAutofill.rec); toast(r && r.ok ? (pendingAutofill.kind === 'card' ? 'Card saved' : 'Address saved') : ((r && r.error) || 'Could not save')); }
   hideSavebar();
 });
 document.getElementById('savebar-no').addEventListener('click', hideSavebar);
@@ -1358,6 +1364,9 @@ async function handleGuestMessage(view, e) {
   if (e.channel === 'video-pref') { rememberVideoPref(view, e.args[0]); return; }
   if (e.channel === 'start-add-site') { if (/\/start\.html(#|$)/.test(safeUrl(view)) && mode === 'real') openAddSite(); return; }
   if (e.channel === 'private-pos') { if (/^sultan-video:/.test(safeUrl(view))) window.sultan.videosPosition(e.args[0]); return; }
+  if (e.channel === 'page-lang' || e.channel === 'translate-state') { onTranslateMessage(view, e.channel, e.args[0]); return; }
+  if (e.channel === 'autofill-manage') { openAddressesAndCards(); return; }
+  if (e.channel === 'autofill-capture') { if (mode === 'real' && settings.autofill && view === (current() && current().view)) offerAutofillSave(e.args[0]); return; }
   if (mode !== 'real' || !settings.saveLogins) return;
   let origin;
   try { origin = new URL(view.getURL()).origin; } catch { return; }
@@ -2147,6 +2156,10 @@ const TOGGLES = [
   ['redirectGuard', 'Stop redirects to other sites', 'Pages can only send you to another site when you clicked a link there. Stops ads hijacking the tab. Alt+O opens a stopped address.'],
   ['downloadGuard', 'Block risky downloads', 'Stops .exe, .msi, .bat, .scr and other program files.'],
   ['blockThirdPartyCookies', 'Block third-party cookies', 'Some players need these; turn off if a video won\u2019t load.'],
+  'Language and writing',
+  ['spellcheck', 'Check spelling while I type', 'Red underlines and suggestions (right-click the word) in your language and English. The dictionaries are downloaded once from Google; what you type never leaves your PC.'],
+  ['translateOffer', 'Offer to translate pages', 'A translate button appears in the address bar on pages in another language. Only when you click it, the page\u2019s text is sent to Google Translate.'],
+  ['autofill', 'Fill in addresses and cards', 'Offers your saved addresses and cards on order forms. They are encrypted with your password; card security codes are never saved.'],
   'Tabs, logins and interface',
   ['restoreTabs', 'Reopen my tabs after unlocking', 'Remembers your open tabs, encrypted with your password, and reopens them next time. The panic key never saves them.'],
   ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
@@ -2190,6 +2203,7 @@ function renderSettings(body) {
       if (sec.title) sec.title.style.display = any ? '' : 'none';
     }
   });
+  renderLanguageRows(body);
   for (const entry of TOGGLES) {
     if (typeof entry === 'string') { body.append(el('div', { className: 'section-title', textContent: entry })); continue; }
     const [key, label, hint] = entry;
@@ -2233,6 +2247,8 @@ function renderSettings(body) {
   for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
   gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
+
+  renderAutofillSection(body);
 
   // Duress password
   body.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));
@@ -2512,7 +2528,7 @@ function openTour() {
     rec.disabled = !!recoverySet;
     rec.addEventListener('click', () => {
       closeModal(); openModal('Settings', renderSettings);
-      const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key');
+      const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key' || e.textContent === T('Recovery key'));
       if (title) title.scrollIntoView({ block: 'start' });
     });
     body.append(card(I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>'),
@@ -2535,6 +2551,7 @@ function refreshKeyHints() {
 
 function onSettings() {
   applySidebarSetup();
+  updateTranslateBtn();
   refreshStartPage();
   refreshKeyHints();
   urlEl.placeholder = 'Search ' + engine().name + ' or enter address';
@@ -3061,6 +3078,9 @@ const HOTKEYS = {
   forward: () => { const t = current(); if (t && t.view.canGoForward()) t.view.goForward(); },
   'reopen-tab': () => { const c = closedTabs.pop(); if (c) newTab(c.url); else toast('No closed tab to reopen'); },
   'save-video': () => saveVideo(),
+  print: () => printPage(),
+  translate: () => toggleTranslate(),
+  reader: () => toggleReader(),
   'open-blocked': () => { if (lastBlockedPopup) { newTab(lastBlockedPopup); lastBlockedPopup = ''; } },
 };
 for (let n = 1; n <= 9; n++) {
@@ -3146,6 +3166,10 @@ function openGxMenu() {
     item('New tab', 'Ctrl+T', () => newTab()),
     item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
     item('Search in tabs', 'Ctrl+Space', openTabSearch),
+    sep(),
+    item('Translate page', '', () => toggleTranslate()),
+    item('Reader mode', '', () => toggleReader()),
+    item('Print\u2026', 'Ctrl+P', () => printPage()),
     sep(),
     // video tools for the video on this page, wherever it sits (also inside embedded players)
     el('div', { className: 'gm-video', id: 'gm-video', hidden: true },
@@ -3350,7 +3374,7 @@ window.sultan.onRedirectBlocked((url) => {
     nag.hidden = true;
     closePanel(); closeQuick();
     openModal('Settings', renderSettings);
-    const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key');
+    const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key' || e.textContent === T('Recovery key'));
     if (title) title.scrollIntoView({ block: 'start' });
   });
 
@@ -3375,3 +3399,166 @@ window.sultan.onRedirectBlocked((url) => {
   }
 })();
 
+
+
+/* ---------- printing, reader mode ---------- */
+function printPage() {
+  const t = current();
+  if (!t || t.sleeping) return;
+  let id = 0;
+  try { id = t.view.getWebContentsId(); } catch { return; }
+  window.sultan.print(id);
+}
+async function toggleReader() {
+  const t = current();
+  if (!t || t.sleeping || !/^https?:/.test(safeUrl(t.view))) { toast('Reader mode works on articles on websites'); return; }
+  let id = 0;
+  try { id = t.view.getWebContentsId(); } catch { return; }
+  const r = await window.sultan.readerToggle(id);
+  if (r && r.none) toast('No article found on this page for reader mode');
+}
+
+/* ---------- translating pages (like Chrome's translate button) ---------- */
+const trBtn = document.getElementById('btn-translate');
+const langBase = (l) => String(l || '').toLowerCase().split(/[-_]/)[0];
+let trTarget = { to: 'en-US', name: 'English' };
+async function refreshTranslateTarget() { try { trTarget = (await window.sultan.translateInfo()) || trTarget; } catch { /* keep */ } updateTranslateBtn(); }
+function updateTranslateBtn() {
+  if (!trBtn) return;
+  const t = current();
+  const web = t && !t.sleeping && /^https?:/.test(safeUrl(t.view));
+  const foreign = web && t.pageLang && langBase(t.pageLang) !== langBase(trTarget.to) && !/^(und|zxx|mul)$/i.test(t.pageLang);
+  trBtn.hidden = !(web && (t.translated || (settings.translateOffer !== false && foreign)));
+  trBtn.classList.toggle('on', !!(t && t.translated === 'done'));
+  trBtn.classList.toggle('busy', !!(t && t.translated === 'working'));
+  trBtn.title = t && t.translated === 'done' ? T('Show original') : T('Translate this page into') + ' ' + trTarget.name;
+}
+function toggleTranslate() {
+  const t = current();
+  if (!t || t.sleeping || !/^https?:/.test(safeUrl(t.view))) { toast('Only web pages can be translated'); return; }
+  if (t.translated) { t.view.send('sultan:translate-restore'); t.translated = ''; updateTranslateBtn(); return; }
+  t.translated = 'working';
+  updateTranslateBtn();
+  t.view.send('sultan:translate', { to: trTarget.to });
+}
+function onTranslateMessage(view, channel, arg) {
+  const t = tabs.find((x) => x.view === view);
+  if (!t) return;
+  if (channel === 'page-lang') t.pageLang = typeof arg === 'string' ? arg : '';
+  else if (arg && arg.state === 'done') t.translated = 'done';
+  else if (arg && arg.state === 'failed') { t.translated = ''; if (t === current()) toast('Translation didn\u2019t work. Check the internet connection and try again.'); }
+  else if (arg && arg.state === 'off') t.translated = '';
+  if (t === current()) updateTranslateBtn();
+}
+if (trBtn) trBtn.addEventListener('click', (e) => { e.preventDefault(); toggleTranslate(); });
+refreshTranslateTarget();
+
+/* ---------- language (Sultan's own texts) ---------- */
+function renderLanguageRows(body) {
+  body.append(el('div', { className: 'section-title', textContent: 'Language' }));
+  const pick = el('select', { className: 'notranslate' });
+  const target = el('select', { className: 'notranslate' });
+  const note = el('div', { className: 'hint', textContent: 'Menus, settings and Sultan\u2019s pages. Chrome\u2019s own parts (the PDF viewer, printing, spelling) switch after a restart.' });
+  const restart = el('button', { className: 'btn small', textContent: 'Restart now', hidden: true });
+  restart.addEventListener('click', () => window.sultan.restart());
+  window.sultan.languages().then((info) => {
+    if (!info) return;
+    const sysName = (info.languages.find((l) => l[0] === info.system) || [])[1] || info.system;
+    pick.append(el('option', { value: 'auto', textContent: 'Windows language (' + sysName + ')', selected: (settings.language || 'auto') === 'auto' }));
+    target.append(el('option', { value: '', textContent: 'Same as Sultan', selected: !settings.translateTo }));
+    for (const [code, name] of info.languages) {
+      pick.append(el('option', { value: code, textContent: name, selected: settings.language === code }));
+      target.append(el('option', { value: code, textContent: name, selected: settings.translateTo === code }));
+    }
+    // the two "automatic" choices are Sultan's own words, so they get translated
+    pick.options[0].classList.remove('notranslate'); target.options[0].classList.remove('notranslate');
+    pick.options[0].textContent = T('Windows language') + ' (' + sysName + ')';
+    target.options[0].textContent = T('Same as Sultan');
+  });
+  pick.addEventListener('change', async () => {
+    await saveSetting({ language: pick.value });
+    note.textContent = T('Restart Sultan to see everything in the new language.');
+    restart.hidden = false;
+    refreshTranslateTarget();
+  });
+  target.addEventListener('change', async () => { await saveSetting({ translateTo: target.value }); refreshTranslateTarget(); });
+  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Sultan\u2019s language', note), pick, restart));
+  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Translate pages into', el('div', { className: 'hint', textContent: 'The language the translate button turns pages into.' })), target));
+}
+
+/* ---------- addresses and cards (autofill) ---------- */
+function openAddressesAndCards() {
+  if (mode !== 'real') return;
+  closePanel(); closeQuick();
+  openModal('Settings', renderSettings);
+  setTimeout(() => { const s = document.getElementById('af-section'); if (s) s.scrollIntoView({ block: 'start' }); }, 50);
+}
+function renderAutofillSection(body) {
+  if (mode !== 'real') return;
+  body.append(el('div', { className: 'section-title', id: 'af-section', textContent: 'Addresses and cards' }));
+  const box = el('div');
+  body.append(box);
+  const draw = (data) => {
+    box.replaceChildren();
+    for (const a of data.addresses) {
+      const del = el('button', { className: 'btn ghost small', textContent: 'Remove' });
+      del.addEventListener('click', async () => draw(await window.sultan.autofillRemove('address', a.id)));
+      const edit = el('button', { className: 'btn ghost small', textContent: 'Edit' });
+      edit.addEventListener('click', () => form('address', a));
+      box.append(el('div', { className: 'row af-row' }, el('div', { className: 'label notranslate' }, a.name || a.email || a.street, el('div', { className: 'hint', textContent: [a.street, [a.zip, a.city].filter(Boolean).join(' '), a.country].filter(Boolean).join(', ') })), edit, del));
+    }
+    for (const c of data.cards) {
+      const del = el('button', { className: 'btn ghost small', textContent: 'Remove' });
+      del.addEventListener('click', async () => draw(await window.sultan.autofillRemove('card', c.id)));
+      const edit = el('button', { className: 'btn ghost small', textContent: 'Edit' });
+      edit.addEventListener('click', () => form('card', c));
+      box.append(el('div', { className: 'row af-row' }, el('div', { className: 'label notranslate' }, c.brand + ' \u2022\u2022\u2022\u2022 ' + c.last4, el('div', { className: 'hint', textContent: [c.name, c.expMonth ? String(c.expMonth).padStart(2, '0') + '/' + c.expYear : ''].filter(Boolean).join(' \u00b7 ') })), edit, del));
+    }
+    if (!data.addresses.length && !data.cards.length) box.append(el('div', { className: 'hint', textContent: 'Nothing saved yet. Add an address or card here, or Sultan offers to save one after you fill in a form.' }));
+    const addA = el('button', { className: 'btn ghost small', textContent: 'Add address' });
+    const addC = el('button', { className: 'btn ghost small', textContent: 'Add card' });
+    addA.addEventListener('click', () => form('address'));
+    addC.addEventListener('click', () => form('card'));
+    box.append(el('div', { className: 'row' }, el('div', { className: 'label' }), addA, addC));
+  };
+  const form = (kind, rec) => {
+    rec = rec || {};
+    const f = (key, ph, extra = {}) => el('input', { className: 'field', type: 'text', placeholder: ph, value: rec[key] || '', autocomplete: 'off', spellcheck: false, ...extra });
+    const fields = kind === 'card'
+      ? { name: f('name', 'Name on card'), number: f('number', rec.last4 ? T('Card number (leave empty to keep \u2022\u2022\u2022\u2022') + ' ' + rec.last4 + ')' : 'Card number', { inputMode: 'numeric' }), expMonth: f('expMonth', 'Month (MM)', { inputMode: 'numeric' }), expYear: f('expYear', 'Year (YYYY)', { inputMode: 'numeric' }) }
+      : { name: f('name', 'Full name'), org: f('org', 'Company (optional)'), street: f('street', 'Street and number'), zip: f('zip', 'Postcode'), city: f('city', 'City'), state: f('state', 'State or region (optional)'), country: f('country', 'Country'), email: f('email', 'Email'), phone: f('phone', 'Phone') };
+    if (kind === 'card' && rec.id) { fields.number.value = ''; fields.expMonth.value = rec.expMonth || ''; fields.expYear.value = rec.expYear || ''; }
+    const msg = el('div', { className: 'hint', textContent: kind === 'card' ? 'The security code (CVC) is never saved: you type it each time.' : '' });
+    const save = el('button', { className: 'btn', textContent: 'Save' });
+    const cancel = el('button', { className: 'btn ghost', textContent: 'Cancel' });
+    cancel.addEventListener('click', async () => draw(await window.sultan.autofillList()));
+    save.addEventListener('click', async () => {
+      const out = { id: rec.id };
+      for (const [k, input] of Object.entries(fields)) out[k] = input.value;
+      const r = await window.sultan.autofillSave(kind, out);
+      if (r && r.ok) draw(r); else msg.textContent = (r && r.error) || 'Could not save';
+    });
+    box.replaceChildren(el('div', { className: 'add-login af-form' }, ...Object.values(fields), msg, el('div', {}, save, ' ', cancel)));
+    Object.values(fields)[0].focus();
+  };
+  window.sultan.autofillList().then(draw);
+}
+async function offerAutofillSave(offer) {
+  if (!offer || !offer.rec || (offer.kind !== 'address' && offer.kind !== 'card')) return;
+  const have = await window.sultan.autofillList();
+  const r = offer.rec;
+  if (offer.kind === 'card') {
+    const last4 = String(r.number || '').slice(-4);
+    if (have.cards.some((c) => c.last4 === last4 && c.expMonth === r.expMonth)) return;
+    savebarText.textContent = T('Save this card in Sultan?') + ' \u2022\u2022\u2022\u2022 ' + last4;
+  } else {
+    if (have.addresses.some((a) => a.street === r.street && (a.zip === r.zip || a.city === r.city))) return;
+    savebarText.textContent = T('Save this address in Sultan?') + ' ' + [r.name, r.street, r.city].filter(Boolean).join(', ');
+  }
+  pendingLogin = null;
+  pendingAutofill = offer;
+  savebarSave.textContent = 'Save';
+  savebar.hidden = false;
+  clearTimeout(savebarTimer);
+  savebarTimer = setTimeout(hideSavebar, 60000);
+}

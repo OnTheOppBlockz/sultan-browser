@@ -9,6 +9,7 @@ const { pathToFileURL } = require('url');
 const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
+const i18n = require('./i18n-core.js');
 
 let ElectronBlocker = null;
 let tld = null;
@@ -88,9 +89,14 @@ const DEFAULT_SETTINGS = {
   lockOnMinimize: false,  // lock when the window is minimised
   autoUpdate: true,       // installed Sultan checks GitHub for new versions and installs them on restart
   idleMinutes: 10,
+  language: 'auto',       // Sultan's own menus and texts: 'auto' follows Windows, or one of Chrome's 55 languages
+  translateTo: '',        // pages are translated into this language ('' = the same as Sultan's)
+  translateOffer: true,   // a translate button appears in the address bar on pages in another language
+  spellcheck: true,       // red underlines and suggestions while you type (dictionaries come from Google, nothing you type is sent)
+  autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill',
 ];
 
 const DECOY_FAVORITES = [
@@ -119,6 +125,7 @@ let workspaceList = [];        // your workspaces' names (encrypted with the vau
 let sidePanels = [];          // sites you keep in the sidebar, GX-style web panels (encrypted with the vault)
 let pinnedTabs = [];          // pinned tabs (encrypted with the vault): reopened at every unlock
 let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
+let autofillData = { addresses: [], cards: [] }; // addresses and cards for forms (encrypted with the vault)
 let blocker = null;
 let blocklist = new Set();
 let blockerReady = Promise.resolve();
@@ -181,6 +188,8 @@ function sanitizeSettings(patch) {
   if (typeof patch.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(patch.seenVersion)) out.seenVersion = patch.seenVersion;
   if (Number.isInteger(patch.panelWidth) && patch.panelWidth >= 320 && patch.panelWidth <= 1000) out.panelWidth = patch.panelWidth;
   if (['grid', 'particles', 'aurora', 'rain', 'none', 'mine'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
+  if (patch.language === 'auto' || i18n.CODES.includes(patch.language)) out.language = patch.language;
+  if (patch.translateTo === '' || i18n.CODES.includes(patch.translateTo)) out.translateTo = patch.translateTo;
   if (Array.isArray(patch.sidebarHide)) out.sidebarHide = [...new Set(patch.sidebarHide.filter((k) => SIDEBAR_ITEMS.includes(k)))];
   return out;
 }
@@ -355,7 +364,7 @@ function wipeEverything() {
   try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = [];
+  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
   applySettings();
@@ -390,7 +399,7 @@ function loadVault() {
   logins = [];
   watchLater = [];
   videoPrefs = {};
-  privateVideos = [];
+  privateVideos = []; autofillData = { addresses: [], cards: [] };
   vaultBroken = false;
   if (!vaultKey) return;
   let data = null;
@@ -420,12 +429,14 @@ function loadVault() {
   keptHistory = Array.isArray(data.history) ? data.history : [];
   siteStorage = data.siteStorage && typeof data.siteStorage === 'object' && !Array.isArray(data.siteStorage) ? data.siteStorage : {};
   privateVideos = Array.isArray(data.privateVideos) ? data.privateVideos : [];
+  const af = data.autofill && typeof data.autofill === 'object' ? data.autofill : {};
+  autofillData = { addresses: Array.isArray(af.addresses) ? af.addresses : [], cards: Array.isArray(af.cards) ? af.cards : [] };
 }
 
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, privateVideos }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, privateVideos, autofill: autofillData }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -1399,8 +1410,8 @@ ipcMain.handle('stream:save', async (e, wcId) => {
   if (process.env.SULTAN_DOWNLOAD_DIR) savePath = path.join(process.env.SULTAN_DOWNLOAD_DIR, title + ext);
   else {
     const r = await dialog.showSaveDialog(mainWin, {
-      title: 'Save video', defaultPath: path.join(app.getPath('downloads'), title + ext),
-      filters: [{ name: ext === '.mp4' ? 'MP4 video' : 'MPEG-TS video (plays in VLC and most players)', extensions: [ext.slice(1)] }],
+      title: T('Save video'), defaultPath: path.join(app.getPath('downloads'), title + ext),
+      filters: [{ name: T(ext === '.mp4' ? 'MP4 video' : 'MPEG-TS video (plays in VLC and most players)'), extensions: [ext.slice(1)] }],
     });
     if (r.canceled || !r.filePath) return { cancelled: true };
     savePath = r.filePath;
@@ -1691,7 +1702,7 @@ ipcMain.handle('videos:import', async (e) => {
   let files;
   if (process.env.SULTAN_DIALOG_PATH) files = [process.env.SULTAN_DIALOG_PATH];
   else {
-    const r = await dialog.showOpenDialog(mainWin, { title: 'Add videos to Private videos', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Videos that play in Sultan', extensions: IMPORTABLE.map((x) => x.slice(1)) }] });
+    const r = await dialog.showOpenDialog(mainWin, { title: T('Add videos to Private videos'), properties: ['openFile', 'multiSelections'], filters: [{ name: T('Videos that play in Sultan'), extensions: IMPORTABLE.map((x) => x.slice(1)) }] });
     if (r.canceled || !r.filePaths.length) return { cancelled: true };
     files = r.filePaths;
   }
@@ -1734,7 +1745,7 @@ ipcMain.handle('videos:export', async (e, id) => {
   let file;
   if (process.env.SULTAN_DOWNLOAD_DIR) file = path.join(process.env.SULTAN_DOWNLOAD_DIR, v.title + v.ext);
   else {
-    const r = await dialog.showSaveDialog(mainWin, { title: 'Export video', defaultPath: path.join(app.getPath('downloads'), v.title + v.ext) });
+    const r = await dialog.showSaveDialog(mainWin, { title: T('Export video'), defaultPath: path.join(app.getPath('downloads'), v.title + v.ext) });
     if (r.canceled || !r.filePath) return { cancelled: true };
     file = r.filePath;
   }
@@ -1764,7 +1775,7 @@ ipcMain.handle('videos:export', async (e, id) => {
 ipcMain.handle('video:save-menu', (e) => new Promise((resolve) => {
   if (!fromUI(e)) { resolve(null); return; }
   const pick = (a) => () => resolve(a);
-  Menu.buildFromTemplate([
+  buildMenu([
     { label: 'Save to Private videos (encrypted, only plays in Sultan)', click: pick('private') },
     { label: 'Save as a normal file…', click: pick('file') },
   ]).popup({ window: mainWin, callback: () => resolve(null) });
@@ -1788,6 +1799,7 @@ function hotkeyFor(input) {
       if (k === 'pageup') return 'prev-tab';
       if (k === 'r') return 'reload';
       if (k === 'f') return 'find';
+      if (k === 'p') return 'print';
       if (k === 'd') return 'bookmark';
       if (k === ' ' || k === 'space') return 'tab-search';
       if (k === '0') return 'zoom-reset';
@@ -1937,7 +1949,8 @@ function createMainWindow() {
   mainWin.webContents.on('will-attach-webview', (_e, webPreferences, params) => {
     // The only script pages ever get is ours (login autofill); it exposes nothing to the page itself
     webPreferences.preload = path.join(__dirname, 'guest-preload.js');
-    webPreferences.spellcheck = false; // no dictionaries loaded (or downloaded) for every tab
+    webPreferences.spellcheck = !!settings.spellcheck; // dictionaries come from Google once; what you type stays here
+    webPreferences.plugins = true; // Chrome's own PDF viewer: PDFs open in the tab instead of downloading
     webPreferences.nodeIntegration = false;
     // Sultan's page script also runs inside frames (embedded players): uBlock's anti-ad scripts, the browser
     // identity and the pop-out button reach them too. Node stays off everywhere; the frames are sandboxed.
@@ -2065,7 +2078,8 @@ async function lockNow(opts = {}) {
   siteCookies = [];
   keptHistory = [];
   siteStorage = {};
-  privateVideos = [];
+  privateVideos = []; autofillData = { addresses: [], cards: [] };
+  trCache.clear();
   if (!lockWin) createLockWindow();
   if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
   faviconCache.clear();
@@ -2175,6 +2189,14 @@ function showPageMenu(contents, params) {
   const sep = { type: 'separator' };
   const items = [];
 
+  // spelling: suggestions for the word under the mouse
+  if (params.isEditable && params.misspelledWord) {
+    const sugg = (params.dictionarySuggestions || []).slice(0, 5);
+    for (const w of sugg) items.push({ label: w, click: () => contents.replaceMisspelling(w) });
+    if (!sugg.length) items.push({ label: 'No spelling suggestions', enabled: false });
+    items.push({ label: 'Add to dictionary', click: () => { try { contents.session.addWordToSpellCheckerDictionary(params.misspelledWord); } catch { /* ignore */ } } });
+    items.push(sep);
+  }
   if (isWebUrl(params.linkURL)) {
     items.push({ label: 'Open link in new tab', click: () => send('open-tab', params.linkURL) });
     items.push({ label: 'Save link to Watch later', click: () => addWatchLater(params.linkURL, params.linkText || params.titleText) });
@@ -2209,12 +2231,19 @@ function showPageMenu(contents, params) {
     items.push({ label: 'Forward', enabled: canForward, click: () => (nav ? nav.goForward() : contents.goForward()) });
     items.push({ label: 'Reload', click: () => contents.reload() });
     items.push(sep, { role: 'selectAll' });
+    if (isWebUrl(contents.getURL())) {
+      const tl = (i18n.LANGUAGES.find((l) => l[0] === translateTarget()) || [])[1] || translateTarget();
+      items.push(sep,
+        { label: T('Translate to') + ' ' + tl, click: () => send('hotkey', 'translate') },
+        { label: 'Reader mode', click: () => send('hotkey', 'reader') },
+        { label: 'Print\u2026', accelerator: 'CmdOrCtrl+P', click: () => send('hotkey', 'print') });
+    }
   }
   if (mode === 'real' && isWebUrl(contents.getURL()) && !params.isEditable) {
     items.push(sep, { label: 'Hide this element (an ad that got through)', click: () => { hideElementAt(contents, params.x, params.y); } });
   }
   while (items.length && items[items.length - 1].type === 'separator') items.pop();
-  Menu.buildFromTemplate(items).popup({ window: mainWin });
+  buildMenu(items).popup({ window: mainWin });
 }
 
 /* ====================== per-page protections ====================== */
@@ -2444,7 +2473,7 @@ ipcMain.handle('auth:verify', async (e, password) => {
     favorites = DECOY_FAVORITES.map((f) => ({ ...f }));
     watchLater = [];
     videoPrefs = {};
-    privateVideos = [];
+    privateVideos = []; autofillData = { addresses: [], cards: [] };
     logins = [];
     openAfterAuth();
     return { ok: true };
@@ -2507,9 +2536,12 @@ ipcMain.handle('init', (e) => {
 ipcMain.handle('settings:set', (e, patch) => {
   if (!fromUI(e)) return settings;
   if (mode !== 'real' || !patch || typeof patch !== 'object') return settings;
+  const beforeLang = settings.language;
   settings = { ...settings, ...sanitizeSettings(patch) };
   saveSettings();
+  if (settings.language !== beforeLang) refreshTranslator();
   applySettings();
+  applySpellcheck();
   // "Keep history" or "Stay signed in" turned off: what was kept is deleted straight away
   if (vaultKey && mode === 'real') {
     let changed = false;
@@ -2592,7 +2624,7 @@ ipcMain.handle('bookmarks:import', async (e, from) => {
   if (from === 'file') {
     if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
     else {
-      const r = await dialog.showOpenDialog(mainWin, { title: 'Import bookmarks', properties: ['openFile'], filters: [{ name: 'Bookmarks', extensions: ['html', 'htm', 'json', '*'] }] });
+      const r = await dialog.showOpenDialog(mainWin, { title: T('Import bookmarks'), properties: ['openFile'], filters: [{ name: T('Bookmarks'), extensions: ['html', 'htm', 'json', '*'] }] });
       if (r.canceled || !r.filePaths.length) return { cancelled: true };
       file = r.filePaths[0];
     }
@@ -2664,7 +2696,7 @@ ipcMain.handle('control:stats', (e) => {
 ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
   if (!fromUI(e) || !info) { resolve(null); return; }
   const pick = (action) => () => resolve(action);
-  Menu.buildFromTemplate([
+  buildMenu([
     { label: 'Reload', click: pick('reload') },
     { label: 'Duplicate tab', click: pick('duplicate') },
     { label: info.pinned ? 'Unpin tab' : 'Pin tab', enabled: !!(info.isWeb || info.pinned), click: pick('pin') },
@@ -2755,7 +2787,7 @@ ipcMain.handle('logins:import', async (e) => {
   let file;
   if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
   else {
-    const r = await dialog.showOpenDialog(mainWin, { title: 'Import logins (CSV)', properties: ['openFile'], filters: [{ name: 'Exported passwords', extensions: ['csv'] }] });
+    const r = await dialog.showOpenDialog(mainWin, { title: T('Import logins (CSV)'), properties: ['openFile'], filters: [{ name: T('Exported passwords'), extensions: ['csv'] }] });
     if (r.canceled || !r.filePaths.length) return { cancelled: true };
     file = r.filePaths[0];
   }
@@ -3050,10 +3082,10 @@ function mergeBackup(data) {
 async function pickFile(save) {
   if (process.env.SULTAN_DIALOG_PATH) return process.env.SULTAN_DIALOG_PATH;
   const day = new Date().toISOString().slice(0, 10);
-  const filters = [{ name: 'Sultan backup', extensions: ['sultanbackup'] }];
+  const filters = [{ name: T('Sultan backup'), extensions: ['sultanbackup'] }];
   const r = save
-    ? await dialog.showSaveDialog(mainWin, { title: 'Save Sultan backup', defaultPath: path.join(app.getPath('documents'), 'Sultan backup ' + day + '.sultanbackup'), filters })
-    : await dialog.showOpenDialog(mainWin, { title: 'Restore Sultan backup', properties: ['openFile'], filters });
+    ? await dialog.showSaveDialog(mainWin, { title: T('Save Sultan backup'), defaultPath: path.join(app.getPath('documents'), T('Sultan backup') + ' ' + day + '.sultanbackup'), filters })
+    : await dialog.showOpenDialog(mainWin, { title: T('Restore Sultan backup'), properties: ['openFile'], filters });
   if (r.canceled) return null;
   return save ? r.filePath : r.filePaths[0];
 }
@@ -3150,13 +3182,13 @@ ipcMain.handle('shield-menu', (e, host) => new Promise((resolve) => {
   const k = siteKey(host);
   const paused = !!(k && videoPrefs[k] && videoPrefs[k].noBlock);
   const pick = (action) => () => resolve(action);
-  Menu.buildFromTemplate([
+  buildMenu([
     { label: 'Block ads and trackers', type: 'checkbox', checked: !!settings.adblock, click: pick('toggle-all') },
     { label: k ? 'Pause blocking on ' + k : 'Pause blocking on this site', type: 'checkbox', checked: paused, enabled: !!k && !!settings.adblock, click: pick('toggle-site') },
     { type: 'separator' },
     { label: k ? 'Forget me on ' + k + ' (no sign-in or history kept)' : 'Forget me on this site', type: 'checkbox', checked: !!(k && videoPrefs[k] && videoPrefs[k].forget), enabled: !!k && mode === 'real', click: pick('toggle-forget') },
     ...(k && videoPrefs[k] && Array.isArray(videoPrefs[k].hide) && videoPrefs[k].hide.length
-      ? [{ type: 'separator' }, { label: 'Show the ' + videoPrefs[k].hide.length + ' element' + (videoPrefs[k].hide.length === 1 ? '' : 's') + ' you hid on ' + k, click: pick('unhide-site') }] : []),
+      ? [{ type: 'separator' }, { label: T('Show hidden elements again on') + ' ' + k + ' (' + videoPrefs[k].hide.length + ')', click: pick('unhide-site') }] : []),
   ]).popup({ window: mainWin, callback: () => resolve(null) });
 }));
 ipcMain.handle('adblock:site', (e, host, pause) => {
@@ -3316,12 +3348,305 @@ function idleCheck() {
   } catch { /* ignore */ }
 }
 
+/* ====================== languages (Sultan's own texts) ====================== */
+
+// Which of Chrome's 55 languages Sultan shows: your choice in Settings, or (auto) the one Windows uses
+function uiLang() {
+  if (settings.language && settings.language !== 'auto' && i18n.CODES.includes(settings.language)) return settings.language;
+  let sys = '';
+  try { sys = (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getLocale(); } catch { /* before ready */ }
+  return i18n.bestLanguage(sys || 'en-US');
+}
+const dictFiles = new Map();
+function dictFor(lang) {
+  if (lang === 'en-US') return {};
+  if (!dictFiles.has(lang)) {
+    let d = {};
+    try { d = JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', lang + '.json'), 'utf8')); } catch { /* not translated: English */ }
+    dictFiles.set(lang, d);
+  }
+  return dictFiles.get(lang);
+}
+let T = (s) => s;
+let tLang = 'en-US';
+function refreshTranslator() {
+  tLang = uiLang();
+  T = i18n.makeTranslator(dictFor(tLang));
+}
+// Sultan's own pages ask for their texts (the browser window and lock screen, and the Sultan start/error pages)
+const ownPage = (u) => { try { return u.startsWith(pathToFileURL(__dirname).href + '/'); } catch { return false; } };
+ipcMain.on('sultan:i18n', (e) => {
+  const fromOwn = (mainWin && e.sender === mainWin.webContents) || (lockWin && e.sender === lockWin.webContents) || ownPage(e.sender.getURL());
+  e.returnValue = fromOwn ? { lang: tLang, dict: dictFor(tLang), rtl: i18n.RTL.includes(tLang) } : null;
+});
+ipcMain.handle('i18n:languages', (e) => (fromUI(e) ? { languages: i18n.LANGUAGES, current: tLang, system: i18n.bestLanguage((() => { try { return app.getLocale(); } catch { return 'en-US'; } })()) } : null));
+// Native menus: every label in your language (Electron's built-in edit commands get labels too)
+const ROLE_LABELS = { undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', selectAll: 'Select all' };
+function trMenu(items) {
+  return items.map((it) => {
+    if (!it || it.type === 'separator') return it;
+    const out = { ...it };
+    if (out.role && !out.label && ROLE_LABELS[out.role]) out.label = ROLE_LABELS[out.role];
+    if (out.label) out.label = T(out.label);
+    if (Array.isArray(out.submenu)) out.submenu = trMenu(out.submenu);
+    return out;
+  });
+}
+const buildMenu = (items) => Menu.buildFromTemplate(trMenu(items));
+ipcMain.handle('app:restart', (e) => {
+  if (!fromUI(e) || mode !== 'real') return false;
+  app.relaunch();
+  setTimeout(() => app.quit(), 50);
+  return true;
+});
+
+/* ====================== spell check ====================== */
+
+// Languages to check: Sultan's language plus English (when a dictionary exists for them)
+function spellLanguages(ses) {
+  let avail = [];
+  try { avail = ses.availableSpellCheckerLanguages || []; } catch { /* none */ }
+  const want = [];
+  const add = (code) => {
+    const base = code.split('-')[0].toLowerCase();
+    const hit = avail.find((a) => a.toLowerCase() === code.toLowerCase()) || avail.find((a) => a.toLowerCase().split('-')[0] === base);
+    if (hit && !want.includes(hit)) want.push(hit);
+  };
+  add(tLang);
+  add('en-US');
+  return want.slice(0, 3);
+}
+function applySpellcheck() {
+  try {
+    const ses = session.fromPartition(PARTITION);
+    ses.setSpellCheckerEnabled(!!settings.spellcheck);
+    if (settings.spellcheck && process.platform !== 'darwin') ses.setSpellCheckerLanguages(spellLanguages(ses));
+  } catch { /* no dictionaries here */ }
+}
+
+/* ====================== printing ====================== */
+
+const tabContents = (e, wcId) => {
+  if (!fromUI(e)) return null;
+  const wc = webContents.fromId(Number(wcId));
+  return wc && !wc.isDestroyed() && wc.hostWebContents === mainWin.webContents ? wc : null;
+};
+ipcMain.handle('page:print', (e, wcId) => {
+  const wc = tabContents(e, wcId);
+  if (!wc) return false;
+  try { wc.print({ silent: false, printBackground: true }, (ok, why) => { if (!ok && why && why !== 'cancelled' && why !== 'Print job canceled') notify('Printing didn\u2019t work: ' + why); }); } catch { return false; }
+  return true;
+});
+
+/* ====================== translating pages ====================== */
+
+// Text from the page is sent to Google Translate only when you ask for a translation (button or menu)
+const TRANSLATE_URL = process.env.SULTAN_TRANSLATE_URL || 'https://translate.googleapis.com/translate_a/single';
+const GOOGLE_LANG = { 'en-GB': 'en', 'en-US': 'en', 'es-419': 'es', 'pt-BR': 'pt', 'pt-PT': 'pt-PT', fil: 'tl', he: 'iw', nb: 'no', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW' };
+const translateTarget = () => (settings.translateTo && i18n.CODES.includes(settings.translateTo) ? settings.translateTo : tLang);
+const trCache = new Map(); // memory only, emptied when Sultan locks
+async function gtxRequest(text, tl) {
+  const url = TRANSLATE_URL + '?client=gtx&sl=auto&tl=' + encodeURIComponent(tl) + '&dt=t&q=' + encodeURIComponent(text);
+  const res = await net.fetch(url, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('translate ' + res.status);
+  const data = await res.json();
+  const parts = Array.isArray(data) && Array.isArray(data[0]) ? data[0] : [];
+  return { text: parts.map((p) => (Array.isArray(p) && typeof p[0] === 'string' ? p[0] : '')).join(''), from: typeof data[2] === 'string' ? data[2] : '' };
+}
+async function translateTexts(texts, to) {
+  const tl = GOOGLE_LANG[to] || to;
+  const out = new Array(texts.length);
+  let from = '';
+  const todo = [];
+  texts.forEach((t, i) => { const hit = trCache.get(tl + '\u0000' + t); if (hit !== undefined) out[i] = hit; else todo.push(i); });
+  // several texts per request, one per line; if the lines don't come back one for one, each text is sent alone
+  const chunks = [];
+  let cur = [], len = 0;
+  for (const i of todo) {
+    const t = texts[i];
+    if (cur.length && (len + t.length > 1400 || cur.length >= 40)) { chunks.push(cur); cur = []; len = 0; }
+    cur.push(i); len += t.length + 1;
+  }
+  if (cur.length) chunks.push(cur);
+  const keep = (i, v) => { out[i] = v; if (trCache.size > 8000) trCache.clear(); trCache.set(tl + '\u0000' + texts[i], v); };
+  const one = async (chunk) => {
+    try {
+      const r = await gtxRequest(chunk.map((i) => texts[i]).join('\n'), tl);
+      from = from || r.from;
+      const lines = r.text.split('\n');
+      if (lines.length === chunk.length) { chunk.forEach((i, k) => keep(i, lines[k])); return; }
+    } catch (err) { if (chunk.length === 1) throw err; }
+    if (chunk.length === 1) return;
+    for (const i of chunk) { const r = await gtxRequest(texts[i], tl); from = from || r.from; keep(i, r.text); }
+  };
+  let next = 0;
+  const worker = async () => { while (next < chunks.length) await one(chunks[next++]); };
+  await Promise.all([worker(), worker(), worker()]);
+  return { out: out.map((v, i) => (typeof v === 'string' ? v : texts[i])), from };
+}
+const guestFrom = (e) => {
+  try { return e.sender.session === session.fromPartition(PARTITION) && e.sender.hostWebContents === (mainWin && mainWin.webContents); } catch { return false; }
+};
+ipcMain.handle('sultan:translate-text', async (e, req) => {
+  if (!guestFrom(e) || !req || !Array.isArray(req.texts)) return { ok: false };
+  const texts = req.texts.filter((t) => typeof t === 'string').slice(0, 300).map((t) => t.replace(/\s+/g, ' ').slice(0, 2000));
+  const to = i18n.CODES.includes(req.to) ? req.to : translateTarget();
+  try { const r = await translateTexts(texts, to); return { ok: true, out: r.out, from: r.from }; } catch { return { ok: false }; }
+});
+ipcMain.on('sultan:translate-target', (e) => { e.returnValue = guestFrom(e) ? translateTarget() : null; });
+ipcMain.handle('translate:info', (e) => (fromUI(e) ? { to: translateTarget(), name: (i18n.LANGUAGES.find((l) => l[0] === translateTarget()) || [])[1] || translateTarget() } : null));
+
+/* ====================== reader mode ====================== */
+
+let readabilitySrc = null;
+const READER_JS = (labels) => `(() => {
+  const old = document.getElementById('__sultan_reader');
+  if (old) { old.remove(); document.documentElement.style.overflow = window.__sultanReaderOverflow || ''; return { closed: true }; }
+  let art = null;
+  try { art = new Readability(document.cloneNode(true), { charThreshold: 300 }).parse(); } catch (e) { art = null; }
+  if (!art || !art.content || (art.textContent || '').trim().length < 200) return { none: true };
+  const L = ${JSON.stringify(labels)};
+  const host = document.createElement('div');
+  host.id = '__sultan_reader';
+  host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;';
+  const root = host.attachShadow({ mode: 'closed' });
+  let size = 20, theme = 'dark';
+  const themes = { dark: ['#16141c', '#e6e1ee', '#a9a3b6'], light: ['#fbfaf7', '#1d1b22', '#5b5763'], sepia: ['#f4ecd8', '#3b3024', '#6d5c48'] };
+  root.innerHTML = '<style>' +
+    ':host{all:initial}.wrap{position:absolute;inset:0;overflow:auto;font-family:Georgia,"Times New Roman",serif;}' +
+    '.bar{position:sticky;top:0;display:flex;gap:6px;justify-content:flex-end;padding:10px 16px;backdrop-filter:blur(6px)}' +
+    '.bar button{font:600 13px system-ui,sans-serif;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;padding:6px 10px;cursor:pointer;opacity:.8}' +
+    '.bar button:hover{opacity:1}article{max-width:720px;margin:0 auto;padding:8px 24px 80px;line-height:1.65}' +
+    'h1{font-size:1.9em;line-height:1.25;margin:.2em 0 .3em}.by{font:14px system-ui,sans-serif;opacity:.75;margin-bottom:2em}' +
+    'img,video,figure{max-width:100%;height:auto}a{color:inherit}pre{white-space:pre-wrap}table{max-width:100%;overflow:auto;display:block}' +
+    '</style><div class="wrap"><div class="bar"><button data-a="smaller" title="' + L.smaller + '">A\\u2212</button><button data-a="bigger" title="' + L.bigger + '">A+</button>' +
+    '<button data-a="theme">' + L.theme + '</button><button data-a="close">' + L.close + '</button></div><article><h1></h1><div class="by"></div><div class="body"></div></article></div>';
+  const wrap = root.querySelector('.wrap');
+  root.querySelector('h1').textContent = art.title || document.title;
+  root.querySelector('.by').textContent = [art.byline, art.siteName, Math.max(1, Math.round((art.length || 0) / 1100)) + ' ' + L.min].filter(Boolean).join(' \\u00b7 ');
+  const body = root.querySelector('.body');
+  body.innerHTML = art.content;
+  body.querySelectorAll('script, style, iframe, object, embed, form, [onclick], [onerror], [onload]').forEach((n) => { if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|FORM)$/.test(n.tagName)) n.remove(); else ['onclick', 'onerror', 'onload'].forEach((a) => n.removeAttribute(a)); });
+  const paint = () => { const c = themes[theme]; wrap.style.background = c[0]; wrap.style.color = c[1]; root.querySelector('.bar').style.background = c[0] + 'e6'; root.querySelector('article').style.fontSize = size + 'px'; };
+  const close = () => { host.remove(); document.documentElement.style.overflow = window.__sultanReaderOverflow || ''; removeEventListener('keydown', onKey, true); };
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  root.querySelector('.bar').addEventListener('click', (e) => {
+    const a = e.target && e.target.dataset && e.target.dataset.a;
+    if (a === 'smaller') size = Math.max(14, size - 2); else if (a === 'bigger') size = Math.min(34, size + 2);
+    else if (a === 'theme') theme = theme === 'dark' ? 'light' : theme === 'light' ? 'sepia' : 'dark';
+    else if (a === 'close') return close();
+    paint();
+  });
+  addEventListener('keydown', onKey, true);
+  window.__sultanReaderOverflow = document.documentElement.style.overflow;
+  document.documentElement.style.overflow = 'hidden';
+  paint();
+  document.documentElement.appendChild(host);
+  wrap.focus();
+  return { opened: true };
+})()`;
+ipcMain.handle('reader:toggle', async (e, wcId) => {
+  const wc = tabContents(e, wcId);
+  if (!wc || !isWebUrl(wc.getURL())) return { none: true };
+  if (readabilitySrc === null) {
+    try { readabilitySrc = fs.readFileSync(require.resolve('@mozilla/readability/Readability.js'), 'utf8'); } catch { readabilitySrc = ''; }
+  }
+  if (!readabilitySrc) return { none: true };
+  const labels = { smaller: T('Smaller text'), bigger: T('Larger text'), theme: T('Colours'), close: T('Close reader'), min: T('min read') };
+  try {
+    return await wc.executeJavaScriptInIsolatedWorld(1997, [{ code: readabilitySrc + '\n;' + READER_JS(labels) }]) || { none: true };
+  } catch { return { none: true }; }
+});
+
+/* ====================== autofill: addresses and cards ====================== */
+
+const AF_ADDRESS = ['name', 'org', 'street', 'zip', 'city', 'state', 'country', 'email', 'phone'];
+const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+function luhn(num) {
+  let sum = 0;
+  for (let i = 0; i < num.length; i++) {
+    let d = Number(num[num.length - 1 - i]);
+    if (i % 2) { d *= 2; if (d > 9) d -= 9; }
+    sum += d;
+  }
+  return num.length >= 12 && sum % 10 === 0;
+}
+const cardBrand = (n) => (/^4/.test(n) ? 'Visa' : /^(5[1-5]|2[2-7])/.test(n) ? 'Mastercard' : /^3[47]/.test(n) ? 'Amex' : /^6/.test(n) ? 'Discover' : /^35/.test(n) ? 'JCB' : 'Card');
+function cleanAutofill(kind, rec) {
+  if (!rec || typeof rec !== 'object') return null;
+  const id = typeof rec.id === 'string' && /^[a-z0-9]{6,24}$/.test(rec.id) ? rec.id : crypto.randomBytes(6).toString('hex');
+  if (kind === 'address') {
+    const out = { id };
+    for (const k of AF_ADDRESS) out[k] = clip(rec[k], k === 'street' ? 300 : 120);
+    if (!out.name && !out.street && !out.email && !out.phone) return null;
+    return out;
+  }
+  if (kind === 'card') {
+    const number = String(rec.number || '').replace(/[\s-]/g, '');
+    if (!/^\d{12,19}$/.test(number) || !luhn(number)) return null;
+    const m = Number(rec.expMonth), y = Number(rec.expYear);
+    return { id, name: clip(rec.name, 120), number, expMonth: m >= 1 && m <= 12 ? m : 0, expYear: y >= 2000 && y <= 2100 ? y : y >= 0 && y < 100 ? 2000 + y : 0 };
+  }
+  return null;
+}
+const autofillView = () => ({
+  addresses: autofillData.addresses,
+  cards: autofillData.cards.map((c) => ({ id: c.id, name: c.name, brand: cardBrand(c.number), last4: c.number.slice(-4), expMonth: c.expMonth, expYear: c.expYear })),
+});
+ipcMain.handle('autofill:list', (e) => (fromUI(e) && mode === 'real' && vaultKey ? autofillView() : { addresses: [], cards: [] }));
+ipcMain.handle('autofill:save', (e, kind, rec) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false };
+  const old = kind === 'card' && rec && rec.id ? autofillData.cards.find((c) => c.id === rec.id) : null;
+  // editing a card without retyping the number keeps the number
+  if (old && !rec.number) rec = { ...rec, number: old.number };
+  const clean = cleanAutofill(kind, rec);
+  if (!clean) return { ok: false, error: kind === 'card' ? 'That card number doesn\u2019t look right.' : 'Fill in at least a name, street, email or phone.' };
+  const list = kind === 'card' ? autofillData.cards : autofillData.addresses;
+  const dupe = kind === 'card' ? list.findIndex((c) => c.id === clean.id || c.number === clean.number) : list.findIndex((a) => a.id === clean.id);
+  if (dupe >= 0) { clean.id = list[dupe].id; list[dupe] = clean; } else list.unshift(clean);
+  if (list.length > 30) list.length = 30;
+  saveVault();
+  return { ok: true, ...autofillView() };
+});
+ipcMain.handle('autofill:remove', (e, kind, id) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return autofillView();
+  if (kind === 'card') autofillData.cards = autofillData.cards.filter((c) => c.id !== id);
+  else autofillData.addresses = autofillData.addresses.filter((a) => a.id !== id);
+  saveVault();
+  return autofillView();
+});
+// The page script asks for the choices to show under a form field (only Sultan's own script, in the top frame of a secure page)
+const autofillAllowed = (e) => {
+  if (!guestFrom(e) || mode !== 'real' || !vaultKey || !settings.autofill) return false;
+  if (e.senderFrame && e.senderFrame !== e.sender.mainFrame) return false;
+  try { const u = new URL(e.sender.getURL()); return u.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(u.hostname) || u.hostname.endsWith('.localhost'); } catch { return false; }
+};
+ipcMain.handle('sultan:autofill-list', (e, kind) => {
+  if (!autofillAllowed(e)) return [];
+  if (kind === 'card') return autofillData.cards.map((c) => ({ id: c.id, label: cardBrand(c.number) + ' \u2022\u2022\u2022\u2022 ' + c.number.slice(-4), sub: [c.name, c.expMonth ? String(c.expMonth).padStart(2, '0') + '/' + String(c.expYear).slice(-2) : ''].filter(Boolean).join(' \u00b7 ') }));
+  return autofillData.addresses.map((a) => ({ id: a.id, label: a.name || a.email || a.street, sub: [a.street, [a.zip, a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') }));
+});
+ipcMain.handle('sultan:autofill-get', (e, kind, id) => {
+  if (!autofillAllowed(e)) return null;
+  const rec = (kind === 'card' ? autofillData.cards : autofillData.addresses).find((x) => x.id === id);
+  return rec ? { ...rec } : null;
+});
+ipcMain.on('sultan:autofill-labels', (e) => {
+  e.returnValue = guestFrom(e) ? { manage: T('Manage addresses and cards\u2026'), saved: T('Saved in Sultan') } : null;
+});
+
 /* ====================== lifecycle ====================== */
 
 // Keep what's playing out of Windows' media pop-up (the box that appears when you press the volume
 // keys, which shows the video's title and picture, also on the Windows lock screen). Side effect:
 // your keyboard's play/pause media keys don't control Sultan's videos; use Alt+K instead.
 app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService');
+
+// Chrome's own parts (the PDF viewer, print preview, spelling, pages' language) speak your language too
+try {
+  const early = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8'));
+  if (early && i18n.CODES.includes(early.language)) app.commandLine.appendSwitch('lang', early.language);
+} catch { /* first start: Windows' language */ }
 
 // sultan-video://v/<id>/<name> plays a private video, decrypted on the fly (see "private videos")
 protocol.registerSchemesAsPrivileged([{ scheme: 'sultan-video', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } }]);
@@ -3345,8 +3670,10 @@ if (!gotLock) {
     });
 
     loadSettings();
+    refreshTranslator();
     loadBlocklist();
     setupSession();
+    applySpellcheck();
     registerVideoProtocol();
     applyNetworkLimit();
     blockerReady = initBlocker();

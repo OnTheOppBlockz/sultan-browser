@@ -32,6 +32,9 @@
       "renderer.js",
       "lock.js",
       "error.js",
+      "i18n-core.js",
+      "i18n-dom.js",
+      "i18n/**/*",
       "*.html",
       "styles.css",
       "blocklist.txt",
@@ -75,6 +78,7 @@
   },
   "dependencies": {
     "@ghostery/adblocker-electron": "^2.20.3",
+    "@mozilla/readability": "^0.6.0",
     "electron-updater": "^6.8.11",
     "hls.js": "^1.5.20",
     "tldts-experimental": "^7.0.0"

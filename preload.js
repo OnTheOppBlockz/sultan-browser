@@ -9,7 +9,18 @@ contextBridge.exposeInMainWorld('sultan', {
   verifyPassword: (pw) => ipcRenderer.invoke('auth:verify', pw),
   recoverPassword: (key, password) => ipcRenderer.invoke('auth:recover', { key, password }),
 
+  // languages
+  i18n: () => ipcRenderer.sendSync('sultan:i18n'),
+  languages: () => ipcRenderer.invoke('i18n:languages'),
+  restart: () => ipcRenderer.invoke('app:restart'),
+
   // browser window
+  print: (wcId) => ipcRenderer.invoke('page:print', wcId),
+  readerToggle: (wcId) => ipcRenderer.invoke('reader:toggle', wcId),
+  translateInfo: () => ipcRenderer.invoke('translate:info'),
+  autofillList: () => ipcRenderer.invoke('autofill:list'),
+  autofillSave: (kind, rec) => ipcRenderer.invoke('autofill:save', kind, rec),
+  autofillRemove: (kind, id) => ipcRenderer.invoke('autofill:remove', kind, id),
   init: () => ipcRenderer.invoke('init'),
   lock: () => ipcRenderer.send('lock'),
   controlStats: () => ipcRenderer.invoke('control:stats'),

@@ -754,3 +754,18 @@ body.plain .workspaces { display: none !important; }
 .gm-vbtn { border: 1px solid var(--edge); background: var(--panel-3); color: var(--text); font: 600 11.5px var(--ui, sans-serif); padding: 6px 4px; cursor: pointer;
   clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px); }
 .gm-vbtn:hover { border-color: var(--accent); color: #fff; background: rgba(var(--accent-rgb), .14); }
+
+/* translate button inside the address bar (like Chrome's) */
+.url-act {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2; width: 26px; height: 26px;
+  display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); cursor: pointer; border-radius: 4px;
+}
+.url-act[hidden] { display: none; }
+.url-act svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.url-act:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+.url-act.on { color: var(--accent); }
+.url-act.busy svg { animation: trpulse 1s ease-in-out infinite; }
+@keyframes trpulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .url-act.busy svg { animation: none; } }
+.url-wrap:has(.url-act:not([hidden])) #url { padding-right: 40px; }
+.af-form .field { margin-bottom: 6px; }

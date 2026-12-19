@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>New tab</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -26,5 +26,7 @@
       <input name="q" type="search" placeholder="Search Google" autocomplete="off" autofocus>
     </form>
   </main>
+  <script src="i18n-core.js"></script>
+  <script src="i18n-dom.js"></script>
 </body>
 </html>

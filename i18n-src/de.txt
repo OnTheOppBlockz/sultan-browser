@@ -1,0 +1,758 @@
+1|Speichern
+2|Nicht jetzt
+3|Diese Seite reagiert nicht.
+4|Seite neu laden
+5|Warten
+6|Eine neue Version von Sultan ist bereit.
+7|Jetzt neu starten
+8|Später
+9|Noch kein Wiederherstellungsschlüssel. Wenn du dein Passwort vergisst, sind deine Favoriten und Logins für immer verloren.
+10|Jetzt erstellen
+11|Nicht mehr fragen
+12|Loslassen, um sie nebeneinander zu zeigen
+13|Schnelleinstellungen
+14|Budgetprüfung Q3
+15|Abteilung
+16|Budget
+17|Ist
+18|Abweichung
+19|Notizen
+20|Marketing
+21|Unter Budget
+22|Betrieb
+23|Preiserhöhung des Lieferanten
+24|Entwicklung
+25|Einstellungen verzögert
+26|Vertrieb
+27|Reisekosten
+28|Support
+29|Im Plan
+30|Summe
+31|Zusammenfassung: Die Gesamtausgaben liegen 0,3 % unter Plan. Der Betrieb muss vor der Q4-Planung mit dem Einkauf nachfassen.
+32|Ton ist aus.
+33|Hier klicken oder Alt+M drücken
+34|Sultan-Seitenleiste
+35|Sultan Control: CPU, Arbeitsspeicher, Netzwerk und Tabs
+36|Favoriten (Strg+D fügt die Seite hinzu)
+37|Später ansehen (Alt+W speichert die Seite, oder Rechtsklick auf einen Link)
+38|Private Videos (verschlüsselt, spielen nur in Sultan)
+39|Gespeicherte Logins
+40|Downloads
+41|Verlauf
+42|Seitenleiste einrichten: wähle, welche Schaltflächen angezeigt werden
+43|Werbe- und Trackerblocker: an
+44|Einstellungen
+45|Jetzt sperren (Strg+Umschalt+X von überall)
+46|Neuer Tab (Strg+T)
+47|In offenen Tabs suchen (Strg+Leertaste)
+48|Zurück (Alt+Links)
+49|Vorwärts (Alt+Rechts)
+50|Neu laden (F5)
+51|Startseite
+52|Mit Google suchen oder Adresse eingeben
+53|Diese Seite übersetzen
+54|Pause
+55|Dorthin wechseln
+56|Ton (Alt+M)
+57|Langsamer (Alt+[)
+58|Schneller (Alt+])
+59|Abschnitt wiederholen: am Anfang drücken, am Ende nochmal, zum Beenden ein drittes Mal (Alt+R)
+60|Bild-im-Bild (Alt+P)
+61|Video speichern (Alt+D)
+62|Kinomodus (Alt+T)
+63|Wer spielt mit: Namen aus den eigenen Angaben der Seite (Alt+I)
+64|Schnelleinstellungen: Design, Hintergrund und Töne
+65|Auf Seite suchen
+66|Vorheriges (Umschalt+Enter)
+67|Nächstes (Enter)
+68|Schließen (Esc)
+69|Anheften: neben der Seite behalten
+70|Zurück
+71|Neu laden
+72|In einem Tab öffnen
+73|Ziehen, um die Größe zu ändern
+74|In offenen Tabs suchen
+75|Wird geladen…
+76|Entsperren
+77|Feststelltaste ist an
+78|Passwort vergessen?
+79|Passwort zurücksetzen
+80|Zurück zum Entsperren
+81|Passwort
+82|Passwort anzeigen
+83|Passwort wiederholen
+84|Wiederherstellungsschlüssel
+85|Neues Passwort
+86|Neues Passwort wiederholen
+87|Neuer Tab
+88|Was Sultan speichert, ist mit deinem Passwort verschlüsselt. Strg+Umschalt+X sperrt sofort.
+89|Mit Google suchen
+90|Diese Seite ist nicht erreichbar
+91|Erneut versuchen
+92|Im Web suchen
+93|Schlafender Tab
+94|Dieser Tab schläft
+95|Er wurde pausiert, um Arbeitsspeicher zu sparen. Klick auf den Tab, um ihn aufzuwecken.
+96|Verlauf behalten
+97|Ton aus
+98|Ton an
+99|(Alt+M)
+100|Kopfhörer getrennt: pausiert und stummgeschaltet. Alt+M schaltet den Ton wieder ein.
+101|Kürzlich geschlossen
+102|· wieder öffnen
+103|· schläft
+104|Kein offener Tab passt
+105|Die Seite ist abgestürzt
+106|Spielt stumm
+107|Spielt
+108|· klicken zum Pausieren
+109|Haupt
+110|Arbeitsbereich
+111|(Arbeitsbereich)
+112|Bis zu 8 Arbeitsbereiche
+113|Geteilter Bildschirm: Klick auf eine Seite, um sie zu benutzen. Rechtsklick auf einen Tab > Geteilten Bildschirm beenden, um zurückzukehren.
+114|Ziehen zum Ändern der Größe · Doppelklick beendet den geteilten Bildschirm
+115|Zu Favoriten hinzugefügt
+116|Zoom
+117|Keine Treffer
+118|Öffne zuerst eine Webseite
+119|In Favoriten gespeichert
+120|Zum Tab wechseln
+121|Favorit
+122|Später ansehen
+123|Besucht
+124|Kein Video gefunden
+125|Tempo
+126|Bild-im-Bild aus
+127|Bild-im-Bild an
+128|Kinomodus aus
+129|Kinomodus an (Esc oder Alt+T zum Verlassen)
+130|Pausiert
+131|Wiederholung aus
+132|Wiederholung ab
+133|: am Ende nochmal Alt+R drücken
+134|Wiederholung abgebrochen: Das Ende muss nach dem Anfang liegen
+135|Wiederholt
+136|(Alt+R beendet)
+137|Öffne zuerst eine Videoseite
+138|Wer spielt mit
+139|Namen, die diese Seite in ihren eigenen Angaben nennt. Nichts wird irgendwohin gesendet und keine Bilder werden analysiert.
+140|Diese Seite nennt keine Darsteller.
+141|Suchen:
+142|Namen kopieren
+143|Kopiert
+144|Kopieren fehlgeschlagen
+145|Gespeichertes Passwort aktualisieren für
+146|Login speichern für
+147|Aktualisieren
+148|Login gespeichert
+149|Karte gespeichert
+150|Adresse gespeichert
+151|Konnte nicht gespeichert werden
+152|Seite hinzufügen
+153|Name (z. B. Meine Seite)
+154|Adresse (z. B. example.com)
+155|Hinzufügen
+156|Gib die Adresse der Seite ein.
+157|Das sieht nicht wie eine Webadresse aus.
+158|Hinzugefügt: „
+159|“ zur Schnellwahl
+160|Sie erscheint auf deiner Startseite und in den Favoriten, verschlüsselt mit deinem Passwort.
+161|Name
+162|Adresse
+163|Gespeicherte Logins durchsuchen
+164|Keine Treffer.
+165|Noch keine gespeicherten Logins. Melde dich bei einer Seite an, dann bietet Sultan an, es zu speichern.
+166|Anzeigen
+167|Ausblenden
+168|Löschen
+169|Adresse der Seite (https://...)
+170|Benutzername oder E-Mail
+171|Login hinzufügen
+172|Hinzugefügt.
+173|Gib eine Seite, einen Benutzernamen und ein Passwort ein.
+174|Aus einer CSV-Datei importieren…
+175|In Chrome, Edge, Opera GX oder Brave: Einstellungen > Passwörter > Passwörter exportieren. Dann wähle hier diese Datei.
+176|Importiert:
+177|Diese Datei enthält deine Passwörter noch im Klartext:
+178|Datei löschen
+179|Die Datei wurde gelöscht.
+180|Die Datei konnte nicht gelöscht werden. Lösche sie selbst.
+181|Verschlüsselt mit deinem Sultan-Passwort. Wird automatisch auf genau der Seite eingefüllt, für die es gespeichert wurde.
+182|Login hinzufügen
+183|Importieren
+184|Diese Seite nutzt ein Streaming-Format, das Sultan noch nicht speichern kann
+185|Suche den Videostream…
+186|Wird in Private Videos gespeichert: siehe Downloads
+187|Speichere
+188|Video: siehe Downloads
+189|Wähle, wo das Video gespeichert wird
+190|Dieses Video kann nicht gespeichert werden
+191|Diese Seite hinzufügen
+192|Lesezeichen
+193|Verschlüsselt mit deinem Passwort. Deine ersten 12 erscheinen auch als Schnellwahl auf der Sultan-Startseite.
+194|Noch keine Favoriten. Drück Strg+D auf einer Seite, um sie hinzuzufügen.
+195|Favoriten durchsuchen
+196|Entfernen
+197|Umbenennen
+198|Lesezeichen importieren:
+199|Nichts Neues zu importieren
+200|Aus einer Datei…
+201|Favoriten
+202|Verschlüsselt mit deinem Passwort gespeichert, in Sultans eigenem Ordner. Sie spielen nur hier und nur, solange Sultan entsperrt ist. Nutze „In Private Videos speichern“ der Video-Schaltfläche, um eines hinzuzufügen.
+203|Von deinem PC hinzufügen…
+204|Wird hinzugefügt…
+205|Hinzugefügt:
+206|Noch keine privaten Videos.
+207|Private Videos durchsuchen
+208|Abspielen
+209|· gestoppt bei
+210|Normale Kopie exportieren
+211|Wird exportiert…
+212|Exportiert:
+213|(diese Kopie ist eine normale, unverschlüsselte Datei)
+214|Zum Löschen nochmal klicken
+215|Zum Löschen nochmal klicken: „
+216|Private Videos
+217|Tagen
+218|Für später gespeichert
+219|Verschlüsselt mit deinem Passwort. Rechtsklick auf einen Link und „Link in Später ansehen speichern“ wählen.
+220|Noch nichts gespeichert. Drück Alt+W bei einem Video oder klick mit rechts auf einen Link.
+221|Später ansehen durchsuchen
+222|Entfernen (gesehen)
+223|Alle löschen
+224|Zum Leeren nochmal klicken:
+225|Öffne zuerst eine Seite
+226|Verlauf durchsuchen
+227|Noch nichts. Besuchte Seiten erscheinen hier, bis du Sultan sperrst.
+228|Noch nichts. Besuchte Seiten erscheinen hier, verschlüsselt mit deinem Passwort.
+229|Leeren
+230|Nur im Arbeitsspeicher, gelöscht, wenn du Sultan sperrst oder schließt.
+231|Verschlüsselt mit deinem Passwort. Einstellungen > Verlauf behalten schaltet das aus.
+232|GB
+233|KB
+234|MB
+235|Cache (Bilder und Dateien, die Seiten gespeichert haben)
+236|Cookies und Anmeldungen (meldet dich ab)
+237|Websitespeicher (eigene gespeicherte Daten der Seiten)
+238|Kürzlich geschlossene Tabs
+239|Bereinigen
+240|Wähle etwas zum Bereinigen.
+241|Bereinigt. Deine Favoriten, gespeicherten Logins und privaten Videos sind unberührt.
+242|Bereinigen ist gerade nicht möglich.
+243|Bereinigung
+244|Arbeitsspeicher
+245|Sultans aktuelle Nutzung auf diesem PC. Setze Grenzen und lege ungenutzte Tabs schlafen.
+246|Heiße Tabs
+247|RAM-Begrenzer
+248|Wenn Sultan mehr als das nutzt, schlafen die am längsten unbenutzten Tabs ein (nie der, den du ansiehst, nie einer, der Ton abspielt).
+249|Aus
+250|CPU-Begrenzer
+251|Wenn Sultan dauerhaft mehr Prozessor als das nutzt, schläft der aktivste Tab im Hintergrund ein (nie der, den du ansiehst, nie einer, der Ton abspielt).
+252|Netzwerk-Begrenzer
+253|Begrenzt Download- und Upload-Geschwindigkeit für jeden Tab.
+254|Tab-Schlaf
+255|Tabs, die du so lange nicht angesehen hast, werden entladen, um Speicher zu sparen.
+256|Nie
+257|5 Minuten
+258|10 Minuten
+259|30 Minuten
+260|Schläft
+261|Schlafen legen
+262|Schließen
+263|% CPU ·
+264|Sultan Control
+265|RAM-Begrenzer hat „
+266|einen Tab
+267|“ schlafen gelegt
+268|CPU-Begrenzer hat „
+269|Die Downloads dieser Sitzung. Die Liste wird beim Sperren vergessen; die Dateien bleiben, wo du sie gespeichert hast (private Videos bleiben in Private Videos).
+270|Noch keine Downloads. Nutze die Video-speichern-Schaltfläche (Alt+D) auf einer Seite mit Video.
+271|Fertige entfernen
+272|Pausiert ·
+273|Fertig ·
+274|Abgebrochen
+275|Fehlgeschlagen
+276|Fortsetzen
+277|Abbrechen
+278|Öffnen
+279|Im Ordner anzeigen
+280|Aus Liste entfernen
+281|Sperren und löschen
+282|Alles löschen nach 5 falschen Passwörtern
+283|Falsche Wiederherstellungsschlüssel zählen auch. Der Sperrbildschirm warnt dich ab dem dritten Fehlversuch. Dein Tarnpasswort zählt nie als falsch.
+284|Sperren, wenn der PC schläft oder Windows sperrt
+285|Deckel zu, Energiesparmodus oder Win+L sperrt Sultan sofort.
+286|Beim Minimieren sperren
+287|Das Minimieren des Fensters sperrt Sultan.
+288|Zwischenablage beim Sperren leeren
+289|Entfernt einen kopierten Link oder Text, damit er später nicht woanders eingefügt werden kann.
+290|Verbergen
+291|Unscharf und stumm, wenn Sultan den Fokus verliert
+292|Verdeckt die Seite hinter einem unscharfen Schleier, sobald du wegwechselst.
+293|Bildschirmfotos und Bildschirmfreigabe blockieren
+294|Sultan erscheint schwarz in Bildschirmaufnahmen.
+295|Als „Dokumente“ in der Taskleiste anzeigen
+296|Ändert Fenstertitel und Symbol.
+297|Blockieren
+298|Werbung und Tracker blockieren
+299|Nutzt EasyList-, EasyPrivacy- und uBlock-Listen, wöchentlich aktualisiert.
+300|Getarnte Tracker enttarnen
+301|Manche Seiten verstecken einen Tracker hinter einer eigenen Adresse. Sultan schaut nach, wohin sie wirklich führt (über verschlüsseltes DNS), und blockiert sie, wie Brave.
+302|Netflix, Disney+ und anderes geschütztes Streaming
+303|Nutzt Googles Widevine-Modul, das Sultan einmal holt und aktuell hält. Wirkt nach einem Neustart.
+304|Weiterleitungen auf andere Seiten stoppen
+305|Seiten können dich nur auf eine andere Seite schicken, wenn du dort auf einen Link geklickt hast. Verhindert, dass Werbung den Tab kapert. Alt+O öffnet eine gestoppte Adresse.
+306|Riskante Downloads blockieren
+307|Stoppt .exe, .msi, .bat, .scr und andere Programmdateien.
+308|Drittanbieter-Cookies blockieren
+309|Manche Player brauchen sie; schalte das aus, wenn ein Video nicht lädt.
+310|Sprache und Schreiben
+311|Rechtschreibung beim Tippen prüfen
+312|Rote Unterstreichungen und Vorschläge (Rechtsklick auf das Wort) in deiner Sprache und Englisch. Die Wörterbücher werden einmal von Google geladen; was du tippst, verlässt nie deinen PC.
+313|Übersetzung von Seiten anbieten
+314|Auf Seiten in einer anderen Sprache erscheint eine Übersetzen-Schaltfläche in der Adressleiste. Erst wenn du darauf klickst, wird der Text der Seite an Google Übersetzer gesendet.
+315|Adressen und Karten ausfüllen
+316|Bietet deine gespeicherten Adressen und Karten in Bestellformularen an. Sie sind mit deinem Passwort verschlüsselt; Kartenprüfnummern werden nie gespeichert.
+317|Tabs, Logins und Oberfläche
+318|Meine Tabs nach dem Entsperren wieder öffnen
+319|Merkt sich deine offenen Tabs, verschlüsselt mit deinem Passwort, und öffnet sie beim nächsten Mal wieder. Die Paniktaste speichert sie nie.
+320|Auf Seiten angemeldet bleiben
+321|Die Anmeldungen deiner Seiten werden verschlüsselt mit deinem Passwort aufbewahrt, sodass du dich nach dem Sperren nicht neu anmelden musst. Aus: Jedes Sperren meldet dich überall ab.
+322|Der Verlauf wird verschlüsselt mit deinem Passwort aufbewahrt. Aus: Er wird bei jedem Sperren vergessen.
+323|Speichern und Ausfüllen von Logins anbieten
+324|Gespeicherte Logins sind mit deinem Passwort verschlüsselt und werden beim Sperren aus dem Speicher gelöscht.
+325|Oberflächentöne
+326|Sanfte Klicks und Töne, wenn du Sultans Schaltflächen, Bereiche und Tabs benutzt.
+327|Sultan automatisch aktualisieren
+328|Das installierte Sultan prüft alle paar Stunden auf GitHub nach neuen Versionen, lädt sie leise herunter und installiert sie beim Neustart. Dein Passwort, deine Favoriten und Logins bleiben erhalten.
+329|Video und Ton
+330|Jede Sitzung stumm starten
+331|Der Ton ist aus, bis du ihn einschaltest.
+332|Pausieren, wenn Kopfhörer getrennt werden
+333|Pausiert und stummschaltet Videos, wenn deine Kopfhörer ausgesteckt oder Bluetooth-Kopfhörer getrennt werden, damit nichts über die Lautsprecher läuft. Funktioniert, wenn Windows die Kopfhörer als eigenes Gerät führt.
+334|Tempo, Lautstärke und Zoom pro Seite merken
+335|Jede Seite öffnet mit dem Zoom und ihre Videos mit dem Tempo und der Lautstärke, die du dort zuletzt hattest. Verschlüsselt gespeichert.
+336|Einstellungen durchsuchen
+337|Lautstärkegrenze
+338|Videos können nie lauter als das spielen.
+339|Vergessen
+340|Vergessen
+341|Gemerkte Seiteneinstellungen
+342|Löscht das Videotempo, die Lautstärke und den Zoom, die Sultan für jede Seite gemerkt hat.
+343|20 Minuten
+344|1 Stunde
+345|Automatisch sperren nach
+346|Zählt die Zeit ohne Maus- oder Tastaturnutzung an diesem PC. Sperrt nie im Vollbild oder während Ton läuft.
+347|Sultan-Seite
+348|Was neue Tabs und die Startseiten-Schaltfläche öffnen: die Startseite deiner Suchmaschine oder die Sultan-Seite.
+349|Jedes Mal fragen
+350|Eine normale Datei
+351|Video-Schaltfläche speichert in
+352|Private Videos sind verschlüsselt und spielen nur in Sultan. Eine normale Datei kommt in einen Ordner deiner Wahl.
+353|Suchmaschine
+354|Für die Adressleiste, die Sultan-Seite und Suchen per Rechtsklick. DuckDuckGo, Brave Search und Startpage verfolgen deine Suchen nicht.
+355|Google Chrome (Standard)
+356|Google-Anmeldung zeigt Sultan als
+357|Wenn Google „Dieser Browser oder diese App ist möglicherweise nicht sicher“ sagt, stell das um, schließ das Anmeldefenster und versuch es nochmal.
+358|Tarnpasswort
+359|Tarnpasswort ändern
+360|Tarnpasswort festlegen
+361|Ein Tarnpasswort ist festgelegt.
+362|Wenn du es auf dem Sperrbildschirm eingibst, öffnet sich ein schlichter Browser ohne deine Favoriten oder Einstellungen.
+363|Tarnpasswort gespeichert.
+364|Tarnpasswort entfernt.
+365|Passwort ändern
+366|Aktuelles Passwort
+367|Neues Passwort (mindestens 6 Zeichen)
+368|Dein Wiederherstellungsschlüssel funktioniert nach einer Änderung weiter.
+369|Die neuen Passwörter stimmen nicht überein.
+370|Passwort geändert. Nutze beim nächsten Entsperren das neue.
+371|Kopieren
+372|Wiederherstellungsschlüssel kopiert. Füg ihn an einem sicheren Ort ein und leere dann deine Zwischenablage.
+373|Kopieren fehlgeschlagen. Schreib den Schlüssel stattdessen auf.
+374|Ich habe ihn gespeichert
+375|Schreib ihn auf oder bewahre ihn an einem sicheren Ort außerhalb dieses PCs auf. Er wird nur einmal angezeigt, und jeder, der ihn hat, kann dein Passwort zurücksetzen.
+376|Wiederherstellungsschlüssel erstellt
+377|Noch kein Wiederherstellungsschlüssel
+378|Wenn du dein Passwort vergisst, nutze „Passwort vergessen?“ auf dem Sperrbildschirm. Ein neuer Schlüssel macht den alten ungültig.
+379|Ohne ihn bedeutet ein vergessenes Passwort, dass deine Favoriten und Logins für immer verloren sind.
+380|Neuen Schlüssel erstellen
+381|Wiederherstellungsschlüssel erstellen
+382|Wiederherstellungsschlüssel konnte nicht erstellt werden
+383|Sicherung
+384|Dein Sultan-Passwort
+385|Sicherung exportieren…
+386|Aus Sicherung wiederherstellen…
+387|Speichert deine Favoriten, Logins, die Später-ansehen-Liste und Videoeinstellungen in einer Datei, verschlüsselt mit deinem Sultan-Passwort. Zum Wiederherstellen gib das Passwort ein, mit dem die Sicherung erstellt wurde. Wiederherstellen ergänzt, was du hast, und überschreibt nie etwas.
+388|Gib zuerst dein Passwort ein.
+389|Wiederhergestellt:
+390|Später-ansehen-Eintrag
+391|Nichts Neues zum Wiederherstellen: Du hast schon alles aus dieser Sicherung.
+392|Sicherung gespeichert:
+393|Hilfe
+394|Willkommensanleitung anzeigen
+395|Willkommensanleitung
+396|Panik- und Chef-Taste, Ton, der Wiederherstellungsschlüssel und Updates, auf einer Seite.
+397|Tastenkürzel
+398|Paniktaste
+399|Sperrt und löscht aus jeder App.
+400|Chef-Taste
+401|Klicken, dann die neue Tastenkombination drücken
+402|Standard
+403|Tasten drücken…
+404|Halte Strg oder Alt gedrückt und drück eine Taste. Esc bricht ab.
+405|Neuer Tab / Tab schließen
+406|Zuletzt geschlossenen Tab wieder öffnen
+407|Nächster Tab, zu einem Tab springen
+408|Adressleiste
+409|Seite zu Favoriten hinzufügen
+410|In deinen offenen Tabs suchen
+411|Vergrößern / Verkleinern / Zurücksetzen
+412|Neu laden, zurück / vorwärts
+413|Vollbild
+414|Bild-im-Bild / Kinomodus
+415|Video langsamer / schneller
+416|Ton an / aus
+417|Das Video auf der Seite speichern
+418|Das zuletzt blockierte Pop-up oder die Weiterleitung öffnen
+419|Die Seite in Später ansehen speichern
+420|Video: 10 Sekunden zurück / vor
+421|Video: Abspielen / Pause
+422|Video: Abschnitt wiederholen (Anfang, Ende, Stopp)
+423|Wer spielt mit (Namen aus den Angaben der Seite)
+424|Neustart: alle Tabs schließen, Cookies und Verlauf löschen (bleibt entsperrt)
+425|Sultan löschen
+426|Alles löschen
+427|Löscht dein Passwort, deine Favoriten, Logins, die Später-ansehen-Liste, private Videos, gespeicherte Tabs, Einstellungen und den Wiederherstellungsschlüssel von diesem PC und startet neu. Mach vorher eine Sicherung, wenn du etwas behalten willst. Das kann nicht rückgängig gemacht werden.
+428|Zum Löschen nochmal klicken
+429|Über Sultan
+430|aktuell
+431|Monate alt
+432|· Chromium
+433|· Electron
+434|Diese Engine bekommt keine Sicherheitsupdates mehr. Ein Sultan-Update mit neuerer Engine behebt das und installiert sich von selbst, sobald es veröffentlicht ist.
+435|Sicherheitsupdates kommen mit Sultan-Updates, die sich von selbst installieren.
+436|Geschütztes Streaming (Widevine):
+437|, Version
+438|wird eingerichtet…
+439|konnte nicht eingerichtet werden (prüf die Internetverbindung und starte Sultan neu)
+440|ausgeschaltet
+441|in dieser Version nicht verfügbar
+442|Arbeitsbereiche
+443|Getrennte Tab-Sammlungen, oben in der Seitenleiste umschaltbar. Füg einen über das …-Menü der Seitenleiste hinzu.
+444|Sultan-Menü
+445|Klick oben links auf das Logo, um alles an einem Ort zu haben.
+446|GX Control
+447|Live-Diagramme und ein Schalter an jedem Begrenzer.
+448|Mini-Player
+449|Musik von einer Seitenleisten-Seite bekommt Play/Pause in der Werkzeugleiste.
+450|Dein eigener Hintergrund
+451|Schnelleinstellungen > Dein Bild… (verschlüsselt gespeichert).
+452|Seiten-Shader
+453|Schnelleinstellungen > Seiten-Shader: Nacht, Mono, Lebhaft oder Retro über Webseiten.
+454|Neuer Look
+455|Schärfere Bereiche, Menüs und Karten, näher an Opera GX.
+456|Neu in diesem Update. Alles, was du hattest, ist noch da.
+457|Los geht's
+458|Willkommen bei Sultan
+459|Fünf Dinge, die du wissen solltest. Du kannst das jederzeit wieder über Einstellungen > Hilfe öffnen.
+460|Paniktaste:
+461|Sperrt Sultan sofort und löscht die Sitzung, aus jeder App, auch wenn Sultan im Hintergrund ist.
+462|Chef-Taste:
+463|Wechselt zu einem harmlos aussehenden Dokument und schaltet den Ton stumm. Nochmal drücken, um zurückzukommen.
+464|Ton startet aus:
+465|Sultan ist still, bis du den Ton einschaltest, damit es dich nie überrascht. Die Lautsprecher-Schaltfläche oben leuchtet, wenn ein Video stumm läuft.
+466|Wiederherstellungsschlüssel: erledigt
+467|Wiederherstellungsschlüssel erstellen
+468|Er ist der einzige Weg zurück, wenn du dein Passwort vergisst. Schreib ihn auf Papier und bewahre ihn getrennt von diesem PC auf.
+469|Updates installieren sich selbst
+470|Wenn eine neue Version bereit ist, siehst du „Sultan x.y.z ist bereit“. Klick auf Jetzt neu starten, oder sie wird beim nächsten Schließen von Sultan installiert.
+471|Verstanden
+472|Jetzt sperren (
+473|von überall)
+474|oder Adresse eingeben
+475|Seitenleiste
+476|Diesen Arbeitsbereich entfernen (seine Tabs wandern nach Haupt)
+477|Weiterer Arbeitsbereich
+478|z. B. Privat, Arbeit, Chillen
+479|Oben in der Seitenleiste umschalten. Jeder Arbeitsbereich hat seine eigenen Tabs.
+480|Füg einen hinzu, und die Seitenleiste bekommt oben Arbeitsbereich-Schaltflächen: Jeder hat seine eigenen Tabs (Haupt ist der, den du jetzt hast).
+481|Seiten in der Seitenleiste
+482|Aus der Seitenleiste entfernen
+483|z. B. discord.com/app
+484|Öffne zuerst eine Website
+485|Eine Seite öffnet sich in einem Bereich neben der Seite und läuft weiter, während du surfst. Rechtsklick auf ihr Symbol entfernt sie.
+486|(Seitenleisten-Seite)
+487|Das ist keine Webadresse
+488|Die Seitenleiste fasst bis zu 8 Seiten
+489|Lösen: über der Seite zeigen
+490|Werbe- und Trackerblocker: aus
+491|Werbe- und Trackerblocker: pausiert auf
+492|Blockieren pausiert auf
+493|Blockieren wieder an für
+494|Sultan vergisst
+495|bei jedem Sperren: keine Anmeldung oder Verlauf gespeichert
+496|wird wieder wie andere Seiten behandelt
+497|Die Elemente, die du ausgeblendet hast auf
+498|werden wieder gezeigt
+499|Neon-Raster
+500|Partikel
+501|Datenregen
+502|Schlicht
+503|Designfarbe
+504|Beliebige Farbe wählen
+505|Beliebige Akzentfarbe wählen
+506|Hintergrund der Startseite
+507|Dein Bild…
+508|Ein Bild von diesem PC verwenden
+509|Dein Bild ist jetzt der Hintergrund der Startseite
+510|Das Bild konnte nicht verwendet werden
+511|Neue Tabs öffnen
+512|Der Hintergrund erscheint auf der Sultan-Seite.
+513|Seiten-Shader
+514|Nacht
+515|Lebhaft
+516|Schnellschalter
+517|Pop-out-Schaltfläche auf Videos
+518|Tab-Vorschau beim Darüberfahren
+519|Bilder der Seiten in der Schnellwahl
+520|Dunkle Seiten (Seiten mit dunklem Design)
+521|Uhr auf der Sultan-Seite
+522|Unscharf, wenn Sultan den Fokus verliert
+523|Stumm starten
+524|Alle Einstellungen
+525|Neustart: Tabs geschlossen, Cookies und Verlauf gelöscht
+526|Kein geschlossener Tab zum Wiederherstellen
+527|Ein Tab
+528|Browser
+529|Geschlossenen Tab wieder öffnen
+530|In Tabs suchen
+531|Seite übersetzen
+532|Lesemodus
+533|Drucken…
+534|Video auf dieser Seite
+535|Kino
+536|Pop-out
+537|Wiederholen
+538|− Tempo
+539|Tempo +
+540|Schnelleinstellungen (Aussehen und Farbe)
+541|Sultan sperren
+542|Sultan schließen
+543|Pop-up blockiert nach
+544|(Alt+O öffnet es)
+545|Diese Seite wollte dich weiterleiten nach
+546|falsches Passwort wurde
+547|falsche Passwörter wurden
+548|auf dem Sperrbildschirm eingegeben, während du weg warst (zuletzt
+549|OK
+550|Deine gespeicherten Favoriten und Logins konnten nicht geöffnet werden (die Datei ist beschädigt). Sultan hat sie unberührt gelassen und speichert nicht darüber. Sperr und entsperr nochmal; bleibt das so, wird nichts Neues gespeichert, bis es geklärt ist.
+551|ist bereit. Starte neu, um es zu nutzen (oder es wird beim nächsten Schließen von Sultan installiert). Du entsperrst mit deinem gewohnten Passwort.
+552|Der Lesemodus funktioniert bei Artikeln auf Websites
+553|Kein Artikel für den Lesemodus auf dieser Seite gefunden
+554|Original anzeigen
+555|Diese Seite übersetzen auf
+556|Nur Webseiten können übersetzt werden
+557|Die Übersetzung hat nicht funktioniert. Prüf die Internetverbindung und versuch es nochmal.
+558|Sprache
+559|Menüs, Einstellungen und Sultans Seiten. Chromes eigene Teile (der PDF-Viewer, das Drucken, die Rechtschreibung) wechseln nach einem Neustart.
+560|Windows-Sprache (
+561|Wie Sultan
+562|Windows-Sprache
+563|Starte Sultan neu, um alles in der neuen Sprache zu sehen.
+564|Sultans Sprache
+565|Seiten übersetzen auf
+566|Die Sprache, in die die Übersetzen-Schaltfläche Seiten übersetzt.
+567|Adressen und Karten
+568|Bearbeiten
+569|Noch nichts gespeichert. Füg hier eine Adresse oder Karte hinzu, oder Sultan bietet nach dem Ausfüllen eines Formulars an, sie zu speichern.
+570|Adresse hinzufügen
+571|Karte hinzufügen
+572|Name auf der Karte
+573|Kartennummer (leer lassen, um •••• zu behalten:
+574|Kartennummer
+575|Monat (MM)
+576|Jahr (JJJJ)
+577|Vollständiger Name
+578|Firma (optional)
+579|Straße und Hausnummer
+580|Postleitzahl
+581|Ort
+582|Bundesland oder Region (optional)
+583|Land
+584|E-Mail
+585|Telefon
+586|Die Kartenprüfnummer (CVC) wird nie gespeichert: Du gibst sie jedes Mal ein.
+587|Diese Karte in Sultan speichern?
+588|Diese Adresse in Sultan speichern?
+589|Letzter Versuch. Ein weiteres falsches Passwort oder ein falscher Wiederherstellungsschlüssel löscht alles in Sultan.
+590|Versuche übrig, bevor Sultan alles löscht.
+591|Erstelle ein Passwort, um Sultan zu schützen.
+592|Passwort erstellen
+593|Gib dein Passwort ein, um fortzufahren.
+594|Gib deinen Wiederherstellungsschlüssel ein und wähle ein neues Passwort.
+595|Die Passwörter stimmen nicht überein.
+596|Wird geöffnet…
+597|Passwort geändert. Wird geöffnet…
+598|Passwort wiederholen
+599|Passwort verbergen
+600|zu kurz
+601|Passwortstärke:
+602|sperrt Sultan aus jeder App
+603|Deine Favoriten erscheinen hier. Drück
+604|auf einer Seite, um eine hinzuzufügen.
+605|Diese Seite wurde nicht gefunden
+606|Die Adresse wurde nicht gefunden. Prüf die Schreibweise oder deine Internetverbindung.
+607|Du bist offline
+608|Dein Gerät ist nicht mit dem Internet verbunden.
+609|Verbindung abgelehnt
+610|Die Seite hat die Verbindung nicht angenommen.
+611|Adresse nicht erreichbar
+612|Die Seite ist aus deinem Netzwerk nicht erreichbar.
+613|Zeitüberschreitung der Verbindung
+614|Die Seite hat zu lange gebraucht, um zu antworten.
+615|Verbindung geschlossen
+616|Die Verbindung wurde unerwartet geschlossen.
+617|Verbindung zurückgesetzt
+618|Die Verbindung wurde beim Laden zurückgesetzt.
+619|Blockiert
+620|Das wurde vom Inhaltsblocker blockiert. Du kannst ihn mit der Schild-Schaltfläche ausschalten.
+621|Verbindung ist nicht privat
+622|Dem Sicherheitszertifikat der Seite kann nicht vertraut werden, daher lädt Sultan sie nicht.
+623|Das Sicherheitszertifikat der Seite passt nicht zu ihrer Adresse, daher wird sie nicht geladen.
+624|Die Uhr deines Geräts geht vielleicht falsch, oder das Zertifikat der Seite hat ein Problem.
+625|Sultan hat eine Werbeseite gestoppt
+626|Etwas hat versucht, diesen Tab zu einer Adresse auf den Werbe- und Malware-Listen zu schicken (dieselben Listen, die Brave und uBlock Origin nutzen), deshalb wurde es gestoppt, bevor es den Tab übernehmen konnte.
+627|Diese Seite ist abgestürzt
+628|Die Seite funktioniert nicht mehr, meist weil der Speicher ausging. Versuch es nochmal oder schließ zuerst ein paar Tabs.
+629|Das Sicherheitszertifikat der Seite ist ungültig, daher wird sie nicht geladen.
+630|Beim Laden der Seite ist etwas schiefgelaufen.
+631|Trotzdem öffnen
+632|Zurück
+633|Wetter
+634|Zu viele Fehlversuche. Sultan hat alles gelöscht und wurde zurückgesetzt.
+635|Riskanten Download blockiert:
+636|Gespeichert:
+637|Download fehlgeschlagen:
+638|Kein gestreamtes Video gefunden. Starte das Video und versuch es dann nochmal.
+639|Dieses Video ist verschlüsselt und kann daher nicht gespeichert werden.
+640|Diese Seite sendet den Ton getrennt vom Bild. Speichere es stattdessen in Private Videos: Sultan spielt dort beides zusammen ab.
+641|Das Video konnte nicht gelesen werden. Versuch es nochmal, während es läuft.
+642|Dieses Video ist auf eine Weise gespeichert, die Sultan noch nicht sichern kann.
+643|Das ist ein Livestream und kann daher nicht gespeichert werden.
+644|Der Ton dieses Videos kann nicht gespeichert werden.
+645|Nicht verfügbar.
+646|Kein Video gefunden.
+647|Video speichern
+648|MP4-Video
+649|MPEG-TS-Video (spielt in VLC und den meisten Playern)
+650|In Private Videos gespeichert:
+651|Speichern des Videos fehlgeschlagen:
+652|Dieses Video kann nicht gespeichert werden.
+653|Sultan wurde gesperrt.
+654|Videos zu Private Videos hinzufügen
+655|Videos, die in Sultan spielen
+656|Nur MP4-, M4V-, WebM- und MOV-Videos können hinzugefügt werden (die kann Sultan abspielen).
+657|Dieses Video ist weg.
+658|Video exportieren
+659|Das Video konnte nicht exportiert werden.
+660|In Private Videos speichern (verschlüsselt, spielt nur in Sultan)
+661|Als normale Datei speichern…
+662|Das ist fast die ganze Seite, daher hat Sultan es gelassen
+663|Dort gibt es nichts auszublenden
+664|Ausgeblendet auf
+665|Keine Rechtschreibvorschläge
+666|Zum Wörterbuch hinzufügen
+667|Link in neuem Tab öffnen
+668|Link in Später ansehen speichern
+669|Linkadresse kopieren
+670|Bild kopieren
+671|Bildadresse kopieren
+672|Bild mit Google Lens suchen
+673|Video speichern…
+674|Videoadresse kopieren
+675|nach „
+676|Seite in Später ansehen speichern
+677|Vorwärts
+678|Übersetzen auf
+679|Dieses Element ausblenden (eine Werbung, die durchgekommen ist)
+680|Anmelden
+681|Passwort ist schon festgelegt.
+682|Nutze mindestens 6 Zeichen.
+683|Kein Passwort festgelegt.
+684|Sultans Schlüsseldatei ist beschädigt, daher können deine Favoriten und Logins nicht geöffnet werden.
+685|Falsches Passwort.
+686|Es wurde kein Wiederherstellungsschlüssel erstellt.
+687|Nutze mindestens 6 Zeichen für das neue Passwort.
+688|Ein Wiederherstellungsschlüssel besteht aus 32 Buchstaben und Ziffern. Prüf, ob du alles eingegeben hast.
+689|Dieser Wiederherstellungsschlüssel ist falsch.
+690|Das ist dein Tarnpasswort. Wähle ein anderes.
+691|Muss sich von deinem Hauptpasswort unterscheiden.
+692|Lesezeichen importieren
+693|Keine Lesezeichen gefunden für
+694|Diese Datei konnte nicht gelesen werden.
+695|Tab duplizieren
+696|Tab lösen
+697|Tab anheften
+698|Geteilten Bildschirm beenden
+699|Bildschirm mit diesem Tab teilen
+700|Tab-Insel aufklappen
+701|Tab-Insel zu einem Tab zusammenklappen
+702|Tab schlafen legen
+703|In Später ansehen speichern
+704|Zu Favoriten hinzufügen
+705|Tab schließen
+706|Andere Tabs schließen
+707|Tabs rechts schließen
+708|Logins importieren (CSV)
+709|Exportierte Passwörter
+710|Das sieht nicht wie eine Passwortdatei aus (sie braucht die Spalten url, username und password).
+711|Dein aktuelles Passwort ist falsch.
+712|Das Passwort konnte nicht geändert werden. Dein altes Passwort funktioniert weiter.
+713|Nutze Strg oder Alt mit einer anderen Taste.
+714|Das ist schon deine
+715|Chef-Taste
+716|Paniktaste
+717|Eine andere App nutzt diese Taste schon. Wähle eine andere.
+718|Sultans Engine ist etwa
+719|Monate alt. Für die neuesten Sicherheitsupdates braucht sie ein Sultan-Update mit neuerer Engine: siehe Einstellungen > Über Sultan.
+720|Das ist nicht dein Sultan-Passwort.
+721|Sultan-Sicherung
+722|Sultan-Sicherung speichern
+723|Sultan-Sicherung wiederherstellen
+724|Die Sicherung konnte dort nicht gespeichert werden. Versuch einen anderen Ordner.
+725|Diese Datei konnte nicht geöffnet werden.
+726|Das ist keine Sultan-Sicherung.
+727|Falsches Passwort für diese Sicherung.
+728|Blockieren pausieren auf
+729|Blockieren auf dieser Seite pausieren
+730|Vergiss mich auf
+731|(keine Anmeldung oder Verlauf gespeichert)
+732|Vergiss mich auf dieser Seite
+733|Zeige die
+734|ausgeblendeten Elemente auf
+735|Sperre in
+736|Sekunden. Beweg die Maus, um entsperrt zu bleiben.
+737|Drucken hat nicht funktioniert:
+738|Kleinere Schrift
+739|Größere Schrift
+740|Farben
+741|Lesemodus schließen
+742|Min. Lesezeit
+743|Diese Kartennummer sieht nicht richtig aus.
+744|Füll mindestens einen Namen, eine Straße, eine E-Mail oder ein Telefon aus.
+745|Adressen und Karten verwalten…
+746|In Sultan gespeichert
+747|Rückgängig
+748|Wiederholen
+749|Ausschneiden
+750|Einfügen
+751|Alles auswählen
+752|schwach
+753|okay
+754|stark
+755|. Die Originaldateien sind noch, wo sie waren: Lösch sie, wenn du nur die private Kopie willst.
+756|. Bewahre die Datei an einem sicheren Ort auf, z. B. auf einem USB-Stick.
+757|. Das Schild-Menü kann es wieder zeigen.
+758|Ausgeblendete Elemente wieder zeigen auf

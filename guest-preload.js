@@ -442,3 +442,307 @@ if (isTop() && location.protocol === 'sultan-video:') {
   document.addEventListener('ended', (e) => { if (e.target.tagName === 'VIDEO') send(e.target, true); }, true);
   window.addEventListener('pagehide', () => send(document.querySelector('video'), true));
 }
+
+/* ---------- Sultan's own pages (start page, error page) in your language ---------- */
+if (location.protocol === 'file:') {
+  try { contextBridge.exposeInMainWorld('sultanPage', { i18n: () => ipcRenderer.sendSync('sultan:i18n') }); } catch { /* English */ }
+}
+
+/* ---------- translate this page (only when you ask: the text goes to Google Translate) ---------- */
+if (isTop() && /^https?:$/.test(location.protocol)) {
+  const reportLang = () => {
+    const meta = document.querySelector('meta[http-equiv="content-language" i]');
+    const l = (document.documentElement.getAttribute('lang') || (meta && meta.getAttribute('content')) || '').trim().split(',')[0];
+    ipcRenderer.sendToHost('page-lang', l.slice(0, 12));
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', reportLang, { once: true }); else reportLang();
+
+  const SKIP_TR = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, VAR: 1, svg: 1, math: 1, IFRAME: 1, TEMPLATE: 1 };
+  const LETTER = /\p{L}{2}/u;
+  let tr = null; // { to, nodes: Map(text node -> original), mine: WeakMap(node -> our text), attrs: [[el, name, original]], obs, queue }
+  const report = (state, extra) => ipcRenderer.sendToHost('translate-state', { state, ...(extra || {}) });
+  const skipEl = (el) => {
+    for (let n = el; n && n.nodeType === 1; n = n.parentNode) {
+      if (SKIP_TR[n.nodeName] || n.getAttribute('translate') === 'no' || n.classList.contains('notranslate') || n.isContentEditable) return true;
+    }
+    return false;
+  };
+  const collect = (root, out) => {
+    if (!root) return;
+    if (root.nodeType === 3) { if (root.parentNode && !tr.nodes.has(root) && LETTER.test(root.nodeValue) && !skipEl(root.parentNode)) out.push(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    if (root.nodeType === 1 && skipEl(root)) return;
+    const w = document.createTreeWalker(root, 5, { acceptNode: (n) => (n.nodeType === 1 ? (SKIP_TR[n.nodeName] || n.getAttribute('translate') === 'no' || n.classList.contains('notranslate') ? 2 : 3) : 1) });
+    for (let n = w.nextNode(); n && out.length < 8000; n = w.nextNode()) {
+      if (n.nodeType === 3 && !tr.nodes.has(n) && LETTER.test(n.nodeValue) && !(n.parentNode && n.parentNode.isContentEditable)) out.push(n);
+    }
+    if (root.querySelectorAll) {
+      for (const el of root.querySelectorAll('[placeholder], [title], input[type=submit][value], input[type=button][value]')) {
+        for (const a of ['placeholder', 'title', 'value']) {
+          if (a === 'value' && !/^(submit|button)$/i.test(el.type || '')) continue;
+          const v = el.getAttribute(a);
+          if (v && LETTER.test(v) && !tr.attrs.some((x) => x[0] === el && x[1] === a)) tr.attrs.push([el, a, v]);
+        }
+      }
+    }
+  };
+  const run = async (nodes, attrs) => {
+    const items = nodes.map((n) => ({ n, text: n.nodeValue.trim() })).filter((x) => x.text);
+    const at = attrs.map((x) => ({ x, text: x[2].trim() }));
+    const all = items.map((i) => i.text).concat(at.map((a) => a.text));
+    let from = '';
+    for (let i = 0; i < all.length; i += 120) {
+      if (!tr) return '';
+      let res = null;
+      try { res = await ipcRenderer.invoke('sultan:translate-text', { to: tr.to, texts: all.slice(i, i + 120) }); } catch { res = null; }
+      if (!tr) return '';
+      if (!res || !res.ok) throw new Error('failed');
+      from = from || res.from;
+      res.out.forEach((txt, k) => {
+        const idx = i + k;
+        if (idx < items.length) {
+          const { n } = items[idx];
+          const v = n.nodeValue;
+          if (!tr.nodes.has(n)) tr.nodes.set(n, v);
+          const lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0];
+          const nv = lead + txt + trail;
+          tr.mine.set(n, nv);
+          n.nodeValue = nv;
+        } else {
+          const { x } = at[idx - items.length];
+          x[0].setAttribute(x[1], txt);
+        }
+      });
+    }
+    return from;
+  };
+  const flush = async () => {
+    if (!tr || !tr.queue.size) return;
+    const roots = [...tr.queue];
+    tr.queue.clear();
+    const nodes = [];
+    const before = tr.attrs.length;
+    for (const r of roots) if (r.isConnected) collect(r, nodes);
+    try { await run(nodes, tr.attrs.slice(before)); } catch { /* the next change tries again */ }
+  };
+  ipcRenderer.on('sultan:translate', async (_e, req) => {
+    if (tr) return;
+    tr = { to: req && req.to, nodes: new Map(), mine: new WeakMap(), attrs: [], obs: null, queue: new Set(), timer: 0 };
+    report('working');
+    const nodes = [];
+    if (document.title) { const tn = document.createTextNode(document.title); tr.title = document.title; nodes.push(tn); tr.titleNode = tn; }
+    collect(document.body || document.documentElement, nodes);
+    let from = '';
+    try { from = await run(nodes, tr.attrs.slice()); } catch { if (tr) { restore(); report('failed'); } return; }
+    if (!tr) return;
+    if (tr.titleNode) document.title = tr.titleNode.nodeValue;
+    // text the page adds or changes later (feeds, comments, menus) is translated too
+    tr.obs = new MutationObserver((list) => {
+      if (!tr) return;
+      for (const m of list) {
+        if (m.type === 'characterData') {
+          const n = m.target;
+          if (tr.mine.get(n) === n.nodeValue) continue;
+          tr.nodes.delete(n);
+          tr.queue.add(n);
+        } else for (const n of m.addedNodes) tr.queue.add(n);
+      }
+      clearTimeout(tr.timer);
+      tr.timer = setTimeout(flush, 600);
+    });
+    tr.obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    report('done', { from, to: tr.to });
+  });
+  const restore = () => {
+    if (!tr) return;
+    const t = tr;
+    tr = null;
+    if (t.obs) t.obs.disconnect();
+    clearTimeout(t.timer);
+    for (const [n, orig] of t.nodes) if (t.mine.get(n) === n.nodeValue) n.nodeValue = orig;
+    for (const [el, a, orig] of t.attrs) { try { el.setAttribute(a, orig); } catch { /* gone */ } }
+    if (t.title) document.title = t.title;
+  };
+  ipcRenderer.on('sultan:translate-restore', () => { restore(); report('off'); });
+}
+
+/* ---------- autofill: your saved addresses and cards, offered under form fields ---------- */
+if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:' && /^(localhost|127\.0\.0\.1|.+\.localhost)$/.test(location.hostname)))) {
+  const AC = {
+    name: 'name', 'given-name': 'first', 'family-name': 'last', 'additional-name': 'skip', organization: 'org',
+    'street-address': 'street', 'address-line1': 'street', 'address-line2': 'skip', 'address-line3': 'skip',
+    'postal-code': 'zip', 'address-level2': 'city', 'address-level1': 'state', country: 'country', 'country-name': 'country',
+    email: 'email', tel: 'phone', 'tel-national': 'phone',
+    'cc-name': 'cc-name', 'cc-number': 'cc-number', 'cc-exp': 'cc-exp', 'cc-exp-month': 'cc-month', 'cc-exp-year': 'cc-year', 'cc-csc': 'skip',
+  };
+  const GUESS = [
+    ['skip', /cvc|cvv|csc|security.?code|pr[uü]fziffer|kartenpr[uü]f/i],
+    ['cc-number', /card.?(num|no\b)|cc.?num|cardnumber|kartennummer|num[eé]ro.?(de.?)?carte|n[uú]mero.?(de.?)?tarjeta|numero.?carta/i],
+    ['cc-name', /name.?on.?card|card.?holder|cardholder|karteninhaber|ccname|titulaire|titular/i],
+    ['cc-month', /(exp|ablauf).*(month|monat|mm\b)|cc.?month|card.?month/i],
+    ['cc-year', /(exp|ablauf).*(year|jahr|yy)|cc.?year|card.?year/i],
+    ['cc-exp', /expir|exp.?date|ablaufdatum|g[uü]ltig.?bis|valid.?thr|mm.?\/.?yy|caducidad|scadenza/i],
+    ['email', /e.?mail|courriel|correo/i],
+    ['phone', /phone|\btel\b|telephone|mobile|handy|telefon|t[eé]l[eé]fono|cellulare/i],
+    ['zip', /\bzip|postal|post.?code|\bplz\b|postleitzahl|code.?postal|c[oó]digo.?postal|\bcap\b|\bcep\b/i],
+    ['city', /\bcity\b|town|\bort\b|\bstadt\b|ciudad|ville|citt[aà]|wohnort/i],
+    ['state', /\bstate\b|province|region|bundesland|county|provincia/i],
+    ['country', /country|\bland\b|pa[ií]s|\bpays\b|paese/i],
+    ['first', /first.?name|given.?name|vorname|fname|pr[eé]nom|nombre(?!.*apellido)/i],
+    ['last', /last.?name|surname|family.?name|nachname|lname|apellido|cognome/i],
+    ['org', /company|organi[sz]ation|firma|unternehmen|empresa|soci[eé]t[eé]/i],
+    ['street', /street|address|addr|stra(ss|ß)e|anschrift|adresse|direcci[oó]n|indirizzo|line.?1/i],
+    ['name', /full.?name|your.?name|\bname\b|vollst[aä]ndiger.?name/i],
+  ];
+  const ADDRESS_KINDS = ['name', 'first', 'last', 'org', 'street', 'zip', 'city', 'state', 'country', 'email', 'phone'];
+  const labelText = (el) => {
+    let t = '';
+    if (el.id) { try { const l = document.querySelector('label[for="' + CSS.escape(el.id) + '"]'); if (l) t += ' ' + l.textContent; } catch { /* odd id */ } }
+    const wrap = el.closest('label');
+    if (wrap) t += ' ' + wrap.textContent;
+    return t.slice(0, 200);
+  };
+  const fieldKind = (el) => {
+    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'SELECT')) return null;
+    const type = (el.getAttribute('type') || 'text').toLowerCase();
+    if (el.tagName === 'INPUT' && !/^(text|email|tel|number|search|)$/.test(type)) return null;
+    if (el.disabled || el.readOnly) return null;
+    const ac = (el.getAttribute('autocomplete') || '').toLowerCase().trim().split(/\s+/).pop();
+    if (ac === 'off' || ac === 'new-password') { /* many sites switch it off for no reason: guess anyway */ } else if (AC[ac]) return AC[ac] === 'skip' ? null : AC[ac];
+    if (type === 'email') return 'email';
+    if (type === 'tel') return 'phone';
+    const hint = [el.name, el.id, el.getAttribute('placeholder'), el.getAttribute('aria-label'), labelText(el)].join(' ');
+    for (const [k, re] of GUESS) if (re.test(hint)) return k === 'skip' ? null : k;
+    return null;
+  };
+  const scopeOf = (el) => el.form || el.closest('form') || document;
+  const fieldsIn = (scope) => [...scope.querySelectorAll('input, select')].map((el) => ({ el, kind: fieldKind(el) })).filter((f) => f.kind && visible(f.el));
+  const kindFor = (el) => {
+    const k = fieldKind(el);
+    if (!k) return null;
+    if (k.startsWith('cc-')) return 'card';
+    const fields = fieldsIn(scopeOf(el)).filter((f) => ADDRESS_KINDS.includes(f.kind));
+    return fields.length >= 2 ? 'address' : null; // a lone email or name box (sign-ins, newsletters) isn't an address form
+  };
+  const setField = (el, v) => {
+    if (v === undefined || v === null || v === '') return;
+    v = String(v);
+    if (el.tagName === 'SELECT') {
+      const low = v.toLowerCase();
+      const opt = [...el.options].find((o) => o.value.toLowerCase() === low || o.textContent.trim().toLowerCase() === low)
+        || [...el.options].find((o) => low.length > 2 && (o.textContent.trim().toLowerCase().startsWith(low) || low.startsWith(o.textContent.trim().toLowerCase()) && o.textContent.trim().length > 2))
+        || (/^\d+$/.test(v) ? [...el.options].find((o) => Number(o.value) === Number(v) || Number(o.textContent) === Number(v) || o.value.slice(-2) === v.slice(-2) && /^\d{2,4}$/.test(o.value)) : null);
+      if (!opt) return;
+      el.value = opt.value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
+    if (el.value) return; // never overwrite what's already there
+    setValue(el, v);
+  };
+  const fill = (kind, rec, scope) => {
+    const parts = String(rec.name || '').trim().split(/\s+/);
+    for (const { el, kind: k } of fieldsIn(scope)) {
+      if (kind === 'card') {
+        const mm = rec.expMonth ? String(rec.expMonth).padStart(2, '0') : '', yy = rec.expYear ? String(rec.expYear) : '';
+        const max = Number(el.getAttribute('maxlength')) || 0;
+        const val = { 'cc-name': rec.name, 'cc-number': rec.number, 'cc-month': el.tagName === 'SELECT' ? String(rec.expMonth || '') : mm,
+          'cc-year': el.tagName === 'SELECT' ? yy : (max === 2 ? yy.slice(-2) : yy), 'cc-exp': mm && yy ? mm + '/' + (max && max >= 7 ? yy : yy.slice(-2)) : '' }[k];
+        setField(el, val);
+      } else {
+        const val = { name: rec.name, first: parts[0], last: parts.slice(1).join(' '), org: rec.org, street: rec.street, zip: rec.zip, city: rec.city, state: rec.state, country: rec.country, email: rec.email, phone: rec.phone }[k];
+        setField(el, val);
+      }
+    }
+  };
+
+  // the little list under the field (in a closed shadow root the page can't read or restyle)
+  let host = null, box = null, forEl = null, hideTimer = 0, labels = null;
+  const hide = () => { if (host) host.style.display = 'none'; forEl = null; };
+  const show = (el, kind, items) => {
+    if (!host) {
+      host = document.createElement('div');
+      host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;left:0;top:0;';
+      const root = host.attachShadow({ mode: 'closed' });
+      root.innerHTML = '<style>.b{min-width:240px;max-width:360px;background:#1a1822;color:#ece8f4;border:1px solid #3a3446;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.45);font:13px system-ui,"Segoe UI",sans-serif;padding:4px;overflow:hidden}'
+        + '.i{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 10px;border-radius:5px;cursor:pointer;font:inherit}.i:hover,.i:focus{background:#2c2737;outline:none}'
+        + '.s{display:block;opacity:.65;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f{border-top:1px solid #312c3c;margin-top:4px;padding-top:4px}.m{opacity:.8;font-size:12px}</style><div class="b"></div>';
+      box = root.querySelector('.b');
+      box.addEventListener('mousedown', (e) => e.preventDefault()); // keep the focus in the field
+      document.documentElement.appendChild(host);
+    }
+    if (!labels) { try { labels = ipcRenderer.sendSync('sultan:autofill-labels') || {}; } catch { labels = {}; } }
+    box.replaceChildren();
+    for (const it of items) {
+      const b = document.createElement('button');
+      b.className = 'i'; b.type = 'button';
+      b.append(document.createTextNode(it.label || ''));
+      const s = document.createElement('span'); s.className = 's'; s.textContent = it.sub || '';
+      b.append(s);
+      b.addEventListener('click', async () => {
+        const target = forEl;
+        hide();
+        let rec = null;
+        try { rec = await ipcRenderer.invoke('sultan:autofill-get', kind, it.id); } catch { rec = null; }
+        if (rec && target) fill(kind, rec, scopeOf(target));
+      });
+      box.append(b);
+    }
+    const m = document.createElement('button');
+    m.className = 'i f m'; m.type = 'button'; m.textContent = labels.manage || 'Manage addresses and cards\u2026';
+    m.addEventListener('click', () => { hide(); ipcRenderer.sendToHost('autofill-manage'); });
+    box.append(m);
+    const r = el.getBoundingClientRect();
+    host.style.display = 'block';
+    host.style.left = Math.max(4, Math.min(r.left, innerWidth - 260)) + 'px';
+    host.style.top = (r.bottom + 4 + 220 > innerHeight && r.top > 230 ? r.top - 4 - box.offsetHeight : r.bottom + 4) + 'px';
+    forEl = el;
+  };
+  document.addEventListener('focusin', async (e) => {
+    const el = e.target;
+    if (!e.isTrusted || !el || el === forEl) return;
+    const kind = kindFor(el);
+    if (!kind) { hide(); return; }
+    let items = [];
+    try { items = await ipcRenderer.invoke('sultan:autofill-list', kind); } catch { items = []; }
+    if (document.activeElement !== el || !items || !items.length) return;
+    clearTimeout(hideTimer);
+    show(el, kind, items.slice(0, 6));
+  }, true);
+  document.addEventListener('focusout', () => { clearTimeout(hideTimer); hideTimer = setTimeout(hide, 180); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && forEl) hide(); }, true);
+  document.addEventListener('input', (e) => { if (e.isTrusted && e.target === forEl && e.target.value) hide(); }, true);
+  addEventListener('scroll', () => { if (forEl) hide(); }, true);
+
+  // after you fill in a form yourself, Sultan offers to save the address or card (never the security code)
+  let lastOffer = '';
+  const captureForm = (scope) => {
+    if (!scope) return;
+    const got = {};
+    for (const { el, kind } of fieldsIn(scope)) {
+      const v = el.tagName === 'SELECT' ? (el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : '') : el.value.trim();
+      if (v && !got[kind]) got[kind] = v;
+    }
+    let offer = null;
+    const digits = (got['cc-number'] || '').replace(/[\s-]/g, '');
+    if (/^\d{12,19}$/.test(digits)) {
+      let m = got['cc-month'], y = got['cc-year'];
+      if (got['cc-exp']) { const mt = got['cc-exp'].match(/(\d{1,2})\s*[/.-]\s*(\d{2,4})/); if (mt) { m = mt[1]; y = mt[2]; } }
+      offer = { kind: 'card', rec: { name: got['cc-name'] || '', number: digits, expMonth: Number(m) || 0, expYear: Number(y) || 0 } };
+    } else if (got.street && (got.city || got.zip)) {
+      offer = { kind: 'address', rec: { name: got.name || [got.first, got.last].filter(Boolean).join(' '), org: got.org || '', street: got.street, zip: got.zip || '', city: got.city || '', state: got.state || '', country: got.country || '', email: got.email || '', phone: got.phone || '' } };
+    }
+    if (!offer) return;
+    const sig = JSON.stringify(offer);
+    if (sig === lastOffer) return;
+    lastOffer = sig;
+    ipcRenderer.sendToHost('autofill-capture', offer);
+  };
+  document.addEventListener('submit', (e) => { if (e.isTrusted) captureForm(e.target); }, true);
+  document.addEventListener('click', (e) => {
+    if (!e.isTrusted) return;
+    const b = e.target && e.target.closest && e.target.closest('button, input[type=submit], [role=button]');
+    if (b && (b.type === 'submit' || b.getAttribute('role') === 'button' || b.tagName === 'BUTTON')) captureForm(b.form || b.closest('form'));
+  }, true);
+}
