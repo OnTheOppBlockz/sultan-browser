@@ -1,0 +1,758 @@
+1|Saglabāt
+2|Ne tagad
+3|Šī lapa nereaģē.
+4|Pārlādēt lapu
+5|Gaidīt
+6|Ir gatava jauna Sultan versija.
+7|Restartēt tūlīt
+8|Vēlāk
+9|Jums vēl nav atkopšanas atslēgas. Ja aizmirsīsiet paroli, izlase un pieteikšanās dati pazudīs uz visiem laikiem.
+10|Izveidot
+11|Vairs nejautāt
+12|Atlaidiet, lai rādītu blakus
+13|Ātrā iestatīšana
+14|3. ceturkšņa budžeta pārskats
+15|Nodaļa
+16|Budžets
+17|Faktiski
+18|Novirze
+19|Piezīmes
+20|Mārketings
+21|Zem budžeta
+22|Darbība
+23|Piegādātāja cenu kāpums
+24|Inženierija
+25|Darbā pieņemšana kavējas
+26|Pārdošana
+27|Ceļa izdevumi
+28|Atbalsts
+29|Pēc plāna
+30|Kopā
+31|Kopsavilkums: kopējie izdevumi ir par 0,3% zem plāna. Darbības nodaļai pirms 4. ceturkšņa plānošanas jāsaskaņo ar iepirkumiem.
+32|Skaņa ir izslēgta.
+33|Noklikšķiniet šeit vai nospiediet Alt+M
+34|Sultan sānjosla
+35|Sultan Control: procesors, atmiņa, tīkls un cilnes
+36|Izlase (Ctrl+D pievieno lapu)
+37|Skatīties vēlāk (Alt+W saglabā lapu, vai ar labo pogu uz saites)
+38|Privātie video (šifrēti, atskaņojas tikai Sultan)
+39|Saglabātie pieteikšanās dati
+40|Lejupielādes
+41|Vēsture
+42|Sānjoslas iestatīšana: izvēlieties, kuras pogas rādīt
+43|Reklāmu un izsekotāju bloķētājs: ieslēgts
+44|Iestatījumi
+45|Bloķēt tūlīt (Ctrl+Shift+X no jebkuras vietas)
+46|Jauna cilne (Ctrl+T)
+47|Meklēt atvērtajās cilnēs (Ctrl+Atstarpe)
+48|Atpakaļ (Alt+pa kreisi)
+49|Uz priekšu (Alt+pa labi)
+50|Pārlādēt (F5)
+51|Sākumlapa
+52|Meklējiet Google vai ievadiet adresi
+53|Tulkot šo lapu
+54|Pauze
+55|Doties uz turieni
+56|Skaņa (Alt+M)
+57|Lēnāk (Alt+[)
+58|Ātrāk (Alt+])
+59|Atkārtot fragmentu: nospiediet sākumā, vēlreiz beigās un vēl reizi, lai apturētu (Alt+R)
+60|Attēls attēlā (Alt+P)
+61|Saglabāt video (Alt+D)
+62|Kinoteātra režīms (Alt+T)
+63|Kas piedalās: vārdi no pašas lapas titriem (Alt+I)
+64|Ātrā iestatīšana: dizains, fona attēls un skaņas
+65|Meklēt lapā
+66|Iepriekšējais (Shift+Enter)
+67|Nākamais (Enter)
+68|Aizvērt (Esc)
+69|Piespraust: turēt blakus lapai
+70|Atpakaļ
+71|Pārlādēt
+72|Atvērt cilnē
+73|Velciet, lai mainītu izmēru
+74|Meklēt atvērtajās cilnēs
+75|Ielādē…
+76|Atbloķēt
+77|Ieslēgts Caps Lock
+78|Aizmirsāt paroli?
+79|Atiestatīt paroli
+80|Atpakaļ uz atbloķēšanu
+81|Parole
+82|Rādīt paroli
+83|Atkārtojiet paroli
+84|Atkopšanas atslēga
+85|Jaunā parole
+86|Atkārtojiet jauno paroli
+87|Jauna cilne
+88|Viss, ko Sultan glabā, ir šifrēts ar jūsu paroli. Ctrl+Shift+X bloķē uzreiz.
+89|Meklēt Google
+90|Šo lapu nevar sasniegt
+91|Mēģināt vēlreiz
+92|Meklēt tīmeklī
+93|Guļoša cilne
+94|Šī cilne guļ
+95|Tā tika apturēta, lai taupītu atmiņu. Noklikšķiniet uz cilnes, lai to pamodinātu.
+96|Saglabāt vēsturi
+97|Skaņa izsl.
+98|Skaņa iesl.
+99|(Alt+M)
+100|Austiņas atvienotas: apturēts un izslēgta skaņa. Alt+M atkal ieslēdz skaņu.
+101|Nesen aizvērtās
+102|· atvērt atkārtoti
+103|· guļ
+104|Neviena atvērtā cilne neatbilst
+105|Lapa avarēja
+106|Atskaņo bez skaņas
+107|Atskaņo
+108|· noklikšķiniet, lai apturētu
+109|Galvenā
+110|Darbvieta
+111|(darbvieta)
+112|Līdz 8 darbvietām
+113|Sadalīts ekrāns: noklikšķiniet uz puses, ko izmantot. Lai atgrieztos, ar labo pogu noklikšķiniet uz cilnes > Iziet no sadalītā ekrāna.
+114|Velciet, lai mainītu izmēru · dubultklikšķis iziet no sadalītā ekrāna
+115|Pievienots izlasei
+116|Tālummaiņa
+117|Nav atbilstību
+118|Vispirms atveriet tīmekļa lapu
+119|Saglabāts izlasē
+120|Pārslēgties uz cilni
+121|Izlase
+122|Skatīties vēlāk
+123|Apmeklēts
+124|Video nav atrasts
+125|Ātrums
+126|Attēls attēlā izsl.
+127|Attēls attēlā iesl.
+128|Kinoteātra režīms izsl.
+129|Kinoteātra režīms iesl. (Esc vai Alt+T, lai izietu)
+130|Apturēts
+131|Atkārtošana izsl.
+132|Atkārtošanas sākums
+133|: beigās vēlreiz nospiediet Alt+R
+134|Atkārtošana atcelta: beigām jābūt pēc sākuma
+135|Atkārto
+136|(Alt+R aptur)
+137|Vispirms atveriet video lapu
+138|Kas piedalās
+139|Vārdi, ko lapa norāda savos titros. Nekas netiek nekur sūtīts, un neviens attēls netiek analizēts.
+140|Šajā lapā nav norādīti izpildītāji.
+141|Meklēt
+142|Kopēt vārdu
+143|Nokopēts
+144|Kopēšana neizdevās
+145|Atjaunināt saglabāto paroli vietnei
+146|Saglabāt pieteikšanās datus vietnei
+147|Atjaunināt
+148|Pieteikšanās dati saglabāti
+149|Karte saglabāta
+150|Adrese saglabāta
+151|Neizdevās saglabāt
+152|Pievienot vietni
+153|Nosaukums (piem., Mana vietne)
+154|Adrese (piem., example.com)
+155|Pievienot
+156|Ievadiet vietnes adresi.
+157|Tas neizskatās pēc tīmekļa adreses.
+158|“
+159|” pievienota ātrajai izsaukšanai
+160|Tā parādās jūsu sākumlapā un izlasē, šifrēta ar jūsu paroli.
+161|Nosaukums
+162|Adrese
+163|Meklēt saglabātajos pieteikšanās datos
+164|Nav atbilstību.
+165|Vēl nav saglabātu pieteikšanās datu. Piesakieties vietnē, un Sultan piedāvās tos saglabāt.
+166|Rādīt
+167|Paslēpt
+168|Dzēst
+169|Vietnes adrese (https://...)
+170|Lietotājvārds vai e-pasts
+171|Pievienot pieteikšanās datus
+172|Pievienots.
+173|Ievadiet vietni, lietotājvārdu un paroli.
+174|Importēt no CSV faila…
+175|Pārlūkā Chrome, Edge, Opera GX vai Brave: Iestatījumi > Paroles > Eksportēt paroles. Pēc tam izvēlieties šo failu šeit.
+176|Importēti:
+177|Šajā failā jūsu paroles joprojām ir vienkāršā tekstā:
+178|Dzēst failu
+179|Fails ir izdzēsts.
+180|Failu neizdevās izdzēst. Izdzēsiet to pats.
+181|Šifrēti ar jūsu Sultan paroli. Tiek aizpildīti automātiski tieši tajā vietnē, kurai tie saglabāti.
+182|Pievienot pieteikšanās datus
+183|Importēt
+184|Šī vietne izmanto straumēšanas formātu, ko Sultan vēl nevar saglabāt
+185|Meklē video straumi…
+186|Saglabā privātajos video: skatiet lejupielādes
+187|Saglabā
+188|video: skatiet lejupielādes
+189|Izvēlieties, kur saglabāt video
+190|Šo video nevar saglabāt
+191|Pievienot šo lapu
+192|Grāmatzīmes
+193|Šifrētas ar jūsu paroli. Pirmās 12 parādās arī kā ātrā izsaukšana Sultan sākumlapā.
+194|Izlases vēl nav. Nospiediet Ctrl+D jebkurā lapā, lai to pievienotu.
+195|Meklēt izlasē
+196|Noņemt
+197|Pārdēvēt
+198|Importēt grāmatzīmes:
+199|Nav nekā jauna, ko importēt
+200|No faila…
+201|Izlase
+202|Saglabāti šifrēti ar jūsu paroli Sultan mapē. Tie atskaņojas tikai šeit un tikai tad, kad Sultan ir atbloķēts. Lai pievienotu, izmantojiet video pogas opciju “Saglabāt privātajos video”.
+203|Pievienot no datora…
+204|Pievieno…
+205|Pievienoti:
+206|Privāto video vēl nav.
+207|Meklēt privātajos video
+208|Atskaņot
+209|· apturēts pie
+210|Eksportēt parastu kopiju
+211|Eksportē…
+212|Eksportēts:
+213|(šī kopija ir parasts, nešifrēts fails)
+214|Noklikšķiniet vēlreiz, lai dzēstu
+215|Noklikšķiniet vēlreiz, lai dzēstu “
+216|Privātie video
+217|dienas atpakaļ
+218|Saglabāts vēlākam
+219|Šifrēts ar jūsu paroli. Ar labo pogu noklikšķiniet uz saites un izvēlieties “Saglabāt saiti sarakstā Skatīties vēlāk”.
+220|Vēl nekas nav saglabāts. Nospiediet Alt+W uz video vai ar labo pogu noklikšķiniet uz saites.
+221|Meklēt sarakstā Skatīties vēlāk
+222|Noņemt (noskatīts)
+223|Notīrīt visu
+224|Noklikšķiniet vēlreiz, lai notīrītu
+225|Vispirms atveriet lapu
+226|Meklēt vēsturē
+227|Pagaidām nekā. Apmeklētās lapas parādās šeit, līdz jūs bloķējat Sultan.
+228|Pagaidām nekā. Apmeklētās lapas parādās šeit, šifrētas ar jūsu paroli.
+229|Notīrīt
+230|Glabājas tikai atmiņā un tiek dzēsts, kad bloķējat vai aizverat Sultan.
+231|Šifrēts ar jūsu paroli. Iestatījumi > Saglabāt vēsturi to izslēdz.
+232|GB
+233|KB
+234|MB
+235|Kešatmiņa (vietņu saglabātie attēli un faili)
+236|Sīkfaili un pieteikšanās (izraksta jūs)
+237|Vietņu krātuve (vietņu pašu dati)
+238|Nesen aizvērtās cilnes
+239|Tīrīt
+240|Izvēlieties, ko tīrīt.
+241|Notīrīts. Jūsu izlase, saglabātie pieteikšanās dati un privātie video ir neskarti.
+242|Pašlaik nevar notīrīt.
+243|Tīrītājs
+244|Atmiņa
+245|Sultan pašreizējais lietojums šajā datorā. Iestatiet ierobežojumus un iemidziniet cilnes, ko neizmantojat.
+246|Smagās cilnes
+247|RAM ierobežotājs
+248|Kad Sultan izmanto vairāk, ilgāk neizmantotās cilnes aizmieg (nekad tā, ko skatāties, nekad tā, kas atskaņo skaņu).
+249|Izslēgts
+250|Procesora ierobežotājs
+251|Kad Sultan pastāvīgi izmanto vairāk procesora, visnoslogotākā fona cilne aizmieg (nekad tā, ko skatāties, nekad tā, kas atskaņo skaņu).
+252|Tīkla ierobežotājs
+253|Ierobežo katras cilnes lejupielādes un augšupielādes ātrumu.
+254|Cilņu miegs
+255|Cilnes, kuras tik ilgi neesat skatījis, tiek izlādētas, lai taupītu atmiņu.
+256|Nekad
+257|5 minūtes
+258|10 minūtes
+259|30 minūtes
+260|Guļ
+261|Iemidzināt
+262|Aizvērt
+263|% CPU ·
+264|Sultan Control
+265|RAM ierobežotājs iemidzināja “
+266|cilni
+267|”
+268|Procesora ierobežotājs iemidzināja “
+269|Šīs sesijas lejupielādes. Saraksts tiek aizmirsts bloķējot; faili paliek tur, kur tos saglabājāt (privātie video paliek privātajos video).
+270|Lejupielāžu vēl nav. Lapā ar video izmantojiet video saglabāšanas pogu (Alt+D).
+271|Notīrīt pabeigtās
+272|Apturēts ·
+273|Gatavs ·
+274|Atcelts
+275|Neizdevās
+276|Atsākt
+277|Atcelt
+278|Atvērt
+279|Rādīt mapē
+280|Noņemt no saraksta
+281|Bloķēšana un dzēšana
+282|Dzēst visu pēc 5 nepareizām parolēm
+283|Nepareizas atkopšanas atslēgas arī tiek skaitītas. Bloķēšanas ekrāns brīdina no trešā nepareizā mēģinājuma. Jūsu māņu parole nekad netiek skaitīta kā nepareiza.
+284|Bloķēt, kad dators aizmieg vai Windows tiek bloķēts
+285|Aizvērts vāks, miega režīms vai Win+L uzreiz bloķē Sultan.
+286|Bloķēt minimizējot
+287|Loga minimizēšana bloķē Sultan.
+288|Notīrīt starpliktuvi bloķējot
+289|Noņem nokopētu saiti vai tekstu, lai to vēlāk nevarētu ielīmēt citur.
+290|Slēpšana
+291|Izpludināt un izslēgt skaņu, kad Sultan zaudē fokusu
+292|Paslēpj lapu aiz izpludināta plīvura, tiklīdz pārslēdzaties citur.
+293|Bloķēt ekrānuzņēmumus un ekrāna kopīgošanu
+294|Sultan ekrānuzņēmumos un ierakstos ir melns.
+295|Rādīt uzdevumjoslā kā “Dokumenti”
+296|Maina loga nosaukumu un ikonu.
+297|Bloķēšana
+298|Bloķēt reklāmas un izsekotājus
+299|Izmanto sarakstus EasyList, EasyPrivacy un uBlock, kas tiek atjaunināti katru nedēļu.
+300|Atmaskot maskētus izsekotājus
+301|Dažas vietnes slēpj izsekotāju aiz savas adreses. Sultan pārbauda, kurp tā patiesībā ved (caur šifrētu DNS), un to bloķē, kā Brave.
+302|Netflix, Disney+ un cita aizsargāta straumēšana
+303|Izmanto Google Widevine moduli, ko Sultan lejupielādē vienreiz un uztur atjauninātu. Stājas spēkā pēc restartēšanas.
+304|Apturēt novirzīšanu uz citām vietnēm
+305|Lapas var jūs nosūtīt uz citu vietni tikai tad, ja tur noklikšķinājāt uz saites. Neļauj reklāmām pārņemt cilni. Alt+O atver apturētu adresi.
+306|Bloķēt riskantas lejupielādes
+307|Aptur .exe, .msi, .bat, .scr un citus programmu failus.
+308|Bloķēt trešo pušu sīkfailus
+309|Dažiem atskaņotājiem tie ir vajadzīgi; izslēdziet, ja video neielādējas.
+310|Valoda un rakstīšana
+311|Pārbaudīt pareizrakstību rakstot
+312|Sarkanas pasvītras un ieteikumi (labā poga uz vārda) jūsu valodā un angļu valodā. Vārdnīcas tiek lejupielādētas no Google vienreiz; tas, ko rakstāt, nekad nepamet jūsu datoru.
+313|Piedāvāt lapu tulkošanu
+314|Lapās citā valodā adreses joslā parādās tulkošanas poga. Tikai tad, kad uz tās noklikšķināt, lapas teksts tiek nosūtīts uz Google tulkotāju.
+315|Aizpildīt adreses un kartes
+316|Piedāvā jūsu saglabātās adreses un kartes pasūtījumu veidlapās. Tās ir šifrētas ar jūsu paroli; karšu drošības kodi nekad netiek saglabāti.
+317|Cilnes, pieteikšanās dati un saskarne
+318|Pēc atbloķēšanas atkal atvērt manas cilnes
+319|Atceras jūsu atvērtās cilnes, šifrētas ar jūsu paroli, un nākamreiz tās atver atkal. Panikas taustiņš tās nekad nesaglabā.
+320|Palikt pieteiktam vietnēs
+321|Jūsu vietņu pieteikšanās tiek glabāta šifrēta ar jūsu paroli, tāpēc pēc bloķēšanas nav jāpiesakās atkārtoti. Izslēgts: katra bloķēšana jūs izraksta visur.
+322|Vēsture tiek glabāta šifrēta ar jūsu paroli. Izslēgts: tā tiek aizmirsta katrā bloķēšanā.
+323|Piedāvāt saglabāt un aizpildīt pieteikšanās datus
+324|Saglabātie pieteikšanās dati ir šifrēti ar jūsu paroli un tiek dzēsti no atmiņas bloķējot.
+325|Saskarnes skaņas
+326|Klusi klikšķi un signāli, lietojot Sultan pogas, paneļus un cilnes.
+327|Atjaunināt Sultan automātiski
+328|Instalētais Sultan ik pēc dažām stundām pārbauda GitHub jaunas versijas, klusi tās lejupielādē un instalē restartējot. Jūsu parole, izlase un pieteikšanās dati tiek saglabāti.
+329|Video un skaņa
+330|Sākt katru sesiju bez skaņas
+331|Skaņa ir izslēgta, līdz jūs to ieslēdzat.
+332|Apturēt, kad austiņas tiek atvienotas
+333|Aptur un izslēdz video skaņu, kad austiņas tiek atvienotas vai Bluetooth austiņas atslēdzas, lai nekas neskanētu caur skaļruņiem. Darbojas, ja Windows rāda austiņas kā atsevišķu ierīci.
+334|Atcerēties ātrumu, skaļumu un tālummaiņu katrai vietnei
+335|Katra vietne atveras ar tālummaiņu, un tās video ar ātrumu un skaļumu, ko tur izmantojāt pēdējo reizi. Glabājas šifrēti.
+336|Meklēt iestatījumos
+337|Skaļuma ierobežojums
+338|Video nekad neskanēs skaļāk par šo.
+339|Aizmirst
+340|Aizmirsts
+341|Atcerētie vietņu iestatījumi
+342|Notīra video ātrumu, skaļumu un tālummaiņu, ko Sultan atcerējās katrai vietnei.
+343|20 minūtes
+344|1 stunda
+345|Automātiski bloķēt pēc
+346|Skaita laiku bez peles vai tastatūras lietošanas šajā datorā. Nekad nebloķē pilnekrāna režīmā vai kamēr skan skaņa.
+347|Sultan lapa
+348|Ko atver jaunas cilnes un poga Sākums: jūsu meklētājprogrammas sākumlapu vai Sultan lapu.
+349|Jautāt katru reizi
+350|Parasts fails
+351|Video poga saglabā
+352|Privātie video ir šifrēti un atskaņojas tikai Sultan. Parasts fails nonāk jūsu izvēlētā mapē.
+353|Meklētājprogramma
+354|Izmanto adreses josla, Sultan lapa un meklēšana ar labo pogu. DuckDuckGo, Brave Search un Startpage neizseko jūsu meklējumiem.
+355|Google Chrome (noklusējums)
+356|Google pieteikšanās redz Sultan kā
+357|Ja Google saka “Šī pārlūkprogramma vai lietotne var nebūt droša”, pārslēdziet šo, aizveriet pieteikšanās logu un mēģiniet vēlreiz.
+358|Māņu parole
+359|Mainīt māņu paroli
+360|Iestatīt māņu paroli
+361|Māņu parole ir iestatīta.
+362|Ja to ievadāt bloķēšanas ekrānā, atveras vienkārša pārlūkprogramma bez jūsu izlases un iestatījumiem.
+363|Māņu parole saglabāta.
+364|Māņu parole noņemta.
+365|Mainīt paroli
+366|Pašreizējā parole
+367|Jaunā parole (vismaz 6 rakstzīmes)
+368|Jūsu atkopšanas atslēga darbojas arī pēc maiņas.
+369|Jaunās paroles nesakrīt.
+370|Parole nomainīta. Nākamajā atbloķēšanā izmantojiet jauno.
+371|Kopēt
+372|Atkopšanas atslēga nokopēta. Ielīmējiet to drošā vietā, pēc tam notīriet starpliktuvi.
+373|Kopēšana neizdevās. Pierakstiet atslēgu ar roku.
+374|Esmu to saglabājis
+375|Pierakstiet to vai glabājiet drošā vietā ārpus šī datora. Tā tiek parādīta tikai vienreiz, un ikviens, kam tā ir, var atiestatīt jūsu paroli.
+376|Atkopšanas atslēga izveidota
+377|Atkopšanas atslēgas vēl nav
+378|Ja aizmirstat paroli, izmantojiet bloķēšanas ekrānā “Aizmirsāt paroli?”. Jauna atslēga padara veco nederīgu.
+379|Bez tās aizmirsta parole nozīmē, ka izlase un pieteikšanās dati ir zuduši uz visiem laikiem.
+380|Izveidot jaunu atslēgu
+381|Izveidot atkopšanas atslēgu
+382|Neizdevās izveidot atkopšanas atslēgu
+383|Dublējums
+384|Jūsu Sultan parole
+385|Eksportēt dublējumu…
+386|Atjaunot no dublējuma…
+387|Saglabā izlasi, pieteikšanās datus, sarakstu Skatīties vēlāk un video iestatījumus vienā failā, šifrētā ar jūsu Sultan paroli. Lai atjaunotu, ievadiet paroli, ar kuru dublējums tika izveidots. Atjaunošana pievieno esošajam un nekad neko nepārraksta.
+388|Vispirms ievadiet paroli.
+389|Atjaunoti:
+390|Skatīties vēlāk vienums
+391|Nav nekā jauna, ko atjaunot: jums jau ir viss no šī dublējuma.
+392|Dublējums saglabāts:
+393|Palīdzība
+394|Rādīt sagaidīšanas ceļvedi
+395|Sagaidīšanas ceļvedis
+396|Panikas un priekšnieka taustiņi, skaņa, atkopšanas atslēga un atjauninājumi vienā lapā.
+397|Īsinājumtaustiņi
+398|Panikas taustiņš
+399|Bloķē un dzēš no jebkuras lietotnes.
+400|Priekšnieka taustiņš
+401|Noklikšķiniet un pēc tam nospiediet jauno taustiņu kombināciju
+402|Noklusējums
+403|Nospiediet taustiņus…
+404|Turiet Ctrl vai Alt un nospiediet taustiņu. Esc atceļ.
+405|Jauna cilne / aizvērt cilni
+406|Atkal atvērt pēdējo aizvērto cilni
+407|Nākamā cilne, pāriet uz cilni
+408|Adreses josla
+409|Pievienot lapu izlasei
+410|Meklēt atvērtajās cilnēs
+411|Tuvināt / tālināt / atiestatīt
+412|Pārlādēt, atpakaļ / uz priekšu
+413|Pilnekrāns
+414|Attēls attēlā / kinoteātra režīms
+415|Video lēnāk / ātrāk
+416|Skaņa iesl. / izsl.
+417|Saglabāt lapas video
+418|Atvērt pēdējo bloķēto uznirstošo logu vai novirzīšanu
+419|Saglabāt lapu sarakstā Skatīties vēlāk
+420|Video: 10 sekundes atpakaļ / uz priekšu
+421|Video: atskaņot / pauze
+422|Video: atkārtot fragmentu (sākums, beigas, stop)
+423|Kas piedalās (vārdi no lapas titriem)
+424|Jauns sākums: aizvērt visas cilnes, notīrīt sīkfailus un vēsturi (paliek atbloķēts)
+425|Dzēst Sultan
+426|Dzēst visu
+427|No šī datora dzēš jūsu paroli, izlasi, pieteikšanās datus, sarakstu Skatīties vēlāk, privātos video, saglabātās cilnes, iestatījumus un atkopšanas atslēgu, pēc tam sāk no jauna. Ja vēlaties kaut ko paturēt, vispirms izveidojiet dublējumu. To nevar atsaukt.
+428|Noklikšķiniet vēlreiz, lai dzēstu
+429|Par
+430|atjaunināts
+431|mēnešus vecs
+432|· Chromium
+433|· Electron
+434|Šis dzinējs vairs nesaņem drošības labojumus. Sultan atjauninājums ar jaunāku dzinēju to novērš un instalējas pats, tiklīdz tiek publicēts.
+435|Drošības labojumi pienāk ar Sultan atjauninājumiem, kas instalējas paši.
+436|Aizsargāta straumēšana (Widevine):
+437|, versija
+438|tiek iestatīta…
+439|neizdevās iestatīt (pārbaudiet interneta savienojumu, pēc tam restartējiet Sultan)
+440|izslēgta
+441|nav pieejama šajā versijā
+442|Darbvietas
+443|Atsevišķas cilņu kopas, ko pārslēdz sānjoslas augšdaļā. Pievienojiet jaunu sānjoslas … izvēlnē.
+444|Sultan izvēlne
+445|Noklikšķiniet uz logotipa augšā pa kreisi, lai viss būtu vienuviet.
+446|GX Control
+447|Tiešraides grafiki un slēdzis katram ierobežotājam.
+448|Mini atskaņotājs
+449|Mūzika no sānjoslas vietnes rīkjoslā iegūst atskaņot/pauze.
+450|Savs fona attēls
+451|Ātrā iestatīšana > Jūsu attēls… (glabājas šifrēts).
+452|Lapu ēnotāji
+453|Ātrā iestatīšana > Lapas ēnotājs: Nakts, Mono, Spilgts vai Retro pār tīmekļa lapām.
+454|Jauns izskats
+455|Asāki paneļi, izvēlnes un kartītes, tuvāk Opera GX.
+456|Jaunumi šajā atjauninājumā. Viss, kas jums bija, joprojām ir šeit.
+457|Sākam
+458|Laipni lūdzam Sultan
+459|Piecas lietas, ko vērts zināt. To var atkal atvērt jebkurā laikā sadaļā Iestatījumi > Palīdzība.
+460|Panikas taustiņš:
+461|Uzreiz bloķē Sultan un dzēš sesiju no jebkuras lietotnes, pat kad Sultan ir fonā.
+462|Priekšnieka taustiņš:
+463|Pārslēdzas uz nekaitīga izskata dokumentu un izslēdz skaņu. Nospiediet vēlreiz, lai atgrieztos.
+464|Skaņa sākas izslēgta:
+465|Sultan ir kluss, līdz ieslēdzat skaņu, tāpēc tas jūs nekad nepārsteigs. Skaļruņa poga augšā iedegas, kad video atskaņojas bez skaņas.
+466|Atkopšanas atslēga: gatava
+467|Izveidojiet atkopšanas atslēgu
+468|Tas ir vienīgais ceļš atpakaļ, ja aizmirstat paroli. Uzrakstiet to uz papīra un glabājiet tālu no šī datora.
+469|Atjauninājumi instalējas paši
+470|Kad jauna versija būs gatava, redzēsiet “Sultan x.y.z ir gatavs”. Noklikšķiniet uz Restartēt tūlīt, vai tā instalēsies nākamreiz, kad aizvērsiet Sultan.
+471|Sapratu
+472|Bloķēt tūlīt (
+473|no jebkuras vietas)
+474|vai ievadiet adresi
+475|Sānjosla
+476|Noņemt šo darbvietu (tās cilnes pāriet uz Galveno)
+477|Vēl viena darbvieta
+478|piem., Privāti, Darbs, Atpūta
+479|Pārslēdziet sānjoslas augšdaļā. Katrai darbvietai ir savas cilnes.
+480|Pievienojiet vienu, un sānjoslas augšdaļā parādīsies darbvietu pogas: katrai savas cilnes (Galvenā ir tā, kas jums ir tagad).
+481|Vietnes sānjoslā
+482|Noņemt no sānjoslas
+483|piem., discord.com/app
+484|Vispirms atveriet vietni
+485|Vietne atveras panelī blakus lapai un turpina darboties, kamēr pārlūkojat. Ar labo pogu noklikšķiniet uz ikonas, lai to noņemtu.
+486|(sānjoslas vietne)
+487|Tā nav tīmekļa adrese
+488|Sānjoslā ietilpst līdz 8 vietnēm
+489|Atspraust: rādīt virs lapas
+490|Reklāmu un izsekotāju bloķētājs: izslēgts
+491|Reklāmu un izsekotāju bloķētājs: apturēts vietnē
+492|Bloķēšana apturēta vietnē
+493|Bloķēšana atkal ieslēgta vietnei
+494|Sultan aizmirst
+495|katrā bloķēšanā: pieteikšanās un vēsture netiek saglabāta
+496|atkal tiek saglabāta kā citas vietnes
+497|Elementi, ko paslēpāt vietnē
+498|atkal tiek rādīti
+499|Neona režģis
+500|Daļiņas
+501|Datu lietus
+502|Vienkāršs
+503|Dizaina krāsa
+504|Izvēlēties jebkuru krāsu
+505|Izvēlēties jebkuru akcenta krāsu
+506|Sākumlapas fona attēls
+507|Jūsu attēls…
+508|Izmantot attēlu no šī datora
+509|Jūsu attēls tagad ir sākumlapas fons
+510|Šo attēlu neizdevās izmantot
+511|Jaunas cilnes atver
+512|Fona attēls tiek rādīts Sultan lapā.
+513|Lapas ēnotājs
+514|Nakts
+515|Spilgts
+516|Ātrie slēdži
+517|Video izcelšanas poga
+518|Cilņu priekšskatījums, novietojot kursoru
+519|Vietņu attēli ātrajā izsaukšanā
+520|Tumšas lapas (vietnes ar tumšu dizainu)
+521|Pulkstenis Sultan lapā
+522|Izpludināt, kad Sultan zaudē fokusu
+523|Sākt bez skaņas
+524|Visi iestatījumi
+525|Jauns sākums: cilnes aizvērtas, sīkfaili un vēsture notīrīti
+526|Nav aizvērtas cilnes, ko atvērt
+527|Cilne
+528|Pārlūkprogramma
+529|Atkal atvērt aizvērto cilni
+530|Meklēt cilnēs
+531|Tulkot lapu
+532|Lasīšanas režīms
+533|Drukāt…
+534|Video šajā lapā
+535|Kinoteātris
+536|Izcelt
+537|Atkārtot
+538|− Ātrums
+539|Ātrums +
+540|Ātrā iestatīšana (izskats un krāsa)
+541|Bloķēt Sultan
+542|Aizvērt Sultan
+543|Bloķēts uznirstošais logs uz
+544|(Alt+O to atver)
+545|Šī lapa gribēja jūs nosūtīt uz
+546|nepareiza parole tika ievadīta
+547|nepareizas paroles tika ievadītas
+548|bloķēšanas ekrānā, kamēr jūs nebijāt (pēdējā
+549|Labi
+550|Saglabāto izlasi un pieteikšanās datus neizdevās atvērt (fails ir bojāts). Sultan to neaiztika un nepārrakstīs. Bloķējiet un atbloķējiet vēlreiz; ja tā paliek, nekas jauns netiks saglabāts, līdz tas būs atrisināts.
+551|ir gatavs. Restartējiet, lai to izmantotu (vai tas instalēsies nākamreiz, kad aizvērsiet Sultan). Atbloķēsiet ar ierasto paroli.
+552|Lasīšanas režīms darbojas ar rakstiem vietnēs
+553|Šajā lapā netika atrasts raksts lasīšanas režīmam
+554|Rādīt oriģinālu
+555|Tulkot šo lapu valodā
+556|Tulkot var tikai tīmekļa lapas
+557|Tulkošana neizdevās. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.
+558|Valoda
+559|Izvēlnes, iestatījumi un Sultan lapas. Chrome pašu daļas (PDF skatītājs, drukāšana, pareizrakstība) mainās pēc restartēšanas.
+560|Windows valoda (
+561|Tāda pati kā Sultan
+562|Windows valoda
+563|Restartējiet Sultan, lai visu redzētu jaunajā valodā.
+564|Sultan valoda
+565|Tulkot lapas valodā
+566|Valoda, kurā tulkošanas poga tulko lapas.
+567|Adreses un kartes
+568|Rediģēt
+569|Vēl nekas nav saglabāts. Pievienojiet šeit adresi vai karti, vai Sultan piedāvās to saglabāt pēc veidlapas aizpildīšanas.
+570|Pievienot adresi
+571|Pievienot karti
+572|Vārds uz kartes
+573|Kartes numurs (atstājiet tukšu, lai paturētu ••••
+574|Kartes numurs
+575|Mēnesis (MM)
+576|Gads (GGGG)
+577|Pilns vārds
+578|Uzņēmums (neobligāti)
+579|Iela un numurs
+580|Pasta indekss
+581|Pilsēta
+582|Novads vai reģions (neobligāti)
+583|Valsts
+584|E-pasts
+585|Tālrunis
+586|Drošības kods (CVC) nekad netiek saglabāts: jūs to ievadāt katru reizi.
+587|Vai saglabāt šo karti Sultan?
+588|Vai saglabāt šo adresi Sultan?
+589|Pēdējais mēģinājums. Vēl viena nepareiza parole vai atkopšanas atslēga izdzēš visu Sultan.
+590|mēģinājumi atlikuši, pirms Sultan izdzēsīs visu.
+591|Izveidojiet paroli Sultan aizsardzībai.
+592|Izveidot paroli
+593|Lai turpinātu, ievadiet paroli.
+594|Ievadiet atkopšanas atslēgu un izvēlieties jaunu paroli.
+595|Paroles nesakrīt.
+596|Atver…
+597|Parole nomainīta. Atver…
+598|atkārtojiet paroli
+599|Paslēpt paroli
+600|pārāk īsa
+601|Paroles stiprums:
+602|bloķē Sultan no jebkuras lietotnes
+603|Jūsu izlase parādās šeit. Nospiediet
+604|jebkurā lapā, lai pievienotu.
+605|Šo vietni nevar atrast
+606|Adrese netika atrasta. Pārbaudiet pareizrakstību vai interneta savienojumu.
+607|Jūs esat bezsaistē
+608|Jūsu ierīce nav savienota ar internetu.
+609|Savienojums noraidīts
+610|Vietne nepieņēma savienojumu.
+611|Adrese nav sasniedzama
+612|Vietne nav sasniedzama no jūsu tīkla.
+613|Savienojuma noildze
+614|Vietne pārāk ilgi neatbildēja.
+615|Savienojums aizvērts
+616|Savienojums negaidīti aizvērās.
+617|Savienojums atiestatīts
+618|Savienojums tika atiestatīts ielādes laikā.
+619|Bloķēts
+620|To bloķēja satura bloķētājs. To var izslēgt ar vairoga pogu.
+621|Savienojums nav privāts
+622|Vietnes drošības sertifikātam nevar uzticēties, tāpēc Sultan to neielādēs.
+623|Vietnes drošības sertifikāts neatbilst tās adresei, tāpēc tā netiks ielādēta.
+624|Jūsu ierīces pulkstenis var būt nepareizs, vai vietnes sertifikātam ir problēma.
+625|Sultan apturēja reklāmas lapu
+626|Kaut kas mēģināja nosūtīt šo cilni uz adresi no reklāmu un ļaunprogrammatūras sarakstiem (tie paši saraksti, ko izmanto Brave un uBlock Origin), tāpēc tas tika apturēts, pirms varēja pārņemt cilni.
+627|Šī lapa avarēja
+628|Lapa pārstāja darboties, parasti atmiņas trūkuma dēļ. Mēģiniet vēlreiz vai vispirms aizveriet dažas cilnes.
+629|Vietnes drošības sertifikāts nav derīgs, tāpēc tā netiks ielādēta.
+630|Ielādējot lapu, kaut kas nogāja greizi.
+631|Tomēr atvērt
+632|Atpakaļ
+633|Laikapstākļi
+634|Pārāk daudz nepareizu mēģinājumu. Sultan izdzēsa visu un tika atiestatīts.
+635|Bloķēta riskanta lejupielāde:
+636|Saglabāts:
+637|Lejupielāde neizdevās:
+638|Straumēts video nav atrasts. Sāciet atskaņot video un mēģiniet vēlreiz.
+639|Šis video ir šifrēts, tāpēc to nevar saglabāt.
+640|Šī vietne sūta skaņu atsevišķi no attēla. Saglabājiet to privātajos video: tur Sultan atskaņo abus kopā.
+641|Video neizdevās nolasīt. Mēģiniet vēlreiz atskaņošanas laikā.
+642|Šis video ir saglabāts veidā, ko Sultan vēl nevar saglabāt.
+643|Šī ir tiešraide, tāpēc to nevar saglabāt.
+644|Šī video skaņu nevar saglabāt.
+645|Nav pieejams.
+646|Video nav atrasts.
+647|Saglabāt video
+648|MP4 video
+649|MPEG-TS video (atskaņojas VLC un vairumā atskaņotāju)
+650|Saglabāts privātajos video:
+651|Video saglabāšana neizdevās:
+652|Šo video nevar saglabāt.
+653|Sultan tika bloķēts.
+654|Pievienot video privātajiem video
+655|Video, kas atskaņojas Sultan
+656|Var pievienot tikai MP4, M4V, WebM un MOV video (tos Sultan var atskaņot).
+657|Šī video vairs nav.
+658|Eksportēt video
+659|Video neizdevās eksportēt.
+660|Saglabāt privātajos video (šifrēts, atskaņojas tikai Sultan)
+661|Saglabāt kā parastu failu…
+662|Tā ir gandrīz visa lapa, tāpēc Sultan to atstāja
+663|Tur nav nekā, ko paslēpt
+664|Paslēpts vietnē
+665|Nav pareizrakstības ieteikumu
+666|Pievienot vārdnīcai
+667|Atvērt saiti jaunā cilnē
+668|Saglabāt saiti sarakstā Skatīties vēlāk
+669|Kopēt saites adresi
+670|Kopēt attēlu
+671|Kopēt attēla adresi
+672|Meklēt attēlu ar Google Lens
+673|Saglabāt video…
+674|Kopēt video adresi
+675|: “
+676|Saglabāt lapu sarakstā Skatīties vēlāk
+677|Uz priekšu
+678|Tulkot valodā
+679|Paslēpt šo elementu (reklāma, kas izsprukusi)
+680|Pierakstīties
+681|Parole jau ir iestatīta.
+682|Izmantojiet vismaz 6 rakstzīmes.
+683|Parole nav iestatīta.
+684|Sultan atslēgu fails ir bojāts, tāpēc izlasi un pieteikšanās datus nevar atvērt.
+685|Nepareiza parole.
+686|Atkopšanas atslēga nav izveidota.
+687|Jaunajai parolei izmantojiet vismaz 6 rakstzīmes.
+688|Atkopšanas atslēgā ir 32 burti un cipari. Pārbaudiet, vai ievadījāt to visu.
+689|Šī atkopšanas atslēga ir nepareiza.
+690|Tā ir jūsu māņu parole. Izvēlieties citu.
+691|Jābūt atšķirīgai no galvenās paroles.
+692|Importēt grāmatzīmes
+693|Netika atrastas grāmatzīmes:
+694|Šo failu neizdevās nolasīt.
+695|Dublēt cilni
+696|Atspraust cilni
+697|Piespraust cilni
+698|Iziet no sadalītā ekrāna
+699|Sadalīt ekrānu ar šo cilni
+700|Izvērst cilņu salu
+701|Sakļaut salu vienā cilnē
+702|Iemidzināt cilni
+703|Saglabāt sarakstā Skatīties vēlāk
+704|Pievienot izlasei
+705|Aizvērt cilni
+706|Aizvērt citas cilnes
+707|Aizvērt cilnes pa labi
+708|Importēt pieteikšanās datus (CSV)
+709|Eksportētās paroles
+710|Tas neizskatās pēc paroļu faila (vajadzīgas kolonnas url, username un password).
+711|Jūsu pašreizējā parole ir nepareiza.
+712|Paroli neizdevās nomainīt. Vecā parole joprojām darbojas.
+713|Izmantojiet Ctrl vai Alt kopā ar vienu citu taustiņu.
+714|Tas jau ir jūsu
+715|priekšnieka taustiņš
+716|panikas taustiņš
+717|Šo taustiņu jau izmanto cita lietotne. Izvēlieties citu.
+718|Sultan dzinējs ir aptuveni
+719|mēnešus vecs. Jaunākajiem drošības labojumiem vajadzīgs Sultan atjauninājums ar jaunāku dzinēju: skatiet Iestatījumi > Par.
+720|Tā nav jūsu Sultan parole.
+721|Sultan dublējums
+722|Saglabāt Sultan dublējumu
+723|Atjaunot Sultan dublējumu
+724|Dublējumu neizdevās tur saglabāt. Mēģiniet citu mapi.
+725|Šo failu neizdevās atvērt.
+726|Tas nav Sultan dublējums.
+727|Nepareiza parole šim dublējumam.
+728|Apturēt bloķēšanu vietnē
+729|Apturēt bloķēšanu šajā vietnē
+730|Aizmirst mani vietnē
+731|(pieteikšanās un vēsture netiek saglabāta)
+732|Aizmirst mani šajā vietnē
+733|Rādīt
+734|paslēptos elementus vietnē
+735|Bloķēšana pēc
+736|sekundēm. Pakustiniet peli, lai paliktu atbloķēts.
+737|Drukāšana neizdevās:
+738|Mazāks teksts
+739|Lielāks teksts
+740|Krāsas
+741|Aizvērt lasīšanas režīmu
+742|min lasīšana
+743|Šis kartes numurs neizskatās pareizs.
+744|Aizpildiet vismaz vārdu, ielu, e-pastu vai tālruni.
+745|Pārvaldīt adreses un kartes…
+746|Saglabāts Sultan
+747|Atsaukt
+748|Atcelt atsaukšanu
+749|Izgriezt
+750|Ielīmēt
+751|Atlasīt visu
+752|vāja
+753|pieņemama
+754|spēcīga
+755|. Oriģinālie faili joprojām ir savā vietā: izdzēsiet tos, ja vēlaties tikai privāto kopiju.
+756|. Glabājiet failu drošā vietā, piemēram, USB zibatmiņā.
+757|. Vairoga izvēlne var to atkal parādīt.
+758|Atkal rādīt paslēptos elementus vietnē

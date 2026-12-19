@@ -1,0 +1,758 @@
+1|Išsaugoti
+2|Ne dabar
+3|Šis puslapis nereaguoja.
+4|Iš naujo įkelti puslapį
+5|Palaukti
+6|Paruošta nauja Sultan versija.
+7|Paleisti iš naujo dabar
+8|Vėliau
+9|Dar neturite atkūrimo rakto. Jei pamiršite slaptažodį, adresyną ir prisijungimo duomenis prarasite visam laikui.
+10|Sukurti
+11|Daugiau neklausti
+12|Atleiskite, kad būtų rodoma greta
+13|Greita sąranka
+14|III ketvirčio biudžeto apžvalga
+15|Skyrius
+16|Biudžetas
+17|Faktinis
+18|Nuokrypis
+19|Pastabos
+20|Rinkodara
+21|Mažiau nei biudžetas
+22|Veikla
+23|Tiekėjo kainų kilimas
+24|Inžinerija
+25|Įdarbinimas vėluoja
+26|Pardavimai
+27|Kelionių išlaidos
+28|Palaikymas
+29|Pagal planą
+30|Iš viso
+31|Santrauka: bendros išlaidos yra 0,3 % mažesnės nei planuota. Veiklos skyrius turi suderinti su pirkimais prieš IV ketvirčio planavimą.
+32|Garsas išjungtas.
+33|Spustelėkite čia arba paspauskite Alt+M
+34|Sultan šoninė juosta
+35|Sultan Control: procesorius, atmintis, tinklas ir skirtukai
+36|Adresynas (Ctrl+D prideda puslapį)
+37|Žiūrėti vėliau (Alt+W išsaugo puslapį, arba dešiniuoju pelės mygtuku spustelėkite nuorodą)
+38|Privatūs vaizdo įrašai (užšifruoti, leidžiami tik Sultan)
+39|Išsaugoti prisijungimai
+40|Atsisiuntimai
+41|Istorija
+42|Šoninės juostos sąranka: pasirinkite, kurie mygtukai rodomi
+43|Reklamų ir sekiklių blokavimas: įjungtas
+44|Nustatymai
+45|Užrakinti dabar (Ctrl+Shift+X iš bet kur)
+46|Naujas skirtukas (Ctrl+T)
+47|Ieškoti atidarytuose skirtukuose (Ctrl+Tarpas)
+48|Atgal (Alt+Kairėn)
+49|Pirmyn (Alt+Dešinėn)
+50|Įkelti iš naujo (F5)
+51|Pradžios puslapis
+52|Ieškokite „Google“ arba įveskite adresą
+53|Versti šį puslapį
+54|Pristabdyti
+55|Eiti ten
+56|Garsas (Alt+M)
+57|Lėčiau (Alt+[)
+58|Greičiau (Alt+])
+59|Kartoti atkarpą: paspauskite pradžioje, dar kartą pabaigoje ir dar kartą, kad sustabdytumėte (Alt+R)
+60|Vaizdas vaizde (Alt+P)
+61|Išsaugoti vaizdo įrašą (Alt+D)
+62|Kino režimas (Alt+T)
+63|Kas vaidina: vardai iš paties puslapio titrų (Alt+I)
+64|Greita sąranka: tema, ekrano fonas ir garsai
+65|Rasti puslapyje
+66|Ankstesnis (Shift+Enter)
+67|Kitas (Enter)
+68|Uždaryti (Esc)
+69|Prisegti: laikyti šalia puslapio
+70|Atgal
+71|Įkelti iš naujo
+72|Atidaryti skirtuke
+73|Vilkite, kad pakeistumėte dydį
+74|Ieškoti atidarytuose skirtukuose
+75|Įkeliama…
+76|Atrakinti
+77|Įjungtas Caps Lock
+78|Pamiršote slaptažodį?
+79|Nustatyti slaptažodį iš naujo
+80|Grįžti į atrakinimą
+81|Slaptažodis
+82|Rodyti slaptažodį
+83|Pakartokite slaptažodį
+84|Atkūrimo raktas
+85|Naujas slaptažodis
+86|Pakartokite naują slaptažodį
+87|Naujas skirtukas
+88|Viskas, ką saugo Sultan, užšifruota jūsų slaptažodžiu. Ctrl+Shift+X užrakina akimirksniu.
+89|Ieškoti „Google“
+90|Šio puslapio pasiekti nepavyksta
+91|Bandyti dar kartą
+92|Ieškoti žiniatinklyje
+93|Miegantis skirtukas
+94|Šis skirtukas miega
+95|Jis pristabdytas, kad būtų taupoma atmintis. Spustelėkite skirtuką, kad jį pažadintumėte.
+96|Saugoti istoriją
+97|Garsas išj.
+98|Garsas įj.
+99|(Alt+M)
+100|Ausinės atjungtos: pristabdyta ir nutildyta. Alt+M vėl įjungia garsą.
+101|Neseniai uždaryti
+102|· atidaryti iš naujo
+103|· miega
+104|Joks atidarytas skirtukas neatitinka
+105|Puslapis užstrigo
+106|Leidžiama be garso
+107|Leidžiama
+108|· spustelėkite, kad pristabdytumėte
+109|Pagrindinė
+110|Darbo sritis
+111|(darbo sritis)
+112|Iki 8 darbo sričių
+113|Padalytas ekranas: spustelėkite pusę, kurią norite naudoti. Norėdami grįžti, dešiniuoju pelės mygtuku spustelėkite skirtuką > Išeiti iš padalyto ekrano.
+114|Vilkite dydžiui keisti · dukart spustelėkite, kad išeitumėte iš padalyto ekrano
+115|Įtraukta į adresyną
+116|Mastelis
+117|Atitikmenų nėra
+118|Pirmiausia atidarykite tinklalapį
+119|Išsaugota adresyne
+120|Perjungti į skirtuką
+121|Adresynas
+122|Žiūrėti vėliau
+123|Aplankyta
+124|Vaizdo įrašo nerasta
+125|Greitis
+126|Vaizdas vaizde išj.
+127|Vaizdas vaizde įj.
+128|Kino režimas išj.
+129|Kino režimas įj. (Esc arba Alt+T, kad išeitumėte)
+130|Pristabdyta
+131|Kartojimas išj.
+132|Kartojimo pradžia
+133|: pabaigoje dar kartą paspauskite Alt+R
+134|Kartojimas atšauktas: pabaiga turi būti po pradžios
+135|Kartojama
+136|(Alt+R sustabdo)
+137|Pirmiausia atidarykite vaizdo įrašo puslapį
+138|Kas vaidina
+139|Vardai, kuriuos puslapis nurodo savo titruose. Niekas niekur nesiunčiama ir jokie vaizdai neanalizuojami.
+140|Šiame puslapyje atlikėjai nenurodyti.
+141|Ieškoti
+142|Kopijuoti vardą
+143|Nukopijuota
+144|Nukopijuoti nepavyko
+145|Atnaujinti išsaugotą slaptažodį svetainei
+146|Išsaugoti prisijungimą svetainei
+147|Atnaujinti
+148|Prisijungimas išsaugotas
+149|Kortelė išsaugota
+150|Adresas išsaugotas
+151|Išsaugoti nepavyko
+152|Pridėti svetainę
+153|Pavadinimas (pvz., Mano svetainė)
+154|Adresas (pvz., example.com)
+155|Pridėti
+156|Įveskite svetainės adresą.
+157|Tai nepanašu į žiniatinklio adresą.
+158|„
+159|“ įtraukta į sparčiąją prieigą
+160|Ji rodoma pradžios puslapyje ir adresyne, užšifruota jūsų slaptažodžiu.
+161|Pavadinimas
+162|Adresas
+163|Ieškoti išsaugotuose prisijungimuose
+164|Atitikmenų nėra.
+165|Išsaugotų prisijungimų dar nėra. Prisijunkite prie svetainės ir Sultan pasiūlys jį išsaugoti.
+166|Rodyti
+167|Slėpti
+168|Ištrinti
+169|Svetainės adresas (https://...)
+170|Naudotojo vardas arba el. paštas
+171|Pridėti prisijungimą
+172|Pridėta.
+173|Įveskite svetainę, naudotojo vardą ir slaptažodį.
+174|Importuoti iš CSV failo…
+175|„Chrome“, „Edge“, „Opera GX“ arba „Brave“: Nustatymai > Slaptažodžiai > Eksportuoti slaptažodžius. Tada čia pasirinkite tą failą.
+176|Importuota:
+177|Tame faile jūsų slaptažodžiai vis dar yra paprastu tekstu:
+178|Ištrinti failą
+179|Failas ištrintas.
+180|Failo ištrinti nepavyko. Ištrinkite jį patys.
+181|Užšifruoti jūsų Sultan slaptažodžiu. Automatiškai įvedami būtent toje svetainėje, kuriai buvo išsaugoti.
+182|Pridėti prisijungimą
+183|Importuoti
+184|Ši svetainė naudoja srautinio perdavimo formatą, kurio Sultan dar negali išsaugoti
+185|Ieškoma vaizdo srauto…
+186|Išsaugoma į Privačius vaizdo įrašus: žr. Atsisiuntimai
+187|Išsaugoma
+188|vaizdo įrašas: žr. Atsisiuntimai
+189|Pasirinkite, kur išsaugoti vaizdo įrašą
+190|Šio vaizdo įrašo išsaugoti negalima
+191|Pridėti šį puslapį
+192|Žymės
+193|Užšifruota jūsų slaptažodžiu. Pirmosios 12 taip pat rodomos kaip sparčioji prieiga Sultan pradžios puslapyje.
+194|Adresyne dar nieko nėra. Bet kuriame puslapyje paspauskite Ctrl+D, kad jį pridėtumėte.
+195|Ieškoti adresyne
+196|Pašalinti
+197|Pervardyti
+198|Importuoti žymes:
+199|Nėra nieko naujo importuoti
+200|Iš failo…
+201|Adresynas
+202|Išsaugoti užšifruoti jūsų slaptažodžiu Sultan aplanke. Jie leidžiami tik čia ir tik kol Sultan atrakintas. Norėdami pridėti, naudokite vaizdo įrašo mygtuko parinktį „Išsaugoti į Privačius vaizdo įrašus“.
+203|Pridėti iš kompiuterio…
+204|Pridedama…
+205|Pridėta:
+206|Privačių vaizdo įrašų dar nėra.
+207|Ieškoti privačiuose vaizdo įrašuose
+208|Leisti
+209|· sustabdyta ties
+210|Eksportuoti įprastą kopiją
+211|Eksportuojama…
+212|Eksportuota:
+213|(ši kopija yra įprastas, neužšifruotas failas)
+214|Spustelėkite dar kartą, kad ištrintumėte
+215|Spustelėkite dar kartą, kad ištrintumėte „
+216|Privatūs vaizdo įrašai
+217|d. prieš
+218|Išsaugota vėlesniam laikui
+219|Užšifruota jūsų slaptažodžiu. Dešiniuoju pelės mygtuku spustelėkite nuorodą ir pasirinkite „Išsaugoti nuorodą į Žiūrėti vėliau“.
+220|Dar nieko neišsaugota. Paspauskite Alt+W ant vaizdo įrašo arba dešiniuoju pelės mygtuku spustelėkite nuorodą.
+221|Ieškoti sąraše Žiūrėti vėliau
+222|Pašalinti (peržiūrėta)
+223|Išvalyti viską
+224|Spustelėkite dar kartą, kad išvalytumėte
+225|Pirmiausia atidarykite puslapį
+226|Ieškoti istorijoje
+227|Kol kas nieko. Aplankyti puslapiai rodomi čia, kol užrakinsite Sultan.
+228|Kol kas nieko. Aplankyti puslapiai rodomi čia, užšifruoti jūsų slaptažodžiu.
+229|Išvalyti
+230|Laikoma tik atmintyje ir ištrinama, kai užrakinate ar uždarote Sultan.
+231|Užšifruota jūsų slaptažodžiu. Nustatymai > Saugoti istoriją tai išjungia.
+232|GB
+233|KB
+234|MB
+235|Talpykla (svetainių išsaugoti vaizdai ir failai)
+236|Slapukai ir prisijungimai (atjungia jus)
+237|Svetainių saugykla (pačių svetainių duomenys)
+238|Neseniai uždaryti skirtukai
+239|Valyti
+240|Pasirinkite, ką valyti.
+241|Išvalyta. Jūsų adresynas, išsaugoti prisijungimai ir privatūs vaizdo įrašai nepaliesti.
+242|Šiuo metu išvalyti nepavyksta.
+243|Valiklis
+244|Atmintis
+245|Dabartinis Sultan naudojimas šiame kompiuteryje. Nustatykite ribas ir užmigdykite nenaudojamus skirtukus.
+246|Apkrauti skirtukai
+247|RAM ribotuvas
+248|Kai Sultan naudoja daugiau, ilgiausiai nenaudoti skirtukai užmiega (niekada tas, kurį žiūrite, ir niekada tas, kuris leidžia garsą).
+249|Išj.
+250|Procesoriaus ribotuvas
+251|Kai Sultan nuolat naudoja daugiau procesoriaus, labiausiai apkrautas fono skirtukas užmiega (niekada tas, kurį žiūrite, ir niekada tas, kuris leidžia garsą).
+252|Tinklo ribotuvas
+253|Riboja kiekvieno skirtuko atsisiuntimo ir išsiuntimo greitį.
+254|Skirtukų miegas
+255|Skirtukai, kurių tiek laiko nežiūrėjote, iškeliami iš atminties.
+256|Niekada
+257|5 minutės
+258|10 minučių
+259|30 minučių
+260|Miega
+261|Užmigdyti
+262|Uždaryti
+263|% CPU ·
+264|Sultan Control
+265|RAM ribotuvas užmigdė „
+266|skirtuką
+267|“
+268|Procesoriaus ribotuvas užmigdė „
+269|Šios sesijos atsisiuntimai. Sąrašas pamirštamas užrakinant; failai lieka ten, kur juos išsaugojote (privatūs vaizdo įrašai lieka Privačiuose vaizdo įrašuose).
+270|Atsisiuntimų dar nėra. Puslapyje su vaizdo įrašu naudokite vaizdo įrašo išsaugojimo mygtuką (Alt+D).
+271|Išvalyti baigtus
+272|Pristabdyta ·
+273|Atlikta ·
+274|Atšaukta
+275|Nepavyko
+276|Tęsti
+277|Atšaukti
+278|Atidaryti
+279|Rodyti aplanke
+280|Pašalinti iš sąrašo
+281|Užrakinimas ir ištrynimas
+282|Ištrinti viską po 5 neteisingų slaptažodžių
+283|Neteisingi atkūrimo raktai taip pat skaičiuojami. Užrakinimo ekranas įspėja nuo trečio neteisingo bandymo. Jūsų jaukų slaptažodis niekada neskaičiuojamas kaip neteisingas.
+284|Užrakinti, kai kompiuteris užmiega arba „Windows“ užrakinama
+285|Uždarytas dangtis, miego režimas arba Win+L iškart užrakina Sultan.
+286|Užrakinti sumažinus
+287|Lango sumažinimas užrakina Sultan.
+288|Užrakinant išvalyti iškarpinę
+289|Pašalina nukopijuotą nuorodą ar tekstą, kad vėliau jo nebūtų galima įklijuoti kitur.
+290|Slėpimas
+291|Sulieti ir nutildyti, kai Sultan praranda fokusą
+292|Paslepia puslapį už sulieto šydo, vos tik persijungiate kitur.
+293|Blokuoti ekrano kopijas ir ekrano bendrinimą
+294|Ekrano kopijose ir įrašuose Sultan atrodo juodas.
+295|Rodyti užduočių juostoje kaip „Dokumentai“
+296|Pakeičia lango pavadinimą ir piktogramą.
+297|Blokavimas
+298|Blokuoti reklamas ir sekiklius
+299|Naudoja „EasyList“, „EasyPrivacy“ ir „uBlock“ sąrašus, atnaujinamus kas savaitę.
+300|Demaskuoti užmaskuotus sekiklius
+301|Kai kurios svetainės paslepia sekiklį už savo adreso. Sultan patikrina, kur jis iš tikrųjų veda (per užšifruotą DNS), ir jį blokuoja, kaip „Brave“.
+302|„Netflix“, „Disney+“ ir kitas apsaugotas srautinis perdavimas
+303|Naudoja „Google“ „Widevine“ modulį, kurį Sultan atsisiunčia vieną kartą ir nuolat atnaujina. Įsigalioja paleidus iš naujo.
+304|Stabdyti peradresavimus į kitas svetaines
+305|Puslapiai gali jus nusiųsti į kitą svetainę tik tada, jei ten spustelėjote nuorodą. Neleidžia reklamoms užgrobti skirtuko. Alt+O atidaro sustabdytą adresą.
+306|Blokuoti rizikingus atsisiuntimus
+307|Sustabdo .exe, .msi, .bat, .scr ir kitus programų failus.
+308|Blokuoti trečiųjų šalių slapukus
+309|Kai kuriems leistuvams jų reikia; išjunkite, jei vaizdo įrašas neįsikelia.
+310|Kalba ir rašymas
+311|Tikrinti rašybą rašant
+312|Raudoni pabraukimai ir pasiūlymai (dešiniuoju pelės mygtuku spustelėkite žodį) jūsų kalba ir anglų kalba. Žodynai atsisiunčiami iš „Google“ vieną kartą; tai, ką rašote, niekada nepalieka jūsų kompiuterio.
+313|Siūlyti versti puslapius
+314|Kitos kalbos puslapiuose adreso juostoje atsiranda vertimo mygtukas. Tik jį spustelėjus puslapio tekstas siunčiamas į „Google“ vertėją.
+315|Įvesti adresus ir korteles
+316|Siūlo jūsų išsaugotus adresus ir korteles užsakymo formose. Jie užšifruoti jūsų slaptažodžiu; kortelių saugos kodai niekada neišsaugomi.
+317|Skirtukai, prisijungimai ir sąsaja
+318|Atrakinus vėl atidaryti mano skirtukus
+319|Įsimena atidarytus skirtukus, užšifruotus jūsų slaptažodžiu, ir kitą kartą juos vėl atidaro. Panikos klavišas jų niekada neišsaugo.
+320|Likti prisijungus svetainėse
+321|Jūsų svetainių prisijungimai saugomi užšifruoti jūsų slaptažodžiu, todėl užrakinus nereikia jungtis iš naujo. Išj.: kiekvienas užrakinimas jus atjungia visur.
+322|Istorija saugoma užšifruota jūsų slaptažodžiu. Išj.: ji pamirštama kiekvieną kartą užrakinant.
+323|Siūlyti išsaugoti ir įvesti prisijungimus
+324|Išsaugoti prisijungimai užšifruoti jūsų slaptažodžiu ir ištrinami iš atminties užrakinant.
+325|Sąsajos garsai
+326|Švelnūs spragtelėjimai ir signalai naudojant Sultan mygtukus, skydelius ir skirtukus.
+327|Atnaujinti Sultan automatiškai
+328|Įdiegtas Sultan kas kelias valandas tikrina „GitHub“, ar yra naujų versijų, tyliai jas atsisiunčia ir įdiegia paleidus iš naujo. Slaptažodis, adresynas ir prisijungimai išsaugomi.
+329|Vaizdo įrašai ir garsas
+330|Kiekvieną sesiją pradėti be garso
+331|Garsas išjungtas, kol jį įjungsite.
+332|Pristabdyti atjungus ausines
+333|Pristabdo ir nutildo vaizdo įrašus, kai ausinės ištraukiamos arba „Bluetooth“ ausinės atsijungia, kad niekas negrotų per garsiakalbius. Veikia, kai „Windows“ rodo ausines kaip atskirą įrenginį.
+334|Įsiminti greitį, garsumą ir mastelį kiekvienai svetainei
+335|Kiekviena svetainė atsidaro su masteliu, o jos vaizdo įrašai su greičiu ir garsumu, kuriuos ten naudojote paskutinį kartą. Saugoma užšifruota.
+336|Ieškoti nustatymuose
+337|Garsumo riba
+338|Vaizdo įrašai niekada negros garsiau.
+339|Pamiršti
+340|Pamiršta
+341|Įsiminti svetainių nustatymai
+342|Išvalo vaizdo įrašų greitį, garsumą ir mastelį, kuriuos Sultan įsiminė kiekvienai svetainei.
+343|20 minučių
+344|1 valanda
+345|Automatiškai užrakinti po
+346|Skaičiuoja laiką, kai šiame kompiuteryje nenaudojama pelė ar klaviatūra. Niekada neužrakina viso ekrano režimu ar kol groja garsas.
+347|Sultan puslapis
+348|Ką atidaro nauji skirtukai ir mygtukas Pradžia: jūsų paieškos sistemos pradžios puslapį arba Sultan puslapį.
+349|Klausti kiekvieną kartą
+350|Įprastas failas
+351|Vaizdo įrašo mygtukas išsaugo į
+352|Privatūs vaizdo įrašai užšifruoti ir leidžiami tik Sultan. Įprastas failas patenka į jūsų pasirinktą aplanką.
+353|Paieškos sistema
+354|Naudoja adreso juosta, Sultan puslapis ir paieška dešiniuoju pelės mygtuku. „DuckDuckGo“, „Brave Search“ ir „Startpage“ neseka jūsų paieškų.
+355|„Google Chrome“ (numatytasis)
+356|„Google“ prisijungimas mato Sultan kaip
+357|Jei „Google“ rašo „Ši naršyklė ar programa gali būti nesaugi“, perjunkite tai, uždarykite prisijungimo langą ir bandykite dar kartą.
+358|Jaukų slaptažodis
+359|Keisti jaukų slaptažodį
+360|Nustatyti jaukų slaptažodį
+361|Jaukų slaptažodis nustatytas.
+362|Įvedus jį užrakinimo ekrane atsidaro paprasta naršyklė be jūsų adresyno ir nustatymų.
+363|Jaukų slaptažodis išsaugotas.
+364|Jaukų slaptažodis pašalintas.
+365|Keisti slaptažodį
+366|Dabartinis slaptažodis
+367|Naujas slaptažodis (bent 6 simboliai)
+368|Jūsų atkūrimo raktas veikia ir po pakeitimo.
+369|Nauji slaptažodžiai nesutampa.
+370|Slaptažodis pakeistas. Kitą kartą atrakindami naudokite naują.
+371|Kopijuoti
+372|Atkūrimo raktas nukopijuotas. Įklijuokite jį saugioje vietoje, tada išvalykite iškarpinę.
+373|Nukopijuoti nepavyko. Užsirašykite raktą ranka.
+374|Išsaugojau
+375|Užsirašykite jį arba laikykite saugioje vietoje ne šiame kompiuteryje. Jis rodomas tik vieną kartą, ir bet kas, kas jį turi, gali iš naujo nustatyti jūsų slaptažodį.
+376|Atkūrimo raktas sukurtas
+377|Atkūrimo rakto dar nėra
+378|Jei pamiršite slaptažodį, užrakinimo ekrane naudokite „Pamiršote slaptažodį?“. Naujas raktas panaikina senąjį.
+379|Be jo pamirštas slaptažodis reiškia, kad adresynas ir prisijungimai prarasti visam laikui.
+380|Sukurti naują raktą
+381|Sukurti atkūrimo raktą
+382|Nepavyko sukurti atkūrimo rakto
+383|Atsarginė kopija
+384|Jūsų Sultan slaptažodis
+385|Eksportuoti atsarginę kopiją…
+386|Atkurti iš atsarginės kopijos…
+387|Išsaugo adresyną, prisijungimus, sąrašą Žiūrėti vėliau ir vaizdo įrašų nustatymus viename faile, užšifruotame jūsų Sultan slaptažodžiu. Norėdami atkurti, įveskite slaptažodį, kuriuo buvo sukurta kopija. Atkūrimas papildo tai, ką turite, ir niekada nieko neperrašo.
+388|Pirmiausia įveskite slaptažodį.
+389|Atkurta:
+390|Žiūrėti vėliau elementas
+391|Nėra nieko naujo atkurti: jau turite viską iš tos kopijos.
+392|Atsarginė kopija išsaugota:
+393|Pagalba
+394|Rodyti sveikinimo vadovą
+395|Sveikinimo vadovas
+396|Panikos ir viršininko klavišai, garsas, atkūrimo raktas ir naujiniai viename puslapyje.
+397|Spartieji klavišai
+398|Panikos klavišas
+399|Užrakina ir ištrina iš bet kurios programos.
+400|Viršininko klavišas
+401|Spustelėkite, tada paspauskite naują klavišų derinį
+402|Numatytasis
+403|Paspauskite klavišus…
+404|Laikykite Ctrl arba Alt ir paspauskite klavišą. Esc atšaukia.
+405|Naujas skirtukas / uždaryti skirtuką
+406|Vėl atidaryti paskutinį uždarytą skirtuką
+407|Kitas skirtukas, pereiti į skirtuką
+408|Adreso juosta
+409|Įtraukti puslapį į adresyną
+410|Ieškoti atidarytuose skirtukuose
+411|Didinti / mažinti / atkurti mastelį
+412|Įkelti iš naujo, atgal / pirmyn
+413|Visas ekranas
+414|Vaizdas vaizde / kino režimas
+415|Vaizdo įrašas lėčiau / greičiau
+416|Garsas įj. / išj.
+417|Išsaugoti puslapio vaizdo įrašą
+418|Atidaryti paskutinį užblokuotą iššokantį langą ar peradresavimą
+419|Išsaugoti puslapį į Žiūrėti vėliau
+420|Vaizdo įrašas: 10 sekundžių atgal / pirmyn
+421|Vaizdo įrašas: leisti / pristabdyti
+422|Vaizdo įrašas: kartoti atkarpą (pradžia, pabaiga, stop)
+423|Kas vaidina (vardai iš puslapio titrų)
+424|Nauja pradžia: uždaryti visus skirtukus, išvalyti slapukus ir istoriją (lieka atrakinta)
+425|Ištrinti Sultan
+426|Ištrinti viską
+427|Iš šio kompiuterio ištrina jūsų slaptažodį, adresyną, prisijungimus, sąrašą Žiūrėti vėliau, privačius vaizdo įrašus, išsaugotus skirtukus, nustatymus ir atkūrimo raktą, tada pradeda iš naujo. Jei norite ką nors išsaugoti, pirmiausia sukurkite atsarginę kopiją. To atšaukti negalima.
+428|Spustelėkite dar kartą, kad ištrintumėte
+429|Apie
+430|naujausia
+431|mėn. senumo
+432|· Chromium
+433|· Electron
+434|Šis variklis nebegauna saugos pataisų. Sultan naujinys su naujesniu varikliu tai išsprendžia ir įsidiegia pats, kai tik išleidžiamas.
+435|Saugos pataisos ateina su Sultan naujiniais, kurie įsidiegia patys.
+436|Apsaugotas srautinis perdavimas („Widevine“):
+437|, versija
+438|nustatoma…
+439|nustatyti nepavyko (patikrinkite interneto ryšį, tada paleiskite Sultan iš naujo)
+440|išjungta
+441|šioje versijoje nepasiekiama
+442|Darbo sritys
+443|Atskiri skirtukų rinkiniai, perjungiami šoninės juostos viršuje. Pridėkite šoninės juostos meniu „…“.
+444|Sultan meniu
+445|Spustelėkite logotipą viršuje kairėje ir viskas bus vienoje vietoje.
+446|GX Control
+447|Tiesioginės diagramos ir jungiklis prie kiekvieno ribotuvo.
+448|Mini leistuvas
+449|Muzika iš šoninės juostos svetainės įrankių juostoje gauna leisti / pristabdyti.
+450|Jūsų ekrano fonas
+451|Greita sąranka > Jūsų paveikslėlis… (saugomas užšifruotas).
+452|Puslapių šešėliai
+453|Greita sąranka > Puslapio šešėlis: Naktis, Mono, Ryškus arba Retro ant tinklalapių.
+454|Nauja išvaizda
+455|Ryškesni skydeliai, meniu ir kortelės, arčiau „Opera GX“.
+456|Kas nauja šiame naujinyje. Viskas, ką turėjote, vis dar čia.
+457|Pradėkime
+458|Sveiki atvykę į Sultan
+459|Penki dalykai, kuriuos verta žinoti. Tai bet kada galite vėl atidaryti skiltyje Nustatymai > Pagalba.
+460|Panikos klavišas:
+461|Akimirksniu užrakina Sultan ir ištrina sesiją iš bet kurios programos, net kai Sultan yra fone.
+462|Viršininko klavišas:
+463|Perjungia į nekaltai atrodantį dokumentą ir nutildo garsą. Paspauskite dar kartą, kad grįžtumėte.
+464|Garsas pradžioje išjungtas:
+465|Sultan tyli, kol įjungsite garsą, todėl niekada jūsų nenustebins. Garsiakalbio mygtukas viršuje šviečia, kai vaizdo įrašas leidžiamas be garso.
+466|Atkūrimo raktas: paruoštas
+467|Sukurkite atkūrimo raktą
+468|Tai vienintelis kelias atgal, jei pamiršite slaptažodį. Užrašykite jį ant popieriaus ir laikykite atokiau nuo šio kompiuterio.
+469|Naujiniai įsidiegia patys
+470|Kai nauja versija bus paruošta, pamatysite „Sultan x.y.z paruoštas“. Spustelėkite Paleisti iš naujo dabar arba ji įsidiegs kitą kartą uždarius Sultan.
+471|Supratau
+472|Užrakinti dabar (
+473|iš bet kur)
+474|arba įveskite adresą
+475|Šoninė juosta
+476|Pašalinti šią darbo sritį (jos skirtukai perkeliami į Pagrindinę)
+477|Dar viena darbo sritis
+478|pvz., Asmeninė, Darbas, Poilsis
+479|Perjunkite šoninės juostos viršuje. Kiekviena darbo sritis turi savo skirtukus.
+480|Pridėkite vieną ir šoninės juostos viršuje atsiras darbo sričių mygtukai: kiekviena su savo skirtukais (Pagrindinė yra ta, kurią turite dabar).
+481|Svetainės šoninėje juostoje
+482|Pašalinti iš šoninės juostos
+483|pvz., discord.com/app
+484|Pirmiausia atidarykite svetainę
+485|Svetainė atsidaro skydelyje šalia puslapio ir veikia toliau, kol naršote. Dešiniuoju pelės mygtuku spustelėkite jos piktogramą, kad pašalintumėte.
+486|(šoninės juostos svetainė)
+487|Tai nėra žiniatinklio adresas
+488|Šoninėje juostoje telpa iki 8 svetainių
+489|Atsegti: rodyti virš puslapio
+490|Reklamų ir sekiklių blokavimas: išjungtas
+491|Reklamų ir sekiklių blokavimas: pristabdytas svetainėje
+492|Blokavimas pristabdytas svetainėje
+493|Blokavimas vėl įjungtas svetainei
+494|Sultan pamiršta
+495|kiekvieną kartą užrakinant: prisijungimas ir istorija nesaugomi
+496|vėl saugoma kaip kitos svetainės
+497|Elementai, kuriuos paslėpėte svetainėje
+498|vėl rodomi
+499|Neoninis tinklelis
+500|Dalelės
+501|Duomenų lietus
+502|Paprastas
+503|Temos spalva
+504|Pasirinkti bet kokią spalvą
+505|Pasirinkti bet kokią akcento spalvą
+506|Pradžios puslapio fonas
+507|Jūsų paveikslėlis…
+508|Naudoti paveikslėlį iš šio kompiuterio
+509|Jūsų paveikslėlis dabar yra pradžios puslapio fonas
+510|To paveikslėlio panaudoti nepavyko
+511|Nauji skirtukai atidaro
+512|Fonas rodomas Sultan puslapyje.
+513|Puslapio šešėlis
+514|Naktis
+515|Ryškus
+516|Spartieji jungikliai
+517|Vaizdo įrašo iškėlimo mygtukas
+518|Skirtukų peržiūra užvedus pelę
+519|Svetainių paveikslėliai sparčiojoje prieigoje
+520|Tamsūs puslapiai (svetainės su tamsiu dizainu)
+521|Laikrodis Sultan puslapyje
+522|Sulieti, kai Sultan praranda fokusą
+523|Pradėti be garso
+524|Visi nustatymai
+525|Nauja pradžia: skirtukai uždaryti, slapukai ir istorija išvalyti
+526|Nėra uždaryto skirtuko, kurį būtų galima atidaryti
+527|Skirtukas
+528|Naršyklė
+529|Vėl atidaryti uždarytą skirtuką
+530|Ieškoti skirtukuose
+531|Versti puslapį
+532|Skaitymo režimas
+533|Spausdinti…
+534|Vaizdo įrašas šiame puslapyje
+535|Kinas
+536|Iškelti
+537|Kartoti
+538|− Greitis
+539|Greitis +
+540|Greita sąranka (išvaizda ir spalva)
+541|Užrakinti Sultan
+542|Uždaryti Sultan
+543|Užblokuotas iššokantis langas į
+544|(Alt+O jį atidaro)
+545|Šis puslapis norėjo jus nusiųsti į
+546|neteisingas slaptažodis buvo įvestas
+547|neteisingi slaptažodžiai buvo įvesti
+548|užrakinimo ekrane, kol jūsų nebuvo (paskutinį kartą
+549|Gerai
+550|Išsaugoto adresyno ir prisijungimų atidaryti nepavyko (failas sugadintas). Sultan jo nelietė ir neperrašys. Užrakinkite ir vėl atrakinkite; jei taip išliks, nieko naujo nebus išsaugota, kol tai nebus išspręsta.
+551|paruoštas. Paleiskite iš naujo, kad jį naudotumėte (arba jis įsidiegs kitą kartą uždarius Sultan). Atrakinsite įprastu slaptažodžiu.
+552|Skaitymo režimas veikia su straipsniais svetainėse
+553|Šiame puslapyje nerasta straipsnio skaitymo režimui
+554|Rodyti originalą
+555|Versti šį puslapį į
+556|Versti galima tik tinklalapius
+557|Išversti nepavyko. Patikrinkite interneto ryšį ir bandykite dar kartą.
+558|Kalba
+559|Meniu, nustatymai ir Sultan puslapiai. Pačios „Chrome“ dalys (PDF peržiūra, spausdinimas, rašyba) pasikeičia paleidus iš naujo.
+560|„Windows“ kalba (
+561|Kaip Sultan
+562|„Windows“ kalba
+563|Paleiskite Sultan iš naujo, kad viską matytumėte nauja kalba.
+564|Sultan kalba
+565|Versti puslapius į
+566|Kalba, į kurią vertimo mygtukas verčia puslapius.
+567|Adresai ir kortelės
+568|Redaguoti
+569|Dar nieko neišsaugota. Pridėkite adresą ar kortelę čia arba Sultan pasiūlys išsaugoti užpildžius formą.
+570|Pridėti adresą
+571|Pridėti kortelę
+572|Vardas kortelėje
+573|Kortelės numeris (palikite tuščią, kad išliktų ••••
+574|Kortelės numeris
+575|Mėnuo (MM)
+576|Metai (MMMM)
+577|Vardas ir pavardė
+578|Įmonė (neprivaloma)
+579|Gatvė ir namo numeris
+580|Pašto kodas
+581|Miestas
+582|Apskritis ar regionas (neprivaloma)
+583|Šalis
+584|El. paštas
+585|Telefonas
+586|Saugos kodas (CVC) niekada neišsaugomas: įvedate jį kiekvieną kartą.
+587|Išsaugoti šią kortelę Sultan?
+588|Išsaugoti šį adresą Sultan?
+589|Paskutinis bandymas. Dar vienas neteisingas slaptažodis ar atkūrimo raktas ištrins viską Sultan.
+590|bandymai liko, kol Sultan ištrins viską.
+591|Sukurkite slaptažodį Sultan apsaugai.
+592|Sukurti slaptažodį
+593|Norėdami tęsti, įveskite slaptažodį.
+594|Įveskite atkūrimo raktą ir pasirinkite naują slaptažodį.
+595|Slaptažodžiai nesutampa.
+596|Atidaroma…
+597|Slaptažodis pakeistas. Atidaroma…
+598|pakartokite slaptažodį
+599|Slėpti slaptažodį
+600|per trumpas
+601|Slaptažodžio stiprumas:
+602|užrakina Sultan iš bet kurios programos
+603|Jūsų adresynas rodomas čia. Paspauskite
+604|bet kuriame puslapyje, kad pridėtumėte.
+605|Šios svetainės nepavyksta rasti
+606|Adreso nepavyko rasti. Patikrinkite rašybą arba interneto ryšį.
+607|Esate neprisijungę
+608|Jūsų įrenginys neprijungtas prie interneto.
+609|Ryšys atmestas
+610|Svetainė nepriėmė ryšio.
+611|Adresas nepasiekiamas
+612|Svetainė nepasiekiama iš jūsų tinklo.
+613|Baigėsi ryšio laikas
+614|Svetainė per ilgai neatsakė.
+615|Ryšys uždarytas
+616|Ryšys netikėtai nutrūko.
+617|Ryšys nustatytas iš naujo
+618|Ryšys buvo nustatytas iš naujo įkeliant.
+619|Užblokuota
+620|Tai užblokavo turinio blokavimo priemonė. Ją galite išjungti skydo mygtuku.
+621|Ryšys nėra privatus
+622|Svetainės saugos sertifikatu negalima pasitikėti, todėl Sultan jos neįkels.
+623|Svetainės saugos sertifikatas neatitinka jos adreso, todėl ji nebus įkelta.
+624|Jūsų įrenginio laikrodis gali būti netikslus arba svetainės sertifikatas turi problemą.
+625|Sultan sustabdė reklamos puslapį
+626|Kažkas bandė nusiųsti šį skirtuką į adresą iš reklamų ir kenkėjiškų programų sąrašų (tie patys sąrašai, kuriuos naudoja „Brave“ ir „uBlock Origin“), todėl tai buvo sustabdyta prieš užgrobiant skirtuką.
+627|Šis puslapis užstrigo
+628|Puslapis nustojo veikti, dažniausiai dėl atminties trūkumo. Bandykite dar kartą arba pirmiausia uždarykite kelis skirtukus.
+629|Svetainės saugos sertifikatas negalioja, todėl ji nebus įkelta.
+630|Įkeliant puslapį kažkas nepavyko.
+631|Vis tiek atidaryti
+632|Grįžti
+633|Orai
+634|Per daug neteisingų bandymų. Sultan viską ištrynė ir buvo nustatytas iš naujo.
+635|Užblokuotas rizikingas atsisiuntimas:
+636|Išsaugota:
+637|Atsisiųsti nepavyko:
+638|Srautinio vaizdo įrašo nerasta. Pradėkite leisti vaizdo įrašą ir bandykite dar kartą.
+639|Šis vaizdo įrašas užšifruotas, todėl jo išsaugoti negalima.
+640|Ši svetainė siunčia garsą atskirai nuo vaizdo. Geriau išsaugokite jį į Privačius vaizdo įrašus: ten Sultan leidžia abu kartu.
+641|Vaizdo įrašo nuskaityti nepavyko. Bandykite dar kartą, kol jis groja.
+642|Šis vaizdo įrašas saugomas taip, kaip Sultan dar negali išsaugoti.
+643|Tai tiesioginė transliacija, todėl jos išsaugoti negalima.
+644|Šio vaizdo įrašo garso išsaugoti negalima.
+645|Nepasiekiama.
+646|Vaizdo įrašo nerasta.
+647|Išsaugoti vaizdo įrašą
+648|MP4 vaizdo įrašas
+649|MPEG-TS vaizdo įrašas (groja VLC ir daugumoje leistuvų)
+650|Išsaugota į Privačius vaizdo įrašus:
+651|Nepavyko išsaugoti vaizdo įrašo:
+652|Šio vaizdo įrašo išsaugoti negalima.
+653|Sultan užrakintas.
+654|Pridėti vaizdo įrašų į Privačius vaizdo įrašus
+655|Vaizdo įrašai, kurie leidžiami Sultan
+656|Galima pridėti tik MP4, M4V, WebM ir MOV vaizdo įrašus (juos Sultan gali leisti).
+657|To vaizdo įrašo nebėra.
+658|Eksportuoti vaizdo įrašą
+659|Vaizdo įrašo eksportuoti nepavyko.
+660|Išsaugoti į Privačius vaizdo įrašus (užšifruota, leidžiama tik Sultan)
+661|Išsaugoti kaip įprastą failą…
+662|Tai beveik visas puslapis, todėl Sultan jį paliko ramybėje
+663|Ten nėra ko slėpti
+664|Paslėpta svetainėje
+665|Rašybos pasiūlymų nėra
+666|Įtraukti į žodyną
+667|Atidaryti nuorodą naujame skirtuke
+668|Išsaugoti nuorodą į Žiūrėti vėliau
+669|Kopijuoti nuorodos adresą
+670|Kopijuoti paveikslėlį
+671|Kopijuoti paveikslėlio adresą
+672|Ieškoti paveikslėlio naudojant „Google Lens“
+673|Išsaugoti vaizdo įrašą…
+674|Kopijuoti vaizdo įrašo adresą
+675|: „
+676|Išsaugoti puslapį į Žiūrėti vėliau
+677|Pirmyn
+678|Versti į
+679|Slėpti šį elementą (prasprūdusi reklama)
+680|Prisijungti
+681|Slaptažodis jau nustatytas.
+682|Naudokite bent 6 simbolius.
+683|Slaptažodis nenustatytas.
+684|Sultan raktų failas sugadintas, todėl adresyno ir prisijungimų atidaryti negalima.
+685|Neteisingas slaptažodis.
+686|Atkūrimo raktas nesukurtas.
+687|Naujam slaptažodžiui naudokite bent 6 simbolius.
+688|Atkūrimo raktą sudaro 32 raidės ir skaičiai. Patikrinkite, ar įvedėte visą.
+689|Šis atkūrimo raktas neteisingas.
+690|Tai jūsų jaukų slaptažodis. Pasirinkite kitą.
+691|Turi skirtis nuo pagrindinio slaptažodžio.
+692|Importuoti žymes
+693|Nerasta žymių:
+694|To failo nuskaityti nepavyko.
+695|Dubliuoti skirtuką
+696|Atsegti skirtuką
+697|Prisegti skirtuką
+698|Išeiti iš padalyto ekrano
+699|Padalyti ekraną su šiuo skirtuku
+700|Išskleisti skirtukų salą
+701|Sutraukti salą į vieną skirtuką
+702|Užmigdyti skirtuką
+703|Išsaugoti į Žiūrėti vėliau
+704|Įtraukti į adresyną
+705|Uždaryti skirtuką
+706|Uždaryti kitus skirtukus
+707|Uždaryti skirtukus dešinėje
+708|Importuoti prisijungimus (CSV)
+709|Eksportuoti slaptažodžiai
+710|Tai nepanašu į slaptažodžių failą (reikia stulpelių url, username ir password).
+711|Jūsų dabartinis slaptažodis neteisingas.
+712|Slaptažodžio pakeisti nepavyko. Senasis slaptažodis vis dar veikia.
+713|Naudokite Ctrl arba Alt su vienu kitu klavišu.
+714|Tai jau jūsų
+715|viršininko klavišas
+716|panikos klavišas
+717|Šį klavišą jau naudoja kita programa. Pasirinkite kitą.
+718|Sultan variklis yra maždaug
+719|mėn. senumo. Naujausioms saugos pataisoms reikia Sultan naujinio su naujesniu varikliu: žr. Nustatymai > Apie.
+720|Tai ne jūsų Sultan slaptažodis.
+721|Sultan atsarginė kopija
+722|Išsaugoti Sultan atsarginę kopiją
+723|Atkurti Sultan atsarginę kopiją
+724|Atsarginės kopijos ten išsaugoti nepavyko. Bandykite kitą aplanką.
+725|To failo atidaryti nepavyko.
+726|Tai ne Sultan atsarginė kopija.
+727|Neteisingas šios atsarginės kopijos slaptažodis.
+728|Pristabdyti blokavimą svetainėje
+729|Pristabdyti blokavimą šioje svetainėje
+730|Pamiršti mane svetainėje
+731|(prisijungimas ir istorija nesaugomi)
+732|Pamiršti mane šioje svetainėje
+733|Rodyti
+734|paslėptus elementus svetainėje
+735|Užrakinama po
+736|sek. Pajudinkite pelę, kad liktumėte atrakinę.
+737|Spausdinti nepavyko:
+738|Mažesnis tekstas
+739|Didesnis tekstas
+740|Spalvos
+741|Uždaryti skaitymo režimą
+742|min. skaityti
+743|Šis kortelės numeris neatrodo teisingas.
+744|Užpildykite bent vardą, gatvę, el. paštą ar telefoną.
+745|Tvarkyti adresus ir korteles…
+746|Išsaugota Sultan
+747|Anuliuoti
+748|Grąžinti
+749|Iškirpti
+750|Įklijuoti
+751|Pažymėti viską
+752|silpnas
+753|vidutinis
+754|stiprus
+755|. Originalūs failai vis dar ten, kur buvo: ištrinkite juos, jei norite tik privačios kopijos.
+756|. Laikykite failą saugioje vietoje, pvz., USB atmintinėje.
+757|. Skydo meniu gali jį vėl parodyti.
+758|Vėl rodyti paslėptus elementus svetainėje
