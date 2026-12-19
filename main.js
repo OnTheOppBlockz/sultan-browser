@@ -1952,7 +1952,7 @@ app.on('web-contents-created', (_e, contents) => {
       };
     }
     // A pop-up ad on the lists stays shut, even after a real click (Brave and uBlock do the same)
-    if (isPopupAd(url, contents.getURL())) { countBlocked({ webContentsId: contents.id, resourceType: 'popup', url }); return { action: 'deny' }; }
+    if (isPopupAd(url, contents.getURL()) && !blockingPausedFor({ resourceType: 'popup', webContents: contents })) { countBlocked({ webContentsId: contents.id, resourceType: 'popup', url }); return { action: 'deny' }; }
     if (mainWin && !mainWin.isDestroyed()) {
       if (sameSite(contents.getURL(), url) || hasIntent(contents, url)) mainWin.webContents.send('open-tab', url);
       else mainWin.webContents.send('popup-blocked', url);
