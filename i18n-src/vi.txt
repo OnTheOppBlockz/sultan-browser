@@ -1,0 +1,758 @@
+1|Lưu
+2|Để sau
+3|Trang này không phản hồi.
+4|Tải lại trang
+5|Chờ
+6|Phiên bản Sultan mới đã sẵn sàng.
+7|Khởi động lại ngay
+8|Để sau
+9|Bạn chưa có khóa khôi phục. Nếu quên mật khẩu, bạn sẽ mất vĩnh viễn dấu trang và thông tin đăng nhập.
+10|Tạo ngay
+11|Không hỏi lại
+12|Thả để hiển thị cạnh nhau
+13|Thiết lập nhanh
+14|Đánh giá ngân sách Q3
+15|Phòng ban
+16|Ngân sách
+17|Thực tế
+18|Chênh lệch
+19|Ghi chú
+20|Tiếp thị
+21|Dưới ngân sách
+22|Vận hành
+23|Nhà cung cấp tăng giá
+24|Kỹ thuật
+25|Tuyển dụng chậm
+26|Kinh doanh
+27|Chi phí đi lại
+28|Hỗ trợ
+29|Đúng kế hoạch
+30|Tổng
+31|Tóm tắt: tổng chi tiêu thấp hơn kế hoạch 0,3%. Bộ phận Vận hành cần làm việc với bộ phận Mua hàng trước khi lập kế hoạch Q4.
+32|Âm thanh đang tắt.
+33|Nhấp vào đây hoặc nhấn Alt+M
+34|Thanh bên Sultan
+35|Sultan Control: CPU, bộ nhớ, mạng và thẻ
+36|Dấu trang (Ctrl+D để thêm trang)
+37|Xem sau (Alt+W để lưu trang, hoặc nhấp chuột phải vào liên kết)
+38|Video riêng tư (được mã hóa, chỉ phát trong Sultan)
+39|Thông tin đăng nhập đã lưu
+40|Tệp đã tải xuống
+41|Lịch sử
+42|Thiết lập thanh bên: chọn nút nào sẽ hiển thị
+43|Chặn quảng cáo và trình theo dõi: bật
+44|Cài đặt
+45|Khóa ngay (Ctrl+Shift+X từ bất cứ đâu)
+46|Thẻ mới (Ctrl+T)
+47|Tìm trong các thẻ đang mở (Ctrl+Space)
+48|Quay lại (Alt+Trái)
+49|Tiến tới (Alt+Phải)
+50|Tải lại (F5)
+51|Trang chủ
+52|Tìm trên Google hoặc nhập địa chỉ
+53|Dịch trang này
+54|Tạm dừng
+55|Đi tới
+56|Âm thanh (Alt+M)
+57|Chậm hơn (Alt+[)
+58|Nhanh hơn (Alt+])
+59|Lặp một đoạn: nhấn ở đầu, nhấn lần nữa ở cuối, nhấn lần nữa để dừng (Alt+R)
+60|Hình trong hình (Alt+P)
+61|Lưu video (Alt+D)
+62|Chế độ rạp hát (Alt+T)
+63|Ai xuất hiện: tên lấy từ phần ghi công của chính trang (Alt+I)
+64|Thiết lập nhanh: chủ đề, hình nền và âm thanh
+65|Tìm trong trang
+66|Trước (Shift+Enter)
+67|Tiếp (Enter)
+68|Đóng (Esc)
+69|Ghim: giữ cạnh trang
+70|Quay lại
+71|Tải lại
+72|Mở trong thẻ
+73|Kéo để đổi kích thước
+74|Tìm trong các thẻ đang mở
+75|Đang tải…
+76|Mở khóa
+77|Caps Lock đang bật
+78|Quên mật khẩu?
+79|Đặt lại mật khẩu
+80|Quay lại màn hình mở khóa
+81|Mật khẩu
+82|Hiện mật khẩu
+83|Nhập lại mật khẩu
+84|Khóa khôi phục
+85|Mật khẩu mới
+86|Nhập lại mật khẩu mới
+87|Thẻ mới
+88|Mọi thứ Sultan lưu đều được mã hóa bằng mật khẩu của bạn. Ctrl+Shift+X khóa ngay lập tức.
+89|Tìm trên Google
+90|Không thể truy cập trang này
+91|Thử lại
+92|Tìm trên web
+93|Thẻ đang ngủ
+94|Thẻ này đang ngủ
+95|Thẻ đã được tạm dừng để tiết kiệm bộ nhớ. Nhấp vào thẻ để đánh thức.
+96|Lưu lịch sử
+97|Tắt âm thanh
+98|Bật âm thanh
+99|(Alt+M)
+100|Đã ngắt tai nghe: đã tạm dừng và tắt tiếng. Alt+M để bật lại âm thanh.
+101|Đã đóng gần đây
+102|· mở lại
+103|· đang ngủ
+104|Không có thẻ đang mở nào khớp
+105|Trang bị lỗi
+106|Đang phát không có âm thanh
+107|Đang phát
+108|· nhấp để tạm dừng
+109|Chính
+110|Không gian làm việc
+111|(không gian làm việc)
+112|Tối đa 8 không gian làm việc
+113|Chia đôi màn hình: nhấp vào bên muốn dùng. Nhấp chuột phải vào thẻ > Thoát chia đôi màn hình để quay lại.
+114|Kéo để đổi kích thước · nhấp đúp để thoát chia đôi màn hình
+115|Đã thêm vào dấu trang
+116|Thu phóng
+117|Không có kết quả
+118|Hãy mở một trang web trước
+119|Đã lưu vào dấu trang
+120|Chuyển sang thẻ
+121|Dấu trang
+122|Xem sau
+123|Đã truy cập
+124|Không tìm thấy video
+125|Tốc độ
+126|Tắt hình trong hình
+127|Bật hình trong hình
+128|Tắt chế độ rạp hát
+129|Bật chế độ rạp hát (Esc hoặc Alt+T để thoát)
+130|Đã tạm dừng
+131|Tắt lặp
+132|Bắt đầu lặp
+133|: nhấn Alt+R lần nữa ở điểm kết thúc
+134|Đã hủy lặp: điểm kết thúc phải sau điểm bắt đầu
+135|Đang lặp
+136|(Alt+R để dừng)
+137|Hãy mở một trang video trước
+138|Ai xuất hiện
+139|Những cái tên trang này ghi trong phần ghi công. Không có gì được gửi đi đâu và không hình ảnh nào được phân tích.
+140|Trang này không ghi tên diễn viên nào.
+141|Tìm kiếm
+142|Sao chép tên
+143|Đã sao chép
+144|Không thể sao chép
+145|Cập nhật mật khẩu đã lưu cho
+146|Lưu thông tin đăng nhập cho
+147|Cập nhật
+148|Đã lưu thông tin đăng nhập
+149|Đã lưu thẻ
+150|Đã lưu địa chỉ
+151|Không thể lưu
+152|Thêm trang web
+153|Tên (vd: Trang của tôi)
+154|Địa chỉ (vd: example.com)
+155|Thêm
+156|Nhập địa chỉ trang web.
+157|Đó có vẻ không phải là địa chỉ web.
+158|“
+159|” đã được thêm vào truy cập nhanh
+160|Hiển thị trên trang bắt đầu và trong Dấu trang, được mã hóa bằng mật khẩu của bạn.
+161|Tên
+162|Địa chỉ
+163|Tìm thông tin đăng nhập đã lưu
+164|Không có kết quả.
+165|Chưa có thông tin đăng nhập nào được lưu. Hãy đăng nhập vào một trang web và Sultan sẽ đề nghị lưu lại.
+166|Hiện
+167|Ẩn
+168|Xóa
+169|Địa chỉ trang web (https://...)
+170|Tên người dùng hoặc email
+171|Thêm thông tin đăng nhập
+172|Đã thêm.
+173|Nhập trang web, tên người dùng và mật khẩu.
+174|Nhập từ tệp CSV…
+175|Trong Chrome, Edge, Opera GX hoặc Brave: Cài đặt > Mật khẩu > Xuất mật khẩu. Sau đó chọn tệp đó ở đây.
+176|Đã nhập:
+177|Tệp đó vẫn chứa mật khẩu của bạn dưới dạng văn bản thuần:
+178|Xóa tệp
+179|Đã xóa tệp.
+180|Không thể xóa tệp. Hãy tự xóa.
+181|Được mã hóa bằng mật khẩu Sultan của bạn. Tự động điền đúng trên trang web đã lưu.
+182|Thêm thông tin đăng nhập
+183|Nhập
+184|Trang web này dùng định dạng phát trực tuyến mà Sultan chưa thể lưu
+185|Đang tìm luồng video…
+186|Đang lưu vào Video riêng tư: xem Tệp đã tải xuống
+187|Đang lưu
+188|video: xem Tệp đã tải xuống
+189|Chọn nơi lưu video
+190|Không thể lưu video này
+191|Thêm trang này
+192|Dấu trang
+193|Được mã hóa bằng mật khẩu của bạn. 12 mục đầu tiên cũng hiện dưới dạng truy cập nhanh trên trang bắt đầu của Sultan.
+194|Chưa có dấu trang. Nhấn Ctrl+D trên bất kỳ trang nào để thêm.
+195|Tìm dấu trang
+196|Gỡ bỏ
+197|Đổi tên
+198|Nhập dấu trang:
+199|Không có gì mới để nhập
+200|Từ tệp…
+201|Dấu trang
+202|Được lưu mã hóa bằng mật khẩu của bạn trong thư mục riêng của Sultan. Chỉ phát ở đây, và chỉ khi Sultan đang mở khóa. Dùng “Lưu vào Video riêng tư” trên nút video để thêm.
+203|Thêm từ máy tính…
+204|Đang thêm…
+205|Đã thêm:
+206|Chưa có video riêng tư.
+207|Tìm video riêng tư
+208|Phát
+209|· dừng ở
+210|Xuất bản sao thường
+211|Đang xuất…
+212|Đã xuất:
+213|(bản sao này là tệp thường, không mã hóa)
+214|Nhấp lần nữa để xóa
+215|Nhấp lần nữa để xóa “
+216|Video riêng tư
+217|ngày trước
+218|Đã lưu để xem sau
+219|Được mã hóa bằng mật khẩu của bạn. Nhấp chuột phải vào liên kết và chọn “Lưu liên kết vào Xem sau”.
+220|Chưa lưu gì. Nhấn Alt+W trên video hoặc nhấp chuột phải vào liên kết.
+221|Tìm trong Xem sau
+222|Gỡ bỏ (đã xem)
+223|Xóa tất cả
+224|Nhấp lần nữa để xóa
+225|Hãy mở một trang trước
+226|Tìm trong lịch sử
+227|Chưa có gì. Các trang bạn truy cập sẽ hiện ở đây cho đến khi bạn khóa Sultan.
+228|Chưa có gì. Các trang bạn truy cập sẽ hiện ở đây, được mã hóa bằng mật khẩu của bạn.
+229|Xóa
+230|Chỉ lưu trong bộ nhớ và bị xóa khi bạn khóa hoặc đóng Sultan.
+231|Được mã hóa bằng mật khẩu của bạn. Cài đặt > Lưu lịch sử để tắt.
+232|GB
+233|KB
+234|MB
+235|Bộ nhớ đệm (hình ảnh và tệp các trang web đã lưu)
+236|Cookie và thông tin đăng nhập (sẽ đăng xuất bạn)
+237|Bộ nhớ trang web (dữ liệu riêng của các trang web)
+238|Thẻ đã đóng gần đây
+239|Dọn dẹp
+240|Chọn mục cần dọn dẹp.
+241|Đã dọn sạch. Dấu trang, thông tin đăng nhập đã lưu và video riêng tư của bạn không bị ảnh hưởng.
+242|Hiện không thể dọn dẹp.
+243|Dọn dẹp
+244|Bộ nhớ
+245|Mức sử dụng trực tiếp của Sultan trên máy tính này. Đặt giới hạn và cho các thẻ không dùng ngủ.
+246|Thẻ nặng
+247|Giới hạn RAM
+248|Khi Sultan dùng nhiều hơn mức này, các thẻ lâu không dùng nhất sẽ ngủ (không bao giờ là thẻ bạn đang xem, không bao giờ là thẻ đang phát âm thanh).
+249|Tắt
+250|Giới hạn CPU
+251|Khi Sultan liên tục dùng bộ xử lý nhiều hơn mức này, thẻ nền bận nhất sẽ ngủ (không bao giờ là thẻ bạn đang xem, không bao giờ là thẻ đang phát âm thanh).
+252|Giới hạn mạng
+253|Giới hạn tốc độ tải xuống và tải lên của mỗi thẻ.
+254|Ngủ thẻ
+255|Các thẻ bạn không xem trong khoảng thời gian này sẽ được giải phóng khỏi bộ nhớ.
+256|Không bao giờ
+257|5 phút
+258|10 phút
+259|30 phút
+260|Đang ngủ
+261|Cho ngủ
+262|Đóng
+263|% CPU ·
+264|Sultan Control
+265|Giới hạn RAM đã cho ngủ “
+266|một thẻ
+267|”
+268|Giới hạn CPU đã cho ngủ “
+269|Các tệp tải xuống của phiên này. Danh sách bị quên khi khóa; tệp vẫn ở nơi bạn đã lưu (video riêng tư vẫn ở Video riêng tư).
+270|Chưa có tệp tải xuống. Dùng nút lưu video (Alt+D) trên trang có video.
+271|Xóa mục đã xong
+272|Đã tạm dừng ·
+273|Xong ·
+274|Đã hủy
+275|Thất bại
+276|Tiếp tục
+277|Hủy
+278|Mở
+279|Hiển thị trong thư mục
+280|Gỡ khỏi danh sách
+281|Khóa và xóa
+282|Xóa mọi thứ sau 5 lần nhập sai mật khẩu
+283|Khóa khôi phục sai cũng được tính. Màn hình khóa cảnh báo bạn từ lần sai thứ ba. Mật khẩu mồi của bạn không bao giờ bị tính là sai.
+284|Khóa khi máy tính ngủ hoặc Windows khóa
+285|Gập máy, chế độ ngủ hoặc Win+L sẽ khóa Sultan ngay lập tức.
+286|Khóa khi thu nhỏ
+287|Thu nhỏ cửa sổ sẽ khóa Sultan.
+288|Xóa bộ nhớ tạm khi khóa
+289|Xóa liên kết hoặc văn bản đã sao chép để không thể dán ở nơi khác sau này.
+290|Ẩn
+291|Làm mờ và tắt tiếng khi Sultan mất tiêu điểm
+292|Ẩn trang sau một lớp mờ ngay khi bạn chuyển sang cửa sổ khác.
+293|Chặn chụp màn hình và chia sẻ màn hình
+294|Sultan hiện màu đen trong ảnh chụp và bản ghi màn hình.
+295|Hiển thị là “Tài liệu” trên thanh tác vụ
+296|Thay đổi tiêu đề và biểu tượng cửa sổ.
+297|Chặn
+298|Chặn quảng cáo và trình theo dõi
+299|Dùng các danh sách EasyList, EasyPrivacy và uBlock, cập nhật hàng tuần.
+300|Lột mặt nạ trình theo dõi ngụy trang
+301|Một số trang web giấu trình theo dõi sau địa chỉ của chính họ. Sultan kiểm tra nơi nó thực sự trỏ tới (qua DNS mã hóa) và chặn nó, giống Brave.
+302|Netflix, Disney+ và các dịch vụ phát trực tuyến được bảo vệ khác
+303|Dùng mô-đun Widevine của Google, Sultan tải về một lần và luôn cập nhật. Có hiệu lực sau khi khởi động lại.
+304|Chặn chuyển hướng sang trang khác
+305|Trang chỉ có thể đưa bạn sang trang khác nếu bạn nhấp vào liên kết ở đó. Ngăn quảng cáo chiếm thẻ. Alt+O mở địa chỉ đã bị chặn.
+306|Chặn tải xuống nguy hiểm
+307|Chặn .exe, .msi, .bat, .scr và các tệp chương trình khác.
+308|Chặn cookie của bên thứ ba
+309|Một số trình phát cần chúng; hãy tắt nếu video không tải.
+310|Ngôn ngữ và nhập liệu
+311|Kiểm tra chính tả khi tôi gõ
+312|Gạch chân đỏ và gợi ý (nhấp chuột phải vào từ) bằng ngôn ngữ của bạn và tiếng Anh. Từ điển được tải từ Google một lần; những gì bạn gõ không bao giờ rời khỏi máy tính.
+313|Đề nghị dịch trang
+314|Trên các trang bằng ngôn ngữ khác, nút dịch xuất hiện trong thanh địa chỉ. Chỉ khi bạn nhấp vào, văn bản của trang mới được gửi đến Google Dịch.
+315|Điền địa chỉ và thẻ
+316|Gợi ý địa chỉ và thẻ đã lưu trong các biểu mẫu thanh toán. Chúng được mã hóa bằng mật khẩu của bạn; mã bảo mật thẻ không bao giờ được lưu.
+317|Thẻ, đăng nhập và giao diện
+318|Mở lại các thẻ của tôi khi mở khóa
+319|Ghi nhớ các thẻ đang mở, mã hóa bằng mật khẩu của bạn, và mở lại vào lần sau. Phím hoảng loạn không bao giờ lưu chúng.
+320|Duy trì đăng nhập trên các trang web
+321|Thông tin đăng nhập trang web được lưu mã hóa bằng mật khẩu của bạn, nên bạn không cần đăng nhập lại sau khi khóa. Tắt: mỗi lần khóa sẽ đăng xuất bạn khỏi mọi nơi.
+322|Lịch sử được lưu mã hóa bằng mật khẩu của bạn. Tắt: lịch sử bị quên mỗi lần bạn khóa.
+323|Đề nghị lưu và điền thông tin đăng nhập
+324|Thông tin đăng nhập đã lưu được mã hóa bằng mật khẩu của bạn và bị xóa khỏi bộ nhớ khi khóa.
+325|Âm thanh giao diện
+326|Tiếng nhấp và tiếng bíp nhẹ khi bạn dùng các nút, bảng và thẻ của Sultan.
+327|Tự động cập nhật Sultan
+328|Sultan đã cài đặt kiểm tra GitHub để tìm phiên bản mới vài giờ một lần, tải về âm thầm và cài khi khởi động lại. Mật khẩu, dấu trang và thông tin đăng nhập được giữ nguyên.
+329|Video và âm thanh
+330|Bắt đầu mỗi phiên với âm thanh tắt
+331|Âm thanh tắt cho đến khi bạn bật.
+332|Tạm dừng khi rút tai nghe
+333|Tạm dừng và tắt tiếng video khi rút tai nghe hoặc tai nghe Bluetooth ngắt kết nối, để không có gì phát ra loa. Hoạt động khi Windows hiển thị tai nghe là thiết bị riêng.
+334|Ghi nhớ tốc độ, âm lượng và thu phóng theo từng trang
+335|Mỗi trang web mở với mức thu phóng, và video của nó với tốc độ và âm lượng, mà bạn đã dùng lần trước. Được lưu mã hóa.
+336|Tìm trong cài đặt
+337|Giới hạn âm lượng
+338|Video sẽ không bao giờ to hơn mức này.
+339|Quên
+340|Đã quên
+341|Cài đặt trang web đã ghi nhớ
+342|Xóa tốc độ video, âm lượng và thu phóng mà Sultan đã ghi nhớ cho từng trang web.
+343|20 phút
+344|1 giờ
+345|Tự động khóa sau
+346|Tính thời gian không dùng chuột hoặc bàn phím trên máy tính này. Không bao giờ khóa khi toàn màn hình hoặc khi đang phát âm thanh.
+347|Trang Sultan
+348|Nội dung thẻ mới và nút Trang chủ mở ra: trang bắt đầu của công cụ tìm kiếm hoặc trang Sultan.
+349|Luôn hỏi
+350|Tệp thường
+351|Nút video lưu vào
+352|Video riêng tư được mã hóa và chỉ phát trong Sultan. Tệp thường được lưu vào thư mục bạn chọn.
+353|Công cụ tìm kiếm
+354|Được dùng bởi thanh địa chỉ, trang Sultan và tìm kiếm bằng chuột phải. DuckDuckGo, Brave Search và Startpage không theo dõi tìm kiếm của bạn.
+355|Google Chrome (mặc định)
+356|Đăng nhập Google thấy Sultan là
+357|Nếu Google báo “Trình duyệt hoặc ứng dụng này có thể không an toàn”, hãy đổi mục này, đóng cửa sổ đăng nhập và thử lại.
+358|Mật khẩu mồi
+359|Đổi mật khẩu mồi
+360|Đặt mật khẩu mồi
+361|Đã đặt mật khẩu mồi.
+362|Nhập mật khẩu này trên màn hình khóa sẽ mở một trình duyệt đơn giản không có dấu trang hay cài đặt của bạn.
+363|Đã lưu mật khẩu mồi.
+364|Đã gỡ mật khẩu mồi.
+365|Đổi mật khẩu
+366|Mật khẩu hiện tại
+367|Mật khẩu mới (ít nhất 6 ký tự)
+368|Khóa khôi phục của bạn vẫn hoạt động sau khi đổi.
+369|Mật khẩu mới không khớp.
+370|Đã đổi mật khẩu. Dùng mật khẩu mới vào lần mở khóa tiếp theo.
+371|Sao chép
+372|Đã sao chép khóa khôi phục. Hãy dán vào nơi an toàn, rồi xóa bộ nhớ tạm.
+373|Không thể sao chép. Hãy chép tay khóa.
+374|Tôi đã lưu
+375|Hãy ghi lại hoặc cất ở nơi an toàn ngoài máy tính này. Khóa chỉ hiện một lần, và bất kỳ ai có nó đều có thể đặt lại mật khẩu của bạn.
+376|Đã tạo khóa khôi phục
+377|Chưa có khóa khôi phục
+378|Nếu quên mật khẩu, hãy dùng “Quên mật khẩu?” trên màn hình khóa. Tạo khóa mới sẽ vô hiệu hóa khóa cũ.
+379|Nếu không có nó, quên mật khẩu đồng nghĩa với mất vĩnh viễn dấu trang và thông tin đăng nhập.
+380|Tạo khóa mới
+381|Tạo khóa khôi phục
+382|Không thể tạo khóa khôi phục
+383|Sao lưu
+384|Mật khẩu Sultan của bạn
+385|Xuất bản sao lưu…
+386|Khôi phục từ bản sao lưu…
+387|Lưu dấu trang, thông tin đăng nhập, danh sách Xem sau và cài đặt video vào một tệp, được mã hóa bằng mật khẩu Sultan của bạn. Để khôi phục, nhập mật khẩu đã dùng khi tạo bản sao lưu. Khôi phục sẽ bổ sung vào dữ liệu hiện có và không bao giờ ghi đè.
+388|Hãy nhập mật khẩu trước.
+389|Đã khôi phục:
+390|mục Xem sau
+391|Không có gì mới để khôi phục: bạn đã có mọi thứ trong bản sao lưu đó.
+392|Đã lưu bản sao lưu:
+393|Trợ giúp
+394|Hiện hướng dẫn chào mừng
+395|Hướng dẫn chào mừng
+396|Phím hoảng loạn và phím sếp, âm thanh, khóa khôi phục và cập nhật trên một trang.
+397|Phím tắt
+398|Phím hoảng loạn
+399|Khóa và xóa từ bất kỳ ứng dụng nào.
+400|Phím sếp
+401|Nhấp, rồi nhấn tổ hợp phím mới
+402|Mặc định
+403|Nhấn phím…
+404|Giữ Ctrl hoặc Alt và nhấn một phím. Esc để hủy.
+405|Thẻ mới / đóng thẻ
+406|Mở lại thẻ vừa đóng
+407|Thẻ tiếp theo, chuyển tới thẻ
+408|Thanh địa chỉ
+409|Đánh dấu trang
+410|Tìm trong các thẻ đang mở
+411|Phóng to / thu nhỏ / đặt lại
+412|Tải lại, quay lại / tiến tới
+413|Toàn màn hình
+414|Hình trong hình / chế độ rạp hát
+415|Video chậm hơn / nhanh hơn
+416|Bật / tắt âm thanh
+417|Lưu video của trang
+418|Mở cửa sổ bật lên hoặc chuyển hướng bị chặn gần nhất
+419|Lưu trang vào Xem sau
+420|Video: lùi / tiến 10 giây
+421|Video: phát / tạm dừng
+422|Video: lặp một đoạn (bắt đầu, kết thúc, dừng)
+423|Ai xuất hiện (tên từ phần ghi công của trang)
+424|Bắt đầu mới: đóng mọi thẻ, xóa cookie và lịch sử (vẫn mở khóa)
+425|Xóa Sultan
+426|Xóa mọi thứ
+427|Xóa mật khẩu, dấu trang, thông tin đăng nhập, danh sách Xem sau, video riêng tư, thẻ đã lưu, cài đặt và khóa khôi phục khỏi máy tính này, rồi bắt đầu lại. Hãy sao lưu trước nếu muốn giữ lại gì đó. Không thể hoàn tác.
+428|Nhấp lần nữa để xóa
+429|Giới thiệu
+430|mới nhất
+431|tháng tuổi
+432|· Chromium
+433|· Electron
+434|Engine này không còn nhận bản vá bảo mật. Bản cập nhật Sultan có engine mới hơn sẽ khắc phục, và tự cài ngay khi phát hành.
+435|Bản vá bảo mật đi kèm các bản cập nhật Sultan, vốn tự cài đặt.
+436|Phát trực tuyến được bảo vệ (Widevine):
+437|, phiên bản
+438|đang thiết lập…
+439|không thể thiết lập (kiểm tra kết nối internet, rồi khởi động lại Sultan)
+440|đã tắt
+441|không có trong bản dựng này
+442|Không gian làm việc
+443|Các nhóm thẻ riêng biệt, chuyển đổi ở đầu thanh bên. Thêm từ menu … của thanh bên.
+444|Menu Sultan
+445|Nhấp vào logo ở góc trên bên trái để có mọi thứ ở một chỗ.
+446|GX Control
+447|Biểu đồ trực tiếp và công tắc cho mỗi bộ giới hạn.
+448|Trình phát mini
+449|Nhạc từ trang web trên thanh bên có nút phát/tạm dừng trên thanh công cụ.
+450|Hình nền của riêng bạn
+451|Thiết lập nhanh > Hình ảnh của bạn… (được lưu mã hóa).
+452|Bộ lọc trang
+453|Thiết lập nhanh > Bộ lọc trang: Đêm, Đơn sắc, Rực rỡ hoặc Retro trên trang web.
+454|Giao diện mới
+455|Bảng, menu và thẻ sắc nét hơn, gần với Opera GX hơn.
+456|Có gì mới trong bản cập nhật này. Mọi thứ bạn có vẫn còn đây.
+457|Bắt đầu thôi
+458|Chào mừng đến với Sultan
+459|Năm điều nên biết. Bạn có thể mở lại bất cứ lúc nào từ Cài đặt > Trợ giúp.
+460|Phím hoảng loạn:
+461|Khóa Sultan ngay lập tức và xóa phiên, từ bất kỳ ứng dụng nào, kể cả khi Sultan đang chạy nền.
+462|Phím sếp:
+463|Chuyển sang một tài liệu trông vô hại và tắt tiếng. Nhấn lần nữa để quay lại.
+464|Âm thanh tắt khi khởi động:
+465|Sultan im lặng cho đến khi bạn bật âm thanh, nên không bao giờ làm bạn bất ngờ. Nút loa ở trên sáng lên khi video đang phát không có âm thanh.
+466|Khóa khôi phục: đã xong
+467|Tạo khóa khôi phục
+468|Đây là cách duy nhất để vào lại nếu bạn quên mật khẩu. Hãy viết ra giấy và cất xa máy tính này.
+469|Cập nhật tự cài đặt
+470|Khi có phiên bản mới, bạn sẽ thấy “Sultan x.y.z đã sẵn sàng”. Nhấp Khởi động lại ngay, hoặc bản cập nhật sẽ được cài khi bạn đóng Sultan lần tới.
+471|Đã hiểu
+472|Khóa ngay (
+473|từ bất cứ đâu)
+474|hoặc nhập địa chỉ
+475|Thanh bên
+476|Xóa không gian làm việc này (các thẻ chuyển sang Chính)
+477|Thêm không gian làm việc
+478|vd: Riêng tư, Công việc, Thư giãn
+479|Chuyển đổi ở đầu thanh bên. Mỗi không gian làm việc có các thẻ riêng.
+480|Thêm một không gian và thanh bên sẽ có các nút không gian làm việc ở trên: mỗi cái có thẻ riêng (Chính là cái bạn đang có).
+481|Trang web trên thanh bên
+482|Gỡ khỏi thanh bên
+483|vd: discord.com/app
+484|Hãy mở một trang web trước
+485|Trang web mở trong bảng cạnh trang và tiếp tục chạy khi bạn duyệt web. Nhấp chuột phải vào biểu tượng để gỡ.
+486|(trang web thanh bên)
+487|Đó không phải là địa chỉ web
+488|Thanh bên chứa tối đa 8 trang web
+489|Bỏ ghim: hiển thị đè lên trang
+490|Chặn quảng cáo và trình theo dõi: tắt
+491|Chặn quảng cáo và trình theo dõi: tạm dừng trên
+492|Đã tạm dừng chặn trên
+493|Đã bật lại chặn cho
+494|Sultan quên
+495|mỗi lần khóa: không lưu đăng nhập hay lịch sử
+496|được lưu lại như các trang khác
+497|Các phần tử bạn đã ẩn trên
+498|hiển thị lại
+499|Lưới neon
+500|Hạt
+501|Mưa dữ liệu
+502|Trơn
+503|Màu chủ đề
+504|Chọn màu bất kỳ
+505|Chọn màu nhấn bất kỳ
+506|Nền trang bắt đầu
+507|Hình ảnh của bạn…
+508|Dùng hình ảnh từ máy tính này
+509|Hình ảnh của bạn giờ là nền trang bắt đầu
+510|Không thể dùng hình ảnh đó
+511|Thẻ mới mở
+512|Nền hiển thị trên trang Sultan.
+513|Bộ lọc trang
+514|Đêm
+515|Rực rỡ
+516|Công tắc nhanh
+517|Nút video bật ra
+518|Xem trước thẻ khi di chuột
+519|Hình trang web trong truy cập nhanh
+520|Trang tối (trang web có thiết kế tối)
+521|Đồng hồ trên trang Sultan
+522|Làm mờ khi Sultan mất tiêu điểm
+523|Bắt đầu không có âm thanh
+524|Tất cả cài đặt
+525|Bắt đầu mới: đã đóng thẻ, xóa cookie và lịch sử
+526|Không có thẻ đã đóng để mở lại
+527|Một thẻ
+528|Trình duyệt
+529|Mở lại thẻ đã đóng
+530|Tìm thẻ
+531|Dịch trang
+532|Chế độ đọc
+533|In…
+534|Video trên trang này
+535|Rạp hát
+536|Bật ra
+537|Lặp
+538|− Tốc độ
+539|Tốc độ +
+540|Thiết lập nhanh (giao diện và màu)
+541|Khóa Sultan
+542|Đóng Sultan
+543|Đã chặn cửa sổ bật lên tới
+544|(Alt+O để mở)
+545|Trang này muốn đưa bạn tới
+546|mật khẩu sai đã được nhập
+547|mật khẩu sai đã được nhập
+548|trên màn hình khóa khi bạn vắng mặt (lần cuối
+549|OK
+550|Không thể mở dấu trang và thông tin đăng nhập đã lưu (tệp bị hỏng). Sultan không động vào và sẽ không ghi đè lên tệp đó. Hãy khóa rồi mở khóa lại; nếu vẫn vậy, không có gì mới được lưu cho đến khi khắc phục xong.
+551|đã sẵn sàng. Khởi động lại để sử dụng (hoặc sẽ được cài khi bạn đóng Sultan lần tới). Bạn mở khóa bằng mật khẩu thường dùng.
+552|Chế độ đọc hoạt động với bài viết trên trang web
+553|Không tìm thấy bài viết trên trang này cho chế độ đọc
+554|Hiện bản gốc
+555|Dịch trang này sang
+556|Chỉ có thể dịch trang web
+557|Không dịch được. Hãy kiểm tra kết nối internet và thử lại.
+558|Ngôn ngữ
+559|Menu, cài đặt và các trang của Sultan. Các phần riêng của Chrome (trình xem PDF, in, chính tả) thay đổi sau khi khởi động lại.
+560|Ngôn ngữ Windows (
+561|Giống Sultan
+562|Ngôn ngữ Windows
+563|Khởi động lại Sultan để xem mọi thứ bằng ngôn ngữ mới.
+564|Ngôn ngữ của Sultan
+565|Dịch trang sang
+566|Ngôn ngữ mà nút dịch chuyển trang sang.
+567|Địa chỉ và thẻ
+568|Sửa
+569|Chưa lưu gì. Thêm địa chỉ hoặc thẻ ở đây, hoặc Sultan sẽ đề nghị lưu sau khi bạn điền biểu mẫu.
+570|Thêm địa chỉ
+571|Thêm thẻ
+572|Tên trên thẻ
+573|Số thẻ (để trống để giữ ••••
+574|Số thẻ
+575|Tháng (MM)
+576|Năm (YYYY)
+577|Họ và tên
+578|Công ty (không bắt buộc)
+579|Đường và số nhà
+580|Mã bưu chính
+581|Thành phố
+582|Tỉnh hoặc khu vực (không bắt buộc)
+583|Quốc gia
+584|Email
+585|Điện thoại
+586|Mã bảo mật (CVC) không bao giờ được lưu: bạn nhập mỗi lần.
+587|Lưu thẻ này vào Sultan?
+588|Lưu địa chỉ này vào Sultan?
+589|Lần thử cuối cùng. Thêm một lần sai mật khẩu hoặc khóa khôi phục sẽ xóa mọi thứ trong Sultan.
+590|lần thử còn lại trước khi Sultan xóa mọi thứ.
+591|Tạo mật khẩu để bảo vệ Sultan.
+592|Tạo mật khẩu
+593|Nhập mật khẩu để tiếp tục.
+594|Nhập khóa khôi phục và chọn mật khẩu mới.
+595|Mật khẩu không khớp.
+596|Đang mở…
+597|Đã đổi mật khẩu. Đang mở…
+598|nhập lại mật khẩu
+599|Ẩn mật khẩu
+600|quá ngắn
+601|Độ mạnh mật khẩu:
+602|khóa Sultan từ bất kỳ ứng dụng nào
+603|Dấu trang của bạn hiện ở đây. Nhấn
+604|trên bất kỳ trang nào để thêm.
+605|Không tìm thấy trang web này
+606|Không tìm thấy địa chỉ. Hãy kiểm tra chính tả hoặc kết nối internet.
+607|Bạn đang ngoại tuyến
+608|Thiết bị của bạn chưa kết nối internet.
+609|Kết nối bị từ chối
+610|Trang web không chấp nhận kết nối.
+611|Không thể truy cập địa chỉ
+612|Không thể truy cập trang web từ mạng của bạn.
+613|Hết thời gian kết nối
+614|Trang web phản hồi quá lâu.
+615|Kết nối đã đóng
+616|Kết nối kết thúc đột ngột.
+617|Kết nối bị đặt lại
+618|Kết nối bị đặt lại trong khi tải.
+619|Đã chặn
+620|Trình chặn nội dung đã chặn mục này. Bạn có thể tắt bằng nút khiên.
+621|Kết nối không riêng tư
+622|Chứng chỉ bảo mật của trang web không đáng tin cậy, nên Sultan sẽ không tải trang.
+623|Chứng chỉ bảo mật của trang web không khớp với địa chỉ, nên trang sẽ không được tải.
+624|Đồng hồ thiết bị của bạn có thể sai, hoặc chứng chỉ của trang web có vấn đề.
+625|Sultan đã chặn một trang quảng cáo
+626|Có thứ gì đó cố đưa thẻ này tới một địa chỉ thuộc danh sách quảng cáo và phần mềm độc hại (cùng danh sách Brave và uBlock Origin dùng), nên đã bị chặn trước khi chiếm được thẻ.
+627|Trang này bị lỗi
+628|Trang ngừng hoạt động, thường do hết bộ nhớ. Thử lại, hoặc đóng bớt vài thẻ trước.
+629|Chứng chỉ bảo mật của trang web không hợp lệ, nên trang sẽ không được tải.
+630|Đã xảy ra lỗi khi tải trang.
+631|Vẫn mở
+632|Quay lại
+633|Thời tiết
+634|Quá nhiều lần thử sai. Sultan đã xóa mọi thứ và được đặt lại.
+635|Đã chặn tải xuống nguy hiểm:
+636|Đã lưu:
+637|Tải xuống thất bại:
+638|Không tìm thấy video đang phát. Hãy phát video rồi thử lại.
+639|Video này được mã hóa nên không thể lưu.
+640|Trang web này gửi âm thanh tách biệt với hình ảnh. Hãy lưu vào Video riêng tư: ở đó Sultan phát cả hai cùng nhau.
+641|Không thể đọc video. Hãy thử lại khi video đang phát.
+642|Video này được lưu trữ theo cách Sultan chưa thể lưu.
+643|Đây là phát trực tiếp nên không thể lưu.
+644|Không thể lưu âm thanh của video này.
+645|Không khả dụng.
+646|Không tìm thấy video.
+647|Lưu video
+648|Video MP4
+649|Video MPEG-TS (phát được trong VLC và hầu hết trình phát)
+650|Đã lưu vào Video riêng tư:
+651|Không thể lưu video:
+652|Không thể lưu video này.
+653|Sultan đã khóa.
+654|Thêm video vào Video riêng tư
+655|Video phát được trong Sultan
+656|Chỉ có thể thêm video MP4, M4V, WebM và MOV (loại Sultan phát được).
+657|Video đó không còn nữa.
+658|Xuất video
+659|Không thể xuất video.
+660|Lưu vào Video riêng tư (mã hóa, chỉ phát trong Sultan)
+661|Lưu dưới dạng tệp thường…
+662|Đó gần như là toàn bộ trang, nên Sultan để nguyên
+663|Không có gì để ẩn ở đó
+664|Đã ẩn trên
+665|Không có gợi ý chính tả
+666|Thêm vào từ điển
+667|Mở liên kết trong thẻ mới
+668|Lưu liên kết vào Xem sau
+669|Sao chép địa chỉ liên kết
+670|Sao chép hình ảnh
+671|Sao chép địa chỉ hình ảnh
+672|Tìm hình ảnh bằng Google Lens
+673|Lưu video…
+674|Sao chép địa chỉ video
+675|: “
+676|Lưu trang vào Xem sau
+677|Tiến tới
+678|Dịch sang
+679|Ẩn phần tử này (quảng cáo lọt lưới)
+680|Đăng nhập
+681|Mật khẩu đã được đặt.
+682|Dùng ít nhất 6 ký tự.
+683|Chưa đặt mật khẩu.
+684|Tệp khóa của Sultan bị hỏng, nên không thể mở dấu trang và thông tin đăng nhập của bạn.
+685|Sai mật khẩu.
+686|Chưa tạo khóa khôi phục.
+687|Dùng ít nhất 6 ký tự cho mật khẩu mới.
+688|Khóa khôi phục gồm 32 chữ cái và số. Hãy kiểm tra bạn đã nhập đủ.
+689|Khóa khôi phục này không đúng.
+690|Đó là mật khẩu mồi của bạn. Hãy chọn mật khẩu khác.
+691|Phải khác mật khẩu chính của bạn.
+692|Nhập dấu trang
+693|Không tìm thấy dấu trang nào trong
+694|Không thể đọc tệp đó.
+695|Nhân bản thẻ
+696|Bỏ ghim thẻ
+697|Ghim thẻ
+698|Thoát chia đôi màn hình
+699|Chia đôi màn hình với thẻ này
+700|Mở rộng nhóm thẻ
+701|Thu gọn nhóm thành một thẻ
+702|Cho thẻ ngủ
+703|Lưu vào Xem sau
+704|Đánh dấu trang
+705|Đóng thẻ
+706|Đóng các thẻ khác
+707|Đóng các thẻ bên phải
+708|Nhập thông tin đăng nhập (CSV)
+709|Mật khẩu đã xuất
+710|Đó có vẻ không phải là tệp mật khẩu (cần các cột url, username và password).
+711|Mật khẩu hiện tại không đúng.
+712|Không thể đổi mật khẩu. Mật khẩu cũ vẫn hoạt động.
+713|Dùng Ctrl hoặc Alt kèm một phím khác.
+714|Đó đã là
+715|phím sếp
+716|phím hoảng loạn
+717|Một ứng dụng khác đang dùng phím đó. Hãy chọn phím khác.
+718|Engine của Sultan đã khoảng
+719|tháng tuổi. Cần bản cập nhật Sultan với engine mới hơn để có các bản vá bảo mật mới nhất: xem Cài đặt > Giới thiệu.
+720|Đó không phải mật khẩu Sultan của bạn.
+721|Bản sao lưu Sultan
+722|Lưu bản sao lưu Sultan
+723|Khôi phục bản sao lưu Sultan
+724|Không thể lưu bản sao lưu ở đó. Hãy thử thư mục khác.
+725|Không thể mở tệp đó.
+726|Đó không phải bản sao lưu Sultan.
+727|Sai mật khẩu cho bản sao lưu này.
+728|Tạm dừng chặn trên
+729|Tạm dừng chặn trên trang này
+730|Quên tôi trên
+731|(không lưu đăng nhập hay lịch sử)
+732|Quên tôi trên trang này
+733|Hiện
+734|phần tử đã ẩn trên
+735|Khóa sau
+736|giây. Di chuột để giữ mở khóa.
+737|In thất bại:
+738|Chữ nhỏ hơn
+739|Chữ lớn hơn
+740|Màu sắc
+741|Đóng chế độ đọc
+742|phút đọc
+743|Số thẻ này có vẻ không đúng.
+744|Hãy điền ít nhất tên, đường, email hoặc điện thoại.
+745|Quản lý địa chỉ và thẻ…
+746|Đã lưu trong Sultan
+747|Hoàn tác
+748|Làm lại
+749|Cắt
+750|Dán
+751|Chọn tất cả
+752|yếu
+753|trung bình
+754|mạnh
+755|. Các tệp gốc vẫn ở chỗ cũ: hãy xóa nếu bạn chỉ muốn giữ bản riêng tư.
+756|. Hãy cất tệp ở nơi an toàn, như ổ USB.
+757|. Menu khiên có thể hiện lại.
+758|Hiện lại các phần tử đã ẩn trên
