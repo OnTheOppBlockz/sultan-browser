@@ -33,7 +33,8 @@ for (const code of CODES) {
     dict[src] = lead + tr + trail;
   }
   const missing = en.length - seen.size;
-  if (missing) problems.push(missing + ' missing (first: ' + en.findIndex((_, k) => !seen.has(k + 1)) + 1 + ')');
+  // en-GB only lists the texts spelt differently; everything else is a full translation
+  if (missing && code !== 'en-GB') problems.push(missing + ' missing (first: ' + (en.findIndex((_, k) => !seen.has(k + 1)) + 1) + ')');
   if (problems.length) { bad++; console.log(code + ': ' + problems.slice(0, 6).join('; ')); }
   fs.writeFileSync(path.join(OUT, code + '.json'), JSON.stringify(dict));
   if (!problems.length) console.log(code + ': ' + Object.keys(dict).length + ' texts');

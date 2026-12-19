@@ -1,0 +1,758 @@
+1|Enregistrer
+2|Pas maintenant
+3|Cette page ne répond pas.
+4|Recharger la page
+5|Attendre
+6|Une nouvelle version de Sultan est prête.
+7|Redémarrer maintenant
+8|Plus tard
+9|Pas encore de clé de récupération. Si vous oubliez votre mot de passe, vos favoris et identifiants seront perdus pour de bon.
+10|En créer une
+11|Ne plus demander
+12|Déposez pour l’afficher côte à côte
+13|Réglages rapides
+14|Revue budgétaire T3
+15|Service
+16|Budget
+17|Réel
+18|Écart
+19|Notes
+20|Marketing
+21|Sous le budget
+22|Opérations
+23|Hausse de prix fournisseur
+24|Ingénierie
+25|Recrutement retardé
+26|Ventes
+27|Frais de déplacement
+28|Support
+29|Dans les temps
+30|Total
+31|Résumé : les dépenses globales sont 0,3 % sous le plan. Les opérations doivent faire un suivi avec les achats avant la planification du T4.
+32|Le son est coupé.
+33|Cliquez ici ou appuyez sur Alt+M
+34|Barre latérale Sultan
+35|Sultan Control : processeur, mémoire, réseau et onglets
+36|Favoris (Ctrl+D ajoute la page)
+37|À regarder plus tard (Alt+W enregistre la page, ou clic droit sur un lien)
+38|Vidéos privées (chiffrées, lues uniquement dans Sultan)
+39|Identifiants enregistrés
+40|Téléchargements
+41|Historique
+42|Configurer la barre latérale : choisissez les boutons affichés
+43|Bloqueur de pubs et traqueurs : activé
+44|Paramètres
+45|Verrouiller maintenant (Ctrl+Maj+X depuis n’importe où)
+46|Nouvel onglet (Ctrl+T)
+47|Rechercher dans les onglets ouverts (Ctrl+Espace)
+48|Précédent (Alt+Gauche)
+49|Suivant (Alt+Droite)
+50|Recharger (F5)
+51|Page de démarrage
+52|Rechercher sur Google ou saisir une adresse
+53|Traduire cette page
+54|Pause
+55|Y aller
+56|Son (Alt+M)
+57|Plus lent (Alt+[)
+58|Plus rapide (Alt+])
+59|Boucler un passage : appuyez au début, encore à la fin, encore pour arrêter (Alt+R)
+60|Image dans l’image (Alt+P)
+61|Enregistrer la vidéo (Alt+D)
+62|Mode cinéma (Alt+T)
+63|Qui joue : noms tirés des crédits de la page (Alt+I)
+64|Réglages rapides : thème, fond d’écran et sons
+65|Rechercher dans la page
+66|Précédent (Maj+Entrée)
+67|Suivant (Entrée)
+68|Fermer (Échap)
+69|Épingler : garder à côté de la page
+70|Précédent
+71|Recharger
+72|Ouvrir dans un onglet
+73|Faire glisser pour redimensionner
+74|Rechercher dans les onglets ouverts
+75|Chargement…
+76|Déverrouiller
+77|Verr. Maj est activé
+78|Mot de passe oublié ?
+79|Réinitialiser le mot de passe
+80|Retour au déverrouillage
+81|Mot de passe
+82|Afficher le mot de passe
+83|Répéter le mot de passe
+84|Clé de récupération
+85|Nouveau mot de passe
+86|Répéter le nouveau mot de passe
+87|Nouvel onglet
+88|Ce que Sultan conserve est chiffré avec votre mot de passe. Ctrl+Maj+X verrouille instantanément.
+89|Rechercher sur Google
+90|Impossible d’atteindre cette page
+91|Réessayer
+92|Rechercher sur le Web
+93|Onglet en veille
+94|Cet onglet est en veille
+95|Il a été mis en pause pour économiser la mémoire. Cliquez sur l’onglet pour le réveiller.
+96|Conserver l’historique
+97|Son coupé
+98|Son activé
+99|(Alt+M)
+100|Casque déconnecté : en pause et muet. Alt+M remet le son.
+101|Fermés récemment
+102|· rouvrir
+103|· en veille
+104|Aucun onglet ouvert ne correspond
+105|La page a planté
+106|Lecture sans son
+107|Lecture
+108|· cliquer pour mettre en pause
+109|Principal
+110|Espace de travail
+111|(espace de travail)
+112|Jusqu’à 8 espaces de travail
+113|Écran partagé : cliquez sur un côté pour l’utiliser. Clic droit sur un onglet > Quitter l’écran partagé pour revenir.
+114|Faire glisser pour redimensionner · double-clic pour quitter l’écran partagé
+115|Ajouté aux favoris
+116|Zoom
+117|Aucun résultat
+118|Ouvrez d’abord une page web
+119|Enregistré dans les favoris
+120|Aller à l’onglet
+121|Favori
+122|À regarder plus tard
+123|Visité
+124|Aucune vidéo trouvée
+125|Vitesse
+126|Image dans l’image désactivée
+127|Image dans l’image activée
+128|Mode cinéma désactivé
+129|Mode cinéma activé (Échap ou Alt+T pour quitter)
+130|En pause
+131|Boucle désactivée
+132|Début de boucle
+133|: appuyez encore sur Alt+R à la fin
+134|Boucle annulée : la fin doit venir après le début
+135|Boucle
+136|(Alt+R arrête)
+137|Ouvrez d’abord une page vidéo
+138|Qui joue
+139|Noms que cette page cite dans ses propres crédits. Rien n’est envoyé et aucune image n’est analysée.
+140|Cette page ne cite aucun interprète.
+141|Rechercher
+142|Copier le nom
+143|Copié
+144|Échec de la copie
+145|Mettre à jour le mot de passe enregistré pour
+146|Enregistrer l’identifiant de
+147|Mettre à jour
+148|Identifiant enregistré
+149|Carte enregistrée
+150|Adresse enregistrée
+151|Impossible d’enregistrer
+152|Ajouter un site
+153|Nom (ex. Mon site)
+154|Adresse (ex. example.com)
+155|Ajouter
+156|Saisissez l’adresse du site.
+157|Cela ne ressemble pas à une adresse web.
+158|«
+159| » ajouté à votre accès rapide
+160|Il apparaît sur votre page de démarrage et dans les favoris, chiffré avec votre mot de passe.
+161|Nom
+162|Adresse
+163|Rechercher dans les identifiants
+164|Aucun résultat.
+165|Aucun identifiant enregistré. Connectez-vous à un site et Sultan proposera de l’enregistrer.
+166|Afficher
+167|Masquer
+168|Supprimer
+169|Adresse du site (https://...)
+170|Nom d’utilisateur ou e-mail
+171|Ajouter l’identifiant
+172|Ajouté.
+173|Saisissez un site, un nom d’utilisateur et un mot de passe.
+174|Importer depuis un fichier CSV…
+175|Dans Chrome, Edge, Opera GX ou Brave : Paramètres > Mots de passe > Exporter les mots de passe. Puis choisissez ce fichier ici.
+176|Importés :
+177|Ce fichier contient encore vos mots de passe en clair :
+178|Supprimer le fichier
+179|Le fichier a été supprimé.
+180|Le fichier n’a pas pu être supprimé. Supprimez-le vous-même.
+181|Chiffrés avec votre mot de passe Sultan. Remplis automatiquement sur le site exact pour lequel ils ont été enregistrés.
+182|Ajouter un identifiant
+183|Importer
+184|Ce site utilise un format de streaming que Sultan ne sait pas encore enregistrer
+185|Recherche du flux vidéo…
+186|Enregistrement dans Vidéos privées : voir Téléchargements
+187|Enregistrement
+188|vidéo : voir Téléchargements
+189|Choisissez où enregistrer la vidéo
+190|Cette vidéo ne peut pas être enregistrée
+191|Ajouter cette page
+192|Signets
+193|Chiffrés avec votre mot de passe. Les 12 premiers apparaissent aussi en accès rapide sur la page de démarrage Sultan.
+194|Pas encore de favoris. Appuyez sur Ctrl+D sur une page pour l’ajouter.
+195|Rechercher dans les favoris
+196|Retirer
+197|Renommer
+198|Importer des signets :
+199|Rien de nouveau à importer
+200|Depuis un fichier…
+201|Favoris
+202|Enregistrées chiffrées avec votre mot de passe, dans le dossier de Sultan. Elles ne se lisent qu’ici, et seulement quand Sultan est déverrouillé. Utilisez « Enregistrer dans Vidéos privées » du bouton vidéo pour en ajouter une.
+203|Ajouter depuis votre PC…
+204|Ajout…
+205|Ajouté :
+206|Pas encore de vidéos privées.
+207|Rechercher dans les vidéos privées
+208|Lire
+209|· arrêtée à
+210|Exporter une copie normale
+211|Exportation…
+212|Exporté :
+213|(cette copie est un fichier normal, non chiffré)
+214|Cliquez encore pour supprimer
+215|Cliquez encore pour supprimer «
+216|Vidéos privées
+217|jours
+218|Enregistré pour plus tard
+219|Chiffré avec votre mot de passe. Clic droit sur un lien puis « Enregistrer le lien dans À regarder plus tard ».
+220|Rien d’enregistré. Appuyez sur Alt+W sur une vidéo, ou faites un clic droit sur un lien.
+221|Rechercher dans À regarder plus tard
+222|Retirer (vu)
+223|Tout effacer
+224|Cliquez encore pour effacer
+225|Ouvrez d’abord une page
+226|Rechercher dans l’historique
+227|Rien pour l’instant. Les pages visitées apparaissent ici jusqu’au verrouillage de Sultan.
+228|Rien pour l’instant. Les pages visitées apparaissent ici, chiffrées avec votre mot de passe.
+229|Effacer
+230|Gardé en mémoire seulement et effacé quand vous verrouillez ou fermez Sultan.
+231|Chiffré avec votre mot de passe. Paramètres > Conserver l’historique désactive cela.
+232|Go
+233|Ko
+234|Mo
+235|Cache (images et fichiers stockés par les sites)
+236|Cookies et connexions (vous déconnecte)
+237|Stockage des sites (leurs propres données)
+238|Onglets fermés récemment
+239|Nettoyer
+240|Choisissez quoi nettoyer.
+241|Nettoyé. Vos favoris, identifiants et vidéos privées sont intacts.
+242|Nettoyage impossible pour l’instant.
+243|Nettoyeur
+244|Mémoire
+245|Utilisation en direct de Sultan sur ce PC. Fixez des limites et mettez en veille les onglets inutilisés.
+246|Onglets gourmands
+247|Limiteur de RAM
+248|Quand Sultan utilise plus que cela, les onglets les moins récemment utilisés se mettent en veille (jamais celui que vous regardez, jamais celui qui joue du son).
+249|Désactivé
+250|Limiteur de processeur
+251|Quand Sultan utilise durablement plus de processeur que cela, l’onglet le plus actif en arrière-plan se met en veille (jamais celui que vous regardez, jamais celui qui joue du son).
+252|Limiteur réseau
+253|Plafonne la vitesse de téléchargement et d’envoi de chaque onglet.
+254|Veille des onglets
+255|Les onglets non consultés depuis ce délai sont déchargés pour économiser la mémoire.
+256|Jamais
+257|5 minutes
+258|10 minutes
+259|30 minutes
+260|En veille
+261|Mettre en veille
+262|Fermer
+263|% processeur ·
+264|Sultan Control
+265|Le limiteur de RAM a mis «
+266|un onglet
+267| » en veille
+268|Le limiteur de processeur a mis «
+269|Téléchargements de cette session. La liste est oubliée au verrouillage ; les fichiers restent là où vous les avez enregistrés (les vidéos privées restent dans Vidéos privées).
+270|Pas encore de téléchargements. Utilisez le bouton d’enregistrement vidéo (Alt+D) sur une page avec une vidéo.
+271|Effacer les terminés
+272|En pause ·
+273|Terminé ·
+274|Annulé
+275|Échec
+276|Reprendre
+277|Annuler
+278|Ouvrir
+279|Afficher dans le dossier
+280|Retirer de la liste
+281|Verrouiller et effacer
+282|Tout effacer après 5 mots de passe erronés
+283|Les mauvaises clés de récupération comptent aussi. L’écran de verrouillage vous prévient dès la troisième erreur. Votre mot de passe leurre ne compte jamais comme erroné.
+284|Verrouiller quand le PC se met en veille ou que Windows se verrouille
+285|Fermer le capot, la veille ou Win+L verrouille Sultan immédiatement.
+286|Verrouiller à la réduction
+287|Réduire la fenêtre verrouille Sultan.
+288|Vider le presse-papiers au verrouillage
+289|Supprime un lien ou un texte copié pour qu’il ne puisse pas être collé ailleurs plus tard.
+290|Discrétion
+291|Flouter et couper le son quand Sultan perd le focus
+292|Cache la page derrière un voile flou dès que vous changez de fenêtre.
+293|Bloquer les captures et le partage d’écran
+294|Sultan apparaît en noir dans les captures et enregistrements d’écran.
+295|Afficher « Documents » dans la barre des tâches
+296|Change le titre et l’icône de la fenêtre.
+297|Blocage
+298|Bloquer les pubs et traqueurs
+299|Utilise les listes EasyList, EasyPrivacy et uBlock, mises à jour chaque semaine.
+300|Démasquer les traqueurs déguisés
+301|Certains sites cachent un traqueur derrière une adresse à eux. Sultan vérifie où elle mène vraiment (via DNS chiffré) et la bloque, comme Brave.
+302|Netflix, Disney+ et autres streamings protégés
+303|Utilise le module Widevine de Google, que Sultan récupère une fois et tient à jour. Prend effet après un redémarrage.
+304|Bloquer les redirections vers d’autres sites
+305|Les pages ne peuvent vous envoyer vers un autre site que si vous y avez cliqué sur un lien. Empêche les pubs de détourner l’onglet. Alt+O ouvre une adresse bloquée.
+306|Bloquer les téléchargements risqués
+307|Bloque les .exe, .msi, .bat, .scr et autres programmes.
+308|Bloquer les cookies tiers
+309|Certains lecteurs en ont besoin ; désactivez si une vidéo ne charge pas.
+310|Langue et écriture
+311|Vérifier l’orthographe pendant la saisie
+312|Soulignements rouges et suggestions (clic droit sur le mot) dans votre langue et en anglais. Les dictionnaires sont téléchargés une fois depuis Google ; ce que vous tapez ne quitte jamais votre PC.
+313|Proposer de traduire les pages
+314|Un bouton de traduction apparaît dans la barre d’adresse sur les pages dans une autre langue. Le texte de la page n’est envoyé à Google Traduction que lorsque vous cliquez dessus.
+315|Remplir adresses et cartes
+316|Propose vos adresses et cartes enregistrées dans les formulaires de commande. Elles sont chiffrées avec votre mot de passe ; les codes de sécurité ne sont jamais enregistrés.
+317|Onglets, identifiants et interface
+318|Rouvrir mes onglets après le déverrouillage
+319|Mémorise vos onglets ouverts, chiffrés avec votre mot de passe, et les rouvre la fois suivante. La touche panique ne les enregistre jamais.
+320|Rester connecté aux sites
+321|Les connexions de vos sites sont conservées chiffrées avec votre mot de passe, vous n’avez donc pas à vous reconnecter après le verrouillage. Désactivé : chaque verrouillage vous déconnecte partout.
+322|L’historique est conservé chiffré avec votre mot de passe. Désactivé : il est oublié à chaque verrouillage.
+323|Proposer d’enregistrer et remplir les identifiants
+324|Les identifiants enregistrés sont chiffrés avec votre mot de passe et effacés de la mémoire au verrouillage.
+325|Sons de l’interface
+326|Petits clics et bips quand vous utilisez les boutons, panneaux et onglets de Sultan.
+327|Mettre à jour Sultan automatiquement
+328|Sultan installé vérifie sur GitHub toutes les quelques heures s’il y a une nouvelle version, la télécharge discrètement et l’installe au redémarrage. Votre mot de passe, vos favoris et identifiants sont conservés.
+329|Vidéo et son
+330|Démarrer chaque session sans son
+331|Le son reste coupé jusqu’à ce que vous l’activiez.
+332|Pause quand le casque est déconnecté
+333|Met en pause et coupe le son des vidéos quand votre casque est débranché ou qu’un casque Bluetooth se déconnecte, pour que rien ne sorte des haut-parleurs. Fonctionne quand Windows liste le casque comme un appareil distinct.
+334|Mémoriser vitesse, volume et zoom par site
+335|Chaque site s’ouvre au zoom, et ses vidéos à la vitesse et au volume, que vous y avez utilisés en dernier. Stocké chiffré.
+336|Rechercher dans les paramètres
+337|Limite de volume
+338|Les vidéos ne peuvent jamais jouer plus fort que cela.
+339|Oublier
+340|Oublié
+341|Réglages de site mémorisés
+342|Efface la vitesse vidéo, le volume et le zoom mémorisés par Sultan pour chaque site.
+343|20 minutes
+344|1 heure
+345|Verrouillage auto après
+346|Compte le temps sans utilisation de la souris ou du clavier sur ce PC. Ne verrouille jamais en plein écran ni pendant la lecture de son.
+347|Page Sultan
+348|Ce qu’ouvrent les nouveaux onglets et le bouton Accueil : la page d’accueil de votre moteur de recherche, ou la page Sultan.
+349|Demander à chaque fois
+350|Un fichier normal
+351|Le bouton vidéo enregistre dans
+352|Les vidéos privées sont chiffrées et ne se lisent que dans Sultan. Un fichier normal va dans un dossier de votre choix.
+353|Moteur de recherche
+354|Utilisé par la barre d’adresse, la page Sultan et les recherches par clic droit. DuckDuckGo, Brave Search et Startpage ne pistent pas vos recherches.
+355|Google Chrome (par défaut)
+356|La connexion Google présente Sultan comme
+357|Si Google affiche « Ce navigateur ou cette application n’est peut-être pas sécurisé », changez ceci, fermez la fenêtre de connexion et réessayez.
+358|Mot de passe leurre
+359|Modifier le mot de passe leurre
+360|Définir un mot de passe leurre
+361|Un mot de passe leurre est défini.
+362|Le saisir sur l’écran de verrouillage ouvre un navigateur simple sans vos favoris ni vos réglages.
+363|Mot de passe leurre enregistré.
+364|Mot de passe leurre supprimé.
+365|Changer le mot de passe
+366|Mot de passe actuel
+367|Nouveau mot de passe (au moins 6 caractères)
+368|Votre clé de récupération reste valable après un changement.
+369|Les nouveaux mots de passe ne correspondent pas.
+370|Mot de passe changé. Utilisez le nouveau au prochain déverrouillage.
+371|Copier
+372|Clé de récupération copiée. Collez-la en lieu sûr, puis videz votre presse-papiers.
+373|Échec de la copie. Notez plutôt la clé à la main.
+374|Je l’ai notée
+375|Notez-la ou gardez-la en lieu sûr hors de ce PC. Elle n’est affichée qu’une fois, et quiconque la possède peut réinitialiser votre mot de passe.
+376|Clé de récupération créée
+377|Pas encore de clé de récupération
+378|Si vous oubliez votre mot de passe, utilisez « Mot de passe oublié ? » sur l’écran de verrouillage. Créer une nouvelle clé invalide l’ancienne.
+379|Sans elle, un mot de passe oublié signifie que vos favoris et identifiants sont perdus pour de bon.
+380|Créer une nouvelle clé
+381|Créer une clé de récupération
+382|Impossible de créer une clé de récupération
+383|Sauvegarde
+384|Votre mot de passe Sultan
+385|Exporter une sauvegarde…
+386|Restaurer une sauvegarde…
+387|Enregistre vos favoris, identifiants, liste À regarder plus tard et réglages vidéo dans un fichier, chiffré avec votre mot de passe Sultan. Pour restaurer, saisissez le mot de passe avec lequel la sauvegarde a été faite. La restauration ajoute à ce que vous avez et n’écrase jamais rien.
+388|Saisissez d’abord votre mot de passe.
+389|Restauré :
+390|élément À regarder plus tard
+391|Rien de nouveau à restaurer : vous avez déjà tout ce que contient cette sauvegarde.
+392|Sauvegarde enregistrée :
+393|Aide
+394|Afficher le guide de bienvenue
+395|Guide de bienvenue
+396|Les touches panique et patron, le son, la clé de récupération et les mises à jour, sur une page.
+397|Raccourcis
+398|Touche panique
+399|Verrouille et efface depuis n’importe quelle application.
+400|Touche patron
+401|Cliquez, puis appuyez sur la nouvelle combinaison
+402|Par défaut
+403|Appuyez sur les touches…
+404|Maintenez Ctrl ou Alt et appuyez sur une touche. Échap annule.
+405|Nouvel onglet / fermer l’onglet
+406|Rouvrir le dernier onglet fermé
+407|Onglet suivant, aller à un onglet
+408|Barre d’adresse
+409|Ajouter la page aux favoris
+410|Rechercher dans vos onglets ouverts
+411|Zoom avant / arrière / réinitialiser
+412|Recharger, précédent / suivant
+413|Plein écran
+414|Image dans l’image / mode cinéma
+415|Vidéo plus lente / plus rapide
+416|Son activé / coupé
+417|Enregistrer la vidéo de la page
+418|Ouvrir le dernier pop-up ou redirection bloqué
+419|Enregistrer la page dans À regarder plus tard
+420|Vidéo : reculer / avancer de 10 secondes
+421|Vidéo : lecture / pause
+422|Vidéo : boucler un passage (début, fin, arrêt)
+423|Qui joue (noms tirés des crédits de la page)
+424|Nouveau départ : fermer tous les onglets, effacer cookies et historique (reste déverrouillé)
+425|Effacer Sultan
+426|Tout effacer
+427|Supprime de ce PC votre mot de passe, vos favoris, identifiants, liste À regarder plus tard, vidéos privées, onglets enregistrés, réglages et clé de récupération, puis repart de zéro. Faites d’abord une sauvegarde si vous voulez garder quelque chose. C’est irréversible.
+428|Cliquez encore pour effacer
+429|À propos
+430|à jour
+431|mois
+432|· Chromium
+433|· Electron
+434|Ce moteur ne reçoit plus de correctifs de sécurité. Une mise à jour de Sultan avec un moteur plus récent règle cela, et s’installe seule dès sa publication.
+435|Les correctifs de sécurité arrivent avec les mises à jour de Sultan, qui s’installent seules.
+436|Streaming protégé (Widevine) :
+437|, version
+438|en cours de configuration…
+439|n’a pas pu être configuré (vérifiez la connexion internet, puis redémarrez Sultan)
+440|désactivé
+441|non disponible dans cette version
+442|Espaces de travail
+443|Des groupes d’onglets séparés, à changer en haut de la barre latérale. Ajoutez-en un via le menu … de la barre latérale.
+444|Menu Sultan
+445|Cliquez sur le logo en haut à gauche pour tout avoir au même endroit.
+446|GX Control
+447|Graphiques en direct, et un interrupteur sur chaque limiteur.
+448|Mini lecteur
+449|La musique d’un site de la barre latérale obtient lecture/pause dans la barre d’outils.
+450|Votre propre fond d’écran
+451|Réglages rapides > Votre image… (gardée chiffrée).
+452|Shaders de page
+453|Réglages rapides > Shader de page : Nuit, Mono, Vif ou Rétro sur les pages web.
+454|Nouveau look
+455|Panneaux, menus et cartes plus nets, plus proches d’Opera GX.
+456|Les nouveautés de cette mise à jour. Tout ce que vous aviez est toujours là.
+457|C’est parti
+458|Bienvenue dans Sultan
+459|Cinq choses à savoir. Vous pouvez rouvrir ceci à tout moment depuis Paramètres > Aide.
+460|Touche panique :
+461|Verrouille Sultan instantanément et efface la session, depuis n’importe quelle application, même quand Sultan est en arrière-plan.
+462|Touche patron :
+463|Bascule vers un document anodin et coupe le son. Appuyez à nouveau pour revenir.
+464|Le son démarre coupé :
+465|Sultan reste silencieux jusqu’à ce que vous activiez le son, pour ne jamais vous surprendre. Le bouton haut-parleur en haut s’allume quand une vidéo joue sans son.
+466|Clé de récupération : faite
+467|Créer une clé de récupération
+468|C’est le seul moyen de revenir si vous oubliez votre mot de passe. Écrivez-la sur papier et gardez-la loin de ce PC.
+469|Les mises à jour s’installent seules
+470|Quand une nouvelle version est prête, vous verrez « Sultan x.y.z est prêt ». Cliquez sur Redémarrer maintenant, ou elle s’installe à la prochaine fermeture de Sultan.
+471|Compris
+472|Verrouiller maintenant (
+473|depuis n’importe où)
+474|ou saisir une adresse
+475|Barre latérale
+476|Supprimer cet espace de travail (ses onglets vont dans Principal)
+477|Autre espace de travail
+478|ex. Privé, Travail, Détente
+479|Changez en haut de la barre latérale. Chaque espace garde ses propres onglets.
+480|Ajoutez-en un et la barre latérale reçoit des boutons d’espace en haut : chacun garde ses propres onglets (Principal est celui que vous avez maintenant).
+481|Sites dans la barre latérale
+482|Retirer de la barre latérale
+483|ex. discord.com/app
+484|Ouvrez d’abord un site web
+485|Un site s’ouvre dans un panneau à côté de la page et continue de tourner pendant que vous naviguez. Clic droit sur son icône pour le retirer.
+486|(site de la barre latérale)
+487|Ce n’est pas une adresse web
+488|La barre latérale contient jusqu’à 8 sites
+489|Détacher : afficher par-dessus la page
+490|Bloqueur de pubs et traqueurs : désactivé
+491|Bloqueur de pubs et traqueurs : en pause sur
+492|Blocage en pause sur
+493|Blocage réactivé pour
+494|Sultan oublie
+495|à chaque verrouillage : aucune connexion ni historique conservé
+496|est de nouveau conservé comme les autres sites
+497|Les éléments masqués sur
+498|réapparaissent
+499|Grille néon
+500|Particules
+501|Pluie de données
+502|Uni
+503|Couleur du thème
+504|Choisir une couleur
+505|Choisir une couleur d’accent
+506|Fond de la page de démarrage
+507|Votre image…
+508|Utiliser une image de ce PC
+509|Votre image est maintenant le fond de la page de démarrage
+510|Cette image n’a pas pu être utilisée
+511|Les nouveaux onglets ouvrent
+512|Le fond d’écran s’affiche sur la page Sultan.
+513|Shader de page
+514|Nuit
+515|Vif
+516|Interrupteurs rapides
+517|Bouton de vidéo flottante
+518|Aperçu des onglets au survol
+519|Images des sites en accès rapide
+520|Pages sombres (sites ayant un design sombre)
+521|Horloge sur la page Sultan
+522|Flouter quand Sultan perd le focus
+523|Démarrer sans son
+524|Tous les paramètres
+525|Nouveau départ : onglets fermés, cookies et historique effacés
+526|Aucun onglet fermé à rouvrir
+527|Un onglet
+528|Navigateur
+529|Rouvrir l’onglet fermé
+530|Rechercher dans les onglets
+531|Traduire la page
+532|Mode lecture
+533|Imprimer…
+534|Vidéo sur cette page
+535|Cinéma
+536|Flottante
+537|Boucle
+538|− Vitesse
+539|Vitesse +
+540|Réglages rapides (apparence et couleur)
+541|Verrouiller Sultan
+542|Fermer Sultan
+543|Pop-up bloqué vers
+544|(Alt+O l’ouvre)
+545|Cette page voulait vous envoyer vers
+546|mot de passe erroné a été saisi
+547|mots de passe erronés ont été saisis
+548|sur l’écran de verrouillage pendant votre absence (dernier
+549|OK
+550|Vos favoris et identifiants enregistrés n’ont pas pu être ouverts (le fichier est endommagé). Sultan n’y a pas touché et n’écrira pas par-dessus. Verrouillez puis déverrouillez ; si cela persiste, rien de nouveau n’est enregistré tant que ce n’est pas réglé.
+551|est prêt. Redémarrez pour l’utiliser (ou il s’installe à la prochaine fermeture de Sultan). Vous déverrouillerez avec votre mot de passe habituel.
+552|Le mode lecture fonctionne sur les articles des sites web
+553|Aucun article trouvé sur cette page pour le mode lecture
+554|Afficher l’original
+555|Traduire cette page en
+556|Seules les pages web peuvent être traduites
+557|La traduction n’a pas fonctionné. Vérifiez la connexion internet et réessayez.
+558|Langue
+559|Menus, paramètres et pages de Sultan. Les parties propres à Chrome (lecteur PDF, impression, orthographe) changent après un redémarrage.
+560|Langue de Windows (
+561|Comme Sultan
+562|Langue de Windows
+563|Redémarrez Sultan pour tout voir dans la nouvelle langue.
+564|Langue de Sultan
+565|Traduire les pages en
+566|La langue dans laquelle le bouton de traduction traduit les pages.
+567|Adresses et cartes
+568|Modifier
+569|Rien d’enregistré. Ajoutez une adresse ou une carte ici, ou Sultan proposera d’en enregistrer une après que vous aurez rempli un formulaire.
+570|Ajouter une adresse
+571|Ajouter une carte
+572|Nom sur la carte
+573|Numéro de carte (laisser vide pour garder ••••
+574|Numéro de carte
+575|Mois (MM)
+576|Année (AAAA)
+577|Nom complet
+578|Société (facultatif)
+579|Rue et numéro
+580|Code postal
+581|Ville
+582|État ou région (facultatif)
+583|Pays
+584|E-mail
+585|Téléphone
+586|Le code de sécurité (CVC) n’est jamais enregistré : vous le saisissez à chaque fois.
+587|Enregistrer cette carte dans Sultan ?
+588|Enregistrer cette adresse dans Sultan ?
+589|Dernière tentative. Un mot de passe ou une clé de récupération erronés de plus efface tout dans Sultan.
+590|tentatives restantes avant que Sultan efface tout.
+591|Créez un mot de passe pour protéger Sultan.
+592|Créer le mot de passe
+593|Saisissez votre mot de passe pour continuer.
+594|Saisissez votre clé de récupération et choisissez un nouveau mot de passe.
+595|Les mots de passe ne correspondent pas.
+596|Ouverture…
+597|Mot de passe changé. Ouverture…
+598|répéter le mot de passe
+599|Masquer le mot de passe
+600|trop court
+601|Robustesse du mot de passe :
+602|verrouille Sultan depuis n’importe quelle application
+603|Vos favoris apparaissent ici. Appuyez sur
+604|sur une page pour en ajouter un.
+605|Site introuvable
+606|L’adresse est introuvable. Vérifiez l’orthographe ou votre connexion internet.
+607|Vous êtes hors ligne
+608|Votre appareil n’est pas connecté à internet.
+609|Connexion refusée
+610|Le site n’a pas accepté la connexion.
+611|Adresse inaccessible
+612|Le site est inaccessible depuis votre réseau.
+613|Délai de connexion dépassé
+614|Le site a mis trop de temps à répondre.
+615|Connexion fermée
+616|La connexion a été fermée de manière inattendue.
+617|Connexion réinitialisée
+618|La connexion a été réinitialisée pendant le chargement.
+619|Bloqué
+620|Ceci a été bloqué par le bloqueur de contenu. Vous pouvez le désactiver avec le bouton bouclier.
+621|La connexion n’est pas privée
+622|Le certificat de sécurité du site n’est pas fiable, Sultan ne le chargera donc pas.
+623|Le certificat de sécurité du site ne correspond pas à son adresse, il ne sera donc pas chargé.
+624|L’horloge de votre appareil est peut-être fausse, ou le certificat du site a un problème.
+625|Sultan a arrêté une page publicitaire
+626|Quelque chose a tenté d’envoyer cet onglet vers une adresse des listes de pubs et de logiciels malveillants (les mêmes listes que Brave et uBlock Origin), il a donc été arrêté avant de pouvoir prendre le contrôle de l’onglet.
+627|Cette page a planté
+628|La page a cessé de fonctionner, généralement par manque de mémoire. Réessayez, ou fermez d’abord quelques onglets.
+629|Le certificat de sécurité du site n’est pas valide, il ne sera donc pas chargé.
+630|Un problème est survenu pendant le chargement de la page.
+631|Ouvrir quand même
+632|Retour
+633|Météo
+634|Trop de tentatives erronées. Sultan a tout effacé et a été réinitialisé.
+635|Téléchargement risqué bloqué :
+636|Enregistré :
+637|Échec du téléchargement :
+638|Aucune vidéo en streaming trouvée. Lancez la vidéo, puis réessayez.
+639|Cette vidéo est chiffrée, elle ne peut donc pas être enregistrée.
+640|Ce site envoie le son séparément de l’image. Enregistrez-la plutôt dans Vidéos privées : Sultan y lit les deux ensemble.
+641|La vidéo n’a pas pu être lue. Réessayez pendant qu’elle joue.
+642|Cette vidéo est stockée d’une façon que Sultan ne sait pas encore enregistrer.
+643|C’est un direct, il ne peut donc pas être enregistré.
+644|Le son de cette vidéo ne peut pas être enregistré.
+645|Non disponible.
+646|Aucune vidéo trouvée.
+647|Enregistrer la vidéo
+648|Vidéo MP4
+649|Vidéo MPEG-TS (lisible dans VLC et la plupart des lecteurs)
+650|Enregistré dans Vidéos privées :
+651|Échec de l’enregistrement de la vidéo :
+652|Cette vidéo ne peut pas être enregistrée.
+653|Sultan a été verrouillé.
+654|Ajouter des vidéos aux Vidéos privées
+655|Vidéos lisibles dans Sultan
+656|Seules les vidéos MP4, M4V, WebM et MOV peuvent être ajoutées (ce sont celles que Sultan sait lire).
+657|Cette vidéo n’existe plus.
+658|Exporter la vidéo
+659|La vidéo n’a pas pu être exportée.
+660|Enregistrer dans Vidéos privées (chiffrée, lue uniquement dans Sultan)
+661|Enregistrer comme fichier normal…
+662|C’est presque toute la page, Sultan n’y a donc pas touché
+663|Rien à masquer ici
+664|Masqué sur
+665|Aucune suggestion d’orthographe
+666|Ajouter au dictionnaire
+667|Ouvrir le lien dans un nouvel onglet
+668|Enregistrer le lien dans À regarder plus tard
+669|Copier l’adresse du lien
+670|Copier l’image
+671|Copier l’adresse de l’image
+672|Rechercher l’image avec Google Lens
+673|Enregistrer la vidéo…
+674|Copier l’adresse de la vidéo
+675|pour «
+676|Enregistrer la page dans À regarder plus tard
+677|Suivant
+678|Traduire en
+679|Masquer cet élément (une pub passée à travers)
+680|Se connecter
+681|Mot de passe déjà défini.
+682|Utilisez au moins 6 caractères.
+683|Aucun mot de passe défini.
+684|Le fichier de clé de Sultan est endommagé, vos favoris et identifiants ne peuvent donc pas être ouverts.
+685|Mot de passe incorrect.
+686|Aucune clé de récupération n’a été créée.
+687|Utilisez au moins 6 caractères pour le nouveau mot de passe.
+688|Une clé de récupération compte 32 lettres et chiffres. Vérifiez que vous l’avez saisie en entier.
+689|Cette clé de récupération est incorrecte.
+690|C’est votre mot de passe leurre. Choisissez-en un autre.
+691|Doit être différent de votre mot de passe principal.
+692|Importer des signets
+693|Aucun signet trouvé pour
+694|Ce fichier n’a pas pu être lu.
+695|Dupliquer l’onglet
+696|Détacher l’onglet
+697|Épingler l’onglet
+698|Quitter l’écran partagé
+699|Partager l’écran avec cet onglet
+700|Déplier l’îlot d’onglets
+701|Replier l’îlot en un seul onglet
+702|Mettre l’onglet en veille
+703|Enregistrer dans À regarder plus tard
+704|Ajouter aux favoris
+705|Fermer l’onglet
+706|Fermer les autres onglets
+707|Fermer les onglets à droite
+708|Importer des identifiants (CSV)
+709|Mots de passe exportés
+710|Cela ne ressemble pas à un fichier de mots de passe (il faut les colonnes url, username et password).
+711|Votre mot de passe actuel est incorrect.
+712|Le mot de passe n’a pas pu être changé. Votre ancien mot de passe fonctionne toujours.
+713|Utilisez Ctrl ou Alt avec une autre touche.
+714|C’est déjà votre
+715|touche patron
+716|touche panique
+717|Une autre application utilise déjà cette touche. Choisissez-en une autre.
+718|Le moteur de Sultan a environ
+719|mois. Il lui faut une mise à jour de Sultan avec un moteur plus récent pour les derniers correctifs de sécurité : voir Paramètres > À propos.
+720|Ce n’est pas votre mot de passe Sultan.
+721|Sauvegarde Sultan
+722|Enregistrer la sauvegarde Sultan
+723|Restaurer une sauvegarde Sultan
+724|La sauvegarde n’a pas pu être enregistrée là. Essayez un autre dossier.
+725|Ce fichier n’a pas pu être ouvert.
+726|Ce n’est pas une sauvegarde Sultan.
+727|Mot de passe incorrect pour cette sauvegarde.
+728|Mettre le blocage en pause sur
+729|Mettre le blocage en pause sur ce site
+730|M’oublier sur
+731|(aucune connexion ni historique conservé)
+732|M’oublier sur ce site
+733|Afficher les
+734|éléments masqués sur
+735|Verrouillage dans
+736|secondes. Bougez la souris pour rester déverrouillé.
+737|L’impression n’a pas fonctionné :
+738|Texte plus petit
+739|Texte plus grand
+740|Couleurs
+741|Fermer le mode lecture
+742|min de lecture
+743|Ce numéro de carte ne semble pas correct.
+744|Remplissez au moins un nom, une rue, un e-mail ou un téléphone.
+745|Gérer les adresses et cartes…
+746|Enregistré dans Sultan
+747|Annuler
+748|Rétablir
+749|Couper
+750|Coller
+751|Tout sélectionner
+752|faible
+753|correct
+754|robuste
+755|. Les fichiers d’origine sont toujours à leur place : supprimez-les si vous ne voulez que la copie privée.
+756|. Gardez le fichier en lieu sûr, comme une clé USB.
+757|. Le menu bouclier peut le réafficher.
+758|Réafficher les éléments masqués sur
