@@ -1,0 +1,758 @@
+1|Tallenna
+2|Ei nyt
+3|Sivu ei vastaa.
+4|Lataa sivu uudelleen
+5|Odota
+6|Sultanin uusi versio on valmis.
+7|Käynnistä uudelleen nyt
+8|Myöhemmin
+9|Palautusavainta ei ole vielä. Jos unohdat salasanan, suosikit ja kirjautumistiedot katoavat lopullisesti.
+10|Luo nyt
+11|Älä kysy uudelleen
+12|Pudota näyttääksesi rinnakkain
+13|Pika-asetukset
+14|Q3-budjettikatsaus
+15|Osasto
+16|Budjetti
+17|Toteuma
+18|Poikkeama
+19|Muistiinpanot
+20|Markkinointi
+21|Alle budjetin
+22|Toiminnot
+23|Toimittajan hinnankorotus
+24|Kehitys
+25|Rekrytointi viivästynyt
+26|Myynti
+27|Matkakulut
+28|Tuki
+29|Aikataulussa
+30|Yhteensä
+31|Yhteenveto: kokonaiskulut ovat 0,3 % alle suunnitelman. Toimintojen pitää sopia ostojen kanssa ennen Q4-suunnittelua.
+32|Ääni on pois päältä.
+33|Napsauta tästä tai paina Alt+M
+34|Sultanin sivupalkki
+35|Sultan Control: suoritin, muisti, verkko ja välilehdet
+36|Suosikit (Ctrl+D lisää sivun)
+37|Katso myöhemmin (Alt+W tallentaa sivun, tai napsauta linkkiä hiiren oikealla)
+38|Yksityiset videot (salattu, toistuvat vain Sultanissa)
+39|Tallennetut kirjautumiset
+40|Lataukset
+41|Historia
+42|Sivupalkin asetukset: valitse näytettävät painikkeet
+43|Mainosten ja seurannan esto: käytössä
+44|Asetukset
+45|Lukitse nyt (Ctrl+Vaihto+X mistä tahansa)
+46|Uusi välilehti (Ctrl+T)
+47|Hae avoimista välilehdistä (Ctrl+Välilyönti)
+48|Takaisin (Alt+Vasen)
+49|Eteenpäin (Alt+Oikea)
+50|Lataa uudelleen (F5)
+51|Aloitussivu
+52|Hae Googlella tai kirjoita osoite
+53|Käännä tämä sivu
+54|Tauko
+55|Siirry
+56|Ääni (Alt+M)
+57|Hitaammin (Alt+[)
+58|Nopeammin (Alt+])
+59|Toista jakso: paina alussa, uudelleen lopussa ja vielä kerran pysäyttääksesi (Alt+R)
+60|Kuva kuvassa (Alt+P)
+61|Tallenna video (Alt+D)
+62|Teatteritila (Alt+T)
+63|Ketä esiintyy: nimet sivun omista teksteistä (Alt+I)
+64|Pika-asetukset: teema, taustakuva ja äänet
+65|Etsi sivulta
+66|Edellinen (Vaihto+Enter)
+67|Seuraava (Enter)
+68|Sulje (Esc)
+69|Kiinnitä: pidä sivun vieressä
+70|Takaisin
+71|Lataa uudelleen
+72|Avaa välilehdessä
+73|Muuta kokoa vetämällä
+74|Hae avoimista välilehdistä
+75|Ladataan…
+76|Avaa lukitus
+77|Caps Lock on päällä
+78|Unohditko salasanan?
+79|Nollaa salasana
+80|Takaisin lukituksen avaamiseen
+81|Salasana
+82|Näytä salasana
+83|Toista salasana
+84|Palautusavain
+85|Uusi salasana
+86|Toista uusi salasana
+87|Uusi välilehti
+88|Kaikki, mitä Sultan säilyttää, on salattu salasanallasi. Ctrl+Vaihto+X lukitsee heti.
+89|Hae Googlella
+90|Sivulle ei saada yhteyttä
+91|Yritä uudelleen
+92|Hae verkosta
+93|Nukkuva välilehti
+94|Tämä välilehti nukkuu
+95|Se keskeytettiin muistin säästämiseksi. Herätä se napsauttamalla välilehteä.
+96|Säilytä historia
+97|Ääni pois
+98|Ääni päällä
+99|(Alt+M)
+100|Kuulokkeet irrotettu: keskeytetty ja mykistetty. Alt+M palauttaa äänen.
+101|Äskettäin suljetut
+102|· avaa uudelleen
+103|· nukkuu
+104|Mikään avoin välilehti ei vastaa
+105|Sivu kaatui
+106|Toistetaan mykistettynä
+107|Toistetaan
+108|· keskeytä napsauttamalla
+109|Pää
+110|Työtila
+111|(työtila)
+112|Enintään 8 työtilaa
+113|Jaettu näyttö: napsauta puolta käyttääksesi sitä. Palaa napsauttamalla välilehteä hiiren oikealla > Lopeta jaettu näyttö.
+114|Muuta kokoa vetämällä · kaksoisnapsautus lopettaa jaetun näytön
+115|Lisätty suosikkeihin
+116|Zoomaus
+117|Ei osumia
+118|Avaa ensin verkkosivu
+119|Tallennettu suosikkeihin
+120|Siirry välilehteen
+121|Suosikki
+122|Katso myöhemmin
+123|Vierailtu
+124|Videota ei löytynyt
+125|Nopeus
+126|Kuva kuvassa pois
+127|Kuva kuvassa päällä
+128|Teatteritila pois
+129|Teatteritila päällä (poistu Esc tai Alt+T)
+130|Keskeytetty
+131|Toisto pois
+132|Toiston alku
+133|: paina lopussa Alt+R uudelleen
+134|Toisto peruttu: lopun täytyy olla alun jälkeen
+135|Toistetaan
+136|(Alt+R pysäyttää)
+137|Avaa ensin videosivu
+138|Ketä esiintyy
+139|Nimet, jotka sivu mainitsee omissa teksteissään. Mitään ei lähetetä minnekään eikä kuvia analysoida.
+140|Sivu ei mainitse esiintyjiä.
+141|Hae
+142|Kopioi nimi
+143|Kopioitu
+144|Kopiointi epäonnistui
+145|Päivitä tallennettu salasana:
+146|Tallenna kirjautuminen:
+147|Päivitä
+148|Kirjautuminen tallennettu
+149|Kortti tallennettu
+150|Osoite tallennettu
+151|Tallennus epäonnistui
+152|Lisää sivusto
+153|Nimi (esim. Oma sivusto)
+154|Osoite (esim. example.com)
+155|Lisää
+156|Kirjoita sivuston osoite.
+157|Tämä ei näytä verkko-osoitteelta.
+158|”
+159|” lisätty pikavalintoihin
+160|Se näkyy aloitussivulla ja suosikeissa salasanallasi salattuna.
+161|Nimi
+162|Osoite
+163|Hae tallennetuista kirjautumisista
+164|Ei osumia.
+165|Tallennettuja kirjautumisia ei vielä ole. Kirjaudu sivustolle, niin Sultan tarjoutuu tallentamaan sen.
+166|Näytä
+167|Piilota
+168|Poista
+169|Sivuston osoite (https://...)
+170|Käyttäjänimi tai sähköposti
+171|Lisää kirjautuminen
+172|Lisätty.
+173|Kirjoita sivusto, käyttäjänimi ja salasana.
+174|Tuo CSV-tiedostosta…
+175|Chromessa, Edgessä, Opera GX:ssä tai Bravessa: Asetukset > Salasanat > Vie salasanat. Valitse sitten tiedosto tässä.
+176|Tuotu:
+177|Tiedostossa ovat yhä salasanasi selkotekstinä:
+178|Poista tiedosto
+179|Tiedosto poistettiin.
+180|Tiedostoa ei voitu poistaa. Poista se itse.
+181|Salattu Sultan-salasanallasi. Täytetään automaattisesti juuri sillä sivustolla, jota varten ne tallennettiin.
+182|Lisää kirjautuminen
+183|Tuo
+184|Sivusto käyttää suoratoistomuotoa, jota Sultan ei vielä osaa tallentaa
+185|Etsitään videovirtaa…
+186|Tallennetaan Yksityisiin videoihin: katso Lataukset
+187|Tallennetaan
+188|video: katso Lataukset
+189|Valitse, minne video tallennetaan
+190|Tätä videota ei voi tallentaa
+191|Lisää tämä sivu
+192|Kirjanmerkit
+193|Salattu salasanallasi. Ensimmäiset 12 näkyvät myös pikavalintoina Sultanin aloitussivulla.
+194|Suosikkeja ei vielä ole. Lisää sivu painamalla Ctrl+D.
+195|Hae suosikeista
+196|Poista
+197|Nimeä uudelleen
+198|Tuo kirjanmerkit:
+199|Ei mitään uutta tuotavaa
+200|Tiedostosta…
+201|Suosikit
+202|Tallennettu salasanallasi salattuna Sultanin omaan kansioon. Ne toistuvat vain täällä ja vain Sultanin lukituksen ollessa auki. Lisää video videopainikkeen kohdalla ”Tallenna Yksityisiin videoihin”.
+203|Lisää tietokoneelta…
+204|Lisätään…
+205|Lisätty:
+206|Yksityisiä videoita ei vielä ole.
+207|Hae yksityisistä videoista
+208|Toista
+209|· pysähtyi kohtaan
+210|Vie tavallinen kopio
+211|Viedään…
+212|Viety:
+213|(tämä kopio on tavallinen, salaamaton tiedosto)
+214|Poista napsauttamalla uudelleen
+215|Poista napsauttamalla uudelleen: ”
+216|Yksityiset videot
+217|päivää sitten
+218|Tallennettu myöhemmäksi
+219|Salattu salasanallasi. Napsauta linkkiä hiiren oikealla ja valitse ”Tallenna linkki Katso myöhemmin -listaan”.
+220|Mitään ei ole vielä tallennettu. Paina videossa Alt+W tai napsauta linkkiä hiiren oikealla.
+221|Hae Katso myöhemmin -listasta
+222|Poista (katsottu)
+223|Tyhjennä kaikki
+224|Tyhjennä napsauttamalla uudelleen:
+225|Avaa ensin sivu
+226|Hae historiasta
+227|Ei vielä mitään. Vierailemasi sivut näkyvät tässä, kunnes lukitset Sultanin.
+228|Ei vielä mitään. Vierailemasi sivut näkyvät tässä salasanallasi salattuina.
+229|Tyhjennä
+230|Vain muistissa, poistetaan kun lukitset tai suljet Sultanin.
+231|Salattu salasanallasi. Asetukset > Säilytä historia poistaa tämän käytöstä.
+232|Gt
+233|kt
+234|Mt
+235|Välimuisti (sivustojen tallentamat kuvat ja tiedostot)
+236|Evästeet ja kirjautumiset (kirjaa sinut ulos)
+237|Sivustojen tallennustila (sivustojen omat tiedot)
+238|Äskettäin suljetut välilehdet
+239|Siivoa
+240|Valitse siivottava kohde.
+241|Siivottu. Suosikkisi, tallennetut kirjautumiset ja yksityiset videot ovat ennallaan.
+242|Siivous ei onnistu juuri nyt.
+243|Siivous
+244|Muisti
+245|Sultanin käyttö tällä tietokoneella juuri nyt. Aseta rajat ja laita käyttämättömät välilehdet nukkumaan.
+246|Raskaat välilehdet
+247|RAM-rajoitin
+248|Kun Sultan käyttää tätä enemmän, pisimpään käyttämättömät välilehdet nukahtavat (ei koskaan katsomasi välilehti eikä ääntä toistava).
+249|Pois
+250|Suoritinrajoitin
+251|Kun Sultan käyttää jatkuvasti tätä enemmän suoritinta, taustan kiireisin välilehti nukahtaa (ei koskaan katsomasi välilehti eikä ääntä toistava).
+252|Verkkorajoitin
+253|Rajoittaa jokaisen välilehden lataus- ja lähetysnopeutta.
+254|Välilehtien uni
+255|Välilehdet, joita et ole katsonut näin pitkään aikaan, poistetaan muistista.
+256|Ei koskaan
+257|5 minuuttia
+258|10 minuuttia
+259|30 minuuttia
+260|Nukkuu
+261|Nukuta
+262|Sulje
+263|% CPU ·
+264|Sultan Control
+265|RAM-rajoitin nukutti: ”
+266|välilehti
+267|”
+268|Suoritinrajoitin nukutti: ”
+269|Tämän istunnon lataukset. Lista unohdetaan lukittaessa; tiedostot jäävät sinne, minne tallensit ne (yksityiset videot jäävät Yksityisiin videoihin).
+270|Ei vielä latauksia. Käytä videon tallennuspainiketta (Alt+D) sivulla, jolla on video.
+271|Tyhjennä valmiit
+272|Keskeytetty ·
+273|Valmis ·
+274|Peruttu
+275|Epäonnistui
+276|Jatka
+277|Peruuta
+278|Avaa
+279|Näytä kansiossa
+280|Poista listalta
+281|Lukitus ja tyhjennys
+282|Poista kaikki 5 väärän salasanan jälkeen
+283|Väärät palautusavaimet lasketaan myös. Lukitusnäyttö varoittaa kolmannesta väärästä yrityksestä alkaen. Harhautussalasanaasi ei koskaan lasketa vääräksi.
+284|Lukitse, kun tietokone menee lepotilaan tai Windows lukittuu
+285|Kannen sulkeminen, lepotila tai Win+L lukitsee Sultanin heti.
+286|Lukitse pienennettäessä
+287|Ikkunan pienentäminen lukitsee Sultanin.
+288|Tyhjennä leikepöytä lukittaessa
+289|Poistaa kopioidun linkin tai tekstin, ettei sitä voi myöhemmin liittää muualle.
+290|Piilottaminen
+291|Sumenna ja mykistä, kun Sultan menettää kohdistuksen
+292|Piilottaa sivun sumean verhon taakse heti, kun vaihdat muualle.
+293|Estä kuvakaappaukset ja näytön jakaminen
+294|Sultan näkyy mustana kuvakaappauksissa ja tallenteissa.
+295|Näytä ”Asiakirjat”-nimellä tehtäväpalkissa
+296|Vaihtaa ikkunan otsikon ja kuvakkeen.
+297|Esto
+298|Estä mainokset ja seuranta
+299|Käyttää EasyList-, EasyPrivacy- ja uBlock-listoja, jotka päivittyvät viikoittain.
+300|Paljasta naamioidut seurantapalvelut
+301|Jotkin sivustot piilottavat seurantapalvelun oman osoitteensa taakse. Sultan tarkistaa, minne se oikeasti johtaa (salatun DNS:n kautta), ja estää sen kuten Brave.
+302|Netflix, Disney+ ja muu suojattu suoratoisto
+303|Käyttää Googlen Widevine-moduulia, jonka Sultan hakee kerran ja pitää ajan tasalla. Tulee voimaan uudelleenkäynnistyksen jälkeen.
+304|Pysäytä uudelleenohjaukset muille sivustoille
+305|Sivut voivat lähettää sinut toiselle sivustolle vain, jos napsautit siellä linkkiä. Estää mainoksia kaappaamasta välilehteä. Alt+O avaa pysäytetyn osoitteen.
+306|Estä vaaralliset lataukset
+307|Pysäyttää .exe-, .msi-, .bat-, .scr- ja muut ohjelmatiedostot.
+308|Estä kolmannen osapuolen evästeet
+309|Jotkin soittimet tarvitsevat niitä; poista käytöstä, jos video ei lataudu.
+310|Kieli ja kirjoittaminen
+311|Tarkista oikeinkirjoitus kirjoittaessani
+312|Punaiset alleviivaukset ja ehdotukset (napsauta sanaa hiiren oikealla) omalla kielelläsi ja englanniksi. Sanakirjat ladataan kerran Googlelta; kirjoittamasi ei koskaan poistu tietokoneelta.
+313|Tarjoa sivujen kääntämistä
+314|Toisenkielisillä sivuilla osoitepalkkiin ilmestyy käännöspainike. Vasta kun napsautat sitä, sivun teksti lähetetään Google Kääntäjälle.
+315|Täytä osoitteet ja kortit
+316|Tarjoaa tallennettuja osoitteitasi ja korttejasi tilauslomakkeissa. Ne on salattu salasanallasi; korttien turvakoodeja ei koskaan tallenneta.
+317|Välilehdet, kirjautumiset ja käyttöliittymä
+318|Avaa välilehteni uudelleen lukituksen avaamisen jälkeen
+319|Muistaa avoimet välilehtesi salasanallasi salattuina ja avaa ne seuraavalla kerralla. Paniikkinäppäin ei koskaan tallenna niitä.
+320|Pysy kirjautuneena sivustoille
+321|Sivustojesi kirjautumiset säilytetään salasanallasi salattuina, joten sinun ei tarvitse kirjautua uudelleen lukituksen jälkeen. Pois: jokainen lukitus kirjaa sinut ulos kaikkialta.
+322|Historia säilytetään salasanallasi salattuna. Pois: se unohdetaan joka lukituksessa.
+323|Tarjoa kirjautumisten tallentamista ja täyttämistä
+324|Tallennetut kirjautumiset on salattu salasanallasi ja poistetaan muistista lukittaessa.
+325|Käyttöliittymän äänet
+326|Pehmeitä napsahduksia ja piippauksia, kun käytät Sultanin painikkeita, paneeleja ja välilehtiä.
+327|Päivitä Sultan automaattisesti
+328|Asennettu Sultan tarkistaa muutaman tunnin välein GitHubista uudet versiot, lataa ne hiljaa ja asentaa uudelleenkäynnistyksessä. Salasanasi, suosikkisi ja kirjautumisesi säilyvät.
+329|Video ja ääni
+330|Aloita jokainen istunto mykistettynä
+331|Ääni on pois, kunnes laitat sen päälle.
+332|Keskeytä, kun kuulokkeet irtoavat
+333|Keskeyttää ja mykistää videot, kun kuulokkeet irrotetaan tai Bluetooth-kuulokkeiden yhteys katkeaa, jottei mitään soi kaiuttimista. Toimii, kun Windows näyttää kuulokkeet omana laitteenaan.
+334|Muista nopeus, äänenvoimakkuus ja zoomaus sivustoittain
+335|Jokainen sivusto avautuu viimeksi käyttämälläsi zoomauksella ja sen videot viimeisellä nopeudella ja äänenvoimakkuudella. Tallennettu salattuna.
+336|Hae asetuksista
+337|Äänenvoimakkuuden raja
+338|Videot eivät voi koskaan soida tätä kovempaa.
+339|Unohda
+340|Unohdettu
+341|Muistetut sivustoasetukset
+342|Poistaa videon nopeuden, äänenvoimakkuuden ja zoomauksen, jotka Sultan on muistanut kullekin sivustolle.
+343|20 minuuttia
+344|1 tunti
+345|Automaattinen lukitus
+346|Laskee ajan, jona tällä tietokoneella ei ole käytetty hiirtä tai näppäimistöä. Ei koskaan lukitse koko näytön tilassa tai äänen soidessa.
+347|Sultan-sivu
+348|Mitä uudet välilehdet ja Koti-painike avaavat: hakukoneesi etusivun tai Sultan-sivun.
+349|Kysy joka kerta
+350|Tavallinen tiedosto
+351|Videopainike tallentaa kohteeseen
+352|Yksityiset videot on salattu ja ne toistuvat vain Sultanissa. Tavallinen tiedosto menee valitsemaasi kansioon.
+353|Hakukone
+354|Käytetään osoitepalkissa, Sultan-sivulla ja hiiren oikean painikkeen hauissa. DuckDuckGo, Brave Search ja Startpage eivät seuraa hakujasi.
+355|Google Chrome (oletus)
+356|Googlen kirjautuminen näyttää Sultanin näin
+357|Jos Google sanoo ”Tämä selain tai sovellus ei ehkä ole turvallinen”, vaihda tämä, sulje kirjautumisikkuna ja yritä uudelleen.
+358|Harhautussalasana
+359|Vaihda harhautussalasana
+360|Aseta harhautussalasana
+361|Harhautussalasana on asetettu.
+362|Jos kirjoitat sen lukitusnäytössä, avautuu tavallinen selain ilman suosikkejasi tai asetuksiasi.
+363|Harhautussalasana tallennettu.
+364|Harhautussalasana poistettu.
+365|Vaihda salasana
+366|Nykyinen salasana
+367|Uusi salasana (vähintään 6 merkkiä)
+368|Palautusavaimesi toimii myös vaihdon jälkeen.
+369|Uudet salasanat eivät täsmää.
+370|Salasana vaihdettu. Käytä uutta, kun seuraavan kerran avaat lukituksen.
+371|Kopioi
+372|Palautusavain kopioitu. Liitä se turvalliseen paikkaan ja tyhjennä sitten leikepöytä.
+373|Kopiointi epäonnistui. Kirjoita avain muistiin käsin.
+374|Olen tallentanut sen
+375|Kirjoita se muistiin tai säilytä turvallisessa paikassa tämän tietokoneen ulkopuolella. Se näytetään vain kerran, ja kuka tahansa, jolla se on, voi nollata salasanasi.
+376|Palautusavain luotu
+377|Palautusavainta ei vielä ole
+378|Jos unohdat salasanasi, käytä lukitusnäytön kohtaa ”Unohditko salasanan?”. Uusi avain mitätöi vanhan.
+379|Ilman sitä unohtunut salasana tarkoittaa, että suosikit ja kirjautumiset katoavat lopullisesti.
+380|Luo uusi avain
+381|Luo palautusavain
+382|Palautusavaimen luonti epäonnistui
+383|Varmuuskopio
+384|Sultan-salasanasi
+385|Vie varmuuskopio…
+386|Palauta varmuuskopiosta…
+387|Tallentaa suosikkisi, kirjautumisesi, Katso myöhemmin -listan ja videoasetukset yhteen tiedostoon Sultan-salasanallasi salattuna. Palauttaaksesi kirjoita salasana, jolla varmuuskopio tehtiin. Palautus lisää olemassa olevaan eikä koskaan korvaa mitään.
+388|Kirjoita ensin salasanasi.
+389|Palautettu:
+390|Katso myöhemmin -kohde
+391|Ei mitään uutta palautettavaa: sinulla on jo kaikki varmuuskopion sisältö.
+392|Varmuuskopio tallennettu:
+393|Ohje
+394|Näytä tervetulo-opas
+395|Tervetulo-opas
+396|Paniikki- ja pomonäppäin, ääni, palautusavain ja päivitykset yhdellä sivulla.
+397|Pikanäppäimet
+398|Paniikkinäppäin
+399|Lukitsee ja tyhjentää mistä tahansa sovelluksesta.
+400|Pomonäppäin
+401|Napsauta ja paina sitten uutta näppäinyhdistelmää
+402|Oletus
+403|Paina näppäimiä…
+404|Pidä Ctrl tai Alt painettuna ja paina näppäintä. Esc peruuttaa.
+405|Uusi välilehti / sulje välilehti
+406|Avaa viimeksi suljettu välilehti uudelleen
+407|Seuraava välilehti, siirry välilehteen
+408|Osoitepalkki
+409|Lisää sivu suosikkeihin
+410|Hae avoimista välilehdistäsi
+411|Lähennä / loitonna / palauta
+412|Lataa uudelleen, takaisin / eteenpäin
+413|Koko näyttö
+414|Kuva kuvassa / teatteritila
+415|Video hitaammin / nopeammin
+416|Ääni päälle / pois
+417|Tallenna sivun video
+418|Avaa viimeksi estetty ponnahdusikkuna tai uudelleenohjaus
+419|Tallenna sivu Katso myöhemmin -listaan
+420|Video: 10 sekuntia taakse / eteen
+421|Video: toista / tauko
+422|Video: toista jakso (alku, loppu, pysäytys)
+423|Ketä esiintyy (nimet sivun teksteistä)
+424|Uusi alku: sulje kaikki välilehdet, tyhjennä evästeet ja historia (pysyy auki)
+425|Tyhjennä Sultan
+426|Poista kaikki
+427|Poistaa tältä tietokoneelta salasanasi, suosikkisi, kirjautumisesi, Katso myöhemmin -listan, yksityiset videot, tallennetut välilehdet, asetukset ja palautusavaimen ja aloittaa alusta. Tee ensin varmuuskopio, jos haluat säilyttää jotain. Tätä ei voi kumota.
+428|Poista napsauttamalla uudelleen
+429|Tietoja
+430|ajan tasalla
+431|kuukautta vanha
+432|· Chromium
+433|· Electron
+434|Tämä moottori ei enää saa tietoturvakorjauksia. Uudemmalla moottorilla varustettu Sultan-päivitys korjaa tämän ja asentuu itsestään heti julkaisun jälkeen.
+435|Tietoturvakorjaukset tulevat Sultan-päivitysten mukana, ja ne asentuvat itsestään.
+436|Suojattu suoratoisto (Widevine):
+437|, versio
+438|otetaan käyttöön…
+439|käyttöönotto epäonnistui (tarkista internetyhteys ja käynnistä Sultan uudelleen)
+440|pois päältä
+441|ei käytettävissä tässä versiossa
+442|Työtilat
+443|Erilliset välilehtiryhmät, joita vaihdetaan sivupalkin yläosasta. Lisää uusi sivupalkin …-valikosta.
+444|Sultan-valikko
+445|Napsauta vasemman yläkulman logoa, niin kaikki on yhdessä paikassa.
+446|GX Control
+447|Reaaliaikaiset kaaviot ja kytkin jokaisessa rajoittimessa.
+448|Minisoitin
+449|Sivupalkin sivuston musiikki saa toisto/tauko-painikkeen työkalupalkkiin.
+450|Oma taustakuva
+451|Pika-asetukset > Oma kuva… (säilytetään salattuna).
+452|Sivuvarjostimet
+453|Pika-asetukset > Sivuvarjostin: Yö, Mono, Eloisa tai Retro verkkosivujen päällä.
+454|Uusi ulkoasu
+455|Terävämmät paneelit, valikot ja kortit, lähempänä Opera GX:ää.
+456|Uutta tässä päivityksessä. Kaikki, mitä sinulla oli, on yhä tallella.
+457|Aloitetaan
+458|Tervetuloa Sultaniin
+459|Viisi asiaa, jotka kannattaa tietää. Voit avata tämän milloin tahansa uudelleen kohdasta Asetukset > Ohje.
+460|Paniikkinäppäin:
+461|Lukitsee Sultanin heti ja tyhjentää istunnon mistä tahansa sovelluksesta, myös kun Sultan on taustalla.
+462|Pomonäppäin:
+463|Vaihtaa harmittoman näköiseen asiakirjaan ja mykistää äänen. Palaa painamalla uudelleen.
+464|Ääni alkaa pois päältä:
+465|Sultan on hiljaa, kunnes laitat äänen päälle, joten se ei koskaan yllätä sinua. Yläosan kaiutinpainike hehkuu, kun video toistuu mykistettynä.
+466|Palautusavain: valmis
+467|Luo palautusavain
+468|Se on ainoa tie takaisin, jos unohdat salasanasi. Kirjoita se paperille ja säilytä erillään tästä tietokoneesta.
+469|Päivitykset asentuvat itsestään
+470|Kun uusi versio on valmis, näet ilmoituksen ”Sultan x.y.z on valmis”. Napsauta Käynnistä uudelleen nyt, tai se asentuu, kun seuraavan kerran suljet Sultanin.
+471|Selvä
+472|Lukitse nyt (
+473|mistä tahansa)
+474|tai kirjoita osoite
+475|Sivupalkki
+476|Poista tämä työtila (sen välilehdet siirtyvät Pää-tilaan)
+477|Uusi työtila
+478|esim. Yksityinen, Työ, Rento
+479|Vaihda sivupalkin yläosasta. Jokaisella työtilalla on omat välilehtensä.
+480|Lisää työtila, niin sivupalkin yläosaan tulee työtilapainikkeet: jokaisella omat välilehtensä (Pää on se, joka sinulla on nyt).
+481|Sivustot sivupalkissa
+482|Poista sivupalkista
+483|esim. discord.com/app
+484|Avaa ensin verkkosivusto
+485|Sivusto avautuu paneeliin sivun viereen ja pysyy käynnissä, kun selaat. Poista se napsauttamalla kuvaketta hiiren oikealla.
+486|(sivupalkin sivusto)
+487|Tämä ei ole verkko-osoite
+488|Sivupalkkiin mahtuu enintään 8 sivustoa
+489|Irrota: näytä sivun päällä
+490|Mainosten ja seurannan esto: pois
+491|Mainosten ja seurannan esto: keskeytetty sivustolla
+492|Esto keskeytetty sivustolla
+493|Esto taas käytössä sivustolla
+494|Sultan unohtaa sivuston
+495|joka lukituksessa: kirjautumista tai historiaa ei säilytetä
+496|säilytetään taas kuten muut sivustot
+497|Piilottamasi elementit sivustolla
+498|näkyvät taas
+499|Neonruudukko
+500|Hiukkaset
+501|Datasade
+502|Pelkistetty
+503|Teeman väri
+504|Valitse mikä tahansa väri
+505|Valitse mikä tahansa korostusväri
+506|Aloitussivun taustakuva
+507|Oma kuva…
+508|Käytä kuvaa tältä tietokoneelta
+509|Kuvasi on nyt aloitussivun taustakuva
+510|Kuvaa ei voitu käyttää
+511|Uudet välilehdet avaavat
+512|Taustakuva näkyy Sultan-sivulla.
+513|Sivuvarjostin
+514|Yö
+515|Eloisa
+516|Pikakytkimet
+517|Videoiden irrotuspainike
+518|Välilehtien esikatselu osoitettaessa
+519|Sivustojen kuvat pikavalinnoissa
+520|Tummat sivut (sivustot, joilla on tumma ulkoasu)
+521|Kello Sultan-sivulla
+522|Sumenna, kun Sultan menettää kohdistuksen
+523|Aloita mykistettynä
+524|Kaikki asetukset
+525|Uusi alku: välilehdet suljettu, evästeet ja historia tyhjennetty
+526|Ei suljettua välilehteä avattavaksi
+527|Välilehti
+528|Selain
+529|Avaa suljettu välilehti uudelleen
+530|Hae välilehdistä
+531|Käännä sivu
+532|Lukutila
+533|Tulosta…
+534|Video tällä sivulla
+535|Teatteri
+536|Irrota
+537|Toista jakso
+538|− Nopeus
+539|Nopeus +
+540|Pika-asetukset (ulkoasu ja väri)
+541|Lukitse Sultan
+542|Sulje Sultan
+543|Estettiin ponnahdusikkuna kohteeseen
+544|(Alt+O avaa sen)
+545|Tämä sivu yritti lähettää sinut kohteeseen
+546|väärä salasana syötettiin
+547|väärää salasanaa syötettiin
+548|lukitusnäytössä poissaollessasi (viimeksi
+549|OK
+550|Tallennettuja suosikkejasi ja kirjautumisiasi ei voitu avata (tiedosto on vioittunut). Sultan jätti sen koskematta eikä tallenna sen päälle. Lukitse ja avaa uudelleen; jos ongelma jatkuu, mitään uutta ei tallenneta ennen kuin se on korjattu.
+551|on valmis. Käynnistä uudelleen ottaaksesi sen käyttöön (tai se asentuu, kun seuraavan kerran suljet Sultanin). Avaat lukituksen tavallisella salasanallasi.
+552|Lukutila toimii verkkosivustojen artikkeleissa
+553|Tältä sivulta ei löytynyt artikkelia lukutilaa varten
+554|Näytä alkuperäinen
+555|Käännä tämä sivu kielelle
+556|Vain verkkosivuja voi kääntää
+557|Käännös ei onnistunut. Tarkista internetyhteys ja yritä uudelleen.
+558|Kieli
+559|Valikot, asetukset ja Sultanin sivut. Chromen omat osat (PDF-katseluohjelma, tulostus, oikeinkirjoitus) vaihtuvat uudelleenkäynnistyksen jälkeen.
+560|Windowsin kieli (
+561|Sama kuin Sultanilla
+562|Windowsin kieli
+563|Käynnistä Sultan uudelleen nähdäksesi kaiken uudella kielellä.
+564|Sultanin kieli
+565|Käännä sivut kielelle
+566|Kieli, jolle käännöspainike kääntää sivut.
+567|Osoitteet ja kortit
+568|Muokkaa
+569|Mitään ei ole vielä tallennettu. Lisää osoite tai kortti tässä, tai Sultan tarjoutuu tallentamaan sen, kun olet täyttänyt lomakkeen.
+570|Lisää osoite
+571|Lisää kortti
+572|Nimi kortissa
+573|Kortin numero (jätä tyhjäksi säilyttääksesi ••••
+574|Kortin numero
+575|Kuukausi (KK)
+576|Vuosi (VVVV)
+577|Koko nimi
+578|Yritys (valinnainen)
+579|Katuosoite
+580|Postinumero
+581|Postitoimipaikka
+582|Maakunta tai alue (valinnainen)
+583|Maa
+584|Sähköposti
+585|Puhelin
+586|Turvakoodia (CVC) ei koskaan tallenneta: kirjoitat sen joka kerta.
+587|Tallennetaanko tämä kortti Sultaniin?
+588|Tallennetaanko tämä osoite Sultaniin?
+589|Viimeinen yritys. Vielä yksi väärä salasana tai palautusavain poistaa kaiken Sultanista.
+590|yritystä jäljellä, ennen kuin Sultan poistaa kaiken.
+591|Luo salasana Sultanin suojaksi.
+592|Luo salasana
+593|Jatka kirjoittamalla salasanasi.
+594|Kirjoita palautusavaimesi ja valitse uusi salasana.
+595|Salasanat eivät täsmää.
+596|Avataan…
+597|Salasana vaihdettu. Avataan…
+598|toista salasana
+599|Piilota salasana
+600|liian lyhyt
+601|Salasanan vahvuus:
+602|lukitsee Sultanin mistä tahansa sovelluksesta
+603|Suosikkisi näkyvät tässä. Paina
+604|millä tahansa sivulla lisätäksesi sen.
+605|Sivustoa ei löydy
+606|Osoitetta ei löytynyt. Tarkista kirjoitusasu tai internetyhteys.
+607|Olet offline-tilassa
+608|Laitteesi ei ole yhteydessä internetiin.
+609|Yhteys hylättiin
+610|Sivusto ei hyväksynyt yhteyttä.
+611|Osoitetta ei tavoiteta
+612|Sivustoa ei tavoiteta verkostasi.
+613|Yhteys aikakatkaistiin
+614|Sivusto vastasi liian hitaasti.
+615|Yhteys suljettiin
+616|Yhteys sulkeutui odottamatta.
+617|Yhteys nollattiin
+618|Yhteys nollautui latauksen aikana.
+619|Estetty
+620|Sisällön esto esti tämän. Voit poistaa sen käytöstä kilpipainikkeella.
+621|Yhteys ei ole yksityinen
+622|Sivuston turvavarmenteeseen ei voi luottaa, joten Sultan ei lataa sitä.
+623|Sivuston turvavarmenne ei vastaa sen osoitetta, joten sitä ei ladata.
+624|Laitteesi kello voi olla väärässä, tai sivuston varmenteessa on ongelma.
+625|Sultan pysäytti mainossivun
+626|Jokin yritti lähettää tämän välilehden mainos- ja haittaohjelmalistoilla olevaan osoitteeseen (samoilla listoilla, joita Brave ja uBlock Origin käyttävät), joten se pysäytettiin ennen kuin se ehti kaapata välilehden.
+627|Tämä sivu kaatui
+628|Sivu lakkasi toimimasta, yleensä muistin loppumisen vuoksi. Yritä uudelleen tai sulje ensin joitakin välilehtiä.
+629|Sivuston turvavarmenne on virheellinen, joten sitä ei ladata.
+630|Sivun latauksessa tapahtui virhe.
+631|Avaa silti
+632|Palaa
+633|Sää
+634|Liian monta väärää yritystä. Sultan poisti kaiken ja palautettiin alkutilaan.
+635|Vaarallinen lataus estetty:
+636|Tallennettu:
+637|Lataus epäonnistui:
+638|Suoratoistovideota ei löytynyt. Käynnistä video ja yritä uudelleen.
+639|Video on salattu, joten sitä ei voi tallentaa.
+640|Sivusto lähettää äänen erillään kuvasta. Tallenna se sen sijaan Yksityisiin videoihin: siellä Sultan toistaa molemmat yhdessä.
+641|Videota ei voitu lukea. Yritä uudelleen sen toistuessa.
+642|Video on tallennettu tavalla, jota Sultan ei vielä osaa tallentaa.
+643|Tämä on suora lähetys, joten sitä ei voi tallentaa.
+644|Tämän videon ääntä ei voi tallentaa.
+645|Ei käytettävissä.
+646|Videota ei löytynyt.
+647|Tallenna video
+648|MP4-video
+649|MPEG-TS-video (toistuu VLC:ssä ja useimmissa soittimissa)
+650|Tallennettu Yksityisiin videoihin:
+651|Videon tallennus epäonnistui:
+652|Tätä videota ei voi tallentaa.
+653|Sultan lukittiin.
+654|Lisää videoita Yksityisiin videoihin
+655|Sultanissa toistuvat videot
+656|Vain MP4-, M4V-, WebM- ja MOV-videoita voi lisätä (ne Sultan osaa toistaa).
+657|Video on poistunut.
+658|Vie video
+659|Videota ei voitu viedä.
+660|Tallenna Yksityisiin videoihin (salattu, toistuu vain Sultanissa)
+661|Tallenna tavallisena tiedostona…
+662|Se on lähes koko sivu, joten Sultan jätti sen ennalleen
+663|Siinä ei ole mitään piilotettavaa
+664|Piilotettu sivustolla
+665|Ei oikeinkirjoitusehdotuksia
+666|Lisää sanakirjaan
+667|Avaa linkki uudessa välilehdessä
+668|Tallenna linkki Katso myöhemmin -listaan
+669|Kopioi linkin osoite
+670|Kopioi kuva
+671|Kopioi kuvan osoite
+672|Hae kuvaa Google Lensillä
+673|Tallenna video…
+674|Kopioi videon osoite
+675|: ”
+676|Tallenna sivu Katso myöhemmin -listaan
+677|Eteenpäin
+678|Käännä kielelle
+679|Piilota tämä elementti (läpi päässyt mainos)
+680|Kirjaudu sisään
+681|Salasana on jo asetettu.
+682|Käytä vähintään 6 merkkiä.
+683|Salasanaa ei ole asetettu.
+684|Sultanin avaintiedosto on vioittunut, joten suosikkejasi ja kirjautumisiasi ei voi avata.
+685|Väärä salasana.
+686|Palautusavainta ei ole luotu.
+687|Käytä uudessa salasanassa vähintään 6 merkkiä.
+688|Palautusavaimessa on 32 kirjainta ja numeroa. Tarkista, että kirjoitit sen kokonaan.
+689|Palautusavain on väärä.
+690|Se on harhautussalasanasi. Valitse eri salasana.
+691|Täytyy erota pääsalasanastasi.
+692|Tuo kirjanmerkit
+693|Kirjanmerkkejä ei löytynyt kohteelle
+694|Tiedostoa ei voitu lukea.
+695|Monista välilehti
+696|Irrota välilehti
+697|Kiinnitä välilehti
+698|Lopeta jaettu näyttö
+699|Jaa näyttö tämän välilehden kanssa
+700|Laajenna välilehtisaari
+701|Kokoa välilehtisaari yhdeksi välilehdeksi
+702|Nukuta välilehti
+703|Tallenna Katso myöhemmin -listaan
+704|Lisää suosikkeihin
+705|Sulje välilehti
+706|Sulje muut välilehdet
+707|Sulje oikealla olevat välilehdet
+708|Tuo kirjautumiset (CSV)
+709|Viedyt salasanat
+710|Tämä ei näytä salasanatiedostolta (siinä on oltava sarakkeet url, username ja password).
+711|Nykyinen salasanasi on väärä.
+712|Salasanaa ei voitu vaihtaa. Vanha salasanasi toimii edelleen.
+713|Käytä Ctrl- tai Alt-näppäintä yhden muun näppäimen kanssa.
+714|Se on jo sinun
+715|pomonäppäimesi
+716|paniikkinäppäimesi
+717|Toinen sovellus käyttää jo tätä näppäintä. Valitse toinen.
+718|Sultanin moottori on noin
+719|kuukautta vanha. Uusimmat tietoturvakorjaukset vaativat Sultan-päivityksen uudemmalla moottorilla: katso Asetukset > Tietoja.
+720|Se ei ole Sultan-salasanasi.
+721|Sultan-varmuuskopio
+722|Tallenna Sultan-varmuuskopio
+723|Palauta Sultan-varmuuskopio
+724|Varmuuskopiota ei voitu tallentaa sinne. Kokeile toista kansiota.
+725|Tiedostoa ei voitu avata.
+726|Se ei ole Sultan-varmuuskopio.
+727|Väärä salasana tälle varmuuskopiolle.
+728|Keskeytä esto sivustolla
+729|Keskeytä esto tällä sivustolla
+730|Unohda minut sivustolla
+731|(kirjautumista tai historiaa ei säilytetä)
+732|Unohda minut tällä sivustolla
+733|Näytä
+734|piilotettua elementtiä sivustolla
+735|Lukitaan
+736|sekunnin kuluttua. Liikuta hiirtä pysyäksesi kirjautuneena.
+737|Tulostus ei onnistunut:
+738|Pienempi teksti
+739|Suurempi teksti
+740|Värit
+741|Sulje lukutila
+742|min lukuaika
+743|Kortin numero ei näytä oikealta.
+744|Täytä vähintään nimi, katu, sähköposti tai puhelin.
+745|Hallinnoi osoitteita ja kortteja…
+746|Tallennettu Sultaniin
+747|Kumoa
+748|Tee uudelleen
+749|Leikkaa
+750|Liitä
+751|Valitse kaikki
+752|heikko
+753|kohtalainen
+754|vahva
+755|. Alkuperäiset tiedostot ovat yhä paikallaan: poista ne, jos haluat vain yksityisen kopion.
+756|. Säilytä tiedosto turvallisessa paikassa, esimerkiksi USB-tikulla.
+757|. Kilpivalikko voi näyttää sen uudelleen.
+758|Näytä piilotetut elementit uudelleen sivustolla

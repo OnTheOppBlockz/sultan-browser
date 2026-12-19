@@ -1,0 +1,758 @@
+1|Uložit
+2|Teď ne
+3|Tato stránka nereaguje.
+4|Znovu načíst stránku
+5|Počkat
+6|Nová verze Sultanu je připravena.
+7|Restartovat
+8|Později
+9|Zatím nemáte klíč pro obnovení. Pokud zapomenete heslo, přijdete o oblíbené a přihlašovací údaje navždy.
+10|Vytvořit
+11|Už se neptat
+12|Pusťte pro zobrazení vedle sebe
+13|Rychlé nastavení
+14|Přehled rozpočtu Q3
+15|Oddělení
+16|Rozpočet
+17|Skutečnost
+18|Odchylka
+19|Poznámky
+20|Marketing
+21|Pod rozpočtem
+22|Provoz
+23|Zdražení dodavatele
+24|Vývoj
+25|Zpožděný nábor
+26|Prodej
+27|Cestovní náklady
+28|Podpora
+29|Podle plánu
+30|Celkem
+31|Shrnutí: celkové výdaje jsou o 0,3 % pod plánem. Provoz musí před plánováním Q4 projednat věc s nákupem.
+32|Zvuk je vypnutý.
+33|Klikněte sem nebo stiskněte Alt+M
+34|Postranní panel Sultan
+35|Sultan Control: procesor, paměť, síť a karty
+36|Oblíbené (Ctrl+D přidá stránku)
+37|Na později (Alt+W uloží stránku, nebo klikněte pravým tlačítkem na odkaz)
+38|Soukromá videa (šifrovaná, přehrávají se jen v Sultanu)
+39|Uložená přihlášení
+40|Stažené soubory
+41|Historie
+42|Nastavení postranního panelu: vyberte, která tlačítka se zobrazí
+43|Blokování reklam a sledovačů: zapnuto
+44|Nastavení
+45|Zamknout (Ctrl+Shift+X odkudkoli)
+46|Nová karta (Ctrl+T)
+47|Hledat v otevřených kartách (Ctrl+Mezerník)
+48|Zpět (Alt+Vlevo)
+49|Vpřed (Alt+Vpravo)
+50|Znovu načíst (F5)
+51|Úvodní stránka
+52|Vyhledávejte na Googlu nebo zadejte adresu
+53|Přeložit tuto stránku
+54|Pozastavit
+55|Přejít tam
+56|Zvuk (Alt+M)
+57|Pomaleji (Alt+[)
+58|Rychleji (Alt+])
+59|Opakovat úsek: stiskněte na začátku, znovu na konci a ještě jednou pro zastavení (Alt+R)
+60|Obraz v obraze (Alt+P)
+61|Uložit video (Alt+D)
+62|Kinový režim (Alt+T)
+63|Kdo hraje: jména z titulků samotné stránky (Alt+I)
+64|Rychlé nastavení: motiv, tapeta a zvuky
+65|Najít na stránce
+66|Předchozí (Shift+Enter)
+67|Další (Enter)
+68|Zavřít (Esc)
+69|Připnout: nechat vedle stránky
+70|Zpět
+71|Znovu načíst
+72|Otevřít na kartě
+73|Tažením změníte velikost
+74|Hledat v otevřených kartách
+75|Načítání…
+76|Odemknout
+77|Caps Lock je zapnutý
+78|Zapomněli jste heslo?
+79|Obnovit heslo
+80|Zpět k odemčení
+81|Heslo
+82|Zobrazit heslo
+83|Zopakujte heslo
+84|Klíč pro obnovení
+85|Nové heslo
+86|Zopakujte nové heslo
+87|Nová karta
+88|Vše, co Sultan uchovává, je šifrováno vaším heslem. Ctrl+Shift+X okamžitě zamkne.
+89|Hledat na Googlu
+90|Stránku nelze otevřít
+91|Zkusit znovu
+92|Hledat na webu
+93|Uspaná karta
+94|Tato karta spí
+95|Byla pozastavena kvůli úspoře paměti. Kliknutím na kartu ji probudíte.
+96|Uchovávat historii
+97|Zvuk vyp.
+98|Zvuk zap.
+99|(Alt+M)
+100|Sluchátka odpojena: pozastaveno a ztlumeno. Alt+M zvuk znovu zapne.
+101|Nedávno zavřené
+102|· znovu otevřít
+103|· spí
+104|Žádná otevřená karta neodpovídá
+105|Stránka spadla
+106|Přehrává se ztlumeně
+107|Přehrává se
+108|· kliknutím pozastavíte
+109|Hlavní
+110|Pracovní prostor
+111|(pracovní prostor)
+112|Až 8 pracovních prostorů
+113|Rozdělená obrazovka: kliknutím vyberte stranu. Zpět se vrátíte pravým kliknutím na kartu > Ukončit rozdělenou obrazovku.
+114|Tažením změníte velikost · dvojklikem ukončíte rozdělenou obrazovku
+115|Přidáno do oblíbených
+116|Lupa
+117|Žádné shody
+118|Nejdřív otevřete webovou stránku
+119|Uloženo do oblíbených
+120|Přepnout na kartu
+121|Oblíbené
+122|Na později
+123|Navštíveno
+124|Nenalezeno žádné video
+125|Rychlost
+126|Obraz v obraze vypnut
+127|Obraz v obraze zapnut
+128|Kinový režim vypnut
+129|Kinový režim zapnut (ukončíte klávesou Esc nebo Alt+T)
+130|Pozastaveno
+131|Opakování vypnuto
+132|Začátek opakování
+133|: na konci znovu stiskněte Alt+R
+134|Opakování zrušeno: konec musí být za začátkem
+135|Opakuje se
+136|(Alt+R zastaví)
+137|Nejdřív otevřete stránku s videem
+138|Kdo hraje
+139|Jména, která stránka uvádí ve vlastních titulcích. Nic se nikam neodesílá a žádné obrázky se neanalyzují.
+140|Tato stránka neuvádí žádné účinkující.
+141|Hledat
+142|Kopírovat jméno
+143|Zkopírováno
+144|Kopírování se nezdařilo
+145|Aktualizovat uložené heslo pro
+146|Uložit přihlášení pro
+147|Aktualizovat
+148|Přihlášení uloženo
+149|Karta uložena
+150|Adresa uložena
+151|Nelze uložit
+152|Přidat web
+153|Název (např. Můj web)
+154|Adresa (např. example.com)
+155|Přidat
+156|Zadejte adresu webu.
+157|Tohle nevypadá jako webová adresa.
+158|„
+159|“ přidáno do rychlé volby
+160|Zobrazí se na úvodní stránce a v Oblíbených, šifrované vaším heslem.
+161|Název
+162|Adresa
+163|Hledat v uložených přihlášeních
+164|Žádné shody.
+165|Zatím žádná uložená přihlášení. Přihlaste se na webu a Sultan nabídne jeho uložení.
+166|Zobrazit
+167|Skrýt
+168|Smazat
+169|Adresa webu (https://...)
+170|Uživatelské jméno nebo e-mail
+171|Přidat přihlášení
+172|Přidáno.
+173|Zadejte web, uživatelské jméno a heslo.
+174|Importovat ze souboru CSV…
+175|V Chromu, Edgi, Opeře GX nebo Brave: Nastavení > Hesla > Exportovat hesla. Pak tu vyberte tento soubor.
+176|Importováno:
+177|Tento soubor stále obsahuje vaše hesla jako prostý text:
+178|Smazat soubor
+179|Soubor byl smazán.
+180|Soubor se nepodařilo smazat. Smažte ho sami.
+181|Šifrováno vaším heslem k Sultanu. Vyplňují se automaticky přesně na webu, pro který byla uložena.
+182|Přidat přihlášení
+183|Importovat
+184|Tento web používá formát streamu, který Sultan zatím neumí uložit
+185|Hledám stream videa…
+186|Ukládá se do Soukromých videí: viz Stažené soubory
+187|Ukládá se
+188|video: viz Stažené soubory
+189|Vyberte, kam video uložit
+190|Toto video nelze uložit
+191|Přidat tuto stránku
+192|Záložky
+193|Šifrováno vaším heslem. Prvních 12 se zobrazí také jako rychlá volba na úvodní stránce Sultanu.
+194|Zatím žádné oblíbené. Stránku přidáte stisknutím Ctrl+D.
+195|Hledat v oblíbených
+196|Odebrat
+197|Přejmenovat
+198|Importovat záložky:
+199|Nic nového k importu
+200|Ze souboru…
+201|Oblíbené
+202|Uložena šifrovaně vaším heslem ve vlastní složce Sultanu. Přehrávají se jen tady a jen když je Sultan odemčený. Video přidáte volbou „Uložit do Soukromých videí“ u tlačítka videa.
+203|Přidat z počítače…
+204|Přidávání…
+205|Přidáno:
+206|Zatím žádná soukromá videa.
+207|Hledat v soukromých videích
+208|Přehrát
+209|· zastaveno na
+210|Exportovat běžnou kopii
+211|Exportování…
+212|Exportováno:
+213|(tato kopie je běžný, nešifrovaný soubor)
+214|Kliknutím znovu smažete
+215|Kliknutím znovu smažete „
+216|Soukromá videa
+217|dní zpět
+218|Uloženo na později
+219|Šifrováno vaším heslem. Klikněte pravým tlačítkem na odkaz a zvolte „Uložit odkaz do Na později“.
+220|Zatím nic uloženého. Stiskněte Alt+W u videa, nebo klikněte pravým tlačítkem na odkaz.
+221|Hledat v Na později
+222|Odebrat (zhlédnuto)
+223|Vymazat vše
+224|Kliknutím znovu vymažete
+225|Nejdřív otevřete stránku
+226|Hledat v historii
+227|Zatím nic. Navštívené stránky se tu zobrazují, dokud Sultan nezamknete.
+228|Zatím nic. Navštívené stránky se tu zobrazují šifrované vaším heslem.
+229|Vymazat
+230|Uchováváno jen v paměti a smazáno, když Sultan zamknete nebo zavřete.
+231|Šifrováno vaším heslem. Nastavení > Uchovávat historii toto vypne.
+232|GB
+233|kB
+234|MB
+235|Mezipaměť (obrázky a soubory uložené weby)
+236|Cookies a přihlášení (odhlásí vás)
+237|Úložiště webů (vlastní data webů)
+238|Nedávno zavřené karty
+239|Vyčistit
+240|Vyberte, co vyčistit.
+241|Vyčištěno. Oblíbené, uložená přihlášení a soukromá videa zůstala nedotčená.
+242|Teď nelze vyčistit.
+243|Čištění
+244|Paměť
+245|Aktuální využití Sultanu na tomto počítači. Nastavte limity a uspávejte karty, které nepoužíváte.
+246|Náročné karty
+247|Omezovač RAM
+248|Když Sultan použije víc, usnou karty nejdéle nepoužívané (nikdy ta, kterou sledujete, a nikdy ta, která hraje zvuk).
+249|Vyp.
+250|Omezovač procesoru
+251|Když Sultan trvale používá víc procesoru, usne nejvytíženější karta na pozadí (nikdy ta, kterou sledujete, a nikdy ta, která hraje zvuk).
+252|Omezovač sítě
+253|Omezuje rychlost stahování a odesílání pro každou kartu.
+254|Uspávání karet
+255|Karty, na které jste se tak dlouho nedívali, se uvolní z paměti.
+256|Nikdy
+257|5 minut
+258|10 minut
+259|30 minut
+260|Spí
+261|Uspat
+262|Zavřít
+263|% CPU ·
+264|Sultan Control
+265|Omezovač RAM uspal „
+266|kartu
+267|“
+268|Omezovač procesoru uspal „
+269|Stažené soubory této relace. Seznam se při zamčení zapomene; soubory zůstanou tam, kam jste je uložili (soukromá videa zůstanou v Soukromých videích).
+270|Zatím nic staženo. Na stránce s videem použijte tlačítko uložení videa (Alt+D).
+271|Vymazat dokončené
+272|Pozastaveno ·
+273|Hotovo ·
+274|Zrušeno
+275|Selhalo
+276|Pokračovat
+277|Zrušit
+278|Otevřít
+279|Zobrazit ve složce
+280|Odebrat ze seznamu
+281|Zamčení a vymazání
+282|Po 5 chybných heslech vše smazat
+283|Počítají se i chybné klíče pro obnovení. Zamykací obrazovka varuje od třetího chybného pokusu. Návnadové heslo se nikdy nepočítá jako chybné.
+284|Zamknout, když počítač usne nebo se Windows zamkne
+285|Zavření víka, spánek nebo Win+L Sultan okamžitě zamkne.
+286|Zamknout při minimalizaci
+287|Minimalizace okna Sultan zamkne.
+288|Při zamčení vymazat schránku
+289|Odstraní zkopírovaný odkaz nebo text, aby ho později nešlo vložit jinam.
+290|Skrývání
+291|Rozmazat a ztlumit, když Sultan ztratí fokus
+292|Jakmile přepnete jinam, skryje stránku za rozmazaným závojem.
+293|Blokovat snímky obrazovky a sdílení obrazovky
+294|Sultan je na snímcích a záznamech obrazovky černý.
+295|Zobrazovat na hlavním panelu jako „Dokumenty“
+296|Změní název a ikonu okna.
+297|Blokování
+298|Blokovat reklamy a sledovače
+299|Používá seznamy EasyList, EasyPrivacy a uBlock aktualizované každý týden.
+300|Odhalovat maskované sledovače
+301|Některé weby schovávají sledovač za vlastní adresu. Sultan zjistí, kam doopravdy vede (přes šifrované DNS), a zablokuje ho, jako Brave.
+302|Netflix, Disney+ a další chráněný streaming
+303|Používá modul Widevine od Googlu, který Sultan jednou stáhne a udržuje aktuální. Projeví se po restartu.
+304|Zastavovat přesměrování na jiné weby
+305|Stránky vás mohou poslat na jiný web jen tehdy, když jste tam klikli na odkaz. Zabrání reklamám převzít kartu. Alt+O otevře zastavenou adresu.
+306|Blokovat riskantní stahování
+307|Zastaví soubory .exe, .msi, .bat, .scr a další programy.
+308|Blokovat cookies třetích stran
+309|Některé přehrávače je potřebují; pokud se video nenačte, vypněte to.
+310|Jazyk a psaní
+311|Kontrolovat pravopis při psaní
+312|Červené podtržení a návrhy (pravým kliknutím na slovo) ve vašem jazyce a angličtině. Slovníky se jednou stáhnou z Googlu; co píšete, nikdy neopustí váš počítač.
+313|Nabízet překlad stránek
+314|Na stránkách v jiném jazyce se v adresním řádku objeví tlačítko překladu. Teprve když na něj kliknete, text stránky se odešle do Překladače Google.
+315|Vyplňovat adresy a karty
+316|Nabízí uložené adresy a karty v objednávkových formulářích. Jsou šifrované vaším heslem; bezpečnostní kódy karet se nikdy neukládají.
+317|Karty, přihlášení a rozhraní
+318|Po odemčení znovu otevřít moje karty
+319|Zapamatuje si otevřené karty šifrované vaším heslem a příště je znovu otevře. Panická klávesa je nikdy neuloží.
+320|Zůstat přihlášen na webech
+321|Přihlášení na vašich webech se uchovávají šifrovaná vaším heslem, takže se po zamčení nemusíte znovu přihlašovat. Vyp.: každé zamčení vás všude odhlásí.
+322|Historie se uchovává šifrovaná vaším heslem. Vyp.: při každém zamčení se zapomene.
+323|Nabízet uložení a vyplnění přihlášení
+324|Uložená přihlášení jsou šifrovaná vaším heslem a při zamčení se vymažou z paměti.
+325|Zvuky rozhraní
+326|Jemná cvaknutí a pípnutí při používání tlačítek, panelů a karet Sultanu.
+327|Aktualizovat Sultan automaticky
+328|Nainstalovaný Sultan každých pár hodin hledá na GitHubu nové verze, potichu je stáhne a nainstaluje při restartu. Heslo, oblíbené a přihlášení zůstanou zachované.
+329|Video a zvuk
+330|Začínat každou relaci ztlumeně
+331|Zvuk je vypnutý, dokud ho nezapnete.
+332|Pozastavit při odpojení sluchátek
+333|Pozastaví a ztlumí videa, když se sluchátka vytáhnou nebo se odpojí Bluetooth sluchátka, aby nic nehrálo z reproduktorů. Funguje, když Windows zobrazují sluchátka jako samostatné zařízení.
+334|Pamatovat rychlost, hlasitost a lupu pro každý web
+335|Každý web se otevře s lupou a jeho videa s rychlostí a hlasitostí, které jste tam naposledy použili. Uloženo šifrovaně.
+336|Hledat v nastavení
+337|Limit hlasitosti
+338|Videa nikdy nebudou hrát hlasitěji.
+339|Zapomenout
+340|Zapomenuto
+341|Zapamatovaná nastavení webů
+342|Vymaže rychlost videa, hlasitost a lupu, které si Sultan pro každý web zapamatoval.
+343|20 minut
+344|1 hodina
+345|Automaticky zamknout po
+346|Počítá čas bez používání myši nebo klávesnice na tomto počítači. Nikdy nezamkne na celé obrazovce nebo když hraje zvuk.
+347|Stránka Sultan
+348|Co otevřou nové karty a tlačítko Domů: domovskou stránku vašeho vyhledávače, nebo stránku Sultan.
+349|Pokaždé se zeptat
+350|Běžný soubor
+351|Tlačítko videa ukládá do
+352|Soukromá videa jsou šifrovaná a přehrávají se jen v Sultanu. Běžný soubor se uloží do složky podle vašeho výběru.
+353|Vyhledávač
+354|Používá ho adresní řádek, stránka Sultan a vyhledávání pravým tlačítkem. DuckDuckGo, Brave Search a Startpage vaše hledání nesledují.
+355|Google Chrome (výchozí)
+356|Přihlášení Google vidí Sultan jako
+357|Pokud Google hlásí „Tento prohlížeč nebo aplikace nemusí být bezpečná“, přepněte to, zavřete přihlašovací okno a zkuste to znovu.
+358|Návnadové heslo
+359|Změnit návnadové heslo
+360|Nastavit návnadové heslo
+361|Návnadové heslo je nastaveno.
+362|Když ho zadáte na zamykací obrazovce, otevře se obyčejný prohlížeč bez vašich oblíbených a nastavení.
+363|Návnadové heslo uloženo.
+364|Návnadové heslo odstraněno.
+365|Změnit heslo
+366|Současné heslo
+367|Nové heslo (alespoň 6 znaků)
+368|Klíč pro obnovení bude fungovat i po změně.
+369|Nová hesla se neshodují.
+370|Heslo změněno. Při příštím odemčení použijte nové.
+371|Kopírovat
+372|Klíč pro obnovení zkopírován. Vložte ho na bezpečné místo a pak vymažte schránku.
+373|Kopírování se nezdařilo. Klíč si raději zapište.
+374|Uložil jsem ho
+375|Zapište si ho nebo ho uložte na bezpečném místě mimo tento počítač. Zobrazí se jen jednou a kdokoli, kdo ho má, může obnovit vaše heslo.
+376|Klíč pro obnovení vytvořen
+377|Zatím žádný klíč pro obnovení
+378|Pokud zapomenete heslo, použijte na zamykací obrazovce „Zapomněli jste heslo?“. Nový klíč zneplatní starý.
+379|Bez něj znamená zapomenuté heslo, že o oblíbené a přihlášení přijdete navždy.
+380|Vytvořit nový klíč
+381|Vytvořit klíč pro obnovení
+382|Klíč pro obnovení se nepodařilo vytvořit
+383|Záloha
+384|Vaše heslo k Sultanu
+385|Exportovat zálohu…
+386|Obnovit ze zálohy…
+387|Uloží oblíbené, přihlášení, seznam Na později a nastavení videa do jednoho souboru šifrovaného vaším heslem k Sultanu. Při obnovení zadejte heslo, se kterým byla záloha vytvořena. Obnovení přidává k tomu, co máte, a nikdy nic nepřepíše.
+388|Nejdřív zadejte heslo.
+389|Obnoveno:
+390|položka Na později
+391|Nic nového k obnovení: vše z té zálohy už máte.
+392|Záloha uložena:
+393|Nápověda
+394|Zobrazit uvítacího průvodce
+395|Uvítací průvodce
+396|Panická klávesa a klávesa šéf, zvuk, klíč pro obnovení a aktualizace na jedné stránce.
+397|Klávesové zkratky
+398|Panická klávesa
+399|Zamkne a vymaže z jakékoli aplikace.
+400|Klávesa šéf
+401|Klikněte a stiskněte novou kombinaci kláves
+402|Výchozí
+403|Stiskněte klávesy…
+404|Podržte Ctrl nebo Alt a stiskněte klávesu. Esc zruší.
+405|Nová karta / zavřít kartu
+406|Znovu otevřít naposledy zavřenou kartu
+407|Další karta, skok na kartu
+408|Adresní řádek
+409|Přidat stránku do oblíbených
+410|Hledat v otevřených kartách
+411|Přiblížit / oddálit / obnovit
+412|Znovu načíst, zpět / vpřed
+413|Celá obrazovka
+414|Obraz v obraze / kinový režim
+415|Video pomaleji / rychleji
+416|Zvuk zap. / vyp.
+417|Uložit video na stránce
+418|Otevřít poslední zablokované vyskakovací okno nebo přesměrování
+419|Uložit stránku do Na později
+420|Video: o 10 sekund zpět / vpřed
+421|Video: přehrát / pozastavit
+422|Video: opakovat úsek (začátek, konec, stop)
+423|Kdo hraje (jména z titulků stránky)
+424|Nový začátek: zavřít všechny karty, vymazat cookies a historii (zůstane odemčeno)
+425|Vymazat Sultan
+426|Vymazat vše
+427|Smaže z tohoto počítače vaše heslo, oblíbené, přihlášení, seznam Na později, soukromá videa, uložené karty, nastavení a klíč pro obnovení a začne znovu. Pokud si chcete něco ponechat, nejdřív si udělejte zálohu. Nelze vrátit zpět.
+428|Kliknutím znovu vymažete
+429|O aplikaci
+430|aktuální
+431|měsíců starý
+432|· Chromium
+433|· Electron
+434|Tento engine už nedostává bezpečnostní opravy. Aktualizace Sultanu s novějším enginem to vyřeší a nainstaluje se sama, jakmile vyjde.
+435|Bezpečnostní opravy přicházejí s aktualizacemi Sultanu, které se instalují samy.
+436|Chráněný streaming (Widevine):
+437|, verze
+438|nastavuje se…
+439|nepodařilo se nastavit (zkontrolujte připojení k internetu a restartujte Sultan)
+440|vypnuto
+441|v této verzi není k dispozici
+442|Pracovní prostory
+443|Samostatné sady karet přepínané v horní části postranního panelu. Přidáte je v nabídce … postranního panelu.
+444|Nabídka Sultan
+445|Klikněte na logo vlevo nahoře a máte vše na jednom místě.
+446|GX Control
+447|Živé grafy a vypínač u každého omezovače.
+448|Mini přehrávač
+449|Hudba z webu v postranním panelu dostane přehrát/pozastavit na panelu nástrojů.
+450|Vlastní tapeta
+451|Rychlé nastavení > Váš obrázek… (uložen šifrovaně).
+452|Shadery stránek
+453|Rychlé nastavení > Shader stránky: Noc, Mono, Živý nebo Retro přes webové stránky.
+454|Nový vzhled
+455|Ostřejší panely, nabídky a karty, blíž k Opeře GX.
+456|Co je nového v této aktualizaci. Vše, co jste měli, tu stále je.
+457|Jdeme na to
+458|Vítejte v Sultanu
+459|Pět věcí, které stojí za to vědět. Kdykoli to znovu otevřete v Nastavení > Nápověda.
+460|Panická klávesa:
+461|Okamžitě zamkne Sultan a vymaže relaci z jakékoli aplikace, i když je Sultan na pozadí.
+462|Klávesa šéf:
+463|Přepne na nevinně vypadající dokument a ztlumí zvuk. Dalším stisknutím se vrátíte.
+464|Zvuk začíná vypnutý:
+465|Sultan je potichu, dokud zvuk nezapnete, takže vás nikdy nepřekvapí. Tlačítko reproduktoru nahoře svítí, když video hraje ztlumeně.
+466|Klíč pro obnovení: hotovo
+467|Vytvořte klíč pro obnovení
+468|Je to jediná cesta zpět, pokud zapomenete heslo. Zapište si ho na papír a uchovávejte ho mimo tento počítač.
+469|Aktualizace se instalují samy
+470|Až bude nová verze připravena, uvidíte „Sultan x.y.z je připraven“. Klikněte na Restartovat, nebo se nainstaluje při příštím zavření Sultanu.
+471|Rozumím
+472|Zamknout (
+473|odkudkoli)
+474|nebo zadejte adresu
+475|Postranní panel
+476|Odebrat tento pracovní prostor (jeho karty se přesunou do Hlavního)
+477|Další pracovní prostor
+478|např. Soukromé, Práce, Pohoda
+479|Přepínejte v horní části postranního panelu. Každý pracovní prostor má vlastní karty.
+480|Přidejte jeden a v horní části postranního panelu se objeví tlačítka prostorů: každý má vlastní karty (Hlavní je ten, který máte teď).
+481|Weby v postranním panelu
+482|Odebrat z postranního panelu
+483|např. discord.com/app
+484|Nejdřív otevřete web
+485|Web se otevře v panelu vedle stránky a běží dál, zatímco prohlížíte. Odeberete ho pravým kliknutím na ikonu.
+486|(web v postranním panelu)
+487|Tohle není webová adresa
+488|Postranní panel pojme až 8 webů
+489|Odepnout: zobrazit přes stránku
+490|Blokování reklam a sledovačů: vypnuto
+491|Blokování reklam a sledovačů: pozastaveno na
+492|Blokování pozastaveno na
+493|Blokování znovu zapnuto pro
+494|Sultan zapomíná
+495|při každém zamčení: žádné přihlášení ani historie se neuchovávají
+496|se znovu uchovává jako ostatní weby
+497|Prvky skryté na
+498|se znovu zobrazují
+499|Neonová mřížka
+500|Částice
+501|Datový déšť
+502|Jednoduché
+503|Barva motivu
+504|Vybrat libovolnou barvu
+505|Vybrat libovolnou barvu zvýraznění
+506|Tapeta úvodní stránky
+507|Váš obrázek…
+508|Použít obrázek z tohoto počítače
+509|Váš obrázek je teď tapetou úvodní stránky
+510|Obrázek se nepodařilo použít
+511|Nové karty otevírají
+512|Tapeta se zobrazuje na stránce Sultan.
+513|Shader stránky
+514|Noc
+515|Živý
+516|Rychlé přepínače
+517|Tlačítko vysunutí na videích
+518|Náhled karet při najetí myší
+519|Obrázky webů v rychlé volbě
+520|Tmavé stránky (weby s tmavým vzhledem)
+521|Hodiny na stránce Sultan
+522|Rozmazat, když Sultan ztratí fokus
+523|Spouštět ztlumeně
+524|Všechna nastavení
+525|Nový začátek: karty zavřeny, cookies a historie vymazány
+526|Žádná zavřená karta k obnovení
+527|Karta
+528|Prohlížeč
+529|Znovu otevřít zavřenou kartu
+530|Hledat v kartách
+531|Přeložit stránku
+532|Režim čtení
+533|Tisk…
+534|Video na této stránce
+535|Kino
+536|Vysunout
+537|Opakovat
+538|− Rychlost
+539|Rychlost +
+540|Rychlé nastavení (vzhled a barva)
+541|Zamknout Sultan
+542|Zavřít Sultan
+543|Zablokováno vyskakovací okno na
+544|(Alt+O ho otevře)
+545|Tato stránka vás chtěla poslat na
+546|chybné heslo bylo
+547|chybných hesel bylo
+548|zadáno na zamykací obrazovce, zatímco jste byli pryč (naposledy
+549|OK
+550|Uložené oblíbené a přihlášení se nepodařilo otevřít (soubor je poškozený). Sultan na něj nesáhl a nebude ho přepisovat. Zamkněte a znovu odemkněte; pokud to přetrvá, nic nového se neuloží, dokud se to nevyřeší.
+551|je připraven. Restartujte pro jeho použití (nebo se nainstaluje při příštím zavření Sultanu). Odemknete svým obvyklým heslem.
+552|Režim čtení funguje u článků na webech
+553|Na této stránce nebyl nalezen žádný článek pro režim čtení
+554|Zobrazit originál
+555|Přeložit tuto stránku do jazyka
+556|Přeložit lze jen webové stránky
+557|Překlad se nezdařil. Zkontrolujte připojení k internetu a zkuste to znovu.
+558|Jazyk
+559|Nabídky, nastavení a stránky Sultanu. Vlastní části Chromu (prohlížeč PDF, tisk, pravopis) se přepnou po restartu.
+560|Jazyk Windows (
+561|Stejný jako Sultan
+562|Jazyk Windows
+563|Restartujte Sultan, abyste viděli vše v novém jazyce.
+564|Jazyk Sultanu
+565|Překládat stránky do jazyka
+566|Jazyk, do kterého tlačítko překladu překládá stránky.
+567|Adresy a karty
+568|Upravit
+569|Zatím nic uloženého. Přidejte sem adresu nebo kartu, nebo vám Sultan po vyplnění formuláře nabídne její uložení.
+570|Přidat adresu
+571|Přidat kartu
+572|Jméno na kartě
+573|Číslo karty (nechte prázdné pro zachování ••••
+574|Číslo karty
+575|Měsíc (MM)
+576|Rok (RRRR)
+577|Celé jméno
+578|Firma (nepovinné)
+579|Ulice a číslo
+580|PSČ
+581|Město
+582|Kraj nebo region (nepovinné)
+583|Země
+584|E-mail
+585|Telefon
+586|Bezpečnostní kód (CVC) se nikdy neukládá: zadáváte ho pokaždé.
+587|Uložit tuto kartu do Sultanu?
+588|Uložit tuto adresu do Sultanu?
+589|Poslední pokus. Ještě jedno chybné heslo nebo klíč pro obnovení vymaže v Sultanu vše.
+590|zbývajících pokusů, než Sultan vše vymaže.
+591|Vytvořte heslo na ochranu Sultanu.
+592|Vytvořit heslo
+593|Pro pokračování zadejte heslo.
+594|Zadejte klíč pro obnovení a zvolte nové heslo.
+595|Hesla se neshodují.
+596|Otevírání…
+597|Heslo změněno. Otevírání…
+598|zopakujte heslo
+599|Skrýt heslo
+600|příliš krátké
+601|Síla hesla:
+602|zamkne Sultan z jakékoli aplikace
+603|Zde se zobrazí vaše oblíbené. Stiskněte
+604|na libovolné stránce a přidáte ji.
+605|Tento web nelze najít
+606|Adresa nebyla nalezena. Zkontrolujte pravopis nebo připojení k internetu.
+607|Jste offline
+608|Vaše zařízení není připojené k internetu.
+609|Připojení odmítnuto
+610|Web nepřijal připojení.
+611|Adresa je nedostupná
+612|Web není z vaší sítě dostupný.
+613|Vypršel časový limit připojení
+614|Web odpovídal příliš dlouho.
+615|Připojení ukončeno
+616|Připojení bylo neočekávaně ukončeno.
+617|Připojení resetováno
+618|Připojení bylo během načítání resetováno.
+619|Zablokováno
+620|Toto zablokoval blokátor obsahu. Můžete ho vypnout tlačítkem se štítem.
+621|Připojení není soukromé
+622|Bezpečnostnímu certifikátu webu nelze důvěřovat, takže ho Sultan nenačte.
+623|Bezpečnostní certifikát webu neodpovídá jeho adrese, takže se nenačte.
+624|Hodiny vašeho zařízení možná jdou špatně, nebo má certifikát webu problém.
+625|Sultan zastavil reklamní stránku
+626|Něco se pokusilo poslat tuto kartu na adresu ze seznamů reklam a malwaru (stejné seznamy používají Brave a uBlock Origin), takže to bylo zastaveno dřív, než to mohlo kartu převzít.
+627|Tato stránka spadla
+628|Stránka přestala fungovat, obvykle kvůli nedostatku paměti. Zkuste to znovu, nebo nejdřív zavřete pár karet.
+629|Bezpečnostní certifikát webu je neplatný, takže se nenačte.
+630|Při načítání stránky se něco pokazilo.
+631|Přesto otevřít
+632|Zpět
+633|Počasí
+634|Příliš mnoho chybných pokusů. Sultan vše vymazal a byl obnoven do výchozího stavu.
+635|Riskantní stahování zablokováno:
+636|Uloženo:
+637|Stahování se nezdařilo:
+638|Nenalezeno žádné streamované video. Spusťte video a zkuste to znovu.
+639|Toto video je šifrované, takže ho nelze uložit.
+640|Tento web posílá zvuk zvlášť od obrazu. Uložte ho raději do Soukromých videí: tam Sultan přehraje obojí najednou.
+641|Video se nepodařilo přečíst. Zkuste to znovu během přehrávání.
+642|Toto video je uložené způsobem, který Sultan zatím neumí uložit.
+643|Toto je živý přenos, takže ho nelze uložit.
+644|Zvuk tohoto videa nelze uložit.
+645|Není k dispozici.
+646|Nenalezeno žádné video.
+647|Uložit video
+648|Video MP4
+649|Video MPEG-TS (přehraje VLC a většina přehrávačů)
+650|Uloženo do Soukromých videí:
+651|Uložení videa se nezdařilo:
+652|Toto video nelze uložit.
+653|Sultan byl zamčen.
+654|Přidat videa do Soukromých videí
+655|Videa, která se přehrají v Sultanu
+656|Přidat lze jen videa MP4, M4V, WebM a MOV (ta Sultan umí přehrát).
+657|Toto video už neexistuje.
+658|Exportovat video
+659|Video se nepodařilo exportovat.
+660|Uložit do Soukromých videí (šifrované, přehrává se jen v Sultanu)
+661|Uložit jako běžný soubor…
+662|To je skoro celá stránka, takže ji Sultan nechal být
+663|Tady není co skrýt
+664|Skryto na
+665|Žádné návrhy pravopisu
+666|Přidat do slovníku
+667|Otevřít odkaz na nové kartě
+668|Uložit odkaz do Na později
+669|Kopírovat adresu odkazu
+670|Kopírovat obrázek
+671|Kopírovat adresu obrázku
+672|Hledat obrázek přes Google Lens
+673|Uložit video…
+674|Kopírovat adresu videa
+675|: „
+676|Uložit stránku do Na později
+677|Vpřed
+678|Přeložit do jazyka
+679|Skrýt tento prvek (reklama, která proklouzla)
+680|Přihlásit se
+681|Heslo už je nastaveno.
+682|Použijte alespoň 6 znaků.
+683|Heslo není nastaveno.
+684|Soubor klíčů Sultanu je poškozený, takže oblíbené a přihlášení nelze otevřít.
+685|Chybné heslo.
+686|Klíč pro obnovení nebyl vytvořen.
+687|Nové heslo musí mít alespoň 6 znaků.
+688|Klíč pro obnovení má 32 písmen a číslic. Zkontrolujte, že jste zadali celý.
+689|Tento klíč pro obnovení je chybný.
+690|To je vaše návnadové heslo. Zvolte jiné.
+691|Musí se lišit od hlavního hesla.
+692|Importovat záložky
+693|Nenalezeny žádné záložky pro
+694|Soubor se nepodařilo přečíst.
+695|Duplikovat kartu
+696|Odepnout kartu
+697|Připnout kartu
+698|Ukončit rozdělenou obrazovku
+699|Rozdělit obrazovku s touto kartou
+700|Rozbalit ostrov karet
+701|Sbalit ostrov do jedné karty
+702|Uspat kartu
+703|Uložit do Na později
+704|Přidat do oblíbených
+705|Zavřít kartu
+706|Zavřít ostatní karty
+707|Zavřít karty vpravo
+708|Importovat přihlášení (CSV)
+709|Exportovaná hesla
+710|Tohle nevypadá jako soubor s hesly (potřebuje sloupce url, username a password).
+711|Současné heslo je chybné.
+712|Heslo se nepodařilo změnit. Staré heslo stále funguje.
+713|Použijte Ctrl nebo Alt s jednou další klávesou.
+714|To už je vaše
+715|klávesa šéf
+716|panická klávesa
+717|Tuto klávesu už používá jiná aplikace. Zvolte jinou.
+718|Engine Sultanu je asi
+719|měsíců starý. Pro nejnovější bezpečnostní opravy potřebuje aktualizaci Sultanu s novějším enginem: viz Nastavení > O aplikaci.
+720|To není vaše heslo k Sultanu.
+721|Záloha Sultanu
+722|Uložit zálohu Sultanu
+723|Obnovit zálohu Sultanu
+724|Zálohu tam nelze uložit. Zkuste jinou složku.
+725|Soubor se nepodařilo otevřít.
+726|To není záloha Sultanu.
+727|Chybné heslo k této záloze.
+728|Pozastavit blokování na
+729|Pozastavit blokování na tomto webu
+730|Zapomenout mě na
+731|(žádné přihlášení ani historie se neuchovávají)
+732|Zapomenout mě na tomto webu
+733|Zobrazit
+734|skryté prvky na
+735|Zamčení za
+736|s. Pohněte myší, abyste zůstali odemčení.
+737|Tisk se nezdařil:
+738|Menší text
+739|Větší text
+740|Barvy
+741|Zavřít režim čtení
+742|min čtení
+743|Toto číslo karty nevypadá správně.
+744|Vyplňte alespoň jméno, ulici, e-mail nebo telefon.
+745|Spravovat adresy a karty…
+746|Uloženo v Sultanu
+747|Zpět
+748|Znovu
+749|Vyjmout
+750|Vložit
+751|Vybrat vše
+752|slabé
+753|ujde
+754|silné
+755|. Původní soubory zůstaly na svém místě: smažte je, pokud chcete jen soukromou kopii.
+756|. Uložte soubor na bezpečné místo, třeba na USB disk.
+757|. Nabídka se štítem ho může znovu zobrazit.
+758|Znovu zobrazit skryté prvky na
