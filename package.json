@@ -1,7 +1,7 @@
 {
   "name": "sultan-browser",
   "productName": "Sultan",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Sultan - a private, password-locked browser",
   "main": "main.js",
   "scripts": {
@@ -38,9 +38,7 @@
       "package.json"
     ],
     "asar": true,
-    "electronDownload": {
-      "mirror": "https://github.com/castlabs/electron-releases/releases/download/v"
-    },
+    "electronDist": "node_modules/electron/dist",
     "afterSign": "build/vmp-sign.js",
     "win": {
       "target": [
