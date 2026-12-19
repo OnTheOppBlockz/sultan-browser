@@ -103,8 +103,8 @@ let videoPrefs = {};          // remembered speed/volume per site (encrypted wit
 let openTabs = [];            // the tabs open right now (memory only), reported by the browser window
 let lastTabs = [];            // tabs to reopen after unlocking (encrypted with the vault, only if you switch it on)
 let siteCookies = [];         // sign-in cookies kept between unlocks (encrypted with the vault)
-let keptHistory = [];
-let siteStorage = {};          // sites' own storage (localStorage) kept for staying signed in, e.g. Discord (encrypted with the vault)         // history kept between unlocks (encrypted with the vault)
+let keptHistory = [];         // history kept between unlocks (encrypted with the vault)
+let siteStorage = {};         // sites' own storage (localStorage) kept for staying signed in, e.g. Discord (encrypted with the vault)
 let sidePanels = [];          // sites you keep in the sidebar, GX-style web panels (encrypted with the vault)
 let pinnedTabs = [];          // pinned tabs (encrypted with the vault): reopened at every unlock
 let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
@@ -898,7 +898,7 @@ function startKeepTimer() {
 }
 // Sites' own storage (localStorage): some sites keep your sign-in there instead of in a cookie (Discord, for one).
 // The page script hands it over now and then; it's given back before the site's own code runs at the next visit.
-const STORAGE_MAX_SITE = 2 * 1024 * 1024, STORAGE_MAX_SITES = 150;
+const STORAGE_MAX_SITE = 2 * 1024 * 1024, STORAGE_MAX_SITES = 150, STORAGE_MAX_TOTAL = 16 * 1024 * 1024;
 let storageSaveTimer = null;
 const senderOrigin = (e) => { try { return new URL(e.senderFrame.url).origin; } catch { return ''; } };
 ipcMain.on('sultan:storage-get', (e) => {
@@ -924,7 +924,15 @@ ipcMain.on('sultan:storage-keep', (e, items) => {
       if (had && JSON.stringify(had.items) === JSON.stringify(clean)) return;
       siteStorage[origin] = { items: clean, at: Date.now() };
       const keys = Object.keys(siteStorage);
-      if (keys.length > STORAGE_MAX_SITES) { keys.sort((a, b) => siteStorage[a].at - siteStorage[b].at); for (const k of keys.slice(0, keys.length - STORAGE_MAX_SITES)) delete siteStorage[k]; }
+      // the sites you used least recently make room when there are too many or it gets too big
+      keys.sort((a, b) => siteStorage[a].at - siteStorage[b].at);
+      const sizeOf = (k) => Object.entries(siteStorage[k].items).reduce((n, [x, y]) => n + x.length + y.length, 0);
+      let total = keys.reduce((n, k) => n + sizeOf(k), 0);
+      for (const k of keys) {
+        if (Object.keys(siteStorage).length <= STORAGE_MAX_SITES && total <= STORAGE_MAX_TOTAL) break;
+        if (k === origin) continue;
+        total -= sizeOf(k); delete siteStorage[k];
+      }
     }
     // written at most every 30 seconds (and always when Sultan locks or closes)
     if (!storageSaveTimer) storageSaveTimer = setTimeout(() => { storageSaveTimer = null; try { if (vaultKey && mode === 'real') saveVault(); } catch { /* next save */ } }, 30000);
