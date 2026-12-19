@@ -1,7 +1,7 @@
 {
   "name": "sultan-browser",
   "productName": "Sultan",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Sultan - a private, password-locked browser",
   "main": "main.js",
   "scripts": {
