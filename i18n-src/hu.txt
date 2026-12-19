@@ -1,0 +1,758 @@
+1|Mentés
+2|Most nem
+3|Az oldal nem válaszol.
+4|Oldal újratöltése
+5|Várakozás
+6|Elkészült a Sultan új verziója.
+7|Újraindítás most
+8|Később
+9|Még nincs helyreállítási kulcsod. Ha elfelejted a jelszavad, a kedvenceid és a bejelentkezési adataid végleg elvesznek.
+10|Létrehozás
+11|Ne kérdezze újra
+12|Engedd el a kettő egymás melletti megjelenítéséhez
+13|Gyorsbeállítás
+14|3. negyedéves költségvetés-áttekintés
+15|Részleg
+16|Költségvetés
+17|Tényleges
+18|Eltérés
+19|Megjegyzések
+20|Marketing
+21|Költségvetés alatt
+22|Üzemeltetés
+23|Beszállítói áremelés
+24|Fejlesztés
+25|Késik a felvétel
+26|Értékesítés
+27|Utazási költségek
+28|Támogatás
+29|Terv szerint
+30|Összesen
+31|Összefoglaló: a teljes kiadás 0,3%-kal a terv alatt van. Az üzemeltetésnek egyeztetnie kell a beszerzéssel a 4. negyedéves tervezés előtt.
+32|A hang ki van kapcsolva.
+33|Kattints ide, vagy nyomd meg az Alt+M billentyűt
+34|Sultan oldalsáv
+35|Sultan Control: processzor, memória, hálózat és lapok
+36|Kedvencek (Ctrl+D hozzáadja az oldalt)
+37|Megnézem később (Alt+W menti az oldalt, vagy kattints jobb gombbal egy linkre)
+38|Privát videók (titkosítva, csak a Sultanban játszhatók le)
+39|Mentett bejelentkezések
+40|Letöltések
+41|Előzmények
+42|Oldalsáv beállítása: válaszd ki, mely gombok látszanak
+43|Hirdetés- és követésblokkoló: be
+44|Beállítások
+45|Zárolás most (Ctrl+Shift+X bárhonnan)
+46|Új lap (Ctrl+T)
+47|Keresés a megnyitott lapok között (Ctrl+Szóköz)
+48|Vissza (Alt+Balra)
+49|Előre (Alt+Jobbra)
+50|Újratöltés (F5)
+51|Kezdőlap
+52|Keress a Google-lel, vagy írj be egy címet
+53|Oldal lefordítása
+54|Szünet
+55|Ugrás oda
+56|Hang (Alt+M)
+57|Lassabban (Alt+[)
+58|Gyorsabban (Alt+])
+59|Szakasz ismétlése: nyomd meg az elején, újra a végén, és még egyszer a leállításhoz (Alt+R)
+60|Kép a képben (Alt+P)
+61|Videó mentése (Alt+D)
+62|Mozi mód (Alt+T)
+63|Kik szerepelnek: nevek az oldal saját stáblistájából (Alt+I)
+64|Gyorsbeállítás: téma, háttérkép és hangok
+65|Keresés az oldalon
+66|Előző (Shift+Enter)
+67|Következő (Enter)
+68|Bezárás (Esc)
+69|Rögzítés: az oldal mellett marad
+70|Vissza
+71|Újratöltés
+72|Megnyitás lapon
+73|Húzd az átméretezéshez
+74|Keresés a megnyitott lapok között
+75|Betöltés…
+76|Feloldás
+77|A Caps Lock be van kapcsolva
+78|Elfelejtetted a jelszót?
+79|Jelszó visszaállítása
+80|Vissza a feloldáshoz
+81|Jelszó
+82|Jelszó megjelenítése
+83|Jelszó megismétlése
+84|Helyreállítási kulcs
+85|Új jelszó
+86|Új jelszó megismétlése
+87|Új lap
+88|Amit a Sultan tárol, az a jelszavaddal titkosítva van. A Ctrl+Shift+X azonnal zárol.
+89|Keresés a Google-lel
+90|Az oldal nem érhető el
+91|Újra
+92|Keresés a weben
+93|Alvó lap
+94|Ez a lap alszik
+95|A memória kímélése érdekében szüneteltetve. Kattints a lapra a felébresztéséhez.
+96|Előzmények megőrzése
+97|Hang ki
+98|Hang be
+99|(Alt+M)
+100|Fejhallgató leválasztva: szüneteltetve és némítva. Az Alt+M visszakapcsolja a hangot.
+101|Nemrég bezárt
+102|· újranyitás
+103|· alszik
+104|Nincs egyező megnyitott lap
+105|Az oldal összeomlott
+106|Némítva játszik
+107|Játszik
+108|· kattints a szüneteltetéshez
+109|Fő
+110|Munkaterület
+111|(munkaterület)
+112|Legfeljebb 8 munkaterület
+113|Osztott képernyő: kattints egy oldalra a használatához. A visszatéréshez kattints jobb gombbal egy lapra > Osztott képernyő bezárása.
+114|Húzd az átméretezéshez · dupla kattintás bezárja az osztott képernyőt
+115|Hozzáadva a kedvencekhez
+116|Nagyítás
+117|Nincs találat
+118|Előbb nyiss meg egy weboldalt
+119|Mentve a kedvencekbe
+120|Váltás a lapra
+121|Kedvenc
+122|Megnézem később
+123|Meglátogatva
+124|Nem található videó
+125|Sebesség
+126|Kép a képben ki
+127|Kép a képben be
+128|Mozi mód ki
+129|Mozi mód be (kilépés: Esc vagy Alt+T)
+130|Szüneteltetve
+131|Ismétlés ki
+132|Ismétlés kezdete:
+133|: a végén nyomd meg újra az Alt+R-t
+134|Ismétlés megszakítva: a végének a kezdet után kell lennie
+135|Ismétlés
+136|(Alt+R leállítja)
+137|Előbb nyiss meg egy videóoldalt
+138|Kik szerepelnek
+139|Nevek, amelyeket az oldal a saját stáblistájában felsorol. Semmi nem kerül elküldésre, és nem történik képelemzés.
+140|Az oldal nem sorol fel szereplőket.
+141|Keresés:
+142|Név másolása
+143|Másolva
+144|Nem sikerült másolni
+145|Mentett jelszó frissítése:
+146|Bejelentkezés mentése:
+147|Frissítés
+148|Bejelentkezés mentve
+149|Kártya mentve
+150|Cím mentve
+151|Nem sikerült menteni
+152|Webhely hozzáadása
+153|Név (pl. Saját oldal)
+154|Cím (pl. example.com)
+155|Hozzáadás
+156|Írd be a webhely címét.
+157|Ez nem úgy néz ki, mint egy webcím.
+158|„
+159|” hozzáadva a gyorshívóhoz
+160|Megjelenik a kezdőlapon és a Kedvencek között, a jelszavaddal titkosítva.
+161|Név
+162|Cím
+163|Keresés a mentett bejelentkezések között
+164|Nincs találat.
+165|Még nincs mentett bejelentkezés. Jelentkezz be egy webhelyre, és a Sultan felajánlja a mentését.
+166|Megjelenítés
+167|Elrejtés
+168|Törlés
+169|Webhely címe (https://...)
+170|Felhasználónév vagy e-mail
+171|Bejelentkezés hozzáadása
+172|Hozzáadva.
+173|Adj meg egy webhelyet, felhasználónevet és jelszót.
+174|Importálás CSV-fájlból…
+175|Chrome-ban, Edge-ben, Opera GX-ben vagy Brave-ben: Beállítások > Jelszavak > Jelszavak exportálása. Utána válaszd ki itt a fájlt.
+176|Importálva:
+177|Ebben a fájlban a jelszavaid még mindig sima szövegként vannak:
+178|Fájl törlése
+179|A fájl törölve.
+180|A fájlt nem sikerült törölni. Töröld te.
+181|A Sultan-jelszavaddal titkosítva. Automatikusan kitöltődnek pontosan azon a webhelyen, amelyhez mentetted őket.
+182|Bejelentkezés hozzáadása
+183|Importálás
+184|Ez a webhely olyan streamformátumot használ, amelyet a Sultan még nem tud menteni
+185|Videóstream keresése…
+186|Mentés a Privát videókba: lásd Letöltések
+187|Mentés:
+188|videó: lásd Letöltések
+189|Válaszd ki, hová mentsd a videót
+190|Ez a videó nem menthető
+191|Az oldal hozzáadása
+192|Könyvjelzők
+193|A jelszavaddal titkosítva. Az első 12 gyorshívóként is megjelenik a Sultan kezdőlapján.
+194|Még nincsenek kedvencek. Nyomd meg a Ctrl+D-t bármelyik oldalon a hozzáadásához.
+195|Keresés a kedvencek között
+196|Eltávolítás
+197|Átnevezés
+198|Könyvjelzők importálása:
+199|Nincs új importálnivaló
+200|Fájlból…
+201|Kedvencek
+202|A jelszavaddal titkosítva, a Sultan saját mappájában tárolva. Csak itt játszhatók le, és csak amíg a Sultan fel van oldva. Hozzáadáshoz használd a videó gomb „Mentés a Privát videókba” lehetőségét.
+203|Hozzáadás a gépről…
+204|Hozzáadás…
+205|Hozzáadva:
+206|Még nincsenek privát videók.
+207|Keresés a privát videók között
+208|Lejátszás
+209|· megállt itt:
+210|Normál másolat exportálása
+211|Exportálás…
+212|Exportálva:
+213|(ez a másolat egy normál, titkosítatlan fájl)
+214|Kattints újra a törléshez
+215|Kattints újra a törléshez: „
+216|Privát videók
+217|napja
+218|Elmentve későbbre
+219|A jelszavaddal titkosítva. Kattints jobb gombbal egy linkre, és válaszd a „Link mentése a Megnézem később listába” lehetőséget.
+220|Még nincs semmi mentve. Nyomd meg az Alt+W-t egy videón, vagy kattints jobb gombbal egy linkre.
+221|Keresés a Megnézem később listában
+222|Eltávolítás (megnézve)
+223|Összes törlése
+224|Kattints újra a törléshez:
+225|Előbb nyiss meg egy oldalt
+226|Keresés az előzmények között
+227|Még semmi. A meglátogatott oldalak itt jelennek meg, amíg nem zárolod a Sultant.
+228|Még semmi. A meglátogatott oldalak itt jelennek meg, a jelszavaddal titkosítva.
+229|Törlés
+230|Csak a memóriában tárolódik, és törlődik, amikor zárolod vagy bezárod a Sultant.
+231|A jelszavaddal titkosítva. A Beállítások > Előzmények megőrzése kikapcsolja.
+232|GB
+233|KB
+234|MB
+235|Gyorsítótár (a webhelyek által tárolt képek és fájlok)
+236|Sütik és bejelentkezések (kijelentkeztet)
+237|Webhelytárhely (a webhelyek saját adatai)
+238|Nemrég bezárt lapok
+239|Tisztítás
+240|Válaszd ki, mit tisztítson.
+241|Kitisztítva. A kedvenceid, mentett bejelentkezéseid és privát videóid érintetlenek.
+242|Most nem lehet tisztítani.
+243|Tisztító
+244|Memória
+245|A Sultan élő használata ezen a gépen. Állíts be korlátokat, és altasd el a nem használt lapokat.
+246|Erőforrás-igényes lapok
+247|RAM-korlátozó
+248|Ha a Sultan ennél többet használ, a legrégebben használt lapok elalszanak (sosem az, amit nézel, és sosem az, amelyik hangot játszik le).
+249|Ki
+250|Processzorkorlátozó
+251|Ha a Sultan tartósan ennél több processzort használ, a háttérben a legterheltebb lap elalszik (sosem az, amit nézel, és sosem az, amelyik hangot játszik le).
+252|Hálózatkorlátozó
+253|Korlátozza minden lap letöltési és feltöltési sebességét.
+254|Lapalvás
+255|Azok a lapok, amelyeket ennyi ideje nem néztél meg, a memória kímélése érdekében kiürülnek.
+256|Soha
+257|5 perc
+258|10 perc
+259|30 perc
+260|Alszik
+261|Altatás
+262|Bezárás
+263|% CPU ·
+264|Sultan Control
+265|A RAM-korlátozó elaltatta: „
+266|egy lap
+267|”
+268|A processzorkorlátozó elaltatta: „
+269|A munkamenet letöltései. A lista zároláskor elvész; a fájlok ott maradnak, ahová mentetted őket (a privát videók a Privát videókban maradnak).
+270|Még nincs letöltés. Használd a videómentés gombot (Alt+D) egy videót tartalmazó oldalon.
+271|Befejezettek törlése
+272|Szüneteltetve ·
+273|Kész ·
+274|Megszakítva
+275|Sikertelen
+276|Folytatás
+277|Mégse
+278|Megnyitás
+279|Megjelenítés mappában
+280|Eltávolítás a listáról
+281|Zárolás és törlés
+282|Minden törlése 5 hibás jelszó után
+283|A hibás helyreállítási kulcsok is számítanak. A zárolási képernyő a harmadik hibás próbálkozástól figyelmeztet. A csalijelszó sosem számít hibásnak.
+284|Zárolás, amikor a gép alvó módba lép vagy a Windows zárol
+285|A fedél lecsukása, az alvó mód vagy a Win+L azonnal zárolja a Sultant.
+286|Zárolás kis méretre állításkor
+287|Az ablak kis méretre állítása zárolja a Sultant.
+288|Vágólap ürítése zároláskor
+289|Eltávolítja a másolt linket vagy szöveget, hogy később ne lehessen máshová beilleszteni.
+290|Elrejtés
+291|Elmosás és némítás, amikor a Sultan elveszti a fókuszt
+292|Amint máshová váltasz, elmosott fátyol mögé rejti az oldalt.
+293|Képernyőképek és képernyőmegosztás tiltása
+294|A Sultan feketén jelenik meg a képernyőképeken és felvételeken.
+295|Megjelenítés „Dokumentumok” néven a tálcán
+296|Megváltoztatja az ablak címét és ikonját.
+297|Blokkolás
+298|Hirdetések és követők blokkolása
+299|Hetente frissülő EasyList, EasyPrivacy és uBlock listákat használ.
+300|Álcázott követők leleplezése
+301|Egyes webhelyek saját cím mögé rejtik a követőt. A Sultan megnézi, valójában hová vezet (titkosított DNS-en át), és blokkolja, ahogy a Brave.
+302|Netflix, Disney+ és más védett streaming
+303|A Google Widevine modulját használja, amelyet a Sultan egyszer letölt és naprakészen tart. Újraindítás után lép életbe.
+304|Átirányítások leállítása más webhelyekre
+305|Az oldalak csak akkor küldhetnek másik webhelyre, ha ott egy linkre kattintottál. Megakadályozza, hogy a hirdetések eltérítsék a lapot. Az Alt+O megnyit egy leállított címet.
+306|Kockázatos letöltések tiltása
+307|Leállítja az .exe, .msi, .bat, .scr és más programfájlokat.
+308|Harmadik féltől származó sütik tiltása
+309|Egyes lejátszóknak szükségük van rájuk; kapcsold ki, ha egy videó nem töltődik be.
+310|Nyelv és írás
+311|Helyesírás-ellenőrzés gépelés közben
+312|Piros aláhúzás és javaslatok (jobb kattintás a szóra) a saját nyelveden és angolul. A szótárak egyszer töltődnek le a Google-től; amit gépelsz, sosem hagyja el a gépedet.
+313|Oldalak fordításának felajánlása
+314|Más nyelvű oldalakon fordítás gomb jelenik meg a címsorban. Csak ha rákattintasz, akkor kerül az oldal szövege a Google Fordítóhoz.
+315|Címek és kártyák kitöltése
+316|Felajánlja a mentett címeidet és kártyáidat a rendelési űrlapokon. A jelszavaddal titkosítva vannak; a kártyák biztonsági kódját sosem menti.
+317|Lapok, bejelentkezések és felület
+318|Lapjaim újranyitása feloldás után
+319|Megjegyzi a megnyitott lapjaidat a jelszavaddal titkosítva, és legközelebb újranyitja őket. A pánikbillentyű sosem menti őket.
+320|Bejelentkezve maradás a webhelyeken
+321|A webhelyekre való bejelentkezéseid a jelszavaddal titkosítva maradnak meg, így zárolás után nem kell újra bejelentkezned. Ki: minden zárolás mindenhonnan kijelentkeztet.
+322|Az előzmények a jelszavaddal titkosítva maradnak meg. Ki: minden zároláskor elvesznek.
+323|Bejelentkezések mentésének és kitöltésének felajánlása
+324|A mentett bejelentkezések a jelszavaddal titkosítva vannak, és zároláskor törlődnek a memóriából.
+325|Felületi hangok
+326|Halk kattanások és csippanások, amikor a Sultan gombjait, paneljeit és lapjait használod.
+327|A Sultan automatikus frissítése
+328|A telepített Sultan néhány óránként új verziót keres a GitHubon, csendben letölti, és újraindításkor telepíti. A jelszavad, kedvenceid és bejelentkezéseid megmaradnak.
+329|Videó és hang
+330|Minden munkamenet némítva indul
+331|A hang ki van kapcsolva, amíg be nem kapcsolod.
+332|Szünet a fejhallgató leválasztásakor
+333|Szünetelteti és némítja a videókat, amikor kihúzod a fejhallgatót vagy a Bluetooth-fejhallgató leválik, így semmi nem szól a hangszórókon. Akkor működik, ha a Windows külön eszközként jeleníti meg a fejhallgatót.
+334|Sebesség, hangerő és nagyítás megjegyzése webhelyenként
+335|Minden webhely azzal a nagyítással nyílik meg, a videói pedig azzal a sebességgel és hangerővel, amelyet ott legutóbb használtál. Titkosítva tárolva.
+336|Keresés a beállításokban
+337|Hangerőkorlát
+338|A videók sosem szólhatnak ennél hangosabban.
+339|Elfelejtés
+340|Elfelejtve
+341|Megjegyzett webhelybeállítások
+342|Törli a videósebességet, a hangerőt és a nagyítást, amelyet a Sultan minden webhelyhez megjegyzett.
+343|20 perc
+344|1 óra
+345|Automatikus zárolás ennyi idő után
+346|Számolja az egér- és billentyűzethasználat nélküli időt ezen a gépen. Teljes képernyőn vagy hanglejátszás közben sosem zárol.
+347|Sultan oldal
+348|Mit nyit meg az új lap és a Kezdőlap gomb: a keresőd kezdőlapját vagy a Sultan oldalt.
+349|Kérdezzen rá minden alkalommal
+350|Normál fájl
+351|A videó gomb ide ment
+352|A privát videók titkosítva vannak, és csak a Sultanban játszhatók le. A normál fájl egy általad választott mappába kerül.
+353|Keresőmotor
+354|A címsor, a Sultan oldal és a jobb kattintásos keresések használják. A DuckDuckGo, a Brave Search és a Startpage nem követi a kereséseidet.
+355|Google Chrome (alapértelmezett)
+356|A Google-bejelentkezés így látja a Sultant
+357|Ha a Google azt írja, „Lehet, hogy ez a böngésző vagy alkalmazás nem biztonságos”, állítsd át ezt, zárd be a bejelentkezési ablakot, és próbáld újra.
+358|Csalijelszó
+359|Csalijelszó módosítása
+360|Csalijelszó beállítása
+361|Csalijelszó be van állítva.
+362|Ha ezt írod be a zárolási képernyőn, egy egyszerű böngésző nyílik meg a kedvenceid és beállításaid nélkül.
+363|Csalijelszó mentve.
+364|Csalijelszó eltávolítva.
+365|Jelszó módosítása
+366|Jelenlegi jelszó
+367|Új jelszó (legalább 6 karakter)
+368|A helyreállítási kulcsod módosítás után is működik.
+369|Az új jelszavak nem egyeznek.
+370|Jelszó módosítva. A következő feloldásnál az újat használd.
+371|Másolás
+372|Helyreállítási kulcs másolva. Illeszd be egy biztonságos helyre, aztán ürítsd a vágólapot.
+373|Nem sikerült másolni. Inkább írd le a kulcsot.
+374|Elmentettem
+375|Írd le, vagy tárold biztonságos helyen ezen a gépen kívül. Csak egyszer jelenik meg, és bárki, akinél megvan, visszaállíthatja a jelszavad.
+376|Helyreállítási kulcs létrehozva
+377|Még nincs helyreállítási kulcs
+378|Ha elfelejted a jelszavad, használd az „Elfelejtetted a jelszót?” lehetőséget a zárolási képernyőn. Az új kulcs érvényteleníti a régit.
+379|Nélküle egy elfelejtett jelszó azt jelenti, hogy a kedvenceid és bejelentkezéseid végleg elvesznek.
+380|Új kulcs létrehozása
+381|Helyreállítási kulcs létrehozása
+382|Nem sikerült helyreállítási kulcsot létrehozni
+383|Biztonsági mentés
+384|A Sultan-jelszavad
+385|Biztonsági mentés exportálása…
+386|Visszaállítás biztonsági mentésből…
+387|Egyetlen fájlba menti a kedvenceidet, bejelentkezéseidet, a Megnézem később listát és a videóbeállításokat, a Sultan-jelszavaddal titkosítva. A visszaállításhoz add meg a jelszót, amellyel a mentés készült. A visszaállítás hozzáad ahhoz, ami megvan, és sosem ír felül semmit.
+388|Előbb add meg a jelszavad.
+389|Visszaállítva:
+390|Megnézem később elem
+391|Nincs új visszaállítanivaló: abból a mentésből már mindened megvan.
+392|Biztonsági mentés elmentve:
+393|Súgó
+394|Üdvözlő útmutató megjelenítése
+395|Üdvözlő útmutató
+396|A pánik- és főnökbillentyű, a hang, a helyreállítási kulcs és a frissítések egy oldalon.
+397|Billentyűparancsok
+398|Pánikbillentyű
+399|Bármelyik alkalmazásból zárol és töröl.
+400|Főnökbillentyű
+401|Kattints, majd nyomd meg az új billentyűkombinációt
+402|Alapértelmezett
+403|Nyomd meg a billentyűket…
+404|Tartsd lenyomva a Ctrl vagy Alt billentyűt, és nyomj meg egy billentyűt. Az Esc megszakítja.
+405|Új lap / lap bezárása
+406|Utoljára bezárt lap újranyitása
+407|Következő lap, ugrás egy lapra
+408|Címsor
+409|Oldal hozzáadása a kedvencekhez
+410|Keresés a megnyitott lapjaid között
+411|Nagyítás / kicsinyítés / visszaállítás
+412|Újratöltés, vissza / előre
+413|Teljes képernyő
+414|Kép a képben / mozi mód
+415|Videó lassabban / gyorsabban
+416|Hang be / ki
+417|Az oldalon lévő videó mentése
+418|Az utoljára blokkolt felugró ablak vagy átirányítás megnyitása
+419|Az oldal mentése a Megnézem később listába
+420|Videó: 10 másodperc vissza / előre
+421|Videó: lejátszás / szünet
+422|Videó: szakasz ismétlése (kezdet, vég, leállítás)
+423|Kik szerepelnek (nevek az oldal stáblistájából)
+424|Tiszta lap: összes lap bezárása, sütik és előzmények törlése (feloldva marad)
+425|A Sultan törlése
+426|Minden törlése
+427|Törli erről a gépről a jelszavadat, kedvenceidet, bejelentkezéseidet, a Megnézem később listát, a privát videókat, a mentett lapokat, a beállításokat és a helyreállítási kulcsot, majd elölről kezdi. Ha meg akarsz tartani valamit, előbb készíts biztonsági mentést. Ez nem vonható vissza.
+428|Kattints újra a törléshez
+429|Névjegy
+430|naprakész
+431|hónapos
+432|· Chromium
+433|· Electron
+434|Ez a motor már nem kap biztonsági javításokat. Egy újabb motorral készült Sultan-frissítés megoldja ezt, és megjelenésekor magától települ.
+435|A biztonsági javítások a Sultan-frissítésekkel érkeznek, amelyek maguktól települnek.
+436|Védett streaming (Widevine):
+437|, verzió:
+438|beállítás folyamatban…
+439|nem sikerült beállítani (ellenőrizd az internetkapcsolatot, majd indítsd újra a Sultant)
+440|kikapcsolva
+441|ebben a verzióban nem érhető el
+442|Munkaterületek
+443|Külön lapcsoportok, amelyek között az oldalsáv tetején válthatsz. Újat az oldalsáv … menüjében adhatsz hozzá.
+444|Sultan menü
+445|Kattints a bal felső logóra, és minden egy helyen van.
+446|GX Control
+447|Élő grafikonok és kapcsoló minden korlátozón.
+448|Minilejátszó
+449|Egy oldalsávban lévő webhely zenéje lejátszás/szünet gombot kap az eszköztáron.
+450|Saját háttérkép
+451|Gyorsbeállítás > Saját kép… (titkosítva tárolva).
+452|Oldalárnyalók
+453|Gyorsbeállítás > Oldalárnyaló: Éjszaka, Mono, Élénk vagy Retró a weboldalakon.
+454|Új megjelenés
+455|Élesebb panelek, menük és kártyák, közelebb az Opera GX-hez.
+456|A frissítés újdonságai. Minden, ami eddig megvolt, továbbra is itt van.
+457|Kezdjük
+458|Üdv a Sultanban
+459|Öt dolog, amit érdemes tudni. Ezt bármikor újra megnyithatod a Beállítások > Súgó menüben.
+460|Pánikbillentyű:
+461|Azonnal zárolja a Sultant és törli a munkamenetet bármelyik alkalmazásból, akkor is, ha a Sultan a háttérben van.
+462|Főnökbillentyű:
+463|Egy ártalmatlannak látszó dokumentumra vált, és lenémítja a hangot. Nyomd meg újra a visszatéréshez.
+464|A hang kikapcsolva indul:
+465|A Sultan csendes, amíg be nem kapcsolod a hangot, így sosem lep meg. A felső hangszóró gomb világít, ha egy videó némítva játszik.
+466|Helyreállítási kulcs: kész
+467|Hozz létre helyreállítási kulcsot
+468|Ez az egyetlen visszaút, ha elfelejted a jelszavad. Írd fel papírra, és tartsd távol ettől a géptől.
+469|A frissítések maguktól települnek
+470|Amikor kész egy új verzió, ezt látod: „A Sultan x.y.z elkészült”. Kattints az Újraindítás most gombra, vagy a Sultan következő bezárásakor települ.
+471|Értem
+472|Zárolás most (
+473|bárhonnan)
+474|vagy írj be egy címet
+475|Oldalsáv
+476|Munkaterület eltávolítása (a lapjai a Fő munkaterületre kerülnek)
+477|Újabb munkaterület
+478|pl. Privát, Munka, Lazítás
+479|Az oldalsáv tetején válthatsz. Minden munkaterületnek saját lapjai vannak.
+480|Adj hozzá egyet, és az oldalsáv tetején munkaterület-gombok jelennek meg: mindegyiknek saját lapjai vannak (a Fő az, ami most megvan).
+481|Webhelyek az oldalsávban
+482|Eltávolítás az oldalsávból
+483|pl. discord.com/app
+484|Előbb nyiss meg egy webhelyet
+485|A webhely egy panelen nyílik meg az oldal mellett, és böngészés közben is fut. Jobb kattintás az ikonjára eltávolítja.
+486|(oldalsávos webhely)
+487|Ez nem webcím
+488|Az oldalsávba legfeljebb 8 webhely fér
+489|Rögzítés feloldása: az oldal felett látszik
+490|Hirdetés- és követésblokkoló: ki
+491|Hirdetés- és követésblokkoló: szüneteltetve itt:
+492|Blokkolás szüneteltetve itt:
+493|Blokkolás újra bekapcsolva itt:
+494|A Sultan elfelejti:
+495|minden zároláskor: nem marad meg bejelentkezés vagy előzmény
+496|újra úgy marad meg, mint a többi webhely
+497|Az elrejtett elemek itt:
+498|újra látszanak
+499|Neonrács
+500|Részecskék
+501|Adateső
+502|Egyszerű
+503|Téma színe
+504|Bármilyen szín kiválasztása
+505|Bármilyen kiemelőszín kiválasztása
+506|Kezdőlap háttérképe
+507|Saját kép…
+508|Kép használata erről a gépről
+509|A képed mostantól a kezdőlap háttérképe
+510|Ezt a képet nem sikerült használni
+511|Az új lapon megnyílik
+512|A háttérkép a Sultan oldalon látszik.
+513|Oldalárnyaló
+514|Éjszaka
+515|Élénk
+516|Gyorskapcsolók
+517|Kiemelés gomb a videókon
+518|Lapelőnézet rámutatáskor
+519|A webhelyek képei a gyorshívóban
+520|Sötét oldalak (sötét dizájnnal rendelkező webhelyek)
+521|Óra a Sultan oldalon
+522|Elmosás, amikor a Sultan elveszti a fókuszt
+523|Indítás némítva
+524|Minden beállítás
+525|Tiszta lap: lapok bezárva, sütik és előzmények törölve
+526|Nincs újranyitható bezárt lap
+527|Egy lap
+528|Böngésző
+529|Bezárt lap újranyitása
+530|Keresés a lapok között
+531|Oldal lefordítása
+532|Olvasó mód
+533|Nyomtatás…
+534|Videó ezen az oldalon
+535|Mozi
+536|Kiemelés
+537|Ismétlés
+538|− Sebesség
+539|Sebesség +
+540|Gyorsbeállítás (megjelenés és szín)
+541|A Sultan zárolása
+542|A Sultan bezárása
+543|Felugró ablak blokkolva ide:
+544|(az Alt+O megnyitja)
+545|Ez az oldal ide akart küldeni:
+546|hibás jelszót írtak be
+547|hibás jelszót írtak be
+548|a zárolási képernyőn, amíg távol voltál (utoljára:
+549|OK
+550|A mentett kedvenceidet és bejelentkezéseidet nem sikerült megnyitni (a fájl sérült). A Sultan nem nyúlt hozzá, és nem írja felül. Zárold, majd oldd fel újra; ha így marad, semmi új nem mentődik, amíg rendbe nem jön.
+551|elkészült. Indítsd újra a használatához (vagy a Sultan következő bezárásakor települ). A szokásos jelszavaddal oldod fel.
+552|Az olvasó mód webhelyek cikkeinél működik
+553|Ezen az oldalon nem található cikk az olvasó módhoz
+554|Eredeti megjelenítése
+555|Az oldal lefordítása erre:
+556|Csak weboldalak fordíthatók le
+557|A fordítás nem sikerült. Ellenőrizd az internetkapcsolatot, és próbáld újra.
+558|Nyelv
+559|Menük, beállítások és a Sultan oldalai. A Chrome saját részei (PDF-megjelenítő, nyomtatás, helyesírás) újraindítás után váltanak.
+560|A Windows nyelve (
+561|Ugyanaz, mint a Sultané
+562|A Windows nyelve
+563|Indítsd újra a Sultant, hogy mindent az új nyelven láss.
+564|A Sultan nyelve
+565|Oldalak fordítása erre
+566|A nyelv, amelyre a fordítás gomb lefordítja az oldalakat.
+567|Címek és kártyák
+568|Szerkesztés
+569|Még nincs semmi mentve. Adj hozzá itt címet vagy kártyát, vagy egy űrlap kitöltése után a Sultan felajánlja a mentését.
+570|Cím hozzáadása
+571|Kártya hozzáadása
+572|Név a kártyán
+573|Kártyaszám (hagyd üresen, hogy maradjon ••••
+574|Kártyaszám
+575|Hónap (HH)
+576|Év (ÉÉÉÉ)
+577|Teljes név
+578|Cég (nem kötelező)
+579|Utca és házszám
+580|Irányítószám
+581|Település
+582|Megye vagy régió (nem kötelező)
+583|Ország
+584|E-mail
+585|Telefon
+586|A biztonsági kódot (CVC) sosem menti: minden alkalommal te írod be.
+587|Mented ezt a kártyát a Sultanba?
+588|Mented ezt a címet a Sultanba?
+589|Utolsó próbálkozás. Még egy hibás jelszó vagy helyreállítási kulcs mindent töröl a Sultanban.
+590|próbálkozás maradt, mielőtt a Sultan mindent töröl.
+591|Hozz létre jelszót a Sultan védelméhez.
+592|Jelszó létrehozása
+593|A folytatáshoz add meg a jelszavad.
+594|Add meg a helyreállítási kulcsodat, és válassz új jelszót.
+595|A jelszavak nem egyeznek.
+596|Megnyitás…
+597|Jelszó módosítva. Megnyitás…
+598|jelszó megismétlése
+599|Jelszó elrejtése
+600|túl rövid
+601|Jelszó erőssége:
+602|bármelyik alkalmazásból zárolja a Sultant
+603|A kedvenceid itt jelennek meg. Nyomd meg a(z)
+604|billentyűt bármelyik oldalon a hozzáadáshoz.
+605|A webhely nem található
+606|A cím nem található. Ellenőrizd a helyesírást vagy az internetkapcsolatot.
+607|Nincs internetkapcsolat
+608|Az eszközöd nem csatlakozik az internethez.
+609|A kapcsolat elutasítva
+610|A webhely nem fogadta el a kapcsolatot.
+611|A cím nem érhető el
+612|A webhely nem érhető el a hálózatodról.
+613|A kapcsolat túllépte az időkorlátot
+614|A webhely túl sokáig nem válaszolt.
+615|A kapcsolat lezárult
+616|A kapcsolat váratlanul lezárult.
+617|A kapcsolat visszaállt
+618|A kapcsolat betöltés közben visszaállt.
+619|Blokkolva
+620|Ezt a tartalomblokkoló blokkolta. A pajzs gombbal kikapcsolhatod.
+621|A kapcsolat nem privát
+622|A webhely biztonsági tanúsítványa nem megbízható, ezért a Sultan nem tölti be.
+623|A webhely biztonsági tanúsítványa nem egyezik a címével, ezért nem töltődik be.
+624|Lehet, hogy rosszul jár az eszközöd órája, vagy a webhely tanúsítványával van gond.
+625|A Sultan leállított egy hirdetésoldalt
+626|Valami megpróbálta ezt a lapot egy, a hirdetés- és kártevőlistákon szereplő címre küldeni (ugyanazokat a listákat használja a Brave és a uBlock Origin is), ezért leállt, mielőtt átvehette volna a lapot.
+627|Ez az oldal összeomlott
+628|Az oldal leállt, általában mert elfogyott a memória. Próbáld újra, vagy előbb zárj be néhány lapot.
+629|A webhely biztonsági tanúsítványa érvénytelen, ezért nem töltődik be.
+630|Hiba történt az oldal betöltése közben.
+631|Megnyitás mégis
+632|Vissza
+633|Időjárás
+634|Túl sok hibás próbálkozás. A Sultan mindent törölt, és alaphelyzetbe állt.
+635|Kockázatos letöltés blokkolva:
+636|Mentve:
+637|Sikertelen letöltés:
+638|Nem található streamelt videó. Indítsd el a videót, majd próbáld újra.
+639|Ez a videó titkosított, ezért nem menthető.
+640|Ez a webhely a hangot a képtől külön küldi. Mentsd inkább a Privát videókba: ott a Sultan együtt játssza le a kettőt.
+641|A videót nem sikerült beolvasni. Próbáld újra lejátszás közben.
+642|Ez a videó olyan módon van tárolva, amelyet a Sultan még nem tud menteni.
+643|Ez élő adás, ezért nem menthető.
+644|A videó hangja nem menthető.
+645|Nem érhető el.
+646|Nem található videó.
+647|Videó mentése
+648|MP4-videó
+649|MPEG-TS-videó (VLC-ben és a legtöbb lejátszóban lejátszható)
+650|Mentve a Privát videókba:
+651|A videó mentése sikertelen:
+652|Ez a videó nem menthető.
+653|A Sultan zárolva lett.
+654|Videók hozzáadása a Privát videókhoz
+655|A Sultanban lejátszható videók
+656|Csak MP4, M4V, WebM és MOV videók adhatók hozzá (ezeket tudja lejátszani a Sultan).
+657|Ez a videó már nincs meg.
+658|Videó exportálása
+659|A videót nem sikerült exportálni.
+660|Mentés a Privát videókba (titkosítva, csak a Sultanban játszható le)
+661|Mentés normál fájlként…
+662|Ez szinte az egész oldal, ezért a Sultan békén hagyta
+663|Ott nincs mit elrejteni
+664|Elrejtve itt:
+665|Nincs helyesírási javaslat
+666|Hozzáadás a szótárhoz
+667|Link megnyitása új lapon
+668|Link mentése a Megnézem később listába
+669|Link címének másolása
+670|Kép másolása
+671|Kép címének másolása
+672|Kép keresése a Google Lensszel
+673|Videó mentése…
+674|Videó címének másolása
+675|: „
+676|Az oldal mentése a Megnézem később listába
+677|Előre
+678|Fordítás erre:
+679|Elem elrejtése (átjutott hirdetés)
+680|Bejelentkezés
+681|A jelszó már be van állítva.
+682|Legalább 6 karaktert használj.
+683|Nincs beállított jelszó.
+684|A Sultan kulcsfájlja sérült, ezért a kedvenceid és bejelentkezéseid nem nyithatók meg.
+685|Hibás jelszó.
+686|Nem jött létre helyreállítási kulcs.
+687|Az új jelszóhoz legalább 6 karaktert használj.
+688|A helyreállítási kulcs 32 betűből és számból áll. Ellenőrizd, hogy az egészet beírtad-e.
+689|Ez a helyreállítási kulcs hibás.
+690|Ez a csalijelszavad. Válassz másikat.
+691|Különböznie kell a fő jelszavadtól.
+692|Könyvjelzők importálása
+693|Nem található könyvjelző ehhez:
+694|A fájlt nem sikerült beolvasni.
+695|Lap duplikálása
+696|Lap rögzítésének feloldása
+697|Lap rögzítése
+698|Osztott képernyő bezárása
+699|Képernyő megosztása ezzel a lappal
+700|Lapsziget kibontása
+701|Lapsziget összecsukása egy lappá
+702|Lap elaltatása
+703|Mentés a Megnézem később listába
+704|Hozzáadás a kedvencekhez
+705|Lap bezárása
+706|Többi lap bezárása
+707|A jobbra lévő lapok bezárása
+708|Bejelentkezések importálása (CSV)
+709|Exportált jelszavak
+710|Ez nem tűnik jelszófájlnak (url, username és password oszlopok kellenek).
+711|A jelenlegi jelszavad hibás.
+712|A jelszót nem sikerült módosítani. A régi jelszavad továbbra is működik.
+713|A Ctrl vagy Alt billentyűt egy másik billentyűvel együtt használd.
+714|Ez már a(z)
+715|főnökbillentyűd
+716|pánikbillentyűd
+717|Ezt a billentyűt már egy másik alkalmazás használja. Válassz másikat.
+718|A Sultan motorja körülbelül
+719|hónapos. A legújabb biztonsági javításokhoz egy újabb motorral készült Sultan-frissítés kell: lásd Beállítások > Névjegy.
+720|Ez nem a Sultan-jelszavad.
+721|Sultan biztonsági mentés
+722|Sultan biztonsági mentés mentése
+723|Sultan biztonsági mentés visszaállítása
+724|A biztonsági mentést nem sikerült oda menteni. Próbálj másik mappát.
+725|A fájlt nem sikerült megnyitni.
+726|Ez nem Sultan biztonsági mentés.
+727|Hibás jelszó ehhez a biztonsági mentéshez.
+728|Blokkolás szüneteltetése itt:
+729|Blokkolás szüneteltetése ezen a webhelyen
+730|Felejts el itt:
+731|(nem marad meg bejelentkezés vagy előzmény)
+732|Felejts el ezen a webhelyen
+733|Megjelenítés:
+734|elrejtett elem itt:
+735|Zárolás
+736|másodperc múlva. Mozdítsd meg az egeret, hogy feloldva maradj.
+737|A nyomtatás nem sikerült:
+738|Kisebb szöveg
+739|Nagyobb szöveg
+740|Színek
+741|Olvasó mód bezárása
+742|perc olvasás
+743|Ez a kártyaszám nem tűnik helyesnek.
+744|Tölts ki legalább egy nevet, utcát, e-mailt vagy telefonszámot.
+745|Címek és kártyák kezelése…
+746|Mentve a Sultanba
+747|Visszavonás
+748|Újra
+749|Kivágás
+750|Beillesztés
+751|Összes kijelölése
+752|gyenge
+753|elfogadható
+754|erős
+755|. Az eredeti fájlok ott vannak, ahol voltak: töröld őket, ha csak a privát másolatot szeretnéd.
+756|. Tárold a fájlt biztonságos helyen, például pendrive-on.
+757|. A pajzs menü újra megjelenítheti.
+758|Elrejtett elemek újbóli megjelenítése itt:

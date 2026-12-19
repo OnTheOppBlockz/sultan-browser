@@ -1,0 +1,758 @@
+1|Salvează
+2|Nu acum
+3|Pagina nu răspunde.
+4|Reîncarcă pagina
+5|Așteaptă
+6|O versiune nouă de Sultan este gata.
+7|Repornește acum
+8|Mai târziu
+9|Încă nu ai o cheie de recuperare. Dacă îți uiți parola, pierzi pentru totdeauna favoritele și datele de conectare.
+10|Creează una
+11|Nu mai întreba
+12|Eliberează pentru a le afișa una lângă alta
+13|Configurare rapidă
+14|Revizuirea bugetului T3
+15|Departament
+16|Buget
+17|Realizat
+18|Diferență
+19|Note
+20|Marketing
+21|Sub buget
+22|Operațiuni
+23|Scumpire de la furnizor
+24|Inginerie
+25|Angajare întârziată
+26|Vânzări
+27|Cheltuieli de deplasare
+28|Asistență
+29|Conform planului
+30|Total
+31|Rezumat: cheltuielile totale sunt cu 0,3% sub plan. Operațiunile trebuie să clarifice cu achizițiile înainte de planificarea T4.
+32|Sunetul este oprit.
+33|Fă clic aici sau apasă Alt+M
+34|Bara laterală Sultan
+35|Sultan Control: procesor, memorie, rețea și file
+36|Favorite (Ctrl+D adaugă pagina)
+37|De văzut mai târziu (Alt+W salvează pagina, sau clic dreapta pe un link)
+38|Videoclipuri private (criptate, se redau doar în Sultan)
+39|Date de conectare salvate
+40|Descărcări
+41|Istoric
+42|Configurarea barei laterale: alege ce butoane se afișează
+43|Blocare reclame și urmăritori: activată
+44|Setări
+45|Blochează acum (Ctrl+Shift+X de oriunde)
+46|Filă nouă (Ctrl+T)
+47|Caută în filele deschise (Ctrl+Spațiu)
+48|Înapoi (Alt+Stânga)
+49|Înainte (Alt+Dreapta)
+50|Reîncarcă (F5)
+51|Pagina de start
+52|Caută cu Google sau introdu o adresă
+53|Tradu această pagină
+54|Pauză
+55|Mergi acolo
+56|Sunet (Alt+M)
+57|Mai încet (Alt+[)
+58|Mai repede (Alt+])
+59|Repetă o secțiune: apasă la început, din nou la sfârșit și încă o dată ca să oprești (Alt+R)
+60|Picture-in-picture (Alt+P)
+61|Salvează videoclipul (Alt+D)
+62|Mod cinema (Alt+T)
+63|Cine joacă: nume din genericul paginii (Alt+I)
+64|Configurare rapidă: temă, imagine de fundal și sunete
+65|Caută în pagină
+66|Anterior (Shift+Enter)
+67|Următor (Enter)
+68|Închide (Esc)
+69|Fixează: păstrează lângă pagină
+70|Înapoi
+71|Reîncarcă
+72|Deschide într-o filă
+73|Trage pentru a redimensiona
+74|Caută în filele deschise
+75|Se încarcă…
+76|Deblochează
+77|Caps Lock este activat
+78|Ai uitat parola?
+79|Resetează parola
+80|Înapoi la deblocare
+81|Parolă
+82|Afișează parola
+83|Repetă parola
+84|Cheie de recuperare
+85|Parolă nouă
+86|Repetă parola nouă
+87|Filă nouă
+88|Tot ce păstrează Sultan este criptat cu parola ta. Ctrl+Shift+X blochează imediat.
+89|Caută cu Google
+90|Pagina nu poate fi accesată
+91|Încearcă din nou
+92|Caută pe web
+93|Filă adormită
+94|Această filă doarme
+95|A fost pusă pe pauză pentru a economisi memorie. Fă clic pe filă ca s-o trezești.
+96|Păstrează istoricul
+97|Sunet oprit
+98|Sunet pornit
+99|(Alt+M)
+100|Căști deconectate: pus pe pauză și fără sunet. Alt+M repornește sunetul.
+101|Închise recent
+102|· redeschide
+103|· doarme
+104|Nicio filă deschisă nu corespunde
+105|Pagina s-a blocat
+106|Se redă fără sunet
+107|Se redă
+108|· clic pentru pauză
+109|Principal
+110|Spațiu de lucru
+111|(spațiu de lucru)
+112|Până la 8 spații de lucru
+113|Ecran împărțit: fă clic pe o parte ca s-o folosești. Clic dreapta pe o filă > Ieși din ecranul împărțit pentru a reveni.
+114|Trage pentru a redimensiona · dublu clic pentru a ieși din ecranul împărțit
+115|Adăugat la favorite
+116|Zoom
+117|Nicio potrivire
+118|Deschide mai întâi o pagină web
+119|Salvat în favorite
+120|Comută la filă
+121|Favorit
+122|De văzut mai târziu
+123|Vizitat
+124|Niciun videoclip găsit
+125|Viteză
+126|Picture-in-picture dezactivat
+127|Picture-in-picture activat
+128|Mod cinema dezactivat
+129|Mod cinema activat (Esc sau Alt+T pentru ieșire)
+130|Pe pauză
+131|Repetare dezactivată
+132|Început repetare
+133|: apasă din nou Alt+R la sfârșit
+134|Repetare anulată: sfârșitul trebuie să fie după început
+135|Se repetă
+136|(Alt+R oprește)
+137|Deschide mai întâi o pagină video
+138|Cine joacă
+139|Nume pe care pagina le menționează în propriul generic. Nu se trimite nimic nicăieri și nu se analizează nicio imagine.
+140|Această pagină nu menționează niciun interpret.
+141|Caută
+142|Copiază numele
+143|Copiat
+144|Copierea a eșuat
+145|Actualizează parola salvată pentru
+146|Salvează datele de conectare pentru
+147|Actualizează
+148|Date de conectare salvate
+149|Card salvat
+150|Adresă salvată
+151|Nu s-a putut salva
+152|Adaugă un site
+153|Nume (ex. Site-ul meu)
+154|Adresă (ex. example.com)
+155|Adaugă
+156|Introdu adresa site-ului.
+157|Asta nu arată ca o adresă web.
+158|„
+159|” a fost adăugat la apelarea rapidă
+160|Apare pe pagina de start și în Favorite, criptat cu parola ta.
+161|Nume
+162|Adresă
+163|Caută în datele de conectare salvate
+164|Nicio potrivire.
+165|Încă nu ai date de conectare salvate. Conectează-te pe un site și Sultan îți va oferi să le salveze.
+166|Afișează
+167|Ascunde
+168|Șterge
+169|Adresa site-ului (https://...)
+170|Nume de utilizator sau e-mail
+171|Adaugă date de conectare
+172|Adăugat.
+173|Introdu un site, un nume de utilizator și o parolă.
+174|Importă dintr-un fișier CSV…
+175|În Chrome, Edge, Opera GX sau Brave: Setări > Parole > Exportă parolele. Apoi alege fișierul aici.
+176|Importate:
+177|Acel fișier conține încă parolele tale ca text simplu:
+178|Șterge fișierul
+179|Fișierul a fost șters.
+180|Fișierul nu a putut fi șters. Șterge-l tu.
+181|Criptate cu parola ta Sultan. Completate automat exact pe site-ul pentru care au fost salvate.
+182|Adaugă date de conectare
+183|Importă
+184|Acest site folosește un format de streaming pe care Sultan încă nu-l poate salva
+185|Se caută fluxul video…
+186|Se salvează în Videoclipuri private: vezi Descărcări
+187|Se salvează
+188|videoclip: vezi Descărcări
+189|Alege unde să salvezi videoclipul
+190|Acest videoclip nu poate fi salvat
+191|Adaugă această pagină
+192|Marcaje
+193|Criptate cu parola ta. Primele 12 apar și ca apelare rapidă pe pagina de start Sultan.
+194|Încă nu ai favorite. Apasă Ctrl+D pe orice pagină ca s-o adaugi.
+195|Caută în favorite
+196|Elimină
+197|Redenumește
+198|Importă marcaje:
+199|Nimic nou de importat
+200|Dintr-un fișier…
+201|Favorite
+202|Salvate criptat cu parola ta, în dosarul propriu al lui Sultan. Se redau doar aici și doar cât Sultan este deblocat. Folosește „Salvează în Videoclipuri private” de la butonul video ca să adaugi unul.
+203|Adaugă de pe PC…
+204|Se adaugă…
+205|Adăugate:
+206|Încă nu ai videoclipuri private.
+207|Caută în videoclipurile private
+208|Redă
+209|· oprit la
+210|Exportă o copie normală
+211|Se exportă…
+212|Exportat:
+213|(această copie este un fișier normal, necriptat)
+214|Fă clic din nou pentru a șterge
+215|Fă clic din nou pentru a șterge „
+216|Videoclipuri private
+217|zile în urmă
+218|Salvat pentru mai târziu
+219|Criptat cu parola ta. Fă clic dreapta pe un link și alege „Salvează linkul în De văzut mai târziu”.
+220|Încă nu ai salvat nimic. Apasă Alt+W pe un videoclip sau fă clic dreapta pe un link.
+221|Caută în De văzut mai târziu
+222|Elimină (văzut)
+223|Golește tot
+224|Fă clic din nou pentru a goli
+225|Deschide mai întâi o pagină
+226|Caută în istoric
+227|Încă nimic. Paginile vizitate apar aici până blochezi Sultan.
+228|Încă nimic. Paginile vizitate apar aici, criptate cu parola ta.
+229|Golește
+230|Păstrat doar în memorie și șters când blochezi sau închizi Sultan.
+231|Criptat cu parola ta. Setări > Păstrează istoricul dezactivează asta.
+232|GB
+233|KB
+234|MB
+235|Cache (imagini și fișiere stocate de site-uri)
+236|Cookie-uri și conectări (te deconectează)
+237|Stocarea site-urilor (datele proprii ale site-urilor)
+238|File închise recent
+239|Curăță
+240|Alege ce să cureți.
+241|Curățat. Favoritele, datele de conectare salvate și videoclipurile private au rămas neatinse.
+242|Nu se poate curăța acum.
+243|Curățare
+244|Memorie
+245|Utilizarea live a lui Sultan pe acest PC. Setează limite și adoarme filele pe care nu le folosești.
+246|File solicitante
+247|Limitator RAM
+248|Când Sultan folosește mai mult de atât, filele folosite cel mai demult adorm (niciodată cea la care te uiți, niciodată una care redă sunet).
+249|Oprit
+250|Limitator procesor
+251|Când Sultan folosește continuu mai mult procesor decât atât, fila cea mai ocupată din fundal adoarme (niciodată cea la care te uiți, niciodată una care redă sunet).
+252|Limitator rețea
+253|Limitează viteza de descărcare și încărcare pentru fiecare filă.
+254|Somnul filelor
+255|Filele la care nu te-ai uitat de atâta timp sunt descărcate din memorie.
+256|Niciodată
+257|5 minute
+258|10 minute
+259|30 de minute
+260|Doarme
+261|Adoarme
+262|Închide
+263|% CPU ·
+264|Sultan Control
+265|Limitatorul RAM a adormit „
+266|o filă
+267|”
+268|Limitatorul procesorului a adormit „
+269|Descărcările acestei sesiuni. Lista se uită la blocare; fișierele rămân unde le-ai salvat (videoclipurile private rămân în Videoclipuri private).
+270|Încă nu ai descărcări. Folosește butonul de salvare video (Alt+D) pe o pagină cu un videoclip.
+271|Golește finalizatele
+272|Pe pauză ·
+273|Gata ·
+274|Anulat
+275|Eșuat
+276|Reia
+277|Anulează
+278|Deschide
+279|Afișează în dosar
+280|Elimină din listă
+281|Blocare și ștergere
+282|Șterge tot după 5 parole greșite
+283|Se numără și cheile de recuperare greșite. Ecranul de blocare te avertizează de la a treia încercare greșită. Parola ta momeală nu se numără niciodată ca greșită.
+284|Blochează când PC-ul intră în repaus sau Windows se blochează
+285|Închiderea capacului, repausul sau Win+L blochează Sultan imediat.
+286|Blochează la minimizare
+287|Minimizarea ferestrei blochează Sultan.
+288|Golește clipboardul la blocare
+289|Elimină un link sau un text copiat ca să nu poată fi lipit altundeva mai târziu.
+290|Ascundere
+291|Estompează și oprește sunetul când Sultan pierde focusul
+292|Ascunde pagina în spatele unui văl estompat imediat ce treci în altă parte.
+293|Blochează capturile de ecran și partajarea ecranului
+294|Sultan apare negru în capturile și înregistrările de ecran.
+295|Afișează ca „Documente” în bara de activități
+296|Schimbă titlul și pictograma ferestrei.
+297|Blocare
+298|Blochează reclamele și urmăritorii
+299|Folosește listele EasyList, EasyPrivacy și uBlock, actualizate săptămânal.
+300|Demască urmăritorii deghizați
+301|Unele site-uri ascund un urmăritor în spatele unei adrese proprii. Sultan verifică unde duce de fapt (prin DNS criptat) și îl blochează, ca Brave.
+302|Netflix, Disney+ și alt streaming protejat
+303|Folosește modulul Widevine de la Google, pe care Sultan îl descarcă o dată și îl ține la zi. Are efect după repornire.
+304|Oprește redirecționările către alte site-uri
+305|Paginile te pot trimite pe alt site doar dacă ai făcut clic pe un link acolo. Împiedică reclamele să preia fila. Alt+O deschide o adresă oprită.
+306|Blochează descărcările riscante
+307|Oprește .exe, .msi, .bat, .scr și alte fișiere de program.
+308|Blochează cookie-urile terță parte
+309|Unele playere au nevoie de ele; dezactivează dacă un videoclip nu se încarcă.
+310|Limbă și scriere
+311|Verifică ortografia când scriu
+312|Sublinieri roșii și sugestii (clic dreapta pe cuvânt) în limba ta și în engleză. Dicționarele se descarcă o dată de la Google; ce scrii nu părăsește niciodată PC-ul.
+313|Oferă traducerea paginilor
+314|Pe paginile în altă limbă apare un buton de traducere în bara de adrese. Abia când faci clic pe el, textul paginii este trimis la Google Traducere.
+315|Completează adrese și carduri
+316|Îți oferă adresele și cardurile salvate în formularele de comandă. Sunt criptate cu parola ta; codurile de securitate ale cardurilor nu se salvează niciodată.
+317|File, date de conectare și interfață
+318|Redeschide-mi filele după deblocare
+319|Ține minte filele deschise, criptate cu parola ta, și le redeschide data viitoare. Tasta de panică nu le salvează niciodată.
+320|Rămâi conectat pe site-uri
+321|Conectările pe site-urile tale sunt păstrate criptate cu parola ta, așa că nu trebuie să te conectezi din nou după blocare. Oprit: fiecare blocare te deconectează peste tot.
+322|Istoricul este păstrat criptat cu parola ta. Oprit: se uită la fiecare blocare.
+323|Oferă salvarea și completarea datelor de conectare
+324|Datele de conectare salvate sunt criptate cu parola ta și șterse din memorie la blocare.
+325|Sunete ale interfeței
+326|Clicuri și semnale discrete când folosești butoanele, panourile și filele lui Sultan.
+327|Actualizează Sultan automat
+328|Sultan instalat verifică pe GitHub la câteva ore dacă există versiuni noi, le descarcă discret și le instalează la repornire. Parola, favoritele și datele de conectare se păstrează.
+329|Video și sunet
+330|Începe fiecare sesiune fără sunet
+331|Sunetul este oprit până îl pornești.
+332|Pauză când căștile se deconectează
+333|Pune pe pauză și oprește sunetul videoclipurilor când căștile sunt scoase sau căștile Bluetooth se deconectează, ca să nu se audă nimic prin difuzoare. Funcționează când Windows afișează căștile ca dispozitiv separat.
+334|Ține minte viteza, volumul și zoomul pentru fiecare site
+335|Fiecare site se deschide cu zoomul, iar videoclipurile lui cu viteza și volumul pe care le-ai folosit ultima dată acolo. Stocat criptat.
+336|Caută în setări
+337|Limită de volum
+338|Videoclipurile nu vor suna niciodată mai tare de atât.
+339|Uită
+340|Uitat
+341|Setări de site memorate
+342|Șterge viteza video, volumul și zoomul pe care Sultan le-a memorat pentru fiecare site.
+343|20 de minute
+344|1 oră
+345|Blocare automată după
+346|Numără timpul fără mouse sau tastatură pe acest PC. Nu blochează niciodată pe ecran complet sau cât se redă sunet.
+347|Pagina Sultan
+348|Ce deschid filele noi și butonul Acasă: pagina principală a motorului tău de căutare sau pagina Sultan.
+349|Întreabă de fiecare dată
+350|Un fișier normal
+351|Butonul video salvează în
+352|Videoclipurile private sunt criptate și se redau doar în Sultan. Un fișier normal ajunge într-un dosar ales de tine.
+353|Motor de căutare
+354|Folosit de bara de adrese, pagina Sultan și căutările cu clic dreapta. DuckDuckGo, Brave Search și Startpage nu îți urmăresc căutările.
+355|Google Chrome (implicit)
+356|Conectarea Google vede Sultan ca
+357|Dacă Google spune „Este posibil ca acest browser sau această aplicație să nu fie sigure”, schimbă asta, închide fereastra de conectare și încearcă din nou.
+358|Parolă momeală
+359|Schimbă parola momeală
+360|Setează o parolă momeală
+361|Este setată o parolă momeală.
+362|Introducerea ei pe ecranul de blocare deschide un browser simplu, fără favoritele sau setările tale.
+363|Parola momeală a fost salvată.
+364|Parola momeală a fost eliminată.
+365|Schimbă parola
+366|Parola actuală
+367|Parolă nouă (cel puțin 6 caractere)
+368|Cheia de recuperare funcționează și după o schimbare.
+369|Parolele noi nu se potrivesc.
+370|Parola a fost schimbată. Folosește-o pe cea nouă la următoarea deblocare.
+371|Copiază
+372|Cheia de recuperare a fost copiată. Lipește-o într-un loc sigur, apoi golește clipboardul.
+373|Copierea a eșuat. Notează cheia de mână.
+374|Am salvat-o
+375|Noteaz-o sau păstreaz-o într-un loc sigur în afara acestui PC. Se afișează o singură dată și oricine o are îți poate reseta parola.
+376|Cheia de recuperare a fost creată
+377|Încă nu ai cheie de recuperare
+378|Dacă îți uiți parola, folosește „Ai uitat parola?” pe ecranul de blocare. O cheie nouă o anulează pe cea veche.
+379|Fără ea, o parolă uitată înseamnă că favoritele și datele de conectare sunt pierdute pentru totdeauna.
+380|Creează o cheie nouă
+381|Creează cheia de recuperare
+382|Nu s-a putut crea o cheie de recuperare
+383|Copie de rezervă
+384|Parola ta Sultan
+385|Exportă copia de rezervă…
+386|Restaurează din copia de rezervă…
+387|Salvează favoritele, datele de conectare, lista De văzut mai târziu și setările video într-un singur fișier, criptat cu parola ta Sultan. Ca să restaurezi, introdu parola cu care a fost făcută copia. Restaurarea adaugă la ce ai și nu suprascrie niciodată nimic.
+388|Introdu mai întâi parola.
+389|Restaurate:
+390|element De văzut mai târziu
+391|Nimic nou de restaurat: ai deja tot ce e în acea copie.
+392|Copia de rezervă a fost salvată:
+393|Ajutor
+394|Afișează ghidul de bun venit
+395|Ghid de bun venit
+396|Tastele de panică și de șef, sunetul, cheia de recuperare și actualizările, pe o pagină.
+397|Comenzi rapide
+398|Tasta de panică
+399|Blochează și șterge din orice aplicație.
+400|Tasta de șef
+401|Fă clic, apoi apasă noua combinație de taste
+402|Implicit
+403|Apasă tastele…
+404|Ține apăsat Ctrl sau Alt și apasă o tastă. Esc anulează.
+405|Filă nouă / închide fila
+406|Redeschide ultima filă închisă
+407|Fila următoare, sari la o filă
+408|Bara de adrese
+409|Adaugă pagina la favorite
+410|Caută în filele deschise
+411|Mărește / micșorează / resetează
+412|Reîncarcă, înapoi / înainte
+413|Ecran complet
+414|Picture-in-picture / mod cinema
+415|Video mai încet / mai repede
+416|Sunet pornit / oprit
+417|Salvează videoclipul de pe pagină
+418|Deschide ultimul pop-up sau ultima redirecționare blocată
+419|Salvează pagina în De văzut mai târziu
+420|Video: 10 secunde înapoi / înainte
+421|Video: redă / pauză
+422|Video: repetă o secțiune (început, sfârșit, stop)
+423|Cine joacă (nume din genericul paginii)
+424|Pornire curată: închide toate filele, șterge cookie-urile și istoricul (rămâne deblocat)
+425|Șterge Sultan
+426|Șterge tot
+427|Șterge de pe acest PC parola, favoritele, datele de conectare, lista De văzut mai târziu, videoclipurile private, filele salvate, setările și cheia de recuperare, apoi o ia de la capăt. Fă mai întâi o copie de rezervă dacă vrei să păstrezi ceva. Acțiunea nu poate fi anulată.
+428|Fă clic din nou pentru a șterge
+429|Despre
+430|la zi
+431|luni vechime
+432|· Chromium
+433|· Electron
+434|Acest motor nu mai primește remedieri de securitate. O actualizare Sultan cu un motor mai nou rezolvă asta și se instalează singură imediat ce apare.
+435|Remedierile de securitate vin cu actualizările Sultan, care se instalează singure.
+436|Streaming protejat (Widevine):
+437|, versiunea
+438|se configurează…
+439|nu a putut fi configurat (verifică conexiunea la internet, apoi repornește Sultan)
+440|dezactivat
+441|indisponibil în această versiune
+442|Spații de lucru
+443|Seturi separate de file, comutate din partea de sus a barei laterale. Adaugă unul din meniul … al barei laterale.
+444|Meniul Sultan
+445|Fă clic pe sigla din stânga sus ca să ai totul într-un singur loc.
+446|GX Control
+447|Grafice live și un comutator la fiecare limitator.
+448|Mini player
+449|Muzica de pe un site din bara laterală primește redare/pauză în bara de instrumente.
+450|Propria imagine de fundal
+451|Configurare rapidă > Imaginea ta… (păstrată criptată).
+452|Shadere de pagină
+453|Configurare rapidă > Shader de pagină: Noapte, Mono, Viu sau Retro peste paginile web.
+454|Aspect nou
+455|Panouri, meniuri și carduri mai clare, mai aproape de Opera GX.
+456|Ce e nou în această actualizare. Tot ce aveai este încă aici.
+457|Hai să începem
+458|Bun venit în Sultan
+459|Cinci lucruri bune de știut. Poți deschide asta oricând din Setări > Ajutor.
+460|Tasta de panică:
+461|Blochează Sultan imediat și șterge sesiunea, din orice aplicație, chiar și când Sultan e în fundal.
+462|Tasta de șef:
+463|Trece la un document cu aspect inofensiv și oprește sunetul. Apasă din nou ca să revii.
+464|Sunetul pornește oprit:
+465|Sultan e silențios până pornești sunetul, ca să nu te ia niciodată prin surprindere. Butonul difuzorului de sus se aprinde când un videoclip se redă fără sunet.
+466|Cheie de recuperare: gata
+467|Creează o cheie de recuperare
+468|Este singura cale de întoarcere dacă îți uiți parola. Scrie-o pe hârtie și păstreaz-o departe de acest PC.
+469|Actualizările se instalează singure
+470|Când o versiune nouă e gata, vei vedea „Sultan x.y.z este gata”. Fă clic pe Repornește acum sau se instalează data viitoare când închizi Sultan.
+471|Am înțeles
+472|Blochează acum (
+473|de oriunde)
+474|sau introdu o adresă
+475|Bara laterală
+476|Elimină acest spațiu de lucru (filele lui trec în Principal)
+477|Încă un spațiu de lucru
+478|ex. Privat, Muncă, Relax
+479|Comută din partea de sus a barei laterale. Fiecare spațiu de lucru are filele lui.
+480|Adaugă unul și bara laterală primește butoane pentru spații de lucru sus: fiecare cu filele lui (Principal e cel pe care îl ai acum).
+481|Site-uri în bara laterală
+482|Elimină din bara laterală
+483|ex. discord.com/app
+484|Deschide mai întâi un site
+485|Un site se deschide într-un panou lângă pagină și continuă să ruleze cât navighezi. Fă clic dreapta pe pictogramă ca să-l elimini.
+486|(site din bara laterală)
+487|Aceasta nu este o adresă web
+488|Bara laterală poate avea până la 8 site-uri
+489|Anulează fixarea: afișează peste pagină
+490|Blocare reclame și urmăritori: dezactivată
+491|Blocare reclame și urmăritori: pe pauză pe
+492|Blocare pe pauză pe
+493|Blocare repornită pentru
+494|Sultan uită
+495|la fiecare blocare: nu se păstrează conectarea sau istoricul
+496|este din nou păstrat ca celelalte site-uri
+497|Elementele pe care le-ai ascuns pe
+498|se afișează din nou
+499|Grilă neon
+500|Particule
+501|Ploaie de date
+502|Simplu
+503|Culoarea temei
+504|Alege orice culoare
+505|Alege orice culoare de accent
+506|Imaginea de fundal a paginii de start
+507|Imaginea ta…
+508|Folosește o imagine de pe acest PC
+509|Imaginea ta este acum fundalul paginii de start
+510|Imaginea nu a putut fi folosită
+511|Filele noi deschid
+512|Imaginea de fundal apare pe pagina Sultan.
+513|Shader de pagină
+514|Noapte
+515|Viu
+516|Comutatoare rapide
+517|Buton pop-out pe videoclipuri
+518|Previzualizarea filelor la trecerea cu mouse-ul
+519|Imagini ale site-urilor la apelarea rapidă
+520|Pagini întunecate (site-uri cu design întunecat)
+521|Ceas pe pagina Sultan
+522|Estompează când Sultan pierde focusul
+523|Pornește fără sunet
+524|Toate setările
+525|Pornire curată: file închise, cookie-uri și istoric șterse
+526|Nicio filă închisă de redeschis
+527|O filă
+528|Browser
+529|Redeschide fila închisă
+530|Caută în file
+531|Tradu pagina
+532|Mod citire
+533|Printează…
+534|Videoclip pe această pagină
+535|Cinema
+536|Pop-out
+537|Repetă
+538|− Viteză
+539|Viteză +
+540|Configurare rapidă (aspect și culoare)
+541|Blochează Sultan
+542|Închide Sultan
+543|Pop-up blocat către
+544|(Alt+O îl deschide)
+545|Această pagină voia să te trimită la
+546|parolă greșită a fost introdusă
+547|parole greșite au fost introduse
+548|pe ecranul de blocare cât ai lipsit (ultima
+549|OK
+550|Favoritele și datele de conectare salvate nu au putut fi deschise (fișierul este deteriorat). Sultan nu l-a atins și nu va scrie peste el. Blochează și deblochează din nou; dacă rămâne așa, nu se salvează nimic nou până se rezolvă.
+551|este gata. Repornește ca să-l folosești (sau se instalează data viitoare când închizi Sultan). Deblochezi cu parola obișnuită.
+552|Modul citire funcționează pe articolele de pe site-uri
+553|Niciun articol găsit pe această pagină pentru modul citire
+554|Afișează originalul
+555|Tradu această pagină în
+556|Doar paginile web pot fi traduse
+557|Traducerea nu a reușit. Verifică conexiunea la internet și încearcă din nou.
+558|Limbă
+559|Meniurile, setările și paginile lui Sultan. Părțile proprii ale Chrome (vizualizatorul PDF, printarea, ortografia) se schimbă după repornire.
+560|Limba Windows (
+561|La fel ca Sultan
+562|Limba Windows
+563|Repornește Sultan ca să vezi totul în noua limbă.
+564|Limba lui Sultan
+565|Tradu paginile în
+566|Limba în care butonul de traducere traduce paginile.
+567|Adrese și carduri
+568|Editează
+569|Încă nu ai salvat nimic. Adaugă aici o adresă sau un card, ori Sultan îți va oferi să-l salveze după ce completezi un formular.
+570|Adaugă adresă
+571|Adaugă card
+572|Numele de pe card
+573|Numărul cardului (lasă gol ca să păstrezi ••••
+574|Numărul cardului
+575|Luna (LL)
+576|Anul (AAAA)
+577|Nume complet
+578|Companie (opțional)
+579|Stradă și număr
+580|Cod poștal
+581|Oraș
+582|Județ sau regiune (opțional)
+583|Țară
+584|E-mail
+585|Telefon
+586|Codul de securitate (CVC) nu se salvează niciodată: îl introduci de fiecare dată.
+587|Salvezi acest card în Sultan?
+588|Salvezi această adresă în Sultan?
+589|Ultima încercare. Încă o parolă sau o cheie de recuperare greșită șterge tot din Sultan.
+590|încercări rămase înainte ca Sultan să șteargă tot.
+591|Creează o parolă care să protejeze Sultan.
+592|Creează parola
+593|Introdu parola pentru a continua.
+594|Introdu cheia de recuperare și alege o parolă nouă.
+595|Parolele nu se potrivesc.
+596|Se deschide…
+597|Parola a fost schimbată. Se deschide…
+598|repetă parola
+599|Ascunde parola
+600|prea scurtă
+601|Puterea parolei:
+602|blochează Sultan din orice aplicație
+603|Favoritele tale apar aici. Apasă
+604|pe orice pagină ca să adaugi una.
+605|Site-ul nu poate fi găsit
+606|Adresa nu a fost găsită. Verifică ortografia sau conexiunea la internet.
+607|Ești offline
+608|Dispozitivul tău nu este conectat la internet.
+609|Conexiune refuzată
+610|Site-ul nu a acceptat conexiunea.
+611|Adresă inaccesibilă
+612|Site-ul nu poate fi accesat din rețeaua ta.
+613|Conexiunea a expirat
+614|Site-ul a răspuns prea greu.
+615|Conexiune închisă
+616|Conexiunea s-a închis neașteptat.
+617|Conexiune resetată
+618|Conexiunea a fost resetată în timpul încărcării.
+619|Blocat
+620|Acesta a fost blocat de blocantul de conținut. Îl poți dezactiva din butonul scut.
+621|Conexiunea nu este privată
+622|Certificatul de securitate al site-ului nu este de încredere, așa că Sultan nu îl va încărca.
+623|Certificatul de securitate al site-ului nu se potrivește cu adresa lui, așa că nu va fi încărcat.
+624|Ceasul dispozitivului poate fi greșit sau certificatul site-ului are o problemă.
+625|Sultan a oprit o pagină de reclame
+626|Ceva a încercat să trimită această filă la o adresă de pe listele de reclame și malware (aceleași liste pe care le folosesc Brave și uBlock Origin), așa că a fost oprit înainte să poată prelua fila.
+627|Această pagină s-a blocat
+628|Pagina a încetat să funcționeze, de obicei din lipsă de memorie. Încearcă din nou sau închide mai întâi câteva file.
+629|Certificatul de securitate al site-ului este nevalid, așa că nu va fi încărcat.
+630|Ceva n-a mers bine la încărcarea paginii.
+631|Deschide oricum
+632|Înapoi
+633|Vremea
+634|Prea multe încercări greșite. Sultan a șters tot și a fost resetat.
+635|Descărcare riscantă blocată:
+636|Salvat:
+637|Descărcare eșuată:
+638|Niciun videoclip în streaming găsit. Pornește videoclipul, apoi încearcă din nou.
+639|Acest videoclip este criptat, așa că nu poate fi salvat.
+640|Acest site trimite sunetul separat de imagine. Salvează-l în schimb în Videoclipuri private: acolo Sultan le redă împreună.
+641|Videoclipul nu a putut fi citit. Încearcă din nou cât se redă.
+642|Acest videoclip este stocat într-un mod pe care Sultan încă nu-l poate salva.
+643|Aceasta este o transmisiune live, așa că nu poate fi salvată.
+644|Sunetul acestui videoclip nu poate fi salvat.
+645|Indisponibil.
+646|Niciun videoclip găsit.
+647|Salvează videoclipul
+648|Videoclip MP4
+649|Videoclip MPEG-TS (se redă în VLC și în majoritatea playerelor)
+650|Salvat în Videoclipuri private:
+651|Salvarea videoclipului a eșuat:
+652|Acest videoclip nu poate fi salvat.
+653|Sultan a fost blocat.
+654|Adaugă videoclipuri în Videoclipuri private
+655|Videoclipuri care se redau în Sultan
+656|Se pot adăuga doar videoclipuri MP4, M4V, WebM și MOV (pe acestea Sultan le poate reda).
+657|Acel videoclip nu mai există.
+658|Exportă videoclipul
+659|Videoclipul nu a putut fi exportat.
+660|Salvează în Videoclipuri private (criptat, se redă doar în Sultan)
+661|Salvează ca fișier normal…
+662|Aceasta e aproape toată pagina, așa că Sultan a lăsat-o în pace
+663|Nu e nimic de ascuns acolo
+664|Ascuns pe
+665|Nicio sugestie de ortografie
+666|Adaugă în dicționar
+667|Deschide linkul într-o filă nouă
+668|Salvează linkul în De văzut mai târziu
+669|Copiază adresa linkului
+670|Copiază imaginea
+671|Copiază adresa imaginii
+672|Caută imaginea cu Google Lens
+673|Salvează videoclipul…
+674|Copiază adresa videoclipului
+675|: „
+676|Salvează pagina în De văzut mai târziu
+677|Înainte
+678|Tradu în
+679|Ascunde acest element (o reclamă care a scăpat)
+680|Conectează-te
+681|Parola este deja setată.
+682|Folosește cel puțin 6 caractere.
+683|Nicio parolă setată.
+684|Fișierul de chei al lui Sultan este deteriorat, așa că favoritele și datele de conectare nu pot fi deschise.
+685|Parolă greșită.
+686|Nu a fost creată nicio cheie de recuperare.
+687|Folosește cel puțin 6 caractere pentru parola nouă.
+688|O cheie de recuperare are 32 de litere și cifre. Verifică dacă ai introdus-o toată.
+689|Cheia de recuperare este greșită.
+690|Aceasta este parola ta momeală. Alege alta.
+691|Trebuie să fie diferită de parola principală.
+692|Importă marcaje
+693|Niciun marcaj găsit pentru
+694|Fișierul nu a putut fi citit.
+695|Duplică fila
+696|Anulează fixarea filei
+697|Fixează fila
+698|Ieși din ecranul împărțit
+699|Împarte ecranul cu această filă
+700|Extinde insula de file
+701|Restrânge insula într-o singură filă
+702|Adoarme fila
+703|Salvează în De văzut mai târziu
+704|Adaugă la favorite
+705|Închide fila
+706|Închide celelalte file
+707|Închide filele din dreapta
+708|Importă date de conectare (CSV)
+709|Parole exportate
+710|Asta nu arată ca un fișier de parole (are nevoie de coloanele url, username și password).
+711|Parola actuală este greșită.
+712|Parola nu a putut fi schimbată. Parola veche funcționează în continuare.
+713|Folosește Ctrl sau Alt cu o altă tastă.
+714|Aceasta este deja
+715|tasta de șef
+716|tasta de panică
+717|O altă aplicație folosește deja acea tastă. Alege alta.
+718|Motorul lui Sultan are aproximativ
+719|luni. Pentru cele mai noi remedieri de securitate are nevoie de o actualizare Sultan cu un motor mai nou: vezi Setări > Despre.
+720|Aceasta nu este parola ta Sultan.
+721|Copie de rezervă Sultan
+722|Salvează copia de rezervă Sultan
+723|Restaurează copia de rezervă Sultan
+724|Copia de rezervă nu a putut fi salvată acolo. Încearcă alt dosar.
+725|Fișierul nu a putut fi deschis.
+726|Aceasta nu este o copie de rezervă Sultan.
+727|Parolă greșită pentru această copie de rezervă.
+728|Pune blocarea pe pauză pe
+729|Pune blocarea pe pauză pe acest site
+730|Uită-mă pe
+731|(nu se păstrează conectarea sau istoricul)
+732|Uită-mă pe acest site
+733|Afișează cele
+734|elemente ascunse pe
+735|Blocare în
+736|secunde. Mișcă mouse-ul ca să rămâi deblocat.
+737|Printarea nu a reușit:
+738|Text mai mic
+739|Text mai mare
+740|Culori
+741|Închide modul citire
+742|min de citit
+743|Numărul cardului nu pare corect.
+744|Completează cel puțin un nume, o stradă, un e-mail sau un telefon.
+745|Gestionează adresele și cardurile…
+746|Salvat în Sultan
+747|Anulează
+748|Refă
+749|Decupează
+750|Lipește
+751|Selectează tot
+752|slabă
+753|acceptabilă
+754|puternică
+755|. Fișierele originale sunt încă la locul lor: șterge-le dacă vrei doar copia privată.
+756|. Păstrează fișierul într-un loc sigur, de exemplu pe un stick USB.
+757|. Meniul scut îl poate afișa din nou.
+758|Afișează din nou elementele ascunse pe
