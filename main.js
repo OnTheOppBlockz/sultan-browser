@@ -2314,6 +2314,13 @@ ipcMain.handle('settings:set', (e, patch) => {
   settings = { ...settings, ...sanitizeSettings(patch) };
   saveSettings();
   applySettings();
+  // "Keep history" or "Stay signed in" turned off: what was kept is deleted straight away
+  if (vaultKey && mode === 'real') {
+    let changed = false;
+    if (!settings.keepHistory && keptHistory.length) { keptHistory = []; changed = true; }
+    if (!settings.keepSignedIn && (siteCookies.length || Object.keys(siteStorage).length)) { siteCookies = []; siteStorage = {}; changed = true; }
+    if (changed) { try { saveVault(); } catch { /* next save */ } }
+  }
   // Speed-dial pictures turned off: the stored pictures are deleted too
   if (!settings.dialPictures && vaultKey && favorites.some((f) => f.pic)) { for (const f of favorites) delete f.pic; dialPicTaken.clear(); try { saveVault(); } catch { /* next save */ } }
   return settings;
