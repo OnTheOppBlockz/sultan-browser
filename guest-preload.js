@@ -334,13 +334,14 @@ function intent(url) {
 const linkOf = (target) => target && target.closest && target.closest('a[href], area[href]');
 const onPointer = (e) => {
   if (!e.isTrusted) return;               // only real clicks by you, never clicks faked by the page
+  if (!isTop()) return;                   // clicks inside frames (ads, embedded players) never vouch for a page-wide navigation
   const a = linkOf(e.target);
   if (a) intent(a.href);
 };
 document.addEventListener('click', onPointer, true);
 document.addEventListener('auxclick', onPointer, true);   // middle-click: open in new tab
 document.addEventListener('submit', (e) => {
-  if (!e.isTrusted) return;
+  if (!e.isTrusted || !isTop()) return;
   const form = e.target;
   intent((e.submitter && e.submitter.getAttribute('formaction')) || form.getAttribute('action') || location.href);
 }, true);

@@ -42,6 +42,7 @@ You don't need to do anything.
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
 - **Workspaces** (like GX's): in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
 - **Sultan menu:** click the logo at the top left (like GX's menu) for new tab, history, downloads, Control, settings, lock and close. On a page with a video it also has the video tools (theater, pop-out, loop, speed, save).
+- **Blocking inside embedded players too:** uBlock's anti-ad scripts, the plain-Chrome identity and the pop-out button now also work inside frames (most video sites embed their player that way), as in Brave and uBlock.
 - **Every video:** the video tools and keys (speed, loop, theater, pop-out, save, skip) also work on videos inside players embedded from another site and in players built as web components. A speed or volume Sultan remembers for a site is used in its embedded players too.
 - **Mini player:** when a sidebar site plays music while you browse, play/pause controls appear in the toolbar (like GX's); click the title to go to it.
 - **Page shaders** (like GX's): Quick setup > *Page shader* lays a look over web pages: Night (warmer, dimmer), Mono, Vivid or Retro. Sultan's own pages stay as they are.

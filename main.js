@@ -1860,7 +1860,9 @@ function createMainWindow() {
     webPreferences.preload = path.join(__dirname, 'guest-preload.js');
     webPreferences.spellcheck = false; // no dictionaries loaded (or downloaded) for every tab
     webPreferences.nodeIntegration = false;
-    webPreferences.nodeIntegrationInSubFrames = false;
+    // Sultan's page script also runs inside frames (embedded players): uBlock's anti-ad scripts, the browser
+    // identity and the pop-out button reach them too. Node stays off everywhere; the frames are sandboxed.
+    webPreferences.nodeIntegrationInSubFrames = true;
     webPreferences.contextIsolation = true;
     webPreferences.sandbox = true;
     webPreferences.webSecurity = true;
