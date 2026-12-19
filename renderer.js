@@ -2061,10 +2061,21 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'section-title', textContent: 'Theme colour' }));
   const sw = el('div', { className: 'swatches' });
   SultanTheme.ACCENTS.forEach((a, i) => {
-    const b = el('button', { className: 'swatch' + (i === accentIndex ? ' sel' : ''), textContent: a.name, title: a.name });
+    const b = el('button', { className: 'swatch' + (i === accentIndex ? ' sel' : '') + (a.custom ? ' custom' : ''), textContent: a.name, title: a.custom ? 'Pick any colour' : a.name });
     b.style.setProperty('--sw', a.color);
     b.style.setProperty('--sw-on', a.on);
-    b.addEventListener('click', () => { setAccent(i); sound('click'); drawQuick(); });
+    if (a.custom) {
+      // Any colour, like Opera GX's colour picker
+      const pick = el('input', { type: 'color', value: a.color, className: 'swatch-pick' });
+      pick.setAttribute('aria-label', 'Pick any accent colour');
+      const use = () => { if (SultanTheme.setCustom(pick.value)) { setAccent(i); b.style.setProperty('--sw', SultanTheme.ACCENTS[i].color); b.style.setProperty('--sw-on', SultanTheme.ACCENTS[i].on); } };
+      pick.addEventListener('input', use);
+      pick.addEventListener('change', () => { use(); sound('click'); drawQuick(); });
+      b.addEventListener('click', () => { setAccent(i); pick.click(); });
+      b.append(pick);
+    } else {
+      b.addEventListener('click', () => { setAccent(i); sound('click'); drawQuick(); });
+    }
     sw.append(b);
   });
   quickBody.append(sw);

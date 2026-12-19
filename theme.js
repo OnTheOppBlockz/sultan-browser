@@ -13,6 +13,39 @@
   ];
   const PLAIN = { name: 'Plain', color: '#7a9cff', color2: '#7a9cff', on: '#0b1020' };
 
+  // "Custom": any colour you pick (like Opera GX's colour picker). The second shade is the same colour
+  // turned a little round the colour wheel; text on it is black or white, whichever reads better.
+  const HEX = /^#[0-9a-f]{6}$/i;
+  function shade(hex) {
+    let [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+    let h = 0, sat = 0;
+    if (d) {
+      sat = d / (1 - Math.abs(2 * l - 1));
+      h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h *= 60;
+    }
+    h = (h + 22 + 360) % 360;
+    const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+    const [r2, g2, b2] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + [r2, g2, b2].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+  }
+  function textOn(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#0b0a10' : '#ffffff';
+  }
+  function customColor() { try { const v = localStorage.getItem('sultan-theme-custom'); return HEX.test(v || '') ? v.toLowerCase() : '#ff3cac'; } catch { return '#ff3cac'; } }
+  const CUSTOM = { name: 'Custom', custom: true, color: '', color2: '', on: '' };
+  function fillCustom(hex) { CUSTOM.color = hex; CUSTOM.color2 = shade(hex); CUSTOM.on = textOn(hex); }
+  fillCustom(customColor());
+  ACCENTS.push(CUSTOM);
+  function setCustom(hex) {
+    if (!HEX.test(hex || '')) return false;
+    try { localStorage.setItem('sultan-theme-custom', hex.toLowerCase()); } catch { /* ignore */ }
+    fillCustom(hex.toLowerCase());
+    return true;
+  }
+
   const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',');
 
   function apply(accent, root) {
@@ -27,6 +60,6 @@
   function saved() { try { return clamp(localStorage.getItem('sultan-theme')); } catch { return 0; } }
   function save(i) { try { localStorage.setItem('sultan-theme', String(clamp(i))); } catch { /* ignore */ } }
 
-  window.SultanTheme = { ACCENTS, PLAIN, apply, saved, save, clamp };
+  window.SultanTheme = { ACCENTS, PLAIN, apply, saved, save, clamp, setCustom, CUSTOM_INDEX: ACCENTS.length - 1 };
   apply(ACCENTS[saved()]);
 })();

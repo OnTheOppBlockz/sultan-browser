@@ -550,3 +550,7 @@ body.boss::after, body.covered::after { display: none; }
 .ctl-tab .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ctl-tab .info .name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctl-tab .info .num { text-align: left; min-width: 0; font-size: 11.5px; }
+
+/* custom colour swatch: a rainbow edge says "any colour" */
+.swatch.custom { position: relative; background: linear-gradient(var(--sw), var(--sw)) padding-box, conic-gradient(from 0deg, #ff3b3b, #ffd23b, #3bff6a, #3bd8ff, #6a3bff, #ff3bd2, #ff3b3b) border-box; border: 2px solid transparent; }
+.swatch-pick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
