@@ -414,7 +414,7 @@ const LIST_MAX_AGE = 7 * 24 * 3600 * 1000;
 // and fresh ones are downloaded in the background. Only the very first run waits for a download.
 async function initBlocker() {
   if (!ElectronBlocker) return;
-  const cache = userFile('adblock-engine-2.bin'); // -2: more lists and the anti-ad scripts (refetched once)
+  const cache = userFile('adblock-engine-3.bin'); // -3: more lists, anti-ad scripts and extended hiding rules (refetched once)
   let age = Infinity;
   try { age = Date.now() - fs.statSync(cache).mtimeMs; } catch { /* no saved lists yet */ }
   if (age !== Infinity) {
@@ -429,7 +429,7 @@ async function initBlocker() {
       const fetchFn = process.env.SULTAN_RESOURCES
         ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : fetch(u, o))
         : fetch;
-      const fresh = await ElectronBlocker.fromLists(fetchFn, lists);
+      const fresh = await ElectronBlocker.fromLists(fetchFn, lists, { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
       blocker = fresh;
       writeFileSafe(cache, Buffer.from(fresh.serialize()));
     } catch (err) {
@@ -772,14 +772,16 @@ async function applyCosmetics(wc) {
     })()`);
   } catch { return; }
   let styles = '';
+  let extended = [];
   try {
     let domain = u.hostname;
     try { domain = siteOf(u.href); } catch { /* keep host */ }
-    ({ styles } = blocker.getCosmeticsFilters({
+    ({ styles, extended } = blocker.getCosmeticsFilters({
       url: u.href, hostname: u.hostname, domain, classes: dom.classes, ids: dom.ids, hrefs: dom.hrefs,
-      getInjectionRules: false, getExtendedRules: false, // only "hide this" rules, never scripts
+      getInjectionRules: false, getExtendedRules: true, // scripts are handled separately, before the page runs
     }));
   } catch { return; }
+  if (extended && extended.length && !wc.isDestroyed()) applyExtended(wc, extended);
   if (!styles || wc.isDestroyed()) return;
   try {
     const old = cosmeticsKey.get(wc.id);
@@ -787,6 +789,49 @@ async function applyCosmetics(wc) {
     const key = await wc.insertCSS(styles, { cssOrigin: 'user' });
     cosmeticsKey.set(wc.id, { key, url: u.href });
   } catch { /* page went away */ }
+}
+
+/* ---------- extended hiding rules (":has-text(...)", ":upward(...)" etc., as Brave and uBlock support) ---------- */
+// The lists' rules that plain CSS can't express are matched by Ghostery's selector engine, run in Sultan's
+// own isolated world (the page can't see it): matching elements get the marker the hiding style already
+// targets, again whenever the page changes (at most twice a second).
+let extendedLib = null;
+function extendedLibrary() {
+  if (extendedLib === null) {
+    try {
+      // the package's main file sits in dist/commonjs/; its ready-made browser bundle is next to that folder
+      const main = require.resolve('@ghostery/adblocker-extended-selectors');
+      let dir = path.dirname(main);
+      while (dir && path.basename(dir) !== 'dist' && path.dirname(dir) !== dir) dir = path.dirname(dir);
+      extendedLib = fs.readFileSync(path.join(dir, 'adblocker.umd.min.js'), 'utf8');
+    } catch { extendedLib = ''; }
+  }
+  return extendedLib;
+}
+function applyExtended(wc, rules) {
+  const lib = extendedLibrary();
+  if (!lib) return;
+  const list = rules.slice(0, 500).map((r) => ({ ast: r.ast, attribute: r.attribute, remove: !!r.remove }));
+  const code = `(() => {
+    if (!globalThis.__sultanSX) { ${lib}\n; globalThis.__sultanSX = globalThis.adblocker; }
+    const sx = globalThis.__sultanSX;
+    if (!sx || !sx.querySelectorAll) return;
+    globalThis.__sultanSXRules = ${JSON.stringify(list)};
+    const run = () => {
+      for (const r of globalThis.__sultanSXRules) {
+        let found = [];
+        try { found = sx.querySelectorAll(document.documentElement, r.ast); } catch (e) { continue; }
+        for (const el of found) { if (r.remove) el.remove(); else if (r.attribute && !el.hasAttribute(r.attribute)) el.setAttribute(r.attribute, ''); }
+      }
+    };
+    run();
+    if (!globalThis.__sultanSXObs) {
+      let pending = null;
+      globalThis.__sultanSXObs = new MutationObserver(() => { if (pending) return; pending = setTimeout(() => { pending = null; run(); }, 500); });
+      globalThis.__sultanSXObs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    }
+  })();`;
+  try { wc.executeJavaScriptInIsolatedWorld(1999, [{ code }]).catch(() => {}); } catch { /* page gone */ }
 }
 
 /* ====================== saving streamed videos (HLS) ====================== */
