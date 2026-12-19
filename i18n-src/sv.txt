@@ -1,0 +1,758 @@
+1|Spara
+2|Inte nu
+3|Sidan svarar inte.
+4|Läs in sidan igen
+5|Vänta
+6|En ny version av Sultan är klar.
+7|Starta om nu
+8|Senare
+9|Ingen återställningsnyckel än. Om du glömmer lösenordet förlorar du dina favoriter och inloggningar för gott.
+10|Skapa en
+11|Fråga inte igen
+12|Släpp för att visa sida vid sida
+13|Snabbinställningar
+14|Budgetgenomgång K3
+15|Avdelning
+16|Budget
+17|Utfall
+18|Avvikelse
+19|Anteckningar
+20|Marknadsföring
+21|Under budget
+22|Drift
+23|Prishöjning från leverantör
+24|Utveckling
+25|Rekrytering försenad
+26|Försäljning
+27|Resekostnader
+28|Support
+29|Enligt plan
+30|Totalt
+31|Sammanfattning: de totala kostnaderna ligger 0,3 % under plan. Drift behöver följa upp med inköp före planeringen för K4.
+32|Ljudet är av.
+33|Klicka här eller tryck Alt+M
+34|Sultans sidofält
+35|Sultan Control: processor, minne, nätverk och flikar
+36|Favoriter (Ctrl+D lägger till sidan)
+37|Titta senare (Alt+W sparar sidan, eller högerklicka på en länk)
+38|Privata videor (krypterade, spelas bara i Sultan)
+39|Sparade inloggningar
+40|Nedladdningar
+41|Historik
+42|Ställ in sidofältet: välj vilka knappar som visas
+43|Annons- och spårningsblockerare: på
+44|Inställningar
+45|Lås nu (Ctrl+Skift+X var som helst)
+46|Ny flik (Ctrl+T)
+47|Sök bland öppna flikar (Ctrl+Mellanslag)
+48|Bakåt (Alt+Vänster)
+49|Framåt (Alt+Höger)
+50|Läs in igen (F5)
+51|Startsida
+52|Sök på Google eller ange adress
+53|Översätt sidan
+54|Pausa
+55|Gå dit
+56|Ljud (Alt+M)
+57|Långsammare (Alt+[)
+58|Snabbare (Alt+])
+59|Upprepa ett avsnitt: tryck i början, igen i slutet och en gång till för att stoppa (Alt+R)
+60|Bild-i-bild (Alt+P)
+61|Spara video (Alt+D)
+62|Biografläge (Alt+T)
+63|Vilka medverkar: namn från sidans egna eftertexter (Alt+I)
+64|Snabbinställningar: tema, bakgrund och ljud
+65|Sök på sidan
+66|Föregående (Skift+Retur)
+67|Nästa (Retur)
+68|Stäng (Esc)
+69|Fäst: behåll bredvid sidan
+70|Bakåt
+71|Läs in igen
+72|Öppna i en flik
+73|Dra för att ändra storlek
+74|Sök bland öppna flikar
+75|Läser in…
+76|Lås upp
+77|Caps Lock är på
+78|Glömt lösenordet?
+79|Återställ lösenord
+80|Tillbaka till upplåsning
+81|Lösenord
+82|Visa lösenord
+83|Upprepa lösenord
+84|Återställningsnyckel
+85|Nytt lösenord
+86|Upprepa nytt lösenord
+87|Ny flik
+88|Det Sultan sparar är krypterat med ditt lösenord. Ctrl+Skift+X låser direkt.
+89|Sök på Google
+90|Det går inte att nå sidan
+91|Försök igen
+92|Sök på webben
+93|Sovande flik
+94|Fliken sover
+95|Den pausades för att spara minne. Klicka på fliken för att väcka den.
+96|Spara historik
+97|Ljud av
+98|Ljud på
+99|(Alt+M)
+100|Hörlurar frånkopplade: pausat och tystat. Alt+M slår på ljudet igen.
+101|Nyligen stängda
+102|· öppna igen
+103|· sover
+104|Ingen öppen flik matchar
+105|Sidan kraschade
+106|Spelas utan ljud
+107|Spelas
+108|· klicka för att pausa
+109|Huvud
+110|Arbetsyta
+111|(arbetsyta)
+112|Upp till 8 arbetsytor
+113|Delad skärm: klicka på en sida för att använda den. Högerklicka på en flik > Avsluta delad skärm för att gå tillbaka.
+114|Dra för att ändra storlek · dubbelklicka för att avsluta delad skärm
+115|Tillagd i favoriter
+116|Zoom
+117|Inga träffar
+118|Öppna en webbsida först
+119|Sparad i favoriter
+120|Växla till flik
+121|Favorit
+122|Titta senare
+123|Besökt
+124|Ingen video hittades
+125|Hastighet
+126|Bild-i-bild av
+127|Bild-i-bild på
+128|Biografläge av
+129|Biografläge på (Esc eller Alt+T för att lämna)
+130|Pausad
+131|Upprepning av
+132|Upprepning från
+133|: tryck Alt+R igen i slutet
+134|Upprepning avbruten: slutet måste komma efter början
+135|Upprepar
+136|(Alt+R stoppar)
+137|Öppna en videosida först
+138|Vilka medverkar
+139|Namn som sidan anger i sina egna eftertexter. Inget skickas någonstans och inga bilder analyseras.
+140|Sidan anger inga medverkande.
+141|Sök
+142|Kopiera namn
+143|Kopierat
+144|Kopieringen misslyckades
+145|Uppdatera sparat lösenord för
+146|Spara inloggningen för
+147|Uppdatera
+148|Inloggning sparad
+149|Kort sparat
+150|Adress sparad
+151|Kunde inte spara
+152|Lägg till en webbplats
+153|Namn (t.ex. Min webbplats)
+154|Adress (t.ex. example.com)
+155|Lägg till
+156|Skriv webbplatsens adress.
+157|Det ser inte ut som en webbadress.
+158|”
+159|” har lagts till i snabbvalet
+160|Den visas på startsidan och i Favoriter, krypterad med ditt lösenord.
+161|Namn
+162|Adress
+163|Sök bland sparade inloggningar
+164|Inga träffar.
+165|Inga sparade inloggningar än. Logga in på en webbplats så erbjuder Sultan att spara den.
+166|Visa
+167|Dölj
+168|Ta bort
+169|Webbplatsadress (https://...)
+170|Användarnamn eller e-post
+171|Lägg till inloggning
+172|Tillagd.
+173|Ange webbplats, användarnamn och lösenord.
+174|Importera från en CSV-fil…
+175|I Chrome, Edge, Opera GX eller Brave: Inställningar > Lösenord > Exportera lösenord. Välj sedan filen här.
+176|Importerade:
+177|Filen innehåller fortfarande dina lösenord i klartext:
+178|Ta bort filen
+179|Filen har tagits bort.
+180|Filen kunde inte tas bort. Ta bort den själv.
+181|Krypterade med ditt Sultan-lösenord. Fylls i automatiskt på exakt den webbplats de sparades för.
+182|Lägg till en inloggning
+183|Importera
+184|Webbplatsen använder ett strömningsformat som Sultan inte kan spara än
+185|Letar efter videoströmmen…
+186|Sparar i Privata videor: se Nedladdningar
+187|Sparar
+188|video: se Nedladdningar
+189|Välj var videon ska sparas
+190|Den här videon kan inte sparas
+191|Lägg till den här sidan
+192|Bokmärken
+193|Krypterade med ditt lösenord. De första 12 visas också som snabbval på Sultans startsida.
+194|Inga favoriter än. Tryck Ctrl+D på en sida för att lägga till den.
+195|Sök bland favoriter
+196|Ta bort
+197|Byt namn
+198|Importera bokmärken:
+199|Inget nytt att importera
+200|Från en fil…
+201|Favoriter
+202|Sparade krypterade med ditt lösenord i Sultans egen mapp. De spelas bara här, och bara medan Sultan är upplåst. Använd videoknappens ”Spara i Privata videor” för att lägga till en.
+203|Lägg till från datorn…
+204|Lägger till…
+205|Tillagda:
+206|Inga privata videor än.
+207|Sök bland privata videor
+208|Spela
+209|· stoppad vid
+210|Exportera en vanlig kopia
+211|Exporterar…
+212|Exporterad:
+213|(den här kopian är en vanlig, okrypterad fil)
+214|Klicka igen för att ta bort
+215|Klicka igen för att ta bort ”
+216|Privata videor
+217|dagar sedan
+218|Sparat till senare
+219|Krypterat med ditt lösenord. Högerklicka på en länk och välj ”Spara länk i Titta senare”.
+220|Inget sparat än. Tryck Alt+W på en video eller högerklicka på en länk.
+221|Sök i Titta senare
+222|Ta bort (sedd)
+223|Rensa allt
+224|Klicka igen för att rensa
+225|Öppna en sida först
+226|Sök i historiken
+227|Inget än. Sidor du besöker visas här tills du låser Sultan.
+228|Inget än. Sidor du besöker visas här, krypterade med ditt lösenord.
+229|Rensa
+230|Finns bara i minnet och raderas när du låser eller stänger Sultan.
+231|Krypterad med ditt lösenord. Inställningar > Spara historik stänger av detta.
+232|GB
+233|kB
+234|MB
+235|Cache (bilder och filer som webbplatser sparat)
+236|Cookies och inloggningar (loggar ut dig)
+237|Webbplatslagring (webbplatsernas egna data)
+238|Nyligen stängda flikar
+239|Rensa
+240|Välj något att rensa.
+241|Rensat. Dina favoriter, sparade inloggningar och privata videor är orörda.
+242|Det går inte att rensa just nu.
+243|Rensning
+244|Minne
+245|Sultans användning på datorn just nu. Sätt gränser och låt flikar du inte använder sova.
+246|Tunga flikar
+247|RAM-begränsare
+248|När Sultan använder mer än så somnar de flikar som använts minst nyligen (aldrig den du tittar på, aldrig en som spelar ljud).
+249|Av
+250|Processorbegränsare
+251|När Sultan hela tiden använder mer processor än så somnar den mest aktiva fliken i bakgrunden (aldrig den du tittar på, aldrig en som spelar ljud).
+252|Nätverksbegränsare
+253|Begränsar nedladdnings- och uppladdningshastigheten för varje flik.
+254|Fliksömn
+255|Flikar du inte har tittat på så länge laddas ur för att spara minne.
+256|Aldrig
+257|5 minuter
+258|10 minuter
+259|30 minuter
+260|Sover
+261|Låt sova
+262|Stäng
+263|% CPU ·
+264|Sultan Control
+265|RAM-begränsaren lät ”
+266|en flik
+267|” somna
+268|Processorbegränsaren lät ”
+269|Sessionens nedladdningar. Listan glöms när du låser; filerna ligger kvar där du sparade dem (privata videor stannar i Privata videor).
+270|Inga nedladdningar än. Använd knappen spara video (Alt+D) på en sida med video.
+271|Rensa färdiga
+272|Pausad ·
+273|Klar ·
+274|Avbruten
+275|Misslyckades
+276|Återuppta
+277|Avbryt
+278|Öppna
+279|Visa i mapp
+280|Ta bort från listan
+281|Lås och radera
+282|Radera allt efter 5 fel lösenord
+283|Felaktiga återställningsnycklar räknas också. Låsskärmen varnar från tredje felförsöket. Ditt lockbetelösenord räknas aldrig som fel.
+284|Lås när datorn somnar eller Windows låses
+285|Stängt lock, viloläge eller Win+L låser Sultan direkt.
+286|Lås vid minimering
+287|Att minimera fönstret låser Sultan.
+288|Töm urklipp vid låsning
+289|Tar bort en kopierad länk eller text så att den inte kan klistras in någon annanstans senare.
+290|Dölja
+291|Gör suddigt och tyst när Sultan tappar fokus
+292|Döljer sidan bakom ett suddigt täcke så fort du byter fönster.
+293|Blockera skärmbilder och skärmdelning
+294|Sultan syns svart i skärmbilder och inspelningar.
+295|Visa som ”Dokument” i aktivitetsfältet
+296|Ändrar fönstrets titel och ikon.
+297|Blockering
+298|Blockera annonser och spårare
+299|Använder listorna EasyList, EasyPrivacy och uBlock, uppdaterade varje vecka.
+300|Avslöja förklädda spårare
+301|Vissa webbplatser gömmer en spårare bakom en egen adress. Sultan kollar vart den egentligen går (via krypterad DNS) och blockerar den, precis som Brave.
+302|Netflix, Disney+ och annan skyddad strömning
+303|Använder Googles Widevine-modul, som Sultan hämtar en gång och håller uppdaterad. Gäller efter omstart.
+304|Stoppa omdirigeringar till andra webbplatser
+305|Sidor kan bara skicka dig till en annan webbplats om du klickade på en länk där. Hindrar annonser från att kapa fliken. Alt+O öppnar en stoppad adress.
+306|Blockera riskabla nedladdningar
+307|Stoppar .exe, .msi, .bat, .scr och andra programfiler.
+308|Blockera tredjepartscookies
+309|Vissa spelare behöver dem; stäng av om en video inte läses in.
+310|Språk och skrivande
+311|Kontrollera stavning medan jag skriver
+312|Röda understrykningar och förslag (högerklicka på ordet) på ditt språk och engelska. Ordlistorna laddas ned en gång från Google; det du skriver lämnar aldrig datorn.
+313|Erbjud att översätta sidor
+314|På sidor på ett annat språk visas en översättningsknapp i adressfältet. Först när du klickar skickas sidans text till Google Översätt.
+315|Fyll i adresser och kort
+316|Erbjuder dina sparade adresser och kort i beställningsformulär. De är krypterade med ditt lösenord; kortens säkerhetskoder sparas aldrig.
+317|Flikar, inloggningar och gränssnitt
+318|Öppna mina flikar igen efter upplåsning
+319|Kommer ihåg dina öppna flikar, krypterade med ditt lösenord, och öppnar dem nästa gång. Paniktangenten sparar dem aldrig.
+320|Förbli inloggad på webbplatser
+321|Dina webbplatsers inloggningar sparas krypterade med ditt lösenord, så du behöver inte logga in igen efter låsning. Av: varje låsning loggar ut dig överallt.
+322|Historiken sparas krypterad med ditt lösenord. Av: den glöms vid varje låsning.
+323|Erbjud att spara och fylla i inloggningar
+324|Sparade inloggningar är krypterade med ditt lösenord och raderas från minnet när du låser.
+325|Gränssnittsljud
+326|Mjuka klick och pip när du använder Sultans knappar, paneler och flikar.
+327|Uppdatera Sultan automatiskt
+328|Installerade Sultan kollar GitHub efter nya versioner med några timmars mellanrum, laddar ned dem tyst och installerar dem vid omstart. Ditt lösenord, dina favoriter och inloggningar behålls.
+329|Video och ljud
+330|Starta varje session utan ljud
+331|Ljudet är av tills du slår på det.
+332|Pausa när hörlurar kopplas från
+333|Pausar och tystar videor när hörlurarna kopplas ur eller Bluetooth-hörlurar kopplas från, så att inget spelas i högtalarna. Fungerar när Windows visar hörlurarna som en egen enhet.
+334|Kom ihåg hastighet, volym och zoom per webbplats
+335|Varje webbplats öppnas med den zoom, och dess videor med den hastighet och volym, du senast använde där. Sparas krypterat.
+336|Sök i inställningar
+337|Volymgräns
+338|Videor kan aldrig spelas högre än så.
+339|Glöm
+340|Glömt
+341|Sparade webbplatsinställningar
+342|Rensar videohastighet, volym och zoom som Sultan kommit ihåg för varje webbplats.
+343|20 minuter
+344|1 timme
+345|Lås automatiskt efter
+346|Räknar tiden utan mus- eller tangentbordsanvändning på datorn. Låser aldrig i helskärm eller medan ljud spelas.
+347|Sultan-sidan
+348|Vad nya flikar och hemknappen öppnar: sökmotorns startsida eller Sultan-sidan.
+349|Fråga varje gång
+350|En vanlig fil
+351|Videoknappen sparar i
+352|Privata videor är krypterade och spelas bara i Sultan. En vanlig fil hamnar i en mapp du väljer.
+353|Sökmotor
+354|Används av adressfältet, Sultan-sidan och sökningar via högerklick. DuckDuckGo, Brave Search och Startpage spårar inte dina sökningar.
+355|Google Chrome (standard)
+356|Googles inloggning visar Sultan som
+357|Om Google säger ”Den här webbläsaren eller appen kanske inte är säker”, ändra detta, stäng inloggningsfönstret och försök igen.
+358|Lockbetelösenord
+359|Ändra lockbetelösenord
+360|Ange ett lockbetelösenord
+361|Ett lockbetelösenord är angivet.
+362|Om du anger det på låsskärmen öppnas en enkel webbläsare utan dina favoriter och inställningar.
+363|Lockbetelösenord sparat.
+364|Lockbetelösenord borttaget.
+365|Byt lösenord
+366|Nuvarande lösenord
+367|Nytt lösenord (minst 6 tecken)
+368|Din återställningsnyckel fungerar även efter en ändring.
+369|De nya lösenorden stämmer inte överens.
+370|Lösenordet har ändrats. Använd det nya nästa gång du låser upp.
+371|Kopiera
+372|Återställningsnyckeln har kopierats. Klistra in den på ett säkert ställe och töm sedan urklippet.
+373|Kopieringen misslyckades. Skriv ner nyckeln i stället.
+374|Jag har sparat den
+375|Skriv ner den eller förvara den säkert utanför datorn. Den visas bara en gång, och den som har den kan återställa ditt lösenord.
+376|Återställningsnyckel skapad
+377|Ingen återställningsnyckel än
+378|Om du glömmer lösenordet, använd ”Glömt lösenordet?” på låsskärmen. En ny nyckel gör den gamla ogiltig.
+379|Utan den betyder ett glömt lösenord att dina favoriter och inloggningar är borta för gott.
+380|Skapa en ny nyckel
+381|Skapa återställningsnyckel
+382|Kunde inte skapa en återställningsnyckel
+383|Säkerhetskopia
+384|Ditt Sultan-lösenord
+385|Exportera säkerhetskopia…
+386|Återställ från säkerhetskopia…
+387|Sparar dina favoriter, inloggningar, Titta senare-listan och videoinställningar i en fil, krypterad med ditt Sultan-lösenord. För att återställa anger du lösenordet som säkerhetskopian gjordes med. Återställning lägger till och skriver aldrig över något.
+388|Ange ditt lösenord först.
+389|Återställde:
+390|Titta senare-objekt
+391|Inget nytt att återställa: du har redan allt från den säkerhetskopian.
+392|Säkerhetskopia sparad:
+393|Hjälp
+394|Visa välkomstguiden
+395|Välkomstguide
+396|Panik- och chefstangenten, ljud, återställningsnyckeln och uppdateringar på en sida.
+397|Kortkommandon
+398|Paniktangent
+399|Låser och raderar från vilken app som helst.
+400|Chefstangent
+401|Klicka och tryck sedan den nya tangentkombinationen
+402|Standard
+403|Tryck tangenter…
+404|Håll ned Ctrl eller Alt och tryck en tangent. Esc avbryter.
+405|Ny flik / stäng flik
+406|Öppna senast stängda flik igen
+407|Nästa flik, hoppa till en flik
+408|Adressfält
+409|Lägg till sidan i favoriter
+410|Sök bland dina öppna flikar
+411|Zooma in / ut / återställ
+412|Läs in igen, bakåt / framåt
+413|Helskärm
+414|Bild-i-bild / biografläge
+415|Video långsammare / snabbare
+416|Ljud på / av
+417|Spara videon på sidan
+418|Öppna den senast blockerade popupen eller omdirigeringen
+419|Spara sidan i Titta senare
+420|Video: 10 sekunder bakåt / framåt
+421|Video: spela / pausa
+422|Video: upprepa ett avsnitt (början, slut, stopp)
+423|Vilka medverkar (namn från sidans eftertexter)
+424|Nystart: stäng alla flikar, rensa cookies och historik (förblir upplåst)
+425|Radera Sultan
+426|Radera allt
+427|Tar bort ditt lösenord, favoriter, inloggningar, Titta senare-listan, privata videor, sparade flikar, inställningar och återställningsnyckel från datorn och börjar om. Gör en säkerhetskopia först om du vill behålla något. Det går inte att ångra.
+428|Klicka igen för att radera
+429|Om
+430|uppdaterad
+431|månader gammal
+432|· Chromium
+433|· Electron
+434|Den här motorn får inte längre säkerhetsrättningar. En Sultan-uppdatering med nyare motor löser det och installeras av sig själv när den publiceras.
+435|Säkerhetsrättningar kommer med Sultan-uppdateringar, som installeras av sig själva.
+436|Skyddad strömning (Widevine):
+437|, version
+438|ställs in…
+439|kunde inte ställas in (kontrollera internetanslutningen och starta sedan om Sultan)
+440|avstängd
+441|inte tillgänglig i den här versionen
+442|Arbetsytor
+443|Separata uppsättningar flikar som växlas överst i sidofältet. Lägg till en i sidofältets …-meny.
+444|Sultan-menyn
+445|Klicka på logotypen uppe till vänster för att få allt på ett ställe.
+446|GX Control
+447|Livediagram och en brytare på varje begränsare.
+448|Minispelare
+449|Musik från en webbplats i sidofältet får spela/pausa i verktygsfältet.
+450|Egen bakgrund
+451|Snabbinställningar > Din bild… (sparas krypterad).
+452|Sidshaders
+453|Snabbinställningar > Sidshader: Natt, Mono, Livlig eller Retro över webbsidor.
+454|Nytt utseende
+455|Skarpare paneler, menyer och kort, närmare Opera GX.
+456|Nyheter i den här uppdateringen. Allt du hade finns kvar.
+457|Kör
+458|Välkommen till Sultan
+459|Fem saker som är bra att veta. Du kan öppna detta igen när som helst under Inställningar > Hjälp.
+460|Paniktangent:
+461|Låser Sultan direkt och raderar sessionen, från vilken app som helst, även när Sultan ligger i bakgrunden.
+462|Chefstangent:
+463|Byter till ett ofarligt dokument och tystar ljudet. Tryck igen för att komma tillbaka.
+464|Ljudet startar avstängt:
+465|Sultan är tyst tills du slår på ljudet, så det överraskar dig aldrig. Högtalarknappen överst lyser när en video spelas utan ljud.
+466|Återställningsnyckel: klar
+467|Skapa en återställningsnyckel
+468|Det är enda vägen tillbaka om du glömmer lösenordet. Skriv den på papper och förvara den långt från datorn.
+469|Uppdateringar installeras av sig själva
+470|När en ny version är klar ser du ”Sultan x.y.z är klar”. Klicka på Starta om nu, annars installeras den nästa gång du stänger Sultan.
+471|Uppfattat
+472|Lås nu (
+473|var som helst)
+474|eller ange adress
+475|Sidofält
+476|Ta bort den här arbetsytan (dess flikar flyttas till Huvud)
+477|En till arbetsyta
+478|t.ex. Privat, Jobb, Chill
+479|Växla överst i sidofältet. Varje arbetsyta har egna flikar.
+480|Lägg till en så får sidofältet arbetsyteknappar överst: var och en har egna flikar (Huvud är den du har nu).
+481|Webbplatser i sidofältet
+482|Ta bort från sidofältet
+483|t.ex. discord.com/app
+484|Öppna en webbplats först
+485|En webbplats öppnas i en panel bredvid sidan och fortsätter köras medan du surfar. Högerklicka på ikonen för att ta bort den.
+486|(sidofältswebbplats)
+487|Det är ingen webbadress
+488|Sidofältet rymmer upp till 8 webbplatser
+489|Lossa: visa ovanpå sidan
+490|Annons- och spårningsblockerare: av
+491|Annons- och spårningsblockerare: pausad på
+492|Blockering pausad på
+493|Blockering på igen för
+494|Sultan glömmer
+495|vid varje låsning: ingen inloggning eller historik sparas
+496|sparas som andra webbplatser igen
+497|Elementen du dolde på
+498|visas igen
+499|Neonrutnät
+500|Partiklar
+501|Dataregn
+502|Enkel
+503|Temafärg
+504|Välj valfri färg
+505|Välj valfri accentfärg
+506|Startsidans bakgrund
+507|Din bild…
+508|Använd en bild från datorn
+509|Din bild är nu startsidans bakgrund
+510|Bilden kunde inte användas
+511|Nya flikar öppnar
+512|Bakgrunden visas på Sultan-sidan.
+513|Sidshader
+514|Natt
+515|Livlig
+516|Snabbbrytare
+517|Pop-out-knapp på videor
+518|Förhandsvisning av flikar vid hovring
+519|Bilder av webbplatserna i snabbvalet
+520|Mörka sidor (webbplatser med mörk design)
+521|Klocka på Sultan-sidan
+522|Gör suddigt när Sultan tappar fokus
+523|Starta utan ljud
+524|Alla inställningar
+525|Nystart: flikar stängda, cookies och historik rensade
+526|Ingen stängd flik att öppna igen
+527|En flik
+528|Webbläsare
+529|Öppna stängd flik igen
+530|Sök bland flikar
+531|Översätt sida
+532|Läsläge
+533|Skriv ut…
+534|Video på den här sidan
+535|Biograf
+536|Pop-out
+537|Upprepa
+538|− Hastighet
+539|Hastighet +
+540|Snabbinställningar (utseende och färg)
+541|Lås Sultan
+542|Stäng Sultan
+543|Blockerade en popup till
+544|(Alt+O öppnar den)
+545|Sidan ville skicka dig till
+546|fel lösenord angavs
+547|fel lösenord angavs
+548|på låsskärmen medan du var borta (senast
+549|OK
+550|Dina sparade favoriter och inloggningar kunde inte öppnas (filen är skadad). Sultan lät den vara och skriver inte över den. Lås och lås upp igen; om det kvarstår sparas inget nytt förrän det är löst.
+551|är klar. Starta om för att använda den (annars installeras den nästa gång du stänger Sultan). Du låser upp med ditt vanliga lösenord.
+552|Läsläget fungerar för artiklar på webbplatser
+553|Ingen artikel hittades på sidan för läsläget
+554|Visa original
+555|Översätt sidan till
+556|Bara webbsidor kan översättas
+557|Översättningen fungerade inte. Kontrollera internetanslutningen och försök igen.
+558|Språk
+559|Menyer, inställningar och Sultans sidor. Chromes egna delar (PDF-visaren, utskrift, stavning) byts efter omstart.
+560|Windows-språk (
+561|Samma som Sultan
+562|Windows-språk
+563|Starta om Sultan för att se allt på det nya språket.
+564|Sultans språk
+565|Översätt sidor till
+566|Språket som översättningsknappen översätter sidor till.
+567|Adresser och kort
+568|Redigera
+569|Inget sparat än. Lägg till en adress eller ett kort här, eller låt Sultan erbjuda att spara efter att du fyllt i ett formulär.
+570|Lägg till adress
+571|Lägg till kort
+572|Namn på kortet
+573|Kortnummer (lämna tomt för att behålla ••••
+574|Kortnummer
+575|Månad (MM)
+576|År (ÅÅÅÅ)
+577|Fullständigt namn
+578|Företag (valfritt)
+579|Gata och nummer
+580|Postnummer
+581|Ort
+582|Län eller region (valfritt)
+583|Land
+584|E-post
+585|Telefon
+586|Säkerhetskoden (CVC) sparas aldrig: du skriver den varje gång.
+587|Spara kortet i Sultan?
+588|Spara adressen i Sultan?
+589|Sista försöket. Ett till fel lösenord eller en fel återställningsnyckel raderar allt i Sultan.
+590|försök kvar innan Sultan raderar allt.
+591|Skapa ett lösenord som skyddar Sultan.
+592|Skapa lösenord
+593|Ange ditt lösenord för att fortsätta.
+594|Ange din återställningsnyckel och välj ett nytt lösenord.
+595|Lösenorden stämmer inte överens.
+596|Öppnar…
+597|Lösenordet har ändrats. Öppnar…
+598|upprepa lösenord
+599|Dölj lösenord
+600|för kort
+601|Lösenordsstyrka:
+602|låser Sultan från vilken app som helst
+603|Dina favoriter visas här. Tryck
+604|på en sida för att lägga till en.
+605|Det går inte att hitta webbplatsen
+606|Adressen hittades inte. Kontrollera stavningen eller internetanslutningen.
+607|Du är offline
+608|Enheten är inte ansluten till internet.
+609|Anslutningen nekades
+610|Webbplatsen tog inte emot anslutningen.
+611|Adressen kan inte nås
+612|Webbplatsen kan inte nås från ditt nätverk.
+613|Tidsgränsen för anslutningen överskreds
+614|Webbplatsen tog för lång tid att svara.
+615|Anslutningen stängdes
+616|Anslutningen stängdes oväntat.
+617|Anslutningen återställdes
+618|Anslutningen återställdes under inläsningen.
+619|Blockerad
+620|Detta blockerades av innehållsblockeraren. Du kan stänga av den med sköldknappen.
+621|Anslutningen är inte privat
+622|Webbplatsens säkerhetscertifikat går inte att lita på, så Sultan läser inte in den.
+623|Webbplatsens säkerhetscertifikat matchar inte adressen, så den läses inte in.
+624|Enhetens klocka kan gå fel, eller så är det problem med webbplatsens certifikat.
+625|Sultan stoppade en annonssida
+626|Något försökte skicka fliken till en adress på annons- och skadeprogramslistorna (samma listor som Brave och uBlock Origin använder), så det stoppades innan det kunde ta över fliken.
+627|Den här sidan kraschade
+628|Sidan slutade fungera, oftast för att minnet tog slut. Försök igen eller stäng några flikar först.
+629|Webbplatsens säkerhetscertifikat är ogiltigt, så den läses inte in.
+630|Något gick fel när sidan lästes in.
+631|Öppna ändå
+632|Gå tillbaka
+633|Väder
+634|För många felaktiga försök. Sultan raderade allt och har återställts.
+635|Riskabel nedladdning blockerad:
+636|Sparad:
+637|Nedladdningen misslyckades:
+638|Ingen strömmad video hittades. Starta videon och försök igen.
+639|Videon är krypterad, så den kan inte sparas.
+640|Webbplatsen skickar ljudet separat från bilden. Spara den i Privata videor i stället: Sultan spelar båda tillsammans där.
+641|Videon kunde inte läsas. Försök igen medan den spelas.
+642|Videon är lagrad på ett sätt som Sultan inte kan spara än.
+643|Det här är en livesändning, så den kan inte sparas.
+644|Ljudet i videon kan inte sparas.
+645|Inte tillgängligt.
+646|Ingen video hittades.
+647|Spara video
+648|MP4-video
+649|MPEG-TS-video (spelas i VLC och de flesta spelare)
+650|Sparad i Privata videor:
+651|Det gick inte att spara videon:
+652|Den här videon kan inte sparas.
+653|Sultan låstes.
+654|Lägg till videor i Privata videor
+655|Videor som spelas i Sultan
+656|Bara MP4-, M4V-, WebM- och MOV-videor kan läggas till (de kan Sultan spela).
+657|Den videon finns inte längre.
+658|Exportera video
+659|Videon kunde inte exporteras.
+660|Spara i Privata videor (krypterad, spelas bara i Sultan)
+661|Spara som vanlig fil…
+662|Det är nästan hela sidan, så Sultan lät det vara
+663|Inget att dölja där
+664|Dolt på
+665|Inga stavningsförslag
+666|Lägg till i ordlistan
+667|Öppna länk i ny flik
+668|Spara länk i Titta senare
+669|Kopiera länkadress
+670|Kopiera bild
+671|Kopiera bildadress
+672|Sök efter bilden med Google Lens
+673|Spara video…
+674|Kopiera videoadress
+675|efter ”
+676|Spara sidan i Titta senare
+677|Framåt
+678|Översätt till
+679|Dölj det här elementet (en annons som slank igenom)
+680|Logga in
+681|Lösenordet är redan angivet.
+682|Använd minst 6 tecken.
+683|Inget lösenord angivet.
+684|Sultans nyckelfil är skadad, så dina favoriter och inloggningar kan inte öppnas.
+685|Fel lösenord.
+686|Ingen återställningsnyckel har skapats.
+687|Använd minst 6 tecken för det nya lösenordet.
+688|En återställningsnyckel består av 32 bokstäver och siffror. Kontrollera att du skrev hela.
+689|Återställningsnyckeln är fel.
+690|Det är ditt lockbetelösenord. Välj ett annat.
+691|Måste skilja sig från ditt huvudlösenord.
+692|Importera bokmärken
+693|Inga bokmärken hittades för
+694|Filen kunde inte läsas.
+695|Duplicera flik
+696|Lossa flik
+697|Fäst flik
+698|Avsluta delad skärm
+699|Dela skärmen med den här fliken
+700|Fäll ut flikö
+701|Fäll ihop flikön till en flik
+702|Låt fliken sova
+703|Spara i Titta senare
+704|Lägg till i favoriter
+705|Stäng flik
+706|Stäng andra flikar
+707|Stäng flikar till höger
+708|Importera inloggningar (CSV)
+709|Exporterade lösenord
+710|Det ser inte ut som en lösenordsfil (den behöver kolumnerna url, username och password).
+711|Ditt nuvarande lösenord är fel.
+712|Lösenordet kunde inte ändras. Ditt gamla lösenord fungerar fortfarande.
+713|Använd Ctrl eller Alt med en annan tangent.
+714|Det är redan din
+715|chefstangent
+716|paniktangent
+717|En annan app använder redan den tangenten. Välj en annan.
+718|Sultans motor är ungefär
+719|månader gammal. Den behöver en Sultan-uppdatering med nyare motor för de senaste säkerhetsrättningarna: se Inställningar > Om.
+720|Det är inte ditt Sultan-lösenord.
+721|Sultan-säkerhetskopia
+722|Spara Sultan-säkerhetskopia
+723|Återställ Sultan-säkerhetskopia
+724|Säkerhetskopian kunde inte sparas där. Prova en annan mapp.
+725|Filen kunde inte öppnas.
+726|Det är ingen Sultan-säkerhetskopia.
+727|Fel lösenord för den här säkerhetskopian.
+728|Pausa blockering på
+729|Pausa blockering på den här webbplatsen
+730|Glöm mig på
+731|(ingen inloggning eller historik sparas)
+732|Glöm mig på den här webbplatsen
+733|Visa de
+734|dolda elementen på
+735|Låser om
+736|sekunder. Rör musen för att förbli upplåst.
+737|Utskriften fungerade inte:
+738|Mindre text
+739|Större text
+740|Färger
+741|Stäng läsläge
+742|min läsning
+743|Kortnumret ser inte rätt ut.
+744|Fyll i minst ett namn, en gata, e-post eller telefon.
+745|Hantera adresser och kort…
+746|Sparat i Sultan
+747|Ångra
+748|Gör om
+749|Klipp ut
+750|Klistra in
+751|Markera allt
+752|svagt
+753|okej
+754|starkt
+755|. Originalfilerna finns kvar där de var: ta bort dem om du bara vill ha den privata kopian.
+756|. Förvara filen på ett säkert ställe, till exempel ett USB-minne.
+757|. Sköldmenyn kan visa det igen.
+758|Visa dolda element igen på
