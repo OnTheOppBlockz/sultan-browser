@@ -12,7 +12,8 @@
   },
   "devDependencies": {
     "electron": "github:castlabs/electron-releases#v45.5.0+wvcus",
-    "electron-builder": "^26.0.0"
+    "electron-builder": "^26.0.0",
+    "puppeteer-core": "^26.1.0"
   },
   "build": {
     "appId": "com.sultan.browser",

@@ -1,17 +1,21 @@
-# Once a week: if the browser engine (castLabs' Electron with Widevine, with its built-in Chromium) has a new
-# security patch within the same major version, move Sultan onto it and publish a new Sultan version.
-# Installed copies then pick it up through the normal automatic update.
-# Major engine versions (e.g. 45 -> 46) are not taken automatically: they need testing first.
+# Every day: is there a newer browser engine (castLabs' Electron with Widevine, with its built-in Chromium)?
+#  - Security patches within the same major version are taken as soon as castLabs publishes them.
+#  - A new major version (e.g. 45 -> 46) is taken once it has had its first fixes (not a bare x.0.0),
+#    one major at a time.
+# Either way the new engine first has to pass Sultan's smoke test (the real app, started on a test machine).
+# If it passes, a new Sultan version is published and installed copies update themselves.
+# If it fails, nothing is published and an issue on the repository says what failed.
 name: Engine security updates
 
 on:
   schedule:
-    - cron: "17 4 * * 1"   # Mondays, 04:17 UTC
+    - cron: "17 4 * * *"   # daily, 04:17 UTC
   workflow_dispatch:
 
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: release
@@ -27,36 +31,54 @@ jobs:
         with:
           node-version: 22
 
-      - name: Look for a newer engine patch
+      - name: Look for a newer engine
         id: check
         shell: bash
         run: |
-          # Sultan uses castLabs' build of Electron (with Widevine for Netflix & co.), published as git tags
-          # like v45.5.0+wvcus. Take the newest stable one with the same major version.
-          before=$(node -p "require('./node_modules/electron/package.json').version" 2>/dev/null || node -p "require('./package-lock.json').packages['node_modules/electron'].version")
+          before=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version")
           major=$(echo "$before" | cut -d. -f1)
-          latest=$(git ls-remote --tags https://github.com/castlabs/electron-releases \
-            | grep -oE "refs/tags/v${major}\.[0-9]+\.[0-9]+\+wvcus$" | sed 's#refs/tags/v##' | sort -V | tail -1)
-          after="${latest:-$before}"
-          if [ -n "$latest" ] && [ "$latest" != "$before" ]; then
-            npm install --save-dev --ignore-scripts --no-audit --no-fund "electron@github:castlabs/electron-releases#v$latest"
-          fi
-          echo "Engine: $before -> $after"
+          tags=$(git ls-remote --tags https://github.com/castlabs/electron-releases \
+            | grep -oE "refs/tags/v[0-9]+\.[0-9]+\.[0-9]+\+wvcus$" | sed 's#refs/tags/v##' | sort -V)
+          # newest patch of the current major
+          patch=$(echo "$tags" | grep -E "^${major}\." | tail -1)
+          # the next major, if it has had its first fixes already
+          next=$((major + 1))
+          nextv=$(echo "$tags" | grep -E "^${next}\." | grep -vE "^${next}\.0\.0\+" | tail -1)
+          if [ -n "$nextv" ]; then after="$nextv"; kind="major"; else after="${patch:-$before}"; kind="patch"; fi
+          echo "Engine: $before -> $after ($kind)"
           if [ "$before" = "$after" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "from=$before" >> "$GITHUB_OUTPUT"
             echo "to=$after" >> "$GITHUB_OUTPUT"
+            echo "kind=$kind" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: New Sultan version with the patched engine
+      - name: Install Sultan with the new engine
         if: steps.check.outputs.changed == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --save-dev --no-audit --no-fund "electron@github:castlabs/electron-releases#v${{ steps.check.outputs.to }}"
+          node node_modules/electron/install.js
+
+      - name: Smoke test (the real app on the new engine)
+        id: smoke
+        if: steps.check.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb >/dev/null
+          xvfb-run -a node test/smoke.js 2>&1 | tee smoke.log
+          test "${PIPESTATUS[0]}" = "0"
+        shell: bash
+
+      - name: New Sultan version with the new engine
+        if: steps.check.outputs.changed == 'true' && steps.smoke.outcome == 'success'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          npm version patch --no-git-tag-version
+          if [ "${{ steps.check.outputs.kind }}" = "major" ]; then npm version minor --no-git-tag-version; else npm version patch --no-git-tag-version; fi
           v=$(node -p "require('./package.json').version")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -65,3 +87,20 @@ jobs:
           git push origin HEAD:main
           # Pushes made by this job don't start other workflows on their own, so start the release build directly
           gh workflow run release.yml --ref main
+
+      - name: Report a failed smoke test (nothing was published)
+        if: steps.check.outputs.changed == 'true' && steps.smoke.outcome != 'success'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Engine update ${{ steps.check.outputs.to }} failed the smoke test"
+          if gh issue list --state open --search "$title in:title" --json number -q '.[0].number' | grep -q .; then exit 0; fi
+          {
+            echo "The new engine (Electron ${{ steps.check.outputs.from }} -> ${{ steps.check.outputs.to }}) was **not** published, because Sultan's smoke test failed with it."
+            echo
+            echo '```'
+            tail -40 smoke.log 2>/dev/null || echo "(no log)"
+            echo '```'
+          } > issue.md
+          gh issue create --title "$title" --body-file issue.md

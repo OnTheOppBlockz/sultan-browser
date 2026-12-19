@@ -31,7 +31,7 @@ On the first start a short **welcome guide** shows the panic key, boss key, soun
 You don't need to do anything.
 
 - Every few hours Sultan checks for a new version and downloads it quietly in the background.
-- Security fixes for Sultan's built-in Chromium engine come the same way: GitHub checks for them every week and publishes a new Sultan version when there is one.
+- Security fixes for Sultan's built-in Chromium engine come the same way: GitHub checks for a newer engine **every day** (security patches straight away, new major versions once they've had their first fixes). Each new engine first has to pass Sultan's smoke test, where the real app is started and checked; only then is a new Sultan version published. If the test fails, nothing is published and an issue on the repository says why. Every release is also smoke-tested on Windows before it goes out.
 - When it's ready, a bar appears: **"Sultan x.y.z is ready"**. Click **Restart now**, or just keep going: it installs by itself the next time you close Sultan.
 - Your password, favorites, logins, Watch later list and settings are always kept.
 - To turn it off: **Settings > Update Sultan automatically**. (Not recommended: you would also miss the security fixes.)
@@ -104,7 +104,7 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 - **An empty gap where an ad was:** most are folded away automatically. If one stays, it does no harm; send a screenshot of the site so it can be added.
 - **Theater mode doesn't fit a player well:** press **Esc** and use the player's own fullscreen button instead.
 - **The update bar never appears:** check that **Settings > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
-- **Netflix, Disney+ or other DRM-protected video won't play:** this is a limit of the engine Sultan is built on and can't be fixed.
+- **Netflix, Disney+ or other DRM-protected video won't play:** check Settings > About says *Protected streaming (Widevine): ready*. If it says it couldn't be set up, check the internet connection and restart Sultan (it downloads the module once).
 - **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
 - **No sound:** Sultan starts every session muted. Press **Alt+M** or click the speaker button at the top (it glows when a video plays muted). To start with sound: **Settings > Start every session muted** off.
 - **Signed out after locking:** check **Settings > Stay signed in to sites** is on. A *Fresh start* (Ctrl+Shift+Delete) signs you out everywhere on purpose.

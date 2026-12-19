@@ -68,6 +68,13 @@ jobs:
         if: steps.tag.outputs.new == 'true'
         run: node node_modules/electron/install.js
 
+      # The real app is started on this Windows machine and checked before anything is published
+      # (lock screen, tabs, ad blocker, identity, video tools, lock/unlock with the vault). One retry.
+      - name: Smoke test on Windows
+        if: steps.tag.outputs.new == 'true'
+        shell: bash
+        run: node test/smoke.js || (echo "retrying once"; node test/smoke.js)
+
       # Widevine signing for Netflix & co. (castLabs EVS). Uses the EVS_ACCOUNT_NAME and EVS_PASSWD secrets
       # when they are set; without them the build keeps the development signature.
       - uses: actions/setup-python@v5
