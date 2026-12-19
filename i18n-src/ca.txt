@@ -1,0 +1,758 @@
+1|Desa
+2|Ara no
+3|Aquesta pàgina no respon.
+4|Torna a carregar la pàgina
+5|Espera
+6|Hi ha una nova versió de Sultan a punt.
+7|Reinicia ara
+8|Més tard
+9|Encara no tens clau de recuperació. Si oblides la contrasenya, perdràs per sempre les adreces d'interès i els inicis de sessió.
+10|Crea'n una
+11|No ho tornis a preguntar
+12|Deixa anar per mostrar-ho al costat
+13|Configuració ràpida
+14|Revisió del pressupost T3
+15|Departament
+16|Pressupost
+17|Real
+18|Desviació
+19|Notes
+20|Màrqueting
+21|Per sota del pressupost
+22|Operacions
+23|Pujada de preu del proveïdor
+24|Enginyeria
+25|Contractació endarrerida
+26|Vendes
+27|Despeses de viatge
+28|Suport
+29|Dins del termini
+30|Total
+31|Resum: la despesa total és un 0,3% per sota del pla. Operacions ha de fer un seguiment amb compres abans de la planificació del T4.
+32|El so està desactivat.
+33|Fes clic aquí o prem Alt+M
+34|Barra lateral de Sultan
+35|Sultan Control: CPU, memòria, xarxa i pestanyes
+36|Preferits (Ctrl+D afegeix la pàgina)
+37|Per veure més tard (Alt+W desa la pàgina, o clic dret en un enllaç)
+38|Vídeos privats (xifrats, només es reprodueixen a Sultan)
+39|Inicis de sessió desats
+40|Baixades
+41|Historial
+42|Configura la barra lateral: tria quins botons es mostren
+43|Bloquejador d'anuncis i rastrejadors: activat
+44|Configuració
+45|Bloqueja ara (Ctrl+Maj+X des de qualsevol lloc)
+46|Pestanya nova (Ctrl+T)
+47|Cerca a les pestanyes obertes (Ctrl+Espai)
+48|Enrere (Alt+Esquerra)
+49|Endavant (Alt+Dreta)
+50|Torna a carregar (F5)
+51|Pàgina d'inici
+52|Cerca a Google o escriu una adreça
+53|Tradueix aquesta pàgina
+54|Pausa
+55|Ves-hi
+56|So (Alt+M)
+57|Més lent (Alt+[)
+58|Més ràpid (Alt+])
+59|Repeteix un fragment: prem a l'inici, un altre cop al final i un altre cop per aturar (Alt+R)
+60|Imatge en imatge (Alt+P)
+61|Desa el vídeo (Alt+D)
+62|Mode cinema (Alt+T)
+63|Qui hi surt: noms dels crèdits de la mateixa pàgina (Alt+I)
+64|Configuració ràpida: tema, fons de pantalla i sons
+65|Cerca a la pàgina
+66|Anterior (Maj+Retorn)
+67|Següent (Retorn)
+68|Tanca (Esc)
+69|Fixa: mantén al costat de la pàgina
+70|Enrere
+71|Torna a carregar
+72|Obre en una pestanya
+73|Arrossega per canviar la mida
+74|Cerca a les pestanyes obertes
+75|S'està carregant…
+76|Desbloqueja
+77|Bloq Maj està activat
+78|Has oblidat la contrasenya?
+79|Restableix la contrasenya
+80|Torna al desbloqueig
+81|Contrasenya
+82|Mostra la contrasenya
+83|Repeteix la contrasenya
+84|Clau de recuperació
+85|Contrasenya nova
+86|Repeteix la contrasenya nova
+87|Pestanya nova
+88|El que Sultan guarda està xifrat amb la teva contrasenya. Ctrl+Maj+X bloqueja a l'instant.
+89|Cerca a Google
+90|No es pot accedir a aquesta pàgina
+91|Torna-ho a provar
+92|Cerca al web
+93|Pestanya adormida
+94|Aquesta pestanya dorm
+95|S'ha posat en pausa per estalviar memòria. Fes clic a la pestanya per despertar-la.
+96|Conserva l'historial
+97|So desactivat
+98|So activat
+99|(Alt+M)
+100|Auriculars desconnectats: en pausa i silenciat. Alt+M torna a activar el so.
+101|Tancades recentment
+102|· torna a obrir
+103|· adormida
+104|Cap pestanya oberta coincideix
+105|La pàgina s'ha bloquejat
+106|Es reprodueix sense so
+107|Es reprodueix
+108|· fes clic per posar en pausa
+109|Principal
+110|Espai de treball
+111|(espai de treball)
+112|Fins a 8 espais de treball
+113|Pantalla dividida: fes clic en un costat per fer-lo servir. Clic dret en una pestanya > Surt de la pantalla dividida per tornar.
+114|Arrossega per canviar la mida · doble clic per sortir de la pantalla dividida
+115|S'ha afegit als preferits
+116|Zoom
+117|Cap coincidència
+118|Primer obre una pàgina web
+119|S'ha desat als preferits
+120|Canvia a la pestanya
+121|Preferit
+122|Per veure més tard
+123|Visitada
+124|No s'ha trobat cap vídeo
+125|Velocitat
+126|Imatge en imatge desactivada
+127|Imatge en imatge activada
+128|Mode cinema desactivat
+129|Mode cinema activat (Esc o Alt+T per sortir)
+130|En pausa
+131|Repetició desactivada
+132|Inici de la repetició
+133|: torna a prémer Alt+R al final
+134|Repetició cancel·lada: el final ha de ser després de l'inici
+135|Repetint
+136|(Alt+R atura)
+137|Primer obre una pàgina de vídeo
+138|Qui hi surt
+139|Noms que aquesta pàgina inclou als seus crèdits. No s'envia res enlloc i no s'analitza cap imatge.
+140|Aquesta pàgina no inclou cap intèrpret.
+141|Cerca
+142|Copia el nom
+143|S'ha copiat
+144|No s'ha pogut copiar
+145|Actualitza la contrasenya desada de
+146|Desa l'inici de sessió de
+147|Actualitza
+148|S'ha desat l'inici de sessió
+149|S'ha desat la targeta
+150|S'ha desat l'adreça
+151|No s'ha pogut desar
+152|Afegeix un lloc
+153|Nom (p. ex., El meu lloc)
+154|Adreça (p. ex., example.com)
+155|Afegeix
+156|Escriu l'adreça del lloc.
+157|Això no sembla una adreça web.
+158|«
+159|» s'ha afegit a l'accés ràpid
+160|Apareix a la pàgina d'inici i als Preferits, xifrat amb la teva contrasenya.
+161|Nom
+162|Adreça
+163|Cerca als inicis de sessió desats
+164|Cap coincidència.
+165|Encara no hi ha inicis de sessió desats. Inicia la sessió en un lloc i Sultan t'oferirà desar-lo.
+166|Mostra
+167|Amaga
+168|Suprimeix
+169|Adreça del lloc (https://...)
+170|Nom d'usuari o correu electrònic
+171|Afegeix un inici de sessió
+172|S'ha afegit.
+173|Escriu un lloc, un nom d'usuari i una contrasenya.
+174|Importa d'un fitxer CSV…
+175|A Chrome, Edge, Opera GX o Brave: Configuració > Contrasenyes > Exporta les contrasenyes. Després tria aquest fitxer aquí.
+176|Importats:
+177|Aquest fitxer encara té les teves contrasenyes en text pla:
+178|Suprimeix el fitxer
+179|S'ha suprimit el fitxer.
+180|No s'ha pogut suprimir el fitxer. Suprimeix-lo tu.
+181|Xifrats amb la teva contrasenya de Sultan. S'emplenen automàticament al lloc exacte per al qual es van desar.
+182|Afegeix un inici de sessió
+183|Importa
+184|Aquest lloc fa servir un format de transmissió que Sultan encara no pot desar
+185|S'està cercant el flux de vídeo…
+186|S'està desant a Vídeos privats: mira Baixades
+187|S'està desant
+188|vídeo: mira Baixades
+189|Tria on vols desar el vídeo
+190|Aquest vídeo no es pot desar
+191|Afegeix aquesta pàgina
+192|Adreces d'interès
+193|Xifrats amb la teva contrasenya. Els 12 primers també apareixen com a accés ràpid a la pàgina d'inici de Sultan.
+194|Encara no hi ha preferits. Prem Ctrl+D en qualsevol pàgina per afegir-la.
+195|Cerca als preferits
+196|Elimina
+197|Canvia el nom
+198|Importa adreces d'interès:
+199|No hi ha res de nou per importar
+200|D'un fitxer…
+201|Preferits
+202|Desats xifrats amb la teva contrasenya, a la carpeta pròpia de Sultan. Només es reprodueixen aquí, i només mentre Sultan està desbloquejat. Fes servir «Desa a Vídeos privats» del botó de vídeo per afegir-ne un.
+203|Afegeix des del teu PC…
+204|S'està afegint…
+205|Afegits:
+206|Encara no hi ha vídeos privats.
+207|Cerca als vídeos privats
+208|Reprodueix
+209|· aturat a
+210|Exporta una còpia normal
+211|S'està exportant…
+212|Exportat:
+213|(aquesta còpia és un fitxer normal, sense xifrar)
+214|Torna a fer clic per suprimir
+215|Torna a fer clic per suprimir «
+216|Vídeos privats
+217|dies enrere
+218|Desat per a més tard
+219|Xifrat amb la teva contrasenya. Fes clic dret en un enllaç i tria «Desa l'enllaç a Per veure més tard».
+220|Encara no hi ha res desat. Prem Alt+W en un vídeo o fes clic dret en un enllaç.
+221|Cerca a Per veure més tard
+222|Elimina (vist)
+223|Esborra-ho tot
+224|Torna a fer clic per esborrar
+225|Primer obre una pàgina
+226|Cerca a l'historial
+227|Encara res. Les pàgines que visitis apareixen aquí fins que bloquegis Sultan.
+228|Encara res. Les pàgines que visitis apareixen aquí, xifrades amb la teva contrasenya.
+229|Esborra
+230|Es guarda només a la memòria i s'esborra quan bloqueges o tanques Sultan.
+231|Xifrat amb la teva contrasenya. Configuració > Conserva l'historial ho desactiva.
+232|GB
+233|kB
+234|MB
+235|Memòria cau (imatges i fitxers que han desat els llocs)
+236|Galetes i inicis de sessió (tanca les teves sessions)
+237|Emmagatzematge dels llocs (dades pròpies dels llocs)
+238|Pestanyes tancades recentment
+239|Neteja
+240|Tria què vols netejar.
+241|Net. Els teus preferits, inicis de sessió desats i vídeos privats no s'han tocat.
+242|Ara no es pot netejar.
+243|Netejador
+244|Memòria
+245|Ús en directe de Sultan en aquest PC. Posa límits i adorm les pestanyes que no fas servir.
+246|Pestanyes pesades
+247|Limitador de RAM
+248|Quan Sultan fa servir més que això, les pestanyes que fa més temps que no fas servir s'adormen (mai la que estàs mirant, mai una que reprodueix so).
+249|Desactivat
+250|Limitador de CPU
+251|Quan Sultan fa servir contínuament més processador que això, la pestanya més activa en segon pla s'adorm (mai la que estàs mirant, mai una que reprodueix so).
+252|Limitador de xarxa
+253|Limita la velocitat de baixada i pujada de cada pestanya.
+254|Son de les pestanyes
+255|Les pestanyes que fa aquest temps que no mires es descarreguen per estalviar memòria.
+256|Mai
+257|5 minuts
+258|10 minuts
+259|30 minuts
+260|Adormida
+261|Adorm
+262|Tanca
+263|% CPU ·
+264|Sultan Control
+265|El limitador de RAM ha adormit «
+266|una pestanya
+267|»
+268|El limitador de CPU ha adormit «
+269|Les baixades d'aquesta sessió. La llista s'oblida en bloquejar; els fitxers es queden on els has desat (els vídeos privats es queden a Vídeos privats).
+270|Encara no hi ha baixades. Fes servir el botó de desar vídeo (Alt+D) en una pàgina amb vídeo.
+271|Esborra les acabades
+272|En pausa ·
+273|Fet ·
+274|Cancel·lada
+275|Ha fallat
+276|Reprèn
+277|Cancel·la
+278|Obre
+279|Mostra a la carpeta
+280|Elimina de la llista
+281|Bloqueig i esborrat
+282|Esborra-ho tot després de 5 contrasenyes incorrectes
+283|Les claus de recuperació incorrectes també compten. La pantalla de bloqueig t'avisa a partir del tercer intent erroni. La teva contrasenya esquer mai no compta com a incorrecta.
+284|Bloqueja quan el PC entra en repòs o Windows es bloqueja
+285|Tancar la tapa, el repòs o Win+L bloquegen Sultan a l'instant.
+286|Bloqueja en minimitzar
+287|Minimitzar la finestra bloqueja Sultan.
+288|Buida el porta-retalls en bloquejar
+289|Elimina un enllaç o text copiat perquè no es pugui enganxar enlloc més tard.
+290|Amagar
+291|Difumina i silencia quan Sultan perd el focus
+292|Amaga la pàgina darrere d'un vel difuminat en canviar de finestra.
+293|Bloqueja les captures i la compartició de pantalla
+294|Sultan apareix en negre a les captures i enregistraments de pantalla.
+295|Mostra com a «Documents» a la barra de tasques
+296|Canvia el títol i la icona de la finestra.
+297|Bloqueig
+298|Bloqueja anuncis i rastrejadors
+299|Fa servir les llistes EasyList, EasyPrivacy i uBlock, actualitzades cada setmana.
+300|Desemmascara els rastrejadors disfressats
+301|Alguns llocs amaguen un rastrejador darrere d'una adreça pròpia. Sultan comprova on porta realment (per DNS xifrat) i el bloqueja, com Brave.
+302|Netflix, Disney+ i altres transmissions protegides
+303|Fa servir el mòdul Widevine de Google, que Sultan baixa una vegada i manté al dia. S'aplica després de reiniciar.
+304|Atura les redireccions a altres llocs
+305|Les pàgines només et poden enviar a un altre lloc si hi has fet clic en un enllaç. Evita que els anuncis segrestin la pestanya. Alt+O obre una adreça aturada.
+306|Bloqueja les baixades perilloses
+307|Atura .exe, .msi, .bat, .scr i altres fitxers de programa.
+308|Bloqueja les galetes de tercers
+309|Alguns reproductors les necessiten; desactiva-ho si un vídeo no carrega.
+310|Idioma i escriptura
+311|Revisa l'ortografia mentre escric
+312|Subratllats vermells i suggeriments (clic dret a la paraula) en el teu idioma i en anglès. Els diccionaris es baixen una vegada de Google; el que escrius no surt mai del teu PC.
+313|Ofereix traduir les pàgines
+314|A les pàgines en un altre idioma apareix un botó de traducció a la barra d'adreces. Només quan hi fas clic, el text de la pàgina s'envia a Google Traductor.
+315|Emplena adreces i targetes
+316|Ofereix les adreces i targetes desades als formularis de compra. Estan xifrades amb la teva contrasenya; els codis de seguretat mai no es desen.
+317|Pestanyes, inicis de sessió i interfície
+318|Torna a obrir les meves pestanyes en desbloquejar
+319|Recorda les pestanyes obertes, xifrades amb la teva contrasenya, i les torna a obrir la propera vegada. La tecla de pànic mai no les desa.
+320|Mantén la sessió iniciada als llocs
+321|Els inicis de sessió dels teus llocs es guarden xifrats amb la teva contrasenya, així no has de tornar a iniciar la sessió després de bloquejar. Desactivat: cada bloqueig tanca totes les sessions.
+322|L'historial es guarda xifrat amb la teva contrasenya. Desactivat: s'oblida cada vegada que bloqueges.
+323|Ofereix desar i emplenar inicis de sessió
+324|Els inicis de sessió desats estan xifrats amb la teva contrasenya i s'esborren de la memòria en bloquejar.
+325|Sons de la interfície
+326|Clics i xiulets suaus quan fas servir els botons, plafons i pestanyes de Sultan.
+327|Actualitza Sultan automàticament
+328|Sultan instal·lat cerca versions noves a GitHub cada poques hores, les baixa en silenci i les instal·la en reiniciar. La contrasenya, els preferits i els inicis de sessió es conserven.
+329|Vídeo i so
+330|Comença cada sessió sense so
+331|El so està desactivat fins que l'activis.
+332|Pausa quan es desconnecten els auriculars
+333|Posa en pausa i silencia els vídeos quan desconnectes els auriculars o es desconnecten els Bluetooth, perquè no soni res pels altaveus. Funciona quan Windows mostra els auriculars com a dispositiu propi.
+334|Recorda la velocitat, el volum i el zoom per lloc
+335|Cada lloc s'obre amb el zoom, i els seus vídeos amb la velocitat i el volum, que hi vas fer servir per última vegada. Desat xifrat.
+336|Cerca a la configuració
+337|Límit de volum
+338|Els vídeos mai no poden sonar més fort que això.
+339|Oblida
+340|Oblidat
+341|Configuració de llocs recordada
+342|Esborra la velocitat, el volum i el zoom que Sultan ha recordat per a cada lloc.
+343|20 minuts
+344|1 hora
+345|Bloqueig automàtic després de
+346|Compta el temps sense fer servir el ratolí ni el teclat en aquest PC. Mai no bloqueja en pantalla completa ni mentre sona alguna cosa.
+347|Pàgina de Sultan
+348|Què obren les pestanyes noves i el botó d'inici: la pàgina d'inici del teu cercador o la pàgina de Sultan.
+349|Pregunta-ho sempre
+350|Un fitxer normal
+351|El botó de vídeo desa a
+352|Els vídeos privats estan xifrats i només es reprodueixen a Sultan. Un fitxer normal va a la carpeta que triïs.
+353|Cercador
+354|El fan servir la barra d'adreces, la pàgina de Sultan i les cerques amb clic dret. DuckDuckGo, Brave Search i Startpage no rastregen les teves cerques.
+355|Google Chrome (per defecte)
+356|L'inici de sessió de Google mostra Sultan com a
+357|Si Google diu «Pot ser que aquest navegador o aplicació no siguin segurs», canvia això, tanca la finestra d'inici de sessió i torna-ho a provar.
+358|Contrasenya esquer
+359|Canvia la contrasenya esquer
+360|Defineix una contrasenya esquer
+361|Hi ha una contrasenya esquer definida.
+362|Escriure-la a la pantalla de bloqueig obre un navegador senzill sense els teus preferits ni la teva configuració.
+363|S'ha desat la contrasenya esquer.
+364|S'ha eliminat la contrasenya esquer.
+365|Canvia la contrasenya
+366|Contrasenya actual
+367|Contrasenya nova (com a mínim 6 caràcters)
+368|La clau de recuperació continua funcionant després d'un canvi.
+369|Les contrasenyes noves no coincideixen.
+370|S'ha canviat la contrasenya. Fes servir la nova el pròxim cop que desbloquegis.
+371|Copia
+372|S'ha copiat la clau de recuperació. Enganxa-la en un lloc segur i després buida el porta-retalls.
+373|No s'ha pogut copiar. Apunta la clau a mà.
+374|Ja l'he desada
+375|Apunta-la o guarda-la en un lloc segur fora d'aquest PC. Només es mostra una vegada, i qui la tingui pot restablir la teva contrasenya.
+376|S'ha creat la clau de recuperació
+377|Encara no hi ha clau de recuperació
+378|Si oblides la contrasenya, fes servir «Has oblidat la contrasenya?» a la pantalla de bloqueig. Crear una clau nova anul·la l'anterior.
+379|Sense ella, oblidar la contrasenya vol dir perdre per sempre els preferits i els inicis de sessió.
+380|Crea una clau nova
+381|Crea la clau de recuperació
+382|No s'ha pogut crear una clau de recuperació
+383|Còpia de seguretat
+384|La teva contrasenya de Sultan
+385|Exporta una còpia de seguretat…
+386|Restaura des d'una còpia de seguretat…
+387|Desa els preferits, els inicis de sessió, la llista Per veure més tard i la configuració de vídeo en un fitxer, xifrat amb la teva contrasenya de Sultan. Per restaurar, escriu la contrasenya amb què es va fer la còpia. Restaurar afegeix al que ja tens i mai no sobreescriu res.
+388|Primer escriu la contrasenya.
+389|Restaurat:
+390|element de Per veure més tard
+391|No hi ha res de nou per restaurar: ja tens tot el que hi ha en aquesta còpia.
+392|S'ha desat la còpia:
+393|Ajuda
+394|Mostra la guia de benvinguda
+395|Guia de benvinguda
+396|Les tecles de pànic i de cap, el so, la clau de recuperació i les actualitzacions, en una pàgina.
+397|Dreceres
+398|Tecla de pànic
+399|Bloqueja i esborra des de qualsevol aplicació.
+400|Tecla de cap
+401|Fes clic i prem la nova combinació de tecles
+402|Per defecte
+403|Prem les tecles…
+404|Mantén premut Ctrl o Alt i prem una tecla. Esc cancel·la.
+405|Pestanya nova / tanca la pestanya
+406|Torna a obrir l'última pestanya tancada
+407|Pestanya següent, salta a una pestanya
+408|Barra d'adreces
+409|Afegeix la pàgina als preferits
+410|Cerca a les pestanyes obertes
+411|Amplia / redueix / restableix
+412|Torna a carregar, enrere / endavant
+413|Pantalla completa
+414|Imatge en imatge / mode cinema
+415|Vídeo més lent / més ràpid
+416|So activat / desactivat
+417|Desa el vídeo de la pàgina
+418|Obre l'última finestra emergent o redirecció bloquejada
+419|Desa la pàgina a Per veure més tard
+420|Vídeo: enrere / endavant 10 segons
+421|Vídeo: reprodueix / pausa
+422|Vídeo: repeteix un fragment (inici, final, atura)
+423|Qui hi surt (noms dels crèdits de la pàgina)
+424|Comença de zero: tanca totes les pestanyes, esborra les galetes i l'historial (continua desbloquejat)
+425|Esborra Sultan
+426|Esborra-ho tot
+427|Suprimeix d'aquest PC la contrasenya, els preferits, els inicis de sessió, la llista Per veure més tard, els vídeos privats, les pestanyes desades, la configuració i la clau de recuperació, i comença de zero. Fes primer una còpia de seguretat si vols conservar alguna cosa. No es pot desfer.
+428|Torna a fer clic per esborrar
+429|Quant a
+430|actualitzat
+431|mesos d'antiguitat
+432|· Chromium
+433|· Electron
+434|Aquest motor ja no rep correccions de seguretat. Una actualització de Sultan amb un motor més nou ho soluciona, i s'instal·la sola en quant es publica.
+435|Les correccions de seguretat arriben amb les actualitzacions de Sultan, que s'instal·len soles.
+436|Transmissió protegida (Widevine):
+437|, versió
+438|s'està configurant…
+439|no s'ha pogut configurar (comprova la connexió a internet i reinicia Sultan)
+440|desactivat
+441|no disponible en aquesta versió
+442|Espais de treball
+443|Grups de pestanyes separats, que canvies a dalt de la barra lateral. Afegeix-ne un al menú … de la barra lateral.
+444|Menú de Sultan
+445|Fes clic al logotip a dalt a l'esquerra per tenir-ho tot en un lloc.
+446|GX Control
+447|Gràfics en directe i un interruptor a cada limitador.
+448|Minireproductor
+449|La música d'un lloc de la barra lateral té reprodueix/pausa a la barra d'eines.
+450|El teu propi fons de pantalla
+451|Configuració ràpida > La teva imatge… (desada xifrada).
+452|Shaders de pàgina
+453|Configuració ràpida > Shader de pàgina: Nit, Mono, Viu o Retro sobre les pàgines web.
+454|Aspecte nou
+455|Plafons, menús i targetes més nítids, més a prop d'Opera GX.
+456|Novetats d'aquesta actualització. Tot el que tenies continua aquí.
+457|Som-hi
+458|Et donem la benvinguda a Sultan
+459|Cinc coses que val la pena saber. Pots tornar a obrir això quan vulguis des de Configuració > Ajuda.
+460|Tecla de pànic:
+461|Bloqueja Sultan a l'instant i esborra la sessió, des de qualsevol aplicació, fins i tot quan Sultan és en segon pla.
+462|Tecla de cap:
+463|Canvia a un document d'aspecte innocent i silencia el so. Torna-la a prémer per tornar.
+464|El so comença desactivat:
+465|Sultan està en silenci fins que actives el so, perquè mai no et sorprengui. El botó de l'altaveu de dalt s'il·lumina quan un vídeo es reprodueix sense so.
+466|Clau de recuperació: feta
+467|Crea una clau de recuperació
+468|És l'única manera de tornar a entrar si oblides la contrasenya. Escriu-la en paper i guarda-la lluny d'aquest PC.
+469|Les actualitzacions s'instal·len soles
+470|Quan hi hagi una versió nova a punt, veuràs «Sultan x.y.z està a punt». Fes clic a Reinicia ara, o s'instal·larà el pròxim cop que tanquis Sultan.
+471|Entesos
+472|Bloqueja ara (
+473|des de qualsevol lloc)
+474|o escriu una adreça
+475|Barra lateral
+476|Elimina aquest espai de treball (les seves pestanyes passen a Principal)
+477|Un altre espai de treball
+478|p. ex., Privat, Feina, Relax
+479|Canvia a dalt de la barra lateral. Cada espai de treball té les seves pestanyes.
+480|Afegeix-ne un i la barra lateral tindrà botons d'espais a dalt: cadascun amb les seves pestanyes (Principal és el que tens ara).
+481|Llocs a la barra lateral
+482|Elimina de la barra lateral
+483|p. ex., discord.com/app
+484|Primer obre un lloc web
+485|Un lloc s'obre en un plafó al costat de la pàgina i continua funcionant mentre navegues. Fes clic dret a la seva icona per eliminar-lo.
+486|(lloc de la barra lateral)
+487|Això no és una adreça web
+488|La barra lateral admet fins a 8 llocs
+489|Desfixa: mostra sobre la pàgina
+490|Bloquejador d'anuncis i rastrejadors: desactivat
+491|Bloquejador d'anuncis i rastrejadors: en pausa a
+492|Bloqueig en pausa a
+493|Bloqueig reactivat a
+494|Sultan oblida
+495|cada vegada que es bloqueja: no es guarda sessió ni historial
+496|torna a desar-se com els altres llocs
+497|Els elements que has amagat a
+498|tornen a mostrar-se
+499|Graella neó
+500|Partícules
+501|Pluja de dades
+502|Llis
+503|Color del tema
+504|Tria qualsevol color
+505|Tria qualsevol color d'èmfasi
+506|Fons de la pàgina d'inici
+507|La teva imatge…
+508|Fes servir una imatge d'aquest PC
+509|La teva imatge és ara el fons de la pàgina d'inici
+510|No s'ha pogut fer servir aquesta imatge
+511|Les pestanyes noves obren
+512|El fons es mostra a la pàgina de Sultan.
+513|Shader de pàgina
+514|Nit
+515|Viu
+516|Interruptors ràpids
+517|Botó de vídeo flotant
+518|Previsualització de les pestanyes en passar-hi el ratolí
+519|Imatges dels llocs a l'accés ràpid
+520|Pàgines fosques (llocs amb disseny fosc)
+521|Rellotge a la pàgina de Sultan
+522|Difumina quan Sultan perd el focus
+523|Comença sense so
+524|Tota la configuració
+525|Comença de zero: pestanyes tancades, galetes i historial esborrats
+526|No hi ha cap pestanya tancada per tornar a obrir
+527|Una pestanya
+528|Navegador
+529|Torna a obrir la pestanya tancada
+530|Cerca a les pestanyes
+531|Tradueix la pàgina
+532|Mode de lectura
+533|Imprimeix…
+534|Vídeo en aquesta pàgina
+535|Cinema
+536|Flotant
+537|Repeteix
+538|− Velocitat
+539|Velocitat +
+540|Configuració ràpida (aspecte i color)
+541|Bloqueja Sultan
+542|Tanca Sultan
+543|S'ha bloquejat una finestra emergent cap a
+544|(Alt+O l'obre)
+545|Aquesta pàgina volia enviar-te a
+546|contrasenya incorrecta s'ha escrit
+547|contrasenyes incorrectes s'han escrit
+548|a la pantalla de bloqueig mentre no hi eres (l'última
+549|D'acord
+550|No s'han pogut obrir els preferits i inicis de sessió desats (el fitxer està malmès). Sultan no l'ha tocat i no hi escriurà a sobre. Bloqueja i torna a desbloquejar; si continua així, no es desarà res de nou fins que es resolgui.
+551|està a punt. Reinicia per fer-lo servir (o s'instal·larà el pròxim cop que tanquis Sultan). Desbloquejaràs amb la contrasenya de sempre.
+552|El mode de lectura funciona amb articles de llocs web
+553|No s'ha trobat cap article en aquesta pàgina per al mode de lectura
+554|Mostra l'original
+555|Tradueix aquesta pàgina a
+556|Només es poden traduir pàgines web
+557|La traducció no ha funcionat. Comprova la connexió a internet i torna-ho a provar.
+558|Idioma
+559|Menús, configuració i pàgines de Sultan. Les parts pròpies de Chrome (el visor de PDF, la impressió, l'ortografia) canvien després de reiniciar.
+560|Idioma de Windows (
+561|El mateix que Sultan
+562|Idioma de Windows
+563|Reinicia Sultan per veure-ho tot en el nou idioma.
+564|Idioma de Sultan
+565|Tradueix les pàgines a
+566|L'idioma al qual el botó de traducció converteix les pàgines.
+567|Adreces i targetes
+568|Edita
+569|Encara no hi ha res desat. Afegeix aquí una adreça o targeta, o Sultan t'oferirà desar-ne una després d'emplenar un formulari.
+570|Afegeix una adreça
+571|Afegeix una targeta
+572|Nom a la targeta
+573|Número de targeta (deixa-ho buit per conservar ••••
+574|Número de targeta
+575|Mes (MM)
+576|Any (AAAA)
+577|Nom complet
+578|Empresa (opcional)
+579|Carrer i número
+580|Codi postal
+581|Ciutat
+582|Província o regió (opcional)
+583|País
+584|Correu electrònic
+585|Telèfon
+586|El codi de seguretat (CVC) mai no es desa: l'escrius cada vegada.
+587|Vols desar aquesta targeta a Sultan?
+588|Vols desar aquesta adreça a Sultan?
+589|Últim intent. Una contrasenya o clau de recuperació incorrecta més ho esborra tot a Sultan.
+590|intents restants abans que Sultan ho esborri tot.
+591|Crea una contrasenya per protegir Sultan.
+592|Crea la contrasenya
+593|Escriu la contrasenya per continuar.
+594|Escriu la clau de recuperació i tria una contrasenya nova.
+595|Les contrasenyes no coincideixen.
+596|S'està obrint…
+597|S'ha canviat la contrasenya. S'està obrint…
+598|repeteix la contrasenya
+599|Amaga la contrasenya
+600|massa curta
+601|Seguretat de la contrasenya:
+602|bloqueja Sultan des de qualsevol aplicació
+603|Els teus preferits apareixen aquí. Prem
+604|en qualsevol pàgina per afegir-ne un.
+605|No es troba aquest lloc
+606|No s'ha trobat l'adreça. Revisa l'ortografia o la connexió a internet.
+607|No tens connexió
+608|El teu dispositiu no està connectat a internet.
+609|Connexió rebutjada
+610|El lloc no ha acceptat la connexió.
+611|Adreça inaccessible
+612|No es pot accedir al lloc des de la teva xarxa.
+613|S'ha esgotat el temps de connexió
+614|El lloc ha trigat massa a respondre.
+615|Connexió tancada
+616|La connexió s'ha tancat inesperadament.
+617|Connexió restablerta
+618|La connexió s'ha restablert durant la càrrega.
+619|Bloquejat
+620|El bloquejador de contingut ho ha bloquejat. El pots desactivar amb el botó de l'escut.
+621|La connexió no és privada
+622|El certificat de seguretat del lloc no és de confiança, així que Sultan no el carregarà.
+623|El certificat de seguretat del lloc no coincideix amb la seva adreça, així que no es carregarà.
+624|Potser el rellotge del teu dispositiu va malament, o el certificat del lloc té un problema.
+625|Sultan ha aturat una pàgina d'anuncis
+626|Alguna cosa ha intentat enviar aquesta pestanya a una adreça de les llistes d'anuncis i programari maliciós (les mateixes llistes que fan servir Brave i uBlock Origin), així que s'ha aturat abans que pogués prendre la pestanya.
+627|Aquesta pàgina s'ha bloquejat
+628|La pàgina ha deixat de funcionar, normalment perquè s'ha quedat sense memòria. Torna-ho a provar o tanca abans algunes pestanyes.
+629|El certificat de seguretat del lloc no és vàlid, així que no es carregarà.
+630|Alguna cosa ha anat malament en carregar la pàgina.
+631|Obre igualment
+632|Torna
+633|El temps
+634|Massa intents incorrectes. Sultan ho ha esborrat tot i s'ha restablert.
+635|S'ha bloquejat una baixada perillosa:
+636|Desat:
+637|Error a la baixada:
+638|No s'ha trobat cap vídeo en temps real. Reprodueix el vídeo i torna-ho a provar.
+639|Aquest vídeo està xifrat, així que no es pot desar.
+640|Aquest lloc envia el so separat de la imatge. Desa'l a Vídeos privats: allà Sultan reprodueix tots dos junts.
+641|No s'ha pogut llegir el vídeo. Torna-ho a provar mentre es reprodueix.
+642|Aquest vídeo està emmagatzemat d'una manera que Sultan encara no pot desar.
+643|És una emissió en directe, així que no es pot desar.
+644|El so d'aquest vídeo no es pot desar.
+645|No disponible.
+646|No s'ha trobat cap vídeo.
+647|Desa el vídeo
+648|Vídeo MP4
+649|Vídeo MPEG-TS (es reprodueix a VLC i a la majoria de reproductors)
+650|S'ha desat a Vídeos privats:
+651|No s'ha pogut desar el vídeo:
+652|Aquest vídeo no es pot desar.
+653|Sultan s'ha bloquejat.
+654|Afegeix vídeos a Vídeos privats
+655|Vídeos que es reprodueixen a Sultan
+656|Només es poden afegir vídeos MP4, M4V, WebM i MOV (els que Sultan pot reproduir).
+657|Aquest vídeo ja no hi és.
+658|Exporta el vídeo
+659|No s'ha pogut exportar el vídeo.
+660|Desa a Vídeos privats (xifrat, només es reprodueix a Sultan)
+661|Desa com a fitxer normal…
+662|Això és gairebé tota la pàgina, així que Sultan no l'ha tocat
+663|Aquí no hi ha res per amagar
+664|Amagat a
+665|No hi ha suggeriments d'ortografia
+666|Afegeix al diccionari
+667|Obre l'enllaç en una pestanya nova
+668|Desa l'enllaç a Per veure més tard
+669|Copia l'adreça de l'enllaç
+670|Copia la imatge
+671|Copia l'adreça de la imatge
+672|Cerca la imatge amb Google Lens
+673|Desa el vídeo…
+674|Copia l'adreça del vídeo
+675|: «
+676|Desa la pàgina a Per veure més tard
+677|Endavant
+678|Tradueix a
+679|Amaga aquest element (un anunci que s'ha colat)
+680|Inicia la sessió
+681|La contrasenya ja està definida.
+682|Fes servir com a mínim 6 caràcters.
+683|No hi ha cap contrasenya definida.
+684|El fitxer de claus de Sultan està malmès, així que no es poden obrir els teus preferits ni inicis de sessió.
+685|Contrasenya incorrecta.
+686|No s'ha creat cap clau de recuperació.
+687|Fes servir com a mínim 6 caràcters per a la contrasenya nova.
+688|Una clau de recuperació té 32 lletres i números. Comprova que l'has escrit sencera.
+689|Aquesta clau de recuperació és incorrecta.
+690|Aquesta és la teva contrasenya esquer. Tria'n una altra.
+691|Ha de ser diferent de la contrasenya principal.
+692|Importa adreces d'interès
+693|No s'han trobat adreces d'interès de
+694|No s'ha pogut llegir aquest fitxer.
+695|Duplica la pestanya
+696|Desfixa la pestanya
+697|Fixa la pestanya
+698|Surt de la pantalla dividida
+699|Divideix la pantalla amb aquesta pestanya
+700|Desplega l'illa de pestanyes
+701|Plega l'illa en una sola pestanya
+702|Adorm la pestanya
+703|Desa a Per veure més tard
+704|Afegeix als preferits
+705|Tanca la pestanya
+706|Tanca les altres pestanyes
+707|Tanca les pestanyes de la dreta
+708|Importa inicis de sessió (CSV)
+709|Contrasenyes exportades
+710|Això no sembla un fitxer de contrasenyes (necessita les columnes url, username i password).
+711|La contrasenya actual és incorrecta.
+712|No s'ha pogut canviar la contrasenya. L'antiga continua funcionant.
+713|Fes servir Ctrl o Alt amb una altra tecla.
+714|Aquesta ja és la teva
+715|tecla de cap
+716|tecla de pànic
+717|Una altra aplicació ja fa servir aquesta tecla. Tria'n una altra.
+718|El motor de Sultan té uns
+719|mesos. Necessita una actualització de Sultan amb un motor més nou per a les últimes correccions de seguretat: consulta Configuració > Quant a.
+720|Aquesta no és la teva contrasenya de Sultan.
+721|Còpia de Sultan
+722|Desa la còpia de Sultan
+723|Restaura la còpia de Sultan
+724|No s'ha pogut desar la còpia aquí. Prova una altra carpeta.
+725|No s'ha pogut obrir aquest fitxer.
+726|Això no és una còpia de Sultan.
+727|Contrasenya incorrecta per a aquesta còpia.
+728|Posa en pausa el bloqueig a
+729|Posa en pausa el bloqueig en aquest lloc
+730|Oblida'm a
+731|(sense desar sessió ni historial)
+732|Oblida'm en aquest lloc
+733|Mostra els
+734|elements amagats a
+735|Bloqueig en
+736|segons. Mou el ratolí per continuar desbloquejat.
+737|La impressió no ha funcionat:
+738|Text més petit
+739|Text més gran
+740|Colors
+741|Tanca el mode de lectura
+742|min de lectura
+743|Aquest número de targeta no sembla correcte.
+744|Emplena com a mínim un nom, carrer, correu o telèfon.
+745|Gestiona les adreces i targetes…
+746|Desat a Sultan
+747|Desfés
+748|Refés
+749|Retalla
+750|Enganxa
+751|Selecciona-ho tot
+752|feble
+753|acceptable
+754|forta
+755|. Els fitxers originals continuen on eren: suprimeix-los si només vols la còpia privada.
+756|. Guarda el fitxer en un lloc segur, com una memòria USB.
+757|. El menú de l'escut ho pot tornar a mostrar.
+758|Torna a mostrar els elements amagats a
