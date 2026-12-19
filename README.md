@@ -101,7 +101,7 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - **Quick setup** (palette icon, top right): 8 theme colours (Crimson, Magenta, Violet, Azure, Cyan, Toxic, Amber, Ice), start-page wallpaper, and quick switches. The lock screen and start page follow your colour.
 - **Sultan start page** (Quick setup > New tabs open > Sultan page): living wallpaper (Neon grid, Particles, Aurora, Data rain or Plain), clock, a search box (your chosen search engine), speed-dial cards made from your first 12 favorites, and your newest Watch later items.
 - **Sultan Control** (gauge icon): live CPU and memory gauges, a RAM limiter (idle tabs sleep when Sultan goes over 1–6 GB), a network limiter (1 / 5 / 10 / 25 Mbit/s), automatic tab sleep, and a hot-tabs list showing each tab's memory with Sleep and Close buttons.
-- Optional interface sounds (off by default): soft synthesised clicks and blips. Switch on in Quick setup.
+- Optional interface sounds (off by default): soft synthesised clicks and blips, and a quiet tick while you type in the address bar (like GX's keyboard sounds; never on passwords or inside web pages). Switch on in Quick setup.
 - Fonts: Bahnschrift and Segoe UI, both built into Windows 10 and 11.
 - Light on your PC: start-page wallpapers run at 30 fps and pause whenever Sultan isn't the window in front or the tab isn't showing; background tabs use almost no CPU; ad-block lists load instantly and refresh in the background.
 
