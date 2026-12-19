@@ -2900,6 +2900,19 @@ ipcMain.handle('session:fresh', async (e) => {
   return true;
 });
 
+// Cleaner (Sultan Control): clears just what you picked
+ipcMain.handle('cleaner:run', async (e, pick) => {
+  if (!fromUI(e) || !pick || typeof pick !== 'object') return false;
+  const ses = session.fromPartition(PARTITION);
+  try {
+    if (pick.cache) { await ses.clearCache(); await ses.clearStorageData({ storages: ['shadercache', 'cachestorage'] }); faviconCache.clear(); }
+    if (pick.cookies) { await ses.clearStorageData({ storages: ['cookies'] }); await ses.clearAuthCache(); siteCookies = []; }
+    if (pick.storage) { await ses.clearStorageData({ storages: ['localstorage', 'indexdb', 'websql', 'serviceworkers', 'filesystem', 'cachestorage'] }); siteStorage = {}; }
+    if ((pick.cookies || pick.storage) && mode === 'real' && vaultKey) { clearTimeout(keepSoonTimer); keepSoonTimer = null; saveVault(); }
+  } catch { return false; }
+  return true;
+});
+
 /* ---- ad blocker: pause on one site ---- */
 ipcMain.handle('shield-menu', (e, host) => new Promise((resolve) => {
   if (!fromUI(e)) { resolve(null); return; }

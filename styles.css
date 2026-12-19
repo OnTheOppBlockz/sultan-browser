@@ -633,3 +633,5 @@ body.plain .sidepanels, body.plain #webpanel { display: none !important; }
   padding: 4px 9px; cursor: pointer; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
 .sidesetup .wp-quick button:hover { border-color: var(--accent); color: #fff; }
 .drag-cover { position: fixed; inset: 0; z-index: 9999; cursor: ew-resize; }
+.cleaner .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.cleaner .row .label, .cleaner .row .hint { flex: 1; }

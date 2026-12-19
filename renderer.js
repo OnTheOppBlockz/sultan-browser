@@ -1635,6 +1635,34 @@ function limiter(name, hint, options, key) {
 
 const fmtMB = (mb) => (mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb > 0 && mb < 1 ? (mb * 1024 < 1 ? '1 KB' : Math.round(mb * 1024) + ' KB') : Math.round(mb) + ' MB');
 
+// Cleaner, like GX Cleaner: pick what to clear, one click
+function cleanerSection() {
+  const opts = [['cache', 'Cache (pictures and files sites stored)', true], ['cookies', 'Cookies and sign-ins (signs you out)', false],
+    ['storage', 'Site storage (sites\u2019 own saved data)', false], ['history', 'History', false], ['closed', 'Recently closed tabs', true]];
+  const boxes = {};
+  const rows = opts.map(([key, label, on]) => {
+    const box = el('input', { type: 'checkbox', className: 'sw', checked: on });
+    box.dataset.clean = key;
+    boxes[key] = box;
+    return el('label', { className: 'row' }, el('div', { className: 'label', textContent: label }), box);
+  });
+  const btn = el('button', { className: 'btn', textContent: 'Clean' });
+  const note = el('div', { className: 'hint' });
+  btn.addEventListener('click', async () => {
+    const pick = Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, b.checked]));
+    if (!Object.values(pick).some(Boolean)) { note.textContent = 'Choose something to clean.'; return; }
+    btn.disabled = true;
+    try {
+      await window.sultan.cleanerRun(pick);
+      if (pick.history) { history.length = 0; keepHistorySoon(); }
+      if (pick.closed) closedTabs.length = 0;
+      note.textContent = 'Cleaned. Your favorites, saved logins and private videos are untouched.';
+      sound('open');
+    } catch { note.textContent = 'Couldn\u2019t clean right now.'; } finally { btn.disabled = false; }
+  });
+  return el('div', { className: 'cleaner' }, el('div', { className: 'section-title', textContent: 'Cleaner' }), ...rows, el('div', { className: 'row' }, note, btn));
+}
+
 function renderControl(body) {
   body.replaceChildren();
   const cpu = gauge('CPU');
@@ -1651,6 +1679,7 @@ function renderControl(body) {
       [[0, 'Off'], [1, '1 Mbit/s'], [5, '5 Mbit/s'], [10, '10 Mbit/s'], [25, '25 Mbit/s']], 'netLimit'),
     limiter('Tab sleep', 'Tabs you haven’t looked at for this long are unloaded to save memory.',
       [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes']], 'autoSleepMinutes'),
+    cleanerSection(),
   );
 
   let busy = false;
