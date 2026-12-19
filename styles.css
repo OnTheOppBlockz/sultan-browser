@@ -485,3 +485,49 @@ body.plain .tool-sep { display: none; }
 .tour-key { font-family: var(--hud, monospace); font-size: 12px; letter-spacing: .04em; padding: 2px 8px; border: 1px solid var(--accent); border-radius: 4px; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .tour-action { margin-top: 8px; }
 .tour-end { border: 0; }
+
+/* =====================================================================
+   GX layer ("Underwave" style of Opera GX): soft radial accent glows,
+   accent-coloured toolbar icons, an address field that blends into the
+   toolbar until you use it, and a thin accent border round the window.
+   Not in the decoy browser (body.plain).
+   ===================================================================== */
+body:not(.plain) .top {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(60% 260% at 0% 0%, rgba(var(--accent-rgb), .20), transparent 60%),
+    radial-gradient(40% 200% at 100% 0%, rgba(var(--accent-rgb), .10), transparent 70%),
+    repeating-linear-gradient(115deg, transparent 0 14px, rgba(255,255,255,.018) 14px 15px);
+}
+body:not(.plain) .toolbar {
+  background:
+    radial-gradient(55% 240% at 0% 100%, rgba(var(--accent-rgb), .12), transparent 65%),
+    radial-gradient(35% 200% at 100% 0%, rgba(var(--accent-rgb), .08), transparent 70%),
+    var(--chrome);
+}
+body:not(.plain) .sidebar {
+  background:
+    radial-gradient(160% 40% at 0% 0%, rgba(var(--accent-rgb), .18), transparent 70%),
+    radial-gradient(160% 30% at 0% 100%, rgba(var(--accent-rgb), .10), transparent 70%),
+    var(--ink);
+  border-right-color: rgba(var(--accent-rgb), .22);
+}
+/* toolbar icons in the accent colour, as in Opera GX */
+body:not(.plain) .toolbar .nav-btn { color: color-mix(in srgb, var(--accent) 78%, #ffffff 22%); }
+body:not(.plain) .toolbar .nav-btn:hover { color: color-mix(in srgb, var(--accent) 60%, #ffffff 40%); background: var(--tint); }
+body:not(.plain) .toolbar .nav-btn:disabled { color: var(--faint); }
+/* the address field melts into the toolbar until you click it; thin side marks show where it is */
+body:not(.plain) .url-wrap:not(.focus) .url-frame { background: transparent; }
+body:not(.plain) .url-wrap:not(.focus) #url { background: rgba(255, 255, 255, .035); }
+body:not(.plain) .url-wrap:not(.focus) .url-frame::before,
+body:not(.plain) .url-wrap:not(.focus) .url-frame::after {
+  content: ""; position: absolute; top: 9px; bottom: 9px; width: 2px; background: rgba(var(--accent-rgb), .55); z-index: 1; pointer-events: none;
+}
+body:not(.plain) .url-wrap:not(.focus) .url-frame::before { left: 0; }
+body:not(.plain) .url-wrap:not(.focus) .url-frame::after { right: 0; }
+body:not(.plain) .url-wrap:not(.focus):hover #url { background: rgba(255, 255, 255, .06); }
+/* thin accent border round the whole window (hidden behind the boss page) */
+body:not(.plain)::after {
+  content: ""; position: fixed; inset: 0; border: 1px solid rgba(var(--accent-rgb), .38); pointer-events: none; z-index: 9990;
+}
+body.boss::after, body.covered::after { display: none; }

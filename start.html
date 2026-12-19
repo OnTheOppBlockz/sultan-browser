@@ -59,6 +59,14 @@
   body.no-clock form { width: min(720px, 100%); }
   body.no-clock #dials { margin-top: 40px; width: min(1120px, 100%); grid-template-columns: repeat(auto-fit, 210px); justify-content: center; gap: 16px; }
   body.no-clock .card { height: 122px; }
+  /* GX search field: calm until you type, then a red bar fires across its base */
+  form::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent);
+    box-shadow: 0 0 12px var(--accent), 0 0 3px var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .38s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+  form.typing::after { transform: scaleX(1); }
+  body.no-clock .frame { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+  body.no-clock form { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 22%, transparent)); }
+  body.no-clock form.typing { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 45%, transparent)); }
+  @media (prefers-reduced-motion: reduce) { form::after { transition: none; } }
 </style>
 </head>
 <body>

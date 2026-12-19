@@ -253,3 +253,13 @@ resize();
 if (WALLPAPER === 'rain') { ctx.fillStyle = '#060509'; ctx.fillRect(0, 0, w, h); }
 try { PAINT[WALLPAPER](0); } catch { /* drawn on the first frame instead */ }
 kick();
+
+/* GX search effect: the bar under the search field shows while there is text in it */
+(() => {
+  const form = document.querySelector('form');
+  const input = form && form.querySelector('input');
+  if (!input) return;
+  const sync = () => form.classList.toggle('typing', input.value.length > 0);
+  input.addEventListener('input', sync);
+  sync();
+})();
