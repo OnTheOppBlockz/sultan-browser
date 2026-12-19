@@ -76,10 +76,14 @@
   body.no-clock form { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 22%, transparent)); }
   body.no-clock form.typing { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 45%, transparent)); }
   @media (prefers-reduced-motion: reduce) { form::after { transition: none; } }
+  #mywp { position: fixed; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .4s ease; }
+  #mywp.on { opacity: 1; }
+  body.my-wallpaper .vignette { background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.7)); }
 </style>
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="mywp" aria-hidden="true"></div>
   <div class="vignette"></div>
   <main>
     <div id="clock">--:--</div>

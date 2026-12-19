@@ -1747,19 +1747,47 @@ function gauge(label) {
   const v = el('div', { className: 'v', textContent: '–' });
   const u = el('div', { className: 'u' });
   g.append(el('div', { className: 'read' }, v, u));
-  wrap.append(g, el('div', { className: 'k', textContent: label }));
+  // a live line of the last minute, like the graphs in GX Control
+  const spark = el('div', { className: 'spark' });
+  spark.innerHTML = '<svg viewBox="0 0 100 24" preserveAspectRatio="none"><path class="area" d=""/><path class="line" d=""/></svg>';
+  const line = spark.querySelector('.line'), area = spark.querySelector('.area');
+  const pts = [];
+  wrap.append(g, el('div', { className: 'k', textContent: label }), spark);
   const bar = g.querySelector('.bar');
   return {
     node: wrap, v, u,
-    set(fraction) { bar.style.strokeDashoffset = String(ARC * (1 - Math.max(0, Math.min(1, fraction)))); },
+    set(fraction) {
+      const f = Math.max(0, Math.min(1, fraction));
+      bar.style.strokeDashoffset = String(ARC * (1 - f));
+      wrap.classList.toggle('high', f >= 0.85);
+      pts.push(f); if (pts.length > 40) pts.shift();
+      const step = 100 / 39;
+      const d = pts.map((p, i) => (i ? 'L' : 'M') + (100 - (pts.length - 1 - i) * step).toFixed(1) + ' ' + (23 - p * 22).toFixed(1)).join(' ');
+      line.setAttribute('d', d);
+      area.setAttribute('d', d ? d + ' L100 24 L' + (100 - (pts.length - 1) * step).toFixed(1) + ' 24 Z' : '');
+    },
   };
 }
 
+// A limiter card like GX Control's: name, an on/off switch, a level, and what it does
+const limiterLast = {};
 function limiter(name, hint, options, key) {
   const sel = el('select');
   for (const [value, text] of options) sel.append(el('option', { value, textContent: text, selected: settings[key] === value }));
-  sel.addEventListener('change', () => { saveSetting({ [key]: Number(sel.value) }); sound('click'); });
-  return el('div', { className: 'limiter' }, el('div', { className: 'top-line' }, el('div', { className: 'name', textContent: name }), sel), el('div', { className: 'hint', textContent: hint }));
+  const sw = el('input', { type: 'checkbox', className: 'sw lim-sw', checked: !!settings[key] });
+  sw.setAttribute('aria-label', name);
+  const card = el('div', { className: 'limiter' + (settings[key] ? ' on' : '') });
+  const sync = () => { card.classList.toggle('on', !!settings[key]); sw.checked = !!settings[key]; sel.value = String(settings[key] || 0); };
+  sel.addEventListener('change', async () => { await saveSetting({ [key]: Number(sel.value) }); sync(); sound('click'); });
+  sw.addEventListener('change', async () => {
+    if (sw.checked) {
+      const fallback = Number((options.find(([v]) => v) || [0])[0]);
+      await saveSetting({ [key]: limiterLast[key] || (options[2] ? Number(options[2][0]) : fallback) });
+    } else { if (settings[key]) limiterLast[key] = settings[key]; await saveSetting({ [key]: 0 }); }
+    sync(); sound('click');
+  });
+  card.append(el('div', { className: 'top-line' }, el('div', { className: 'name', textContent: name }), sel, sw), el('div', { className: 'hint', textContent: hint }));
+  return card;
 }
 
 const fmtMB = (mb) => (mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb > 0 && mb < 1 ? (mb * 1024 < 1 ? '1 KB' : Math.round(mb * 1024) + ' KB') : Math.round(mb) + ' MB');
@@ -2624,6 +2652,24 @@ const quickEl = document.getElementById('quick');
 const quickBody = document.getElementById('quick-body');
 const quickBtn = document.getElementById('btn-quick');
 
+let myWallpaperThumb = '';
+// shrink a picture to at most `max` pixels wide/high, as a JPEG data address (nothing leaves the PC)
+function shrinkPicture(file, max, quality) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('not a picture')); };
+    img.src = url;
+  });
+}
 const WALLPAPERS = [['grid', 'Neon grid'], ['particles', 'Particles'], ['aurora', 'Aurora'], ['rain', 'Data rain'], ['none', 'Plain']];
 
 function drawQuick() {
@@ -2657,6 +2703,26 @@ function drawQuick() {
     const b = el('button', { className: 'wp wp-' + key + (settings.wallpaper === key ? ' sel' : ''), textContent: label, title: label });
     b.addEventListener('click', async () => { await saveSetting({ wallpaper: key }); sound('click'); });
     wp.append(b);
+  }
+  // your own picture (like GX's custom wallpapers): kept encrypted with your password
+  if (mode === 'real') {
+    const mine = el('button', { className: 'wp wp-mine' + (settings.wallpaper === 'mine' ? ' sel' : ''), textContent: 'Your picture\u2026', title: 'Use a picture from this PC' });
+    if (myWallpaperThumb) mine.style.backgroundImage = 'url("' + myWallpaperThumb + '")';
+    const file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
+    mine.addEventListener('click', () => file.click());
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      try {
+        const pic = await shrinkPicture(f, 1920, 0.86);
+        if (!(await window.sultan.wallpaperSet(pic))) throw new Error('refused');
+        myWallpaperThumb = pic;
+        await saveSetting({ wallpaper: 'mine' });
+        sound('click');
+        toast('Your picture is the start page wallpaper now');
+      } catch { toast('That picture couldn\u2019t be used'); }
+    });
+    wp.append(mine, file);
   }
   quickBody.append(wp);
 
@@ -2821,6 +2887,47 @@ for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const t = n === 9 ? tabs[tabs.length - 1] : tabs[n - 1]; if (t) activate(t.id); };
 }
 window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) HOTKEYS[name](); });
+
+/* ---------- the Sultan menu (like the GX menu behind its logo) ---------- */
+const gxMenu = document.getElementById('gxmenu');
+const crestEl = document.getElementById('crest');
+function closeGxMenu() { if (!gxMenu.hidden) { gxMenu.hidden = true; crestEl.classList.remove('open'); } }
+function openGxMenu() {
+  closeQuick(); closePanel();
+  const real = mode === 'real';
+  const item = (label, keys, fn, opts = {}) => {
+    const b = el('button', { className: 'gm-item' + (opts.danger ? ' danger' : ''), type: 'button' }, el('span', { textContent: label }), el('kbd', { textContent: keys || '' }));
+    b.addEventListener('click', () => { closeGxMenu(); fn(); });
+    return b;
+  };
+  const sep = () => el('div', { className: 'gm-sep' });
+  gxMenu.replaceChildren(
+    el('div', { className: 'gm-head' }, el('b', { textContent: 'SULTAN' }), el('span', { textContent: real ? 'Private, locked, yours' : 'Browser' })),
+    item('New tab', 'Ctrl+T', () => newTab()),
+    item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
+    item('Search in tabs', 'Ctrl+Space', openTabSearch),
+    sep(),
+    item('Favorites', '', () => document.getElementById('btn-favs').click()),
+    item('History', '', () => document.getElementById('btn-history').click()),
+    item('Downloads', '', () => document.getElementById('btn-downloads').click()),
+    ...(real ? [item('Private videos', '', () => document.getElementById('btn-videos').click()), item('Saved logins', '', () => document.getElementById('btn-logins').click())] : []),
+    sep(),
+    item('Sultan Control', '', () => document.getElementById('btn-control').click()),
+    item('Quick setup (look and colour)', '', () => openQuick()),
+    item('Settings', '', () => document.getElementById('btn-settings').click()),
+    ...(real ? [item('Welcome guide', '', () => openTour())] : []),
+    sep(),
+    item('Lock Sultan', 'Ctrl+Shift+X', () => window.sultan.lock()),
+    item('Close Sultan', 'Alt+F4', () => window.sultan.quit(), { danger: true }),
+  );
+  gxMenu.hidden = false;
+  crestEl.classList.add('open');
+  sound('open');
+}
+crestEl.querySelector('.logo').addEventListener('click', (e) => { e.stopPropagation(); if (gxMenu.hidden) openGxMenu(); else closeGxMenu(); });
+document.addEventListener('mousedown', (e) => { if (!gxMenu.hidden && !gxMenu.contains(e.target) && !crestEl.contains(e.target)) closeGxMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGxMenu(); });
+window.addEventListener('blur', closeGxMenu);
 window.sultan.onOpenTab((url) => newTab(url, { opener: current() }));
 window.sultan.onToast(toast);
 
@@ -2916,6 +3023,7 @@ window.sultan.onRedirectBlocked((url) => {
 
   onSettings();
   if (Array.isArray(init.history)) history.push(...init.history.slice(0, 2000));
+  myWallpaperThumb = typeof init.wallpaper === 'string' ? init.wallpaper : '';
   panelSites = Array.isArray(init.panels) ? init.panels.filter((p) => p && /^https?:\/\//.test(p.url)).slice(0, 8) : [];
   drawPanelButtons();
   // Pinned tabs come back first, asleep until you click them (so they cost nothing at start)

@@ -78,6 +78,8 @@ contextBridge.exposeInMainWorld('sultan', {
   cleanerRun: (pick) => ipcRenderer.invoke('cleaner:run', pick),
   adblockUnhide: (host) => ipcRenderer.invoke('adblock:unhide', host),
   siteForget: (host, on) => ipcRenderer.invoke('site:forget', host, on),
+  quit: () => ipcRenderer.invoke('app:quit'),
+  wallpaperSet: (pic) => ipcRenderer.invoke('wallpaper:set', pic),
   tabPreview: (wcId) => ipcRenderer.invoke('tab:preview', wcId),
   backupExport: (password) => ipcRenderer.invoke('backup:export', password),
   backupImport: (password) => ipcRenderer.invoke('backup:import', password),

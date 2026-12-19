@@ -669,3 +669,41 @@ body.plain .tab.island { box-shadow: none; }
 .tab.island-hidden { display: none; }
 .tab .isl-count { flex: none; font: 700 10px/16px var(--hud, sans-serif); padding: 0 5px; color: #fff; cursor: pointer;
   background: hsl(var(--isl, 300) 70% 40%); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
+
+/* ---------- 2.0: Sultan menu behind the logo (GX menu) ---------- */
+.crest .logo { -webkit-app-region: no-drag; cursor: pointer; transition: transform .15s ease, filter .15s ease; }
+.crest .logo:hover, .crest.open .logo { transform: scale(1.08); filter: drop-shadow(0 0 10px var(--accent)); }
+.gxmenu { position: fixed; left: 8px; top: calc(var(--top) + 2px); z-index: 80; width: 270px; padding: 6px 0;
+  background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 0 0 0 1px rgba(var(--accent-rgb), .35) inset, 0 18px 50px rgba(0,0,0,.6);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); animation: slide-in .14s ease-out; }
+.gxmenu::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
+.gm-head { padding: 10px 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+.gm-head b { font: 700 13px var(--hud, sans-serif); letter-spacing: .22em; color: var(--accent); }
+.gm-head span { font-size: 11.5px; color: var(--muted); }
+.gm-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 16px; border: 0; background: none;
+  color: var(--text); font: 500 13px var(--ui, sans-serif); text-align: left; cursor: pointer; position: relative; }
+.gm-item:hover { background: rgba(var(--accent-rgb), .12); }
+.gm-item:hover::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.gm-item kbd { font: 500 11px var(--ui, sans-serif); color: var(--muted); }
+.gm-item kbd:empty { display: none; }
+.gm-item.danger:hover { color: #ff6b7d; }
+.gm-sep { height: 1px; margin: 5px 12px; background: var(--edge); }
+body.boss .gxmenu, body.plain .gxmenu .gm-head span { display: none; }
+
+/* ---------- 2.0: GX Control cards ---------- */
+.ctl-tile { position: relative; padding: 12px 10px 8px; background: var(--panel-2); box-shadow: 0 0 0 1px var(--edge);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.ctl-tile .k { text-align: center; font: 600 11px var(--hud, sans-serif); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.ctl-tile.high .gauge .bar { stroke: #ff3b5c; filter: drop-shadow(0 0 6px #ff3b5c); }
+.spark { height: 26px; margin-top: 6px; }
+.spark svg { width: 100%; height: 100%; display: block; }
+.spark .line { fill: none; stroke: var(--accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px var(--accent)); }
+.spark .area { fill: rgba(var(--accent-rgb), .14); stroke: none; }
+.limiter { padding: 12px 12px; margin: 8px 0; border: 0; background: var(--panel-2); box-shadow: 0 0 0 1px var(--edge); position: relative;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.limiter.on { box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .55); }
+.limiter.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.limiter .top-line .name { flex: 1; font: 700 12px var(--hud, sans-serif); letter-spacing: .16em; text-transform: uppercase; }
+.limiter:not(.on) select { opacity: .5; }
+.limiter .hint { margin-top: 6px; }
+.wp-mine { background: center / cover no-repeat, repeating-linear-gradient(45deg, #15121c 0 6px, #1b1724 6px 12px); text-shadow: 0 1px 3px #000; }

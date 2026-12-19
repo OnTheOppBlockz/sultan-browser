@@ -108,6 +108,7 @@ let lastTabs = [];            // tabs to reopen after unlocking (encrypted with 
 let siteCookies = [];         // sign-in cookies kept between unlocks (encrypted with the vault)
 let keptHistory = [];         // history kept between unlocks (encrypted with the vault)
 let siteStorage = {};         // sites' own storage (localStorage) kept for staying signed in, e.g. Discord (encrypted with the vault)
+let myWallpaper = '';          // your own start-page picture (encrypted with the vault)
 let sidePanels = [];          // sites you keep in the sidebar, GX-style web panels (encrypted with the vault)
 let pinnedTabs = [];          // pinned tabs (encrypted with the vault): reopened at every unlock
 let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
@@ -170,7 +171,7 @@ function sanitizeSettings(patch) {
   if ([0, 1024, 2048, 3072, 4096, 6144].includes(patch.ramLimitMB)) out.ramLimitMB = patch.ramLimitMB;
   if ([0, 25, 50, 75].includes(patch.cpuLimit)) out.cpuLimit = patch.cpuLimit;
   if (Number.isInteger(patch.panelWidth) && patch.panelWidth >= 320 && patch.panelWidth <= 1000) out.panelWidth = patch.panelWidth;
-  if (['grid', 'particles', 'aurora', 'rain', 'none'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
+  if (['grid', 'particles', 'aurora', 'rain', 'none', 'mine'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
   if (Array.isArray(patch.sidebarHide)) out.sidebarHide = [...new Set(patch.sidebarHide.filter((k) => SIDEBAR_ITEMS.includes(k)))];
   return out;
 }
@@ -326,7 +327,7 @@ function wipeEverything() {
   try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = [];
+  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = [];
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
   applySettings();
@@ -385,6 +386,7 @@ function loadVault() {
   lastTabs = Array.isArray(data.lastTabs) ? data.lastTabs : [];
   pinnedTabs = Array.isArray(data.pinnedTabs) ? data.pinnedTabs : [];
   sidePanels = Array.isArray(data.sidePanels) ? data.sidePanels : [];
+  myWallpaper = typeof data.wallpaper === 'string' && data.wallpaper.startsWith('data:image/jpeg;base64,') ? data.wallpaper : '';
   siteCookies = Array.isArray(data.siteCookies) ? data.siteCookies : [];
   keptHistory = Array.isArray(data.history) ? data.history : [];
   siteStorage = data.siteStorage && typeof data.siteStorage === 'object' && !Array.isArray(data.siteStorage) ? data.siteStorage : {};
@@ -394,7 +396,7 @@ function loadVault() {
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, privateVideos }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, privateVideos }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -1951,6 +1953,7 @@ async function lockNow(opts = {}) {
   lastTabs = [];
   pinnedTabs = [];
   sidePanels = [];
+  myWallpaper = '';
   siteCookies = [];
   keptHistory = [];
   siteStorage = {};
@@ -2389,7 +2392,7 @@ ipcMain.handle('init', (e) => {
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, settings, favorites, restoreTabs, pinned, panels, history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  return { mode, settings, favorites, restoreTabs, pinned, panels, wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
@@ -2746,6 +2749,13 @@ ipcMain.handle('start:pictures', (e) => {
   } catch { return []; }
   return favorites.slice(0, 12).filter((f) => typeof f.pic === 'string' && f.pic.startsWith('data:image/jpeg;base64,')).map((f) => ({ url: f.url, pic: f.pic }));
 });
+ipcMain.handle('start:wallpaper', (e) => {
+  try {
+    if (e.sender.getType() !== 'webview' || mode !== 'real' || settings.wallpaper !== 'mine') return '';
+    if (e.sender.getURL().split('#')[0] !== pathToFileURL(path.join(__dirname, 'start.html')).href) return '';
+  } catch { return ''; }
+  return myWallpaper;
+});
 // Sidebar web panels: kept with your vault (the decoy browser never keeps any)
 ipcMain.handle('panels:set', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
@@ -3050,6 +3060,14 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
   saveVault();
   return !!pause;
 });
+ipcMain.handle('wallpaper:set', (e, pic) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return false;
+  if (typeof pic !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(pic) || pic.length > 6 * 1024 * 1024) return false;
+  myWallpaper = pic;
+  saveVault();
+  return true;
+});
+ipcMain.handle('app:quit', (e) => { if (fromUI(e)) setTimeout(() => app.quit(), 50); return true; });
 ipcMain.handle('site:forget', (e, host, on) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey) return false;
   const k = siteKey(host);

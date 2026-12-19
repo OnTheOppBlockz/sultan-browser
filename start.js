@@ -11,7 +11,9 @@ if (Array.isArray(data.a) && HEX.test(data.a[0]) && HEX.test(data.a[1])) {
 }
 // GX-style by default: no big clock; the search box and speed dial move up
 if (!data.c) document.body.classList.add('no-clock');
-const WALLPAPER = ['grid', 'particles', 'aurora', 'rain', 'none'].includes(data.w) ? data.w : 'grid';
+// 'mine': your own picture, which Sultan hands to this page from your encrypted vault (the canvas stays still)
+if (data.w === 'mine') document.body.classList.add('my-wallpaper');
+const WALLPAPER = ['grid', 'particles', 'aurora', 'rain', 'none'].includes(data.w) ? data.w : data.w === 'mine' ? 'none' : 'grid';
 
 /* ---------------- speed dial ---------------- */
 const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };

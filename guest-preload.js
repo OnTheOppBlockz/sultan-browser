@@ -134,7 +134,17 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
       tile.classList.add('pic');
     }
   };
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', showPictures, { once: true }); else showPictures();
+  const showWallpaper = async () => {
+    if (!document.body || !document.body.classList.contains('my-wallpaper')) return;
+    let pic = '';
+    try { pic = await ipcRenderer.invoke('start:wallpaper'); } catch { return; }
+    const box = document.getElementById('mywp');
+    if (!box || typeof pic !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(pic)) return;
+    box.style.backgroundImage = 'url("' + pic + '")';
+    box.classList.add('on');
+  };
+  const startExtras = () => { showPictures(); showWallpaper(); };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', startExtras, { once: true }); else startExtras();
 }
 
 /* ---------- video pop-out (like Opera GX): a button on the video you point at ---------- */
