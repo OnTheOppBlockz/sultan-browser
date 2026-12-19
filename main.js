@@ -1873,6 +1873,8 @@ function rememberTabs(panic) {
 }
 
 async function lockNow(opts = {}) {
+  // the panic key hides Sultan at once, before anything else happens
+  if (opts.panic && mainWin && !mainWin.isDestroyed()) { try { mainWin.hide(); } catch { /* closing */ } }
   closeSignInWindows();
   clearTimeout(keepSoonTimer); keepSoonTimer = null;
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
