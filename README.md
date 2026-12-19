@@ -37,6 +37,9 @@ You don't need to do anything.
 
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
 - **Pinned tabs:** right-click a tab > *Pin tab*. It shrinks to its icon, stays on the left, survives *Close other tabs*, and reopens (asleep) every time you unlock. Stored encrypted with your favorites; the decoy browser never keeps any.
+- **Tab previews:** hover a tab to see a small picture of its page (how it looked when you last had it in front), its title and site. Pictures stay in memory only. Switch: Quick setup > *Tab previews when you hover*.
+- **Hot tabs:** Sultan Control (gauge icon) lists every tab with its CPU and memory, hungriest first, highlighted when it's hot, with *Sleep* and *Close*.
+- **Translucent panels:** side panels let the page show through, softly blurred, like GX's Underwave look.
 - **Any accent colour:** Quick setup > *Custom* opens a colour picker, like GX's.
 - **Dark pages:** Quick setup (palette icon) > *Dark pages* asks websites for their dark design, like Opera GX's *force dark pages*.
 - **Start page:** like GX's speed dial: search field (a red bar runs under it while you type) and your favorites as tiles. A clock can be switched on in Quick setup.

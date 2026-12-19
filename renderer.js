@@ -199,6 +199,69 @@ function savePins() {
   window.sultan.pinsSet(list).catch(() => {});
 }
 
+/* ---------- tab previews: hover a tab to see its page (like Opera GX) ---------- */
+const tabPreview = document.getElementById('tabpreview');
+let previewTimer = null;
+let previewFor = null;
+function hidePreview() { clearTimeout(previewTimer); previewTimer = null; previewFor = null; tabPreview.hidden = true; }
+// Moving from a tab straight onto the web page doesn't always say "left the tab", so while a preview
+// is open Sultan checks a few times a second that the pointer is still on that tab.
+document.addEventListener('mousemove', (e) => { if (!tabPreview.hidden && previewFor && !previewFor.tab.contains(e.target)) hidePreview(); });
+let previewWatch = null;
+function watchPreview() {
+  clearInterval(previewWatch);
+  previewWatch = setInterval(() => {
+    if (tabPreview.hidden) { clearInterval(previewWatch); previewWatch = null; return; }
+    if (!previewFor || !previewFor.tab.matches(':hover') || settings.tabPreviews === false) hidePreview();
+  }, 250);
+}
+// Background tabs aren't drawn, so the picture of the tab in front is kept (in memory only) for later:
+// when the mouse heads for the tab strip, every few seconds while you watch, and just before you switch.
+let snapBusy = false;
+async function snapActive() {
+  const t = current();
+  if (!t || t.sleeping || snapBusy || settings.tabPreviews === false || document.hidden || document.body.classList.contains('boss') || document.body.classList.contains('covered')) return;
+  snapBusy = true;
+  try { const d = await window.sultan.tabPreview(t.view.getWebContentsId()); if (d) t.previewData = d; } catch { /* gone */ } finally { snapBusy = false; }
+}
+setInterval(snapActive, 8000);
+function enableTabPreview(tab, t) {
+  // "entered" isn't always reported after the pointer was on the web page, so moving over a tab counts too
+  const start = () => {
+    if (settings.tabPreviews === false) return;
+    if (previewFor === t || previewTimer) return; // already showing or about to
+    snapActive(); // the page in front is visible now: keep its picture for when you hover its tab later
+    if (t.id === activeId || document.body.classList.contains('boss')) return;
+    previewTimer = setTimeout(async () => {
+      previewTimer = null;
+      previewFor = t;
+      const r = tab.getBoundingClientRect();
+      tabPreview.style.left = Math.max(8, Math.min(window.innerWidth - 312, r.left)) + 'px';
+      tabPreview.style.top = Math.round(r.bottom + 6) + 'px';
+      tabPreview.querySelector('.tp-title').textContent = t.title || 'New tab';
+      let host = '';
+      try { host = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)).hostname.replace(/^www\./, ''); } catch { /* local page */ }
+      tabPreview.querySelector('.tp-host').textContent = t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host;
+      const imgBox = tabPreview.querySelector('.tp-img');
+      imgBox.replaceChildren();
+      imgBox.hidden = true;
+      tabPreview.hidden = false;
+      watchPreview();
+      const data = t.sleeping ? null : t.previewData; // how the page looked when you last had it in front
+      if (previewFor !== t || !data) return;
+      const img = new Image();
+      img.alt = '';
+      img.src = data;
+      imgBox.append(img);
+      imgBox.hidden = false;
+    }, 450);
+  };
+  tab.addEventListener('mouseenter', start);
+  tab.addEventListener('mousemove', start);
+  tab.addEventListener('mouseleave', hidePreview);
+  tab.addEventListener('mousedown', hidePreview);
+}
+
 function enableTabDrag(tab, t) {
   let startX = 0;
   let moved = false;
@@ -256,6 +319,7 @@ function newTab(url = START_PAGE) {
   tab.addEventListener('click', () => { if (activeId !== id) sound('tab'); activate(id); });
   tab.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); closeTab(id); });
   enableTabDrag(tab, t);
+  enableTabPreview(tab, t);
   // Speaker icon while the tab plays video or audio; click it to pause that tab
   const audioBtn = tab.querySelector('.audio');
   audioBtn.addEventListener('click', (e) => {
@@ -396,6 +460,7 @@ function updateTabAudio(t) {
 }
 
 function activate(id) {
+  if (typeof hidePreview === 'function') hidePreview();
   if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
   activeId = id;
   for (const t of tabs) {
@@ -2120,7 +2185,7 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'New tabs open', el('div', { className: 'hint', textContent: 'The wallpaper shows on the Sultan page.' })), start));
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Quick switches' }));
-  for (const [key, label] of [['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
+  for (const [key, label] of [['tabPreviews', 'Tab previews when you hover'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     box.setAttribute('aria-label', label);
     box.addEventListener('change', async () => { await saveSetting({ [key]: box.checked }); sound('click'); });

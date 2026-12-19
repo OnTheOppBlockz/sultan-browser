@@ -66,6 +66,7 @@ const DEFAULT_SETTINGS = {
   startClock: false,      // big clock on the Sultan page (Opera GX's speed dial has none)
   darkSites: false,       // ask websites for their dark design (Opera GX's "force dark pages")
   sidebarHide: [],        // sidebar buttons switched off in sidebar setup
+  tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
   panicKey: LOCK_KEY,     // lock and wipe, from any app
   bossKey: BOSS_KEY,      // boss key, from any app
   clearClipboard: true,   // empty the clipboard when Sultan locks
@@ -74,7 +75,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews',
 ];
 
 const DECOY_FAVORITES = [
@@ -2318,6 +2319,17 @@ ipcMain.on('tabs:report', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
   openTabs = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 40)
     .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned }));
+});
+// Tab previews: a small picture of a tab's page, made in memory only (never saved)
+ipcMain.handle('tab:preview', async (e, wcId) => {
+  if (!fromUI(e) || !settings.tabPreviews) return null;
+  const wc = webContents.fromId(Number(wcId));
+  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return null;
+  try {
+    const img = await wc.capturePage();
+    if (!img || img.isEmpty()) return null;
+    return img.resize({ width: 288, quality: 'good' }).toDataURL();
+  } catch { return null; }
 });
 // Pinned tabs: kept with your vault (the decoy browser never keeps any)
 ipcMain.handle('pins:set', (e, list) => {
