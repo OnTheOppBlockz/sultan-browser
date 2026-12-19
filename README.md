@@ -33,6 +33,12 @@ You don't need to do anything.
 - To turn it off: **Settings > Update Sultan automatically**. (Not recommended: you would also miss the security fixes.)
 - To see which version you have: **Settings**, scroll to the bottom (About). The newest version is always on the [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest).
 
+## Opera GX-style extras
+
+- **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
+- **Dark pages:** Quick setup (palette icon) > *Dark pages* asks websites for their dark design, like Opera GX's *force dark pages*.
+- **Start page:** like GX's speed dial: search field (a red bar runs under it while you type) and your favorites as tiles. A clock can be switched on in Quick setup.
+
 ## 4. The keys worth remembering
 
 | Key | What it does |

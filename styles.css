@@ -531,3 +531,15 @@ body:not(.plain)::after {
   content: ""; position: fixed; inset: 0; border: 1px solid rgba(var(--accent-rgb), .38); pointer-events: none; z-index: 9990;
 }
 body.boss::after, body.covered::after { display: none; }
+
+/* sidebar setup popover */
+.side-btn.user-hidden { display: none; }
+.side-more svg circle { fill: currentColor; stroke: none; }
+.sidesetup {
+  position: absolute; left: calc(var(--sidebar) + 6px); top: 120px; width: 250px; z-index: 40; padding: 10px 12px 6px;
+  background: var(--panel); border: 1px solid rgba(var(--accent-rgb), .35); box-shadow: 0 14px 34px rgba(0,0,0,.55), 0 0 18px rgba(var(--accent-rgb), .18);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.sidesetup .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; cursor: pointer; }
+.sidesetup .row .label { flex: 1; }
+.sidesetup .ss-icon svg { width: 18px; height: 18px; color: var(--accent); }

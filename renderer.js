@@ -1944,6 +1944,7 @@ function refreshKeyHints() {
 }
 
 function onSettings() {
+  applySidebarSetup();
   refreshStartPage();
   refreshKeyHints();
   urlEl.placeholder = 'Search ' + engine().name + ' or enter address';
@@ -1952,6 +1953,48 @@ function onSettings() {
   applyAudio();
   for (const t of tabs) injectCap(t.view);
 }
+
+/* ---------- sidebar setup (Opera GX's "…" at the bottom of the sidebar) ---------- */
+const SIDEBAR_ITEMS = [['control', 'btn-control', 'Sultan Control'], ['favs', 'btn-favs', 'Favorites'], ['later', 'btn-later', 'Watch later'],
+  ['videos', 'btn-videos', 'Private videos'], ['logins', 'btn-logins', 'Saved logins'], ['downloads', 'btn-downloads', 'Downloads'], ['history', 'btn-history', 'History']];
+function applySidebarSetup() {
+  const off = new Set(settings.sidebarHide || []);
+  for (const [key, id] of SIDEBAR_ITEMS) { const b = document.getElementById(id); if (b) b.classList.toggle('user-hidden', off.has(key)); }
+  if (!sideSetup.hidden) drawSideSetup();
+}
+const sideSetup = document.getElementById('sidesetup');
+const sideSetupBtn = document.getElementById('btn-sidesetup');
+function drawSideSetup() {
+  const off = new Set(settings.sidebarHide || []);
+  sideSetup.replaceChildren(el('div', { className: 'section-title', textContent: 'Sidebar' }));
+  for (const [key, id, label] of SIDEBAR_ITEMS) {
+    const btn = document.getElementById(id);
+    if (!btn || btn.hidden) continue; // not available here (e.g. in the decoy browser)
+    const box = el('input', { type: 'checkbox', className: 'sw', checked: !off.has(key) });
+    box.setAttribute('aria-label', label);
+    box.addEventListener('change', () => {
+      const now = new Set(settings.sidebarHide || []);
+      if (box.checked) now.delete(key); else now.add(key);
+      saveSetting({ sidebarHide: [...now] });
+    });
+    const icon = btn.querySelector('svg').cloneNode(true);
+    sideSetup.append(el('label', { className: 'row' }, el('span', { className: 'ss-icon' }, icon), el('div', { className: 'label', textContent: label }), box));
+  }
+}
+sideSetupBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!sideSetup.hidden) { sideSetup.hidden = true; sideSetupBtn.classList.remove('active'); return; }
+  drawSideSetup();
+  sideSetup.style.top = Math.max(50, sideSetupBtn.offsetTop - 120) + 'px';
+  sideSetup.hidden = false;
+  sideSetupBtn.classList.add('active');
+});
+// clicking into the web page doesn't reach this document, but focusing the page does
+document.addEventListener('focusin', (e) => { if (!sideSetup.hidden && e.target && e.target.tagName === 'WEBVIEW') { sideSetup.hidden = true; sideSetupBtn.classList.remove('active'); } });
+window.addEventListener('blur', () => { if (!sideSetup.hidden) { sideSetup.hidden = true; sideSetupBtn.classList.remove('active'); } });
+document.addEventListener('mousedown', (e) => {
+  if (!sideSetup.hidden && !sideSetup.contains(e.target) && e.target !== sideSetupBtn && !sideSetupBtn.contains(e.target)) { sideSetup.hidden = true; sideSetupBtn.classList.remove('active'); }
+});
 
 // Shield: block everywhere, or pause blocking on just this site (for a player that breaks)
 const hostOfTab = (t) => { try { const u = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
@@ -2038,7 +2081,7 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'New tabs open', el('div', { className: 'hint', textContent: 'The wallpaper shows on the Sultan page.' })), start));
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Quick switches' }));
-  for (const [key, label] of [['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
+  for (const [key, label] of [['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     box.setAttribute('aria-label', label);
     box.addEventListener('change', async () => { await saveSetting({ [key]: box.checked }); sound('click'); });

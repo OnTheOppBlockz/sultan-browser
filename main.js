@@ -1,5 +1,5 @@
 const {
-  app, BrowserWindow, Menu, ipcMain, session, globalShortcut, nativeImage, webContents, dialog, shell, protocol,
+  app, BrowserWindow, Menu, ipcMain, session, globalShortcut, nativeImage, webContents, dialog, shell, protocol, nativeTheme,
   clipboard, screen, powerMonitor,
 } = require('electron');
 const path = require('path');
@@ -64,6 +64,8 @@ const DEFAULT_SETTINGS = {
   recoveryNagOff: false,  // stop reminding me to create a recovery key
   tourDone: false,        // the welcome guide has been shown once
   startClock: false,      // big clock on the Sultan page (Opera GX's speed dial has none)
+  darkSites: false,       // ask websites for their dark design (Opera GX's "force dark pages")
+  sidebarHide: [],        // sidebar buttons switched off in sidebar setup
   panicKey: LOCK_KEY,     // lock and wipe, from any app
   bossKey: BOSS_KEY,      // boss key, from any app
   clearClipboard: true,   // empty the clipboard when Sultan locks
@@ -72,7 +74,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites',
 ];
 
 const DECOY_FAVORITES = [
@@ -152,6 +154,7 @@ function sanitizeSettings(patch) {
   if ([0, 5, 10, 30].includes(patch.autoSleepMinutes)) out.autoSleepMinutes = patch.autoSleepMinutes;
   if ([0, 1024, 2048, 3072, 4096, 6144].includes(patch.ramLimitMB)) out.ramLimitMB = patch.ramLimitMB;
   if (['grid', 'particles', 'aurora', 'rain', 'none'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
+  if (Array.isArray(patch.sidebarHide)) out.sidebarHide = [...new Set(patch.sidebarHide.filter((k) => SIDEBAR_ITEMS.includes(k)))];
   return out;
 }
 
@@ -194,8 +197,11 @@ function applyNetworkLimit() {
   for (const wc of webContents.getAllWebContents()) throttleContents(wc);
 }
 
+const SIDEBAR_ITEMS = ['control', 'favs', 'later', 'videos', 'logins', 'downloads', 'history'];
 function applySettings() {
   applyNetworkLimit();
+  // Websites that have a dark design show it (the setting sites read as "prefers dark")
+  try { nativeTheme.themeSource = settings.darkSites ? 'dark' : 'system'; } catch { /* ignore */ }
   for (const win of [mainWin, lockWin]) {
     if (win && !win.isDestroyed()) {
       win.setContentProtection(!!settings.captureProtection);
