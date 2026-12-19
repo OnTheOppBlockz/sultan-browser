@@ -731,3 +731,10 @@ body.boss .miniplayer, body.plain .miniplayer { display: none !important; }
 .ws-count { position: absolute; right: 1px; bottom: 1px; font: 700 8.5px/1 var(--hud, sans-serif); font-style: normal; color: #fff; background: rgba(0,0,0,.55); padding: 1px 2px; }
 .tab.ws-hidden { display: none; }
 body.plain .workspaces { display: none !important; }
+.whatsnew { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.wn-card { padding: 12px 14px; background: var(--panel-2); box-shadow: 0 0 0 1px var(--edge); display: flex; flex-direction: column; gap: 4px; position: relative;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.wn-card::before { content: ""; position: absolute; left: 0; top: 0; width: 26px; height: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.wn-card b { font: 700 12px var(--hud, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.wn-card span { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.wn-foot { display: flex; justify-content: flex-end; }

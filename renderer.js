@@ -2395,6 +2395,26 @@ document.getElementById('btn-settings').addEventListener('click', () => { closeP
 // "CommandOrControl+Shift+X" -> "Ctrl+Shift+X"
 /* ====================== welcome guide ====================== */
 // Shown once after the first unlock, and again from Settings > Help. The essentials, nothing else.
+const WHATS_NEW = {
+  2: [
+    ['Workspaces', 'Separate sets of tabs, switched at the top of the sidebar. Add one in the sidebar\u2019s \u2026 menu.'],
+    ['Sultan menu', 'Click the logo at the top left for everything in one place.'],
+    ['GX Control', 'Live graphs, and a switch on every limiter.'],
+    ['Mini player', 'Music from a sidebar site gets play/pause in the toolbar.'],
+    ['Your own wallpaper', 'Quick setup > Your picture\u2026 (kept encrypted).'],
+    ['New look', 'Sharper panels, menus and cards, closer to Opera GX.'],
+  ],
+};
+function openWhatsNew(version) {
+  openModal('Sultan ' + version.split('.').slice(0, 2).join('.'), (body) => {
+    body.append(el('div', { className: 'hint', textContent: 'What\u2019s new in this update. Everything you had is still here.' }));
+    const grid = el('div', { className: 'whatsnew' });
+    for (const [title, text] of WHATS_NEW[version.split('.')[0]] || []) grid.append(el('div', { className: 'wn-card' }, el('b', { textContent: title }), el('span', { textContent: text })));
+    const go = el('button', { className: 'btn', textContent: 'Let\u2019s go' });
+    go.addEventListener('click', closeModal);
+    body.append(grid, el('div', { className: 'wn-foot' }, go));
+  });
+}
 function openTour() {
   saveSetting({ tourDone: true });
   openModal('Welcome to Sultan', (body) => {
@@ -3245,6 +3265,13 @@ window.sultan.onRedirectBlocked((url) => {
 
   // The welcome guide, once (the decoy never shows it)
   if (mode === 'real' && !settings.tourDone && !init.skipTour) setTimeout(() => { if (!document.body.classList.contains('boss')) openTour(); }, 700);
+  // "What's new" once after a big update (like GX's): new users get the welcome guide instead
+  if (mode === 'real' && init.version && settings.seenVersion !== init.version) {
+    const major = (v) => String(v || '0').split('.')[0];
+    const show = settings.tourDone && !init.skipTour && major(settings.seenVersion || '1.0.0') !== major(init.version) && WHATS_NEW[major(init.version)];
+    saveSetting({ seenVersion: init.version });
+    if (show) setTimeout(() => { if (!document.body.classList.contains('boss')) openWhatsNew(init.version); }, 900);
+  }
 
   // Tell Sultan which tabs are open, so they can be reopened next time (only used with the switch on)
   if (mode === 'real') {

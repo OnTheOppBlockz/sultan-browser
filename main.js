@@ -74,6 +74,7 @@ const DEFAULT_SETTINGS = {
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
+  seenVersion: '',        // the last Sultan version whose "What's new" you saw
   dialPictures: true,     // speed dials show a picture of the site (taken while you're on it, kept in your encrypted vault)
   videoPopout: true,      // "Pop out" button on videos you point at (like Opera GX's video pop-out)
   panicKey: LOCK_KEY,     // lock and wipe, from any app
@@ -171,6 +172,7 @@ function sanitizeSettings(patch) {
   if ([0, 5, 10, 30].includes(patch.autoSleepMinutes)) out.autoSleepMinutes = patch.autoSleepMinutes;
   if ([0, 1024, 2048, 3072, 4096, 6144].includes(patch.ramLimitMB)) out.ramLimitMB = patch.ramLimitMB;
   if ([0, 25, 50, 75].includes(patch.cpuLimit)) out.cpuLimit = patch.cpuLimit;
+  if (typeof patch.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(patch.seenVersion)) out.seenVersion = patch.seenVersion;
   if (Number.isInteger(patch.panelWidth) && patch.panelWidth >= 320 && patch.panelWidth <= 1000) out.panelWidth = patch.panelWidth;
   if (['grid', 'particles', 'aurora', 'rain', 'none', 'mine'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
   if (Array.isArray(patch.sidebarHide)) out.sidebarHide = [...new Set(patch.sidebarHide.filter((k) => SIDEBAR_ITEMS.includes(k)))];
@@ -2395,7 +2397,7 @@ ipcMain.handle('init', (e) => {
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, settings, favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  return { mode, version: app.getVersion(), settings, favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
