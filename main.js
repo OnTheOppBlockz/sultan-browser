@@ -411,6 +411,10 @@ function isThirdParty(details) {
 }
 
 const LIST_MAX_AGE = 7 * 24 * 3600 * 1000;
+// The tracking tags Brave takes off links (its "query filter" list)
+const TRACKING_PARAMS = new Set(['__hsfp', '__hssc', '__hstc', '__s', '_hsenc', '_openstat', 'dclid', 'fbclid', 'gbraid', 'gclid', 'hsCtaTracking',
+  'igshid', 'mc_eid', 'ml_subscriber', 'ml_subscriber_hash', 'msclkid', 'oft_c', 'oft_ck', 'oft_d', 'oft_id', 'oft_ids', 'oft_k', 'oft_lk', 'oft_sk',
+  'oly_anon_id', 'oly_enc_id', 'rb_clickid', 's_cid', 'ss_email_id', 'twclid', 'vero_conv', 'vero_id', 'wbraid', 'wickedid', 'yclid']);
 
 // Unlock never waits for the weekly list refresh: last week's lists are used straight away
 // and fresh ones are downloaded in the background. Only the very first run waits for a download.
@@ -689,6 +693,13 @@ function setupSession() {
 
     const adblockOn = settings.adblock && !blockingPausedFor(details);
     if (adblockOn && isBlockedHost(url.hostname)) { countBlocked(details); return cb({ cancel: true }); }
+
+    // Tracking tags in links (fbclid, gclid, ...) are taken off before the page opens, as Brave does
+    if (adblockOn && (details.resourceType === 'mainFrame' || details.resourceType === 'subFrame') && url.search) {
+      let changed = false;
+      for (const k of [...url.searchParams.keys()]) if (TRACKING_PARAMS.has(k)) { url.searchParams.delete(k); changed = true; }
+      if (changed) return cb({ redirectURL: url.toString() });
+    }
 
     const upgrade = () => {
       if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) { // this PC's own services stay on http
