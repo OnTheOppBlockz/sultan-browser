@@ -860,6 +860,16 @@ function setupSession() {
 // lock, the sites' cookies are copied into your encrypted vault when Sultan locks or closes (and every
 // couple of minutes, in case the PC crashes), and put back when you unlock. Never in the decoy browser.
 let keepTimer = null;
+// Sites you chose to forget (shield menu > "Forget me on this site"): never kept, like Brave's "Forget me when I close this site"
+function forgetSite(host) {
+  const h = String(host || '').toLowerCase().replace(/^\./, '');
+  for (let k = h; k; k = k.includes('.') ? k.slice(k.indexOf('.') + 1) : '') {
+    const p = videoPrefs[siteKey(k)];
+    if (p && p.forget) return true;
+    if (!k.includes('.')) break;
+  }
+  return false;
+}
 let lastKeep = 0;
 async function keepSignIns() {
   if (mode !== 'real' || !vaultKey) return;
@@ -867,7 +877,7 @@ async function keepSignIns() {
   if (!settings.keepSignedIn) { if (siteCookies.length || Object.keys(siteStorage).length) { siteCookies = []; siteStorage = {}; saveVault(); } return; }
   let list = [];
   try { list = await session.fromPartition(PARTITION).cookies.get({}); } catch { return; }
-  const next = list.filter((c) => c && c.name && c.domain && String(c.value).length < 8192).slice(0, 4000).map((c) => ({
+  const next = list.filter((c) => c && c.name && c.domain && String(c.value).length < 8192 && !forgetSite(c.domain)).slice(0, 4000).map((c) => ({
     name: c.name, value: c.value, domain: c.domain, hostOnly: !!c.hostOnly, path: c.path || '/', secure: !!c.secure,
     httpOnly: !!c.httpOnly, sameSite: c.sameSite || 'unspecified', ...(c.session || !c.expirationDate ? {} : { expirationDate: c.expirationDate }),
   }));
@@ -882,6 +892,7 @@ async function restoreSignIns() {
   const now = Date.now() / 1000;
   await Promise.all(siteCookies.map(async (c) => {
     if (c.expirationDate && c.expirationDate < now) return;
+    if (forgetSite(c.domain)) return;
     const host = String(c.domain).replace(/^\./, '');
     const details = { url: (c.secure ? 'https://' : 'http://') + host + (c.path || '/'), name: c.name, value: c.value, path: c.path || '/',
       secure: c.secure, httpOnly: c.httpOnly, sameSite: ['unspecified', 'no_restriction', 'lax', 'strict'].includes(c.sameSite) ? c.sameSite : 'unspecified' };
@@ -916,7 +927,7 @@ ipcMain.on('sultan:storage-get', (e) => {
   let out = null;
   try {
     const origin = senderOrigin(e);
-    if (e.sender.getType() === 'webview' && mode === 'real' && vaultKey && settings.keepSignedIn && /^https:/.test(origin) && siteStorage[origin]) out = siteStorage[origin].items;
+    if (e.sender.getType() === 'webview' && mode === 'real' && vaultKey && settings.keepSignedIn && /^https:/.test(origin) && siteStorage[origin] && !forgetSite(new URL(origin).hostname)) out = siteStorage[origin].items;
   } catch { /* nothing to give back */ }
   e.returnValue = out;
 });
@@ -924,6 +935,7 @@ ipcMain.on('sultan:storage-keep', (e, items) => {
   try {
     const origin = senderOrigin(e);
     if (e.sender.getType() !== 'webview' || mode !== 'real' || !vaultKey || !settings.keepSignedIn || !/^https:/.test(origin)) return;
+    if (forgetSite(new URL(origin).hostname)) { if (siteStorage[origin]) { delete siteStorage[origin]; if (!storageSaveTimer) storageSaveTimer = setTimeout(() => { storageSaveTimer = null; try { if (vaultKey && mode === 'real') saveVault(); } catch { /* next save */ } }, 30000); } return; }
     if (!items || typeof items !== 'object' || Array.isArray(items)) return;
     const clean = {};
     let size = 0;
@@ -954,7 +966,7 @@ ipcMain.on('sultan:storage-keep', (e, items) => {
 ipcMain.handle('history:keep', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey) return false;
   const next = settings.keepHistory && Array.isArray(list)
-    ? list.filter((h) => h && isWebUrl(String(h.url))).slice(0, 2000).map((h) => ({ url: String(h.url).slice(0, 2000), title: String(h.title || '').slice(0, 200), at: Number(h.at) || Date.now() }))
+    ? list.filter((h) => { if (!h || !isWebUrl(String(h.url))) return false; try { return !forgetSite(new URL(String(h.url)).hostname); } catch { return false; } }).slice(0, 2000).map((h) => ({ url: String(h.url).slice(0, 2000), title: String(h.title || '').slice(0, 200), at: Number(h.at) || Date.now() }))
     : [];
   if (JSON.stringify(next) === JSON.stringify(keptHistory)) return true;
   keptHistory = next;
@@ -2982,6 +2994,7 @@ ipcMain.handle('video:pref-clear', (e) => {
     const keep = {};
     if (v && v.noBlock) keep.noBlock = true;
     if (v && Array.isArray(v.hide) && v.hide.length) keep.hide = v.hide;
+    if (v && v.forget) keep.forget = true;
     if (Object.keys(keep).length) videoPrefs[k] = keep; else delete videoPrefs[k];
   }
   saveVault();
@@ -3020,6 +3033,8 @@ ipcMain.handle('shield-menu', (e, host) => new Promise((resolve) => {
   Menu.buildFromTemplate([
     { label: 'Block ads and trackers', type: 'checkbox', checked: !!settings.adblock, click: pick('toggle-all') },
     { label: k ? 'Pause blocking on ' + k : 'Pause blocking on this site', type: 'checkbox', checked: paused, enabled: !!k && !!settings.adblock, click: pick('toggle-site') },
+    { type: 'separator' },
+    { label: k ? 'Forget me on ' + k + ' (no sign-in or history kept)' : 'Forget me on this site', type: 'checkbox', checked: !!(k && videoPrefs[k] && videoPrefs[k].forget), enabled: !!k && mode === 'real', click: pick('toggle-forget') },
     ...(k && videoPrefs[k] && Array.isArray(videoPrefs[k].hide) && videoPrefs[k].hide.length
       ? [{ type: 'separator' }, { label: 'Show the ' + videoPrefs[k].hide.length + ' element' + (videoPrefs[k].hide.length === 1 ? '' : 's') + ' you hid on ' + k, click: pick('unhide-site') }] : []),
   ]).popup({ window: mainWin, callback: () => resolve(null) });
@@ -3033,6 +3048,22 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
   if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
   saveVault();
   return !!pause;
+});
+ipcMain.handle('site:forget', (e, host, on) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey) return false;
+  const k = siteKey(host);
+  if (!k) return false;
+  const cur = { ...(videoPrefs[k] || {}) };
+  if (on) cur.forget = true; else delete cur.forget;
+  if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
+  if (on) {
+    // what was kept for it goes now
+    siteCookies = siteCookies.filter((c) => !forgetSite(c.domain));
+    for (const o of Object.keys(siteStorage)) { try { if (forgetSite(new URL(o).hostname)) delete siteStorage[o]; } catch { /* skip */ } }
+    keptHistory = keptHistory.filter((h) => { try { return !forgetSite(new URL(h.url).hostname); } catch { return true; } });
+  }
+  saveVault();
+  return !!on;
 });
 ipcMain.handle('adblock:unhide', (e, host) => {
   if (!fromUI(e)) return false;

@@ -2566,6 +2566,12 @@ shield.addEventListener('click', async () => {
   else if (action === 'toggle-site') {
     const paused = await window.sultan.adblockSite(host, !(await window.sultan.adblockSiteGet(host)));
     toast(paused ? 'Blocking paused on ' + host.replace(/^www\./, '') : 'Blocking back on for ' + host.replace(/^www\./, ''));
+  } else if (action === 'toggle-forget') {
+    const k = host.replace(/^www\./, '');
+    const on = await window.sultan.siteForget(host, !(await window.sultan.videoPrefGet(host) || {}).forget);
+    if (on) { for (let i = history.length - 1; i >= 0; i--) { try { const h = new URL(history[i].url).hostname.replace(/^www\./, ''); if (h === k || h.endsWith('.' + k)) history.splice(i, 1); } catch { /* skip */ } } keepHistorySoon(); }
+    toast(on ? 'Sultan forgets ' + k + ' every time it locks: no sign-in or history kept' : k + ' is kept like other sites again');
+    return;
   } else if (action === 'unhide-site') {
     await window.sultan.adblockUnhide(host);
     toast('The elements you hid on ' + host.replace(/^www\./, '') + ' show again');
