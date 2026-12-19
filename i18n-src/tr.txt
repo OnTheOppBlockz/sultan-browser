@@ -1,0 +1,758 @@
+1|Kaydet
+2|Şimdi değil
+3|Bu sayfa yanıt vermiyor.
+4|Sayfayı yeniden yükle
+5|Bekle
+6|Sultan’ın yeni sürümü hazır.
+7|Şimdi yeniden başlat
+8|Sonra
+9|Henüz kurtarma anahtarı yok. Şifreni unutursan favorilerin ve girişlerin kalıcı olarak kaybolur.
+10|Oluştur
+11|Bir daha sorma
+12|Yan yana göstermek için bırak
+13|Hızlı ayarlar
+14|3. Çeyrek Bütçe İncelemesi
+15|Departman
+16|Bütçe
+17|Gerçekleşen
+18|Fark
+19|Notlar
+20|Pazarlama
+21|Bütçenin altında
+22|Operasyon
+23|Tedarikçi fiyat artışı
+24|Mühendislik
+25|İşe alım gecikti
+26|Satış
+27|Seyahat giderleri
+28|Destek
+29|Planda
+30|Toplam
+31|Özet: toplam harcama planın %0,3 altında. Operasyonun 4. çeyrek planlamasından önce satın alma ile görüşmesi gerekiyor.
+32|Ses kapalı.
+33|Buraya tıkla ya da Alt+M’ye bas
+34|Sultan kenar çubuğu
+35|Sultan Control: işlemci, bellek, ağ ve sekmeler
+36|Favoriler (Ctrl+D sayfayı ekler)
+37|Sonra izle (Alt+W sayfayı kaydeder ya da bir bağlantıya sağ tıkla)
+38|Özel videolar (şifreli, yalnızca Sultan’da oynar)
+39|Kayıtlı girişler
+40|İndirilenler
+41|Geçmiş
+42|Kenar çubuğu ayarı: hangi düğmelerin görüneceğini seç
+43|Reklam ve izleyici engelleyici: açık
+44|Ayarlar
+45|Şimdi kilitle (her yerden Ctrl+Shift+X)
+46|Yeni sekme (Ctrl+T)
+47|Açık sekmelerde ara (Ctrl+Boşluk)
+48|Geri (Alt+Sol)
+49|İleri (Alt+Sağ)
+50|Yeniden yükle (F5)
+51|Başlangıç sayfası
+52|Google’da ara ya da adres yaz
+53|Bu sayfayı çevir
+54|Duraklat
+55|Oraya git
+56|Ses (Alt+M)
+57|Daha yavaş (Alt+[)
+58|Daha hızlı (Alt+])
+59|Bir bölümü döngüye al: başta bas, sonda tekrar bas, durdurmak için bir kez daha (Alt+R)
+60|Resim içinde resim (Alt+P)
+61|Videoyu kaydet (Alt+D)
+62|Sinema modu (Alt+T)
+63|Kimler var: sayfanın kendi jeneriğindeki isimler (Alt+I)
+64|Hızlı ayarlar: tema, duvar kâğıdı ve sesler
+65|Sayfada bul
+66|Önceki (Shift+Enter)
+67|Sonraki (Enter)
+68|Kapat (Esc)
+69|Sabitle: sayfanın yanında tut
+70|Geri
+71|Yeniden yükle
+72|Sekmede aç
+73|Boyutlandırmak için sürükle
+74|Açık sekmelerde ara
+75|Yükleniyor…
+76|Kilidi aç
+77|Caps Lock açık
+78|Şifreni mi unuttun?
+79|Şifreyi sıfırla
+80|Kilit açmaya dön
+81|Şifre
+82|Şifreyi göster
+83|Şifreyi tekrarla
+84|Kurtarma anahtarı
+85|Yeni şifre
+86|Yeni şifreyi tekrarla
+87|Yeni sekme
+88|Sultan’ın sakladıkları şifrenle şifrelenir. Ctrl+Shift+X anında kilitler.
+89|Google’da ara
+90|Bu sayfaya ulaşılamıyor
+91|Tekrar dene
+92|Web’de ara
+93|Uyuyan sekme
+94|Bu sekme uyuyor
+95|Bellekten tasarruf için duraklatıldı. Uyandırmak için sekmeye tıkla.
+96|Geçmişi sakla
+97|Ses kapalı
+98|Ses açık
+99|(Alt+M)
+100|Kulaklık çıkarıldı: duraklatıldı ve sessize alındı. Alt+M sesi tekrar açar.
+101|Son kapatılanlar
+102|· yeniden aç
+103|· uyuyor
+104|Eşleşen açık sekme yok
+105|Sayfa çöktü
+106|Sessiz oynuyor
+107|Oynuyor
+108|· duraklatmak için tıkla
+109|Ana
+110|Çalışma alanı
+111|(çalışma alanı)
+112|En fazla 8 çalışma alanı
+113|Bölünmüş ekran: kullanmak için bir tarafa tıkla. Geri dönmek için bir sekmeye sağ tıkla > Bölünmüş ekrandan çık.
+114|Boyutlandırmak için sürükle · bölünmüş ekrandan çıkmak için çift tıkla
+115|Favorilere eklendi
+116|Yakınlaştırma
+117|Eşleşme yok
+118|Önce bir web sayfası aç
+119|Favorilere kaydedildi
+120|Sekmeye geç
+121|Favori
+122|Sonra izle
+123|Ziyaret edildi
+124|Video bulunamadı
+125|Hız
+126|Resim içinde resim kapalı
+127|Resim içinde resim açık
+128|Sinema modu kapalı
+129|Sinema modu açık (çıkmak için Esc ya da Alt+T)
+130|Duraklatıldı
+131|Döngü kapalı
+132|Döngü başı
+133|: sonda Alt+R’ye tekrar bas
+134|Döngü iptal edildi: son, baştan sonra gelmeli
+135|Döngüde
+136|(Alt+R durdurur)
+137|Önce bir video sayfası aç
+138|Kimler var
+139|Bu sayfanın kendi jeneriğinde listelediği isimler. Hiçbir şey bir yere gönderilmez ve hiçbir resim incelenmez.
+140|Bu sayfa hiçbir oyuncu listelemiyor.
+141|Ara
+142|İsmi kopyala
+143|Kopyalandı
+144|Kopyalanamadı
+145|Kayıtlı şifreyi güncelle:
+146|Girişi kaydet:
+147|Güncelle
+148|Giriş kaydedildi
+149|Kart kaydedildi
+150|Adres kaydedildi
+151|Kaydedilemedi
+152|Site ekle
+153|Ad (ör. Sitem)
+154|Adres (ör. example.com)
+155|Ekle
+156|Sitenin adresini yaz.
+157|Bu bir web adresine benzemiyor.
+158|“
+159|” hızlı erişime eklendi
+160|Başlangıç sayfanda ve Favoriler’de görünür, şifrenle şifrelenmiş olarak.
+161|Ad
+162|Adres
+163|Kayıtlı girişlerde ara
+164|Eşleşme yok.
+165|Henüz kayıtlı giriş yok. Bir siteye giriş yap, Sultan kaydetmeyi önersin.
+166|Göster
+167|Gizle
+168|Sil
+169|Site adresi (https://...)
+170|Kullanıcı adı veya e-posta
+171|Giriş ekle
+172|Eklendi.
+173|Bir site, kullanıcı adı ve şifre gir.
+174|CSV dosyasından içe aktar…
+175|Chrome, Edge, Opera GX veya Brave’de: Ayarlar > Şifreler > Şifreleri dışa aktar. Sonra o dosyayı burada seç.
+176|İçe aktarıldı:
+177|O dosyada şifrelerin hâlâ düz metin olarak duruyor:
+178|Dosyayı sil
+179|Dosya silindi.
+180|Dosya silinemedi. Kendin sil.
+181|Sultan şifrenle şifrelenir. Kaydedildikleri sitenin tam kendisinde otomatik doldurulur.
+182|Giriş ekle
+183|İçe aktar
+184|Bu site, Sultan’ın henüz kaydedemediği bir yayın biçimi kullanıyor
+185|Video akışı aranıyor…
+186|Özel videolara kaydediliyor: İndirilenler’e bak
+187|Kaydediliyor
+188|video: İndirilenler’e bak
+189|Videonun nereye kaydedileceğini seç
+190|Bu video kaydedilemez
+191|Bu sayfayı ekle
+192|Yer imleri
+193|Şifrenle şifrelenir. İlk 12 tanesi Sultan başlangıç sayfasında hızlı erişim olarak da görünür.
+194|Henüz favori yok. Eklemek için herhangi bir sayfada Ctrl+D’ye bas.
+195|Favorilerde ara
+196|Kaldır
+197|Yeniden adlandır
+198|Yer imlerini içe aktar:
+199|İçe aktarılacak yeni bir şey yok
+200|Dosyadan…
+201|Favoriler
+202|Şifrenle şifrelenmiş olarak Sultan’ın kendi klasöründe saklanır. Yalnızca burada ve yalnızca Sultan kilitsizken oynar. Eklemek için video düğmesinin “Özel videolara kaydet” seçeneğini kullan.
+203|Bilgisayarından ekle…
+204|Ekleniyor…
+205|Eklendi:
+206|Henüz özel video yok.
+207|Özel videolarda ara
+208|Oynat
+209|· durduğu yer:
+210|Normal bir kopya dışa aktar
+211|Dışa aktarılıyor…
+212|Dışa aktarıldı:
+213|(bu kopya normal, şifresiz bir dosya)
+214|Silmek için tekrar tıkla
+215|Silmek için tekrar tıkla: “
+216|Özel videolar
+217|gün önce
+218|Sonrası için kaydedildi
+219|Şifrenle şifrelenir. Bir bağlantıya sağ tıkla ve “Bağlantıyı Sonra izle’ye kaydet”i seç.
+220|Henüz kayıt yok. Bir videoda Alt+W’ye bas ya da bir bağlantıya sağ tıkla.
+221|Sonra izle’de ara
+222|Kaldır (izlendi)
+223|Tümünü temizle
+224|Temizlemek için tekrar tıkla:
+225|Önce bir sayfa aç
+226|Geçmişte ara
+227|Henüz bir şey yok. Ziyaret ettiğin sayfalar Sultan’ı kilitleyene kadar burada görünür.
+228|Henüz bir şey yok. Ziyaret ettiğin sayfalar burada, şifrenle şifrelenmiş olarak görünür.
+229|Temizle
+230|Yalnızca bellekte tutulur, Sultan’ı kilitlediğinde ya da kapattığında silinir.
+231|Şifrenle şifrelenir. Ayarlar > Geçmişi sakla bunu kapatır.
+232|GB
+233|KB
+234|MB
+235|Önbellek (sitelerin sakladığı resimler ve dosyalar)
+236|Çerezler ve oturumlar (çıkış yaptırır)
+237|Site depolaması (sitelerin kendi verileri)
+238|Son kapatılan sekmeler
+239|Temizle
+240|Temizlenecek bir şey seç.
+241|Temizlendi. Favorilerine, kayıtlı girişlerine ve özel videolarına dokunulmadı.
+242|Şu anda temizlenemiyor.
+243|Temizleyici
+244|Bellek
+245|Sultan’ın bu bilgisayardaki anlık kullanımı. Sınırlar koy, kullanmadığın sekmeleri uyut.
+246|Yoğun sekmeler
+247|RAM sınırlayıcı
+248|Sultan bundan fazlasını kullanınca en uzun süredir kullanılmayan sekmeler uyur (izlediğin sekme ya da ses çalan bir sekme asla).
+249|Kapalı
+250|İşlemci sınırlayıcı
+251|Sultan sürekli bundan fazla işlemci kullanınca arka planda en yoğun sekme uyur (izlediğin sekme ya da ses çalan bir sekme asla).
+252|Ağ sınırlayıcı
+253|Her sekmenin indirme ve yükleme hızını sınırlar.
+254|Sekme uykusu
+255|Bu kadar süredir bakmadığın sekmeler bellekten tasarruf için boşaltılır.
+256|Asla
+257|5 dakika
+258|10 dakika
+259|30 dakika
+260|Uyuyor
+261|Uyut
+262|Kapat
+263|% işlemci ·
+264|Sultan Control
+265|RAM sınırlayıcı “
+266|bir sekme
+267|” sekmesini uyuttu
+268|İşlemci sınırlayıcı “
+269|Bu oturumun indirmeleri. Liste kilitlediğinde unutulur; dosyalar kaydettiğin yerde kalır (özel videolar Özel videolar’da kalır).
+270|Henüz indirme yok. Videolu bir sayfada video kaydet düğmesini (Alt+D) kullan.
+271|Bitenleri temizle
+272|Duraklatıldı ·
+273|Tamamlandı ·
+274|İptal edildi
+275|Başarısız
+276|Devam et
+277|İptal
+278|Aç
+279|Klasörde göster
+280|Listeden kaldır
+281|Kilitle ve sil
+282|5 yanlış şifreden sonra her şeyi sil
+283|Yanlış kurtarma anahtarları da sayılır. Kilit ekranı üçüncü yanlış denemeden itibaren uyarır. Tuzak şifren asla yanlış sayılmaz.
+284|Bilgisayar uyuyunca veya Windows kilitlenince kilitle
+285|Kapağı kapatmak, uyku veya Win+L Sultan’ı hemen kilitler.
+286|Simge durumuna küçültünce kilitle
+287|Pencereyi küçültmek Sultan’ı kilitler.
+288|Kilitlerken panoyu temizle
+289|Kopyalanan bir bağlantıyı veya metni kaldırır, böylece sonra başka bir yere yapıştırılamaz.
+290|Gizleme
+291|Sultan odağı kaybedince bulanıklaştır ve sessize al
+292|Başka yere geçtiğin anda sayfayı bulanık bir örtünün arkasına saklar.
+293|Ekran görüntüsünü ve ekran paylaşımını engelle
+294|Sultan ekran görüntülerinde ve kayıtlarında siyah görünür.
+295|Görev çubuğunda “Belgeler” olarak göster
+296|Pencere başlığını ve simgesini değiştirir.
+297|Engelleme
+298|Reklamları ve izleyicileri engelle
+299|Haftalık güncellenen EasyList, EasyPrivacy ve uBlock listelerini kullanır.
+300|Gizlenmiş izleyicilerin maskesini düşür
+301|Bazı siteler bir izleyiciyi kendi adreslerinin arkasına saklar. Sultan gerçekte nereye gittiğine bakar (şifreli DNS üzerinden) ve Brave gibi engeller.
+302|Netflix, Disney+ ve diğer korumalı yayınlar
+303|Sultan’ın bir kez indirip güncel tuttuğu Google Widevine modülünü kullanır. Yeniden başlattıktan sonra etkili olur.
+304|Başka sitelere yönlendirmeleri durdur
+305|Sayfalar seni ancak orada bir bağlantıya tıkladıysan başka bir siteye gönderebilir. Reklamların sekmeyi ele geçirmesini önler. Alt+O durdurulan adresi açar.
+306|Riskli indirmeleri engelle
+307|.exe, .msi, .bat, .scr ve diğer program dosyalarını durdurur.
+308|Üçüncü taraf çerezlerini engelle
+309|Bazı oynatıcılar bunlara ihtiyaç duyar; bir video yüklenmezse kapat.
+310|Dil ve yazım
+311|Yazarken yazım denetimi yap
+312|Kendi dilinde ve İngilizcede kırmızı alt çizgiler ve öneriler (kelimeye sağ tıkla). Sözlükler Google’dan bir kez indirilir; yazdıkların bilgisayarından asla çıkmaz.
+313|Sayfaları çevirmeyi öner
+314|Başka dildeki sayfalarda adres çubuğunda bir çeviri düğmesi belirir. Sayfanın metni yalnızca ona tıkladığında Google Çeviri’ye gönderilir.
+315|Adresleri ve kartları doldur
+316|Kayıtlı adreslerini ve kartlarını sipariş formlarında önerir. Şifrenle şifrelenirler; kart güvenlik kodları asla kaydedilmez.
+317|Sekmeler, girişler ve arayüz
+318|Kilidi açınca sekmelerimi yeniden aç
+319|Açık sekmelerini şifrenle şifreleyerek hatırlar ve bir dahaki sefere yeniden açar. Panik tuşu onları asla kaydetmez.
+320|Sitelerde oturum açık kalsın
+321|Sitelerindeki oturumlar şifrenle şifrelenmiş olarak saklanır, böylece kilitledikten sonra yeniden giriş yapman gerekmez. Kapalı: her kilitleme seni her yerden çıkarır.
+322|Geçmiş şifrenle şifrelenmiş olarak saklanır. Kapalı: her kilitlemede unutulur.
+323|Girişleri kaydetmeyi ve doldurmayı öner
+324|Kayıtlı girişler şifrenle şifrelenir ve kilitlediğinde bellekten silinir.
+325|Arayüz sesleri
+326|Sultan’ın düğmelerini, panellerini ve sekmelerini kullanırken yumuşak tıklamalar ve bipler.
+327|Sultan’ı otomatik güncelle
+328|Kurulu Sultan birkaç saatte bir GitHub’da yeni sürüm arar, sessizce indirir ve yeniden başlattığında kurar. Şifren, favorilerin ve girişlerin korunur.
+329|Video ve ses
+330|Her oturumu sessiz başlat
+331|Sen açana kadar ses kapalıdır.
+332|Kulaklık çıkınca duraklat
+333|Kulaklığın çıkarıldığında veya Bluetooth kulaklığın bağlantısı koptuğunda videoları duraklatır ve sessize alır, böylece hoparlörden hiçbir şey çalmaz. Windows kulaklığı ayrı bir cihaz olarak listelediğinde çalışır.
+334|Site başına hızı, sesi ve yakınlaştırmayı hatırla
+335|Her site, orada en son kullandığın yakınlaştırmayla, videoları da en son hız ve ses düzeyiyle açılır. Şifreli saklanır.
+336|Ayarlarda ara
+337|Ses sınırı
+338|Videolar asla bundan yüksek sesle çalamaz.
+339|Unut
+340|Unutuldu
+341|Hatırlanan site ayarları
+342|Sultan’ın her site için hatırladığı video hızını, ses düzeyini ve yakınlaştırmayı siler.
+343|20 dakika
+344|1 saat
+345|Otomatik kilitleme süresi
+346|Bu bilgisayarda fare veya klavye kullanılmayan süreyi sayar. Tam ekranda veya ses çalarken asla kilitlemez.
+347|Sultan sayfası
+348|Yeni sekmelerin ve Ana sayfa düğmesinin açtığı yer: arama motorunun ana sayfası ya da Sultan sayfası.
+349|Her seferinde sor
+350|Normal bir dosya
+351|Video düğmesi şuraya kaydeder
+352|Özel videolar şifrelidir ve yalnızca Sultan’da oynar. Normal bir dosya seçtiğin klasöre gider.
+353|Arama motoru
+354|Adres çubuğu, Sultan sayfası ve sağ tık aramaları tarafından kullanılır. DuckDuckGo, Brave Search ve Startpage aramalarını izlemez.
+355|Google Chrome (varsayılan)
+356|Google girişi Sultan’ı şöyle gösterir
+357|Google “Bu tarayıcı veya uygulama güvenli olmayabilir” derse bunu değiştir, giriş penceresini kapat ve tekrar dene.
+358|Tuzak şifre
+359|Tuzak şifreyi değiştir
+360|Tuzak şifre belirle
+361|Bir tuzak şifre belirlendi.
+362|Bunu kilit ekranına girmek, favorilerin veya ayarların olmadan sade bir tarayıcı açar.
+363|Tuzak şifre kaydedildi.
+364|Tuzak şifre kaldırıldı.
+365|Şifreyi değiştir
+366|Mevcut şifre
+367|Yeni şifre (en az 6 karakter)
+368|Kurtarma anahtarın değişiklikten sonra da çalışır.
+369|Yeni şifreler eşleşmiyor.
+370|Şifre değiştirildi. Bir dahaki kilit açışta yenisini kullan.
+371|Kopyala
+372|Kurtarma anahtarı kopyalandı. Güvenli bir yere yapıştır, sonra panoyu temizle.
+373|Kopyalanamadı. Anahtarı elle yaz.
+374|Kaydettim
+375|Bunu yaz ya da bu bilgisayarın dışında güvenli bir yerde sakla. Yalnızca bir kez gösterilir ve elinde olan herkes şifreni sıfırlayabilir.
+376|Kurtarma anahtarı oluşturuldu
+377|Henüz kurtarma anahtarı yok
+378|Şifreni unutursan kilit ekranında “Şifreni mi unuttun?” seçeneğini kullan. Yeni bir anahtar eskisini geçersiz kılar.
+379|O olmadan unutulan bir şifre, favorilerin ve girişlerin kalıcı olarak kaybolması demektir.
+380|Yeni anahtar oluştur
+381|Kurtarma anahtarı oluştur
+382|Kurtarma anahtarı oluşturulamadı
+383|Yedek
+384|Sultan şifren
+385|Yedeği dışa aktar…
+386|Yedekten geri yükle…
+387|Favorilerini, girişlerini, Sonra izle listeni ve video ayarlarını tek bir dosyaya, Sultan şifrenle şifreleyerek kaydeder. Geri yüklemek için yedeğin yapıldığı şifreyi gir. Geri yükleme elindekilere ekler ve hiçbir şeyin üzerine yazmaz.
+388|Önce şifreni gir.
+389|Geri yüklendi:
+390|Sonra izle öğesi
+391|Geri yüklenecek yeni bir şey yok: o yedekteki her şey zaten sende.
+392|Yedek kaydedildi:
+393|Yardım
+394|Hoş geldin rehberini göster
+395|Hoş geldin rehberi
+396|Panik ve patron tuşları, ses, kurtarma anahtarı ve güncellemeler tek sayfada.
+397|Kısayollar
+398|Panik tuşu
+399|Herhangi bir uygulamadan kilitler ve siler.
+400|Patron tuşu
+401|Tıkla, sonra yeni tuş birleşimine bas
+402|Varsayılan
+403|Tuşlara bas…
+404|Ctrl veya Alt’ı basılı tut ve bir tuşa bas. Esc iptal eder.
+405|Yeni sekme / sekmeyi kapat
+406|Son kapatılan sekmeyi yeniden aç
+407|Sonraki sekme, bir sekmeye atla
+408|Adres çubuğu
+409|Sayfayı favorilere ekle
+410|Açık sekmelerinde ara
+411|Yakınlaştır / uzaklaştır / sıfırla
+412|Yeniden yükle, geri / ileri
+413|Tam ekran
+414|Resim içinde resim / sinema modu
+415|Video daha yavaş / daha hızlı
+416|Ses açık / kapalı
+417|Sayfadaki videoyu kaydet
+418|Son engellenen açılır pencereyi veya yönlendirmeyi aç
+419|Sayfayı Sonra izle’ye kaydet
+420|Video: 10 saniye geri / ileri
+421|Video: oynat / duraklat
+422|Video: bir bölümü döngüye al (baş, son, dur)
+423|Kimler var (sayfanın jeneriğindeki isimler)
+424|Temiz başlangıç: tüm sekmeleri kapat, çerezleri ve geçmişi temizle (kilitsiz kalır)
+425|Sultan’ı sil
+426|Her şeyi sil
+427|Şifreni, favorilerini, girişlerini, Sonra izle listeni, özel videolarını, kayıtlı sekmelerini, ayarlarını ve kurtarma anahtarını bu bilgisayardan siler ve sıfırdan başlar. Bir şey saklamak istiyorsan önce yedek al. Bu geri alınamaz.
+428|Silmek için tekrar tıkla
+429|Hakkında
+430|güncel
+431|aylık
+432|· Chromium
+433|· Electron
+434|Bu motor artık güvenlik düzeltmesi almıyor. Daha yeni motorlu bir Sultan güncellemesi bunu çözer ve yayımlandığı anda kendiliğinden kurulur.
+435|Güvenlik düzeltmeleri, kendiliğinden kurulan Sultan güncellemeleriyle gelir.
+436|Korumalı yayın (Widevine):
+437|, sürüm
+438|kuruluyor…
+439|kurulamadı (internet bağlantısını kontrol et, sonra Sultan’ı yeniden başlat)
+440|kapalı
+441|bu sürümde yok
+442|Çalışma alanları
+443|Kenar çubuğunun üstünden geçilen ayrı sekme grupları. Kenar çubuğunun … menüsünden bir tane ekle.
+444|Sultan menüsü
+445|Her şey tek yerde olsun diye sol üstteki logoya tıkla.
+446|GX Control
+447|Canlı grafikler ve her sınırlayıcıda bir anahtar.
+448|Mini oynatıcı
+449|Kenar çubuğundaki bir sitenin müziği araç çubuğunda oynat/duraklat alır.
+450|Kendi duvar kâğıdın
+451|Hızlı ayarlar > Resmin… (şifreli saklanır).
+452|Sayfa gölgelendiricileri
+453|Hızlı ayarlar > Sayfa gölgelendiricisi: web sayfalarının üzerine Gece, Mono, Canlı veya Retro.
+454|Yeni görünüm
+455|Opera GX’e daha yakın, daha keskin paneller, menüler ve kartlar.
+456|Bu güncellemedeki yenilikler. Sahip olduğun her şey hâlâ burada.
+457|Haydi
+458|Sultan’a hoş geldin
+459|Bilmeye değer beş şey. Bunu istediğin zaman Ayarlar > Yardım’dan yeniden açabilirsin.
+460|Panik tuşu:
+461|Sultan’ı anında kilitler ve oturumu siler, herhangi bir uygulamadan, Sultan arka plandayken bile.
+462|Patron tuşu:
+463|Zararsız görünen bir belgeye geçer ve sesi kapatır. Geri dönmek için tekrar bas.
+464|Ses kapalı başlar:
+465|Sen sesi açana kadar Sultan sessizdir, böylece seni asla şaşırtmaz. Bir video sessiz oynarken üstteki hoparlör düğmesi parlar.
+466|Kurtarma anahtarı: tamam
+467|Bir kurtarma anahtarı oluştur
+468|Şifreni unutursan geri girmenin tek yolu budur. Kâğıda yaz ve bu bilgisayardan uzak tut.
+469|Güncellemeler kendiliğinden kurulur
+470|Yeni bir sürüm hazır olduğunda “Sultan x.y.z hazır” yazısını görürsün. Şimdi yeniden başlat’a tıkla, yoksa Sultan’ı bir dahaki kapatışında kurulur.
+471|Anladım
+472|Şimdi kilitle (
+473|her yerden)
+474|ya da adres yaz
+475|Kenar çubuğu
+476|Bu çalışma alanını kaldır (sekmeleri Ana’ya taşınır)
+477|Başka bir çalışma alanı
+478|ör. Özel, İş, Keyif
+479|Kenar çubuğunun üstünden geç. Her çalışma alanının kendi sekmeleri vardır.
+480|Bir tane ekle, kenar çubuğunun üstüne çalışma alanı düğmeleri gelsin: her biri kendi sekmelerini tutar (Ana şu an sahip olduğun alandır).
+481|Kenar çubuğundaki siteler
+482|Kenar çubuğundan kaldır
+483|ör. discord.com/app
+484|Önce bir web sitesi aç
+485|Bir site, sayfanın yanındaki bir panelde açılır ve sen gezinirken çalışmaya devam eder. Kaldırmak için simgesine sağ tıkla.
+486|(kenar çubuğu sitesi)
+487|Bu bir web adresi değil
+488|Kenar çubuğu en fazla 8 site alır
+489|Sabitlemeyi kaldır: sayfanın üzerinde göster
+490|Reklam ve izleyici engelleyici: kapalı
+491|Reklam ve izleyici engelleyici: şurada duraklatıldı:
+492|Engelleme şurada duraklatıldı:
+493|Engelleme yeniden açıldı:
+494|Sultan şunu unutur:
+495|her kilitlemede: oturum veya geçmiş saklanmaz
+496|tekrar diğer siteler gibi saklanıyor
+497|Şurada gizlediğin öğeler:
+498|tekrar görünüyor
+499|Neon ızgara
+500|Parçacıklar
+501|Veri yağmuru
+502|Sade
+503|Tema rengi
+504|Herhangi bir renk seç
+505|Herhangi bir vurgu rengi seç
+506|Başlangıç sayfası duvar kâğıdı
+507|Resmin…
+508|Bu bilgisayardan bir resim kullan
+509|Resmin artık başlangıç sayfasının duvar kâğıdı
+510|O resim kullanılamadı
+511|Yeni sekmeler şunu açar
+512|Duvar kâğıdı Sultan sayfasında görünür.
+513|Sayfa gölgelendiricisi
+514|Gece
+515|Canlı
+516|Hızlı anahtarlar
+517|Videolarda açılır pencere düğmesi
+518|Üzerine gelince sekme önizlemeleri
+519|Hızlı erişimde sitelerin resimleri
+520|Koyu sayfalar (koyu tasarımı olan siteler)
+521|Sultan sayfasında saat
+522|Sultan odağı kaybedince bulanıklaştır
+523|Sessiz başlat
+524|Tüm ayarlar
+525|Temiz başlangıç: sekmeler kapatıldı, çerezler ve geçmiş temizlendi
+526|Yeniden açılacak kapalı sekme yok
+527|Bir sekme
+528|Tarayıcı
+529|Kapatılan sekmeyi yeniden aç
+530|Sekmelerde ara
+531|Sayfayı çevir
+532|Okuma modu
+533|Yazdır…
+534|Bu sayfadaki video
+535|Sinema
+536|Açılır pencere
+537|Döngü
+538|− Hız
+539|Hız +
+540|Hızlı ayarlar (görünüm ve renk)
+541|Sultan’ı kilitle
+542|Sultan’ı kapat
+543|Açılır pencere engellendi:
+544|(Alt+O açar)
+545|Bu sayfa seni şuraya göndermek istedi:
+546|yanlış şifre
+547|yanlış şifre
+548|sen yokken kilit ekranına yazıldı (en son
+549|Tamam
+550|Kayıtlı favorilerin ve girişlerin açılamadı (dosya bozuk). Sultan ona dokunmadı ve üzerine yazmayacak. Kilitle ve tekrar aç; böyle kalırsa sorun çözülene kadar yeni hiçbir şey kaydedilmez.
+551|hazır. Kullanmak için yeniden başlat (ya da Sultan’ı bir dahaki kapatışında kurulur). Her zamanki şifrenle kilidi açarsın.
+552|Okuma modu web sitelerindeki makalelerde çalışır
+553|Bu sayfada okuma modu için makale bulunamadı
+554|Orijinali göster
+555|Bu sayfayı şu dile çevir:
+556|Yalnızca web sayfaları çevrilebilir
+557|Çeviri olmadı. İnternet bağlantısını kontrol et ve tekrar dene.
+558|Dil
+559|Menüler, ayarlar ve Sultan’ın sayfaları. Chrome’un kendi parçaları (PDF görüntüleyici, yazdırma, yazım denetimi) yeniden başlattıktan sonra değişir.
+560|Windows dili (
+561|Sultan ile aynı
+562|Windows dili
+563|Her şeyi yeni dilde görmek için Sultan’ı yeniden başlat.
+564|Sultan’ın dili
+565|Sayfaları şu dile çevir
+566|Çeviri düğmesinin sayfaları çevirdiği dil.
+567|Adresler ve kartlar
+568|Düzenle
+569|Henüz kayıt yok. Buraya bir adres veya kart ekle ya da bir formu doldurduktan sonra Sultan kaydetmeyi önersin.
+570|Adres ekle
+571|Kart ekle
+572|Kart üzerindeki ad
+573|Kart numarası (•••• kalsın diye boş bırak:
+574|Kart numarası
+575|Ay (AA)
+576|Yıl (YYYY)
+577|Ad soyad
+578|Şirket (isteğe bağlı)
+579|Sokak ve numara
+580|Posta kodu
+581|Şehir
+582|İl veya bölge (isteğe bağlı)
+583|Ülke
+584|E-posta
+585|Telefon
+586|Güvenlik kodu (CVC) asla kaydedilmez: her seferinde sen yazarsın.
+587|Bu kart Sultan’a kaydedilsin mi?
+588|Bu adres Sultan’a kaydedilsin mi?
+589|Son deneme. Bir yanlış şifre veya kurtarma anahtarı daha Sultan’daki her şeyi siler.
+590|deneme hakkın kaldı, sonra Sultan her şeyi siler.
+591|Sultan’ı korumak için bir şifre oluştur.
+592|Şifre oluştur
+593|Devam etmek için şifreni gir.
+594|Kurtarma anahtarını gir ve yeni bir şifre seç.
+595|Şifreler eşleşmiyor.
+596|Açılıyor…
+597|Şifre değiştirildi. Açılıyor…
+598|şifreyi tekrarla
+599|Şifreyi gizle
+600|çok kısa
+601|Şifre gücü:
+602|Sultan’ı herhangi bir uygulamadan kilitler
+603|Favorilerin burada görünür. Bir tane eklemek için herhangi bir sayfada
+604|tuşuna bas.
+605|Bu site bulunamıyor
+606|Adres bulunamadı. Yazımı veya internet bağlantını kontrol et.
+607|Çevrimdışısın
+608|Cihazın internete bağlı değil.
+609|Bağlantı reddedildi
+610|Site bağlantıyı kabul etmedi.
+611|Adrese ulaşılamıyor
+612|Siteye ağından ulaşılamıyor.
+613|Bağlantı zaman aşımına uğradı
+614|Sitenin yanıt vermesi çok uzun sürdü.
+615|Bağlantı kapandı
+616|Bağlantı beklenmedik şekilde kapandı.
+617|Bağlantı sıfırlandı
+618|Bağlantı yüklenirken sıfırlandı.
+619|Engellendi
+620|Bu, içerik engelleyici tarafından engellendi. Kalkan düğmesiyle kapatabilirsin.
+621|Bağlantı gizli değil
+622|Sitenin güvenlik sertifikasına güvenilemiyor, bu yüzden Sultan onu yüklemeyecek.
+623|Sitenin güvenlik sertifikası adresiyle eşleşmiyor, bu yüzden yüklenmeyecek.
+624|Cihazının saati yanlış olabilir ya da sitenin sertifikasında bir sorun var.
+625|Sultan bir reklam sayfasını durdurdu
+626|Bir şey bu sekmeyi reklam ve kötü amaçlı yazılım listelerindeki bir adrese göndermeye çalıştı (Brave ve uBlock Origin’in kullandığı listelerin aynısı), bu yüzden sekmeyi ele geçiremeden durduruldu.
+627|Bu sayfa çöktü
+628|Sayfa çalışmayı durdurdu, genellikle belleği bittiği için. Tekrar dene ya da önce birkaç sekme kapat.
+629|Sitenin güvenlik sertifikası geçersiz, bu yüzden yüklenmeyecek.
+630|Sayfa yüklenirken bir sorun oluştu.
+631|Yine de aç
+632|Geri dön
+633|Hava durumu
+634|Çok fazla yanlış deneme. Sultan her şeyi sildi ve sıfırlandı.
+635|Riskli indirme engellendi:
+636|Kaydedildi:
+637|İndirme başarısız:
+638|Akış videosu bulunamadı. Videoyu oynatmaya başla, sonra tekrar dene.
+639|Bu video şifreli, bu yüzden kaydedilemez.
+640|Bu site sesi görüntüden ayrı gönderiyor. Bunun yerine Özel videolara kaydet: Sultan orada ikisini birlikte oynatır.
+641|Video okunamadı. Oynarken tekrar dene.
+642|Bu video, Sultan’ın henüz kaydedemediği bir şekilde saklanıyor.
+643|Bu canlı yayın, bu yüzden kaydedilemez.
+644|Bu videonun sesi kaydedilemez.
+645|Kullanılamıyor.
+646|Video bulunamadı.
+647|Videoyu kaydet
+648|MP4 video
+649|MPEG-TS video (VLC’de ve çoğu oynatıcıda oynar)
+650|Özel videolara kaydedildi:
+651|Video kaydedilemedi:
+652|Bu video kaydedilemez.
+653|Sultan kilitlendi.
+654|Özel videolara video ekle
+655|Sultan’da oynayan videolar
+656|Yalnızca MP4, M4V, WebM ve MOV videolar eklenebilir (Sultan’ın oynatabildikleri bunlar).
+657|O video artık yok.
+658|Videoyu dışa aktar
+659|Video dışa aktarılamadı.
+660|Özel videolara kaydet (şifreli, yalnızca Sultan’da oynar)
+661|Normal dosya olarak kaydet…
+662|Bu neredeyse sayfanın tamamı, bu yüzden Sultan ona dokunmadı
+663|Orada gizlenecek bir şey yok
+664|Şurada gizlendi:
+665|Yazım önerisi yok
+666|Sözlüğe ekle
+667|Bağlantıyı yeni sekmede aç
+668|Bağlantıyı Sonra izle’ye kaydet
+669|Bağlantı adresini kopyala
+670|Resmi kopyala
+671|Resim adresini kopyala
+672|Resmi Google Lens ile ara
+673|Videoyu kaydet…
+674|Video adresini kopyala
+675|: “
+676|Sayfayı Sonra izle’ye kaydet
+677|İleri
+678|Şu dile çevir:
+679|Bu öğeyi gizle (araya sızmış bir reklam)
+680|Giriş yap
+681|Şifre zaten belirlenmiş.
+682|En az 6 karakter kullan.
+683|Şifre belirlenmemiş.
+684|Sultan’ın anahtar dosyası bozuk, bu yüzden favorilerin ve girişlerin açılamıyor.
+685|Yanlış şifre.
+686|Kurtarma anahtarı oluşturulmamış.
+687|Yeni şifre için en az 6 karakter kullan.
+688|Kurtarma anahtarı 32 harf ve rakamdan oluşur. Tamamını yazdığını kontrol et.
+689|O kurtarma anahtarı yanlış.
+690|Bu senin tuzak şifren. Farklı bir tane seç.
+691|Ana şifrenden farklı olmalı.
+692|Yer imlerini içe aktar
+693|Şunun için yer imi bulunamadı:
+694|O dosya okunamadı.
+695|Sekmeyi çoğalt
+696|Sekmenin sabitlemesini kaldır
+697|Sekmeyi sabitle
+698|Bölünmüş ekrandan çık
+699|Ekranı bu sekmeyle böl
+700|Sekme adasını aç
+701|Sekme adasını tek sekmeye katla
+702|Sekmeyi uyut
+703|Sonra izle’ye kaydet
+704|Favorilere ekle
+705|Sekmeyi kapat
+706|Diğer sekmeleri kapat
+707|Sağdaki sekmeleri kapat
+708|Girişleri içe aktar (CSV)
+709|Dışa aktarılan şifreler
+710|Bu bir şifre dosyasına benzemiyor (url, username ve password sütunları gerekir).
+711|Mevcut şifren yanlış.
+712|Şifre değiştirilemedi. Eski şifren hâlâ çalışıyor.
+713|Ctrl veya Alt’ı başka bir tuşla birlikte kullan.
+714|Bu zaten senin
+715|patron tuşun
+716|panik tuşun
+717|Başka bir uygulama o tuşu zaten kullanıyor. Farklı bir tane seç.
+718|Sultan’ın motoru yaklaşık
+719|aylık. En son güvenlik düzeltmeleri için daha yeni motorlu bir Sultan güncellemesi gerekiyor: Ayarlar > Hakkında’ya bak.
+720|Bu senin Sultan şifren değil.
+721|Sultan yedeği
+722|Sultan yedeğini kaydet
+723|Sultan yedeğini geri yükle
+724|Yedek oraya kaydedilemedi. Başka bir klasör dene.
+725|O dosya açılamadı.
+726|Bu bir Sultan yedeği değil.
+727|Bu yedek için şifre yanlış.
+728|Engellemeyi şurada duraklat:
+729|Bu sitede engellemeyi duraklat
+730|Beni şurada unut:
+731|(oturum veya geçmiş saklanmaz)
+732|Beni bu sitede unut
+733|Göster:
+734|gizli öğe, site:
+735|Kilitlenmeye
+736|saniye. Kilitsiz kalmak için fareyi oynat.
+737|Yazdırma olmadı:
+738|Daha küçük yazı
+739|Daha büyük yazı
+740|Renkler
+741|Okuma modunu kapat
+742|dk okuma
+743|O kart numarası doğru görünmüyor.
+744|En azından bir ad, sokak, e-posta veya telefon doldur.
+745|Adresleri ve kartları yönet…
+746|Sultan’a kaydedildi
+747|Geri al
+748|Yinele
+749|Kes
+750|Yapıştır
+751|Tümünü seç
+752|zayıf
+753|idare eder
+754|güçlü
+755|. Orijinal dosyalar hâlâ yerinde: yalnızca özel kopyayı istiyorsan onları sil.
+756|. Dosyayı USB bellek gibi güvenli bir yerde sakla.
+757|. Kalkan menüsü onu tekrar gösterebilir.
+758|Gizlenen öğeleri tekrar göster:
