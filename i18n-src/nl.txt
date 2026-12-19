@@ -1,0 +1,758 @@
+1|Opslaan
+2|Niet nu
+3|Deze pagina reageert niet.
+4|Pagina opnieuw laden
+5|Wachten
+6|Er staat een nieuwe versie van Sultan klaar.
+7|Nu opnieuw starten
+8|Later
+9|Nog geen herstelsleutel. Als je je wachtwoord vergeet, ben je je favorieten en logins voorgoed kwijt.
+10|Er een maken
+11|Niet meer vragen
+12|Loslaten om ze naast elkaar te tonen
+13|Snelle instellingen
+14|Budgetoverzicht K3
+15|Afdeling
+16|Budget
+17|Werkelijk
+18|Afwijking
+19|Notities
+20|Marketing
+21|Onder budget
+22|Operaties
+23|Prijsstijging leverancier
+24|Engineering
+25|Werving vertraagd
+26|Verkoop
+27|Reiskosten
+28|Support
+29|Op schema
+30|Totaal
+31|Samenvatting: de totale uitgaven liggen 0,3% onder plan. Operaties moet vóór de planning van K4 opvolgen met inkoop.
+32|Geluid staat uit.
+33|Klik hier of druk op Alt+M
+34|Sultan-zijbalk
+35|Sultan Control: CPU, geheugen, netwerk en tabbladen
+36|Favorieten (Ctrl+D voegt de pagina toe)
+37|Later bekijken (Alt+W bewaart de pagina, of rechtsklik op een link)
+38|Privévideo’s (versleuteld, spelen alleen in Sultan)
+39|Opgeslagen logins
+40|Downloads
+41|Geschiedenis
+42|Zijbalk instellen: kies welke knoppen zichtbaar zijn
+43|Advertentie- en trackerblokkering: aan
+44|Instellingen
+45|Nu vergrendelen (Ctrl+Shift+X vanaf overal)
+46|Nieuw tabblad (Ctrl+T)
+47|Zoeken in open tabbladen (Ctrl+Spatie)
+48|Terug (Alt+Links)
+49|Vooruit (Alt+Rechts)
+50|Opnieuw laden (F5)
+51|Startpagina
+52|Zoek met Google of typ een adres
+53|Deze pagina vertalen
+54|Pauzeren
+55|Ga erheen
+56|Geluid (Alt+M)
+57|Langzamer (Alt+[)
+58|Sneller (Alt+])
+59|Een stuk herhalen: druk aan het begin, nog eens aan het eind en nog eens om te stoppen (Alt+R)
+60|Beeld-in-beeld (Alt+P)
+61|Video opslaan (Alt+D)
+62|Theatermodus (Alt+T)
+63|Wie speelt er mee: namen uit de eigen aftiteling van de pagina (Alt+I)
+64|Snelle instellingen: thema, achtergrond en geluiden
+65|Zoeken op pagina
+66|Vorige (Shift+Enter)
+67|Volgende (Enter)
+68|Sluiten (Esc)
+69|Vastzetten: naast de pagina houden
+70|Terug
+71|Opnieuw laden
+72|Openen in een tabblad
+73|Slepen om formaat te wijzigen
+74|Zoeken in open tabbladen
+75|Laden…
+76|Ontgrendelen
+77|Caps Lock staat aan
+78|Wachtwoord vergeten?
+79|Wachtwoord resetten
+80|Terug naar ontgrendelen
+81|Wachtwoord
+82|Wachtwoord tonen
+83|Wachtwoord herhalen
+84|Herstelsleutel
+85|Nieuw wachtwoord
+86|Nieuw wachtwoord herhalen
+87|Nieuw tabblad
+88|Wat Sultan bewaart, is versleuteld met je wachtwoord. Ctrl+Shift+X vergrendelt meteen.
+89|Zoeken met Google
+90|Kan deze pagina niet bereiken
+91|Opnieuw proberen
+92|Zoeken op het web
+93|Slapend tabblad
+94|Dit tabblad slaapt
+95|Het is gepauzeerd om geheugen te besparen. Klik op het tabblad om het te wekken.
+96|Geschiedenis bewaren
+97|Geluid uit
+98|Geluid aan
+99|(Alt+M)
+100|Koptelefoon losgekoppeld: gepauzeerd en gedempt. Alt+M zet het geluid weer aan.
+101|Onlangs gesloten
+102|· heropenen
+103|· slaapt
+104|Geen open tabblad komt overeen
+105|De pagina is gecrasht
+106|Speelt zonder geluid
+107|Speelt
+108|· klik om te pauzeren
+109|Hoofd
+110|Werkruimte
+111|(werkruimte)
+112|Maximaal 8 werkruimtes
+113|Gesplitst scherm: klik op een kant om die te gebruiken. Rechtsklik op een tabblad > Gesplitst scherm sluiten om terug te gaan.
+114|Slepen om formaat te wijzigen · dubbelklik om het gesplitste scherm te sluiten
+115|Toegevoegd aan favorieten
+116|Zoom
+117|Geen resultaten
+118|Open eerst een webpagina
+119|Opgeslagen in favorieten
+120|Naar tabblad gaan
+121|Favoriet
+122|Later bekijken
+123|Bezocht
+124|Geen video gevonden
+125|Snelheid
+126|Beeld-in-beeld uit
+127|Beeld-in-beeld aan
+128|Theatermodus uit
+129|Theatermodus aan (Esc of Alt+T om te verlaten)
+130|Gepauzeerd
+131|Herhalen uit
+132|Herhalen vanaf
+133|: druk aan het eind nog eens op Alt+R
+134|Herhalen geannuleerd: het eind moet na het begin komen
+135|Herhaalt
+136|(Alt+R stopt)
+137|Open eerst een videopagina
+138|Wie speelt er mee
+139|Namen die deze pagina in haar eigen aftiteling noemt. Er wordt niets verstuurd en er worden geen afbeeldingen geanalyseerd.
+140|Deze pagina noemt geen acteurs.
+141|Zoeken
+142|Naam kopiëren
+143|Gekopieerd
+144|Kopiëren mislukt
+145|Opgeslagen wachtwoord bijwerken voor
+146|Login opslaan voor
+147|Bijwerken
+148|Login opgeslagen
+149|Kaart opgeslagen
+150|Adres opgeslagen
+151|Kon niet opslaan
+152|Site toevoegen
+153|Naam (bijv. Mijn site)
+154|Adres (bijv. example.com)
+155|Toevoegen
+156|Typ het adres van de site.
+157|Dat lijkt geen webadres.
+158|‘
+159|’ toegevoegd aan je snelkiezer
+160|Hij verschijnt op je startpagina en in Favorieten, versleuteld met je wachtwoord.
+161|Naam
+162|Adres
+163|Opgeslagen logins doorzoeken
+164|Geen resultaten.
+165|Nog geen opgeslagen logins. Log in op een site en Sultan biedt aan om het op te slaan.
+166|Tonen
+167|Verbergen
+168|Verwijderen
+169|Siteadres (https://...)
+170|Gebruikersnaam of e-mail
+171|Login toevoegen
+172|Toegevoegd.
+173|Vul een site, gebruikersnaam en wachtwoord in.
+174|Importeren uit een CSV-bestand…
+175|In Chrome, Edge, Opera GX of Brave: Instellingen > Wachtwoorden > Wachtwoorden exporteren. Kies dan hier dat bestand.
+176|Geïmporteerd:
+177|Dat bestand bevat je wachtwoorden nog als leesbare tekst:
+178|Bestand verwijderen
+179|Het bestand is verwijderd.
+180|Het bestand kon niet worden verwijderd. Verwijder het zelf.
+181|Versleuteld met je Sultan-wachtwoord. Automatisch ingevuld op precies de site waarvoor ze zijn opgeslagen.
+182|Een login toevoegen
+183|Importeren
+184|Deze site gebruikt een streamingformaat dat Sultan nog niet kan opslaan
+185|Videostream zoeken…
+186|Opslaan in Privévideo’s: zie Downloads
+187|Opslaan
+188|video: zie Downloads
+189|Kies waar de video wordt opgeslagen
+190|Deze video kan niet worden opgeslagen
+191|Deze pagina toevoegen
+192|Bladwijzers
+193|Versleuteld met je wachtwoord. Je eerste 12 verschijnen ook als snelkiezer op de Sultan-startpagina.
+194|Nog geen favorieten. Druk op Ctrl+D op een pagina om die toe te voegen.
+195|Favorieten doorzoeken
+196|Verwijderen
+197|Naam wijzigen
+198|Bladwijzers importeren:
+199|Niets nieuws om te importeren
+200|Uit een bestand…
+201|Favorieten
+202|Versleuteld opgeslagen met je wachtwoord, in Sultans eigen map. Ze spelen alleen hier, en alleen terwijl Sultan ontgrendeld is. Gebruik ‘Opslaan in Privévideo’s’ van de videoknop om er een toe te voegen.
+203|Toevoegen vanaf je pc…
+204|Toevoegen…
+205|Toegevoegd:
+206|Nog geen privévideo’s.
+207|Privévideo’s doorzoeken
+208|Afspelen
+209|· gestopt op
+210|Een gewone kopie exporteren
+211|Exporteren…
+212|Geëxporteerd:
+213|(deze kopie is een gewoon, onversleuteld bestand)
+214|Klik nog eens om te verwijderen
+215|Klik nog eens om te verwijderen: ‘
+216|Privévideo’s
+217|dagen geleden
+218|Bewaard voor later
+219|Versleuteld met je wachtwoord. Rechtsklik op een link en kies ‘Link opslaan in Later bekijken’.
+220|Nog niets bewaard. Druk op Alt+W bij een video, of rechtsklik op een link.
+221|Later bekijken doorzoeken
+222|Verwijderen (bekeken)
+223|Alles wissen
+224|Klik nog eens om te wissen:
+225|Open eerst een pagina
+226|Geschiedenis doorzoeken
+227|Nog niets. Bezochte pagina’s verschijnen hier tot je Sultan vergrendelt.
+228|Nog niets. Bezochte pagina’s verschijnen hier, versleuteld met je wachtwoord.
+229|Wissen
+230|Alleen in het geheugen en gewist als je Sultan vergrendelt of sluit.
+231|Versleuteld met je wachtwoord. Instellingen > Geschiedenis bewaren zet dit uit.
+232|GB
+233|KB
+234|MB
+235|Cache (afbeeldingen en bestanden die sites hebben opgeslagen)
+236|Cookies en aanmeldingen (meldt je af)
+237|Siteopslag (eigen opgeslagen gegevens van sites)
+238|Onlangs gesloten tabbladen
+239|Opschonen
+240|Kies iets om op te schonen.
+241|Opgeschoond. Je favorieten, opgeslagen logins en privévideo’s zijn onaangetast.
+242|Opschonen lukt nu niet.
+243|Opschoner
+244|Geheugen
+245|Live gebruik van Sultan op deze pc. Stel grenzen in en laat tabbladen die je niet gebruikt slapen.
+246|Hete tabbladen
+247|RAM-begrenzer
+248|Als Sultan meer gebruikt dan dit, gaan de langst ongebruikte tabbladen slapen (nooit het tabblad dat je bekijkt, nooit een dat geluid afspeelt).
+249|Uit
+250|CPU-begrenzer
+251|Als Sultan blijvend meer processor gebruikt dan dit, gaat het drukste tabblad op de achtergrond slapen (nooit het tabblad dat je bekijkt, nooit een dat geluid afspeelt).
+252|Netwerkbegrenzer
+253|Beperkt download- en uploadsnelheid voor elk tabblad.
+254|Tabbladslaap
+255|Tabbladen die je zo lang niet hebt bekeken, worden ontladen om geheugen te besparen.
+256|Nooit
+257|5 minuten
+258|10 minuten
+259|30 minuten
+260|Slaapt
+261|Laten slapen
+262|Sluiten
+263|% CPU ·
+264|Sultan Control
+265|RAM-begrenzer liet ‘
+266|een tabblad
+267|’ slapen
+268|CPU-begrenzer liet ‘
+269|De downloads van deze sessie. De lijst wordt vergeten bij vergrendelen; de bestanden blijven waar je ze hebt opgeslagen (privévideo’s blijven in Privévideo’s).
+270|Nog geen downloads. Gebruik de video-opslaanknop (Alt+D) op een pagina met een video.
+271|Voltooide wissen
+272|Gepauzeerd ·
+273|Klaar ·
+274|Geannuleerd
+275|Mislukt
+276|Hervatten
+277|Annuleren
+278|Openen
+279|Tonen in map
+280|Uit lijst verwijderen
+281|Vergrendelen en wissen
+282|Alles wissen na 5 verkeerde wachtwoorden
+283|Verkeerde herstelsleutels tellen ook. Het vergrendelscherm waarschuwt je vanaf de derde foute poging. Je lokwachtwoord telt nooit als fout.
+284|Vergrendelen als de pc slaapt of Windows vergrendelt
+285|Klep dicht, slaapstand of Win+L vergrendelt Sultan meteen.
+286|Vergrendelen bij minimaliseren
+287|Het venster minimaliseren vergrendelt Sultan.
+288|Klembord wissen bij vergrendelen
+289|Verwijdert een gekopieerde link of tekst zodat die later nergens anders geplakt kan worden.
+290|Verbergen
+291|Vervagen en dempen als Sultan de focus verliest
+292|Verbergt de pagina achter een wazige laag zodra je wegschakelt.
+293|Schermafbeeldingen en scherm delen blokkeren
+294|Sultan verschijnt zwart in schermopnames.
+295|Tonen als ‘Documenten’ op de taakbalk
+296|Wijzigt de venstertitel en het pictogram.
+297|Blokkeren
+298|Advertenties en trackers blokkeren
+299|Gebruikt EasyList-, EasyPrivacy- en uBlock-lijsten, wekelijks bijgewerkt.
+300|Vermomde trackers ontmaskeren
+301|Sommige sites verstoppen een tracker achter een eigen adres. Sultan kijkt waar het echt naartoe gaat (via versleutelde DNS) en blokkeert het, zoals Brave.
+302|Netflix, Disney+ en andere beveiligde streaming
+303|Gebruikt Googles Widevine-module, die Sultan één keer ophaalt en bijwerkt. Werkt na opnieuw starten.
+304|Omleidingen naar andere sites stoppen
+305|Pagina’s kunnen je alleen naar een andere site sturen als je daar op een link klikte. Voorkomt dat advertenties het tabblad kapen. Alt+O opent een gestopt adres.
+306|Riskante downloads blokkeren
+307|Stopt .exe, .msi, .bat, .scr en andere programmabestanden.
+308|Cookies van derden blokkeren
+309|Sommige spelers hebben ze nodig; zet dit uit als een video niet laadt.
+310|Taal en schrijven
+311|Spelling controleren tijdens het typen
+312|Rode onderstrepingen en suggesties (rechtsklik op het woord) in je taal en Engels. De woordenboeken worden één keer van Google gedownload; wat je typt verlaat je pc nooit.
+313|Aanbieden om pagina’s te vertalen
+314|Op pagina’s in een andere taal verschijnt een vertaalknop in de adresbalk. Pas als je erop klikt, wordt de tekst van de pagina naar Google Translate gestuurd.
+315|Adressen en kaarten invullen
+316|Biedt je opgeslagen adressen en kaarten aan op bestelformulieren. Ze zijn versleuteld met je wachtwoord; beveiligingscodes van kaarten worden nooit opgeslagen.
+317|Tabbladen, logins en interface
+318|Mijn tabbladen heropenen na ontgrendelen
+319|Onthoudt je open tabbladen, versleuteld met je wachtwoord, en heropent ze de volgende keer. De paniektoets slaat ze nooit op.
+320|Aangemeld blijven op sites
+321|De aanmeldingen van je sites worden versleuteld met je wachtwoord bewaard, zodat je na vergrendelen niet opnieuw hoeft in te loggen. Uit: elke vergrendeling meldt je overal af.
+322|Geschiedenis wordt versleuteld met je wachtwoord bewaard. Uit: ze wordt bij elke vergrendeling vergeten.
+323|Aanbieden om logins op te slaan en in te vullen
+324|Opgeslagen logins zijn versleuteld met je wachtwoord en worden bij vergrendelen uit het geheugen gewist.
+325|Interfacegeluiden
+326|Zachte klikjes en piepjes als je de knoppen, panelen en tabbladen van Sultan gebruikt.
+327|Sultan automatisch bijwerken
+328|De geïnstalleerde Sultan zoekt elke paar uur op GitHub naar nieuwe versies, downloadt ze stil en installeert ze bij opnieuw starten. Je wachtwoord, favorieten en logins blijven behouden.
+329|Video en geluid
+330|Elke sessie gedempt starten
+331|Geluid staat uit tot je het aanzet.
+332|Pauzeren als de koptelefoon wordt losgekoppeld
+333|Pauzeert en dempt video’s als je koptelefoon wordt losgekoppeld of een Bluetooth-koptelefoon de verbinding verbreekt, zodat er niets uit de luidsprekers komt. Werkt als Windows de koptelefoon als apart apparaat toont.
+334|Snelheid, volume en zoom per site onthouden
+335|Elke site opent met de zoom, en haar video’s met de snelheid en het volume, die je daar het laatst gebruikte. Versleuteld opgeslagen.
+336|Instellingen doorzoeken
+337|Volumegrens
+338|Video’s kunnen nooit harder spelen dan dit.
+339|Vergeten
+340|Vergeten
+341|Onthouden site-instellingen
+342|Wist de videosnelheid, het volume en de zoom die Sultan voor elke site heeft onthouden.
+343|20 minuten
+344|1 uur
+345|Automatisch vergrendelen na
+346|Telt de tijd zonder muis- of toetsenbordgebruik op deze pc. Vergrendelt nooit in volledig scherm of terwijl er geluid speelt.
+347|Sultan-pagina
+348|Wat nieuwe tabbladen en de startknop openen: de startpagina van je zoekmachine of de Sultan-pagina.
+349|Elke keer vragen
+350|Een gewoon bestand
+351|Videoknop slaat op in
+352|Privévideo’s zijn versleuteld en spelen alleen in Sultan. Een gewoon bestand gaat naar een map naar keuze.
+353|Zoekmachine
+354|Gebruikt door de adresbalk, de Sultan-pagina en zoekopdrachten via rechtsklik. DuckDuckGo, Brave Search en Startpage volgen je zoekopdrachten niet.
+355|Google Chrome (standaard)
+356|Google-aanmelding toont Sultan als
+357|Als Google zegt ‘Deze browser of app is mogelijk niet veilig’, wijzig dit, sluit het aanmeldvenster en probeer het opnieuw.
+358|Lokwachtwoord
+359|Lokwachtwoord wijzigen
+360|Een lokwachtwoord instellen
+361|Er is een lokwachtwoord ingesteld.
+362|Als je dit op het vergrendelscherm invoert, opent een eenvoudige browser zonder je favorieten of instellingen.
+363|Lokwachtwoord opgeslagen.
+364|Lokwachtwoord verwijderd.
+365|Wachtwoord wijzigen
+366|Huidig wachtwoord
+367|Nieuw wachtwoord (minstens 6 tekens)
+368|Je herstelsleutel blijft werken na een wijziging.
+369|De nieuwe wachtwoorden komen niet overeen.
+370|Wachtwoord gewijzigd. Gebruik het nieuwe bij de volgende ontgrendeling.
+371|Kopiëren
+372|Herstelsleutel gekopieerd. Plak hem op een veilige plek en wis daarna je klembord.
+373|Kopiëren mislukt. Schrijf de sleutel in plaats daarvan op.
+374|Ik heb hem bewaard
+375|Schrijf hem op of bewaar hem op een veilige plek buiten deze pc. Hij wordt maar één keer getoond, en iedereen die hem heeft, kan je wachtwoord resetten.
+376|Herstelsleutel gemaakt
+377|Nog geen herstelsleutel
+378|Als je je wachtwoord vergeet, gebruik dan ‘Wachtwoord vergeten?’ op het vergrendelscherm. Een nieuwe sleutel maakt de oude ongeldig.
+379|Zonder sleutel betekent een vergeten wachtwoord dat je favorieten en logins voorgoed weg zijn.
+380|Nieuwe sleutel maken
+381|Herstelsleutel maken
+382|Kon geen herstelsleutel maken
+383|Back-up
+384|Je Sultan-wachtwoord
+385|Back-up exporteren…
+386|Herstellen uit back-up…
+387|Slaat je favorieten, logins, Later-bekijken-lijst en video-instellingen op in één bestand, versleuteld met je Sultan-wachtwoord. Voer om te herstellen het wachtwoord in waarmee de back-up is gemaakt. Herstellen vult aan wat je hebt en overschrijft nooit iets.
+388|Voer eerst je wachtwoord in.
+389|Hersteld:
+390|Later-bekijken-item
+391|Niets nieuws om te herstellen: je hebt alles uit die back-up al.
+392|Back-up opgeslagen:
+393|Help
+394|Welkomstgids tonen
+395|Welkomstgids
+396|De paniek- en baastoets, geluid, de herstelsleutel en updates, op één pagina.
+397|Sneltoetsen
+398|Paniektoets
+399|Vergrendelt en wist vanuit elke app.
+400|Baastoets
+401|Klik en druk dan op de nieuwe toetscombinatie
+402|Standaard
+403|Druk op toetsen…
+404|Houd Ctrl of Alt ingedrukt en druk op een toets. Esc annuleert.
+405|Nieuw tabblad / tabblad sluiten
+406|Laatst gesloten tabblad heropenen
+407|Volgend tabblad, naar een tabblad springen
+408|Adresbalk
+409|Pagina aan favorieten toevoegen
+410|Zoeken in je open tabbladen
+411|Inzoomen / uitzoomen / herstellen
+412|Opnieuw laden, terug / vooruit
+413|Volledig scherm
+414|Beeld-in-beeld / theatermodus
+415|Video langzamer / sneller
+416|Geluid aan / uit
+417|De video op de pagina opslaan
+418|De laatst geblokkeerde pop-up of omleiding openen
+419|De pagina opslaan in Later bekijken
+420|Video: 10 seconden terug / vooruit
+421|Video: afspelen / pauzeren
+422|Video: een stuk herhalen (begin, eind, stop)
+423|Wie speelt er mee (namen uit de aftiteling van de pagina)
+424|Frisse start: alle tabbladen sluiten, cookies en geschiedenis wissen (blijft ontgrendeld)
+425|Sultan wissen
+426|Alles wissen
+427|Verwijdert je wachtwoord, favorieten, logins, Later-bekijken-lijst, privévideo’s, opgeslagen tabbladen, instellingen en herstelsleutel van deze pc en begint opnieuw. Maak eerst een back-up als je iets wilt houden. Dit kan niet ongedaan worden gemaakt.
+428|Klik nog eens om te wissen
+429|Over
+430|actueel
+431|maanden oud
+432|· Chromium
+433|· Electron
+434|Deze engine krijgt geen beveiligingsupdates meer. Een Sultan-update met een nieuwere engine lost dit op en installeert zichzelf zodra hij verschijnt.
+435|Beveiligingsupdates komen met Sultan-updates, die zichzelf installeren.
+436|Beveiligde streaming (Widevine):
+437|, versie
+438|wordt ingesteld…
+439|kon niet worden ingesteld (controleer de internetverbinding en start Sultan opnieuw)
+440|uitgeschakeld
+441|niet beschikbaar in deze versie
+442|Werkruimtes
+443|Aparte sets tabbladen, te wisselen bovenaan de zijbalk. Voeg er een toe via het …-menu van de zijbalk.
+444|Sultan-menu
+445|Klik op het logo linksboven voor alles op één plek.
+446|GX Control
+447|Live grafieken en een schakelaar op elke begrenzer.
+448|Minispeler
+449|Muziek van een zijbalksite krijgt afspelen/pauzeren in de werkbalk.
+450|Je eigen achtergrond
+451|Snelle instellingen > Je afbeelding… (versleuteld bewaard).
+452|Paginashaders
+453|Snelle instellingen > Paginashader: Nacht, Mono, Levendig of Retro over webpagina’s.
+454|Nieuwe look
+455|Scherpere panelen, menu’s en kaarten, dichter bij Opera GX.
+456|Wat er nieuw is in deze update. Alles wat je had, is er nog.
+457|Aan de slag
+458|Welkom bij Sultan
+459|Vijf dingen die goed zijn om te weten. Je kunt dit altijd weer openen via Instellingen > Help.
+460|Paniektoets:
+461|Vergrendelt Sultan meteen en wist de sessie, vanuit elke app, ook als Sultan op de achtergrond staat.
+462|Baastoets:
+463|Wisselt naar een onschuldig ogend document en dempt het geluid. Druk nog eens om terug te komen.
+464|Geluid start uit:
+465|Sultan is stil tot je het geluid aanzet, zodat het je nooit verrast. De luidsprekerknop bovenaan licht op als een video gedempt speelt.
+466|Herstelsleutel: klaar
+467|Een herstelsleutel maken
+468|Het is de enige weg terug als je je wachtwoord vergeet. Schrijf hem op papier en bewaar hem uit de buurt van deze pc.
+469|Updates installeren zichzelf
+470|Als er een nieuwe versie klaarstaat, zie je ‘Sultan x.y.z staat klaar’. Klik op Nu opnieuw starten, of hij wordt geïnstalleerd als je Sultan de volgende keer sluit.
+471|Begrepen
+472|Nu vergrendelen (
+473|vanaf overal)
+474|of typ een adres
+475|Zijbalk
+476|Deze werkruimte verwijderen (de tabbladen gaan naar Hoofd)
+477|Nog een werkruimte
+478|bijv. Privé, Werk, Chill
+479|Wissel bovenaan de zijbalk. Elke werkruimte heeft eigen tabbladen.
+480|Voeg er een toe en de zijbalk krijgt bovenaan werkruimteknoppen: elk met eigen tabbladen (Hoofd is degene die je nu hebt).
+481|Sites in de zijbalk
+482|Uit de zijbalk verwijderen
+483|bijv. discord.com/app
+484|Open eerst een website
+485|Een site opent in een paneel naast de pagina en blijft draaien terwijl je surft. Rechtsklik op het pictogram om hem te verwijderen.
+486|(zijbalksite)
+487|Dat is geen webadres
+488|De zijbalk past maximaal 8 sites
+489|Losmaken: over de pagina tonen
+490|Advertentie- en trackerblokkering: uit
+491|Advertentie- en trackerblokkering: gepauzeerd op
+492|Blokkeren gepauzeerd op
+493|Blokkeren weer aan voor
+494|Sultan vergeet
+495|bij elke vergrendeling: geen aanmelding of geschiedenis bewaard
+496|wordt weer bewaard zoals andere sites
+497|De elementen die je verborg op
+498|worden weer getoond
+499|Neonraster
+500|Deeltjes
+501|Dataregen
+502|Effen
+503|Themakleur
+504|Kies een kleur
+505|Kies een accentkleur
+506|Achtergrond startpagina
+507|Je afbeelding…
+508|Een afbeelding van deze pc gebruiken
+509|Je afbeelding is nu de achtergrond van de startpagina
+510|Die afbeelding kon niet worden gebruikt
+511|Nieuwe tabbladen openen
+512|De achtergrond verschijnt op de Sultan-pagina.
+513|Paginashader
+514|Nacht
+515|Levendig
+516|Snelle schakelaars
+517|Pop-outknop op video’s
+518|Tabbladvoorbeelden bij aanwijzen
+519|Afbeeldingen van de sites in de snelkiezer
+520|Donkere pagina’s (sites met een donker ontwerp)
+521|Klok op de Sultan-pagina
+522|Vervagen als Sultan de focus verliest
+523|Gedempt starten
+524|Alle instellingen
+525|Frisse start: tabbladen gesloten, cookies en geschiedenis gewist
+526|Geen gesloten tabblad om te heropenen
+527|Een tabblad
+528|Browser
+529|Gesloten tabblad heropenen
+530|Zoeken in tabbladen
+531|Pagina vertalen
+532|Leesmodus
+533|Afdrukken…
+534|Video op deze pagina
+535|Theater
+536|Pop-out
+537|Herhalen
+538|− Snelheid
+539|Snelheid +
+540|Snelle instellingen (uiterlijk en kleur)
+541|Sultan vergrendelen
+542|Sultan sluiten
+543|Pop-up geblokkeerd naar
+544|(Alt+O opent hem)
+545|Deze pagina wilde je sturen naar
+546|verkeerd wachtwoord werd
+547|verkeerde wachtwoorden werden
+548|op het vergrendelscherm ingevoerd terwijl je weg was (laatst
+549|OK
+550|Je opgeslagen favorieten en logins konden niet worden geopend (het bestand is beschadigd). Sultan heeft het ongemoeid gelaten en schrijft er niet overheen. Vergrendel en ontgrendel opnieuw; blijft dit zo, dan wordt er niets nieuws opgeslagen tot het is opgelost.
+551|staat klaar. Start opnieuw om hem te gebruiken (of hij wordt geïnstalleerd als je Sultan de volgende keer sluit). Je ontgrendelt met je gewone wachtwoord.
+552|Leesmodus werkt bij artikelen op websites
+553|Geen artikel gevonden op deze pagina voor de leesmodus
+554|Origineel tonen
+555|Deze pagina vertalen naar
+556|Alleen webpagina’s kunnen worden vertaald
+557|Vertalen is niet gelukt. Controleer de internetverbinding en probeer het opnieuw.
+558|Taal
+559|Menu’s, instellingen en Sultans pagina’s. Chromes eigen onderdelen (de pdf-viewer, afdrukken, spelling) wisselen na opnieuw starten.
+560|Windows-taal (
+561|Zelfde als Sultan
+562|Windows-taal
+563|Start Sultan opnieuw om alles in de nieuwe taal te zien.
+564|Sultans taal
+565|Pagina’s vertalen naar
+566|De taal waarnaar de vertaalknop pagina’s vertaalt.
+567|Adressen en kaarten
+568|Bewerken
+569|Nog niets opgeslagen. Voeg hier een adres of kaart toe, of Sultan biedt aan er een op te slaan nadat je een formulier hebt ingevuld.
+570|Adres toevoegen
+571|Kaart toevoegen
+572|Naam op kaart
+573|Kaartnummer (leeg laten om •••• te houden:
+574|Kaartnummer
+575|Maand (MM)
+576|Jaar (JJJJ)
+577|Volledige naam
+578|Bedrijf (optioneel)
+579|Straat en huisnummer
+580|Postcode
+581|Plaats
+582|Provincie of regio (optioneel)
+583|Land
+584|E-mail
+585|Telefoon
+586|De beveiligingscode (CVC) wordt nooit opgeslagen: je typt hem elke keer.
+587|Deze kaart opslaan in Sultan?
+588|Dit adres opslaan in Sultan?
+589|Laatste poging. Nog één verkeerd wachtwoord of verkeerde herstelsleutel wist alles in Sultan.
+590|pogingen over voordat Sultan alles wist.
+591|Maak een wachtwoord om Sultan te beschermen.
+592|Wachtwoord maken
+593|Voer je wachtwoord in om door te gaan.
+594|Voer je herstelsleutel in en kies een nieuw wachtwoord.
+595|Wachtwoorden komen niet overeen.
+596|Openen…
+597|Wachtwoord gewijzigd. Openen…
+598|wachtwoord herhalen
+599|Wachtwoord verbergen
+600|te kort
+601|Wachtwoordsterkte:
+602|vergrendelt Sultan vanuit elke app
+603|Je favorieten verschijnen hier. Druk op
+604|op een pagina om er een toe te voegen.
+605|Kan deze site niet vinden
+606|Het adres is niet gevonden. Controleer de spelling of je internetverbinding.
+607|Je bent offline
+608|Je apparaat is niet verbonden met internet.
+609|Verbinding geweigerd
+610|De site accepteerde de verbinding niet.
+611|Adres onbereikbaar
+612|De site is niet bereikbaar vanaf je netwerk.
+613|Time-out van verbinding
+614|De site deed er te lang over om te reageren.
+615|Verbinding gesloten
+616|De verbinding is onverwacht gesloten.
+617|Verbinding verbroken
+618|De verbinding is tijdens het laden verbroken.
+619|Geblokkeerd
+620|Dit is geblokkeerd door de inhoudsblokkering. Je kunt die uitzetten met de schildknop.
+621|Verbinding is niet privé
+622|Het beveiligingscertificaat van de site is niet te vertrouwen, dus Sultan laadt hem niet.
+623|Het beveiligingscertificaat van de site past niet bij het adres, dus hij wordt niet geladen.
+624|De klok van je apparaat staat misschien verkeerd, of het certificaat van de site heeft een probleem.
+625|Sultan heeft een advertentiepagina gestopt
+626|Iets probeerde dit tabblad naar een adres op de advertentie- en malwarelijsten te sturen (dezelfde lijsten die Brave en uBlock Origin gebruiken), dus het is gestopt voordat het het tabblad kon overnemen.
+627|Deze pagina is gecrasht
+628|De pagina werkt niet meer, meestal omdat het geheugen op was. Probeer het opnieuw of sluit eerst wat tabbladen.
+629|Het beveiligingscertificaat van de site is ongeldig, dus hij wordt niet geladen.
+630|Er ging iets mis bij het laden van de pagina.
+631|Toch openen
+632|Teruggaan
+633|Weer
+634|Te veel foute pogingen. Sultan heeft alles gewist en is opnieuw ingesteld.
+635|Riskante download geblokkeerd:
+636|Opgeslagen:
+637|Download mislukt:
+638|Geen gestreamde video gevonden. Start de video en probeer het opnieuw.
+639|Deze video is versleuteld, dus hij kan niet worden opgeslagen.
+640|Deze site stuurt het geluid los van het beeld. Sla hem op in Privévideo’s: Sultan speelt daar beide samen af.
+641|De video kon niet worden gelezen. Probeer het opnieuw terwijl hij speelt.
+642|Deze video is opgeslagen op een manier die Sultan nog niet kan bewaren.
+643|Dit is een livestream, dus hij kan niet worden opgeslagen.
+644|Het geluid van deze video kan niet worden opgeslagen.
+645|Niet beschikbaar.
+646|Geen video gevonden.
+647|Video opslaan
+648|MP4-video
+649|MPEG-TS-video (speelt in VLC en de meeste spelers)
+650|Opgeslagen in Privévideo’s:
+651|Video opslaan mislukt:
+652|Deze video kan niet worden opgeslagen.
+653|Sultan is vergrendeld.
+654|Video’s toevoegen aan Privévideo’s
+655|Video’s die in Sultan spelen
+656|Alleen MP4-, M4V-, WebM- en MOV-video’s kunnen worden toegevoegd (die kan Sultan afspelen).
+657|Die video is weg.
+658|Video exporteren
+659|De video kon niet worden geëxporteerd.
+660|Opslaan in Privévideo’s (versleuteld, speelt alleen in Sultan)
+661|Opslaan als gewoon bestand…
+662|Dat is bijna de hele pagina, dus Sultan liet het staan
+663|Daar valt niets te verbergen
+664|Verborgen op
+665|Geen spellingsuggesties
+666|Toevoegen aan woordenboek
+667|Link openen in nieuw tabblad
+668|Link opslaan in Later bekijken
+669|Linkadres kopiëren
+670|Afbeelding kopiëren
+671|Afbeeldingsadres kopiëren
+672|Afbeelding zoeken met Google Lens
+673|Video opslaan…
+674|Videoadres kopiëren
+675|naar ‘
+676|Pagina opslaan in Later bekijken
+677|Vooruit
+678|Vertalen naar
+679|Dit element verbergen (een advertentie die erdoor kwam)
+680|Inloggen
+681|Wachtwoord is al ingesteld.
+682|Gebruik minstens 6 tekens.
+683|Geen wachtwoord ingesteld.
+684|Het sleutelbestand van Sultan is beschadigd, dus je favorieten en logins kunnen niet worden geopend.
+685|Verkeerd wachtwoord.
+686|Er is geen herstelsleutel gemaakt.
+687|Gebruik minstens 6 tekens voor het nieuwe wachtwoord.
+688|Een herstelsleutel bestaat uit 32 letters en cijfers. Controleer of je alles hebt getypt.
+689|Die herstelsleutel is verkeerd.
+690|Dat is je lokwachtwoord. Kies een ander.
+691|Moet anders zijn dan je hoofdwachtwoord.
+692|Bladwijzers importeren
+693|Geen bladwijzers gevonden voor
+694|Dat bestand kon niet worden gelezen.
+695|Tabblad dupliceren
+696|Tabblad losmaken
+697|Tabblad vastzetten
+698|Gesplitst scherm sluiten
+699|Scherm splitsen met dit tabblad
+700|Tabbladeiland uitklappen
+701|Tabbladeiland samenvouwen tot één tabblad
+702|Tabblad laten slapen
+703|Opslaan in Later bekijken
+704|Toevoegen aan favorieten
+705|Tabblad sluiten
+706|Andere tabbladen sluiten
+707|Tabbladen rechts sluiten
+708|Logins importeren (CSV)
+709|Geëxporteerde wachtwoorden
+710|Dat lijkt geen wachtwoordbestand (het heeft de kolommen url, username en password nodig).
+711|Je huidige wachtwoord is verkeerd.
+712|Het wachtwoord kon niet worden gewijzigd. Je oude wachtwoord werkt nog.
+713|Gebruik Ctrl of Alt met één andere toets.
+714|Dat is al je
+715|baastoets
+716|paniektoets
+717|Een andere app gebruikt die toets al. Kies een andere.
+718|Sultans engine is ongeveer
+719|maanden oud. Voor de nieuwste beveiligingsupdates is een Sultan-update met een nieuwere engine nodig: zie Instellingen > Over.
+720|Dat is niet je Sultan-wachtwoord.
+721|Sultan-back-up
+722|Sultan-back-up opslaan
+723|Sultan-back-up herstellen
+724|De back-up kon daar niet worden opgeslagen. Probeer een andere map.
+725|Dat bestand kon niet worden geopend.
+726|Dat is geen Sultan-back-up.
+727|Verkeerd wachtwoord voor deze back-up.
+728|Blokkeren pauzeren op
+729|Blokkeren pauzeren op deze site
+730|Vergeet mij op
+731|(geen aanmelding of geschiedenis bewaard)
+732|Vergeet mij op deze site
+733|Toon de
+734|verborgen elementen op
+735|Vergrendelen over
+736|seconden. Beweeg de muis om ontgrendeld te blijven.
+737|Afdrukken is niet gelukt:
+738|Kleinere tekst
+739|Grotere tekst
+740|Kleuren
+741|Leesmodus sluiten
+742|min lezen
+743|Dat kaartnummer lijkt niet te kloppen.
+744|Vul minstens een naam, straat, e-mail of telefoon in.
+745|Adressen en kaarten beheren…
+746|Opgeslagen in Sultan
+747|Ongedaan maken
+748|Opnieuw
+749|Knippen
+750|Plakken
+751|Alles selecteren
+752|zwak
+753|redelijk
+754|sterk
+755|. De originele bestanden staan nog waar ze stonden: verwijder ze als je alleen de privékopie wilt.
+756|. Bewaar het bestand op een veilige plek, zoals een usb-stick.
+757|. Het schildmenu kan het weer tonen.
+758|Verborgen elementen weer tonen op

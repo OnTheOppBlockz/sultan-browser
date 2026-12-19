@@ -552,7 +552,7 @@
 552|El modo lectura funciona con artículos de sitios web
 553|No se encontró ningún artículo en esta página para el modo lectura
 554|Mostrar original
-555|Traducir esta página al
+555|Traducir esta página a
 556|Solo se pueden traducir páginas web
 557|La traducción no funcionó. Comprueba la conexión a internet y vuelve a intentarlo.
 558|Idioma
@@ -562,7 +562,7 @@
 562|Idioma de Windows
 563|Reinicia Sultan para verlo todo en el nuevo idioma.
 564|Idioma de Sultan
-565|Traducir páginas al
+565|Traducir páginas a
 566|El idioma al que el botón de traducir convierte las páginas.
 567|Direcciones y tarjetas
 568|Editar
@@ -675,7 +675,7 @@
 675|: «
 676|Guardar página en Ver más tarde
 677|Adelante
-678|Traducir al
+678|Traducir a
 679|Ocultar este elemento (un anuncio que se coló)
 680|Iniciar sesión
 681|La contraseña ya está establecida.

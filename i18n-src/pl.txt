@@ -1,0 +1,758 @@
+1|Zapisz
+2|Nie teraz
+3|Ta strona nie odpowiada.
+4|Odśwież stronę
+5|Czekaj
+6|Nowa wersja Sultana jest gotowa.
+7|Uruchom ponownie teraz
+8|Później
+9|Nie masz jeszcze klucza odzyskiwania. Jeśli zapomnisz hasła, stracisz ulubione i dane logowania na zawsze.
+10|Utwórz
+11|Nie pytaj więcej
+12|Upuść, aby pokazać obok siebie
+13|Szybkie ustawienia
+14|Przegląd budżetu Q3
+15|Dział
+16|Budżet
+17|Wykonanie
+18|Odchylenie
+19|Uwagi
+20|Marketing
+21|Poniżej budżetu
+22|Operacje
+23|Podwyżka cen dostawcy
+24|Inżynieria
+25|Opóźniona rekrutacja
+26|Sprzedaż
+27|Koszty podróży
+28|Wsparcie
+29|Zgodnie z planem
+30|Razem
+31|Podsumowanie: łączne wydatki są o 0,3% poniżej planu. Operacje muszą skontaktować się z zakupami przed planowaniem Q4.
+32|Dźwięk jest wyłączony.
+33|Kliknij tutaj lub naciśnij Alt+M
+34|Pasek boczny Sultana
+35|Sultan Control: procesor, pamięć, sieć i karty
+36|Ulubione (Ctrl+D dodaje stronę)
+37|Do obejrzenia później (Alt+W zapisuje stronę lub kliknij link prawym przyciskiem)
+38|Prywatne filmy (zaszyfrowane, odtwarzane tylko w Sultanie)
+39|Zapisane dane logowania
+40|Pobrane
+41|Historia
+42|Ustawienia paska bocznego: wybierz widoczne przyciski
+43|Bloker reklam i trackerów: włączony
+44|Ustawienia
+45|Zablokuj teraz (Ctrl+Shift+X z dowolnego miejsca)
+46|Nowa karta (Ctrl+T)
+47|Szukaj w otwartych kartach (Ctrl+Spacja)
+48|Wstecz (Alt+Lewo)
+49|Dalej (Alt+Prawo)
+50|Odśwież (F5)
+51|Strona startowa
+52|Szukaj w Google lub wpisz adres
+53|Przetłumacz tę stronę
+54|Wstrzymaj
+55|Przejdź tam
+56|Dźwięk (Alt+M)
+57|Wolniej (Alt+[)
+58|Szybciej (Alt+])
+59|Zapętl fragment: naciśnij na początku, ponownie na końcu i jeszcze raz, aby zatrzymać (Alt+R)
+60|Obraz w obrazie (Alt+P)
+61|Zapisz film (Alt+D)
+62|Tryb kinowy (Alt+T)
+63|Kto występuje: nazwiska z napisów samej strony (Alt+I)
+64|Szybkie ustawienia: motyw, tapeta i dźwięki
+65|Znajdź na stronie
+66|Poprzedni (Shift+Enter)
+67|Następny (Enter)
+68|Zamknij (Esc)
+69|Przypnij: trzymaj obok strony
+70|Wstecz
+71|Odśwież
+72|Otwórz w karcie
+73|Przeciągnij, aby zmienić rozmiar
+74|Szukaj w otwartych kartach
+75|Wczytywanie…
+76|Odblokuj
+77|Caps Lock jest włączony
+78|Nie pamiętasz hasła?
+79|Zresetuj hasło
+80|Wróć do odblokowania
+81|Hasło
+82|Pokaż hasło
+83|Powtórz hasło
+84|Klucz odzyskiwania
+85|Nowe hasło
+86|Powtórz nowe hasło
+87|Nowa karta
+88|To, co przechowuje Sultan, jest zaszyfrowane Twoim hasłem. Ctrl+Shift+X blokuje natychmiast.
+89|Szukaj w Google
+90|Nie można otworzyć tej strony
+91|Spróbuj ponownie
+92|Szukaj w sieci
+93|Uśpiona karta
+94|Ta karta śpi
+95|Została wstrzymana, aby oszczędzać pamięć. Kliknij kartę, aby ją obudzić.
+96|Zachowuj historię
+97|Dźwięk wył.
+98|Dźwięk wł.
+99|(Alt+M)
+100|Słuchawki odłączone: wstrzymano i wyciszono. Alt+M włącza dźwięk z powrotem.
+101|Ostatnio zamknięte
+102|· otwórz ponownie
+103|· śpi
+104|Żadna otwarta karta nie pasuje
+105|Strona uległa awarii
+106|Odtwarzanie bez dźwięku
+107|Odtwarzanie
+108|· kliknij, aby wstrzymać
+109|Główny
+110|Obszar roboczy
+111|(obszar roboczy)
+112|Do 8 obszarów roboczych
+113|Podzielony ekran: kliknij stronę, aby jej użyć. Kliknij kartę prawym przyciskiem > Zamknij podzielony ekran, aby wrócić.
+114|Przeciągnij, aby zmienić rozmiar · dwuklik zamyka podzielony ekran
+115|Dodano do ulubionych
+116|Powiększenie
+117|Brak wyników
+118|Najpierw otwórz stronę internetową
+119|Zapisano w ulubionych
+120|Przełącz na kartę
+121|Ulubione
+122|Do obejrzenia później
+123|Odwiedzone
+124|Nie znaleziono filmu
+125|Prędkość
+126|Obraz w obrazie wył.
+127|Obraz w obrazie wł.
+128|Tryb kinowy wył.
+129|Tryb kinowy wł. (Esc lub Alt+T, aby wyjść)
+130|Wstrzymano
+131|Pętla wył.
+132|Początek pętli
+133|: na końcu naciśnij ponownie Alt+R
+134|Pętla anulowana: koniec musi być po początku
+135|Zapętlanie
+136|(Alt+R zatrzymuje)
+137|Najpierw otwórz stronę z filmem
+138|Kto występuje
+139|Nazwiska, które ta strona podaje we własnych napisach. Nic nie jest wysyłane i żadne obrazy nie są analizowane.
+140|Ta strona nie podaje żadnych wykonawców.
+141|Szukaj
+142|Kopiuj nazwisko
+143|Skopiowano
+144|Kopiowanie nie powiodło się
+145|Zaktualizuj zapisane hasło dla
+146|Zapisz dane logowania dla
+147|Zaktualizuj
+148|Zapisano dane logowania
+149|Zapisano kartę
+150|Zapisano adres
+151|Nie udało się zapisać
+152|Dodaj witrynę
+153|Nazwa (np. Moja strona)
+154|Adres (np. example.com)
+155|Dodaj
+156|Wpisz adres witryny.
+157|To nie wygląda na adres internetowy.
+158|Dodano „
+159|” do szybkiego wybierania
+160|Pojawi się na stronie startowej i w Ulubionych, zaszyfrowana Twoim hasłem.
+161|Nazwa
+162|Adres
+163|Szukaj w zapisanych danych logowania
+164|Brak wyników.
+165|Brak zapisanych danych logowania. Zaloguj się w witrynie, a Sultan zaproponuje ich zapisanie.
+166|Pokaż
+167|Ukryj
+168|Usuń
+169|Adres witryny (https://...)
+170|Nazwa użytkownika lub e-mail
+171|Dodaj dane logowania
+172|Dodano.
+173|Wpisz witrynę, nazwę użytkownika i hasło.
+174|Importuj z pliku CSV…
+175|W Chrome, Edge, Opera GX lub Brave: Ustawienia > Hasła > Eksportuj hasła. Potem wybierz tutaj ten plik.
+176|Zaimportowano:
+177|Ten plik nadal zawiera Twoje hasła zwykłym tekstem:
+178|Usuń plik
+179|Plik został usunięty.
+180|Nie udało się usunąć pliku. Usuń go samodzielnie.
+181|Zaszyfrowane Twoim hasłem do Sultana. Wypełniane automatycznie dokładnie w tej witrynie, dla której zostały zapisane.
+182|Dodaj dane logowania
+183|Importuj
+184|Ta witryna używa formatu strumieniowego, którego Sultan jeszcze nie umie zapisać
+185|Szukanie strumienia wideo…
+186|Zapisywanie w Prywatnych filmach: zobacz Pobrane
+187|Zapisywanie
+188|film: zobacz Pobrane
+189|Wybierz, gdzie zapisać film
+190|Tego filmu nie można zapisać
+191|Dodaj tę stronę
+192|Zakładki
+193|Zaszyfrowane Twoim hasłem. Pierwsze 12 pojawia się też w szybkim wybieraniu na stronie startowej Sultana.
+194|Brak ulubionych. Naciśnij Ctrl+D na dowolnej stronie, aby ją dodać.
+195|Szukaj w ulubionych
+196|Usuń
+197|Zmień nazwę
+198|Importuj zakładki:
+199|Nic nowego do zaimportowania
+200|Z pliku…
+201|Ulubione
+202|Zapisane w postaci zaszyfrowanej Twoim hasłem, we własnym folderze Sultana. Odtwarzają się tylko tutaj i tylko gdy Sultan jest odblokowany. Użyj opcji „Zapisz w Prywatnych filmach” przycisku filmu, aby dodać film.
+203|Dodaj z komputera…
+204|Dodawanie…
+205|Dodano:
+206|Brak prywatnych filmów.
+207|Szukaj w prywatnych filmach
+208|Odtwórz
+209|· zatrzymano na
+210|Eksportuj zwykłą kopię
+211|Eksportowanie…
+212|Wyeksportowano:
+213|(ta kopia to zwykły, niezaszyfrowany plik)
+214|Kliknij ponownie, aby usunąć
+215|Kliknij ponownie, aby usunąć „
+216|Prywatne filmy
+217|dni temu
+218|Zapisane na później
+219|Zaszyfrowane Twoim hasłem. Kliknij link prawym przyciskiem i wybierz „Zapisz link w Do obejrzenia później”.
+220|Nic jeszcze nie zapisano. Naciśnij Alt+W na filmie lub kliknij link prawym przyciskiem.
+221|Szukaj w Do obejrzenia później
+222|Usuń (obejrzane)
+223|Wyczyść wszystko
+224|Kliknij ponownie, aby wyczyścić
+225|Najpierw otwórz stronę
+226|Szukaj w historii
+227|Na razie nic. Odwiedzane strony pojawiają się tutaj do zablokowania Sultana.
+228|Na razie nic. Odwiedzane strony pojawiają się tutaj, zaszyfrowane Twoim hasłem.
+229|Wyczyść
+230|Przechowywane tylko w pamięci i usuwane po zablokowaniu lub zamknięciu Sultana.
+231|Zaszyfrowane Twoim hasłem. Ustawienia > Zachowuj historię wyłącza to.
+232|GB
+233|KB
+234|MB
+235|Pamięć podręczna (obrazy i pliki zapisane przez witryny)
+236|Pliki cookie i logowania (wylogowuje Cię)
+237|Pamięć witryn (własne dane zapisane przez witryny)
+238|Ostatnio zamknięte karty
+239|Wyczyść
+240|Wybierz, co wyczyścić.
+241|Wyczyszczono. Ulubione, zapisane dane logowania i prywatne filmy są nietknięte.
+242|Nie można teraz wyczyścić.
+243|Czyszczenie
+244|Pamięć
+245|Bieżące użycie Sultana na tym komputerze. Ustaw limity i usypiaj nieużywane karty.
+246|Gorące karty
+247|Ogranicznik RAM
+248|Gdy Sultan używa więcej, karty nieużywane najdłużej zostają uśpione (nigdy ta, którą oglądasz, ani ta, która odtwarza dźwięk).
+249|Wył.
+250|Ogranicznik procesora
+251|Gdy Sultan stale używa więcej procesora, najbardziej obciążająca karta w tle zostaje uśpiona (nigdy ta, którą oglądasz, ani ta, która odtwarza dźwięk).
+252|Ogranicznik sieci
+253|Ogranicza prędkość pobierania i wysyłania dla każdej karty.
+254|Usypianie kart
+255|Karty, których nie oglądasz przez tyle czasu, są zwalniane, aby oszczędzać pamięć.
+256|Nigdy
+257|5 minut
+258|10 minut
+259|30 minut
+260|Uśpiona
+261|Uśpij
+262|Zamknij
+263|% CPU ·
+264|Sultan Control
+265|Ogranicznik RAM uśpił „
+266|kartę
+267|”
+268|Ogranicznik procesora uśpił „
+269|Pobrane w tej sesji. Lista jest zapominana przy blokowaniu; pliki zostają tam, gdzie je zapisano (prywatne filmy zostają w Prywatnych filmach).
+270|Brak pobranych plików. Użyj przycisku zapisywania filmu (Alt+D) na stronie z filmem.
+271|Wyczyść ukończone
+272|Wstrzymano ·
+273|Gotowe ·
+274|Anulowano
+275|Niepowodzenie
+276|Wznów
+277|Anuluj
+278|Otwórz
+279|Pokaż w folderze
+280|Usuń z listy
+281|Blokowanie i czyszczenie
+282|Usuń wszystko po 5 błędnych hasłach
+283|Błędne klucze odzyskiwania też się liczą. Ekran blokady ostrzega od trzeciej błędnej próby. Hasło pozorne nigdy nie liczy się jako błędne.
+284|Blokuj, gdy komputer usypia lub Windows się blokuje
+285|Zamknięcie pokrywy, uśpienie lub Win+L od razu blokuje Sultana.
+286|Blokuj po zminimalizowaniu
+287|Zminimalizowanie okna blokuje Sultana.
+288|Czyść schowek przy blokowaniu
+289|Usuwa skopiowany link lub tekst, aby nie dało się go później wkleić gdzie indziej.
+290|Ukrywanie
+291|Rozmyj i wycisz, gdy Sultan traci fokus
+292|Zakrywa stronę rozmytą zasłoną, gdy tylko przełączysz się gdzie indziej.
+293|Blokuj zrzuty ekranu i udostępnianie ekranu
+294|Sultan jest czarny na zrzutach i nagraniach ekranu.
+295|Pokazuj jako „Dokumenty” na pasku zadań
+296|Zmienia tytuł i ikonę okna.
+297|Blokowanie
+298|Blokuj reklamy i trackery
+299|Używa list EasyList, EasyPrivacy i uBlock, aktualizowanych co tydzień.
+300|Demaskuj ukryte trackery
+301|Niektóre witryny ukrywają tracker za własnym adresem. Sultan sprawdza, dokąd naprawdę prowadzi (przez szyfrowany DNS), i go blokuje, jak Brave.
+302|Netflix, Disney+ i inne chronione serwisy
+303|Używa modułu Widevine Google, który Sultan pobiera raz i aktualizuje. Działa po ponownym uruchomieniu.
+304|Zatrzymuj przekierowania do innych witryn
+305|Strony mogą przenieść Cię do innej witryny tylko wtedy, gdy kliknąłeś tam link. Powstrzymuje reklamy przed przejmowaniem karty. Alt+O otwiera zatrzymany adres.
+306|Blokuj ryzykowne pobierania
+307|Zatrzymuje pliki .exe, .msi, .bat, .scr i inne programy.
+308|Blokuj pliki cookie innych firm
+309|Niektóre odtwarzacze ich potrzebują; wyłącz, jeśli film się nie wczytuje.
+310|Język i pisanie
+311|Sprawdzaj pisownię podczas pisania
+312|Czerwone podkreślenia i podpowiedzi (prawy przycisk na słowie) w Twoim języku i po angielsku. Słowniki są pobierane raz z Google; to, co piszesz, nigdy nie opuszcza komputera.
+313|Proponuj tłumaczenie stron
+314|Na stronach w innym języku na pasku adresu pojawia się przycisk tłumaczenia. Dopiero po kliknięciu tekst strony jest wysyłany do Tłumacza Google.
+315|Wypełniaj adresy i karty
+316|Proponuje zapisane adresy i karty w formularzach zamówień. Są zaszyfrowane Twoim hasłem; kody zabezpieczające kart nigdy nie są zapisywane.
+317|Karty, logowania i interfejs
+318|Otwieraj moje karty po odblokowaniu
+319|Zapamiętuje otwarte karty, zaszyfrowane Twoim hasłem, i otwiera je następnym razem. Klawisz paniki nigdy ich nie zapisuje.
+320|Pozostań zalogowany w witrynach
+321|Logowania Twoich witryn są przechowywane w postaci zaszyfrowanej Twoim hasłem, więc nie musisz logować się ponownie po zablokowaniu. Wył.: każde zablokowanie wylogowuje Cię wszędzie.
+322|Historia jest przechowywana w postaci zaszyfrowanej Twoim hasłem. Wył.: jest zapominana przy każdym zablokowaniu.
+323|Proponuj zapisywanie i wypełnianie danych logowania
+324|Zapisane dane logowania są zaszyfrowane Twoim hasłem i usuwane z pamięci przy blokowaniu.
+325|Dźwięki interfejsu
+326|Delikatne kliknięcia i sygnały przy używaniu przycisków, paneli i kart Sultana.
+327|Aktualizuj Sultana automatycznie
+328|Zainstalowany Sultan co kilka godzin sprawdza w GitHubie nowe wersje, pobiera je po cichu i instaluje przy ponownym uruchomieniu. Hasło, ulubione i dane logowania zostają zachowane.
+329|Wideo i dźwięk
+330|Zaczynaj każdą sesję wyciszoną
+331|Dźwięk jest wyłączony, dopóki go nie włączysz.
+332|Wstrzymuj po odłączeniu słuchawek
+333|Wstrzymuje i wycisza filmy, gdy słuchawki zostaną odłączone lub słuchawki Bluetooth się rozłączą, żeby nic nie grało z głośników. Działa, gdy Windows pokazuje słuchawki jako osobne urządzenie.
+334|Zapamiętuj prędkość, głośność i powiększenie dla witryn
+335|Każda witryna otwiera się z powiększeniem, a jej filmy z prędkością i głośnością, których używałeś tam ostatnio. Przechowywane w postaci zaszyfrowanej.
+336|Szukaj w ustawieniach
+337|Limit głośności
+338|Filmy nigdy nie zagrają głośniej.
+339|Zapomnij
+340|Zapomniano
+341|Zapamiętane ustawienia witryn
+342|Usuwa prędkość filmów, głośność i powiększenie zapamiętane przez Sultana dla każdej witryny.
+343|20 minut
+344|1 godzina
+345|Automatyczna blokada po
+346|Liczy czas bez używania myszy i klawiatury na tym komputerze. Nigdy nie blokuje na pełnym ekranie ani podczas odtwarzania dźwięku.
+347|Strona Sultana
+348|Co otwierają nowe karty i przycisk Start: stronę główną Twojej wyszukiwarki lub stronę Sultana.
+349|Pytaj za każdym razem
+350|Zwykły plik
+351|Przycisk filmu zapisuje do
+352|Prywatne filmy są zaszyfrowane i odtwarzane tylko w Sultanie. Zwykły plik trafia do wybranego folderu.
+353|Wyszukiwarka
+354|Używana przez pasek adresu, stronę Sultana i wyszukiwanie z menu prawego przycisku. DuckDuckGo, Brave Search i Startpage nie śledzą Twoich wyszukiwań.
+355|Google Chrome (domyślnie)
+356|Logowanie Google widzi Sultana jako
+357|Jeśli Google pokaże „Ta przeglądarka lub aplikacja może nie być bezpieczna”, zmień to, zamknij okno logowania i spróbuj ponownie.
+358|Hasło pozorne
+359|Zmień hasło pozorne
+360|Ustaw hasło pozorne
+361|Hasło pozorne jest ustawione.
+362|Wpisanie go na ekranie blokady otwiera zwykłą przeglądarkę bez Twoich ulubionych i ustawień.
+363|Zapisano hasło pozorne.
+364|Usunięto hasło pozorne.
+365|Zmień hasło
+366|Obecne hasło
+367|Nowe hasło (co najmniej 6 znaków)
+368|Klucz odzyskiwania działa także po zmianie.
+369|Nowe hasła nie są zgodne.
+370|Hasło zmienione. Użyj nowego przy następnym odblokowaniu.
+371|Kopiuj
+372|Skopiowano klucz odzyskiwania. Wklej go w bezpiecznym miejscu, a potem wyczyść schowek.
+373|Kopiowanie nie powiodło się. Zapisz klucz ręcznie.
+374|Zapisałem go
+375|Zapisz go lub przechowuj w bezpiecznym miejscu poza tym komputerem. Jest pokazywany tylko raz, a każdy, kto go ma, może zresetować Twoje hasło.
+376|Utworzono klucz odzyskiwania
+377|Brak klucza odzyskiwania
+378|Jeśli zapomnisz hasła, użyj „Nie pamiętasz hasła?” na ekranie blokady. Utworzenie nowego klucza unieważnia stary.
+379|Bez niego zapomniane hasło oznacza utratę ulubionych i danych logowania na zawsze.
+380|Utwórz nowy klucz
+381|Utwórz klucz odzyskiwania
+382|Nie udało się utworzyć klucza odzyskiwania
+383|Kopia zapasowa
+384|Twoje hasło do Sultana
+385|Eksportuj kopię zapasową…
+386|Przywróć z kopii zapasowej…
+387|Zapisuje ulubione, dane logowania, listę Do obejrzenia później i ustawienia filmów w jednym pliku, zaszyfrowanym Twoim hasłem do Sultana. Aby przywrócić, wpisz hasło, którym utworzono kopię. Przywracanie dodaje do tego, co masz, i nigdy niczego nie nadpisuje.
+388|Najpierw wpisz hasło.
+389|Przywrócono:
+390|pozycja Do obejrzenia później
+391|Nic nowego do przywrócenia: masz już wszystko z tej kopii.
+392|Zapisano kopię:
+393|Pomoc
+394|Pokaż przewodnik powitalny
+395|Przewodnik powitalny
+396|Klawisze paniki i szefa, dźwięk, klucz odzyskiwania i aktualizacje na jednej stronie.
+397|Skróty
+398|Klawisz paniki
+399|Blokuje i czyści z dowolnej aplikacji.
+400|Klawisz szefa
+401|Kliknij, a potem naciśnij nową kombinację klawiszy
+402|Domyślny
+403|Naciśnij klawisze…
+404|Przytrzymaj Ctrl lub Alt i naciśnij klawisz. Esc anuluje.
+405|Nowa karta / zamknij kartę
+406|Otwórz ponownie ostatnio zamkniętą kartę
+407|Następna karta, przejdź do karty
+408|Pasek adresu
+409|Dodaj stronę do ulubionych
+410|Szukaj w otwartych kartach
+411|Powiększ / pomniejsz / resetuj
+412|Odśwież, wstecz / dalej
+413|Pełny ekran
+414|Obraz w obrazie / tryb kinowy
+415|Film wolniej / szybciej
+416|Dźwięk wł. / wył.
+417|Zapisz film ze strony
+418|Otwórz ostatnio zablokowane okienko lub przekierowanie
+419|Zapisz stronę w Do obejrzenia później
+420|Film: 10 sekund wstecz / do przodu
+421|Film: odtwórz / wstrzymaj
+422|Film: zapętl fragment (początek, koniec, stop)
+423|Kto występuje (nazwiska z napisów strony)
+424|Nowy start: zamknij wszystkie karty, wyczyść pliki cookie i historię (pozostaje odblokowany)
+425|Wymaż Sultana
+426|Wymaż wszystko
+427|Usuwa z tego komputera hasło, ulubione, dane logowania, listę Do obejrzenia później, prywatne filmy, zapisane karty, ustawienia i klucz odzyskiwania, a potem zaczyna od nowa. Najpierw zrób kopię, jeśli chcesz coś zachować. Tego nie można cofnąć.
+428|Kliknij ponownie, aby wymazać
+429|Informacje
+430|aktualny
+431|mies.
+432|· Chromium
+433|· Electron
+434|Ten silnik nie dostaje już poprawek bezpieczeństwa. Aktualizacja Sultana z nowszym silnikiem to naprawia i instaluje się sama, gdy tylko zostanie opublikowana.
+435|Poprawki bezpieczeństwa przychodzą z aktualizacjami Sultana, które instalują się same.
+436|Chroniony streaming (Widevine):
+437|, wersja
+438|konfigurowanie…
+439|nie udało się skonfigurować (sprawdź połączenie z internetem i uruchom Sultana ponownie)
+440|wyłączony
+441|niedostępny w tej wersji
+442|Obszary robocze
+443|Oddzielne zestawy kart, przełączane u góry paska bocznego. Dodaj obszar w menu … paska bocznego.
+444|Menu Sultana
+445|Kliknij logo w lewym górnym rogu, aby mieć wszystko w jednym miejscu.
+446|GX Control
+447|Wykresy na żywo i przełącznik przy każdym ograniczniku.
+448|Miniodtwarzacz
+449|Muzyka z witryny w pasku bocznym dostaje odtwórz/wstrzymaj na pasku narzędzi.
+450|Własna tapeta
+451|Szybkie ustawienia > Twój obraz… (przechowywany w postaci zaszyfrowanej).
+452|Shadery stron
+453|Szybkie ustawienia > Shader strony: Noc, Mono, Żywy lub Retro na stronach.
+454|Nowy wygląd
+455|Ostrzejsze panele, menu i karty, bliżej Opera GX.
+456|Nowości w tej aktualizacji. Wszystko, co miałeś, nadal tu jest.
+457|Zaczynamy
+458|Witaj w Sultanie
+459|Pięć rzeczy, które warto wiedzieć. Możesz to otworzyć ponownie w Ustawienia > Pomoc.
+460|Klawisz paniki:
+461|Natychmiast blokuje Sultana i czyści sesję, z dowolnej aplikacji, nawet gdy Sultan jest w tle.
+462|Klawisz szefa:
+463|Przełącza na niewinnie wyglądający dokument i wycisza dźwięk. Naciśnij ponownie, aby wrócić.
+464|Dźwięk startuje wyłączony:
+465|Sultan milczy, dopóki nie włączysz dźwięku, więc nigdy Cię nie zaskoczy. Przycisk głośnika u góry świeci, gdy film gra bez dźwięku.
+466|Klucz odzyskiwania: gotowe
+467|Utwórz klucz odzyskiwania
+468|To jedyny sposób powrotu, jeśli zapomnisz hasła. Zapisz go na papierze i trzymaj z dala od tego komputera.
+469|Aktualizacje instalują się same
+470|Gdy nowa wersja będzie gotowa, zobaczysz „Sultan x.y.z jest gotowy”. Kliknij Uruchom ponownie teraz albo zainstaluje się przy następnym zamknięciu Sultana.
+471|Rozumiem
+472|Zablokuj teraz (
+473|z dowolnego miejsca)
+474|lub wpisz adres
+475|Pasek boczny
+476|Usuń ten obszar roboczy (jego karty trafią do Głównego)
+477|Kolejny obszar roboczy
+478|np. Prywatne, Praca, Relaks
+479|Przełączaj u góry paska bocznego. Każdy obszar roboczy ma własne karty.
+480|Dodaj obszar, a pasek boczny dostanie u góry przyciski obszarów: każdy z własnymi kartami (Główny to ten, który masz teraz).
+481|Witryny w pasku bocznym
+482|Usuń z paska bocznego
+483|np. discord.com/app
+484|Najpierw otwórz witrynę
+485|Witryna otwiera się w panelu obok strony i działa dalej, gdy przeglądasz. Kliknij jej ikonę prawym przyciskiem, aby ją usunąć.
+486|(witryna paska bocznego)
+487|To nie jest adres internetowy
+488|Pasek boczny mieści do 8 witryn
+489|Odepnij: pokaż nad stroną
+490|Bloker reklam i trackerów: wyłączony
+491|Bloker reklam i trackerów: wstrzymany na
+492|Blokowanie wstrzymane na
+493|Blokowanie znów włączone dla
+494|Sultan zapomina
+495|przy każdym zablokowaniu: bez zapisanego logowania i historii
+496|jest znów przechowywana jak inne witryny
+497|Elementy ukryte na
+498|są znów widoczne
+499|Neonowa siatka
+500|Cząsteczki
+501|Deszcz danych
+502|Gładkie
+503|Kolor motywu
+504|Wybierz dowolny kolor
+505|Wybierz dowolny kolor akcentu
+506|Tapeta strony startowej
+507|Twój obraz…
+508|Użyj obrazu z tego komputera
+509|Twój obraz jest teraz tapetą strony startowej
+510|Nie udało się użyć tego obrazu
+511|Nowe karty otwierają
+512|Tapeta jest widoczna na stronie Sultana.
+513|Shader strony
+514|Noc
+515|Żywy
+516|Szybkie przełączniki
+517|Przycisk wysuwania filmów
+518|Podgląd kart po najechaniu
+519|Obrazy witryn w szybkim wybieraniu
+520|Ciemne strony (witryny z ciemnym wyglądem)
+521|Zegar na stronie Sultana
+522|Rozmyj, gdy Sultan traci fokus
+523|Startuj wyciszony
+524|Wszystkie ustawienia
+525|Nowy start: karty zamknięte, pliki cookie i historia wyczyszczone
+526|Brak zamkniętej karty do przywrócenia
+527|Karta
+528|Przeglądarka
+529|Otwórz ponownie zamkniętą kartę
+530|Szukaj w kartach
+531|Przetłumacz stronę
+532|Tryb czytania
+533|Drukuj…
+534|Film na tej stronie
+535|Kino
+536|Wysuń
+537|Pętla
+538|− Prędkość
+539|Prędkość +
+540|Szybkie ustawienia (wygląd i kolor)
+541|Zablokuj Sultana
+542|Zamknij Sultana
+543|Zablokowano okienko do
+544|(Alt+O je otwiera)
+545|Ta strona chciała Cię przenieść do
+546|błędne hasło wpisano
+547|błędnych haseł wpisano
+548|na ekranie blokady, gdy Cię nie było (ostatnio
+549|OK
+550|Nie udało się otworzyć zapisanych ulubionych i danych logowania (plik jest uszkodzony). Sultan go nie ruszył i nie będzie go nadpisywał. Zablokuj i odblokuj ponownie; jeśli to się utrzyma, nic nowego nie zostanie zapisane, dopóki problem nie zniknie.
+551|jest gotowy. Uruchom ponownie, aby go używać (albo zainstaluje się przy następnym zamknięciu Sultana). Odblokujesz zwykłym hasłem.
+552|Tryb czytania działa z artykułami w witrynach
+553|Na tej stronie nie znaleziono artykułu do trybu czytania
+554|Pokaż oryginał
+555|Przetłumacz tę stronę na
+556|Tłumaczyć można tylko strony internetowe
+557|Tłumaczenie się nie udało. Sprawdź połączenie z internetem i spróbuj ponownie.
+558|Język
+559|Menu, ustawienia i strony Sultana. Części samego Chrome (przeglądarka PDF, drukowanie, pisownia) zmieniają się po ponownym uruchomieniu.
+560|Język systemu Windows (
+561|Jak w Sultanie
+562|Język systemu Windows
+563|Uruchom Sultana ponownie, aby zobaczyć wszystko w nowym języku.
+564|Język Sultana
+565|Tłumacz strony na
+566|Język, na który przycisk tłumaczenia tłumaczy strony.
+567|Adresy i karty
+568|Edytuj
+569|Nic jeszcze nie zapisano. Dodaj tu adres lub kartę albo Sultan zaproponuje zapisanie po wypełnieniu formularza.
+570|Dodaj adres
+571|Dodaj kartę
+572|Imię i nazwisko na karcie
+573|Numer karty (zostaw puste, aby zachować ••••
+574|Numer karty
+575|Miesiąc (MM)
+576|Rok (RRRR)
+577|Imię i nazwisko
+578|Firma (opcjonalnie)
+579|Ulica i numer
+580|Kod pocztowy
+581|Miasto
+582|Województwo lub region (opcjonalnie)
+583|Kraj
+584|E-mail
+585|Telefon
+586|Kod zabezpieczający (CVC) nigdy nie jest zapisywany: wpisujesz go za każdym razem.
+587|Zapisać tę kartę w Sultanie?
+588|Zapisać ten adres w Sultanie?
+589|Ostatnia próba. Jeszcze jedno błędne hasło lub klucz odzyskiwania usunie wszystko w Sultanie.
+590|prób pozostało, zanim Sultan usunie wszystko.
+591|Utwórz hasło, aby chronić Sultana.
+592|Utwórz hasło
+593|Wpisz hasło, aby kontynuować.
+594|Wpisz klucz odzyskiwania i wybierz nowe hasło.
+595|Hasła nie są zgodne.
+596|Otwieranie…
+597|Hasło zmienione. Otwieranie…
+598|powtórz hasło
+599|Ukryj hasło
+600|za krótkie
+601|Siła hasła:
+602|blokuje Sultana z dowolnej aplikacji
+603|Tu pojawią się Twoje ulubione. Naciśnij
+604|na dowolnej stronie, aby ją dodać.
+605|Nie można znaleźć tej witryny
+606|Nie znaleziono adresu. Sprawdź pisownię lub połączenie z internetem.
+607|Jesteś offline
+608|Twoje urządzenie nie jest połączone z internetem.
+609|Połączenie odrzucone
+610|Witryna nie przyjęła połączenia.
+611|Adres nieosiągalny
+612|Witryna jest nieosiągalna z Twojej sieci.
+613|Przekroczono czas połączenia
+614|Witryna zbyt długo nie odpowiadała.
+615|Połączenie zamknięte
+616|Połączenie zostało nieoczekiwanie zamknięte.
+617|Połączenie zresetowane
+618|Połączenie zostało zresetowane podczas wczytywania.
+619|Zablokowano
+620|Zostało to zablokowane przez bloker treści. Możesz go wyłączyć przyciskiem z tarczą.
+621|Połączenie nie jest prywatne
+622|Certyfikat bezpieczeństwa witryny nie jest zaufany, więc Sultan jej nie wczyta.
+623|Certyfikat bezpieczeństwa witryny nie pasuje do jej adresu, więc nie zostanie wczytana.
+624|Zegar urządzenia może być źle ustawiony albo certyfikat witryny ma problem.
+625|Sultan zatrzymał stronę z reklamą
+626|Coś próbowało przenieść tę kartę na adres z list reklam i złośliwego oprogramowania (tych samych, których używają Brave i uBlock Origin), więc zostało zatrzymane, zanim przejęło kartę.
+627|Ta strona uległa awarii
+628|Strona przestała działać, zwykle z braku pamięci. Spróbuj ponownie albo najpierw zamknij kilka kart.
+629|Certyfikat bezpieczeństwa witryny jest nieprawidłowy, więc nie zostanie wczytana.
+630|Coś poszło nie tak podczas wczytywania strony.
+631|Otwórz mimo to
+632|Wróć
+633|Pogoda
+634|Zbyt wiele błędnych prób. Sultan usunął wszystko i został zresetowany.
+635|Zablokowano ryzykowne pobieranie:
+636|Zapisano:
+637|Pobieranie nie powiodło się:
+638|Nie znaleziono strumieniowanego filmu. Uruchom film i spróbuj ponownie.
+639|Ten film jest zaszyfrowany, więc nie można go zapisać.
+640|Ta witryna wysyła dźwięk osobno od obrazu. Zapisz go w Prywatnych filmach: tam Sultan odtwarza oba razem.
+641|Nie udało się odczytać filmu. Spróbuj ponownie podczas odtwarzania.
+642|Ten film jest przechowywany w sposób, którego Sultan jeszcze nie umie zapisać.
+643|To transmisja na żywo, więc nie można jej zapisać.
+644|Dźwięku tego filmu nie można zapisać.
+645|Niedostępne.
+646|Nie znaleziono filmu.
+647|Zapisz film
+648|Film MP4
+649|Film MPEG-TS (działa w VLC i większości odtwarzaczy)
+650|Zapisano w Prywatnych filmach:
+651|Zapisywanie filmu nie powiodło się:
+652|Tego filmu nie można zapisać.
+653|Sultan został zablokowany.
+654|Dodaj filmy do Prywatnych filmów
+655|Filmy odtwarzane w Sultanie
+656|Można dodać tylko filmy MP4, M4V, WebM i MOV (te Sultan umie odtwarzać).
+657|Tego filmu już nie ma.
+658|Eksportuj film
+659|Nie udało się wyeksportować filmu.
+660|Zapisz w Prywatnych filmach (zaszyfrowany, odtwarzany tylko w Sultanie)
+661|Zapisz jako zwykły plik…
+662|To prawie cała strona, więc Sultan to zostawił
+663|Tu nie ma nic do ukrycia
+664|Ukryto na
+665|Brak podpowiedzi pisowni
+666|Dodaj do słownika
+667|Otwórz link w nowej karcie
+668|Zapisz link w Do obejrzenia później
+669|Kopiuj adres linku
+670|Kopiuj obraz
+671|Kopiuj adres obrazu
+672|Szukaj obrazu w Google Lens
+673|Zapisz film…
+674|Kopiuj adres filmu
+675|: „
+676|Zapisz stronę w Do obejrzenia później
+677|Dalej
+678|Przetłumacz na
+679|Ukryj ten element (reklama, która się przedostała)
+680|Zaloguj się
+681|Hasło jest już ustawione.
+682|Użyj co najmniej 6 znaków.
+683|Nie ustawiono hasła.
+684|Plik kluczy Sultana jest uszkodzony, więc nie można otworzyć ulubionych i danych logowania.
+685|Błędne hasło.
+686|Nie utworzono klucza odzyskiwania.
+687|Użyj co najmniej 6 znaków w nowym haśle.
+688|Klucz odzyskiwania ma 32 litery i cyfry. Sprawdź, czy wpisałeś całość.
+689|Ten klucz odzyskiwania jest błędny.
+690|To Twoje hasło pozorne. Wybierz inne.
+691|Musi się różnić od hasła głównego.
+692|Importuj zakładki
+693|Nie znaleziono zakładek dla
+694|Nie udało się odczytać tego pliku.
+695|Duplikuj kartę
+696|Odepnij kartę
+697|Przypnij kartę
+698|Zamknij podzielony ekran
+699|Podziel ekran z tą kartą
+700|Rozwiń wyspę kart
+701|Zwiń wyspę w jedną kartę
+702|Uśpij kartę
+703|Zapisz w Do obejrzenia później
+704|Dodaj do ulubionych
+705|Zamknij kartę
+706|Zamknij pozostałe karty
+707|Zamknij karty po prawej
+708|Importuj dane logowania (CSV)
+709|Wyeksportowane hasła
+710|To nie wygląda na plik z hasłami (potrzebne są kolumny url, username i password).
+711|Obecne hasło jest błędne.
+712|Nie udało się zmienić hasła. Stare hasło nadal działa.
+713|Użyj Ctrl lub Alt z jednym innym klawiszem.
+714|To już Twój
+715|klawisz szefa
+716|klawisz paniki
+717|Inna aplikacja używa już tego klawisza. Wybierz inny.
+718|Silnik Sultana ma około
+719|mies. Do najnowszych poprawek bezpieczeństwa potrzebuje aktualizacji Sultana z nowszym silnikiem: zobacz Ustawienia > Informacje.
+720|To nie jest Twoje hasło do Sultana.
+721|Kopia zapasowa Sultana
+722|Zapisz kopię zapasową Sultana
+723|Przywróć kopię zapasową Sultana
+724|Nie udało się tam zapisać kopii. Spróbuj innego folderu.
+725|Nie udało się otworzyć tego pliku.
+726|To nie jest kopia zapasowa Sultana.
+727|Błędne hasło do tej kopii.
+728|Wstrzymaj blokowanie na
+729|Wstrzymaj blokowanie na tej witrynie
+730|Zapomnij mnie na
+731|(bez zapisanego logowania i historii)
+732|Zapomnij mnie na tej witrynie
+733|Pokaż
+734|ukryte elementy na
+735|Blokada za
+736|s. Porusz myszą, aby pozostać odblokowanym.
+737|Drukowanie się nie udało:
+738|Mniejszy tekst
+739|Większy tekst
+740|Kolory
+741|Zamknij tryb czytania
+742|min czytania
+743|Ten numer karty wygląda na nieprawidłowy.
+744|Wypełnij co najmniej imię i nazwisko, ulicę, e-mail lub telefon.
+745|Zarządzaj adresami i kartami…
+746|Zapisano w Sultanie
+747|Cofnij
+748|Ponów
+749|Wytnij
+750|Wklej
+751|Zaznacz wszystko
+752|słabe
+753|średnie
+754|silne
+755|. Oryginalne pliki nadal są tam, gdzie były: usuń je, jeśli chcesz tylko prywatną kopię.
+756|. Przechowuj plik w bezpiecznym miejscu, np. na pendrivie.
+757|. Menu tarczy może go znów pokazać.
+758|Pokaż ponownie ukryte elementy na
