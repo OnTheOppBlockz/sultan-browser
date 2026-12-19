@@ -1169,7 +1169,7 @@ function renderFavorites(body) {
     renderFavorites(body);
   });
   body.append(el('div', { className: 'row' },
-    el('div', { className: 'label hint', textContent: mode === 'decoy' ? 'Bookmarks' : 'Encrypted with your password. Your first 10 also appear as speed dials on the Sultan start page.' }), addBtn));
+    el('div', { className: 'label hint', textContent: mode === 'decoy' ? 'Bookmarks' : 'Encrypted with your password. Your first 12 also appear as speed dials on the Sultan start page.' }), addBtn));
 
   if (!favorites.length) body.append(el('div', { className: 'empty', textContent: 'No favorites yet. Press Ctrl+D on any page to add it.' }));
   const list = el('div');

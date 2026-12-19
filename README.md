@@ -81,7 +81,7 @@ Windows Settings > Apps > Sultan > Uninstall.
 
 - Gaming-browser design inspired by Opera GX: near-black interface, angular (cut-corner) shapes everywhere, one strong accent colour with a neon glow, slanted tabs with a glowing line on the active one, thin outline icons, and panels that slide out from the sidebar.
 - **Quick setup** (palette icon, top right): 8 theme colours (Crimson, Magenta, Violet, Azure, Cyan, Toxic, Amber, Ice), start-page wallpaper, and quick switches. The lock screen and start page follow your colour.
-- **Sultan start page** (Quick setup > New tabs open > Sultan page): living wallpaper (Neon grid, Particles, Aurora, Data rain or Plain), clock, a search box (your chosen search engine), speed-dial cards made from your first 10 favorites, and your newest Watch later items.
+- **Sultan start page** (Quick setup > New tabs open > Sultan page): living wallpaper (Neon grid, Particles, Aurora, Data rain or Plain), clock, a search box (your chosen search engine), speed-dial cards made from your first 12 favorites, and your newest Watch later items.
 - **Sultan Control** (gauge icon): live CPU and memory gauges, a RAM limiter (idle tabs sleep when Sultan goes over 1–6 GB), a network limiter (1 / 5 / 10 / 25 Mbit/s), automatic tab sleep, and a hot-tabs list showing each tab's memory with Sleep and Close buttons.
 - Optional interface sounds (off by default): soft synthesised clicks and blips. Switch on in Quick setup.
 - Fonts: Bahnschrift and Segoe UI, both built into Windows 10 and 11.
