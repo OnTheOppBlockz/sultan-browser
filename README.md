@@ -4,6 +4,8 @@ A private, password-locked browser for Windows, with an Opera GX-inspired look. 
 
 **Deutsch, kurz:** [Kurzanleitung auf Deutsch](#kurzanleitung-auf-deutsch) ganz unten.
 
+**New in 2.0:** workspaces, the Sultan menu behind the logo, a new GX-style Sultan Control with live graphs, a mini player for music from sidebar sites, page shaders, and your own start-page wallpaper. Details under *Opera GX-style extras*.
+
 ---
 
 ## 1. Install Sultan
@@ -263,5 +265,6 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - **Angemeldet bleiben:** Ist an. Sperren oder Schließen meldet dich nirgends mehr ab. Abschalten unter *Settings > Stay signed in to sites*. Für einzelne Seiten, die keine Spuren hinterlassen sollen: Schild-Symbol > *Forget me on …*.
 - **Sperren:** Strg+Umschalt+X (aus jeder App). **Chef-Taste** (Tarnung): Strg+Umschalt+B.
 - **Werbung:** Blocker wie bei Brave (Listen, Pop-up-Regeln, Cookie-Banner, Tracking-Anhänge). Rutscht doch etwas durch: Rechtsklick darauf > *Hide this element*. Spielt ein Video nicht: Schild-Symbol > Blocker für diese Seite pausieren.
+- **Neu in 2.0:** Workspaces (Seitenleiste „…“ > Workspaces), Sultan-Menü (Klick aufs Logo), Mini-Player, Seiten-Shader und eigenes Hintergrundbild (Quick setup).
 - **GX-Sachen:** Seitenleiste „…“ (Discord, Telegram, WhatsApp, Spotify … mit einem Klick), Split-Screen (Tab auf die rechte Bildhälfte ziehen), Sultan Control (CPU-, RAM- und Netzwerk-Limiter, Cleaner, Hot Tabs), Tab-Suche mit Strg+Leertaste, Video-Pop-out, eigene Akzentfarbe (Paletten-Symbol oben rechts).
 - **Kein Ton:** Sultan startet stumm. Alt+M oder das Lautsprecher-Symbol oben.
