@@ -92,6 +92,65 @@ const { ipcRenderer, contextBridge } = require('electron');
 })();
 /* IDENTITY-END */
 
+/* ---------- video pop-out (like Opera GX): a button on the video you point at ---------- */
+// Runs in Sultan's isolated world; the button lives in a closed shadow root the page can't reach or style.
+(function sultanVideoPopout() {
+  let enabled = true;
+  try { enabled = (ipcRenderer.sendSync('sultan:identity') || {}).popout !== false; } catch { /* keep on */ }
+  if (!enabled || !/^https?:$/.test(location.protocol)) return;
+  let host = null, btn = null, target = null, hideTimer = null;
+  const build = () => {
+    host = document.createElement('div');
+    host.style.cssText = 'position:fixed;z-index:2147483647;left:0;top:0;width:0;height:0;pointer-events:none;';
+    const root = host.attachShadow({ mode: 'closed' });
+    root.innerHTML = '<style>button{pointer-events:auto;position:fixed;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border:0;border-radius:3px;'
+      + 'background:rgba(12,10,16,.86);color:#fff;font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.5);'
+      + 'opacity:0;transition:opacity .15s;transform:translateX(-50%)}button.on{opacity:1}button:hover{background:rgba(250,30,78,.92)}'
+      + 'svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>'
+      + '<button type="button" title="Pop out: watch in a small window that stays on top"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg>Pop out</button>';
+    btn = root.querySelector('button');
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const v = target;
+      hide();
+      if (!v) return;
+      try { if (document.pictureInPictureElement === v) await document.exitPictureInPicture(); else { v.disablePictureInPicture = false; await v.requestPictureInPicture(); } } catch { /* the site blocks it */ }
+    }, true);
+    (document.documentElement || document).appendChild(host);
+  };
+  const hide = () => { clearTimeout(hideTimer); if (btn) btn.classList.remove('on'); target = null; };
+  const showFor = (v) => {
+    if (document.fullscreenElement) return;
+    const r = v.getBoundingClientRect();
+    if (r.width < 240 || r.height < 135 || r.bottom < 0 || r.top > innerHeight) return;
+    if (!host || !host.isConnected) build();
+    target = v;
+    btn.style.left = Math.round(r.left + r.width / 2) + 'px';
+    btn.style.top = Math.round(Math.max(4, r.top) + 10) + 'px';
+    btn.classList.add('on');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 2600);
+  };
+  // The video under the pointer (sites often lay transparent controls over it)
+  const videoAt = (x, y) => {
+    for (const v of document.querySelectorAll('video')) {
+      const r = v.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && r.width >= 240) return v;
+    }
+    return null;
+  };
+  let last = 0;
+  addEventListener('pointermove', (e) => {
+    const now = Date.now();
+    if (now - last < 120) return;
+    last = now;
+    if (btn && e.composedPath && e.composedPath().includes(btn)) { clearTimeout(hideTimer); return; }
+    const v = videoAt(e.clientX, e.clientY);
+    if (v) showFor(v); else if (target) hide();
+  }, { capture: true, passive: true });
+  addEventListener('scroll', () => { if (target) hide(); }, { capture: true, passive: true });
+})();
+
 /* ---------- uBlock Origin's anti-ad scripts for this site (as in Brave / uBlock) ---------- */
 // Asked for synchronously and run in the page itself before any of its own scripts.
 (function sultanScriptlets() {

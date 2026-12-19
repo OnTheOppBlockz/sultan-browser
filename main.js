@@ -67,6 +67,7 @@ const DEFAULT_SETTINGS = {
   darkSites: false,       // ask websites for their dark design (Opera GX's "force dark pages")
   sidebarHide: [],        // sidebar buttons switched off in sidebar setup
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
+  videoPopout: true,      // "Pop out" button on videos you point at (like Opera GX's video pop-out)
   panicKey: LOCK_KEY,     // lock and wipe, from any app
   bossKey: BOSS_KEY,      // boss key, from any app
   clearClipboard: true,   // empty the clipboard when Sultan locks
@@ -75,7 +76,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'videoPopout',
 ];
 
 const DECOY_FAVORITES = [
@@ -593,7 +594,7 @@ function chromeBrandHeader(full) {
   return `"Chromium";v="${v(CHROME_MAJOR)}", "Google Chrome";v="${v(CHROME_MAJOR)}", "Not_A Brand";v="${v('24')}"`;
 }
 // The page preloads ask which identity to show (answered synchronously, before the page's own scripts run)
-ipcMain.on('sultan:identity', (e) => { e.returnValue = { google: settings.googleIdentity === 'firefox' ? 'firefox' : 'chrome' }; });
+ipcMain.on('sultan:identity', (e) => { e.returnValue = { google: settings.googleIdentity === 'firefox' ? 'firefox' : 'chrome', popout: settings.videoPopout !== false }; });
 function isGoogleSignIn(u) {
   try { const x = new URL(u); return x.protocol === 'https:' && GOOGLE_SIGNIN_HOSTS.has(x.hostname.toLowerCase()); } catch { return false; }
 }

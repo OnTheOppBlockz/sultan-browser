@@ -37,6 +37,8 @@ You don't need to do anything.
 
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
 - **Pinned tabs:** right-click a tab > *Pin tab*. It shrinks to its icon, stays on the left, survives *Close other tabs*, and reopens (asleep) every time you unlock. Stored encrypted with your favorites; the decoy browser never keeps any.
+- **Video pop-out:** point at a video and a *Pop out* button appears at its top edge; one click puts it in a small window that stays on top of other apps (switch: Quick setup > *Pop-out button on videos*).
+- **Search in tabs:** Ctrl+Space or the magnifier next to the + opens a search box over your open tabs: type part of a title or address, arrow keys, Enter.
 - **Tab previews:** hover a tab to see a small picture of its page (how it looked when you last had it in front), its title and site. Pictures stay in memory only. Switch: Quick setup > *Tab previews when you hover*.
 - **Hot tabs:** Sultan Control (gauge icon) lists every tab with its CPU and memory, hungriest first, highlighted when it's hot, with *Sleep* and *Close*.
 - **Translucent panels:** side panels let the page show through, softly blurred, like GX's Underwave look.
