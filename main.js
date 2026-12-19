@@ -1799,7 +1799,7 @@ async function openAfterAuth() {
   try {
     // Give the ad-block lists a few seconds to finish loading (first run downloads them)
     await Promise.race([blockerReady, new Promise((r) => setTimeout(r, 8000))]);
-    await restoreSignIns(); // you're still signed in to your sites
+    await Promise.race([restoreSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); // you're still signed in to your sites
     startKeepTimer();
     createMainWindow();
     remindIfEngineOld();
@@ -1876,7 +1876,7 @@ async function lockNow(opts = {}) {
   closeSignInWindows();
   clearTimeout(keepSoonTimer); keepSoonTimer = null;
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
-  await keepSignIns(); // before the key is forgotten and the session wiped
+  await Promise.race([keepSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
   strictBypass.clear(); strictBlocked.clear();
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
   rememberTabs(!!opts.panic);
@@ -3025,7 +3025,7 @@ let quitKept = false;
 app.on('before-quit', (ev) => {
   // stay signed in: the sign-in cookies are put in the vault before Sultan closes
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
-  if (!quitKept && mode === 'real' && vaultKey && settings.keepSignedIn) { ev.preventDefault(); quitKept = true; keepSignIns().finally(() => app.quit()); return; }
+  if (!quitKept && mode === 'real' && vaultKey && settings.keepSignedIn) { ev.preventDefault(); quitKept = true; Promise.race([keepSignIns(), new Promise((r) => setTimeout(r, 3000))]).catch(() => {}).finally(() => app.quit()); return; }
   flushVideoPrefs(); rememberTabs(false); wipeSession(); try { app.clearRecentDocuments(); } catch { /* not on this system */ } });
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', () => {
