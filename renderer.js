@@ -80,6 +80,8 @@ function applyAudio() {
   const mute = shouldMute();
   // Only the tab you're looking at can ever make sound
   for (const t of tabs) { try { t.view.setAudioMuted(mute || t.id !== activeId); } catch { /* not ready yet */ } }
+  // sidebar sites (messengers) may make sound too, but follow mute, blur and the boss key like tabs
+  try { for (const v of panelViews.values()) { try { v.setAudioMuted(mute); } catch { /* not ready yet */ } } } catch { /* not set up yet */ }
   muteBtn.classList.toggle('is-muted', muted);
   for (const t of tabs) updateTabAudio(t);
   updateSoundHint();
@@ -1278,6 +1280,7 @@ let panelCleanup = null;
 
 function openPanel(name, title, build) {
   closeQuick();
+  if (!document.getElementById('webpanel').hidden) closeWebPanel();
   if (panelCleanup) { panelCleanup(); panelCleanup = null; }
   panelName = name;
   drawerTitle.textContent = title;
@@ -1307,6 +1310,7 @@ window.addEventListener('keydown', (e) => {
   if (!modalEl.hidden) closeModal();
   else if (!quickEl.hidden) closeQuick();
   else if (!drawer.hidden) closePanel();
+  else if (!document.getElementById('webpanel').hidden) closeWebPanel();
 });
 
 const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
@@ -2189,13 +2193,32 @@ function drawSideSetup() {
     const icon = btn.querySelector('svg').cloneNode(true);
     sideSetup.append(el('label', { className: 'row' }, el('span', { className: 'ss-icon' }, icon), el('div', { className: 'label', textContent: label }), box));
   }
+  if (mode !== 'real') return;
+  // Sites in the sidebar, like GX's messengers
+  sideSetup.append(el('div', { className: 'section-title', textContent: 'Sites in the sidebar' }));
+  for (const p of panelSites) {
+    const del = el('button', { className: 'wp-del', title: 'Remove from the sidebar', textContent: '\u2715' });
+    del.addEventListener('click', (e) => { e.preventDefault(); removePanelSite(p.url); });
+    sideSetup.append(el('div', { className: 'row wp-row' }, el('div', { className: 'label', textContent: p.title || panelHost(p.url), title: p.url }), del));
+  }
+  const input = el('input', { className: 'field', type: 'text', placeholder: 'e.g. discord.com/app' });
+  const add = el('button', { className: 'btn', textContent: 'Add' });
+  const go = () => { if (addPanelSite(input.value)) input.value = ''; };
+  add.addEventListener('click', go);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); e.stopPropagation(); });
+  const here = el('button', { className: 'btn ghost', textContent: 'Add this page' });
+  here.addEventListener('click', () => { const t = current(); const u = t && !t.sleeping ? safeUrl(t.view) : ''; if (/^https?:/.test(u)) addPanelSite(u, t.title); else toast('Open a website first'); });
+  sideSetup.append(el('div', { className: 'wp-add' }, input, add), el('div', { className: 'wp-add' }, here),
+    el('div', { className: 'wp-hint', textContent: 'A site opens in a panel beside the page and keeps running while you browse. Right-click its icon to remove it.' }));
 }
 sideSetupBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!sideSetup.hidden) { sideSetup.hidden = true; sideSetupBtn.classList.remove('active'); return; }
   drawSideSetup();
-  sideSetup.style.top = Math.max(50, sideSetupBtn.offsetTop - 120) + 'px';
+  sideSetup.style.top = '50px';
   sideSetup.hidden = false;
+  // as close to the button as fits on screen (the list grows with your sidebar sites)
+  sideSetup.style.top = Math.max(50, Math.min(sideSetupBtn.offsetTop - 120, window.innerHeight - sideSetup.offsetHeight - 12)) + 'px';
   sideSetupBtn.classList.add('active');
 });
 // clicking into the web page doesn't reach this document, but focusing the page does
@@ -2204,6 +2227,92 @@ window.addEventListener('blur', () => { if (!sideSetup.hidden) { sideSetup.hidde
 document.addEventListener('mousedown', (e) => {
   if (!sideSetup.hidden && !sideSetup.contains(e.target) && e.target !== sideSetupBtn && !sideSetupBtn.contains(e.target)) { sideSetup.hidden = true; sideSetupBtn.classList.remove('active'); }
 });
+
+/* ---------- sites in the sidebar (like Opera GX's messengers and web panels) ---------- */
+// A site you add sits in the sidebar; one click opens it in a panel beside the page, where it stays loaded
+// (so a messenger keeps running) until you lock. The list is kept in your encrypted vault.
+const sidePanelsEl = document.getElementById('sidepanels');
+const webPanel = document.getElementById('webpanel');
+const wpViews = document.getElementById('wp-views');
+let panelSites = [];            // [{ url, title }]
+const panelViews = new Map();   // url -> webview
+let panelOpen = '';
+function panelHost(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } }
+function drawPanelButtons() {
+  sidePanelsEl.replaceChildren();
+  if (mode !== 'real') return;
+  for (const p of panelSites) {
+    const host = panelHost(p.url);
+    const btn = el('button', { className: 'side-btn wp-btn', title: (p.title || host) + ' (sidebar site)' });
+    const ph = el('span', { className: 'ph', textContent: (String(p.title || host).trim()[0] || '?').toUpperCase() });
+    ph.style.setProperty('--h', hueOf(host));
+    btn.append(ph);
+    window.sultan.favicon(new URL('/favicon.ico', p.url).href).then((data) => { if (data) { const img = el('img', { alt: '' }); img.src = data; ph.replaceWith(img); } }).catch(() => {});
+    btn.classList.toggle('active', panelOpen === p.url);
+    btn.classList.toggle('live', panelViews.has(p.url));
+    btn.dataset.url = p.url;
+    btn.addEventListener('click', () => toggleWebPanel(p.url));
+    btn.addEventListener('contextmenu', (e) => { e.preventDefault(); removePanelSite(p.url); });
+    sidePanelsEl.append(btn);
+  }
+}
+function savePanelSites() { window.sultan.panelsSet(panelSites).catch(() => {}); }
+function addPanelSite(raw, title) {
+  let url = String(raw || '').trim();
+  if (!url) return false;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { const u = new URL(url); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.') && u.hostname !== 'localhost') throw 0; url = u.href; } catch { toast('That isn\u2019t a web address'); return false; }
+  if (panelSites.some((p) => p.url === url)) { toggleWebPanel(url); return true; }
+  if (panelSites.length >= 8) { toast('The sidebar holds up to 8 sites'); return false; }
+  panelSites.push({ url, title: String(title || panelHost(url)).slice(0, 80) });
+  savePanelSites(); drawPanelButtons();
+  if (!sideSetup.hidden) drawSideSetup();
+  return true;
+}
+function removePanelSite(url) {
+  panelSites = panelSites.filter((p) => p.url !== url);
+  const v = panelViews.get(url);
+  if (v) { v.remove(); panelViews.delete(url); }
+  if (panelOpen === url) closeWebPanel();
+  savePanelSites(); drawPanelButtons();
+  if (!sideSetup.hidden) drawSideSetup();
+}
+function toggleWebPanel(url) { if (panelOpen === url) closeWebPanel(); else openWebPanel(url); }
+function openWebPanel(url) {
+  const site = panelSites.find((p) => p.url === url);
+  if (!site) return;
+  closePanel(); closeQuick();
+  let v = panelViews.get(url);
+  if (!v) {
+    v = document.createElement('webview');
+    v.setAttribute('partition', 'sultan-private'); // same private session as your tabs: signed in once, signed in here too
+    v.setAttribute('preload', new URL('guest-preload.js', location.href).href);
+    v.setAttribute('allowpopups', '');
+    v.src = url;
+    v.addEventListener('dom-ready', () => { try { v.setAudioMuted(shouldMute()); } catch { /* gone */ } });
+    v.addEventListener('page-title-updated', (e) => { if (panelOpen === url) document.getElementById('webpanel-title').textContent = e.title || site.title; });
+    wpViews.append(v);
+    panelViews.set(url, v);
+  }
+  for (const [u, x] of panelViews) x.classList.toggle('on', u === url);
+  panelOpen = url;
+  document.getElementById('webpanel-title').textContent = site.title || panelHost(url);
+  webPanel.hidden = false;
+  drawPanelButtons();
+  sound('open');
+}
+function closeWebPanel() {
+  if (webPanel.hidden) return;
+  webPanel.hidden = true;
+  panelOpen = '';
+  drawPanelButtons();
+  sound('close');
+}
+const openPanelView = () => panelViews.get(panelOpen);
+document.getElementById('wp-close').addEventListener('click', closeWebPanel);
+document.getElementById('wp-back').addEventListener('click', () => { const v = openPanelView(); if (v && v.canGoBack()) v.goBack(); });
+document.getElementById('wp-reload').addEventListener('click', () => { const v = openPanelView(); if (v) v.reload(); });
+document.getElementById('wp-tab').addEventListener('click', () => { const v = openPanelView(); if (v) { newTab(safeUrl(v)); closeWebPanel(); } });
 
 // Shield: block everywhere, or pause blocking on just this site (for a player that breaks)
 const hostOfTab = (t) => { try { const u = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
@@ -2313,7 +2422,7 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }), all));
 }
 
-function openQuick() { closePanel(); drawQuick(); quickEl.hidden = false; quickBtn.classList.add('active'); sound('open'); }
+function openQuick() { closePanel(); closeWebPanel(); drawQuick(); quickEl.hidden = false; quickBtn.classList.add('active'); sound('open'); }
 function closeQuick() { if (quickEl.hidden) return; quickEl.hidden = true; quickBtn.classList.remove('active'); sound('close'); }
 quickBtn.addEventListener('click', () => (quickEl.hidden ? openQuick() : closeQuick()));
 document.getElementById('quick-close').addEventListener('click', closeQuick);
@@ -2548,6 +2657,8 @@ window.sultan.onRedirectBlocked((url) => {
 
   onSettings();
   if (Array.isArray(init.history)) history.push(...init.history.slice(0, 2000));
+  panelSites = Array.isArray(init.panels) ? init.panels.filter((p) => p && /^https?:\/\//.test(p.url)).slice(0, 8) : [];
+  drawPanelButtons();
   // Pinned tabs come back first, asleep until you click them (so they cost nothing at start)
   for (const p of Array.isArray(init.pinned) ? init.pinned : []) {
     newTab(SLEEP_PAGE);

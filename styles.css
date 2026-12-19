@@ -622,3 +622,5 @@ body.boss #tabsearch, body.covered #tabsearch { display: none !important; }
 .sidesetup .wp-add input { flex: 1; min-width: 0; }
 .sidesetup .wp-hint { color: #8d879c; font-size: 11.5px; padding: 6px 0 0; }
 body.plain .sidepanels, body.plain #webpanel { display: none !important; }
+
+.sidesetup { max-height: calc(100vh - 62px); overflow-y: auto; }
