@@ -2402,6 +2402,7 @@ const WHATS_NEW = {
     ['GX Control', 'Live graphs, and a switch on every limiter.'],
     ['Mini player', 'Music from a sidebar site gets play/pause in the toolbar.'],
     ['Your own wallpaper', 'Quick setup > Your picture\u2026 (kept encrypted).'],
+    ['Page shaders', 'Quick setup > Page shader: Night, Mono, Vivid or Retro over web pages.'],
     ['New look', 'Sharper panels, menus and cards, closer to Opera GX.'],
   ],
 };
@@ -2830,6 +2831,16 @@ function drawQuick() {
   for (const [value, text] of [['google', engine().name], ['sultan', 'Sultan page']]) start.append(el('option', { value, textContent: text, selected: settings.startPage === value }));
   start.addEventListener('change', () => saveSetting({ startPage: start.value }));
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'New tabs open', el('div', { className: 'hint', textContent: 'The wallpaper shows on the Sultan page.' })), start));
+
+  // Shaders, like GX's: a look laid over web pages
+  quickBody.append(el('div', { className: 'section-title', textContent: 'Page shader' }));
+  const shaders = el('div', { className: 'shaders' });
+  for (const [key, label] of [['none', 'Off'], ['night', 'Night'], ['mono', 'Mono'], ['vivid', 'Vivid'], ['retro', 'Retro']]) {
+    const b = el('button', { className: 'shader sh-' + key + ((settings.pageFilter || 'none') === key ? ' sel' : ''), textContent: label, title: label });
+    b.addEventListener('click', async () => { await saveSetting({ pageFilter: key }); sound('click'); drawQuick(); });
+    shaders.append(b);
+  }
+  quickBody.append(shaders);
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Quick switches' }));
   for (const [key, label] of [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {

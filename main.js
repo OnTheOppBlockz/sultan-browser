@@ -74,6 +74,7 @@ const DEFAULT_SETTINGS = {
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
+  pageFilter: 'none',     // "shaders" like GX's: a look laid over web pages (none, night, mono, vivid, retro)
   seenVersion: '',        // the last Sultan version whose "What's new" you saw
   dialPictures: true,     // speed dials show a picture of the site (taken while you're on it, kept in your encrypted vault)
   videoPopout: true,      // "Pop out" button on videos you point at (like Opera GX's video pop-out)
@@ -172,6 +173,7 @@ function sanitizeSettings(patch) {
   if ([0, 5, 10, 30].includes(patch.autoSleepMinutes)) out.autoSleepMinutes = patch.autoSleepMinutes;
   if ([0, 1024, 2048, 3072, 4096, 6144].includes(patch.ramLimitMB)) out.ramLimitMB = patch.ramLimitMB;
   if ([0, 25, 50, 75].includes(patch.cpuLimit)) out.cpuLimit = patch.cpuLimit;
+  if (Object.prototype.hasOwnProperty.call(PAGE_FILTERS, patch.pageFilter)) out.pageFilter = patch.pageFilter;
   if (typeof patch.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(patch.seenVersion)) out.seenVersion = patch.seenVersion;
   if (Number.isInteger(patch.panelWidth) && patch.panelWidth >= 320 && patch.panelWidth <= 1000) out.panelWidth = patch.panelWidth;
   if (['grid', 'particles', 'aurora', 'rain', 'none', 'mine'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
@@ -219,8 +221,27 @@ function applyNetworkLimit() {
 }
 
 const SIDEBAR_ITEMS = ['control', 'favs', 'later', 'videos', 'logins', 'downloads', 'history'];
+// Shaders (like Opera GX's): a look laid over every web page; Sultan's own pages stay as they are
+const PAGE_FILTERS = {
+  none: '',
+  night: 'sepia(.35) saturate(1.15) brightness(.88) hue-rotate(-12deg)',
+  mono: 'grayscale(1) contrast(1.05)',
+  vivid: 'saturate(1.45) contrast(1.08)',
+  retro: 'sepia(.55) contrast(1.15) saturate(1.3) hue-rotate(-18deg)',
+};
+const filterKeys = new Map(); // webContents id -> inserted CSS key
+function applyPageFilter(wc) {
+  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return;
+  const url = wc.getURL();
+  const old = filterKeys.get(wc.id);
+  if (old) { wc.removeInsertedCSS(old).catch(() => {}); filterKeys.delete(wc.id); }
+  const f = PAGE_FILTERS[settings.pageFilter] || '';
+  if (!f || !/^https?:/.test(url)) return;
+  wc.insertCSS('html { filter: ' + f + ' !important; }', { cssOrigin: 'user' }).then((key) => { if (!wc.isDestroyed()) filterKeys.set(wc.id, key); }).catch(() => {});
+}
 function applySettings() {
   applyNetworkLimit();
+  for (const wc of webContents.getAllWebContents()) applyPageFilter(wc);
   // Websites that have a dark design show it (the setting sites read as "prefers dark")
   try { nativeTheme.themeSource = settings.darkSites ? 'dark' : 'system'; } catch { /* ignore */ }
   for (const win of [mainWin, lockWin]) {
@@ -2188,7 +2209,8 @@ app.on('web-contents-created', (_e, contents) => {
   contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 
   contents.once('dom-ready', () => throttleContents(contents));
-  contents.on('dom-ready', () => { if (mode === 'real') applyUserHides(contents); });
+  contents.on('dom-ready', () => { if (mode === 'real') applyUserHides(contents); filterKeys.delete(contents.id); applyPageFilter(contents); });
+  contents.once('destroyed', () => filterKeys.delete(contents.id));
   contents.on('context-menu', (_e, params) => showPageMenu(contents, params));
   contents.on('before-input-event', hotkeyHandler);
 

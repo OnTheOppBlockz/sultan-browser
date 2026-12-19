@@ -738,3 +738,14 @@ body.plain .workspaces { display: none !important; }
 .wn-card b { font: 700 12px var(--hud, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 .wn-card span { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 .wn-foot { display: flex; justify-content: flex-end; }
+
+/* ---------- 2.0: page shaders ---------- */
+.shaders { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.shader { height: 40px; border: 0; cursor: pointer; color: #fff; font: 700 10.5px var(--hud, sans-serif); letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 2px #000;
+  background: linear-gradient(135deg, #e0405a, #3a7bd5 50%, #f4c542); box-shadow: 0 0 0 1px var(--edge);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%); }
+.shader.sh-night { filter: sepia(.35) saturate(1.15) brightness(.88) hue-rotate(-12deg); }
+.shader.sh-mono { filter: grayscale(1); }
+.shader.sh-vivid { filter: saturate(1.45) contrast(1.08); }
+.shader.sh-retro { filter: sepia(.55) contrast(1.15) saturate(1.3) hue-rotate(-18deg); }
+.shader.sel { box-shadow: 0 0 0 2px var(--accent), 0 0 10px var(--accent); }
