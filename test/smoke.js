@@ -30,6 +30,7 @@ const server = http.createServer((req, res) => {
 });
 
 (async () => {
+  let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
   const electron = require(path.join(ROOT, 'node_modules', 'electron'));
@@ -40,10 +41,18 @@ const server = http.createServer((req, res) => {
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
-  const finish = (code) => { try { app.kill(); } catch { /* gone */ } server.close(); fs.rmSync(ud, { recursive: true, force: true }); process.exit(code); };
+  const finish = async (code) => {
+    // close the app, wait for it to let go of its files, then tidy up (a leftover temp folder never fails the test)
+    try { if (browser) browser.disconnect(); } catch { /* gone */ }
+    const gone = new Promise((r) => app.once('exit', r));
+    try { app.kill(); } catch { /* gone */ }
+    await Promise.race([gone, sleep(5000)]);
+    server.close();
+    for (let i = 0; i < 5; i++) { try { fs.rmSync(ud, { recursive: true, force: true }); break; } catch { await sleep(1000); } }
+    process.exit(code);
+  };
   setTimeout(() => { console.log('FAIL  timed out\n' + log.slice(-3000)); finish(1); }, 180000);
 
-  let browser = null;
   for (let i = 0; i < 60 && !browser; i++) { await sleep(1000); try { browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:' + DEBUG, defaultViewport: null }); } catch { /* not up yet */ } }
   ok(!!browser, 'Sultan starts');
   if (!browser) return finish(1);
