@@ -79,6 +79,8 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 - **Netflix, Disney+ or other DRM-protected video won't play:** this is a limit of the engine Sultan is built on and can't be fixed.
 - **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
 - **No sound:** Sultan starts every session muted. Press **Alt+M** or click the speaker button at the top (it glows when a video plays muted). To start with sound: **Settings > Start every session muted** off.
+- **Signed out after locking:** check **Settings > Stay signed in to sites** is on. A *Fresh start* (Ctrl+Shift+Delete) signs you out everywhere on purpose.
+- **"Your saved favorites and logins couldn't be opened":** the vault file was damaged (e.g. a power cut while saving). Sultan keeps the previous copy and opens it automatically when it can; if neither opens, it leaves both untouched and never saves over them.
 - **A page froze:** after a few seconds a bar says *"This page isn't responding"*. Click **Reload page** (or **Wait** if it's just slow). The rest of Sultan keeps working either way.
 
 ## 6. Uninstalling
