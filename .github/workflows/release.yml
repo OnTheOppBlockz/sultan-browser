@@ -63,6 +63,11 @@ jobs:
         if: steps.tag.outputs.new == 'true'
         run: npm ci
 
+      # The castLabs engine (with Widevine) is fetched by its own install script, which npm skips for it
+      - name: Fetch the browser engine
+        if: steps.tag.outputs.new == 'true'
+        run: node node_modules/electron/install.js
+
       # Widevine signing for Netflix & co. (castLabs EVS). Uses the EVS_ACCOUNT_NAME and EVS_PASSWD secrets
       # when they are set; without them the build keeps the development signature.
       - uses: actions/setup-python@v5
