@@ -508,6 +508,7 @@ function newTab(url = START_PAGE, opts = {}) {
   view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
   view.addEventListener('dom-ready', () => { applyAudio(); injectCap(view); applyVideoPref(view); });
   view.addEventListener('did-navigate', () => {
+    if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
     if (t.pinned) savePins(); // a pinned tab remembers where it is
     remember(safeUrl(view), t.title);
     if (activeId === id) { showUrl(safeUrl(view)); updateShield(); }
@@ -602,6 +603,7 @@ function activate(id) {
   applyAudio();
   updateShield();
   if (typeof refreshIslands === 'function') refreshIslands();
+  if (typeof setTheaterChrome === 'function') setTheaterChrome(null);
   if (typeof updateHangBar === 'function') updateHangBar();
 }
 
@@ -993,20 +995,38 @@ document.getElementById('btn-lock').addEventListener('click', () => window.sulta
 /* ====================== video tools ====================== */
 
 // Picks the playing video, or the biggest one on the page
+// The video on the page: the one playing, else the biggest. Also finds videos inside players built as
+// web components (shadow roots), which plain page searches miss.
 const FIND_VIDEO = `(() => {
-  const vs = [...document.querySelectorAll('video')];
+  let vs = [...document.querySelectorAll('video')];
+  if (!vs.length) {
+    const walk = (root, depth) => {
+      for (const e of root.querySelectorAll('*')) {
+        if (!e.shadowRoot) continue;
+        vs.push(...e.shadowRoot.querySelectorAll('video'));
+        if (depth < 4) walk(e.shadowRoot, depth + 1);
+      }
+    };
+    try { walk(document, 0); } catch { /* closed roots stay closed */ }
+  }
   if (!vs.length) return null;
   const score = (v) => (v.paused ? 0 : 1e9) + v.clientWidth * v.clientHeight;
   return vs.sort((a, b) => score(b) - score(a))[0];
 })()`;
+// How good a candidate this frame's video is (so Sultan can pick the right frame on pages with embedded players)
+const VIDEO_SCORE = `(() => { const v = ${'${FIND_VIDEO}'}; if (!v) return -1; return (v.paused ? 0 : 1e9) + (v.readyState > 0 ? 1e6 : 0) + v.clientWidth * v.clientHeight; })()`;
 
-async function runInPage(code) {
+// Video tools run where the video really is: on the page itself, or inside an embedded player from another
+// site (most video sites embed their player that way). Sultan asks every frame and uses the best one.
+async function runInVideoFrame(code, opts) {
   const t = current();
-  if (!t) return;
-  try {
-    const message = await t.view.executeJavaScript(code, true);
-    if (message) toast(message);
-  } catch { toast('No video found'); }
+  if (!t || t.sleeping) return null;
+  try { return await window.sultan.videoRun(t.view.getWebContentsId(), VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO), code, opts); } catch { return null; }
+}
+async function runInPage(code) {
+  const r = await runInVideoFrame(code);
+  if (r && r.found) { if (r.result) toast(r.result); return; }
+  toast('No video found');
 }
 
 const changeSpeed = (delta) => runInPage(`(() => {
@@ -1031,6 +1051,8 @@ const THEATER_JS = () => `(() => {
     document.getElementById('__sultan_theater')?.remove();
     document.querySelectorAll('.__sultan_t, .__sultan_ta').forEach((e) => e.classList.remove('__sultan_t', '__sultan_ta'));
     document.querySelectorAll('video.__sultan_tv').forEach((v) => { v.classList.remove('__sultan_tv'); if ('__sc0' in v) v.controls = v.__sc0; });
+    (window.__sultanTS || []).forEach((n) => { n.classList.remove('__sultan_ts'); if (n.__sultanOldStyle == null) n.removeAttribute('style'); else n.setAttribute('style', n.__sultanOldStyle); });
+    window.__sultanTS = [];
     if (window.__sultanTheaterEsc) { removeEventListener('keydown', window.__sultanTheaterEsc, true); window.__sultanTheaterEsc = null; }
     return 'Theater mode off';
   };
@@ -1061,6 +1083,21 @@ const THEATER_JS = () => `(() => {
     box = frames[0] || (v || null);
   }
   if (!box) return 'No video found';
+  // A player built as a web component: the outermost component fills the window, and the boxes inside it
+  // (which page styles can't reach) are stretched directly
+  if (v && v.getRootNode() !== document) {
+    let host = v;
+    while (host.getRootNode() !== document && host.getRootNode().host) host = host.getRootNode().host;
+    box = host;
+    for (let n = v; n && n !== host; n = n.parentElement || (n.getRootNode() && n.getRootNode().host)) {
+      if (n.nodeType !== 1) continue;
+      n.__sultanOldStyle = n.getAttribute('style');
+      n.classList.add('__sultan_ts');
+      (window.__sultanTS = window.__sultanTS || []).push(n);
+      for (const [k, val] of [['width', '100%'], ['height', '100%'], ['max-width', 'none'], ['max-height', 'none']]) n.style.setProperty(k, val, 'important');
+      if (n === v) n.style.setProperty('object-fit', 'contain', 'important');
+    }
+  }
 
   const st = document.createElement('style');
   st.id = '__sultan_theater';
@@ -1079,7 +1116,24 @@ const THEATER_JS = () => `(() => {
   addEventListener('keydown', window.__sultanTheaterEsc, true);
   return 'Theater mode on (Esc or Alt+T to leave)';
 })()`;
-const toggleTheater = () => runInPage(THEATER_JS());
+// the theater button lights up while the tab in front is in theater mode
+function setTheaterChrome(t, on) {
+  if (t) t.theater = !!on;
+  const cur = current();
+  document.getElementById('btn-theater').classList.toggle('active', !!(cur && cur.theater));
+}
+async function toggleTheater() {
+  const t = current();
+  if (!t || t.sleeping) return;
+  // the page makes the player (or the frame it sits in) fill the view; inside an embedded player's frame,
+  // its own video fills that frame too
+  let msg = null;
+  try { msg = await t.view.executeJavaScript(THEATER_JS(), true); } catch { msg = null; }
+  const inner = await runInVideoFrame(THEATER_JS(), { skipMain: true });
+  if (inner && inner.found && inner.frame !== 'main' && msg === 'No video found') msg = inner.result;
+  setTheaterChrome(t, /Theater mode on/.test(String(msg)));
+  toast(msg || 'No video found');
+}
 
 const fmtTime = `const fmt = (t) => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s; };`;
 
@@ -1410,7 +1464,8 @@ async function saveVideo() {
   if (!t) return;
   let src = null;
   try {
-    src = await t.view.executeJavaScript(`(() => { const v = ${FIND_VIDEO}; return v ? (v.currentSrc || v.src || '') : null; })()`, true);
+    const r = await runInVideoFrame(`(() => { const v = ${FIND_VIDEO}; return v ? (v.currentSrc || v.src || '') : null; })()`);
+    src = r && r.found ? r.result : null;
   } catch { src = null; }
   if (src === null) { toast('No video found'); return; }
   // Private (encrypted, plays only in Sultan) or a normal file?
@@ -3071,12 +3126,21 @@ function openGxMenu() {
     return b;
   };
   const sep = () => el('div', { className: 'gm-sep' });
+  const vbtn = (label, keys, fn) => { const b = el('button', { className: 'gm-vbtn', type: 'button', textContent: label, title: label + ' (' + keys + ')' }); b.addEventListener('click', () => { closeGxMenu(); fn(); }); return b; };
   gxMenu.replaceChildren(
     el('div', { className: 'gm-head' }, el('b', { textContent: 'SULTAN' }), el('span', { textContent: real ? 'Private, locked, yours' : 'Browser' })),
     item('New tab', 'Ctrl+T', () => newTab()),
     item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
     item('Search in tabs', 'Ctrl+Space', openTabSearch),
     sep(),
+    // video tools for the video on this page, wherever it sits (also inside embedded players)
+    el('div', { className: 'gm-video', id: 'gm-video', hidden: true },
+      el('div', { className: 'gm-label', textContent: 'Video on this page' }),
+      el('div', { className: 'gm-vrow' },
+        vbtn('Theater', 'Alt+T', () => toggleTheater()), vbtn('Pop-out', 'Alt+P', () => togglePip()), vbtn('Loop', 'Alt+R', () => abLoop())),
+      el('div', { className: 'gm-vrow' },
+        vbtn('\u2212 Speed', 'Alt+[', () => changeSpeed(-0.25)), vbtn('Speed +', 'Alt+]', () => changeSpeed(0.25)), vbtn('Save', 'Alt+D', () => saveVideo())),
+      sep()),
     item('Favorites', '', () => document.getElementById('btn-favs').click()),
     item('History', '', () => document.getElementById('btn-history').click()),
     item('Downloads', '', () => document.getElementById('btn-downloads').click()),
@@ -3092,6 +3156,8 @@ function openGxMenu() {
   );
   gxMenu.hidden = false;
   crestEl.classList.add('open');
+  // show the video tools only when this page (or a player embedded in it) has a video
+  runInVideoFrame('true').then((r) => { const box = document.getElementById('gm-video'); if (box && r && r.found && !gxMenu.hidden) box.hidden = false; });
   sound('open');
 }
 crestEl.querySelector('.logo').addEventListener('click', (e) => { e.stopPropagation(); if (gxMenu.hidden) openGxMenu(); else closeGxMenu(); });

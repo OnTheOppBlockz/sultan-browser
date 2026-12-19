@@ -3087,6 +3087,27 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
   saveVault();
   return !!pause;
 });
+// Video tools: run in the frame that really holds the video (the page, or an embedded player from another site)
+ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
+  if (!fromUI(e) || typeof scoreCode !== 'string' || typeof code !== 'string') return null;
+  const wc = webContents.fromId(Number(wcId));
+  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return null;
+  let frames = [];
+  try { frames = wc.mainFrame.framesInSubtree.filter((f) => f && !f.isDestroyed?.()); } catch { frames = [wc.mainFrame]; }
+  const scored = await Promise.all(frames.slice(0, 40).map((f) => Promise.race([
+    f.executeJavaScript(scoreCode, false).then((n) => (typeof n === 'number' ? n : -1)).catch(() => -1),
+    new Promise((r) => setTimeout(() => r(-1), 1500)),
+  ])));
+  let best = -1, at = -1;
+  scored.forEach((n, i) => { if (n > best) { best = n; at = i; } });
+  if (at < 0 || best < 0) return { found: false };
+  const frame = frames[at];
+  if (opts && opts.skipMain && frame === wc.mainFrame) return { found: true, result: null, frame: 'main' };
+  try {
+    const result = await frame.executeJavaScript(code, true);
+    return { found: true, result: result == null ? null : String(result).slice(0, 4000), frame: frame === wc.mainFrame ? 'main' : 'sub' };
+  } catch { return { found: false }; }
+});
 ipcMain.handle('workspaces:set', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
   workspaceList = list.filter((w) => w && Number.isInteger(w.id) && w.id > 0 && w.id < 1000).slice(0, 8).map((w) => ({ id: w.id, name: String(w.name || '').slice(0, 30) }));
