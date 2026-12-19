@@ -1,0 +1,758 @@
+1|Spremi
+2|Ne sada
+3|Ova stranica ne reagira.
+4|Ponovno učitaj stranicu
+5|Pričekaj
+6|Nova verzija Sultana je spremna.
+7|Ponovno pokreni sada
+8|Kasnije
+9|Još nemate ključ za oporavak. Ako zaboravite lozinku, zauvijek ćete izgubiti favorite i prijave.
+10|Izradi ga
+11|Ne pitaj ponovno
+12|Ispustite za prikaz jedno pokraj drugog
+13|Brze postavke
+14|Pregled proračuna za 3. tromjesečje
+15|Odjel
+16|Proračun
+17|Ostvareno
+18|Odstupanje
+19|Bilješke
+20|Marketing
+21|Ispod proračuna
+22|Operativa
+23|Poskupljenje dobavljača
+24|Inženjering
+25|Zapošljavanje kasni
+26|Prodaja
+27|Putni troškovi
+28|Podrška
+29|Prema planu
+30|Ukupno
+31|Sažetak: ukupna potrošnja je 0,3 % ispod plana. Operativa mora provjeriti s nabavom prije planiranja 4. tromjesečja.
+32|Zvuk je isključen.
+33|Kliknite ovdje ili pritisnite Alt+M
+34|Bočna traka Sultan
+35|Sultan Control: procesor, memorija, mreža i kartice
+36|Favoriti (Ctrl+D dodaje stranicu)
+37|Gledaj kasnije (Alt+W sprema stranicu, ili desni klik na poveznicu)
+38|Privatni videozapisi (šifrirani, reproduciraju se samo u Sultanu)
+39|Spremljene prijave
+40|Preuzimanja
+41|Povijest
+42|Postavljanje bočne trake: odaberite koji se gumbi prikazuju
+43|Blokiranje oglasa i alata za praćenje: uključeno
+44|Postavke
+45|Zaključaj sada (Ctrl+Shift+X s bilo kojeg mjesta)
+46|Nova kartica (Ctrl+T)
+47|Traži u otvorenim karticama (Ctrl+razmaknica)
+48|Natrag (Alt+lijevo)
+49|Naprijed (Alt+desno)
+50|Ponovno učitaj (F5)
+51|Početna stranica
+52|Pretražite Google ili unesite adresu
+53|Prevedi ovu stranicu
+54|Pauza
+55|Idi onamo
+56|Zvuk (Alt+M)
+57|Sporije (Alt+[)
+58|Brže (Alt+])
+59|Ponavljanje dijela: pritisnite na početku, ponovno na kraju i još jednom za zaustavljanje (Alt+R)
+60|Slika u slici (Alt+P)
+61|Spremi videozapis (Alt+D)
+62|Kino način (Alt+T)
+63|Tko glumi: imena iz špice same stranice (Alt+I)
+64|Brze postavke: tema, pozadina i zvukovi
+65|Pronađi na stranici
+66|Prethodno (Shift+Enter)
+67|Sljedeće (Enter)
+68|Zatvori (Esc)
+69|Prikvači: zadrži pokraj stranice
+70|Natrag
+71|Ponovno učitaj
+72|Otvori u kartici
+73|Povucite za promjenu veličine
+74|Traži u otvorenim karticama
+75|Učitavanje…
+76|Otključaj
+77|Caps Lock je uključen
+78|Zaboravili ste lozinku?
+79|Poništi lozinku
+80|Natrag na otključavanje
+81|Lozinka
+82|Prikaži lozinku
+83|Ponovite lozinku
+84|Ključ za oporavak
+85|Nova lozinka
+86|Ponovite novu lozinku
+87|Nova kartica
+88|Sve što Sultan čuva šifrirano je vašom lozinkom. Ctrl+Shift+X odmah zaključava.
+89|Pretraži Google
+90|Ova stranica nije dostupna
+91|Pokušaj ponovno
+92|Pretraži web
+93|Uspavana kartica
+94|Ova kartica spava
+95|Pauzirana je radi uštede memorije. Kliknite karticu da biste je probudili.
+96|Čuvaj povijest
+97|Zvuk isklj.
+98|Zvuk uklj.
+99|(Alt+M)
+100|Slušalice odspojene: pauzirano i utišano. Alt+M ponovno uključuje zvuk.
+101|Nedavno zatvoreno
+102|· ponovno otvori
+103|· spava
+104|Nijedna otvorena kartica ne odgovara
+105|Stranica se srušila
+106|Reproducira se bez zvuka
+107|Reproducira se
+108|· kliknite za pauzu
+109|Glavni
+110|Radni prostor
+111|(radni prostor)
+112|Do 8 radnih prostora
+113|Podijeljeni zaslon: kliknite stranu koju želite koristiti. Za povratak desnom tipkom kliknite karticu > Izađi iz podijeljenog zaslona.
+114|Povucite za promjenu veličine · dvoklik zatvara podijeljeni zaslon
+115|Dodano u favorite
+116|Zumiranje
+117|Nema rezultata
+118|Najprije otvorite web-stranicu
+119|Spremljeno u favorite
+120|Prebaci na karticu
+121|Favorit
+122|Gledaj kasnije
+123|Posjećeno
+124|Nije pronađen videozapis
+125|Brzina
+126|Slika u slici isklj.
+127|Slika u slici uklj.
+128|Kino način isklj.
+129|Kino način uklj. (izlaz s Esc ili Alt+T)
+130|Pauzirano
+131|Ponavljanje isklj.
+132|Početak ponavljanja
+133|: na kraju ponovno pritisnite Alt+R
+134|Ponavljanje otkazano: kraj mora biti nakon početka
+135|Ponavljanje
+136|(Alt+R zaustavlja)
+137|Najprije otvorite stranicu s videozapisom
+138|Tko glumi
+139|Imena koja stranica navodi u vlastitoj špici. Ništa se nikamo ne šalje i nijedna slika se ne analizira.
+140|Ova stranica ne navodi izvođače.
+141|Traži
+142|Kopiraj ime
+143|Kopirano
+144|Kopiranje nije uspjelo
+145|Ažuriraj spremljenu lozinku za
+146|Spremi prijavu za
+147|Ažuriraj
+148|Prijava spremljena
+149|Kartica spremljena
+150|Adresa spremljena
+151|Nije moguće spremiti
+152|Dodaj web-mjesto
+153|Naziv (npr. Moje mjesto)
+154|Adresa (npr. example.com)
+155|Dodaj
+156|Unesite adresu web-mjesta.
+157|To ne izgleda kao web-adresa.
+158|„
+159|” dodano u brzo biranje
+160|Prikazuje se na početnoj stranici i u favoritima, šifrirano vašom lozinkom.
+161|Naziv
+162|Adresa
+163|Pretraži spremljene prijave
+164|Nema rezultata.
+165|Još nema spremljenih prijava. Prijavite se na web-mjesto i Sultan će ponuditi da je spremi.
+166|Prikaži
+167|Sakrij
+168|Izbriši
+169|Adresa web-mjesta (https://...)
+170|Korisničko ime ili e-pošta
+171|Dodaj prijavu
+172|Dodano.
+173|Unesite web-mjesto, korisničko ime i lozinku.
+174|Uvezi iz CSV datoteke…
+175|U Chromeu, Edgeu, Operi GX ili Braveu: Postavke > Lozinke > Izvezi lozinke. Zatim ovdje odaberite tu datoteku.
+176|Uvezeno:
+177|Ta datoteka još sadrži vaše lozinke kao običan tekst:
+178|Izbriši datoteku
+179|Datoteka je izbrisana.
+180|Datoteku nije moguće izbrisati. Izbrišite je sami.
+181|Šifrirano vašom Sultan lozinkom. Automatski se ispunjava točno na web-mjestu za koje je spremljeno.
+182|Dodaj prijavu
+183|Uvezi
+184|Ovo web-mjesto koristi format strujanja koji Sultan još ne može spremiti
+185|Traženje videostrujanja…
+186|Spremanje u Privatne videozapise: pogledajte Preuzimanja
+187|Spremanje
+188|videozapis: pogledajte Preuzimanja
+189|Odaberite gdje spremiti videozapis
+190|Ovaj videozapis nije moguće spremiti
+191|Dodaj ovu stranicu
+192|Oznake
+193|Šifrirano vašom lozinkom. Prvih 12 prikazuje se i kao brzo biranje na početnoj stranici Sultana.
+194|Još nema favorita. Pritisnite Ctrl+D na bilo kojoj stranici da biste je dodali.
+195|Pretraži favorite
+196|Ukloni
+197|Preimenuj
+198|Uvezi oznake:
+199|Ništa novo za uvoz
+200|Iz datoteke…
+201|Favoriti
+202|Spremljeni šifrirano vašom lozinkom u Sultanovoj mapi. Reproduciraju se samo ovdje i samo dok je Sultan otključan. Za dodavanje upotrijebite „Spremi u Privatne videozapise” na gumbu za video.
+203|Dodaj s računala…
+204|Dodavanje…
+205|Dodano:
+206|Još nema privatnih videozapisa.
+207|Pretraži privatne videozapise
+208|Reproduciraj
+209|· zaustavljeno na
+210|Izvezi običnu kopiju
+211|Izvoz…
+212|Izvezeno:
+213|(ova kopija je obična, nešifrirana datoteka)
+214|Kliknite ponovno za brisanje
+215|Kliknite ponovno za brisanje „
+216|Privatni videozapisi
+217|dana
+218|Spremljeno za kasnije
+219|Šifrirano vašom lozinkom. Desnom tipkom kliknite poveznicu i odaberite „Spremi poveznicu u Gledaj kasnije”.
+220|Još ništa nije spremljeno. Pritisnite Alt+W na videozapisu ili desnom tipkom kliknite poveznicu.
+221|Pretraži Gledaj kasnije
+222|Ukloni (pogledano)
+223|Očisti sve
+224|Kliknite ponovno za brisanje
+225|Najprije otvorite stranicu
+226|Pretraži povijest
+227|Zasad ništa. Posjećene stranice prikazuju se ovdje dok ne zaključate Sultan.
+228|Zasad ništa. Posjećene stranice prikazuju se ovdje, šifrirane vašom lozinkom.
+229|Očisti
+230|Čuva se samo u memoriji i briše kad zaključate ili zatvorite Sultan.
+231|Šifrirano vašom lozinkom. Postavke > Čuvaj povijest to isključuje.
+232|GB
+233|kB
+234|MB
+235|Predmemorija (slike i datoteke koje su spremila web-mjesta)
+236|Kolačići i prijave (odjavljuje vas)
+237|Pohrana web-mjesta (vlastiti podaci web-mjesta)
+238|Nedavno zatvorene kartice
+239|Očisti
+240|Odaberite što želite očistiti.
+241|Očišćeno. Vaši favoriti, spremljene prijave i privatni videozapisi nisu dirani.
+242|Trenutačno nije moguće očistiti.
+243|Čišćenje
+244|Memorija
+245|Trenutačna potrošnja Sultana na ovom računalu. Postavite ograničenja i uspavajte kartice koje ne koristite.
+246|Zahtjevne kartice
+247|Ograničivač RAM-a
+248|Kad Sultan troši više od ovoga, zaspu kartice koje najdulje nisu korištene (nikad ona koju gledate i nikad ona koja reproducira zvuk).
+249|Isklj.
+250|Ograničivač procesora
+251|Kad Sultan stalno troši više procesora od ovoga, zaspe najzaposlenija kartica u pozadini (nikad ona koju gledate i nikad ona koja reproducira zvuk).
+252|Ograničivač mreže
+253|Ograničava brzinu preuzimanja i slanja za svaku karticu.
+254|Spavanje kartica
+255|Kartice koje toliko dugo niste pogledali uklanjaju se iz memorije.
+256|Nikad
+257|5 minuta
+258|10 minuta
+259|30 minuta
+260|Spava
+261|Uspavaj
+262|Zatvori
+263|% CPU ·
+264|Sultan Control
+265|Ograničivač RAM-a uspavao je „
+266|karticu
+267|”
+268|Ograničivač procesora uspavao je „
+269|Preuzimanja ove sesije. Popis se zaboravlja pri zaključavanju; datoteke ostaju gdje ste ih spremili (privatni videozapisi ostaju u Privatnim videozapisima).
+270|Još nema preuzimanja. Na stranici s videozapisom upotrijebite gumb za spremanje videozapisa (Alt+D).
+271|Očisti dovršene
+272|Pauzirano ·
+273|Gotovo ·
+274|Otkazano
+275|Nije uspjelo
+276|Nastavi
+277|Odustani
+278|Otvori
+279|Prikaži u mapi
+280|Ukloni s popisa
+281|Zaključavanje i brisanje
+282|Izbriši sve nakon 5 pogrešnih lozinki
+283|Pogrešni ključevi za oporavak također se broje. Zaključani zaslon upozorava od trećeg pogrešnog pokušaja. Vaša lozinka-mamac nikad se ne broji kao pogrešna.
+284|Zaključaj kad računalo prijeđe u stanje mirovanja ili se Windows zaključa
+285|Zatvaranje poklopca, mirovanje ili Win+L odmah zaključavaju Sultan.
+286|Zaključaj pri minimiziranju
+287|Minimiziranje prozora zaključava Sultan.
+288|Očisti međuspremnik pri zaključavanju
+289|Uklanja kopiranu poveznicu ili tekst kako se kasnije ne bi mogli zalijepiti negdje drugdje.
+290|Skrivanje
+291|Zamuti i utišaj kad Sultan izgubi fokus
+292|Čim se prebacite drugamo, skriva stranicu iza zamućenog vela.
+293|Blokiraj snimke zaslona i dijeljenje zaslona
+294|Sultan je na snimkama i zapisima zaslona crn.
+295|Prikaži kao „Dokumenti” na programskoj traci
+296|Mijenja naslov i ikonu prozora.
+297|Blokiranje
+298|Blokiraj oglase i alate za praćenje
+299|Koristi popise EasyList, EasyPrivacy i uBlock, ažurirane svaki tjedan.
+300|Razotkrij prikrivene alate za praćenje
+301|Neka web-mjesta skrivaju alat za praćenje iza vlastite adrese. Sultan provjerava kamo zapravo vodi (preko šifriranog DNS-a) i blokira ga, kao Brave.
+302|Netflix, Disney+ i drugo zaštićeno strujanje
+303|Koristi Googleov modul Widevine, koji Sultan preuzme jednom i drži ažurnim. Primjenjuje se nakon ponovnog pokretanja.
+304|Zaustavi preusmjeravanja na druga web-mjesta
+305|Stranice vas mogu poslati na drugo web-mjesto samo ako ste ondje kliknuli poveznicu. Sprječava oglase da otmu karticu. Alt+O otvara zaustavljenu adresu.
+306|Blokiraj rizična preuzimanja
+307|Zaustavlja datoteke .exe, .msi, .bat, .scr i druge programe.
+308|Blokiraj kolačiće trećih strana
+309|Neki ih reproduktori trebaju; isključite ako se videozapis ne učitava.
+310|Jezik i pisanje
+311|Provjeravaj pravopis dok pišem
+312|Crvena podcrtavanja i prijedlozi (desni klik na riječ) na vašem jeziku i engleskom. Rječnici se jednom preuzimaju s Googlea; ono što pišete nikad ne napušta vaše računalo.
+313|Ponudi prijevod stranica
+314|Na stranicama na drugom jeziku u adresnoj traci pojavljuje se gumb za prijevod. Tek kad ga kliknete, tekst stranice šalje se Google prevoditelju.
+315|Ispunjavaj adrese i kartice
+316|Nudi spremljene adrese i kartice u obrascima za narudžbu. Šifrirane su vašom lozinkom; sigurnosni kodovi kartica nikad se ne spremaju.
+317|Kartice, prijave i sučelje
+318|Ponovno otvori moje kartice nakon otključavanja
+319|Pamti otvorene kartice, šifrirane vašom lozinkom, i sljedeći ih put ponovno otvara. Tipka za paniku nikad ih ne sprema.
+320|Ostani prijavljen na web-mjestima
+321|Prijave vaših web-mjesta čuvaju se šifrirane vašom lozinkom, pa se nakon zaključavanja ne morate ponovno prijavljivati. Isklj.: svako zaključavanje odjavljuje vas posvuda.
+322|Povijest se čuva šifrirana vašom lozinkom. Isklj.: zaboravlja se pri svakom zaključavanju.
+323|Ponudi spremanje i ispunjavanje prijava
+324|Spremljene prijave šifrirane su vašom lozinkom i brišu se iz memorije pri zaključavanju.
+325|Zvukovi sučelja
+326|Tihi klikovi i zvučni signali kad koristite Sultanove gumbe, ploče i kartice.
+327|Automatski ažuriraj Sultan
+328|Instalirani Sultan svakih nekoliko sati provjerava nove verzije na GitHubu, tiho ih preuzima i instalira pri ponovnom pokretanju. Lozinka, favoriti i prijave ostaju sačuvani.
+329|Video i zvuk
+330|Svaku sesiju započni bez zvuka
+331|Zvuk je isključen dok ga ne uključite.
+332|Pauziraj kad se slušalice odspoje
+333|Pauzira i utišava videozapise kad se slušalice izvuku ili se Bluetooth slušalice odspoje, kako ništa ne bi sviralo kroz zvučnike. Radi kad Windows prikazuje slušalice kao zaseban uređaj.
+334|Zapamti brzinu, glasnoću i zumiranje za svako web-mjesto
+335|Svako web-mjesto otvara se sa zumiranjem, a njegovi videozapisi s brzinom i glasnoćom koje ste ondje zadnje koristili. Spremljeno šifrirano.
+336|Pretraži postavke
+337|Ograničenje glasnoće
+338|Videozapisi nikad neće svirati glasnije od ovoga.
+339|Zaboravi
+340|Zaboravljeno
+341|Zapamćene postavke web-mjesta
+342|Briše brzinu videozapisa, glasnoću i zumiranje koje je Sultan zapamtio za svako web-mjesto.
+343|20 minuta
+344|1 sat
+345|Automatsko zaključavanje nakon
+346|Broji vrijeme bez korištenja miša ili tipkovnice na ovom računalu. Nikad ne zaključava na cijelom zaslonu ili dok svira zvuk.
+347|Stranica Sultan
+348|Što otvaraju nove kartice i gumb Početna: početnu stranicu vaše tražilice ili stranicu Sultan.
+349|Pitaj svaki put
+350|Obična datoteka
+351|Gumb za video sprema u
+352|Privatni videozapisi su šifrirani i reproduciraju se samo u Sultanu. Obična datoteka ide u mapu po vašem izboru.
+353|Tražilica
+354|Koriste je adresna traka, stranica Sultan i pretraživanja desnim klikom. DuckDuckGo, Brave Search i Startpage ne prate vaša pretraživanja.
+355|Google Chrome (zadano)
+356|Google prijava prikazuje Sultan kao
+357|Ako Google kaže „Ovaj preglednik ili aplikacija možda nisu sigurni”, promijenite ovo, zatvorite prozor za prijavu i pokušajte ponovno.
+358|Lozinka-mamac
+359|Promijeni lozinku-mamac
+360|Postavi lozinku-mamac
+361|Lozinka-mamac je postavljena.
+362|Ako je unesete na zaključanom zaslonu, otvara se običan preglednik bez vaših favorita i postavki.
+363|Lozinka-mamac spremljena.
+364|Lozinka-mamac uklonjena.
+365|Promijeni lozinku
+366|Trenutačna lozinka
+367|Nova lozinka (najmanje 6 znakova)
+368|Vaš ključ za oporavak radi i nakon promjene.
+369|Nove lozinke se ne podudaraju.
+370|Lozinka promijenjena. Pri sljedećem otključavanju upotrijebite novu.
+371|Kopiraj
+372|Ključ za oporavak kopiran. Zalijepite ga na sigurno mjesto, a zatim očistite međuspremnik.
+373|Kopiranje nije uspjelo. Radije zapišite ključ.
+374|Spremio sam ga
+375|Zapišite ga ili ga čuvajte na sigurnom mjestu izvan ovog računala. Prikazuje se samo jednom i svatko tko ga ima može poništiti vašu lozinku.
+376|Ključ za oporavak izrađen
+377|Još nema ključa za oporavak
+378|Ako zaboravite lozinku, upotrijebite „Zaboravili ste lozinku?” na zaključanom zaslonu. Novi ključ poništava stari.
+379|Bez njega zaboravljena lozinka znači da ste favorite i prijave izgubili zauvijek.
+380|Izradi novi ključ
+381|Izradi ključ za oporavak
+382|Nije moguće izraditi ključ za oporavak
+383|Sigurnosna kopija
+384|Vaša Sultan lozinka
+385|Izvezi sigurnosnu kopiju…
+386|Vrati iz sigurnosne kopije…
+387|Sprema favorite, prijave, popis Gledaj kasnije i postavke videa u jednu datoteku, šifriranu vašom Sultan lozinkom. Za vraćanje unesite lozinku kojom je kopija izrađena. Vraćanje dodaje postojećem i nikad ništa ne prepisuje.
+388|Najprije unesite lozinku.
+389|Vraćeno:
+390|stavka Gledaj kasnije
+391|Ništa novo za vraćanje: sve iz te kopije već imate.
+392|Sigurnosna kopija spremljena:
+393|Pomoć
+394|Prikaži vodič dobrodošlice
+395|Vodič dobrodošlice
+396|Tipka za paniku i tipka šef, zvuk, ključ za oporavak i ažuriranja na jednoj stranici.
+397|Prečaci
+398|Tipka za paniku
+399|Zaključava i briše iz bilo koje aplikacije.
+400|Tipka šef
+401|Kliknite, a zatim pritisnite novu kombinaciju tipki
+402|Zadano
+403|Pritisnite tipke…
+404|Držite Ctrl ili Alt i pritisnite tipku. Esc odustaje.
+405|Nova kartica / zatvori karticu
+406|Ponovno otvori zadnju zatvorenu karticu
+407|Sljedeća kartica, skok na karticu
+408|Adresna traka
+409|Dodaj stranicu u favorite
+410|Traži u otvorenim karticama
+411|Povećaj / smanji / poništi
+412|Ponovno učitaj, natrag / naprijed
+413|Cijeli zaslon
+414|Slika u slici / kino način
+415|Video sporije / brže
+416|Zvuk uklj. / isklj.
+417|Spremi videozapis sa stranice
+418|Otvori zadnji blokirani skočni prozor ili preusmjeravanje
+419|Spremi stranicu u Gledaj kasnije
+420|Video: 10 sekundi natrag / naprijed
+421|Video: reproduciraj / pauza
+422|Video: ponavljanje dijela (početak, kraj, zaustavi)
+423|Tko glumi (imena iz špice stranice)
+424|Svježi početak: zatvori sve kartice, očisti kolačiće i povijest (ostaje otključano)
+425|Izbriši Sultan
+426|Izbriši sve
+427|S ovog računala briše lozinku, favorite, prijave, popis Gledaj kasnije, privatne videozapise, spremljene kartice, postavke i ključ za oporavak te počinje ispočetka. Ako želite nešto zadržati, najprije izradite sigurnosnu kopiju. Ovo se ne može poništiti.
+428|Kliknite ponovno za brisanje
+429|O programu
+430|ažurno
+431|mjeseci staro
+432|· Chromium
+433|· Electron
+434|Ovaj pogon više ne dobiva sigurnosne zakrpe. Ažuriranje Sultana s novijim pogonom to rješava i instalira se samo čim izađe.
+435|Sigurnosne zakrpe stižu s ažuriranjima Sultana, koja se instaliraju sama.
+436|Zaštićeno strujanje (Widevine):
+437|, verzija
+438|postavlja se…
+439|nije moguće postaviti (provjerite internetsku vezu, a zatim ponovno pokrenite Sultan)
+440|isključeno
+441|nije dostupno u ovoj verziji
+442|Radni prostori
+443|Zasebni skupovi kartica, prebacuju se na vrhu bočne trake. Dodajte ga u izborniku … bočne trake.
+444|Izbornik Sultan
+445|Kliknite logotip gore lijevo i sve je na jednom mjestu.
+446|GX Control
+447|Grafikoni uživo i prekidač na svakom ograničivaču.
+448|Mini reproduktor
+449|Glazba s web-mjesta u bočnoj traci dobiva reproduciraj/pauza na alatnoj traci.
+450|Vlastita pozadina
+451|Brze postavke > Vaša slika… (čuva se šifrirano).
+452|Sjenčanje stranica
+453|Brze postavke > Sjenčanje stranice: Noć, Mono, Živo ili Retro preko web-stranica.
+454|Novi izgled
+455|Oštrije ploče, izbornici i kartice, bliže Operi GX.
+456|Novosti u ovom ažuriranju. Sve što ste imali još je ovdje.
+457|Krenimo
+458|Dobro došli u Sultan
+459|Pet stvari koje vrijedi znati. Ovo uvijek možete ponovno otvoriti u Postavke > Pomoć.
+460|Tipka za paniku:
+461|Odmah zaključava Sultan i briše sesiju iz bilo koje aplikacije, čak i kad je Sultan u pozadini.
+462|Tipka šef:
+463|Prebacuje na bezazlen dokument i utišava zvuk. Pritisnite ponovno za povratak.
+464|Zvuk počinje isključen:
+465|Sultan je tih dok ne uključite zvuk, pa vas nikad neće iznenaditi. Gumb zvučnika na vrhu svijetli kad videozapis svira bez zvuka.
+466|Ključ za oporavak: gotovo
+467|Izradite ključ za oporavak
+468|To je jedini put natrag ako zaboravite lozinku. Zapišite ga na papir i čuvajte ga podalje od ovog računala.
+469|Ažuriranja se instaliraju sama
+470|Kad nova verzija bude spremna, vidjet ćete „Sultan x.y.z je spreman”. Kliknite Ponovno pokreni sada ili će se instalirati kad sljedeći put zatvorite Sultan.
+471|Razumijem
+472|Zaključaj sada (
+473|s bilo kojeg mjesta)
+474|ili unesite adresu
+475|Bočna traka
+476|Ukloni ovaj radni prostor (njegove kartice prelaze u Glavni)
+477|Još jedan radni prostor
+478|npr. Privatno, Posao, Opuštanje
+479|Prebacujte na vrhu bočne trake. Svaki radni prostor ima vlastite kartice.
+480|Dodajte jedan i bočna traka dobit će gumbe radnih prostora na vrhu: svaki ima vlastite kartice (Glavni je onaj koji sada imate).
+481|Web-mjesta u bočnoj traci
+482|Ukloni iz bočne trake
+483|npr. discord.com/app
+484|Najprije otvorite web-mjesto
+485|Web-mjesto se otvara u ploči pokraj stranice i nastavlja raditi dok pregledavate. Desnom tipkom kliknite ikonu da biste ga uklonili.
+486|(web-mjesto u bočnoj traci)
+487|To nije web-adresa
+488|Bočna traka prima do 8 web-mjesta
+489|Otkvači: prikaži preko stranice
+490|Blokiranje oglasa i alata za praćenje: isključeno
+491|Blokiranje oglasa i alata za praćenje: pauzirano na
+492|Blokiranje pauzirano na
+493|Blokiranje ponovno uključeno za
+494|Sultan zaboravlja
+495|pri svakom zaključavanju: prijava i povijest se ne čuvaju
+496|ponovno se čuva kao ostala web-mjesta
+497|Elementi koje ste sakrili na
+498|ponovno su prikazani
+499|Neonska mreža
+500|Čestice
+501|Kiša podataka
+502|Jednostavno
+503|Boja teme
+504|Odaberite bilo koju boju
+505|Odaberite bilo koju boju isticanja
+506|Pozadina početne stranice
+507|Vaša slika…
+508|Upotrijebi sliku s ovog računala
+509|Vaša slika sada je pozadina početne stranice
+510|Tu sliku nije moguće upotrijebiti
+511|Nove kartice otvaraju
+512|Pozadina se prikazuje na stranici Sultan.
+513|Sjenčanje stranice
+514|Noć
+515|Živo
+516|Brzi prekidači
+517|Gumb za izdvajanje na videozapisima
+518|Pregled kartica pri prelasku mišem
+519|Slike web-mjesta u brzom biranju
+520|Tamne stranice (web-mjesta s tamnim dizajnom)
+521|Sat na stranici Sultan
+522|Zamuti kad Sultan izgubi fokus
+523|Pokreni bez zvuka
+524|Sve postavke
+525|Svježi početak: kartice zatvorene, kolačići i povijest očišćeni
+526|Nema zatvorene kartice za ponovno otvaranje
+527|Kartica
+528|Preglednik
+529|Ponovno otvori zatvorenu karticu
+530|Traži u karticama
+531|Prevedi stranicu
+532|Način čitanja
+533|Ispis…
+534|Videozapis na ovoj stranici
+535|Kino
+536|Izdvoji
+537|Ponavljaj
+538|− Brzina
+539|Brzina +
+540|Brze postavke (izgled i boja)
+541|Zaključaj Sultan
+542|Zatvori Sultan
+543|Blokiran skočni prozor prema
+544|(Alt+O ga otvara)
+545|Ova vas je stranica htjela poslati na
+546|pogrešna lozinka unesena je
+547|pogrešnih lozinki uneseno je
+548|na zaključanom zaslonu dok vas nije bilo (zadnja
+549|U redu
+550|Spremljene favorite i prijave nije bilo moguće otvoriti (datoteka je oštećena). Sultan je nije dirao i neće je prepisati. Zaključajte i ponovno otključajte; ako se to nastavi, ništa novo neće se spremati dok se ne riješi.
+551|je spreman. Ponovno pokrenite da biste ga koristili (ili će se instalirati kad sljedeći put zatvorite Sultan). Otključavate uobičajenom lozinkom.
+552|Način čitanja radi s člancima na web-mjestima
+553|Na ovoj stranici nije pronađen članak za način čitanja
+554|Prikaži izvornik
+555|Prevedi ovu stranicu na
+556|Mogu se prevesti samo web-stranice
+557|Prijevod nije uspio. Provjerite internetsku vezu i pokušajte ponovno.
+558|Jezik
+559|Izbornici, postavke i Sultanove stranice. Chromeovi dijelovi (preglednik PDF-a, ispis, pravopis) mijenjaju se nakon ponovnog pokretanja.
+560|Jezik sustava Windows (
+561|Isto kao Sultan
+562|Jezik sustava Windows
+563|Ponovno pokrenite Sultan da biste sve vidjeli na novom jeziku.
+564|Jezik Sultana
+565|Prevodi stranice na
+566|Jezik na koji gumb za prijevod prevodi stranice.
+567|Adrese i kartice
+568|Uredi
+569|Još ništa nije spremljeno. Ovdje dodajte adresu ili karticu, ili će vam Sultan ponuditi spremanje nakon što ispunite obrazac.
+570|Dodaj adresu
+571|Dodaj karticu
+572|Ime na kartici
+573|Broj kartice (ostavite prazno da zadržite ••••
+574|Broj kartice
+575|Mjesec (MM)
+576|Godina (GGGG)
+577|Puno ime
+578|Tvrtka (neobavezno)
+579|Ulica i kućni broj
+580|Poštanski broj
+581|Grad
+582|Županija ili regija (neobavezno)
+583|Država
+584|E-pošta
+585|Telefon
+586|Sigurnosni kod (CVC) nikad se ne sprema: unosite ga svaki put.
+587|Spremiti ovu karticu u Sultan?
+588|Spremiti ovu adresu u Sultan?
+589|Zadnji pokušaj. Još jedna pogrešna lozinka ili ključ za oporavak briše sve u Sultanu.
+590|preostalih pokušaja prije nego što Sultan sve izbriše.
+591|Izradite lozinku za zaštitu Sultana.
+592|Izradi lozinku
+593|Unesite lozinku za nastavak.
+594|Unesite ključ za oporavak i odaberite novu lozinku.
+595|Lozinke se ne podudaraju.
+596|Otvaranje…
+597|Lozinka promijenjena. Otvaranje…
+598|ponovite lozinku
+599|Sakrij lozinku
+600|prekratka
+601|Jačina lozinke:
+602|zaključava Sultan iz bilo koje aplikacije
+603|Vaši favoriti prikazuju se ovdje. Pritisnite
+604|na bilo kojoj stranici da biste je dodali.
+605|Ovo web-mjesto nije moguće pronaći
+606|Adresa nije pronađena. Provjerite pravopis ili internetsku vezu.
+607|Niste povezani
+608|Vaš uređaj nije povezan s internetom.
+609|Veza odbijena
+610|Web-mjesto nije prihvatilo vezu.
+611|Adresa nedostupna
+612|Web-mjesto nije dostupno iz vaše mreže.
+613|Isteklo je vrijeme veze
+614|Web-mjestu je trebalo predugo da odgovori.
+615|Veza zatvorena
+616|Veza se neočekivano zatvorila.
+617|Veza ponovno postavljena
+618|Veza je ponovno postavljena tijekom učitavanja.
+619|Blokirano
+620|Ovo je blokirao alat za blokiranje sadržaja. Možete ga isključiti gumbom štita.
+621|Veza nije privatna
+622|Sigurnosnom certifikatu web-mjesta ne može se vjerovati, pa ga Sultan neće učitati.
+623|Sigurnosni certifikat web-mjesta ne odgovara njegovoj adresi, pa se neće učitati.
+624|Sat vašeg uređaja možda je pogrešan ili certifikat web-mjesta ima problem.
+625|Sultan je zaustavio oglasnu stranicu
+626|Nešto je pokušalo poslati ovu karticu na adresu s popisa oglasa i zlonamjernog softvera (istih popisa koje koriste Brave i uBlock Origin), pa je zaustavljeno prije nego što je moglo preuzeti karticu.
+627|Ova se stranica srušila
+628|Stranica je prestala raditi, obično zbog nedostatka memorije. Pokušajte ponovno ili najprije zatvorite nekoliko kartica.
+629|Sigurnosni certifikat web-mjesta nije valjan, pa se neće učitati.
+630|Nešto je pošlo po zlu pri učitavanju stranice.
+631|Ipak otvori
+632|Natrag
+633|Vrijeme
+634|Previše pogrešnih pokušaja. Sultan je sve izbrisao i vraćen je na početno stanje.
+635|Rizično preuzimanje blokirano:
+636|Spremljeno:
+637|Preuzimanje nije uspjelo:
+638|Nije pronađen strujani videozapis. Pokrenite videozapis i pokušajte ponovno.
+639|Ovaj je videozapis šifriran, pa se ne može spremiti.
+640|Ovo web-mjesto šalje zvuk odvojeno od slike. Radije ga spremite u Privatne videozapise: ondje Sultan reproducira oboje zajedno.
+641|Videozapis nije moguće pročitati. Pokušajte ponovno dok se reproducira.
+642|Ovaj je videozapis pohranjen na način koji Sultan još ne može spremiti.
+643|Ovo je prijenos uživo, pa se ne može spremiti.
+644|Zvuk ovog videozapisa ne može se spremiti.
+645|Nije dostupno.
+646|Nije pronađen videozapis.
+647|Spremi videozapis
+648|MP4 videozapis
+649|MPEG-TS videozapis (reproducira se u VLC-u i većini reproduktora)
+650|Spremljeno u Privatne videozapise:
+651|Spremanje videozapisa nije uspjelo:
+652|Ovaj videozapis nije moguće spremiti.
+653|Sultan je zaključan.
+654|Dodaj videozapise u Privatne videozapise
+655|Videozapisi koji se reproduciraju u Sultanu
+656|Mogu se dodati samo MP4, M4V, WebM i MOV videozapisi (njih Sultan može reproducirati).
+657|Tog videozapisa više nema.
+658|Izvezi videozapis
+659|Videozapis nije moguće izvesti.
+660|Spremi u Privatne videozapise (šifrirano, reproducira se samo u Sultanu)
+661|Spremi kao običnu datoteku…
+662|To je gotovo cijela stranica, pa ju je Sultan ostavio na miru
+663|Tu nema ništa za skrivanje
+664|Skriveno na
+665|Nema pravopisnih prijedloga
+666|Dodaj u rječnik
+667|Otvori poveznicu u novoj kartici
+668|Spremi poveznicu u Gledaj kasnije
+669|Kopiraj adresu poveznice
+670|Kopiraj sliku
+671|Kopiraj adresu slike
+672|Traži sliku pomoću Google Lensa
+673|Spremi videozapis…
+674|Kopiraj adresu videozapisa
+675|: „
+676|Spremi stranicu u Gledaj kasnije
+677|Naprijed
+678|Prevedi na
+679|Sakrij ovaj element (oglas koji se provukao)
+680|Prijava
+681|Lozinka je već postavljena.
+682|Upotrijebite najmanje 6 znakova.
+683|Lozinka nije postavljena.
+684|Sultanova datoteka ključeva je oštećena, pa se favoriti i prijave ne mogu otvoriti.
+685|Pogrešna lozinka.
+686|Ključ za oporavak nije izrađen.
+687|Za novu lozinku upotrijebite najmanje 6 znakova.
+688|Ključ za oporavak ima 32 slova i broja. Provjerite jeste li ga unijeli cijelog.
+689|Taj ključ za oporavak je pogrešan.
+690|To je vaša lozinka-mamac. Odaberite drugu.
+691|Mora se razlikovati od glavne lozinke.
+692|Uvezi oznake
+693|Nisu pronađene oznake za
+694|Tu datoteku nije moguće pročitati.
+695|Dupliciraj karticu
+696|Otkvači karticu
+697|Prikvači karticu
+698|Izađi iz podijeljenog zaslona
+699|Podijeli zaslon s ovom karticom
+700|Proširi otok kartica
+701|Sažmi otok u jednu karticu
+702|Uspavaj karticu
+703|Spremi u Gledaj kasnije
+704|Dodaj u favorite
+705|Zatvori karticu
+706|Zatvori ostale kartice
+707|Zatvori kartice desno
+708|Uvezi prijave (CSV)
+709|Izvezene lozinke
+710|To ne izgleda kao datoteka lozinki (treba stupce url, username i password).
+711|Vaša trenutačna lozinka je pogrešna.
+712|Lozinku nije moguće promijeniti. Stara lozinka i dalje radi.
+713|Upotrijebite Ctrl ili Alt s jednom drugom tipkom.
+714|To je već vaša
+715|tipka šef
+716|tipka za paniku
+717|Tu tipku već koristi druga aplikacija. Odaberite drugu.
+718|Sultanov pogon star je otprilike
+719|mjeseci. Za najnovije sigurnosne zakrpe treba ažuriranje Sultana s novijim pogonom: pogledajte Postavke > O programu.
+720|To nije vaša Sultan lozinka.
+721|Sultan sigurnosna kopija
+722|Spremi Sultan sigurnosnu kopiju
+723|Vrati Sultan sigurnosnu kopiju
+724|Sigurnosnu kopiju nije moguće spremiti ondje. Pokušajte drugu mapu.
+725|Tu datoteku nije moguće otvoriti.
+726|To nije Sultan sigurnosna kopija.
+727|Pogrešna lozinka za ovu sigurnosnu kopiju.
+728|Pauziraj blokiranje na
+729|Pauziraj blokiranje na ovom web-mjestu
+730|Zaboravi me na
+731|(prijava i povijest se ne čuvaju)
+732|Zaboravi me na ovom web-mjestu
+733|Prikaži
+734|skrivenih elemenata na
+735|Zaključavanje za
+736|s. Pomaknite miš da ostanete otključani.
+737|Ispis nije uspio:
+738|Manji tekst
+739|Veći tekst
+740|Boje
+741|Zatvori način čitanja
+742|min čitanja
+743|Taj broj kartice ne izgleda ispravno.
+744|Ispunite barem ime, ulicu, e-poštu ili telefon.
+745|Upravljaj adresama i karticama…
+746|Spremljeno u Sultanu
+747|Poništi
+748|Ponovi
+749|Izreži
+750|Zalijepi
+751|Odaberi sve
+752|slaba
+753|osrednja
+754|jaka
+755|. Izvorne datoteke još su gdje su bile: izbrišite ih ako želite samo privatnu kopiju.
+756|. Čuvajte datoteku na sigurnom mjestu, npr. na USB sticku.
+757|. Izbornik štita može ga ponovno prikazati.
+758|Ponovno prikaži skrivene elemente na
