@@ -97,7 +97,7 @@ Windows Settings > Apps > Sultan > Uninstall.
 - Nothing saved: cookies, history and cache live in memory only and are wiped on lock and quit.
 - **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, logins and Watch later stay.
 - Decoy password: set one in Settings. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
-- Encrypted favorites: stored with AES-256-GCM using a key derived from your password. Rename one with its pencil, and drag them into the order you want (the first 10 are your speed dials).
+- Encrypted favorites: stored with AES-256-GCM using a key derived from your password. Rename one with its pencil, and drag them into the order you want (the first 12 are your speed dials).
 - **Import bookmarks** at the bottom of the Favorites panel: straight from Opera GX, Opera, Chrome, Edge or Brave when they're on this PC, or from an exported bookmarks file. Duplicates are skipped.
 - Change your password in Settings at any time.
 - The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.

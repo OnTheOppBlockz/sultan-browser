@@ -1234,7 +1234,7 @@ function renderFavorites(body) {
     });
     body.append(row);
   }
-  // Drag favorites to reorder them (not while searching); the first 10 are your speed dials
+  // Drag favorites to reorder them (not while searching); the first 12 are your speed dials
   enableListDrag(list, async (urls) => { favorites = await window.sultan.vaultOrder(urls); refreshStartPage(); });
 }
 
