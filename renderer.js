@@ -411,6 +411,7 @@ function newTab(url = START_PAGE, opts = {}) {
   tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title">New tab</span><button class="audio" hidden title="Pause this tab\u2019s video"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 
   const t = { id, view, tab, title: 'New tab', sleeping: false, sleepUrl: '', lastActive: Date.now() };
+  t.ws = Number.isInteger(opts.ws) ? opts.ws : currentWs;
   tabs.push(t);
 
   tab.addEventListener('click', () => { if (activeId !== id) sound('tab'); activate(id); });
@@ -532,6 +533,7 @@ function newTab(url = START_PAGE, opts = {}) {
     const order = [...tabsEl.children];
     tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
   } else tabsEl.appendChild(tab);
+  tab.classList.toggle('ws-hidden', !inWs(t));
   tabObserver.observe(tab);
   viewsEl.appendChild(view);
   activate(id);
@@ -578,6 +580,7 @@ function updateTabAudio(t) {
 }
 
 function activate(id) {
+  { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
   if (typeof hidePreview === 'function') hidePreview();
   if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
   activeId = id;
@@ -659,6 +662,62 @@ function refreshIslands() {
 new MutationObserver(() => refreshIslands()).observe(tabsEl, { childList: true });
 tabsEl.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.isl-count'); if (!b) return; const t = tabs.find((x) => x.tab.contains(b)); if (t) { collapsedIslands.delete(t.id); refreshIslands(); } });
 
+/* ---------- workspaces (like Opera GX's): separate sets of tabs, switched from the top of the sidebar ---------- */
+var workspaces = [];   // [{ id, name }]; workspace 0 is the main one and always there ("var": used before this line runs)
+var currentWs = 0;
+function inWs(t) { return t.pinned || (t.ws || 0) === currentWs; }
+function applyWsVisibility() {
+  for (const t of tabs) t.tab.classList.toggle('ws-hidden', !inWs(t));
+  if (typeof refreshIslands === 'function') refreshIslands();
+}
+function wsName(id) { return id === 0 ? 'Main' : ((workspaces.find((w) => w.id === id) || {}).name || 'Workspace'); }
+function drawWorkspaces() {
+  const box = document.getElementById('workspaces');
+  if (!box) return;
+  box.replaceChildren();
+  if (mode !== 'real' || !workspaces.length) { box.hidden = true; return; }
+  box.hidden = false;
+  for (const w of [{ id: 0, name: 'Main' }, ...workspaces]) {
+    const b = el('button', { className: 'ws-btn' + (w.id === currentWs ? ' active' : ''), title: w.name + ' (workspace)', textContent: (w.name.trim()[0] || '?').toUpperCase() });
+    b.style.setProperty('--h', String((w.id * 137 + 340) % 360));
+    const count = tabs.filter((t) => !t.pinned && (t.ws || 0) === w.id).length;
+    if (count && w.id !== currentWs) b.append(el('i', { className: 'ws-count', textContent: String(count) }));
+    b.addEventListener('click', () => switchWorkspace(w.id));
+    box.append(b);
+  }
+}
+function switchWorkspace(id) {
+  if (id !== 0 && !workspaces.some((w) => w.id === id)) return;
+  if (id === currentWs) return;
+  currentWs = id;
+  applyWsVisibility();
+  const here = tabs.filter((t) => !t.pinned && (t.ws || 0) === id).sort((a, b) => (b.lastActive || 0) - (a.lastActive || 0));
+  if (here.length) activate(here[0].id); else newTab();
+  drawWorkspaces();
+  toast(wsName(id));
+}
+function saveWorkspaces() { window.sultan.workspacesSet(workspaces).catch(() => {}); }
+function addWorkspace(name) {
+  const n = String(name || '').trim().slice(0, 30);
+  if (!n) return false;
+  if (workspaces.length >= 7) { toast('Up to 8 workspaces'); return false; }
+  const id = Math.max(0, ...workspaces.map((w) => w.id)) + 1;
+  workspaces.push({ id, name: n });
+  saveWorkspaces(); drawWorkspaces();
+  if (!sideSetup.hidden) drawSideSetup();
+  return true;
+}
+function removeWorkspace(id) {
+  // its tabs move to the main workspace, nothing is closed
+  for (const t of tabs) if ((t.ws || 0) === id) t.ws = 0;
+  workspaces = workspaces.filter((w) => w.id !== id);
+  if (currentWs === id) { currentWs = 0; applyWsVisibility(); const t = tabs.find((x) => inWs(x)); if (t) activate(t.id); }
+  saveWorkspaces(); drawWorkspaces();
+  if (!sideSetup.hidden) drawSideSetup();
+}
+// keep the counts on the workspace buttons current
+new MutationObserver(() => { if (workspaces.length) drawWorkspaces(); }).observe(document.getElementById('tabs'), { childList: true });
+
 /* ---------- split screen: two tabs side by side (like Opera's split screen) ---------- */
 var splitPair = null; // [left tab id, right tab id] (var: read by functions that can run before this line)
 function startSplit(t) {
@@ -707,7 +766,13 @@ function closeTab(id) {
   t.tab.remove();
   t.view.remove();
   if (tabs.length === 0) { newTab(); return; }
-  if (activeId === id) activate(tabs[Math.max(0, i - 1)].id);
+  if (activeId === id) {
+    // the next tab in the same workspace (pinned tabs show in every workspace)
+    const here = tabs.filter((x) => inWs(x));
+    if (!here.length) { newTab(); return; }
+    const before = tabs.slice(0, i).filter((x) => inWs(x)).pop();
+    activate((before || here[0]).id);
+  }
 }
 
 const closedTabs = []; // in memory only; gone when you lock
@@ -800,9 +865,10 @@ async function bookmarkPage() {
 }
 
 function cycleTab(step) {
-  const i = tabs.findIndex((t) => t.id === activeId);
-  if (i === -1) return;
-  activate(tabs[(i + step + tabs.length) % tabs.length].id);
+  const list = tabs.filter((t) => inWs(t));
+  const i = list.findIndex((t) => t.id === activeId);
+  if (i === -1 || !list.length) return;
+  activate(list[(i + step + list.length) % list.length].id);
 }
 
 const current = () => tabs.find((t) => t.id === activeId);
@@ -2415,6 +2481,20 @@ function drawSideSetup() {
     sideSetup.append(el('label', { className: 'row' }, el('span', { className: 'ss-icon' }, icon), el('div', { className: 'label', textContent: label }), box));
   }
   if (mode !== 'real') return;
+  // Workspaces, like GX's: separate sets of tabs
+  sideSetup.append(el('div', { className: 'section-title', textContent: 'Workspaces' }));
+  for (const w of workspaces) {
+    const del = el('button', { className: 'wp-del', title: 'Remove this workspace (its tabs move to Main)', textContent: '\u2715' });
+    del.addEventListener('click', (e) => { e.preventDefault(); removeWorkspace(w.id); });
+    sideSetup.append(el('div', { className: 'row wp-row' }, el('div', { className: 'label', textContent: w.name }), del));
+  }
+  const wsInput = el('input', { className: 'field', type: 'text', placeholder: workspaces.length ? 'Another workspace' : 'e.g. Private, Work, Chill' });
+  const wsAdd = el('button', { className: 'btn', textContent: 'Add' });
+  const wsGo = () => { if (addWorkspace(wsInput.value)) wsInput.value = ''; };
+  wsAdd.addEventListener('click', wsGo);
+  wsInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') wsGo(); e.stopPropagation(); });
+  sideSetup.append(el('div', { className: 'wp-add ws-add' }, wsInput, wsAdd),
+    el('div', { className: 'wp-hint', textContent: workspaces.length ? 'Switch at the top of the sidebar. Each workspace keeps its own tabs.' : 'Add one and the sidebar gets workspace buttons at the top: each keeps its own tabs (Main is the one you have now).' }));
   // Sites in the sidebar, like GX's messengers
   sideSetup.append(el('div', { className: 'section-title', textContent: 'Sites in the sidebar' }));
   for (const p of panelSites) {
@@ -2884,7 +2964,7 @@ const HOTKEYS = {
   'open-blocked': () => { if (lastBlockedPopup) { newTab(lastBlockedPopup); lastBlockedPopup = ''; } },
 };
 for (let n = 1; n <= 9; n++) {
-  HOTKEYS['tab-' + n] = () => { const t = n === 9 ? tabs[tabs.length - 1] : tabs[n - 1]; if (t) activate(t.id); };
+  HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) activate(t.id); };
 }
 window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) HOTKEYS[name](); });
 
@@ -3082,6 +3162,8 @@ window.sultan.onRedirectBlocked((url) => {
 
   onSettings();
   if (Array.isArray(init.history)) history.push(...init.history.slice(0, 2000));
+  workspaces = Array.isArray(init.workspaces) ? init.workspaces.filter((w) => w && Number.isInteger(w.id) && w.id > 0).slice(0, 8) : [];
+  drawWorkspaces();
   myWallpaperThumb = typeof init.wallpaper === 'string' ? init.wallpaper : '';
   panelSites = Array.isArray(init.panels) ? init.panels.filter((p) => p && /^https?:\/\//.test(p.url)).slice(0, 8) : [];
   drawPanelButtons();
@@ -3101,7 +3183,7 @@ window.sultan.onRedirectBlocked((url) => {
   if (saved.length) {
     let front = null;
     for (const s of saved) {
-      newTab(s.active ? s.url : SLEEP_PAGE);
+      newTab(s.active ? s.url : SLEEP_PAGE, { ws: workspaces.some((w) => w.id === s.ws) ? s.ws : 0 });
       const t = tabs[tabs.length - 1];
       if (s.active) { front = t; continue; }
       t.sleeping = true;
@@ -3111,6 +3193,7 @@ window.sultan.onRedirectBlocked((url) => {
       t.tab.classList.add('sleeping');
     }
     activate((front || tabs[pinnedCount] || tabs[0]).id);
+    // workspaces that came back without a tab of their own simply open a new tab when you switch to them
   } else { newTab(); activate(tabs[tabs.length - 1].id); }
 
   // Someone typed wrong passwords while you were away: say so once
@@ -3167,7 +3250,7 @@ window.sultan.onRedirectBlocked((url) => {
   if (mode === 'real') {
     let lastReport = '';
     setInterval(() => {
-      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId, pinned: !!t.pinned }));
+      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId, pinned: !!t.pinned, ws: t.ws || 0 }));
       const sig = JSON.stringify(list);
       if (sig !== lastReport) { lastReport = sig; window.sultan.reportTabs(list); }
     }, 1000);

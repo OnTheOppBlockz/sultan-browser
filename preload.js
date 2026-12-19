@@ -80,6 +80,7 @@ contextBridge.exposeInMainWorld('sultan', {
   siteForget: (host, on) => ipcRenderer.invoke('site:forget', host, on),
   quit: () => ipcRenderer.invoke('app:quit'),
   wallpaperSet: (pic) => ipcRenderer.invoke('wallpaper:set', pic),
+  workspacesSet: (list) => ipcRenderer.invoke('workspaces:set', list),
   tabPreview: (wcId) => ipcRenderer.invoke('tab:preview', wcId),
   backupExport: (password) => ipcRenderer.invoke('backup:export', password),
   backupImport: (password) => ipcRenderer.invoke('backup:import', password),

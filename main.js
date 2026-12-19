@@ -109,6 +109,7 @@ let siteCookies = [];         // sign-in cookies kept between unlocks (encrypted
 let keptHistory = [];         // history kept between unlocks (encrypted with the vault)
 let siteStorage = {};         // sites' own storage (localStorage) kept for staying signed in, e.g. Discord (encrypted with the vault)
 let myWallpaper = '';          // your own start-page picture (encrypted with the vault)
+let workspaceList = [];        // your workspaces' names (encrypted with the vault)
 let sidePanels = [];          // sites you keep in the sidebar, GX-style web panels (encrypted with the vault)
 let pinnedTabs = [];          // pinned tabs (encrypted with the vault): reopened at every unlock
 let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
@@ -327,7 +328,7 @@ function wipeEverything() {
   try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = [];
+  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = [];
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
   applySettings();
@@ -386,6 +387,7 @@ function loadVault() {
   lastTabs = Array.isArray(data.lastTabs) ? data.lastTabs : [];
   pinnedTabs = Array.isArray(data.pinnedTabs) ? data.pinnedTabs : [];
   sidePanels = Array.isArray(data.sidePanels) ? data.sidePanels : [];
+  workspaceList = Array.isArray(data.workspaces) ? data.workspaces : [];
   myWallpaper = typeof data.wallpaper === 'string' && data.wallpaper.startsWith('data:image/jpeg;base64,') ? data.wallpaper : '';
   siteCookies = Array.isArray(data.siteCookies) ? data.siteCookies : [];
   keptHistory = Array.isArray(data.history) ? data.history : [];
@@ -396,7 +398,7 @@ function loadVault() {
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, privateVideos }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, privateVideos }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -1954,6 +1956,7 @@ async function lockNow(opts = {}) {
   pinnedTabs = [];
   sidePanels = [];
   myWallpaper = '';
+  workspaceList = [];
   siteCookies = [];
   keptHistory = [];
   siteStorage = {};
@@ -2392,7 +2395,7 @@ ipcMain.handle('init', (e) => {
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, settings, favorites, restoreTabs, pinned, panels, wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  return { mode, settings, favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
@@ -2706,7 +2709,7 @@ ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
 ipcMain.on('tabs:report', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
   openTabs = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 40)
-    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned }));
+    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned, ws: Number.isInteger(t.ws) ? t.ws : 0 }));
 });
 // Tab previews: a small picture of a tab's page, made in memory only (never saved)
 ipcMain.handle('tab:preview', async (e, wcId) => {
@@ -3059,6 +3062,12 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
   if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
   saveVault();
   return !!pause;
+});
+ipcMain.handle('workspaces:set', (e, list) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
+  workspaceList = list.filter((w) => w && Number.isInteger(w.id) && w.id > 0 && w.id < 1000).slice(0, 8).map((w) => ({ id: w.id, name: String(w.name || '').slice(0, 30) }));
+  saveVault();
+  return true;
 });
 ipcMain.handle('wallpaper:set', (e, pic) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey) return false;

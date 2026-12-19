@@ -721,3 +721,13 @@ body.boss .gxmenu, body.plain .gxmenu .gm-head span { display: none; }
   box-shadow: 0 0 6px var(--accent); animation: mp-pulse 1.2s ease-in-out infinite; transform: rotate(45deg); }
 @keyframes mp-pulse { 50% { opacity: .35; } }
 body.boss .miniplayer, body.plain .miniplayer { display: none !important; }
+
+/* ---------- 2.0: workspaces at the top of the sidebar ---------- */
+.workspaces { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--edge); width: 100%; }
+.ws-btn { position: relative; width: 30px; height: 30px; border: 0; cursor: pointer; font: 700 12px var(--hud, sans-serif); color: #fff;
+  background: hsl(var(--h, 340) 45% 24%); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); opacity: .6; transition: opacity .12s; }
+.ws-btn:hover { opacity: .9; }
+.ws-btn.active { opacity: 1; background: hsl(var(--h, 340) 70% 42%); box-shadow: inset 0 -2px 0 var(--accent); }
+.ws-count { position: absolute; right: 1px; bottom: 1px; font: 700 8.5px/1 var(--hud, sans-serif); font-style: normal; color: #fff; background: rgba(0,0,0,.55); padding: 1px 2px; }
+.tab.ws-hidden { display: none; }
+body.plain .workspaces { display: none !important; }

@@ -38,6 +38,10 @@ You don't need to do anything.
 ## Opera GX-style extras
 
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
+- **Workspaces** (like GX's): in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
+- **Sultan menu:** click the logo at the top left (like GX's menu) for new tab, history, downloads, Control, settings, lock and close.
+- **Mini player:** when a sidebar site plays music while you browse, play/pause controls appear in the toolbar (like GX's); click the title to go to it.
+- **Your own wallpaper:** Quick setup > *Your picture…* puts a picture from your PC behind the start page (kept encrypted with your password).
 - **Sites in the sidebar** (like GX's messengers): in the **…** menu, type an address (e.g. discord.com/app or web.telegram.org) or click *Add this page*. The site gets its own sidebar button and opens in a panel beside the page; it keeps running while you browse, until you lock. Right-click its button to remove it; drag the panel's right edge to make it wider. One-click picks for Discord, Telegram, WhatsApp, Spotify, Twitch and Instagram are in the same menu. Unread messages show as a number on the site's button, and the pin in the panel's header keeps it beside the page instead of over it. The list is kept encrypted with your password.
 - **Pinned tabs:** right-click a tab > *Pin tab*. It shrinks to its icon, stays on the left, survives *Close other tabs*, and reopens (asleep) every time you unlock. Stored encrypted with your favorites; the decoy browser never keeps any.
 - **Video pop-out:** point at a video and a *Pop out* button appears at its top edge; one click puts it in a small window that stays on top of other apps (switch: Quick setup > *Pop-out button on videos*).
