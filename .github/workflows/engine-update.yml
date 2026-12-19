@@ -1,5 +1,5 @@
-# Once a week: if the browser engine (Electron, with its built-in Chromium) has a new security
-# patch within the same major version, move Sultan onto it and publish a new Sultan version.
+# Once a week: if the browser engine (castLabs' Electron with Widevine, with its built-in Chromium) has a new
+# security patch within the same major version, move Sultan onto it and publish a new Sultan version.
 # Installed copies then pick it up through the normal automatic update.
 # Major engine versions (e.g. 45 -> 46) are not taken automatically: they need testing first.
 name: Engine security updates
@@ -31,9 +31,16 @@ jobs:
         id: check
         shell: bash
         run: |
-          before=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version")
-          npm update electron --ignore-scripts --no-audit --no-fund
-          after=$(node -p "require('./package-lock.json').packages['node_modules/electron'].version")
+          # Sultan uses castLabs' build of Electron (with Widevine for Netflix & co.), published as git tags
+          # like v45.5.0+wvcus. Take the newest stable one with the same major version.
+          before=$(node -p "require('./node_modules/electron/package.json').version" 2>/dev/null || node -p "require('./package-lock.json').packages['node_modules/electron'].version")
+          major=$(echo "$before" | cut -d. -f1)
+          latest=$(git ls-remote --tags https://github.com/castlabs/electron-releases \
+            | grep -oE "refs/tags/v${major}\.[0-9]+\.[0-9]+\+wvcus$" | sed 's#refs/tags/v##' | sort -V | tail -1)
+          after="${latest:-$before}"
+          if [ -n "$latest" ] && [ "$latest" != "$before" ]; then
+            npm install --save-dev --ignore-scripts --no-audit --no-fund "electron@github:castlabs/electron-releases#v$latest"
+          fi
           echo "Engine: $before -> $after"
           if [ "$before" = "$after" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"

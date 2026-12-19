@@ -65,6 +65,19 @@ You don't need to do anything.
 - **Tab icons:** every tab shows an icon: the site's own, a letter badge if the site has none, or the Sultan mark on Sultan's own pages.
 - **Mouse side buttons:** the back/forward buttons on the side of your mouse go back and forward.
 
+## Netflix, Disney+, Prime Video and other protected streaming
+
+Sultan runs on castLabs' build of Electron, which can use Google's **Widevine** module that these services need. On the first start Sultan downloads the module once (a few MB) and keeps it up to date; Settings > *About* shows whether it's ready. Settings > *Netflix, Disney+ and other protected streaming* turns it off.
+
+Strict services only play in apps that castLabs has signed for production ("VMP signing"). Sultan's releases are signed that way when the repository has an EVS account set up (see *For the repository owner* below); without it, some services may still refuse to play.
+
+### For the repository owner: setting up Widevine signing (once, free)
+1. Install Python 3 on your PC (python.org, tick *Add python.exe to PATH*).
+2. In a command prompt: `python -m pip install castlabs-evs`
+3. Then: `python -m castlabs_evs.account signup` and answer the questions (e-mail, name, an account name and a password). Type the code castLabs e-mails you.
+4. On GitHub, open the repository > *Settings* > *Secrets and variables* > *Actions* > *New repository secret*, and add two secrets: `EVS_ACCOUNT_NAME` (your account name) and `EVS_PASSWD` (your password).
+5. That's it: every release from then on is signed for production automatically.
+
 ## 4. The keys worth remembering
 
 | Key | What it does |

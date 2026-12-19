@@ -79,6 +79,7 @@ contextBridge.exposeInMainWorld('sultan', {
   adblockUnhide: (host) => ipcRenderer.invoke('adblock:unhide', host),
   siteForget: (host, on) => ipcRenderer.invoke('site:forget', host, on),
   quit: () => ipcRenderer.invoke('app:quit'),
+  widevineStatus: () => ipcRenderer.invoke('widevine:status'),
   wallpaperSet: (pic) => ipcRenderer.invoke('wallpaper:set', pic),
   workspacesSet: (list) => ipcRenderer.invoke('workspaces:set', list),
   videoRun: (wcId, scoreCode, code, opts) => ipcRenderer.invoke('video:run', wcId, scoreCode, code, opts),

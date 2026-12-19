@@ -2,6 +2,8 @@ const {
   app, BrowserWindow, Menu, ipcMain, session, globalShortcut, nativeImage, webContents, dialog, shell, protocol, nativeTheme,
   clipboard, screen, powerMonitor, net,
 } = require('electron');
+// Widevine (Netflix, Disney+, Prime Video...): only in the castLabs build of Electron that Sultan ships with
+const { components } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const fs = require('fs');
@@ -75,6 +77,7 @@ const DEFAULT_SETTINGS = {
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
   cnameUncloak: true,     // look through a site's own addresses that really point to a tracker (Brave's "CNAME uncloaking")
+  widevine: true,         // protected streaming (Netflix, Disney+, Prime Video): Google's Widevine module is fetched and kept up to date
   pageFilter: 'none',     // "shaders" like GX's: a look laid over web pages (none, night, mono, vivid, retro)
   seenVersion: '',        // the last Sultan version whose "What's new" you saw
   dialPictures: true,     // speed dials show a picture of the site (taken while you're on it, kept in your encrypted vault)
@@ -87,7 +90,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout',
 ];
 
 const DECOY_FAVORITES = [
@@ -1957,6 +1960,7 @@ async function openAfterAuth() {
     // Give the ad-block lists a few seconds to finish loading (first run downloads them)
     await Promise.race([blockerReady, new Promise((r) => setTimeout(r, 8000))]);
     await Promise.race([restoreSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); // you're still signed in to your sites
+    await Promise.race([widevineReady, new Promise((r) => setTimeout(r, 3000))]); // Netflix & co. can play straight away
     startKeepTimer();
     createMainWindow();
     remindIfEngineOld();
@@ -3346,6 +3350,7 @@ if (!gotLock) {
     registerVideoProtocol();
     applyNetworkLimit();
     blockerReady = initBlocker();
+    startWidevine();
     createLockWindow();
     setupUpdater();
 
@@ -3357,6 +3362,28 @@ if (!gotLock) {
     registerGlobalKeys();
   });
 }
+
+// Widevine: started while you type your password, so streaming sites can play when the browser opens.
+// The first start downloads Google's module once (a few MB); after that it's only checked for updates.
+let widevineReady = Promise.resolve(null);
+let widevineState = 'off';
+function startWidevine() {
+  if (!components || typeof components.whenReady !== 'function') { widevineState = 'unsupported'; return; }
+  if (settings.widevine === false) { try { components.updatesEnabled = false; } catch { /* older build */ } widevineState = 'off'; return; }
+  widevineState = 'installing';
+  widevineReady = components.whenReady().then((r) => { widevineState = 'ready'; return r; }).catch((err) => {
+    widevineState = 'failed';
+    console.error('Widevine could not be installed:', err && err.message);
+    return null;
+  });
+}
+ipcMain.handle('widevine:status', (e) => {
+  if (!fromUI(e)) return null;
+  let detail = null;
+  try { detail = components && components.status ? components.status() : null; } catch { /* ignore */ }
+  const cdm = detail && components.WIDEVINE_CDM_ID ? detail[components.WIDEVINE_CDM_ID] : null;
+  return { state: widevineState, version: cdm && cdm.version ? String(cdm.version) : '' };
+});
 
 let quitKept = false;
 app.on('before-quit', (ev) => {
