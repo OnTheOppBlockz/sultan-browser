@@ -92,6 +92,32 @@ const { ipcRenderer, contextBridge } = require('electron');
 })();
 /* IDENTITY-END */
 
+/* ---------- staying signed in on sites that keep it in their own storage (e.g. Discord) ---------- */
+// Sultan's sessions live in memory, so a site's localStorage would be gone after every lock. With
+// "Stay signed in" on, it's handed to Sultan's encrypted vault now and then, and given back here at the
+// next visit, before the site's own code runs. Top-level secure pages only.
+if (location.protocol === 'https:' && window.top === window) {
+  try {
+    const items = ipcRenderer.sendSync('sultan:storage-get');
+    if (items && typeof items === 'object' && localStorage.length === 0) for (const [k, v] of Object.entries(items)) { try { localStorage.setItem(k, v); } catch { break; } }
+  } catch { /* storage blocked on this page */ }
+  let last = '';
+  const keep = () => {
+    try {
+      const out = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); }
+      const sig = JSON.stringify(out);
+      if (sig === last) return;
+      last = sig;
+      ipcRenderer.send('sultan:storage-keep', out);
+    } catch { /* storage blocked */ }
+  };
+  addEventListener('load', () => setTimeout(keep, 3000));
+  addEventListener('pagehide', keep);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keep(); });
+  setInterval(keep, 20000);
+}
+
 /* ---------- Sultan's own start page: the "Add a site" tile asks the Sultan window to open its form ---------- */
 if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   addEventListener('message', (e) => { if (e.source === window && e.data && e.data.sultanStart === 'add-site') ipcRenderer.sendToHost('start-add-site'); });

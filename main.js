@@ -102,7 +102,8 @@ let videoPrefs = {};          // remembered speed/volume per site (encrypted wit
 let openTabs = [];            // the tabs open right now (memory only), reported by the browser window
 let lastTabs = [];            // tabs to reopen after unlocking (encrypted with the vault, only if you switch it on)
 let siteCookies = [];         // sign-in cookies kept between unlocks (encrypted with the vault)
-let keptHistory = [];         // history kept between unlocks (encrypted with the vault)
+let keptHistory = [];
+let siteStorage = {};          // sites' own storage (localStorage) kept for staying signed in, e.g. Discord (encrypted with the vault)         // history kept between unlocks (encrypted with the vault)
 let sidePanels = [];          // sites you keep in the sidebar, GX-style web panels (encrypted with the vault)
 let pinnedTabs = [];          // pinned tabs (encrypted with the vault): reopened at every unlock
 let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
@@ -316,7 +317,7 @@ function wipeEverything() {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; siteCookies = []; keptHistory = []; openTabs = []; privateVideos = [];
+  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = [];
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
   applySettings();
@@ -360,6 +361,7 @@ function loadVault() {
       sidePanels = Array.isArray(data.sidePanels) ? data.sidePanels : [];
       siteCookies = Array.isArray(data.siteCookies) ? data.siteCookies : [];
       keptHistory = Array.isArray(data.history) ? data.history : [];
+      siteStorage = data.siteStorage && typeof data.siteStorage === 'object' && !Array.isArray(data.siteStorage) ? data.siteStorage : {};
       privateVideos = Array.isArray(data.privateVideos) ? data.privateVideos : [];
     }
   } catch {
@@ -373,7 +375,7 @@ function loadVault() {
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, privateVideos }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, privateVideos }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -826,7 +828,7 @@ function setupSession() {
 let keepTimer = null;
 async function keepSignIns() {
   if (mode !== 'real' || !vaultKey) return;
-  if (!settings.keepSignedIn) { if (siteCookies.length) { siteCookies = []; saveVault(); } return; }
+  if (!settings.keepSignedIn) { if (siteCookies.length || Object.keys(siteStorage).length) { siteCookies = []; siteStorage = {}; saveVault(); } return; }
   let list = [];
   try { list = await session.fromPartition(PARTITION).cookies.get({}); } catch { return; }
   const next = list.filter((c) => c && c.name && c.domain && String(c.value).length < 8192).slice(0, 4000).map((c) => ({
@@ -867,6 +869,41 @@ function startKeepTimer() {
     });
   }
 }
+// Sites' own storage (localStorage): some sites keep your sign-in there instead of in a cookie (Discord, for one).
+// The page script hands it over now and then; it's given back before the site's own code runs at the next visit.
+const STORAGE_MAX_SITE = 2 * 1024 * 1024, STORAGE_MAX_SITES = 150;
+let storageSaveTimer = null;
+const senderOrigin = (e) => { try { return new URL(e.senderFrame.url).origin; } catch { return ''; } };
+ipcMain.on('sultan:storage-get', (e) => {
+  let out = null;
+  try {
+    const origin = senderOrigin(e);
+    if (e.sender.getType() === 'webview' && mode === 'real' && vaultKey && settings.keepSignedIn && /^https:/.test(origin) && siteStorage[origin]) out = siteStorage[origin].items;
+  } catch { /* nothing to give back */ }
+  e.returnValue = out;
+});
+ipcMain.on('sultan:storage-keep', (e, items) => {
+  try {
+    const origin = senderOrigin(e);
+    if (e.sender.getType() !== 'webview' || mode !== 'real' || !vaultKey || !settings.keepSignedIn || !/^https:/.test(origin)) return;
+    if (!items || typeof items !== 'object' || Array.isArray(items)) return;
+    const clean = {};
+    let size = 0;
+    for (const [k, v] of Object.entries(items)) { if (typeof v !== 'string') continue; size += k.length + v.length; clean[k] = v; }
+    if (size > STORAGE_MAX_SITE) return;
+    const had = siteStorage[origin];
+    if (!Object.keys(clean).length) { if (!had) return; delete siteStorage[origin]; }
+    else {
+      if (had && JSON.stringify(had.items) === JSON.stringify(clean)) return;
+      siteStorage[origin] = { items: clean, at: Date.now() };
+      const keys = Object.keys(siteStorage);
+      if (keys.length > STORAGE_MAX_SITES) { keys.sort((a, b) => siteStorage[a].at - siteStorage[b].at); for (const k of keys.slice(0, keys.length - STORAGE_MAX_SITES)) delete siteStorage[k]; }
+    }
+    // written at most every 30 seconds (and always when Sultan locks or closes)
+    if (!storageSaveTimer) storageSaveTimer = setTimeout(() => { storageSaveTimer = null; try { if (vaultKey && mode === 'real') saveVault(); } catch { /* next save */ } }, 30000);
+  } catch { /* ignore */ }
+});
+
 // History, kept in the vault when "Keep history" is on
 ipcMain.handle('history:keep', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey) return false;
@@ -1832,6 +1869,7 @@ function rememberTabs(panic) {
 async function lockNow(opts = {}) {
   closeSignInWindows();
   clearTimeout(keepSoonTimer);
+  if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await keepSignIns(); // before the key is forgotten and the session wiped
   strictBypass.clear(); strictBlocked.clear();
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
@@ -1855,6 +1893,7 @@ async function lockNow(opts = {}) {
   sidePanels = [];
   siteCookies = [];
   keptHistory = [];
+  siteStorage = {};
   privateVideos = [];
   if (!lockWin) createLockWindow();
   if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
@@ -2827,6 +2866,8 @@ ipcMain.handle('session:fresh', async (e) => {
   for (const wc of webContents.getAllWebContents()) navIntents.delete(wc.id);
   faviconCache.clear();
   await wipeSession();
+  // a fresh start signs you out for good: the kept sign-ins go too
+  if (mode === 'real' && vaultKey && (siteCookies.length || Object.keys(siteStorage).length)) { siteCookies = []; siteStorage = {}; clearTimeout(storageSaveTimer); storageSaveTimer = null; saveVault(); }
   return true;
 });
 
@@ -2977,6 +3018,7 @@ if (!gotLock) {
 let quitKept = false;
 app.on('before-quit', (ev) => {
   // stay signed in: the sign-in cookies are put in the vault before Sultan closes
+  if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   if (!quitKept && mode === 'real' && vaultKey && settings.keepSignedIn) { ev.preventDefault(); quitKept = true; keepSignIns().finally(() => app.quit()); return; }
   flushVideoPrefs(); rememberTabs(false); wipeSession(); try { app.clearRecentDocuments(); } catch { /* not on this system */ } });
 app.on('will-quit', () => globalShortcut.unregisterAll());
