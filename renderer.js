@@ -2000,7 +2000,7 @@ function renderSettings(body) {
     let section = null; // { title, items: [] }
     const sections = [];
     for (const node of body.children) {
-      if (node === filter) continue;
+      if (node === filter || node.classList.contains('settings-nav')) continue;
       if (node.classList.contains('section-title')) { section = { title: node, items: [] }; sections.push(section); }
       else if (section) section.items.push(node);
       else { section = { title: null, items: [node] }; sections.push(section); }
@@ -2267,6 +2267,15 @@ function renderSettings(body) {
              : 'Security fixes arrive with Sultan updates, which install by themselves.');
     about.classList.toggle('warn', !!a.old);
   });
+
+  // Jump bar under the search box (like the category list in GX's settings): one click scrolls to a section
+  const nav = el('div', { className: 'settings-nav' });
+  for (const t of body.querySelectorAll(':scope > .section-title')) {
+    const chip = el('button', { type: 'button', textContent: t.textContent });
+    chip.addEventListener('click', () => { filter.value = ''; filter.dispatchEvent(new Event('input')); t.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    nav.append(chip);
+  }
+  filter.after(nav);
 }
 
 document.getElementById('btn-settings').addEventListener('click', () => { closePanel(); closeQuick(); openModal('Settings', renderSettings); });

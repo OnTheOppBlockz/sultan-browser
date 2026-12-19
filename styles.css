@@ -661,3 +661,8 @@ body.boss .split-bar, body.covered .split-bar { display: none !important; }
   background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 calc(100% - 3px); }
 .tab.island.island-end { background-size: calc(100% - 12px) 2px; }
 body.plain .tab.island { box-shadow: none; }
+.settings-nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 10px; margin-bottom: 4px; background: var(--panel); }
+.settings-nav button { border: 1px solid var(--edge); background: var(--panel-3); color: var(--muted); font: 600 11px var(--hud, sans-serif); letter-spacing: .08em; text-transform: uppercase;
+  padding: 4px 9px; cursor: pointer; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.settings-nav button:hover { color: #fff; border-color: var(--accent); }
+.section-title { scroll-margin-top: 8px; }
