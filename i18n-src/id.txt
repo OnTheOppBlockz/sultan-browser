@@ -1,0 +1,758 @@
+1|Simpan
+2|Jangan sekarang
+3|Halaman ini tidak merespons.
+4|Muat ulang halaman
+5|Tunggu
+6|Versi baru Sultan sudah siap.
+7|Mulai ulang sekarang
+8|Nanti
+9|Anda belum punya kunci pemulihan. Jika lupa sandi, bookmark dan info login Anda akan hilang selamanya.
+10|Buat sekarang
+11|Jangan tanya lagi
+12|Lepaskan untuk menampilkan berdampingan
+13|Penyiapan cepat
+14|Tinjauan Anggaran Q3
+15|Departemen
+16|Anggaran
+17|Realisasi
+18|Selisih
+19|Catatan
+20|Pemasaran
+21|Di bawah anggaran
+22|Operasional
+23|Kenaikan harga vendor
+24|Teknik
+25|Perekrutan tertunda
+26|Penjualan
+27|Biaya perjalanan
+28|Dukungan
+29|Sesuai rencana
+30|Total
+31|Ringkasan: total pengeluaran 0,3% di bawah rencana. Operasional harus menindaklanjuti dengan pengadaan sebelum perencanaan Q4.
+32|Suara dimatikan.
+33|Klik di sini atau tekan Alt+M
+34|Bilah samping Sultan
+35|Sultan Control: CPU, memori, jaringan, dan tab
+36|Bookmark (Ctrl+D menambahkan halaman)
+37|Tonton nanti (Alt+W menyimpan halaman, atau klik kanan tautan)
+38|Video pribadi (terenkripsi, hanya diputar di Sultan)
+39|Info login tersimpan
+40|Unduhan
+41|Riwayat
+42|Atur bilah samping: pilih tombol yang ditampilkan
+43|Pemblokir iklan dan pelacak: aktif
+44|Setelan
+45|Kunci sekarang (Ctrl+Shift+X dari mana saja)
+46|Tab baru (Ctrl+T)
+47|Cari tab yang terbuka (Ctrl+Spasi)
+48|Kembali (Alt+Kiri)
+49|Maju (Alt+Kanan)
+50|Muat ulang (F5)
+51|Beranda
+52|Telusuri Google atau ketik alamat
+53|Terjemahkan halaman ini
+54|Jeda
+55|Buka
+56|Suara (Alt+M)
+57|Lebih lambat (Alt+[)
+58|Lebih cepat (Alt+])
+59|Ulangi bagian: tekan di awal, lagi di akhir, lagi untuk berhenti (Alt+R)
+60|Picture-in-picture (Alt+P)
+61|Simpan video (Alt+D)
+62|Mode teater (Alt+T)
+63|Siapa yang tampil: nama dari kredit halaman itu sendiri (Alt+I)
+64|Penyiapan cepat: tema, wallpaper, dan suara
+65|Cari di halaman
+66|Sebelumnya (Shift+Enter)
+67|Berikutnya (Enter)
+68|Tutup (Esc)
+69|Sematkan: tetap di samping halaman
+70|Kembali
+71|Muat ulang
+72|Buka di tab
+73|Seret untuk mengubah ukuran
+74|Cari tab yang terbuka
+75|Memuat…
+76|Buka kunci
+77|Caps Lock aktif
+78|Lupa sandi?
+79|Setel ulang sandi
+80|Kembali ke buka kunci
+81|Sandi
+82|Tampilkan sandi
+83|Ulangi sandi
+84|Kunci pemulihan
+85|Sandi baru
+86|Ulangi sandi baru
+87|Tab baru
+88|Semua yang disimpan Sultan dienkripsi dengan sandi Anda. Ctrl+Shift+X mengunci seketika.
+89|Telusuri Google
+90|Halaman ini tidak dapat dijangkau
+91|Coba lagi
+92|Telusuri web
+93|Tab tidur
+94|Tab ini sedang tidur
+95|Tab dijeda untuk menghemat memori. Klik tab untuk membangunkannya.
+96|Simpan riwayat
+97|Suara mati
+98|Suara hidup
+99|(Alt+M)
+100|Headphone terputus: dijeda dan dibisukan. Alt+M menyalakan suara lagi.
+101|Baru saja ditutup
+102|· buka lagi
+103|· tidur
+104|Tidak ada tab terbuka yang cocok
+105|Halaman mengalami error
+106|Diputar tanpa suara
+107|Sedang diputar
+108|· klik untuk menjeda
+109|Utama
+110|Ruang kerja
+111|(ruang kerja)
+112|Hingga 8 ruang kerja
+113|Layar terpisah: klik sisi yang ingin digunakan. Klik kanan tab > Keluar dari layar terpisah untuk kembali.
+114|Seret untuk mengubah ukuran · klik dua kali untuk keluar dari layar terpisah
+115|Ditambahkan ke bookmark
+116|Zoom
+117|Tidak ada yang cocok
+118|Buka halaman web terlebih dahulu
+119|Disimpan di bookmark
+120|Beralih ke tab
+121|Bookmark
+122|Tonton nanti
+123|Dikunjungi
+124|Video tidak ditemukan
+125|Kecepatan
+126|Picture-in-picture mati
+127|Picture-in-picture aktif
+128|Mode teater mati
+129|Mode teater aktif (Esc atau Alt+T untuk keluar)
+130|Dijeda
+131|Pengulangan mati
+132|Awal pengulangan
+133|: tekan Alt+R lagi di akhir
+134|Pengulangan dibatalkan: akhir harus setelah awal
+135|Mengulang
+136|(Alt+R berhenti)
+137|Buka halaman video terlebih dahulu
+138|Siapa yang tampil
+139|Nama yang dicantumkan halaman ini di kreditnya. Tidak ada yang dikirim ke mana pun dan tidak ada gambar yang dianalisis.
+140|Halaman ini tidak mencantumkan pemeran.
+141|Telusuri
+142|Salin nama
+143|Disalin
+144|Tidak dapat menyalin
+145|Perbarui sandi tersimpan untuk
+146|Simpan info login untuk
+147|Perbarui
+148|Info login disimpan
+149|Kartu disimpan
+150|Alamat disimpan
+151|Tidak dapat menyimpan
+152|Tambahkan situs
+153|Nama (mis. Situs Saya)
+154|Alamat (mis. example.com)
+155|Tambahkan
+156|Ketik alamat situs.
+157|Itu tidak terlihat seperti alamat web.
+158|"
+159|" ditambahkan ke akses cepat
+160|Muncul di halaman awal dan di Bookmark, terenkripsi dengan sandi Anda.
+161|Nama
+162|Alamat
+163|Cari info login tersimpan
+164|Tidak ada yang cocok.
+165|Belum ada info login tersimpan. Login ke sebuah situs dan Sultan akan menawarkan untuk menyimpannya.
+166|Tampilkan
+167|Sembunyikan
+168|Hapus
+169|Alamat situs (https://...)
+170|Nama pengguna atau email
+171|Tambahkan info login
+172|Ditambahkan.
+173|Ketik situs, nama pengguna, dan sandi.
+174|Impor dari file CSV…
+175|Di Chrome, Edge, Opera GX, atau Brave: Setelan > Sandi > Ekspor sandi. Lalu pilih file itu di sini.
+176|Diimpor:
+177|File itu masih berisi sandi Anda dalam teks biasa:
+178|Hapus file
+179|File dihapus.
+180|Tidak dapat menghapus file. Hapus sendiri.
+181|Dienkripsi dengan sandi Sultan Anda. Diisi otomatis tepat di situs tempat disimpan.
+182|Tambahkan info login
+183|Impor
+184|Situs ini menggunakan format streaming yang belum bisa disimpan Sultan
+185|Mencari stream video…
+186|Menyimpan ke Video pribadi: lihat Unduhan
+187|Menyimpan
+188|video: lihat Unduhan
+189|Pilih tempat menyimpan video
+190|Video ini tidak dapat disimpan
+191|Tambahkan halaman ini
+192|Bookmark
+193|Dienkripsi dengan sandi Anda. 12 yang pertama juga muncul sebagai akses cepat di halaman awal Sultan.
+194|Belum ada bookmark. Tekan Ctrl+D di halaman mana pun untuk menambahkannya.
+195|Cari bookmark
+196|Hapus
+197|Ganti nama
+198|Impor bookmark:
+199|Tidak ada yang baru untuk diimpor
+200|Dari file…
+201|Bookmark
+202|Disimpan terenkripsi dengan sandi Anda di folder Sultan sendiri. Hanya diputar di sini, dan hanya saat Sultan tidak terkunci. Gunakan "Simpan ke Video pribadi" pada tombol video untuk menambahkan.
+203|Tambahkan dari PC Anda…
+204|Menambahkan…
+205|Ditambahkan:
+206|Belum ada video pribadi.
+207|Cari video pribadi
+208|Putar
+209|· berhenti di
+210|Ekspor salinan biasa
+211|Mengekspor…
+212|Diekspor:
+213|(salinan ini adalah file biasa yang tidak terenkripsi)
+214|Klik lagi untuk menghapus
+215|Klik lagi untuk menghapus "
+216|Video pribadi
+217|hari lalu
+218|Disimpan untuk nanti
+219|Dienkripsi dengan sandi Anda. Klik kanan tautan dan pilih "Simpan tautan ke Tonton nanti".
+220|Belum ada yang disimpan. Tekan Alt+W pada video atau klik kanan tautan.
+221|Cari Tonton nanti
+222|Hapus (sudah ditonton)
+223|Hapus semua
+224|Klik lagi untuk menghapus semua
+225|Buka halaman terlebih dahulu
+226|Cari riwayat
+227|Belum ada. Halaman yang Anda kunjungi muncul di sini sampai Anda mengunci Sultan.
+228|Belum ada. Halaman yang Anda kunjungi muncul di sini, terenkripsi dengan sandi Anda.
+229|Hapus
+230|Hanya disimpan di memori dan dihapus saat Anda mengunci atau menutup Sultan.
+231|Dienkripsi dengan sandi Anda. Setelan > Simpan riwayat untuk mematikannya.
+232|GB
+233|KB
+234|MB
+235|Cache (gambar dan file yang disimpan situs)
+236|Cookie dan info login (membuat Anda logout)
+237|Penyimpanan situs (data milik situs itu sendiri)
+238|Tab yang baru ditutup
+239|Bersihkan
+240|Pilih yang ingin dibersihkan.
+241|Bersih. Bookmark, info login tersimpan, dan video pribadi Anda tidak disentuh.
+242|Tidak dapat membersihkan sekarang.
+243|Pembersih
+244|Memori
+245|Penggunaan Sultan secara langsung di PC ini. Tetapkan batas dan tidurkan tab yang tidak Anda gunakan.
+246|Tab berat
+247|Pembatas RAM
+248|Saat Sultan menggunakan lebih dari ini, tab yang paling lama tidak dipakai akan tidur (tidak pernah tab yang sedang Anda lihat, tidak pernah tab yang memutar suara).
+249|Mati
+250|Pembatas CPU
+251|Saat Sultan terus-menerus menggunakan prosesor lebih dari ini, tab latar belakang tersibuk akan tidur (tidak pernah tab yang sedang Anda lihat, tidak pernah tab yang memutar suara).
+252|Pembatas jaringan
+253|Membatasi kecepatan unduh dan unggah setiap tab.
+254|Tidur tab
+255|Tab yang tidak Anda lihat selama ini dikeluarkan dari memori.
+256|Tidak pernah
+257|5 menit
+258|10 menit
+259|30 menit
+260|Tidur
+261|Tidurkan
+262|Tutup
+263|% CPU ·
+264|Sultan Control
+265|Pembatas RAM menidurkan "
+266|sebuah tab
+267|"
+268|Pembatas CPU menidurkan "
+269|Unduhan dari sesi ini. Daftar dilupakan saat mengunci; file tetap di tempat Anda menyimpannya (video pribadi tetap di Video pribadi).
+270|Belum ada unduhan. Gunakan tombol simpan video (Alt+D) di halaman yang ada videonya.
+271|Hapus yang selesai
+272|Dijeda ·
+273|Selesai ·
+274|Dibatalkan
+275|Gagal
+276|Lanjutkan
+277|Batal
+278|Buka
+279|Tampilkan di folder
+280|Hapus dari daftar
+281|Kunci dan hapus
+282|Hapus semuanya setelah 5 kali salah sandi
+283|Kunci pemulihan yang salah juga dihitung. Layar kunci memperingatkan Anda mulai percobaan salah ketiga. Sandi umpan Anda tidak pernah dihitung salah.
+284|Kunci saat PC tidur atau Windows terkunci
+285|Menutup laptop, mode tidur, atau Win+L langsung mengunci Sultan.
+286|Kunci saat diminimalkan
+287|Meminimalkan jendela akan mengunci Sultan.
+288|Kosongkan clipboard saat mengunci
+289|Menghapus tautan atau teks yang disalin agar tidak bisa ditempel di tempat lain nanti.
+290|Menyembunyikan
+291|Buramkan dan bisukan saat Sultan kehilangan fokus
+292|Menyembunyikan halaman di balik lapisan buram begitu Anda beralih ke jendela lain.
+293|Blokir tangkapan layar dan berbagi layar
+294|Sultan tampil hitam di tangkapan layar dan rekaman layar.
+295|Tampilkan sebagai "Dokumen" di taskbar
+296|Mengganti judul dan ikon jendela.
+297|Pemblokiran
+298|Blokir iklan dan pelacak
+299|Menggunakan daftar EasyList, EasyPrivacy, dan uBlock, diperbarui setiap minggu.
+300|Bongkar pelacak yang disamarkan
+301|Beberapa situs menyembunyikan pelacak di balik alamat mereka sendiri. Sultan memeriksa ke mana sebenarnya mengarah (melalui DNS terenkripsi) dan memblokirnya, seperti Brave.
+302|Netflix, Disney+, dan streaming terlindungi lainnya
+303|Menggunakan modul Widevine milik Google, yang diunduh Sultan sekali dan selalu diperbarui. Berlaku setelah mulai ulang.
+304|Hentikan pengalihan ke situs lain
+305|Halaman hanya bisa membawa Anda ke situs lain jika Anda mengklik tautan di sana. Mencegah iklan membajak tab. Alt+O membuka alamat yang dihentikan.
+306|Blokir unduhan berisiko
+307|Menghentikan .exe, .msi, .bat, .scr, dan file program lainnya.
+308|Blokir cookie pihak ketiga
+309|Beberapa pemutar memerlukannya; matikan jika video tidak dimuat.
+310|Bahasa dan penulisan
+311|Periksa ejaan saat saya mengetik
+312|Garis bawah merah dan saran (klik kanan kata) dalam bahasa Anda dan bahasa Inggris. Kamus diunduh sekali dari Google; yang Anda ketik tidak pernah keluar dari PC Anda.
+313|Tawarkan untuk menerjemahkan halaman
+314|Di halaman berbahasa lain, tombol terjemahan muncul di bilah alamat. Hanya saat Anda mengkliknya, teks halaman dikirim ke Google Terjemahan.
+315|Isi alamat dan kartu
+316|Menawarkan alamat dan kartu tersimpan Anda di formulir checkout. Dienkripsi dengan sandi Anda; kode keamanan kartu tidak pernah disimpan.
+317|Tab, info login, dan antarmuka
+318|Buka kembali tab saya saat membuka kunci
+319|Mengingat tab yang terbuka, terenkripsi dengan sandi Anda, dan membukanya lagi lain kali. Tombol panik tidak pernah menyimpannya.
+320|Tetap login di situs
+321|Info login situs Anda disimpan terenkripsi dengan sandi Anda, jadi Anda tidak perlu login lagi setelah mengunci. Mati: setiap penguncian membuat Anda logout di mana saja.
+322|Riwayat disimpan terenkripsi dengan sandi Anda. Mati: dilupakan setiap kali Anda mengunci.
+323|Tawarkan untuk menyimpan dan mengisi info login
+324|Info login tersimpan dienkripsi dengan sandi Anda dan dihapus dari memori saat mengunci.
+325|Suara antarmuka
+326|Klik dan bunyi lembut saat Anda menggunakan tombol, panel, dan tab Sultan.
+327|Perbarui Sultan secara otomatis
+328|Sultan yang terinstal memeriksa GitHub untuk versi baru setiap beberapa jam, mengunduhnya diam-diam, dan memasangnya saat mulai ulang. Sandi, bookmark, dan info login tetap tersimpan.
+329|Video dan suara
+330|Mulai setiap sesi tanpa suara
+331|Suara mati sampai Anda menyalakannya.
+332|Jeda saat headphone dicabut
+333|Menjeda dan membisukan video saat headphone dicabut atau headphone Bluetooth terputus, agar tidak ada yang terdengar dari speaker. Berfungsi saat Windows menampilkan headphone sebagai perangkat tersendiri.
+334|Ingat kecepatan, volume, dan zoom per situs
+335|Setiap situs terbuka dengan zoom, dan videonya dengan kecepatan dan volume, yang terakhir Anda gunakan di sana. Disimpan terenkripsi.
+336|Cari setelan
+337|Batas volume
+338|Video tidak akan pernah lebih keras dari ini.
+339|Lupakan
+340|Dilupakan
+341|Setelan situs yang diingat
+342|Menghapus kecepatan video, volume, dan zoom yang diingat Sultan untuk setiap situs.
+343|20 menit
+344|1 jam
+345|Kunci otomatis setelah
+346|Menghitung waktu tanpa penggunaan mouse atau keyboard di PC ini. Tidak pernah mengunci saat layar penuh atau saat ada suara yang diputar.
+347|Halaman Sultan
+348|Yang dibuka tab baru dan tombol Beranda: halaman awal mesin telusur Anda atau halaman Sultan.
+349|Tanya setiap kali
+350|File biasa
+351|Tombol video menyimpan ke
+352|Video pribadi dienkripsi dan hanya diputar di Sultan. File biasa masuk ke folder pilihan Anda.
+353|Mesin telusur
+354|Digunakan oleh bilah alamat, halaman Sultan, dan penelusuran klik kanan. DuckDuckGo, Brave Search, dan Startpage tidak melacak penelusuran Anda.
+355|Google Chrome (default)
+356|Login Google melihat Sultan sebagai
+357|Jika Google bilang "Browser atau aplikasi ini mungkin tidak aman", ubah ini, tutup jendela login, lalu coba lagi.
+358|Sandi umpan
+359|Ubah sandi umpan
+360|Atur sandi umpan
+361|Sandi umpan sudah diatur.
+362|Mengetiknya di layar kunci membuka browser polos tanpa bookmark atau setelan Anda.
+363|Sandi umpan disimpan.
+364|Sandi umpan dihapus.
+365|Ubah sandi
+366|Sandi saat ini
+367|Sandi baru (minimal 6 karakter)
+368|Kunci pemulihan Anda tetap berfungsi setelah perubahan.
+369|Sandi baru tidak cocok.
+370|Sandi diubah. Gunakan yang baru saat membuka kunci berikutnya.
+371|Salin
+372|Kunci pemulihan disalin. Tempel di tempat aman, lalu kosongkan clipboard.
+373|Tidak dapat menyalin. Tulis kunci secara manual.
+374|Sudah saya simpan
+375|Tulis atau simpan di tempat aman di luar PC ini. Hanya ditampilkan sekali, dan siapa pun yang memilikinya dapat menyetel ulang sandi Anda.
+376|Kunci pemulihan dibuat
+377|Belum ada kunci pemulihan
+378|Jika lupa sandi, gunakan "Lupa sandi?" di layar kunci. Membuat kunci baru membatalkan yang lama.
+379|Tanpa itu, lupa sandi berarti bookmark dan info login hilang selamanya.
+380|Buat kunci baru
+381|Buat kunci pemulihan
+382|Tidak dapat membuat kunci pemulihan
+383|Cadangan
+384|Sandi Sultan Anda
+385|Ekspor cadangan…
+386|Pulihkan dari cadangan…
+387|Menyimpan bookmark, info login, daftar Tonton nanti, dan setelan video dalam satu file, terenkripsi dengan sandi Sultan Anda. Untuk memulihkan, ketik sandi yang digunakan saat cadangan dibuat. Pemulihan menambah ke yang sudah Anda punya dan tidak pernah menimpa apa pun.
+388|Ketik sandi terlebih dahulu.
+389|Dipulihkan:
+390|item Tonton nanti
+391|Tidak ada yang baru untuk dipulihkan: Anda sudah punya semua isi cadangan itu.
+392|Cadangan disimpan:
+393|Bantuan
+394|Tampilkan panduan selamat datang
+395|Panduan selamat datang
+396|Tombol panik dan bos, suara, kunci pemulihan, dan pembaruan dalam satu halaman.
+397|Pintasan
+398|Tombol panik
+399|Mengunci dan menghapus dari aplikasi mana pun.
+400|Tombol bos
+401|Klik, lalu tekan kombinasi tombol baru
+402|Default
+403|Tekan tombol…
+404|Tahan Ctrl atau Alt dan tekan satu tombol. Esc membatalkan.
+405|Tab baru / tutup tab
+406|Buka lagi tab yang terakhir ditutup
+407|Tab berikutnya, lompat ke tab
+408|Bilah alamat
+409|Bookmark halaman
+410|Cari tab yang terbuka
+411|Perbesar / perkecil / reset zoom
+412|Muat ulang, kembali / maju
+413|Layar penuh
+414|Picture-in-picture / mode teater
+415|Video lebih lambat / lebih cepat
+416|Suara hidup / mati
+417|Simpan video halaman
+418|Buka pop-up atau pengalihan terakhir yang diblokir
+419|Simpan halaman ke Tonton nanti
+420|Video: mundur / maju 10 detik
+421|Video: putar / jeda
+422|Video: ulangi bagian (awal, akhir, berhenti)
+423|Siapa yang tampil (nama dari kredit halaman)
+424|Mulai baru: tutup semua tab, hapus cookie dan riwayat (tetap tidak terkunci)
+425|Hapus Sultan
+426|Hapus semuanya
+427|Menghapus sandi, bookmark, info login, daftar Tonton nanti, video pribadi, tab tersimpan, setelan, dan kunci pemulihan Anda dari PC ini, lalu mulai dari awal. Buat cadangan dulu jika ingin menyimpan sesuatu. Tidak dapat dibatalkan.
+428|Klik lagi untuk menghapus
+429|Tentang
+430|terbaru
+431|bulan
+432|· Chromium
+433|· Electron
+434|Mesin ini tidak lagi mendapat perbaikan keamanan. Pembaruan Sultan dengan mesin yang lebih baru memperbaikinya, dan terpasang sendiri begitu dirilis.
+435|Perbaikan keamanan datang bersama pembaruan Sultan, yang terpasang sendiri.
+436|Streaming terlindungi (Widevine):
+437|, versi
+438|sedang disiapkan…
+439|tidak dapat disiapkan (periksa koneksi internet, lalu mulai ulang Sultan)
+440|nonaktif
+441|tidak tersedia di build ini
+442|Ruang kerja
+443|Kumpulan tab terpisah, dialihkan di bagian atas bilah samping. Tambahkan dari menu … bilah samping.
+444|Menu Sultan
+445|Klik logo di kiri atas untuk semuanya di satu tempat.
+446|GX Control
+447|Grafik langsung dan sakelar di setiap pembatas.
+448|Pemutar mini
+449|Musik dari situs bilah samping mendapat putar/jeda di toolbar.
+450|Wallpaper Anda sendiri
+451|Penyiapan cepat > Gambar Anda… (disimpan terenkripsi).
+452|Shader halaman
+453|Penyiapan cepat > Shader halaman: Malam, Mono, Terang, atau Retro di atas halaman web.
+454|Tampilan baru
+455|Panel, menu, dan kartu yang lebih tajam, lebih mirip Opera GX.
+456|Yang baru di pembaruan ini. Semua yang Anda miliki masih ada.
+457|Ayo mulai
+458|Selamat datang di Sultan
+459|Lima hal yang perlu diketahui. Anda bisa membukanya lagi kapan saja dari Setelan > Bantuan.
+460|Tombol panik:
+461|Mengunci Sultan seketika dan menghapus sesi, dari aplikasi mana pun, bahkan saat Sultan di latar belakang.
+462|Tombol bos:
+463|Beralih ke dokumen yang tampak biasa dan membisukan suara. Tekan lagi untuk kembali.
+464|Suara mati sejak awal:
+465|Sultan diam sampai Anda menyalakan suara, jadi tidak pernah mengejutkan Anda. Tombol speaker di atas menyala saat video diputar tanpa suara.
+466|Kunci pemulihan: sudah dibuat
+467|Buat kunci pemulihan
+468|Ini satu-satunya cara masuk kembali jika Anda lupa sandi. Tulis di kertas dan simpan jauh dari PC ini.
+469|Pembaruan terpasang sendiri
+470|Saat versi baru siap, Anda akan melihat "Sultan x.y.z siap". Klik Mulai ulang sekarang, atau versi itu terpasang saat Anda menutup Sultan berikutnya.
+471|Mengerti
+472|Kunci sekarang (
+473|dari mana saja)
+474|atau ketik alamat
+475|Bilah samping
+476|Hapus ruang kerja ini (tabnya dipindahkan ke Utama)
+477|Ruang kerja lain
+478|mis. Pribadi, Kerja, Santai
+479|Beralih di bagian atas bilah samping. Setiap ruang kerja punya tab sendiri.
+480|Tambahkan satu dan bilah samping akan punya tombol ruang kerja di atas: masing-masing dengan tabnya sendiri (Utama adalah yang Anda miliki sekarang).
+481|Situs di bilah samping
+482|Hapus dari bilah samping
+483|mis. discord.com/app
+484|Buka situs web terlebih dahulu
+485|Situs terbuka di panel di samping halaman dan tetap berjalan saat Anda menjelajah. Klik kanan ikonnya untuk menghapus.
+486|(situs bilah samping)
+487|Itu bukan alamat web
+488|Bilah samping memuat hingga 8 situs
+489|Lepas sematan: tampilkan di atas halaman
+490|Pemblokir iklan dan pelacak: mati
+491|Pemblokir iklan dan pelacak: dijeda di
+492|Pemblokiran dijeda di
+493|Pemblokiran aktif lagi untuk
+494|Sultan melupakan
+495|setiap kali mengunci: tidak ada info login atau riwayat yang disimpan
+496|disimpan lagi seperti situs lain
+497|Elemen yang Anda sembunyikan di
+498|ditampilkan lagi
+499|Grid neon
+500|Partikel
+501|Hujan data
+502|Polos
+503|Warna tema
+504|Pilih warna apa saja
+505|Pilih warna aksen apa saja
+506|Latar halaman awal
+507|Gambar Anda…
+508|Gunakan gambar dari PC ini
+509|Gambar Anda sekarang menjadi latar halaman awal
+510|Gambar itu tidak dapat digunakan
+511|Tab baru membuka
+512|Latar ditampilkan di halaman Sultan.
+513|Shader halaman
+514|Malam
+515|Terang
+516|Sakelar cepat
+517|Tombol video pop-out
+518|Pratinjau tab saat diarahkan
+519|Gambar situs di akses cepat
+520|Halaman gelap (situs dengan desain gelap)
+521|Jam di halaman Sultan
+522|Buramkan saat Sultan kehilangan fokus
+523|Mulai tanpa suara
+524|Semua setelan
+525|Mulai baru: tab ditutup, cookie dan riwayat dihapus
+526|Tidak ada tab tertutup untuk dibuka lagi
+527|Sebuah tab
+528|Browser
+529|Buka lagi tab yang ditutup
+530|Cari tab
+531|Terjemahkan halaman
+532|Mode baca
+533|Cetak…
+534|Video di halaman ini
+535|Teater
+536|Pop-out
+537|Ulangi
+538|− Kecepatan
+539|Kecepatan +
+540|Penyiapan cepat (tampilan dan warna)
+541|Kunci Sultan
+542|Tutup Sultan
+543|Pop-up diblokir ke
+544|(Alt+O membukanya)
+545|Halaman ini ingin membawa Anda ke
+546|sandi salah dimasukkan
+547|sandi salah dimasukkan
+548|di layar kunci saat Anda tidak ada (terakhir
+549|OK
+550|Bookmark dan info login tersimpan tidak dapat dibuka (file rusak). Sultan tidak menyentuhnya dan tidak akan menimpanya. Kunci dan buka kunci lagi; jika tetap begitu, tidak ada yang baru disimpan sampai masalah ini diatasi.
+551|siap. Mulai ulang untuk menggunakannya (atau terpasang saat Anda menutup Sultan berikutnya). Anda membuka kunci dengan sandi biasa.
+552|Mode baca berfungsi pada artikel di situs web
+553|Tidak ditemukan artikel di halaman ini untuk mode baca
+554|Tampilkan asli
+555|Terjemahkan halaman ini ke
+556|Hanya halaman web yang dapat diterjemahkan
+557|Terjemahan gagal. Periksa koneksi internet dan coba lagi.
+558|Bahasa
+559|Menu, setelan, dan halaman Sultan. Bagian milik Chrome sendiri (penampil PDF, pencetakan, ejaan) berubah setelah mulai ulang.
+560|Bahasa Windows (
+561|Sama dengan Sultan
+562|Bahasa Windows
+563|Mulai ulang Sultan untuk melihat semuanya dalam bahasa baru.
+564|Bahasa Sultan
+565|Terjemahkan halaman ke
+566|Bahasa tujuan tombol terjemahan.
+567|Alamat dan kartu
+568|Edit
+569|Belum ada yang disimpan. Tambahkan alamat atau kartu di sini, atau Sultan akan menawarkan untuk menyimpannya setelah Anda mengisi formulir.
+570|Tambahkan alamat
+571|Tambahkan kartu
+572|Nama di kartu
+573|Nomor kartu (kosongkan untuk mempertahankan ••••
+574|Nomor kartu
+575|Bulan (MM)
+576|Tahun (YYYY)
+577|Nama lengkap
+578|Perusahaan (opsional)
+579|Jalan dan nomor rumah
+580|Kode pos
+581|Kota
+582|Provinsi atau wilayah (opsional)
+583|Negara
+584|Email
+585|Telepon
+586|Kode keamanan (CVC) tidak pernah disimpan: Anda mengetiknya setiap kali.
+587|Simpan kartu ini di Sultan?
+588|Simpan alamat ini di Sultan?
+589|Percobaan terakhir. Satu lagi sandi atau kunci pemulihan yang salah akan menghapus semuanya di Sultan.
+590|percobaan tersisa sebelum Sultan menghapus semuanya.
+591|Buat sandi untuk melindungi Sultan.
+592|Buat sandi
+593|Ketik sandi Anda untuk melanjutkan.
+594|Ketik kunci pemulihan dan pilih sandi baru.
+595|Sandi tidak cocok.
+596|Membuka…
+597|Sandi diubah. Membuka…
+598|ulangi sandi
+599|Sembunyikan sandi
+600|terlalu pendek
+601|Kekuatan sandi:
+602|mengunci Sultan dari aplikasi mana pun
+603|Bookmark Anda muncul di sini. Tekan
+604|di halaman mana pun untuk menambahkannya.
+605|Situs ini tidak dapat ditemukan
+606|Alamat tidak ditemukan. Periksa ejaan atau koneksi internet Anda.
+607|Anda sedang offline
+608|Perangkat Anda tidak terhubung ke internet.
+609|Koneksi ditolak
+610|Situs tidak menerima koneksi.
+611|Alamat tidak dapat dijangkau
+612|Situs tidak dapat dijangkau dari jaringan Anda.
+613|Waktu koneksi habis
+614|Situs terlalu lama merespons.
+615|Koneksi ditutup
+616|Koneksi berakhir secara tak terduga.
+617|Koneksi disetel ulang
+618|Koneksi disetel ulang saat memuat.
+619|Diblokir
+620|Pemblokir konten memblokir ini. Anda bisa mematikannya dengan tombol perisai.
+621|Koneksi tidak privat
+622|Sertifikat keamanan situs tidak dapat dipercaya, jadi Sultan tidak akan memuatnya.
+623|Sertifikat keamanan situs tidak cocok dengan alamatnya, jadi tidak akan dimuat.
+624|Jam perangkat Anda mungkin salah, atau sertifikat situs bermasalah.
+625|Sultan menghentikan halaman iklan
+626|Sesuatu mencoba mengirim tab ini ke alamat dari daftar iklan dan malware (daftar yang sama dengan yang digunakan Brave dan uBlock Origin), jadi dihentikan sebelum sempat mengambil alih tab.
+627|Halaman ini mengalami error
+628|Halaman berhenti bekerja, biasanya karena kehabisan memori. Coba lagi, atau tutup beberapa tab terlebih dahulu.
+629|Sertifikat keamanan situs tidak valid, jadi tidak akan dimuat.
+630|Terjadi kesalahan saat memuat halaman.
+631|Tetap buka
+632|Kembali
+633|Cuaca
+634|Terlalu banyak percobaan salah. Sultan menghapus semuanya dan disetel ulang.
+635|Unduhan berisiko diblokir:
+636|Disimpan:
+637|Unduhan gagal:
+638|Video streaming tidak ditemukan. Putar videonya, lalu coba lagi.
+639|Video ini terenkripsi, jadi tidak dapat disimpan.
+640|Situs ini mengirim suara terpisah dari gambar. Simpan ke Video pribadi: di sana Sultan memutar keduanya bersamaan.
+641|Video tidak dapat dibaca. Coba lagi saat sedang diputar.
+642|Video ini disimpan dengan cara yang belum bisa disimpan Sultan.
+643|Ini siaran langsung, jadi tidak dapat disimpan.
+644|Suara video ini tidak dapat disimpan.
+645|Tidak tersedia.
+646|Video tidak ditemukan.
+647|Simpan video
+648|Video MP4
+649|Video MPEG-TS (diputar di VLC dan sebagian besar pemutar)
+650|Disimpan ke Video pribadi:
+651|Tidak dapat menyimpan video:
+652|Video ini tidak dapat disimpan.
+653|Sultan terkunci.
+654|Tambahkan video ke Video pribadi
+655|Video yang diputar di Sultan
+656|Hanya video MP4, M4V, WebM, dan MOV yang dapat ditambahkan (yang bisa diputar Sultan).
+657|Video itu sudah tidak ada.
+658|Ekspor video
+659|Tidak dapat mengekspor video.
+660|Simpan ke Video pribadi (terenkripsi, hanya diputar di Sultan)
+661|Simpan sebagai file biasa…
+662|Itu hampir seluruh halaman, jadi Sultan membiarkannya
+663|Tidak ada yang perlu disembunyikan di sana
+664|Disembunyikan di
+665|Tidak ada saran ejaan
+666|Tambahkan ke kamus
+667|Buka tautan di tab baru
+668|Simpan tautan ke Tonton nanti
+669|Salin alamat tautan
+670|Salin gambar
+671|Salin alamat gambar
+672|Telusuri gambar dengan Google Lens
+673|Simpan video…
+674|Salin alamat video
+675|: "
+676|Simpan halaman ke Tonton nanti
+677|Maju
+678|Terjemahkan ke
+679|Sembunyikan elemen ini (iklan yang lolos)
+680|Login
+681|Sandi sudah diatur.
+682|Gunakan minimal 6 karakter.
+683|Belum ada sandi yang diatur.
+684|File kunci Sultan rusak, jadi bookmark dan info login Anda tidak dapat dibuka.
+685|Sandi salah.
+686|Belum ada kunci pemulihan yang dibuat.
+687|Gunakan minimal 6 karakter untuk sandi baru.
+688|Kunci pemulihan terdiri dari 32 huruf dan angka. Periksa apakah Anda mengetik semuanya.
+689|Kunci pemulihan ini salah.
+690|Itu sandi umpan Anda. Pilih yang lain.
+691|Harus berbeda dari sandi utama Anda.
+692|Impor bookmark
+693|Tidak ditemukan bookmark di
+694|File itu tidak dapat dibaca.
+695|Duplikat tab
+696|Lepas sematan tab
+697|Sematkan tab
+698|Keluar dari layar terpisah
+699|Pisahkan layar dengan tab ini
+700|Bentangkan pulau tab
+701|Ciutkan pulau menjadi satu tab
+702|Tidurkan tab
+703|Simpan ke Tonton nanti
+704|Bookmark
+705|Tutup tab
+706|Tutup tab lain
+707|Tutup tab di sebelah kanan
+708|Impor info login (CSV)
+709|Sandi yang diekspor
+710|Itu tidak terlihat seperti file sandi (perlu kolom url, username, dan password).
+711|Sandi Anda saat ini salah.
+712|Sandi tidak dapat diubah. Sandi lama masih berfungsi.
+713|Gunakan Ctrl atau Alt dengan satu tombol lain.
+714|Itu sudah menjadi
+715|tombol bos
+716|tombol panik
+717|Aplikasi lain sudah menggunakan tombol itu. Pilih yang lain.
+718|Mesin Sultan berusia sekitar
+719|bulan. Perlu pembaruan Sultan dengan mesin yang lebih baru untuk perbaikan keamanan terbaru: lihat Setelan > Tentang.
+720|Itu bukan sandi Sultan Anda.
+721|Cadangan Sultan
+722|Simpan cadangan Sultan
+723|Pulihkan cadangan Sultan
+724|Cadangan tidak dapat disimpan di sana. Coba folder lain.
+725|File itu tidak dapat dibuka.
+726|Itu bukan cadangan Sultan.
+727|Sandi salah untuk cadangan ini.
+728|Jeda pemblokiran di
+729|Jeda pemblokiran di situs ini
+730|Lupakan saya di
+731|(tidak ada info login atau riwayat yang disimpan)
+732|Lupakan saya di situs ini
+733|Tampilkan
+734|elemen tersembunyi di
+735|Mengunci dalam
+736|detik. Gerakkan mouse agar tetap tidak terkunci.
+737|Pencetakan gagal:
+738|Teks lebih kecil
+739|Teks lebih besar
+740|Warna
+741|Tutup mode baca
+742|menit baca
+743|Nomor kartu ini tampaknya tidak benar.
+744|Isi setidaknya nama, jalan, email, atau telepon.
+745|Kelola alamat dan kartu…
+746|Disimpan di Sultan
+747|Urungkan
+748|Ulangi
+749|Potong
+750|Tempel
+751|Pilih semua
+752|lemah
+753|cukup
+754|kuat
+755|. File asli masih ada di tempat semula: hapus jika Anda hanya ingin salinan pribadi.
+756|. Simpan file di tempat aman, seperti flashdisk USB.
+757|. Menu perisai bisa menampilkannya lagi.
+758|Tampilkan lagi elemen tersembunyi di
