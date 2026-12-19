@@ -596,3 +596,5 @@ body.boss #tabpreview, body.covered #tabpreview, body.modal #tabpreview { displa
 .ts-empty { padding: 10px; color: var(--muted); }
 body.boss #tabsearch, body.covered #tabsearch { display: none !important; }
 .tab-plus.tab-find { margin-left: 2px; }
+.ts-head { padding: 10px 10px 4px; font: 600 10.5px var(--hud); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.ts-row.closed .ts-title { color: var(--muted); }

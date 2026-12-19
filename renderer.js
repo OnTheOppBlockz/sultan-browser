@@ -206,22 +206,39 @@ const tabSearchList = document.getElementById('tabsearch-list');
 let tabSearchSel = 0;
 function tabSearchMatches() {
   const q = tabSearchInput.value.trim().toLowerCase();
-  return tabs.map((t) => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }))
-    .filter(({ t, url }) => !q || (t.title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q))
+  const hit = (title, url) => !q || (title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q);
+  const open = tabs.map((t) => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }))
+    .filter(({ t, url }) => hit(t.title, url))
     .sort((a, b) => (b.t.lastActive || 0) - (a.t.lastActive || 0)); // most recently used first
+  // then the tabs you closed recently (newest first), to bring one back
+  const closed = closedTabs.slice().reverse().filter((c) => hit(c.title, c.url)).slice(0, 5).map((c) => ({ closed: c, url: c.url }));
+  return open.concat(closed);
+}
+function pickTabSearch(it) {
+  closeTabSearch();
+  if (!it) return;
+  if (it.closed) { const i = closedTabs.lastIndexOf(it.closed); if (i >= 0) closedTabs.splice(i, 1); newTab(it.closed.url); }
+  else activate(it.t.id);
 }
 function drawTabSearch() {
   const items = tabSearchMatches();
   tabSearchSel = Math.max(0, Math.min(tabSearchSel, items.length - 1));
-  tabSearchList.replaceChildren(...items.map(({ t, url }, i) => {
+  const rows = [];
+  items.forEach((it, i) => {
+    const { t, url } = it;
     let host = '';
     try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { /* local page */ }
-    const row = el('div', { className: 'ts-row' + (i === tabSearchSel ? ' sel' : '') + (t.id === activeId ? ' current' : '') },
-      el('span', { className: 'ts-title', textContent: (t.pinned ? '\u{1F4CC} ' : '') + (t.title || 'New tab') }),
-      el('span', { className: 'ts-host', textContent: t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host }));
-    row.addEventListener('mousedown', (e) => { e.preventDefault(); closeTabSearch(); activate(t.id); });
-    return row;
-  }));
+    if (it.closed && (i === 0 || !items[i - 1].closed)) rows.push(el('div', { className: 'ts-head', textContent: 'Recently closed' }));
+    const row = it.closed
+      ? el('div', { className: 'ts-row closed' + (i === tabSearchSel ? ' sel' : '') },
+        el('span', { className: 'ts-title', textContent: it.closed.title }), el('span', { className: 'ts-host', textContent: host + ' \u00b7 reopen' }))
+      : el('div', { className: 'ts-row' + (i === tabSearchSel ? ' sel' : '') + (t.id === activeId ? ' current' : '') },
+        el('span', { className: 'ts-title', textContent: (t.pinned ? '\u{1F4CC} ' : '') + (t.title || 'New tab') }),
+        el('span', { className: 'ts-host', textContent: t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host }));
+    row.addEventListener('mousedown', (e) => { e.preventDefault(); pickTabSearch(it); });
+    rows.push(row);
+  });
+  tabSearchList.replaceChildren(...rows);
   if (!items.length) tabSearchList.append(el('div', { className: 'ts-empty', textContent: 'No open tab matches' }));
 }
 function openTabSearch() {
@@ -239,7 +256,7 @@ tabSearchInput.addEventListener('keydown', (e) => {
   const items = tabSearchMatches();
   if (e.key === 'ArrowDown') { e.preventDefault(); tabSearchSel = Math.min(items.length - 1, tabSearchSel + 1); drawTabSearch(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); tabSearchSel = Math.max(0, tabSearchSel - 1); drawTabSearch(); }
-  else if (e.key === 'Enter') { e.preventDefault(); const it = items[tabSearchSel]; closeTabSearch(); if (it) activate(it.t.id); }
+  else if (e.key === 'Enter') { e.preventDefault(); pickTabSearch(items[tabSearchSel]); }
   else if (e.key === 'Escape') { e.preventDefault(); closeTabSearch(); }
 });
 tabSearchInput.addEventListener('blur', () => setTimeout(closeTabSearch, 120));
@@ -545,7 +562,7 @@ function closeTab(id) {
   if (i === -1) return;
   const [t] = tabs.splice(i, 1);
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
-  if (/^https?:/.test(lastUrl)) { closedTabs.push(lastUrl); if (closedTabs.length > 10) closedTabs.shift(); }
+  if (/^https?:/.test(lastUrl)) { closedTabs.push({ url: lastUrl, title: t.title || lastUrl }); if (closedTabs.length > 10) closedTabs.shift(); }
   t.tab.remove();
   t.view.remove();
   if (tabs.length === 0) { newTab(); return; }
@@ -2374,7 +2391,7 @@ const HOTKEYS = {
   'fresh-start': freshStart,
   back: () => { const t = current(); if (t && t.view.canGoBack()) t.view.goBack(); },
   forward: () => { const t = current(); if (t && t.view.canGoForward()) t.view.goForward(); },
-  'reopen-tab': () => { const url = closedTabs.pop(); if (url) newTab(url); else toast('No closed tab to reopen'); },
+  'reopen-tab': () => { const c = closedTabs.pop(); if (c) newTab(c.url); else toast('No closed tab to reopen'); },
   'save-video': () => saveVideo(),
   'open-blocked': () => { if (lastBlockedPopup) { newTab(lastBlockedPopup); lastBlockedPopup = ''; } },
 };
