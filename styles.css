@@ -127,7 +127,8 @@ body.plain .crest span {
 .tab .fav { width: 16px; height: 16px; flex: none; object-fit: contain; }
 .tab .ph { display: none; width: 16px; height: 16px; flex: none; place-items: center; font: 700 10px var(--hud, sans-serif); color: #fff;
   background: hsl(var(--h, 300) 45% 34%); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
-.tab.narrow .fav[hidden] + .ph { display: grid; }
+.tab .fav[hidden] + .ph { display: grid; } /* every tab shows an icon, like GX */
+.tab .ph.home { background: url(assets/sultan-logo.svg) center / contain no-repeat; clip-path: none; color: transparent; }
 .tab .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tab .close { width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--muted); }
 .tab .close svg { width: 12px; height: 12px; stroke-width: 2; }

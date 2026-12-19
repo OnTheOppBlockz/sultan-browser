@@ -404,6 +404,8 @@ function newTab(url = START_PAGE) {
     let host = '';
     try { host = new URL(t.sleeping && t.sleepUrl ? t.sleepUrl : safeUrl(view)).hostname.replace(/^www\./, ''); } catch { /* not loaded */ }
     phEl.textContent = (String(t.title || host).trim()[0] || '\u2022').toUpperCase();
+    // Sultan's own pages (start page, sleep and error pages) get the Sultan mark, like GX does for its own pages
+    phEl.classList.toggle('home', !host);
     phEl.style.setProperty('--h', hueOf(host || t.title));
   };
   t.setBadge = setBadge;
@@ -469,7 +471,11 @@ function newTab(url = START_PAGE) {
     if (t.pinned) savePins(); // a pinned tab remembers where it is
     remember(safeUrl(view), t.title);
     if (activeId === id) { showUrl(safeUrl(view)); updateShield(); }
-    if (!/^https?:/.test(safeUrl(view))) favEl.hidden = true;
+    // A new site: drop the old site's icon until the new one arrives (some sites have none)
+    let navHost = ''; try { const u = new URL(safeUrl(view)); if (/^https?:$/.test(u.protocol)) navHost = u.hostname; } catch { /* not a web page */ }
+    if (!navHost || navHost !== t.iconHost) favEl.hidden = true;
+    t.iconHost = navHost;
+    setBadge();
     injectCap(view);
   });
   view.addEventListener('did-navigate-in-page', () => { if (activeId === id) showUrl(safeUrl(view)); });
