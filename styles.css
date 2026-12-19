@@ -624,3 +624,12 @@ body.boss #tabsearch, body.covered #tabsearch { display: none !important; }
 body.plain .sidepanels, body.plain #webpanel { display: none !important; }
 
 .sidesetup { max-height: calc(100vh - 62px); overflow-y: auto; }
+.wp-resize { position: absolute; top: 0; right: -4px; width: 9px; bottom: 16px; cursor: ew-resize; z-index: 2; }
+.wp-resize:hover, .webpanel.resizing .wp-resize { background: linear-gradient(90deg, transparent 3px, var(--accent) 3px 5px, transparent 5px); }
+.webpanel.resizing .wp-views webview { pointer-events: none; }
+.webpanel { clip-path: none; }
+.sidesetup .wp-quick { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+.sidesetup .wp-quick button { border: 1px solid rgba(var(--accent-rgb), .35); background: var(--panel-3); color: var(--text); font: 600 11.5px var(--ui, sans-serif);
+  padding: 4px 9px; cursor: pointer; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); }
+.sidesetup .wp-quick button:hover { border-color: var(--accent); color: #fff; }
+.drag-cover { position: fixed; inset: 0; z-index: 9999; cursor: ew-resize; }

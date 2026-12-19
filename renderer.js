@@ -2201,6 +2201,15 @@ function drawSideSetup() {
     del.addEventListener('click', (e) => { e.preventDefault(); removePanelSite(p.url); });
     sideSetup.append(el('div', { className: 'row wp-row' }, el('div', { className: 'label', textContent: p.title || panelHost(p.url), title: p.url }), del));
   }
+  // one-click picks, like the messengers in GX's sidebar
+  const quick = el('div', { className: 'wp-quick' });
+  for (const [name, url] of [['Discord', 'https://discord.com/app'], ['Telegram', 'https://web.telegram.org/k/'], ['WhatsApp', 'https://web.whatsapp.com/'], ['Spotify', 'https://open.spotify.com/'], ['Twitch', 'https://www.twitch.tv/'], ['Instagram', 'https://www.instagram.com/']]) {
+    if (panelSites.some((p) => p.url === url)) continue;
+    const b = el('button', { type: 'button', textContent: '+ ' + name });
+    b.addEventListener('click', (e) => { e.stopPropagation(); addPanelSite(url, name); });
+    quick.append(b);
+  }
+  if (quick.childElementCount) sideSetup.append(quick);
   const input = el('input', { className: 'field', type: 'text', placeholder: 'e.g. discord.com/app' });
   const add = el('button', { className: 'btn', textContent: 'Add' });
   const go = () => { if (addPanelSite(input.value)) input.value = ''; };
@@ -2297,6 +2306,7 @@ function openWebPanel(url) {
   for (const [u, x] of panelViews) x.classList.toggle('on', u === url);
   panelOpen = url;
   document.getElementById('webpanel-title').textContent = site.title || panelHost(url);
+  webPanel.style.width = (settings.panelWidth || 420) + 'px';
   webPanel.hidden = false;
   drawPanelButtons();
   sound('open');
@@ -2313,6 +2323,28 @@ document.getElementById('wp-close').addEventListener('click', closeWebPanel);
 document.getElementById('wp-back').addEventListener('click', () => { const v = openPanelView(); if (v && v.canGoBack()) v.goBack(); });
 document.getElementById('wp-reload').addEventListener('click', () => { const v = openPanelView(); if (v) v.reload(); });
 document.getElementById('wp-tab').addEventListener('click', () => { const v = openPanelView(); if (v) { newTab(safeUrl(v)); closeWebPanel(); } });
+// drag the panel's right edge to make it wider or narrower (remembered). A see-through cover takes the mouse
+// while dragging, since web pages would otherwise swallow the movement.
+(() => {
+  const grip = document.getElementById('wp-resize');
+  grip.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    webPanel.classList.add('resizing');
+    const left = webPanel.getBoundingClientRect().left;
+    const cover = el('div', { className: 'drag-cover' });
+    document.body.append(cover);
+    const move = (ev) => { webPanel.style.width = Math.round(Math.max(320, Math.min(1000, ev.clientX - left, window.innerWidth - left - 120))) + 'px'; };
+    const up = () => {
+      cover.remove();
+      webPanel.classList.remove('resizing');
+      saveSetting({ panelWidth: Math.round(webPanel.getBoundingClientRect().width) });
+    };
+    cover.addEventListener('pointermove', move);
+    cover.addEventListener('pointerup', up);
+    cover.addEventListener('pointerleave', up);
+  });
+})();
 
 // Shield: block everywhere, or pause blocking on just this site (for a player that breaks)
 const hostOfTab = (t) => { try { const u = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
