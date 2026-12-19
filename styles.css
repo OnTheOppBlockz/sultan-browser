@@ -543,3 +543,10 @@ body.boss::after, body.covered::after { display: none; }
 .sidesetup .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; cursor: pointer; }
 .sidesetup .row .label { flex: 1; }
 .sidesetup .ss-icon svg { width: 18px; height: 18px; color: var(--accent); }
+
+/* Hot Tabs Killer: tabs using a lot of CPU or memory stand out */
+.ctl-tab.hot { box-shadow: inset 3px 0 0 var(--accent); background: rgba(var(--accent-rgb), .08); padding-left: 10px; padding-right: 4px; }
+.ctl-tab.hot .num { color: var(--accent); font-weight: 600; }
+.ctl-tab .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ctl-tab .info .name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctl-tab .info .num { text-align: left; min-width: 0; font-size: 11.5px; }

@@ -1436,14 +1436,14 @@ function renderControl(body) {
   body.append(
     el('div', { className: 'hint', textContent: 'Live use of Sultan on this PC. Set limits, and put tabs you aren’t using to sleep.' }),
     el('div', { className: 'gauges' }, cpu.node, ram.node),
+    el('div', { className: 'section-title', textContent: 'Hot tabs' }),
+    list,
     limiter('RAM limiter', 'When Sultan uses more than this, the tabs you used least recently go to sleep (never the one you’re watching, never one playing sound).',
       [[0, 'Off'], [1024, '1 GB'], [2048, '2 GB'], [3072, '3 GB'], [4096, '4 GB'], [6144, '6 GB']], 'ramLimitMB'),
     limiter('Network limiter', 'Caps download and upload speed for every tab.',
       [[0, 'Off'], [1, '1 Mbit/s'], [5, '5 Mbit/s'], [10, '10 Mbit/s'], [25, '25 Mbit/s']], 'netLimit'),
     limiter('Tab sleep', 'Tabs you haven’t looked at for this long are unloaded to save memory.',
       [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes']], 'autoSleepMinutes'),
-    el('div', { className: 'section-title', textContent: 'Hot tabs' }),
-    list,
   );
 
   let busy = false;
@@ -1466,16 +1466,19 @@ function renderControl(body) {
         let id = -1;
         try { id = t.view.getWebContentsId(); } catch { /* not ready */ }
         return { t, st: byId.get(id) || { memMB: 0, cpu: 0 } };
-      }).sort((x, y) => y.st.memMB - x.st.memMB);
+      }).sort((x, y) => (y.st.cpu * 20 + y.st.memMB) - (x.st.cpu * 20 + x.st.memMB)); // hottest first: CPU weighs most, like GX's Hot Tabs Killer
       list.replaceChildren(...rows.map(({ t, st }) => {
         const sleepBtn = el('button', { className: 'btn ghost small', textContent: t.sleeping ? 'Asleep' : 'Sleep' });
         sleepBtn.disabled = t.sleeping || t.id === activeId;
         sleepBtn.addEventListener('click', () => { sleepTab(t); refresh(); });
         const closeBtn = el('button', { className: 'btn ghost small', textContent: 'Close' });
         closeBtn.addEventListener('click', () => { closeTab(t.id); refresh(); });
-        return el('div', { className: 'ctl-tab' },
-          el('div', { className: 'name' + (t.id === activeId ? ' current' : ''), textContent: (t.id === activeId ? '● ' : '') + (t.title || 'New tab') }),
-          el('div', { className: 'num', textContent: t.sleeping ? 'asleep' : st.memMB + ' MB' }),
+        const cpuNow = Math.round(st.cpu / Math.max(1, stats.cores) * 10) / 10; // share of the whole processor
+        const hot = !t.sleeping && (st.cpu >= 25 || st.memMB >= 700); // a quarter of one core, or 700 MB
+        return el('div', { className: 'ctl-tab' + (hot ? ' hot' : '') },
+          el('div', { className: 'info' },
+            el('div', { className: 'name' + (t.id === activeId ? ' current' : ''), textContent: (t.id === activeId ? '● ' : '') + (t.title || 'New tab') }),
+            el('div', { className: 'num', textContent: t.sleeping ? 'asleep' : cpuNow + '% CPU · ' + st.memMB + ' MB' })),
           sleepBtn, closeBtn);
       }));
     } finally { busy = false; }
