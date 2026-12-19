@@ -72,6 +72,7 @@ contextBridge.exposeInMainWorld('sultan', {
   adblockSiteGet: (host) => ipcRenderer.invoke('adblock:site-get', host),
   wipeNow: (password) => ipcRenderer.invoke('wipe:now', password),
   reportTabs: (list) => ipcRenderer.send('tabs:report', list),
+  pinsSet: (list) => ipcRenderer.invoke('pins:set', list),
   backupExport: (password) => ipcRenderer.invoke('backup:export', password),
   backupImport: (password) => ipcRenderer.invoke('backup:import', password),
   videoPrefGet: (host) => ipcRenderer.invoke('video:pref-get', host),

@@ -560,3 +560,10 @@ body:not(.plain) .drawer, body:not(.plain) .quick {
   background: rgba(20, 17, 26, .80);
   -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
 }
+
+/* pinned tabs: just the icon, always first */
+.tab.pinned { flex: none; width: 48px; min-width: 48px; padding: 0 16px 0 14px; justify-content: center; }
+.tab.pinned .title, .tab.pinned .close { display: none !important; }
+.tab.pinned .fav[hidden] + .ph { display: grid; }
+.tab.pinned.sleeping { opacity: .8; }
+.tab.pinned.sleeping .title::before { content: none; }

@@ -36,6 +36,8 @@ You don't need to do anything.
 ## Opera GX-style extras
 
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
+- **Pinned tabs:** right-click a tab > *Pin tab*. It shrinks to its icon, stays on the left, survives *Close other tabs*, and reopens (asleep) every time you unlock. Stored encrypted with your favorites; the decoy browser never keeps any.
+- **Any accent colour:** Quick setup > *Custom* opens a colour picker, like GX's.
 - **Dark pages:** Quick setup (palette icon) > *Dark pages* asks websites for their dark design, like Opera GX's *force dark pages*.
 - **Start page:** like GX's speed dial: search field (a red bar runs under it while you type) and your favorites as tiles. A clock can be switched on in Quick setup.
 

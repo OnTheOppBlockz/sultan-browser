@@ -179,6 +179,26 @@ tabsEl.addEventListener('wheel', (e) => {
   e.preventDefault();
 }, { passive: false });
 
+/* ---------- pinned tabs: icon only, always on the left, reopened at every unlock ---------- */
+function setPinned(t, on) {
+  t.pinned = !!on;
+  t.tab.classList.toggle('pinned', t.pinned);
+  // pinned tabs sit together at the start of the strip
+  const lastPinned = tabs.filter((x) => x.pinned && x !== t).pop();
+  if (t.pinned) tabsEl.insertBefore(t.tab, lastPinned ? lastPinned.tab.nextElementSibling : tabsEl.firstElementChild);
+  else { const firstLoose = tabs.find((x) => !x.pinned && x !== t); if (firstLoose) tabsEl.insertBefore(t.tab, firstLoose.tab); else tabsEl.appendChild(t.tab); }
+  const order = [...tabsEl.children];
+  tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+  t.tab.title = t.pinned ? t.title : '';
+  savePins();
+  if (typeof updateTabWidths === 'function') updateTabWidths();
+}
+function savePins() {
+  if (mode !== 'real') return;
+  const list = tabs.filter((x) => x.pinned).map((x) => ({ url: x.sleeping ? x.sleepUrl : safeUrl(x.view), title: x.title }));
+  window.sultan.pinsSet(list).catch(() => {});
+}
+
 function enableTabDrag(tab, t) {
   let startX = 0;
   let moved = false;
@@ -194,6 +214,7 @@ function enableTabDrag(tab, t) {
     if (!moved) { moved = true; tab.classList.add('dragging'); }
     for (const other of tabsEl.children) {
       if (other === tab) continue;
+      if (other.classList.contains('pinned') !== tab.classList.contains('pinned')) continue; // pinned and loose tabs don't mix
       const r = other.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right) continue;
       const before = e.clientX < r.left + r.width / 2;
@@ -255,10 +276,11 @@ function newTab(url = START_PAGE) {
   // Letter badge that stands in for a missing site icon on narrow tabs
   const setBadge = () => {
     let host = '';
-    try { host = new URL(safeUrl(view)).hostname.replace(/^www\./, ''); } catch { /* not loaded */ }
+    try { host = new URL(t.sleeping && t.sleepUrl ? t.sleepUrl : safeUrl(view)).hostname.replace(/^www\./, ''); } catch { /* not loaded */ }
     phEl.textContent = (String(t.title || host).trim()[0] || '\u2022').toUpperCase();
     phEl.style.setProperty('--h', hueOf(host || t.title));
   };
+  t.setBadge = setBadge;
   setBadge();
   const favEl = tab.querySelector('.fav');
 
@@ -292,6 +314,7 @@ function newTab(url = START_PAGE) {
       count: tabs.length,
       hasRight: tabs.indexOf(t) < tabs.length - 1,
       isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(view)),
+      pinned: !!t.pinned,
     });
     tabAction(t, action);
   });
@@ -317,6 +340,7 @@ function newTab(url = START_PAGE) {
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
   view.addEventListener('dom-ready', () => { applyAudio(); injectCap(view); applyVideoPref(view); });
   view.addEventListener('did-navigate', () => {
+    if (t.pinned) savePins(); // a pinned tab remembers where it is
     remember(safeUrl(view), t.title);
     if (activeId === id) { showUrl(safeUrl(view)); updateShield(); }
     if (!/^https?:/.test(safeUrl(view))) favEl.hidden = true;
@@ -427,9 +451,10 @@ function tabAction(t, action) {
   else if (action === 'duplicate') newTab(/^https?:/.test(url) ? url : START_PAGE);
   else if (action === 'later') { window.sultan.laterAdd({ title: t.title, url }).then((l) => { watchLater = l; refreshStartPage(); }); }
   else if (action === 'favorite') { window.sultan.vaultAdd({ title: t.title, url }).then((f) => { favorites = f; refreshStartPage(); toast('Added to favorites'); }); }
+  else if (action === 'pin') setPinned(t, !t.pinned);
   else if (action === 'sleep') sleepTab(t);
   else if (action === 'close') closeTab(t.id);
-  else if (action === 'close-others') tabs.filter((x) => x !== t).forEach((x) => closeTab(x.id));
+  else if (action === 'close-others') tabs.filter((x) => x !== t && !x.pinned).forEach((x) => closeTab(x.id)); // pinned tabs stay
   else if (action === 'close-right') tabs.slice(tabs.indexOf(t) + 1).forEach((x) => closeTab(x.id));
 }
 
@@ -2339,6 +2364,17 @@ window.sultan.onRedirectBlocked((url) => {
   }
 
   onSettings();
+  // Pinned tabs come back first, asleep until you click them (so they cost nothing at start)
+  for (const p of Array.isArray(init.pinned) ? init.pinned : []) {
+    newTab(SLEEP_PAGE);
+    const t = tabs[tabs.length - 1];
+    t.sleeping = true; t.sleepUrl = p.url; t.title = p.title || p.url;
+    t.tab.querySelector('.title').textContent = t.title;
+    t.tab.classList.add('sleeping');
+    t.pinned = true; t.tab.classList.add('pinned'); t.tab.title = t.title;
+    t.setBadge();
+  }
+  const pinnedCount = tabs.length;
   // "Reopen my tabs": the tab you were on loads, the others wait asleep until you click them
   const saved = Array.isArray(init.restoreTabs) ? init.restoreTabs : [];
   if (saved.length) {
@@ -2353,8 +2389,8 @@ window.sultan.onRedirectBlocked((url) => {
       t.tab.querySelector('.title').textContent = t.title;
       t.tab.classList.add('sleeping');
     }
-    activate((front || tabs[0]).id);
-  } else newTab();
+    activate((front || tabs[pinnedCount] || tabs[0]).id);
+  } else { newTab(); activate(tabs[tabs.length - 1].id); }
 
   // Someone typed wrong passwords while you were away: say so once
   if (init.intrusion && init.intrusion.count) {
@@ -2400,7 +2436,7 @@ window.sultan.onRedirectBlocked((url) => {
   if (mode === 'real') {
     let lastReport = '';
     setInterval(() => {
-      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId }));
+      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId, pinned: !!t.pinned }));
       const sig = JSON.stringify(list);
       if (sig !== lastReport) { lastReport = sig; window.sultan.reportTabs(list); }
     }, 1000);

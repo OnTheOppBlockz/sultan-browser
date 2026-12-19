@@ -95,6 +95,7 @@ let watchLater = [];          // videos saved to watch later (encrypted with the
 let videoPrefs = {};          // remembered speed/volume per site (encrypted with the vault)
 let openTabs = [];            // the tabs open right now (memory only), reported by the browser window
 let lastTabs = [];            // tabs to reopen after unlocking (encrypted with the vault, only if you switch it on)
+let pinnedTabs = [];          // pinned tabs (encrypted with the vault): reopened at every unlock
 let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
 let blocker = null;
 let blocklist = new Set();
@@ -306,7 +307,7 @@ function wipeEverything() {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; openTabs = []; privateVideos = [];
+  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; openTabs = []; privateVideos = [];
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
   applySettings();
@@ -346,6 +347,7 @@ function loadVault() {
       watchLater = Array.isArray(data.watchLater) ? data.watchLater : [];
       videoPrefs = data.videoPrefs && typeof data.videoPrefs === 'object' ? data.videoPrefs : {};
       lastTabs = Array.isArray(data.lastTabs) ? data.lastTabs : [];
+      pinnedTabs = Array.isArray(data.pinnedTabs) ? data.pinnedTabs : [];
       privateVideos = Array.isArray(data.privateVideos) ? data.privateVideos : [];
     }
   } catch {
@@ -359,7 +361,7 @@ function loadVault() {
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, privateVideos }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, privateVideos }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -1641,6 +1643,7 @@ async function lockNow(opts = {}) {
   watchLater = [];
   videoPrefs = {};
   lastTabs = [];
+  pinnedTabs = [];
   privateVideos = [];
   if (!lockWin) createLockWindow();
   if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
@@ -2006,11 +2009,12 @@ ipcMain.handle('recovery:remove', (e) => {
 ipcMain.handle('init', (e) => {
   if (!fromUI(e)) return null;
   const auth = readAuth();
-  const restoreTabs = mode === 'real' && settings.restoreTabs ? lastTabs : [];
+  const restoreTabs = mode === 'real' && settings.restoreTabs ? lastTabs.filter((t) => !t.pinned) : [];
+  const pinned = mode === 'real' ? pinnedTabs : [];
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, settings, favorites, restoreTabs, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  return { mode, settings, favorites, restoreTabs, pinned, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
@@ -2167,6 +2171,7 @@ ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
   Menu.buildFromTemplate([
     { label: 'Reload', click: pick('reload') },
     { label: 'Duplicate tab', click: pick('duplicate') },
+    { label: info.pinned ? 'Unpin tab' : 'Pin tab', enabled: !!(info.isWeb || info.pinned), click: pick('pin') },
     { label: 'Put tab to sleep', enabled: !!info.canSleep, click: pick('sleep') },
     { label: 'Save to Watch later', enabled: !!info.isWeb, click: pick('later') },
     { label: 'Add to favorites', enabled: !!info.isWeb, click: pick('favorite') },
@@ -2312,7 +2317,17 @@ ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
 ipcMain.on('tabs:report', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
   openTabs = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 40)
-    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active }));
+    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned }));
+});
+// Pinned tabs: kept with your vault (the decoy browser never keeps any)
+ipcMain.handle('pins:set', (e, list) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
+  const next = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 20)
+    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140) }));
+  if (JSON.stringify(next) === JSON.stringify(pinnedTabs)) return true;
+  pinnedTabs = next;
+  saveVault();
+  return true;
 });
 
 /* ---- panic and boss keys (work from any app; you can choose them) ---- */
