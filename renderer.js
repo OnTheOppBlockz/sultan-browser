@@ -2327,6 +2327,7 @@ const wpViews = document.getElementById('wp-views');
 let panelSites = [];            // [{ url, title }]
 const panelViews = new Map();   // url -> webview
 let panelOpen = '';
+const panelUnread = new Map(); // url -> unread count from the site's title
 function panelHost(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } }
 function drawPanelButtons() {
   sidePanelsEl.replaceChildren();
@@ -2340,6 +2341,8 @@ function drawPanelButtons() {
     window.sultan.favicon(new URL('/favicon.ico', p.url).href).then((data) => { if (data) { const img = el('img', { alt: '' }); img.src = data; ph.replaceWith(img); } }).catch(() => {});
     btn.classList.toggle('active', panelOpen === p.url);
     btn.classList.toggle('live', panelViews.has(p.url));
+    const unread = panelUnread.get(p.url) || 0;
+    if (unread) btn.append(el('i', { className: 'badge wp-badge', textContent: unread > 99 ? '99+' : String(unread) }));
     btn.dataset.url = p.url;
     btn.addEventListener('click', () => toggleWebPanel(p.url));
     btn.addEventListener('contextmenu', (e) => { e.preventDefault(); removePanelSite(p.url); });
@@ -2380,7 +2383,13 @@ function openWebPanel(url) {
     v.setAttribute('allowpopups', '');
     v.src = url;
     v.addEventListener('dom-ready', () => { try { v.setAudioMuted(shouldMute()); } catch { /* gone */ } });
-    v.addEventListener('page-title-updated', (e) => { if (panelOpen === url) document.getElementById('webpanel-title').textContent = e.title || site.title; });
+    v.addEventListener('page-title-updated', (e) => {
+      if (panelOpen === url) document.getElementById('webpanel-title').textContent = e.title || site.title;
+      // messengers put the number of unread messages in their title, e.g. "(3) Discord": shown on the sidebar button, like GX
+      const m = /^\s*[(\[](\d{1,4})\+?[)\]]/.exec(e.title || '') || /\((\d{1,4})\+?\)\s*$/.exec(e.title || '');
+      panelUnread.set(url, m ? Number(m[1]) : 0);
+      drawPanelButtons();
+    });
     wpViews.append(v);
     panelViews.set(url, v);
   }
@@ -2388,6 +2397,7 @@ function openWebPanel(url) {
   panelOpen = url;
   document.getElementById('webpanel-title').textContent = site.title || panelHost(url);
   webPanel.style.width = (settings.panelWidth || 420) + 'px';
+  applyPanelPin();
   webPanel.hidden = false;
   drawPanelButtons();
   sound('open');
@@ -2395,11 +2405,22 @@ function openWebPanel(url) {
 function closeWebPanel() {
   if (webPanel.hidden) return;
   webPanel.hidden = true;
+  document.getElementById('stage').classList.remove('wp-pinned');
   panelOpen = '';
   drawPanelButtons();
   sound('close');
 }
 const openPanelView = () => panelViews.get(panelOpen);
+// Pin: the panel sits beside the page instead of over it (like GX's pinned sidebar panels)
+function applyPanelPin() {
+  const pinned = !!settings.panelPinned && !webPanel.hidden;
+  const stage = document.getElementById('stage');
+  stage.classList.toggle('wp-pinned', pinned);
+  stage.style.setProperty('--wpw', webPanel.style.width || '420px');
+  document.getElementById('wp-pin').classList.toggle('active', !!settings.panelPinned);
+  document.getElementById('wp-pin').title = settings.panelPinned ? 'Unpin: show over the page' : 'Pin: keep beside the page';
+}
+document.getElementById('wp-pin').addEventListener('click', async () => { await saveSetting({ panelPinned: !settings.panelPinned }); applyPanelPin(); });
 document.getElementById('wp-close').addEventListener('click', closeWebPanel);
 document.getElementById('wp-back').addEventListener('click', () => { const v = openPanelView(); if (v && v.canGoBack()) v.goBack(); });
 document.getElementById('wp-reload').addEventListener('click', () => { const v = openPanelView(); if (v) v.reload(); });
@@ -2415,11 +2436,12 @@ document.getElementById('wp-tab').addEventListener('click', () => { const v = op
     const left = webPanel.getBoundingClientRect().left;
     const cover = el('div', { className: 'drag-cover' });
     document.body.append(cover);
-    const move = (ev) => { webPanel.style.width = Math.round(Math.max(320, Math.min(1000, ev.clientX - left, window.innerWidth - left - 120))) + 'px'; };
+    const move = (ev) => { webPanel.style.width = Math.round(Math.max(320, Math.min(1000, ev.clientX - left, window.innerWidth - left - 120))) + 'px'; document.getElementById('stage').style.setProperty('--wpw', webPanel.style.width); };
     const up = () => {
       cover.remove();
       webPanel.classList.remove('resizing');
       saveSetting({ panelWidth: Math.round(webPanel.getBoundingClientRect().width) });
+      applyPanelPin();
     };
     cover.addEventListener('pointermove', move);
     cover.addEventListener('pointerup', up);

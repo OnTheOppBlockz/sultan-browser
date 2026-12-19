@@ -54,6 +54,7 @@ const DEFAULT_SETTINGS = {
   netLimit: 0,            // Mbit/s, 0 = off
   ramLimitMB: 0,          // 0 = off; otherwise idle tabs sleep when Sultan uses more than this
   panelWidth: 420,        // width of a sidebar site's panel (drag its edge)
+  panelPinned: false,     // the panel sits beside the page instead of over it
   autoSleepMinutes: 0,    // 0 = off
   wipeOnFailures: true,   // erase everything after 5 wrong passwords or recovery keys
   redirectGuard: true,    // stop pages sending you to another site unless you clicked a link there
@@ -82,7 +83,7 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout',
+  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout',
 ];
 
 const DECOY_FAVORITES = [

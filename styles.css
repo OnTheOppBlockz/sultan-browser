@@ -647,3 +647,8 @@ body.plain .sidepanels, body.plain #webpanel { display: none !important; }
 .split-bar:hover { background: linear-gradient(90deg, transparent 2px, var(--accent) 2px 6px, transparent 6px); }
 .tab.split .title::before { content: "\25E7  "; color: var(--accent); }
 body.boss .split-bar, body.covered .split-bar { display: none !important; }
+.stage.wp-pinned .views { left: var(--wpw, 420px); }
+.stage.wp-pinned .webpanel { box-shadow: 0 0 0 1px var(--edge); animation: none; }
+#wp-pin.active svg { color: var(--accent); }
+.side-btn .wp-badge { position: absolute; right: 4px; top: 4px; min-width: 15px; height: 15px; padding: 0 3px; font: 700 9.5px/15px var(--hud, sans-serif); font-style: normal;
+  color: #fff; background: var(--accent); text-align: center; border-radius: 8px; box-shadow: 0 0 6px var(--accent); }
