@@ -1049,8 +1049,45 @@ const usernameHints = new Map();
 // A captured sign-in waits here until the page confirms it worked (no password box any more)
 let pendingCapture = null;
 
+// "Add a site" from the start page's + tile: name and address, saved as a favorite (= a speed dial)
+function openAddSite() {
+  openModal('Add a site', (body) => {
+    const name = el('input', { className: 'field', type: 'text', placeholder: 'Name (e.g. My site)' });
+    const addr = el('input', { className: 'field', type: 'text', placeholder: 'Address (e.g. example.com)' });
+    const msg = el('div', { className: 'hint' });
+    const save = el('button', { className: 'btn', textContent: 'Add' });
+    const go = async () => {
+      let raw = addr.value.trim();
+      if (!raw) { msg.textContent = 'Type the site\u2019s address.'; addr.focus(); return; }
+      if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw;
+      let u;
+      try { u = new URL(raw); } catch { u = null; }
+      if (!u || !/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) { msg.textContent = 'That doesn\u2019t look like a web address.'; addr.focus(); return; }
+      const title = name.value.trim() || u.hostname.replace(/^www\./, '');
+      favorites = await window.sultan.vaultAdd({ title, url: u.href });
+      refreshStartPage();
+      closeModal();
+      // start pages already open show the new tile straight away
+      for (const t of tabs) { if (/\/start\.html(#|$)/.test(safeUrl(t.view))) go2(t); }
+      toast('Added \u201c' + title + '\u201d to your speed dial');
+    };
+    // only the part after # changes, which a browser doesn't treat as a new page: so load, then reload
+    const go2 = (t) => { try { t.view.loadURL(START_PAGE).then(() => t.view.reload()).catch(() => {}); } catch { /* closed */ } };
+    save.addEventListener('click', go);
+    for (const f of [name, addr]) f.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    body.append(
+      el('div', { className: 'hint', textContent: 'It appears on your start page and in Favorites, encrypted with your password.' }),
+      el('div', { className: 'row' }, el('div', { className: 'label', textContent: 'Name' }), name),
+      el('div', { className: 'row' }, el('div', { className: 'label', textContent: 'Address' }), addr),
+      msg,
+      el('div', { className: 'row' }, el('div', { className: 'label' }), save));
+    setTimeout(() => addr.focus(), 50);
+  });
+}
+
 async function handleGuestMessage(view, e) {
   if (e.channel === 'video-pref') { rememberVideoPref(view, e.args[0]); return; }
+  if (e.channel === 'start-add-site') { if (/\/start\.html(#|$)/.test(safeUrl(view)) && mode === 'real') openAddSite(); return; }
   if (e.channel === 'private-pos') { if (/^sultan-video:/.test(safeUrl(view))) window.sultan.videosPosition(e.args[0]); return; }
   if (mode !== 'real' || !settings.saveLogins) return;
   let origin;

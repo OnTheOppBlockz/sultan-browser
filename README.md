@@ -44,7 +44,7 @@ You don't need to do anything.
 - **Translucent panels:** side panels let the page show through, softly blurred, like GX's Underwave look.
 - **Any accent colour:** Quick setup > *Custom* opens a colour picker, like GX's.
 - **Dark pages:** Quick setup (palette icon) > *Dark pages* asks websites for their dark design, like Opera GX's *force dark pages*.
-- **Start page:** like GX's speed dial: search field (a red bar runs under it while you type) and your favorites as tiles. A clock can be switched on in Quick setup.
+- **Start page:** like GX's speed dial: search field (a red bar runs under it while you type), your favorites as tiles, and a **+ Add a site** tile to add one by name and address. A clock can be switched on in Quick setup.
 
 ## 4. The keys worth remembering
 

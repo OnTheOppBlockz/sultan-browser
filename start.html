@@ -59,6 +59,11 @@
   body.no-clock form { width: min(720px, 100%); }
   body.no-clock #dials { margin-top: 40px; width: min(1120px, 100%); grid-template-columns: repeat(auto-fit, 210px); justify-content: center; gap: 16px; }
   body.no-clock .card { height: 122px; }
+  .tile.add { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; text-align: left; }
+  .tile.add .card { background: rgba(10, 9, 14, .55); outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: -1px; }
+  .tile.add .card b { color: var(--accent); text-shadow: 0 0 16px var(--accent); font-weight: 400; }
+  .tile.add .bar span { color: #b6aec7; }
+  .empty { margin-top: 18px; }
   /* GX search field: calm until you type, then a red bar fires across its base */
   form::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent);
     box-shadow: 0 0 12px var(--accent), 0 0 3px var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .38s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }

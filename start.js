@@ -42,11 +42,20 @@ for (const d of items) {
   a.append(card, bar);
   dials.append(a);
 }
-if (!dials.children.length) {
+// "Add a site" tile, like Opera GX's speed dial (Sultan opens a small form; the page itself stores nothing)
+if (items.length < 12) {
+  const add = document.createElement('button');
+  add.type = 'button';
+  add.className = 'tile add';
+  add.innerHTML = '<div class="card"><b>+</b></div><div class="bar"><span>Add a site</span></div>';
+  add.addEventListener('click', () => window.postMessage({ sultanStart: 'add-site' }, '*'));
+  dials.append(add);
+}
+if (!items.length) {
   const empty = document.createElement('div');
   empty.className = 'empty';
   empty.innerHTML = 'Your favorites show up here. Press <b>Ctrl+D</b> on any page to add one.';
-  dials.replaceWith(empty);
+  dials.after(empty);
 }
 
 /* ---------------- watch later ---------------- */

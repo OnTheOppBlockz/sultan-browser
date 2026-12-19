@@ -92,6 +92,11 @@ const { ipcRenderer, contextBridge } = require('electron');
 })();
 /* IDENTITY-END */
 
+/* ---------- Sultan's own start page: the "Add a site" tile asks the Sultan window to open its form ---------- */
+if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
+  addEventListener('message', (e) => { if (e.source === window && e.data && e.data.sultanStart === 'add-site') ipcRenderer.sendToHost('start-add-site'); });
+}
+
 /* ---------- video pop-out (like Opera GX): a button on the video you point at ---------- */
 // Runs in Sultan's isolated world; the button lives in a closed shadow root the page can't reach or style.
 (function sultanVideoPopout() {
