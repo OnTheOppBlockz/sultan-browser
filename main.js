@@ -826,8 +826,10 @@ function setupSession() {
 // lock, the sites' cookies are copied into your encrypted vault when Sultan locks or closes (and every
 // couple of minutes, in case the PC crashes), and put back when you unlock. Never in the decoy browser.
 let keepTimer = null;
+let lastKeep = 0;
 async function keepSignIns() {
   if (mode !== 'real' || !vaultKey) return;
+  lastKeep = Date.now();
   if (!settings.keepSignedIn) { if (siteCookies.length || Object.keys(siteStorage).length) { siteCookies = []; siteStorage = {}; saveVault(); } return; }
   let list = [];
   try { list = await session.fromPartition(PARTITION).cookies.get({}); } catch { return; }
@@ -864,8 +866,10 @@ function startKeepTimer() {
     cookieWatch = true;
     session.fromPartition(PARTITION).cookies.on('changed', () => {
       if (mode !== 'real' || !vaultKey || !settings.keepSignedIn) return;
-      clearTimeout(keepSoonTimer);
-      keepSoonTimer = setTimeout(() => { keepSignIns().catch(() => {}); }, 4000);
+      // a few seconds after the change, but not more often than every 30 seconds (sites change cookies constantly)
+      if (keepSoonTimer) return;
+      const wait = Math.max(4000, lastKeep + 30000 - Date.now());
+      keepSoonTimer = setTimeout(() => { keepSoonTimer = null; keepSignIns().catch(() => {}); }, wait);
     });
   }
 }
@@ -1868,7 +1872,7 @@ function rememberTabs(panic) {
 
 async function lockNow(opts = {}) {
   closeSignInWindows();
-  clearTimeout(keepSoonTimer);
+  clearTimeout(keepSoonTimer); keepSoonTimer = null;
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await keepSignIns(); // before the key is forgotten and the session wiped
   strictBypass.clear(); strictBlocked.clear();
