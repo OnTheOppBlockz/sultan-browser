@@ -53,6 +53,7 @@ const DEFAULT_SETTINGS = {
   googleIdentity: 'chrome', // how Sultan presents itself on Google's sign-in pages: 'chrome' or 'firefox'
   netLimit: 0,            // Mbit/s, 0 = off
   ramLimitMB: 0,          // 0 = off; otherwise idle tabs sleep when Sultan uses more than this
+  cpuLimit: 0,            // % of the processor; 0 = off; otherwise the busiest background tab sleeps when Sultan keeps using more
   panelWidth: 420,        // width of a sidebar site's panel (drag its edge)
   panelPinned: false,     // the panel sits beside the page instead of over it
   autoSleepMinutes: 0,    // 0 = off
@@ -167,6 +168,7 @@ function sanitizeSettings(patch) {
   if ([0, 1, 5, 10, 25].includes(patch.netLimit)) out.netLimit = patch.netLimit;
   if ([0, 5, 10, 30].includes(patch.autoSleepMinutes)) out.autoSleepMinutes = patch.autoSleepMinutes;
   if ([0, 1024, 2048, 3072, 4096, 6144].includes(patch.ramLimitMB)) out.ramLimitMB = patch.ramLimitMB;
+  if ([0, 25, 50, 75].includes(patch.cpuLimit)) out.cpuLimit = patch.cpuLimit;
   if (Number.isInteger(patch.panelWidth) && patch.panelWidth >= 320 && patch.panelWidth <= 1000) out.panelWidth = patch.panelWidth;
   if (['grid', 'particles', 'aurora', 'rain', 'none'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
   if (Array.isArray(patch.sidebarHide)) out.sidebarHide = [...new Set(patch.sidebarHide.filter((k) => SIDEBAR_ITEMS.includes(k)))];

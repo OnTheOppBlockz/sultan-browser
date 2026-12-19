@@ -1753,6 +1753,8 @@ function renderControl(body) {
     list,
     limiter('RAM limiter', 'When Sultan uses more than this, the tabs you used least recently go to sleep (never the one you’re watching, never one playing sound).',
       [[0, 'Off'], [1024, '1 GB'], [2048, '2 GB'], [3072, '3 GB'], [4096, '4 GB'], [6144, '6 GB']], 'ramLimitMB'),
+    limiter('CPU limiter', 'When Sultan keeps using more of the processor than this, the busiest tab in the background goes to sleep (never the one you\u2019re watching, never one playing sound).',
+      [[0, 'Off'], [25, '25%'], [50, '50%'], [75, '75%']], 'cpuLimit'),
     limiter('Network limiter', 'Caps download and upload speed for every tab.',
       [[0, 'Off'], [1, '1 Mbit/s'], [5, '5 Mbit/s'], [10, '10 Mbit/s'], [25, '25 Mbit/s']], 'netLimit'),
     limiter('Tab sleep', 'Tabs you haven’t looked at for this long are unloaded to save memory.',
@@ -1837,6 +1839,30 @@ async function ramCheck() {
   if (t && sleepTab(t)) toast('RAM limiter put “' + (t.title || 'a tab') + '” to sleep');
 }
 setInterval(() => { ramCheck().catch(() => {}); }, 15000);
+
+// CPU limiter (like GX's): while Sultan keeps using more of the processor than you allow, the busiest
+// background tab goes to sleep (never the one you're watching or one playing sound)
+let cpuOver = 0;
+async function cpuCheck() {
+  if (!settings.cpuLimit) { cpuOver = 0; return; }
+  const stats = await window.sultan.controlStats();
+  if (!stats) return;
+  const pct = stats.cpu / Math.max(1, stats.cores);
+  if (pct <= settings.cpuLimit) { cpuOver = 0; return; }
+  if (++cpuOver < 2) return; // over the limit twice in a row, not just a spike
+  cpuOver = 0;
+  const byId = new Map(stats.tabs.map((x) => [x.id, x.cpu]));
+  let pick = null, most = 0;
+  for (const t of tabs) {
+    if (t.sleeping || t.id === activeId || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId)) || !/^https?:/.test(safeUrl(t.view))) continue;
+    let audible = false, id = -1;
+    try { audible = t.view.isCurrentlyAudible(); id = t.view.getWebContentsId(); } catch { /* ignore */ }
+    const c = byId.get(id) || 0;
+    if (!audible && c > most) { most = c; pick = t; }
+  }
+  if (pick && most >= 5 && sleepTab(pick)) toast('CPU limiter put \u201c' + (pick.title || 'a tab') + '\u201d to sleep');
+}
+setInterval(() => { cpuCheck().catch(() => {}); }, 10000);
 
 /* ====================== downloads ====================== */
 
