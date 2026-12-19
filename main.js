@@ -422,23 +422,84 @@ async function initBlocker() {
   if (age !== Infinity) {
     try { blocker = ElectronBlocker.deserialize(await fs.promises.readFile(cache)); } catch { blocker = null; }
   }
-  if (blocker && age <= LIST_MAX_AGE) return;
+  loadPopupRules();
+  if (blocker && age <= LIST_MAX_AGE && popupRulesLoaded) return;
   const refresh = (async () => {
     try {
       // Tests point SULTAN_FILTER_LISTS at local lists (this workspace can't reach the real ones)
       const lists = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : FILTER_LISTS;
       // uBlock Origin's script library comes with the lists; tests use a local copy
-      const fetchFn = process.env.SULTAN_RESOURCES
+      const baseFetch = process.env.SULTAN_RESOURCES
         ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : fetch(u, o))
         : fetch;
+      // The lists' pop-up rules ($popup) are read here too: the blocking engine leaves them out
+      const listTexts = [];
+      const fetchFn = async (u, o) => {
+        const res = await baseFetch(u, o);
+        if (lists.includes(String(u)) && res && res.ok) { try { listTexts.push(await res.clone().text()); } catch { /* skip this list's pop-up rules */ } }
+        return res;
+      };
       const fresh = await ElectronBlocker.fromLists(fetchFn, lists, { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
       blocker = fresh;
       writeFileSafe(cache, Buffer.from(fresh.serialize()));
+      if (listTexts.length) {
+        const rules = parsePopupRules(listTexts);
+        popupBlock = rules.block; popupAllow = rules.allow; popupThird = rules.third; popupRulesLoaded = true;
+        writeFileSafe(userFile('adblock-popups-1.json'), Buffer.from(JSON.stringify({ block: [...rules.block], allow: [...rules.allow], third: [...rules.third] })));
+      }
     } catch (err) {
       console.error('Ad-block lists could not be refreshed' + (blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
     }
   })();
   if (!blocker) await refresh;
+}
+
+/* ---------- pop-up ad rules, as uBlock Origin and Brave use them ---------- */
+// "||ads.example^$popup": a new tab or window to that site is an ad, even after a real click
+// (the see-through link laid over a video player is the classic one). Only site-wide rules are used.
+let popupBlock = new Set();
+let popupAllow = new Set();
+let popupThird = new Set(); // rules marked third-party: the ad site's own pages may still open its pop-ups
+let popupRulesLoaded = false;
+function parsePopupRules(texts) {
+  const block = new Set(), allow = new Set(), third = new Set();
+  const HOST = /^[a-z0-9.-]+\.[a-z0-9-]+$/;
+  for (const text of texts) {
+    for (let line of String(text).split(/\r?\n/)) {
+      line = line.trim();
+      if (!line || line[0] === '!' || line[0] === '[' || line.includes('#')) continue;
+      const m = /^(@@)?\|\|([^/^$*|]+)\^?(?:\|)?\$(.+)$/.exec(line);
+      if (!m) continue;
+      const opts = m[3].split(',').map((o) => o.trim().toLowerCase());
+      if (!opts.includes('popup') || opts.some((o) => o.startsWith('domain=') || o.startsWith('from=') || o === '~popup' || o.startsWith('redirect') || o.startsWith('csp') || o.startsWith('removeparam'))) continue;
+      const host = m[2].toLowerCase();
+      if (!HOST.test(host)) continue;
+      if (m[1]) allow.add(host);
+      else if (opts.includes('third-party') || opts.includes('3p')) third.add(host);
+      else block.add(host);
+    }
+  }
+  for (const h of block) third.delete(h);
+  return { block, allow, third };
+}
+function loadPopupRules() {
+  if (popupRulesLoaded) return;
+  try {
+    const d = JSON.parse(fs.readFileSync(userFile('adblock-popups-1.json'), 'utf8'));
+    popupBlock = new Set(d.block || []); popupAllow = new Set(d.allow || []); popupThird = new Set(d.third || []); popupRulesLoaded = true;
+  } catch { /* fetched with the next list refresh */ }
+}
+function hostRuleMatch(set, host) {
+  for (let h = host; h; h = h.slice(h.indexOf('.') + 1)) { if (set.has(h)) return true; if (!h.includes('.')) break; }
+  return false;
+}
+function isPopupAd(url, opener) {
+  if (!settings.adblock || (!popupBlock.size && !popupThird.size)) return false;
+  let host;
+  try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return false; host = u.hostname.toLowerCase().replace(/\.$/, ''); } catch { return false; }
+  if (hostRuleMatch(popupAllow, host)) return false;
+  if (hostRuleMatch(popupBlock, host)) return true;
+  return hostRuleMatch(popupThird, host) && !sameSite(opener || '', url);
 }
 
 function notify(message) {
@@ -1890,6 +1951,8 @@ app.on('web-contents-created', (_e, contents) => {
         },
       };
     }
+    // A pop-up ad on the lists stays shut, even after a real click (Brave and uBlock do the same)
+    if (isPopupAd(url, contents.getURL())) { countBlocked({ webContentsId: contents.id, resourceType: 'popup', url }); return { action: 'deny' }; }
     if (mainWin && !mainWin.isDestroyed()) {
       if (sameSite(contents.getURL(), url) || hasIntent(contents, url)) mainWin.webContents.send('open-tab', url);
       else mainWin.webContents.send('popup-blocked', url);
