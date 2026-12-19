@@ -395,7 +395,7 @@ function enableTabDrag(tab, t) {
   tab.addEventListener('pointercancel', end);
 }
 
-function newTab(url = START_PAGE) {
+function newTab(url = START_PAGE, opts = {}) {
   const id = nextId++;
 
   const view = document.createElement('webview');
@@ -520,7 +520,17 @@ function newTab(url = START_PAGE) {
   view.addEventListener('enter-html-full-screen', () => { fullscreen = true; });
   view.addEventListener('leave-html-full-screen', () => { fullscreen = false; });
 
-  tabsEl.appendChild(tab);
+  // A tab opened from a link goes right after the tab it came from (and after that tab's other link tabs),
+  // like Opera GX, instead of at the far end
+  const opener = opts.opener && tabs.includes(opts.opener) ? opts.opener : null;
+  if (opener) {
+    t.openedBy = opener.id;
+    let after = opener.pinned ? [...tabsEl.children].filter((x) => x.classList.contains('pinned')).pop() : opener.tab;
+    if (!opener.pinned) for (let n = tabs.find((x) => x.tab === after.nextElementSibling); n && n.openedBy === opener.id; n = tabs.find((x) => x.tab === after.nextElementSibling)) after = n.tab;
+    tabsEl.insertBefore(tab, after ? after.nextElementSibling : tabsEl.firstElementChild);
+    const order = [...tabsEl.children];
+    tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+  } else tabsEl.appendChild(tab);
   tabObserver.observe(tab);
   viewsEl.appendChild(view);
   activate(id);
@@ -2752,7 +2762,7 @@ for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const t = n === 9 ? tabs[tabs.length - 1] : tabs[n - 1]; if (t) activate(t.id); };
 }
 window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) HOTKEYS[name](); });
-window.sultan.onOpenTab((url) => newTab(url));
+window.sultan.onOpenTab((url) => newTab(url, { opener: current() }));
 window.sultan.onToast(toast);
 
 // Popups to other sites are blocked; Alt+O opens the most recent one if it was something you wanted
