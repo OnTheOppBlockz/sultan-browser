@@ -2459,6 +2459,9 @@ shield.addEventListener('click', async () => {
   else if (action === 'toggle-site') {
     const paused = await window.sultan.adblockSite(host, !(await window.sultan.adblockSiteGet(host)));
     toast(paused ? 'Blocking paused on ' + host.replace(/^www\./, '') : 'Blocking back on for ' + host.replace(/^www\./, ''));
+  } else if (action === 'unhide-site') {
+    await window.sultan.adblockUnhide(host);
+    toast('The elements you hid on ' + host.replace(/^www\./, '') + ' show again');
   } else return;
   await updateShield();
   if (t && !t.sleeping) t.view.reload();

@@ -1983,6 +1983,63 @@ function addWatchLater(url, title) {
 
 const isWebUrl = (u) => /^https?:\/\//i.test(String(u || ''));
 
+/* ---------- "Hide this element": your own hiding rules, like Brave's and uBlock's element blocker ---------- */
+// Right-click an ad that got through > Hide this element. Sultan works out a rule for it, hides it, and hides it
+// again on every later visit to that site. Kept per site with your other encrypted site settings.
+const PICK_JS = (x, y) => `(() => {
+  let el = document.elementFromPoint(${Number(x) || 0}, ${Number(y) || 0});
+  const ok = (e) => e && e !== document.body && e !== document.documentElement;
+  if (!ok(el)) return { err: 'page' };
+  let r = el.getBoundingClientRect();
+  // take the box around it as long as that box holds little else (ads sit in wrappers)
+  for (let p = el.parentElement; ok(p); p = p.parentElement) {
+    const q = p.getBoundingClientRect();
+    if (q.width * q.height > r.width * r.height * 1.6 + 2500) break;
+    el = p; r = q;
+  }
+  if (r.width * r.height > innerWidth * innerHeight * 0.8) return { err: 'big' };
+  const esc = (v) => (window.CSS && CSS.escape ? CSS.escape(v) : v);
+  const steady = (c) => /^[A-Za-z_-][\w-]{1,40}$/.test(c) && !/\d{3,}/.test(c) && !/^(active|hover|focus|show|open|visible|hidden|selected)$/i.test(c);
+  const part = (e) => {
+    if (e.id && steady(e.id)) return '#' + esc(e.id);
+    const cls = [...e.classList].filter(steady).slice(0, 3).map((c) => '.' + esc(c)).join('');
+    let s = e.tagName.toLowerCase() + cls;
+    if (!cls && e.parentElement) { const same = [...e.parentElement.children].filter((c) => c.tagName === e.tagName); if (same.length > 1) s += ':nth-of-type(' + (same.indexOf(e) + 1) + ')'; }
+    return s;
+  };
+  let sel = part(el);
+  for (let p = el.parentElement, i = 0; p && i < 4 && document.querySelectorAll(sel).length !== 1 && !sel.startsWith('#'); p = p.parentElement, i++) {
+    if (p === document.body) { sel = 'body > ' + sel; break; }
+    sel = part(p) + ' > ' + sel;
+  }
+  el.style.setProperty('display', 'none', 'important');
+  return { sel };
+})()`;
+function hiddenFor(url) {
+  try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return []; const p = videoPrefs[siteKey(u.hostname)]; return p && Array.isArray(p.hide) ? p.hide : []; } catch { return []; }
+}
+function applyUserHides(contents) {
+  const list = hiddenFor(contents.getURL());
+  if (list.length) contents.insertCSS(list.join(',\n') + ' { display: none !important; }', { cssOrigin: 'user' }).catch(() => {});
+}
+async function hideElementAt(contents, x, y) {
+  if (mode !== 'real' || !vaultKey) return;
+  let host;
+  try { host = new URL(contents.getURL()).hostname; } catch { return; }
+  let res = null;
+  try { res = await contents.executeJavaScriptInIsolatedWorld(1999, [{ code: PICK_JS(x, y) }]); } catch { /* page gone */ }
+  if (!res || !res.sel) { notify(res && res.err === 'big' ? 'That\u2019s most of the page, so Sultan left it alone' : 'Nothing to hide there'); return; }
+  const k = siteKey(host);
+  const cur = { ...(videoPrefs[k] || {}) };
+  const list = Array.isArray(cur.hide) ? cur.hide.slice() : [];
+  if (!list.includes(res.sel)) list.push(res.sel);
+  cur.hide = list.slice(-40);
+  videoPrefs[k] = cur;
+  saveVault();
+  applyUserHides(contents);
+  notify('Hidden on ' + k + '. The shield menu can show it again.');
+}
+
 function showPageMenu(contents, params) {
   if (!mainWin || mainWin.isDestroyed()) return;
   const send = (channel, ...args) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(channel, ...args); };
@@ -2026,6 +2083,9 @@ function showPageMenu(contents, params) {
     items.push({ label: 'Forward', enabled: canForward, click: () => (nav ? nav.goForward() : contents.goForward()) });
     items.push({ label: 'Reload', click: () => contents.reload() });
     items.push(sep, { role: 'selectAll' });
+  }
+  if (mode === 'real' && isWebUrl(contents.getURL()) && !params.isEditable) {
+    items.push(sep, { label: 'Hide this element (an ad that got through)', click: () => { hideElementAt(contents, params.x, params.y); } });
   }
   while (items.length && items[items.length - 1].type === 'separator') items.pop();
   Menu.buildFromTemplate(items).popup({ window: mainWin });
@@ -2105,6 +2165,7 @@ app.on('web-contents-created', (_e, contents) => {
   contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 
   contents.once('dom-ready', () => throttleContents(contents));
+  contents.on('dom-ready', () => { if (mode === 'real') applyUserHides(contents); });
   contents.on('context-menu', (_e, params) => showPageMenu(contents, params));
   contents.on('before-input-event', hotkeyHandler);
 
@@ -2911,7 +2972,17 @@ ipcMain.handle('video:pref-set', (e, host, pref) => {
   clearTimeout(videoPrefsTimer);                 // slider drags send many changes: write once they settle
   videoPrefsTimer = setTimeout(saveVault, 1500);
 });
-ipcMain.handle('video:pref-clear', (e) => { if (fromUI(e)) { videoPrefs = {}; saveVault(); } });
+ipcMain.handle('video:pref-clear', (e) => {
+  if (!fromUI(e)) return;
+  // forgets speed, volume and zoom; sites where you paused blocking or hid elements keep that
+  for (const [k, v] of Object.entries(videoPrefs)) {
+    const keep = {};
+    if (v && v.noBlock) keep.noBlock = true;
+    if (v && Array.isArray(v.hide) && v.hide.length) keep.hide = v.hide;
+    if (Object.keys(keep).length) videoPrefs[k] = keep; else delete videoPrefs[k];
+  }
+  saveVault();
+});
 
 /* ---- fresh start: clear cookies, cache and logins-in-progress without locking ---- */
 ipcMain.handle('session:fresh', async (e) => {
@@ -2946,6 +3017,8 @@ ipcMain.handle('shield-menu', (e, host) => new Promise((resolve) => {
   Menu.buildFromTemplate([
     { label: 'Block ads and trackers', type: 'checkbox', checked: !!settings.adblock, click: pick('toggle-all') },
     { label: k ? 'Pause blocking on ' + k : 'Pause blocking on this site', type: 'checkbox', checked: paused, enabled: !!k && !!settings.adblock, click: pick('toggle-site') },
+    ...(k && videoPrefs[k] && Array.isArray(videoPrefs[k].hide) && videoPrefs[k].hide.length
+      ? [{ type: 'separator' }, { label: 'Show the ' + videoPrefs[k].hide.length + ' element' + (videoPrefs[k].hide.length === 1 ? '' : 's') + ' you hid on ' + k, click: pick('unhide-site') }] : []),
   ]).popup({ window: mainWin, callback: () => resolve(null) });
 }));
 ipcMain.handle('adblock:site', (e, host, pause) => {
@@ -2957,6 +3030,16 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
   if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
   saveVault();
   return !!pause;
+});
+ipcMain.handle('adblock:unhide', (e, host) => {
+  if (!fromUI(e)) return false;
+  const k = siteKey(host);
+  if (!k || !videoPrefs[k]) return false;
+  const cur = { ...videoPrefs[k] };
+  delete cur.hide;
+  if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
+  saveVault();
+  return true;
 });
 ipcMain.handle('adblock:site-get', (e, host) => {
   if (!fromUI(e)) return false;

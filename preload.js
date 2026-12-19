@@ -76,6 +76,7 @@ contextBridge.exposeInMainWorld('sultan', {
   panelsSet: (list) => ipcRenderer.invoke('panels:set', list),
   historyKeep: (list) => ipcRenderer.invoke('history:keep', list),
   cleanerRun: (pick) => ipcRenderer.invoke('cleaner:run', pick),
+  adblockUnhide: (host) => ipcRenderer.invoke('adblock:unhide', host),
   tabPreview: (wcId) => ipcRenderer.invoke('tab:preview', wcId),
   backupExport: (password) => ipcRenderer.invoke('backup:export', password),
   backupImport: (password) => ipcRenderer.invoke('backup:import', password),
