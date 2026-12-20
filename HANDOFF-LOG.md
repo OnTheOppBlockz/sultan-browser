@@ -1,6 +1,6 @@
 # Sultan UI handoff
 
-Based on the supplied 9562ae7 archive. The archive had no Git history. The six task commits are local. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
+The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
 ## A · Interface sounds
 
@@ -35,3 +35,10 @@ Based on the supplied 9562ae7 archive. The archive had no Git history. The six t
 - Corrected old directions that assumed the sidebar was on the left. Removed third-party comparisons from the old introductory copy. The two related external bookmark sources use Browser (O) and Browser (OG) in the interface, with their original importer IDs unchanged. Check that these abbreviations are clear enough.
 - Reviewed wording for the appearance controls, translation settings and other messages in selected languages including German, Arabic, French and Spanish. Checked all language files for the exact spelling of Sultan, Google, Widevine and Netflix. This is a targeted review. Native speakers can still improve the translations.
 - Translation build and three-language Chromium checks passed. Native startup remains blocked.
+
+## F · Documentation and final checks
+
+- Updated README.md with a guide to Look and feel, instructions for seeing the new backgrounds and keyboard shortcuts. Drafted release-notes/2.5.0.md. No settings added. The version is still 2.4.0. The separate 2.4.1 notes are untouched.
+- JavaScript syntax, translation rebuild and the English, German and Arabic Chromium tests passed. All nine requested cues produced audio in an offline rendering check. The new settings accepted valid values and rejected invalid choices. Volume stayed in the 0–100 range. Tests of solid accent colours passed the 4.5:1 contrast threshold.
+- Windows review is still needed. Run npm start and node test/smoke.js in a Windows checkout, check manual lock and unlock sound timing by ear, and try the right sidebar, keyboard and Narrator with real pages. The Linux environment blocked Electron startup before a window could open.
+- The six commits are included here. Do not reapply the offline patch. If 2.4.1 must ship with the default language change alone, use the pre-UI commit 9562ae7 as the starting point for that work.

@@ -1,10 +1,10 @@
 # Sultan
 
-A privacy browser for Windows with a password lock and an Opera GX-inspired look. It blocks ads, trackers, disguised trackers and fingerprinting the way Brave does, opens sites over HTTPS, asks before any site gets your camera, microphone or location, and encrypts everything it keeps (favorites, logins, sign-ins, history) with your password. It hides instantly with one key and keeps itself up to date.
+Sultan is a password-locked browser for Windows. It opens sites over HTTPS where available, blocks ads and trackers, and asks before a site can use your camera, microphone or location. Your saved favorites, history and logins are encrypted with your password.
 
-**New in 2.4:** Sultan in 55 languages (Settings > Language), fingerprinting protection, HTTPS for every site with a choice for sites that have none, site permissions (camera, microphone, location, notifications), a PDF viewer, printing, spell check, page translation, reader mode, and filling in addresses and cards. Details under *Privacy protection* and *Everyday browsing*.
+**In this source preview**, open **Settings > Look and feel** to adjust interface sounds, motion, corners, spacing, the sidebar and the start page. [See the options](#look-and-feel). The installed release may have different settings.
 
-**New in 2.0:** workspaces, the Sultan menu behind the logo, a new GX-style Sultan Control with live graphs, a mini player for music from sidebar sites, page shaders, and your own start-page wallpaper. Details under *Opera GX-style extras*.
+**Version 2.4** added 55 interface languages, site permissions, fingerprint protection, HTTPS-first browsing, a PDF viewer, printing, spell check, page translation, reader mode, and saved addresses and cards.
 
 ---
 
@@ -20,9 +20,9 @@ A privacy browser for Windows with a password lock and an Opera GX-inspired look
 ## 2. First start
 
 1. **Create your password.** You need it every time you open Sultan, so pick one you won't forget.
-2. **Create your recovery key right away:** open **Settings** (sliders icon in the left sidebar) > **Recovery key** > **Create recovery key**. Write the key on paper and keep it away from the PC. It is the only way back in if you forget your password.
+2. **Create your recovery key right away.** Open **Settings** (the sliders in the sidebar) > **Recovery key** > **Create recovery key**. Write the key on paper and keep it away from the PC. It is the only way back in if you forget your password.
 3. Optional: set a **decoy password** in Settings. Typing it on the lock screen opens a plain, harmless-looking browser instead of the real one.
-4. Optional: bring your bookmarks over from Opera GX, Chrome, Edge or Brave in **Settings > Import favorites**.
+4. To bring over bookmarks, open **Favorites** in the sidebar. Choose a browser or an exported file under **Import bookmarks**.
 
 On the first start a short **welcome guide** shows the panic key, boss key, privacy protection and recovery key. You can open it again any time from **Settings > Help**.
 
@@ -37,30 +37,30 @@ You don't need to do anything.
 - To turn it off: **Settings > Update Sultan automatically**. (Not recommended: you would also miss the security fixes.)
 - To see which version you have: **Settings**, scroll to the bottom (About). The newest version is always on the [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest).
 
-## Opera GX-style extras
+## Tabs, sidebar and video tools
 
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
-- **Workspaces** (like GX's): in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
-- **Sultan menu:** click the logo at the top left (like GX's menu) for new tab, history, downloads, Control, settings, lock and close. On a page with a video it also has the video tools (theater, pop-out, loop, speed, save).
+- **Workspaces**: in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
+- Click the **Sultan logo** in the sidebar for new tab, history, downloads, Control, settings, lock and close. On a page with a video it also has the video tools (theater, pop-out, loop, speed, save).
 - **Blocking inside embedded players too:** uBlock's anti-ad scripts, the plain-Chrome identity and the pop-out button now also work inside frames (most video sites embed their player that way), as in Brave and uBlock.
 - **Every video:** the video tools and keys (speed, loop, theater, pop-out, save, skip) also work on videos inside players embedded from another site and in players built as web components. A speed or volume Sultan remembers for a site is used in its embedded players too.
-- **Mini player:** when a sidebar site plays music while you browse, play/pause controls appear in the toolbar (like GX's); click the title to go to it.
-- **Page shaders** (like GX's): Quick setup > *Page shader* lays a look over web pages: Night (warmer, dimmer), Mono, Vivid or Retro. Sultan's own pages stay as they are.
+- **Mini player:** when a sidebar site plays music while you browse, play/pause controls appear in the toolbar; click the title to go to it.
+- **Page shaders**: Quick setup > *Page shader* lays a look over web pages: Night (warmer, dimmer), Mono, Vivid or Retro. Sultan's own pages stay as they are.
 - **Your own wallpaper:** Quick setup > *Your picture…* puts a picture from your PC behind the start page (kept encrypted with your password).
-- **Sites in the sidebar** (like GX's messengers): in the **…** menu, type an address (e.g. discord.com/app or web.telegram.org) or click *Add this page*. The site gets its own sidebar button and opens in a panel beside the page; it keeps running while you browse, until you lock. Right-click its button to remove it; drag the panel's right edge to make it wider. One-click picks for Discord, Telegram, WhatsApp, Spotify, Twitch and Instagram are in the same menu. Unread messages show as a number on the site's button, and the pin in the panel's header keeps it beside the page instead of over it. The list is kept encrypted with your password.
+- **Sites in the sidebar**: in the **…** menu, type an address (e.g. discord.com/app or web.telegram.org) or click *Add this page*. The site gets its own sidebar button and opens in a panel beside the page; it keeps running while you browse, until you lock. Right-click its button to remove it; drag the edge nearest the page to resize it. One-click picks for Discord, Telegram, WhatsApp, Spotify, Twitch and Instagram are in the same menu. Unread messages show as a number on the site's button, and the pin in the panel's header keeps it beside the page instead of over it. The list is kept encrypted with your password.
 - **Pinned tabs:** right-click a tab > *Pin tab*. It shrinks to its icon, stays on the left, survives *Close other tabs*, and reopens (asleep) every time you unlock. Stored encrypted with your favorites; the decoy browser never keeps any.
 - **Video pop-out:** point at a video and a *Pop out* button appears at its top edge; one click puts it in a small window that stays on top of other apps (switch: Quick setup > *Pop-out button on videos*).
 - **Split screen:** drag a tab down onto the right half of the page, or right-click a tab > *Split screen with this tab*: it shows beside the tab you're on. Click a side to use it (the address bar follows), drag the divider to resize, double-click the divider or right-click a tab > *Exit split screen* to go back.
-- **Link tabs open next to their page, as tab islands:** a link that opens a new tab puts it right after the tab it came from (like GX), not at the far end, and a coloured line under them shows which tabs belong together. Right-click one > *Fold tab island into one tab* tidies them away; the *+N* badge unfolds them again.
+- **Link tabs open next to their page, as tab islands:** a link that opens a new tab puts it right after the tab it came from. A coloured line under them shows which tabs belong together. Right-click one > *Fold tab island into one tab* tidies them away; the *+N* badge unfolds them again.
 - **Search in tabs:** Ctrl+Space or the magnifier next to the + opens a search box over your open tabs: type part of a title or address, arrow keys, Enter.
 - **Tab previews:** hover a tab to see a small picture of its page (how it looked when you last had it in front), its title and site. Pictures stay in memory only. Switch: Quick setup > *Tab previews when you hover*.
-- **CPU limiter** (like GX's): in Sultan Control. While Sultan keeps using more of the processor than you allow, the busiest tab in the background goes to sleep (never the one you're watching or one playing sound). Next to it are the RAM and network limiters.
-- **Cleaner** (like GX Cleaner): at the bottom of Sultan Control, tick what to clear (cache, cookies and sign-ins, site storage, history, recently closed tabs) and click *Clean*. Favorites, saved logins and private videos are never touched.
+- **CPU limiter**: in Sultan Control. While Sultan keeps using more of the processor than you allow, the busiest tab in the background goes to sleep (never the one you're watching or one playing sound). Next to it are the RAM and network limiters.
+- **Cleaner**: at the bottom of Sultan Control, tick what to clear (cache, cookies and sign-ins, site storage, history, recently closed tabs) and click *Clean*. Favorites, saved logins and private videos are never touched.
 - **Hot tabs:** Sultan Control (gauge icon) lists every tab with its CPU and memory, hungriest first, highlighted when it's hot, with *Sleep* and *Close*.
-- **Translucent panels:** side panels let the page show through, softly blurred, like GX's Underwave look.
-- **Any accent colour:** Quick setup > *Custom* opens a colour picker, like GX's.
-- **Dark pages:** Quick setup (palette icon) > *Dark pages* asks websites for their dark design, like Opera GX's *force dark pages*.
-- **Start page:** like GX's speed dial: search field (a red bar runs under it while you type), your favorites as tiles, and a **+ Add a site** tile to add one by name and address. A clock can be switched on in Quick setup.
+- **Translucent panels:** side panels let the page show through, softly blurred.
+- **Any accent colour:** Quick setup > *Custom* opens a colour picker.
+- **Dark pages:** Quick setup (palette icon) > *Dark pages* asks websites for their dark design.
+- The **Sultan start page** has a search field, tiles for your favorites and a **+ Add a site** tile. A clock can be switched on in Quick setup.
 - **Speed-dial pictures:** once you've had a favorite's site in front for a moment, its start-page tile shows a picture of the site instead of a letter. The pictures are kept with your favorites in the encrypted vault (never in the decoy browser). Settings > *Pictures of the sites on speed dials* turns this off and deletes them.
 - **Tab icons:** every tab shows an icon: the site's own, a letter badge if the site has none, or the Sultan mark on Sultan's own pages.
 - **Mouse side buttons:** the back/forward buttons on the side of your mouse go back and forward.
@@ -106,7 +106,7 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 - **The update bar never appears:** check that **Settings > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
 - **Netflix, Disney+ or other DRM-protected video won't play:** check Settings > About says *Protected streaming (Widevine): ready*. If it says it couldn't be set up, check the internet connection and restart Sultan (it downloads the module once).
 - **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
-- **No sound:** check the speaker button at the top isn't switched off (Alt+M switches it), and the volume limit in Settings.
+- If **sound is missing**, check the speaker button (**Alt+M**). For videos, check **Volume limit**. For browser controls, check **Settings > Look and feel > Interface sounds** and **Sound volume**.
 - **A site says it has no secure connection:** the site only works over plain http. Click **Continue to the insecure site** if you trust it; Sultan remembers that until it locks. Your router and other devices at home always open normally.
 - **A site can't use your camera or microphone:** you may have clicked Block. Reset it in **Settings > Site permissions**.
 - **A site looks wrong or a captcha keeps failing:** fingerprinting protection very rarely confuses a site. Pause blocking for that site with the shield, or switch off **Settings > Block fingerprinting**.
@@ -124,13 +124,33 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 
 ## Look and feel
 
-- Gaming-browser design inspired by Opera GX: near-black interface, angular (cut-corner) shapes everywhere, one strong accent colour with a neon glow, slanted tabs with a glowing line on the active one, thin outline icons, and panels that slide out from the sidebar.
-- **Quick setup** (palette icon, top right): 8 theme colours (Crimson, Magenta, Violet, Azure, Cyan, Toxic, Amber, Ice), start-page wallpaper, and quick switches. The lock screen and start page follow your colour.
-- **Sultan start page** (Quick setup > New tabs open > Sultan page): living wallpaper (Neon grid, Particles, Aurora, Data rain or Plain), clock, a search box (your chosen search engine), speed-dial cards made from your first 12 favorites, and your newest Watch later items.
-- **Sultan Control** (gauge icon): live CPU and memory gauges, a RAM limiter (idle tabs sleep when Sultan goes over 1–6 GB), a network limiter (1 / 5 / 10 / 25 Mbit/s), automatic tab sleep, and a hot-tabs list showing each tab's memory with Sleep and Close buttons.
-- Optional interface sounds (off by default): soft synthesised clicks and blips, and a quiet tick while you type in the address bar (like GX's keyboard sounds; never on passwords or inside web pages). Switch on in Quick setup.
-- Fonts: Bahnschrift and Segoe UI, both built into Windows 10 and 11.
-- Light on your PC: start-page wallpapers run at 30 fps and pause whenever Sultan isn't the window in front or the tab isn't showing; background tabs use almost no CPU; ad-block lists load instantly and refresh in the background.
+Open **Settings** with the sliders in the sidebar. Click **Look and feel** under the search box, or type the name of a setting. Changes are saved automatically.
+
+| Setting | What it changes |
+| --- | --- |
+| **Interface sounds** | Off by default. Turn it on for quiet cues when you open or close a tab, lock from the menu or button, unlock, finish a download, or hit a loading error. Blocked popups, switches and sidebar buttons have their own cues. |
+| **Sound volume** | Starts at 35%. Set it anywhere from 0% to 100%. The video volume limit is separate. |
+| **Animations** | **Full** adds short transitions. **Reduced** keeps brief fades and stills the living wallpapers. **Off** removes motion. The system’s reduced-motion preference takes priority. |
+| **Corner roundness** | **Sharp** keeps Sultan’s angled edges. **Soft** and **Round** smooth the corners of tabs, controls and cards. |
+| **UI density** | Choose **Compact** to fit more controls, **Normal** for the original spacing or **Roomy** for larger targets. |
+| **Sidebar position** | Pick **Left** or **Right**. The menu, drawers and pinned sites follow the sidebar. |
+| **Start page wallpaper** | Choose a built-in design or a picture from your PC. The picture stays in your encrypted vault. |
+
+Sultan generates its sounds locally using Web Audio. They play only in Sultan’s own interface. **Alt+M** mutes them. Panic and automatic locks stay silent.
+
+### Set up your start page
+
+1. Open **Quick setup** with the palette button in the toolbar.
+2. Set **New tabs open** to **Sultan page**. Your search engine’s home page uses its own background.
+3. Pick **Orbit** for concentric arcs, **Weave** for a crossed pattern or **Dunes** for layered curves. These three designs stay still and follow your accent colour. **Neon grid**, **Particles**, **Aurora**, **Data rain**, **Plain** and **Your picture…** are also available.
+4. Open a new tab to see your search box, the first 12 favorites and recent Watch later items. Quick setup also has a clock switch, eight preset accent colours and a custom colour picker.
+
+### Use the keyboard
+
+- Press **Tab** or **Shift+Tab** to move between controls. **Enter** or **Space** activates a focused button. **Esc** closes a menu, drawer or dialog.
+- Focus the sidebar logo and press **Enter**. Use **Up** and **Down** to browse the menu.
+- Focus a tab and use **Left** or **Right** to move focus, then **Enter** to switch. **Ctrl+Shift+Left/Right** reorders tabs. **Ctrl+Shift+Up/Down** reorders favorites and Watch later items when the list is unfiltered.
+- Focus the divider beside a pinned site or between two tabs. Use **Left** or **Right** to resize. **Enter** on the split-screen divider returns to one page.
 
 ## Features
 
@@ -151,7 +171,7 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, logins and Watch later stay.
 - Decoy password: set one in Settings. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
 - Encrypted favorites: stored with AES-256-GCM using a key derived from your password. Rename one with its pencil, and drag them into the order you want (the first 12 are your speed dials).
-- **Import bookmarks** at the bottom of the Favorites panel: straight from Opera GX, Opera, Chrome, Edge or Brave when they're on this PC, or from an exported bookmarks file. Duplicates are skipped.
+- Choose **Import bookmarks** at the bottom of **Favorites**. Sultan lists browsers it finds on this PC, including Chrome, Edge and Brave. **Browser (O)** means Opera and **Browser (OG)** means Opera GX. You can also use an exported bookmarks file. Sultan skips duplicates.
 - Change your password in Settings at any time.
 - The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.
 - **Erase Sultan** (Settings): deletes everything on purpose, after your password and a second click.
@@ -263,7 +283,7 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 ## Customize
 
 - Your own blocked domains: create `blocklist.txt` in `%APPDATA%\Sultan` (one domain per line).
-- Theme colours: `ACCENTS` in `theme.js`. Wallpapers: `PAINT` in `start.js`.
+- Edit colours in `theme.js`, sound cues in `sounds.js`, living wallpapers in `start.js` and static patterns in `start.html`.
 - Search engines: `ENGINES` in `renderer.js` and `main.js`.
 - Filter lists: `FILTER_LISTS` in `main.js`.
 - Fake boss-key page: the `#boss` block in `index.html`.
@@ -273,7 +293,7 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - The ad blocker stops ads loading, hides the boxes the filter lists know about, and folds away the empty space a blocked ad frame or picture leaves behind. A site that builds ads in an unusual way can still leave a gap now and then.
 - Theater mode enlarges the site's whole player, keeping its own buttons, including players embedded from another site. Press Esc or Alt+T to leave. A very unusual player may still not fit perfectly.
 - The blurred cover and screenshot protection deter casual snooping; they don't stop someone watching your screen in person.
-- Sultan runs on Electron 45 (Chromium 156). Engine security patches are picked up automatically: once a week GitHub checks for one and, if there is, publishes a new Sultan version, which your installed Sultan downloads by itself. Moving to a new major engine version (e.g. 46) is done by hand after testing. Settings > About shows which version you're on.
+- Sultan uses the castLabs build of Electron. Check **Settings > About** to see your installed engine version.
 - Pause-on-unplug needs Windows to list your headphones as their own audio device. Bluetooth and USB headphones always are; on some laptops, wired headphones in the headphone jack share the speakers' device and won't trigger it.
 - Sultan keeps your browsing private from other people using your PC and makes you much harder for sites and trackers to follow. It doesn't hide your IP address from the sites you visit or your internet provider: use a VPN or Tor for that.
 - The translations of Sultan's own menus and settings were written for this project and may read a little unnatural in some languages. Corrections are welcome.
@@ -282,10 +302,12 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 
 ## For developers
 
+**Check the UI.** Run `node tools/i18n-build.js` to rebuild the language files, then `node test/appearance.js "<path-to-Chrome-or-Chromium>"` to exercise the interface with simulated Electron services. Run `node test/smoke.js` separately to test the real app.
+
 **How releases work.** Every push to `main` runs `.github/workflows/release.yml` on GitHub's Windows machines. If the version in `package.json` is new, it tags it, builds the installer, uploads it with `latest.yml` to a new release, and publishes it. Installed copies (`electron-updater`) find it from there. A push without a new version number builds nothing. The release text says what's new when there is a file `release-notes/<version>.md` (for example `release-notes/2.5.0.md`): write it before raising the version. Without one, the release only has the install instructions.
 
 **Run from source.** Install Node.js LTS, then in this folder run `npm install` and `npm start` (the first start downloads the Electron engine, about 100 MB). On Windows, `Start Sultan.bat` does the same with a double-click. Data is stored in `%APPDATA%\Sultan`, the same place the installed app uses. A copy run from source never updates itself; only the installed app does.
 
-**Engine security patches (automatic).** `.github/workflows/engine-update.yml` runs every Monday (and can be started by hand under Actions). If a newer Electron patch exists within the same major version, it updates `package-lock.json`, raises the patch version, pushes, and starts the release build. Major versions (e.g. 45 to 46) are moved by hand: run `npm install electron@46 --save-dev`, test, raise the version in `package.json`, and push.
+**Engine checks.** The daily workflow in `.github/workflows/engine-update.yml` checks for new castLabs builds. It runs the native smoke test before updating the engine. A failed check opens an issue.
 
 **Build an installer locally.** `npm run dist` creates `dist\Sultan-Setup-x.y.z.exe`. If it fails with "Cannot create symbolic link", turn on Developer Mode in Windows Settings or use an Administrator terminal.
