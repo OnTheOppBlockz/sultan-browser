@@ -70,10 +70,9 @@ let fullscreen = false;
 
 let toastTimer;
 function toast(message) {
-  toastEl.textContent = message;
-  toastEl.hidden = false;
+  toastEl.replaceChildren(document.createTextNode(T(message)));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2400);
+  toastTimer = setTimeout(() => { toastEl.replaceChildren(); }, 2400);
 }
 
 /* ====================== audio (mute, boss, focus loss, volume cap) ====================== */
@@ -248,10 +247,18 @@ function drawTabSearch() {
       : el('div', { className: 'ts-row' + (i === tabSearchSel ? ' sel' : '') + (t.id === activeId ? ' current' : '') },
         el('span', { className: 'ts-title', textContent: (t.pinned ? '\u{1F4CC} ' : '') + (t.title || 'New tab') }),
         el('span', { className: 'ts-host', textContent: t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host }));
+    row.id = 'ts-option-' + i;
+    row.setAttribute('role', 'option');
+    row.setAttribute('aria-selected', String(i === tabSearchSel));
     row.addEventListener('mousedown', (e) => { e.preventDefault(); pickTabSearch(it); });
     rows.push(row);
   });
   tabSearchList.replaceChildren(...rows);
+  const selected = tabSearchList.querySelector('[aria-selected=true]');
+  if (selected) {
+    tabSearchInput.setAttribute('aria-activedescendant', selected.id);
+    selected.scrollIntoView({ block: 'nearest' });
+  } else tabSearchInput.removeAttribute('aria-activedescendant');
   if (!items.length) tabSearchList.append(el('div', { className: 'ts-empty', textContent: 'No open tab matches' }));
 }
 function openTabSearch() {
@@ -260,10 +267,20 @@ function openTabSearch() {
   tabSearchSel = 0;
   drawTabSearch();
   tabSearch.hidden = false;
+  tabSearchInput.setAttribute('aria-expanded', 'true');
+  document.getElementById('btn-tabsearch').setAttribute('aria-expanded', 'true');
   tabSearchInput.focus();
 }
-function closeTabSearch() { tabSearch.hidden = true; }
-document.getElementById('btn-tabsearch').addEventListener('mousedown', (e) => { e.preventDefault(); if (tabSearch.hidden) openTabSearch(); else closeTabSearch(); });
+function closeTabSearch() {
+  const restore = tabSearch.contains(document.activeElement);
+  tabSearch.hidden = true;
+  tabSearchInput.setAttribute('aria-expanded', 'false');
+  tabSearchInput.removeAttribute('aria-activedescendant');
+  const button = document.getElementById('btn-tabsearch');
+  button.setAttribute('aria-expanded', 'false');
+  if (restore) button.focus();
+}
+document.getElementById('btn-tabsearch').addEventListener('click', () => { if (tabSearch.hidden) openTabSearch(); else closeTabSearch(); });
 tabSearchInput.addEventListener('input', () => { tabSearchSel = 0; drawTabSearch(); });
 tabSearchInput.addEventListener('keydown', (e) => {
   const items = tabSearchMatches();
@@ -272,7 +289,7 @@ tabSearchInput.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter') { e.preventDefault(); pickTabSearch(items[tabSearchSel]); }
   else if (e.key === 'Escape') { e.preventDefault(); closeTabSearch(); }
 });
-tabSearchInput.addEventListener('blur', () => setTimeout(closeTabSearch, 120));
+tabSearchInput.addEventListener('blur', () => setTimeout(() => { if (!tabSearch.contains(document.activeElement)) closeTabSearch(); }, 120));
 
 /* ---------- tab previews: hover a tab to see its page (like Opera GX) ---------- */
 const tabPreview = document.getElementById('tabpreview');
@@ -412,15 +429,41 @@ function newTab(url = START_PAGE, opts = {}) {
 
   const tab = document.createElement('div');
   tab.className = interfaceReady ? 'tab arriving' : 'tab';
-  tab.tabIndex = 0;
   tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title"></span><button class="audio" hidden title="Pause this tab\u2019s video"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 
+  // Keep the tab selector, pause and close as sibling buttons for assistive technology.
+  const selector = el('button', { type: 'button', className: 'tab-select' });
+  tab.querySelector('.title').id = 'tab-title-' + id;
+  selector.setAttribute('aria-labelledby', 'tab-title-' + id);
+  selector.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowLeft Control+Shift+ArrowRight');
+  tab.prepend(selector);
+  selector.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const available = tabs.filter(x => x.tab.offsetWidth && (!event.shiftKey || x.pinned === t.pinned));
+    const at = available.indexOf(t);
+    const step = event.key === 'ArrowLeft' ? -1 : 1;
+    const dest = event.key === 'Home' ? 0 : event.key === 'End' ? available.length - 1 : at + step;
+    const next = available[dest];
+    if (!next || next === t) return;
+    if (event.ctrlKey && event.shiftKey) {
+      tabsEl.insertBefore(tab, dest < at ? next.tab : next.tab.nextSibling);
+      const order = [...tabsEl.children];
+      tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+      if (t.pinned) savePins();
+      selector.focus();
+    } else {
+      next.tab.querySelector('.tab-select').focus();
+    }
+  });
   const t = { id, view, tab, title: T('New tab'), sleeping: false, sleepUrl: '', lastActive: Date.now() };
   tab.querySelector('.title').textContent = t.title;
   t.ws = Number.isInteger(opts.ws) ? opts.ws : currentWs;
   tabs.push(t);
 
   tab.addEventListener('click', () => { if (activeId !== id) sound('tab'); activate(id); });
+  tab.querySelector('.close').setAttribute('aria-label', T('Close tab'));
+  tab.querySelector('.audio').setAttribute('aria-label', T('Pause'));
   tab.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); closeTab(id); });
   enableTabDrag(tab, t);
   enableTabPreview(tab, t);
@@ -607,6 +650,7 @@ function activate(id) {
     const shown = on || (pair && pair.includes(t.id));
     if (shown) { t.lastActive = Date.now(); wakeTab(t); }
     t.tab.classList.toggle('active', on);
+    t.tab.querySelector('.tab-select').setAttribute('aria-pressed', String(on));
     t.view.classList.toggle('active', !!shown);
     t.view.classList.toggle('split-left', !!pair && t.id === pair[0]);
     t.view.classList.toggle('split-right', !!pair && t.id === pair[1]);
@@ -643,7 +687,6 @@ function showUrl(url) {
 }
 
 /* ---------- tab islands (like Opera GX): a page and the tabs opened from its links share a coloured line ---------- */
-const el_ = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
 const collapsedIslands = new Set(); // ids of island roots folded into one tab
 function islandOf(t) {
   const byId = new Map(tabs.map((x) => [x.id, x]));
@@ -667,12 +710,19 @@ function refreshIslands() {
       const el = order[k].tab;
       el.classList.toggle('island-hidden', folded && order[k] !== root && order[k].id !== activeId);
       const badge = el.querySelector('.isl-count');
-      if (folded && order[k] === root) { const n = j - i - 1; if (badge) badge.textContent = '+' + n; else el.querySelector('.title').after(el_('span', 'isl-count', '+' + n)); }
-      else if (badge) badge.remove();
+      if (folded && order[k] === root) {
+        const n = j - i - 1;
+        const expand = badge || document.createElement('button');
+        expand.className = 'isl-count';
+        expand.textContent = '+' + n;
+        expand.setAttribute('aria-label', T('Unfold tab island') + ' (+' + n + ')');
+        if (!badge) el.querySelector('.title').after(expand);
+      } else if (badge) badge.remove();
       el.classList.toggle('island', island);
       el.classList.toggle('island-start', island && k === i);
       el.classList.toggle('island-end', island && k === j - 1);
-      if (island) el.style.setProperty('--isl', String((root.id * 137 + 20) % 360)); // golden-angle steps: neighbouring islands get clearly different colours else el.style.removeProperty('--isl');
+      if (island) el.style.setProperty('--isl', String((root.id * 137 + 20) % 360));
+      else el.style.removeProperty('--isl');
     }
     i = j;
   }
@@ -697,10 +747,15 @@ function drawWorkspaces() {
   box.hidden = false;
   for (const w of [{ id: 0, name: 'Main' }, ...workspaces]) {
     const b = el('button', { className: 'ws-btn' + (w.id === currentWs ? ' active' : ''), title: w.name + ' (workspace)', textContent: (w.name.trim()[0] || '?').toUpperCase() });
+    b.setAttribute('aria-label', (w.id ? w.name : T('Main')) + T(' (workspace)'));
+    b.setAttribute('aria-pressed', String(w.id === currentWs));
     b.style.setProperty('--h', String((w.id * 137 + 340) % 360));
     const count = tabs.filter((t) => !t.pinned && (t.ws || 0) === w.id).length;
     if (count && w.id !== currentWs) b.append(el('i', { className: 'ws-count', textContent: String(count) }));
-    b.addEventListener('click', () => switchWorkspace(w.id));
+    b.addEventListener('click', () => {
+      switchWorkspace(w.id);
+      box.querySelector('.active')?.focus();
+    });
     box.append(b);
   }
 }
@@ -744,7 +799,7 @@ function startSplit(t) {
   if (!base || base === t) base = tabs.filter((x) => x !== t).sort((a, b) => b.lastActive - a.lastActive)[0];
   if (!base) return;
   splitPair = [base.id, t.id];
-  document.getElementById('views').style.setProperty('--split', '50%');
+  setSplitWidth(50);
   activate(base.id);
   toast('Split screen: click a side to use it. Right-click a tab > Exit split screen to go back.');
 }
@@ -753,12 +808,30 @@ function endSplit() {
   splitPair = null;
   activate(activeId);
 }
+function setSplitWidth(percent) {
+  const size = Math.round(Math.max(20, Math.min(80, percent)));
+  viewsEl.style.setProperty('--split', size + '%');
+  viewsEl.querySelector('.split-bar').setAttribute('aria-valuenow', String(size));
+}
 // the divider between the two pages can be dragged (a see-through cover takes the mouse while dragging)
 (() => {
   const views = document.getElementById('views');
   const bar = document.createElement('div');
   bar.className = 'split-bar';
   bar.title = 'Drag to resize · double-click to exit split screen';
+  bar.tabIndex = 0;
+  bar.setAttribute('role', 'separator');
+  bar.setAttribute('aria-label', T('Drag to resize · double-click to exit split screen'));
+  bar.setAttribute('aria-orientation', 'vertical');
+  bar.setAttribute('aria-valuemin', '20');
+  bar.setAttribute('aria-valuemax', '80');
+  bar.setAttribute('aria-valuenow', '50');
+  bar.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); endSplit(); current()?.tab.querySelector('.tab-select').focus(); return; }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    setSplitWidth(Number(bar.getAttribute('aria-valuenow')) + (e.key === 'ArrowLeft' ? -5 : 5));
+  });
   views.append(bar);
   bar.addEventListener('dblclick', endSplit);
   bar.addEventListener('pointerdown', (e) => {
@@ -768,7 +841,7 @@ function endSplit() {
     const cover = document.createElement('div');
     cover.className = 'drag-cover';
     document.body.append(cover);
-    cover.addEventListener('pointermove', (ev) => { views.style.setProperty('--split', Math.round(Math.max(20, Math.min(80, (ev.clientX - r.left) / r.width * 100))) + '%'); });
+    cover.addEventListener('pointermove', (ev) => { setSplitWidth((ev.clientX - r.left) / r.width * 100); });
     const up = () => cover.remove();
     cover.addEventListener('pointerup', up); cover.addEventListener('pointerleave', up);
   });
@@ -780,6 +853,7 @@ function fadeTab(tab) {
   const rect = tab.getBoundingClientRect();
   if (!rect.width || rect.right <= 0 || rect.left >= innerWidth) return;
   const copy = tab.cloneNode(true);
+  copy.querySelector('.title').removeAttribute('id');
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
   copy.classList.remove('arriving', 'loading');
@@ -803,6 +877,7 @@ function closeTab(id) {
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
   let wcGone = -1; try { wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
+  const restoreFocus = t.tab.contains(document.activeElement);
   fadeTab(t.tab);
   t.tab.remove();
   t.view.remove();
@@ -814,6 +889,7 @@ function closeTab(id) {
     const before = tabs.slice(0, i).filter((x) => inWs(x)).pop();
     activate((before || here[0]).id);
   }
+  if (restoreFocus) current()?.tab.querySelector('.tab-select').focus();
 }
 
 const closedTabs = []; // in memory only; gone when you lock
@@ -992,9 +1068,14 @@ function buildSuggestions(text) {
 const KIND_LABEL = { search: '', go: '', tab: 'Switch to tab', fav: 'Favorite', later: 'Watch later', hist: 'Visited' };
 
 function drawSuggest() {
+  urlEl.removeAttribute('aria-activedescendant');
   suggestEl.replaceChildren();
   suggestions.forEach((sg, i) => {
     const b = el('button', { type: 'button', className: 'sg' + (i === suggestSel ? ' sel' : ''), role: 'option' });
+    b.id = 'sg-option-' + i;
+    b.tabIndex = -1;
+    b.setAttribute('aria-selected', String(i === suggestSel));
+    if (i === suggestSel) urlEl.setAttribute('aria-activedescendant', b.id);
     b.innerHTML = ICONS[sg.kind];
     b.append(el('span', { className: 't', textContent: sg.label }), el('span', { className: 'u', textContent: sg.detail }), el('span', { className: 'k', textContent: KIND_LABEL[sg.kind] }));
     b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the address bar focused
@@ -1004,7 +1085,7 @@ function drawSuggest() {
   suggestEl.hidden = suggestions.length === 0;
   urlEl.setAttribute('aria-expanded', String(!suggestEl.hidden));
 }
-function hideSuggest() { suggestions = []; suggestSel = -1; suggestEl.hidden = true; urlEl.setAttribute('aria-expanded', 'false'); }
+function hideSuggest() { urlEl.removeAttribute('aria-activedescendant'); suggestions = []; suggestSel = -1; suggestEl.hidden = true; urlEl.setAttribute('aria-expanded', 'false'); }
 function openSuggestion(sg) {
   if (sg.kind === 'tab' && tabs.some((t) => t.id === sg.tabId)) { activate(sg.tabId); return; }
   const t = current();
@@ -1483,19 +1564,42 @@ document.getElementById('btn-savevideo').addEventListener('click', saveVideo);
 /* ====================== dialogs ====================== */
 
 let modalCleanup = null;
+let modalOpener;
+const interactive = 'button:enabled, input:enabled, select:enabled, a[href], [tabindex="0"]';
+function cycleFocus(event, container) {
+  const elements = [...container.querySelectorAll(interactive)].filter(x => x.tabIndex >= 0 && x.getClientRects().length);
+  if (!elements.length) return;
+  const first = elements[0], last = elements.at(-1);
+  if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+modalEl.addEventListener('keydown', e => { if (e.key === 'Tab') cycleFocus(e, modalEl); });
+function modalBackground(inert) {
+  for (const part of document.querySelectorAll('body > :is(.sidebar, .main, #gxmenu, #tabsearch, #soundhint)')) part.inert = inert;
+}
 function openModal(title, build) {
+  if (modalEl.hidden) modalOpener = document.activeElement;
   if (modalCleanup) { modalCleanup(); modalCleanup = null; }
   modalTitle.textContent = title;
   modalBody.replaceChildren();
   build(modalBody);
   modalEl.hidden = false;
   document.body.classList.add('modal');
+  modalBackground(true);
+  modalEl.querySelector('.card').scrollTop = 0;
+  (modalBody.querySelector('.settings-filter') || document.getElementById('modal-close')).focus({ preventScroll: true });
 }
 
 function closeModal() {
+  if (modalEl.hidden) return;
   if (modalCleanup) { modalCleanup(); modalCleanup = null; }
   modalEl.hidden = true;
   document.body.classList.remove('modal');
+  modalBackground(false);
+  if (modalOpener?.isConnected) modalOpener.focus();
+  modalOpener = null;
 }
 
 document.getElementById('modal-close').addEventListener('click', closeModal);
@@ -1519,12 +1623,14 @@ function openPanel(name, title, build) {
   drawer.hidden = false;
   panelRedraw = () => { if (panelName === name) build(drawerBody); };
   build(drawerBody);
+  if (!drawer.contains(document.activeElement)) document.getElementById('drawer-close').focus({ preventScroll: true });
   document.querySelectorAll('.side-btn[data-panel]').forEach((b) => b.classList.toggle('active', b.dataset.panel === name));
   sound('open');
 }
 function closePanel() {
   if (drawer.hidden) return;
   if (panelCleanup) { panelCleanup(); panelCleanup = null; }
+  if (drawer.contains(document.activeElement)) document.querySelector('.side-btn[data-panel].active')?.focus();
   drawer.hidden = true;
   panelName = '';
   panelRedraw = null;
@@ -1537,8 +1643,9 @@ function togglePanel(name, title, build) {
 document.getElementById('drawer-close').addEventListener('click', closePanel);
 
 window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
   if (!modalEl.hidden) closeModal();
+  else if (!sideSetup.hidden) { sideSetupBtn.click(); sideSetupBtn.focus(); }
   else if (!quickEl.hidden) closeQuick();
   else if (!drawer.hidden) closePanel();
   else if (!document.getElementById('webpanel').hidden) closeWebPanel();
@@ -1549,12 +1656,16 @@ function letterTile(title, url) {
   let host = url;
   try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { /* keep */ }
   const tile = el('span', { className: 'letter', textContent: (String(title || host).trim()[0] || '?').toUpperCase() });
-  tile.style.background = 'hsl(' + hueOf(host) + ' 55% 38%)';
+  tile.setAttribute('aria-hidden', 'true');
+  tile.style.background = 'hsl(' + hueOf(host) + ' 55% 26%)';
   return tile;
 }
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
+  if (tag === 'input' && props.placeholder) node.setAttribute('aria-label', T(props.placeholder));
+  if (tag === 'input' && node.classList.contains('rename')) node.setAttribute('aria-label', T('Rename'));
+  if (tag === 'button' && props.title && node.matches('.nav-btn, .wp-del, .wp-btn')) node.setAttribute('aria-label', T(props.title));
   node.append(...children);
   return node;
 }
@@ -1562,6 +1673,18 @@ function el(tag, props = {}, ...children) {
 /* ---------- drag rows of a panel list into a new order ---------- */
 function enableListDrag(list, onDone) {
   let dragging = null;
+  list.addEventListener('keydown', (e) => {
+    if (!e.ctrlKey || !e.shiftKey || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    const row = e.target.closest('.fav[draggable=true]');
+    if (!row || e.target.matches('input')) return;
+    const up = e.key === 'ArrowUp';
+    const target = up ? row.previousElementSibling : row.nextElementSibling;
+    if (!target?.matches('.fav')) return;
+    e.preventDefault();
+    list.insertBefore(row, up ? target : target.nextSibling);
+    e.target.focus();
+    onDone([...list.querySelectorAll('.fav')].map(r => r.dataset.url));
+  });
   list.addEventListener('dragstart', (e) => { dragging = e.target.closest('.fav'); if (dragging) { dragging.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; } });
   list.addEventListener('dragover', (e) => {
     if (!dragging) return;
@@ -1874,10 +1997,10 @@ function gauge(label) {
 // A limiter card like GX Control's: name, an on/off switch, a level, and what it does
 const limiterLast = {};
 function limiter(name, hint, options, key) {
-  const sel = el('select');
+  const sel = el('select', { ariaLabel: T(name) });
   for (const [value, text] of options) sel.append(el('option', { value, textContent: text, selected: settings[key] === value }));
   const sw = el('input', { type: 'checkbox', className: 'sw lim-sw', checked: !!settings[key] });
-  sw.setAttribute('aria-label', name);
+  sw.setAttribute('aria-label', T(name));
   const card = el('div', { className: 'limiter' + (settings[key] ? ' on' : '') });
   const sync = () => { card.classList.toggle('on', !!settings[key]); sw.checked = !!settings[key]; sel.value = String(settings[key] || 0); };
   sel.addEventListener('change', async () => { await saveSetting({ [key]: Number(sel.value) }); sync(); sound('click'); });
@@ -1902,6 +2025,7 @@ function cleanerSection() {
   const rows = opts.map(([key, label, on]) => {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: on });
     box.dataset.clean = key;
+    box.setAttribute('aria-label', T(label));
     boxes[key] = box;
     return el('label', { className: 'row' }, el('div', { className: 'label', textContent: label }), box);
   });
@@ -2229,7 +2353,7 @@ function renderSettings(body) {
     }
   }
 
-  const range = el('input', { type: 'range', min: 10, max: 100, step: 5, value: settings.volumeCap });
+  const range = el('input', { ariaLabel: T('Volume limit'), type: 'range', min: 10, max: 100, step: 5, value: settings.volumeCap });
   const rangeLabel = el('span', { textContent: settings.volumeCap + '%' });
   range.addEventListener('input', () => { rangeLabel.textContent = range.value + '%'; });
   range.addEventListener('change', () => saveSetting({ volumeCap: Number(range.value) }));
@@ -2238,28 +2362,28 @@ function renderSettings(body) {
   forget.addEventListener('click', async () => { await window.sultan.videoPrefClear(); forget.textContent = 'Forgotten'; forget.disabled = true; });
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clears the video speed, volume and zoom Sultan remembered for each site.' })), forget));
 
-  const idle = el('select');
+  const idle = el('select', { ariaLabel: T('Auto-lock after') });
   for (const [value, text] of [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [20, '20 minutes'], [60, '1 hour']]) {
     idle.append(el('option', { value, textContent: text, selected: settings.idleMinutes === value }));
   }
   idle.addEventListener('change', () => saveSetting({ idleMinutes: Number(idle.value) }));
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Auto-lock after', el('div', { className: 'hint', textContent: 'Counts time without mouse or keyboard use on this PC. Never locks in fullscreen or while sound is playing.' })), idle));
 
-  const start = el('select');
+  const start = el('select', { ariaLabel: T('Start page') });
   for (const [value, text] of [['google', engine().name], ['sultan', 'Sultan page']]) {
     start.append(el('option', { value, textContent: text, selected: settings.startPage === value }));
   }
   start.addEventListener('change', () => saveSetting({ startPage: start.value }));
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Start page', el('div', { className: 'hint', textContent: 'What new tabs and the Home button open: your search engine\u2019s home page, or the Sultan page.' })), start));
-  const vs = el('select');
+  const vs = el('select', { ariaLabel: T('Video button saves to') });
   for (const [value, text] of [['ask', 'Ask each time'], ['private', 'Private videos'], ['file', 'A normal file']]) vs.append(el('option', { value, textContent: text, selected: (settings.videoSave || 'ask') === value }));
   vs.addEventListener('change', () => saveSetting({ videoSave: vs.value }));
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
-  const eng = el('select');
+  const eng = el('select', { ariaLabel: T('Search engine') });
   for (const [value, e] of Object.entries(ENGINES)) eng.append(el('option', { value, textContent: e.name, selected: (settings.searchEngine || 'google') === value }));
   eng.addEventListener('change', () => saveSetting({ searchEngine: eng.value }));
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Search engine', el('div', { className: 'hint', textContent: 'Used by the address bar, the Sultan page and right-click searches. DuckDuckGo, Brave Search and Startpage don\u2019t track your searches.' })), eng));
-  const gid = el('select');
+  const gid = el('select', { ariaLabel: T('Google sign-in shows Sultan as') });
   for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
   gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
@@ -2485,9 +2609,17 @@ function renderSettings(body) {
   const nav = el('div', { className: 'settings-nav' });
   for (const t of body.querySelectorAll(':scope > .section-title')) {
     const chip = el('button', { type: 'button', textContent: t.textContent });
-    chip.addEventListener('click', () => { filter.value = ''; filter.dispatchEvent(new Event('input')); t.scrollIntoView({ block: 'start' });
+    t.tabIndex = -1;
+    t.setAttribute('role', 'heading');
+    t.setAttribute('aria-level', '3');
+    chip.addEventListener('click', () => {
+      filter.value = '';
+      filter.dispatchEvent(new Event('input'));
+      t.focus({ preventScroll: true });
+      t.scrollIntoView({ block: 'start' });
       t.classList.remove('visited-section');
-      requestAnimationFrame(() => t.classList.add('visited-section')); });
+      requestAnimationFrame(() => t.classList.add('visited-section'));
+    });
     nav.append(chip);
   }
   filter.after(nav);
@@ -2611,12 +2743,13 @@ const sideSetup = document.getElementById('sidesetup');
 const sideSetupBtn = document.getElementById('btn-sidesetup');
 function drawSideSetup() {
   const off = new Set(settings.sidebarHide || []);
+  const focusIndex = [...sideSetup.querySelectorAll(interactive)].indexOf(document.activeElement);
   sideSetup.replaceChildren(el('div', { className: 'section-title', textContent: 'Sidebar' }));
   for (const [key, id, label] of SIDEBAR_ITEMS) {
     const btn = document.getElementById(id);
     if (!btn || btn.hidden) continue; // not available here (e.g. in the decoy browser)
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !off.has(key) });
-    box.setAttribute('aria-label', label);
+    box.setAttribute('aria-label', T(label));
     box.addEventListener('change', () => {
       const now = new Set(settings.sidebarHide || []);
       if (box.checked) now.delete(key); else now.add(key);
@@ -2665,7 +2798,10 @@ function drawSideSetup() {
   here.addEventListener('click', () => { const t = current(); const u = t && !t.sleeping ? safeUrl(t.view) : ''; if (/^https?:/.test(u)) addPanelSite(u, t.title); else toast('Open a website first'); });
   sideSetup.append(el('div', { className: 'wp-add' }, input, add), el('div', { className: 'wp-add' }, here),
     el('div', { className: 'wp-hint', textContent: 'A site opens in a panel beside the page and keeps running while you browse. Right-click its icon to remove it.' }));
+  if (focusIndex >= 0) sideSetup.querySelectorAll(interactive)[focusIndex]?.focus({ preventScroll: true });
 }
+new MutationObserver(() => sideSetupBtn.setAttribute('aria-expanded', String(!sideSetup.hidden)))
+  .observe(sideSetup, { attributes: true, attributeFilter: ['hidden'] });
 sideSetupBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   if (!sideSetup.hidden) { sideSetup.hidden = true; sideSetupBtn.classList.remove('active'); return; }
@@ -2675,6 +2811,7 @@ sideSetupBtn.addEventListener('click', (e) => {
   // as close to the button as fits on screen (the list grows with your sidebar sites)
   sideSetup.style.top = Math.max(50, Math.min(sideSetupBtn.getBoundingClientRect().top - 120, window.innerHeight - sideSetup.offsetHeight - 12)) + 'px';
   sideSetupBtn.classList.add('active');
+  sideSetup.querySelector(interactive)?.focus({ preventScroll: true });
 });
 // clicking into the web page doesn't reach this document, but focusing the page does
 document.addEventListener('focusin', (e) => { if (!sideSetup.hidden && e.target && e.target.tagName === 'WEBVIEW') { sideSetup.hidden = true; sideSetupBtn.classList.remove('active'); } });
@@ -2764,15 +2901,19 @@ function openWebPanel(url) {
   webPanel.style.width = (settings.panelWidth || 420) + 'px';
   webPanel.hidden = false;
   applyPanelPin();
+  document.getElementById('wp-pin').focus({ preventScroll: true });
   drawPanelButtons();
   sound('open');
 }
 function closeWebPanel() {
   if (webPanel.hidden) return;
+  const restoreFocus = webPanel.contains(document.activeElement);
+  const previous = panelOpen;
   webPanel.hidden = true;
   document.getElementById('stage').classList.remove('wp-pinned');
   panelOpen = '';
   drawPanelButtons();
+  if (restoreFocus) [...sidePanelsEl.children].find(button => button.dataset.url === previous)?.focus();
   sound('close');
 }
 const openPanelView = () => panelViews.get(panelOpen);
@@ -2782,6 +2923,10 @@ function applyPanelPin() {
   const stage = document.getElementById('stage');
   stage.classList.toggle('wp-pinned', pinned);
   stage.style.setProperty('--wpw', webPanel.style.width || '420px');
+  const handle = document.getElementById('wp-resize');
+  handle.setAttribute('aria-valuemax', String(Math.max(320, Math.min(1000, stage.clientWidth - 120))));
+  handle.setAttribute('aria-valuenow', String(Math.min(Number(handle.getAttribute('aria-valuemax')), parseInt(webPanel.style.width) || 420)));
+  document.getElementById('wp-pin').setAttribute('aria-pressed', String(!!settings.panelPinned));
   document.getElementById('wp-pin').classList.toggle('active', !!settings.panelPinned);
   document.getElementById('wp-pin').title = settings.panelPinned ? 'Unpin: show over the page' : 'Pin: keep beside the page';
 }
@@ -2794,6 +2939,16 @@ document.getElementById('wp-tab').addEventListener('click', () => { const v = op
 // while dragging, since web pages would otherwise swallow the movement.
 (() => {
   const grip = document.getElementById('wp-resize');
+  grip.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const grow = (e.key === 'ArrowRight') !== (settings.sidebarPosition === 'right');
+    const limit = Math.min(1000, document.getElementById('stage').clientWidth - 120);
+    const width = Math.max(320, Math.min(limit, webPanel.offsetWidth + (grow ? 20 : -20)));
+    webPanel.style.width = width + 'px';
+    applyPanelPin();
+    saveSetting({ panelWidth: width });
+  });
   grip.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -2905,13 +3060,14 @@ const WALLPAPERS = [['grid', 'Neon grid'], ['particles', 'Particles'], ['aurora'
 function wallpaperPicker() {
   const wp = el('div', { className: 'wallpapers' });
   for (const [key, label] of WALLPAPERS) {
-    const b = el('button', { className: 'wp wp-' + key + (settings.wallpaper === key ? ' sel' : ''), textContent: T(label), title: T(label) });
+    const b = el('button', { className: 'wp wp-' + key, title: T(label) }, el('span', { textContent: T(label) }));
     b.addEventListener('click', async () => { await saveSetting({ wallpaper: key }); markSelection(); sound('click'); });
     wp.append(b);
   }
   // your own picture (like GX's custom wallpapers): kept encrypted with your password
   if (mode === 'real') {
     const mine = el('button', { className: 'wp wp-mine' + (settings.wallpaper === 'mine' ? ' sel' : ''), textContent: 'Your picture\u2026', title: 'Use a picture from this PC' });
+    mine.replaceChildren(el('span', { textContent: mine.textContent }));
     if (myWallpaperThumb) mine.style.backgroundImage = 'url("' + myWallpaperThumb + '")';
     const file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
     mine.addEventListener('click', () => file.click());
@@ -2943,12 +3099,14 @@ function wallpaperPicker() {
 }
 
 function drawQuick() {
+  const focusIndex = [...quickBody.querySelectorAll(interactive)].indexOf(document.activeElement);
   quickBody.replaceChildren();
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Theme colour' }));
   const sw = el('div', { className: 'swatches' });
   SultanTheme.ACCENTS.forEach((a, i) => {
     const b = el('button', { className: 'swatch' + (i === accentIndex ? ' sel' : '') + (a.custom ? ' custom' : ''), textContent: a.name, title: a.custom ? 'Pick any colour' : a.name });
+    b.setAttribute('aria-pressed', String(i === accentIndex));
     b.style.setProperty('--sw', a.color);
     b.style.setProperty('--sw-on', a.on);
     if (a.custom) {
@@ -2959,7 +3117,8 @@ function drawQuick() {
       pick.addEventListener('input', use);
       pick.addEventListener('change', () => { use(); sound('click'); drawQuick(); });
       b.addEventListener('click', () => { setAccent(i); pick.click(); });
-      b.append(pick);
+      pick.hidden = true;
+      sw.append(pick);
     } else {
       b.addEventListener('click', () => { setAccent(i); sound('click'); drawQuick(); });
     }
@@ -2970,7 +3129,7 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'section-title', textContent: 'Start page wallpaper' }));
   quickBody.append(wallpaperPicker());
 
-  const start = el('select');
+  const start = el('select', { ariaLabel: T('New tabs open') });
   for (const [value, text] of [['google', engine().name], ['sultan', 'Sultan page']]) start.append(el('option', { value, textContent: text, selected: settings.startPage === value }));
   start.addEventListener('change', () => saveSetting({ startPage: start.value }));
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'New tabs open', el('div', { className: 'hint', textContent: 'The wallpaper shows on the Sultan page.' })), start));
@@ -2980,6 +3139,7 @@ function drawQuick() {
   const shaders = el('div', { className: 'shaders' });
   for (const [key, label] of [['none', 'Off'], ['night', 'Night'], ['mono', 'Mono'], ['vivid', 'Vivid'], ['retro', 'Retro']]) {
     const b = el('button', { className: 'shader sh-' + key + ((settings.pageFilter || 'none') === key ? ' sel' : ''), textContent: label, title: label });
+    b.setAttribute('aria-pressed', String((settings.pageFilter || 'none') === key));
     b.addEventListener('click', async () => { await saveSetting({ pageFilter: key }); sound('click'); drawQuick(); });
     shaders.append(b);
   }
@@ -2995,10 +3155,11 @@ function drawQuick() {
   const all = el('button', { className: 'btn ghost', textContent: 'All settings' });
   all.addEventListener('click', () => { closeQuick(); openModal('Settings', renderSettings); });
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }), all));
+  if (focusIndex >= 0) quickBody.querySelectorAll(interactive)[focusIndex]?.focus({ preventScroll: true });
 }
 
-function openQuick() { closePanel(); closeWebPanel(); drawQuick(); quickEl.hidden = false; quickBtn.classList.add('active'); sound('open'); }
-function closeQuick() { if (quickEl.hidden) return; quickEl.hidden = true; quickBtn.classList.remove('active'); sound('close'); }
+function openQuick() { closePanel(); closeWebPanel(); drawQuick(); quickEl.hidden = false; document.getElementById('quick-close').focus(); quickBtn.classList.add('active'); sound('open'); }
+function closeQuick() { if (quickEl.hidden) return; if (quickEl.contains(document.activeElement)) quickBtn.focus(); quickEl.hidden = true; quickBtn.classList.remove('active'); sound('close'); }
 quickBtn.addEventListener('click', () => (quickEl.hidden ? openQuick() : closeQuick()));
 document.getElementById('quick-close').addEventListener('click', closeQuick);
 
@@ -3194,7 +3355,22 @@ document.getElementById('mp-title').addEventListener('click', () => {
 /* ---------- the Sultan menu (like the GX menu behind its logo) ---------- */
 const gxMenu = document.getElementById('gxmenu');
 const crestEl = document.getElementById('crest');
-function closeGxMenu() { if (!gxMenu.hidden) { gxMenu.hidden = true; crestEl.classList.remove('open'); } }
+function closeGxMenu() {
+  if (gxMenu.hidden) return;
+  if (gxMenu.contains(document.activeElement)) crestEl.focus();
+  gxMenu.hidden = true;
+  crestEl.classList.remove('open');
+  crestEl.setAttribute('aria-expanded', 'false');
+}
+gxMenu.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { closeGxMenu(); return; }
+  const options = [...gxMenu.querySelectorAll('button')].filter(b => b.offsetWidth);
+  const i = options.indexOf(document.activeElement);
+  const dest = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: options.length - 1 }[e.key];
+  if (!Number.isInteger(dest)) return;
+  e.preventDefault();
+  options[(dest + options.length) % options.length].focus();
+});
 function openGxMenu() {
   closeQuick(); closePanel();
   const real = mode === 'real';
@@ -3236,15 +3412,18 @@ function openGxMenu() {
     item('Lock Sultan', 'Ctrl+Shift+X', manualLock),
     item('Close Sultan', 'Alt+F4', () => window.sultan.quit(), { danger: true }),
   );
+  for (const button of gxMenu.querySelectorAll('button')) button.setAttribute('role', 'menuitem');
   gxMenu.hidden = false;
+  crestEl.setAttribute('aria-expanded', 'true');
+  gxMenu.querySelector('button').focus();
   crestEl.classList.add('open');
   // show the video tools only when this page (or a player embedded in it) has a video
   runInVideoFrame('true').then((r) => { const box = document.getElementById('gm-video'); if (box && r && r.found && !gxMenu.hidden) box.hidden = false; });
   sound('open');
 }
-crestEl.querySelector('.logo').addEventListener('click', (e) => { e.stopPropagation(); if (gxMenu.hidden) openGxMenu(); else closeGxMenu(); });
+crestEl.addEventListener('click', (e) => { e.stopPropagation(); if (gxMenu.hidden) openGxMenu(); else closeGxMenu(); });
 document.addEventListener('mousedown', (e) => { if (!gxMenu.hidden && !gxMenu.contains(e.target) && !crestEl.contains(e.target)) closeGxMenu(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGxMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gxMenu.hidden) { e.preventDefault(); closeGxMenu(); } });
 window.addEventListener('blur', closeGxMenu);
 window.sultan.onOpenTab((url) => newTab(url, { opener: current() }));
 window.sultan.onToast(toast);
@@ -3331,7 +3510,8 @@ window.sultan.onRedirectBlocked((url) => {
   if (mode === 'decoy') {
     // Plain-browser look: no Sultan branding, no settings
     document.querySelector('#crest span').textContent = 'B';
-    document.getElementById('crest').title = 'Browser';
+    crestEl.title = 'Browser';
+    crestEl.setAttribute('aria-label', T('Browser'));
     for (const id of ['btn-settings', 'btn-quick', 'btn-logins', 'btn-control', 'btn-videos']) { const b = document.getElementById(id); if (b) b.hidden = true; }
     document.querySelector('.sidebar .sep').hidden = true;
     document.body.classList.add('plain');
@@ -3504,8 +3684,8 @@ refreshTranslateTarget();
 /* ---------- language (Sultan's own texts) ---------- */
 function renderLanguageRows(body) {
   body.append(el('div', { className: 'section-title', textContent: 'Language' }));
-  const pick = el('select', { className: 'notranslate' });
-  const target = el('select', { className: 'notranslate' });
+  const pick = el('select', { className: 'notranslate', ariaLabel: T('Sultan’s language') });
+  const target = el('select', { className: 'notranslate', ariaLabel: T('Translate pages into') });
   const note = el('div', { className: 'hint', textContent: 'Menus, settings and Sultan\u2019s pages. Chrome\u2019s own parts (the PDF viewer, printing, spelling) switch after a restart.' });
   const restart = el('button', { className: 'btn small', textContent: 'Restart now', hidden: true });
   restart.addEventListener('click', () => window.sultan.restart());

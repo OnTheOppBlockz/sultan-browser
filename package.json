@@ -31,6 +31,7 @@
       "start.js",
       "theme.js",
       "sounds.js",
+      "ui-access.js",
       "renderer.js",
       "lock.js",
       "error.js",

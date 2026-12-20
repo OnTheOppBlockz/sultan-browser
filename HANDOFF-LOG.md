@@ -21,3 +21,10 @@ Based on the supplied 9562ae7 archive. The archive had no Git history. The six t
 - Added cornerStyle = sharp (default), soft or round, uiDensity = compact, normal (default) or roomy, and sidebarPosition = left (default) or right. Extended wallpaper with orbit, weave and dunes. Defaults and allowed values are the only main.js edits in A–C.
 - Updated theme.js, renderer.js, styles.css, start.html, start.js and translations. Shared the wallpaper picker between Settings and Quick setup. Existing personal pictures still come from the original preload when a new page opens. The new patterns are static CSS with a live local preview.
 - English, German and Arabic Chromium checks passed for the controls, all three patterns, right-hand drawer alignment and resizing a pinned panel. Translation build passed. Native startup remains blocked. Check the right sidebar beside Windows title bar buttons and a real pinned site.
+
+## D · Keyboard and readability
+
+- Updated renderer.js, theme.js, styles.css, index.html, lock.html, error.html, start.html, start.js and start-decoy.html. Added ui-access.js to the UI pages and the packaging list. No settings added. lock.js is unchanged.
+- Added translated icon and field names, focus indicators, dialog focus containment and return, keyboard access to the menu, tab strip, tab search, password visibility buttons, resize handles and list reordering. Kept the toast status region mounted. Corrected low-contrast swatches, small text and accent text.
+- Added test/appearance.js for headless Chromium with substitute Electron methods. Run with node test/appearance.js followed by the path to Chrome. This supplements the native smoke test.
+- Chromium checks passed in English, German and Arabic, including 860 × 520 layout checks. Automated axe checks found no remaining violations in tested views. Some surfaces, including gradients, require visual judgment. No screen-reader certification. Please verify with Narrator, native window controls and a real guest tab on Windows. The native startup limitation still applies.

@@ -25,7 +25,7 @@
   input { display: block; width: 100%; height: 52px; padding: 0 22px 0 52px; border: 0; outline: none; color: #fff; font: 16px var(--ui);
     background: rgba(10, 9, 14, .92);
     clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); }
-  input::placeholder { color: #7d7790; }
+  input::placeholder { color: #b7b0c8; }
   .glass { position: absolute; left: 19px; top: 17px; width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2; }
 
   #dials { margin-top: 44px; width: min(1000px, 100%); display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
@@ -38,7 +38,7 @@
   .card b { font: 700 40px var(--hud); color: hsl(var(--h) 90% 82%); text-shadow: 0 0 18px hsl(var(--h) 90% 50% / .6); }
   .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(14, 12, 19, .9); border-bottom: 2px solid transparent;  }
   .bar span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
-  .bar small { color: #7d7790; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+  .bar small { color: #b7b0c8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
   .tile:hover .card, .tile:focus-visible .card { transform: translateY(-2px); }
   /* a picture of the site, like GX's speed dials; the letter steps aside */
   .tile.pic .card { background-size: cover; background-position: center top; }
@@ -53,9 +53,9 @@
   #later a { display: flex; align-items: baseline; gap: 12px; padding: 9px 14px; text-decoration: none; color: #ece8f4; font-size: 13px;
     background: rgba(14, 12, 19, .82); border-left: 2px solid transparent;  outline: none; }
   #later a span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #later a small { color: #7d7790; font-size: 11px; }
+  #later a small { color: #b7b0c8; font-size: 11px; }
   #later a:hover, #later a:focus-visible { border-color: var(--accent); background: rgba(24, 20, 32, .92); }
-  .hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; color: #5f5a70; font-size: 12px; }
+  .hint { position: fixed; bottom: 14px; left: 0; right: 0; text-align: center; color: #c8c0d8; background: rgba(10,9,14,.91); padding: 4px; pointer-events: none; font-size: 12px; }
   @media (max-height: 640px) { main { padding-top: 6vh; } #clock { font-size: 56px; } }
   /* GX-style speed dial: no clock, search higher up, bigger tiles */
   body.no-clock #clock, body.no-clock #date { display: none; }
@@ -113,6 +113,11 @@
   :root[data-density=roomy] .tile .card { height: 136px; }
   main { overflow-y: auto; padding-bottom: 64px; }
   main > * { flex: none; }
+  :is(.tile, #later a):focus-visible, form:focus-within {
+    outline: 2px solid white; outline-offset: 3px; box-shadow: 0 0 0 6px #060509;
+  }
+  #date, #later h2, #clock { color: #eeeaf6; background: rgba(10,9,14,.82); padding: 4px 8px; }
+  main { scroll-padding-bottom: 60px; }
 </style>
 </head>
 <body>
@@ -132,6 +137,7 @@
   <div class="hint">What Sultan keeps is encrypted with your password. Ctrl+Shift+X locks instantly.</div>
   <script src="i18n-core.js"></script>
   <script src="i18n-dom.js"></script>
+  <script src="ui-access.js"></script>
   <script src="start.js"></script>
 </body>
 </html>

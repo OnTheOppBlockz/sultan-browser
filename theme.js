@@ -2,18 +2,18 @@
 // Each theme is one strong accent colour, like a gaming-browser theme, plus a second shade for gradients.
 (function () {
   const ACCENTS = [
-    { name: 'Crimson', color: '#fa1e4e', color2: '#ff5a36', on: '#ffffff' },
-    { name: 'Magenta', color: '#ff2d95', color2: '#c13cff', on: '#ffffff' },
-    { name: 'Violet',  color: '#9d4dff', color2: '#5b5bff', on: '#ffffff' },
-    { name: 'Azure',   color: '#2f8cff', color2: '#22c7ff', on: '#ffffff' },
-    { name: 'Cyan',    color: '#12d6ef', color2: '#3ef0c0', on: '#041418' },
-    { name: 'Toxic',   color: '#39ff6a', color2: '#b6ff2e', on: '#04140a' },
-    { name: 'Amber',   color: '#ff9a1f', color2: '#ffcf3a', on: '#1a0f02' },
-    { name: 'Ice',     color: '#bfe3ff', color2: '#8fb8ff', on: '#0a1220' },
+    { name: 'Crimson', color: '#fa1e4e', color2: '#ff5a36' },
+    { name: 'Magenta', color: '#ff2d95', color2: '#c13cff' },
+    { name: 'Violet',  color: '#9d4dff', color2: '#5b5bff' },
+    { name: 'Azure',   color: '#2f8cff', color2: '#22c7ff' },
+    { name: 'Cyan',    color: '#12d6ef', color2: '#3ef0c0' },
+    { name: 'Toxic',   color: '#39ff6a', color2: '#b6ff2e' },
+    { name: 'Amber',   color: '#ff9a1f', color2: '#ffcf3a' },
+    { name: 'Ice',     color: '#bfe3ff', color2: '#8fb8ff' },
   ];
   const PLAIN = { name: 'Plain', color: '#7a9cff', color2: '#7a9cff', on: '#0b1020' };
 
-  // "Custom": any colour you pick (like Opera GX's colour picker). The second shade is the same colour
+  // The custom accent comes from the colour picker. The second shade is the same colour
   // turned a little round the colour wheel; text on it is black or white, whichever reads better.
   const HEX = /^#[0-9a-f]{6}$/i;
   function shade(hex) {
@@ -30,10 +30,24 @@
     const [r2, g2, b2] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
     return '#' + [r2, g2, b2].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
   }
-  function textOn(hex) {
+  function luminance(hex) {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#0b0a10' : '#ffffff';
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
+  function textOn(hex) {
+    // Use the higher contrast of black and white, even at mid-tone colours.
+    return luminance(hex) > .179 ? '#000000' : '#ffffff';
+  }
+  function accentText(hex) {
+    // Lift dark accents for small text on raised panels without changing the theme.
+    const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    let color = hex;
+    for (let step = 1; step <= 10 && luminance(color) < .36; step++) {
+      color = '#' + rgb.map(c => Math.round(c + (255 - c) * step / 10).toString(16).padStart(2, '0')).join('');
+    }
+    return color;
+  }
+  for (const accent of ACCENTS) accent.on = textOn(accent.color);
   function customColor() { try { const v = localStorage.getItem('sultan-theme-custom'); return HEX.test(v || '') ? v.toLowerCase() : '#ff3cac'; } catch { return '#ff3cac'; } }
   const CUSTOM = { name: 'Custom', custom: true, color: '', color2: '', on: '' };
   function fillCustom(hex) { CUSTOM.color = hex; CUSTOM.color2 = shade(hex); CUSTOM.on = textOn(hex); }
@@ -52,6 +66,7 @@
     const el = (root || document.documentElement).style;
     el.setProperty('--accent', accent.color);
     el.setProperty('--accent-2', accent.color2);
+    el.setProperty('--accent-text', accentText(accent.color));
     el.setProperty('--accent-rgb', hexToRgb(accent.color));
     el.setProperty('--on-accent', accent.on);
     el.setProperty('--accent-glow', accent === PLAIN ? 'transparent' : 'rgba(' + hexToRgb(accent.color) + ',.45)');

@@ -1,0 +1,139 @@
+// Local UI regression check. Run with node test/appearance.js <path-to-Chrome-or-Chromium>.
+// Exercises real UI files with in-memory stand-ins for Electron. No sites or real profiles.
+// The native app still needs test/smoke.js.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const puppeteer = require('puppeteer-core');
+const { CODES, LANGUAGES, makeTranslator } = require('../i18n-core');
+const root = path.join(__dirname, '..');
+const pageURL = file => pathToFileURL(path.join(root, file)).href;
+const dictionary = lang => lang === 'en-US' ? {} : require('../i18n/' + lang + '.json');
+
+function checkResources() {
+  const keys = fs.readFileSync(path.join(root, 'i18n-src/en.txt'), 'utf8').trimEnd().split('\n').slice(785, 804);
+  assert.equal(keys.length, 19);
+  for (const lang of CODES.filter(code => code !== 'en-US')) {
+    const dict = dictionary(lang);
+    for (const key of keys) assert(dict[key]?.trim(), lang + ' missing ' + key);
+  }
+  const packaged = require('../package.json').build.files;
+  for (const file of ['sounds.js', 'ui-access.js']) assert(packaged.includes(file), file);
+}
+
+// Executed only in the temporary Chromium test page.
+function installUIStubs(lang, dict, languages) {
+  let prefs = { startPage: 'sultan', uiSounds: false, uiSoundVolume: 35, volumeCap: 60, language: lang,
+    animations: 'full', cornerStyle: 'sharp', uiDensity: 'normal', sidebarPosition: 'left', wallpaper: 'grid' };
+  window.testEvents = {};
+  window.sultan = new Proxy({
+    init: async () => ({ mode: 'real', settings: prefs, favorites: [], skipTour: true, recoverySet: true }),
+    i18n: () => ({ lang, dict }),
+    languages: async () => ({ languages, system: lang }),
+    setSettings: async patch => (prefs = { ...prefs, ...patch }),
+    laterList: async () => [], videosList: async () => [], permList: async () => [],
+    bookmarkSources: async () => [], autofillList: async () => ({ addresses: [], cards: [] }),
+    authState: async () => ({ hasPassword: true }),
+  }, {
+    get(object, key) {
+      if (key in object) return object[key];
+      if (key.startsWith('on')) return listener => { testEvents[key] = listener; };
+      return async () => null;
+    },
+  });
+  const create = document.createElement.bind(document);
+  document.createElement = (tag, ...args) => {
+    const node = create(tag, ...args);
+    if (tag === 'webview') Object.assign(node, {
+      getURL: () => node.src, getWebContentsId: () => 1, setAudioMuted() {},
+      canGoBack: () => false, canGoForward: () => false, executeJavaScript: async () => null,
+    });
+    return node;
+  };
+  window.testTones = 0;
+  const oscillator = AudioContext.prototype.createOscillator;
+  AudioContext.prototype.createOscillator = function () { testTones++; return oscillator.call(this); };
+}
+
+async function checkUI(browser, lang) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const dict = dictionary(lang), translate = makeTranslator(dict);
+  const press = key => page.keyboard.press(key);
+  const focused = selector => page.evaluate(s => document.activeElement.matches(s), selector);
+  await page.evaluateOnNewDocument(installUIStubs, lang, dict, LANGUAGES);
+  await page.setViewport({ width: 860, height: 520 });
+  await page.goto(pageURL('index.html'));
+  await page.waitForSelector('#tabs .tab-select');
+  assert.equal(await page.evaluate(() => testTones), 0);
+  await page.focus('#btn-settings');
+  await press('Enter');
+  assert(await focused('.settings-filter'));
+  assert.equal(await page.$eval('#ui-volume', e => e.labels[0].textContent), translate('Sound volume'));
+  await page.focus('#modal [data-setting=uiSounds]');
+  await press('Space');
+  await page.waitForFunction(() => testTones > 0);
+  await page.focus('#ui-volume');
+  await press('Home');
+  await page.waitForFunction(() => settings.uiSoundVolume === 0);
+  await page.select('#look-animations', 'reduced');
+  const animation = () => page.$eval('#modal .card', e => getComputedStyle(e).animationName);
+  assert.equal(await animation(), 'fade-in');
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  assert.equal(await animation(), 'none');
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.select('#look-animations', 'off');
+  assert.equal(await animation(), 'none');
+  await page.select('#look-uiDensity', 'roomy');
+  await page.select('#look-cornerStyle', 'round');
+  await page.select('#look-sidebarPosition', 'right');
+  await page.focus('#modal .wp-dunes');
+  await press('Space');
+  assert.equal(await page.$eval('#modal .wp-dunes', e => e.getAttribute('aria-pressed')), 'true');
+  assert(await page.$eval('#modal .card', e => e.clientWidth === e.scrollWidth));
+  assert.equal(await page.$eval('.sidebar', e => e.getBoundingClientRect().right), 860);
+  await press('Escape');
+  assert(await focused('#btn-settings'));
+  await page.focus('#btn-favs');
+  await press('Enter');
+  assert(await focused('#drawer-close'));
+  await press('Escape');
+  assert(await focused('#btn-favs'));
+  await page.focus('#btn-newtab');
+  await press('Enter');
+  await page.focus('#tabs .tab-select');
+  await press('Enter');
+  assert(await page.evaluate(() => tabs.length === 2 && activeId === tabs[0].id));
+  await page.focus('.tab.active .close');
+  await press('Space');
+  assert(await focused('.tab-select'));
+  assert.equal(await page.$$eval('#views webview', views => views.length), 1);
+  const start = await page.evaluate(() => computeStartPage());
+  assert(start.startsWith(pageURL('start.html') + '#'));
+  await page.goto(start);
+  assert(await page.evaluate(() => document.documentElement.dataset.pattern === 'dunes' && still));
+  assert.equal(await page.evaluate(() => typeof window.SultanSounds), 'undefined');
+  await page.goto(pageURL('lock.html'));
+  await page.focus('#pw');
+  await press('Tab');
+  assert(await focused('.eye'));
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log('PASS  ' + lang);
+}
+
+async function run(browser) {
+  checkResources();
+  for (const lang of ['en-US', 'de', 'ar']) await checkUI(browser, lang);
+}
+module.exports = run;
+if (require.main === module) {
+  (async () => {
+    const executablePath = process.argv[2] || process.env.CHROME_PATH;
+    if (!executablePath) throw new Error('Provide the path to Chrome or Chromium.');
+    const browser = await puppeteer.launch({ executablePath, headless: true, pipe: true });
+    try { await run(browser); } finally { await browser.close(); }
+  })().catch(error => { console.error(error); process.exitCode = 1; });
+}

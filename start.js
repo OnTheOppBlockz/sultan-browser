@@ -56,6 +56,7 @@ for (const d of items) {
 if (items.length < 12) {
   const add = document.createElement('button');
   add.type = 'button';
+  add.setAttribute('aria-label', T('Add a site'));
   add.className = 'tile add';
   add.innerHTML = '<div class="card"><b>+</b></div><div class="bar"><span>Add a site</span></div>';
   add.addEventListener('click', () => window.postMessage({ sultanStart: 'add-site' }, '*'));
