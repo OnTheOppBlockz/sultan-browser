@@ -86,6 +86,21 @@ async function checkUI(browser, lang) {
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
   await page.select('#look-animations', 'off');
   assert.equal(await animation(), 'none');
+  // Enabling motion should never replay the unlock or open animations on old tabs.
+  await page.evaluate(() => newTab());
+  await page.select('#look-animations', 'full');
+  const entranceNames = () => page.$$eval('.crest .logo, #tabs .tab', nodes => nodes.map(n => getComputedStyle(n).animationName));
+  assert.deepEqual(await entranceNames(), ['none', 'none', 'none']);
+  const freshMotion = await page.evaluate(() => {
+    newTab();
+    return getComputedStyle(current().tab).animationName;
+  });
+  assert.equal(freshMotion, 'tab-in');
+  await page.waitForFunction(() => !document.querySelector('.tab.arriving'));
+  await page.select('#look-animations', 'reduced');
+  assert((await entranceNames()).every(name => name === 'none'));
+  await page.select('#look-animations', 'off');
+  await page.evaluate(() => { closeTab(activeId); closeTab(activeId); });
   await page.select('#look-uiDensity', 'roomy');
   await page.select('#look-cornerStyle', 'round');
   await page.select('#look-sidebarPosition', 'right');

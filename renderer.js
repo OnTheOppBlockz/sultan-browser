@@ -416,6 +416,17 @@ function enableTabDrag(tab, t) {
   tab.addEventListener('pointercancel', end);
 }
 
+// A persistent animation class would replay on every change of motion mode.
+// Only observe the CSS animation. Opening or using a tab never waits for it.
+function playEntrance(element, marker) {
+  if (document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  element.classList.add(marker);
+  const animation = element.getAnimations().find(a => a instanceof CSSAnimation);
+  const clear = () => element.classList.remove(marker);
+  if (animation) animation.finished.then(clear, clear);
+  else clear();
+}
+
 function newTab(url = START_PAGE, opts = {}) {
   if (interfaceReady && !opts.quiet) sound('newTab');
   const id = nextId++;
@@ -428,7 +439,7 @@ function newTab(url = START_PAGE, opts = {}) {
   view.src = url;
 
   const tab = document.createElement('div');
-  tab.className = interfaceReady ? 'tab arriving' : 'tab';
+  tab.className = 'tab';
   tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title"></span><button class="audio" hidden title="Pause this tab\u2019s video"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 
   // Keep the tab selector, pause and close as sibling buttons for assistive technology.
@@ -592,6 +603,7 @@ function newTab(url = START_PAGE, opts = {}) {
     tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
   } else tabsEl.appendChild(tab);
   tab.classList.toggle('ws-hidden', !inWs(t));
+  if (interfaceReady) playEntrance(tab, 'arriving');
   tabObserver.observe(tab);
   viewsEl.appendChild(view);
   activate(id);
@@ -2624,8 +2636,7 @@ function renderSettings(body) {
       filter.dispatchEvent(new Event('input'));
       t.focus({ preventScroll: true });
       t.scrollIntoView({ block: 'start' });
-      t.classList.remove('visited-section');
-      requestAnimationFrame(() => t.classList.add('visited-section'));
+      playEntrance(t, 'visited-section');
     });
     nav.append(chip);
   }
@@ -3563,7 +3574,7 @@ window.sultan.onRedirectBlocked((url) => {
   } else { newTab(); activate(tabs[tabs.length - 1].id); }
 
   interfaceReady = true;
-  if (mode === 'real') document.body.classList.add('unlocked');
+  if (mode === 'real') playEntrance(crestEl.querySelector('.logo'), 'unlocked');
   sound('unlock');
 
   // Someone typed wrong passwords while you were away: say so once
