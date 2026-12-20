@@ -2,6 +2,12 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## G6 · Session restore performance
+
+- tab-restore.js builds the tab strip and selects the foreground tab once. renderer.js now creates the guest and its listeners on first use, avoids duplicate mute writes, drops sleeping previews and indexes tab elements for island updates. A restored sleeping tab can have a null view until first use. Call wakeTab before using it. Existing live-tab sleep behavior is preserved.
+- index.html and the package file list load the helper. No settings, storage, main process, version or release changes. test/appearance.js shares its simulated services with test/performance.js and test/restore.js.
+- See test/PERFORMANCE.md for the 1, 10 and 30 tab results, methodology and outstanding Windows checks. The measurements cover Chromium renderer startup and JS heap with simulated Electron services. No total Windows memory or native launch figures were obtained. npm start and node test/smoke.js could not open the first Electron window on this Linux host.
+
 ## A · Interface sounds
 
 - Follow-up in sounds.js, test/sounds.js. The lock window now accepts its first focus event within 750 ms of loading, while keeping the five-second expiry. The deterministic timing tests passed. Please check the sound by ear on Windows. No new settings. The native startup block below still applies.
