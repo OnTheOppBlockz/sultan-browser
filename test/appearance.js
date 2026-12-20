@@ -85,6 +85,22 @@ async function checkDownloadFocus(page, translate) {
   await page.keyboard.press('Escape');
   assert(await page.evaluate(() => document.activeElement.id === 'btn-downloads'));
   await control.dispose();
+  await page.evaluate(() => {
+    window.downloadCalls = [];
+    window.sultan.downloadAction = async (id, action) => { downloadCalls.push([id, action]); return true; };
+    testEvents.onHotkey('downloads');
+  });
+  assert(await page.evaluate(() => document.activeElement.matches('.download-page input')));
+  await send(3, 80, { state: 'cancelled', retryable: true, name: 'Report', started: Date.now() - 172800000 });
+  await send(4, 90, { state: 'completed', name: 'Report.pdf', path: 'Report.pdf' });
+  await send(5, 15, { speed: 10, name: 'Music' });
+  await page.type('.download-page input', 'report');
+  assert.equal(await page.$$eval('.download-list .dl', nodes => nodes.length), 2);
+  assert.equal(await page.$$eval('.download-list h3', nodes => nodes.length), 2);
+  await page.click('[data-action=retry]');
+  await page.$eval('.dl .name[draggable=true]', node => node.dispatchEvent(new DragEvent('dragstart')));
+  assert.deepEqual(await page.evaluate(() => downloadCalls), [[3, 'retry'], [4, 'drag']]);
+  await page.keyboard.press('Escape');
 }
 
 async function checkUI(browser, lang) {

@@ -2055,7 +2055,7 @@ const fmtMB = (mb) => (mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb > 0 && m
 // Cleaner, like GX Cleaner: pick what to clear, one click
 function cleanerSection() {
   const opts = [['cache', 'Cache (pictures and files sites stored)', true], ['cookies', 'Cookies and sign-ins (signs you out)', false],
-    ['storage', 'Site storage (sites\u2019 own saved data)', false], ['history', 'History', false], ['closed', 'Recently closed tabs', true]];
+    ['storage', 'Site storage (sites\u2019 own saved data)', false], ['history', 'History', false], ['downloads', 'Downloads', false], ['closed', 'Recently closed tabs', true]];
   const boxes = {};
   const rows = opts.map(([key, label, on]) => {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: on });
@@ -2073,6 +2073,7 @@ function cleanerSection() {
     try {
       await window.sultan.cleanerRun(pick);
       if (pick.history) { history.length = 0; keepHistorySoon(); }
+      if (pick.downloads) await clearFinishedDownloads();
       if (pick.closed) closedTabs.length = 0;
       note.textContent = 'Cleaned. Your favorites, saved logins and private videos are untouched.';
       sound('open');
@@ -2203,98 +2204,6 @@ async function cpuCheck() {
   if (pick && most >= 5 && sleepTab(pick)) toast('CPU limiter put \u201c' + (pick.title || 'a tab') + '\u201d to sleep');
 }
 setInterval(() => { cpuCheck().catch(() => {}); }, 10000);
-
-/* ====================== downloads ====================== */
-
-const downloadsList = new Map(); // id -> latest state (memory only)
-const dlBadge = document.getElementById('dl-badge');
-
-function updateDownloadProgress(row, d) {
-  const bar = row.querySelector('.prog');
-  const known = d.total > 0;
-  const pct = known ? Math.max(0, Math.min(100, Math.round(100 * d.received / d.total))) : 0;
-  bar.firstElementChild.style.width = pct + '%';
-  if (known) bar.setAttribute('aria-valuenow', String(pct));
-  else bar.removeAttribute('aria-valuenow');
-  row.querySelector('.meta').textContent = (d.paused ? 'Paused · ' : '') + fmtMB(d.received / 1048576)
-    + (known ? ' of ' + fmtMB(d.total / 1048576) + ' · ' + pct + '%' : '');
-}
-
-function renderDownloads(body) {
-  if (panelName !== 'downloads') return;
-  const items = [...downloadsList.values()].reverse();
-  const rows = [...body.querySelectorAll('.dl')];
-  // Byte updates must not detach the button a keyboard user is pressing.
-  const layoutKey = d => JSON.stringify([d.id, d.name, d.state, !!d.paused, !!d.private]);
-  if (items.length && items.length === rows.length && items.every((d, i) => rows[i].dataset.layout === layoutKey(d))) {
-    items.forEach((d, i) => { if (d.state === 'progressing') updateDownloadProgress(rows[i], d); });
-    return;
-  }
-  const focused = body.contains(document.activeElement) ? document.activeElement : null;
-  const previous = focused?.closest('.dl')?.dataset.download;
-  const action = focused?.dataset.action;
-  let nextFocus;
-  body.replaceChildren();
-  body.append(el('div', { className: 'hint', textContent: 'This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).' }));
-  if (!items.length) body.append(el('div', { className: 'empty', textContent: 'No downloads yet. Use the save-video button (Alt+D) on a page with a video.' }));
-  if (items.some((d) => d.state !== 'progressing')) {
-    const clear = el('button', { className: 'btn ghost small', textContent: 'Clear finished' });
-    if (focused && !previous) nextFocus = clear;
-    clear.addEventListener('click', async () => {
-      for (const d of [...downloadsList.values()]) if (d.state !== 'progressing') { await window.sultan.downloadAction(d.id, 'forget'); downloadsList.delete(d.id); }
-      renderDownloads(body);
-    });
-    body.append(el('div', { className: 'row end' }, clear));
-  }
-  for (const d of items) {
-    let meta = '';
-    if (d.state === 'completed') meta = 'Done · ' + fmtMB((d.total || d.received) / 1048576);
-    else if (d.state === 'cancelled') meta = 'Cancelled';
-    else if (d.state !== 'progressing') meta = 'Failed';
-    const acts = el('div', { className: 'acts' });
-    const act = (label, action, ghost = true) => {
-      const b = el('button', { className: 'btn small' + (ghost ? ' ghost' : ''), textContent: label });
-      b.dataset.action = action === 'resume' ? 'pause' : action;
-      b.addEventListener('click', async () => { await window.sultan.downloadAction(d.id, action); if (action === 'forget') { downloadsList.delete(d.id); renderDownloads(body); } });
-      acts.append(b);
-    };
-    if (d.state === 'progressing') { act(d.paused ? 'Resume' : 'Pause', d.paused ? 'resume' : 'pause'); act('Cancel', 'cancel'); }
-    if (d.state === 'completed' && d.private) {
-      const b = el('button', { className: 'btn small', textContent: 'Private videos' });
-      b.dataset.action = 'private';
-      b.addEventListener('click', () => togglePanel('videos', 'Private videos', renderVideos));
-      acts.append(b);
-    } else if (d.state === 'completed') { act('Open', 'open', false); act('Show in folder', 'show'); }
-    if (d.state !== 'progressing') act('Remove from list', 'forget');
-    const name = el('div', { className: 'name', id: 'download-name-' + body.childElementCount, textContent: d.name, translate: false });
-    const row = el('div', { className: 'dl', role: 'group', tabIndex: -1 },
-      name,
-      el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' ? ' bad' : ''), textContent: meta }),
-      d.state === 'progressing' ? el('div', { className: 'prog', role: 'progressbar' }, el('i')) : '', acts);
-    row.setAttribute('aria-labelledby', name.id);
-    row.querySelector('.prog')?.setAttribute('aria-labelledby', name.id);
-    row.dataset.download = String(d.id);
-    row.dataset.layout = layoutKey(d);
-    if (d.state === 'progressing') updateDownloadProgress(row, d);
-    body.append(row);
-    // On completion, do not move focus from Cancel to Open or Remove.
-    if (previous === row.dataset.download) nextFocus = [...acts.children].find(b => b.dataset.action === action) || row;
-  }
-  if (focused) (nextFocus || document.getElementById('drawer-close')).focus();
-}
-
-window.sultan.onDownload((d) => {
-  if (d.state === 'completed' && downloadsList.get(d.id)?.state !== 'completed') sound('done');
-  downloadsList.set(d.id, d);
-  dlBadge.hidden = ![...downloadsList.values()].some((x) => x.state === 'progressing');
-  if (panelName === 'downloads' && panelRedraw && !dlRedrawQueued) {
-    dlRedrawQueued = true;
-    requestAnimationFrame(() => { dlRedrawQueued = false; if (panelName === 'downloads' && panelRedraw) panelRedraw(); });
-  }
-});
-let dlRedrawQueued = false;
-
-document.getElementById('btn-downloads').addEventListener('click', () => togglePanel('downloads', 'Downloads', renderDownloads));
 
 /* ====================== settings ====================== */
 
@@ -3324,6 +3233,7 @@ async function freshStart() {
 /* ====================== hotkeys (sent from the main process) ====================== */
 
 const HOTKEYS = {
+  downloads: () => { closeModal(); openPanel('downloads', T('Downloads'), renderDownloads); },
   'new-tab': () => newTab(),
   'close-tab': () => { if (activeId) closeTab(activeId); },
   'focus-url': () => { urlEl.focus(); urlEl.select(); },
@@ -3469,7 +3379,7 @@ function openGxMenu() {
       sep()),
     item('Favorites', '', () => document.getElementById('btn-favs').click()),
     item('History', '', () => document.getElementById('btn-history').click()),
-    item('Downloads', '', () => document.getElementById('btn-downloads').click()),
+    item('Downloads', 'Ctrl+J', () => document.getElementById('btn-downloads').click()),
     ...(real ? [item('Private videos', '', () => document.getElementById('btn-videos').click()), item('Saved logins', '', () => document.getElementById('btn-logins').click())] : []),
     sep(),
     item('Sultan Control', '', () => document.getElementById('btn-control').click()),

@@ -35,6 +35,8 @@
       "ui-access.js",
       "bookmarks.js",
       "bookmarks-ui.js",
+      "downloads-ui.js",
+      "download-actions.js",
       "renderer.js",
       "lock.js",
       "error.js",

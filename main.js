@@ -138,6 +138,7 @@ let blocker = null;
 let blocklist = new Set();
 let blockerReady = Promise.resolve();
 let opening = false;           // an unlock is in progress (stops a double Enter opening two windows)
+const downloadActions = require('./download-actions');
 const downloads = new Map();   // this session's downloads (memory only)
 const videoNames = new Map();  // video address -> page title, for naming saved videos
 let downloadSeq = 0;
@@ -1091,17 +1092,22 @@ function setupSession() {
     if (process.env.SULTAN_DOWNLOAD_DIR) item.setSavePath(path.join(process.env.SULTAN_DOWNLOAD_DIR, saveName));
     const id = ++downloadSeq;
     downloads.set(id, item);
-    const report = (state) => {
-      if (!mainWin || mainWin.isDestroyed()) return;
+    const started = Date.now();
+    const report = (state, result) => {
+      if (!mainWin || mainWin.isDestroyed() || !downloads.has(id)) return;
       mainWin.webContents.send('download', {
-        id, name: item.getFilename(), state: state || item.getState(), paused: item.isPaused(),
+        id, started, retryable: !!result?.retry, speed: item.getCurrentBytesPerSecond(),
+        name: item.getFilename(), state: result ? state : 'progressing', paused: item.isPaused(),
         received: item.getReceivedBytes(), total: item.getTotalBytes(), path: item.getSavePath() ? path.basename(item.getSavePath()) : '',
       });
     };
     report('progressing');
     item.on('updated', (_e, state) => report(state));
     item.once('done', (_e, state) => {
-      report(state);
+      if (downloads.get(id) !== item) return;
+      const result = downloadActions.finished(item, state);
+      downloads.set(id, result);
+      report(state, result);
       if (state === 'completed') notify('Saved: ' + name);
       else if (state === 'interrupted') notify('Download failed: ' + name);
     });
@@ -1748,10 +1754,11 @@ class DirectToVault {
 function trackDownload(item, onDone) {
   const id = ++downloadSeq;
   downloads.set(id, item);
+  const started = Date.now();
   const report = (state) => {
-    if (!mainWin || mainWin.isDestroyed()) return;
+    if (!mainWin || mainWin.isDestroyed() || downloads.get(id) !== item) return;
     mainWin.webContents.send('download', {
-      id, name: item.getFilename(), state, paused: item.isPaused(), received: item.getReceivedBytes(), total: item.getTotalBytes(),
+      id, started, name: item.getFilename(), state, paused: item.isPaused(), received: item.getReceivedBytes(), total: item.getTotalBytes(),
       path: item.getSavePath() ? path.basename(item.getSavePath()) : 'Private videos', private: !item.getSavePath(),
     });
   };
@@ -1937,6 +1944,7 @@ function hotkeyFor(input) {
       if (k === 'f') return 'find';
       if (k === 'p') return 'print';
       if (k === 'd') return 'bookmark';
+      if (k === 'j') return 'downloads';
       if (k === ' ' || k === 'space') return 'tab-search';
       if (k === '0') return 'zoom-reset';
       if (/^[1-9]$/.test(k)) return 'tab-' + k;
@@ -3443,19 +3451,16 @@ ipcMain.handle('later:remove', (e, url) => {
 });
 
 /* ---- downloads panel ---- */
-ipcMain.handle('download:action', (e, { id, action } = {}) => {
-  if (!fromUI(e)) return false;
-  const item = downloads.get(Number(id));
-  if (!item) return false;
+ipcMain.handle('download:action', async (e, { id, action } = {}) => {
+  if (!fromUI(e) || e.senderFrame !== e.sender.mainFrame || bossActive) return false;
   try {
-    if (action === 'cancel') item.cancel();
-    else if (action === 'pause') item.pause();
-    else if (action === 'resume' && item.canResume()) item.resume();
-    else if (action === 'show' && item.getState() === 'completed' && item.getSavePath()) shell.showItemInFolder(item.getSavePath());
-    else if (action === 'open' && item.getState() === 'completed' && item.getSavePath()) shell.openPath(item.getSavePath());
-    else if (action === 'forget') downloads.delete(Number(id));
-    else return false;
-    return true;
+    return await downloadActions.act(downloads, id, action, {
+      // Re-enter will-download, including its risky-file checks and Save dialog.
+      retry: url => session.fromPartition(PARTITION).downloadURL(url),
+      open: file => shell.openPath(file),
+      show: file => shell.showItemInFolder(file),
+      drag: file => e.sender.startDrag({ file, icon: icon('sultan.png') }),
+    });
   } catch { return false; }
 });
 

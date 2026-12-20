@@ -63,3 +63,9 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - bookmarks-ui.js, preload.js, index.html, styles.css, package files and the favorites, suggestions and settings sections of renderer.js connect the UI. Added seven translated labels in i18n-src and rebuilt i18n. Updated README.md.
 - node test/bookmarks.js checks old data, nested imports, duplicate URLs, HTML round trips, ordering, retention past 200 entries and simulated IPC. node test/bookmarks-ui.js with Chrome and --all-languages exercises the manager. Chromium checks passed in 55 languages. Dragging, keyboard changes and automated accessibility scans were checked in English, German and Arabic.
 - npm start and node test/smoke.js could not open Electron on this host. Please check native file dialogs, lock and reopen with an old profile, encrypted backup restoration and the packaged HTML parser on Windows.
+
+## G5 · Downloads
+
+- Added a searchable, day-grouped Downloads page (sidebar or Ctrl+J), transfer speed and ETA, retry for failed/cancelled HTTP(S) downloads, desktop drag for completed files, and a Cleaner option to forget finished entries. Active transfers remain. No settings or persisted download data.
+- Moved the renderer download section to downloads-ui.js. Updated the menu, hotkeys and Cleaner. Main-process actions in download-actions.js use only known IDs. Retry passes through will-download. The existing risky-file check stays in place. Custom streams, private videos and blob URLs have no replayable normal file URL and cannot use this retry path.
+- Passed syntax, translations, action tests and Chromium appearance checks with simulated services in English, German and Arabic. A standalone headless Electron check cancelled, retried and verified a local HTTP file. Full app startup is blocked by Linux socket restrictions. Check native drag, Explorer, Save dialog, guarded files and smoke on Windows.

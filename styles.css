@@ -937,3 +937,18 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 .bm-manager .nav-btn { flex: none; }
 .bm-manager .open > svg, #bookmark-bar svg { width: 19px; height: 19px; flex: none; color: var(--accent-text); }
 .bm-manager .open > svg { width: 28px; height: 24px; }
+
+/* Downloads fill the browsing area and leave the browser controls available. */
+body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-path: none; }
+.download-page .drawer-body, .download-page .drawer-head { width: min(100%, 940px); margin-inline: auto; }
+.download-page .dl { padding-inline-start: 44px; position: relative; }
+.download-page .dl::before {
+  content: ''; position: absolute; inset-inline-start: 4px; top: 14px; width: 23px; height: 29px;
+  background: linear-gradient(45deg, var(--accent) 50%, transparent 51%) top right / 9px 9px no-repeat, var(--panel-3);
+  border: 1px solid var(--accent); clip-path: polygon(0 0, 60% 0, 100% 32%, 100% 100%, 0 100%);
+}
+.download-page .dl .acts { flex-wrap: wrap; }
+.download-page .dl .name { white-space: normal; overflow-wrap: anywhere; font-weight: 600; }
+.download-page .name[draggable=true] { cursor: grab; }
+.download-page .dl .meta { margin-block: 5px 10px; }
+.download-page .dl .prog { margin-bottom: 10px; }
