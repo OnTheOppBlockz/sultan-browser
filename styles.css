@@ -808,3 +808,69 @@ html[data-motion=reduced] .tab.departing { animation: fade-out .08s ease-in forw
   html[data-motion] body :is(#modal .card, #toast, .drawer, .quick, .webpanel, .tab, .visited-section, .crest .logo) { animation: none !important; }
   html[data-motion] button:active, html[data-motion] button:active svg, .crest .logo:hover { transform: none !important; }
 }
+
+/* The original angular silhouette is the default. */
+:root { --row-gap: 11px; --side-size: 40px; --nav-size: 32px; --tab-size: 32px; }
+:root[data-density=compact] {
+  --sidebar: 48px; --toolbar: 40px; --side-size: 34px; --nav-size: 28px; --tab-size: 28px; --row-gap: 7px;
+}
+:root[data-density=roomy] {
+  --sidebar: 64px; --toolbar: 56px; --side-size: 46px; --nav-size: 36px; --tab-size: 36px; --row-gap: 15px;
+}
+.sidebar { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.sidebar > :not(.spacer), .side-btn { flex-shrink: 0; }
+.sidebar .crest { position: sticky; top: 0; z-index: 1; background: var(--ink); }
+.side-btn { width: var(--side-size); height: var(--side-size); }
+.toolbar .nav-btn { width: var(--nav-size); height: var(--nav-size); }
+.tab { height: var(--tab-size); }
+#modal-body > .row, .drawer-body > .row { padding-block: var(--row-gap); }
+.appearance-choice select { width: 43%; max-width: 100%; }
+.appearance-wall { flex-direction: column; align-items: stretch; gap: 9px; }
+.appearance-wall .wallpapers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sidesetup { position: fixed; }
+.gxmenu { max-height: calc(100vh - var(--top) - 12px); overflow-y: auto; }
+.webpanel { max-width: calc(100% - 120px); }
+.stage.wp-pinned .views { left: min(var(--wpw, 420px), 100% - 120px); }
+:root[data-sidebar=right] body { flex-direction: row-reverse; }
+:root[data-sidebar=right] .sidebar {
+  border-right: 0; border-left: 1px solid rgba(var(--accent-rgb), .22);
+  /* Keep the native Windows title bar buttons unobstructed. */
+  margin-top: var(--top);
+}
+:root[data-sidebar=right] .side-btn::before { left: auto; right: -8px; }
+:root[data-sidebar=right] .sidesetup { left: auto; right: calc(var(--sidebar) + 6px); }
+:root[data-sidebar=right] .gxmenu { left: auto; right: calc(var(--sidebar) + 6px); animation-name: slide-in-r; }
+:root[data-sidebar=right] :is(.drawer, .webpanel) {
+  left: auto; right: 0; animation-name: slide-in-r;
+  box-shadow: 0 0 0 1px var(--edge), -24px 0 60px rgba(0,0,0,.52);
+}
+:root[data-sidebar=right] .wp-resize { left: -4px; right: auto; }
+:root[data-sidebar=right] .stage.wp-pinned .views { left: 0; right: min(var(--wpw, 420px), 100% - 120px); }
+:root[data-sidebar=right] .stage.wp-pinned .webpanel { animation: none; box-shadow: 0 0 0 1px var(--edge); }
+:root[data-corners=soft] { --radius: 6px; }
+:root[data-corners=round] { --radius: 16px; }
+:root:is([data-corners=soft], [data-corners=round]) body:not(.plain)
+  :is(.btn, .field, select, .nav-btn, .side-btn, .tab-plus, .card, .drawer, .quick, .webpanel,
+  .sw, .url-frame, #url, #toast, .suggest, .ctl-tile, .swatch, .wp, .shader, .sidesetup,
+  .settings-nav button, .gxmenu, .ws-btn, #tabsearch, #tabpreview) {
+  clip-path: none; border-radius: var(--radius);
+}
+:root:is([data-corners=soft], [data-corners=round]) .sw::after { clip-path: none; border-radius: var(--radius); }
+:root:is([data-corners=soft], [data-corners=round]) .tab {
+  clip-path: none; border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden; margin-right: 2px; padding-right: 10px;
+}
+:root:is([data-corners=soft], [data-corners=round]) .tab::before { transform: none; right: 0; }
+:root:is([data-corners=soft], [data-corners=round]) .tab.active::after { right: 0; }
+
+.wp-orbit {
+  background: repeating-radial-gradient(ellipse at 77% 115%, transparent 0 9%, rgba(var(--accent-rgb),.68) 10%, transparent 11% 18%), #120f19;
+}
+.wp-weave {
+  background: repeating-linear-gradient(45deg, transparent 0 9px, rgba(var(--accent-rgb),.48) 9px 11px, transparent 11px 17px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, rgba(var(--accent-rgb),.28) 9px 11px, transparent 11px 17px), #100c17;
+}
+.wp-dunes {
+  background: radial-gradient(ellipse 98% 75% at 85% 102%, #0c0812 75%, var(--accent) 76%, transparent 78%),
+    radial-gradient(ellipse 110% 100% at 20% 115%, #160e1b 77%, var(--accent-2) 78%, transparent 80%), #100c17;
+}

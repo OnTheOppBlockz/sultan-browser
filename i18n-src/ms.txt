@@ -788,3 +788,17 @@
 788|Animasi
 789|Penuh
 790|Dikurangkan
+791|Kebulatan bucu
+792|Tajam
+793|Sedikit bulat
+794|Bulat
+795|Kepadatan antara muka
+796|Padat
+797|Biasa
+798|Lapang
+799|Kedudukan bar sisi
+800|Kiri
+801|Kanan
+802|Orbit planet
+803|Anyaman
+804|Bukit pasir

@@ -62,6 +62,9 @@
 
   function appearance(settings) {
     const root = document.documentElement;
+    root.dataset.corners = ['soft', 'round'].includes(settings.cornerStyle) ? settings.cornerStyle : 'sharp';
+    root.dataset.density = ['compact', 'roomy'].includes(settings.uiDensity) ? settings.uiDensity : 'normal';
+    root.dataset.sidebar = settings.sidebarPosition === 'right' ? 'right' : 'left';
     root.dataset.motion = ['reduced', 'off'].includes(settings.animations) ? settings.animations : 'full';
   }
 

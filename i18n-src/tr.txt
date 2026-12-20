@@ -788,3 +788,17 @@
 788|Animasyonlar
 789|Tam
 790|Azaltılmış
+791|Köşe yuvarlaklığı
+792|Keskin
+793|Hafif yuvarlak
+794|Yuvarlak
+795|Arayüz yoğunluğu
+796|Sıkışık
+797|Normal
+798|Ferah
+799|Kenar çubuğunun konumu
+800|Sol
+801|Sağ
+802|Yörünge
+803|Örgü
+804|Kumullar

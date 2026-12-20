@@ -776,3 +776,17 @@
 788|Animasies
 789|Volledig
 790|Verminder
+791|Hoekafronding
+792|Skerp
+793|Lig afgerond
+794|Rond
+795|Koppelvlakdigtheid
+796|Kompak
+797|Normaal
+798|Ruim
+799|Posisie van sybalk
+800|Links
+801|Regs
+802|Wentelbaan
+803|Weefpatroon
+804|Duine

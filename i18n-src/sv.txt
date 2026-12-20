@@ -788,3 +788,17 @@
 788|Animeringar
 789|Fullständiga
 790|Minskade
+791|Hörnens rundning
+792|Skarpa
+793|Mjuka
+794|Runda
+795|Gränssnittets täthet
+796|Kompakt
+797|Normal
+798|Rymlig
+799|Sidofältets placering
+800|Vänster
+801|Höger
+802|Omloppsbana
+803|Flätverk
+804|Sanddyner

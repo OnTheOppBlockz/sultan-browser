@@ -788,3 +788,17 @@
 788|Animaties
 789|Volledig
 790|Beperkt
+791|Afronding van hoeken
+792|Scherp
+793|Licht afgerond
+794|Rond
+795|Dichtheid van de interface
+796|Compact
+797|Normaal
+798|Ruim
+799|Positie van de zijbalk
+800|Links
+801|Rechts
+802|Omloopbaan
+803|Vlechtwerk
+804|Duinen

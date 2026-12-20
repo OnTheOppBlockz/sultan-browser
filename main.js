@@ -64,6 +64,9 @@ const DEFAULT_SETTINGS = {
   lockOnSleep: true,      // lock when the PC sleeps or Windows locks
   wallpaper: 'grid',      // start page background
   uiSounds: false,
+  cornerStyle: 'sharp',
+  uiDensity: 'normal',
+  sidebarPosition: 'left',
   animations: 'full',    // full, reduced or off
   uiSoundVolume: 35,     // percent, separate from the video volume limit
   rememberVideo: true,    // remember video speed and volume per site
@@ -181,6 +184,9 @@ function sanitizeSettings(patch) {
   for (const key of BOOLEAN_SETTINGS) {
     if (typeof patch[key] === 'boolean') out[key] = patch[key];
   }
+  if (['sharp', 'soft', 'round'].includes(patch.cornerStyle)) out.cornerStyle = patch.cornerStyle;
+  if (['compact', 'normal', 'roomy'].includes(patch.uiDensity)) out.uiDensity = patch.uiDensity;
+  if (['left', 'right'].includes(patch.sidebarPosition)) out.sidebarPosition = patch.sidebarPosition;
   if (['full', 'reduced', 'off'].includes(patch.animations)) out.animations = patch.animations;
   if (Number.isFinite(patch.uiSoundVolume)) out.uiSoundVolume = Math.min(100, Math.max(0, Math.round(patch.uiSoundVolume)));
   if (Number.isFinite(patch.volumeCap)) out.volumeCap = Math.min(100, Math.max(10, Math.round(patch.volumeCap)));
@@ -196,7 +202,7 @@ function sanitizeSettings(patch) {
   if (Object.prototype.hasOwnProperty.call(PAGE_FILTERS, patch.pageFilter)) out.pageFilter = patch.pageFilter;
   if (typeof patch.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(patch.seenVersion)) out.seenVersion = patch.seenVersion;
   if (Number.isInteger(patch.panelWidth) && patch.panelWidth >= 320 && patch.panelWidth <= 1000) out.panelWidth = patch.panelWidth;
-  if (['grid', 'particles', 'aurora', 'rain', 'none', 'mine'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
+  if (['grid', 'particles', 'aurora', 'rain', 'orbit', 'weave', 'dunes', 'none', 'mine'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
   if (patch.language === 'auto' || i18n.CODES.includes(patch.language)) out.language = patch.language;
   if (patch.translateTo === '' || i18n.CODES.includes(patch.translateTo)) out.translateTo = patch.translateTo;
   if (Array.isArray(patch.sidebarHide)) out.sidebarHide = [...new Set(patch.sidebarHide.filter((k) => SIDEBAR_ITEMS.includes(k)))];

@@ -788,3 +788,17 @@
 788|Animasjoner
 789|Fullstendige
 790|Reduserte
+791|Avrunding av hjørner
+792|Skarpe
+793|Myke
+794|Runde
+795|Tetthet i grensesnittet
+796|Kompakt
+797|Normal
+798|Romslig
+799|Plassering av sidepanelet
+800|Venstre
+801|Høyre
+802|Bane
+803|Flettverk
+804|Sanddyner

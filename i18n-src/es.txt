@@ -788,3 +788,17 @@
 788|Animaciones
 789|Completas
 790|Reducidas
+791|Redondeo de las esquinas
+792|Rectas
+793|Suaves
+794|Redondeadas
+795|Densidad de la interfaz
+796|Compacta
+797|Normal
+798|Espaciosa
+799|Posición de la barra lateral
+800|Izquierda
+801|Derecha
+802|Órbita
+803|Trama
+804|Dunas

@@ -788,3 +788,17 @@
 788|Animations
 789|Complètes
 790|Réduites
+791|Arrondi des angles
+792|Vifs
+793|Légèrement arrondis
+794|Arrondis
+795|Densité de l’interface
+796|Compacte
+797|Normale
+798|Aérée
+799|Position de la barre latérale
+800|À gauche
+801|À droite
+802|Orbite
+803|Tissage
+804|Dunes

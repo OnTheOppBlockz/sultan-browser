@@ -788,3 +788,17 @@
 788|Animaatiot
 789|Täydet
 790|Vähennetyt
+791|Kulmien pyöristys
+792|Terävät
+793|Pehmeät
+794|Pyöreät
+795|Käyttöliittymän tiheys
+796|Tiivis
+797|Normaali
+798|Väljä
+799|Sivupalkin sijainti
+800|Vasemmalla
+801|Oikealla
+802|Kiertorata
+803|Punos
+804|Dyynit

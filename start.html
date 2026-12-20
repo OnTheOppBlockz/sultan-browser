@@ -81,6 +81,38 @@
   #mywp { position: fixed; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .2s ease; }
   #mywp.on { opacity: 1; }
   body.my-wallpaper .vignette { background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.7)); }
+  /* Still, accent-coloured patterns. The canvases do no frame work for these. */
+  :root:not([data-pattern=""]) #bg { display: none; }
+  :root[data-pattern=orbit] body {
+    background:
+      radial-gradient(circle at 84% 61%, var(--accent-2) 0 3px, transparent 4px),
+      radial-gradient(circle at 19% 73%, var(--accent) 0 4px, transparent 5px),
+      repeating-radial-gradient(ellipse 65% 55% at 70% 114%, transparent 0 8%, color-mix(in srgb, var(--accent) 44%, transparent) 8.15%, transparent 8.55% 14%),
+      radial-gradient(ellipse at 75% 105%, color-mix(in srgb, var(--accent) 21%, transparent), transparent 58%), #0a0811;
+  }
+  :root[data-pattern=weave] body {
+    background:
+      radial-gradient(ellipse at 50% 32%, #0a0811 5%, transparent 84%),
+      repeating-linear-gradient(45deg, transparent 0 21px, color-mix(in srgb, var(--accent) 30%, transparent) 21px 23px, transparent 23px 34px),
+      repeating-linear-gradient(-45deg, transparent 0 21px, color-mix(in srgb, var(--accent-2) 22%, transparent) 21px 23px, transparent 23px 34px), #0c0912;
+  }
+  :root[data-pattern=dunes] body {
+    background:
+      radial-gradient(ellipse 93% 59% at 83% 108%, #090710 75%, color-mix(in srgb, var(--accent) 50%, #100b19) 75.4%, transparent 76%),
+      radial-gradient(ellipse 107% 82% at 10% 126%, #100c18 65%, color-mix(in srgb, var(--accent-2) 18%, #100b19) 77%, var(--accent-2) 77.2%, transparent 77.7%),
+      radial-gradient(ellipse 96% 103% at 91% 140%, #100b19 86%, color-mix(in srgb, var(--accent) 50%, transparent) 86.3%, transparent 86.8%),
+      radial-gradient(ellipse at 35% 94%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 65%), #0b0810;
+  }
+  body:not(.my-wallpaper) #mywp { display: none; }
+  :root[data-corners=soft] { --radius: 6px; }
+  :root[data-corners=round] { --radius: 16px; }
+  :root:is([data-corners=soft], [data-corners=round]) :is(.frame, input, .card, .bar, #later a, .empty) { clip-path: none; border-radius: var(--radius); }
+  :root[data-density=compact] #dials { gap: 10px; margin-top: 26px; }
+  :root[data-density=compact] .tile .card { height: 94px; }
+  :root[data-density=roomy] #dials { gap: 22px; margin-top: 48px; }
+  :root[data-density=roomy] .tile .card { height: 136px; }
+  main { overflow-y: auto; padding-bottom: 64px; }
+  main > * { flex: none; }
 </style>
 </head>
 <body>

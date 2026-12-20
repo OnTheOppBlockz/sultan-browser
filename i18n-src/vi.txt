@@ -788,3 +788,17 @@
 788|Hiệu ứng chuyển động
 789|Đầy đủ
 790|Giảm bớt
+791|Độ bo góc
+792|Vuông
+793|Bo nhẹ
+794|Bo tròn
+795|Mật độ giao diện
+796|Thu gọn
+797|Bình thường
+798|Rộng rãi
+799|Vị trí thanh bên
+800|Trái
+801|Phải
+802|Quỹ đạo
+803|Đan lát
+804|Đồi cát

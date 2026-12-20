@@ -776,3 +776,17 @@
 788|Mga animasyon
 789|Buo
 790|Binawasan
+791|Pagkabilog ng mga sulok
+792|Matulis
+793|Bahagyang bilog
+794|Bilog
+795|Agwat ng mga elemento
+796|Dikit-dikit
+797|Karaniwan
+798|Maluwag
+799|Puwesto ng sidebar
+800|Kaliwa
+801|Kanan
+802|Orbita
+803|Habi
+804|Mga buhanginan

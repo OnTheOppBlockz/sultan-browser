@@ -788,3 +788,17 @@
 788|Animationer
 789|Fuld
 790|Reduceret
+791|Afrunding af hjørner
+792|Skarpe
+793|Bløde
+794|Runde
+795|Grænsefladens tæthed
+796|Kompakt
+797|Normal
+798|Rummelig
+799|Sidepanelets placering
+800|Venstre
+801|Højre
+802|Kredsløb
+803|Fletværk
+804|Klitter

@@ -788,3 +788,17 @@
 788|Animācijas
 789|Pilnas
 790|Samazinātas
+791|Stūru noapaļojums
+792|Asi
+793|Nedaudz noapaļoti
+794|Apaļi
+795|Saskarnes blīvums
+796|Kompakts
+797|Parasts
+798|Plašs
+799|Sānjoslas novietojums
+800|Pa kreisi
+801|Pa labi
+802|Orbīta
+803|Pinums
+804|Kāpas

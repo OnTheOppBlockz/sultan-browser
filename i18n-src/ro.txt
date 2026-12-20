@@ -788,3 +788,17 @@
 788|Animații
 789|Complete
 790|Reduse
+791|Rotunjirea colțurilor
+792|Drepte
+793|Ușor rotunjite
+794|Rotunjite
+795|Densitatea interfeței
+796|Compactă
+797|Normală
+798|Spațioasă
+799|Poziția barei laterale
+800|Stânga
+801|Dreapta
+802|Orbită
+803|Împletitură
+804|Dune

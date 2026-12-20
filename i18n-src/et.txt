@@ -788,3 +788,17 @@
 788|Animatsioonid
 789|Täielikud
 790|Vähendatud
+791|Nurkade ümardus
+792|Teravad
+793|Pehmed
+794|Ümarad
+795|Kasutajaliidese tihedus
+796|Kompaktne
+797|Tavaline
+798|Avar
+799|Külgriba asukoht
+800|Vasakul
+801|Paremal
+802|Orbiit
+803|Põiming
+804|Luited

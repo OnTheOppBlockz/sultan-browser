@@ -13,7 +13,15 @@ if (Array.isArray(data.a) && HEX.test(data.a[0]) && HEX.test(data.a[1])) {
 if (!data.c) document.body.classList.add('no-clock');
 // 'mine': your own picture, which Sultan hands to this page from your encrypted vault (the canvas stays still)
 if (data.w === 'mine') document.body.classList.add('my-wallpaper');
-const WALLPAPER = ['grid', 'particles', 'aurora', 'rain', 'none'].includes(data.w) ? data.w : data.w === 'mine' ? 'none' : 'grid';
+function applyLook(look) {
+  const root = document.documentElement;
+  root.dataset.corners = ['soft', 'round'].includes(look.corners) ? look.corners : 'sharp';
+  root.dataset.density = ['compact', 'roomy'].includes(look.density) ? look.density : 'normal';
+  root.dataset.pattern = ['orbit', 'weave', 'dunes'].includes(look.w) ? look.w : '';
+  if (root.dataset.pattern || look.w === 'mine') return 'none';
+  return ['grid', 'particles', 'aurora', 'rain', 'none'].includes(look.w) ? look.w : 'grid';
+}
+let wallpaper = applyLook(data);
 
 /* ---------------- speed dial ---------------- */
 const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
@@ -134,18 +142,18 @@ const SCALE = { grid: 1.5, rain: 1, particles: 1, aurora: 0.5, none: 1 };
 let cache = null; // parts of the picture that never move, drawn once per resize
 
 function resize() {
-  const dpr = Math.min(SCALE[WALLPAPER], window.devicePixelRatio || 1);
+  const dpr = Math.min(SCALE[wallpaper], window.devicePixelRatio || 1);
   w = window.innerWidth; h = window.innerHeight;
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   state = {};
   cache = null;
-  if (WALLPAPER === 'particles') {
+  if (wallpaper === 'particles') {
     state.dots = Array.from({ length: Math.round(Math.min(80, (w * h) / 20000)) }, () => ({
       x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: 1 + Math.random() * 1.6,
     }));
   }
-  if (WALLPAPER === 'rain') {
+  if (wallpaper === 'rain') {
     const cols = Math.ceil(w / 18);
     state.drops = Array.from({ length: cols }, () => ({ y: Math.random() * h, v: 1.2 + Math.random() * 2.8, len: 40 + Math.random() * 140 }));
   }
@@ -258,18 +266,31 @@ function frame(now) {
   if (paused || document.hidden) return;
   if (now - last >= FRAME_MS - 2) {
     last = now;
-    try { PAINT[WALLPAPER](now - t0); } catch { cache = null; } // never let one bad frame stop the animation
+    try { PAINT[wallpaper](now - t0); } catch { cache = null; } // never let one bad frame stop the animation
   }
-  if (!still && WALLPAPER !== 'none') { running = true; requestAnimationFrame(frame); }
+  if (!still && wallpaper !== 'none') { running = true; requestAnimationFrame(frame); }
 }
-function kick() { if (!running && !paused && !document.hidden && !still && WALLPAPER !== 'none') { running = true; requestAnimationFrame(frame); } }
+function kick() { if (!running && !paused && !document.hidden && !still && wallpaper !== 'none') { running = true; requestAnimationFrame(frame); } }
+window.addEventListener('sultan-appearance', ({ detail }) => {
+  data.motion = detail.motion;
+  updateMotion();
+  // A personal picture is supplied only at page load by the existing local preload.
+  const next = applyLook({ ...detail, w: detail.w === 'mine' && data.w !== 'mine' ? data.w : detail.w });
+  document.body.classList.toggle('my-wallpaper', detail.w === 'mine' && data.w === 'mine');
+  if (next !== wallpaper) {
+    wallpaper = next;
+    resize();
+    PAINT[wallpaper](0);
+  }
+  kick();
+});
 // Sultan tells the page when its window loses or regains focus
 window.addEventListener('sultan-window-focus', (e) => { paused = !e.detail; if (!paused) kick(); });
-window.addEventListener('resize', () => { resize(); try { PAINT[WALLPAPER](performance.now() - t0); } catch { /* next frame retries */ } kick(); });
+window.addEventListener('resize', () => { resize(); try { PAINT[wallpaper](performance.now() - t0); } catch { /* next frame retries */ } kick(); });
 document.addEventListener('visibilitychange', kick);
 resize();
-if (WALLPAPER === 'rain') { ctx.fillStyle = '#060509'; ctx.fillRect(0, 0, w, h); }
-try { PAINT[WALLPAPER](0); } catch { /* drawn on the first frame instead */ }
+if (wallpaper === 'rain') { ctx.fillStyle = '#060509'; ctx.fillRect(0, 0, w, h); }
+try { PAINT[wallpaper](0); } catch { /* drawn on the first frame instead */ }
 kick();
 
 /* GX search effect: the bar under the search field shows while there is text in it */

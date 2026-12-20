@@ -29,3 +29,17 @@
 788|Animations
 789|Full
 790|Reduced
+791|Corner roundness
+792|Sharp
+793|Soft
+794|Round
+795|UI density
+796|Compact
+797|Normal
+798|Roomy
+799|Sidebar position
+800|Left
+801|Right
+802|Orbit
+803|Weave
+804|Dunes

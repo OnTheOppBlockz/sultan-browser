@@ -788,3 +788,17 @@
 788|Animace
 789|Plné
 790|Omezené
+791|Zaoblení rohů
+792|Ostré
+793|Mírně zaoblené
+794|Kulaté
+795|Hustota rozhraní
+796|Kompaktní
+797|Normální
+798|Vzdušné
+799|Poloha postranního panelu
+800|Vlevo
+801|Vpravo
+802|Oběžná dráha
+803|Vazba
+804|Duny

@@ -788,3 +788,17 @@
 788|Animacijos
 789|Visos
 790|Sumažintos
+791|Kampų apvalinimas
+792|Aštrūs
+793|Šiek tiek užapvalinti
+794|Apvalūs
+795|Sąsajos tankis
+796|Glausta
+797|Įprasta
+798|Erdvi
+799|Šoninės juostos vieta
+800|Kairėje
+801|Dešinėje
+802|Orbita
+803|Pynimas
+804|Kopos

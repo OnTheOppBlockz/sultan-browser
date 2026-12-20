@@ -788,3 +788,17 @@
 788|Animacije
 789|Pune
 790|Smanjene
+791|Zaobljenost kutova
+792|Oštri
+793|Blago zaobljeni
+794|Okrugli
+795|Gustoća sučelja
+796|Zbijeno
+797|Uobičajeno
+798|Prostrano
+799|Položaj bočne trake
+800|Lijevo
+801|Desno
+802|Orbita
+803|Tkanje
+804|Dine

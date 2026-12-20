@@ -15,3 +15,9 @@ Based on the supplied 9562ae7 archive. The archive had no Git history. The six t
 - Updated renderer.js, styles.css, theme.js, start.html, start.js, main.js settings and translations. Added animations = full (default), reduced or off. Reduced keeps short fades. The operating system's reduced-motion preference disables animation even in Full mode.
 - Tabs, panels, settings, notifications and buttons use short CSS feedback. The arriving window animates the crest after unlock. Closing destroys the view immediately and animates an inert copy of the tab. New Sultan pages stop living wallpaper motion in Reduced and Off.
 - Translation build and three-language Chromium checks passed, including system preference changes and immediate tab removal. Native startup remains blocked. Please check the unlock transition with a real Windows window manager.
+
+## C · Layout and patterns
+
+- Added cornerStyle = sharp (default), soft or round, uiDensity = compact, normal (default) or roomy, and sidebarPosition = left (default) or right. Extended wallpaper with orbit, weave and dunes. Defaults and allowed values are the only main.js edits in A–C.
+- Updated theme.js, renderer.js, styles.css, start.html, start.js and translations. Shared the wallpaper picker between Settings and Quick setup. Existing personal pictures still come from the original preload when a new page opens. The new patterns are static CSS with a live local preview.
+- English, German and Arabic Chromium checks passed for the controls, all three patterns, right-hand drawer alignment and resizing a pinned panel. Translation build passed. Native startup remains blocked. Check the right sidebar beside Windows title bar buttons and a real pinned site.

@@ -788,3 +788,17 @@
 788|Animasi
 789|Penuh
 790|Dikurangi
+791|Kelengkungan sudut
+792|Tajam
+793|Sedikit melengkung
+794|Bulat
+795|Kerapatan antarmuka
+796|Rapat
+797|Normal
+798|Lapang
+799|Posisi bilah samping
+800|Kiri
+801|Kanan
+802|Lintasan
+803|Anyaman
+804|Gumuk pasir

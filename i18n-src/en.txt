@@ -788,3 +788,17 @@ Sound volume
 Animations
 Full
 Reduced
+Corner roundness
+Sharp
+Soft
+Round
+UI density
+Compact
+Normal
+Roomy
+Sidebar position
+Left
+Right
+Orbit
+Weave
+Dunes

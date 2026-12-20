@@ -26,6 +26,10 @@ let recoverySet = false;
 let START_PAGE = '';
 
 // New tabs and the Home button open Google by default; the local Sultan page is the alternative
+function startAppearance() {
+  return { w: settings.wallpaper || 'grid', motion: settings.animations, corners: settings.cornerStyle, density: settings.uiDensity };
+}
+
 function computeStartPage() {
   if (settings.startPage === 'sultan') {
     if (mode === 'decoy') return new URL('start-decoy.html', location.href).href;
@@ -33,7 +37,7 @@ function computeStartPage() {
     const a = SultanTheme.ACCENTS[accentIndex];
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: favorites.slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], a: [a.color, a.color2, a.on], w: settings.wallpaper || 'grid', motion: settings.animations, c: !!settings.startClock };
+    const payload = { d: favorites.slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], a: [a.color, a.color2, a.on], ...startAppearance(), c: !!settings.startClock };
     return new URL('start.html', location.href).href + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
@@ -2215,6 +2219,13 @@ function renderSettings(body) {
     if (key === 'uiSounds') {
       addSoundVolume(body);
       appearanceChoice(body, 'animations', 'Animations', [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]);
+      appearanceChoice(body, 'cornerStyle', 'Corner roundness', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]);
+      appearanceChoice(body, 'uiDensity', 'UI density', [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']]);
+      appearanceChoice(body, 'sidebarPosition', 'Sidebar position', [['left', 'Left'], ['right', 'Right']]);
+      const wall = el('div', { className: 'row appearance-wall' });
+      wall.append(el('div', { className: 'label' }, T('Start page wallpaper'),
+        el('div', { className: 'hint', textContent: T('The wallpaper shows on the Sultan page.') })), wallpaperPicker());
+      body.append(wall);
     }
   }
 
@@ -2556,8 +2567,27 @@ function refreshKeyHints() {
   document.getElementById('btn-lock').title = 'Lock now (' + prettyKey(settings.panicKey || 'CommandOrControl+Shift+X') + ' from anywhere)';
 }
 
+let lastLook = '';
+function refreshOpenStartPages() {
+  if (mode !== 'real') return;
+  const look = JSON.stringify(startAppearance());
+  if (lastLook === look) return;
+  lastLook = look;
+  const localStart = new URL('start.html', location.href).href;
+  for (const { view } of tabs) {
+    // Limit live previews to the app's local start page. No titles or addresses in this event.
+    if (safeUrl(view).split('#')[0] !== localStart) continue;
+    try {
+      view.executeJavaScript(`if (location.href.split('#')[0] === ${JSON.stringify(localStart)}) {
+        dispatchEvent(new CustomEvent('sultan-appearance', { detail: ${look} }));
+      }`).catch(() => {});
+    } catch { /* navigating away */ }
+  }
+}
+
 function onSettings() {
-  SultanTheme.appearance(settings);
+  SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
+  refreshOpenStartPages();
   applySidebarSetup();
   updateTranslateBtn();
   refreshStartPage();
@@ -2643,7 +2673,7 @@ sideSetupBtn.addEventListener('click', (e) => {
   sideSetup.style.top = '50px';
   sideSetup.hidden = false;
   // as close to the button as fits on screen (the list grows with your sidebar sites)
-  sideSetup.style.top = Math.max(50, Math.min(sideSetupBtn.offsetTop - 120, window.innerHeight - sideSetup.offsetHeight - 12)) + 'px';
+  sideSetup.style.top = Math.max(50, Math.min(sideSetupBtn.getBoundingClientRect().top - 120, window.innerHeight - sideSetup.offsetHeight - 12)) + 'px';
   sideSetupBtn.classList.add('active');
 });
 // clicking into the web page doesn't reach this document, but focusing the page does
@@ -2732,8 +2762,8 @@ function openWebPanel(url) {
   panelOpen = url;
   document.getElementById('webpanel-title').textContent = site.title || panelHost(url);
   webPanel.style.width = (settings.panelWidth || 420) + 'px';
-  applyPanelPin();
   webPanel.hidden = false;
+  applyPanelPin();
   drawPanelButtons();
   sound('open');
 }
@@ -2768,10 +2798,15 @@ document.getElementById('wp-tab').addEventListener('click', () => { const v = op
     if (e.button !== 0) return;
     e.preventDefault();
     webPanel.classList.add('resizing');
-    const left = webPanel.getBoundingClientRect().left;
+    const bounds = document.getElementById('stage').getBoundingClientRect();
+    const right = settings.sidebarPosition === 'right';
     const cover = el('div', { className: 'drag-cover' });
     document.body.append(cover);
-    const move = (ev) => { webPanel.style.width = Math.round(Math.max(320, Math.min(1000, ev.clientX - left, window.innerWidth - left - 120))) + 'px'; document.getElementById('stage').style.setProperty('--wpw', webPanel.style.width); };
+    const move = (ev) => {
+      const width = right ? bounds.right - ev.clientX : ev.clientX - bounds.left;
+      webPanel.style.width = Math.round(Math.max(320, Math.min(1000, width, bounds.width - 120))) + 'px';
+      applyPanelPin();
+    };
     const up = () => {
       cover.remove();
       webPanel.classList.remove('resizing');
@@ -2865,7 +2900,47 @@ function shrinkPicture(file, max, quality) {
     img.src = url;
   });
 }
-const WALLPAPERS = [['grid', 'Neon grid'], ['particles', 'Particles'], ['aurora', 'Aurora'], ['rain', 'Data rain'], ['none', 'Plain']];
+const WALLPAPERS = [['grid', 'Neon grid'], ['particles', 'Particles'], ['aurora', 'Aurora'], ['rain', 'Data rain'], ['orbit', 'Orbit'], ['weave', 'Weave'], ['dunes', 'Dunes'], ['none', 'Plain']];
+
+function wallpaperPicker() {
+  const wp = el('div', { className: 'wallpapers' });
+  for (const [key, label] of WALLPAPERS) {
+    const b = el('button', { className: 'wp wp-' + key + (settings.wallpaper === key ? ' sel' : ''), textContent: T(label), title: T(label) });
+    b.addEventListener('click', async () => { await saveSetting({ wallpaper: key }); markSelection(); sound('click'); });
+    wp.append(b);
+  }
+  // your own picture (like GX's custom wallpapers): kept encrypted with your password
+  if (mode === 'real') {
+    const mine = el('button', { className: 'wp wp-mine' + (settings.wallpaper === 'mine' ? ' sel' : ''), textContent: 'Your picture\u2026', title: 'Use a picture from this PC' });
+    if (myWallpaperThumb) mine.style.backgroundImage = 'url("' + myWallpaperThumb + '")';
+    const file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
+    mine.addEventListener('click', () => file.click());
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      try {
+        const pic = await shrinkPicture(f, 1920, 0.86);
+        if (!(await window.sultan.wallpaperSet(pic))) throw new Error('refused');
+        myWallpaperThumb = pic;
+        mine.style.backgroundImage = 'url("' + pic + '")';
+        await saveSetting({ wallpaper: 'mine' });
+        markSelection();
+        sound('click');
+        toast('Your picture is the start page wallpaper now');
+      } catch { toast('That picture couldn\u2019t be used'); }
+    });
+    wp.append(mine, file);
+  }
+  function markSelection() {
+    for (const button of wp.querySelectorAll('button')) {
+      const active = button.classList.contains('wp-' + settings.wallpaper);
+      button.classList.toggle('sel', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+  }
+  markSelection();
+  return wp;
+}
 
 function drawQuick() {
   quickBody.replaceChildren();
@@ -2893,33 +2968,7 @@ function drawQuick() {
   quickBody.append(sw);
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Start page wallpaper' }));
-  const wp = el('div', { className: 'wallpapers' });
-  for (const [key, label] of WALLPAPERS) {
-    const b = el('button', { className: 'wp wp-' + key + (settings.wallpaper === key ? ' sel' : ''), textContent: label, title: label });
-    b.addEventListener('click', async () => { await saveSetting({ wallpaper: key }); sound('click'); });
-    wp.append(b);
-  }
-  // your own picture (like GX's custom wallpapers): kept encrypted with your password
-  if (mode === 'real') {
-    const mine = el('button', { className: 'wp wp-mine' + (settings.wallpaper === 'mine' ? ' sel' : ''), textContent: 'Your picture\u2026', title: 'Use a picture from this PC' });
-    if (myWallpaperThumb) mine.style.backgroundImage = 'url("' + myWallpaperThumb + '")';
-    const file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
-    mine.addEventListener('click', () => file.click());
-    file.addEventListener('change', async () => {
-      const f = file.files && file.files[0];
-      if (!f) return;
-      try {
-        const pic = await shrinkPicture(f, 1920, 0.86);
-        if (!(await window.sultan.wallpaperSet(pic))) throw new Error('refused');
-        myWallpaperThumb = pic;
-        await saveSetting({ wallpaper: 'mine' });
-        sound('click');
-        toast('Your picture is the start page wallpaper now');
-      } catch { toast('That picture couldn\u2019t be used'); }
-    });
-    wp.append(mine, file);
-  }
-  quickBody.append(wp);
+  quickBody.append(wallpaperPicker());
 
   const start = el('select');
   for (const [value, text] of [['google', engine().name], ['sultan', 'Sultan page']]) start.append(el('option', { value, textContent: text, selected: settings.startPage === value }));

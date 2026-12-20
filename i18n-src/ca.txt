@@ -788,3 +788,17 @@
 788|Animacions
 789|Completes
 790|Reduïdes
+791|Arrodoniment de les cantonades
+792|Rectes
+793|Suaus
+794|Arrodonides
+795|Densitat de la interfície
+796|Compacta
+797|Normal
+798|Espaiosa
+799|Posició de la barra lateral
+800|Esquerra
+801|Dreta
+802|Òrbita
+803|Teixit
+804|Dunes

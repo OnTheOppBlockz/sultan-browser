@@ -788,3 +788,17 @@
 788|Animacje
 789|Pełne
 790|Ograniczone
+791|Zaokrąglenie rogów
+792|Ostre
+793|Lekko zaokrąglone
+794|Okrągłe
+795|Gęstość interfejsu
+796|Zwarta
+797|Normalna
+798|Przestronna
+799|Położenie paska bocznego
+800|Po lewej
+801|Po prawej
+802|Orbita
+803|Splot
+804|Wydmy

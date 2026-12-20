@@ -788,3 +788,17 @@
 788|Animationen
 789|Vollständig
 790|Reduziert
+791|Ecken
+792|Eckig
+793|Leicht abgerundet
+794|Rund
+795|Abstände in der Oberfläche
+796|Kompakt
+797|Normal
+798|Großzügig
+799|Position der Seitenleiste
+800|Links
+801|Rechts
+802|Umlaufbahn
+803|Flechtwerk
+804|Dünen

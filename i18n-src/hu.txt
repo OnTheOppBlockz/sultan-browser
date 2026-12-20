@@ -788,3 +788,17 @@
 788|Animációk
 789|Teljes
 790|Csökkentett
+791|Sarkok lekerekítése
+792|Szögletes
+793|Enyhén lekerekített
+794|Kerek
+795|Felület sűrűsége
+796|Kompakt
+797|Normál
+798|Szellős
+799|Oldalsáv helye
+800|Balra
+801|Jobbra
+802|Keringési pálya
+803|Fonat
+804|Dűnék

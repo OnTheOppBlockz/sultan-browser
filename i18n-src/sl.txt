@@ -788,3 +788,17 @@
 788|Animacije
 789|Polne
 790|Omejene
+791|Zaobljenost vogalov
+792|Ostri
+793|Rahlo zaobljeni
+794|Okrogli
+795|Gostota vmesnika
+796|Strnjeno
+797|Običajno
+798|Prostorno
+799|Položaj stranske vrstice
+800|Levo
+801|Desno
+802|Orbita
+803|Preplet
+804|Sipine
