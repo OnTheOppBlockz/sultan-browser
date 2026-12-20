@@ -1,0 +1,773 @@
+1|Stoor
+2|Nie nou nie
+3|Hierdie bladsy reageer nie.
+4|Herlaai bladsy
+5|Wag
+6|’n Nuwe weergawe van Sultan is gereed.
+7|Herbegin nou
+8|Later
+9|Jy het nog nie ’n herstelsleutel nie. As jy jou wagwoord vergeet, is jou boekmerke en aanmeldings vir altyd weg.
+10|Skep nou
+11|Moenie weer vra nie
+12|Los om langs mekaar te wys
+13|Vinnige opstelling
+14|K3-begrotingsoorsig
+15|Departement
+16|Begroting
+17|Werklik
+18|Afwyking
+19|Notas
+20|Bemarking
+21|Onder begroting
+22|Bedrywighede
+23|Verskaffer se prysverhoging
+24|Ingenieurswese
+25|Aanstellings vertraag
+26|Verkope
+27|Reiskoste
+28|Ondersteuning
+29|Volgens plan
+30|Totaal
+31|Opsomming: totale besteding is 0,3% onder plan. Bedrywighede moet met aankope opvolg voor die K4-beplanning.
+32|Klank is af.
+33|Klik hier of druk Alt+M
+34|Sultan-kantbalk
+35|Sultan Control: SVE, geheue, netwerk en oortjies
+36|Boekmerke (Ctrl+D voeg die bladsy by)
+37|Kyk later (Alt+W stoor die bladsy, of regsklik op ’n skakel)
+38|Privaat video’s (geënkripteer, speel net in Sultan)
+39|Gestoorde aanmeldings
+40|Aflaaie
+41|Geskiedenis
+42|Stel die kantbalk op: kies watter knoppies wys
+43|Advertensie- en spoorderblokkeerder: aan
+44|Instellings
+45|Sluit nou (Ctrl+Shift+X van enige plek af)
+46|Nuwe oortjie (Ctrl+T)
+47|Soek in oop oortjies (Ctrl+Spasie)
+48|Terug (Alt+Links)
+49|Vorentoe (Alt+Regs)
+50|Herlaai (F5)
+51|Tuis
+52|Soek op Google of tik ’n adres
+53|Vertaal hierdie bladsy
+54|Pouseer
+55|Gaan daarheen
+56|Klank (Alt+M)
+57|Stadiger (Alt+[)
+58|Vinniger (Alt+])
+59|Herhaal ’n deel: druk aan die begin, weer aan die einde, en weer om te stop (Alt+R)
+60|Prent-in-prent (Alt+P)
+61|Stoor video (Alt+D)
+62|Teatermodus (Alt+T)
+64|Vinnige opstelling: tema, muurpapier en klanke
+65|Soek op bladsy
+66|Vorige (Shift+Enter)
+67|Volgende (Enter)
+68|Maak toe (Esc)
+69|Speld vas: hou langs die bladsy
+70|Terug
+71|Herlaai
+72|Maak oop in oortjie
+73|Sleep om grootte te verander
+74|Soek in oop oortjies
+75|Laai tans…
+76|Ontsluit
+77|Caps Lock is aan
+78|Wagwoord vergeet?
+79|Stel wagwoord terug
+80|Terug na ontsluit
+81|Wagwoord
+82|Wys wagwoord
+83|Herhaal wagwoord
+84|Herstelsleutel
+85|Nuwe wagwoord
+86|Herhaal nuwe wagwoord
+87|Nuwe oortjie
+88|Alles wat Sultan stoor, is met jou wagwoord geënkripteer. Ctrl+Shift+X sluit dadelik.
+89|Soek op Google
+90|Hierdie bladsy kan nie bereik word nie
+91|Probeer weer
+92|Soek op die web
+93|Slapende oortjie
+94|Hierdie oortjie slaap
+95|Dit is gepouseer om geheue te spaar. Klik die oortjie om dit wakker te maak.
+96|Hou geskiedenis
+97|Klank af
+98|Klank aan
+99|(Alt+M)
+101|Onlangs toegemaak
+102|· maak weer oop
+103|· slaap
+104|Geen oop oortjie pas nie
+105|Bladsy het ineengestort
+106|Speel sonder klank
+107|Speel
+108|· klik om te pouseer
+109|Hoof
+110|Werkruimte
+111|(werkruimte)
+112|Tot 8 werkruimtes
+113|Verdeelde skerm: klik die kant wat jy wil gebruik. Regsklik ’n oortjie > Verlaat verdeelde skerm om terug te gaan.
+114|Sleep om grootte te verander · dubbelklik om verdeelde skerm te verlaat
+115|By boekmerke gevoeg
+116|Zoem
+117|Geen ooreenkomste nie
+118|Maak eers ’n webblad oop
+119|In boekmerke gestoor
+120|Skakel oor na oortjie
+121|Boekmerk
+122|Kyk later
+123|Besoek
+124|Geen video gevind nie
+125|Spoed
+126|Prent-in-prent af
+127|Prent-in-prent aan
+128|Teatermodus af
+129|Teatermodus aan (Esc of Alt+T om uit te gaan)
+130|Gepouseer
+131|Herhaal af
+132|Begin van herhaling
+133|: druk Alt+R weer aan die einde
+134|Herhaling gekanselleer: die einde moet ná die begin wees
+135|Herhaal tans
+136|(Alt+R stop)
+137|Maak eers ’n videobladsy oop
+141|Soek
+142|Kopieer naam
+143|Gekopieer
+144|Kon nie kopieer nie
+145|Werk gestoorde wagwoord by vir
+146|Stoor aanmelding vir
+147|Werk by
+148|Aanmelding gestoor
+149|Kaart gestoor
+150|Adres gestoor
+151|Kon nie stoor nie
+152|Voeg webwerf by
+153|Naam (bv. My webwerf)
+154|Adres (bv. example.com)
+155|Voeg by
+156|Tik die webwerf se adres.
+157|Dit lyk nie soos ’n webadres nie.
+158|"
+159|" by snelkies gevoeg
+160|Dit wys op die beginbladsy en in Boekmerke, geënkripteer met jou wagwoord.
+161|Naam
+162|Adres
+163|Soek gestoorde aanmeldings
+164|Geen ooreenkomste nie.
+165|Nog geen gestoorde aanmeldings nie. Meld by ’n webwerf aan en Sultan bied aan om dit te stoor.
+166|Wys
+167|Versteek
+168|Vee uit
+169|Webwerfadres (https://...)
+170|Gebruikersnaam of e-pos
+171|Voeg aanmelding by
+172|Bygevoeg.
+173|Tik ’n webwerf, gebruikersnaam en wagwoord.
+174|Voer in uit CSV-lêer…
+175|In Chrome, Edge, Opera GX of Brave: Instellings > Wagwoorde > Voer wagwoorde uit. Kies dan daardie lêer hier.
+176|Ingevoer:
+177|Daardie lêer bevat steeds jou wagwoorde as gewone teks:
+178|Vee lêer uit
+179|Lêer uitgevee.
+180|Kon nie die lêer uitvee nie. Vee dit self uit.
+181|Geënkripteer met jou Sultan-wagwoord. Word outomaties ingevul op presies die webwerf waarvoor dit gestoor is.
+182|Voeg ’n aanmelding by
+183|Voer in
+184|Hierdie webwerf gebruik ’n stroomformaat wat Sultan nog nie kan stoor nie
+185|Soek die videostroom…
+186|Stoor tans in Privaat video’s: sien Aflaaie
+187|Stoor tans
+188|video: sien Aflaaie
+189|Kies waar om die video te stoor
+190|Hierdie video kan nie gestoor word nie
+191|Voeg hierdie bladsy by
+192|Boekmerke
+193|Geënkripteer met jou wagwoord. Die eerste 12 wys ook as snelkies op Sultan se beginbladsy.
+194|Nog geen boekmerke nie. Druk Ctrl+D op enige bladsy om dit by te voeg.
+195|Soek boekmerke
+196|Verwyder
+197|Hernoem
+198|Voer boekmerke in:
+199|Niks nuuts om in te voer nie
+200|Uit lêer…
+201|Boekmerke
+202|Geënkripteer met jou wagwoord in Sultan se eie vouer gestoor. Speel net hier, en net terwyl Sultan ontsluit is. Gebruik "Stoor in Privaat video’s" op die videoknoppie om een by te voeg.
+203|Voeg by van jou rekenaar…
+204|Voeg tans by…
+205|Bygevoeg:
+206|Nog geen privaat video’s nie.
+207|Soek privaat video’s
+208|Speel
+209|· gestop by
+210|Voer ’n gewone kopie uit
+211|Voer tans uit…
+212|Uitgevoer:
+213|(hierdie kopie is ’n gewone, ongeënkripteerde lêer)
+214|Klik weer om uit te vee
+215|Klik weer om uit te vee: "
+216|Privaat video’s
+217|dae gelede
+218|Vir later gestoor
+219|Geënkripteer met jou wagwoord. Regsklik op ’n skakel en kies "Stoor skakel in Kyk later".
+220|Nog niks gestoor nie. Druk Alt+W op ’n video of regsklik op ’n skakel.
+221|Soek in Kyk later
+222|Verwyder (gekyk)
+223|Maak alles skoon
+224|Klik weer om skoon te maak
+225|Maak eers ’n bladsy oop
+226|Soek geskiedenis
+227|Nog niks. Bladsye wat jy besoek, wys hier totdat jy Sultan sluit.
+228|Nog niks. Bladsye wat jy besoek, wys hier, geënkripteer met jou wagwoord.
+229|Maak skoon
+230|Net in geheue gehou en uitgevee wanneer jy Sultan sluit of toemaak.
+231|Geënkripteer met jou wagwoord. Instellings > Hou geskiedenis skakel dit af.
+232|GB
+233|KB
+234|MB
+235|Kas (prente en lêers wat webwerwe gestoor het)
+236|Koekies en aanmeldings (meld jou af)
+237|Webwerfberging (webwerwe se eie data)
+238|Onlangs toegemaakte oortjies
+239|Maak skoon
+240|Kies wat om skoon te maak.
+241|Skoon. Jou boekmerke, gestoorde aanmeldings en privaat video’s is nie aangeraak nie.
+242|Kan nie nou skoonmaak nie.
+243|Skoonmaker
+244|Geheue
+245|Sultan se huidige gebruik op hierdie rekenaar. Stel perke en laat oortjies wat jy nie gebruik nie, slaap.
+246|Swaar oortjies
+247|RAM-beperker
+248|Wanneer Sultan meer as dit gebruik, slaap die oortjies wat die langste ongebruik is (nooit die een wat jy kyk nie, nooit een wat klank speel nie).
+249|Af
+250|SVE-beperker
+251|Wanneer Sultan aanhoudend meer verwerker as dit gebruik, slaap die besigste agtergrondoortjie (nooit die een wat jy kyk nie, nooit een wat klank speel nie).
+252|Netwerkbeperker
+253|Beperk elke oortjie se aflaai- en oplaaispoed.
+254|Oortjieslaap
+255|Oortjies wat jy so lank nie bekyk het nie, word uit geheue gehaal.
+256|Nooit
+257|5 minute
+258|10 minute
+259|30 minute
+260|Slaap
+261|Laat slaap
+262|Maak toe
+263|% SVE ·
+264|Sultan Control
+265|RAM-beperker het "
+266|’n oortjie
+267|" laat slaap
+268|SVE-beperker het "
+269|Hierdie sessie se aflaaie. Die lys word vergeet wanneer jy sluit; lêers bly waar jy hulle gestoor het (privaat video’s bly in Privaat video’s).
+270|Nog geen aflaaie nie. Gebruik die stoor-video-knoppie (Alt+D) op ’n bladsy met ’n video.
+271|Maak voltooides skoon
+272|Gepouseer ·
+273|Klaar ·
+274|Gekanselleer
+275|Misluk
+276|Hervat
+277|Kanselleer
+278|Maak oop
+279|Wys in vouer
+280|Verwyder uit lys
+281|Sluit en vee uit
+282|Vee alles uit ná 5 verkeerde wagwoorde
+283|Verkeerde herstelsleutels tel ook. Die sluitskerm waarsku jou vanaf die derde verkeerde poging. Jou lokwagwoord tel nooit as verkeerd nie.
+284|Sluit wanneer die rekenaar slaap of Windows sluit
+285|Die deksel toemaak, slaap of Win+L sluit Sultan dadelik.
+286|Sluit wanneer geminimeer
+287|Die venster minimeer sluit Sultan.
+288|Maak knipbord skoon wanneer gesluit word
+289|Verwyder ’n gekopieerde skakel of teks sodat dit later nie elders geplak kan word nie.
+290|Wegsteek
+291|Vervaag en demp wanneer Sultan fokus verloor
+292|Steek die bladsy agter ’n vaag sluier weg sodra jy wegskakel.
+293|Blokkeer skermskote en skermdeling
+294|Sultan wys swart in skermskote en -opnames.
+295|Wys as "Dokumente" op die taakbalk
+296|Verander die venster se titel en ikoon.
+297|Blokkering
+298|Blokkeer advertensies en spoorders
+299|Gebruik EasyList-, EasyPrivacy- en uBlock-lyste, weekliks bygewerk.
+300|Ontmasker vermomde spoorders
+301|Sommige webwerwe steek ’n spoorder agter ’n eie adres weg. Sultan kyk waarheen dit regtig gaan (oor geënkripteerde DNS) en blokkeer dit, soos Brave.
+302|Netflix, Disney+ en ander beskermde stroming
+303|Gebruik Google se Widevine-module, wat Sultan een keer haal en op datum hou. Tree in werking ná ’n herbegin.
+304|Stop herleidings na ander webwerwe
+305|Bladsye kan jou net na ’n ander webwerf stuur as jy daar op ’n skakel geklik het. Keer dat advertensies die oortjie kaap. Alt+O maak ’n gestopte adres oop.
+306|Blokkeer riskante aflaaie
+307|Stop .exe, .msi, .bat, .scr en ander programlêers.
+308|Blokkeer derdeparty-koekies
+309|Sommige spelers het dit nodig; skakel af as ’n video nie laai nie.
+310|Taal en skryf
+311|Kontroleer spelling terwyl ek tik
+312|Rooi onderstrepings en voorstelle (regsklik op die woord) in jou taal en Engels. Die woordeboeke word een keer van Google afgelaai; wat jy tik, verlaat nooit jou rekenaar nie.
+313|Bied aan om bladsye te vertaal
+314|Op bladsye in ’n ander taal verskyn ’n vertaalknoppie in die adresbalk. Eers wanneer jy daarop klik, word die bladsy se teks na Google Translate gestuur.
+315|Vul adresse en kaarte in
+316|Bied jou gestoorde adresse en kaarte op bestelvorms aan. Dit is met jou wagwoord geënkripteer; kaartsekuriteitskodes word nooit gestoor nie.
+317|Oortjies, aanmeldings en koppelvlak
+318|Maak my oortjies weer oop ná ontsluiting
+319|Onthou jou oop oortjies, geënkripteer met jou wagwoord, en maak hulle volgende keer weer oop. Die paniekknoppie stoor hulle nooit nie.
+320|Bly aangemeld by webwerwe
+321|Jou webwerwe se aanmeldings word geënkripteer met jou wagwoord gehou, sodat jy nie ná sluiting weer hoef aan te meld nie. Af: elke sluiting meld jou oral af.
+322|Geskiedenis word geënkripteer met jou wagwoord gehou. Af: dit word vergeet elke keer as jy sluit.
+323|Bied aan om aanmeldings te stoor en in te vul
+324|Gestoorde aanmeldings is met jou wagwoord geënkripteer en word uit geheue gevee wanneer gesluit word.
+325|Koppelvlakklanke
+326|Sagte klikke en piepies wanneer jy Sultan se knoppies, panele en oortjies gebruik.
+327|Werk Sultan outomaties by
+328|Geïnstalleerde Sultan kyk elke paar uur op GitHub vir nuwe weergawes, laai dit stil af en installeer dit by herbegin. Wagwoord, boekmerke en aanmeldings bly behoue.
+329|Video en klank
+332|Pouseer wanneer oorfone uitgetrek word
+334|Onthou spoed, volume en zoem per webwerf
+335|Elke webwerf maak oop met die zoem, en sy video’s met die spoed en volume, wat jy laas daar gebruik het. Geënkripteer gestoor.
+336|Soek instellings
+337|Volumeperk
+338|Video’s sal nooit harder as dit speel nie.
+339|Vergeet
+340|Vergeet
+341|Onthoude webwerfinstellings
+342|Vee die videospoed, volume en zoem uit wat Sultan vir elke webwerf onthou het.
+343|20 minute
+344|1 uur
+345|Sluit outomaties ná
+346|Tel tyd sonder muis- of sleutelbordgebruik op hierdie rekenaar. Sluit nooit in volskerm of terwyl klank speel nie.
+347|Sultan-bladsy
+348|Wat nuwe oortjies en die Tuis-knoppie oopmaak: jou soekenjin se beginbladsy of die Sultan-bladsy.
+349|Vra elke keer
+350|’n Gewone lêer
+351|Videoknoppie stoor na
+352|Privaat video’s is geënkripteer en speel net in Sultan. ’n Gewone lêer gaan na ’n vouer van jou keuse.
+353|Soekenjin
+354|Gebruik deur die adresbalk, die Sultan-bladsy en regsklik-soektogte. DuckDuckGo, Brave Search en Startpage volg nie jou soektogte nie.
+355|Google Chrome (verstek)
+356|Google-aanmelding sien Sultan as
+357|As Google sê "Hierdie blaaier of toep is dalk nie veilig nie", verander dit, maak die aanmeldvenster toe en probeer weer.
+358|Lokwagwoord
+359|Verander lokwagwoord
+360|Stel ’n lokwagwoord
+361|’n Lokwagwoord is gestel.
+362|As jy dit op die sluitskerm tik, maak ’n gewone blaaier oop sonder jou boekmerke of instellings.
+363|Lokwagwoord gestoor.
+364|Lokwagwoord verwyder.
+365|Verander wagwoord
+366|Huidige wagwoord
+367|Nuwe wagwoord (minstens 6 karakters)
+368|Jou herstelsleutel werk steeds ná ’n verandering.
+369|Nuwe wagwoorde stem nie ooreen nie.
+370|Wagwoord verander. Gebruik die nuwe een die volgende keer as jy ontsluit.
+371|Kopieer
+372|Herstelsleutel gekopieer. Plak dit op ’n veilige plek en maak dan die knipbord skoon.
+373|Kon nie kopieer nie. Skryf die sleutel met die hand neer.
+374|Ek het dit gestoor
+375|Skryf dit neer of bêre dit op ’n veilige plek buite hierdie rekenaar. Dit word net een keer gewys, en enigiemand wat dit het, kan jou wagwoord terugstel.
+376|Herstelsleutel geskep
+377|Nog geen herstelsleutel nie
+378|As jy jou wagwoord vergeet, gebruik "Wagwoord vergeet?" op die sluitskerm. ’n Nuwe sleutel maak die ou een ongeldig.
+379|Daarsonder beteken ’n vergete wagwoord dat boekmerke en aanmeldings vir altyd weg is.
+380|Skep ’n nuwe sleutel
+381|Skep herstelsleutel
+382|Kon nie ’n herstelsleutel skep nie
+383|Rugsteun
+384|Jou Sultan-wagwoord
+385|Voer rugsteun uit…
+386|Herstel uit rugsteun…
+387|Stoor boekmerke, aanmeldings, die Kyk later-lys en video-instellings in een lêer, geënkripteer met jou Sultan-wagwoord. Om te herstel, tik die wagwoord wat gebruik is toe die rugsteun gemaak is. Herstel voeg by wat jy het en oorskryf nooit iets nie.
+388|Tik eers die wagwoord.
+389|Herstel:
+390|Kyk later-item
+391|Niks nuuts om te herstel nie: jy het reeds alles in daardie rugsteun.
+392|Rugsteun gestoor:
+393|Hulp
+394|Wys die welkomgids
+395|Welkomgids
+396|Die paniek- en baasknoppie, klank, herstelsleutel en bywerkings op een bladsy.
+397|Kortpaaie
+398|Paniekknoppie
+399|Sluit en vee uit van enige toep af.
+400|Baasknoppie
+401|Klik, druk dan die nuwe sleutelkombinasie
+402|Verstek
+403|Druk die sleutels…
+404|Hou Ctrl of Alt in en druk ’n sleutel. Esc kanselleer.
+405|Nuwe oortjie / maak oortjie toe
+406|Maak die laaste toegemaakte oortjie weer oop
+407|Volgende oortjie, spring na oortjie
+408|Adresbalk
+409|Boekmerk bladsy
+410|Soek in oop oortjies
+411|Zoem in / uit / terugstel
+412|Herlaai, terug / vorentoe
+413|Volskerm
+414|Prent-in-prent / teatermodus
+415|Video stadiger / vinniger
+416|Klank aan / af
+417|Stoor die bladsy se video
+418|Maak die laaste geblokkeerde opspringer of herleiding oop
+419|Stoor bladsy in Kyk later
+420|Video: 10 sekondes terug / vorentoe
+421|Video: speel / pouseer
+422|Video: herhaal ’n deel (begin, einde, stop)
+424|Nuwe begin: maak alle oortjies toe, vee koekies en geskiedenis uit (bly ontsluit)
+425|Vee Sultan uit
+426|Vee alles uit
+427|Vee jou wagwoord, boekmerke, aanmeldings, Kyk later-lys, privaat video’s, gestoorde oortjies, instellings en herstelsleutel van hierdie rekenaar uit en begin dan oor. Maak eers ’n rugsteun as jy iets wil hou. Kan nie ongedaan gemaak word nie.
+428|Klik weer om uit te vee
+429|Meer oor
+430|nuutste
+431|maande oud
+432|· Chromium
+433|· Electron
+434|Hierdie enjin kry nie meer sekuriteitsregstellings nie. ’n Sultan-bywerking met ’n nuwer enjin los dit op en installeer homself sodra dit vrygestel word.
+435|Sekuriteitsregstellings kom saam met Sultan-bywerkings, wat hulself installeer.
+436|Beskermde stroming (Widevine):
+437|, weergawe
+438|word opgestel…
+439|kon nie opgestel word nie (kontroleer die internet en herbegin dan Sultan)
+440|afgeskakel
+441|nie beskikbaar in hierdie bou nie
+442|Werkruimtes
+443|Aparte stelle oortjies, bo in die kantbalk gewissel. Voeg een by uit die kantbalk se …-kieslys.
+444|Sultan-kieslys
+445|Klik die logo links bo vir alles op een plek.
+446|GX Control
+447|Lewendige grafieke en ’n skakelaar op elke beperker.
+448|Minispeler
+449|Musiek van ’n kantbalkwebwerf kry speel/pouseer in die nutsbalk.
+450|Jou eie muurpapier
+451|Vinnige opstelling > Jou prent… (geënkripteer gestoor).
+452|Bladsyskakerings
+453|Vinnige opstelling > Bladsyskakering: Nag, Mono, Helder of Retro oor webbladsye.
+454|Nuwe voorkoms
+455|Skerper panele, kieslyste en kaarte, nader aan Opera GX.
+456|Wat nuut is in hierdie bywerking. Alles wat jy gehad het, is nog hier.
+457|Kom ons begin
+458|Welkom by Sultan
+459|Vyf dinge wat die moeite werd is om te weet. Jy kan dit enige tyd weer oopmaak by Instellings > Hulp.
+460|Paniekknoppie:
+461|Sluit Sultan dadelik en vee die sessie uit, van enige toep af, selfs wanneer Sultan in die agtergrond is.
+462|Baasknoppie:
+463|Skakel oor na ’n onskuldig lykende dokument en demp klank. Druk weer om terug te kom.
+466|Herstelsleutel: klaar
+467|Skep ’n herstelsleutel
+468|Dis die enigste manier om weer in te kom as jy jou wagwoord vergeet. Skryf dit op papier en hou dit weg van hierdie rekenaar.
+469|Bywerkings installeer hulself
+470|Wanneer ’n nuwe weergawe gereed is, sien jy "Sultan x.y.z is gereed". Klik Herbegin nou, of dit installeer die volgende keer dat jy Sultan toemaak.
+471|Reg so
+472|Sluit nou (
+473|van enige plek af)
+474|of tik ’n adres
+475|Kantbalk
+476|Verwyder hierdie werkruimte (sy oortjies skuif na Hoof)
+477|Nog ’n werkruimte
+478|bv. Privaat, Werk, Ontspan
+479|Wissel bo in die kantbalk. Elke werkruimte het sy eie oortjies.
+480|Voeg een by en die kantbalk kry werkruimteknoppies bo: elk met sy eie oortjies (Hoof is die een wat jy nou het).
+481|Webwerwe in die kantbalk
+482|Verwyder uit die kantbalk
+483|bv. discord.com/app
+484|Maak eers ’n webwerf oop
+485|’n Webwerf maak oop in ’n paneel langs die bladsy en loop aan terwyl jy blaai. Regsklik op sy ikoon om dit te verwyder.
+486|(kantbalkwebwerf)
+487|Dis nie ’n webadres nie
+488|Die kantbalk hou tot 8 webwerwe
+489|Ontspeld: wys oor die bladsy
+490|Advertensie- en spoorderblokkeerder: af
+491|Advertensie- en spoorderblokkeerder: gepouseer op
+492|Blokkering gepouseer op
+493|Blokkering weer aan vir
+494|Sultan vergeet
+495|elke keer as dit sluit: geen aanmelding of geskiedenis word gehou nie
+496|word weer gestoor soos ander webwerwe
+497|Elemente wat jy versteek het op
+498|word weer gewys
+499|Neonrooster
+500|Deeltjies
+501|Datareën
+502|Eenvoudig
+503|Temakleur
+504|Kies enige kleur
+505|Kies enige aksentkleur
+506|Beginbladsy-agtergrond
+507|Jou prent…
+508|Gebruik ’n prent van hierdie rekenaar
+509|Jou prent is nou die beginbladsy-agtergrond
+510|Daardie prent kon nie gebruik word nie
+511|Nuwe oortjies maak oop
+512|Die agtergrond wys op die Sultan-bladsy.
+513|Bladsyskakering
+514|Nag
+515|Helder
+516|Vinnige skakelaars
+517|Videouitspringknoppie
+518|Oortjievoorskou by sweef
+519|Prente van webwerwe op snelkies
+520|Donker bladsye (webwerwe met ’n donker ontwerp)
+521|Horlosie op die Sultan-bladsy
+522|Vervaag wanneer Sultan fokus verloor
+524|Alle instellings
+525|Nuwe begin: oortjies toegemaak, koekies en geskiedenis uitgevee
+526|Geen toegemaakte oortjie om weer oop te maak nie
+527|’n Oortjie
+528|Blaaier
+529|Maak toegemaakte oortjie weer oop
+530|Soek oortjies
+531|Vertaal bladsy
+532|Leesmodus
+533|Druk…
+534|Video op hierdie bladsy
+535|Teater
+536|Spring uit
+537|Herhaal
+538|− Spoed
+539|Spoed +
+540|Vinnige opstelling (voorkoms en kleur)
+541|Sluit Sultan
+542|Maak Sultan toe
+543|Opspringer geblokkeer na
+544|(Alt+O maak dit oop)
+545|Hierdie bladsy wou jou stuur na
+546|verkeerde wagwoord is ingetik
+547|verkeerde wagwoorde is ingetik
+548|op die sluitskerm terwyl jy weg was (laaste
+549|OK
+550|Jou gestoorde boekmerke en aanmeldings kon nie oopgemaak word nie (die lêer is beskadig). Sultan het dit nie aangeraak nie en sal dit nie oorskryf nie. Sluit en ontsluit weer; as dit so bly, word niks nuuts gestoor totdat dit opgelos is nie.
+551|is gereed. Herbegin om dit te gebruik (of dit installeer die volgende keer dat jy Sultan toemaak). Jy ontsluit met jou gewone wagwoord.
+552|Leesmodus werk met artikels op webwerwe
+553|Geen artikel op hierdie bladsy vir leesmodus gevind nie
+554|Wys oorspronklike
+555|Vertaal hierdie bladsy na
+556|Net webbladsye kan vertaal word
+557|Vertaling het nie gewerk nie. Kontroleer die internet en probeer weer.
+558|Taal
+559|Kieslyste, instellings en Sultan se bladsye. Chrome se eie dele (PDF-kyker, druk, spelling) verander ná ’n herbegin.
+560|Windows-taal (
+561|Dieselfde as Sultan
+562|Windows-taal
+563|Herbegin Sultan om alles in die nuwe taal te sien.
+564|Sultan se taal
+565|Vertaal bladsye na
+566|Die taal waarna die vertaalknoppie bladsye omskakel.
+567|Adresse en kaarte
+568|Wysig
+569|Nog niks gestoor nie. Voeg hier ’n adres of kaart by, of Sultan bied aan om een te stoor nadat jy ’n vorm ingevul het.
+570|Voeg adres by
+571|Voeg kaart by
+572|Naam op kaart
+573|Kaartnommer (laat leeg om •••• te behou
+574|Kaartnommer
+575|Maand (MM)
+576|Jaar (JJJJ)
+577|Volle naam
+578|Maatskappy (opsioneel)
+579|Straat en huisnommer
+580|Poskode
+581|Stad
+582|Provinsie of streek (opsioneel)
+583|Land
+584|E-pos
+585|Telefoon
+586|Die sekuriteitskode (CVC) word nooit gestoor nie: jy tik dit elke keer.
+587|Stoor hierdie kaart in Sultan?
+588|Stoor hierdie adres in Sultan?
+589|Laaste poging. Nog een verkeerde wagwoord of herstelsleutel vee alles in Sultan uit.
+590|pogings oor voordat Sultan alles uitvee.
+591|Skep ’n wagwoord om Sultan te beskerm.
+592|Skep wagwoord
+593|Tik jou wagwoord om voort te gaan.
+594|Tik jou herstelsleutel en kies ’n nuwe wagwoord.
+595|Wagwoorde stem nie ooreen nie.
+596|Maak oop…
+597|Wagwoord verander. Maak oop…
+598|herhaal wagwoord
+599|Versteek wagwoord
+600|te kort
+601|Wagwoordsterkte:
+602|sluit Sultan van enige toep af
+603|Jou boekmerke wys hier. Druk
+604|op enige bladsy om een by te voeg.
+605|Hierdie webwerf kan nie gevind word nie
+606|Die adres is nie gevind nie. Kontroleer die spelling of jou internet.
+607|Jy is vanlyn
+608|Jou toestel is nie aan die internet gekoppel nie.
+609|Verbinding geweier
+610|Die webwerf het die verbinding nie aanvaar nie.
+611|Adres onbereikbaar
+612|Die webwerf kan nie van jou netwerk af bereik word nie.
+613|Verbinding het uitgetel
+614|Die webwerf het te lank geneem om te antwoord.
+615|Verbinding gesluit
+616|Die verbinding is onverwags gesluit.
+617|Verbinding teruggestel
+618|Die verbinding is tydens laai teruggestel.
+619|Geblokkeer
+620|Die inhoudblokkeerder het dit geblokkeer. Jy kan dit met die skildknoppie afskakel.
+621|Verbinding is nie privaat nie
+622|Die webwerf se sekuriteitsertifikaat kan nie vertrou word nie, so Sultan sal dit nie laai nie.
+623|Die webwerf se sekuriteitsertifikaat pas nie by sy adres nie, so dit sal nie gelaai word nie.
+624|Jou toestel se horlosie is dalk verkeerd, of die webwerf se sertifikaat het ’n probleem.
+625|Sultan het ’n advertensiebladsy gestop
+626|Iets het probeer om hierdie oortjie na ’n adres op die advertensie- en wanwarelyste te stuur (dieselfde lyste wat Brave en uBlock Origin gebruik), so dit is gestop voordat dit die oortjie kon oorneem.
+627|Hierdie bladsy het ineengestort
+628|Die bladsy het opgehou werk, gewoonlik omdat geheue opgeraak het. Probeer weer, of maak eers ’n paar oortjies toe.
+629|Die webwerf se sekuriteitsertifikaat is ongeldig, so dit sal nie gelaai word nie.
+630|Iets het verkeerd geloop met die laai van die bladsy.
+631|Maak tog oop
+632|Gaan terug
+633|Weer
+634|Te veel verkeerde pogings. Sultan het alles uitgevee en is teruggestel.
+635|Riskante aflaai geblokkeer:
+636|Gestoor:
+637|Aflaai het misluk:
+638|Geen stroomvideo gevind nie. Speel die video en probeer dan weer.
+639|Hierdie video is geënkripteer, so dit kan nie gestoor word nie.
+640|Hierdie webwerf stuur die klank apart van die beeld. Stoor dit eerder in Privaat video’s: daar speel Sultan albei saam.
+641|Die video kon nie gelees word nie. Probeer weer terwyl dit speel.
+642|Hierdie video word gestoor op ’n manier wat Sultan nog nie kan stoor nie.
+643|Dis ’n regstreekse uitsending, so dit kan nie gestoor word nie.
+644|Hierdie video se klank kan nie gestoor word nie.
+645|Nie beskikbaar nie.
+646|Geen video gevind nie.
+647|Stoor video
+648|MP4-video
+649|MPEG-TS-video (speel in VLC en die meeste spelers)
+650|In Privaat video’s gestoor:
+651|Kon nie die video stoor nie:
+652|Hierdie video kan nie gestoor word nie.
+653|Sultan is gesluit.
+654|Voeg video’s by Privaat video’s
+655|Video’s wat in Sultan speel
+656|Net MP4-, M4V-, WebM- en MOV-video’s kan bygevoeg word (dié wat Sultan kan speel).
+657|Daardie video is nie meer daar nie.
+658|Voer video uit
+659|Kon nie die video uitvoer nie.
+660|Stoor in Privaat video’s (geënkripteer, speel net in Sultan)
+661|Stoor as ’n gewone lêer…
+662|Dis amper die hele bladsy, so Sultan het dit gelos
+663|Niks om daar weg te steek nie
+664|Versteek op
+665|Geen spelvoorstelle nie
+666|Voeg by woordeboek
+667|Maak skakel oop in nuwe oortjie
+668|Stoor skakel in Kyk later
+669|Kopieer skakeladres
+670|Kopieer prent
+671|Kopieer prentadres
+672|Soek prent met Google Lens
+673|Stoor video…
+674|Kopieer videoadres
+675|: "
+676|Stoor bladsy in Kyk later
+677|Vorentoe
+678|Vertaal na
+679|Versteek hierdie element (’n advertensie wat deurgeglip het)
+680|Meld aan
+681|’n Wagwoord is reeds gestel.
+682|Gebruik minstens 6 karakters.
+683|Geen wagwoord gestel nie.
+684|Sultan se sleutellêer is beskadig, so jou boekmerke en aanmeldings kan nie oopgemaak word nie.
+685|Verkeerde wagwoord.
+686|Geen herstelsleutel is geskep nie.
+687|Gebruik minstens 6 karakters vir die nuwe wagwoord.
+688|’n Herstelsleutel is 32 letters en syfers. Kontroleer dat jy alles ingetik het.
+689|Hierdie herstelsleutel is verkeerd.
+690|Dis jou lokwagwoord. Kies ’n ander een.
+691|Moet anders wees as jou hoofwagwoord.
+692|Voer boekmerke in
+693|Geen boekmerke gevind in
+694|Daardie lêer kon nie gelees word nie.
+695|Dupliseer oortjie
+696|Ontspeld oortjie
+697|Speld oortjie vas
+698|Verlaat verdeelde skerm
+699|Verdeel skerm met hierdie oortjie
+700|Vou oortjie-eiland oop
+701|Vou eiland toe tot een oortjie
+702|Laat oortjie slaap
+703|Stoor in Kyk later
+704|Boekmerk
+705|Maak oortjie toe
+706|Maak ander oortjies toe
+707|Maak oortjies regs toe
+708|Voer aanmeldings in (CSV)
+709|Uitgevoerde wagwoorde
+710|Dit lyk nie soos ’n wagwoordlêer nie (dit het kolomme url, username en password nodig).
+711|Jou huidige wagwoord is verkeerd.
+712|Die wagwoord kon nie verander word nie. Die ou een werk steeds.
+713|Gebruik Ctrl of Alt saam met een ander sleutel.
+714|Dis reeds jou
+715|baasknoppie
+716|paniekknoppie
+717|’n Ander toep gebruik reeds daardie sleutel. Kies ’n ander een.
+718|Sultan se enjin is omtrent
+719|maande oud. Dit het ’n Sultan-bywerking met ’n nuwer enjin nodig vir die nuutste sekuriteitsregstellings: sien Instellings > Meer oor.
+720|Dis nie jou Sultan-wagwoord nie.
+721|Sultan-rugsteun
+722|Stoor Sultan-rugsteun
+723|Herstel Sultan-rugsteun
+724|Die rugsteun kon nie daar gestoor word nie. Probeer ’n ander vouer.
+725|Daardie lêer kon nie oopgemaak word nie.
+726|Dis nie ’n Sultan-rugsteun nie.
+727|Verkeerde wagwoord vir hierdie rugsteun.
+728|Pouseer blokkering op
+729|Pouseer blokkering op hierdie webwerf
+730|Vergeet my op
+731|(geen aanmelding of geskiedenis gehou nie)
+732|Vergeet my op hierdie webwerf
+733|Wys
+734|versteekte elemente op
+735|Sluit oor
+736|s. Beweeg die muis om ontsluit te bly.
+737|Druk het nie gewerk nie:
+738|Kleiner teks
+739|Groter teks
+740|Kleure
+741|Maak leesmodus toe
+742|min. lees
+743|Hierdie kaartnommer lyk nie reg nie.
+744|Vul ten minste ’n naam, straat, e-pos of telefoon in.
+745|Bestuur adresse en kaarte…
+746|In Sultan gestoor
+747|Ontdoen
+748|Herdoen
+749|Knip
+750|Plak
+751|Kies alles
+752|swak
+753|redelik
+754|sterk
+755|. Die oorspronklike lêers is steeds waar hulle was: vee hulle uit as jy net die privaat kopie wil hê.
+756|. Hou die lêer op ’n veilige plek, soos ’n USB-stokkie.
+757|. Die skildkieslys kan dit weer wys.
+758|Wys versteekte elemente weer op
+759|Laat toe
+760|Blokkeer
+761|Oorfone ontkoppel: gepouseer.
+762|Privaatheid en blokkering
+763|Gebruik altyd veilige verbindings
+764|Maak elke webwerf oor https oop. As ’n webwerf geen veilige weergawe het nie, vra Sultan voordat dit onbeskermd oopgemaak word. Jou router en ander toestelle by die huis bly soos hulle is.
+765|Blokkeer vingerafdrukke
+766|Webwerwe kan ’n rekenaar sonder koekies herken deur te lees hoe dit prente teken en klank speel. Sultan verander dié waardes effens vir elke webwerf, soos Brave.
+767|Pouseer video’s wanneer jou oorfone uitgetrek word of Bluetooth-oorfone ontkoppel, sodat niks deur die luidsprekers speel nie. Werk wanneer Windows die oorfone as ’n eie toestel wys.
+768|Privaat van die begin af
+769|Advertensies, spoorders, vermomde spoorders en vingerafdrukke word van die begin af geblokkeer, en elke verbinding gebruik HTTPS wanneer die webwerf dit bied.
+770|jou ligging
+771|jou knipbord
+772|MIDI-toestelle
+773|wil gebruik
+774|Webwerftoestemmings
+775|Nog geen webwerf het gevra nie. Wanneer ’n webwerf jou kamera, mikrofoon, ligging of kennisgewings wil gebruik, vra Sultan een keer en onthou jou antwoord hier.
+776|Stel terug
+777|Hierdie webwerf het geen veilige verbinding nie
+778|Sultan het probeer om dit veilig (https) oop te maak, maar die webwerf bied dit nie. As jy voortgaan, kan ander op die netwerk lees of verander wat jy daar sien en tik.
+779|Gaan voort na die onveilige webwerf
+780|kamera
+781|mikrofoon
+782|kennisgewings
+783|en
+784|toegelaat
+785|geblokkeer
