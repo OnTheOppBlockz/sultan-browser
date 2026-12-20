@@ -284,7 +284,7 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 
 ## For developers
 
-**How releases work.** Every push to `main` runs `.github/workflows/release.yml` on GitHub's Windows machines. If the version in `package.json` is new, it tags it, builds the installer, uploads it with `latest.yml` to a new release, and publishes it. Installed copies (`electron-updater`) find it from there. A push without a new version number builds nothing.
+**How releases work.** Every push to `main` runs `.github/workflows/release.yml` on GitHub's Windows machines. If the version in `package.json` is new, it tags it, builds the installer, uploads it with `latest.yml` to a new release, and publishes it. Installed copies (`electron-updater`) find it from there. A push without a new version number builds nothing. The release text says what's new when there is a file `release-notes/<version>.md` (for example `release-notes/2.5.0.md`): write it before raising the version. Without one, the release only has the install instructions.
 
 **Run from source.** Install Node.js LTS, then in this folder run `npm install` and `npm start` (the first start downloads the Electron engine, about 100 MB). On Windows, `Start Sultan.bat` does the same with a double-click. Data is stored in `%APPDATA%\Sultan`, the same place the installed app uses. A copy run from source never updates itself; only the installed app does.
 
