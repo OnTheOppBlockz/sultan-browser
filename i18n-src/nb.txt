@@ -813,3 +813,11 @@
 813|Siste 7 dager
 814|Tilpass verktøylinjen
 815|Gjenopprett standardinnstillinger
+816|Skjermbilde av siden
+817|Synlig område
+818|Velg område
+819|Hele siden
+820|Penn
+821|Pil
+822|Maksimal høyde nådd
+823|Kunne ikke ta skjermbilde

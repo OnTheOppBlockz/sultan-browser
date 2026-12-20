@@ -813,3 +813,11 @@
 813|Letzte 7 Tage
 814|Symbolleiste anpassen
 815|Auf Standard zurücksetzen
+816|Seitenaufnahme
+817|Sichtbarer Bereich
+818|Bereich auswählen
+819|Ganze Seite
+820|Stift
+821|Pfeil
+822|Maximale Höhe erreicht
+823|Aufnahme fehlgeschlagen

@@ -813,3 +813,11 @@
 813|Elmúlt 7 nap
 814|Eszköztár testreszabása
 815|Alapértelmezés visszaállítása
+816|Oldalkép
+817|Látható terület
+818|Terület kijelölése
+819|Teljes oldal
+820|Toll
+821|Nyíl
+822|A magassági korlát elérve
+823|Sikertelen képrögzítés

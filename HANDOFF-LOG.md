@@ -82,3 +82,9 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - toolbarButtons stores visible button IDs in order, including conditional translation and mini-player controls. The allowlist in toolbar.js matches the 15 toolbar buttons in index.html. An empty array hides all buttons. Invalid arrays fall back to defaults on startup and are ignored by sanitizeSettings. No URLs or page data are saved.
 - Added toolbar-ui.js, packaging, styles, translations and tests. Renderer changes cover the settings row and application of saved layouts, mini-player title and mute hint. Verify Windows drag and restart with a saved layout.
 - Independent feature PRs share the same translation baseline. When integrating with History, keep both sets of source lines with distinct numbers and rebuild the JSON with node tools/i18n-build.js.
+
+## Page snapshot · Astra 2
+
+- Ctrl+Shift+S or the customisable camera button captures a visible web page, a dragged region or a vertical scroll through the page. The preview supports pen, arrow, undo and explicit copy or PNG save. No automatic files or uploads.
+- The guest-only IPC checks the shell frame, mode, unlock state and host. Full captures stop at 20,000 px with a notice and limit width to 2,000 px. The original scroll position is restored on the same page. Sticky headers may repeat and changing pages can shift between tiles.
+- Run node test/snapshot.js with a Chromium path. Simulated tiles, drawing, clipboard, export, tab cancellation and height cap passed. Native Electron startup was blocked by the Linux socket restriction. Check real capture, Windows clipboard, Save dialog and protection on Windows.

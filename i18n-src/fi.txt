@@ -813,3 +813,11 @@
 813|Viimeiset 7 päivää
 814|Mukauta työkalupalkkia
 815|Palauta oletukset
+816|Sivun kuvakaappaus
+817|Näkyvä alue
+818|Valitse alue
+819|Koko sivu
+820|Kynä
+821|Nuoli
+822|Enimmäiskorkeus saavutettu
+823|Kuvakaappaus epäonnistui

@@ -813,3 +813,11 @@
 813|7 derniers jours
 814|Personnaliser la barre d’outils
 815|Rétablir les valeurs par défaut
+816|Capture de page
+817|Zone visible
+818|Sélectionner une zone
+819|Page entière
+820|Stylo
+821|Flèche
+822|Hauteur maximale atteinte
+823|Échec de la capture

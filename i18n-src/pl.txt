@@ -813,3 +813,11 @@
 813|Ostatnie 7 dni
 814|Dostosuj pasek narzędzi
 815|Przywróć ustawienia domyślne
+816|Zrzut strony
+817|Widoczny obszar
+818|Wybierz obszar
+819|Cała strona
+820|Pióro
+821|Strzałka
+822|Osiągnięto limit wysokości
+823|Nie udało się wykonać zrzutu

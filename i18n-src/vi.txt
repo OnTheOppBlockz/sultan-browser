@@ -813,3 +813,11 @@
 813|7 ngày qua
 814|Tùy chỉnh thanh công cụ
 815|Đặt lại về mặc định
+816|Ảnh chụp trang
+817|Vùng hiển thị
+818|Chọn vùng
+819|Toàn trang
+820|Bút
+821|Mũi tên
+822|Đã đạt giới hạn chiều cao
+823|Không chụp được ảnh

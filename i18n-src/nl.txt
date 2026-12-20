@@ -813,3 +813,11 @@
 813|Afgelopen 7 dagen
 814|Werkbalk aanpassen
 815|Standaardinstellingen herstellen
+816|Paginaopname
+817|Zichtbaar gebied
+818|Gebied selecteren
+819|Hele pagina
+820|Pen
+821|Pijl
+822|Maximale hoogte bereikt
+823|Opname mislukt

@@ -801,3 +801,11 @@
 813|Afgelope 7 dae
 814|Pas nutsbalk aan
 815|Herstel verstek
+816|Bladsyfoto
+817|Sigbare area
+818|Kies gebied
+819|Hele bladsy
+820|Pen
+821|Pyl
+822|Maksimum hoogte bereik
+823|Opname het misluk

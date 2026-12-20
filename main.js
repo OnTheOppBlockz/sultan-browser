@@ -1955,6 +1955,7 @@ function hotkeyFor(input) {
       if (/^[1-9]$/.test(k)) return 'tab-' + k;
     } else {
       if (k === 'tab') return 'prev-tab';
+      if (k === 's') return 'snapshot';
       if (k === 't') return 'reopen-tab';
       if (k === 'delete') return 'fresh-start';
     }
@@ -3589,6 +3590,12 @@ const tabContents = (e, wcId) => {
   const wc = webContents.fromId(Number(wcId));
   return wc && !wc.isDestroyed() && wc.hostWebContents === mainWin.webContents ? wc : null;
 };
+require('./snapshot').install({
+  ipcMain, dialog, nativeImage,
+  window: () => mainWin,
+  allowed: e => fromUI(e) && e.senderFrame === e.sender.mainFrame && mode === 'real' && !!vaultKey && !bossActive,
+  tabContents,
+});
 ipcMain.handle('page:print', (e, wcId) => {
   const wc = tabContents(e, wcId);
   if (!wc) return false;

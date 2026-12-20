@@ -813,3 +813,11 @@
 813|Son 7 gün
 814|Araç çubuğunu özelleştir
 815|Varsayılana sıfırla
+816|Sayfa görüntüsü
+817|Görünür alan
+818|Alan seç
+819|Tüm sayfa
+820|Kalem
+821|Ok
+822|Yükseklik sınırına ulaşıldı
+823|Görüntü alınamadı

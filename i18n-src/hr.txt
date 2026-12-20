@@ -813,3 +813,11 @@
 813|Posljednjih 7 dana
 814|Prilagodi alatnu traku
 815|Vrati zadane postavke
+816|Snimka stranice
+817|Vidljivo područje
+818|Odaberi područje
+819|Cijela stranica
+820|Olovka
+821|Strelica
+822|Dosegnuta je najveća visina
+823|Snimanje nije uspjelo

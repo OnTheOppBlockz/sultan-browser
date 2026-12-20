@@ -813,3 +813,11 @@
 813|Últimos 7 dias
 814|Personalizar barra de ferramentas
 815|Restaurar padrão
+816|Captura da página
+817|Área visível
+818|Selecionar área
+819|Página inteira
+820|Caneta
+821|Seta
+822|Altura máxima atingida
+823|Falha na captura

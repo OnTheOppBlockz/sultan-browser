@@ -813,3 +813,11 @@
 813|Posledných 7 dní
 814|Prispôsobiť panel nástrojov
 815|Obnoviť predvolené nastavenia
+816|Snímka stránky
+817|Viditeľná oblasť
+818|Vybrať oblasť
+819|Celá stránka
+820|Pero
+821|Šípka
+822|Dosiahnutá maximálna výška
+823|Snímka sa nepodarila

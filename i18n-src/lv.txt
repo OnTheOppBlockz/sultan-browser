@@ -813,3 +813,11 @@
 813|Pēdējās 7 dienas
 814|Pielāgot rīkjoslu
 815|Atjaunot noklusējumu
+816|Lapas ekrānuzņēmums
+817|Redzamā daļa
+818|Atlasīt apgabalu
+819|Visa lapa
+820|Pildspalva
+821|Bultiņa
+822|Sasniegts augstuma ierobežojums
+823|Neizdevās uzņemt attēlu

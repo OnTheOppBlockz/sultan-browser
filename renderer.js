@@ -694,6 +694,7 @@ function activate(id) {
   { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
   if (typeof hidePreview === 'function') hidePreview();
   if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
+  if (activeId !== id) pageSnapshot.cancel();
   activeId = id;
   queueMicrotask(() => { try { showPermbar(); } catch { /* starting up */ } });
   const pair = splitPair && splitPair.includes(id) ? splitPair : null; // split screen: both tabs of the pair are shown
@@ -3176,6 +3177,7 @@ window.sultan.onWinFocus((focused) => {
 
 window.sultan.onBoss((on) => {
   bossOn = on;
+  if (on) pageSnapshot.cancel();
   document.body.classList.toggle('boss', on);
   document.title = on ? 'Q3 Budget Review' : 'Sultan';
   if (on) { closeModal(); closePanel(); closeQuick(); hideSuggest(); closePictureInPicture(); }
@@ -3208,6 +3210,7 @@ async function freshStart() {
 /* ====================== hotkeys (sent from the main process) ====================== */
 
 const HOTKEYS = {
+  snapshot: () => pageSnapshot.open(),
   downloads: () => { closeModal(); openPanel('downloads', T('Downloads'), renderDownloads); },
   'new-tab': () => newTab(),
   'close-tab': () => { if (activeId) closeTab(activeId); },
@@ -3466,7 +3469,7 @@ window.sultan.onRedirectBlocked((url) => {
     document.querySelector('#crest span').textContent = 'B';
     crestEl.title = 'Browser';
     crestEl.setAttribute('aria-label', T('Browser'));
-    for (const id of ['btn-settings', 'btn-quick', 'btn-logins', 'btn-control', 'btn-videos']) { const b = document.getElementById(id); if (b) b.hidden = true; }
+    for (const id of ['btn-snapshot', 'btn-settings', 'btn-quick', 'btn-logins', 'btn-control', 'btn-videos']) { const b = document.getElementById(id); if (b) b.hidden = true; }
     document.querySelector('.sidebar .sep').hidden = true;
     document.body.classList.add('plain');
     SultanTheme.apply(SultanTheme.PLAIN);

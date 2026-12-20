@@ -801,3 +801,11 @@
 813|Nakaraang 7 araw
 814|I-customize ang toolbar
 815|Ibalik sa default
+816|Kuha ng pahina
+817|Nakikitang bahagi
+818|Pumili ng bahagi
+819|Buong pahina
+820|Panulat
+821|Palaso
+822|Naabot ang limitasyon sa taas
+823|Hindi makuha ang larawan

@@ -813,3 +813,11 @@
 813|Ultimi 7 giorni
 814|Personalizza barra degli strumenti
 815|Ripristina impostazioni predefinite
+816|Cattura della pagina
+817|Area visibile
+818|Seleziona area
+819|Pagina intera
+820|Penna
+821|Freccia
+822|Altezza massima raggiunta
+823|Cattura non riuscita

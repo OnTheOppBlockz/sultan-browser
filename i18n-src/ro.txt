@@ -813,3 +813,11 @@
 813|Ultimele 7 zile
 814|Personalizează bara de instrumente
 815|Revino la setările implicite
+816|Captură de pagină
+817|Zonă vizibilă
+818|Selectează zona
+819|Pagina întreagă
+820|Stilou
+821|Săgeată
+822|S-a atins înălțimea maximă
+823|Captura a eșuat

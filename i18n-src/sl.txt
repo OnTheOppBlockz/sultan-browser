@@ -813,3 +813,11 @@
 813|Zadnjih 7 dni
 814|Prilagodi orodno vrstico
 815|Ponastavi na privzeto
+816|Posnetek strani
+817|Vidno območje
+818|Izberi območje
+819|Celotna stran
+820|Pero
+821|Puščica
+822|Dosežena je največja višina
+823|Zajem ni uspel

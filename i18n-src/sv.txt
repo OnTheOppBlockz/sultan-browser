@@ -813,3 +813,11 @@
 813|Senaste 7 dagarna
 814|Anpassa verktygsfältet
 815|Återställ standardinställningarna
+816|Skärmbild av sidan
+817|Synligt område
+818|Välj område
+819|Hela sidan
+820|Penna
+821|Pil
+822|Maxhöjden har nåtts
+823|Det gick inte att ta bilden

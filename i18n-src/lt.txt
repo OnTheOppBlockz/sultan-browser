@@ -813,3 +813,11 @@
 813|Pastarosios 7 dienos
 814|Tinkinti įrankių juostą
 815|Atkurti numatytuosius nustatymus
+816|Puslapio nuotrauka
+817|Matoma sritis
+818|Pasirinkti sritį
+819|Visas puslapis
+820|Rašiklis
+821|Rodyklė
+822|Pasiektas aukščio limitas
+823|Nepavyko užfiksuoti

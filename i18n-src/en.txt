@@ -813,3 +813,11 @@ All
 Last 7 days
 Customise toolbar
 Reset to default
+Page snapshot
+Visible area
+Select region
+Full page
+Pen
+Arrow
+Height limit reached
+Snapshot failed

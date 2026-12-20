@@ -813,3 +813,11 @@
 813|7 hari lalu
 814|Sesuaikan bar alat
 815|Tetapkan semula kepada lalai
+816|Petikan halaman
+817|Kawasan kelihatan
+818|Pilih kawasan
+819|Seluruh halaman
+820|Pen
+821|Anak panah
+822|Had ketinggian dicapai
+823|Gagal mengambil petikan

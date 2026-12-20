@@ -978,3 +978,15 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 .download-page .name[draggable=true] { cursor: grab; }
 .download-page .dl .meta { margin-block: 5px 10px; }
 .download-page .dl .prog { margin-bottom: 10px; }
+
+.snapshot {
+  background: var(--panel); color: var(--text); border: 1px solid var(--accent);
+  border-radius: 16px; padding: 18px; max-width: min(760px, 90vw); max-height: 90vh;
+  box-shadow: 0 15px 65px #0009; text-align: center;
+}
+.snapshot::backdrop { background: #08081299; }
+.shot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
+.shot-actions [aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+.shot-stage { max-height: 52vh; overflow: auto; margin-top: 12px; }
+.shot-stage canvas { display: block; max-width: 100%; margin: auto; touch-action: none; cursor: crosshair; }
+.shot-stage:empty { display: none; }

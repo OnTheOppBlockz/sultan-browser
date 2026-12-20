@@ -801,3 +801,11 @@
 813|Siku 7 zilizopita
 814|Badilisha upau wa vidhibiti
 815|Rejesha mipangilio chaguomsingi
+816|Picha ya ukurasa
+817|Sehemu inayoonekana
+818|Chagua eneo
+819|Ukurasa mzima
+820|Kalamu
+821|Mshale
+822|Kikomo cha urefu kimefikiwa
+823|Imeshindwa kupiga picha

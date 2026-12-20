@@ -813,3 +813,11 @@
 813|Últimos 7 días
 814|Personalizar la barra de herramientas
 815|Restablecer valores predeterminados
+816|Captura de página
+817|Área visible
+818|Seleccionar región
+819|Página completa
+820|Lápiz
+821|Flecha
+822|Se alcanzó la altura máxima
+823|Error al capturar

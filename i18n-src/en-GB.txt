@@ -54,3 +54,11 @@
 813|Last 7 days
 814|Customise toolbar
 815|Reset to default
+816|Page snapshot
+817|Visible area
+818|Select region
+819|Full page
+820|Pen
+821|Arrow
+822|Height limit reached
+823|Snapshot failed

@@ -813,3 +813,11 @@
 813|Últims 7 dies
 814|Personalitza la barra d’eines
 815|Restableix els valors predeterminats
+816|Captura de la pàgina
+817|Àrea visible
+818|Selecciona una zona
+819|Pàgina sencera
+820|Llapis
+821|Fletxa
+822|S’ha assolit l’alçada màxima
+823|La captura ha fallat

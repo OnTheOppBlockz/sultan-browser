@@ -3,7 +3,7 @@ const SultanToolbar = (() => {
   const ids = Object.freeze([
     'btn-back', 'btn-forward', 'btn-reload', 'btn-home', 'btn-translate',
     'mp-play', 'mp-title', 'btn-mute', 'btn-slower', 'btn-faster', 'btn-loop',
-    'btn-pip', 'btn-savevideo', 'btn-theater', 'btn-quick',
+    'btn-pip', 'btn-savevideo', 'btn-theater', 'btn-snapshot', 'btn-quick',
   ]);
   function valid(value) {
     return Array.isArray(value) && value.length <= ids.length &&

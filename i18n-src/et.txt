@@ -813,3 +813,11 @@
 813|Viimased 7 päeva
 814|Kohanda tööriistariba
 815|Taasta vaikesätted
+816|Lehe kuvatõmmis
+817|Nähtav ala
+818|Vali ala
+819|Kogu leht
+820|Pliiats
+821|Nool
+822|Kõrguse piir on saavutatud
+823|Kuvatõmmis ebaõnnestus
