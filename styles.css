@@ -167,6 +167,22 @@ body.plain .crest span {
 .nav-btn svg { width: 19px; height: 19px; }
 .nav-btn:hover { color: var(--accent-text); background: var(--tint); }
 .nav-btn.on { color: var(--accent-text); }
+/* Toolbar layout and the keyboard-accessible order editor */
+.toolbar .toolbar-off, .custom-toolbar :is(.tool-sep, #miniplayer),
+.custom-toolbar:has(#miniplayer[hidden]) :is(#mp-play, #mp-title),
+body.boss .custom-toolbar :is(#mp-play, #mp-title) { display: none !important; }
+.custom-toolbar #btn-translate { position: static; transform: none; flex: none; }
+.custom-toolbar #mp-title { max-width: clamp(48px, 100vw - 790px, 170px); }
+.custom-toolbar:has(#miniplayer.paused) #mp-play .ic-pause,
+.custom-toolbar:has(#miniplayer:not(.paused)) #mp-play .ic-play { display: none; }
+.toolbar-options { padding: 0; margin: 0; list-style: none; }
+.toolbar-options li, .toolbar-options label { display: flex; align-items: center; gap: 10px; }
+.toolbar-options li { padding: 8px 0; cursor: grab; border-block: 1px solid transparent; border-bottom-color: var(--edge); }
+.toolbar-options label { flex: 1; min-width: 0; cursor: pointer; overflow-wrap: anywhere; }
+.toolbar-options li[data-drop=before] { border-top-color: var(--accent); }
+.toolbar-options li[data-drop=after] { border-bottom-color: var(--accent); }
+.toolbar-actions { position: sticky; bottom: 0; background: var(--panel); z-index: 1; }
+.toolbar-actions button:first-child { margin-inline-end: auto; }
 .tools { display: flex; align-items: center; gap: 1px; margin-left: 6px; }
 .tool-sep { width: 1px; height: 20px; margin: 0 6px; background: var(--edge); }
 #btn-mute .x { display: none; }

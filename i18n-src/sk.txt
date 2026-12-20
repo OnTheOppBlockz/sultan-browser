@@ -811,3 +811,5 @@
 811|Odstrániť priečinok a zachovať jeho obsah?
 812|Všetko
 813|Posledných 7 dní
+814|Prispôsobiť panel nástrojov
+815|Obnoviť predvolené nastavenia

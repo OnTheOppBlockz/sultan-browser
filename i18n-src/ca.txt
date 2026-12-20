@@ -811,3 +811,5 @@
 811|Vols suprimir la carpeta i conservar-ne el contingut?
 812|Tot
 813|Últims 7 dies
+814|Personalitza la barra d’eines
+815|Restableix els valors predeterminats

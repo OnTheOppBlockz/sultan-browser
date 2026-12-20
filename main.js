@@ -41,7 +41,9 @@ const RISKY_EXT = new Set([
   '.ps1', '.jar', '.apk', '.dll', '.hta', '.lnk', '.reg', '.cpl', '.msp', '.appx', '.msix',
 ]);
 
+const toolbar = require('./toolbar');
 const DEFAULT_SETTINGS = {
+  toolbarButtons: toolbar.ids,
   blurOnFocusLoss: true,
   captureProtection: true,
   volumeCap: 60,
@@ -158,6 +160,7 @@ function loadSettings() {
   try {
     const saved = JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')) || {};
     settings = { ...DEFAULT_SETTINGS, ...saved };
+    if (!toolbar.valid(settings.toolbarButtons)) settings.toolbarButtons = toolbar.ids;
     // The face scan was removed: forget any AWS keys an earlier version stored, and rewrite the file without them
     const old = ['awsAccessKey', 'awsSecretKey', 'awsRegion'].filter((k) => k in settings);
     if (old.length) { for (const k of old) delete settings[k]; saveSettings(); }
@@ -207,6 +210,7 @@ function sanitizeSettings(patch) {
   if (['grid', 'particles', 'aurora', 'rain', 'orbit', 'weave', 'dunes', 'none', 'mine'].includes(patch.wallpaper)) out.wallpaper = patch.wallpaper;
   if (patch.language === 'auto' || i18n.CODES.includes(patch.language)) out.language = patch.language;
   if (patch.translateTo === '' || i18n.CODES.includes(patch.translateTo)) out.translateTo = patch.translateTo;
+  if (toolbar.valid(patch.toolbarButtons)) out.toolbarButtons = [...patch.toolbarButtons];
   if (Array.isArray(patch.sidebarHide)) out.sidebarHide = [...new Set(patch.sidebarHide.filter((k) => SIDEBAR_ITEMS.includes(k)))];
   return out;
 }

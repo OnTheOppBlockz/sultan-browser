@@ -171,7 +171,7 @@ function activePlaying() { const t = tabs.find((x) => x.id === activeId); return
 function updateSoundHint(justStarted) {
   const silent = muted && !bossOn && activePlaying();
   muteBtn.classList.toggle('attention', silent);
-  if (!silent) { soundHint.hidden = true; return; }
+  if (!silent || muteBtn.classList.contains('toolbar-off')) { soundHint.hidden = true; return; }
   if (justStarted && soundHintShown < 3 && !document.body.classList.contains('boss')) {
     soundHintShown++;
     const r = muteBtn.getBoundingClientRect();
@@ -2298,7 +2298,9 @@ function renderSettings(body) {
       const wall = el('div', { className: 'row appearance-wall' });
       wall.append(el('div', { className: 'label' }, T('Start page wallpaper'),
         el('div', { className: 'hint', textContent: T('The wallpaper shows on the Sultan page.') })), wallpaperPicker());
-      body.append(wall);
+      const customise = el('button', { id: 'customise-toolbar', className: 'btn ghost', textContent: T('Customise toolbar') });
+      customise.onclick = toolbarEditor.open;
+      body.append(el('div', { className: 'row' }, customise), wall);
     }
   }
 
@@ -2669,6 +2671,7 @@ function onSettings() {
   SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
   refreshOpenStartPages();
   applySidebarSetup();
+  toolbarEditor.apply(mode === 'real' ? settings.toolbarButtons : undefined);
   updateTranslateBtn();
   refreshStartPage();
   refreshKeyHints();
@@ -3268,7 +3271,7 @@ function drawMini() {
   miniEl.hidden = false;
   miniEl.classList.toggle('paused', !!miniSrc.paused);
   document.getElementById('mp-play').title = miniSrc.paused ? 'Play' : 'Pause';
-  miniEl.querySelector('.mp-title span').textContent = miniSrc.title || 'Playing';
+  document.querySelector('#mp-title span').textContent = miniSrc.title || 'Playing';
 }
 function scanMini() {
   // what's making sound out of sight right now: a sidebar site, or a tab that isn't in front

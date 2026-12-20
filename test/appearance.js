@@ -204,6 +204,47 @@ async function checkUI(browser, lang) {
   assert(await focused('#drawer-close'));
   await press('Escape');
   assert(await focused('#btn-favs'));
+  await page.click('#btn-settings');
+  await page.click('#customise-toolbar');
+  assert.equal(await page.$eval('#modal-title', node => node.textContent), translate('Customise toolbar'));
+  await page.click('.toolbar-options [data-id="btn-home"] input');
+  await page.focus('.toolbar-options [data-id="btn-forward"] button');
+  await press('Enter');
+  await page.evaluate(() => {
+    const source = document.querySelector('.toolbar-options [data-id="btn-reload"]');
+    const target = document.querySelector('.toolbar-options li');
+    const dataTransfer = new DataTransfer();
+    for (const [type, node] of [['dragstart', source], ['dragover', target], ['drop', target], ['dragend', source]]) {
+      node.dispatchEvent(new DragEvent(type, { dataTransfer, clientY: target.getBoundingClientRect().top + 1, bubbles: true, cancelable: true }));
+    }
+  });
+  await page.click('.toolbar-actions button:last-child');
+  await page.waitForSelector('#modal', { hidden: true });
+  assert.deepEqual(await page.evaluate(() => settings.toolbarButtons.slice(0, 3)), ['btn-reload', 'btn-forward', 'btn-back']);
+  assert(await page.$eval('#btn-home', node => !node.getClientRects().length));
+  assert.equal(await page.$eval('.toolbar button:not(.toolbar-off)', node => node.id), 'btn-reload');
+  for (const side of ['left', 'right']) for (const density of ['compact', 'normal', 'roomy']) {
+    assert(await page.evaluate(async (sidebarPosition, uiDensity) => {
+      await saveSetting({ sidebarPosition, uiDensity });
+      const bar = document.querySelector('.toolbar');
+      const mini = document.getElementById('miniplayer');
+      const translate = document.getElementById('btn-translate');
+      mini.hidden = translate.hidden = false;
+      document.querySelector('#mp-title span').textContent = 'Song '.repeat(60);
+      const fits = bar.clientWidth >= bar.scrollWidth && document.getElementById('url').clientWidth > 0 &&
+        document.getElementById('mp-play').getClientRects().length > 0;
+      mini.hidden = translate.hidden = true;
+      return fits && !document.getElementById('mp-play').getClientRects().length;
+    }, side, density), side + ' ' + density);
+  }
+  await page.click('#btn-reload', { button: 'right' });
+  assert.equal(await page.$eval('.toolbar-actions button', node => node.textContent), translate('Reset to default'));
+  await page.click('.toolbar-actions button');
+  await page.click('.toolbar-actions button:last-child');
+  await page.waitForSelector('#modal', { hidden: true });
+  assert(await page.evaluate(() => document.getElementById('btn-home').getClientRects().length > 0 &&
+    document.querySelector('#url-form #btn-translate') !== null && document.querySelector('#miniplayer #mp-play') !== null &&
+    settings.toolbarButtons.join() === SultanToolbar.ids.join()));
   await checkDownloadFocus(page, translate);
   await page.focus('#btn-newtab');
   await press('Enter');

@@ -811,3 +811,5 @@
 811|Hapus folder dan pertahankan isinya?
 812|Semua
 813|7 hari terakhir
+814|Sesuaikan bilah alat
+815|Kembalikan ke default

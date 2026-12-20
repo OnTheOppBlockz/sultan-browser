@@ -1,0 +1,121 @@
+// Keep the original controls and event handlers. Mark their slots so reset
+// also restores the inline translation button and the original media group.
+const toolbarEditor = (() => {
+  const { ids, valid } = SultanToolbar;
+  const bar = document.querySelector('.toolbar');
+  const tools = bar.querySelector('.tools');
+  const address = bar.querySelector('.url-wrap');
+  const nodes = new Map(ids.map(id => {
+    const button = document.getElementById(id);
+    const slot = document.createComment(id);
+    button.before(slot);
+    const title = id.startsWith('mp-') ? T('Mini player') + ' · ' + T(button.title) : T(button.title);
+    return [id, { button, slot, title }];
+  }));
+  let last = '';
+  function apply(value) {
+    const order = valid(value) ? value : ids;
+    const key = order.join('|');
+    if (last === key && bar.dataset.layoutReady) return;
+    last = key;
+    bar.dataset.layoutReady = '1';
+    const custom = key !== ids.join('|');
+    bar.classList.toggle('custom-toolbar', custom);
+    for (const [id, { button, slot }] of nodes) {
+      button.classList.toggle('toolbar-off', !order.includes(id));
+      if (!custom || !order.includes(id)) {
+        if (slot.nextSibling !== button) slot.after(button);
+      }
+    }
+    if (!custom) return;
+    // Keep four standard navigation slots before the address field. Contextual
+    // media and translation buttons retain their own visibility conditions.
+    let leading = 0;
+    for (const id of order) {
+      const button = nodes.get(id).button;
+      if (leading < 4) bar.insertBefore(button, address);
+      else tools.append(button);
+      if (!id.startsWith('mp-') && id !== 'btn-translate') leading++;
+    }
+  }
+
+  function open() {
+    if (mode !== 'real' || bossOn) return;
+    closePanel();
+    closeQuick();
+    openModal(T('Customise toolbar'), body => {
+      const current = valid(settings.toolbarButtons) ? settings.toolbarButtons : ids;
+      const list = el('ol', { className: 'toolbar-options' });
+      const reset = el('button', { className: 'btn ghost', textContent: T('Reset to default') });
+      const save = el('button', { className: 'btn', textContent: T('Save') });
+      const cancel = el('button', { className: 'btn ghost', textContent: T('Cancel') });
+      const feedback = el('div', { className: 'hint', role: 'status' });
+      let dragging;
+      function move(row, target, after) {
+        if (!target || target === row) return;
+        const focus = row.contains(document.activeElement) ? document.activeElement : row.querySelector('input');
+        if (after) target.after(row); else target.before(row);
+        focus.focus({ preventScroll: true });
+        row.scrollIntoView({ block: 'nearest' });
+        feedback.textContent = nodes.get(row.dataset.id).title + ' · ' + ([...list.children].indexOf(row) + 1) + ' / ' + ids.length;
+      }
+      function draw(order) {
+        list.replaceChildren();
+        for (const id of [...order, ...ids.filter(id => !order.includes(id))]) {
+          const { title } = nodes.get(id);
+          const check = el('input', { type: 'checkbox', className: 'sw', checked: order.includes(id) });
+          const label = el('label', {}, check, el('span', { textContent: title }));
+          const row = el('li', { draggable: true }, el('span', { ariaHidden: 'true', textContent: '⠿' }), label);
+          row.dataset.id = id;
+          for (const [direction, arrow] of [[-1, '↑'], [1, '↓']]) {
+            const step = el('button', { className: 'btn ghost small', textContent: arrow, ariaLabel: arrow + ' ' + title });
+            step.onclick = () => move(row, direction < 0 ? row.previousElementSibling : row.nextElementSibling, direction > 0);
+            row.append(step);
+          }
+          row.ondragstart = e => {
+            dragging = row;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', id);
+          };
+          row.ondragover = e => {
+            if (!dragging || dragging === row) return;
+            e.preventDefault();
+            const rect = row.getBoundingClientRect();
+            row.dataset.drop = e.clientY > rect.top + rect.height / 2 ? 'after' : 'before';
+          };
+          row.ondragleave = e => { if (!row.contains(e.relatedTarget)) delete row.dataset.drop; };
+          row.ondrop = e => {
+            e.preventDefault();
+            if (dragging) move(dragging, row, row.dataset.drop === 'after');
+            delete row.dataset.drop;
+            dragging = null;
+          };
+          row.ondragend = () => {
+            dragging = null;
+            for (const item of list.children) delete item.dataset.drop;
+          };
+          list.append(row);
+        }
+      }
+      draw(current);
+      reset.onclick = () => { draw(ids); feedback.textContent = T('Reset to default'); };
+      cancel.onclick = closeModal;
+      save.onclick = async () => {
+        const toolbarButtons = [...list.children].filter(row => row.querySelector('input').checked).map(row => row.dataset.id);
+        save.disabled = true;
+        try {
+          await saveSetting({ toolbarButtons });
+          if (save.isConnected) closeModal();
+        } catch { feedback.textContent = T('Not available.'); }
+        finally { save.disabled = false; }
+      };
+      body.append(list, feedback, el('div', { className: 'row toolbar-actions' }, reset, cancel, save));
+    });
+  }
+  bar.addEventListener('contextmenu', event => {
+    if (mode !== 'real' || event.target.closest('input')) return;
+    event.preventDefault();
+    open();
+  });
+  return { apply, open };
+})();

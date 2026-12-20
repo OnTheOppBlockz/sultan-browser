@@ -799,3 +799,5 @@
 811|Vee die vouer uit en behou die inhoud?
 812|Alles
 813|Afgelope 7 dae
+814|Pas nutsbalk aan
+815|Herstel verstek

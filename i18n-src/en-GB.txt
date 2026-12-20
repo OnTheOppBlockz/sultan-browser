@@ -52,3 +52,5 @@
 811|Delete the folder and keep its contents?
 812|All
 813|Last 7 days
+814|Customise toolbar
+815|Reset to default

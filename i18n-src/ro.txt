@@ -811,3 +811,5 @@
 811|Ștergi dosarul și păstrezi conținutul?
 812|Toate
 813|Ultimele 7 zile
+814|Personalizează bara de instrumente
+815|Revino la setările implicite

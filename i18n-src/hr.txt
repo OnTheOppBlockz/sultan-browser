@@ -811,3 +811,5 @@
 811|Izbrisati mapu i zadržati sadržaj?
 812|Sve
 813|Posljednjih 7 dana
+814|Prilagodi alatnu traku
+815|Vrati zadane postavke

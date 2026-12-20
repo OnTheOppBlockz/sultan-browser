@@ -811,3 +811,5 @@
 811|Usunąć folder i zachować jego zawartość?
 812|Wszystko
 813|Ostatnie 7 dni
+814|Dostosuj pasek narzędzi
+815|Przywróć ustawienia domyślne

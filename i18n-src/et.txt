@@ -811,3 +811,5 @@
 811|Kas kustutada kaust ja säilitada selle sisu?
 812|Kõik
 813|Viimased 7 päeva
+814|Kohanda tööriistariba
+815|Taasta vaikesätted

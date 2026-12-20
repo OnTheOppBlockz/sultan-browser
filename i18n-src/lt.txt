@@ -811,3 +811,5 @@
 811|Pašalinti aplanką ir palikti jo turinį?
 812|Visi
 813|Pastarosios 7 dienos
+814|Tinkinti įrankių juostą
+815|Atkurti numatytuosius nustatymus

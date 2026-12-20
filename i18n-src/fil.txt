@@ -799,3 +799,5 @@
 811|Tanggalin ang folder at panatilihin ang laman nito?
 812|Lahat
 813|Nakaraang 7 araw
+814|I-customize ang toolbar
+815|Ibalik sa default

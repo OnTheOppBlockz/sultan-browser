@@ -75,3 +75,10 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - History now fills the browsing area and opens with Ctrl+H or the sidebar. Search checks titles and URLs across the entire in-memory list. Calendar ranges use local midnight. The seven-day view includes today.
 - Deletion asks for confirmation in the page for a single visit or all filtered results. It retains new visits and calls the existing historyKeep bridge immediately when retention is enabled. No changes to the vault, storage format or settings.
 - Moved the history section of renderer.js to history-ui.js, added the menu shortcut and hotkey, updated packaging, styles, translations and appearance tests. Verify native Ctrl+H, persistence after relaunch and Narrator on Windows. The Linux app launch is blocked by a socket restriction.
+
+## Customisable toolbar
+
+- Right-click the toolbar outside the text field or open Settings > Look and feel > Customise toolbar. Toggle buttons, drag rows or use arrow buttons. Reset and Save restores the original positions. Cancel discards edits.
+- toolbarButtons stores visible button IDs in order, including conditional translation and mini-player controls. The allowlist in toolbar.js matches the 15 toolbar buttons in index.html. An empty array hides all buttons. Invalid arrays fall back to defaults on startup and are ignored by sanitizeSettings. No URLs or page data are saved.
+- Added toolbar-ui.js, packaging, styles, translations and tests. Renderer changes cover the settings row and application of saved layouts, mini-player title and mute hint. Verify Windows drag and restart with a saved layout.
+- Independent feature PRs share the same translation baseline. When integrating with History, keep both sets of source lines with distinct numbers and rebuild the JSON with node tools/i18n-build.js.

@@ -799,3 +799,5 @@
 811|Ungependa kufuta folda na kuhifadhi yaliyomo?
 812|Zote
 813|Siku 7 zilizopita
+814|Badilisha upau wa vidhibiti
+815|Rejesha mipangilio chaguomsingi
