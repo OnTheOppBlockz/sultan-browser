@@ -56,6 +56,36 @@ function installUIStubs(lang, dict, languages) {
   AudioContext.prototype.createOscillator = function () { testTones++; return oscillator.call(this); };
 }
 
+async function checkDownloadFocus(page, translate) {
+  const send = async (id, received, patch = {}) => {
+    await page.evaluate(async data => {
+      testEvents.onDownload(data);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }, { id, received, total: 100, state: 'progressing', name: 'File ' + id, ...patch });
+  };
+  await send(1, 10);
+  await page.focus('#btn-downloads');
+  await page.keyboard.press('Enter');
+  await page.focus('.dl .acts button');
+  const control = await page.evaluateHandle(() => document.activeElement);
+  await send(1, 55);
+  assert(await page.evaluate(el => document.activeElement === el, control), 'progress must keep the actual focused button');
+  assert.equal(await page.$eval('.dl [role=progressbar]', bar => bar.getAttribute('aria-valuenow')), '55');
+  await send(2, 0, { total: 0 });
+  assert(await page.evaluate(() => document.activeElement.closest('.dl')?.querySelector('.name').textContent === 'File 1'));
+  assert(await page.$eval('.dl [role=progressbar]', bar => !bar.hasAttribute('aria-valuenow')));
+  assert(await page.$$eval('.dl [role=progressbar]', bars => bars.length === 2 && bars.every(bar =>
+    document.getElementById(bar.getAttribute('aria-labelledby')) === bar.closest('.dl').querySelector('.name'))));
+  await send(1, 55, { paused: true });
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), translate('Resume'));
+  await send(1, 100, { state: 'completed' });
+  assert(await page.evaluate(() => document.activeElement.matches('.dl') && document.activeElement.querySelector('.name').textContent === 'File 1'));
+  assert(await page.$eval('#drawer-body', body => body.scrollWidth === body.clientWidth));
+  await page.keyboard.press('Escape');
+  assert(await page.evaluate(() => document.activeElement.id === 'btn-downloads'));
+  await control.dispose();
+}
+
 async function checkUI(browser, lang) {
   const page = await browser.newPage();
   const errors = [];
@@ -116,6 +146,7 @@ async function checkUI(browser, lang) {
   assert(await focused('#drawer-close'));
   await press('Escape');
   assert(await focused('#btn-favs'));
+  await checkDownloadFocus(page, translate);
   await page.focus('#btn-newtab');
   await press('Enter');
   await page.focus('#tabs .tab-select');
