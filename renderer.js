@@ -90,7 +90,15 @@ function applyAudio() {
   if (!soundLevel()) SultanSounds.silence();
   // Only the tab you're looking at can ever make sound
   const audible = (t) => t.id === activeId || (typeof splitPair !== 'undefined' && splitPair && splitPair.includes(t.id) && splitPair.includes(activeId));
-  for (const t of tabs) { try { t.view.setAudioMuted(mute || !audible(t)); } catch { /* not ready yet */ } }
+  for (const t of tabs) {
+    if (!t.view) continue;
+    const value = mute || !audible(t);
+    if (t.appliedMute === value) continue;
+    try {
+      t.view.setAudioMuted(value);
+      t.appliedMute = value;
+    } catch { /* retry when the guest is ready */ }
+  }
   // sidebar sites (messengers) may make sound too, but follow mute, blur and the boss key like tabs
   try { for (const v of panelViews.values()) { try { v.setAudioMuted(mute); } catch { /* not ready yet */ } } } catch { /* not set up yet */ }
   muteBtn.classList.toggle('is-muted', muted);
@@ -320,7 +328,7 @@ async function snapActive() {
   const t = current();
   if (!t || t.sleeping || snapBusy || (settings.tabPreviews === false && settings.dialPictures === false) || document.hidden || document.body.classList.contains('boss') || document.body.classList.contains('covered')) return;
   snapBusy = true;
-  try { const d = await window.sultan.tabPreview(t.view.getWebContentsId()); if (d) t.previewData = d; } catch { /* gone */ } finally { snapBusy = false; }
+  try { const d = await window.sultan.tabPreview(t.view.getWebContentsId()); if (d && !t.sleeping) t.previewData = d; } catch { /* gone */ } finally { snapBusy = false; }
 }
 setInterval(snapActive, 8000);
 function enableTabPreview(tab, t) {
@@ -437,13 +445,6 @@ function newTab(url = START_PAGE, opts = {}) {
   if (interfaceReady && !opts.quiet) sound('newTab');
   const id = nextId++;
 
-  const view = document.createElement('webview');
-  // Memory-only session (no "persist:" prefix): nothing is ever written to disk
-  view.setAttribute('partition', 'sultan-private');
-  view.setAttribute('preload', new URL('guest-preload.js', location.href).href); // login autofill
-  view.setAttribute('allowpopups', '');
-  view.src = url;
-
   const tab = document.createElement('div');
   tab.className = 'tab';
   tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title"></span><button class="audio" hidden title="Pause this tab\u2019s video"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
@@ -473,7 +474,16 @@ function newTab(url = START_PAGE, opts = {}) {
       next.tab.querySelector('.tab-select').focus();
     }
   });
-  const t = { id, view, tab, title: T('New tab'), sleeping: false, sleepUrl: '', lastActive: Date.now() };
+  const t = {
+    id, tab, view: null, title: opts.restored ? opts.restored.title || url : T('New tab'),
+    sleeping: !!opts.restored, sleepUrl: opts.restored ? url : '', lastActive: Date.now(),
+  };
+  if (t.sleeping) tab.classList.add('sleeping');
+  if (opts.pinned) {
+    t.pinned = true;
+    tab.classList.add('pinned');
+    tab.title = t.title;
+  }
   tab.querySelector('.title').textContent = t.title;
   t.ws = Number.isInteger(opts.ws) ? opts.ws : currentWs;
   tabs.push(t);
@@ -489,9 +499,71 @@ function newTab(url = START_PAGE, opts = {}) {
   audioBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     const pauseAll = `document.querySelectorAll('video, audio').forEach((m) => m.pause())`;
-    try { view.executeJavaScript(pauseAll).catch(() => {}); window.sultan.videoAllFrames(view.getWebContentsId(), pauseAll).catch(() => {}); } catch { /* gone */ }
+    try { t.view.executeJavaScript(pauseAll).catch(() => {}); window.sultan.videoAllFrames(t.view.getWebContentsId(), pauseAll).catch(() => {}); } catch { /* gone */ }
     t.playing = false; updateTabAudio(t);
   });
+  const phEl = tab.querySelector('.ph');
+  // Letter badge that stands in for a missing site icon on narrow tabs
+  const setBadge = () => {
+    let host = '';
+    try { host = new URL(t.sleeping && t.sleepUrl ? t.sleepUrl : safeUrl(t.view)).hostname.replace(/^www\./, ''); } catch { /* not loaded */ }
+    phEl.textContent = (String(t.title || host).trim()[0] || '\u2022').toUpperCase();
+    // Sultan's own pages (start page, sleep and error pages) get the Sultan mark, like GX does for its own pages
+    phEl.classList.toggle('home', !host);
+    phEl.style.setProperty('--h', hueOf(host || t.title));
+  };
+  t.setBadge = setBadge;
+  setBadge();
+
+  // middle-click closes a tab; right-click opens the tab menu
+  tab.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
+  tab.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); closeTab(id); } });
+  tab.addEventListener('contextmenu', async (e) => {
+    e.preventDefault();
+    const action = await window.sultan.tabMenu({
+      canSleep: !t.sleeping && t.id !== activeId && /^https?:/.test(safeUrl(t.view)),
+      count: tabs.length,
+      hasRight: tabs.indexOf(t) < tabs.length - 1,
+      isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(t.view)),
+      pinned: !!t.pinned,
+      split: splitPair ? (splitPair.includes(t.id) ? 'in' : 'other') : '',
+      island: (() => { const isl = islandOf(t); return isl ? (collapsedIslands.has(isl.root.id) ? 'collapsed' : 'open') : ''; })(),
+      canSplit: tabs.length > 1,
+    });
+    tabAction(t, action);
+  });
+  // A tab opened from a link goes right after the tab it came from (and after that tab's other link tabs),
+  // like Opera GX, instead of at the far end
+  const opener = opts.opener && tabs.includes(opts.opener) ? opts.opener : null;
+  if (opener) {
+    t.openedBy = opener.id;
+    let after = opener.pinned ? [...tabsEl.children].filter((x) => x.classList.contains('pinned')).pop() : opener.tab;
+    if (!opener.pinned) for (let n = tabs.find((x) => x.tab === after.nextElementSibling); n && n.openedBy === opener.id; n = tabs.find((x) => x.tab === after.nextElementSibling)) after = n.tab;
+    tabsEl.insertBefore(tab, after ? after.nextElementSibling : tabsEl.firstElementChild);
+    const order = [...tabsEl.children];
+    tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+  } else tabsEl.appendChild(tab);
+  tab.classList.toggle('ws-hidden', !inWs(t));
+  if (interfaceReady) playEntrance(tab, 'arriving');
+  tabObserver.observe(tab);
+  if (t.sleeping) return t;
+  attachTabView(t, url);
+  activate(id);
+  if (url === START_PAGE) { urlEl.dataset.fresh = '1'; urlEl.focus(); urlEl.select(); }
+  return t;
+}
+
+// Defer the guest, preload and event listeners until a restored tab is shown.
+function attachTabView(t, url) {
+  const { id, tab, setBadge } = t;
+  const view = document.createElement('webview');
+  // Memory-only session (no "persist:" prefix): nothing is ever written to disk
+  view.setAttribute('partition', 'sultan-private');
+  view.setAttribute('preload', new URL('guest-preload.js', location.href).href); // login autofill
+  view.setAttribute('allowpopups', '');
+  t.view = view;
+  view.src = url;
+
   view.addEventListener('media-started-playing', () => { t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
   view.addEventListener('media-paused', async () => {
     let still = false;
@@ -501,18 +573,6 @@ function newTab(url = START_PAGE, opts = {}) {
   view.addEventListener('did-start-navigation', (e) => { if (e.isMainFrame && !e.isInPlace) { t.playing = false; updateTabAudio(t); } });
 
   const titleEl = tab.querySelector('.title');
-  const phEl = tab.querySelector('.ph');
-  // Letter badge that stands in for a missing site icon on narrow tabs
-  const setBadge = () => {
-    let host = '';
-    try { host = new URL(t.sleeping && t.sleepUrl ? t.sleepUrl : safeUrl(view)).hostname.replace(/^www\./, ''); } catch { /* not loaded */ }
-    phEl.textContent = (String(t.title || host).trim()[0] || '\u2022').toUpperCase();
-    // Sultan's own pages (start page, sleep and error pages) get the Sultan mark, like GX does for its own pages
-    phEl.classList.toggle('home', !host);
-    phEl.style.setProperty('--h', hueOf(host || t.title));
-  };
-  t.setBadge = setBadge;
-  setBadge();
   const favEl = tab.querySelector('.fav');
 
   // Tab icon: fetched by the main process through the private session
@@ -536,23 +596,6 @@ function newTab(url = START_PAGE, opts = {}) {
   });
   view.addEventListener('found-in-page', (e) => { if (activeId === id && e.result.finalUpdate) showFindResult(e.result); });
 
-  // middle-click closes a tab; right-click opens the tab menu
-  tab.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
-  tab.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); closeTab(id); } });
-  tab.addEventListener('contextmenu', async (e) => {
-    e.preventDefault();
-    const action = await window.sultan.tabMenu({
-      canSleep: !t.sleeping && t.id !== activeId && /^https?:/.test(safeUrl(view)),
-      count: tabs.length,
-      hasRight: tabs.indexOf(t) < tabs.length - 1,
-      isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(view)),
-      pinned: !!t.pinned,
-      split: splitPair ? (splitPair.includes(t.id) ? 'in' : 'other') : '',
-      island: (() => { const isl = islandOf(t); return isl ? (collapsedIslands.has(isl.root.id) ? 'collapsed' : 'open') : ''; })(),
-      canSplit: tabs.length > 1,
-    });
-    tabAction(t, action);
-  });
   view.addEventListener('page-title-updated', (e) => {
     if (t.sleeping) return;
     t.title = e.title || T('New tab');
@@ -579,7 +622,13 @@ function newTab(url = START_PAGE, opts = {}) {
   });
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
   view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
-  view.addEventListener('dom-ready', () => { applyAudio(); injectCap(view); applyVideoPref(view); });
+  view.addEventListener('dom-ready', () => {
+    // A replacement guest must receive its mute state even on a same-tab reload.
+    t.appliedMute = undefined;
+    applyAudio();
+    injectCap(view);
+    applyVideoPref(view);
+  });
   view.addEventListener('did-navigate', () => {
     t.pageLang = ''; t.translated = '';
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
@@ -597,23 +646,7 @@ function newTab(url = START_PAGE, opts = {}) {
   view.addEventListener('enter-html-full-screen', () => { fullscreen = true; });
   view.addEventListener('leave-html-full-screen', () => { fullscreen = false; });
 
-  // A tab opened from a link goes right after the tab it came from (and after that tab's other link tabs),
-  // like Opera GX, instead of at the far end
-  const opener = opts.opener && tabs.includes(opts.opener) ? opts.opener : null;
-  if (opener) {
-    t.openedBy = opener.id;
-    let after = opener.pinned ? [...tabsEl.children].filter((x) => x.classList.contains('pinned')).pop() : opener.tab;
-    if (!opener.pinned) for (let n = tabs.find((x) => x.tab === after.nextElementSibling); n && n.openedBy === opener.id; n = tabs.find((x) => x.tab === after.nextElementSibling)) after = n.tab;
-    tabsEl.insertBefore(tab, after ? after.nextElementSibling : tabsEl.firstElementChild);
-    const order = [...tabsEl.children];
-    tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
-  } else tabsEl.appendChild(tab);
-  tab.classList.toggle('ws-hidden', !inWs(t));
-  if (interfaceReady) playEntrance(tab, 'arriving');
-  tabObserver.observe(tab);
   viewsEl.appendChild(view);
-  activate(id);
-  if (url === START_PAGE) { urlEl.dataset.fresh = '1'; urlEl.focus(); urlEl.select(); }
 }
 
 function remember(url, title) {
@@ -634,6 +667,7 @@ function sleepTab(t) {
   if (!/^https?:/.test(url)) return false;
   t.sleeping = true;
   t.sleepUrl = url;
+  t.previewData = null;
   t.tab.classList.add('sleeping');
   go(t.view, SLEEP_PAGE);
   return true;
@@ -642,7 +676,8 @@ function wakeTab(t) {
   if (!t.sleeping) return;
   t.sleeping = false;
   t.tab.classList.remove('sleeping');
-  go(t.view, t.sleepUrl);
+  if (!t.view) attachTabView(t, t.sleepUrl);
+  else go(t.view, t.sleepUrl);
 }
 
 // Speaker on the tab: sound on for the tab you're watching, crossed out for muted or background tabs
@@ -669,6 +704,7 @@ function activate(id) {
     if (shown) { t.lastActive = Date.now(); wakeTab(t); }
     t.tab.classList.toggle('active', on);
     t.tab.querySelector('.tab-select').setAttribute('aria-pressed', String(on));
+    if (!t.view) continue;
     t.view.classList.toggle('active', !!shown);
     t.view.classList.toggle('split-left', !!pair && t.id === pair[0]);
     t.view.classList.toggle('split-right', !!pair && t.id === pair[1]);
@@ -685,6 +721,7 @@ function activate(id) {
 }
 
 function safeUrl(view) {
+  if (!view) return '';
   try { return view.getURL(); } catch { return ''; }
 }
 
@@ -716,7 +753,8 @@ function islandOf(t) {
 function refreshIslands() {
   const byId = new Map(tabs.map((t) => [t.id, t]));
   const rootOf = (t) => { let r = t, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
-  const order = [...tabsEl.children].map((el) => tabs.find((t) => t.tab === el)).filter(Boolean);
+  const byElement = new Map(tabs.map(t => [t.tab, t]));
+  const order = [...tabsEl.children].map(el => byElement.get(el)).filter(Boolean);
   let i = 0;
   while (i < order.length) {
     const root = rootOf(order[i]);
@@ -893,12 +931,12 @@ function closeTab(id) {
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (/^https?:/.test(lastUrl)) { closedTabs.push({ url: lastUrl, title: t.title || lastUrl }); if (closedTabs.length > 10) closedTabs.shift(); }
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
-  let wcGone = -1; try { wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
+  let wcGone = -1; try { if (t.view) wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
   const restoreFocus = t.tab.contains(document.activeElement);
   fadeTab(t.tab);
   t.tab.remove();
-  t.view.remove();
+  t.view?.remove();
   if (tabs.length === 0) { newTab(START_PAGE, { quiet: true }); return; }
   if (activeId === id) {
     // the next tab in the same workspace (pinned tabs show in every workspace)
@@ -2757,7 +2795,7 @@ function onSettings() {
   if (!quickEl.hidden) drawQuick();
   updateShield();
   applyAudio();
-  for (const t of tabs) injectCap(t.view);
+  for (const t of tabs) if (t.view) injectCap(t.view);
 }
 
 /* ---------- sidebar setup (Opera GX's "…" at the bottom of the sidebar) ---------- */
@@ -3274,7 +3312,7 @@ async function freshStart() {
   history.length = 0;
   keepHistorySoon();
   closedTabs.length = 0;
-  for (const t of old) { try { t.view.remove(); t.tab.remove(); } catch { /* gone */ } }
+  for (const t of old) { try { t.view?.remove(); t.tab.remove(); } catch { /* gone */ } }
   tabs = [];
   activeId = null;
   closePanel();
@@ -3556,34 +3594,7 @@ window.sultan.onRedirectBlocked((url) => {
   myWallpaperThumb = typeof init.wallpaper === 'string' ? init.wallpaper : '';
   panelSites = Array.isArray(init.panels) ? init.panels.filter((p) => p && /^https?:\/\//.test(p.url)).slice(0, 8) : [];
   drawPanelButtons();
-  // Pinned tabs come back first, asleep until you click them (so they cost nothing at start)
-  for (const p of Array.isArray(init.pinned) ? init.pinned : []) {
-    newTab(SLEEP_PAGE);
-    const t = tabs[tabs.length - 1];
-    t.sleeping = true; t.sleepUrl = p.url; t.title = p.title || p.url;
-    t.tab.querySelector('.title').textContent = t.title;
-    t.tab.classList.add('sleeping');
-    t.pinned = true; t.tab.classList.add('pinned'); t.tab.title = t.title;
-    t.setBadge();
-  }
-  const pinnedCount = tabs.length;
-  // "Reopen my tabs": the tab you were on loads, the others wait asleep until you click them
-  const saved = Array.isArray(init.restoreTabs) ? init.restoreTabs : [];
-  if (saved.length) {
-    let front = null;
-    for (const s of saved) {
-      newTab(s.active ? s.url : SLEEP_PAGE, { ws: workspaces.some((w) => w.id === s.ws) ? s.ws : 0 });
-      const t = tabs[tabs.length - 1];
-      if (s.active) { front = t; continue; }
-      t.sleeping = true;
-      t.sleepUrl = s.url;
-      t.title = s.title || s.url;
-      t.tab.querySelector('.title').textContent = t.title;
-      t.tab.classList.add('sleeping');
-    }
-    activate((front || tabs[pinnedCount] || tabs[0]).id);
-    // workspaces that came back without a tab of their own simply open a new tab when you switch to them
-  } else { newTab(); activate(tabs[tabs.length - 1].id); }
+  restoreTabStrip(init, workspaces, newTab, activate);
 
   interfaceReady = true;
   if (mode === 'real') playEntrance(crestEl.querySelector('.logo'), 'unlocked');

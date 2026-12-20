@@ -29,6 +29,7 @@
       "guest-preload.js",
       "signin-preload.js",
       "start.js",
+      "tab-restore.js",
       "theme.js",
       "sounds.js",
       "ui-access.js",
