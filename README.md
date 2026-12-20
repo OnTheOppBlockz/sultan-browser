@@ -58,7 +58,7 @@ You don't need to do anything.
 - **Cleaner**: at the bottom of Sultan Control, tick what to clear (cache, cookies and sign-ins, site storage, history, recently closed tabs) and click *Clean*. Favorites, saved logins and private videos are never touched.
 - **Hot tabs:** Sultan Control (gauge icon) lists every tab with its CPU and memory, hungriest first, highlighted when it's hot, with *Sleep* and *Close*.
 - **Translucent panels:** side panels let the page show through, softly blurred.
-- **Any accent colour:** Quick setup > *Custom* opens a colour picker.
+- Open **Quick setup** and choose the swatch with a rainbow border to pick any accent colour.
 - **Dark pages:** Quick setup (palette icon) > *Dark pages* asks websites for their dark design.
 - The **Sultan start page** has a search field, tiles for your favorites and a **+ Add a site** tile. A clock can be switched on in Quick setup.
 - **Speed-dial pictures:** once you've had a favorite's site in front for a moment, its start-page tile shows a picture of the site instead of a letter. The pictures are kept with your favorites in the encrypted vault (never in the decoy browser). Settings > *Pictures of the sites on speed dials* turns this off and deletes them.
@@ -302,7 +302,35 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 
 ## For developers
 
-**Check the UI.** Run `node tools/i18n-build.js` to rebuild the language files, then `node test/appearance.js "<path-to-Chrome-or-Chromium>"` to exercise the interface with simulated Electron services. Run `node test/smoke.js` separately to test the real app.
+### Check the interface on Windows
+
+Close Sultan first. In a clean checkout, open PowerShell with Node.js 22 installed. Set `$chrome` to the location of Chrome or Chromium on your PC. Run each command in order and check its result before continuing.
+
+```powershell
+$chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+npm ci
+node node_modules/electron/install.js
+node tools/i18n-build.js
+node test/appearance.js "$chrome"
+node test/smoke.js
+```
+
+The language build should report no missing lines. The appearance test opens the local interface in Chromium with simulated Electron services. It checks English, German and Arabic. The smoke test starts the actual app with a temporary profile.
+
+For a manual check, start Sultan with a fresh test profile. Keep the printed folder path so you can remove the test data after closing Sultan.
+
+```powershell
+$profileDir = Join-Path $env:TEMP "sultan-ui-$(New-Guid)"
+Write-Output $profileDir
+npm start -- "--user-data-dir=$profileDir"
+```
+
+- Check that sounds start off. Enable them and try opening and closing tabs, locking from the menu, unlocking and muting.
+- Switch between **Off**, **Reduced** and **Full**. Check old and new tabs, then try Windows with animation effects disabled.
+- Choose **Sultan page** in Quick setup. Try a new colour, a wallpaper and the clock. Check the right sidebar at the smallest window size.
+- Use Tab and Narrator in Settings and Downloads. Check that you can follow a download, pause it and resume it by keyboard. Repeat in German and Arabic.
+
+### Running and packaging Sultan
 
 **How releases work.** Every push to `main` runs `.github/workflows/release.yml` on GitHub's Windows machines. If the version in `package.json` is new, it tags it, builds the installer, uploads it with `latest.yml` to a new release, and publishes it. Installed copies (`electron-updater`) find it from there. A push without a new version number builds nothing. The release text says what's new when there is a file `release-notes/<version>.md` (for example `release-notes/2.5.0.md`): write it before raising the version. Without one, the release only has the install instructions.
 
