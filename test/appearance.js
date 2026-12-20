@@ -110,10 +110,36 @@ async function checkUI(browser, lang) {
   await press('Space');
   assert(await focused('.tab-select'));
   assert.equal(await page.$$eval('#views webview', views => views.length), 1);
-  const start = await page.evaluate(() => computeStartPage());
+  const { start, messages, accent } = await page.evaluate(async () => {
+    const start = computeStartPage();
+    const messages = [];
+    const view = current().view;
+    view.executeJavaScript = async script => {
+      if (script.includes('sultan-appearance')) messages.push(script);
+    };
+    setAccent((accentIndex + 1) % 8);
+    await saveSetting({ startClock: true });
+    const accent = SultanTheme.ACCENTS[accentIndex].color;
+    view.getURL = () => 'https://example.com/start.html';
+    await saveSetting({ startClock: false });
+    return { start, messages, accent };
+  });
+  assert.equal(messages.length, 2, 'only open Sultan pages receive colour and clock changes');
   assert(start.startsWith(pageURL('start.html') + '#'));
   await page.goto(start);
   assert(await page.evaluate(() => document.documentElement.dataset.pattern === 'dunes' && still));
+  await page.type('form input', 'keep my search');
+  for (const script of messages) await page.evaluate(script);
+  assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--accent')), accent);
+  assert(await page.evaluate(() => document.querySelector('#clock').offsetHeight > 0));
+  assert.equal(await page.$eval('form input', input => input.value), 'keep my search');
+  await page.evaluate(() => {
+    const update = w => dispatchEvent(new CustomEvent('sultan-appearance', { detail: { w, motion: 'off' } }));
+    update('weave');
+    update('mine');
+  });
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.pattern), 'weave',
+    'keep the most recent built-in wallpaper until a new page can load the picture');
   assert.equal(await page.evaluate(() => typeof window.SultanSounds), 'undefined');
   await page.goto(pageURL('lock.html'));
   await page.focus('#pw');

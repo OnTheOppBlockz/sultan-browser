@@ -4,11 +4,19 @@ let data = {};
 try { data = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { data = {}; }
 
 const HEX = /^#[0-9a-f]{6}$/i;
-if (Array.isArray(data.a) && HEX.test(data.a[0]) && HEX.test(data.a[1])) {
-  document.documentElement.style.setProperty('--accent', data.a[0]);
-  document.documentElement.style.setProperty('--accent-2', data.a[1]);
-  if (HEX.test(data.a[2] || '')) document.documentElement.style.setProperty('--on-accent', data.a[2]);
+const cssCache = {};
+function applyAccent(colors) {
+  if (!Array.isArray(colors) || !HEX.test(colors[0]) || !HEX.test(colors[1])) return false;
+  const style = document.documentElement.style;
+  const changed = cssCache['--accent'] !== colors[0] || cssCache['--accent-2'] !== colors[1];
+  cssCache['--accent'] = colors[0];
+  cssCache['--accent-2'] = colors[1];
+  style.setProperty('--accent', colors[0]);
+  style.setProperty('--accent-2', colors[1]);
+  if (HEX.test(colors[2] || '')) style.setProperty('--on-accent', colors[2]);
+  return changed;
 }
+applyAccent(data.a);
 // GX-style by default: no big clock; the search box and speed dial move up
 if (!data.c) document.body.classList.add('no-clock');
 // 'mine': your own picture, which Sultan hands to this page from your encrypted vault (the canvas stays still)
@@ -22,6 +30,7 @@ function applyLook(look) {
   return ['grid', 'particles', 'aurora', 'rain', 'none'].includes(look.w) ? look.w : 'grid';
 }
 let wallpaper = applyLook(data);
+let lastWallpaper = data.w;
 
 /* ---------------- speed dial ---------------- */
 const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
@@ -127,7 +136,6 @@ function updateMotion() {
 }
 updateMotion();
 motionPreference.addEventListener('change', () => { updateMotion(); kick(); });
-const cssCache = {};
 const css = (name) => cssCache[name] || (cssCache[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#fa1e4e');
 const rgba = (hex, a) => {
   const n = parseInt(hex.slice(1), 16);
@@ -275,13 +283,21 @@ function kick() { if (!running && !paused && !document.hidden && !still && wallp
 window.addEventListener('sultan-appearance', ({ detail }) => {
   data.motion = detail.motion;
   updateMotion();
+  if (typeof detail.c === 'boolean') document.body.classList.toggle('no-clock', !detail.c);
+  const recolor = applyAccent(detail.a);
   // A personal picture is supplied only at page load by the existing local preload.
-  const next = applyLook({ ...detail, w: detail.w === 'mine' && data.w !== 'mine' ? data.w : detail.w });
-  document.body.classList.toggle('my-wallpaper', detail.w === 'mine' && data.w === 'mine');
+  if (detail.w !== 'mine' || data.w === 'mine') lastWallpaper = detail.w;
+  const next = applyLook({ ...detail, w: lastWallpaper });
+  document.body.classList.toggle('my-wallpaper', lastWallpaper === 'mine');
   if (next !== wallpaper) {
     wallpaper = next;
     resize();
     PAINT[wallpaper](0);
+  } else if (recolor && wallpaper !== 'none') {
+    // Repaint even when motion is off. Keep existing particle positions.
+    cache = null;
+    state.drawnSky = false;
+    PAINT[wallpaper](still ? 0 : performance.now() - t0);
   }
   kick();
 });

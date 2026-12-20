@@ -27,17 +27,20 @@ let START_PAGE = '';
 
 // New tabs and the Home button open Google by default; the local Sultan page is the alternative
 function startAppearance() {
-  return { w: settings.wallpaper || 'grid', motion: settings.animations, corners: settings.cornerStyle, density: settings.uiDensity };
+  const a = SultanTheme.ACCENTS[accentIndex];
+  return {
+    w: settings.wallpaper || 'grid', motion: settings.animations, corners: settings.cornerStyle, density: settings.uiDensity,
+    a: [a.color, a.color2, a.on], c: !!settings.startClock,
+  };
 }
 
 function computeStartPage() {
   if (settings.startPage === 'sultan') {
     if (mode === 'decoy') return new URL('start-decoy.html', location.href).href;
     // speed dials + theme colours travel in the address (a local page, nothing leaves your PC)
-    const a = SultanTheme.ACCENTS[accentIndex];
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: favorites.slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], a: [a.color, a.color2, a.on], ...startAppearance(), c: !!settings.startClock };
+    const payload = { d: favorites.slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], ...startAppearance() };
     return new URL('start.html', location.href).href + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
@@ -3037,6 +3040,7 @@ function setAccent(i) {
   SultanTheme.save(accentIndex);
   if (mode !== 'decoy') SultanTheme.apply(SultanTheme.ACCENTS[accentIndex]);
   refreshStartPage();
+  refreshOpenStartPages();
 }
 SultanTheme.apply(SultanTheme.ACCENTS[accentIndex]);
 
