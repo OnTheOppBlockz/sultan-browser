@@ -2510,7 +2510,7 @@ function renderSettings(body) {
   body.append(el('div', { className: 'section-title', textContent: 'Shortcuts' }));
   for (const [which, label, hint] of [
     ['panicKey', 'Panic key', 'Locks and wipes from any app.'],
-    ['bossKey', 'Boss key', 'Fake document and mute, from any app. Press again to return.'],
+    ['bossKey', 'Boss key', T('Swaps to a harmless-looking document and mutes sound. Press it again to come back.')],
   ]) {
     const btn = el('button', { className: 'btn ghost small keycap', textContent: prettyKey(settings[which]), title: 'Click, then press the new key combination' });
     const reset = el('button', { className: 'btn ghost small', textContent: 'Default' });
@@ -3112,12 +3112,12 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'section-title', textContent: 'Theme colour' }));
   const sw = el('div', { className: 'swatches' });
   SultanTheme.ACCENTS.forEach((a, i) => {
-    const b = el('button', { className: 'swatch' + (i === accentIndex ? ' sel' : '') + (a.custom ? ' custom' : ''), textContent: a.name, title: a.custom ? 'Pick any colour' : a.name });
+    const label = a.custom ? T('Pick any colour') : a.name;
+    const b = el('button', { className: 'swatch' + (i === accentIndex ? ' sel' : '') + (a.custom ? ' custom' : ''), textContent: label, title: label });
     b.setAttribute('aria-pressed', String(i === accentIndex));
     b.style.setProperty('--sw', a.color);
     b.style.setProperty('--sw-on', a.on);
     if (a.custom) {
-      // Any colour, like Opera GX's colour picker
       const pick = el('input', { type: 'color', value: a.color, className: 'swatch-pick' });
       pick.setAttribute('aria-label', 'Pick any accent colour');
       const use = () => { if (SultanTheme.setCustom(pick.value)) { setAccent(i); b.style.setProperty('--sw', SultanTheme.ACCENTS[i].color); b.style.setProperty('--sw-on', SultanTheme.ACCENTS[i].on); } };
@@ -3389,7 +3389,7 @@ function openGxMenu() {
   const sep = () => el('div', { className: 'gm-sep' });
   const vbtn = (label, keys, fn) => { const b = el('button', { className: 'gm-vbtn', type: 'button', textContent: label, title: label + ' (' + keys + ')' }); b.addEventListener('click', () => { closeGxMenu(); fn(); }); return b; };
   gxMenu.replaceChildren(
-    el('div', { className: 'gm-head' }, el('b', { textContent: 'SULTAN' }), el('span', { textContent: real ? 'Private, locked, yours' : 'Browser' })),
+    el('div', { className: 'gm-head' }, el('b', { textContent: 'SULTAN' }), el('span', { textContent: real ? T('Private by default') : T('Browser') })),
     item('New tab', 'Ctrl+T', () => newTab()),
     item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
     item('Search in tabs', 'Ctrl+Space', openTabSearch),

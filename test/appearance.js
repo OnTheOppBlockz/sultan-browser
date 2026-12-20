@@ -1,4 +1,5 @@
 // Local UI regression check. Run with node test/appearance.js <path-to-Chrome-or-Chromium>.
+// Append --all-languages to exercise every language instead of English, German and Arabic.
 // Exercises real UI files with in-memory stand-ins for Electron. No sites or real profiles.
 // The native app still needs test/smoke.js.
 const assert = require('node:assert/strict');
@@ -68,9 +69,17 @@ async function checkUI(browser, lang) {
   await page.goto(pageURL('index.html'));
   await page.waitForSelector('#tabs .tab-select');
   assert.equal(await page.evaluate(() => testTones), 0);
+  await page.click('#crest');
+  assert.equal(await page.$eval('#gxmenu .gm-head span', e => e.textContent), translate('Private by default'));
+  await press('Escape');
+  await page.click('#btn-quick');
+  assert.equal(await page.$eval('#quick-body .swatch.custom', e => e.textContent), translate('Pick any colour'));
+  await press('Escape');
   await page.focus('#btn-settings');
   await press('Enter');
   assert(await focused('.settings-filter'));
+  const shortcutHint = translate('Swaps to a harmless-looking document and mutes sound. Press it again to come back.');
+  assert((await page.$$eval('#modal .hint', hints => hints.map(e => e.textContent))).includes(shortcutHint));
   assert.equal(await page.$eval('#ui-volume', e => e.labels[0].textContent), translate('Sound volume'));
   await page.focus('#modal [data-setting=uiSounds]');
   await press('Space');
@@ -124,16 +133,17 @@ async function checkUI(browser, lang) {
   console.log('PASS  ' + lang);
 }
 
-async function run(browser) {
+async function run(browser, languages = ['en-US', 'de', 'ar']) {
   checkResources();
-  for (const lang of ['en-US', 'de', 'ar']) await checkUI(browser, lang);
+  for (const lang of languages) await checkUI(browser, lang);
 }
 module.exports = run;
 if (require.main === module) {
   (async () => {
-    const executablePath = process.argv[2] || process.env.CHROME_PATH;
+    const executablePath = process.argv.slice(2).find(arg => arg !== '--all-languages') || process.env.CHROME_PATH;
     if (!executablePath) throw new Error('Provide the path to Chrome or Chromium.');
     const browser = await puppeteer.launch({ executablePath, headless: true, pipe: true });
-    try { await run(browser); } finally { await browser.close(); }
+    try { await run(browser, process.argv.includes('--all-languages') ? CODES : undefined); }
+    finally { await browser.close(); }
   })().catch(error => { console.error(error); process.exitCode = 1; });
 }
