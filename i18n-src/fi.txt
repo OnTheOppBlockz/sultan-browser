@@ -172,7 +172,7 @@
 172|Lisätty.
 173|Kirjoita sivusto, käyttäjänimi ja salasana.
 174|Tuo CSV-tiedostosta…
-175|Chromessa, Edgessä, Opera GX:ssä tai Bravessa: Asetukset > Salasanat > Vie salasanat. Valitse sitten tiedosto tässä.
+175|Chromessa, Edgessä tai Bravessa: Asetukset > Salasanat > Vie salasanat. Valitse sitten tiedosto tässä.
 176|Tuotu:
 177|Tiedostossa ovat yhä salasanasi selkotekstinä:
 178|Poista tiedosto
@@ -442,8 +442,8 @@
 442|Työtilat
 443|Erilliset välilehtiryhmät, joita vaihdetaan sivupalkin yläosasta. Lisää uusi sivupalkin …-valikosta.
 444|Sultan-valikko
-445|Napsauta vasemman yläkulman logoa, niin kaikki on yhdessä paikassa.
-446|GX Control
+445|Näet kaiken yhdessä paikassa napsauttamalla sivupalkin logoa.
+446|Sultan Control
 447|Reaaliaikaiset kaaviot ja kytkin jokaisessa rajoittimessa.
 448|Minisoitin
 449|Sivupalkin sivuston musiikki saa toisto/tauko-painikkeen työkalupalkkiin.
@@ -452,7 +452,7 @@
 452|Sivuvarjostimet
 453|Pika-asetukset > Sivuvarjostin: Yö, Mono, Eloisa tai Retro verkkosivujen päällä.
 454|Uusi ulkoasu
-455|Terävämmät paneelit, valikot ja kortit, lähempänä Opera GX:ää.
+455|Paneeleissa, valikoissa ja korteissa on terävämmät reunat.
 456|Uutta tässä päivityksessä. Kaikki, mitä sinulla oli, on yhä tallella.
 457|Aloitetaan
 458|Tervetuloa Sultaniin

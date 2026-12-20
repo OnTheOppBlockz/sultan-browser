@@ -172,7 +172,7 @@
 172|Tillagd.
 173|Ange webbplats, användarnamn och lösenord.
 174|Importera från en CSV-fil…
-175|I Chrome, Edge, Opera GX eller Brave: Inställningar > Lösenord > Exportera lösenord. Välj sedan filen här.
+175|I Chrome, Edge eller Brave: Inställningar > Lösenord > Exportera lösenord. Välj sedan filen här.
 176|Importerade:
 177|Filen innehåller fortfarande dina lösenord i klartext:
 178|Ta bort filen
@@ -442,8 +442,8 @@
 442|Arbetsytor
 443|Separata uppsättningar flikar som växlas överst i sidofältet. Lägg till en i sidofältets …-meny.
 444|Sultan-menyn
-445|Klicka på logotypen uppe till vänster för att få allt på ett ställe.
-446|GX Control
+445|Klicka på logotypen i sidofältet för att se allt på ett ställe.
+446|Sultan Control
 447|Livediagram och en brytare på varje begränsare.
 448|Minispelare
 449|Musik från en webbplats i sidofältet får spela/pausa i verktygsfältet.
@@ -452,7 +452,7 @@
 452|Sidshaders
 453|Snabbinställningar > Sidshader: Natt, Mono, Livlig eller Retro över webbsidor.
 454|Nytt utseende
-455|Skarpare paneler, menyer och kort, närmare Opera GX.
+455|Skarpare kanter på paneler, menyer och kort.
 456|Nyheter i den här uppdateringen. Allt du hade finns kvar.
 457|Kör
 458|Välkommen till Sultan

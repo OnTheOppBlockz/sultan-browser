@@ -172,7 +172,7 @@
 172|S'ha afegit.
 173|Escriu un lloc, un nom d'usuari i una contrasenya.
 174|Importa d'un fitxer CSV…
-175|A Chrome, Edge, Opera GX o Brave: Configuració > Contrasenyes > Exporta les contrasenyes. Després tria aquest fitxer aquí.
+175|A Chrome, Edge o Brave: Configuració > Contrasenyes > Exporta les contrasenyes. Després tria aquest fitxer aquí.
 176|Importats:
 177|Aquest fitxer encara té les teves contrasenyes en text pla:
 178|Suprimeix el fitxer
@@ -442,8 +442,8 @@
 442|Espais de treball
 443|Grups de pestanyes separats, que canvies a dalt de la barra lateral. Afegeix-ne un al menú … de la barra lateral.
 444|Menú de Sultan
-445|Fes clic al logotip a dalt a l'esquerra per tenir-ho tot en un lloc.
-446|GX Control
+445|Fes clic al logotip de la barra lateral per veure-ho tot en un sol lloc.
+446|Sultan Control
 447|Gràfics en directe i un interruptor a cada limitador.
 448|Minireproductor
 449|La música d'un lloc de la barra lateral té reprodueix/pausa a la barra d'eines.
@@ -452,7 +452,7 @@
 452|Shaders de pàgina
 453|Configuració ràpida > Shader de pàgina: Nit, Mono, Viu o Retro sobre les pàgines web.
 454|Aspecte nou
-455|Plafons, menús i targetes més nítids, més a prop d'Opera GX.
+455|Vores més definides als plafons, menús i targetes.
 456|Novetats d'aquesta actualització. Tot el que tenies continua aquí.
 457|Som-hi
 458|Et donem la benvinguda a Sultan

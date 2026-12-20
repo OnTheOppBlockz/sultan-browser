@@ -172,7 +172,7 @@
 172|Adăugat.
 173|Introdu un site, un nume de utilizator și o parolă.
 174|Importă dintr-un fișier CSV…
-175|În Chrome, Edge, Opera GX sau Brave: Setări > Parole > Exportă parolele. Apoi alege fișierul aici.
+175|În Chrome, Edge sau Brave: Setări > Parole > Exportă parolele. Apoi alege fișierul aici.
 176|Importate:
 177|Acel fișier conține încă parolele tale ca text simplu:
 178|Șterge fișierul
@@ -442,8 +442,8 @@
 442|Spații de lucru
 443|Seturi separate de file, comutate din partea de sus a barei laterale. Adaugă unul din meniul … al barei laterale.
 444|Meniul Sultan
-445|Fă clic pe sigla din stânga sus ca să ai totul într-un singur loc.
-446|GX Control
+445|Dă clic pe sigla din bara laterală pentru a vedea totul într-un singur loc.
+446|Sultan Control
 447|Grafice live și un comutator la fiecare limitator.
 448|Mini player
 449|Muzica de pe un site din bara laterală primește redare/pauză în bara de instrumente.
@@ -452,7 +452,7 @@
 452|Shadere de pagină
 453|Configurare rapidă > Shader de pagină: Noapte, Mono, Viu sau Retro peste paginile web.
 454|Aspect nou
-455|Panouri, meniuri și carduri mai clare, mai aproape de Opera GX.
+455|Contururi mai clare pentru panouri, meniuri și carduri.
 456|Ce e nou în această actualizare. Tot ce aveai este încă aici.
 457|Hai să începem
 458|Bun venit în Sultan

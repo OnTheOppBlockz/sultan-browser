@@ -49,7 +49,7 @@
 49|Naprej (Alt+desno)
 50|Znova naloži (F5)
 51|Začetna stran
-52|Iščite z Googlom ali vnesite naslov
+52|Iščite z iskalnikom Google ali vnesite naslov
 53|Prevedi to stran
 54|Premor
 55|Pojdi tja
@@ -86,7 +86,7 @@
 86|Ponovite novo geslo
 87|Nov zavihek
 88|Kar hrani Sultan, je šifrirano z vašim geslom. Ctrl+Shift+X takoj zaklene.
-89|Iskanje z Googlom
+89|Iskanje z iskalnikom Google
 90|Te strani ni mogoče doseči
 91|Poskusi znova
 92|Iskanje po spletu
@@ -172,7 +172,7 @@
 172|Dodano.
 173|Vnesite spletno mesto, uporabniško ime in geslo.
 174|Uvozi iz datoteke CSV …
-175|V Chromu, Edgu, Operi GX ali Bravu: Nastavitve > Gesla > Izvozi gesla. Nato tukaj izberite to datoteko.
+175|V Chromu, Edgu ali Bravu: Nastavitve > Gesla > Izvozi gesla. Nato tukaj izberite to datoteko.
 176|Uvoženo:
 177|Ta datoteka še vedno vsebuje vaša gesla kot navadno besedilo:
 178|Izbriši datoteko
@@ -300,7 +300,7 @@
 300|Razkrinkaj prikrite sledilnike
 301|Nekatera spletna mesta skrijejo sledilnik za svoj naslov. Sultan preveri, kam v resnici vodi (prek šifriranega DNS), in ga blokira, kot Brave.
 302|Netflix, Disney+ in drugo zaščiteno pretakanje
-303|Uporablja Googlov modul Widevine, ki ga Sultan enkrat prenese in posodablja. Začne delovati po ponovnem zagonu.
+303|Uporablja modul Widevine podjetja Google, ki ga Sultan enkrat prenese in posodablja. Začne delovati po ponovnem zagonu.
 304|Ustavi preusmeritve na druga spletna mesta
 305|Strani vas lahko pošljejo na drugo spletno mesto le, če ste tam kliknili povezavo. Preprečuje, da bi oglasi ugrabili zavihek. Alt+O odpre ustavljeni naslov.
 306|Blokiraj tvegane prenose
@@ -309,7 +309,7 @@
 309|Nekateri predvajalniki jih potrebujejo; izklopite, če se videoposnetek ne naloži.
 310|Jezik in pisanje
 311|Preverjaj črkovanje med tipkanjem
-312|Rdeče podčrtaje in predloge (desni klik na besedo) v vašem jeziku in angleščini. Slovarji se enkrat prenesejo z Googla; kar tipkate, nikoli ne zapusti vašega računalnika.
+312|Rdeče podčrtaje in predloge (desni klik na besedo) v vašem jeziku in angleščini. Slovarji se enkrat prenesejo od podjetja Google; kar tipkate, nikoli ne zapusti vašega računalnika.
 313|Ponudi prevajanje strani
 314|Na straneh v drugem jeziku se v naslovni vrstici pojavi gumb za prevod. Šele ko ga kliknete, se besedilo strani pošlje Google Prevajalniku.
 315|Izpolnjuj naslove in kartice
@@ -353,7 +353,7 @@
 353|Iskalnik
 354|Uporabljajo ga naslovna vrstica, stran Sultan in iskanje z desnim klikom. DuckDuckGo, Brave Search in Startpage ne sledijo vašemu iskanju.
 355|Google Chrome (privzeto)
-356|Googlova prijava prikaže Sultan kot
+356|Kako se Sultan predstavi ob prijavi v Google
 357|Če Google pravi »Ta brskalnik ali aplikacija morda ni varna«, preklopite to, zaprite okno za prijavo in poskusite znova.
 358|Vabno geslo
 359|Spremeni vabno geslo
@@ -442,8 +442,8 @@
 442|Delovni prostori
 443|Ločeni nabori zavihkov, med katerimi preklapljate na vrhu stranske vrstice. Dodajte ga v meniju … stranske vrstice.
 444|Meni Sultan
-445|Kliknite logotip zgoraj levo in imate vse na enem mestu.
-446|GX Control
+445|Kliknite logotip v stranski vrstici, da si vse ogledate na enem mestu.
+446|Sultan Control
 447|Sprotni grafi in stikalo na vsakem omejevalniku.
 448|Mini predvajalnik
 449|Glasba s spletnega mesta v stranski vrstici dobi predvajaj/premor v orodni vrstici.
@@ -452,7 +452,7 @@
 452|Senčilniki strani
 453|Hitre nastavitve > Senčilnik strani: Noč, Mono, Živahno ali Retro čez spletne strani.
 454|Nov videz
-455|Ostrejše plošče, meniji in kartice, bližje Operi GX.
+455|Izrazitejši robovi podoken, menijev in kartic.
 456|Novosti v tej posodobitvi. Vse, kar ste imeli, je še vedno tukaj.
 457|Gremo
 458|Dobrodošli v Sultanu

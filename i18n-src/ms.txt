@@ -172,7 +172,7 @@
 172|Ditambah.
 173|Taip laman, nama pengguna dan kata laluan.
 174|Import daripada fail CSV…
-175|Dalam Chrome, Edge, Opera GX atau Brave: Tetapan > Kata laluan > Eksport kata laluan. Kemudian pilih fail itu di sini.
+175|Dalam Chrome, Edge atau Brave: Tetapan > Kata laluan > Eksport kata laluan. Kemudian pilih fail itu di sini.
 176|Diimport:
 177|Fail itu masih mengandungi kata laluan anda dalam teks biasa:
 178|Padam fail
@@ -442,8 +442,8 @@
 442|Ruang kerja
 443|Set tab berasingan, ditukar di bahagian atas bar sisi. Tambah satu daripada menu … bar sisi.
 444|Menu Sultan
-445|Klik logo di kiri atas untuk semuanya di satu tempat.
-446|GX Control
+445|Klik logo pada bar sisi untuk melihat semuanya di satu tempat.
+446|Sultan Control
 447|Carta langsung dan suis pada setiap pengehad.
 448|Pemain mini
 449|Muzik daripada laman bar sisi mendapat main/jeda dalam bar alat.
@@ -452,7 +452,7 @@
 452|Pelorek halaman
 453|Persediaan pantas > Pelorek halaman: Malam, Mono, Terang atau Retro pada halaman web.
 454|Rupa baharu
-455|Panel, menu dan kad yang lebih tajam, lebih dekat dengan Opera GX.
+455|Tepi panel, menu dan kad yang lebih jelas.
 456|Apa yang baharu dalam kemas kini ini. Semua yang anda ada masih di sini.
 457|Mari mula
 458|Selamat datang ke Sultan

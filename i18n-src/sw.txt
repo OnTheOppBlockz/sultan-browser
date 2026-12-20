@@ -167,7 +167,7 @@
 172|Imeongezwa.
 173|Andika tovuti, jina la mtumiaji na nenosiri.
 174|Leta kutoka faili ya CSV…
-175|Katika Chrome, Edge, Opera GX au Brave: Mipangilio > Manenosiri > Hamisha manenosiri. Kisha chagua faili hiyo hapa.
+175|Katika Chrome, Edge au Brave: Mipangilio > Manenosiri > Hamisha manenosiri. Kisha chagua faili hiyo hapa.
 176|Imeletwa:
 177|Faili hiyo bado ina manenosiri yako kwa maandishi wazi:
 178|Futa faili
@@ -433,8 +433,8 @@
 442|Maeneo ya kazi
 443|Seti tofauti za vichupo, unazobadilisha juu ya upau wa pembeni. Ongeza kutoka kwenye menyu ya … ya upau wa pembeni.
 444|Menyu ya Sultan
-445|Bofya nembo iliyo juu kushoto ili kupata kila kitu mahali pamoja.
-446|GX Control
+445|Bofya nembo kwenye upau wa pembeni ili kuona kila kitu mahali pamoja.
+446|Sultan Control
 447|Chati za moja kwa moja na swichi kwenye kila kidhibiti.
 448|Kichezaji kidogo
 449|Muziki kutoka tovuti ya upau wa pembeni hupata cheza/sitisha kwenye upau wa zana.
@@ -443,7 +443,7 @@
 452|Vivuli vya ukurasa
 453|Mipangilio ya haraka > Kivuli cha ukurasa: Usiku, Mono, Angavu au Retro juu ya kurasa za wavuti.
 454|Mwonekano mpya
-455|Paneli, menyu na kadi zilizo wazi zaidi, karibu zaidi na Opera GX.
+455|Kingo zilizo wazi zaidi kwenye vidirisha, menyu na kadi.
 456|Mapya katika sasisho hili. Kila kitu ulichokuwa nacho bado kipo.
 457|Tuanze
 458|Karibu Sultan

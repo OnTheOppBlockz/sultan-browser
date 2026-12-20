@@ -172,7 +172,7 @@
 172|Ditambahkan.
 173|Ketik situs, nama pengguna, dan sandi.
 174|Impor dari file CSV…
-175|Di Chrome, Edge, Opera GX, atau Brave: Setelan > Sandi > Ekspor sandi. Lalu pilih file itu di sini.
+175|Di Chrome, Edge, atau Brave: Setelan > Sandi > Ekspor sandi. Lalu pilih file itu di sini.
 176|Diimpor:
 177|File itu masih berisi sandi Anda dalam teks biasa:
 178|Hapus file
@@ -442,8 +442,8 @@
 442|Ruang kerja
 443|Kumpulan tab terpisah, dialihkan di bagian atas bilah samping. Tambahkan dari menu … bilah samping.
 444|Menu Sultan
-445|Klik logo di kiri atas untuk semuanya di satu tempat.
-446|GX Control
+445|Klik logo di bilah samping untuk melihat semuanya di satu tempat.
+446|Sultan Control
 447|Grafik langsung dan sakelar di setiap pembatas.
 448|Pemutar mini
 449|Musik dari situs bilah samping mendapat putar/jeda di toolbar.
@@ -452,7 +452,7 @@
 452|Shader halaman
 453|Penyiapan cepat > Shader halaman: Malam, Mono, Terang, atau Retro di atas halaman web.
 454|Tampilan baru
-455|Panel, menu, dan kartu yang lebih tajam, lebih mirip Opera GX.
+455|Tepi panel, menu, dan kartu lebih tegas.
 456|Yang baru di pembaruan ini. Semua yang Anda miliki masih ada.
 457|Ayo mulai
 458|Selamat datang di Sultan

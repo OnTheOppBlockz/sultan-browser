@@ -172,7 +172,7 @@
 172|Ajouté.
 173|Saisissez un site, un nom d’utilisateur et un mot de passe.
 174|Importer depuis un fichier CSV…
-175|Dans Chrome, Edge, Opera GX ou Brave : Paramètres > Mots de passe > Exporter les mots de passe. Puis choisissez ce fichier ici.
+175|Dans Chrome, Edge ou Brave : Paramètres > Mots de passe > Exporter les mots de passe. Puis choisissez ce fichier ici.
 176|Importés :
 177|Ce fichier contient encore vos mots de passe en clair :
 178|Supprimer le fichier
@@ -323,7 +323,7 @@
 323|Proposer d’enregistrer et remplir les identifiants
 324|Les identifiants enregistrés sont chiffrés avec votre mot de passe et effacés de la mémoire au verrouillage.
 325|Sons de l’interface
-326|Petits clics et bips quand vous utilisez les boutons, panneaux et onglets de Sultan.
+326|Des clics et des sons discrets accompagnent l’utilisation des boutons, des panneaux et des onglets de Sultan.
 327|Mettre à jour Sultan automatiquement
 328|Sultan installé vérifie sur GitHub toutes les quelques heures s’il y a une nouvelle version, la télécharge discrètement et l’installe au redémarrage. Votre mot de passe, vos favoris et identifiants sont conservés.
 329|Vidéo et son
@@ -334,7 +334,7 @@
 334|Mémoriser vitesse, volume et zoom par site
 335|Chaque site s’ouvre au zoom, et ses vidéos à la vitesse et au volume, que vous y avez utilisés en dernier. Stocké chiffré.
 336|Rechercher dans les paramètres
-337|Limite de volume
+337|Volume maximal
 338|Les vidéos ne peuvent jamais jouer plus fort que cela.
 339|Oublier
 340|Oublié
@@ -343,7 +343,7 @@
 343|20 minutes
 344|1 heure
 345|Verrouillage auto après
-346|Compte le temps sans utilisation de la souris ou du clavier sur ce PC. Ne verrouille jamais en plein écran ni pendant la lecture de son.
+346|Le délai commence dès que vous cessez d’utiliser la souris et le clavier. Sultan reste déverrouillé en plein écran ou pendant la lecture audio.
 347|Page Sultan
 348|Ce qu’ouvrent les nouveaux onglets et le bouton Accueil : la page d’accueil de votre moteur de recherche, ou la page Sultan.
 349|Demander à chaque fois
@@ -353,7 +353,7 @@
 353|Moteur de recherche
 354|Utilisé par la barre d’adresse, la page Sultan et les recherches par clic droit. DuckDuckGo, Brave Search et Startpage ne pistent pas vos recherches.
 355|Google Chrome (par défaut)
-356|La connexion Google présente Sultan comme
+356|Identité de Sultan lors de la connexion à Google
 357|Si Google affiche « Ce navigateur ou cette application n’est peut-être pas sécurisé », changez ceci, fermez la fenêtre de connexion et réessayez.
 358|Mot de passe leurre
 359|Modifier le mot de passe leurre
@@ -425,7 +425,7 @@
 425|Effacer Sultan
 426|Tout effacer
 427|Supprime de ce PC votre mot de passe, vos favoris, identifiants, liste À regarder plus tard, vidéos privées, onglets enregistrés, réglages et clé de récupération, puis repart de zéro. Faites d’abord une sauvegarde si vous voulez garder quelque chose. C’est irréversible.
-428|Cliquez encore pour effacer
+428|Cliquez à nouveau pour effacer
 429|À propos
 430|à jour
 431|mois
@@ -442,8 +442,8 @@
 442|Espaces de travail
 443|Des groupes d’onglets séparés, à changer en haut de la barre latérale. Ajoutez-en un via le menu … de la barre latérale.
 444|Menu Sultan
-445|Cliquez sur le logo en haut à gauche pour tout avoir au même endroit.
-446|GX Control
+445|Cliquez sur le logo de la barre latérale pour tout retrouver au même endroit.
+446|Sultan Control
 447|Graphiques en direct, et un interrupteur sur chaque limiteur.
 448|Mini lecteur
 449|La musique d’un site de la barre latérale obtient lecture/pause dans la barre d’outils.
@@ -452,7 +452,7 @@
 452|Shaders de page
 453|Réglages rapides > Shader de page : Nuit, Mono, Vif ou Rétro sur les pages web.
 454|Nouveau look
-455|Panneaux, menus et cartes plus nets, plus proches d’Opera GX.
+455|Des contours plus nets pour les panneaux, les menus et les cartes.
 456|Les nouveautés de cette mise à jour. Tout ce que vous aviez est toujours là.
 457|C’est parti
 458|Bienvenue dans Sultan
@@ -519,7 +519,7 @@
 519|Images des sites en accès rapide
 520|Pages sombres (sites ayant un design sombre)
 521|Horloge sur la page Sultan
-522|Flouter quand Sultan perd le focus
+522|Flouter la page lorsque vous quittez la fenêtre de Sultan
 523|Démarrer sans son
 524|Tous les paramètres
 525|Nouveau départ : onglets fermés, cookies et historique effacés
@@ -563,7 +563,7 @@
 563|Redémarrez Sultan pour tout voir dans la nouvelle langue.
 564|Langue de Sultan
 565|Traduire les pages en
-566|La langue dans laquelle le bouton de traduction traduit les pages.
+566|Langue utilisée pour traduire les pages à l’aide du bouton de traduction.
 567|Adresses et cartes
 568|Modifier
 569|Rien d’enregistré. Ajoutez une adresse ou une carte ici, ou Sultan proposera d’en enregistrer une après que vous aurez rempli un formulaire.

@@ -28,3 +28,10 @@ Based on the supplied 9562ae7 archive. The archive had no Git history. The six t
 - Added translated icon and field names, focus indicators, dialog focus containment and return, keyboard access to the menu, tab strip, tab search, password visibility buttons, resize handles and list reordering. Kept the toast status region mounted. Corrected low-contrast swatches, small text and accent text.
 - Added test/appearance.js for headless Chromium with substitute Electron methods. Run with node test/appearance.js followed by the path to Chrome. This supplements the native smoke test.
 - Chromium checks passed in English, German and Arabic, including 860 × 520 layout checks. Automated axe checks found no remaining violations in tested views. Some surfaces, including gradients, require visual judgment. No screen-reader certification. Please verify with Narrator, native window controls and a real guest tab on Windows. The native startup limitation still applies.
+
+## E · Translation review
+
+- Updated renderer.js and i18n-src, then regenerated i18n with node tools/i18n-build.js. No settings added. All 55 languages include the new settings. Each has the same 19 new entries (786–804). English (US) uses the source directly.
+- Corrected old directions that assumed the sidebar was on the left. Removed third-party comparisons from the old introductory copy. The two related external bookmark sources use Browser (O) and Browser (OG) in the interface, with their original importer IDs unchanged. Check that these abbreviations are clear enough.
+- Reviewed wording for the appearance controls, translation settings and other messages in selected languages including German, Arabic, French and Spanish. Checked all language files for the exact spelling of Sultan, Google, Widevine and Netflix. This is a targeted review. Native speakers can still improve the translations.
+- Translation build and three-language Chromium checks passed. Native startup remains blocked.

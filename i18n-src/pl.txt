@@ -172,7 +172,7 @@
 172|Dodano.
 173|Wpisz witrynę, nazwę użytkownika i hasło.
 174|Importuj z pliku CSV…
-175|W Chrome, Edge, Opera GX lub Brave: Ustawienia > Hasła > Eksportuj hasła. Potem wybierz tutaj ten plik.
+175|W Chrome, Edge lub Brave: Ustawienia > Hasła > Eksportuj hasła. Potem wybierz tutaj ten plik.
 176|Zaimportowano:
 177|Ten plik nadal zawiera Twoje hasła zwykłym tekstem:
 178|Usuń plik
@@ -442,8 +442,8 @@
 442|Obszary robocze
 443|Oddzielne zestawy kart, przełączane u góry paska bocznego. Dodaj obszar w menu … paska bocznego.
 444|Menu Sultana
-445|Kliknij logo w lewym górnym rogu, aby mieć wszystko w jednym miejscu.
-446|GX Control
+445|Kliknij logo na pasku bocznym, aby zobaczyć wszystko w jednym miejscu.
+446|Sultan Control
 447|Wykresy na żywo i przełącznik przy każdym ograniczniku.
 448|Miniodtwarzacz
 449|Muzyka z witryny w pasku bocznym dostaje odtwórz/wstrzymaj na pasku narzędzi.
@@ -452,7 +452,7 @@
 452|Shadery stron
 453|Szybkie ustawienia > Shader strony: Noc, Mono, Żywy lub Retro na stronach.
 454|Nowy wygląd
-455|Ostrzejsze panele, menu i karty, bliżej Opera GX.
+455|Wyraźniejsze krawędzie paneli, menu i kart.
 456|Nowości w tej aktualizacji. Wszystko, co miałeś, nadal tu jest.
 457|Zaczynamy
 458|Witaj w Sultanie

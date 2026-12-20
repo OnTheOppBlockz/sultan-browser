@@ -172,7 +172,7 @@
 172|Dodano.
 173|Unesite web-mjesto, korisničko ime i lozinku.
 174|Uvezi iz CSV datoteke…
-175|U Chromeu, Edgeu, Operi GX ili Braveu: Postavke > Lozinke > Izvezi lozinke. Zatim ovdje odaberite tu datoteku.
+175|U Chromeu, Edgeu ili Braveu: Postavke > Lozinke > Izvezi lozinke. Zatim ovdje odaberite tu datoteku.
 176|Uvezeno:
 177|Ta datoteka još sadrži vaše lozinke kao običan tekst:
 178|Izbriši datoteku
@@ -442,8 +442,8 @@
 442|Radni prostori
 443|Zasebni skupovi kartica, prebacuju se na vrhu bočne trake. Dodajte ga u izborniku … bočne trake.
 444|Izbornik Sultan
-445|Kliknite logotip gore lijevo i sve je na jednom mjestu.
-446|GX Control
+445|Kliknite logotip na bočnoj traci kako biste sve vidjeli na jednom mjestu.
+446|Sultan Control
 447|Grafikoni uživo i prekidač na svakom ograničivaču.
 448|Mini reproduktor
 449|Glazba s web-mjesta u bočnoj traci dobiva reproduciraj/pauza na alatnoj traci.
@@ -452,7 +452,7 @@
 452|Sjenčanje stranica
 453|Brze postavke > Sjenčanje stranice: Noć, Mono, Živo ili Retro preko web-stranica.
 454|Novi izgled
-455|Oštrije ploče, izbornici i kartice, bliže Operi GX.
+455|Izraženiji rubovi ploča, izbornika i kartica.
 456|Novosti u ovom ažuriranju. Sve što ste imali još je ovdje.
 457|Krenimo
 458|Dobro došli u Sultan

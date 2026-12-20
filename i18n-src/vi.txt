@@ -172,7 +172,7 @@
 172|Đã thêm.
 173|Nhập trang web, tên người dùng và mật khẩu.
 174|Nhập từ tệp CSV…
-175|Trong Chrome, Edge, Opera GX hoặc Brave: Cài đặt > Mật khẩu > Xuất mật khẩu. Sau đó chọn tệp đó ở đây.
+175|Trong Chrome, Edge hoặc Brave: Cài đặt > Mật khẩu > Xuất mật khẩu. Sau đó chọn tệp đó ở đây.
 176|Đã nhập:
 177|Tệp đó vẫn chứa mật khẩu của bạn dưới dạng văn bản thuần:
 178|Xóa tệp
@@ -442,8 +442,8 @@
 442|Không gian làm việc
 443|Các nhóm thẻ riêng biệt, chuyển đổi ở đầu thanh bên. Thêm từ menu … của thanh bên.
 444|Menu Sultan
-445|Nhấp vào logo ở góc trên bên trái để có mọi thứ ở một chỗ.
-446|GX Control
+445|Nhấp vào biểu trưng trên thanh bên để xem mọi thứ ở cùng một nơi.
+446|Sultan Control
 447|Biểu đồ trực tiếp và công tắc cho mỗi bộ giới hạn.
 448|Trình phát mini
 449|Nhạc từ trang web trên thanh bên có nút phát/tạm dừng trên thanh công cụ.
@@ -452,7 +452,7 @@
 452|Bộ lọc trang
 453|Thiết lập nhanh > Bộ lọc trang: Đêm, Đơn sắc, Rực rỡ hoặc Retro trên trang web.
 454|Giao diện mới
-455|Bảng, menu và thẻ sắc nét hơn, gần với Opera GX hơn.
+455|Đường viền của bảng, trình đơn và thẻ rõ nét hơn.
 456|Có gì mới trong bản cập nhật này. Mọi thứ bạn có vẫn còn đây.
 457|Bắt đầu thôi
 458|Chào mừng đến với Sultan

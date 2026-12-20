@@ -172,7 +172,7 @@
 172|Toegevoegd.
 173|Vul een site, gebruikersnaam en wachtwoord in.
 174|Importeren uit een CSV-bestand…
-175|In Chrome, Edge, Opera GX of Brave: Instellingen > Wachtwoorden > Wachtwoorden exporteren. Kies dan hier dat bestand.
+175|In Chrome, Edge of Brave: Instellingen > Wachtwoorden > Wachtwoorden exporteren. Kies dan hier dat bestand.
 176|Geïmporteerd:
 177|Dat bestand bevat je wachtwoorden nog als leesbare tekst:
 178|Bestand verwijderen
@@ -442,8 +442,8 @@
 442|Werkruimtes
 443|Aparte sets tabbladen, te wisselen bovenaan de zijbalk. Voeg er een toe via het …-menu van de zijbalk.
 444|Sultan-menu
-445|Klik op het logo linksboven voor alles op één plek.
-446|GX Control
+445|Klik op het logo in de zijbalk om alles op één plek te zien.
+446|Sultan Control
 447|Live grafieken en een schakelaar op elke begrenzer.
 448|Minispeler
 449|Muziek van een zijbalksite krijgt afspelen/pauzeren in de werkbalk.
@@ -452,7 +452,7 @@
 452|Paginashaders
 453|Snelle instellingen > Paginashader: Nacht, Mono, Levendig of Retro over webpagina’s.
 454|Nieuwe look
-455|Scherpere panelen, menu’s en kaarten, dichter bij Opera GX.
+455|Strakkere randen voor panelen, menu’s en kaarten.
 456|Wat er nieuw is in deze update. Alles wat je had, is er nog.
 457|Aan de slag
 458|Welkom bij Sultan

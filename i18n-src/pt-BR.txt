@@ -172,7 +172,7 @@
 172|Adicionado.
 173|Digite um site, um usuário e uma senha.
 174|Importar de um arquivo CSV…
-175|No Chrome, Edge, Opera GX ou Brave: Configurações > Senhas > Exportar senhas. Depois escolha esse arquivo aqui.
+175|No Chrome, Edge ou Brave: Configurações > Senhas > Exportar senhas. Depois escolha esse arquivo aqui.
 176|Importados:
 177|Esse arquivo ainda tem suas senhas em texto simples:
 178|Excluir o arquivo
@@ -353,7 +353,7 @@
 353|Mecanismo de pesquisa
 354|Usado pela barra de endereço, pela página do Sultan e pelas pesquisas com o botão direito. DuckDuckGo, Brave Search e Startpage não rastreiam suas pesquisas.
 355|Google Chrome (padrão)
-356|O login do Google mostra o Sultan como
+356|Como o Sultan se identifica ao fazer login no Google
 357|Se o Google disser “Este navegador ou app pode não ser seguro”, mude isto, feche a janela de login e tente de novo.
 358|Senha de disfarce
 359|Alterar senha de disfarce
@@ -442,8 +442,8 @@
 442|Espaços de trabalho
 443|Conjuntos separados de abas, trocados no topo da barra lateral. Adicione um no menu … da barra lateral.
 444|Menu do Sultan
-445|Clique no logotipo no canto superior esquerdo para ter tudo em um só lugar.
-446|GX Control
+445|Clique no logotipo na barra lateral para ver tudo em um só lugar.
+446|Sultan Control
 447|Gráficos ao vivo e um botão em cada limitador.
 448|Miniplayer
 449|A música de um site da barra lateral ganha reproduzir/pausar na barra de ferramentas.
@@ -452,7 +452,7 @@
 452|Shaders de página
 453|Configuração rápida > Shader de página: Noite, Mono, Vívido ou Retrô sobre as páginas.
 454|Novo visual
-455|Painéis, menus e cartões mais nítidos, mais perto do Opera GX.
+455|Bordas mais definidas nos painéis, menus e cartões.
 456|O que há de novo nesta atualização. Tudo o que você tinha continua aqui.
 457|Vamos lá
 458|Bem-vindo ao Sultan
@@ -519,7 +519,7 @@
 519|Imagens dos sites no acesso rápido
 520|Páginas escuras (sites com design escuro)
 521|Relógio na página do Sultan
-522|Desfocar quando o Sultan perde o foco
+522|Desfocar a página ao sair da janela do Sultan
 523|Começar sem som
 524|Todas as configurações
 525|Recomeço: abas fechadas, cookies e histórico limpos
@@ -563,7 +563,7 @@
 563|Reinicie o Sultan para ver tudo no novo idioma.
 564|Idioma do Sultan
 565|Traduzir páginas para
-566|O idioma para o qual o botão de tradução traduz as páginas.
+566|Idioma usado para traduzir páginas quando você clica no botão de tradução.
 567|Endereços e cartões
 568|Editar
 569|Nada salvo ainda. Adicione um endereço ou cartão aqui, ou o Sultan vai oferecer para salvar depois que você preencher um formulário.

@@ -35,11 +35,11 @@
 35|Sultan Control: CPU, Arbeitsspeicher, Netzwerk und Tabs
 36|Favoriten (Strg+D fügt die Seite hinzu)
 37|Später ansehen (Alt+W speichert die Seite, oder Rechtsklick auf einen Link)
-38|Private Videos (verschlüsselt, spielen nur in Sultan)
+38|Private Videos (verschlüsselt, nur in Sultan abspielbar)
 39|Gespeicherte Logins
 40|Downloads
 41|Verlauf
-42|Seitenleiste einrichten: wähle, welche Schaltflächen angezeigt werden
+42|Seitenleiste einrichten und Schaltflächen auswählen
 43|Werbe- und Trackerblocker: an
 44|Einstellungen
 45|Jetzt sperren (Strg+Umschalt+X von überall)
@@ -103,10 +103,10 @@
 103|· schläft
 104|Kein offener Tab passt
 105|Die Seite ist abgestürzt
-106|Spielt stumm
-107|Spielt
+106|Wiedergabe stummgeschaltet
+107|Wiedergabe läuft
 108|· klicken zum Pausieren
-109|Haupt
+109|Hauptbereich
 110|Arbeitsbereich
 111|(Arbeitsbereich)
 112|Bis zu 8 Arbeitsbereiche
@@ -172,7 +172,7 @@
 172|Hinzugefügt.
 173|Gib eine Seite, einen Benutzernamen und ein Passwort ein.
 174|Aus einer CSV-Datei importieren…
-175|In Chrome, Edge, Opera GX oder Brave: Einstellungen > Passwörter > Passwörter exportieren. Dann wähle hier diese Datei.
+175|In Chrome, Edge oder Brave: Einstellungen > Passwörter > Passwörter exportieren. Dann wähle hier diese Datei.
 176|Importiert:
 177|Diese Datei enthält deine Passwörter noch im Klartext:
 178|Datei löschen
@@ -227,8 +227,8 @@
 227|Noch nichts. Besuchte Seiten erscheinen hier, bis du Sultan sperrst.
 228|Noch nichts. Besuchte Seiten erscheinen hier, verschlüsselt mit deinem Passwort.
 229|Leeren
-230|Nur im Arbeitsspeicher, gelöscht, wenn du Sultan sperrst oder schließt.
-231|Verschlüsselt mit deinem Passwort. Einstellungen > Verlauf behalten schaltet das aus.
+230|Nur im Arbeitsspeicher. Beim Sperren oder Schließen von Sultan wird der Verlauf gelöscht.
+231|Mit deinem Passwort verschlüsselt. Du kannst „Verlauf behalten“ in den Einstellungen ausschalten.
 232|GB
 233|KB
 234|MB
@@ -322,8 +322,8 @@
 322|Der Verlauf wird verschlüsselt mit deinem Passwort aufbewahrt. Aus: Er wird bei jedem Sperren vergessen.
 323|Speichern und Ausfüllen von Logins anbieten
 324|Gespeicherte Logins sind mit deinem Passwort verschlüsselt und werden beim Sperren aus dem Speicher gelöscht.
-325|Oberflächentöne
-326|Sanfte Klicks und Töne, wenn du Sultans Schaltflächen, Bereiche und Tabs benutzt.
+325|Töne der Benutzeroberfläche
+326|Sultan gibt leise Klicks und kurze Töne aus, wenn du Schaltflächen, Seitenleisten und Tabs benutzt.
 327|Sultan automatisch aktualisieren
 328|Das installierte Sultan prüft alle paar Stunden auf GitHub nach neuen Versionen, lädt sie leise herunter und installiert sie beim Neustart. Dein Passwort, deine Favoriten und Logins bleiben erhalten.
 329|Video und Ton
@@ -334,7 +334,7 @@
 334|Tempo, Lautstärke und Zoom pro Seite merken
 335|Jede Seite öffnet mit dem Zoom und ihre Videos mit dem Tempo und der Lautstärke, die du dort zuletzt hattest. Verschlüsselt gespeichert.
 336|Einstellungen durchsuchen
-337|Lautstärkegrenze
+337|Maximale Lautstärke
 338|Videos können nie lauter als das spielen.
 339|Vergessen
 340|Vergessen
@@ -343,7 +343,7 @@
 343|20 Minuten
 344|1 Stunde
 345|Automatisch sperren nach
-346|Zählt die Zeit ohne Maus- oder Tastaturnutzung an diesem PC. Sperrt nie im Vollbild oder während Ton läuft.
+346|Die Zeit zählt, solange du weder Maus noch Tastatur benutzt. Im Vollbildmodus und während der Audiowiedergabe bleibt Sultan entsperrt.
 347|Sultan-Seite
 348|Was neue Tabs und die Startseiten-Schaltfläche öffnen: die Startseite deiner Suchmaschine oder die Sultan-Seite.
 349|Jedes Mal fragen
@@ -353,7 +353,7 @@
 353|Suchmaschine
 354|Für die Adressleiste, die Sultan-Seite und Suchen per Rechtsklick. DuckDuckGo, Brave Search und Startpage verfolgen deine Suchen nicht.
 355|Google Chrome (Standard)
-356|Google-Anmeldung zeigt Sultan als
+356|Browserkennung bei der Google-Anmeldung in Sultan
 357|Wenn Google „Dieser Browser oder diese App ist möglicherweise nicht sicher“ sagt, stell das um, schließ das Anmeldefenster und versuch es nochmal.
 358|Tarnpasswort
 359|Tarnpasswort ändern
@@ -393,7 +393,7 @@
 393|Hilfe
 394|Willkommensanleitung anzeigen
 395|Willkommensanleitung
-396|Panik- und Chef-Taste, Ton, der Wiederherstellungsschlüssel und Updates, auf einer Seite.
+396|Paniktaste, Chef-Taste, Ton, Wiederherstellungsschlüssel und Updates auf einen Blick.
 397|Tastenkürzel
 398|Paniktaste
 399|Sperrt und löscht aus jeder App.
@@ -425,7 +425,7 @@
 425|Sultan löschen
 426|Alles löschen
 427|Löscht dein Passwort, deine Favoriten, Logins, die Später-ansehen-Liste, private Videos, gespeicherte Tabs, Einstellungen und den Wiederherstellungsschlüssel von diesem PC und startet neu. Mach vorher eine Sicherung, wenn du etwas behalten willst. Das kann nicht rückgängig gemacht werden.
-428|Zum Löschen nochmal klicken
+428|Zum Löschen erneut klicken
 429|Über Sultan
 430|aktuell
 431|Monate alt
@@ -442,8 +442,8 @@
 442|Arbeitsbereiche
 443|Getrennte Tab-Sammlungen, oben in der Seitenleiste umschaltbar. Füg einen über das …-Menü der Seitenleiste hinzu.
 444|Sultan-Menü
-445|Klick oben links auf das Logo, um alles an einem Ort zu haben.
-446|GX Control
+445|Klicke auf das Logo in der Seitenleiste, um alles an einem Ort zu finden.
+446|Sultan Control
 447|Live-Diagramme und ein Schalter an jedem Begrenzer.
 448|Mini-Player
 449|Musik von einer Seitenleisten-Seite bekommt Play/Pause in der Werkzeugleiste.
@@ -452,7 +452,7 @@
 452|Seiten-Shader
 453|Schnelleinstellungen > Seiten-Shader: Nacht, Mono, Lebhaft oder Retro über Webseiten.
 454|Neuer Look
-455|Schärfere Bereiche, Menüs und Karten, näher an Opera GX.
+455|Klarere Konturen für Seitenleisten, Menüs und Karten.
 456|Neu in diesem Update. Alles, was du hattest, ist noch da.
 457|Los geht's
 458|Willkommen bei Sultan
@@ -515,11 +515,11 @@
 515|Lebhaft
 516|Schnellschalter
 517|Pop-out-Schaltfläche auf Videos
-518|Tab-Vorschau beim Darüberfahren
+518|Tab-Vorschau beim Zeigen mit der Maus
 519|Bilder der Seiten in der Schnellwahl
 520|Dunkle Seiten (Seiten mit dunklem Design)
 521|Uhr auf der Sultan-Seite
-522|Unscharf, wenn Sultan den Fokus verliert
+522|Seite beim Wechsel von Sultan zu einem anderen Fenster weichzeichnen
 523|Stumm starten
 524|Alle Einstellungen
 525|Neustart: Tabs geschlossen, Cookies und Verlauf gelöscht
@@ -561,9 +561,9 @@
 561|Wie Sultan
 562|Windows-Sprache
 563|Starte Sultan neu, um alles in der neuen Sprache zu sehen.
-564|Sultans Sprache
-565|Seiten übersetzen auf
-566|Die Sprache, in die die Übersetzen-Schaltfläche Seiten übersetzt.
+564|Sprache von Sultan
+565|Seiten übersetzen in
+566|In diese Sprache übersetzt Sultan Webseiten, wenn du auf die Übersetzungsschaltfläche klickst.
 567|Adressen und Karten
 568|Bearbeiten
 569|Noch nichts gespeichert. Füg hier eine Adresse oder Karte hinzu, oder Sultan bietet nach dem Ausfüllen eines Formulars an, sie zu speichern.
@@ -734,7 +734,7 @@
 734|ausgeblendeten Elemente auf
 735|Sperre in
 736|Sekunden. Beweg die Maus, um entsperrt zu bleiben.
-737|Drucken hat nicht funktioniert:
+737|Drucken fehlgeschlagen:
 738|Kleinere Schrift
 739|Größere Schrift
 740|Farben
@@ -784,7 +784,7 @@
 784|erlaubt
 785|blockiert
 786|Erscheinungsbild und Bedienung
-787|Lautstärke der Oberflächentöne
+787|Lautstärke der Hinweistöne
 788|Animationen
 789|Vollständig
 790|Reduziert

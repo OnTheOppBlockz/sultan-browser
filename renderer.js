@@ -1500,7 +1500,7 @@ async function renderLogins(body) {
 
   // Import from another browser's exported passwords file
   const imp = el('button', { className: 'btn ghost', textContent: 'Import from a CSV file\u2026' });
-  const impNote = el('div', { className: 'hint', textContent: 'In Chrome, Edge, Opera GX or Brave: Settings > Passwords > Export passwords. Then pick that file here.' });
+  const impNote = el('div', { className: 'hint', textContent: 'In Chrome, Edge or Brave: Settings > Passwords > Export passwords. Then pick that file here.' });
   imp.addEventListener('click', async () => {
     const r = await window.sultan.loginsImport();
     if (r.cancelled) return;
@@ -1775,6 +1775,13 @@ function renderFavorites(body) {
   // Import bookmarks from the browsers on this PC, or from an exported bookmarks file
   if (mode === 'real') {
     const row = el('div', { className: 'row end import-row' }, el('span', { className: 'hint', textContent: 'Import bookmarks:' }));
+    // Keep the original importer IDs intact. Only abbreviate the two related
+    // external browser names in the buttons and completion notification.
+    const sourceLabel = name => {
+      if (name === 'Opera') return T('Browser') + ' (O)';
+      if (name === 'Opera GX') return T('Browser') + ' (OG)';
+      return name;
+    };
     const run = async (from, btn) => {
       btn.disabled = true;
       const r = await window.sultan.importBookmarks(from);
@@ -1782,12 +1789,12 @@ function renderFavorites(body) {
       if (r.cancelled) return;
       if (r.error) { toast(r.error); return; }
       favorites = r.favorites; refreshStartPage();
-      toast(r.added ? 'Imported ' + r.added + (r.added === 1 ? ' bookmark' : ' bookmarks') + (from === 'file' ? '' : ' from ' + from) : 'Nothing new to import');
+      toast(r.added ? 'Imported ' + r.added + (r.added === 1 ? ' bookmark' : ' bookmarks') + (from === 'file' ? '' : ' from ' + sourceLabel(from)) : 'Nothing new to import');
       renderFavorites(body);
     };
     window.sultan.bookmarkSources().then((names) => {
       for (const name of names.concat(['file'])) {
-        const b = el('button', { className: 'btn ghost small', textContent: name === 'file' ? 'From a file\u2026' : name });
+        const b = el('button', { className: 'btn ghost small', textContent: name === 'file' ? 'From a file\u2026' : sourceLabel(name) });
         b.addEventListener('click', () => run(name, b));
         row.append(b);
       }
@@ -1972,7 +1979,7 @@ function gauge(label) {
   const v = el('div', { className: 'v', textContent: '–' });
   const u = el('div', { className: 'u' });
   g.append(el('div', { className: 'read' }, v, u));
-  // a live line of the last minute, like the graphs in GX Control
+  // a live line of the last minute, like the graphs in Sultan Control
   const spark = el('div', { className: 'spark' });
   spark.innerHTML = '<svg viewBox="0 0 100 24" preserveAspectRatio="none"><path class="area" d=""/><path class="line" d=""/></svg>';
   const line = spark.querySelector('.line'), area = spark.querySelector('.area');
@@ -2633,12 +2640,12 @@ document.getElementById('btn-settings').addEventListener('click', () => { closeP
 const WHATS_NEW = {
   2: [
     ['Workspaces', 'Separate sets of tabs, switched at the top of the sidebar. Add one in the sidebar\u2019s \u2026 menu.'],
-    ['Sultan menu', 'Click the logo at the top left for everything in one place.'],
+    ['Sultan menu', 'Click the sidebar logo to see everything in one place.'],
     ['GX Control', 'Live graphs, and a switch on every limiter.'],
     ['Mini player', 'Music from a sidebar site gets play/pause in the toolbar.'],
     ['Your own wallpaper', 'Quick setup > Your picture\u2026 (kept encrypted).'],
     ['Page shaders', 'Quick setup > Page shader: Night, Mono, Vivid or Retro over web pages.'],
-    ['New look', 'Sharper panels, menus and cards, closer to Opera GX.'],
+    ['New look', 'Sharper edges on panels, menus and cards.'],
   ],
 };
 function openWhatsNew(version) {

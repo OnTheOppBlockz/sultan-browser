@@ -172,7 +172,7 @@
 172|Pievienots.
 173|Ievadiet vietni, lietotājvārdu un paroli.
 174|Importēt no CSV faila…
-175|Pārlūkā Chrome, Edge, Opera GX vai Brave: Iestatījumi > Paroles > Eksportēt paroles. Pēc tam izvēlieties šo failu šeit.
+175|Pārlūkā Chrome, Edge vai Brave: Iestatījumi > Paroles > Eksportēt paroles. Pēc tam izvēlieties šo failu šeit.
 176|Importēti:
 177|Šajā failā jūsu paroles joprojām ir vienkāršā tekstā:
 178|Dzēst failu
@@ -442,8 +442,8 @@
 442|Darbvietas
 443|Atsevišķas cilņu kopas, ko pārslēdz sānjoslas augšdaļā. Pievienojiet jaunu sānjoslas … izvēlnē.
 444|Sultan izvēlne
-445|Noklikšķiniet uz logotipa augšā pa kreisi, lai viss būtu vienuviet.
-446|GX Control
+445|Noklikšķiniet uz logotipa sānjoslā, lai visu redzētu vienuviet.
+446|Sultan Control
 447|Tiešraides grafiki un slēdzis katram ierobežotājam.
 448|Mini atskaņotājs
 449|Mūzika no sānjoslas vietnes rīkjoslā iegūst atskaņot/pauze.
@@ -452,7 +452,7 @@
 452|Lapu ēnotāji
 453|Ātrā iestatīšana > Lapas ēnotājs: Nakts, Mono, Spilgts vai Retro pār tīmekļa lapām.
 454|Jauns izskats
-455|Asāki paneļi, izvēlnes un kartītes, tuvāk Opera GX.
+455|Izteiktākas paneļu, izvēļņu un kartīšu malas.
 456|Jaunumi šajā atjauninājumā. Viss, kas jums bija, joprojām ir šeit.
 457|Sākam
 458|Laipni lūdzam Sultan

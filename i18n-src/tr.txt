@@ -172,7 +172,7 @@
 172|Eklendi.
 173|Bir site, kullanıcı adı ve şifre gir.
 174|CSV dosyasından içe aktar…
-175|Chrome, Edge, Opera GX veya Brave’de: Ayarlar > Şifreler > Şifreleri dışa aktar. Sonra o dosyayı burada seç.
+175|Chrome, Edge veya Brave’de: Ayarlar > Şifreler > Şifreleri dışa aktar. Sonra o dosyayı burada seç.
 176|İçe aktarıldı:
 177|O dosyada şifrelerin hâlâ düz metin olarak duruyor:
 178|Dosyayı sil
@@ -442,8 +442,8 @@
 442|Çalışma alanları
 443|Kenar çubuğunun üstünden geçilen ayrı sekme grupları. Kenar çubuğunun … menüsünden bir tane ekle.
 444|Sultan menüsü
-445|Her şey tek yerde olsun diye sol üstteki logoya tıkla.
-446|GX Control
+445|Her şeyi bir arada görmek için kenar çubuğundaki logoya tıklayın.
+446|Sultan Control
 447|Canlı grafikler ve her sınırlayıcıda bir anahtar.
 448|Mini oynatıcı
 449|Kenar çubuğundaki bir sitenin müziği araç çubuğunda oynat/duraklat alır.
@@ -452,7 +452,7 @@
 452|Sayfa gölgelendiricileri
 453|Hızlı ayarlar > Sayfa gölgelendiricisi: web sayfalarının üzerine Gece, Mono, Canlı veya Retro.
 454|Yeni görünüm
-455|Opera GX’e daha yakın, daha keskin paneller, menüler ve kartlar.
+455|Paneller, menüler ve kartlar için daha belirgin kenarlar.
 456|Bu güncellemedeki yenilikler. Sahip olduğun her şey hâlâ burada.
 457|Haydi
 458|Sultan’a hoş geldin

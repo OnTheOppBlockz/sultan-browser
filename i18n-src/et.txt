@@ -172,7 +172,7 @@
 172|Lisatud.
 173|Sisesta sait, kasutajanimi ja parool.
 174|Impordi CSV-failist…
-175|Chrome'is, Edge'is, Opera GX-is või Brave'is: Seaded > Paroolid > Ekspordi paroolid. Seejärel vali see fail siin.
+175|Chrome'is, Edge'is või Brave'is: Seaded > Paroolid > Ekspordi paroolid. Seejärel vali see fail siin.
 176|Imporditud:
 177|Selles failis on sinu paroolid endiselt lihttekstina:
 178|Kustuta fail
@@ -442,8 +442,8 @@
 442|Tööruumid
 443|Eraldi vahekaartide komplektid, mida vahetatakse külgriba ülaosas. Lisa uus külgriba … menüüst.
 444|Sultani menüü
-445|Klõpsa vasakus ülanurgas logol ja kõik on ühes kohas.
-446|GX Control
+445|Klõpsa külgribal olevat logo, et näha kõike ühes kohas.
+446|Sultan Control
 447|Reaalajas graafikud ja lüliti igal piirajal.
 448|Minimängija
 449|Külgriba saidi muusika saab tööriistaribale esita/paus nupu.
@@ -452,7 +452,7 @@
 452|Lehe varjutajad
 453|Kiirseadistus > Lehe varjutaja: Öö, Mono, Erk või Retro veebilehtede peal.
 454|Uus välimus
-455|Teravamad paneelid, menüüd ja kaardid, lähemal Opera GX-ile.
+455|Paneelidel, menüüdel ja kaartidel on selgemad servad.
 456|Selle uuenduse uudised. Kõik, mis sul oli, on endiselt alles.
 457|Alustame
 458|Tere tulemast Sultanisse

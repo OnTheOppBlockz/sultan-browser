@@ -172,7 +172,7 @@
 172|Añadido.
 173|Escribe un sitio, un usuario y una contraseña.
 174|Importar desde un archivo CSV…
-175|En Chrome, Edge, Opera GX o Brave: Configuración > Contraseñas > Exportar contraseñas. Luego elige ese archivo aquí.
+175|En Chrome, Edge o Brave: Configuración > Contraseñas > Exportar contraseñas. Luego elige ese archivo aquí.
 176|Importados:
 177|Ese archivo aún tiene tus contraseñas en texto sin cifrar:
 178|Eliminar el archivo
@@ -323,7 +323,7 @@
 323|Ofrecer guardar y rellenar inicios de sesión
 324|Los inicios de sesión guardados están cifrados con tu contraseña y se borran de la memoria al bloquear.
 325|Sonidos de la interfaz
-326|Clics y pitidos suaves al usar los botones, paneles y pestañas de Sultan.
+326|Clics y tonos suaves al usar los botones, paneles y pestañas de Sultan.
 327|Actualizar Sultan automáticamente
 328|Sultan instalado busca versiones nuevas en GitHub cada pocas horas, las descarga en silencio y las instala al reiniciar. Tu contraseña, favoritos e inicios de sesión se conservan.
 329|Vídeo y sonido
@@ -353,7 +353,7 @@
 353|Buscador
 354|Lo usan la barra de direcciones, la página de Sultan y las búsquedas con clic derecho. DuckDuckGo, Brave Search y Startpage no rastrean tus búsquedas.
 355|Google Chrome (predeterminado)
-356|El inicio de sesión de Google muestra Sultan como
+356|Cómo se identifica Sultan al iniciar sesión en Google
 357|Si Google dice «Es posible que este navegador o esta aplicación no sean seguros», cambia esto, cierra la ventana de inicio de sesión y vuelve a intentarlo.
 358|Contraseña señuelo
 359|Cambiar contraseña señuelo
@@ -442,8 +442,8 @@
 442|Espacios de trabajo
 443|Grupos de pestañas separados, que cambias arriba en la barra lateral. Añade uno en el menú … de la barra lateral.
 444|Menú de Sultan
-445|Haz clic en el logotipo arriba a la izquierda para tenerlo todo en un sitio.
-446|GX Control
+445|Haz clic en el logotipo de la barra lateral para verlo todo en un solo lugar.
+446|Sultan Control
 447|Gráficos en directo y un interruptor en cada limitador.
 448|Minirreproductor
 449|La música de un sitio de la barra lateral tiene reproducir/pausar en la barra de herramientas.
@@ -452,7 +452,7 @@
 452|Shaders de página
 453|Ajustes rápidos > Shader de página: Noche, Mono, Vivo o Retro sobre las páginas web.
 454|Nuevo aspecto
-455|Paneles, menús y tarjetas más nítidos, más cerca de Opera GX.
+455|Bordes más definidos en los paneles, menús y tarjetas.
 456|Novedades de esta actualización. Todo lo que tenías sigue aquí.
 457|Vamos
 458|Bienvenido a Sultan
@@ -519,7 +519,7 @@
 519|Imágenes de los sitios en la marcación rápida
 520|Páginas oscuras (sitios con diseño oscuro)
 521|Reloj en la página de Sultan
-522|Desenfocar cuando Sultan pierde el foco
+522|Difuminar la página al salir de la ventana de Sultan
 523|Empezar sin sonido
 524|Toda la configuración
 525|Empezar de cero: pestañas cerradas, cookies e historial borrados
@@ -563,7 +563,7 @@
 563|Reinicia Sultan para verlo todo en el nuevo idioma.
 564|Idioma de Sultan
 565|Traducir páginas a
-566|El idioma al que el botón de traducir convierte las páginas.
+566|Idioma al que se traducen las páginas al pulsar el botón de traducción.
 567|Direcciones y tarjetas
 568|Editar
 569|Aún no hay nada guardado. Añade aquí una dirección o tarjeta, o Sultan te ofrecerá guardar una tras rellenar un formulario.

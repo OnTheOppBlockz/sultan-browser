@@ -172,7 +172,7 @@ Add login
 Added.
 Enter a site, username and password.
 Import from a CSV file…
-In Chrome, Edge, Opera GX or Brave: Settings > Passwords > Export passwords. Then pick that file here.
+In Chrome, Edge or Brave: Settings > Passwords > Export passwords. Then pick that file here.
 Imported 
 That file still has your passwords in plain text: 
 Delete the file
@@ -442,8 +442,8 @@ not available in this build
 Workspaces
 Separate sets of tabs, switched at the top of the sidebar. Add one in the sidebar’s … menu.
 Sultan menu
-Click the logo at the top left for everything in one place.
-GX Control
+Click the sidebar logo to see everything in one place.
+Sultan Control
 Live graphs, and a switch on every limiter.
 Mini player
 Music from a sidebar site gets play/pause in the toolbar.
@@ -452,7 +452,7 @@ Quick setup > Your picture… (kept encrypted).
 Page shaders
 Quick setup > Page shader: Night, Mono, Vivid or Retro over web pages.
 New look
-Sharper panels, menus and cards, closer to Opera GX.
+Sharper edges on panels, menus and cards.
 What’s new in this update. Everything you had is still here.
 Let’s go
 Welcome to Sultan

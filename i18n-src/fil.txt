@@ -167,7 +167,7 @@
 172|Naidagdag.
 173|I-type ang site, username at password.
 174|Mag-import mula sa CSV file…
-175|Sa Chrome, Edge, Opera GX o Brave: Settings > Passwords > Export passwords. Pagkatapos piliin dito ang file na iyon.
+175|Sa Chrome, Edge o Brave: Settings > Passwords > Export passwords. Pagkatapos piliin dito ang file na iyon.
 176|Na-import:
 177|Nasa plain text pa rin ang iyong mga password sa file na iyon:
 178|Burahin ang file
@@ -433,8 +433,8 @@
 442|Mga workspace
 443|Hiwalay na grupo ng mga tab, nililipat sa itaas ng sidebar. Magdagdag mula sa … menu ng sidebar.
 444|Menu ng Sultan
-445|I-click ang logo sa kaliwang itaas para sa lahat sa iisang lugar.
-446|GX Control
+445|I-click ang logo sa sidebar para makita ang lahat sa iisang lugar.
+446|Sultan Control
 447|Live na chart at switch sa bawat limiter.
 448|Mini player
 449|Ang musika mula sa sidebar site ay may play/pause sa toolbar.
@@ -443,7 +443,7 @@
 452|Mga page shader
 453|Mabilisang setup > Page shader: Gabi, Mono, Matingkad o Retro sa mga web page.
 454|Bagong itsura
-455|Mas malinaw na panel, menu at card, mas malapit sa Opera GX.
+455|Mas malinaw na mga gilid ng mga panel, menu at card.
 456|Ano ang bago sa update na ito. Narito pa rin ang lahat ng mayroon ka.
 457|Tara na
 458|Maligayang pagdating sa Sultan

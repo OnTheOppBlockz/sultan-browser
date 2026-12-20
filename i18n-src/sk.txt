@@ -49,7 +49,7 @@
 49|Dopredu (Alt+Vpravo)
 50|Znova načítať (F5)
 51|Úvodná stránka
-52|Hľadajte na Googli alebo zadajte adresu
+52|Hľadajte vo vyhľadávači Google alebo zadajte adresu
 53|Preložiť túto stránku
 54|Pozastaviť
 55|Prejsť tam
@@ -86,7 +86,7 @@
 86|Zopakujte nové heslo
 87|Nová karta
 88|Všetko, čo Sultan uchováva, je šifrované vaším heslom. Ctrl+Shift+X okamžite zamkne.
-89|Hľadať na Googli
+89|Hľadať vo vyhľadávači Google
 90|Stránku nemožno otvoriť
 91|Skúsiť znova
 92|Hľadať na webe
@@ -172,7 +172,7 @@
 172|Pridané.
 173|Zadajte web, používateľské meno a heslo.
 174|Importovať zo súboru CSV…
-175|V Chrome, Edgi, Opere GX alebo Brave: Nastavenia > Heslá > Exportovať heslá. Potom tu vyberte tento súbor.
+175|V Chrome, Edgi alebo Brave: Nastavenia > Heslá > Exportovať heslá. Potom tu vyberte tento súbor.
 176|Importované:
 177|Tento súbor stále obsahuje vaše heslá ako obyčajný text:
 178|Odstrániť súbor
@@ -300,7 +300,7 @@
 300|Odhaľovať maskované sledovače
 301|Niektoré weby skrývajú sledovač za vlastnú adresu. Sultan zistí, kam naozaj vedie (cez šifrované DNS), a zablokuje ho, ako Brave.
 302|Netflix, Disney+ a ďalší chránený streaming
-303|Používa modul Widevine od Googlu, ktorý Sultan raz stiahne a udržiava aktuálny. Prejaví sa po reštarte.
+303|Používa modul Widevine od spoločnosti Google, ktorý Sultan raz stiahne a udržiava aktuálny. Prejaví sa po reštarte.
 304|Zastavovať presmerovania na iné weby
 305|Stránky vás môžu poslať na iný web len vtedy, keď ste tam klikli na odkaz. Zabráni reklamám prevziať kartu. Alt+O otvorí zastavenú adresu.
 306|Blokovať riskantné sťahovanie
@@ -309,7 +309,7 @@
 309|Niektoré prehrávače ich potrebujú; ak sa video nenačíta, vypnite to.
 310|Jazyk a písanie
 311|Kontrolovať pravopis pri písaní
-312|Červené podčiarknutie a návrhy (pravým kliknutím na slovo) vo vašom jazyku a angličtine. Slovníky sa raz stiahnu z Googlu; čo píšete, nikdy neopustí váš počítač.
+312|Červené podčiarknutie a návrhy (pravým kliknutím na slovo) vo vašom jazyku a angličtine. Slovníky sa raz stiahnu od spoločnosti Google; čo píšete, nikdy neopustí váš počítač.
 313|Ponúkať preklad stránok
 314|Na stránkach v inom jazyku sa v paneli s adresou objaví tlačidlo prekladu. Až keď naň kliknete, text stránky sa odošle do Prekladača Google.
 315|Vypĺňať adresy a karty
@@ -442,8 +442,8 @@
 442|Pracovné priestory
 443|Samostatné sady kariet prepínané v hornej časti bočného panela. Pridáte ich v ponuke … bočného panela.
 444|Ponuka Sultan
-445|Kliknite na logo vľavo hore a máte všetko na jednom mieste.
-446|GX Control
+445|Kliknutím na logo na bočnom paneli nájdete všetko na jednom mieste.
+446|Sultan Control
 447|Živé grafy a vypínač pri každom obmedzovači.
 448|Mini prehrávač
 449|Hudba z webu v bočnom paneli dostane prehrať/pozastaviť na paneli nástrojov.
@@ -452,7 +452,7 @@
 452|Shadery stránok
 453|Rýchle nastavenie > Shader stránky: Noc, Mono, Živý alebo Retro cez webové stránky.
 454|Nový vzhľad
-455|Ostrejšie panely, ponuky a karty, bližšie k Opere GX.
+455|Výraznejšie okraje panelov, ponúk a kariet.
 456|Čo je nové v tejto aktualizácii. Všetko, čo ste mali, tu stále je.
 457|Ideme na to
 458|Vitajte v Sultane

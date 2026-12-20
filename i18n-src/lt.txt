@@ -172,7 +172,7 @@
 172|Pridėta.
 173|Įveskite svetainę, naudotojo vardą ir slaptažodį.
 174|Importuoti iš CSV failo…
-175|„Chrome“, „Edge“, „Opera GX“ arba „Brave“: Nustatymai > Slaptažodžiai > Eksportuoti slaptažodžius. Tada čia pasirinkite tą failą.
+175|„Chrome“, „Edge“ arba „Brave“: Nustatymai > Slaptažodžiai > Eksportuoti slaptažodžius. Tada čia pasirinkite tą failą.
 176|Importuota:
 177|Tame faile jūsų slaptažodžiai vis dar yra paprastu tekstu:
 178|Ištrinti failą
@@ -442,8 +442,8 @@
 442|Darbo sritys
 443|Atskiri skirtukų rinkiniai, perjungiami šoninės juostos viršuje. Pridėkite šoninės juostos meniu „…“.
 444|Sultan meniu
-445|Spustelėkite logotipą viršuje kairėje ir viskas bus vienoje vietoje.
-446|GX Control
+445|Spustelėkite šoninės juostos logotipą, kad viską matytumėte vienoje vietoje.
+446|Sultan Control
 447|Tiesioginės diagramos ir jungiklis prie kiekvieno ribotuvo.
 448|Mini leistuvas
 449|Muzika iš šoninės juostos svetainės įrankių juostoje gauna leisti / pristabdyti.
@@ -452,7 +452,7 @@
 452|Puslapių šešėliai
 453|Greita sąranka > Puslapio šešėlis: Naktis, Mono, Ryškus arba Retro ant tinklalapių.
 454|Nauja išvaizda
-455|Ryškesni skydeliai, meniu ir kortelės, arčiau „Opera GX“.
+455|Ryškesni skydelių, meniu ir kortelių kraštai.
 456|Kas nauja šiame naujinyje. Viskas, ką turėjote, vis dar čia.
 457|Pradėkime
 458|Sveiki atvykę į Sultan

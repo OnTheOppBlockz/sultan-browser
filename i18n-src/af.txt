@@ -167,7 +167,7 @@
 172|Bygevoeg.
 173|Tik ’n webwerf, gebruikersnaam en wagwoord.
 174|Voer in uit CSV-lêer…
-175|In Chrome, Edge, Opera GX of Brave: Instellings > Wagwoorde > Voer wagwoorde uit. Kies dan daardie lêer hier.
+175|In Chrome, Edge of Brave: Instellings > Wagwoorde > Voer wagwoorde uit. Kies dan daardie lêer hier.
 176|Ingevoer:
 177|Daardie lêer bevat steeds jou wagwoorde as gewone teks:
 178|Vee lêer uit
@@ -433,8 +433,8 @@
 442|Werkruimtes
 443|Aparte stelle oortjies, bo in die kantbalk gewissel. Voeg een by uit die kantbalk se …-kieslys.
 444|Sultan-kieslys
-445|Klik die logo links bo vir alles op een plek.
-446|GX Control
+445|Klik op die logo in die sybalk om alles op een plek te sien.
+446|Sultan Control
 447|Lewendige grafieke en ’n skakelaar op elke beperker.
 448|Minispeler
 449|Musiek van ’n kantbalkwebwerf kry speel/pouseer in die nutsbalk.
@@ -443,7 +443,7 @@
 452|Bladsyskakerings
 453|Vinnige opstelling > Bladsyskakering: Nag, Mono, Helder of Retro oor webbladsye.
 454|Nuwe voorkoms
-455|Skerper panele, kieslyste en kaarte, nader aan Opera GX.
+455|Skerper rande op panele, kieslyste en kaarte.
 456|Wat nuut is in hierdie bywerking. Alles wat jy gehad het, is nog hier.
 457|Kom ons begin
 458|Welkom by Sultan

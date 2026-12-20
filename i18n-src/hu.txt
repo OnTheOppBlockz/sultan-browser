@@ -172,7 +172,7 @@
 172|Hozzáadva.
 173|Adj meg egy webhelyet, felhasználónevet és jelszót.
 174|Importálás CSV-fájlból…
-175|Chrome-ban, Edge-ben, Opera GX-ben vagy Brave-ben: Beállítások > Jelszavak > Jelszavak exportálása. Utána válaszd ki itt a fájlt.
+175|Chrome-ban, Edge-ben vagy Brave-ben: Beállítások > Jelszavak > Jelszavak exportálása. Utána válaszd ki itt a fájlt.
 176|Importálva:
 177|Ebben a fájlban a jelszavaid még mindig sima szövegként vannak:
 178|Fájl törlése
@@ -442,8 +442,8 @@
 442|Munkaterületek
 443|Külön lapcsoportok, amelyek között az oldalsáv tetején válthatsz. Újat az oldalsáv … menüjében adhatsz hozzá.
 444|Sultan menü
-445|Kattints a bal felső logóra, és minden egy helyen van.
-446|GX Control
+445|Kattintson az oldalsávon lévő emblémára, hogy mindent egy helyen lásson.
+446|Sultan Control
 447|Élő grafikonok és kapcsoló minden korlátozón.
 448|Minilejátszó
 449|Egy oldalsávban lévő webhely zenéje lejátszás/szünet gombot kap az eszköztáron.
@@ -452,7 +452,7 @@
 452|Oldalárnyalók
 453|Gyorsbeállítás > Oldalárnyaló: Éjszaka, Mono, Élénk vagy Retró a weboldalakon.
 454|Új megjelenés
-455|Élesebb panelek, menük és kártyák, közelebb az Opera GX-hez.
+455|Határozottabb élek a paneleken, menükön és kártyákon.
 456|A frissítés újdonságai. Minden, ami eddig megvolt, továbbra is itt van.
 457|Kezdjük
 458|Üdv a Sultanban
