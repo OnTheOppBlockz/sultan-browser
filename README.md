@@ -223,7 +223,7 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - **Translate pages**: on a page in another language a translate button appears in the address bar. One click translates it (text the page adds later too); click again for the original. The page's text goes to Google Translate only when you click.
 - **Reader mode** (Sultan menu): the article on its own, without clutter, with bigger or smaller text and light, sepia or dark colours.
 - **Addresses and cards**: fill in order forms with one click. Saved encrypted; only the last 4 digits of a card are ever shown, and the security code (CVC) is never saved. Settings > *Addresses and cards*.
-- **55 languages**, the same ones Chrome offers: Settings > *Language*. Right-to-left languages (Arabic, Persian, Hebrew, Urdu) read right to left; the layout itself stays as it is.
+- **55 languages**, the same ones Chrome offers. Sultan starts in English; pick another language (or *Windows language*) under Settings > *Language*. Right-to-left languages (Arabic, Persian, Hebrew, Urdu) read right to left; the layout itself stays as it is.
 - Right-click any image and choose "Search image with Google Lens" to see where it appears online. This sends the image's address to Google, which nothing else in Sultan does without you asking.
 
 **Private videos**

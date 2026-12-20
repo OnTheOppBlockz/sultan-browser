@@ -88,7 +88,8 @@ const DEFAULT_SETTINGS = {
   lockOnMinimize: false,  // lock when the window is minimised
   autoUpdate: true,       // installed Sultan checks GitHub for new versions and installs them on restart
   idleMinutes: 10,
-  language: 'auto',       // Sultan's own menus and texts: 'auto' follows Windows, or one of Chrome's 55 languages
+  language: 'en-US',      // Sultan's own menus and texts: English unless you pick another of Chrome's 55 languages ('auto' follows Windows)
+  langV: 1,               // 2.4.1 made English the default instead of the Windows language
   translateTo: '',        // pages are translated into this language ('' = the same as Sultan's)
   translateOffer: true,
   httpsOnly: true,        // http pages are opened over https (with a way out for sites that have none)
@@ -148,10 +149,13 @@ function writeFileSafe(file, data) {
 
 function loadSettings() {
   try {
-    settings = { ...DEFAULT_SETTINGS, ...JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')) };
+    const saved = JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')) || {};
+    settings = { ...DEFAULT_SETTINGS, ...saved };
     // The face scan was removed: forget any AWS keys an earlier version stored, and rewrite the file without them
     const old = ['awsAccessKey', 'awsSecretKey', 'awsRegion'].filter((k) => k in settings);
     if (old.length) { for (const k of old) delete settings[k]; saveSettings(); }
+    // English is the default since 2.4.1: installs that were only following Windows switch to English once
+    if (!saved.langV) { if (!saved.language || saved.language === 'auto') settings.language = 'en-US'; settings.langV = 1; saveSettings(); }
   } catch {
     settings = { ...DEFAULT_SETTINGS };
   }
@@ -3766,8 +3770,10 @@ app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,Media
 
 // Chrome's own parts (the PDF viewer, print preview, spelling, pages' language) speak your language too
 try {
-  const early = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8'));
-  if (early && i18n.CODES.includes(early.language)) app.commandLine.appendSwitch('lang', early.language);
+  let early = {};
+  try { early = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8')) || {}; } catch { early = {}; }
+  const lang = !early.langV && (!early.language || early.language === 'auto') ? 'en-US' : early.language; // English unless you chose otherwise
+  if (i18n.CODES.includes(lang)) app.commandLine.appendSwitch('lang', lang);
 } catch { /* first start: Windows' language */ }
 
 // sultan-video://v/<id>/<name> plays a private video, decrypted on the fly (see "private videos")
