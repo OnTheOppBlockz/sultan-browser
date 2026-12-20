@@ -3430,6 +3430,22 @@ ipcMain.handle('later:remove', (e, url) => {
   return watchLater;
 });
 
+// Review only. Electron requires persistent storage for native extension loading.
+let reviewingExtension = false;
+ipcMain.handle('extension:review', async e => {
+  const allowed = () => fromUI(e) && e.senderFrame === e.sender.mainFrame &&
+    mode === 'real' && !!vaultKey && !bossActive;
+  if (reviewingExtension || !allowed()) return null;
+  reviewingExtension = true;
+  try {
+    const result = await dialog.showOpenDialog(mainWin, { properties: ['openDirectory'] });
+    if (!allowed() || result.canceled || result.filePaths.length !== 1) return null;
+    const info = await require('./extensions').readManifest(result.filePaths[0]);
+    return allowed() ? info : null;
+  } catch { return { error: true }; }
+  finally { reviewingExtension = false; }
+});
+
 /* ---- downloads panel ---- */
 ipcMain.handle('download:action', (e, { id, action } = {}) => {
   if (!fromUI(e)) return false;

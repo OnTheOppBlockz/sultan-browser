@@ -802,3 +802,6 @@
 802|Orbita
 803|Intreccio
 804|Dune
+805|Autorizzazioni dell’estensione
+806|Scegli cartella…
+807|Solo anteprima. Le estensioni non possono essere eseguite in questa sessione privata.

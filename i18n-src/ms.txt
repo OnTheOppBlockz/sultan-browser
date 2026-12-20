@@ -802,3 +802,6 @@
 802|Orbit planet
 803|Anyaman
 804|Bukit pasir
+805|Kebenaran sambungan
+806|Pilih folder…
+807|Pratonton sahaja. Sambungan tidak boleh dijalankan dalam sesi peribadi ini.

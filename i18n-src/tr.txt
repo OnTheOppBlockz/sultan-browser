@@ -802,3 +802,6 @@
 802|Yörünge
 803|Örgü
 804|Kumullar
+805|Uzantı izinleri
+806|Klasör seç…
+807|Yalnızca önizleme. Bu gizli oturumda uzantılar çalıştırılamaz.

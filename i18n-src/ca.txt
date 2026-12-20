@@ -802,3 +802,6 @@
 802|Òrbita
 803|Teixit
 804|Dunes
+805|Permisos de l’extensió
+806|Tria una carpeta…
+807|Només previsualització. Les extensions no es poden executar en aquesta sessió privada.

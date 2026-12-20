@@ -802,3 +802,6 @@
 802|Omloopbaan
 803|Vlechtwerk
 804|Duinen
+805|Rechten van de extensie
+806|Map kiezen…
+807|Alleen een voorbeeld. Extensies kunnen niet worden uitgevoerd in deze privésessie.

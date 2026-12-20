@@ -802,3 +802,6 @@
 802|Omloppsbana
 803|Flätverk
 804|Sanddyner
+805|Tilläggets behörigheter
+806|Välj mapp…
+807|Endast förhandsvisning. Tillägg kan inte köras i den här privata sessionen.

@@ -48,3 +48,11 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - JavaScript syntax, translation rebuild and the English, German and Arabic Chromium tests passed. All nine requested cues produced audio in an offline rendering check. The new settings accepted valid values and rejected invalid choices. Volume stayed in the 0–100 range. Tests of solid accent colours passed the 4.5:1 contrast threshold.
 - Windows review is still needed. Run npm start and node test/smoke.js in a Windows checkout, check manual lock and unlock sound timing by ear, and try the right sidebar, keyboard and Narrator with real pages. The Linux environment blocked Electron startup before a window could open.
 - The six commits are included here. Do not reapply the offline patch. If 2.4.1 must ship with the default language change alone, use the pre-UI commit 9562ae7 as the starting point for that work.
+
+## G1 · Extension permission preview (draft)
+
+- The toolbar opens a read-only review of the manifest in a user-selected folder. The main process selects the folder and reads the manifest. No files are installed, no code runs and no settings are added. The preview shows raw manifest keys and values, including unresolved localization tokens.
+- New modules are extensions.js and extensions-ui.js. The only renderer.js change is in boot, to hide the button in decoy mode. Includes the native dialog bridge, markup, styles, packaging, translations and tests.
+- The castLabs 45.5.0 Linux probe rejected a minimal MV3 fixture in sultan-private. Electron requires persistent sessions. The electron-chrome-extensions library has the same limitation. Switching to disk-backed browsing would change Sultan's privacy model. The project needs an engine or session design decision before native installation, actions or restart testing.
+- Passed manifest unit tests, syntax checks, translation build and the Chromium appearance suite in all 55 languages using simulated Electron services. Native startup failed on a restricted Linux socket and the smoke test failed at startup. Windows, the native folder picker, Dark Reader, Bitwarden, uBlock Origin Lite and restart behavior remain unverified.
+- Run the isolated check on Windows with `node_modules\\.bin\\electron.cmd test/extension-session.js`. It exits nonzero when the installed engine rejects loading.

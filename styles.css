@@ -907,3 +907,8 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
   input.sw { appearance: auto; }
   input.sw::after { display: none; }
 }
+
+.extension-review { overflow-wrap: anywhere; }
+.extension-review code { color: var(--muted); font-size: 12px; }
+.extension-review ul { margin: 4px 0 16px; padding-inline-start: 18px; }
+.extension-review li { padding-block: 3px; }

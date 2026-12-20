@@ -802,3 +802,6 @@
 802|Orbita
 803|Tkanje
 804|Dine
+805|Dopuštenja proširenja
+806|Odaberi mapu…
+807|Samo pregled. Proširenja se ne mogu pokrenuti u ovoj privatnoj sesiji.

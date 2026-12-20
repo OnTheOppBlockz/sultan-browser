@@ -802,3 +802,6 @@
 802|Oběžná dráha
 803|Vazba
 804|Duny
+805|Oprávnění rozšíření
+806|Vybrat složku…
+807|Pouze náhled. V této soukromé relaci nelze spouštět rozšíření.

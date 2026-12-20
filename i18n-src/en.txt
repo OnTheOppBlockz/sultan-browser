@@ -802,3 +802,6 @@ Right
 Orbit
 Weave
 Dunes
+Extension permissions
+Choose folder…
+Preview only. Extensions cannot run in this private session.

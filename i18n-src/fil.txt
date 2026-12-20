@@ -790,3 +790,6 @@
 802|Orbita
 803|Habi
 804|Mga buhanginan
+805|Mga pahintulot ng extension
+806|Pumili ng folder…
+807|Preview lang. Hindi mapapatakbo ang mga extension sa pribadong session na ito.

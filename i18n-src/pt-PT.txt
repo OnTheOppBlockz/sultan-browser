@@ -802,3 +802,6 @@
 802|Órbita
 803|Trama
 804|Dunas
+805|Permissões da extensão
+806|Escolher pasta…
+807|Apenas pré-visualização. Não é possível executar extensões nesta sessão privada.

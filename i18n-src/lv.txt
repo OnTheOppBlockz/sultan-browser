@@ -802,3 +802,6 @@
 802|Orbīta
 803|Pinums
 804|Kāpas
+805|Paplašinājuma atļaujas
+806|Izvēlēties mapi…
+807|Tikai priekšskatījums. Šajā privātajā sesijā paplašinājumus nevar palaist.

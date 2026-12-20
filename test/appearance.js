@@ -19,8 +19,13 @@ function checkResources() {
     const dict = dictionary(lang);
     for (const key of keys) assert(dict[key]?.trim(), lang + ' missing ' + key);
   }
+  const review = fs.readFileSync(path.join(root, 'i18n-src/en.txt'), 'utf8').trimEnd().split('\n').filter(line => line.startsWith('Extension permissions') || line.startsWith('Choose folder…') || line.startsWith('Preview only.'));
+  assert.equal(review.length, 3);
+  for (const lang of CODES.filter(code => code !== 'en-US')) {
+    for (const key of review) assert(dictionary(lang)[key]?.trim(), lang + ' missing ' + key);
+  }
   const packaged = require('../package.json').build.files;
-  for (const file of ['sounds.js', 'ui-access.js']) assert(packaged.includes(file), file);
+  for (const file of ['sounds.js', 'ui-access.js', 'extensions.js', 'extensions-ui.js']) assert(packaged.includes(file), file);
 }
 
 // Executed only in the temporary Chromium test page.
@@ -99,6 +104,22 @@ async function checkUI(browser, lang) {
   await page.goto(pageURL('index.html'));
   await page.waitForSelector('#tabs .tab-select');
   assert.equal(await page.evaluate(() => testTones), 0);
+  await page.evaluate(() => {
+    window.sultan.reviewExtension = async () => ({
+      name: '<img src=x>', version: '1.0', groups: { permissions: ['tabs'], host_permissions: ['<all_urls>'] },
+    });
+  });
+  await page.focus('#btn-extensions');
+  await press('Enter');
+  assert.equal(await page.$eval('#drawer-title', e => e.textContent), translate('Extension permissions'));
+  assert.equal(await page.$eval('#drawer-body button', e => e.textContent), translate('Choose folder…'));
+  await page.click('#drawer-body button');
+  await page.waitForSelector('.extension-review li');
+  assert.equal(await page.$eval('.extension-review bdi', e => e.textContent), '<img src=x>');
+  assert.equal(await page.$('.extension-review img'), null);
+  assert.deepEqual(await page.$$eval('.extension-review li', items => items.map(e => e.textContent)), ['tabs', '<all_urls>']);
+  await press('Escape');
+  assert(await focused('#btn-extensions'));
   await page.click('#crest');
   assert.equal(await page.$eval('#gxmenu .gm-head span', e => e.textContent), translate('Private by default'));
   await press('Escape');
