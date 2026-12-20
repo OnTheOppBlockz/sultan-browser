@@ -1,8 +1,10 @@
 # Sultan
 
-A private, password-locked browser for Windows, with an Opera GX-inspired look. What it keeps (favorites, logins, sign-ins, history) is encrypted with your password, it hides instantly with one key, and it keeps itself up to date.
+A privacy browser for Windows with a password lock and an Opera GX-inspired look. It blocks ads, trackers, disguised trackers and fingerprinting the way Brave does, opens sites over HTTPS, asks before any site gets your camera, microphone or location, and encrypts everything it keeps (favorites, logins, sign-ins, history) with your password. It hides instantly with one key and keeps itself up to date.
 
 **Deutsch, kurz:** [Kurzanleitung auf Deutsch](#kurzanleitung-auf-deutsch) ganz unten.
+
+**New in 2.4:** Sultan in 55 languages (Settings > Language), fingerprinting protection, HTTPS for every site with a choice for sites that have none, site permissions (camera, microphone, location, notifications), a PDF viewer, printing, spell check, page translation, reader mode, and filling in addresses and cards. Details under *Privacy protection* and *Everyday browsing*.
 
 **New in 2.0:** workspaces, the Sultan menu behind the logo, a new GX-style Sultan Control with live graphs, a mini player for music from sidebar sites, page shaders, and your own start-page wallpaper. Details under *Opera GX-style extras*.
 
@@ -24,7 +26,7 @@ A private, password-locked browser for Windows, with an Opera GX-inspired look. 
 3. Optional: set a **decoy password** in Settings. Typing it on the lock screen opens a plain, harmless-looking browser instead of the real one.
 4. Optional: bring your bookmarks over from Opera GX, Chrome, Edge or Brave in **Settings > Import favorites**.
 
-On the first start a short **welcome guide** shows the panic key, boss key, sound and recovery key. You can open it again any time from **Settings > Help**.
+On the first start a short **welcome guide** shows the panic key, boss key, privacy protection and recovery key. You can open it again any time from **Settings > Help**.
 
 ## 3. Updates (automatic)
 
@@ -106,7 +108,10 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 - **The update bar never appears:** check that **Settings > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
 - **Netflix, Disney+ or other DRM-protected video won't play:** check Settings > About says *Protected streaming (Widevine): ready*. If it says it couldn't be set up, check the internet connection and restart Sultan (it downloads the module once).
 - **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
-- **No sound:** Sultan starts every session muted. Press **Alt+M** or click the speaker button at the top (it glows when a video plays muted). To start with sound: **Settings > Start every session muted** off.
+- **No sound:** check the speaker button at the top isn't switched off (Alt+M switches it), and the volume limit in Settings.
+- **A site says it has no secure connection:** the site only works over plain http. Click **Continue to the insecure site** if you trust it; Sultan remembers that until it locks. Your router and other devices at home always open normally.
+- **A site can't use your camera or microphone:** you may have clicked Block. Reset it in **Settings > Site permissions**.
+- **A site looks wrong or a captcha keeps failing:** fingerprinting protection very rarely confuses a site. Pause blocking for that site with the shield, or switch off **Settings > Block fingerprinting**.
 - **Signed out after locking:** check **Settings > Stay signed in to sites** is on. A *Fresh start* (Ctrl+Shift+Delete) signs you out everywhere on purpose.
 - **"Your saved favorites and logins couldn't be opened":** the vault file was damaged (e.g. a power cut while saving). Sultan keeps the previous copy and opens it automatically when it can; if neither opens, it leaves both untouched and never saves over them.
 - **A page froze:** after a few seconds a bar says *"This page isn't responding"*. Click **Reload page** (or **Wait** if it's just slow). The rest of Sultan keeps working either way.
@@ -130,6 +135,14 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - Light on your PC: start-page wallpapers run at 30 fps and pause whenever Sultan isn't the window in front or the tab isn't showing; background tabs use almost no CPU; ad-block lists load instantly and refresh in the background.
 
 ## Features
+
+**Privacy protection**
+- **Fingerprinting protection** (like Brave): sites can recognise a PC without cookies by reading how it draws pictures (canvas, WebGL) and plays sound. Sultan changes those readouts very slightly, differently for every site and anew every time it locks, so they can't be used to follow you. The graphics card shows as a common one, and the processor count and memory as common values. Settings > *Block fingerprinting*.
+- **HTTPS everywhere**: every site opens over a secure connection. If a site has none, Sultan says so and offers *Go back* or *Continue to the insecure site*. Your router and other devices at home (192.168.x.x, .local names and so on) are left alone.
+- **Site permissions**: camera, microphone, location and notifications are asked for once per site, in a bar above the page (Allow / Block). The answer is kept encrypted and listed in Settings > *Site permissions*, where you can reset it. Pages on plain http never get them.
+- **Tracking tags** (fbclid, gclid, msclkid and others) are taken off links before the page opens.
+- **WebRTC** can't leak your real IP address to sites.
+- Ad and tracker blocking with the EasyList, EasyPrivacy and uBlock lists, disguised (CNAME) trackers unmasked over encrypted DNS, third-party cookies blocked.
 
 **Lock and privacy**
 - Password stored only as a salted scrypt hash. Wrong guesses are slowed down.
@@ -198,23 +211,28 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - Works the same on every site: back / forward 10 seconds (Alt+J / Alt+L), play / pause (Alt+K).
 - **Loop a section** (loop button or Alt+R): press at the start, again at the end, and the video repeats that part; press a third time to stop.
 - **Remembers your speed, volume and zoom per site**: each site opens at the zoom, and its videos at the speed and volume, you last used there (never above the volume limit). Stored encrypted; "Forget" in Settings clears them, and there's a switch to turn it off.
-- Starts muted, with a volume limit (default 60%). Only the tab you're looking at can make sound.
+- A volume limit (default 60%). Only the tab you're looking at can make sound.
 
 **Watch later**
 - Right-click any link and choose "Save link to Watch later" to save it without opening it, or press Alt+W to save the page you're on (also in the page's right-click menu).
 - The play-circle icon in the sidebar opens the list: click to watch (Ctrl+click for a new tab), drag to reorder, X when you're done, Clear all.
 - Kept separately from your favorites and encrypted with your password. The decoy browser has its own empty list that's never saved.
 
-**Who's in this**
-- The people button in the toolbar (or Alt+I) lists the performer names the site itself shows on the page: its structured data, "Pornstars / Models / Starring" credits and performer links. Click a name to search for it with your search engine.
-- It only reads the page's own text. Nothing is sent anywhere and no pictures are analysed, so it finds nothing on pages that don't credit anyone.
+**Everyday browsing (like Chrome)**
+- **PDFs** open right in the tab, with Chrome's own viewer.
+- **Print** with Ctrl+P (or the Sultan menu).
+- **Spell check** while you type, in your language and English. Right-click a word for suggestions.
+- **Translate pages**: on a page in another language a translate button appears in the address bar. One click translates it (text the page adds later too); click again for the original. The page's text goes to Google Translate only when you click.
+- **Reader mode** (Sultan menu): the article on its own, without clutter, with bigger or smaller text and light, sepia or dark colours.
+- **Addresses and cards**: fill in order forms with one click. Saved encrypted; only the last 4 digits of a card are ever shown, and the security code (CVC) is never saved. Settings > *Addresses and cards*.
+- **55 languages**, the same ones Chrome offers: Settings > *Language*. Right-to-left languages (Arabic, Persian, Hebrew, Urdu) read right to left; the layout itself stays as it is.
 - Right-click any image and choose "Search image with Google Lens" to see where it appears online. This sends the image's address to Google, which nothing else in Sultan does without you asking.
 
 **Private videos**
 - When you press the download arrow, Sultan asks where to save: **Private videos** or a normal file. To skip the question, set "Video button saves to" in Settings.
 - Private videos are encrypted with your password (AES-256-GCM, in 1 MB pieces) and kept in Sultan's own folder. Other people using your PC can't find or play them, not even with another video player: they only play inside Sultan, and only while it's unlocked. The list of titles is encrypted too.
 - The film icon in the sidebar lists them: click to play (with seeking; it carries on where you stopped), pencil to rename, arrow to export a normal copy (for example to a USB stick), X twice to delete.
-- Each private video keeps the performer names the page listed (the same ones "Who's in this" finds), shown under its title. The search box finds videos by title or by name.
+- The search box finds videos by title.
 - **Add from your PC…** copies videos you already have (MP4, M4V, WebM, MOV) into Private videos. The originals stay where they were, so delete them yourself if you only want the private copy.
 - Exporting a video whose sound came separately gives two files, the picture and the sound (VLC can play them together).
 - They're not in the backup file (they'd make it huge). Erase Sultan and the 5-wrong-passwords wipe delete them too.
@@ -259,7 +277,8 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - The blurred cover and screenshot protection deter casual snooping; they don't stop someone watching your screen in person.
 - Sultan runs on Electron 45 (Chromium 156). Engine security patches are picked up automatically: once a week GitHub checks for one and, if there is, publishes a new Sultan version, which your installed Sultan downloads by itself. Moving to a new major engine version (e.g. 46) is done by hand after testing. Settings > About shows which version you're on.
 - Pause-on-unplug needs Windows to list your headphones as their own audio device. Bluetooth and USB headphones always are; on some laptops, wired headphones in the headphone jack share the speakers' device and won't trigger it.
-- Sultan hides your browsing from other people using your PC, not from your network or the sites you visit.
+- Sultan keeps your browsing private from other people using your PC and makes you much harder for sites and trackers to follow. It doesn't hide your IP address from the sites you visit or your internet provider: use a VPN or Tor for that.
+- The translations of Sultan's own menus and settings were written for this project and may read a little unnatural in some languages. Corrections are welcome.
 
 ---
 
@@ -284,4 +303,5 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - **Werbung:** Blocker wie bei Brave (Listen, Pop-up-Regeln, Cookie-Banner, Tracking-Anhänge). Rutscht doch etwas durch: Rechtsklick darauf > *Hide this element*. Spielt ein Video nicht: Schild-Symbol > Blocker für diese Seite pausieren.
 - **Neu in 2.0:** Workspaces (Seitenleiste „…“ > Workspaces), Sultan-Menü (Klick aufs Logo), Mini-Player, Seiten-Shader und eigenes Hintergrundbild (Quick setup).
 - **GX-Sachen:** Seitenleiste „…“ (Discord, Telegram, WhatsApp, Spotify … mit einem Klick), Split-Screen (Tab auf die rechte Bildhälfte ziehen), Sultan Control (CPU-, RAM- und Netzwerk-Limiter, Cleaner, Hot Tabs), Tab-Suche mit Strg+Leertaste, Video-Pop-out, eigene Akzentfarbe (Paletten-Symbol oben rechts).
-- **Kein Ton:** Sultan startet stumm. Alt+M oder das Lautsprecher-Symbol oben.
+- **Neu in 2.4:** Sultan auf Deutsch und in 54 weiteren Sprachen (Settings > Language), Schutz vor Fingerprinting, HTTPS für jede Seite, Website-Berechtigungen (Kamera, Mikrofon, Standort, Benachrichtigungen), PDF-Ansicht, Drucken, Rechtschreibprüfung, Seiten übersetzen, Lesemodus, Adressen und Karten ausfüllen.
+- **Kein Ton:** Lautsprecher-Symbol oben prüfen (Alt+M schaltet es um).
