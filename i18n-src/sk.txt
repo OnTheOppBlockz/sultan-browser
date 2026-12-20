@@ -785,3 +785,6 @@
 785|blokované
 786|Vzhľad a správanie
 787|Hlasitosť zvukov
+788|Animácie
+789|Úplné
+790|Obmedzené

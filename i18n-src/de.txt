@@ -785,3 +785,6 @@
 785|blockiert
 786|Erscheinungsbild und Bedienung
 787|Lautstärke der Oberflächentöne
+788|Animationen
+789|Vollständig
+790|Reduziert

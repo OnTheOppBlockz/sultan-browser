@@ -36,7 +36,7 @@
     transition: transform .15s; }
   .card::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 10px, rgba(255,255,255,.035) 10px 11px); }
   .card b { font: 700 40px var(--hud); color: hsl(var(--h) 90% 82%); text-shadow: 0 0 18px hsl(var(--h) 90% 50% / .6); }
-  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(14, 12, 19, .9); border-bottom: 2px solid transparent; transition: border-color .15s; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(14, 12, 19, .9); border-bottom: 2px solid transparent;  }
   .bar span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
   .bar small { color: #7d7790; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
   .tile:hover .card, .tile:focus-visible .card { transform: translateY(-2px); }
@@ -51,7 +51,7 @@
   #later { margin-top: 26px; width: min(1000px, 100%); display: flex; flex-direction: column; gap: 4px; }
   #later h2 { margin: 0 0 6px; font: 600 11px var(--hud); letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
   #later a { display: flex; align-items: baseline; gap: 12px; padding: 9px 14px; text-decoration: none; color: #ece8f4; font-size: 13px;
-    background: rgba(14, 12, 19, .82); border-left: 2px solid transparent; transition: border-color .15s, background .15s; outline: none; }
+    background: rgba(14, 12, 19, .82); border-left: 2px solid transparent;  outline: none; }
   #later a span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #later a small { color: #7d7790; font-size: 11px; }
   #later a:hover, #later a:focus-visible { border-color: var(--accent); background: rgba(24, 20, 32, .92); }
@@ -70,13 +70,15 @@
   .empty { margin-top: 18px; }
   /* GX search field: calm until you type, then a red bar fires across its base */
   form::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent);
-    box-shadow: 0 0 12px var(--accent), 0 0 3px var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .38s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+    box-shadow: 0 0 12px var(--accent), 0 0 3px var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .20s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
   form.typing::after { transform: scaleX(1); }
   body.no-clock .frame { background: color-mix(in srgb, var(--accent) 38%, transparent); }
   body.no-clock form { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 22%, transparent)); }
   body.no-clock form.typing { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 45%, transparent)); }
-  @media (prefers-reduced-motion: reduce) { form::after { transition: none; } }
-  #mywp { position: fixed; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .4s ease; }
+  .still *, .still *::after { transition: none !important; }
+  .still .tile .card { transform: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
+  #mywp { position: fixed; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .2s ease; }
   #mywp.on { opacity: 1; }
   body.my-wallpaper .vignette { background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.7)); }
 </style>

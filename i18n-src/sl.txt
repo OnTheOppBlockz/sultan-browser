@@ -785,3 +785,6 @@
 785|blokirano
 786|Videz in delovanje
 787|Glasnost zvokov
+788|Animacije
+789|Polne
+790|Omejene

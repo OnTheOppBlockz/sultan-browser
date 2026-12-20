@@ -785,3 +785,6 @@
 785|užblokuota
 786|Išvaizda ir veikimas
 787|Garsumas
+788|Animacijos
+789|Visos
+790|Sumažintos

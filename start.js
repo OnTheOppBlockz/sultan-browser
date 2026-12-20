@@ -110,7 +110,14 @@ setInterval(tick, 10000);
 /* ---------------- living wallpapers ---------------- */
 const canvas = document.getElementById('bg');
 const ctx = canvas.getContext('2d');
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+let still = false;
+function updateMotion() {
+  still = motionPreference.matches || data.motion === 'off' || data.motion === 'reduced';
+  document.documentElement.classList.toggle('still', still);
+}
+updateMotion();
+motionPreference.addEventListener('change', () => { updateMotion(); kick(); });
 const cssCache = {};
 const css = (name) => cssCache[name] || (cssCache[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#fa1e4e');
 const rgba = (hex, a) => {

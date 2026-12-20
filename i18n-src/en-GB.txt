@@ -26,3 +26,6 @@
 704|Add to favourites
 786|Look and feel
 787|Sound volume
+788|Animations
+789|Full
+790|Reduced

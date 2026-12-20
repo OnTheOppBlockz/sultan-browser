@@ -60,6 +60,11 @@
   function saved() { try { return clamp(localStorage.getItem('sultan-theme')); } catch { return 0; } }
   function save(i) { try { localStorage.setItem('sultan-theme', String(clamp(i))); } catch { /* ignore */ } }
 
-  window.SultanTheme = { ACCENTS, PLAIN, apply, saved, save, clamp, setCustom, CUSTOM_INDEX: ACCENTS.length - 1 };
+  function appearance(settings) {
+    const root = document.documentElement;
+    root.dataset.motion = ['reduced', 'off'].includes(settings.animations) ? settings.animations : 'full';
+  }
+
+  window.SultanTheme = { appearance, ACCENTS, PLAIN, apply, saved, save, clamp, setCustom, CUSTOM_INDEX: ACCENTS.length - 1 };
   apply(ACCENTS[saved()]);
 })();

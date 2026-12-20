@@ -785,3 +785,6 @@
 785|blokkert
 786|Utseende og virkemåte
 787|Lydstyrke
+788|Animasjoner
+789|Fullstendige
+790|Reduserte

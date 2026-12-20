@@ -773,3 +773,6 @@
 785|geblokkeer
 786|Voorkoms en gevoel
 787|Klankvolume
+788|Animasies
+789|Volledig
+790|Verminder

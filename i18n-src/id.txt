@@ -785,3 +785,6 @@
 785|diblokir
 786|Tampilan dan perilaku
 787|Volume suara
+788|Animasi
+789|Penuh
+790|Dikurangi

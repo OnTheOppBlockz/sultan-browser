@@ -785,3 +785,6 @@
 785|bloqué
 786|Apparence et comportement
 787|Volume des sons
+788|Animations
+789|Complètes
+790|Réduites

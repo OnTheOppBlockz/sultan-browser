@@ -785,3 +785,6 @@
 785|engellendi
 786|Görünüm ve davranış
 787|Ses düzeyi
+788|Animasyonlar
+789|Tam
+790|Azaltılmış

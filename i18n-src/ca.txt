@@ -785,3 +785,6 @@
 785|bloquejat
 786|Aspecte i comportament
 787|Volum del so
+788|Animacions
+789|Completes
+790|Reduïdes

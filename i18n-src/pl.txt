@@ -785,3 +785,6 @@
 785|zablokowane
 786|Wygląd i działanie
 787|Głośność dźwięków
+788|Animacje
+789|Pełne
+790|Ograniczone

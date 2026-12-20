@@ -773,3 +773,6 @@
 785|na-block
 786|Hitsura at paggamit
 787|Lakas ng tunog
+788|Mga animasyon
+789|Buo
+790|Binawasan

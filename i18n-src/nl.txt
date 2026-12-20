@@ -785,3 +785,6 @@
 785|geblokkeerd
 786|Uiterlijk en gedrag
 787|Geluidsvolume
+788|Animaties
+789|Volledig
+790|Beperkt

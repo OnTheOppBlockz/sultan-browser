@@ -785,3 +785,6 @@
 785|blokeeritud
 786|Välimus ja käitumine
 787|Helitugevus
+788|Animatsioonid
+789|Täielikud
+790|Vähendatud

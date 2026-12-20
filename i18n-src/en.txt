@@ -785,3 +785,6 @@ allowed
 blocked
 Look and feel
 Sound volume
+Animations
+Full
+Reduced

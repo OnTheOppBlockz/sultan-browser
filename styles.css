@@ -77,7 +77,7 @@ body.plain .crest span {
 
 .side-btn {
   width: 40px; height: 40px; display: grid; place-items: center; position: relative; color: #9690a6;
-  transition: color .12s, background-color .12s;
+  transition: transform .12s;
 }
 .side-btn svg { width: 21px; height: 21px; }
 .side-btn::before { /* accent marker on the window edge */
@@ -111,7 +111,7 @@ body.plain .crest span {
   display: flex; align-items: center; gap: 8px; padding: 0 22px 0 12px; margin-right: -6px;
   color: var(--muted); background: transparent; cursor: default; user-select: none;
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
-  transition: background-color .12s, color .12s;
+  transition: opacity .12s;
 }
 .tab::before { /* slanted divider between inactive tabs */
   content: ""; position: absolute; right: 7px; top: 9px; bottom: 7px; width: 1px; background: var(--edge);
@@ -133,7 +133,7 @@ body.plain .crest span {
 .tab .close { width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--muted); }
 .tab .close svg { width: 12px; height: 12px; stroke-width: 2; }
 .tab .close:hover { color: var(--text); background: rgba(255,255,255,.08); }
-.tab.loading .title { animation: pulse 1.1s ease-in-out infinite; }
+.tab.loading .title { animation: pulse .22s ease-out; }
 @keyframes pulse { 50% { opacity: .45; } }
 .tab.sleeping { opacity: .55; }
 .tab.sleeping .title::before { content: "z\00a0"; color: var(--accent); }
@@ -172,8 +172,7 @@ body.plain .crest span {
 #btn-mute.is-muted .waves { display: none; }
 #btn-mute.is-muted .x { display: inline; }
 /* A video is playing in this tab but Sultan is muted: the button glows so it's easy to find */
-#btn-mute.attention { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); animation: sultan-pulse 1.6s ease-in-out infinite; }
-@keyframes sultan-pulse { 50% { box-shadow: 0 0 0 1px var(--accent), 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); } }
+#btn-mute.attention { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); animation: pulse .22s ease-out; }
 #soundhint { position: fixed; z-index: 60; width: 260px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel, #17131c); color: var(--text, #eee); font: inherit; font-size: 13px; text-align: left; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent); }
 #soundhint svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #soundhint:hover { background: color-mix(in srgb, var(--accent) 14%, var(--panel, #17131c)); }
@@ -185,7 +184,6 @@ body.plain .crest span {
 .url-frame {
   --c: 9px; display: flex; align-items: center; height: 34px; padding: 1px; background: var(--edge); margin: 0;
   clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
-  transition: background-color .12s;
 }
 .url-wrap.focus .url-frame { background: var(--accent); }
 .url-wrap.focus { filter: drop-shadow(0 0 7px var(--accent-glow)); }
@@ -245,12 +243,12 @@ webview.active { display: inline-flex; }
 .drawer, .quick {
   --c: 14px; position: absolute; top: 0; bottom: 0; width: 360px; z-index: 30; display: flex; flex-direction: column;
   background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 24px 0 60px rgba(0,0,0,.55);
-  animation: slide-in .16s ease-out;
+  animation: slide-in .19s cubic-bezier(.18,.78,.28,1);
 }
 .drawer { left: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%); }
 .quick { right: 0; width: 340px; clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); box-shadow: 0 0 0 1px var(--edge), -24px 0 60px rgba(0,0,0,.55); animation-name: slide-in-r; }
-@keyframes slide-in { from { transform: translateX(-24px); opacity: 0; } }
-@keyframes slide-in-r { from { transform: translateX(24px); opacity: 0; } }
+@keyframes slide-in { from { transform: translateX(-18px) scale(.99); opacity: 0; } }
+@keyframes slide-in-r { from { transform: translateX(18px) scale(.99); opacity: 0; } }
 .drawer-head {
   flex: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 10px 10px 18px;
   border-top: 2px solid var(--accent);
@@ -279,7 +277,7 @@ webview.active { display: inline-flex; }
 .btn {
   --c: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px;
   background: var(--accent); color: var(--on-accent); font: 600 12.5px var(--hud); letter-spacing: .06em; text-transform: uppercase;
-  white-space: nowrap; transition: filter .12s;
+  white-space: nowrap;
 }
 .btn:hover:not(:disabled) { filter: brightness(1.12); }
 .btn.ghost { background: var(--panel-3); color: var(--text); }
@@ -299,12 +297,11 @@ select { cursor: pointer; padding-right: 8px; }
 input.sw { /* toggle switch, angular */
   appearance: none; flex: none; width: 40px; height: 20px; margin: 0; position: relative; cursor: pointer;
   background: #2c2638; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
-  transition: background-color .12s;
 }
 input.sw::after {
   content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: #b9b3c8;
   clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
-  transition: transform .14s, background-color .14s;
+  transition: transform .14s;
 }
 input.sw:checked { background: var(--accent); }
 input.sw:checked::after { transform: translateX(20px); background: var(--on-accent); }
@@ -347,7 +344,7 @@ body.modal webview, body.boss webview, body.covered webview { visibility: hidden
 .gauge { position: relative; width: 112px; height: 112px; margin: 0 auto 4px; }
 .gauge svg { width: 100%; height: 100%; transform: rotate(135deg); }
 .gauge .track { stroke: #2c2638; stroke-width: 8; stroke-linecap: butt; }
-.gauge .bar { stroke: var(--accent); stroke-width: 8; stroke-linecap: butt; filter: drop-shadow(0 0 4px var(--accent)); transition: stroke-dashoffset .6s ease; }
+.gauge .bar { stroke: var(--accent); stroke-width: 8; stroke-linecap: butt; filter: drop-shadow(0 0 4px var(--accent)); }
 .gauge .read { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .gauge .v { font: 600 22px var(--hud); font-variant-numeric: tabular-nums; }
 .gauge .u { font-size: 11px; color: var(--muted); }
@@ -368,7 +365,7 @@ body.modal webview, body.boss webview, body.covered webview { visibility: hidden
 .dl .meta { color: var(--muted); font-size: 12px; margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
 .dl .meta.bad { color: var(--danger); }
 .prog { height: 4px; background: #2c2638; margin-bottom: 8px; overflow: hidden; }
-.prog i { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: width .3s; }
+.prog i { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .dl .acts { display: flex; gap: 6px; }
 
 /* ------------------------------------------------------------------ quick setup */
@@ -611,7 +608,7 @@ body.boss #tabsearch, body.covered #tabsearch { display: none !important; }
   background: hsl(var(--h, 300) 45% 34%); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
 .side-btn.wp-btn.live::after { content: ""; position: absolute; right: 7px; bottom: 7px; width: 5px; height: 5px; background: var(--accent); box-shadow: 0 0 6px var(--accent); transform: rotate(45deg); }
 .webpanel { --c: 14px; position: absolute; top: 0; bottom: 0; left: 0; width: 420px; z-index: 31; display: flex; flex-direction: column;
-  background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 24px 0 60px rgba(0,0,0,.55); animation: slide-in .16s ease-out;
+  background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 24px 0 60px rgba(0,0,0,.55); animation: slide-in .19s cubic-bezier(.18,.78,.28,1);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%); }
 .webpanel h2 { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .webpanel .wp-actions { display: flex; gap: 2px; flex: none; }
@@ -674,7 +671,7 @@ body.plain .tab.island { box-shadow: none; }
   background: hsl(var(--isl, 300) 70% 40%); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
 
 /* ---------- 2.0: Sultan menu behind the logo (GX menu) ---------- */
-.crest .logo { -webkit-app-region: no-drag; cursor: pointer; transition: transform .15s ease, filter .15s ease; }
+.crest .logo { -webkit-app-region: no-drag; cursor: pointer; transition: transform .15s ease; }
 .crest .logo:hover, .crest.open .logo { transform: scale(1.08); filter: drop-shadow(0 0 10px var(--accent)); }
 .gxmenu { position: fixed; left: 8px; top: calc(var(--top) + 2px); z-index: 80; width: 270px; padding: 6px 0;
   background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 0 0 0 1px rgba(var(--accent-rgb), .35) inset, 0 18px 50px rgba(0,0,0,.6);
@@ -721,8 +718,7 @@ body.boss .gxmenu, body.plain .gxmenu .gm-head span { display: none; }
 .mp-title { min-width: 0; max-width: 170px; border: 0; background: none; color: var(--text); font: 500 12px var(--ui, sans-serif); cursor: pointer; overflow: hidden; padding: 0 2px; }
 .mp-title span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .miniplayer:not(.paused) .mp-title span::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; background: var(--accent);
-  box-shadow: 0 0 6px var(--accent); animation: mp-pulse 1.2s ease-in-out infinite; transform: rotate(45deg); }
-@keyframes mp-pulse { 50% { opacity: .35; } }
+  box-shadow: 0 0 6px var(--accent); animation: pulse .22s ease-out; transform: rotate(45deg); }
 body.boss .miniplayer, body.plain .miniplayer { display: none !important; }
 
 /* ---------- 2.0: workspaces at the top of the sidebar ---------- */
@@ -767,8 +763,48 @@ body.plain .workspaces { display: none !important; }
 .url-act svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .url-act:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
 .url-act.on { color: var(--accent); }
-.url-act.busy svg { animation: trpulse 1s ease-in-out infinite; }
-@keyframes trpulse { 50% { opacity: .35; } }
+.url-act.busy svg { animation: pulse .22s ease-out; }
 @media (prefers-reduced-motion: reduce) { .url-act.busy svg { animation: none; } }
 .url-wrap:has(.url-act:not([hidden])) #url { padding-right: 40px; }
 .af-form .field { margin-bottom: 6px; }
+
+/* Motion is decorative. All commands take effect on the first frame. */
+@keyframes tab-in { from { transform: translateY(7px) scale(.96); opacity: 0; } }
+@keyframes tab-out { to { transform: translateY(-7px) scale(.93); opacity: 0; } }
+@keyframes card-in { from { transform: translateY(9px) scale(.985); opacity: 0; } }
+@keyframes section-in { from { transform: translateX(-6px); opacity: .5; } }
+@keyframes toast-in { from { transform: translate(-50%, 9px); opacity: 0; } }
+@keyframes crest-in {
+  from { transform: scale(.74) rotate(-12deg); opacity: 0; }
+  62% { transform: scale(1.09) rotate(2deg); opacity: 1; }
+  to { transform: scale(1); }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+.tab.arriving { animation: tab-in .16s ease-out; transform-origin: bottom left; }
+.tab.departing {
+  position: fixed; z-index: 6; pointer-events: none; transform-origin: bottom;
+  animation: tab-out .12s ease-in forwards;
+}
+body:is(.covered, .boss) .departing { display: none; }
+#modal .card { animation: card-in .19s cubic-bezier(.18,.78,.28,1); }
+.visited-section { animation: section-in .16s ease-out; }
+#toast { animation: toast-in .17s ease-out; }
+.unlocked .crest .logo { animation: crest-in .44s ease-out; }
+:where(button:not(.url-act)) { transition: transform .11s ease-out; }
+html[data-motion=full] button:enabled:not(.url-act):active { transform: scale(.95); }
+html[data-motion=full] .url-act:active svg { transform: scale(.92); }
+
+html:is([data-motion=reduced], [data-motion=off]) *,
+html:is([data-motion=reduced], [data-motion=off]) *::before,
+html:is([data-motion=reduced], [data-motion=off]) *::after {
+  transition: none !important; animation: none !important;
+}
+html[data-motion=reduced] :is(#modal .card, #toast, .drawer, .quick, .webpanel, .tab.arriving, .visited-section, .crest .logo) {
+  animation: fade-in .09s ease-out !important;
+}
+html[data-motion=reduced] .tab.departing { animation: fade-out .08s ease-in forwards !important; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion] body :is(#modal .card, #toast, .drawer, .quick, .webpanel, .tab, .visited-section, .crest .logo) { animation: none !important; }
+  html[data-motion] button:active, html[data-motion] button:active svg, .crest .logo:hover { transform: none !important; }
+}

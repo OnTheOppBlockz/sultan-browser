@@ -773,3 +773,6 @@
 785|imezuiwa
 786|Mwonekano na utendaji
 787|Kiwango cha sauti
+788|Uhuishaji
+789|Kamili
+790|Uliopunguzwa

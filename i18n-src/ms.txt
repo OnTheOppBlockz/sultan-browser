@@ -785,3 +785,6 @@
 785|disekat
 786|Rupa dan gaya
 787|Kelantangan bunyi
+788|Animasi
+789|Penuh
+790|Dikurangkan

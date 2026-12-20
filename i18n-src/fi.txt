@@ -785,3 +785,6 @@
 785|estetty
 786|Ulkoasu ja toiminta
 787|Äänenvoimakkuus
+788|Animaatiot
+789|Täydet
+790|Vähennetyt

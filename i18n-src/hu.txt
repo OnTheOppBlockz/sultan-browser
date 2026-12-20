@@ -785,3 +785,6 @@
 785|letiltva
 786|Megjelenés és működés
 787|Hangerő
+788|Animációk
+789|Teljes
+790|Csökkentett

@@ -64,6 +64,7 @@ const DEFAULT_SETTINGS = {
   lockOnSleep: true,      // lock when the PC sleeps or Windows locks
   wallpaper: 'grid',      // start page background
   uiSounds: false,
+  animations: 'full',    // full, reduced or off
   uiSoundVolume: 35,     // percent, separate from the video volume limit
   rememberVideo: true,    // remember video speed and volume per site
   pauseOnUnplug: true,    // pause + mute when headphones disconnect
@@ -180,6 +181,7 @@ function sanitizeSettings(patch) {
   for (const key of BOOLEAN_SETTINGS) {
     if (typeof patch[key] === 'boolean') out[key] = patch[key];
   }
+  if (['full', 'reduced', 'off'].includes(patch.animations)) out.animations = patch.animations;
   if (Number.isFinite(patch.uiSoundVolume)) out.uiSoundVolume = Math.min(100, Math.max(0, Math.round(patch.uiSoundVolume)));
   if (Number.isFinite(patch.volumeCap)) out.volumeCap = Math.min(100, Math.max(10, Math.round(patch.volumeCap)));
   if ([0, 5, 10, 20, 60].includes(patch.idleMinutes)) out.idleMinutes = patch.idleMinutes;

@@ -785,3 +785,6 @@
 785|blockerat
 786|Utseende och beteende
 787|Ljudvolym
+788|Animeringar
+789|Fullständiga
+790|Minskade

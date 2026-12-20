@@ -785,3 +785,6 @@
 785|blokirano
 786|Izgled i ponašanje
 787|Glasnoća zvukova
+788|Animacije
+789|Pune
+790|Smanjene

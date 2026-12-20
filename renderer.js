@@ -33,7 +33,7 @@ function computeStartPage() {
     const a = SultanTheme.ACCENTS[accentIndex];
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: favorites.slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], a: [a.color, a.color2, a.on], w: settings.wallpaper || 'grid', c: !!settings.startClock };
+    const payload = { d: favorites.slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], a: [a.color, a.color2, a.on], w: settings.wallpaper || 'grid', motion: settings.animations, c: !!settings.startClock };
     return new URL('start.html', location.href).href + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
@@ -407,7 +407,7 @@ function newTab(url = START_PAGE, opts = {}) {
   view.src = url;
 
   const tab = document.createElement('div');
-  tab.className = 'tab';
+  tab.className = interfaceReady ? 'tab arriving' : 'tab';
   tab.tabIndex = 0;
   tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title"></span><button class="audio" hidden title="Pause this tab\u2019s video"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 
@@ -770,6 +770,24 @@ function endSplit() {
   });
 })();
 
+// Remove the real view and tab immediately. Only an inert visual copy fades.
+function fadeTab(tab) {
+  if (document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = tab.getBoundingClientRect();
+  if (!rect.width || rect.right <= 0 || rect.left >= innerWidth) return;
+  const copy = tab.cloneNode(true);
+  copy.inert = true;
+  copy.setAttribute('aria-hidden', 'true');
+  copy.classList.remove('arriving', 'loading');
+  copy.classList.add('departing');
+  Object.assign(copy.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px' });
+  const remove = () => copy.remove();
+  copy.addEventListener('animationend', remove, { once: true });
+  copy.addEventListener('animationcancel', remove, { once: true });
+  document.body.append(copy);
+  setTimeout(remove, 230);
+}
+
 function closeTab(id) {
   const i = tabs.findIndex((t) => t.id === id);
   if (i === -1) return;
@@ -781,6 +799,7 @@ function closeTab(id) {
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
   let wcGone = -1; try { wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
+  fadeTab(t.tab);
   t.tab.remove();
   t.view.remove();
   if (tabs.length === 0) { newTab(START_PAGE, { quiet: true }); return; }
@@ -2125,6 +2144,16 @@ async function saveSetting(patch) {
   onSettings();
 }
 
+function appearanceChoice(body, key, label, options) {
+  const select = el('select', { id: 'look-' + key });
+  for (const [value, name] of options) {
+    select.append(el('option', { value, textContent: T(name), selected: settings[key] === value }));
+  }
+  select.addEventListener('change', () => saveSetting({ [key]: select.value }));
+  body.append(el('div', { className: 'row appearance-choice' },
+    el('label', { className: 'label', htmlFor: select.id, textContent: T(label) }), select));
+}
+
 function addSoundVolume(body) {
   const volume = el('input', { id: 'ui-volume', type: 'range', min: 0, max: 100, value: settings.uiSoundVolume ?? 35 });
   const value = el('span', { className: 'volume-value' });
@@ -2183,7 +2212,10 @@ function renderSettings(body) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     wireSwitch(box, key, label);
     body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, el('div', { className: 'hint', textContent: hint })), box));
-    if (key === 'uiSounds') addSoundVolume(body);
+    if (key === 'uiSounds') {
+      addSoundVolume(body);
+      appearanceChoice(body, 'animations', 'Animations', [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]);
+    }
   }
 
   const range = el('input', { type: 'range', min: 10, max: 100, step: 5, value: settings.volumeCap });
@@ -2442,7 +2474,9 @@ function renderSettings(body) {
   const nav = el('div', { className: 'settings-nav' });
   for (const t of body.querySelectorAll(':scope > .section-title')) {
     const chip = el('button', { type: 'button', textContent: t.textContent });
-    chip.addEventListener('click', () => { filter.value = ''; filter.dispatchEvent(new Event('input')); t.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    chip.addEventListener('click', () => { filter.value = ''; filter.dispatchEvent(new Event('input')); t.scrollIntoView({ block: 'start' });
+      t.classList.remove('visited-section');
+      requestAnimationFrame(() => t.classList.add('visited-section')); });
     nav.append(chip);
   }
   filter.after(nav);
@@ -2523,6 +2557,7 @@ function refreshKeyHints() {
 }
 
 function onSettings() {
+  SultanTheme.appearance(settings);
   applySidebarSetup();
   updateTranslateBtn();
   refreshStartPage();
@@ -3292,6 +3327,7 @@ window.sultan.onRedirectBlocked((url) => {
   } else { newTab(); activate(tabs[tabs.length - 1].id); }
 
   interfaceReady = true;
+  if (mode === 'real') document.body.classList.add('unlocked');
   sound('unlock');
 
   // Someone typed wrong passwords while you were away: say so once

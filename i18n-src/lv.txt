@@ -785,3 +785,6 @@
 785|bloķēts
 786|Izskats un darbība
 787|Skaļums
+788|Animācijas
+789|Pilnas
+790|Samazinātas

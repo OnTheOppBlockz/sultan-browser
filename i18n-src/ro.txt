@@ -785,3 +785,6 @@
 785|blocat
 786|Aspect și comportament
 787|Volumul sunetelor
+788|Animații
+789|Complete
+790|Reduse
