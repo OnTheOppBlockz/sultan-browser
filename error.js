@@ -22,6 +22,7 @@ const MESSAGES = {
   '2001': ['Sultan stopped an ad page', 'Something tried to send this tab to an address on the ad and malware lists (the same lists Brave and uBlock Origin use), so it was stopped before it could take over the tab.'],
   '1001': ['This page crashed', 'The page stopped working, usually because it ran out of memory. Try again, or close some tabs first.'],
   '-501': ['Connection isn’t private', 'The site’s security certificate is invalid, so it won’t be loaded.'],
+  '3001': ['This site has no secure connection', 'Sultan tried to open it securely (https), but the site doesn’t offer that. If you continue, what you see and type there can be read or changed by others on the network.'],
 };
 
 const [title, detail] = MESSAGES[String(code)] || ['Can’t reach this page', 'Something went wrong while loading the page.'];
@@ -34,6 +35,24 @@ document.title = title;
 const retry = document.getElementById('retry');
 if (!/^https?:\/\//i.test(target)) retry.hidden = true;
 retry.addEventListener('click', () => { location.href = target; });
+// A site without https: "Go back" first, "Continue to the insecure site" if you really want it
+if (code === 3001) {
+  retry.textContent = 'Continue to the insecure site';
+  retry.classList.add('ghost');
+  retry.hidden = !/^http:\/\//i.test(target);
+  retry.replaceWith(retry.cloneNode(true));
+  const go = document.getElementById('retry');
+  go.addEventListener('click', () => {
+    let ok = false;
+    try { ok = window.sultanPage && window.sultanPage.allowHttp(target); } catch { ok = false; }
+    if (ok) location.href = target;
+  });
+  const back = document.createElement('button');
+  back.id = 'back';
+  back.textContent = 'Go back';
+  back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
+  go.before(back);
+}
 // A stopped ad page: "Go back" first, "Open anyway" if you really wanted it
 if (code === 2001) {
   retry.textContent = 'Open anyway';

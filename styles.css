@@ -219,19 +219,21 @@ body.plain .crest span {
 .sg.sel svg, .sg.sel .k { color: var(--accent); }
 
 /* find bar + save-login bar */
-#findbar, #savebar, #nagbar, #updatebar, #hangbar {
+#findbar, #savebar, #nagbar, #updatebar, #hangbar, #permbar {
   flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 14px;
   background: var(--panel); border-bottom: 1px solid var(--edge);
 }
 #find-input { flex: 1; min-width: 0; height: 30px; border: 0; background: transparent; color: var(--text); font: 14px var(--ui); outline: none; }
 #find-input::placeholder { color: var(--faint); }
 #find-count { color: var(--muted); font-size: 12px; min-width: 70px; text-align: right; margin-right: 4px; font-variant-numeric: tabular-nums; }
-#savebar, #nagbar, #updatebar, #hangbar { gap: 10px; border-left: 3px solid var(--accent); }
+#savebar, #nagbar, #updatebar, #hangbar, #permbar { gap: 10px; border-left: 3px solid var(--accent); }
 #nagbar span#nagbar-text, #updatebar span#updatebar-text, #hangbar span#hangbar-text { flex: 1; min-width: 0; font-size: 13px; }
 #nagbar .btn, #updatebar .btn, #hangbar .btn { padding: 6px 14px; }
 #savebar span#savebar-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .savebar-icon { color: var(--accent); display: grid; }
-#savebar .btn { padding: 6px 16px; }
+#savebar .btn, #permbar .btn { padding: 6px 16px; }
+#permbar span#permbar-text { flex: 1; min-width: 0; font-size: 13px; }
+#permbar b { font-weight: 600; }
 
 /* page area */
 .stage { flex: 1; position: relative; min-height: 0; }

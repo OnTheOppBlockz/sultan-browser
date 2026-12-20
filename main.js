@@ -44,7 +44,6 @@ const RISKY_EXT = new Set([
 const DEFAULT_SETTINGS = {
   blurOnFocusLoss: true,
   captureProtection: true,
-  startMuted: true,
   volumeCap: 60,
   disguise: false,
   adblock: true,
@@ -91,12 +90,14 @@ const DEFAULT_SETTINGS = {
   idleMinutes: 10,
   language: 'auto',       // Sultan's own menus and texts: 'auto' follows Windows, or one of Chrome's 55 languages
   translateTo: '',        // pages are translated into this language ('' = the same as Sultan's)
-  translateOffer: true,   // a translate button appears in the address bar on pages in another language
+  translateOffer: true,
+  httpsOnly: true,        // http pages are opened over https (with a way out for sites that have none)
+  fingerprintGuard: true, // canvas, WebGL and audio readouts are slightly randomised per site   // a translate button appears in the address bar on pages in another language
   spellcheck: true,       // red underlines and suggestions while you type (dictionaries come from Google, nothing you type is sent)
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'startMuted', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard',
 ];
 
 const DECOY_FAVORITES = [
@@ -482,6 +483,124 @@ function sameSite(a, b) {
   try { return siteOf(a) === siteOf(b); } catch { return false; }
 }
 
+/* ---------- secure connections: http is upgraded to https, with a way out for sites that have none ---------- */
+const httpAllowed = new Set();      // hosts you chose "Continue to the insecure site" for (until Sultan locks)
+const httpsUpgraded = new Map();    // webContents id -> { https, http } of the page last upgraded there
+// This PC, your router and other devices at home stay on http (they rarely have certificates)
+function localAddress(host) {
+  host = String(host).toLowerCase().replace(/^\[|\]$/g, '');
+  if (host === 'localhost' || host.endsWith('.localhost') || host === '::1') return true;
+  if (!host.includes('.') && !host.includes(':')) return true; // a single name such as "router" or "nas"
+  if (/\.(local|lan|home|internal|home\.arpa)$/.test(host)) return true;
+  return /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || /^f[cd][0-9a-f]{2}:|^fe80:/.test(host);
+}
+ipcMain.handle('https:fallback', (e, wcId, url) => {
+  if (!fromUI(e)) return '';
+  const up = httpsUpgraded.get(Number(wcId));
+  return up && up.https === url ? up.http : '';
+});
+// From Sultan's own error page (a file in the tab), after you click "Continue to the insecure site"
+ipcMain.on('sultan:allow-http', (e, httpUrl) => {
+  let ok = false;
+  try {
+    const from = e.senderFrame ? e.senderFrame.url : e.sender.getURL();
+    const u = new URL(String(httpUrl));
+    if (e.sender.getType() === 'webview' && from.startsWith('file:') && /\/error\.html\?/.test(from) && u.protocol === 'http:') { httpAllowed.add(u.hostname.toLowerCase()); ok = true; }
+  } catch { /* not allowed */ }
+  e.returnValue = ok;
+});
+
+/* ---------- site permissions: camera, microphone, location, notifications ---------- */
+// Asked once per site in a bar above the page; the answer is kept with the site's other settings (encrypted).
+const ASKABLE = { media: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
+const ALWAYS = { fullscreen: 1, 'clipboard-sanitized-write': 1, pointerLock: 1 };
+const pendingPerms = new Map(); // id -> { cb, timer }
+let permSeq = 0;
+function permKinds(permission, details) {
+  if (permission !== 'media') return [permission];
+  const types = (details && details.mediaTypes) || [];
+  const out = [];
+  if (types.includes('video')) out.push('camera');
+  if (types.includes('audio')) out.push('microphone');
+  return out.length ? out : ['camera', 'microphone'];
+}
+function sitePerm(origin, kind) {
+  let host = '';
+  try { host = new URL(origin).hostname; } catch { return ''; }
+  const p = videoPrefs[siteKey(host)];
+  return (p && p.perms && p.perms[kind]) || '';
+}
+function setSitePerm(host, kind, value) {
+  const k = siteKey(host);
+  if (!k) return;
+  const cur = { ...(videoPrefs[k] || {}) };
+  const perms = { ...(cur.perms || {}) };
+  if (value) perms[kind] = value; else delete perms[kind];
+  if (Object.keys(perms).length) cur.perms = perms; else delete cur.perms;
+  if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
+  saveVault();
+}
+function permissionRequest(wc, permission, cb, details = {}) {
+  if (ALWAYS[permission]) return cb(true);
+  if (!ASKABLE[permission] || mode !== 'real' || !wc || wc.isDestroyed() || wc.getType() !== 'webview') return cb(false);
+  const origin = details.requestingUrl || wc.getURL();
+  let host = '';
+  try { const u = new URL(origin); if (u.protocol !== 'https:' && !localAddress(u.hostname)) return cb(false); host = u.hostname; } catch { return cb(false); }
+  const kinds = permKinds(permission, details);
+  const answers = kinds.map((k) => sitePerm(origin, k));
+  if (answers.every((a) => a === 'allow')) return cb(true);
+  if (answers.some((a) => a === 'block')) return cb(false);
+  if (!mainWin || mainWin.isDestroyed()) return cb(false);
+  const id = ++permSeq;
+  const timer = setTimeout(() => { if (pendingPerms.has(id)) { pendingPerms.delete(id); cb(false); } }, 120000);
+  pendingPerms.set(id, { cb, timer, host, kinds });
+  mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds });
+}
+function permissionCheck(wc, permission, requestingOrigin) {
+  if (ALWAYS[permission]) return true;
+  if (!ASKABLE[permission] || mode !== 'real') return false;
+  if (wc && !wc.isDestroyed() && wc.getType() !== 'webview') return false;
+  return permKinds(permission).some((k) => sitePerm(requestingOrigin, k) === 'allow');
+}
+ipcMain.on('perm:answer', (e, id, allow, remember) => {
+  if (!fromUI(e)) return;
+  const p = pendingPerms.get(Number(id));
+  if (!p) return;
+  pendingPerms.delete(Number(id)); clearTimeout(p.timer);
+  if (remember) for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block');
+  p.cb(!!allow);
+});
+ipcMain.handle('perm:list', (e) => {
+  if (!fromUI(e)) return [];
+  return Object.entries(videoPrefs).filter(([, v]) => v && v.perms && Object.keys(v.perms).length)
+    .map(([site, v]) => ({ site, perms: { ...v.perms } })).sort((a, b) => a.site.localeCompare(b.site));
+});
+ipcMain.handle('perm:set', (e, site, kind, value) => {
+  if (!fromUI(e) || typeof site !== 'string' || !['camera', 'microphone', 'geolocation', 'notifications', 'clipboard-read', 'midi'].includes(kind)) return false;
+  setSitePerm(site, kind, value === 'allow' || value === 'block' ? value : '');
+  return true;
+});
+
+/* ---------- fingerprinting protection (like Brave): each site sees slightly different, made-up details ---------- */
+// Canvas, WebGL and audio readouts get a tiny random change that stays the same for one site until Sultan
+// locks, and is different on every other site, so sites can't follow you by the "shape" of your PC.
+let fpSecret = crypto.randomBytes(32);
+ipcMain.on('sultan:fp', (e) => {
+  let out = null;
+  try {
+    if (e.sender.getType() === 'webview' && settings.fingerprintGuard !== false) {
+      let top = '';
+      try { top = e.senderFrame && e.senderFrame.top ? e.senderFrame.top.url : e.sender.getURL(); } catch { top = e.sender.getURL(); }
+      const u = new URL(top);
+      if (/^https?:$/.test(u.protocol) && !blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) {
+        const seed = crypto.createHmac('sha256', fpSecret).update(siteOf(u.href)).digest().readUInt32LE(0);
+        out = { seed, cores: Math.min(os.cpus().length || 4, 8) };
+      }
+    }
+  } catch { out = null; }
+  e.returnValue = out;
+});
+
 function isThirdParty(details) {
   if (details.resourceType === 'mainFrame') return false;
   const top = details.webContents && !details.webContents.isDestroyed() ? details.webContents.getURL() : '';
@@ -828,11 +947,10 @@ function setupSession() {
   app.userAgentFallback = cleanUserAgent();
   ses.setUserAgent(app.userAgentFallback);
 
-  // No camera, mic, location or notifications. Fullscreen only (for video).
-  ses.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'fullscreen'));
-  // Sites asking "may I?" (permission checks) get the same answer, so none can even see that
-  // camera, mic, location, notifications or other devices exist
-  ses.setPermissionCheckHandler((_wc, permission) => permission === 'fullscreen');
+  // Camera, mic, location and notifications: you're asked once per site, and your answer is kept
+  // (encrypted, per site). Everything else that could identify or track you stays off.
+  ses.setPermissionRequestHandler(permissionRequest);
+  ses.setPermissionCheckHandler(permissionCheck);
   ses.setDevicePermissionHandler(() => false);
 
   ses.webRequest.onBeforeRequest((details, cb) => {
@@ -852,8 +970,11 @@ function setupSession() {
     }
 
     const upgrade = () => {
-      if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) && !url.hostname.endsWith('.localhost')) { // this PC's own services stay on http
+      if (url.protocol === 'http:' && settings.httpsOnly !== false && !localAddress(url.hostname) && !httpAllowed.has(url.hostname.toLowerCase())) {
+        const from = url.toString();
         url.protocol = 'https:';
+        // a page that only exists on http gets a "Continue to the insecure site" choice, not a dead end
+        if (details.resourceType === 'mainFrame') httpsUpgraded.set(details.webContentsId, { https: url.toString(), http: from });
         return cb({ redirectURL: url.toString() });
       }
       return cb({});
@@ -1822,7 +1943,6 @@ function hotkeyFor(input) {
     if (k === 'l') return 'skip-forward';
     if (k === 'k') return 'play-pause';
     if (k === 'r') return 'ab-loop';
-    if (k === 'i') return 'whos-in';
     if (k === 'd') return 'save-video';
     if (k === 'arrowleft') return 'back';
     if (k === 'arrowright') return 'forward';
@@ -2054,6 +2174,8 @@ async function lockNow(opts = {}) {
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await Promise.race([keepSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
   strictBypass.clear(); strictBlocked.clear();
+  httpAllowed.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
+  for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
   rememberTabs(!!opts.panic);
   openTabs = [];

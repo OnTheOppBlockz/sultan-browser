@@ -260,6 +260,105 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();
 
+/* ---------- fingerprinting protection (as in Brave) ---------- */
+// Canvas pictures, WebGL graphics details, audio processing and the processor count are what sites read to
+// recognise a PC without cookies. Each site gets slightly changed values (the same on that site until Sultan
+// locks, different on every other site), so the readouts can't be used to follow you around.
+(function sultanFingerprint() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  let fp = null;
+  try { fp = ipcRenderer.sendSync('sultan:fp'); } catch { return; }
+  if (!fp) return;
+  const farble = (seed, cores) => {
+    const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const wrap = (obj, name, make) => {
+      if (!obj) return;
+      const orig = obj[name];
+      if (typeof orig !== 'function') return;
+      try { Object.defineProperty(obj, name, { value: new Proxy(orig, { apply: make(orig) }), configurable: true, writable: true }); } catch (e) { /* leave it */ }
+    };
+    // a few pixels change by one shade: invisible, but the picture's "signature" differs per site
+    const shake = (data, w, h) => {
+      const n = w * h;
+      if (!n || n > 16e6) return;
+      const r = rng(seed ^ (w * 73856093) ^ (h * 19349663));
+      const count = Math.min(400, Math.max(4, Math.floor(n / 50)));
+      for (let i = 0; i < count; i++) {
+        const px = Math.floor(r() * n) * 4, ch = Math.floor(r() * 3);
+        if (data[px + 3] === 0) continue; // empty pixels stay empty
+        data[px + ch] = data[px + ch] ^ 1;
+      }
+    };
+    const C2D = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+    const getImageData = C2D && C2D.getImageData;
+    wrap(C2D, 'getImageData', (orig) => (t, self, args) => {
+      const img = Reflect.apply(orig, self, args);
+      try { shake(img.data, img.width, img.height); } catch (e) { /* unchanged */ }
+      return img;
+    });
+    const shaken = (canvas) => {
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h || w * h > 16e6 || !getImageData) return null;
+      const copy = document.createElement('canvas');
+      copy.width = w; copy.height = h;
+      const ctx = copy.getContext('2d');
+      ctx.drawImage(canvas, 0, 0);
+      const img = Reflect.apply(getImageData, ctx, [0, 0, w, h]);
+      shake(img.data, w, h);
+      ctx.putImageData(img, 0, 0);
+      return copy;
+    };
+    const HC = window.HTMLCanvasElement && HTMLCanvasElement.prototype;
+    for (const name of ['toDataURL', 'toBlob']) {
+      wrap(HC, name, (orig) => (t, self, args) => {
+        let c = null;
+        try { c = shaken(self); } catch (e) { c = null; } // a canvas with pictures from other sites can't be read: left as it is
+        return Reflect.apply(orig, c || self, args);
+      });
+    }
+    // WebGL: the graphics card's exact name is replaced by a common one
+    const GPU = { 37445: 'Google Inc. (Intel)', 37446: 'ANGLE (Intel, Intel(R) UHD Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)' };
+    for (const G of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+      if (!G) continue;
+      wrap(G.prototype, 'getParameter', (orig) => (t, self, args) => (args[0] in GPU ? GPU[args[0]] : Reflect.apply(orig, self, args)));
+      wrap(G.prototype, 'readPixels', (orig) => (t, self, args) => {
+        const out = Reflect.apply(orig, self, args);
+        try { const d = args[6]; if (d && d.length && args[2] > 0 && args[3] > 0) shake(d, args[2], args[3]); } catch (e) { /* unchanged */ }
+        return out;
+      });
+    }
+    // Audio: sound processed by the page is changed by an amount far below hearing
+    const done = new WeakSet();
+    const AB = window.AudioBuffer && AudioBuffer.prototype;
+    wrap(AB, 'getChannelData', (orig) => (t, self, args) => {
+      const data = Reflect.apply(orig, self, args);
+      try {
+        if (!done.has(data) && data.length <= 500000) {
+          done.add(data);
+          const r = rng(seed ^ data.length);
+          for (let i = 0; i < data.length; i++) data[i] = data[i] * (1 + (r() - 0.5) * 2e-7);
+        }
+      } catch (e) { /* unchanged */ }
+      return data;
+    });
+    const AN = window.AnalyserNode && AnalyserNode.prototype;
+    wrap(AN, 'getFloatFrequencyData', (orig) => (t, self, args) => {
+      const out = Reflect.apply(orig, self, args);
+      try { const d = args[0], r = rng(seed); for (let i = 0; i < d.length; i++) d[i] += (r() - 0.5) * 1e-4; } catch (e) { /* unchanged */ }
+      return out;
+    });
+    // Processor count and memory: common values instead of your PC's exact ones
+    const N = Navigator.prototype;
+    const pick = Math.max(2, Math.min(cores, [4, 6, 8][seed % 3]));
+    for (const [k, v] of [['hardwareConcurrency', pick], ['deviceMemory', 8]]) {
+      const d = Object.getOwnPropertyDescriptor(N, k);
+      if (!d || !d.get) continue;
+      try { Object.defineProperty(N, k, { get: new Proxy(d.get, { apply: () => v }), configurable: true, enumerable: d.enumerable }); } catch (e) { /* leave it */ }
+    }
+  };
+  try { contextBridge.executeInMainWorld({ func: farble, args: [fp.seed >>> 0, fp.cores || 4] }); } catch { /* page left as it is */ }
+})();
+
 /* ---------- uBlock Origin's anti-ad scripts for this site (as in Brave / uBlock) ---------- */
 // Asked for synchronously and run in the page itself before any of its own scripts.
 (function sultanScriptlets() {
@@ -445,7 +544,7 @@ if (isTop() && location.protocol === 'sultan-video:') {
 
 /* ---------- Sultan's own pages (start page, error page) in your language ---------- */
 if (location.protocol === 'file:') {
-  try { contextBridge.exposeInMainWorld('sultanPage', { i18n: () => ipcRenderer.sendSync('sultan:i18n') }); } catch { /* English */ }
+  try { contextBridge.exposeInMainWorld('sultanPage', { i18n: () => ipcRenderer.sendSync('sultan:i18n'), allowHttp: (u) => ipcRenderer.sendSync('sultan:allow-http', String(u)) }); } catch { /* English */ }
 }
 
 /* ---------- translate this page (only when you ask: the text goes to Google Translate) ---------- */

@@ -57,7 +57,7 @@ function keepHistorySoon() {
 }
 let nextId = 1;
 
-let muted = true;      // the speaker button
+let muted = false;     // the speaker button
 let bossOn = false;
 let focusLost = false;
 let fullscreen = false;
@@ -114,8 +114,7 @@ if (navigator.mediaDevices) {
     if (settings.pauseOnUnplug === false || before == null || now == null || now >= before) return;
     const paused = await pauseAllMedia();
     if (!paused) return; // nothing was playing: stay quiet
-    if (!muted) { muted = true; applyAudio(); }
-    toast('Headphones disconnected: paused and muted. Alt+M turns sound back on.');
+    toast('Headphones disconnected: paused.');
   });
 }
 
@@ -502,8 +501,12 @@ function newTab(url = START_PAGE, opts = {}) {
     let code = e.errorCode;
     // -20 = blocked: was it a whole ad page that Sultan stopped?
     if (code === -20) { try { if (await window.sultan.adblockWhy(view.getWebContentsId(), e.validatedURL) === 'adpage') code = 2001; } catch { /* keep -20 */ } }
+    // A page opened over https because it was asked for with http: does the site have https at all?
+    let http = '';
+    if (code <= -100 && code > -600 && /^https:/i.test(e.validatedURL)) { try { http = await window.sultan.httpsFallback(view.getWebContentsId(), e.validatedURL); } catch { /* none */ } }
+    if (http) code = 3001;
     const page = new URL('error.html', location.href);
-    page.search = new URLSearchParams({ c: code, d: code === 2001 ? '' : e.errorDescription, u: e.validatedURL, ...errorTheme() }).toString();
+    page.search = new URLSearchParams({ c: code, d: code === 2001 || code === 3001 ? '' : e.errorDescription, u: http || e.validatedURL, ...errorTheme() }).toString();
     go(view, page.href);
   });
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
@@ -588,6 +591,7 @@ function activate(id) {
   if (typeof hidePreview === 'function') hidePreview();
   if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
   activeId = id;
+  queueMicrotask(() => { try { showPermbar(); } catch { /* starting up */ } });
   const pair = splitPair && splitPair.includes(id) ? splitPair : null; // split screen: both tabs of the pair are shown
   document.getElementById('views').classList.toggle('split', !!pair);
   for (const t of tabs) {
@@ -769,6 +773,9 @@ function closeTab(id) {
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (/^https?:/.test(lastUrl)) { closedTabs.push({ url: lastUrl, title: t.title || lastUrl }); if (closedTabs.length > 10) closedTabs.shift(); }
+  // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
+  let wcGone = -1; try { wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
+  for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
   t.tab.remove();
   t.view.remove();
   if (tabs.length === 0) { newTab(); return; }
@@ -1214,71 +1221,6 @@ function rememberVideoPref(view, pref) {
   try { view.executeJavaScript(`window.__sultanPref = Object.assign(window.__sultanPref || {}, ${JSON.stringify(pref)})`).catch(() => {}); } catch { /* gone */ }
 }
 
-/* ---------- Who's in this: performer names the site itself lists on the page ---------- */
-// Reads the page's own credits only (structured data, performer links and "Starring/Models" labels).
-// Nothing is sent anywhere and no pictures are analysed.
-const CREDITS_JS = `(() => {
-  const out = []; const seen = new Set();
-  const add = (name, from) => {
-    name = String(name || '').replace(/\\s+/g, ' ').trim();
-    if (name.length < 2 || name.length > 40 || !/\\p{L}/u.test(name) || /^(https?:|www\\.)/i.test(name)) return;
-    if (/^(more|see all|view all|all|show more|\\+\\s*\\d+|\\d+)$/i.test(name)) return;
-    const k = name.toLowerCase(); if (seen.has(k) || out.length >= 15) return;
-    seen.add(k); out.push({ name, from });
-  };
-  const fromValue = (v, from) => {
-    if (!v) return;
-    if (Array.isArray(v)) return v.forEach((x) => fromValue(x, from));
-    if (typeof v === 'string') return v.split(/\\s*,\\s*/).forEach((x) => add(x, from));
-    if (typeof v === 'object' && v.name) add(v.name, from);
-  };
-  const walk = (o, depth) => {
-    if (!o || typeof o !== 'object' || depth > 6) return;
-    if (Array.isArray(o)) return o.forEach((x) => walk(x, depth + 1));
-    for (const [k, v] of Object.entries(o)) {
-      if (/^(actor|actors|performer|performers)$/i.test(k)) fromValue(v, 'page data');
-      else if (v && typeof v === 'object') walk(v, depth + 1);
-    }
-  };
-  document.querySelectorAll('script[type="application/ld+json"]').forEach((s) => { try { walk(JSON.parse(s.textContent), 0); } catch {} });
-  document.querySelectorAll('meta[property="video:actor"], meta[name="video:actor"], meta[property="og:video:actor"]').forEach((m) => add(m.content, 'page data'));
-  document.querySelectorAll('[itemprop="actor"], [itemprop="performer"]').forEach((e) => {
-    const n = e.querySelector('[itemprop="name"]'); add(n ? (n.content || n.textContent) : (e.getAttribute('content') || e.textContent), 'page data');
-  });
-  const LABEL = /^(pornstars?|models?|starring|stars?|cast|performers?|actors?|actresses?|featuring|feat\\.?)\\s*:?$/i;
-  for (const e of document.querySelectorAll('span, div, dt, th, strong, b, h3, h4, label, p')) {
-    if (e.children.length > 2 || !LABEL.test((e.firstChild && e.firstChild.nodeType === 3 ? e.firstChild.textContent : e.textContent).trim())) continue;
-    const scope = e.querySelector('a') ? e : (e.nextElementSibling && e.nextElementSibling.querySelector('a') ? e.nextElementSibling : e.parentElement);
-    if (scope) scope.querySelectorAll('a').forEach((a) => add(a.textContent, 'credits'));
-  }
-  const PATH = /\\/(pornstars?|models?|performers?|actors?|actress(es)?|stars?|cast)\\/[^/?#]+/i;
-  const main = document.querySelector('main, [role=main], #main, .main, article') || document.body;
-  [...main.querySelectorAll('a[href]')].filter((a) => PATH.test(a.pathname) && !a.closest('nav, header, footer, aside, [role=navigation]')).slice(0, 20)
-    .forEach((a) => add(a.getAttribute('title') || a.textContent, 'performer link'));
-  return out;
-})()`;
-
-async function whosInThis() {
-  const t = current();
-  if (!t || !/^https?:/.test(safeUrl(t.view))) { toast('Open a video page first'); return; }
-  let names = [];
-  try { names = (await t.view.executeJavaScript(CREDITS_JS)) || []; } catch { /* page busy */ }
-  openPanel('whos', 'Who\u2019s in this', (body) => {
-    body.replaceChildren(el('div', { className: 'hint', textContent: 'Names this page lists in its own credits. Nothing is sent anywhere and no pictures are analysed.' }));
-    if (!names.length) { body.append(el('div', { className: 'empty', textContent: 'This page doesn\u2019t list any performers.' })); return; }
-    for (const n of names) {
-      const open = el('button', { className: 'open', title: 'Search ' + engine().name + ' for ' + n.name }, letterTile(n.name, 'https://' + n.name),
-        el('span', { className: 'txt' }, el('span', { textContent: n.name }), el('small', { textContent: 'from ' + n.from })));
-      open.addEventListener('click', () => newTab(engine().q + encodeURIComponent('"' + n.name + '"')));
-      const copy = el('button', { className: 'nav-btn', title: 'Copy name' });
-      copy.innerHTML = '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>';
-      copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(n.name); toast('Copied'); } catch { toast('Copy failed'); } });
-      body.append(el('div', { className: 'fav whos' }, open, copy));
-    }
-  });
-}
-document.getElementById('btn-whos').addEventListener('click', () => { if (panelName === 'whos') closePanel(); else whosInThis(); });
-
 document.getElementById('btn-loop').addEventListener('click', abLoop);
 document.getElementById('btn-slower').addEventListener('click', () => changeSpeed(-0.25));
 document.getElementById('btn-faster').addEventListener('click', () => changeSpeed(0.25));
@@ -1490,10 +1432,7 @@ async function saveVideo() {
       if (/\.mpd(\?|$)/i.test(src)) { toast('This site uses a streaming format Sultan can\u2019t save yet'); return; }
       const direct = /^https?:/i.test(src) && !/\.m3u8(\?|$)/i.test(src) ? src : null;
       if (!direct) toast('Looking for the video stream\u2026');
-      // Keep the performer names the page lists, so you can find the video by them later
-      let people = [];
-      try { people = ((await t.view.executeJavaScript(CREDITS_JS)) || []).map((n) => n.name).slice(0, 8); } catch { /* page busy */ }
-      const res = await window.sultan.savePrivate(t.view.getWebContentsId(), direct, people);
+      const res = await window.sultan.savePrivate(t.view.getWebContentsId(), direct, []);
       if (res.error) toast(res.error); else toast('Saving to Private videos: see Downloads');
       return;
     }
@@ -2149,7 +2088,9 @@ const TOGGLES = [
   ['blurOnFocusLoss', 'Blur and mute when Sultan loses focus', 'Hides the page behind a blurred cover as soon as you switch away.'],
   ['captureProtection', 'Block screenshots and screen sharing', 'Sultan shows up black in screen captures and recordings.'],
   ['disguise', 'Show as \u201cDocuments\u201d in the taskbar', 'Changes the window title and icon.'],
-  'Blocking',
+  'Privacy and blocking',
+  ['httpsOnly', 'Always use secure connections', 'Opens every site over https. If a site has no secure version, Sultan asks before opening it unprotected. Your router and other devices at home are left as they are.'],
+  ['fingerprintGuard', 'Block fingerprinting', 'Sites can recognise a PC without cookies by reading how it draws pictures and plays sound. Sultan changes these readouts slightly for every site, as Brave does.'],
   ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed weekly.'],
   ['cnameUncloak', 'Unmask disguised trackers', 'Some sites hide a tracker behind an address of their own. Sultan looks up where it really goes (over encrypted DNS) and blocks it, like Brave.'],
   ['widevine', 'Netflix, Disney+ and other protected streaming', 'Uses Google\u2019s Widevine module, which Sultan fetches once and keeps up to date. Takes effect after a restart.'],
@@ -2168,8 +2109,7 @@ const TOGGLES = [
   ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
   ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
   'Video and sound',
-  ['startMuted', 'Start every session muted', 'Sound is off until you turn it on.'],
-  ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses and mutes videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
+  ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
   ['rememberVideo', 'Remember speed, volume and zoom per site', 'Each site opens at the zoom, and its videos at the speed and volume, you last used there. Stored encrypted.'],
 ];
 
@@ -2249,6 +2189,7 @@ function renderSettings(body) {
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
 
   renderAutofillSection(body);
+  renderPermissionSection(body);
 
   // Duress password
   body.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));
@@ -2419,7 +2360,6 @@ function renderSettings(body) {
     ['Alt+J / Alt+L', 'Video: back / forward 10 seconds'],
     ['Alt+K', 'Video: play / pause'],
     ['Alt+R', 'Video: loop a section (start, end, stop)'],
-    ['Alt+I', 'Who\u2019s in this (names from the page\u2019s credits)'],
     ['Ctrl+Shift+Delete', 'Fresh start: close all tabs, clear cookies and history (stays unlocked)'],
   ];
   const table = el('div', { className: 'keys' });
@@ -2521,9 +2461,9 @@ function openTour() {
     body.append(card(I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
       el('span', {}, 'Boss key: ', kbd(settings.bossKey || 'CommandOrControl+Shift+B')),
       'Swaps to a harmless-looking document and mutes sound. Press it again to come back.'));
-    body.append(card(I('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M16 9l6 6M22 9l-6 6"/>'),
-      el('span', {}, 'Sound starts off: ', kbd('Alt+M')),
-      'Sultan is silent until you switch sound on, so it never surprises you. The speaker button at the top glows when a video is playing muted.'));
+    body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8 12h8"/>'),
+      'Private by default',
+      'Ads, trackers, disguised trackers and fingerprinting are blocked from the start, and every connection uses HTTPS when the site offers it.'));
     const rec = el('button', { className: 'btn', textContent: recoverySet ? 'Recovery key: done' : 'Create recovery key' });
     rec.disabled = !!recoverySet;
     rec.addEventListener('click', () => {
@@ -2929,7 +2869,7 @@ function drawQuick() {
   quickBody.append(shaders);
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Quick switches' }));
-  for (const [key, label] of [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus'], ['startMuted', 'Start muted']]) {
+  for (const [key, label] of [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus']]) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     box.setAttribute('aria-label', label);
     box.addEventListener('change', async () => { await saveSetting({ [key]: box.checked }); sound('click'); });
@@ -3072,7 +3012,6 @@ const HOTKEYS = {
   'skip-forward': () => skip(10),
   'play-pause': playPause,
   'ab-loop': abLoop,
-  'whos-in': whosInThis,
   'fresh-start': freshStart,
   back: () => { const t = current(); if (t && t.view.canGoBack()) t.view.goBack(); },
   forward: () => { const t = current(); if (t && t.view.canGoForward()) t.view.goForward(); },
@@ -3282,7 +3221,6 @@ window.sultan.onRedirectBlocked((url) => {
   recoverySet = !!init.recoverySet;
 
   START_PAGE = computeStartPage();
-  muted = !!settings.startMuted;
 
   if (mode === 'decoy') {
     // Plain-browser look: no Sultan branding, no settings
@@ -3493,6 +3431,54 @@ function openAddressesAndCards() {
   openModal('Settings', renderSettings);
   setTimeout(() => { const s = document.getElementById('af-section'); if (s) s.scrollIntoView({ block: 'start' }); }, 50);
 }
+/* ---------- site permissions: camera, microphone, location, notifications ---------- */
+const PERM_NAMES = { camera: 'camera', microphone: 'microphone', geolocation: 'your location', notifications: 'notifications', 'clipboard-read': 'your clipboard', midi: 'MIDI devices' };
+const permQueue = []; // { id, wcId, host, kinds }
+const permbar = document.getElementById('permbar');
+function permText(req) {
+  const list = req.kinds.map((k) => T(PERM_NAMES[k] || k));
+  const what = list.length > 1 ? list.slice(0, -1).join(', ') + ' ' + T('and') + ' ' + list[list.length - 1] : list[0];
+  return [el('b', { className: 'notranslate', textContent: req.host }), ' ' + T('wants to use') + ' ' + what];
+}
+function showPermbar() {
+  const t = current();
+  const req = t && permQueue.find((r) => { try { return r.wcId === t.view.getWebContentsId(); } catch { return false; } });
+  if (!req) { permbar.hidden = true; permbar.dataset.id = ''; return; }
+  permbar.dataset.id = String(req.id);
+  document.getElementById('permbar-text').replaceChildren(...permText(req));
+  permbar.hidden = false;
+}
+function answerPerm(allow) {
+  const id = Number(permbar.dataset.id);
+  const i = permQueue.findIndex((r) => r.id === id);
+  if (i < 0) return;
+  permQueue.splice(i, 1);
+  window.sultan.permAnswer(id, allow, true);
+  showPermbar();
+}
+document.getElementById('permbar-allow').addEventListener('click', () => answerPerm(true));
+document.getElementById('permbar-block').addEventListener('click', () => answerPerm(false));
+window.sultan.onPermAsk((req) => { permQueue.push(req); showPermbar(); });
+
+function renderPermissionSection(body) {
+  if (mode !== 'real') return;
+  body.append(el('div', { className: 'section-title', textContent: 'Site permissions' }));
+  const box = el('div');
+  body.append(box);
+  const draw = async () => {
+    const list = await window.sultan.permList();
+    box.replaceChildren();
+    if (!list.length) { box.append(el('div', { className: 'hint', textContent: 'No site has asked yet. When a site wants your camera, microphone, location or notifications, Sultan asks you once and remembers your answer here.' })); return; }
+    for (const s of list) {
+      const items = Object.entries(s.perms).map(([k, v]) => T(PERM_NAMES[k] || k) + ': ' + T(v === 'allow' ? 'allowed' : 'blocked')).join(' \u00b7 ');
+      const del = el('button', { className: 'btn ghost small', textContent: 'Reset' });
+      del.addEventListener('click', async () => { for (const k of Object.keys(s.perms)) await window.sultan.permSet(s.site, k, ''); draw(); });
+      box.append(el('div', { className: 'row' }, el('div', { className: 'label notranslate' }, s.site, el('div', { className: 'hint', textContent: items })), del));
+    }
+  };
+  draw();
+}
+
 function renderAutofillSection(body) {
   if (mode !== 'real') return;
   body.append(el('div', { className: 'section-title', id: 'af-section', textContent: 'Addresses and cards' }));
