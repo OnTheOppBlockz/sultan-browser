@@ -3505,7 +3505,7 @@ function renderAutofillSection(body) {
     const addC = el('button', { className: 'btn ghost small', textContent: 'Add card' });
     addA.addEventListener('click', () => form('address'));
     addC.addEventListener('click', () => form('card'));
-    box.append(el('div', { className: 'row' }, el('div', { className: 'label' }), addA, addC));
+    box.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Addresses and cards'), addA, addC));
   };
   const form = (kind, rec) => {
     rec = rec || {};
