@@ -802,3 +802,6 @@
 802|Quỹ đạo
 803|Đan lát
 804|Đồi cát
+805|Quyền của tiện ích
+806|Chọn thư mục…
+807|Chỉ xem trước. Không thể chạy tiện ích trong phiên riêng tư này.

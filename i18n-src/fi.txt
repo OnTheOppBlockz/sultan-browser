@@ -802,3 +802,6 @@
 802|Kiertorata
 803|Punos
 804|Dyynit
+805|Laajennuksen käyttöoikeudet
+806|Valitse kansio…
+807|Vain esikatselu. Laajennuksia ei voi suorittaa tässä yksityisessä istunnossa.

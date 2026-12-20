@@ -790,3 +790,6 @@
 802|Wentelbaan
 803|Weefpatroon
 804|Duine
+805|Uitbreidingstoestemmings
+806|Kies vouer…
+807|Slegs voorskou. Uitbreidings kan nie in hierdie privaatsessie loop nie.

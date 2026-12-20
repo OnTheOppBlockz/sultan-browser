@@ -802,3 +802,6 @@
 802|Orbiit
 803|Põiming
 804|Luited
+805|Laienduse õigused
+806|Vali kaust…
+807|Ainult eelvaade. Selles privaatses seansis ei saa laiendusi käivitada.

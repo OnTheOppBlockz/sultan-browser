@@ -802,3 +802,6 @@
 802|Umlaufbahn
 803|Flechtwerk
 804|Dünen
+805|Berechtigungen der Erweiterung
+806|Ordner auswählen…
+807|Nur Vorschau. In dieser privaten Sitzung können keine Erweiterungen ausgeführt werden.

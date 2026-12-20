@@ -43,3 +43,6 @@
 802|Orbit
 803|Weave
 804|Dunes
+805|Extension permissions
+806|Choose folder…
+807|Preview only. Extensions cannot run in this private session.

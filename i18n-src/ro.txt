@@ -802,3 +802,6 @@
 802|Orbită
 803|Împletitură
 804|Dune
+805|Permisiunile extensiei
+806|Alege dosarul…
+807|Doar previzualizare. Extensiile nu pot rula în această sesiune privată.

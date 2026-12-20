@@ -33,6 +33,8 @@
       "sounds.js",
       "ui-access.js",
       "renderer.js",
+      "extensions.js",
+      "extensions-ui.js",
       "lock.js",
       "error.js",
       "i18n-core.js",

@@ -802,3 +802,6 @@
 802|Bane
 803|Flettverk
 804|Sanddyner
+805|Utvidelsens tillatelser
+806|Velg mappe…
+807|Bare forhåndsvisning. Utvidelser kan ikke kjøres i denne private økten.

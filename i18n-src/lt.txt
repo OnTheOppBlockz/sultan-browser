@@ -802,3 +802,6 @@
 802|Orbita
 803|Pynimas
 804|Kopos
+805|Plėtinio leidimai
+806|Pasirinkti aplanką…
+807|Tik peržiūra. Šiame privačiame seanse plėtinių paleisti negalima.

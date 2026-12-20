@@ -802,3 +802,6 @@
 802|Keringési pálya
 803|Fonat
 804|Dűnék
+805|Bővítményengedélyek
+806|Mappa kiválasztása…
+807|Csak előnézet. A bővítmények nem futtathatók ebben a privát munkamenetben.

@@ -3552,6 +3552,7 @@ window.sultan.onRedirectBlocked((url) => {
 (async function boot() {
   const init = await window.sultan.init();
   mode = init.mode;
+  document.getElementById('btn-extensions').hidden = mode !== 'real';
   settings = init.settings;
   favorites = init.favorites;
   window.sultan.laterList().then((l) => { watchLater = l; refreshStartPage(); });

@@ -802,3 +802,6 @@
 802|Kredsløb
 803|Fletværk
 804|Klitter
+805|Udvidelsens tilladelser
+806|Vælg mappe…
+807|Kun forhåndsvisning. Udvidelser kan ikke køre i denne private session.

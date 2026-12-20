@@ -802,3 +802,6 @@
 802|Lintasan
 803|Anyaman
 804|Gumuk pasir
+805|Izin ekstensi
+806|Pilih folder…
+807|Pratinjau saja. Ekstensi tidak dapat berjalan dalam sesi pribadi ini.

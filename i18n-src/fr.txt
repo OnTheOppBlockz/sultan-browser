@@ -802,3 +802,6 @@
 802|Orbite
 803|Tissage
 804|Dunes
+805|Autorisations de l’extension
+806|Choisir un dossier…
+807|Aperçu uniquement. Les extensions ne peuvent pas fonctionner dans cette session privée.

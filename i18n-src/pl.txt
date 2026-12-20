@@ -802,3 +802,6 @@
 802|Orbita
 803|Splot
 804|Wydmy
+805|Uprawnienia rozszerzenia
+806|Wybierz folder…
+807|Tylko podgląd. W tej sesji prywatnej nie można uruchamiać rozszerzeń.

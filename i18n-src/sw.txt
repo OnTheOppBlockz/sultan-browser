@@ -790,3 +790,6 @@
 802|Obiti
 803|Msuko
 804|Matuta ya mchanga
+805|Ruhusa za kiendelezi
+806|Chagua folda…
+807|Onyesho la kukagua tu. Viendelezi haviwezi kuendeshwa katika kipindi hiki cha faragha.
