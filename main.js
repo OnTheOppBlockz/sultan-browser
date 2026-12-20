@@ -63,7 +63,8 @@ const DEFAULT_SETTINGS = {
   redirectGuard: true,    // stop pages sending you to another site unless you clicked a link there
   lockOnSleep: true,      // lock when the PC sleeps or Windows locks
   wallpaper: 'grid',      // start page background
-  uiSounds: false,        // GX-style interface sounds
+  uiSounds: false,
+  uiSoundVolume: 35,     // percent, separate from the video volume limit
   rememberVideo: true,    // remember video speed and volume per site
   pauseOnUnplug: true,    // pause + mute when headphones disconnect
   videoSave: 'ask',       // the video button: ask, or always 'private' / 'file'
@@ -179,6 +180,7 @@ function sanitizeSettings(patch) {
   for (const key of BOOLEAN_SETTINGS) {
     if (typeof patch[key] === 'boolean') out[key] = patch[key];
   }
+  if (Number.isFinite(patch.uiSoundVolume)) out.uiSoundVolume = Math.min(100, Math.max(0, Math.round(patch.uiSoundVolume)));
   if (Number.isFinite(patch.volumeCap)) out.volumeCap = Math.min(100, Math.max(10, Math.round(patch.volumeCap)));
   if ([0, 5, 10, 20, 60].includes(patch.idleMinutes)) out.idleMinutes = patch.idleMinutes;
   if (['google', 'sultan'].includes(patch.startPage)) out.startPage = patch.startPage;

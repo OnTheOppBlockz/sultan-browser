@@ -771,3 +771,5 @@
 783|na
 784|imeruhusiwa
 785|imezuiwa
+786|Mwonekano na utendaji
+787|Kiwango cha sauti

@@ -783,3 +783,5 @@
 783|dan
 784|dibenarkan
 785|disekat
+786|Rupa dan gaya
+787|Kelantangan bunyi

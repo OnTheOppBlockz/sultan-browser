@@ -783,3 +783,5 @@
 783|và
 784|đã cho phép
 785|đã chặn
+786|Giao diện và cách hoạt động
+787|Âm lượng

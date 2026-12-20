@@ -783,3 +783,5 @@
 783|ja
 784|lubatud
 785|blokeeritud
+786|Välimus ja käitumine
+787|Helitugevus

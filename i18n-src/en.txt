@@ -783,3 +783,5 @@ notifications
 and
 allowed
 blocked
+Look and feel
+Sound volume

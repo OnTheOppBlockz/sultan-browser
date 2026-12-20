@@ -783,3 +783,5 @@
 783|och
 784|tillåtet
 785|blockerat
+786|Utseende och beteende
+787|Ljudvolym

@@ -78,6 +78,7 @@ const shouldMute = () => muted || bossOn || (settings.blurOnFocusLoss && focusLo
 
 function applyAudio() {
   const mute = shouldMute();
+  if (!soundLevel()) SultanSounds.silence();
   // Only the tab you're looking at can ever make sound
   const audible = (t) => t.id === activeId || (typeof splitPair !== 'undefined' && splitPair && splitPair.includes(t.id) && splitPair.includes(activeId));
   for (const t of tabs) { try { t.view.setAudioMuted(mute || !audible(t)); } catch { /* not ready yet */ } }
@@ -395,6 +396,7 @@ function enableTabDrag(tab, t) {
 }
 
 function newTab(url = START_PAGE, opts = {}) {
+  if (interfaceReady && !opts.quiet) sound('newTab');
   const id = nextId++;
 
   const view = document.createElement('webview');
@@ -463,6 +465,7 @@ function newTab(url = START_PAGE, opts = {}) {
       setTimeout(() => go(view, back), 150);
       return;
     }
+    if (activeId === id) sound('error');
     const page = new URL('error.html', location.href);
     page.search = new URLSearchParams({ c: 1001, d: 'The page crashed', u: t.sleeping ? t.sleepUrl : safeUrl(view), ...errorTheme() }).toString();
     go(view, page.href);
@@ -505,6 +508,7 @@ function newTab(url = START_PAGE, opts = {}) {
     let http = '';
     if (code <= -100 && code > -600 && /^https:/i.test(e.validatedURL)) { try { http = await window.sultan.httpsFallback(view.getWebContentsId(), e.validatedURL); } catch { /* none */ } }
     if (http) code = 3001;
+    if (activeId === id) sound('error');
     const page = new URL('error.html', location.href);
     page.search = new URLSearchParams({ c: code, d: code === 2001 || code === 3001 ? '' : e.errorDescription, u: http || e.validatedURL, ...errorTheme() }).toString();
     go(view, page.href);
@@ -769,6 +773,7 @@ function endSplit() {
 function closeTab(id) {
   const i = tabs.findIndex((t) => t.id === id);
   if (i === -1) return;
+  sound('closeTab');
   const [t] = tabs.splice(i, 1);
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
@@ -778,11 +783,11 @@ function closeTab(id) {
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
   t.tab.remove();
   t.view.remove();
-  if (tabs.length === 0) { newTab(); return; }
+  if (tabs.length === 0) { newTab(START_PAGE, { quiet: true }); return; }
   if (activeId === id) {
     // the next tab in the same workspace (pinned tabs show in every workspace)
     const here = tabs.filter((x) => inWs(x));
-    if (!here.length) { newTab(); return; }
+    if (!here.length) { newTab(START_PAGE, { quiet: true }); return; }
     const before = tabs.slice(0, i).filter((x) => inWs(x)).pop();
     activate((before || here[0]).id);
   }
@@ -999,9 +1004,9 @@ urlEl.addEventListener('blur', () => { urlWrap.classList.remove('focus'); setTim
 document.getElementById('btn-back').addEventListener('click', () => { const t = current(); if (t && t.view.canGoBack()) t.view.goBack(); });
 document.getElementById('btn-forward').addEventListener('click', () => { const t = current(); if (t && t.view.canGoForward()) t.view.goForward(); });
 document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t) t.view.reload(); });
-document.getElementById('btn-newtab').addEventListener('click', () => { sound('open'); newTab(); });
+document.getElementById('btn-newtab').addEventListener('click', () => newTab());
 document.getElementById('btn-home').addEventListener('click', () => { const t = current(); if (t) go(t.view, START_PAGE); });
-document.getElementById('btn-lock').addEventListener('click', () => window.sultan.lock());
+document.getElementById('btn-lock').addEventListener('click', manualLock);
 
 /* ====================== video tools ====================== */
 
@@ -1858,7 +1863,7 @@ function limiter(name, hint, options, key) {
       const fallback = Number((options.find(([v]) => v) || [0])[0]);
       await saveSetting({ [key]: limiterLast[key] || (options[2] ? Number(options[2][0]) : fallback) });
     } else { if (settings[key]) limiterLast[key] = settings[key]; await saveSetting({ [key]: 0 }); }
-    sync(); sound('click');
+    sync();
   });
   card.append(el('div', { className: 'top-line' }, el('div', { className: 'name', textContent: name }), sel, sw), el('div', { className: 'hint', textContent: hint }));
   return card;
@@ -2065,6 +2070,7 @@ function renderDownloads(body) {
 }
 
 window.sultan.onDownload((d) => {
+  if (d.state === 'completed' && downloadsList.get(d.id)?.state !== 'completed') sound('done');
   downloadsList.set(d.id, d);
   dlBadge.hidden = ![...downloadsList.values()].some((x) => x.state === 'progressing');
   if (panelName === 'downloads' && panelRedraw && !dlRedrawQueued) {
@@ -2079,6 +2085,8 @@ document.getElementById('btn-downloads').addEventListener('click', () => toggleP
 /* ====================== settings ====================== */
 
 const TOGGLES = [
+  'Look and feel',
+  ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
   'Lock and wipe',
   ['wipeOnFailures', 'Erase everything after 5 wrong passwords', 'Wrong recovery keys count too. The lock screen warns you from the third wrong attempt. Your decoy password never counts as wrong.'],
   ['lockOnSleep', 'Lock when the PC sleeps or Windows locks', 'Closing the lid, sleep, or Win+L locks Sultan straight away.'],
@@ -2106,7 +2114,6 @@ const TOGGLES = [
   ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
   ['keepHistory', 'Keep history', 'History is kept encrypted with your password. Off: it\u2019s forgotten every time you lock.'],
   ['saveLogins', 'Offer to save and fill logins', 'Saved logins are encrypted with your password and wiped from memory when you lock.'],
-  ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
   ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
   'Video and sound',
   ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
@@ -2116,6 +2123,32 @@ const TOGGLES = [
 async function saveSetting(patch) {
   settings = await window.sultan.setSettings(patch);
   onSettings();
+}
+
+function addSoundVolume(body) {
+  const volume = el('input', { id: 'ui-volume', type: 'range', min: 0, max: 100, value: settings.uiSoundVolume ?? 35 });
+  const value = el('span', { className: 'volume-value' });
+  const sync = () => {
+    value.textContent = volume.value + '%';
+    volume.setAttribute('aria-valuetext', value.textContent);
+  };
+  sync();
+  volume.addEventListener('input', sync);
+  volume.addEventListener('change', async () => {
+    await saveSetting({ uiSoundVolume: Number(volume.value) });
+    sound('toggle');
+  });
+  const label = el('label', { className: 'label', htmlFor: volume.id, textContent: T('Sound volume') });
+  body.append(el('div', { className: 'row' }, label, volume, value));
+}
+
+function wireSwitch(box, key, label) {
+  box.dataset.setting = key;
+  box.setAttribute('aria-label', T(label));
+  box.addEventListener('change', async () => {
+    await saveSetting({ [key]: box.checked });
+    if (key === 'uiSounds') sound('toggle');
+  });
 }
 
 function renderSettings(body) {
@@ -2145,12 +2178,12 @@ function renderSettings(body) {
   });
   renderLanguageRows(body);
   for (const entry of TOGGLES) {
-    if (typeof entry === 'string') { body.append(el('div', { className: 'section-title', textContent: entry })); continue; }
+    if (typeof entry === 'string') { body.append(el('div', { className: 'section-title', textContent: T(entry) })); continue; }
     const [key, label, hint] = entry;
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
-    box.setAttribute('aria-label', label);
-    box.addEventListener('change', () => saveSetting({ [key]: box.checked }));
+    wireSwitch(box, key, label);
     body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, el('div', { className: 'hint', textContent: hint })), box));
+    if (key === 'uiSounds') addSoundVolume(body);
   }
 
   const range = el('input', { type: 'range', min: 10, max: 100, step: 5, value: settings.volumeCap });
@@ -2871,8 +2904,7 @@ function drawQuick() {
   quickBody.append(el('div', { className: 'section-title', textContent: 'Quick switches' }));
   for (const [key, label] of [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus']]) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
-    box.setAttribute('aria-label', label);
-    box.addEventListener('change', async () => { await saveSetting({ [key]: box.checked }); sound('click'); });
+    wireSwitch(box, key, label);
     quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label', textContent: label }), box));
   }
 
@@ -2888,38 +2920,27 @@ document.getElementById('quick-close').addEventListener('click', closeQuick);
 
 /* ====================== interface sounds (synthesised, off by default) ====================== */
 
-let audioCtx = null;
-const SOUNDS = {
-  click: [[1800, 1200, 0.035, 0.05]],
-  tab: [[900, 1300, 0.05, 0.045]],
-  open: [[520, 880, 0.07, 0.05], [880, 1320, 0.06, 0.035, 0.05]],
-  close: [[880, 520, 0.07, 0.045]],
-  key: [[2600, 2000, 0.018, 0.025]], // a soft tick while you type in Sultan's own boxes, like GX's keyboard sounds
-};
-function sound(kind) {
-  if (!settings.uiSounds || mode === 'decoy' || bossOn || focusLost) return;
-  try {
-    audioCtx = audioCtx || new AudioContext();
-    const now = audioCtx.currentTime;
-    for (const [f1, f2, dur, vol, delay = 0] of SOUNDS[kind] || []) {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(f1, now + delay);
-      o.frequency.exponentialRampToValueAtTime(f2, now + delay + dur);
-      g.gain.setValueAtTime(0.0001, now + delay);
-      g.gain.exponentialRampToValueAtTime(vol, now + delay + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
-      o.connect(g).connect(audioCtx.destination);
-      o.start(now + delay);
-      o.stop(now + delay + dur + 0.02);
-    }
-  } catch { /* no audio device */ }
+let interfaceReady = false;
+function soundLevel() {
+  return settings.uiSounds && mode === 'real' && !muted && !bossOn && !focusLost
+    ? (settings.uiSoundVolume ?? 35) : 0;
 }
+function sound(kind) { SultanSounds.play(kind, soundLevel()); }
+function manualLock() {
+  SultanSounds.queueLock(soundLevel());
+  window.sultan.lock();
+}
+document.querySelector('.sidebar').addEventListener('pointerover', (e) => {
+  const button = e.target.closest('button');
+  if (button && !button.contains(e.relatedTarget) && e.pointerType === 'mouse') sound('hover');
+});
+document.addEventListener('change', (e) => {
+  if (e.target.matches('input.sw:not([data-setting="uiSounds"])')) sound('toggle');
+});
 // soft click for toolbar buttons
 document.querySelectorAll('.toolbar .nav-btn:not(#btn-quick)').forEach((b) => b.addEventListener('click', () => sound('click')));
-// typing in Sultan's own boxes (address bar, search fields): a soft tick per key, like GX (never in web pages)
-document.addEventListener('keydown', (e) => { if (e.target && (e.target.tagName === 'INPUT' && e.target.type !== 'password') && !e.ctrlKey && !e.altKey && !e.metaKey && (e.key.length === 1 || e.key === 'Backspace')) sound('key'); }, true);
+// Typing feedback is limited to the browser's own search boxes.
+document.addEventListener('keydown', (e) => { if (e.target.matches?.('#url, input[type="search"], #find-input, #tabsearch-input') && !e.ctrlKey && !e.altKey && !e.metaKey && (e.key.length === 1 || e.key === 'Backspace')) sound('key'); }, true);
 
 /* ====================== focus-loss cover + boss key ====================== */
 
@@ -3128,7 +3149,7 @@ function openGxMenu() {
     item('Settings', '', () => document.getElementById('btn-settings').click()),
     ...(real ? [item('Welcome guide', '', () => openTour())] : []),
     sep(),
-    item('Lock Sultan', 'Ctrl+Shift+X', () => window.sultan.lock()),
+    item('Lock Sultan', 'Ctrl+Shift+X', manualLock),
     item('Close Sultan', 'Alt+F4', () => window.sultan.quit(), { danger: true }),
   );
   gxMenu.hidden = false;
@@ -3195,6 +3216,7 @@ window.sultan.onAdPageBlocked((wcId, url) => {
 });
 
 window.sultan.onPopupBlocked((url) => {
+  sound('blocked');
   lastBlockedPopup = url;
   let host = url;
   try { host = new URL(url).hostname; } catch { /* keep raw */ }
@@ -3268,6 +3290,9 @@ window.sultan.onRedirectBlocked((url) => {
     activate((front || tabs[pinnedCount] || tabs[0]).id);
     // workspaces that came back without a tab of their own simply open a new tab when you switch to them
   } else { newTab(); activate(tabs[tabs.length - 1].id); }
+
+  interfaceReady = true;
+  sound('unlock');
 
   // Someone typed wrong passwords while you were away: say so once
   if (init.intrusion && init.intrusion.count) {

@@ -783,3 +783,5 @@
 783|ir
 784|leidžiama
 785|užblokuota
+786|Išvaizda ir veikimas
+787|Garsumas

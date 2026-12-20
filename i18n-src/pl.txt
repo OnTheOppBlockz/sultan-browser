@@ -783,3 +783,5 @@
 783|i
 784|dozwolone
 785|zablokowane
+786|Wygląd i działanie
+787|Głośność dźwięków

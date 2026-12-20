@@ -783,3 +783,5 @@
 783|i
 784|dopušteno
 785|blokirano
+786|Izgled i ponašanje
+787|Glasnoća zvukova

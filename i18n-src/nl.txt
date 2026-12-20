@@ -783,3 +783,5 @@
 783|en
 784|toegestaan
 785|geblokkeerd
+786|Uiterlijk en gedrag
+787|Geluidsvolume

@@ -783,3 +783,5 @@
 783|und
 784|erlaubt
 785|blockiert
+786|Erscheinungsbild und Bedienung
+787|Lautstärke der Oberflächentöne

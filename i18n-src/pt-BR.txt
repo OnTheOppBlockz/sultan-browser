@@ -783,3 +783,5 @@
 783|e
 784|permitido
 785|bloqueado
+786|Aparência e comportamento
+787|Volume dos sons

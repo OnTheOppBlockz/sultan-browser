@@ -783,3 +783,5 @@
 783|in
 784|dovoljeno
 785|blokirano
+786|Videz in delovanje
+787|Glasnost zvokov

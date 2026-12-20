@@ -783,3 +783,5 @@
 783|ve
 784|izin verildi
 785|engellendi
+786|Görünüm ve davranış
+787|Ses düzeyi

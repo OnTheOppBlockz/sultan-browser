@@ -783,3 +783,5 @@
 783|și
 784|permis
 785|blocat
+786|Aspect și comportament
+787|Volumul sunetelor

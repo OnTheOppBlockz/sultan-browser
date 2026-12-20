@@ -771,3 +771,5 @@
 783|en
 784|toegelaat
 785|geblokkeer
+786|Voorkoms en gevoel
+787|Klankvolume

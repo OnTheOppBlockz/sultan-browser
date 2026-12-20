@@ -783,3 +783,5 @@
 783|ja
 784|sallittu
 785|estetty
+786|Ulkoasu ja toiminta
+787|Äänenvoimakkuus

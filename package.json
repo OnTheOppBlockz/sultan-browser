@@ -30,6 +30,7 @@
       "signin-preload.js",
       "start.js",
       "theme.js",
+      "sounds.js",
       "renderer.js",
       "lock.js",
       "error.js",

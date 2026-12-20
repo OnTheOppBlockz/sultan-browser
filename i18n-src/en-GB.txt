@@ -24,3 +24,5 @@
 603|Your favourites show up here. Press 
 684|Sultan's key file is damaged, so your favourites and logins can't be opened.
 704|Add to favourites
+786|Look and feel
+787|Sound volume

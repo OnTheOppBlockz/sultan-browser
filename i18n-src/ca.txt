@@ -783,3 +783,5 @@
 783|i
 784|permès
 785|bloquejat
+786|Aspecte i comportament
+787|Volum del so

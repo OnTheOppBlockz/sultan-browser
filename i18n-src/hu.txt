@@ -783,3 +783,5 @@
 783|és
 784|engedélyezve
 785|letiltva
+786|Megjelenés és működés
+787|Hangerő

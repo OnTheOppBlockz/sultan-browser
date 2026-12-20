@@ -783,3 +783,5 @@
 783|a
 784|povolené
 785|blokované
+786|Vzhľad a správanie
+787|Hlasitosť zvukov

@@ -783,3 +783,5 @@
 783|dan
 784|diizinkan
 785|diblokir
+786|Tampilan dan perilaku
+787|Volume suara
