@@ -802,3 +802,10 @@
 802|Yörünge
 803|Örgü
 804|Kumullar
+805|Yer işaretleri çubuğu
+806|Yeni klasör
+807|Klasör
+808|İçe aktarılanlar
+809|Yer işaretlerini dışa aktar
+810|Bu adres zaten kayıtlı.
+811|Klasör silinsin ve içeriği korunsun mu?

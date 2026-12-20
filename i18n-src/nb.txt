@@ -802,3 +802,10 @@
 802|Bane
 803|Flettverk
 804|Sanddyner
+805|Bokmerkerad
+806|Ny mappe
+807|Mappe
+808|Importerte
+809|Eksporter bokmerker
+810|Denne adressen er allerede lagret.
+811|Vil du slette mappen og beholde innholdet?

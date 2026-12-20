@@ -802,3 +802,10 @@
 802|Obežná dráha
 803|Výplet
 804|Duny
+805|Lišta záložiek
+806|Nový priečinok
+807|Priečinok
+808|Importované
+809|Exportovať záložky
+810|Táto adresa je už uložená.
+811|Odstrániť priečinok a zachovať jeho obsah?

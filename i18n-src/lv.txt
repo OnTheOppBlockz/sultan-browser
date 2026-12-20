@@ -802,3 +802,10 @@
 802|Orbīta
 803|Pinums
 804|Kāpas
+805|Grāmatzīmju josla
+806|Jauna mape
+807|Mape
+808|Importētās grāmatzīmes
+809|Eksportēt grāmatzīmes
+810|Šī adrese jau ir saglabāta.
+811|Dzēst mapi un saglabāt tās saturu?

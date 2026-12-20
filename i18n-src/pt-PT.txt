@@ -802,3 +802,10 @@
 802|Órbita
 803|Trama
 804|Dunas
+805|Barra de favoritos
+806|Nova pasta
+807|Pasta
+808|Importados
+809|Exportar favoritos
+810|Este endereço já está guardado.
+811|Eliminar a pasta e manter o conteúdo?

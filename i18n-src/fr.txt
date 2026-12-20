@@ -802,3 +802,10 @@
 802|Orbite
 803|Tissage
 804|Dunes
+805|Barre de favoris
+806|Nouveau dossier
+807|Dossier
+808|Importés
+809|Exporter les favoris
+810|Cette adresse est déjà enregistrée.
+811|Supprimer le dossier et conserver son contenu ?

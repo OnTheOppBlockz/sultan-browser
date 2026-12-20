@@ -64,6 +64,7 @@ const DEFAULT_SETTINGS = {
   lockOnSleep: true,      // lock when the PC sleeps or Windows locks
   wallpaper: 'grid',      // start page background
   uiSounds: false,
+  bookmarksBar: false,
   cornerStyle: 'sharp',
   uiDensity: 'normal',
   sidebarPosition: 'left',
@@ -103,7 +104,7 @@ const DEFAULT_SETTINGS = {
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard',
 ];
 
 const DECOY_FAVORITES = [
@@ -2707,16 +2708,17 @@ ipcMain.handle('vault:add', (e, fav) => {
   try {
     const url = new URL(String(fav.url));
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return favorites;
-    favorites = favorites.filter((f) => f.url !== url.toString());
-    favorites.unshift({ title: String(fav.title || url.hostname).slice(0, 80), url: url.toString() });
-    favorites = favorites.slice(0, 200);
-    saveVault();
+    const previous = favorites.find(f => f.url && (f.url === url.href || bookmarks.address(f.url) === url.href));
+    const entry = { ...previous, title: String(fav.title || url.hostname).slice(0, 80), url: url.href };
+    if (fav.folderId && favorites.some(f => f.type === 'folder' && f.id === fav.folderId)) entry.folderId = fav.folderId;
+    // Keep imported links and folder records when adding another speed dial.
+    storeBookmarks([entry, ...favorites.filter(f => f !== previous && f.url !== url.href)]);
   } catch { /* ignore bad input */ }
   return favorites;
 });
 
 ipcMain.handle('vault:remove', (e, url) => {
-  if (!fromUI(e)) return favorites;
+  if (!fromUI(e) || typeof url !== 'string') return favorites;
   favorites = favorites.filter((f) => f.url !== url);
   saveVault();
   return favorites;
@@ -2735,27 +2737,36 @@ function bookmarkSources() {
     ['Brave', path.join(local, 'BraveSoftware', 'Brave-Browser', 'User Data', 'Default', 'Bookmarks')],
   ].filter(([, f]) => { try { return fs.statSync(f).isFile(); } catch { return false; } });
 }
-function parseBookmarks(text) {
-  const out = [];
-  try {
-    const data = JSON.parse(text);
-    const walk = (n) => {
-      if (!n || typeof n !== 'object') return;
-      if (n.type === 'url' && n.url) out.push({ title: n.name || n.url, url: n.url });
-      for (const c of n.children || []) walk(c);
-    };
-    for (const r of Object.values(data.roots || {})) walk(r);
-    return out;
-  } catch { /* not JSON: try an exported bookmarks page */ }
-  for (const m of String(text).matchAll(/<A\s[^>]*HREF="([^"]+)"[^>]*>([^<]*)<\/A>/gi)) {
-    const dec = (t) => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-    out.push({ title: dec(m[2]) || dec(m[1]), url: dec(m[1]) });
-  }
-  return out;
+const bookmarks = require('./bookmarks.js');
+const canManageBookmarks = e => fromUI(e) && mode === 'real' && !!vaultKey && !vaultBroken;
+function storeBookmarks(next) {
+  const previous = favorites;
+  favorites = next;
+  try { saveVault(); }
+  catch { favorites = previous; return { error: T('Could not save') }; }
+  return { ok: true, favorites };
 }
+ipcMain.handle('bookmarks:change', (e, action) => {
+  if (!canManageBookmarks(e) || !action) return { error: T('Not available.') };
+  const next = bookmarks.change(favorites, action);
+  return next ? storeBookmarks(next) : { error: T('Could not save') };
+});
+ipcMain.handle('bookmarks:export', async (e) => {
+  if (!canManageBookmarks(e)) return { error: T('Not available.') };
+  try {
+    const result = await dialog.showSaveDialog(mainWin, {
+      title: T('Export bookmarks'), defaultPath: 'bookmarks.html',
+      filters: [{ name: T('Bookmarks'), extensions: ['html', 'htm'] }],
+    });
+    if (result.canceled || !result.filePath || !canManageBookmarks(e)) return { cancelled: true };
+    if (!/\.html?$/i.test(result.filePath)) return { error: T('Could not save') };
+    await fs.promises.writeFile(result.filePath, bookmarks.html(favorites, T('Bookmarks')), 'utf8');
+    return { ok: true };
+  } catch { return { error: T('Could not save') }; }
+});
 ipcMain.handle('bookmarks:sources', (e) => (fromUI(e) && mode === 'real' ? bookmarkSources().map(([name]) => name) : []));
 ipcMain.handle('bookmarks:import', async (e, from) => {
-  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { error: 'Not available.' };
+  if (!canManageBookmarks(e)) return { error: T('Not available.') };
   let file;
   if (from === 'file') {
     if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
@@ -2766,25 +2777,25 @@ ipcMain.handle('bookmarks:import', async (e, from) => {
     }
   } else {
     const src = bookmarkSources().find(([name]) => name === from);
-    if (!src) return { error: 'No bookmarks found for ' + from + '.' };
+    if (!src) return { error: T('That file couldn’t be read.') };
     file = src[1];
   }
-  let text;
-  try { text = await fs.promises.readFile(file, 'utf8'); } catch { return { error: 'That file couldn’t be read.' }; }
-  let added = 0;
-  for (const b of parseBookmarks(text)) {
-    if (!isWebUrl(b.url) || favorites.some((f) => f.url === b.url)) continue;
-    favorites.push({ title: String(b.title).replace(/\s+/g, ' ').trim().slice(0, 200) || b.url, url: b.url });
-    added++;
-  }
-  if (added) saveVault();
-  return { ok: true, added, favorites };
+  try {
+    if (!canManageBookmarks(e)) return { cancelled: true };
+    const stat = await fs.promises.stat(file);
+    if (!stat.isFile() || stat.size > 64 * 1024 * 1024) return { error: T('That file couldn’t be read.') };
+    const text = await fs.promises.readFile(file, 'utf8');
+    if (!canManageBookmarks(e)) return { cancelled: true };
+    const result = bookmarks.merge(favorites, bookmarks.read(text), T('Imported'));
+    if (!result.added) return { ok: true, added: 0, favorites };
+    return { ...storeBookmarks(result.items), added: result.added, root: result.root };
+  } catch { return { error: T('That file couldn’t be read.') }; }
 });
 
 ipcMain.handle('vault:rename', (e, url, title) => {
   if (!fromUI(e)) return favorites;
   const clean = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-  const fav = favorites.find((f) => f.url === url);
+  const fav = favorites.find((f) => f.url && f.url === url);
   if (fav && clean) { fav.title = clean; saveVault(); }
   return favorites;
 });
@@ -3005,7 +3016,7 @@ function keepDialPicture(wc, img) {
   if (!settings.dialPictures || mode !== 'real' || !vaultKey || wc.isLoading()) return;
   let host;
   try { const u = new URL(wc.getURL()); if (!/^https?:$/.test(u.protocol)) return; host = u.hostname.replace(/^www\./, ''); } catch { return; }
-  const fav = favorites.slice(0, 12).find((f) => { try { return new URL(f.url).hostname.replace(/^www\./, '') === host; } catch { return false; } });
+  const fav = favorites.filter(f => f.url).slice(0, 12).find((f) => { try { return new URL(f.url).hostname.replace(/^www\./, '') === host; } catch { return false; } });
   if (!fav || dialPicTaken.has(fav.url)) return;
   const size = img.getSize();
   if (size.width < 200 || size.height < 120) return;
@@ -3024,7 +3035,7 @@ ipcMain.handle('start:pictures', (e) => {
     if (e.sender.getType() !== 'webview' || mode !== 'real' || !settings.dialPictures) return [];
     if (e.sender.getURL().split('#')[0] !== pathToFileURL(path.join(__dirname, 'start.html')).href) return [];
   } catch { return []; }
-  return favorites.slice(0, 12).filter((f) => typeof f.pic === 'string' && f.pic.startsWith('data:image/jpeg;base64,')).map((f) => ({ url: f.url, pic: f.pic }));
+  return favorites.filter(f => f.url).slice(0, 12).filter((f) => typeof f.pic === 'string' && f.pic.startsWith('data:image/jpeg;base64,')).map((f) => ({ url: f.url, pic: f.pic }));
 });
 ipcMain.handle('start:wallpaper', (e) => {
   try {
@@ -3194,9 +3205,10 @@ function openBackup(password, file) {
 function mergeBackup(data) {
   const n = { favorites: 0, logins: 0, watchLater: 0 };
   const okUrl = (u) => typeof u === 'string' && isWebUrl(u);
-  for (const f of Array.isArray(data.favorites) ? data.favorites : []) {
-    if (!f || !okUrl(f.url) || favorites.some((x) => x.url === f.url)) continue;
-    favorites.push({ title: String(f.title || f.url).slice(0, 200), url: f.url }); n.favorites++;
+  if (Array.isArray(data.favorites)) {
+    const restored = bookmarks.merge(favorites, bookmarks.tree(data.favorites.filter(Boolean)));
+    favorites = restored.items;
+    n.favorites = restored.added;
   }
   for (const l of Array.isArray(data.logins) ? data.logins : []) {
     if (!l || typeof l.origin !== 'string' || !/^https?:\/\//.test(l.origin) || typeof l.password !== 'string') continue;
@@ -3234,7 +3246,7 @@ ipcMain.handle('backup:export', async (e, password) => {
   try {
     writeFileSafe(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites, logins, watchLater, videoPrefs }));
   } catch { return { ok: false, error: 'The backup couldn\u2019t be saved there. Try another folder.' }; }
-  return { ok: true, counts: { favorites: favorites.length, logins: logins.length, watchLater: watchLater.length } };
+  return { ok: true, counts: { favorites: favorites.filter(f => f.url).length, logins: logins.length, watchLater: watchLater.length } };
 });
 ipcMain.handle('backup:import', async (e, password) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false, error: 'Not available.' };

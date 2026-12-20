@@ -790,3 +790,10 @@
 802|Orbita
 803|Habi
 804|Mga buhanginan
+805|Bar ng mga bookmark
+806|Bagong folder
+807|Folder
+808|Mga na-import
+809|I-export ang mga bookmark
+810|Naka-save na ang address na ito.
+811|Tanggalin ang folder at panatilihin ang laman nito?

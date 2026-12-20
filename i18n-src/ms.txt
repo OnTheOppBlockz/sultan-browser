@@ -802,3 +802,10 @@
 802|Orbit planet
 803|Anyaman
 804|Bukit pasir
+805|Bar penanda halaman
+806|Folder baharu
+807|Folder
+808|Diimport
+809|Eksport penanda halaman
+810|Alamat ini sudah disimpan.
+811|Padam folder dan kekalkan kandungannya?

@@ -40,7 +40,7 @@ function computeStartPage() {
     // speed dials + theme colours travel in the address (a local page, nothing leaves your PC)
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: favorites.slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], ...startAppearance() };
+    const payload = { d: favorites.filter(f => f.url).slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], ...startAppearance() };
     return new URL('start.html', location.href).href + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
@@ -51,7 +51,10 @@ function errorTheme() {
   return { a: a.color, o: a.on };
 }
 // call whenever favorites, theme or settings change, so new tabs show the current speed dial
-function refreshStartPage() { START_PAGE = computeStartPage(); }
+function refreshStartPage() {
+  START_PAGE = computeStartPage();
+  SultanBookmarks.updateBar();
+}
 
 let tabs = [];
 let activeId = null;
@@ -1066,7 +1069,7 @@ function buildSuggestions(text) {
     seen.add(url); out.push({ kind: 'tab', label: t.title || url, detail: url, url, tabId: t.id });
   }
   for (const f of favorites) {
-    if (seen.has(f.url) || !hit(f.title, f.url)) continue;
+    if (!f.url || seen.has(f.url) || !hit(f.title, f.url)) continue;
     seen.add(f.url); out.push({ kind: 'fav', label: f.title, detail: f.url, url: f.url });
   }
   for (const w of watchLater) {
@@ -1733,6 +1736,7 @@ const listMatch = (name, item) => {
 /* ====================== favorites (encrypted vault) ====================== */
 
 function renderFavorites(body) {
+  if (mode === 'real') return SultanBookmarks.manager(body);
   body.replaceChildren();
   const t = current();
   const pageUrl = t ? (t.sleeping ? t.sleepUrl : safeUrl(t.view)) : '';
@@ -1787,35 +1791,6 @@ function renderFavorites(body) {
   };
   drawFavs();
   if (search && document.activeElement !== search && listQuery.favs) search.focus();
-  // Import bookmarks from the browsers on this PC, or from an exported bookmarks file
-  if (mode === 'real') {
-    const row = el('div', { className: 'row end import-row' }, el('span', { className: 'hint', textContent: 'Import bookmarks:' }));
-    // Keep the original importer IDs intact. Only abbreviate the two related
-    // external browser names in the buttons and completion notification.
-    const sourceLabel = name => {
-      if (name === 'Opera') return T('Browser') + ' (O)';
-      if (name === 'Opera GX') return T('Browser') + ' (OG)';
-      return name;
-    };
-    const run = async (from, btn) => {
-      btn.disabled = true;
-      const r = await window.sultan.importBookmarks(from);
-      btn.disabled = false;
-      if (r.cancelled) return;
-      if (r.error) { toast(r.error); return; }
-      favorites = r.favorites; refreshStartPage();
-      toast(r.added ? 'Imported ' + r.added + (r.added === 1 ? ' bookmark' : ' bookmarks') + (from === 'file' ? '' : ' from ' + sourceLabel(from)) : 'Nothing new to import');
-      renderFavorites(body);
-    };
-    window.sultan.bookmarkSources().then((names) => {
-      for (const name of names.concat(['file'])) {
-        const b = el('button', { className: 'btn ghost small', textContent: name === 'file' ? 'From a file\u2026' : sourceLabel(name) });
-        b.addEventListener('click', () => run(name, b));
-        row.append(b);
-      }
-    });
-    body.append(row);
-  }
   // Drag favorites to reorder them (not while searching); the first 12 are your speed dials
   enableListDrag(list, async (urls) => { favorites = await window.sultan.vaultOrder(urls); refreshStartPage(); });
 }
@@ -2287,6 +2262,7 @@ document.getElementById('btn-downloads').addEventListener('click', () => toggleP
 
 const TOGGLES = [
   'Look and feel',
+  ['bookmarksBar', T('Bookmarks bar'), T('Encrypted with your password. Your first 12 also appear as speed dials on the Sultan start page.')],
   ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
   'Lock and wipe',
   ['wipeOnFailures', 'Erase everything after 5 wrong passwords', 'Wrong recovery keys count too. The lock screen warns you from the third wrong attempt. Your decoy password never counts as wrong.'],

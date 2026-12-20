@@ -171,7 +171,10 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 - **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, logins and Watch later stay.
 - Decoy password: set one in Settings. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
 - Encrypted favorites: stored with AES-256-GCM using a key derived from your password. Rename one with its pencil, and drag them into the order you want (the first 12 are your speed dials).
-- Choose **Import bookmarks** at the bottom of **Favorites**. Sultan lists browsers it finds on this PC, including Chrome, Edge and Brave. **Browser (O)** means Opera and **Browser (OG)** means Opera GX. You can also use an exported bookmarks file. Sultan skips duplicates.
+- Open **Favorites** to manage bookmarks. Choose **New folder** to create a folder, or use the pencil to change a name, web address or parent folder. Search covers all folders. Clear the search to reorder items by dragging or with **Ctrl+Shift+Up/Down**. Deleting a folder moves its contents up one level.
+- **Settings > Look and feel > Bookmarks bar** shows top-level links and folders under the address bar. It starts off and follows the selected UI density.
+- **Import bookmarks** accepts a Chrome or Edge `Bookmarks` file or a bookmarks HTML export from browsers such as Firefox. Sultan puts new web links under **Imported** and skips duplicates. You can also choose a detected browser. **Browser (O)** and **Browser (OG)** are the two abbreviated browser names.
+- **Export bookmarks** saves a standard **unencrypted HTML file** with folder names, titles and addresses. Use **Encrypted backup** for a protected copy.
 - Change your password in Settings at any time.
 - The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.
 - **Erase Sultan** (Settings): deletes everything on purpose, after your password and a second click.

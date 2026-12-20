@@ -802,3 +802,10 @@
 802|Orbita
 803|Preplet
 804|Sipine
+805|Vrstica z zaznamki
+806|Nova mapa
+807|Mapa
+808|Uvoženo
+809|Izvozi zaznamke
+810|Ta naslov je že shranjen.
+811|Želite izbrisati mapo in obdržati njeno vsebino?

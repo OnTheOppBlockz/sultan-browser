@@ -802,3 +802,10 @@
 802|Orbita
 803|Tkanje
 804|Dine
+805|Traka oznaka
+806|Nova mapa
+807|Mapa
+808|Uvezene oznake
+809|Izvezi oznake
+810|Ova je adresa već spremljena.
+811|Izbrisati mapu i zadržati sadržaj?

@@ -43,3 +43,10 @@
 802|Orbit
 803|Weave
 804|Dunes
+805|Bookmarks bar
+806|New folder
+807|Folder
+808|Imported
+809|Export bookmarks
+810|This address is already saved.
+811|Delete the folder and keep its contents?

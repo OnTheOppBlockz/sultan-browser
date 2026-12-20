@@ -802,3 +802,10 @@
 802|Kiertorata
 803|Punos
 804|Dyynit
+805|Kirjanmerkkipalkki
+806|Uusi kansio
+807|Kansio
+808|Tuodut
+809|Vie kirjanmerkit
+810|Tämä osoite on jo tallennettu.
+811|Poistetaanko kansio ja säilytetään sen sisältö?

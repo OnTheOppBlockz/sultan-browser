@@ -802,3 +802,10 @@
 802|Oběžná dráha
 803|Vazba
 804|Duny
+805|Lišta záložek
+806|Nová složka
+807|Složka
+808|Importované
+809|Exportovat záložky
+810|Tato adresa už je uložená.
+811|Smazat složku a ponechat její obsah?

@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('sultan', {
   vaultAdd: (fav) => ipcRenderer.invoke('vault:add', fav),
   vaultRemove: (url) => ipcRenderer.invoke('vault:remove', url),
   vaultRename: (url, title) => ipcRenderer.invoke('vault:rename', url, title),
+  changeBookmark: action => ipcRenderer.invoke('bookmarks:change', action),
+  exportBookmarks: () => ipcRenderer.invoke('bookmarks:export'),
   bookmarkSources: () => ipcRenderer.invoke('bookmarks:sources'),
   importBookmarks: (from) => ipcRenderer.invoke('bookmarks:import', from),
   vaultOrder: (urls) => ipcRenderer.invoke('vault:order', urls),

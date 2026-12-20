@@ -802,3 +802,10 @@
 802|Kredsløb
 803|Fletværk
 804|Klitter
+805|Bogmærkelinje
+806|Ny mappe
+807|Mappe
+808|Importerede
+809|Eksportér bogmærker
+810|Denne adresse er allerede gemt.
+811|Vil du slette mappen og beholde indholdet?

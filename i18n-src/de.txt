@@ -802,3 +802,10 @@
 802|Umlaufbahn
 803|Flechtwerk
 804|Dünen
+805|Lesezeichenleiste
+806|Neuer Ordner
+807|Ordner
+808|Importiert
+809|Lesezeichen exportieren
+810|Diese Adresse ist bereits gespeichert.
+811|Ordner löschen und Inhalt behalten?

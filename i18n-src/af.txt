@@ -790,3 +790,10 @@
 802|Wentelbaan
 803|Weefpatroon
 804|Duine
+805|Boekmerkbalk
+806|Nuwe vouer
+807|Vouer
+808|Ingevoer
+809|Voer boekmerke uit
+810|Hierdie adres is reeds gestoor.
+811|Vee die vouer uit en behou die inhoud?

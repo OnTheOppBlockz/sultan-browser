@@ -802,3 +802,10 @@
 802|Orbita
 803|Pynimas
 804|Kopos
+805|Adresyno juosta
+806|Naujas aplankas
+807|Aplankas
+808|Importuota
+809|Eksportuoti adresyną
+810|Šis adresas jau išsaugotas.
+811|Pašalinti aplanką ir palikti jo turinį?

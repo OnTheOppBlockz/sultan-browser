@@ -907,3 +907,33 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
   input.sw { appearance: auto; }
   input.sw::after { display: none; }
 }
+
+/* Favorites and the optional bookmarks bar follow the toolbar density. */
+#bookmark-bar {
+  display: flex; flex: none; align-items: center; gap: 6px; min-width: 0; padding: 0 10px;
+  height: calc(var(--nav-size) + 6px); background: var(--chrome); border-bottom: 1px solid var(--edge);
+}
+#bookmark-bar button {
+  display: inline-flex; flex: none; align-items: center; gap: 7px; color: var(--text); font-size: 12px;
+  padding-inline: 8px; max-width: 190px; height: calc(var(--nav-size) - 4px); border-radius: 5px;
+}
+#bookmark-bar button span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bookmark-bar .bm-home { max-width: 35%; color: var(--accent-text); overflow-wrap: anywhere; }
+#bookmark-bar button:hover, .bm-manager .nav-btn:hover { background: var(--tint); }
+#bookmark-bar button:focus-visible { outline-offset: -2px; }
+#bookmark-bar .letter { width: 18px; height: 18px; font-size: 11px; }
+.bm-strip { display: flex; flex: 1; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.bm-manager { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.bm-actions, .bm-location { display: flex; align-items: center; gap: 7px; }
+.bm-actions { flex-wrap: wrap; }
+.bm-manager .btn { max-width: 100%; }
+.bm-location select { flex: 1; min-width: 0; }
+.bm-editor, .bm-transfer { display: grid; gap: 8px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.bm-editor { padding: 14px; background: var(--tint); border: 1px solid var(--edge); border-radius: 8px; }
+.bm-editor :is(select, input), .bm-manager > input { width: 100%; min-width: 0; }
+.bm-editor select { margin-top: 5px; }
+.bm-transfer { border-block: 1px solid var(--edge); padding-block: 12px; }
+.bm-transfer .bm-actions:empty, .bm-editor .hint:empty { display: none; }
+.bm-manager .nav-btn { flex: none; }
+.bm-manager .open > svg, #bookmark-bar svg { width: 19px; height: 19px; flex: none; color: var(--accent-text); }
+.bm-manager .open > svg { width: 28px; height: 24px; }

@@ -802,3 +802,10 @@ Right
 Orbit
 Weave
 Dunes
+Bookmarks bar
+New folder
+Folder
+Imported
+Export bookmarks
+This address is already saved.
+Delete the folder and keep its contents?

@@ -802,3 +802,10 @@
 802|Orbiit
 803|Põiming
 804|Luited
+805|Järjehoidjariba
+806|Uus kaust
+807|Kaust
+808|Imporditud
+809|Ekspordi järjehoidjad
+810|See aadress on juba salvestatud.
+811|Kas kustutada kaust ja säilitada selle sisu?

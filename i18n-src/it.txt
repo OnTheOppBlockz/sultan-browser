@@ -802,3 +802,10 @@
 802|Orbita
 803|Intreccio
 804|Dune
+805|Barra dei preferiti
+806|Nuova cartella
+807|Cartella
+808|Importati
+809|Esporta preferiti
+810|Questo indirizzo è già salvato.
+811|Eliminare la cartella e conservarne il contenuto?

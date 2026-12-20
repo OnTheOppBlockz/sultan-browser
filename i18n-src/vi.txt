@@ -802,3 +802,10 @@
 802|Quỹ đạo
 803|Đan lát
 804|Đồi cát
+805|Thanh dấu trang
+806|Thư mục mới
+807|Thư mục
+808|Đã nhập
+809|Xuất dấu trang
+810|Địa chỉ này đã được lưu.
+811|Xóa thư mục và giữ lại nội dung?

@@ -802,3 +802,10 @@
 802|Orbită
 803|Împletitură
 804|Dune
+805|Bara de marcaje
+806|Dosar nou
+807|Dosar
+808|Importate
+809|Exportă marcajele
+810|Această adresă este deja salvată.
+811|Ștergi dosarul și păstrezi conținutul?

@@ -802,3 +802,10 @@
 802|Keringési pálya
 803|Fonat
 804|Dűnék
+805|Könyvjelzősáv
+806|Új mappa
+807|Mappa
+808|Importált könyvjelzők
+809|Könyvjelzők exportálása
+810|Ez a cím már el van mentve.
+811|Törli a mappát a tartalmának megtartásával?

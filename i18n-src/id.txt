@@ -802,3 +802,10 @@
 802|Lintasan
 803|Anyaman
 804|Gumuk pasir
+805|Bilah bookmark
+806|Folder baru
+807|Folder
+808|Hasil impor
+809|Ekspor bookmark
+810|Alamat ini sudah disimpan.
+811|Hapus folder dan pertahankan isinya?

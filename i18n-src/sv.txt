@@ -802,3 +802,10 @@
 802|Omloppsbana
 803|Flätverk
 804|Sanddyner
+805|Bokmärkesfält
+806|Ny mapp
+807|Mapp
+808|Importerade
+809|Exportera bokmärken
+810|Adressen är redan sparad.
+811|Vill du ta bort mappen och behålla innehållet?

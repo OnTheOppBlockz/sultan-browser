@@ -32,6 +32,8 @@
       "theme.js",
       "sounds.js",
       "ui-access.js",
+      "bookmarks.js",
+      "bookmarks-ui.js",
       "renderer.js",
       "lock.js",
       "error.js",
@@ -84,7 +86,8 @@
     "@mozilla/readability": "^0.6.0",
     "electron-updater": "^6.8.11",
     "hls.js": "^1.5.20",
-    "tldts-experimental": "^7.0.0"
+    "tldts-experimental": "^7.0.0",
+    "parse5": "8.1.1"
   },
   "author": "Sultan",
   "repository": {

@@ -790,3 +790,10 @@
 802|Obiti
 803|Msuko
 804|Matuta ya mchanga
+805|Upau wa alamisho
+806|Folda mpya
+807|Folda
+808|Zilizoingizwa
+809|Hamisha alamisho
+810|Anwani hii tayari imehifadhiwa.
+811|Ungependa kufuta folda na kuhifadhi yaliyomo?

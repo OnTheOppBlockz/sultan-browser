@@ -210,6 +210,7 @@ async function run(browser, languages = ['en-US', 'de', 'ar']) {
   for (const lang of languages) await checkUI(browser, lang);
 }
 module.exports = run;
+module.exports.installUIStubs = installUIStubs;
 if (require.main === module) {
   (async () => {
     const executablePath = process.argv.slice(2).find(arg => arg !== '--all-languages') || process.env.CHROME_PATH;
