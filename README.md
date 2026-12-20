@@ -2,8 +2,6 @@
 
 A privacy browser for Windows with a password lock and an Opera GX-inspired look. It blocks ads, trackers, disguised trackers and fingerprinting the way Brave does, opens sites over HTTPS, asks before any site gets your camera, microphone or location, and encrypts everything it keeps (favorites, logins, sign-ins, history) with your password. It hides instantly with one key and keeps itself up to date.
 
-**Deutsch, kurz:** [Kurzanleitung auf Deutsch](#kurzanleitung-auf-deutsch) ganz unten.
-
 **New in 2.4:** Sultan in 55 languages (Settings > Language), fingerprinting protection, HTTPS for every site with a choice for sites that have none, site permissions (camera, microphone, location, notifications), a PDF viewer, printing, spell check, page translation, reader mode, and filling in addresses and cards. Details under *Privacy protection* and *Everyday browsing*.
 
 **New in 2.0:** workspaces, the Sultan menu behind the logo, a new GX-style Sultan Control with live graphs, a mini player for music from sidebar sites, page shaders, and your own start-page wallpaper. Details under *Opera GX-style extras*.
@@ -101,7 +99,7 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 ## 5. If something goes wrong
 
 - **A site won't play a video or log in:** click the **shield** in the address bar and choose to pause blocking for that site, then reload.
-- **"Sign in with Google" says the browser isn't secure** ("Anmeldung nicht möglich"): close the sign-in window and try once more. If it keeps happening, open **Settings > Google sign-in shows Sultan as**, switch it (Google Chrome / Firefox), and try again. As a last resort, sign in to that site with email and password.
+- **"Sign in with Google" says the browser isn't secure** ("Couldn't sign you in"): close the sign-in window and try once more. If it keeps happening, open **Settings > Google sign-in shows Sultan as**, switch it (Google Chrome / Firefox), and try again. As a last resort, sign in to that site with email and password.
 - **A popup you wanted was blocked:** press **Alt+O**.
 - **An empty gap where an ad was:** most are folded away automatically. If one stays, it does no harm; send a screenshot of the site so it can be added.
 - **Theater mode doesn't fit a player well:** press **Esc** and use the player's own fullscreen button instead.
@@ -191,7 +189,7 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 - **uBlock Origin's anti-ad scripts ("scriptlets")**, as in Brave and uBlock: for the sites the lists name, small scripts from uBlock's own library run before the page's own code and switch off pop-under and redirect scripts, ad loaders and anti-adblock checks.
 - **Hide this element:** if an ad still gets through, right-click it > *Hide this element*. Sultan hides that box and keeps hiding it on that site (kept encrypted with your site settings). The shield menu's *Show the elements you hid* undoes it.
 - **Disguised trackers are unmasked** (Brave's "CNAME uncloaking"): some sites hide a tracker behind an address of their own, like *metrics.site.com*, that really points to the tracker's server. Sultan looks up where such addresses really go (over its encrypted DNS) and blocks the tracker. Settings > *Unmask disguised trackers*.
-- **No "use Chrome instead" prompts:** Google's sites push their own browser with pop-overs ("Entscheide dich für Chrome", "Try Chrome"). Sultan hides them; nothing is clicked or sent.
+- **No "use Chrome instead" prompts:** Google's sites push their own browser with pop-overs ("Switch to Chrome", "Try Chrome"). Sultan hides them; nothing is clicked or sent.
 - **Cookie banners are hidden** ("We use cookies…" pop-overs), with the EasyList Cookie list, as Brave does by default.
 - **Pop-up ad rules**, as in Brave and uBlock: the lists name thousands of pop-up ad sites. A new tab or window to one of them stays shut even when you really clicked, which stops the see-through ad link laid over a video player.
 - **Tracking tags come off links** (fbclid, gclid, msclkid and the rest of Brave's list) before the page opens, so the site can't tie your visit to the ad or post you came from.
@@ -291,17 +289,3 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 **Engine security patches (automatic).** `.github/workflows/engine-update.yml` runs every Monday (and can be started by hand under Actions). If a newer Electron patch exists within the same major version, it updates `package-lock.json`, raises the patch version, pushes, and starts the release build. Major versions (e.g. 45 to 46) are moved by hand: run `npm install electron@46 --save-dev`, test, raise the version in `package.json`, and push.
 
 **Build an installer locally.** `npm run dist` creates `dist\Sultan-Setup-x.y.z.exe`. If it fails with "Cannot create symbolic link", turn on Developer Mode in Windows Settings or use an Administrator terminal.
-
----
-
-## Kurzanleitung auf Deutsch
-
-- **Installieren:** Unter *Releases* die Datei `Sultan-Setup-….exe` laden und öffnen. Danach nie wieder von Hand installieren: Sultan holt sich Updates selbst. Wenn unten „… is ready“ erscheint, auf *Restart* klicken.
-- **Deine Daten** (Passwort-Tresor, Favoriten, Logins, Anmeldungen, Verlauf) sind mit deinem Passwort verschlüsselt und bleiben bei Updates, Neu-Installation und Deinstallation erhalten. Sultan hält immer eine zweite Kopie. Unter *Settings* am besten einen **Wiederherstellungsschlüssel** erstellen.
-- **Angemeldet bleiben:** Ist an. Sperren oder Schließen meldet dich nirgends mehr ab. Abschalten unter *Settings > Stay signed in to sites*. Für einzelne Seiten, die keine Spuren hinterlassen sollen: Schild-Symbol > *Forget me on …*.
-- **Sperren:** Strg+Umschalt+X (aus jeder App). **Chef-Taste** (Tarnung): Strg+Umschalt+B.
-- **Werbung:** Blocker wie bei Brave (Listen, Pop-up-Regeln, Cookie-Banner, Tracking-Anhänge). Rutscht doch etwas durch: Rechtsklick darauf > *Hide this element*. Spielt ein Video nicht: Schild-Symbol > Blocker für diese Seite pausieren.
-- **Neu in 2.0:** Workspaces (Seitenleiste „…“ > Workspaces), Sultan-Menü (Klick aufs Logo), Mini-Player, Seiten-Shader und eigenes Hintergrundbild (Quick setup).
-- **GX-Sachen:** Seitenleiste „…“ (Discord, Telegram, WhatsApp, Spotify … mit einem Klick), Split-Screen (Tab auf die rechte Bildhälfte ziehen), Sultan Control (CPU-, RAM- und Netzwerk-Limiter, Cleaner, Hot Tabs), Tab-Suche mit Strg+Leertaste, Video-Pop-out, eigene Akzentfarbe (Paletten-Symbol oben rechts).
-- **Neu in 2.4:** Sultan auf Deutsch und in 54 weiteren Sprachen (Settings > Language), Schutz vor Fingerprinting, HTTPS für jede Seite, Website-Berechtigungen (Kamera, Mikrofon, Standort, Benachrichtigungen), PDF-Ansicht, Drucken, Rechtschreibprüfung, Seiten übersetzen, Lesemodus, Adressen und Karten ausfüllen.
-- **Kein Ton:** Lautsprecher-Symbol oben prüfen (Alt+M schaltet es um).
