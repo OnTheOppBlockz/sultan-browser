@@ -756,3 +756,30 @@
 756|. Hãy cất tệp ở nơi an toàn, như ổ USB.
 757|. Menu khiên có thể hiện lại.
 758|Hiện lại các phần tử đã ẩn trên
+759|Cho phép
+760|Chặn
+761|Đã ngắt tai nghe: đã tạm dừng.
+762|Quyền riêng tư và chặn
+763|Luôn dùng kết nối an toàn
+764|Mở mọi trang web qua https. Nếu trang web không có phiên bản an toàn, Sultan sẽ hỏi trước khi mở mà không có bảo vệ. Bộ định tuyến và các thiết bị khác trong nhà được giữ nguyên.
+765|Chặn dấu vân tay trình duyệt
+766|Các trang web có thể nhận ra máy tính mà không cần cookie bằng cách đọc cách nó vẽ hình ảnh và phát âm thanh. Sultan thay đổi nhẹ các giá trị này cho từng trang, giống Brave.
+767|Tạm dừng video khi rút tai nghe hoặc tai nghe Bluetooth ngắt kết nối, để không có gì phát ra loa. Hoạt động khi Windows hiển thị tai nghe là thiết bị riêng.
+768|Riêng tư ngay từ đầu
+769|Quảng cáo, trình theo dõi, trình theo dõi ngụy trang và dấu vân tay trình duyệt bị chặn ngay từ đầu, và mọi kết nối đều dùng HTTPS khi trang web hỗ trợ.
+770|vị trí của bạn
+771|bộ nhớ tạm của bạn
+772|thiết bị MIDI
+773|muốn sử dụng
+774|Quyền của trang web
+775|Chưa có trang nào yêu cầu. Khi một trang muốn dùng máy ảnh, micrô, vị trí hoặc thông báo, Sultan sẽ hỏi bạn một lần và ghi nhớ câu trả lời tại đây.
+776|Đặt lại
+777|Trang web này không có kết nối an toàn
+778|Sultan đã thử mở trang một cách an toàn (https), nhưng trang không hỗ trợ. Nếu tiếp tục, những gì bạn xem và nhập ở đó có thể bị người khác trên mạng đọc hoặc thay đổi.
+779|Tiếp tục đến trang không an toàn
+780|máy ảnh
+781|micrô
+782|thông báo
+783|và
+784|đã cho phép
+785|đã chặn

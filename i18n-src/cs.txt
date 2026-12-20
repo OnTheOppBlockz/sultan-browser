@@ -756,3 +756,30 @@
 756|. Uložte soubor na bezpečné místo, třeba na USB disk.
 757|. Nabídka se štítem ho může znovu zobrazit.
 758|Znovu zobrazit skryté prvky na
+759|Povolit
+760|Blokovat
+761|Sluchátka odpojena: pozastaveno.
+762|Soukromí a blokování
+763|Vždy používat zabezpečená připojení
+764|Otevírá každý web přes https. Pokud web nemá zabezpečenou verzi, Sultan se zeptá, než ho otevře bez ochrany. Váš router a další zařízení doma zůstanou beze změny.
+765|Blokovat fingerprinting
+766|Weby mohou poznat počítač bez cookies tím, že čtou, jak kreslí obrázky a přehrává zvuk. Sultan tyto hodnoty pro každý web mírně mění, stejně jako Brave.
+767|Pozastaví videa, když odpojíte sluchátka nebo se odpojí sluchátka Bluetooth, aby nic nehrálo z reproduktorů. Funguje, když Windows zobrazuje sluchátka jako samostatné zařízení.
+768|Soukromé od začátku
+769|Reklamy, sledovací prvky, maskované sledovací prvky a fingerprinting jsou blokovány od začátku a každé připojení používá HTTPS, pokud ho web nabízí.
+770|vaši polohu
+771|vaši schránku
+772|zařízení MIDI
+773|chce použít
+774|Oprávnění webů
+775|Zatím se žádný web nezeptal. Když web bude chtít kameru, mikrofon, polohu nebo oznámení, Sultan se vás jednou zeptá a zapamatuje si tu vaši odpověď.
+776|Obnovit
+777|Tento web nemá zabezpečené připojení
+778|Sultan se ho pokusil otevřít zabezpečeně (https), ale web to nenabízí. Pokud budete pokračovat, ostatní v síti mohou číst nebo měnit, co tam vidíte a píšete.
+779|Pokračovat na nezabezpečený web
+780|kameru
+781|mikrofon
+782|oznámení
+783|a
+784|povoleno
+785|blokováno

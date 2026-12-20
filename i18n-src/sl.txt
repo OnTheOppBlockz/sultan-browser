@@ -756,3 +756,30 @@
 756|. Datoteko hranite na varnem mestu, npr. na ključku USB.
 757|. Meni ščita ga lahko znova prikaže.
 758|Znova prikaži skrite elemente na
+759|Dovoli
+760|Blokiraj
+761|Slušalke odklopljene: zaustavljeno.
+762|Zasebnost in blokiranje
+763|Vedno uporabljaj varne povezave
+764|Vsako spletno mesto odpre prek https. Če mesto nima varne različice, Sultan vpraša, preden ga odpre brez zaščite. Usmerjevalnik in druge naprave doma ostanejo, kot so.
+765|Blokiraj prstne odtise
+766|Spletna mesta lahko prepoznajo računalnik brez piškotkov, tako da preberejo, kako riše slike in predvaja zvok. Sultan te vrednosti za vsako mesto rahlo spremeni, kot Brave.
+767|Zaustavi videe, ko izklopite slušalke ali se slušalke Bluetooth odklopijo, da nič ne igra skozi zvočnike. Deluje, ko Windows prikaže slušalke kot samostojno napravo.
+768|Zasebno od začetka
+769|Oglasi, sledilniki, prikriti sledilniki in prstni odtisi so blokirani od začetka, vsaka povezava pa uporablja HTTPS, če ga mesto ponuja.
+770|vašo lokacijo
+771|vaše odložišče
+772|naprave MIDI
+773|želi uporabiti
+774|Dovoljenja spletnih mest
+775|Nobeno mesto še ni vprašalo. Ko bo mesto želelo vašo kamero, mikrofon, lokacijo ali obvestila, vas bo Sultan vprašal enkrat in si tukaj zapomnil odgovor.
+776|Ponastavi
+777|To spletno mesto nima varne povezave
+778|Sultan ga je poskusil odpreti varno (https), vendar mesto tega ne ponuja. Če nadaljujete, lahko drugi v omrežju berejo ali spreminjajo, kar tam vidite in vnašate.
+779|Nadaljuj na nevarno mesto
+780|kamero
+781|mikrofon
+782|obvestila
+783|in
+784|dovoljeno
+785|blokirano

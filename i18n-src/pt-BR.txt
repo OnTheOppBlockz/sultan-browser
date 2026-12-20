@@ -756,3 +756,30 @@
 756|. Guarde o arquivo em um lugar seguro, como um pen drive.
 757|. O menu do escudo pode mostrar de novo.
 758|Mostrar de novo os elementos ocultos em
+759|Permitir
+760|Bloquear
+761|Fones desconectados: pausado.
+762|Privacidade e bloqueio
+763|Sempre usar conexões seguras
+764|Abre todos os sites por https. Se um site não tiver versão segura, o Sultan pergunta antes de abri-lo sem proteção. Seu roteador e outros dispositivos de casa ficam como estão.
+765|Bloquear impressão digital
+766|Os sites podem reconhecer um PC sem cookies lendo como ele desenha imagens e reproduz som. O Sultan altera levemente esses valores para cada site, como o Brave.
+767|Pausa os vídeos quando os fones são desconectados ou os fones Bluetooth se desconectam, para que nada toque pelos alto-falantes. Funciona quando o Windows mostra os fones como um dispositivo próprio.
+768|Privado desde o início
+769|Anúncios, rastreadores, rastreadores disfarçados e impressão digital são bloqueados desde o início, e toda conexão usa HTTPS quando o site oferece.
+770|sua localização
+771|sua área de transferência
+772|dispositivos MIDI
+773|quer usar
+774|Permissões de sites
+775|Nenhum site pediu ainda. Quando um site quiser sua câmera, microfone, localização ou notificações, o Sultan pergunta uma vez e guarda sua resposta aqui.
+776|Redefinir
+777|Este site não tem conexão segura
+778|O Sultan tentou abri-lo de forma segura (https), mas o site não oferece isso. Se você continuar, o que você vê e digita lá pode ser lido ou alterado por outras pessoas na rede.
+779|Continuar para o site não seguro
+780|câmera
+781|microfone
+782|notificações
+783|e
+784|permitido
+785|bloqueado

@@ -756,3 +756,30 @@
 756|. Gardez le fichier en lieu sûr, comme une clé USB.
 757|. Le menu bouclier peut le réafficher.
 758|Réafficher les éléments masqués sur
+759|Autoriser
+760|Bloquer
+761|Écouteurs déconnectés : mis en pause.
+762|Confidentialité et blocage
+763|Toujours utiliser des connexions sécurisées
+764|Ouvre chaque site en https. Si un site n’a pas de version sécurisée, Sultan demande avant de l’ouvrir sans protection. Votre box et vos autres appareils à la maison restent tels quels.
+765|Bloquer l’empreinte numérique
+766|Les sites peuvent reconnaître un PC sans cookies en lisant sa façon de dessiner les images et de jouer le son. Sultan modifie légèrement ces valeurs pour chaque site, comme Brave.
+767|Met les vidéos en pause quand vos écouteurs sont débranchés ou que des écouteurs Bluetooth se déconnectent, pour que rien ne passe par les haut-parleurs. Fonctionne quand Windows affiche les écouteurs comme un appareil distinct.
+768|Privé par défaut
+769|Les publicités, traqueurs, traqueurs déguisés et l’empreinte numérique sont bloqués dès le départ, et chaque connexion utilise HTTPS quand le site le propose.
+770|votre position
+771|votre presse-papiers
+772|les appareils MIDI
+773|veut utiliser
+774|Autorisations des sites
+775|Aucun site n’a encore demandé. Quand un site veut votre caméra, votre micro, votre position ou les notifications, Sultan vous le demande une fois et garde votre réponse ici.
+776|Réinitialiser
+777|Ce site n’a pas de connexion sécurisée
+778|Sultan a essayé de l’ouvrir de façon sécurisée (https), mais le site ne le propose pas. Si vous continuez, ce que vous voyez et saisissez peut être lu ou modifié par d’autres sur le réseau.
+779|Continuer vers le site non sécurisé
+780|la caméra
+781|le micro
+782|les notifications
+783|et
+784|autorisé
+785|bloqué

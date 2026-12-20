@@ -8,7 +8,7 @@ const found = new Set();
 const EXCLUDE = new Set(['Google', 'DuckDuckGo', 'Brave Search', 'Bing', 'Startpage', 'Firefox', 'Discord', 'Telegram', 'WhatsApp', 'Spotify', 'Twitch', 'Instagram',
   'Wikipedia', 'BBC News', 'English', 'en-US', 'ArrowDown', 'ArrowUp', 'Escape', 'Control', 'Meta', 'Space', 'CommandOrControl', 'CapsLock', 'Backspace',
   'not a picture', ':hover', 's own boxes, like GX', 'image/jpeg', 'Sultan', 'Sultan backup ', 'CPU', 'Ctrl+Tab, Ctrl+1\u20139', 'F5, Alt+\u2190 / \u2192', 'Mono', 'Retro', 'Aurora']);
-const INCLUDE = ['Undo', 'Redo', 'Cut', 'Paste', 'Select all', 'weak', 'okay', 'strong', 'Password strength: ', 'Your favorites show up here. Press ', ' on any page to add one.'];
+const INCLUDE = ['camera', 'microphone', 'notifications', 'and', 'allowed', 'blocked', 'Undo', 'Redo', 'Cut', 'Paste', 'Select all', 'weak', 'okay', 'strong', 'Password strength: ', 'Your favorites show up here. Press ', ' on any page to add one.'];
 const add = (s) => {
   if (typeof s !== 'string') return;
   if (/<\/?b>/.test(s)) { for (const p of s.split(/<\/?b>/)) add(p); return; }

@@ -756,3 +756,30 @@
 756|. Conserva il file in un posto sicuro, come una chiavetta USB.
 757|. Il menu scudo può mostrarlo di nuovo.
 758|Mostra di nuovo gli elementi nascosti su
+759|Consenti
+760|Blocca
+761|Cuffie scollegate: in pausa.
+762|Privacy e blocco
+763|Usa sempre connessioni sicure
+764|Apre ogni sito in https. Se un sito non ha una versione sicura, Sultan chiede prima di aprirlo senza protezione. Il router e gli altri dispositivi di casa restano come sono.
+765|Blocca il fingerprinting
+766|I siti possono riconoscere un PC senza cookie leggendo come disegna le immagini e riproduce il suono. Sultan modifica leggermente questi valori per ogni sito, come Brave.
+767|Mette in pausa i video quando scolleghi le cuffie o le cuffie Bluetooth si disconnettono, così nulla esce dagli altoparlanti. Funziona quando Windows mostra le cuffie come dispositivo a sé.
+768|Privato fin dall’inizio
+769|Pubblicità, tracker, tracker camuffati e fingerprinting sono bloccati fin dall’inizio, e ogni connessione usa HTTPS quando il sito lo offre.
+770|la tua posizione
+771|i tuoi appunti
+772|i dispositivi MIDI
+773|vuole usare
+774|Autorizzazioni dei siti
+775|Nessun sito l’ha ancora chiesto. Quando un sito vuole fotocamera, microfono, posizione o notifiche, Sultan te lo chiede una volta e ricorda qui la tua risposta.
+776|Reimposta
+777|Questo sito non ha una connessione sicura
+778|Sultan ha provato ad aprirlo in modo sicuro (https), ma il sito non lo offre. Se continui, ciò che vedi e scrivi lì può essere letto o modificato da altri sulla rete.
+779|Continua al sito non sicuro
+780|la fotocamera
+781|il microfono
+782|le notifiche
+783|e
+784|consentito
+785|bloccato

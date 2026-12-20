@@ -756,3 +756,30 @@
 756|. Förvara filen på ett säkert ställe, till exempel ett USB-minne.
 757|. Sköldmenyn kan visa det igen.
 758|Visa dolda element igen på
+759|Tillåt
+760|Blockera
+761|Hörlurar frånkopplade: pausad.
+762|Integritet och blockering
+763|Använd alltid säkra anslutningar
+764|Öppnar varje webbplats över https. Om en webbplats saknar säker version frågar Sultan innan den öppnas oskyddad. Din router och andra enheter hemma lämnas som de är.
+765|Blockera fingeravtryck
+766|Webbplatser kan känna igen en dator utan kakor genom att läsa av hur den ritar bilder och spelar ljud. Sultan ändrar värdena lite för varje webbplats, som Brave.
+767|Pausar videor när hörlurarna kopplas ur eller Bluetooth-hörlurar kopplas från, så att inget spelas i högtalarna. Fungerar när Windows visar hörlurarna som en egen enhet.
+768|Privat från början
+769|Annonser, spårare, förklädda spårare och fingeravtryck blockeras från början, och varje anslutning använder HTTPS när webbplatsen erbjuder det.
+770|din plats
+771|ditt urklipp
+772|MIDI-enheter
+773|vill använda
+774|Webbplatsbehörigheter
+775|Ingen webbplats har frågat än. När en webbplats vill använda kamera, mikrofon, plats eller aviseringar frågar Sultan dig en gång och sparar ditt svar här.
+776|Återställ
+777|Den här webbplatsen har ingen säker anslutning
+778|Sultan försökte öppna den säkert (https), men webbplatsen erbjuder inte det. Om du fortsätter kan andra i nätverket läsa eller ändra det du ser och skriver där.
+779|Fortsätt till den osäkra webbplatsen
+780|kamera
+781|mikrofon
+782|aviseringar
+783|och
+784|tillåtet
+785|blockerat

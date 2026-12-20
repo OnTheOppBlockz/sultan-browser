@@ -756,3 +756,30 @@
 756|. Oppbevar filen et trygt sted, for eksempel på en minnepinne.
 757|. Skjoldmenyen kan vise det igjen.
 758|Vis skjulte elementer igjen på
+759|Tillat
+760|Blokker
+761|Hodetelefoner frakoblet: satt på pause.
+762|Personvern og blokkering
+763|Bruk alltid sikre tilkoblinger
+764|Åpner alle nettsteder over https. Hvis et nettsted ikke har en sikker versjon, spør Sultan før det åpnes ubeskyttet. Ruteren din og andre enheter hjemme blir som de er.
+765|Blokker fingeravtrykk
+766|Nettsteder kan kjenne igjen en PC uten informasjonskapsler ved å lese hvordan den tegner bilder og spiller av lyd. Sultan endrer disse verdiene litt for hvert nettsted, som Brave.
+767|Setter videoer på pause når hodetelefonene kobles fra eller Bluetooth-hodetelefoner mister forbindelsen, så ingenting spilles i høyttalerne. Virker når Windows viser hodetelefonene som en egen enhet.
+768|Privat fra start
+769|Reklame, sporere, forkledde sporere og fingeravtrykk blokkeres fra start, og alle tilkoblinger bruker HTTPS når nettstedet tilbyr det.
+770|posisjonen din
+771|utklippstavlen din
+772|MIDI-enheter
+773|vil bruke
+774|Nettstedstillatelser
+775|Ingen nettsteder har spurt ennå. Når et nettsted vil bruke kamera, mikrofon, posisjon eller varsler, spør Sultan deg én gang og husker svaret ditt her.
+776|Tilbakestill
+777|Dette nettstedet har ingen sikker tilkobling
+778|Sultan prøvde å åpne det sikkert (https), men nettstedet tilbyr ikke det. Hvis du fortsetter, kan andre på nettverket lese eller endre det du ser og skriver der.
+779|Fortsett til det usikre nettstedet
+780|kamera
+781|mikrofon
+782|varsler
+783|og
+784|tillatt
+785|blokkert

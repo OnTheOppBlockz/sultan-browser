@@ -756,3 +756,30 @@
 756|. Guarda el fitxer en un lloc segur, com una memòria USB.
 757|. El menú de l'escut ho pot tornar a mostrar.
 758|Torna a mostrar els elements amagats a
+759|Permet
+760|Bloqueja
+761|Auriculars desconnectats: en pausa.
+762|Privadesa i bloqueig
+763|Fes servir sempre connexions segures
+764|Obre cada lloc per https. Si un lloc no té versió segura, Sultan pregunta abans d'obrir-lo sense protecció. El teu router i altres dispositius de casa es queden com estan.
+765|Bloqueja l'empremta digital
+766|Els llocs poden reconèixer un PC sense galetes llegint com dibuixa imatges i reprodueix so. Sultan canvia lleugerament aquests valors per a cada lloc, com Brave.
+767|Posa en pausa els vídeos quan desconnectes els auriculars o es desconnecten els Bluetooth, perquè no soni res pels altaveus. Funciona quan Windows mostra els auriculars com a dispositiu propi.
+768|Privat des del principi
+769|Els anuncis, rastrejadors, rastrejadors disfressats i l'empremta digital es bloquegen des del principi, i cada connexió fa servir HTTPS quan el lloc l'ofereix.
+770|la teva ubicació
+771|el teu porta-retalls
+772|els dispositius MIDI
+773|vol fer servir
+774|Permisos dels llocs
+775|Encara no ho ha demanat cap lloc. Quan un lloc vulgui la càmera, el micròfon, la ubicació o les notificacions, Sultan t'ho pregunta una vegada i recorda aquí la teva resposta.
+776|Restableix
+777|Aquest lloc no té connexió segura
+778|Sultan ha intentat obrir-lo de manera segura (https), però el lloc no ho ofereix. Si continues, altres persones de la xarxa poden llegir o canviar el que hi veus i hi escrius.
+779|Continua al lloc no segur
+780|la càmera
+781|el micròfon
+782|les notificacions
+783|i
+784|permès
+785|bloquejat

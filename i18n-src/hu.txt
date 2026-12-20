@@ -756,3 +756,30 @@
 756|. Tárold a fájlt biztonságos helyen, például pendrive-on.
 757|. A pajzs menü újra megjelenítheti.
 758|Elrejtett elemek újbóli megjelenítése itt:
+759|Engedélyezés
+760|Letiltás
+761|Fejhallgató leválasztva: szüneteltetve.
+762|Adatvédelem és letiltás
+763|Mindig biztonságos kapcsolat használata
+764|Minden webhelyet https-en nyit meg. Ha egy webhelynek nincs biztonságos változata, a Sultan rákérdez, mielőtt védelem nélkül megnyitná. A router és az otthoni eszközök változatlanok maradnak.
+765|Ujjlenyomat-követés letiltása
+766|A webhelyek sütik nélkül is felismerhetnek egy gépet abból, ahogyan képeket rajzol és hangot játszik le. A Sultan ezeket az értékeket minden webhelynél kissé megváltoztatja, ahogy a Brave.
+767|Szünetelteti a videókat, ha kihúzzák a fejhallgatót, vagy a Bluetooth-fejhallgató kapcsolata megszakad, így semmi sem szól a hangszórókból. Akkor működik, ha a Windows külön eszközként jeleníti meg a fejhallgatót.
+768|Alapból privát
+769|A hirdetések, nyomkövetők, álcázott nyomkövetők és az ujjlenyomat-követés kezdettől fogva le vannak tiltva, és minden kapcsolat HTTPS-t használ, ha a webhely támogatja.
+770|a tartózkodási helyedet
+771|a vágólapodat
+772|MIDI-eszközöket
+773|ezt szeretné használni:
+774|Webhelyengedélyek
+775|Még egy webhely sem kérdezett. Ha egy webhely a kamerádat, mikrofonodat, helyadataidat vagy értesítéseket szeretne használni, a Sultan egyszer megkérdez, és itt megjegyzi a válaszodat.
+776|Visszaállítás
+777|Ennek a webhelynek nincs biztonságos kapcsolata
+778|A Sultan megpróbálta biztonságosan (https) megnyitni, de a webhely ezt nem kínálja. Ha folytatod, a hálózaton mások elolvashatják vagy megváltoztathatják, amit ott látsz és beírsz.
+779|Tovább a nem biztonságos webhelyre
+780|kamera
+781|mikrofon
+782|értesítések
+783|és
+784|engedélyezve
+785|letiltva

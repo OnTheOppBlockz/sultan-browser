@@ -756,3 +756,30 @@
 756|. Glabājiet failu drošā vietā, piemēram, USB zibatmiņā.
 757|. Vairoga izvēlne var to atkal parādīt.
 758|Atkal rādīt paslēptos elementus vietnē
+759|Atļaut
+760|Bloķēt
+761|Austiņas atvienotas: apturēts.
+762|Privātums un bloķēšana
+763|Vienmēr izmantot drošus savienojumus
+764|Atver katru vietni ar https. Ja vietnei nav drošas versijas, Sultan jautā, pirms to atvērt bez aizsardzības. Maršrutētājs un citas mājas ierīces paliek kā ir.
+765|Bloķēt pirkstu nospiedumu izsekošanu
+766|Vietnes var atpazīt datoru bez sīkfailiem, nolasot, kā tas zīmē attēlus un atskaņo skaņu. Sultan katrai vietnei šīs vērtības nedaudz maina, kā Brave.
+767|Aptur video, kad austiņas tiek atvienotas vai Bluetooth austiņas zaudē savienojumu, lai nekas neskanētu caur skaļruņiem. Darbojas, ja Windows rāda austiņas kā atsevišķu ierīci.
+768|Privāts jau no sākuma
+769|Reklāmas, izsekotāji, maskēti izsekotāji un pirkstu nospiedumu izsekošana tiek bloķēti jau no sākuma, un katrs savienojums izmanto HTTPS, ja vietne to piedāvā.
+770|jūsu atrašanās vietu
+771|jūsu starpliktuvi
+772|MIDI ierīces
+773|vēlas izmantot
+774|Vietņu atļaujas
+775|Neviena vietne vēl nav jautājusi. Kad vietne vēlēsies izmantot kameru, mikrofonu, atrašanās vietu vai paziņojumus, Sultan vienreiz pajautās un šeit atcerēsies jūsu atbildi.
+776|Atiestatīt
+777|Šai vietnei nav droša savienojuma
+778|Sultan mēģināja to atvērt droši (https), bet vietne to nepiedāvā. Ja turpināsiet, citi tīklā varēs lasīt vai mainīt to, ko tur redzat un rakstāt.
+779|Turpināt uz nedrošo vietni
+780|kameru
+781|mikrofonu
+782|paziņojumus
+783|un
+784|atļauts
+785|bloķēts

@@ -756,3 +756,30 @@
 756|. Bewaar het bestand op een veilige plek, zoals een usb-stick.
 757|. Het schildmenu kan het weer tonen.
 758|Verborgen elementen weer tonen op
+759|Toestaan
+760|Blokkeren
+761|Koptelefoon losgekoppeld: gepauzeerd.
+762|Privacy en blokkeren
+763|Altijd beveiligde verbindingen gebruiken
+764|Opent elke site via https. Heeft een site geen beveiligde versie, dan vraagt Sultan het eerst voordat die onbeveiligd opent. Je router en andere apparaten thuis blijven zoals ze zijn.
+765|Fingerprinting blokkeren
+766|Sites kunnen een pc zonder cookies herkennen door uit te lezen hoe die afbeeldingen tekent en geluid afspeelt. Sultan verandert deze waarden per site een beetje, zoals Brave.
+767|Pauzeert video’s als je koptelefoon wordt losgekoppeld of een bluetooth-koptelefoon de verbinding verbreekt, zodat er niets via de speakers speelt. Werkt als Windows de koptelefoon als eigen apparaat toont.
+768|Standaard privé
+769|Advertenties, trackers, vermomde trackers en fingerprinting worden vanaf het begin geblokkeerd, en elke verbinding gebruikt HTTPS als de site dat aanbiedt.
+770|je locatie
+771|je klembord
+772|MIDI-apparaten
+773|wil gebruiken:
+774|Sitemachtigingen
+775|Nog geen enkele site heeft het gevraagd. Als een site je camera, microfoon, locatie of meldingen wil gebruiken, vraagt Sultan het één keer en onthoudt je antwoord hier.
+776|Herstellen
+777|Deze site heeft geen beveiligde verbinding
+778|Sultan probeerde de site beveiligd (https) te openen, maar de site biedt dat niet. Als je doorgaat, kunnen anderen op het netwerk lezen of veranderen wat je daar ziet en typt.
+779|Doorgaan naar de onbeveiligde site
+780|camera
+781|microfoon
+782|meldingen
+783|en
+784|toegestaan
+785|geblokkeerd

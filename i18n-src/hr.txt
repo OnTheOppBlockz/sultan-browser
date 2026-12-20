@@ -756,3 +756,30 @@
 756|. Čuvajte datoteku na sigurnom mjestu, npr. na USB sticku.
 757|. Izbornik štita može ga ponovno prikazati.
 758|Ponovno prikaži skrivene elemente na
+759|Dopusti
+760|Blokiraj
+761|Slušalice odspojene: pauzirano.
+762|Privatnost i blokiranje
+763|Uvijek koristi sigurne veze
+764|Otvara svako web-mjesto preko https. Ako mjesto nema sigurnu verziju, Sultan pita prije nego što ga otvori bez zaštite. Vaš usmjerivač i ostali uređaji kod kuće ostaju kakvi jesu.
+765|Blokiraj otiske prstiju
+766|Web-mjesta mogu prepoznati računalo bez kolačića čitajući kako crta slike i reproducira zvuk. Sultan te vrijednosti malo mijenja za svako mjesto, kao Brave.
+767|Pauzira videozapise kad isključite slušalice ili se Bluetooth slušalice odspoje, da ništa ne svira kroz zvučnike. Radi kad Windows prikazuje slušalice kao zaseban uređaj.
+768|Privatno od početka
+769|Oglasi, alati za praćenje, prikriveni alati za praćenje i otisci prstiju blokirani su od početka, a svaka veza koristi HTTPS kad ga mjesto nudi.
+770|vašu lokaciju
+771|vaš međuspremnik
+772|MIDI uređaje
+773|želi koristiti
+774|Dopuštenja web-mjesta
+775|Još nijedno mjesto nije pitalo. Kad mjesto zatraži kameru, mikrofon, lokaciju ili obavijesti, Sultan vas pita jednom i ovdje pamti vaš odgovor.
+776|Poništi
+777|Ovo web-mjesto nema sigurnu vezu
+778|Sultan ga je pokušao otvoriti sigurno (https), ali mjesto to ne nudi. Ako nastavite, drugi na mreži mogu čitati ili mijenjati ono što ondje vidite i upisujete.
+779|Nastavi na nesigurno mjesto
+780|kameru
+781|mikrofon
+782|obavijesti
+783|i
+784|dopušteno
+785|blokirano

@@ -756,3 +756,30 @@
 756|. Simpan file di tempat aman, seperti flashdisk USB.
 757|. Menu perisai bisa menampilkannya lagi.
 758|Tampilkan lagi elemen tersembunyi di
+759|Izinkan
+760|Blokir
+761|Headphone terputus: dijeda.
+762|Privasi dan pemblokiran
+763|Selalu gunakan koneksi aman
+764|Membuka setiap situs melalui https. Jika situs tidak punya versi aman, Sultan bertanya sebelum membukanya tanpa perlindungan. Router dan perangkat lain di rumah dibiarkan apa adanya.
+765|Blokir fingerprinting
+766|Situs dapat mengenali PC tanpa cookie dengan membaca cara PC menggambar dan memutar suara. Sultan sedikit mengubah nilai ini untuk setiap situs, seperti Brave.
+767|Menjeda video saat headphone dicabut atau headphone Bluetooth terputus, agar tidak ada yang terdengar dari speaker. Berfungsi saat Windows menampilkan headphone sebagai perangkat tersendiri.
+768|Privat sejak awal
+769|Iklan, pelacak, pelacak yang disamarkan, dan fingerprinting diblokir sejak awal, dan setiap koneksi menggunakan HTTPS jika situs menyediakannya.
+770|lokasi Anda
+771|clipboard Anda
+772|perangkat MIDI
+773|ingin menggunakan
+774|Izin situs
+775|Belum ada situs yang meminta. Saat situs ingin menggunakan kamera, mikrofon, lokasi, atau notifikasi, Sultan bertanya sekali dan mengingat jawaban Anda di sini.
+776|Setel ulang
+777|Situs ini tidak punya koneksi aman
+778|Sultan mencoba membukanya dengan aman (https), tetapi situs tidak menyediakannya. Jika Anda melanjutkan, apa yang Anda lihat dan ketik di sana dapat dibaca atau diubah orang lain di jaringan.
+779|Lanjutkan ke situs yang tidak aman
+780|kamera
+781|mikrofon
+782|notifikasi
+783|dan
+784|diizinkan
+785|diblokir

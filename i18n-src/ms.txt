@@ -756,3 +756,30 @@
 756|. Simpan fail di tempat selamat, seperti pemacu USB.
 757|. Menu perisai boleh memaparkannya semula.
 758|Tunjukkan semula elemen tersembunyi di
+759|Benarkan
+760|Sekat
+761|Fon kepala terputus: dijeda.
+762|Privasi dan penyekatan
+763|Sentiasa gunakan sambungan selamat
+764|Membuka setiap laman melalui https. Jika laman tiada versi selamat, Sultan bertanya sebelum membukanya tanpa perlindungan. Penghala dan peranti lain di rumah dibiarkan seperti biasa.
+765|Sekat cap jari digital
+766|Laman boleh mengenali PC tanpa kuki dengan membaca cara PC melukis imej dan memainkan bunyi. Sultan mengubah sedikit nilai ini bagi setiap laman, seperti Brave.
+767|Menjeda video apabila fon kepala dicabut atau fon kepala Bluetooth terputus, supaya tiada apa-apa dimainkan melalui pembesar suara. Berfungsi apabila Windows menunjukkan fon kepala sebagai peranti tersendiri.
+768|Peribadi sejak awal
+769|Iklan, penjejak, penjejak yang menyamar dan cap jari digital disekat sejak awal, dan setiap sambungan menggunakan HTTPS apabila laman menawarkannya.
+770|lokasi anda
+771|papan keratan anda
+772|peranti MIDI
+773|mahu menggunakan
+774|Kebenaran laman
+775|Belum ada laman yang meminta. Apabila laman mahu menggunakan kamera, mikrofon, lokasi atau pemberitahuan, Sultan bertanya sekali dan mengingati jawapan anda di sini.
+776|Tetapkan semula
+777|Laman ini tiada sambungan selamat
+778|Sultan cuba membukanya dengan selamat (https), tetapi laman tidak menawarkannya. Jika anda teruskan, apa yang anda lihat dan taip di situ boleh dibaca atau diubah oleh orang lain dalam rangkaian.
+779|Teruskan ke laman yang tidak selamat
+780|kamera
+781|mikrofon
+782|pemberitahuan
+783|dan
+784|dibenarkan
+785|disekat

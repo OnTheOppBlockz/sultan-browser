@@ -756,3 +756,30 @@
 756|. Bewahre die Datei an einem sicheren Ort auf, z. B. auf einem USB-Stick.
 757|. Das Schild-Menü kann es wieder zeigen.
 758|Ausgeblendete Elemente wieder zeigen auf
+759|Zulassen
+760|Blockieren
+761|Kopfhörer getrennt: angehalten.
+762|Datenschutz und Blockieren
+763|Immer sichere Verbindungen verwenden
+764|Öffnet jede Website über https. Hat eine Website keine sichere Version, fragt Sultan, bevor sie ungeschützt geöffnet wird. Dein Router und andere Geräte zu Hause bleiben, wie sie sind.
+765|Fingerprinting blockieren
+766|Websites können einen PC ohne Cookies erkennen, indem sie auslesen, wie er Bilder zeichnet und Töne abspielt. Sultan verändert diese Werte für jede Website leicht, wie Brave.
+767|Hält Videos an, wenn die Kopfhörer abgezogen werden oder Bluetooth-Kopfhörer sich trennen, damit nichts über die Lautsprecher läuft. Funktioniert, wenn Windows die Kopfhörer als eigenes Gerät führt.
+768|Von Anfang an privat
+769|Werbung, Tracker, getarnte Tracker und Fingerprinting werden von Anfang an blockiert, und jede Verbindung nutzt HTTPS, wenn die Website es anbietet.
+770|deinen Standort
+771|deine Zwischenablage
+772|MIDI-Geräte
+773|möchte Folgendes verwenden:
+774|Website-Berechtigungen
+775|Noch hat keine Website gefragt. Möchte eine Website deine Kamera, dein Mikrofon, deinen Standort oder Benachrichtigungen nutzen, fragt Sultan dich einmal und merkt sich deine Antwort hier.
+776|Zurücksetzen
+777|Diese Website hat keine sichere Verbindung
+778|Sultan hat versucht, sie sicher (https) zu öffnen, aber die Website bietet das nicht an. Wenn du fortfährst, können andere im Netzwerk mitlesen oder verändern, was du dort siehst und eingibst.
+779|Weiter zur unsicheren Website
+780|Kamera
+781|Mikrofon
+782|Benachrichtigungen
+783|und
+784|erlaubt
+785|blockiert

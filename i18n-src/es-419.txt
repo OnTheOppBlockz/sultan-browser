@@ -756,3 +756,30 @@
 756|. Guarda el archivo en un lugar seguro, como una memoria USB.
 757|. El menú del escudo puede volver a mostrarlo.
 758|Volver a mostrar elementos ocultos en
+759|Permitir
+760|Bloquear
+761|Auriculares desconectados: en pausa.
+762|Privacidad y bloqueo
+763|Usar siempre conexiones seguras
+764|Abre cada sitio por https. Si un sitio no tiene versión segura, Sultan pregunta antes de abrirlo sin protección. Tu router y otros dispositivos de casa se quedan como están.
+765|Bloquear la huella digital
+766|Los sitios pueden reconocer un PC sin cookies leyendo cómo dibuja imágenes y reproduce sonido. Sultan cambia ligeramente estos valores para cada sitio, como Brave.
+767|Pausa los videos cuando desconectas los auriculares o se desconectan los auriculares Bluetooth, para que nada suene por los altavoces. Funciona cuando Windows muestra los auriculares como un dispositivo propio.
+768|Privado desde el principio
+769|Los anuncios, rastreadores, rastreadores camuflados y la huella digital se bloquean desde el principio, y cada conexión usa HTTPS cuando el sitio lo ofrece.
+770|tu ubicación
+771|tu portapapeles
+772|los dispositivos MIDI
+773|quiere usar
+774|Permisos de sitios
+775|Ningún sitio ha preguntado todavía. Cuando un sitio quiera tu cámara, micrófono, ubicación o notificaciones, Sultan te pregunta una vez y guarda tu respuesta aquí.
+776|Restablecer
+777|Este sitio no tiene conexión segura
+778|Sultan intentó abrirlo de forma segura (https), pero el sitio no lo ofrece. Si continúas, otras personas de la red pueden leer o cambiar lo que ves y escribes allí.
+779|Continuar al sitio no seguro
+780|la cámara
+781|el micrófono
+782|las notificaciones
+783|y
+784|permitido
+785|bloqueado

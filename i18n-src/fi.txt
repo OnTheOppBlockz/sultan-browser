@@ -756,3 +756,30 @@
 756|. Säilytä tiedosto turvallisessa paikassa, esimerkiksi USB-tikulla.
 757|. Kilpivalikko voi näyttää sen uudelleen.
 758|Näytä piilotetut elementit uudelleen sivustolla
+759|Salli
+760|Estä
+761|Kuulokkeet irrotettu: tauotettu.
+762|Yksityisyys ja esto
+763|Käytä aina suojattuja yhteyksiä
+764|Avaa jokaisen sivuston https-yhteydellä. Jos sivustolla ei ole suojattua versiota, Sultan kysyy ennen kuin avaa sen suojaamattomana. Reititin ja muut kodin laitteet jätetään ennalleen.
+765|Estä sormenjälkitunnistus
+766|Sivustot voivat tunnistaa tietokoneen ilman evästeitä lukemalla, miten se piirtää kuvia ja toistaa ääntä. Sultan muuttaa näitä arvoja hieman jokaiselle sivustolle, kuten Brave.
+767|Tauottaa videot, kun kuulokkeet irrotetaan tai Bluetooth-kuulokkeiden yhteys katkeaa, jotta kaiuttimista ei kuulu mitään. Toimii, kun Windows näyttää kuulokkeet omana laitteenaan.
+768|Yksityinen alusta asti
+769|Mainokset, seurantatyökalut, naamioidut seurantatyökalut ja sormenjälkitunnistus estetään alusta asti, ja jokainen yhteys käyttää HTTPS:ää, kun sivusto tukee sitä.
+770|sijaintiasi
+771|leikepöytääsi
+772|MIDI-laitteita
+773|haluaa käyttää
+774|Sivustojen luvat
+775|Mikään sivusto ei ole vielä kysynyt. Kun sivusto haluaa käyttää kameraa, mikrofonia, sijaintia tai ilmoituksia, Sultan kysyy kerran ja muistaa vastauksesi tässä.
+776|Nollaa
+777|Tällä sivustolla ei ole suojattua yhteyttä
+778|Sultan yritti avata sen suojatusti (https), mutta sivusto ei tue sitä. Jos jatkat, muut verkossa voivat lukea tai muuttaa sitä, mitä näet ja kirjoitat siellä.
+779|Jatka suojaamattomalle sivustolle
+780|kameraa
+781|mikrofonia
+782|ilmoituksia
+783|ja
+784|sallittu
+785|estetty

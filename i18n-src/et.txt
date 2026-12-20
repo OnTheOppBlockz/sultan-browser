@@ -756,3 +756,30 @@
 756|. Hoia faili turvalises kohas, näiteks USB-mälupulgal.
 757|. Kilbimenüü saab selle uuesti kuvada.
 758|Näita peidetud elemente uuesti saidil
+759|Luba
+760|Blokeeri
+761|Kõrvaklapid lahti ühendatud: peatatud.
+762|Privaatsus ja blokeerimine
+763|Kasuta alati turvalisi ühendusi
+764|Avab iga saidi https-iga. Kui saidil pole turvalist versiooni, küsib Sultan enne, kui avab selle kaitseta. Ruuter ja muud koduseadmed jäävad nii, nagu on.
+765|Blokeeri sõrmejälgede jälgimine
+766|Saidid võivad arvuti küpsisteta ära tunda, lugedes, kuidas see pilte joonistab ja heli mängib. Sultan muudab neid väärtusi iga saidi jaoks veidi, nagu Brave.
+767|Peatab videod, kui kõrvaklapid lahti ühendatakse või Bluetooth-kõrvaklappide ühendus katkeb, et midagi ei mängiks kõlaritest. Töötab, kui Windows näitab kõrvaklappe eraldi seadmena.
+768|Algusest peale privaatne
+769|Reklaamid, jälgijad, maskeeritud jälgijad ja sõrmejälgede jälgimine blokeeritakse algusest peale ning iga ühendus kasutab HTTPS-i, kui sait seda pakub.
+770|sinu asukohta
+771|sinu lõikelauda
+772|MIDI-seadmeid
+773|soovib kasutada
+774|Saidiload
+775|Ükski sait pole veel küsinud. Kui sait soovib kaamerat, mikrofoni, asukohta või teavitusi, küsib Sultan sinult ühe korra ja jätab vastuse siia meelde.
+776|Lähtesta
+777|Sellel saidil pole turvalist ühendust
+778|Sultan proovis seda turvaliselt (https) avada, kuid sait seda ei paku. Kui jätkad, võivad teised võrgus lugeda või muuta seda, mida seal näed ja sisestad.
+779|Jätka ebaturvalisele saidile
+780|kaamerat
+781|mikrofoni
+782|teavitusi
+783|ja
+784|lubatud
+785|blokeeritud

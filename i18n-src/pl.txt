@@ -756,3 +756,30 @@
 756|. Przechowuj plik w bezpiecznym miejscu, np. na pendrivie.
 757|. Menu tarczy może go znów pokazać.
 758|Pokaż ponownie ukryte elementy na
+759|Zezwól
+760|Blokuj
+761|Słuchawki odłączone: wstrzymano.
+762|Prywatność i blokowanie
+763|Zawsze używaj bezpiecznych połączeń
+764|Otwiera każdą stronę przez https. Jeśli strona nie ma bezpiecznej wersji, Sultan zapyta, zanim otworzy ją bez ochrony. Router i inne urządzenia w domu pozostają bez zmian.
+765|Blokuj fingerprinting
+766|Strony mogą rozpoznać komputer bez plików cookie, odczytując, jak rysuje obrazy i odtwarza dźwięk. Sultan lekko zmienia te odczyty dla każdej strony, tak jak Brave.
+767|Wstrzymuje filmy po odłączeniu słuchawek lub rozłączeniu słuchawek Bluetooth, aby nic nie grało przez głośniki. Działa, gdy Windows pokazuje słuchawki jako osobne urządzenie.
+768|Prywatnie od początku
+769|Reklamy, moduły śledzące, ukryte moduły śledzące i fingerprinting są blokowane od początku, a każde połączenie używa HTTPS, gdy strona to oferuje.
+770|Twojej lokalizacji
+771|Twojego schowka
+772|urządzeń MIDI
+773|chce użyć:
+774|Uprawnienia stron
+775|Żadna strona jeszcze nie pytała. Gdy strona zechce użyć kamery, mikrofonu, lokalizacji lub powiadomień, Sultan zapyta Cię raz i zapamięta tu Twoją odpowiedź.
+776|Resetuj
+777|Ta strona nie ma bezpiecznego połączenia
+778|Sultan próbował otworzyć ją bezpiecznie (https), ale strona tego nie oferuje. Jeśli przejdziesz dalej, inni w sieci mogą odczytać lub zmienić to, co tam widzisz i wpisujesz.
+779|Przejdź do niezabezpieczonej strony
+780|kamery
+781|mikrofonu
+782|powiadomień
+783|i
+784|dozwolone
+785|zablokowane

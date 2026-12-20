@@ -756,3 +756,30 @@
 756|. Dosyayı USB bellek gibi güvenli bir yerde sakla.
 757|. Kalkan menüsü onu tekrar gösterebilir.
 758|Gizlenen öğeleri tekrar göster:
+759|İzin ver
+760|Engelle
+761|Kulaklık bağlantısı kesildi: duraklatıldı.
+762|Gizlilik ve engelleme
+763|Her zaman güvenli bağlantı kullan
+764|Her siteyi https ile açar. Bir sitenin güvenli sürümü yoksa Sultan onu korumasız açmadan önce sorar. Modeminiz ve evdeki diğer cihazlar olduğu gibi kalır.
+765|Parmak izi takibini engelle
+766|Siteler, bir bilgisayarın resimleri nasıl çizdiğini ve sesi nasıl çaldığını okuyarak onu çerezsiz tanıyabilir. Sultan bu değerleri her site için biraz değiştirir, Brave gibi.
+767|Kulaklığınız çıkarıldığında veya Bluetooth kulaklığın bağlantısı kesildiğinde videoları duraklatır, böylece hoparlörden hiçbir şey çalmaz. Windows kulaklığı ayrı bir cihaz olarak gösterdiğinde çalışır.
+768|Baştan gizli
+769|Reklamlar, izleyiciler, gizlenmiş izleyiciler ve parmak izi takibi baştan engellenir; site sunuyorsa her bağlantı HTTPS kullanır.
+770|konumunuzu
+771|panonuzu
+772|MIDI cihazlarını
+773|şunu kullanmak istiyor:
+774|Site izinleri
+775|Henüz hiçbir site sormadı. Bir site kameranızı, mikrofonunuzu, konumunuzu veya bildirimleri kullanmak istediğinde Sultan size bir kez sorar ve yanıtınızı burada saklar.
+776|Sıfırla
+777|Bu sitenin güvenli bağlantısı yok
+778|Sultan siteyi güvenli (https) açmayı denedi ama site bunu sunmuyor. Devam ederseniz orada gördükleriniz ve yazdıklarınız ağdaki başkaları tarafından okunabilir veya değiştirilebilir.
+779|Güvenli olmayan siteye devam et
+780|kamera
+781|mikrofon
+782|bildirimler
+783|ve
+784|izin verildi
+785|engellendi

@@ -756,3 +756,30 @@
 756|. Laikykite failą saugioje vietoje, pvz., USB atmintinėje.
 757|. Skydo meniu gali jį vėl parodyti.
 758|Vėl rodyti paslėptus elementus svetainėje
+759|Leisti
+760|Blokuoti
+761|Ausinės atjungtos: pristabdyta.
+762|Privatumas ir blokavimas
+763|Visada naudoti saugius ryšius
+764|Kiekvieną svetainę atidaro per https. Jei svetainė neturi saugios versijos, Sultan paklausia prieš atidarydamas ją be apsaugos. Maršrutizatorius ir kiti namų įrenginiai paliekami kaip yra.
+765|Blokuoti skaitmeninius pirštų atspaudus
+766|Svetainės gali atpažinti kompiuterį be slapukų, nuskaitydamos, kaip jis piešia vaizdus ir groja garsą. Sultan kiekvienai svetainei šias reikšmes šiek tiek pakeičia, kaip „Brave“.
+767|Pristabdo vaizdo įrašus, kai ausinės ištraukiamos arba „Bluetooth“ ausinės atsijungia, kad niekas negrotų per garsiakalbius. Veikia, kai „Windows“ rodo ausines kaip atskirą įrenginį.
+768|Privatu nuo pat pradžių
+769|Reklamos, sekikliai, užmaskuoti sekikliai ir skaitmeniniai pirštų atspaudai blokuojami nuo pat pradžių, o kiekvienas ryšys naudoja HTTPS, kai svetainė jį siūlo.
+770|jūsų vietovę
+771|jūsų iškarpinę
+772|MIDI įrenginius
+773|nori naudoti
+774|Svetainių leidimai
+775|Dar nė viena svetainė neklausė. Kai svetainė norės naudoti kamerą, mikrofoną, vietovę ar pranešimus, Sultan paklaus vieną kartą ir čia įsimins jūsų atsakymą.
+776|Atkurti
+777|Ši svetainė neturi saugaus ryšio
+778|Sultan bandė ją atidaryti saugiai (https), bet svetainė to nesiūlo. Jei tęsite, kiti tinkle galės skaityti ar keisti tai, ką ten matote ir rašote.
+779|Tęsti į nesaugią svetainę
+780|kamerą
+781|mikrofoną
+782|pranešimus
+783|ir
+784|leidžiama
+785|užblokuota

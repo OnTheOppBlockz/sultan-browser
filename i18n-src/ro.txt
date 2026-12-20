@@ -756,3 +756,30 @@
 756|. Păstrează fișierul într-un loc sigur, de exemplu pe un stick USB.
 757|. Meniul scut îl poate afișa din nou.
 758|Afișează din nou elementele ascunse pe
+759|Permite
+760|Blochează
+761|Căști deconectate: pus pe pauză.
+762|Confidențialitate și blocare
+763|Folosește mereu conexiuni securizate
+764|Deschide fiecare site prin https. Dacă un site nu are o versiune securizată, Sultan întreabă înainte de a-l deschide neprotejat. Routerul și celelalte dispozitive de acasă rămân așa cum sunt.
+765|Blochează amprentarea
+766|Site-urile pot recunoaște un PC fără cookie-uri citind cum desenează imagini și redă sunet. Sultan modifică ușor aceste valori pentru fiecare site, ca Brave.
+767|Pune videoclipurile pe pauză când căștile sunt scoase sau căștile Bluetooth se deconectează, ca nimic să nu se audă în difuzoare. Funcționează când Windows afișează căștile ca dispozitiv separat.
+768|Privat de la început
+769|Reclamele, instrumentele de urmărire, cele deghizate și amprentarea sunt blocate de la început, iar fiecare conexiune folosește HTTPS când site-ul îl oferă.
+770|locația ta
+771|clipboardul tău
+772|dispozitivele MIDI
+773|vrea să folosească
+774|Permisiuni pentru site-uri
+775|Niciun site nu a cerut încă. Când un site vrea camera, microfonul, locația sau notificările, Sultan te întreabă o dată și reține aici răspunsul.
+776|Resetează
+777|Acest site nu are conexiune securizată
+778|Sultan a încercat să-l deschidă securizat (https), dar site-ul nu oferă asta. Dacă continui, ce vezi și tastezi acolo poate fi citit sau modificat de alții din rețea.
+779|Continuă spre site-ul nesecurizat
+780|camera
+781|microfonul
+782|notificările
+783|și
+784|permis
+785|blocat
