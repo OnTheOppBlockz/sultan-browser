@@ -809,3 +809,5 @@
 809|Esporta preferiti
 810|Questo indirizzo è già salvato.
 811|Eliminare la cartella e conservarne il contenuto?
+812|Tutto
+813|Ultimi 7 giorni

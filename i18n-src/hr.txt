@@ -809,3 +809,5 @@
 809|Izvezi oznake
 810|Ova je adresa već spremljena.
 811|Izbrisati mapu i zadržati sadržaj?
+812|Sve
+813|Posljednjih 7 dana

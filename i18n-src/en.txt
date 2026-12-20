@@ -809,3 +809,5 @@ Imported
 Export bookmarks
 This address is already saved.
 Delete the folder and keep its contents?
+All
+Last 7 days

@@ -809,3 +809,5 @@
 809|Ekspor bookmark
 810|Alamat ini sudah disimpan.
 811|Hapus folder dan pertahankan isinya?
+812|Semua
+813|7 hari terakhir

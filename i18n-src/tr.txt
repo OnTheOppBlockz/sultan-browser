@@ -809,3 +809,5 @@
 809|Yer işaretlerini dışa aktar
 810|Bu adres zaten kayıtlı.
 811|Klasör silinsin ve içeriği korunsun mu?
+812|Tümü
+813|Son 7 gün

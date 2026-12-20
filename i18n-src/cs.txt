@@ -809,3 +809,5 @@
 809|Exportovat záložky
 810|Tato adresa už je uložená.
 811|Smazat složku a ponechat její obsah?
+812|Vše
+813|Posledních 7 dní

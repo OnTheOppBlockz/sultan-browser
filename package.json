@@ -32,6 +32,7 @@
       "tab-restore.js",
       "theme.js",
       "sounds.js",
+      "history-ui.js",
       "ui-access.js",
       "bookmarks.js",
       "bookmarks-ui.js",

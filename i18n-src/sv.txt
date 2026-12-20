@@ -809,3 +809,5 @@
 809|Exportera bokmärken
 810|Adressen är redan sparad.
 811|Vill du ta bort mappen och behålla innehållet?
+812|Alla
+813|Senaste 7 dagarna

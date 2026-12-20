@@ -1941,6 +1941,7 @@ function hotkeyFor(input) {
       if (k === 'tab' || k === 'pagedown') return 'next-tab';
       if (k === 'pageup') return 'prev-tab';
       if (k === 'r') return 'reload';
+      if (k === 'h') return 'history';
       if (k === 'f') return 'find';
       if (k === 'p') return 'print';
       if (k === 'd') return 'bookmark';

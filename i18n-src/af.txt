@@ -797,3 +797,5 @@
 809|Voer boekmerke uit
 810|Hierdie adres is reeds gestoor.
 811|Vee die vouer uit en behou die inhoud?
+812|Alles
+813|Afgelope 7 dae

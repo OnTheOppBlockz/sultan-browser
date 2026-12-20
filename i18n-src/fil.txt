@@ -797,3 +797,5 @@
 809|I-export ang mga bookmark
 810|Naka-save na ang address na ito.
 811|Tanggalin ang folder at panatilihin ang laman nito?
+812|Lahat
+813|Nakaraang 7 araw

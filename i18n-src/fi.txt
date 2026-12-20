@@ -809,3 +809,5 @@
 809|Vie kirjanmerkit
 810|Tämä osoite on jo tallennettu.
 811|Poistetaanko kansio ja säilytetään sen sisältö?
+812|Kaikki
+813|Viimeiset 7 päivää

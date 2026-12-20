@@ -809,3 +809,5 @@
 809|Lesezeichen exportieren
 810|Diese Adresse ist bereits gespeichert.
 811|Ordner löschen und Inhalt behalten?
+812|Alle
+813|Letzte 7 Tage

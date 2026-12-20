@@ -809,3 +809,5 @@
 809|Eksportuoti adresyną
 810|Šis adresas jau išsaugotas.
 811|Pašalinti aplanką ir palikti jo turinį?
+812|Visi
+813|Pastarosios 7 dienos

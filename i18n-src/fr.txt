@@ -809,3 +809,5 @@
 809|Exporter les favoris
 810|Cette adresse est déjà enregistrée.
 811|Supprimer le dossier et conserver son contenu ?
+812|Tout
+813|7 derniers jours

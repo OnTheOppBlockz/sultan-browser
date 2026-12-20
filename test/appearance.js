@@ -166,6 +166,39 @@ async function checkUI(browser, lang) {
   assert.equal(await page.$eval('.sidebar', e => e.getBoundingClientRect().right), 860);
   await press('Escape');
   assert(await focused('#btn-settings'));
+  await page.evaluate(() => {
+    history.length = 0;
+    for (const [i, offset] of [0, -1, -6, -7].entries()) {
+      const now = new Date();
+      history.push({ title: 'Title ' + i, url: 'https://example.test/entry-' + i,
+        at: new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 12).getTime() });
+    }
+    window.historyWrites = [];
+    window.sultan.historyKeep = async entries => { historyWrites.push(entries.map(h => h.url)); return true; };
+    testEvents.onHotkey('history');
+  });
+  const historyCount = () => page.$$eval('.history-list .hist', rows => rows.length);
+  assert(await focused('.history-controls input'));
+  for (const [range, total] of [['today', 1], ['yesterday', 1], ['week', 3], ['all', 4]]) {
+    await page.select('.history-controls select', range);
+    assert.equal(await historyCount(), total);
+  }
+  await page.type('.history-controls input', 'ENTRY-2');
+  assert.equal(await historyCount(), 1);
+  await page.click('.history-list .btn');
+  await press('Escape');
+  assert(await focused('.history-list .btn'));
+  assert.equal(await page.evaluate(() => historyWrites.length), 0);
+  await page.click('.history-list .btn');
+  await page.click('.history-question button:last-child');
+  assert.equal(await historyCount(), 0);
+  await press('Escape');
+  await page.click('#btn-history');
+  await page.select('.history-controls select', 'week');
+  await page.click('.history-controls button');
+  await page.click('.history-question button:last-child');
+  assert.deepEqual(await page.evaluate(() => historyWrites.at(-1)), ['https://example.test/entry-3']);
+  await press('Escape');
   await page.focus('#btn-favs');
   await press('Enter');
   assert(await focused('#drawer-close'));

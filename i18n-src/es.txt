@@ -809,3 +809,5 @@
 809|Exportar marcadores
 810|Esta dirección ya está guardada.
 811|¿Eliminar la carpeta y conservar su contenido?
+812|Todo
+813|Últimos 7 días

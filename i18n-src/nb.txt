@@ -809,3 +809,5 @@
 809|Eksporter bokmerker
 810|Denne adressen er allerede lagret.
 811|Vil du slette mappen og beholde innholdet?
+812|Alle
+813|Siste 7 dager

@@ -809,3 +809,5 @@
 809|Eksportuj zakładki
 810|Ten adres jest już zapisany.
 811|Usunąć folder i zachować jego zawartość?
+812|Wszystko
+813|Ostatnie 7 dni

@@ -809,3 +809,5 @@
 809|Eksportēt grāmatzīmes
 810|Šī adrese jau ir saglabāta.
 811|Dzēst mapi un saglabāt tās saturu?
+812|Visi
+813|Pēdējās 7 dienas

@@ -809,3 +809,5 @@
 809|Könyvjelzők exportálása
 810|Ez a cím már el van mentve.
 811|Törli a mappát a tartalmának megtartásával?
+812|Összes
+813|Elmúlt 7 nap

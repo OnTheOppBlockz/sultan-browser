@@ -809,3 +809,5 @@
 809|Ekspordi järjehoidjad
 810|See aadress on juba salvestatud.
 811|Kas kustutada kaust ja säilitada selle sisu?
+812|Kõik
+813|Viimased 7 päeva

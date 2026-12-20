@@ -809,3 +809,5 @@
 809|Eksport penanda halaman
 810|Alamat ini sudah disimpan.
 811|Padam folder dan kekalkan kandungannya?
+812|Semua
+813|7 hari lalu

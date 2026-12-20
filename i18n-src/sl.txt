@@ -809,3 +809,5 @@
 809|Izvozi zaznamke
 810|Ta naslov je že shranjen.
 811|Želite izbrisati mapo in obdržati njeno vsebino?
+812|Vse
+813|Zadnjih 7 dni

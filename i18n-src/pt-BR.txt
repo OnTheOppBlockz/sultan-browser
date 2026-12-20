@@ -809,3 +809,5 @@
 809|Exportar favoritos
 810|Este endereço já está salvo.
 811|Excluir a pasta e manter o conteúdo?
+812|Tudo
+813|Últimos 7 dias

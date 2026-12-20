@@ -50,3 +50,5 @@
 809|Export bookmarks
 810|This address is already saved.
 811|Delete the folder and keep its contents?
+812|All
+813|Last 7 days

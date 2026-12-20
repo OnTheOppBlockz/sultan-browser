@@ -317,6 +317,16 @@ body.modal webview, body.boss webview, body.covered webview { visibility: hidden
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 
+body .stage #drawer.history-page { width: 100%; background: var(--panel); clip-path: none; }
+.history-page .drawer-body, .history-page .drawer-head { width: min(100%, 940px); margin-inline: auto; }
+.history-controls { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 10px; }
+.history-controls .field { flex: 1 1 220px; min-width: 0; }
+.history-controls select { max-width: 100%; }
+.history-question { position: sticky; top: 0; z-index: 1; background: var(--panel-2); padding: 14px; flex-wrap: wrap; }
+.history-question .label { overflow-wrap: anywhere; max-height: 7em; overflow-y: auto; }
+.history-list .hist { border-bottom: 1px solid var(--edge); }
+.history-list .open { min-height: 54px; }
+
 /* ------------------------------------------------------------------ favorites / history / logins lists */
 .fav, .hist { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
 .fav .open, .hist .open {

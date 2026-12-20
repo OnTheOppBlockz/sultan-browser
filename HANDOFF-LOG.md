@@ -69,3 +69,9 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - Added a searchable, day-grouped Downloads page (sidebar or Ctrl+J), transfer speed and ETA, retry for failed/cancelled HTTP(S) downloads, desktop drag for completed files, and a Cleaner option to forget finished entries. Active transfers remain. No settings or persisted download data.
 - Moved the renderer download section to downloads-ui.js. Updated the menu, hotkeys and Cleaner. Main-process actions in download-actions.js use only known IDs. Retry passes through will-download. The existing risky-file check stays in place. Custom streams, private videos and blob URLs have no replayable normal file URL and cannot use this retry path.
 - Passed syntax, translations, action tests and Chromium appearance checks with simulated services in English, German and Arabic. A standalone headless Electron check cancelled, retried and verified a local HTTP file. Full app startup is blocked by Linux socket restrictions. Check native drag, Explorer, Save dialog, guarded files and smoke on Windows.
+
+## G4 · History
+
+- History now fills the browsing area and opens with Ctrl+H or the sidebar. Search checks titles and URLs across the entire in-memory list. Calendar ranges use local midnight. The seven-day view includes today.
+- Deletion asks for confirmation in the page for a single visit or all filtered results. It retains new visits and calls the existing historyKeep bridge immediately when retention is enabled. No changes to the vault, storage format or settings.
+- Moved the history section of renderer.js to history-ui.js, added the menu shortcut and hotkey, updated packaging, styles, translations and appearance tests. Verify native Ctrl+H, persistence after relaunch and Narrator on Windows. The Linux app launch is blocked by a socket restriction.

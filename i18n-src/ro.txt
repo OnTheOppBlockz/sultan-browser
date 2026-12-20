@@ -809,3 +809,5 @@
 809|Exportă marcajele
 810|Această adresă este deja salvată.
 811|Ștergi dosarul și păstrezi conținutul?
+812|Toate
+813|Ultimele 7 zile

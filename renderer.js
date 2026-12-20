@@ -1965,34 +1965,6 @@ async function saveToLater() {
   refreshStartPage();
 }
 
-/* ====================== history (this session only) ====================== */
-
-function renderHistory(body) {
-  body.replaceChildren();
-  const filter = el('input', { className: 'field', type: 'search', placeholder: 'Search history' });
-  const list = el('div');
-  const draw = () => {
-    const q = filter.value.trim().toLowerCase();
-    const shown = history.filter((h) => !q || (h.title + ' ' + h.url).toLowerCase().includes(q)).slice(0, 150);
-    list.replaceChildren();
-    if (!shown.length) list.append(el('div', { className: 'empty', textContent: history.length ? 'No matches.' : (settings.keepHistory === false ? 'Nothing yet. Pages you visit appear here until you lock Sultan.' : 'Nothing yet. Pages you visit appear here, kept encrypted with your password.') }));
-    for (const h of shown) {
-      const d = new Date(h.at);
-      const time = (d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString([], { day: '2-digit', month: '2-digit' }) + ' ') + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const open = el('button', { className: 'open', title: h.url }, letterTile(h.title, h.url),
-        el('span', { className: 'txt' }, el('span', { textContent: h.title || h.url }), el('small', { textContent: time + '  \u00b7  ' + h.url.replace(/^https?:\/\//, '') })));
-      open.addEventListener('click', () => { const cur = current(); if (cur) go(cur.view, h.url); closePanel(); });
-      list.append(el('div', { className: 'hist' }, open));
-    }
-  };
-  filter.addEventListener('input', draw);
-  const clear = el('button', { className: 'btn ghost small', textContent: 'Clear' });
-  clear.addEventListener('click', () => { history.length = 0; keepHistorySoon(); draw(); });
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label hint', textContent: settings.keepHistory === false ? 'Kept in memory only and wiped when you lock or close Sultan.' : 'Kept encrypted with your password. Settings > Keep history turns this off.' }), clear), filter, list);
-  draw();
-}
-
-document.getElementById('btn-history').addEventListener('click', () => togglePanel('history', 'History', renderHistory));
 
 /* ====================== Sultan Control ====================== */
 
@@ -3245,6 +3217,7 @@ const HOTKEYS = {
   faster: () => changeSpeed(0.25),
   mute: toggleMute,
   reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else t.view.reload(); } },
+  history: () => { closeModal(); openPanel('history', T('History'), renderHistory); },
   find: openFind,
   bookmark: bookmarkPage,
   'tab-search': openTabSearch,
@@ -3378,7 +3351,7 @@ function openGxMenu() {
         vbtn('\u2212 Speed', 'Alt+[', () => changeSpeed(-0.25)), vbtn('Speed +', 'Alt+]', () => changeSpeed(0.25)), vbtn('Save', 'Alt+D', () => saveVideo())),
       sep()),
     item('Favorites', '', () => document.getElementById('btn-favs').click()),
-    item('History', '', () => document.getElementById('btn-history').click()),
+    item('History', 'Ctrl+H', () => document.getElementById('btn-history').click()),
     item('Downloads', 'Ctrl+J', () => document.getElementById('btn-downloads').click()),
     ...(real ? [item('Private videos', '', () => document.getElementById('btn-videos').click()), item('Saved logins', '', () => document.getElementById('btn-logins').click())] : []),
     sep(),
