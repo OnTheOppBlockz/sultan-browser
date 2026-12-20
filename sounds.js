@@ -66,8 +66,18 @@
       localStorage.removeItem(key);
       if (cue) {
         const [at, level] = JSON.parse(cue);
-        const age = Date.now() - at;
-        if (age >= 0 && age < 5000 && document.hasFocus()) play('lock', level);
+        // The lock document can load just before its window receives focus.
+        // Allow that first focus event, but never chime when returning later.
+        const loaded = Date.now();
+        const expires = Math.min(at + 5000, loaded + 750);
+        const onFocus = () => {
+          const now = Date.now();
+          if (now >= loaded && now < expires && document.hasFocus()) play('lock', level);
+        };
+        if (Number.isFinite(at) && loaded >= at && loaded < expires) {
+          if (document.hasFocus()) onFocus();
+          else window.addEventListener('focus', onFocus, { once: true });
+        }
       }
     } catch { /* no pending cue */ }
     return;
