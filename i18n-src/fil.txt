@@ -1,0 +1,773 @@
+1|I-save
+2|Hindi ngayon
+3|Hindi tumutugon ang page na ito.
+4|I-reload ang page
+5|Maghintay
+6|Handa na ang bagong bersyon ng Sultan.
+7|I-restart ngayon
+8|Mamaya
+9|Wala ka pang recovery key. Kapag nakalimutan mo ang password, mawawala nang tuluyan ang iyong mga bookmark at login.
+10|Gumawa ngayon
+11|Huwag nang itanong
+12|Bitawan para ipakita nang magkatabi
+13|Mabilisang setup
+14|Pagsusuri ng Budget Q3
+15|Departamento
+16|Budget
+17|Aktuwal
+18|Pagkakaiba
+19|Mga tala
+20|Marketing
+21|Mas mababa sa budget
+22|Operasyon
+23|Pagtaas ng presyo ng vendor
+24|Engineering
+25|Naantala ang pag-hire
+26|Sales
+27|Gastos sa biyahe
+28|Suporta
+29|Ayon sa plano
+30|Kabuuan
+31|Buod: 0.3% mas mababa ang kabuuang gastos kaysa plano. Dapat makipag-ugnayan ang Operasyon sa procurement bago ang pagpaplano ng Q4.
+32|Naka-off ang tunog.
+33|Mag-click dito o pindutin ang Alt+M
+34|Sidebar ng Sultan
+35|Sultan Control: CPU, memory, network at mga tab
+36|Mga bookmark (Ctrl+D para idagdag ang page)
+37|Panoorin mamaya (Alt+W para i-save ang page, o i-right-click ang link)
+38|Mga pribadong video (naka-encrypt, sa Sultan lang napapanood)
+39|Mga naka-save na login
+40|Mga download
+41|History
+42|I-set up ang sidebar: piliin kung aling mga button ang ipapakita
+43|Blocker ng ad at tracker: naka-on
+44|Mga setting
+45|I-lock ngayon (Ctrl+Shift+X mula kahit saan)
+46|Bagong tab (Ctrl+T)
+47|Hanapin sa mga bukas na tab (Ctrl+Space)
+48|Bumalik (Alt+Kaliwa)
+49|Sumulong (Alt+Kanan)
+50|I-reload (F5)
+51|Home
+52|Maghanap sa Google o mag-type ng address
+53|Isalin ang page na ito
+54|I-pause
+55|Pumunta roon
+56|Tunog (Alt+M)
+57|Mas mabagal (Alt+[)
+58|Mas mabilis (Alt+])
+59|Ulitin ang bahagi: pindutin sa simula, muli sa dulo, at muli para huminto (Alt+R)
+60|Picture-in-picture (Alt+P)
+61|I-save ang video (Alt+D)
+62|Theater mode (Alt+T)
+64|Mabilisang setup: tema, wallpaper at mga tunog
+65|Hanapin sa page
+66|Nakaraan (Shift+Enter)
+67|Susunod (Enter)
+68|Isara (Esc)
+69|I-pin: panatilihin sa tabi ng page
+70|Bumalik
+71|I-reload
+72|Buksan sa tab
+73|I-drag para baguhin ang laki
+74|Hanapin sa mga bukas na tab
+75|Naglo-load…
+76|I-unlock
+77|Naka-on ang Caps Lock
+78|Nakalimutan ang password?
+79|I-reset ang password
+80|Bumalik sa pag-unlock
+81|Password
+82|Ipakita ang password
+83|Ulitin ang password
+84|Recovery key
+85|Bagong password
+86|Ulitin ang bagong password
+87|Bagong tab
+88|Lahat ng iniimbak ng Sultan ay naka-encrypt gamit ang iyong password. Agad na nagla-lock ang Ctrl+Shift+X.
+89|Maghanap sa Google
+90|Hindi maabot ang page na ito
+91|Subukang muli
+92|Maghanap sa web
+93|Natutulog na tab
+94|Natutulog ang tab na ito
+95|Na-pause ito para makatipid ng memory. I-click ang tab para gisingin.
+96|Itago ang history
+97|Naka-off ang tunog
+98|Naka-on ang tunog
+99|(Alt+M)
+101|Kasasara lang
+102|· buksan muli
+103|· natutulog
+104|Walang bukas na tab na tumutugma
+105|Nag-crash ang page
+106|Nagpe-play nang walang tunog
+107|Nagpe-play
+108|· i-click para i-pause
+109|Pangunahin
+110|Workspace
+111|(workspace)
+112|Hanggang 8 workspace
+113|Split screen: i-click ang panig na gusto mong gamitin. I-right-click ang tab > Umalis sa split screen para bumalik.
+114|I-drag para baguhin ang laki · i-double-click para umalis sa split screen
+115|Idinagdag sa mga bookmark
+116|Zoom
+117|Walang tugma
+118|Magbukas muna ng web page
+119|Na-save sa mga bookmark
+120|Lumipat sa tab
+121|Bookmark
+122|Panoorin mamaya
+123|Nabisita
+124|Walang nakitang video
+125|Bilis
+126|Naka-off ang picture-in-picture
+127|Naka-on ang picture-in-picture
+128|Naka-off ang theater mode
+129|Naka-on ang theater mode (Esc o Alt+T para umalis)
+130|Naka-pause
+131|Naka-off ang pag-ulit
+132|Simula ng pag-ulit
+133|: pindutin muli ang Alt+R sa dulo
+134|Kinansela ang pag-ulit: dapat nasa likod ng simula ang dulo
+135|Inuulit
+136|(Alt+R para huminto)
+137|Magbukas muna ng page na may video
+141|Maghanap
+142|Kopyahin ang pangalan
+143|Nakopya
+144|Hindi makopya
+145|I-update ang naka-save na password para sa
+146|I-save ang login para sa
+147|I-update
+148|Na-save ang login
+149|Na-save ang card
+150|Na-save ang address
+151|Hindi ma-save
+152|Magdagdag ng site
+153|Pangalan (hal. Aking site)
+154|Address (hal. example.com)
+155|Idagdag
+156|I-type ang address ng site.
+157|Mukhang hindi iyan web address.
+158|"
+159|" idinagdag sa speed dial
+160|Lumalabas ito sa start page at sa Mga bookmark, naka-encrypt gamit ang iyong password.
+161|Pangalan
+162|Address
+163|Hanapin sa mga naka-save na login
+164|Walang tugma.
+165|Wala pang naka-save na login. Mag-sign in sa isang site at mag-aalok ang Sultan na i-save ito.
+166|Ipakita
+167|Itago
+168|Burahin
+169|Address ng site (https://...)
+170|Username o email
+171|Magdagdag ng login
+172|Naidagdag.
+173|I-type ang site, username at password.
+174|Mag-import mula sa CSV file…
+175|Sa Chrome, Edge, Opera GX o Brave: Settings > Passwords > Export passwords. Pagkatapos piliin dito ang file na iyon.
+176|Na-import:
+177|Nasa plain text pa rin ang iyong mga password sa file na iyon:
+178|Burahin ang file
+179|Nabura ang file.
+180|Hindi mabura ang file. Burahin ito nang mano-mano.
+181|Naka-encrypt gamit ang iyong Sultan password. Awtomatikong pinupunan sa eksaktong site kung saan sila na-save.
+182|Magdagdag ng login
+183|Mag-import
+184|Gumagamit ang site na ito ng streaming format na hindi pa kayang i-save ng Sultan
+185|Hinahanap ang video stream…
+186|Sine-save sa Mga pribadong video: tingnan ang Mga download
+187|Sine-save
+188|video: tingnan ang Mga download
+189|Piliin kung saan ise-save ang video
+190|Hindi mase-save ang video na ito
+191|Idagdag ang page na ito
+192|Mga bookmark
+193|Naka-encrypt gamit ang iyong password. Lumalabas din ang unang 12 bilang speed dial sa start page ng Sultan.
+194|Wala pang bookmark. Pindutin ang Ctrl+D sa anumang page para idagdag ito.
+195|Hanapin sa mga bookmark
+196|Alisin
+197|Palitan ang pangalan
+198|Mag-import ng mga bookmark:
+199|Walang bagong maii-import
+200|Mula sa file…
+201|Mga bookmark
+202|Naka-save nang naka-encrypt gamit ang iyong password sa sariling folder ng Sultan. Dito lang napapanood, at habang naka-unlock lang ang Sultan. Gamitin ang "I-save sa Mga pribadong video" sa video button para magdagdag.
+203|Magdagdag mula sa iyong PC…
+204|Nagdadagdag…
+205|Naidagdag:
+206|Wala pang pribadong video.
+207|Hanapin sa mga pribadong video
+208|I-play
+209|· huminto sa
+210|I-export ang karaniwang kopya
+211|Nag-e-export…
+212|Na-export:
+213|(karaniwang file ang kopyang ito, hindi naka-encrypt)
+214|I-click muli para burahin
+215|I-click muli para burahin ang "
+216|Mga pribadong video
+217|araw ang nakalipas
+218|Naka-save para mamaya
+219|Naka-encrypt gamit ang iyong password. I-right-click ang link at piliin ang "I-save ang link sa Panoorin mamaya".
+220|Wala pang naka-save. Pindutin ang Alt+W sa video o i-right-click ang link.
+221|Hanapin sa Panoorin mamaya
+222|Alisin (napanood na)
+223|I-clear lahat
+224|I-click muli para i-clear
+225|Magbukas muna ng page
+226|Hanapin sa history
+227|Wala pa. Lumalabas dito ang mga page na binisita mo hanggang i-lock mo ang Sultan.
+228|Wala pa. Lumalabas dito ang mga page na binisita mo, naka-encrypt gamit ang iyong password.
+229|I-clear
+230|Sa memory lang itinatago at binubura kapag ni-lock o isinara mo ang Sultan.
+231|Naka-encrypt gamit ang iyong password. Settings > Itago ang history para i-off.
+232|GB
+233|KB
+234|MB
+235|Cache (mga larawan at file na sine-save ng mga site)
+236|Cookies at login (masa-sign out ka)
+237|Storage ng site (sariling data ng mga site)
+238|Mga kasasarang tab
+239|Linisin
+240|Piliin kung ano ang lilinisin.
+241|Malinis na. Hindi nagalaw ang iyong mga bookmark, naka-save na login at pribadong video.
+242|Hindi makapaglinis ngayon.
+243|Panlinis
+244|Memory
+245|Kasalukuyang paggamit ng Sultan sa PC na ito. Magtakda ng limitasyon at patulugin ang mga tab na hindi mo ginagamit.
+246|Mabibigat na tab
+247|RAM limiter
+248|Kapag mas malaki rito ang ginagamit ng Sultan, natutulog ang mga tab na pinakamatagal nang hindi ginagamit (hindi kailanman ang tinitingnan mo o ang may tumutunog).
+249|Off
+250|CPU limiter
+251|Kapag tuloy-tuloy na mas malaki rito ang paggamit ng Sultan sa processor, natutulog ang pinaka-abalang tab sa background (hindi kailanman ang tinitingnan mo o ang may tumutunog).
+252|Network limiter
+253|Nililimitahan ang bilis ng download at upload ng bawat tab.
+254|Pagtulog ng tab
+255|Ang mga tab na hindi mo natingnan sa loob ng ganitong tagal ay inaalis sa memory.
+256|Hindi kailanman
+257|5 minuto
+258|10 minuto
+259|30 minuto
+260|Natutulog
+261|Patulugin
+262|Isara
+263|% CPU ·
+264|Sultan Control
+265|Pinatulog ng RAM limiter ang "
+266|isang tab
+267|"
+268|Pinatulog ng CPU limiter ang "
+269|Mga download ng session na ito. Nakakalimutan ang listahan kapag ni-lock; nananatili ang mga file kung saan mo sila sinave (nananatili ang mga pribadong video sa Mga pribadong video).
+270|Wala pang download. Gamitin ang button na i-save ang video (Alt+D) sa page na may video.
+271|I-clear ang mga tapos na
+272|Naka-pause ·
+273|Tapos na ·
+274|Kinansela
+275|Nabigo
+276|Ituloy
+277|Kanselahin
+278|Buksan
+279|Ipakita sa folder
+280|Alisin sa listahan
+281|Lock at pagbura
+282|Burahin ang lahat pagkatapos ng 5 maling password
+283|Kasama sa bilang ang maling recovery key. Nagbababala ang lock screen mula sa ikatlong maling subok. Hindi kailanman binibilang na mali ang iyong decoy password.
+284|I-lock kapag natulog ang PC o na-lock ang Windows
+285|Agad na nila-lock ng pagsara ng takip, sleep o Win+L ang Sultan.
+286|I-lock kapag na-minimize
+287|Nila-lock ng pag-minimize ng window ang Sultan.
+288|I-clear ang clipboard kapag nagla-lock
+289|Inaalis ang nakopyang link o text para hindi ito ma-paste sa ibang lugar mamaya.
+290|Pagtatago
+291|I-blur at i-mute kapag nawala ang focus sa Sultan
+292|Itinatago ang page sa likod ng malabong takip sa sandaling lumipat ka sa iba.
+293|I-block ang mga screenshot at screen sharing
+294|Itim ang Sultan sa mga screenshot at screen recording.
+295|Ipakita bilang "Mga dokumento" sa taskbar
+296|Pinapalitan ang pamagat at icon ng window.
+297|Pag-block
+298|I-block ang mga ad at tracker
+299|Gumagamit ng mga listahan ng EasyList, EasyPrivacy at uBlock, ina-update linggu-linggo.
+300|Ilantad ang mga nakatagong tracker
+301|Itinatago ng ilang site ang tracker sa likod ng sarili nilang address. Tinitingnan ng Sultan kung saan talaga ito papunta (sa pamamagitan ng encrypted DNS) at bina-block ito, gaya ng Brave.
+302|Netflix, Disney+ at iba pang protektadong streaming
+303|Gumagamit ng Widevine module ng Google, na dina-download ng Sultan nang isang beses at pinananatiling updated. Umeepekto pagkatapos mag-restart.
+304|Pigilan ang mga redirect sa ibang site
+305|Maipapadala ka lang ng page sa ibang site kung nag-click ka ng link doon. Pinipigilan ang mga ad na agawin ang tab. Binubuksan ng Alt+O ang pinigilang address.
+306|I-block ang mapanganib na download
+307|Pinipigilan ang .exe, .msi, .bat, .scr at iba pang program file.
+308|I-block ang third-party cookies
+309|Kailangan ito ng ilang player; i-off kung hindi naglo-load ang video.
+310|Wika at pagsusulat
+311|Suriin ang spelling habang nagta-type
+312|Pulang salungguhit at mungkahi (i-right-click ang salita) sa iyong wika at sa Ingles. Isang beses dina-download ang mga diksiyonaryo mula sa Google; hindi kailanman umaalis sa iyong PC ang tina-type mo.
+313|Mag-alok na isalin ang mga page
+314|Sa mga page na nasa ibang wika, may lalabas na button ng pagsasalin sa address bar. Kapag na-click mo lang ito ipinapadala ang text ng page sa Google Translate.
+315|Punan ang mga address at card
+316|Iniaalok ang iyong mga naka-save na address at card sa mga order form. Naka-encrypt ang mga ito gamit ang iyong password; hindi kailanman sine-save ang security code ng card.
+317|Mga tab, login at interface
+318|Buksan muli ang aking mga tab pagkatapos mag-unlock
+319|Tinatandaan ang iyong mga bukas na tab, naka-encrypt gamit ang iyong password, at binubuksan muli sa susunod. Hindi kailanman sine-save ng panic key ang mga ito.
+320|Manatiling naka-sign in sa mga site
+321|Itinatago nang naka-encrypt ang mga sign-in mo sa mga site, kaya hindi mo kailangang mag-sign in muli pagkatapos mag-lock. Off: bawat lock ay nagsa-sign out sa iyo kahit saan.
+322|Itinatago nang naka-encrypt ang history gamit ang iyong password. Off: nakakalimutan ito tuwing nagla-lock ka.
+323|Mag-alok na i-save at punan ang mga login
+324|Naka-encrypt gamit ang iyong password ang mga naka-save na login at binubura sa memory kapag nagla-lock.
+325|Mga tunog ng interface
+326|Malalambot na click at tunog kapag ginagamit mo ang mga button, panel at tab ng Sultan.
+327|Awtomatikong i-update ang Sultan
+328|Tinitingnan ng naka-install na Sultan ang GitHub para sa mga bagong bersyon kada ilang oras, tahimik na dina-download ang mga ito at ini-install sa pag-restart. Nananatili ang password, mga bookmark at login.
+329|Video at tunog
+332|I-pause kapag natanggal ang headphones
+334|Tandaan ang bilis, volume at zoom kada site
+335|Bawat site ay bumubukas sa zoom, at ang mga video nito sa bilis at volume, na huli mong ginamit doon. Naka-save nang naka-encrypt.
+336|Hanapin sa mga setting
+337|Limitasyon ng volume
+338|Hindi kailanman lalakas pa rito ang mga video.
+339|Kalimutan
+340|Nakalimutan
+341|Mga natandaang setting ng site
+342|Binubura ang bilis ng video, volume at zoom na tinandaan ng Sultan para sa bawat site.
+343|20 minuto
+344|1 oras
+345|Awtomatikong i-lock pagkatapos ng
+346|Binibilang ang oras na hindi ginagamit ang mouse o keyboard sa PC na ito. Hindi kailanman nagla-lock habang full screen o may tumutunog.
+347|Page ng Sultan
+348|Ang binubuksan ng mga bagong tab at ng Home button: ang start page ng iyong search engine o ang page ng Sultan.
+349|Magtanong palagi
+350|Karaniwang file
+351|Sine-save ng video button sa
+352|Naka-encrypt ang mga pribadong video at sa Sultan lang napapanood. Napupunta ang karaniwang file sa folder na pipiliin mo.
+353|Search engine
+354|Ginagamit ng address bar, page ng Sultan at paghahanap sa right-click. Hindi sinusubaybayan ng DuckDuckGo, Brave Search at Startpage ang iyong mga paghahanap.
+355|Google Chrome (default)
+356|Nakikita ng Google sign-in ang Sultan bilang
+357|Kung sabihin ng Google na "Maaaring hindi secure ang browser o app na ito", palitan ito, isara ang sign-in window at subukang muli.
+358|Decoy password
+359|Palitan ang decoy password
+360|Magtakda ng decoy password
+361|May nakatakdang decoy password.
+362|Kapag tinype ito sa lock screen, bubukas ang simpleng browser na walang iyong mga bookmark o setting.
+363|Na-save ang decoy password.
+364|Inalis ang decoy password.
+365|Palitan ang password
+366|Kasalukuyang password
+367|Bagong password (hindi bababa sa 6 na character)
+368|Gagana pa rin ang iyong recovery key pagkatapos ng pagbabago.
+369|Hindi tugma ang mga bagong password.
+370|Napalitan ang password. Gamitin ang bago sa susunod mong pag-unlock.
+371|Kopyahin
+372|Nakopya ang recovery key. I-paste ito sa ligtas na lugar, pagkatapos ay i-clear ang clipboard.
+373|Hindi makopya. Isulat nang mano-mano ang key.
+374|Na-save ko na
+375|Isulat ito o itago sa ligtas na lugar na wala sa PC na ito. Isang beses lang ito ipinapakita, at sinumang may hawak nito ay makakapag-reset ng iyong password.
+376|Nagawa ang recovery key
+377|Wala pang recovery key
+378|Kung makalimutan mo ang password, gamitin ang "Nakalimutan ang password?" sa lock screen. Pinapawalang-bisa ng bagong key ang luma.
+379|Kung wala ito, ang nakalimutang password ay nangangahulugang tuluyang mawawala ang mga bookmark at login.
+380|Gumawa ng bagong key
+381|Gumawa ng recovery key
+382|Hindi makagawa ng recovery key
+383|Backup
+384|Ang iyong Sultan password
+385|I-export ang backup…
+386|I-restore mula sa backup…
+387|Sine-save ang mga bookmark, login, listahan ng Panoorin mamaya at setting ng video sa isang file, naka-encrypt gamit ang iyong Sultan password. Para mag-restore, i-type ang password na ginamit noong ginawa ang backup. Nagdadagdag ang pag-restore sa mayroon ka at hindi kailanman nag-o-overwrite.
+388|I-type muna ang password.
+389|Na-restore:
+390|item sa Panoorin mamaya
+391|Walang bagong mare-restore: nasa iyo na ang lahat ng laman ng backup na iyon.
+392|Na-save ang backup:
+393|Tulong
+394|Ipakita ang welcome guide
+395|Welcome guide
+396|Ang panic at boss key, tunog, recovery key at mga update sa isang page.
+397|Mga shortcut
+398|Panic key
+399|Nagla-lock at nagbubura mula sa kahit anong app.
+400|Boss key
+401|I-click, pagkatapos pindutin ang bagong kombinasyon
+402|Default
+403|Pindutin ang mga key…
+404|Pindutin nang matagal ang Ctrl o Alt at pindutin ang isang key. Kinakansela ng Esc.
+405|Bagong tab / isara ang tab
+406|Buksan muli ang huling isinarang tab
+407|Susunod na tab, tumalon sa tab
+408|Address bar
+409|I-bookmark ang page
+410|Hanapin sa mga bukas na tab
+411|Zoom in / out / i-reset
+412|I-reload, bumalik / sumulong
+413|Full screen
+414|Picture-in-picture / theater mode
+415|Video mas mabagal / mas mabilis
+416|Tunog on / off
+417|I-save ang video ng page
+418|Buksan ang huling na-block na pop-up o redirect
+419|I-save ang page sa Panoorin mamaya
+420|Video: 10 segundo pabalik / pasulong
+421|Video: i-play / i-pause
+422|Video: ulitin ang bahagi (simula, dulo, stop)
+424|Bagong simula: isara ang lahat ng tab, i-clear ang cookies at history (nananatiling naka-unlock)
+425|Burahin ang Sultan
+426|Burahin ang lahat
+427|Binubura sa PC na ito ang iyong password, mga bookmark, login, listahan ng Panoorin mamaya, mga pribadong video, naka-save na tab, setting at recovery key, saka nagsisimula muli. Gumawa muna ng backup kung may gusto kang itago. Hindi ito mababawi.
+428|I-click muli para burahin
+429|Tungkol dito
+430|pinakabago
+431|buwan na
+432|· Chromium
+433|· Electron
+434|Hindi na nakakatanggap ng security fix ang engine na ito. Inaayos ito ng update ng Sultan na may mas bagong engine, at kusa itong nag-i-install kapag inilabas na.
+435|Dumarating ang mga security fix kasama ng mga update ng Sultan, na kusang nag-i-install.
+436|Protektadong streaming (Widevine):
+437|, bersyon
+438|sine-set up…
+439|hindi ma-set up (suriin ang internet, pagkatapos i-restart ang Sultan)
+440|naka-off
+441|hindi available sa build na ito
+442|Mga workspace
+443|Hiwalay na grupo ng mga tab, nililipat sa itaas ng sidebar. Magdagdag mula sa … menu ng sidebar.
+444|Menu ng Sultan
+445|I-click ang logo sa kaliwang itaas para sa lahat sa iisang lugar.
+446|GX Control
+447|Live na chart at switch sa bawat limiter.
+448|Mini player
+449|Ang musika mula sa sidebar site ay may play/pause sa toolbar.
+450|Sarili mong wallpaper
+451|Mabilisang setup > Iyong larawan… (naka-save nang naka-encrypt).
+452|Mga page shader
+453|Mabilisang setup > Page shader: Gabi, Mono, Matingkad o Retro sa mga web page.
+454|Bagong itsura
+455|Mas malinaw na panel, menu at card, mas malapit sa Opera GX.
+456|Ano ang bago sa update na ito. Narito pa rin ang lahat ng mayroon ka.
+457|Tara na
+458|Maligayang pagdating sa Sultan
+459|Limang bagay na dapat malaman. Mabubuksan mo ito muli anumang oras mula sa Settings > Tulong.
+460|Panic key:
+461|Agad na nila-lock ang Sultan at binubura ang session, mula sa kahit anong app, kahit nasa background ang Sultan.
+462|Boss key:
+463|Lumilipat sa mukhang ordinaryong dokumento at mina-mute ang tunog. Pindutin muli para bumalik.
+466|Recovery key: tapos na
+467|Gumawa ng recovery key
+468|Ito lang ang paraan para makapasok muli kung makalimutan mo ang password. Isulat ito sa papel at itago malayo sa PC na ito.
+469|Kusang nag-i-install ang mga update
+470|Kapag handa na ang bagong bersyon, makikita mo ang "Handa na ang Sultan x.y.z". I-click ang I-restart ngayon, o mag-i-install ito sa susunod mong pagsara ng Sultan.
+471|Sige
+472|I-lock ngayon (
+473|mula kahit saan)
+474|o mag-type ng address
+475|Sidebar
+476|Alisin ang workspace na ito (lilipat ang mga tab nito sa Pangunahin)
+477|Isa pang workspace
+478|hal. Pribado, Trabaho, Pahinga
+479|Lumipat sa itaas ng sidebar. May sariling mga tab ang bawat workspace.
+480|Magdagdag ng isa at magkakaroon ng mga button ng workspace sa itaas ng sidebar: bawat isa ay may sariling mga tab (Pangunahin ang mayroon ka ngayon).
+481|Mga site sa sidebar
+482|Alisin sa sidebar
+483|hal. discord.com/app
+484|Magbukas muna ng website
+485|Bumubukas ang site sa panel sa tabi ng page at patuloy na tumatakbo habang nagba-browse ka. I-right-click ang icon nito para alisin.
+486|(sidebar site)
+487|Hindi iyan web address
+488|Hanggang 8 site ang kasya sa sidebar
+489|I-unpin: ipakita sa ibabaw ng page
+490|Blocker ng ad at tracker: naka-off
+491|Blocker ng ad at tracker: naka-pause sa
+492|Naka-pause ang pag-block sa
+493|Naka-on muli ang pag-block para sa
+494|Kinakalimutan ng Sultan ang
+495|tuwing nagla-lock: walang login o history na itinatago
+496|muling sine-save gaya ng ibang site
+497|Ang mga elementong itinago mo sa
+498|ay ipinapakita muli
+499|Neon grid
+500|Mga particle
+501|Ulan ng data
+502|Payak
+503|Kulay ng tema
+504|Pumili ng anumang kulay
+505|Pumili ng anumang accent color
+506|Background ng start page
+507|Iyong larawan…
+508|Gumamit ng larawan mula sa PC na ito
+509|Ang iyong larawan na ang background ng start page
+510|Hindi magamit ang larawang iyon
+511|Binubuksan ng mga bagong tab ang
+512|Ipinapakita ang background sa page ng Sultan.
+513|Page shader
+514|Gabi
+515|Matingkad
+516|Mabilis na switch
+517|Pop-out button ng video
+518|Preview ng tab kapag itinapat ang cursor
+519|Mga larawan ng site sa speed dial
+520|Madilim na page (mga site na may madilim na disenyo)
+521|Orasan sa page ng Sultan
+522|I-blur kapag nawala ang focus sa Sultan
+524|Lahat ng setting
+525|Bagong simula: naisara ang mga tab, na-clear ang cookies at history
+526|Walang isinarang tab na mabubuksan muli
+527|Isang tab
+528|Browser
+529|Buksan muli ang isinarang tab
+530|Hanapin sa mga tab
+531|Isalin ang page
+532|Reader mode
+533|I-print…
+534|Video sa page na ito
+535|Theater
+536|Pop-out
+537|Ulitin
+538|− Bilis
+539|Bilis +
+540|Mabilisang setup (itsura at kulay)
+541|I-lock ang Sultan
+542|Isara ang Sultan
+543|Na-block ang pop-up papunta sa
+544|(binubuksan ito ng Alt+O)
+545|Gusto kang dalhin ng page na ito sa
+546|maling password ang tinype
+547|maling password ang tinype
+548|sa lock screen habang wala ka (huli noong
+549|OK
+550|Hindi mabuksan ang naka-save na mga bookmark at login (sira ang file). Hindi ito ginalaw ng Sultan at hindi ito o-overwrite-in. I-lock at i-unlock muli; kung ganoon pa rin, walang bagong mase-save hanggang maayos ito.
+551|ay handa na. I-restart para gamitin ito (o mag-i-install ito sa susunod mong pagsara ng Sultan). Mag-a-unlock ka gamit ang karaniwang password.
+552|Gumagana ang reader mode sa mga artikulo sa mga website
+553|Walang nakitang artikulo sa page na ito para sa reader mode
+554|Ipakita ang orihinal
+555|Isalin ang page na ito sa
+556|Mga web page lang ang maisasalin
+557|Hindi gumana ang pagsasalin. Suriin ang internet at subukang muli.
+558|Wika
+559|Mga menu, setting at page ng Sultan. Nagbabago ang sariling bahagi ng Chrome (PDF viewer, pag-print, spelling) pagkatapos mag-restart.
+560|Wika ng Windows (
+561|Kapareho ng Sultan
+562|Wika ng Windows
+563|I-restart ang Sultan para makita ang lahat sa bagong wika.
+564|Wika ng Sultan
+565|Isalin ang mga page sa
+566|Ang wikang pinagsasalinan ng button ng pagsasalin.
+567|Mga address at card
+568|I-edit
+569|Wala pang naka-save. Magdagdag dito ng address o card, o mag-aalok ang Sultan na i-save ito pagkatapos mong punan ang form.
+570|Magdagdag ng address
+571|Magdagdag ng card
+572|Pangalan sa card
+573|Numero ng card (iwanang blangko para panatilihin ang ••••
+574|Numero ng card
+575|Buwan (MM)
+576|Taon (YYYY)
+577|Buong pangalan
+578|Kumpanya (opsyonal)
+579|Kalye at numero ng bahay
+580|Postal code
+581|Lungsod
+582|Lalawigan o rehiyon (opsyonal)
+583|Bansa
+584|Email
+585|Telepono
+586|Hindi kailanman sine-save ang security code (CVC): tina-type mo ito tuwing gagamitin.
+587|I-save ang card na ito sa Sultan?
+588|I-save ang address na ito sa Sultan?
+589|Huling subok. Isa pang maling password o recovery key at buburahin ang lahat sa Sultan.
+590|subok na lang bago burahin ng Sultan ang lahat.
+591|Gumawa ng password para protektahan ang Sultan.
+592|Gumawa ng password
+593|I-type ang iyong password para magpatuloy.
+594|I-type ang iyong recovery key at pumili ng bagong password.
+595|Hindi tugma ang mga password.
+596|Binubuksan…
+597|Napalitan ang password. Binubuksan…
+598|ulitin ang password
+599|Itago ang password
+600|masyadong maikli
+601|Lakas ng password:
+602|nila-lock ang Sultan mula sa kahit anong app
+603|Lumalabas dito ang iyong mga bookmark. Pindutin ang
+604|sa anumang page para magdagdag.
+605|Hindi mahanap ang site na ito
+606|Hindi nahanap ang address. Suriin ang spelling o ang iyong internet.
+607|Offline ka
+608|Hindi nakakonekta sa internet ang iyong device.
+609|Tinanggihan ang koneksyon
+610|Hindi tinanggap ng site ang koneksyon.
+611|Hindi maabot ang address
+612|Hindi maabot ang site mula sa iyong network.
+613|Nag-time out ang koneksyon
+614|Masyadong matagal tumugon ang site.
+615|Nagsara ang koneksyon
+616|Biglang nagsara ang koneksyon.
+617|Na-reset ang koneksyon
+618|Na-reset ang koneksyon habang naglo-load.
+619|Na-block
+620|Na-block ito ng content blocker. Maaari mo itong i-off gamit ang shield button.
+621|Hindi pribado ang koneksyon
+622|Hindi mapagkakatiwalaan ang security certificate ng site, kaya hindi ito ilo-load ng Sultan.
+623|Hindi tugma ang security certificate ng site sa address nito, kaya hindi ito ilo-load.
+624|Maaaring mali ang orasan ng iyong device, o may problema ang certificate ng site.
+625|Pinigilan ng Sultan ang isang ad page
+626|May sumubok na ipadala ang tab na ito sa address mula sa mga listahan ng ad at malware (parehong listahang ginagamit ng Brave at uBlock Origin), kaya pinigilan ito bago maagaw ang tab.
+627|Nag-crash ang page na ito
+628|Huminto sa paggana ang page, kadalasan dahil naubos ang memory. Subukang muli, o magsara muna ng ilang tab.
+629|Hindi valid ang security certificate ng site, kaya hindi ito ilo-load.
+630|May nagkamali habang nilo-load ang page.
+631|Buksan pa rin
+632|Bumalik
+633|Panahon
+634|Masyadong maraming maling subok. Binura ng Sultan ang lahat at na-reset.
+635|Na-block ang mapanganib na download:
+636|Na-save:
+637|Nabigo ang download:
+638|Walang nakitang streaming video. I-play ang video, pagkatapos subukang muli.
+639|Naka-encrypt ang video na ito, kaya hindi ito mase-save.
+640|Hiwalay na ipinapadala ng site na ito ang tunog at larawan. I-save ito sa Mga pribadong video sa halip: doon pinapatugtog ng Sultan ang dalawa nang sabay.
+641|Hindi mabasa ang video. Subukang muli habang nagpe-play ito.
+642|Nakaimbak ang video na ito sa paraang hindi pa kayang i-save ng Sultan.
+643|Live stream ito, kaya hindi ito mase-save.
+644|Hindi mase-save ang tunog ng video na ito.
+645|Hindi available.
+646|Walang nakitang video.
+647|I-save ang video
+648|MP4 video
+649|MPEG-TS video (napapanood sa VLC at karamihan ng player)
+650|Na-save sa Mga pribadong video:
+651|Hindi ma-save ang video:
+652|Hindi mase-save ang video na ito.
+653|Naka-lock ang Sultan.
+654|Magdagdag ng video sa Mga pribadong video
+655|Mga video na napapanood sa Sultan
+656|MP4, M4V, WebM at MOV video lang ang maidadagdag (ang kayang i-play ng Sultan).
+657|Wala na ang video na iyon.
+658|I-export ang video
+659|Hindi ma-export ang video.
+660|I-save sa Mga pribadong video (naka-encrypt, sa Sultan lang napapanood)
+661|I-save bilang karaniwang file…
+662|Halos buong page na iyan, kaya hinayaan ito ng Sultan
+663|Walang maitatago roon
+664|Nakatago sa
+665|Walang mungkahi sa spelling
+666|Idagdag sa diksiyonaryo
+667|Buksan ang link sa bagong tab
+668|I-save ang link sa Panoorin mamaya
+669|Kopyahin ang address ng link
+670|Kopyahin ang larawan
+671|Kopyahin ang address ng larawan
+672|Hanapin ang larawan gamit ang Google Lens
+673|I-save ang video…
+674|Kopyahin ang address ng video
+675|: "
+676|I-save ang page sa Panoorin mamaya
+677|Sumulong
+678|Isalin sa
+679|Itago ang elementong ito (ad na nakalusot)
+680|Mag-sign in
+681|May password na.
+682|Gumamit ng hindi bababa sa 6 na character.
+683|Wala pang password.
+684|Sira ang key file ng Sultan, kaya hindi mabuksan ang iyong mga bookmark at login.
+685|Maling password.
+686|Wala pang nagawang recovery key.
+687|Gumamit ng hindi bababa sa 6 na character para sa bagong password.
+688|Ang recovery key ay 32 letra at numero. Tiyaking tinype mo ang lahat.
+689|Mali ang recovery key na ito.
+690|Iyan ang iyong decoy password. Pumili ng iba.
+691|Dapat iba sa iyong pangunahing password.
+692|Mag-import ng mga bookmark
+693|Walang nakitang bookmark sa
+694|Hindi mabasa ang file na iyon.
+695|I-duplicate ang tab
+696|I-unpin ang tab
+697|I-pin ang tab
+698|Umalis sa split screen
+699|I-split ang screen kasama ang tab na ito
+700|Palawakin ang tab island
+701|Itiklop ang island sa iisang tab
+702|Patulugin ang tab
+703|I-save sa Panoorin mamaya
+704|I-bookmark
+705|Isara ang tab
+706|Isara ang ibang tab
+707|Isara ang mga tab sa kanan
+708|Mag-import ng login (CSV)
+709|Mga na-export na password
+710|Mukhang hindi iyan password file (kailangan ng mga column na url, username at password).
+711|Mali ang iyong kasalukuyang password.
+712|Hindi mapalitan ang password. Gumagana pa rin ang luma.
+713|Gumamit ng Ctrl o Alt kasama ang isa pang key.
+714|Iyan na ang iyong
+715|boss key
+716|panic key
+717|Ginagamit na ng ibang app ang key na iyan. Pumili ng iba.
+718|Ang engine ng Sultan ay mga
+719|buwan na. Kailangan nito ng update ng Sultan na may mas bagong engine para sa pinakabagong security fix: tingnan ang Settings > Tungkol dito.
+720|Hindi iyan ang iyong Sultan password.
+721|Backup ng Sultan
+722|I-save ang backup ng Sultan
+723|I-restore ang backup ng Sultan
+724|Hindi mase-save doon ang backup. Subukan ang ibang folder.
+725|Hindi mabuksan ang file na iyon.
+726|Hindi iyan backup ng Sultan.
+727|Maling password para sa backup na ito.
+728|I-pause ang pag-block sa
+729|I-pause ang pag-block sa site na ito
+730|Kalimutan ako sa
+731|(walang login o history na itinatago)
+732|Kalimutan ako sa site na ito
+733|Ipakita ang
+734|nakatagong elemento sa
+735|Magla-lock sa loob ng
+736|segundo. Igalaw ang mouse para manatiling naka-unlock.
+737|Hindi gumana ang pag-print:
+738|Mas maliit na text
+739|Mas malaking text
+740|Mga kulay
+741|Isara ang reader mode
+742|min na pagbasa
+743|Mukhang mali ang numero ng card na ito.
+744|Punan man lang ang pangalan, kalye, email o telepono.
+745|Pamahalaan ang mga address at card…
+746|Na-save sa Sultan
+747|I-undo
+748|I-redo
+749|I-cut
+750|I-paste
+751|Piliin lahat
+752|mahina
+753|katamtaman
+754|malakas
+755|. Nandoon pa rin ang mga orihinal na file: burahin ang mga ito kung pribadong kopya lang ang gusto mo.
+756|. Itago ang file sa ligtas na lugar, gaya ng USB drive.
+757|. Maipapakita itong muli ng shield menu.
+758|Ipakita muli ang mga nakatagong elemento sa
+759|Payagan
+760|I-block
+761|Natanggal ang headphones: naka-pause.
+762|Privacy at pag-block
+763|Palaging gumamit ng secure na koneksyon
+764|Binubuksan ang bawat site sa https. Kung walang secure na bersyon ang site, magtatanong ang Sultan bago ito buksan nang walang proteksyon. Hindi ginagalaw ang iyong router at iba pang device sa bahay.
+765|I-block ang fingerprinting
+766|Makikilala ng mga site ang PC kahit walang cookies sa pagbasa kung paano ito gumuguhit ng larawan at nagpapatugtog ng tunog. Bahagyang binabago ng Sultan ang mga ito para sa bawat site, gaya ng Brave.
+767|Pino-pause ang mga video kapag tinanggal ang headphones o nadiskonekta ang Bluetooth headphones, para walang tumunog sa speaker. Gumagana kapag ipinapakita ng Windows ang headphones bilang sariling device.
+768|Pribado mula sa simula
+769|Bina-block mula sa simula ang mga ad, tracker, nakatagong tracker at fingerprinting, at gumagamit ng HTTPS ang bawat koneksyon kapag inaalok ito ng site.
+770|ang iyong lokasyon
+771|ang iyong clipboard
+772|mga MIDI device
+773|ay gustong gumamit ng
+774|Mga pahintulot ng site
+775|Wala pang site na nagtanong. Kapag gusto ng site ang iyong camera, mikropono, lokasyon o notification, magtatanong ang Sultan nang isang beses at tatandaan ang sagot mo rito.
+776|I-reset
+777|Walang secure na koneksyon ang site na ito
+778|Sinubukan ng Sultan na buksan ito nang secure (https), pero hindi ito inaalok ng site. Kung magpapatuloy ka, maaaring basahin o baguhin ng iba sa network ang nakikita at tina-type mo roon.
+779|Magpatuloy sa hindi secure na site
+780|camera
+781|mikropono
+782|mga notification
+783|at
+784|pinayagan
+785|na-block

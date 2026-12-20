@@ -32,6 +32,9 @@ for (const code of CODES) {
     const lead = src.match(/^\s*/)[0], trail = src.match(/\s*$/)[0];
     dict[src] = lead + tr + trail;
   }
+  // texts of features that were taken out (the performer lookup, starting muted): not needed in new languages
+  const RETIRED = new Set([63, 100, 138, 139, 140, 330, 331, 333, 423, 464, 465, 523]);
+  for (const n of RETIRED) seen.add(n);
   const missing = en.length - seen.size;
   // en-GB only lists the texts spelt differently; everything else is a full translation
   if (missing && code !== 'en-GB') problems.push(missing + ' missing (first: ' + (en.findIndex((_, k) => !seen.has(k + 1)) + 1) + ')');

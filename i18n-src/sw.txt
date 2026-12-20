@@ -1,0 +1,773 @@
+1|Hifadhi
+2|Si sasa
+3|Ukurasa huu haujibu.
+4|Pakia upya ukurasa
+5|Subiri
+6|Toleo jipya la Sultan liko tayari.
+7|Zima na uwashe sasa
+8|Baadaye
+9|Bado huna ufunguo wa kurejesha. Ukisahau nenosiri lako, alamisho na kumbukumbu zako za kuingia zitapotea milele.
+10|Unda sasa
+11|Usiulize tena
+12|Achilia ili kuonyesha kando kwa kando
+13|Mipangilio ya haraka
+14|Ukaguzi wa Bajeti Robo ya 3
+15|Idara
+16|Bajeti
+17|Halisi
+18|Tofauti
+19|Maelezo
+20|Masoko
+21|Chini ya bajeti
+22|Uendeshaji
+23|Muuzaji amepandisha bei
+24|Uhandisi
+25|Uajiri umechelewa
+26|Mauzo
+27|Gharama za safari
+28|Usaidizi
+29|Kulingana na mpango
+30|Jumla
+31|Muhtasari: matumizi yote ni asilimia 0.3 chini ya mpango. Uendeshaji ufuatilie na ununuzi kabla ya mipango ya robo ya 4.
+32|Sauti imezimwa.
+33|Bofya hapa au bonyeza Alt+M
+34|Upau wa pembeni wa Sultan
+35|Sultan Control: CPU, kumbukumbu, mtandao na vichupo
+36|Alamisho (Ctrl+D huongeza ukurasa)
+37|Tazama baadaye (Alt+W huhifadhi ukurasa, au bofya kulia kiungo)
+38|Video za faragha (zimesimbwa, huchezwa ndani ya Sultan pekee)
+39|Kumbukumbu za kuingia zilizohifadhiwa
+40|Vipakuliwa
+41|Historia
+42|Weka upau wa pembeni: chagua vitufe vitakavyoonyeshwa
+43|Kizuia matangazo na vifuatiliaji: kimewashwa
+44|Mipangilio
+45|Funga sasa (Ctrl+Shift+X kutoka popote)
+46|Kichupo kipya (Ctrl+T)
+47|Tafuta katika vichupo vilivyo wazi (Ctrl+Space)
+48|Rudi nyuma (Alt+Kushoto)
+49|Mbele (Alt+Kulia)
+50|Pakia upya (F5)
+51|Mwanzo
+52|Tafuta kwa Google au andika anwani
+53|Tafsiri ukurasa huu
+54|Sitisha
+55|Nenda huko
+56|Sauti (Alt+M)
+57|Polepole (Alt+[)
+58|Haraka (Alt+])
+59|Rudia sehemu: bonyeza mwanzoni, tena mwishoni, na tena kusimamisha (Alt+R)
+60|Picha ndani ya picha (Alt+P)
+61|Hifadhi video (Alt+D)
+62|Hali ya ukumbi wa sinema (Alt+T)
+64|Mipangilio ya haraka: mandhari, picha ya skrini na sauti
+65|Tafuta katika ukurasa
+66|Iliyotangulia (Shift+Enter)
+67|Inayofuata (Enter)
+68|Funga (Esc)
+69|Bandika: weka kando ya ukurasa
+70|Rudi nyuma
+71|Pakia upya
+72|Fungua katika kichupo
+73|Buruta ili kubadilisha ukubwa
+74|Tafuta katika vichupo vilivyo wazi
+75|Inapakia…
+76|Fungua
+77|Caps Lock imewashwa
+78|Umesahau nenosiri?
+79|Weka upya nenosiri
+80|Rudi kwenye kufungua
+81|Nenosiri
+82|Onyesha nenosiri
+83|Rudia nenosiri
+84|Ufunguo wa kurejesha
+85|Nenosiri jipya
+86|Rudia nenosiri jipya
+87|Kichupo kipya
+88|Kila kitu Sultan inachohifadhi kimesimbwa kwa nenosiri lako. Ctrl+Shift+X hufunga papo hapo.
+89|Tafuta kwa Google
+90|Ukurasa huu haufikiki
+91|Jaribu tena
+92|Tafuta kwenye wavuti
+93|Kichupo kilicholala
+94|Kichupo hiki kimelala
+95|Kimesitishwa ili kuokoa kumbukumbu. Bofya kichupo ili kukiamsha.
+96|Hifadhi historia
+97|Sauti imezimwa
+98|Sauti imewashwa
+99|(Alt+M)
+101|Vilivyofungwa hivi karibuni
+102|· fungua tena
+103|· kimelala
+104|Hakuna kichupo wazi kinacholingana
+105|Ukurasa umeanguka
+106|Inacheza bila sauti
+107|Inacheza
+108|· bofya kusitisha
+109|Kuu
+110|Eneo la kazi
+111|(eneo la kazi)
+112|Hadi maeneo 8 ya kazi
+113|Skrini iliyogawanywa: bofya upande unaotaka kutumia. Bofya kulia kichupo > Toka kwenye skrini iliyogawanywa ili kurudi.
+114|Buruta kubadilisha ukubwa · bofya mara mbili kutoka kwenye skrini iliyogawanywa
+115|Imeongezwa kwenye alamisho
+116|Kuza
+117|Hakuna kinacholingana
+118|Fungua ukurasa wa wavuti kwanza
+119|Imehifadhiwa kwenye alamisho
+120|Badili hadi kichupo
+121|Alamisho
+122|Tazama baadaye
+123|Imetembelewa
+124|Hakuna video iliyopatikana
+125|Kasi
+126|Picha ndani ya picha imezimwa
+127|Picha ndani ya picha imewashwa
+128|Hali ya sinema imezimwa
+129|Hali ya sinema imewashwa (Esc au Alt+T kutoka)
+130|Imesitishwa
+131|Kurudia kumezimwa
+132|Mwanzo wa kurudia
+133|: bonyeza Alt+R tena mwishoni
+134|Kurudia kumeghairiwa: mwisho lazima uwe baada ya mwanzo
+135|Inarudia
+136|(Alt+R husimamisha)
+137|Fungua ukurasa wa video kwanza
+141|Tafuta
+142|Nakili jina
+143|Imenakiliwa
+144|Imeshindwa kunakili
+145|Sasisha nenosiri lililohifadhiwa la
+146|Hifadhi kumbukumbu ya kuingia ya
+147|Sasisha
+148|Kumbukumbu ya kuingia imehifadhiwa
+149|Kadi imehifadhiwa
+150|Anwani imehifadhiwa
+151|Imeshindwa kuhifadhi
+152|Ongeza tovuti
+153|Jina (k.m. Tovuti yangu)
+154|Anwani (k.m. example.com)
+155|Ongeza
+156|Andika anwani ya tovuti.
+157|Hiyo haionekani kama anwani ya wavuti.
+158|"
+159|" imeongezwa kwenye ufikiaji wa haraka
+160|Inaonekana kwenye ukurasa wa mwanzo na kwenye Alamisho, imesimbwa kwa nenosiri lako.
+161|Jina
+162|Anwani
+163|Tafuta kumbukumbu za kuingia zilizohifadhiwa
+164|Hakuna kinacholingana.
+165|Bado hakuna kumbukumbu za kuingia zilizohifadhiwa. Ingia kwenye tovuti na Sultan itajitolea kuihifadhi.
+166|Onyesha
+167|Ficha
+168|Futa
+169|Anwani ya tovuti (https://...)
+170|Jina la mtumiaji au barua pepe
+171|Ongeza kumbukumbu ya kuingia
+172|Imeongezwa.
+173|Andika tovuti, jina la mtumiaji na nenosiri.
+174|Leta kutoka faili ya CSV…
+175|Katika Chrome, Edge, Opera GX au Brave: Mipangilio > Manenosiri > Hamisha manenosiri. Kisha chagua faili hiyo hapa.
+176|Imeletwa:
+177|Faili hiyo bado ina manenosiri yako kwa maandishi wazi:
+178|Futa faili
+179|Faili imefutwa.
+180|Imeshindwa kufuta faili. Ifute mwenyewe.
+181|Zimesimbwa kwa nenosiri lako la Sultan. Hujazwa kiotomatiki kwenye tovuti ile ile zilipohifadhiwa.
+182|Ongeza kumbukumbu ya kuingia
+183|Leta
+184|Tovuti hii inatumia muundo wa utiririshaji ambao Sultan bado haiwezi kuhifadhi
+185|Inatafuta mtiririko wa video…
+186|Inahifadhi kwenye Video za faragha: tazama Vipakuliwa
+187|Inahifadhi
+188|video: tazama Vipakuliwa
+189|Chagua mahali pa kuhifadhi video
+190|Video hii haiwezi kuhifadhiwa
+191|Ongeza ukurasa huu
+192|Alamisho
+193|Zimesimbwa kwa nenosiri lako. 12 za kwanza pia huonekana kama ufikiaji wa haraka kwenye ukurasa wa mwanzo wa Sultan.
+194|Bado hakuna alamisho. Bonyeza Ctrl+D kwenye ukurasa wowote ili kuuongeza.
+195|Tafuta alamisho
+196|Ondoa
+197|Badilisha jina
+198|Leta alamisho:
+199|Hakuna kipya cha kuleta
+200|Kutoka faili…
+201|Alamisho
+202|Zimehifadhiwa zikiwa zimesimbwa kwa nenosiri lako kwenye folda ya Sultan. Huchezwa hapa tu, na Sultan ikiwa imefunguliwa tu. Tumia "Hifadhi kwenye Video za faragha" kwenye kitufe cha video ili kuongeza.
+203|Ongeza kutoka kwenye kompyuta yako…
+204|Inaongeza…
+205|Imeongezwa:
+206|Bado hakuna video za faragha.
+207|Tafuta video za faragha
+208|Cheza
+209|· ilisimama saa
+210|Hamisha nakala ya kawaida
+211|Inahamisha…
+212|Imehamishwa:
+213|(nakala hii ni faili ya kawaida isiyosimbwa)
+214|Bofya tena kufuta
+215|Bofya tena kufuta "
+216|Video za faragha
+217|siku zilizopita
+218|Imehifadhiwa kwa baadaye
+219|Imesimbwa kwa nenosiri lako. Bofya kulia kiungo na uchague "Hifadhi kiungo kwenye Tazama baadaye".
+220|Bado hakuna kilichohifadhiwa. Bonyeza Alt+W kwenye video au bofya kulia kiungo.
+221|Tafuta katika Tazama baadaye
+222|Ondoa (imetazamwa)
+223|Futa vyote
+224|Bofya tena kufuta vyote
+225|Fungua ukurasa kwanza
+226|Tafuta historia
+227|Bado hakuna. Kurasa unazotembelea zinaonekana hapa hadi utakapofunga Sultan.
+228|Bado hakuna. Kurasa unazotembelea zinaonekana hapa, zimesimbwa kwa nenosiri lako.
+229|Futa
+230|Huhifadhiwa kwenye kumbukumbu pekee na kufutwa unapofunga au kuzima Sultan.
+231|Imesimbwa kwa nenosiri lako. Mipangilio > Hifadhi historia huizima.
+232|GB
+233|KB
+234|MB
+235|Akiba (picha na faili zilizohifadhiwa na tovuti)
+236|Vidakuzi na kumbukumbu za kuingia (hukutoa)
+237|Hifadhi ya tovuti (data ya tovuti zenyewe)
+238|Vichupo vilivyofungwa hivi karibuni
+239|Safisha
+240|Chagua cha kusafisha.
+241|Safi. Alamisho, kumbukumbu za kuingia zilizohifadhiwa na video za faragha hazijaguswa.
+242|Haiwezi kusafisha sasa hivi.
+243|Kisafishaji
+244|Kumbukumbu
+245|Matumizi ya sasa ya Sultan kwenye kompyuta hii. Weka mipaka na ulaze vichupo usivyotumia.
+246|Vichupo vizito
+247|Kidhibiti cha RAM
+248|Sultan ikitumia zaidi ya hiki, vichupo visivyotumika kwa muda mrefu zaidi hulala (kamwe si unachotazama, kamwe si kinachocheza sauti).
+249|Imezimwa
+250|Kidhibiti cha CPU
+251|Sultan ikitumia prosesa zaidi ya hiki mfululizo, kichupo cha nyuma kilicho na shughuli nyingi zaidi hulala (kamwe si unachotazama, kamwe si kinachocheza sauti).
+252|Kidhibiti cha mtandao
+253|Hupunguza kasi ya kupakua na kupakia ya kila kichupo.
+254|Kulala kwa vichupo
+255|Vichupo ambavyo hujavitazama kwa muda huu huondolewa kwenye kumbukumbu.
+256|Kamwe
+257|Dakika 5
+258|Dakika 10
+259|Dakika 30
+260|Kimelala
+261|Laza
+262|Funga
+263|% CPU ·
+264|Sultan Control
+265|Kidhibiti cha RAM kimelaza "
+266|kichupo
+267|"
+268|Kidhibiti cha CPU kimelaza "
+269|Vipakuliwa vya kipindi hiki. Orodha husahaulika unapofunga; faili hubaki ulipozihifadhi (video za faragha hubaki kwenye Video za faragha).
+270|Bado hakuna vipakuliwa. Tumia kitufe cha kuhifadhi video (Alt+D) kwenye ukurasa wenye video.
+271|Futa vilivyokamilika
+272|Imesitishwa ·
+273|Imekamilika ·
+274|Imeghairiwa
+275|Imeshindwa
+276|Endelea
+277|Ghairi
+278|Fungua
+279|Onyesha kwenye folda
+280|Ondoa kwenye orodha
+281|Kufunga na kufuta
+282|Futa kila kitu baada ya manenosiri 5 yasiyo sahihi
+283|Funguo za kurejesha zisizo sahihi pia huhesabiwa. Skrini ya kufunga hukuonya kuanzia jaribio la tatu lisilo sahihi. Nenosiri lako la udanganyifu halihesabiwi kamwe kuwa si sahihi.
+284|Funga kompyuta inapolala au Windows inapofungwa
+285|Kufunga mfuniko, kulala au Win+L hufunga Sultan papo hapo.
+286|Funga inapopunguzwa
+287|Kupunguza dirisha hufunga Sultan.
+288|Futa ubao wa kunakili unapofunga
+289|Huondoa kiungo au maandishi yaliyonakiliwa ili yasiweze kubandikwa mahali pengine baadaye.
+290|Kuficha
+291|Fifisha na nyamazisha Sultan inapopoteza mwelekeo
+292|Huficha ukurasa nyuma ya pazia lililofifia mara tu unapohamia kwingine.
+293|Zuia picha za skrini na kushiriki skrini
+294|Sultan huonekana nyeusi kwenye picha na rekodi za skrini.
+295|Onyesha kama "Nyaraka" kwenye upau wa kazi
+296|Hubadilisha kichwa na aikoni ya dirisha.
+297|Kuzuia
+298|Zuia matangazo na vifuatiliaji
+299|Hutumia orodha za EasyList, EasyPrivacy na uBlock, zinazosasishwa kila wiki.
+300|Fichua vifuatiliaji vilivyojificha
+301|Tovuti zingine huficha kifuatiliaji nyuma ya anwani yao wenyewe. Sultan huangalia kinakoelekea kweli (kupitia DNS iliyosimbwa) na kukizuia, kama Brave.
+302|Netflix, Disney+ na utiririshaji mwingine uliolindwa
+303|Hutumia moduli ya Widevine ya Google, ambayo Sultan huipakua mara moja na kuiweka ikiwa ya kisasa. Hufanya kazi baada ya kuzima na kuwasha.
+304|Zuia uelekezaji kwenye tovuti zingine
+305|Kurasa zinaweza kukupeleka kwenye tovuti nyingine tu ikiwa ulibofya kiungo hapo. Huzuia matangazo kuteka kichupo. Alt+O hufungua anwani iliyozuiwa.
+306|Zuia vipakuliwa hatari
+307|Huzuia .exe, .msi, .bat, .scr na faili zingine za programu.
+308|Zuia vidakuzi vya wahusika wengine
+309|Baadhi ya vichezaji vinavihitaji; zima ikiwa video haipakii.
+310|Lugha na uandishi
+311|Kagua tahajia ninapoandika
+312|Mistari myekundu na mapendekezo (bofya kulia neno) kwa lugha yako na Kiingereza. Kamusi hupakuliwa mara moja kutoka Google; unachoandika hakitoki kamwe kwenye kompyuta yako.
+313|Jitolee kutafsiri kurasa
+314|Kwenye kurasa za lugha nyingine, kitufe cha kutafsiri huonekana kwenye upau wa anwani. Ukikibofya tu, maandishi ya ukurasa hutumwa kwa Google Tafsiri.
+315|Jaza anwani na kadi
+316|Hupendekeza anwani na kadi zako zilizohifadhiwa kwenye fomu za malipo. Zimesimbwa kwa nenosiri lako; misimbo ya usalama ya kadi haihifadhiwi kamwe.
+317|Vichupo, kuingia na kiolesura
+318|Fungua tena vichupo vyangu baada ya kufungua
+319|Hukumbuka vichupo vyako vilivyo wazi, vikiwa vimesimbwa kwa nenosiri lako, na huvifungua tena wakati ujao. Kitufe cha dharura hakivihifadhi kamwe.
+320|Baki umeingia kwenye tovuti
+321|Kuingia kwako kwenye tovuti huhifadhiwa kukiwa kumesimbwa kwa nenosiri lako, hivyo huhitaji kuingia tena baada ya kufunga. Imezimwa: kila kufunga hukutoa kila mahali.
+322|Historia huhifadhiwa ikiwa imesimbwa kwa nenosiri lako. Imezimwa: husahaulika kila unapofunga.
+323|Jitolee kuhifadhi na kujaza kumbukumbu za kuingia
+324|Kumbukumbu za kuingia zilizohifadhiwa zimesimbwa kwa nenosiri lako na hufutwa kwenye kumbukumbu unapofunga.
+325|Sauti za kiolesura
+326|Mibofyo na milio laini unapotumia vitufe, paneli na vichupo vya Sultan.
+327|Sasisha Sultan kiotomatiki
+328|Sultan iliyosakinishwa hukagua GitHub kwa matoleo mapya kila baada ya saa chache, huyapakua kimya na kuyasakinisha inapowashwa upya. Nenosiri, alamisho na kumbukumbu za kuingia hubaki.
+329|Video na sauti
+332|Sitisha vipokea sauti vinapochomolewa
+334|Kumbuka kasi, sauti na ukuzaji kwa kila tovuti
+335|Kila tovuti hufunguka kwa ukuzaji, na video zake kwa kasi na sauti, ulizotumia hapo mara ya mwisho. Imehifadhiwa ikiwa imesimbwa.
+336|Tafuta mipangilio
+337|Kikomo cha sauti
+338|Video hazitakuwa na sauti kubwa kuliko hii.
+339|Sahau
+340|Imesahauliwa
+341|Mipangilio ya tovuti iliyokumbukwa
+342|Hufuta kasi ya video, sauti na ukuzaji ambavyo Sultan imekumbuka kwa kila tovuti.
+343|Dakika 20
+344|Saa 1
+345|Funga kiotomatiki baada ya
+346|Huhesabu muda bila kutumia kipanya au kibodi kwenye kompyuta hii. Haifungi kamwe ikiwa skrini nzima au sauti inapocheza.
+347|Ukurasa wa Sultan
+348|Kinachofunguliwa na vichupo vipya na kitufe cha Mwanzo: ukurasa wa mwanzo wa injini yako ya utafutaji au ukurasa wa Sultan.
+349|Uliza kila mara
+350|Faili ya kawaida
+351|Kitufe cha video huhifadhi kwenye
+352|Video za faragha zimesimbwa na huchezwa ndani ya Sultan pekee. Faili ya kawaida huenda kwenye folda unayochagua.
+353|Injini ya utafutaji
+354|Hutumiwa na upau wa anwani, ukurasa wa Sultan na utafutaji wa kubofya kulia. DuckDuckGo, Brave Search na Startpage hazifuatilii utafutaji wako.
+355|Google Chrome (chaguomsingi)
+356|Kuingia kwa Google huiona Sultan kama
+357|Google ikisema "Kivinjari au programu hii huenda isiwe salama", badilisha hii, funga dirisha la kuingia na ujaribu tena.
+358|Nenosiri la udanganyifu
+359|Badilisha nenosiri la udanganyifu
+360|Weka nenosiri la udanganyifu
+361|Nenosiri la udanganyifu limewekwa.
+362|Kuliandika kwenye skrini ya kufunga hufungua kivinjari cha kawaida bila alamisho wala mipangilio yako.
+363|Nenosiri la udanganyifu limehifadhiwa.
+364|Nenosiri la udanganyifu limeondolewa.
+365|Badilisha nenosiri
+366|Nenosiri la sasa
+367|Nenosiri jipya (angalau herufi 6)
+368|Ufunguo wako wa kurejesha bado unafanya kazi baada ya mabadiliko.
+369|Manenosiri mapya hayalingani.
+370|Nenosiri limebadilishwa. Tumia jipya utakapofungua tena.
+371|Nakili
+372|Ufunguo wa kurejesha umenakiliwa. Ubandike mahali salama, kisha futa ubao wa kunakili.
+373|Imeshindwa kunakili. Andika ufunguo kwa mkono.
+374|Nimeuhifadhi
+375|Uandike au uuhifadhi mahali salama nje ya kompyuta hii. Unaonyeshwa mara moja tu, na yeyote aliye nao anaweza kuweka upya nenosiri lako.
+376|Ufunguo wa kurejesha umeundwa
+377|Bado hakuna ufunguo wa kurejesha
+378|Ukisahau nenosiri lako, tumia "Umesahau nenosiri?" kwenye skrini ya kufunga. Kuunda ufunguo mpya hubatilisha wa zamani.
+379|Bila ufunguo huo, kusahau nenosiri kunamaanisha alamisho na kumbukumbu za kuingia zimepotea milele.
+380|Unda ufunguo mpya
+381|Unda ufunguo wa kurejesha
+382|Imeshindwa kuunda ufunguo wa kurejesha
+383|Nakala rudufu
+384|Nenosiri lako la Sultan
+385|Hamisha nakala rudufu…
+386|Rejesha kutoka nakala rudufu…
+387|Huhifadhi alamisho, kumbukumbu za kuingia, orodha ya Tazama baadaye na mipangilio ya video katika faili moja, iliyosimbwa kwa nenosiri lako la Sultan. Ili kurejesha, andika nenosiri lililotumika nakala ilipotengenezwa. Kurejesha huongeza kwenye ulichonacho na hakuandiki juu ya chochote.
+388|Andika nenosiri kwanza.
+389|Imerejeshwa:
+390|kipengee cha Tazama baadaye
+391|Hakuna kipya cha kurejesha: tayari una kila kitu kilicho kwenye nakala hiyo.
+392|Nakala rudufu imehifadhiwa:
+393|Msaada
+394|Onyesha mwongozo wa kukaribisha
+395|Mwongozo wa kukaribisha
+396|Vitufe vya dharura na bosi, sauti, ufunguo wa kurejesha na masasisho kwenye ukurasa mmoja.
+397|Njia za mkato
+398|Kitufe cha dharura
+399|Hufunga na kufuta kutoka programu yoyote.
+400|Kitufe cha bosi
+401|Bofya, kisha bonyeza mchanganyiko mpya wa vitufe
+402|Chaguomsingi
+403|Bonyeza vitufe…
+404|Shikilia Ctrl au Alt na ubonyeze kitufe. Esc hughairi.
+405|Kichupo kipya / funga kichupo
+406|Fungua tena kichupo kilichofungwa mwisho
+407|Kichupo kinachofuata, ruka kwenye kichupo
+408|Upau wa anwani
+409|Weka alamisho ukurasa
+410|Tafuta katika vichupo vilivyo wazi
+411|Kuza / punguza / weka upya
+412|Pakia upya, nyuma / mbele
+413|Skrini nzima
+414|Picha ndani ya picha / hali ya sinema
+415|Video polepole / haraka
+416|Sauti washa / zima
+417|Hifadhi video ya ukurasa
+418|Fungua dirisha ibukizi au uelekezaji uliozuiwa mwisho
+419|Hifadhi ukurasa kwenye Tazama baadaye
+420|Video: sekunde 10 nyuma / mbele
+421|Video: cheza / sitisha
+422|Video: rudia sehemu (mwanzo, mwisho, simamisha)
+424|Mwanzo mpya: funga vichupo vyote, futa vidakuzi na historia (inabaki wazi)
+425|Futa Sultan
+426|Futa kila kitu
+427|Hufuta nenosiri lako, alamisho, kumbukumbu za kuingia, orodha ya Tazama baadaye, video za faragha, vichupo vilivyohifadhiwa, mipangilio na ufunguo wa kurejesha kwenye kompyuta hii, kisha huanza upya. Tengeneza nakala rudufu kwanza ikiwa unataka kuhifadhi kitu. Haiwezi kutenduliwa.
+428|Bofya tena kufuta
+429|Kuhusu
+430|ya kisasa
+431|miezi
+432|· Chromium
+433|· Electron
+434|Injini hii haipati tena marekebisho ya usalama. Sasisho la Sultan lenye injini mpya hurekebisha hili, na hujisakinisha lenyewe mara linapotolewa.
+435|Marekebisho ya usalama huja na masasisho ya Sultan, yanayojisakinisha yenyewe.
+436|Utiririshaji uliolindwa (Widevine):
+437|, toleo
+438|inawekwa…
+439|imeshindwa kuwekwa (kagua intaneti, kisha zima na uwashe Sultan)
+440|imezimwa
+441|haipatikani kwenye muundo huu
+442|Maeneo ya kazi
+443|Seti tofauti za vichupo, unazobadilisha juu ya upau wa pembeni. Ongeza kutoka kwenye menyu ya … ya upau wa pembeni.
+444|Menyu ya Sultan
+445|Bofya nembo iliyo juu kushoto ili kupata kila kitu mahali pamoja.
+446|GX Control
+447|Chati za moja kwa moja na swichi kwenye kila kidhibiti.
+448|Kichezaji kidogo
+449|Muziki kutoka tovuti ya upau wa pembeni hupata cheza/sitisha kwenye upau wa zana.
+450|Picha yako ya skrini
+451|Mipangilio ya haraka > Picha yako… (imehifadhiwa ikiwa imesimbwa).
+452|Vivuli vya ukurasa
+453|Mipangilio ya haraka > Kivuli cha ukurasa: Usiku, Mono, Angavu au Retro juu ya kurasa za wavuti.
+454|Mwonekano mpya
+455|Paneli, menyu na kadi zilizo wazi zaidi, karibu zaidi na Opera GX.
+456|Mapya katika sasisho hili. Kila kitu ulichokuwa nacho bado kipo.
+457|Tuanze
+458|Karibu Sultan
+459|Mambo matano ya kujua. Unaweza kufungua hii tena wakati wowote kutoka Mipangilio > Msaada.
+460|Kitufe cha dharura:
+461|Hufunga Sultan papo hapo na kufuta kipindi, kutoka programu yoyote, hata Sultan ikiwa nyuma.
+462|Kitufe cha bosi:
+463|Hubadilisha hadi hati inayoonekana ya kawaida na kunyamazisha sauti. Bonyeza tena kurudi.
+466|Ufunguo wa kurejesha: umekamilika
+467|Unda ufunguo wa kurejesha
+468|Ndiyo njia pekee ya kurudi ukisahau nenosiri lako. Uandike kwenye karatasi na uuweke mbali na kompyuta hii.
+469|Masasisho hujisakinisha yenyewe
+470|Toleo jipya likiwa tayari utaona "Sultan x.y.z iko tayari". Bofya Zima na uwashe sasa, au litasakinishwa utakapofunga Sultan wakati ujao.
+471|Nimeelewa
+472|Funga sasa (
+473|kutoka popote)
+474|au andika anwani
+475|Upau wa pembeni
+476|Ondoa eneo hili la kazi (vichupo vyake vinahamia Kuu)
+477|Eneo lingine la kazi
+478|k.m. Binafsi, Kazi, Mapumziko
+479|Badilisha juu ya upau wa pembeni. Kila eneo la kazi lina vichupo vyake.
+480|Ongeza moja na upau wa pembeni utapata vitufe vya maeneo ya kazi juu: kila moja na vichupo vyake (Kuu ndilo ulilonalo sasa).
+481|Tovuti kwenye upau wa pembeni
+482|Ondoa kwenye upau wa pembeni
+483|k.m. discord.com/app
+484|Fungua tovuti kwanza
+485|Tovuti hufunguka kwenye paneli kando ya ukurasa na huendelea kufanya kazi unapovinjari. Bofya kulia aikoni yake ili kuiondoa.
+486|(tovuti ya upau wa pembeni)
+487|Hiyo si anwani ya wavuti
+488|Upau wa pembeni hubeba hadi tovuti 8
+489|Bandua: onyesha juu ya ukurasa
+490|Kizuia matangazo na vifuatiliaji: kimezimwa
+491|Kizuia matangazo na vifuatiliaji: kimesitishwa kwenye
+492|Kuzuia kumesitishwa kwenye
+493|Kuzuia kumewashwa tena kwa
+494|Sultan husahau
+495|kila inapofunga: hakuna kuingia wala historia inayohifadhiwa
+496|huhifadhiwa tena kama tovuti zingine
+497|Vipengele ulivyoficha kwenye
+498|vinaonyeshwa tena
+499|Gridi ya neon
+500|Chembe
+501|Mvua ya data
+502|Wazi
+503|Rangi ya mandhari
+504|Chagua rangi yoyote
+505|Chagua rangi yoyote ya msisitizo
+506|Mandharinyuma ya ukurasa wa mwanzo
+507|Picha yako…
+508|Tumia picha kutoka kompyuta hii
+509|Picha yako sasa ni mandharinyuma ya ukurasa wa mwanzo
+510|Picha hiyo haikuweza kutumika
+511|Vichupo vipya hufungua
+512|Mandharinyuma huonyeshwa kwenye ukurasa wa Sultan.
+513|Kivuli cha ukurasa
+514|Usiku
+515|Angavu
+516|Swichi za haraka
+517|Kitufe cha kuibua video
+518|Muhtasari wa kichupo unapoelea
+519|Picha za tovuti kwenye ufikiaji wa haraka
+520|Kurasa nyeusi (tovuti zenye muundo mweusi)
+521|Saa kwenye ukurasa wa Sultan
+522|Fifisha Sultan inapopoteza mwelekeo
+524|Mipangilio yote
+525|Mwanzo mpya: vichupo vimefungwa, vidakuzi na historia vimefutwa
+526|Hakuna kichupo kilichofungwa cha kufungua tena
+527|Kichupo
+528|Kivinjari
+529|Fungua tena kichupo kilichofungwa
+530|Tafuta vichupo
+531|Tafsiri ukurasa
+532|Hali ya kusoma
+533|Chapisha…
+534|Video kwenye ukurasa huu
+535|Sinema
+536|Ibua
+537|Rudia
+538|− Kasi
+539|Kasi +
+540|Mipangilio ya haraka (mwonekano na rangi)
+541|Funga Sultan
+542|Zima Sultan
+543|Dirisha ibukizi limezuiwa kwenda
+544|(Alt+O hulifungua)
+545|Ukurasa huu ulitaka kukupeleka
+546|nenosiri lisilo sahihi liliandikwa
+547|manenosiri yasiyo sahihi yaliandikwa
+548|kwenye skrini ya kufunga ulipokuwa haupo (mwisho
+549|Sawa
+550|Alamisho na kumbukumbu za kuingia zilizohifadhiwa haziwezi kufunguliwa (faili imeharibika). Sultan haijaigusa na haitaiandikia juu. Funga na ufungue tena; ikiendelea hivyo, hakuna kipya kitakachohifadhiwa hadi itatuliwe.
+551|iko tayari. Zima na uwashe ili kuitumia (au itasakinishwa utakapofunga Sultan wakati ujao). Utafungua kwa nenosiri lako la kawaida.
+552|Hali ya kusoma hufanya kazi na makala kwenye tovuti
+553|Hakuna makala iliyopatikana kwenye ukurasa huu kwa hali ya kusoma
+554|Onyesha asili
+555|Tafsiri ukurasa huu kwa
+556|Kurasa za wavuti pekee ndizo zinazoweza kutafsiriwa
+557|Tafsiri imeshindwa. Kagua intaneti na ujaribu tena.
+558|Lugha
+559|Menyu, mipangilio na kurasa za Sultan. Sehemu za Chrome zenyewe (kitazamaji cha PDF, uchapishaji, tahajia) hubadilika baada ya kuwasha upya.
+560|Lugha ya Windows (
+561|Sawa na Sultan
+562|Lugha ya Windows
+563|Zima na uwashe Sultan ili kuona kila kitu kwa lugha mpya.
+564|Lugha ya Sultan
+565|Tafsiri kurasa kwa
+566|Lugha ambayo kitufe cha kutafsiri hutafsiria kurasa.
+567|Anwani na kadi
+568|Hariri
+569|Bado hakuna kilichohifadhiwa. Ongeza anwani au kadi hapa, au Sultan itajitolea kuihifadhi baada ya kujaza fomu.
+570|Ongeza anwani
+571|Ongeza kadi
+572|Jina kwenye kadi
+573|Nambari ya kadi (acha wazi kubakiza ••••
+574|Nambari ya kadi
+575|Mwezi (MM)
+576|Mwaka (YYYY)
+577|Jina kamili
+578|Kampuni (si lazima)
+579|Mtaa na nambari ya nyumba
+580|Msimbo wa posta
+581|Mji
+582|Mkoa au eneo (si lazima)
+583|Nchi
+584|Barua pepe
+585|Simu
+586|Msimbo wa usalama (CVC) hauhifadhiwi kamwe: unauandika kila mara.
+587|Hifadhi kadi hii kwenye Sultan?
+588|Hifadhi anwani hii kwenye Sultan?
+589|Jaribio la mwisho. Nenosiri au ufunguo wa kurejesha mwingine usio sahihi utafuta kila kitu kwenye Sultan.
+590|majaribio yamebaki kabla Sultan kufuta kila kitu.
+591|Unda nenosiri kulinda Sultan.
+592|Unda nenosiri
+593|Andika nenosiri lako ili kuendelea.
+594|Andika ufunguo wako wa kurejesha na uchague nenosiri jipya.
+595|Manenosiri hayalingani.
+596|Inafungua…
+597|Nenosiri limebadilishwa. Inafungua…
+598|rudia nenosiri
+599|Ficha nenosiri
+600|fupi mno
+601|Uimara wa nenosiri:
+602|hufunga Sultan kutoka programu yoyote
+603|Alamisho zako huonekana hapa. Bonyeza
+604|kwenye ukurasa wowote kuongeza.
+605|Tovuti hii haipatikani
+606|Anwani haikupatikana. Kagua tahajia au intaneti yako.
+607|Uko nje ya mtandao
+608|Kifaa chako hakijaunganishwa kwenye intaneti.
+609|Muunganisho umekataliwa
+610|Tovuti haikukubali muunganisho.
+611|Anwani haifikiki
+612|Tovuti haifikiki kutoka mtandao wako.
+613|Muda wa muunganisho umeisha
+614|Tovuti ilichukua muda mrefu mno kujibu.
+615|Muunganisho umefungwa
+616|Muunganisho ulifungwa bila kutarajiwa.
+617|Muunganisho umewekwa upya
+618|Muunganisho uliwekwa upya wakati wa kupakia.
+619|Imezuiwa
+620|Kizuia maudhui kimezuia hiki. Unaweza kukizima kwa kitufe cha ngao.
+621|Muunganisho si wa faragha
+622|Cheti cha usalama cha tovuti hakiaminiki, kwa hivyo Sultan haitaipakia.
+623|Cheti cha usalama cha tovuti hakilingani na anwani yake, kwa hivyo haitapakiwa.
+624|Saa ya kifaa chako huenda si sahihi, au cheti cha tovuti kina tatizo.
+625|Sultan imezuia ukurasa wa tangazo
+626|Kitu fulani kilijaribu kupeleka kichupo hiki kwenye anwani iliyo kwenye orodha za matangazo na programu hasidi (orodha zile zile zinazotumiwa na Brave na uBlock Origin), kwa hivyo kilizuiwa kabla ya kuteka kichupo.
+627|Ukurasa huu umeanguka
+628|Ukurasa uliacha kufanya kazi, kwa kawaida kwa sababu kumbukumbu iliisha. Jaribu tena, au funga baadhi ya vichupo kwanza.
+629|Cheti cha usalama cha tovuti si halali, kwa hivyo haitapakiwa.
+630|Hitilafu imetokea wakati wa kupakia ukurasa.
+631|Fungua hata hivyo
+632|Rudi nyuma
+633|Hali ya hewa
+634|Majaribio mengi mno yasiyo sahihi. Sultan imefuta kila kitu na imewekwa upya.
+635|Kipakuliwa hatari kimezuiwa:
+636|Imehifadhiwa:
+637|Upakuaji umeshindwa:
+638|Hakuna video ya utiririshaji iliyopatikana. Anza kucheza video, kisha ujaribu tena.
+639|Video hii imesimbwa, kwa hivyo haiwezi kuhifadhiwa.
+640|Tovuti hii hutuma sauti tofauti na picha. Ihifadhi kwenye Video za faragha badala yake: huko Sultan hucheza zote mbili pamoja.
+641|Video haikuweza kusomwa. Jaribu tena ikicheza.
+642|Video hii imehifadhiwa kwa njia ambayo Sultan bado haiwezi kuhifadhi.
+643|Hii ni matangazo ya moja kwa moja, kwa hivyo haiwezi kuhifadhiwa.
+644|Sauti ya video hii haiwezi kuhifadhiwa.
+645|Haipatikani.
+646|Hakuna video iliyopatikana.
+647|Hifadhi video
+648|Video ya MP4
+649|Video ya MPEG-TS (huchezwa kwenye VLC na vichezaji vingi)
+650|Imehifadhiwa kwenye Video za faragha:
+651|Imeshindwa kuhifadhi video:
+652|Video hii haiwezi kuhifadhiwa.
+653|Sultan imefungwa.
+654|Ongeza video kwenye Video za faragha
+655|Video zinazocheza ndani ya Sultan
+656|Video za MP4, M4V, WebM na MOV pekee zinaweza kuongezwa (zile Sultan inaweza kucheza).
+657|Video hiyo haipo tena.
+658|Hamisha video
+659|Imeshindwa kuhamisha video.
+660|Hifadhi kwenye Video za faragha (imesimbwa, huchezwa ndani ya Sultan pekee)
+661|Hifadhi kama faili ya kawaida…
+662|Hiyo ni karibu ukurasa wote, kwa hivyo Sultan imeiacha
+663|Hakuna cha kuficha hapo
+664|Imefichwa kwenye
+665|Hakuna mapendekezo ya tahajia
+666|Ongeza kwenye kamusi
+667|Fungua kiungo kwenye kichupo kipya
+668|Hifadhi kiungo kwenye Tazama baadaye
+669|Nakili anwani ya kiungo
+670|Nakili picha
+671|Nakili anwani ya picha
+672|Tafuta picha kwa Google Lens
+673|Hifadhi video…
+674|Nakili anwani ya video
+675|: "
+676|Hifadhi ukurasa kwenye Tazama baadaye
+677|Mbele
+678|Tafsiri kwa
+679|Ficha kipengele hiki (tangazo lililopenya)
+680|Ingia
+681|Nenosiri tayari limewekwa.
+682|Tumia angalau herufi 6.
+683|Hakuna nenosiri lililowekwa.
+684|Faili ya funguo ya Sultan imeharibika, kwa hivyo alamisho na kumbukumbu zako za kuingia haziwezi kufunguliwa.
+685|Nenosiri si sahihi.
+686|Hakuna ufunguo wa kurejesha ulioundwa.
+687|Tumia angalau herufi 6 kwa nenosiri jipya.
+688|Ufunguo wa kurejesha una herufi na nambari 32. Hakikisha umeandika wote.
+689|Ufunguo huu wa kurejesha si sahihi.
+690|Hilo ni nenosiri lako la udanganyifu. Chagua lingine.
+691|Lazima liwe tofauti na nenosiri lako kuu.
+692|Leta alamisho
+693|Hakuna alamisho zilizopatikana kwenye
+694|Faili hiyo haikuweza kusomwa.
+695|Nakili kichupo
+696|Bandua kichupo
+697|Bandika kichupo
+698|Toka kwenye skrini iliyogawanywa
+699|Gawanya skrini na kichupo hiki
+700|Panua kisiwa cha vichupo
+701|Kunja kisiwa kiwe kichupo kimoja
+702|Laza kichupo
+703|Hifadhi kwenye Tazama baadaye
+704|Weka alamisho
+705|Funga kichupo
+706|Funga vichupo vingine
+707|Funga vichupo vilivyo kulia
+708|Leta kumbukumbu za kuingia (CSV)
+709|Manenosiri yaliyohamishwa
+710|Hiyo haionekani kama faili ya manenosiri (inahitaji safu wima url, username na password).
+711|Nenosiri lako la sasa si sahihi.
+712|Nenosiri halikuweza kubadilishwa. La zamani bado linafanya kazi.
+713|Tumia Ctrl au Alt pamoja na kitufe kingine kimoja.
+714|Hicho tayari ni
+715|kitufe cha bosi
+716|kitufe cha dharura
+717|Programu nyingine tayari inatumia kitufe hicho. Chagua kingine.
+718|Injini ya Sultan ina takriban
+719|miezi. Inahitaji sasisho la Sultan lenye injini mpya kwa marekebisho ya hivi karibuni ya usalama: tazama Mipangilio > Kuhusu.
+720|Hilo si nenosiri lako la Sultan.
+721|Nakala rudufu ya Sultan
+722|Hifadhi nakala rudufu ya Sultan
+723|Rejesha nakala rudufu ya Sultan
+724|Nakala rudufu haikuweza kuhifadhiwa hapo. Jaribu folda nyingine.
+725|Faili hiyo haikuweza kufunguliwa.
+726|Hiyo si nakala rudufu ya Sultan.
+727|Nenosiri si sahihi kwa nakala hii.
+728|Sitisha kuzuia kwenye
+729|Sitisha kuzuia kwenye tovuti hii
+730|Nisahau kwenye
+731|(hakuna kuingia wala historia inayohifadhiwa)
+732|Nisahau kwenye tovuti hii
+733|Onyesha
+734|vipengele vilivyofichwa kwenye
+735|Inafunga baada ya
+736|sekunde. Sogeza kipanya ili ubaki umefungua.
+737|Uchapishaji umeshindwa:
+738|Maandishi madogo
+739|Maandishi makubwa
+740|Rangi
+741|Funga hali ya kusoma
+742|dakika za kusoma
+743|Nambari hii ya kadi haionekani kuwa sahihi.
+744|Jaza angalau jina, mtaa, barua pepe au simu.
+745|Dhibiti anwani na kadi…
+746|Imehifadhiwa kwenye Sultan
+747|Tendua
+748|Rudia
+749|Kata
+750|Bandika
+751|Chagua zote
+752|dhaifu
+753|wastani
+754|imara
+755|. Faili asili bado zipo zilipokuwa: zifute ikiwa unataka nakala ya faragha pekee.
+756|. Weka faili mahali salama, kama diski ya USB.
+757|. Menyu ya ngao inaweza kuionyesha tena.
+758|Onyesha tena vipengele vilivyofichwa kwenye
+759|Ruhusu
+760|Zuia
+761|Vipokea sauti vimetenganishwa: imesitishwa.
+762|Faragha na kuzuia
+763|Tumia miunganisho salama kila mara
+764|Hufungua kila tovuti kupitia https. Ikiwa tovuti haina toleo salama, Sultan huuliza kabla ya kuifungua bila ulinzi. Ruta yako na vifaa vingine vya nyumbani vinabaki kama vilivyo.
+765|Zuia ufuatiliaji wa alama za vidole
+766|Tovuti zinaweza kutambua kompyuta bila vidakuzi kwa kusoma jinsi inavyochora picha na kucheza sauti. Sultan hubadilisha thamani hizi kidogo kwa kila tovuti, kama Brave.
+767|Husitisha video vipokea sauti vinapochomolewa au vipokea sauti vya Bluetooth vinapotenganishwa, ili kisichezwe chochote kupitia spika. Hufanya kazi Windows inapoonyesha vipokea sauti kama kifaa chake.
+768|Faragha tangu mwanzo
+769|Matangazo, vifuatiliaji, vifuatiliaji vilivyojificha na alama za vidole huzuiwa tangu mwanzo, na kila muunganisho hutumia HTTPS tovuti inapoutoa.
+770|mahali ulipo
+771|ubao wako wa kunakili
+772|vifaa vya MIDI
+773|inataka kutumia
+774|Ruhusa za tovuti
+775|Bado hakuna tovuti iliyouliza. Tovuti ikitaka kamera, maikrofoni, mahali ulipo au arifa, Sultan itakuuliza mara moja na kukumbuka jibu lako hapa.
+776|Weka upya
+777|Tovuti hii haina muunganisho salama
+778|Sultan ilijaribu kuifungua kwa usalama (https), lakini tovuti haitoi hilo. Ukiendelea, unachoona na kuandika hapo kinaweza kusomwa au kubadilishwa na wengine kwenye mtandao.
+779|Endelea kwenye tovuti isiyo salama
+780|kamera
+781|maikrofoni
+782|arifa
+783|na
+784|imeruhusiwa
+785|imezuiwa
