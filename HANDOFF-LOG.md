@@ -38,6 +38,7 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 
 ## F · Documentation and final checks
 
+- Follow-up in README.md. Added a PowerShell walkthrough for the language build, Chromium tests, native smoke test and manual review in a fresh profile. The colour picker is now described by its rainbow border. The Windows commands still need a Windows run. No new settings. The native startup block below still applies.
 - Updated README.md with a guide to Look and feel, instructions for seeing the new backgrounds and keyboard shortcuts. Drafted release-notes/2.5.0.md. No settings added. The version is still 2.4.0. The separate 2.4.1 notes are untouched.
 - JavaScript syntax, translation rebuild and the English, German and Arabic Chromium tests passed. All nine requested cues produced audio in an offline rendering check. The new settings accepted valid values and rejected invalid choices. Volume stayed in the 0–100 range. Tests of solid accent colours passed the 4.5:1 contrast threshold.
 - Windows review is still needed. Run npm start and node test/smoke.js in a Windows checkout, check manual lock and unlock sound timing by ear, and try the right sidebar, keyboard and Narrator with real pages. The Linux environment blocked Electron startup before a window could open.
