@@ -66,6 +66,13 @@ function sultanTranslateDom(t, root, noTr) {
   window.T = t; // for Sultan's own scripts: T('Some text')
   window.SULTAN_LANG = (info && info.lang) || 'en-US';
   document.documentElement.lang = window.SULTAN_LANG;
+  // Arabic, Persian, Hebrew, Urdu: the layout stays as it is, but every line of text reads right to left
+  // (taking its direction from its own first letters, so addresses and code stay left to right)
+  if (/^(ar|fa|he|ur)\b/.test(window.SULTAN_LANG)) {
+    const st = document.createElement('style');
+    st.textContent = 'body *:not(input):not(textarea):not(svg):not(svg *){unicode-bidi:plaintext;text-align:start}';
+    (document.head || document.documentElement).appendChild(st);
+  }
   if (!t.size) return;
   // the page title, also when a script sets it later (the error page names the problem in its title)
   const fixTitle = () => { const v = document.title; if (v) { const o = t(v); if (o !== v) document.title = o; } };
