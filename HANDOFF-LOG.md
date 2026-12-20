@@ -12,6 +12,7 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 
 ## B · Motion
 
+- Follow-up in renderer.js, styles.css, test/appearance.js. Clear entrance styles after completion or cancellation on tabs, the unlock logo and settings headings. The Chromium test now switches motion off and on and checks both existing and new tabs. No new settings. The native startup block below still applies.
 - Updated renderer.js, styles.css, theme.js, start.html, start.js, main.js settings and translations. Added animations = full (default), reduced or off. Reduced keeps short fades. The operating system's reduced-motion preference disables animation even in Full mode.
 - Tabs, panels, settings, notifications and buttons use short CSS feedback. The arriving window animates the crest after unlock. Closing destroys the view immediately and animates an inert copy of the tab. New Sultan pages stop living wallpaper motion in Reduced and Off.
 - Translation build and three-language Chromium checks passed, including system preference changes and immediate tab removal. Native startup remains blocked. Please check the unlock transition with a real Windows window manager.

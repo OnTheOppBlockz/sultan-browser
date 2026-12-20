@@ -790,7 +790,7 @@ body:is(.covered, .boss) .departing { display: none; }
 #modal .card { animation: card-in .19s cubic-bezier(.18,.78,.28,1); }
 .visited-section { animation: section-in .16s ease-out; }
 #toast:not(:empty) { animation: toast-in .17s ease-out; }
-.unlocked .crest .logo { animation: crest-in .44s ease-out; }
+.crest .logo.unlocked { animation: crest-in .44s ease-out; }
 :where(button:not(.url-act)) { transition: transform .11s ease-out; }
 html[data-motion=full] button:enabled:not(.url-act):active { transform: scale(.95); }
 html[data-motion=full] .url-act:active svg { transform: scale(.92); }
@@ -800,7 +800,7 @@ html:is([data-motion=reduced], [data-motion=off]) *::before,
 html:is([data-motion=reduced], [data-motion=off]) *::after {
   transition: none !important; animation: none !important;
 }
-html[data-motion=reduced] :is(#modal .card, #toast:not(:empty), .drawer, .quick, .webpanel, .tab.arriving, .visited-section, .crest .logo) {
+html[data-motion=reduced] :is(#modal .card, #toast:not(:empty), .drawer, .quick, .webpanel, .tab.arriving, .visited-section, .crest .logo.unlocked) {
   animation: fade-in .09s ease-out !important;
 }
 html[data-motion=reduced] .tab.departing { animation: fade-out .08s ease-in forwards !important; }
