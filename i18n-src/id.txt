@@ -842,3 +842,11 @@
 842|Pindahkan tab
 843|Pindahkan ubin akses cepat
 844|Pindahkan item daftar
+845|Fon
+846|Lebar teks
+847|Spasi baris
+848|Terang
+849|Sepia
+850|Gelap
+851|Ingat pengaturan video, zoom, dan baca tiap situs
+852|Hapus pengaturan video, zoom, dan baca yang disimpan untuk semua situs.

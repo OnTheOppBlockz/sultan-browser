@@ -842,3 +842,11 @@
 842|Mover separador
 843|Mover mosaico de acesso rápido
 844|Mover item da lista
+845|Tipo de letra
+846|Largura do texto
+847|Espaçamento entre linhas
+848|Claro
+849|Sépia
+850|Escuro
+851|Memorizar as definições de vídeo, zoom e leitura de cada site
+852|Limpar as definições de vídeo, zoom e leitura guardadas para todos os sites.

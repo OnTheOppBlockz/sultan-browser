@@ -842,3 +842,11 @@
 842|Perkelti kortelę
 843|Perkelti sparčiosios prieigos plytelę
 844|Perkelti sąrašo elementą
+845|Šriftas
+846|Teksto plotis
+847|Eilučių intervalas
+848|Šviesi
+849|Sepija
+850|Tamsi
+851|Įsiminti kiekvienos svetainės vaizdo, mastelio ir skaitymo nuostatas
+852|Išvalyti visų svetainių įrašytas vaizdo, mastelio ir skaitymo nuostatas.

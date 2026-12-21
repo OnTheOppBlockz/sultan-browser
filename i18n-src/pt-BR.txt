@@ -842,3 +842,11 @@
 842|Mover guia
 843|Mover bloco de acesso rápido
 844|Mover item da lista
+845|Fonte
+846|Largura do texto
+847|Espaçamento entre linhas
+848|Claro
+849|Sépia
+850|Escuro
+851|Lembrar as configurações de vídeo, zoom e leitura de cada site
+852|Limpar as configurações de vídeo, zoom e leitura salvas para todos os sites.

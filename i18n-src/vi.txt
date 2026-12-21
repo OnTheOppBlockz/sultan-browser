@@ -842,3 +842,11 @@
 842|Di chuyển thẻ
 843|Di chuyển ô truy cập nhanh
 844|Di chuyển mục trong danh sách
+845|Phông chữ
+846|Chiều rộng văn bản
+847|Giãn dòng
+848|Sáng
+849|Nâu đỏ
+850|Tối
+851|Ghi nhớ cài đặt video, thu phóng và chế độ đọc cho từng trang
+852|Xóa cài đặt video, thu phóng và chế độ đọc đã lưu cho tất cả các trang.

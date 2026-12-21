@@ -842,3 +842,11 @@
 842|Przenieś kartę
 843|Przenieś kafelek szybkiego wybierania
 844|Przenieś element listy
+845|Czcionka
+846|Szerokość tekstu
+847|Interlinia
+848|Jasny
+849|Sepia
+850|Ciemny
+851|Zapamiętaj ustawienia wideo, powiększenia i czytania dla każdej witryny
+852|Wyczyść zapisane ustawienia wideo, powiększenia i czytania dla wszystkich witryn.

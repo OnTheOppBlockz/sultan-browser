@@ -842,3 +842,11 @@ Previous tab
 Move tab
 Move speed dial tile
 Move list item
+Font
+Text width
+Line spacing
+Light
+Sepia
+Dark
+Remember video, zoom and reader settings per site
+Clear saved video, zoom and reader settings for all sites.

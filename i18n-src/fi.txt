@@ -842,3 +842,11 @@
 842|Siirrä välilehteä
 843|Siirrä pikavalintaruutua
 844|Siirrä luettelon kohdetta
+845|Fontti
+846|Tekstin leveys
+847|Riviväli
+848|Vaalea
+849|Seepia
+850|Tumma
+851|Muista kunkin sivuston video-, zoomaus- ja lukuasetukset
+852|Poista kaikkien sivustojen tallennetut video-, zoomaus- ja lukuasetukset.

@@ -842,3 +842,11 @@
 842|Lap áthelyezése
 843|Gyorshívócsempe áthelyezése
 844|Listaelem áthelyezése
+845|Betűtípus
+846|Szövegszélesség
+847|Sorköz
+848|Világos
+849|Szépia
+850|Sötét
+851|Videó-, nagyítási és olvasási beállítások megjegyzése webhelyenként
+852|Az összes webhely mentett videó-, nagyítási és olvasási beállításainak törlése.

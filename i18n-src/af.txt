@@ -830,3 +830,11 @@
 842|Skuif oortjie
 843|Skuif snelkiesteël
 844|Skuif lysitem
+845|Lettertipe
+846|Teksbreedte
+847|Lynspasiëring
+848|Lig
+849|Sepia
+850|Donker
+851|Onthou video-, zoem- en leesinstellings per werf
+852|Vee die gestoorde video-, zoem- en leesinstellings vir alle werwe uit.

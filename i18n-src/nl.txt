@@ -842,3 +842,11 @@
 842|Tabblad verplaatsen
 843|Snelkeuzetegel verplaatsen
 844|Lijstitem verplaatsen
+845|Lettertype
+846|Tekstbreedte
+847|Regelafstand
+848|Licht
+849|Sepia
+850|Donker
+851|Video-, zoom- en leesinstellingen per site onthouden
+852|Wis de opgeslagen video-, zoom- en leesinstellingen voor alle sites.

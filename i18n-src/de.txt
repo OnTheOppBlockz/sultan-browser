@@ -842,3 +842,11 @@
 842|Tab verschieben
 843|Schnellwahlkachel verschieben
 844|Listeneintrag verschieben
+845|Schriftart
+846|Textbreite
+847|Zeilenabstand
+848|Hell
+849|Sepia
+850|Dunkel
+851|Video-, Zoom- und Leseeinstellungen pro Website merken
+852|Gespeicherte Video-, Zoom- und Leseeinstellungen für alle Websites löschen.

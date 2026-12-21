@@ -842,3 +842,11 @@
 842|Pārvietot cilni
 843|Pārvietot ātrās piekļuves elementu
 844|Pārvietot saraksta vienumu
+845|Fonts
+846|Teksta platums
+847|Rindstarpa
+848|Gaišs
+849|Sēpija
+850|Tumšs
+851|Atcerēties katras vietnes video, tālummaiņas un lasīšanas iestatījumus
+852|Notīrīt visu vietņu saglabātos video, tālummaiņas un lasīšanas iestatījumus.

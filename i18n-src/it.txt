@@ -842,3 +842,11 @@
 842|Sposta scheda
 843|Sposta riquadro di accesso rapido
 844|Sposta elemento dell’elenco
+845|Carattere
+846|Larghezza del testo
+847|Interlinea
+848|Chiaro
+849|Seppia
+850|Scuro
+851|Ricorda le impostazioni di video, zoom e lettura per ogni sito
+852|Cancella le impostazioni di video, zoom e lettura salvate per tutti i siti.

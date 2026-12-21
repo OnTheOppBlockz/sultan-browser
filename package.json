@@ -48,6 +48,7 @@
       "downloads-ui.js",
       "download-actions.js",
       "site-info.js",
+      "reader.js",
       "renderer.js",
       "lock.js",
       "error.js",

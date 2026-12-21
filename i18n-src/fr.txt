@@ -842,3 +842,11 @@
 842|Déplacer l’onglet
 843|Déplacer la vignette d’accès rapide
 844|Déplacer un élément de la liste
+845|Police
+846|Largeur du texte
+847|Interligne
+848|Clair
+849|Sépia
+850|Sombre
+851|Mémoriser les réglages vidéo, de zoom et de lecture par site
+852|Effacer les réglages vidéo, de zoom et de lecture enregistrés pour tous les sites.

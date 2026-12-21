@@ -842,3 +842,11 @@
 842|Mou la pestanya
 843|Mou el mosaic d’accés ràpid
 844|Mou un element de la llista
+845|Tipus de lletra
+846|Amplada del text
+847|Interlineat
+848|Clar
+849|Sèpia
+850|Fosc
+851|Recorda els ajustos de vídeo, zoom i lectura de cada lloc
+852|Esborra els ajustos de vídeo, zoom i lectura desats per a tots els llocs.

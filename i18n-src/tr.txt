@@ -842,3 +842,11 @@
 842|Sekmeyi taşı
 843|Hızlı erişim kutucuğunu taşı
 844|Liste öğesini taşı
+845|Yazı tipi
+846|Metin genişliği
+847|Satır aralığı
+848|Açık
+849|Sepya
+850|Koyu
+851|Video, yakınlaştırma ve okuma ayarlarını her site için hatırla
+852|Tüm siteler için kaydedilen video, yakınlaştırma ve okuma ayarlarını temizle.

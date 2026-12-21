@@ -842,3 +842,11 @@
 842|Teisalda vahekaart
 843|Teisalda kiirvaliku paan
 844|Teisalda loendiüksus
+845|Kirjatüüp
+846|Teksti laius
+847|Reavahe
+848|Hele
+849|Seepia
+850|Tume
+851|Jäta iga saidi video-, suumi- ja lugemisseaded meelde
+852|Kustuta kõigi saitide salvestatud video-, suumi- ja lugemisseaded.

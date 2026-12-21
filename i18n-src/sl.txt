@@ -842,3 +842,11 @@
 842|Premakni zavihek
 843|Premakni ploščico hitrega dostopa
 844|Premakni element seznama
+845|Pisava
+846|Širina besedila
+847|Razmik med vrsticami
+848|Svetlo
+849|Sepija
+850|Temno
+851|Zapomni si nastavitve videa, povečave in branja za vsako spletno mesto
+852|Počisti shranjene nastavitve videa, povečave in branja za vsa spletna mesta.

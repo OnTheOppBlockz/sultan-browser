@@ -3309,15 +3309,18 @@ ipcMain.handle('video:pref-set', (e, host, pref) => {
   if (Number.isFinite(volume) && volume >= 0 && volume <= 1) cur.volume = Math.round(volume * 100) / 100;
   const zoom = Number(pref.zoom);
   if (Number.isFinite(zoom) && zoom >= 0.5 && zoom <= 3) cur.zoom = Math.round(zoom * 100) / 100;
+  storeSitePreferences(k, cur);
+});
+function storeSitePreferences(k, cur) {
   videoPrefs[k] = cur;
   const keys = Object.keys(videoPrefs);
   if (keys.length > 300) delete videoPrefs[keys[0]];
   clearTimeout(videoPrefsTimer);                 // slider drags send many changes: write once they settle
   videoPrefsTimer = setTimeout(saveVault, 1500);
-});
+}
 ipcMain.handle('video:pref-clear', (e) => {
   if (!fromUI(e)) return;
-  // forgets speed, volume and zoom; sites where you paused blocking or hid elements keep that
+  // forgets speed, volume, zoom and reader appearance; sites where you paused blocking or hid elements keep that
   for (const [k, v] of Object.entries(videoPrefs)) {
     const keep = {};
     if (v && v.noBlock) keep.noBlock = true;
@@ -3684,52 +3687,8 @@ ipcMain.handle('translate:info', (e) => (fromUI(e) ? { to: translateTarget(), na
 /* ====================== reader mode ====================== */
 
 let readabilitySrc = null;
-const READER_JS = (labels) => `(() => {
-  const old = document.getElementById('__sultan_reader');
-  if (old) { old.remove(); document.documentElement.style.overflow = window.__sultanReaderOverflow || ''; return { closed: true }; }
-  let art = null;
-  try { art = new Readability(document.cloneNode(true), { charThreshold: 300 }).parse(); } catch (e) { art = null; }
-  if (!art || !art.content || (art.textContent || '').trim().length < 200) return { none: true };
-  const L = ${JSON.stringify(labels)};
-  const host = document.createElement('div');
-  host.id = '__sultan_reader';
-  host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;';
-  const root = host.attachShadow({ mode: 'closed' });
-  let size = 20, theme = 'dark';
-  const themes = { dark: ['#16141c', '#e6e1ee', '#a9a3b6'], light: ['#fbfaf7', '#1d1b22', '#5b5763'], sepia: ['#f4ecd8', '#3b3024', '#6d5c48'] };
-  root.innerHTML = '<style>' +
-    ':host{all:initial}.wrap{position:absolute;inset:0;overflow:auto;font-family:Georgia,"Times New Roman",serif;}' +
-    '.bar{position:sticky;top:0;display:flex;gap:6px;justify-content:flex-end;padding:10px 16px;backdrop-filter:blur(6px)}' +
-    '.bar button{font:600 13px system-ui,sans-serif;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;padding:6px 10px;cursor:pointer;opacity:.8}' +
-    '.bar button:hover{opacity:1}article{max-width:720px;margin:0 auto;padding:8px 24px 80px;line-height:1.65}' +
-    'h1{font-size:1.9em;line-height:1.25;margin:.2em 0 .3em}.by{font:14px system-ui,sans-serif;opacity:.75;margin-bottom:2em}' +
-    'img,video,figure{max-width:100%;height:auto}a{color:inherit}pre{white-space:pre-wrap}table{max-width:100%;overflow:auto;display:block}' +
-    '</style><div class="wrap"><div class="bar"><button data-a="smaller" title="' + L.smaller + '">A\\u2212</button><button data-a="bigger" title="' + L.bigger + '">A+</button>' +
-    '<button data-a="theme">' + L.theme + '</button><button data-a="close">' + L.close + '</button></div><article><h1></h1><div class="by"></div><div class="body"></div></article></div>';
-  const wrap = root.querySelector('.wrap');
-  root.querySelector('h1').textContent = art.title || document.title;
-  root.querySelector('.by').textContent = [art.byline, art.siteName, Math.max(1, Math.round((art.length || 0) / 1100)) + ' ' + L.min].filter(Boolean).join(' \\u00b7 ');
-  const body = root.querySelector('.body');
-  body.innerHTML = art.content;
-  body.querySelectorAll('script, style, iframe, object, embed, form, [onclick], [onerror], [onload]').forEach((n) => { if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|FORM)$/.test(n.tagName)) n.remove(); else ['onclick', 'onerror', 'onload'].forEach((a) => n.removeAttribute(a)); });
-  const paint = () => { const c = themes[theme]; wrap.style.background = c[0]; wrap.style.color = c[1]; root.querySelector('.bar').style.background = c[0] + 'e6'; root.querySelector('article').style.fontSize = size + 'px'; };
-  const close = () => { host.remove(); document.documentElement.style.overflow = window.__sultanReaderOverflow || ''; removeEventListener('keydown', onKey, true); };
-  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  root.querySelector('.bar').addEventListener('click', (e) => {
-    const a = e.target && e.target.dataset && e.target.dataset.a;
-    if (a === 'smaller') size = Math.max(14, size - 2); else if (a === 'bigger') size = Math.min(34, size + 2);
-    else if (a === 'theme') theme = theme === 'dark' ? 'light' : theme === 'light' ? 'sepia' : 'dark';
-    else if (a === 'close') return close();
-    paint();
-  });
-  addEventListener('keydown', onKey, true);
-  window.__sultanReaderOverflow = document.documentElement.style.overflow;
-  document.documentElement.style.overflow = 'hidden';
-  paint();
-  document.documentElement.appendChild(host);
-  wrap.focus();
-  return { opened: true };
-})()`;
+const reader = require('./reader');
+let readerSequence = 0;
 ipcMain.handle('reader:toggle', async (e, wcId) => {
   const wc = tabContents(e, wcId);
   if (!wc || !isWebUrl(wc.getURL())) return { none: true };
@@ -3737,9 +3696,23 @@ ipcMain.handle('reader:toggle', async (e, wcId) => {
     try { readabilitySrc = fs.readFileSync(require.resolve('@mozilla/readability/Readability.js'), 'utf8'); } catch { readabilitySrc = ''; }
   }
   if (!readabilitySrc) return { none: true };
-  const labels = { smaller: T('Smaller text'), bigger: T('Larger text'), theme: T('Colours'), close: T('Close reader'), min: T('min read') };
+  const id = ++readerSequence;
+  const url = wc.getURL();
+  const key = siteKey(new URL(url).hostname);
+  const remember = () => mode === 'real' && settings.rememberVideo !== false && !!key;
+  const saved = remember() ? videoPrefs[key]?.reader : null;
+  const execute = code => wc.executeJavaScriptInIsolatedWorld(1997, [{ code }]);
   try {
-    return await wc.executeJavaScriptInIsolatedWorld(1997, [{ code: readabilitySrc + '\n;' + READER_JS(labels) }]) || { none: true };
+    const result = await execute(readabilitySrc + '\n;' + reader.script(id, url, tLang, T, saved));
+    if (result?.opened && remember()) {
+      reader.follow(id, execute, prefs => {
+        if (!remember() || wc.isDestroyed() || tabContents(e, wcId) !== wc ||
+            siteKey(new URL(wc.getURL()).hostname) !== key) return false;
+        storeSitePreferences(key, { ...videoPrefs[key], reader: prefs });
+        return true;
+      }).catch(() => { /* the document or tab is gone */ });
+    }
+    return result || { none: true };
   } catch { return { none: true }; }
 });
 

@@ -842,3 +842,11 @@
 842|Mută fila
 843|Mută dala de acces rapid
 844|Mută elementul din listă
+845|Font
+846|Lățimea textului
+847|Spațiere între rânduri
+848|Luminos
+849|Sepia
+850|Întunecat
+851|Reține setările video, de zoom și de lectură pentru fiecare site
+852|Șterge setările video, de zoom și de lectură salvate pentru toate site-urile.

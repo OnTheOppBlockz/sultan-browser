@@ -842,3 +842,11 @@
 842|Přesunout kartu
 843|Přesunout dlaždici rychlého přístupu
 844|Přesunout položku seznamu
+845|Písmo
+846|Šířka textu
+847|Řádkování
+848|Světlé
+849|Sépie
+850|Tmavé
+851|Pamatovat si nastavení videa, přiblížení a čtení pro každý web
+852|Vymazat uložené nastavení videa, přiblížení a čtení pro všechny weby.

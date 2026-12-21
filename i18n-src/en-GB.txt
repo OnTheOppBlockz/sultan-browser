@@ -83,3 +83,11 @@
 842|Move tab
 843|Move speed dial tile
 844|Move list item
+845|Font
+846|Text width
+847|Line spacing
+848|Light
+849|Sepia
+850|Dark
+851|Remember video, zoom and reader settings per site
+852|Clear saved video, zoom and reader settings for all sites.

@@ -830,3 +830,11 @@
 842|Hamisha kichupo
 843|Hamisha kigae cha ufikiaji wa haraka
 844|Hamisha kipengee cha orodha
+845|Fonti
+846|Upana wa maandishi
+847|Nafasi kati ya mistari
+848|Angavu
+849|Sepia
+850|Nyeusi
+851|Kumbuka mipangilio ya video, ukuzaji na usomaji kwa kila tovuti
+852|Futa mipangilio ya video, ukuzaji na usomaji iliyohifadhiwa kwa tovuti zote.

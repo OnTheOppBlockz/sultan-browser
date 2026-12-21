@@ -1503,7 +1503,7 @@ async function applyVideoPref(view) {
   }
   if (!pref.rate && pref.volume == null) return;
   const code = `(() => {
-    window.__sultanPref = ${JSON.stringify(pref)};
+    window.__sultanPref = ${JSON.stringify({ rate: pref.rate, volume: pref.volume })};
     if (window.__sultanPrefOn) return;
     window.__sultanPrefOn = true;
     const put = (m) => {
@@ -2369,7 +2369,7 @@ const TOGGLES = [
   ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
   'video',
   ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
-  ['rememberVideo', 'Remember speed, volume and zoom per site', 'Each site opens at the zoom, and its videos at the speed and volume, you last used there. Stored encrypted.'],
+  ['rememberVideo', 'Remember video, zoom and reader settings per site', 'Each site opens at the zoom, and its videos at the speed and volume, you last used there. Stored encrypted.'],
 ];
 
 async function saveSetting(patch) {
@@ -2449,7 +2449,7 @@ function renderSettings(root) {
   pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Volume limit', el('div', { className: 'hint', textContent: 'Videos can never play louder than this.' })), range, rangeLabel));
   const forget = el('button', { className: 'btn ghost small', textContent: 'Forget' });
   forget.addEventListener('click', async () => { await window.sultan.videoPrefClear(); forget.textContent = 'Forgotten'; forget.disabled = true; });
-  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clears the video speed, volume and zoom Sultan remembered for each site.' })), forget));
+  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clear saved video, zoom and reader settings for all sites.' })), forget));
 
   const idle = el('select', { ariaLabel: T('Auto-lock after') });
   for (const [value, text] of [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [20, '20 minutes'], [60, '1 hour']]) {

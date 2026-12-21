@@ -842,3 +842,11 @@
 842|Flytta flik
 843|Flytta snabbvalsruta
 844|Flytta listobjekt
+845|Teckensnitt
+846|Textbredd
+847|Radavstånd
+848|Ljust
+849|Sepia
+850|Mörkt
+851|Kom ihåg video-, zoom- och läsinställningar för varje webbplats
+852|Rensa sparade video-, zoom- och läsinställningar för alla webbplatser.

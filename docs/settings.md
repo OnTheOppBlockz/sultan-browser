@@ -13,7 +13,7 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 | Tabs and interface | Restored tabs, start page and search engine |
 | Shortcuts | Search keyboard commands and change the panic and boss keys |
 | Language and writing | App language, translation, spelling and filling in forms |
-| Video and sound | Protected streaming, headphone behaviour, volume limit and remembered zoom |
+| Video and sound | Protected streaming, headphone behaviour, volume limit, saved zoom and reader settings |
 | Downloads | Risky downloads and where the video button saves files |
 | Bookmarks | The bookmarks bar under the address bar |
 | About | Updates, welcome guide, browser version and streaming status |
@@ -23,6 +23,12 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 Choose **Shortcuts** and type a command, category or combination such as **Ctrl+P**. You can change the panic and boss keys. Select the current combination, then press the new keys. **Esc** cancels. **Default** restores the original combination.
 
 Focus a tab or speed dial tile before pressing **Ctrl+Shift+Left** or **Ctrl+Shift+Right** to move it. In a reorderable list, use **Ctrl+Shift+Up** or **Ctrl+Shift+Down**. **Ctrl+9** selects the last tab.
+
+## Read an article
+
+On a web article, open the Sultan menu and choose **Reader mode**. Use **A−** or **A+** to adjust the type size. Choose Georgia, Arial or Consolas, change the text width and line spacing, or switch between light, sepia and dark. Sultan uses local fonts and falls back to the corresponding system font if one is missing. **Esc** returns to the page.
+
+In **Settings > Video and sound**, the switch for remembered site settings applies to the reader as well. When it is on, changing the controls saves your preferences for that site. Turning it off uses the defaults on the next article. **Forget** clears the saved choices for all sites, including video speed, volume and zoom.
 
 ## Make Sultan quieter or easier to follow
 

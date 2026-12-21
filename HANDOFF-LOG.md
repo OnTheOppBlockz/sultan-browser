@@ -2,6 +2,12 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## B4 · Reader appearance
+
+Added English lines 845–852 for Reader. Reused the isolated Readability view, the per-site preferences store and its existing remember and forget controls. Choose between Georgia, Arial and Consolas with system fallbacks, set the width, text size, line spacing and colour scheme. The player script receives only speed and volume.
+
+The reader test runs real extraction and isolated browser code with simulated Electron IPC. It passed across 55 languages, including same-site restore, clearing, disabled and decoy cases. Verify Windows font availability, actual Electron isolation and persistence after unlocking. No version or release changes.
+
 ## Compatibility check on 7fa46f7
 
 This separate review branch combines the features in #14–21 with the guide and keyboard follow-ups from #38, #40 and #42 and the intact tab-search fix from #46. Do not merge this combined copy alongside those individual PRs. The original branches remain unchanged. The address-bar site control remains mandatory. The toolbar list test now checks it separately. The Ctrl+K entry follows the merged palette. Both Cleaner actions and the site audio and Find handlers are retained.

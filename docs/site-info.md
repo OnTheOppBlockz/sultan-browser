@@ -15,6 +15,6 @@ Choose **Allow** or **Block** next to a permission. Choose **Default** to clear 
 
 Choose **−** or **+** beside the percentage. **Reset** returns to 100%. The shortcuts are **Ctrl+−**, **Ctrl++** and **Ctrl+0**.
 
-To reuse your choice on the next visit, turn on **Settings > Video and sound > Remember speed, volume and zoom per site**. The same switch controls video preferences. **Forget** under **Remembered site settings** clears the saved speed, volume and zoom for all sites.
+To reuse your choice on the next visit, turn on **Settings > Video and sound > Remember video, zoom and reader settings per site**. The same switch controls video preferences. **Forget** under **Remembered site settings** clears the saved speed, volume, zoom and reader settings for all sites.
 
 [Back to the guide](../README.md)

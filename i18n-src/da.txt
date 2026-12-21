@@ -842,3 +842,11 @@
 842|Flyt fane
 843|Flyt hurtigvalgsfelt
 844|Flyt listepunkt
+845|Skrifttype
+846|Tekstbredde
+847|Linjeafstand
+848|Lys
+849|Sepia
+850|Mørk
+851|Husk video-, zoom- og læseindstillinger for hvert websted
+852|Ryd gemte video-, zoom- og læseindstillinger for alle websteder.

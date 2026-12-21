@@ -830,3 +830,11 @@
 842|Ilipat ang tab
 843|Ilipat ang tile ng mabilisang pag-access
 844|Ilipat ang item sa listahan
+845|Font
+846|Lapad ng teksto
+847|Pagitan ng mga linya
+848|Maliwanag
+849|Sepia
+850|Madilim
+851|Tandaan ang mga setting ng video, zoom at pagbabasa sa bawat site
+852|Burahin ang mga naka-save na setting ng video, zoom at pagbabasa sa lahat ng site.
