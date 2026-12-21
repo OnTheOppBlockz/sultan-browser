@@ -182,6 +182,8 @@ function buildShortcuts(page, editable) {
   group('Lock and wipe', [...editable, ['Fresh start: close all tabs, clear cookies and history (stays unlocked)', 'Ctrl+Shift+Delete']]);
   page.append(status);
   const normalize = value => value.normalize('NFKC').toLowerCase().replace(/−/g, '-').replace(/\s*\+\s*/g, '+');
+  // Keep the compact range on screen while indexing each working combination.
+  const tabKeys = Array.from({ length: 9 }, (_, i) => 'Ctrl+' + (i + 1)).join(' ');
   function search(value) {
     const words = normalize(value).trim().split(/\s+/);
     let count = 0;
@@ -189,7 +191,7 @@ function buildShortcuts(page, editable) {
       const title = section.firstElementChild.textContent;
       let any = false;
       for (const row of section.querySelectorAll('.row')) {
-        const text = normalize(title + ' ' + row.textContent);
+        const text = normalize(title + ' ' + row.textContent.replace('Ctrl+1–9', 'Ctrl+1–9 ' + tabKeys));
         row.hidden = !words.every(word => text.includes(word));
         if (!row.hidden) { any = true; count++; }
       }

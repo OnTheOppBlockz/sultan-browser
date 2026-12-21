@@ -69,6 +69,15 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
         el.value = v;
         el.dispatchEvent(new Event('input'));
       }, value);
+      for (const selector of ['.shortcut-filter', '.settings-filter']) {
+        for (let n = 1; n <= 9; n++) {
+          await search('Ctrl + ' + n, selector);
+          assert((await visible()).some(label => label.includes('Ctrl+1–9')), selector + ' missing Ctrl+' + n);
+        }
+        await search('Ctrl+10', selector);
+        assert.equal((await visible()).length, 0);
+        await search('', selector);
+      }
       await search(t('Move speed dial tile'));
       assert((await visible()).some(s => s.includes('Ctrl+Shift+←')));
       await search('CTRL + SHIFT + X');
