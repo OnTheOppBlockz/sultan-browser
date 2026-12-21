@@ -108,7 +108,7 @@ body.plain .crest span {
 .tabs { display: flex; align-items: flex-end; min-width: 0; height: 100%; padding-left: 6px; flex: 0 1 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
-  -webkit-app-region: no-drag; position: relative; flex: 0 1 auto; width: 210px; min-width: 46px; height: 32px;
+  -webkit-app-region: no-drag; position: relative; flex: 0 1 auto; width: 210px; min-width: 82px; height: 32px;
   display: flex; align-items: center; gap: 8px; padding: 0 22px 0 12px; margin-right: -6px;
   color: var(--muted); background: transparent; cursor: default; user-select: none;
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
@@ -138,7 +138,10 @@ body.plain .crest span {
 @keyframes pulse { 50% { opacity: .45; } }
 .tab.sleeping { color: var(--muted); }
 .tab.sleeping .title::before { content: "z\00a0"; color: var(--accent-text); }
-.tab.narrow { padding-left: 14px; padding-right: 18px; }
+.tab.narrow:not(.pinned) { gap: 4px; padding: 0 15px 0 9px; }
+.tab.narrow:not(.pinned):has(.audio:not([hidden]), .isl-count) { min-width: 110px; }
+#btn-overflow { margin-left: 0; color: var(--accent-text); }
+#btn-overflow[aria-expanded=true] { background: var(--tint); }
 .tab.narrow:not(.active):not(:hover) .close { display: none; }
 .tab.narrow:not(.active) .title { display: none; }
 .tab.narrow:not(.active):hover .title { display: block; }
@@ -633,10 +636,11 @@ body.boss #tabpreview, body.covered #tabpreview, body.modal #tabpreview { displa
 #tabsearch .ts-box { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid rgba(var(--accent-rgb), .3); }
 #tabsearch .ts-box svg { color: var(--accent-text); }
 #tabsearch-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--text); font: 15px var(--ui); }
-#tabsearch-list { max-height: 360px; overflow-y: auto; padding: 6px; }
+#tabsearch-list { max-height: min(360px, calc(100dvh - 150px)); overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
 .ts-row { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; cursor: pointer; border-left: 2px solid transparent; }
 .ts-row .ts-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ts-row .ts-host { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.ts-row .ts-host { max-width: 40%; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.ts-row:hover { background: var(--tint); }
 .ts-row.sel { background: var(--tint); border-left-color: var(--accent); }
 .ts-row.current .ts-title { color: var(--accent-text); }
 .ts-empty { padding: 10px; color: var(--muted); }

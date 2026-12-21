@@ -213,10 +213,32 @@ function go(view, url) {
 
 // marks tabs as "narrow" when the strip gets crowded, so they can drop their titles
 const tabObserver = new ResizeObserver((entries) => {
-  requestAnimationFrame(() => { for (const en of entries) en.target.classList.toggle('narrow', en.contentRect.width < 110); });
+  requestAnimationFrame(() => { for (const en of entries) en.target.classList.toggle('narrow', en.borderBoxSize[0].inlineSize < 144); });
 });
 
-// Drag a tab sideways to move it; the others make room as you go
+// Include the button's own width in the available space so it disappears
+// at the same threshold in both directions. Keep a single update per frame.
+const overflowBtn = document.getElementById('btn-overflow');
+let stripFrame = 0;
+function updateStrip() {
+  if (stripFrame) return;
+  stripFrame = requestAnimationFrame(() => {
+    stripFrame = 0;
+    const hidden = tabsEl.scrollWidth <= tabsEl.clientWidth + overflowBtn.offsetWidth;
+    if (overflowBtn.hidden !== hidden) {
+      if (hidden && document.activeElement === overflowBtn) document.getElementById('btn-tabsearch').focus();
+      overflowBtn.hidden = hidden;
+    }
+    const selected = current()?.tab;
+    if (!selected || !selected.offsetWidth) return;
+    const bounds = tabsEl.getBoundingClientRect();
+    const box = selected.getBoundingClientRect();
+    if (box.left < bounds.left - 1 || box.right > bounds.right + 1)
+      selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+}
+new ResizeObserver(updateStrip).observe(tabsEl);
+
 // With lots of tabs the strip scrolls: mouse wheel moves it sideways
 tabsEl.addEventListener('wheel', (e) => {
   if (tabsEl.scrollWidth <= tabsEl.clientWidth) return;
@@ -252,26 +274,29 @@ const tabSearchInput = document.getElementById('tabsearch-input');
 const tabSearchList = document.getElementById('tabsearch-list');
 let tabSearchSel = 0;
 let tabSearchOpener = null;
+let stripSearch = false;
 // Keyboard and pointer selection must refer to the same visible results.
 let tabSearchItems = [];
 function tabSearchMatches() {
   const q = tabSearchInput.value.trim().toLowerCase();
   const hit = (title, url) => !q || (title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q);
-  const open = tabs.map((t) => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }))
-    .filter(({ t, url }) => hit(t.title, url))
-    .sort((a, b) => (b.t.lastActive || 0) - (a.t.lastActive || 0)); // most recently used first
+  const open = (stripSearch ? tabs.filter(inWs) : tabs).map((t) => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }))
+    .filter(({ t, url }) => hit(t.title, url));
+  if (stripSearch) return open; // preserve the order of this workspace, including folded tabs
+  open.sort((a, b) => (b.t.lastActive || 0) - (a.t.lastActive || 0)); // most recently used first
   // then the tabs you closed recently (newest first), to bring one back
   const closed = closedTabs.slice().reverse().filter((c) => hit(c.title, c.url)).slice(0, 5).map((c) => ({ closed: c, url: c.url }));
   return open.concat(closed);
 }
 function pickTabSearch(it) {
-  if (it && (it.closed ? !closedTabs.includes(it.closed) : !tabs.includes(it.t))) {
+  if (!it) return;
+  const valid = it.closed ? closedTabs.includes(it.closed) : tabs.includes(it.t) && (!stripSearch || inWs(it.t));
+  if (!valid) {
     drawTabSearch();
     return;
   }
   closeTabSearch();
-  if (!it) return;
-  if (it.closed) { const i = closedTabs.lastIndexOf(it.closed); if (i >= 0) reopenClosed(it.closed.id); }
+  if (it.closed) reopenClosed(it.closed.id);
   else activate(it.t.id);
 }
 function drawTabSearch() {
@@ -286,14 +311,15 @@ function drawTabSearch() {
     if (it.closed && (i === 0 || !items[i - 1].closed)) rows.push(el('div', { className: 'ts-head', textContent: 'Recently closed' }));
     const row = it.closed
       ? el('div', { className: 'ts-row closed' + (i === tabSearchSel ? ' sel' : '') },
-        el('span', { className: 'ts-title', textContent: it.closed.title }), el('span', { className: 'ts-host', textContent: host + ' \u00b7 reopen' }))
+        el('span', { className: 'ts-title notranslate', dir: 'auto', textContent: it.closed.title }), el('span', { className: 'ts-host', textContent: host + ' \u00b7 reopen' }))
       : el('div', { className: 'ts-row' + (i === tabSearchSel ? ' sel' : '') + (t.id === activeId ? ' current' : '') },
-        el('span', { className: 'ts-title', textContent: (t.pinned ? '\u{1F4CC} ' : '') + (t.title || 'New tab') }),
+        el('span', { className: 'ts-title notranslate', dir: 'auto', textContent: (t.pinned ? '\u{1F4CC} ' : '') + (t.title || T('New tab')) }),
         el('span', { className: 'ts-host', textContent: t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host }));
     row.id = 'ts-option-' + i;
     row.setAttribute('role', 'option');
     row.setAttribute('aria-selected', String(i === tabSearchSel));
-    row.addEventListener('mousedown', (e) => { e.preventDefault(); pickTabSearch(it); });
+    row.addEventListener('mousedown', e => e.preventDefault());
+    row.addEventListener('click', () => pickTabSearch(it));
     rows.push(row);
   });
   tabSearchList.replaceChildren(...rows);
@@ -304,15 +330,17 @@ function drawTabSearch() {
   } else tabSearchInput.removeAttribute('aria-activedescendant');
   if (!items.length) tabSearchList.append(el('div', { className: 'ts-empty', textContent: 'No open tab matches' }));
 }
-function openTabSearch() {
+function openTabSearch(fromStrip = false) {
   closePanel(); closeQuick(); hidePreview();
-  if (tabSearch.hidden) tabSearchOpener = document.activeElement;
+  if (tabSearch.hidden || !tabSearch.contains(document.activeElement)) tabSearchOpener = document.activeElement;
   tabSearchInput.value = '';
-  tabSearchSel = 0;
-  drawTabSearch();
+  stripSearch = fromStrip === true;
+  tabSearchSel = stripSearch ? tabs.filter(inWs).indexOf(current()) : 0;
   tabSearch.hidden = false;
+  drawTabSearch();
   tabSearchInput.setAttribute('aria-expanded', 'true');
-  document.getElementById('btn-tabsearch').setAttribute('aria-expanded', 'true');
+  overflowBtn.setAttribute('aria-expanded', String(stripSearch));
+  document.getElementById('btn-tabsearch').setAttribute('aria-expanded', String(!stripSearch));
   tabSearchInput.focus();
 }
 function closeTabSearch() {
@@ -320,6 +348,8 @@ function closeTabSearch() {
   tabSearch.hidden = true;
   tabSearchInput.setAttribute('aria-expanded', 'false');
   tabSearchInput.removeAttribute('aria-activedescendant');
+  stripSearch = false;
+  overflowBtn.setAttribute('aria-expanded', 'false');
   const button = document.getElementById('btn-tabsearch');
   button.setAttribute('aria-expanded', 'false');
   if (restore) {
@@ -330,13 +360,20 @@ function closeTabSearch() {
   tabSearchItems = [];
   tabSearchList.replaceChildren();
 }
-document.getElementById('btn-tabsearch').addEventListener('click', () => { if (tabSearch.hidden) openTabSearch(); else closeTabSearch(); });
+overflowBtn.addEventListener('click', () => {
+  if (tabSearch.hidden || !stripSearch) openTabSearch(true); else closeTabSearch();
+});
+document.getElementById('btn-tabsearch').addEventListener('click', () => {
+  if (tabSearch.hidden || stripSearch) openTabSearch(); else closeTabSearch();
+});
 tabSearchInput.addEventListener('input', () => { tabSearchSel = 0; drawTabSearch(); });
 tabSearchInput.addEventListener('keydown', (e) => {
   if (e.isComposing) { e.stopPropagation(); return; }
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+  const jump = !tabSearchInput.value && (e.key === 'Home' || e.key === 'End');
+  if (jump || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
-    const next = tabSearchSel + (e.key === 'ArrowDown' ? 1 : -1);
+    const next = jump ? (e.key === 'Home' ? 0 : tabSearchItems.length - 1)
+      : tabSearchSel + (e.key === 'ArrowDown' ? 1 : -1);
     if (next < 0 || next >= tabSearchItems.length) return;
     const previous = document.getElementById('ts-option-' + tabSearchSel);
     const row = document.getElementById('ts-option-' + next);
@@ -846,11 +883,11 @@ function activate(id) {
     t.view.classList.toggle('split-focus', !!pair && on);
     t.tab.classList.toggle('split', !!splitPair && splitPair.includes(t.id));
     if (on) showUrl(safeUrl(t.view));
-    if (on) t.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   applyAudio();
   updateShield();
   if (typeof refreshIslands === 'function') refreshIslands();
+  current()?.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (typeof setTheaterChrome === 'function') setTheaterChrome(null);
   if (typeof updateHangBar === 'function') updateHangBar();
 }
@@ -886,6 +923,7 @@ function islandOf(t) {
   return members.length >= 2 ? { root, members } : null;
 }
 function refreshIslands() {
+  updateStrip();
   refreshGroups();
   const byId = new Map(tabs.map((t) => [t.id, t]));
   const rootOf = (t) => { let r = t, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
@@ -1077,6 +1115,7 @@ function closeTab(id) {
   let wcGone = -1; try { if (t.view) wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
   const restoreFocus = t.tab.contains(document.activeElement);
+  tabObserver.unobserve(t.tab);
   fadeTab(t.tab);
   t.tab.remove();
   t.view?.remove();

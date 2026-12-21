@@ -2,6 +2,10 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## C1 · Crowded tabs
+
+The chevron opens a searchable list of the current workspace in strip order, including folded tabs. Ctrl+Space keeps the cross-workspace search and recency order. Run test/tab-overflow.js with a Chromium path for the 1, 10 and 30 tab cases. Verify the native Windows title bar region and high DPI separately. Reuses existing language entries.
+
 ## B4 · Reader appearance
 
 Added English lines 845–852 for Reader. Reused the isolated Readability view, the per-site preferences store and its existing remember and forget controls. Choose between Georgia, Arial and Consolas with system fallbacks, set the width, text size, line spacing and colour scheme. The player script receives only speed and volume.
