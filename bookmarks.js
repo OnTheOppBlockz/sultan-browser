@@ -21,6 +21,15 @@ function change(items, action) {
   if (op === 'folder' && clean(title)) {
     return [...items, { type: 'folder', id: crypto.randomUUID(), folderId, title: clean(title) }];
   }
+  if (op === 'dial-order') {
+    // Replace only the first twelve link slots. Folder records, membership and the tail stay intact.
+    const dials = new Map(items.filter(f => !folder(f)).slice(0, 12).map(f => [f.url, f]));
+    const order = action.order;
+    if (!Array.isArray(order) || order.length !== dials.size || new Set(order).size !== order.length ||
+        !order.every(url => dials.has(url))) return null;
+    let i = 0;
+    return items.map(f => !folder(f) && i < order.length ? dials.get(order[i++]) : f);
+  }
   if (op === 'order') {
     const siblings = new Map(items.filter(f => parent(f) === folderId).map(f => [key(f), f]));
     const order = action.order;

@@ -69,7 +69,7 @@
 
       <div class="url-wrap" id="url-wrap">
         <form id="url-form" class="url-frame" autocomplete="off">
-          <span class="url-lock" id="url-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="1"/><path d="M9 11V8.5a3 3 0 0 1 6 0V11"/></svg></span>
+          <button class="url-lock" type="button" id="url-lock" popovertarget="site-info" aria-haspopup="dialog" aria-controls="site-info" aria-expanded="false" aria-label="Site information" title="Site information"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
           <input id="url" type="text" spellcheck="false" autocomplete="off" placeholder="Search Google or enter address" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
           <button type="button" class="url-act" id="btn-translate" title="Translate this page" hidden><svg viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c.6 3.2 3 6 6 7.5M10 5c-.7 3.6-3.4 6.8-7 8.5"/><path d="M12.5 21l4-10 4 10M14 17.5h5"/></svg></button>
         </form>
@@ -199,6 +199,7 @@
     </div>
   </div>
 
+  <div popover="auto" id="site-info" role="dialog" aria-label="Site information"></div>
   <div id="modal" hidden>
     <div class="card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="card-head">
@@ -211,16 +212,27 @@
 
   <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="tabsearch" hidden><div class="ts-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="tabsearch-input" role="combobox" aria-controls="tabsearch-list" aria-expanded="false" aria-autocomplete="list" type="text" placeholder="Search in open tabs" autocomplete="off" spellcheck="false"></div><div id="tabsearch-list" role="listbox" aria-label="Search in open tabs"></div></div>
-  <div id="tabpreview" hidden><div class="tp-img"></div><div class="tp-title"></div><div class="tp-host"></div></div>
+  <div id="tabpreview" role="group" tabindex="-1" aria-labelledby="tp-heading" aria-describedby="tp-site tp-memory" hidden>
+    <div class="tp-img"></div>
+    <div id="tp-heading" class="tp-title"></div>
+    <div id="tp-site" class="tp-host"></div>
+    <div class="tp-row">
+      <span id="tp-memory" class="tp-memory" aria-live="polite"></span>
+      <button type="button" class="tp-sleep btn ghost small"></button>
+    </div>
+  </div>
   <button id="soundhint" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M16 9l6 6M22 9l-6 6"/></svg><span><b>Sound is off.</b> Click here or press Alt+M</span></button>
 
   <script src="i18n-core.js"></script>
   <script src="i18n-dom.js"></script>
   <script src="ui-access.js"></script>
   <script src="tab-restore.js"></script>
+  <script src="tab-groups.js"></script>
+  <script src="settings-layout.js"></script>
   <script src="theme.js"></script>
   <script src="sounds.js"></script>
   <script src="bookmarks-ui.js"></script>
+  <script src="site-info.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

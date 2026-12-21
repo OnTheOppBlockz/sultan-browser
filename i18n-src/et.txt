@@ -809,3 +809,11 @@
 809|Ekspordi järjehoidjad
 810|See aadress on juba salvestatud.
 811|Kas kustutada kaust ja säilitada selle sisu?
+812|Lisa uude rühma
+813|Lisa olemasolevasse rühma
+814|Eemalda rühmast
+815|Vahelehed ja liides
+816|Saidi teave
+817|Turvaline ühendus
+818|Kohalik leht
+819|Blokeeritud reklaamid ja jälitajad
