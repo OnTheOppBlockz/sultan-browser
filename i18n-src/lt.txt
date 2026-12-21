@@ -822,3 +822,7 @@
 822|Pasiektas aukščio limitas
 823|Nepavyko užfiksuoti
 824|Komandų paletė
+825|Nutildyti kortelę
+826|Įjungti kortelės garsą
+827|Nutildyti svetainę
+828|Įjungti svetainės garsą

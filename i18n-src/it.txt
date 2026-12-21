@@ -822,3 +822,7 @@
 822|Altezza massima raggiunta
 823|Cattura non riuscita
 824|Tavolozza dei comandi
+825|Disattiva audio scheda
+826|Riattiva audio scheda
+827|Disattiva audio sito
+828|Riattiva audio sito

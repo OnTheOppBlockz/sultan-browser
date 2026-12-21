@@ -822,3 +822,7 @@
 822|Hauteur maximale atteinte
 823|Échec de la capture
 824|Palette de commandes
+825|Couper le son de l’onglet
+826|Réactiver le son de l’onglet
+827|Couper le son du site
+828|Réactiver le son du site

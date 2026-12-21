@@ -2861,6 +2861,8 @@ ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
   buildMenu([
     { label: 'Reload', click: pick('reload') },
     { label: 'Duplicate tab', click: pick('duplicate') },
+    { label: info.siteMuted ? 'Unmute site' : 'Mute site', enabled: !!info.isWeb,
+      click: pick(info.siteMuted ? 'unmute-site' : 'mute-site') },
     { label: info.pinned ? 'Unpin tab' : 'Pin tab', enabled: !!(info.isWeb || info.pinned), click: pick('pin') },
     info.split === 'in' ? { label: 'Exit split screen', click: pick('unsplit') } : { label: 'Split screen with this tab', enabled: !!info.canSplit, click: pick('split') },
     ...(info.island ? [info.island === 'collapsed' ? { label: 'Unfold tab island', click: pick('island-unfold') } : { label: 'Fold tab island into one tab', click: pick('island-fold') }] : []),

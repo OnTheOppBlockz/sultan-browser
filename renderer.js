@@ -85,14 +85,24 @@ function toast(message) {
 
 const shouldMute = () => muted || bossOn || (settings.blurOnFocusLoss && focusLost);
 
+// A site mute belongs to this window session, keyed by exact web hostname.
+const mutedSites = new Set();
+function audioHost(t) {
+  try {
+    const url = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view));
+    return /^https?:$/.test(url.protocol) ? url.hostname : '';
+  } catch { return ''; }
+}
+function tabSilent(t) {
+  const visible = t.id === activeId || (splitPair && splitPair.includes(activeId) && splitPair.includes(t.id));
+  return !!(shouldMute() || !visible || t.tabMuted || (mutedSites.size && mutedSites.has(audioHost(t))));
+}
 function applyAudio() {
   const mute = shouldMute();
   if (!soundLevel()) SultanSounds.silence();
-  // Only the tab you're looking at can ever make sound
-  const audible = (t) => t.id === activeId || (typeof splitPair !== 'undefined' && splitPair && splitPair.includes(t.id) && splitPair.includes(activeId));
   for (const t of tabs) {
     if (!t.view) continue;
-    const value = mute || !audible(t);
+    const value = tabSilent(t);
     if (t.appliedMute === value) continue;
     try {
       t.view.setAudioMuted(value);
@@ -447,9 +457,9 @@ function newTab(url = START_PAGE, opts = {}) {
 
   const tab = document.createElement('div');
   tab.className = 'tab';
-  tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title"></span><button class="audio" hidden title="Pause this tab\u2019s video"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  tab.innerHTML = '<img class="fav" alt="" hidden><span class="ph" aria-hidden="true"></span><span class="title"></span><button class="audio" hidden title="Mute tab"><svg viewBox="0 0 24 24"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="close" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 
-  // Keep the tab selector, pause and close as sibling buttons for assistive technology.
+  // Keep the tab selector, mute and close as sibling buttons for assistive technology.
   const selector = el('button', { type: 'button', className: 'tab-select' });
   tab.querySelector('.title').id = 'tab-title-' + id;
   selector.setAttribute('aria-labelledby', 'tab-title-' + id);
@@ -490,17 +500,14 @@ function newTab(url = START_PAGE, opts = {}) {
 
   tab.addEventListener('click', () => { if (activeId !== id) sound('tab'); activate(id); });
   tab.querySelector('.close').setAttribute('aria-label', T('Close tab'));
-  tab.querySelector('.audio').setAttribute('aria-label', T('Pause'));
+  updateTabAudio(t);
   tab.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); closeTab(id); });
   enableTabDrag(tab, t);
   enableTabPreview(tab, t);
-  // Speaker icon while the tab plays video or audio; click it to pause that tab
-  const audioBtn = tab.querySelector('.audio');
-  audioBtn.addEventListener('click', (e) => {
+  tab.querySelector('.audio').addEventListener('click', e => {
     e.stopPropagation();
-    const pauseAll = `document.querySelectorAll('video, audio').forEach((m) => m.pause())`;
-    try { t.view.executeJavaScript(pauseAll).catch(() => {}); window.sultan.videoAllFrames(t.view.getWebContentsId(), pauseAll).catch(() => {}); } catch { /* gone */ }
-    t.playing = false; updateTabAudio(t);
+    t.tabMuted = !t.tabMuted;
+    applyAudio();
   });
   const phEl = tab.querySelector('.ph');
   // Letter badge that stands in for a missing site icon on narrow tabs
@@ -520,7 +527,9 @@ function newTab(url = START_PAGE, opts = {}) {
   tab.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); closeTab(id); } });
   tab.addEventListener('contextmenu', async (e) => {
     e.preventDefault();
+    const host = audioHost(t);
     const action = await window.sultan.tabMenu({
+      siteMuted: mutedSites.has(host),
       canSleep: !t.sleeping && t.id !== activeId && /^https?:/.test(safeUrl(t.view)),
       count: tabs.length,
       hasRight: tabs.indexOf(t) < tabs.length - 1,
@@ -530,6 +539,12 @@ function newTab(url = START_PAGE, opts = {}) {
       island: (() => { const isl = islandOf(t); return isl ? (collapsedIslands.has(isl.root.id) ? 'collapsed' : 'open') : ''; })(),
       canSplit: tabs.length > 1,
     });
+    if (action === 'mute-site' || action === 'unmute-site') {
+      if (!host || !tabs.includes(t) || host !== audioHost(t)) return;
+      if (action === 'mute-site') mutedSites.add(host); else mutedSites.delete(host);
+      applyAudio();
+      return;
+    }
     tabAction(t, action);
   });
   // A tab opened from a link goes right after the tab it came from (and after that tab's other link tabs),
@@ -630,6 +645,7 @@ function attachTabView(t, url) {
     applyVideoPref(view);
   });
   view.addEventListener('did-navigate', () => {
+    if (mutedSites.size) applyAudio();
     t.pageLang = ''; t.translated = '';
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
     if (t.pinned) savePins(); // a pinned tab remembers where it is
@@ -684,10 +700,12 @@ function wakeTab(t) {
 function updateTabAudio(t) {
   const btn = t.tab.querySelector('.audio');
   if (!btn) return;
-  btn.hidden = !t.playing;
-  const silent = muted || bossOn || t.id !== activeId;
+  btn.hidden = !t.playing && !t.tabMuted;
+  const silent = tabSilent(t);
+  const label = T(t.tabMuted ? 'Unmute tab' : 'Mute tab');
   btn.classList.toggle('silent', silent);
-  btn.title = (silent ? 'Playing muted' : 'Playing') + ' \u00b7 click to pause';
+  btn.setAttribute('aria-label', label);
+  btn.title = label + (silent && t.playing ? ' · ' + T('Playing muted') : '');
 }
 
 function activate(id) {
@@ -3196,6 +3214,7 @@ function closePictureInPicture() {
 // history, without locking. Favorites, logins and Watch later stay.
 async function freshStart() {
   const old = tabs.slice();
+  mutedSites.clear();
   history.length = 0;
   keepHistorySoon();
   closedTabs.length = 0;

@@ -822,3 +822,7 @@
 822|Osiągnięto limit wysokości
 823|Nie udało się wykonać zrzutu
 824|Paleta poleceń
+825|Wycisz kartę
+826|Włącz dźwięk karty
+827|Wycisz witrynę
+828|Włącz dźwięk witryny

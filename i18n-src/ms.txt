@@ -822,3 +822,7 @@
 822|Had ketinggian dicapai
 823|Gagal mengambil petikan
 824|Palet perintah
+825|Senyapkan tab
+826|Nyahsenyapkan tab
+827|Senyapkan laman
+828|Nyahsenyapkan laman

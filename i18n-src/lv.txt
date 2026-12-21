@@ -822,3 +822,7 @@
 822|Sasniegts augstuma ierobežojums
 823|Neizdevās uzņemt attēlu
 824|Komandu palete
+825|Izslēgt cilnes skaņu
+826|Ieslēgt cilnes skaņu
+827|Izslēgt vietnes skaņu
+828|Ieslēgt vietnes skaņu

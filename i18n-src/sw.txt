@@ -810,3 +810,7 @@
 822|Kikomo cha urefu kimefikiwa
 823|Imeshindwa kupiga picha
 824|Paleti ya amri
+825|Zima sauti ya kichupo
+826|Washa sauti ya kichupo
+827|Zima sauti ya tovuti
+828|Washa sauti ya tovuti

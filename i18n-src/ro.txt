@@ -822,3 +822,7 @@
 822|S-a atins înălțimea maximă
 823|Captura a eșuat
 824|Paletă de comenzi
+825|Dezactivează sunetul filei
+826|Activează sunetul filei
+827|Dezactivează sunetul site-ului
+828|Activează sunetul site-ului

@@ -822,3 +822,7 @@
 822|Batas tinggi tercapai
 823|Gagal mengambil cuplikan
 824|Palet perintah
+825|Bisukan tab
+826|Aktifkan suara tab
+827|Bisukan situs
+828|Aktifkan suara situs

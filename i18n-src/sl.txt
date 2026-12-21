@@ -822,3 +822,7 @@
 822|Dosežena je največja višina
 823|Zajem ni uspel
 824|Paleta ukazov
+825|Utišaj zavihek
+826|Vklopi zvok zavihka
+827|Utišaj spletno mesto
+828|Vklopi zvok spletnega mesta

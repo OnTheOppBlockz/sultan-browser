@@ -822,3 +822,7 @@
 822|Kõrguse piir on saavutatud
 823|Kuvatõmmis ebaõnnestus
 824|Käsupalett
+825|Vaigista vaheleht
+826|Luba vahelehe heli
+827|Vaigista sait
+828|Luba saidi heli

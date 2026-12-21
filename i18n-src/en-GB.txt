@@ -63,3 +63,7 @@
 822|Height limit reached
 823|Snapshot failed
 824|Command palette
+825|Mute tab
+826|Unmute tab
+827|Mute site
+828|Unmute site

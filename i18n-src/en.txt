@@ -822,3 +822,7 @@ Arrow
 Height limit reached
 Snapshot failed
 Command palette
+Mute tab
+Unmute tab
+Mute site
+Unmute site

@@ -822,3 +822,7 @@
 822|Altura máxima atingida
 823|Falha na captura
 824|Paleta de comandos
+825|Silenciar aba
+826|Ativar som da aba
+827|Silenciar site
+828|Ativar som do site

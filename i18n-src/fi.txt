@@ -822,3 +822,7 @@
 822|Enimmäiskorkeus saavutettu
 823|Kuvakaappaus epäonnistui
 824|Komentovalikoima
+825|Mykistä välilehti
+826|Poista välilehden mykistys
+827|Mykistä sivusto
+828|Poista sivuston mykistys

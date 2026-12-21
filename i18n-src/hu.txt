@@ -822,3 +822,7 @@
 822|A magassági korlát elérve
 823|Sikertelen képrögzítés
 824|Parancspaletta
+825|Lap némítása
+826|Lap némításának feloldása
+827|Webhely némítása
+828|Webhely némításának feloldása

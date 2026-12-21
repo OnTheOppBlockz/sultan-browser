@@ -822,3 +822,7 @@
 822|Maksimal høyde nådd
 823|Kunne ikke ta skjermbilde
 824|Kommandopalett
+825|Demp fanen
+826|Slå på lyden i fanen
+827|Demp nettstedet
+828|Slå på lyden på nettstedet

@@ -822,3 +822,7 @@
 822|Yükseklik sınırına ulaşıldı
 823|Görüntü alınamadı
 824|Komut paleti
+825|Sekmenin sesini kapat
+826|Sekmenin sesini aç
+827|Sitenin sesini kapat
+828|Sitenin sesini aç

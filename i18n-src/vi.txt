@@ -822,3 +822,7 @@
 822|Đã đạt giới hạn chiều cao
 823|Không chụp được ảnh
 824|Bảng lệnh
+825|Tắt tiếng thẻ
+826|Bật tiếng thẻ
+827|Tắt tiếng trang web
+828|Bật tiếng trang web

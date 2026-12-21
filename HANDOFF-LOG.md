@@ -93,3 +93,8 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 
 - Ctrl+K or the Sultan menu opens local fuzzy search for menu actions, settings, quick switches, limiters, sidebar buttons, open tabs, web bookmarks and the most recent 100 visits. The palette stays open for toggles. Decoy mode omits saved data and settings. Boss mode closes it.
 - Run node test/palette.js with a Chromium path and --all-languages. The checks use simulated services. Native Windows shortcut handling and Narrator still need verification.
+
+## Per-tab audio · Astra 2
+
+- The existing speaker toggles this tab without pausing playback. The tab context menu toggles a session-only mute for the exact hostname, including other tabs and later visits until Fresh start or lock. Independent mute reasons combine with global mute, focus, boss mode and split visibility.
+- node test/tab-audio.js with a Chromium path and --all-languages passed in 55 languages with simulated guests, including the pause helper. Restore, appearance and palette regressions passed. Physical headphones, actual audio and native Windows menus still need verification.

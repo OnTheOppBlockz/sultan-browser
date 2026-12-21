@@ -822,3 +822,7 @@
 822|Maximale Höhe erreicht
 823|Aufnahme fehlgeschlagen
 824|Befehlspalette
+825|Tab stummschalten
+826|Stummschaltung des Tabs aufheben
+827|Website stummschalten
+828|Stummschaltung der Website aufheben

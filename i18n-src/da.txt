@@ -822,3 +822,7 @@
 822|Maksimal højde nået
 823|Kunne ikke tage skærmbillede
 824|Kommandopalet
+825|Slå lyden fra på fanen
+826|Slå lyden til på fanen
+827|Slå lyden fra på webstedet
+828|Slå lyden til på webstedet

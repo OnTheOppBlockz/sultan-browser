@@ -822,3 +822,7 @@
 822|Maximale hoogte bereikt
 823|Opname mislukt
 824|Opdrachtenpalet
+825|Tabblad dempen
+826|Dempen van tabblad opheffen
+827|Site dempen
+828|Dempen van site opheffen

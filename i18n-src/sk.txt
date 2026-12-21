@@ -822,3 +822,7 @@
 822|Dosiahnutá maximálna výška
 823|Snímka sa nepodarila
 824|Paleta príkazov
+825|Stlmiť kartu
+826|Zapnúť zvuk karty
+827|Stlmiť web
+828|Zapnúť zvuk webu

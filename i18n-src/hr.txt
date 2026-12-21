@@ -822,3 +822,7 @@
 822|Dosegnuta je najveća visina
 823|Snimanje nije uspjelo
 824|Paleta naredbi
+825|Utišaj karticu
+826|Uključi zvuk kartice
+827|Utišaj web-mjesto
+828|Uključi zvuk web-mjesta

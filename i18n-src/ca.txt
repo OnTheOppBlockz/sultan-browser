@@ -822,3 +822,7 @@
 822|S’ha assolit l’alçada màxima
 823|La captura ha fallat
 824|Paleta d’ordres
+825|Silencia la pestanya
+826|Activa el so de la pestanya
+827|Silencia el lloc
+828|Activa el so del lloc

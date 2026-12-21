@@ -822,3 +822,7 @@
 822|Se alcanzó la altura máxima
 823|Error al capturar
 824|Paleta de comandos
+825|Silenciar pestaña
+826|Activar sonido de la pestaña
+827|Silenciar sitio
+828|Activar sonido del sitio

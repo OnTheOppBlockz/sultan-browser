@@ -822,3 +822,7 @@
 822|Maxhöjden har nåtts
 823|Det gick inte att ta bilden
 824|Kommandopalett
+825|Stäng av ljudet på fliken
+826|Slå på ljudet på fliken
+827|Stäng av ljudet på webbplatsen
+828|Slå på ljudet på webbplatsen

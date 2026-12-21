@@ -810,3 +810,7 @@
 822|Naabot ang limitasyon sa taas
 823|Hindi makuha ang larawan
 824|Paleta ng utos
+825|I-mute ang tab
+826|I-unmute ang tab
+827|I-mute ang site
+828|I-unmute ang site
