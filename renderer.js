@@ -721,6 +721,7 @@ function newTab(url = START_PAGE, opts = {}) {
   tabObserver.observe(tab);
   if (t.sleeping) return t;
   attachTabView(t, url);
+  if (!opts.quiet) announceTab('New tab');
   activate(id);
   if (url === START_PAGE) { urlEl.dataset.fresh = '1'; urlEl.focus(); urlEl.select(); }
   return t;
@@ -869,7 +870,31 @@ function updateTabAudio(t) {
   btn.title = label + (silent && t.playing ? ' · ' + T('Playing muted') : '');
 }
 
+// A close may select a survivor or open a replacement. Report the initiating
+// action once, after synchronous tab changes, without exposing page titles.
+const tabStatus = document.getElementById('tab-status');
+let pendingTabAction = '';
+function announceTab(action) {
+  if (!interfaceReady || mode !== 'real' || bossOn || focusLost || document.hidden) return;
+  if (pendingTabAction) {
+    if (action === 'Close tab') pendingTabAction = action;
+    return;
+  }
+  pendingTabAction = action;
+  queueMicrotask(() => {
+    const label = pendingTabAction;
+    pendingTabAction = '';
+    if (bossOn || focusLost || document.hidden || document.body.classList.contains('covered')) return;
+    const visible = tabs.filter(inWs);
+    const index = visible.indexOf(current());
+    if (index < 0) return;
+    const number = new Intl.NumberFormat(SULTAN_LANG);
+    tabStatus.textContent = T(label) + ' · ' + number.format(index + 1) + ' / ' + number.format(visible.length);
+  });
+}
+
 function activate(id) {
+  if (activeId !== id) announceTab('Switch to tab');
   if (activeId !== id) closeSiteInfo();
   { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
   if (typeof hidePreview === 'function') hidePreview();
@@ -1122,6 +1147,7 @@ function closeTab(id, batch = null) {
   const i = tabs.findIndex((t) => t.id === id);
   if (i === -1) return;
   if (activeId === id) { pageFind.close(false); pageSnapshot.cancel(); }
+  announceTab('Close tab');
   if (!batch) sound('closeTab');
   const [t] = tabs.splice(i, 1);
   if (previewFor === t) hidePreview();
@@ -2117,7 +2143,7 @@ function togglePanel(name, title, build) {
 document.getElementById('drawer-close').addEventListener('click', closePanel);
 
 window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
   if (!modalEl.hidden) closeModal();
   else if (!sideSetup.hidden) { sideSetupBtn.click(); sideSetupBtn.focus(); }
   else if (!quickEl.hidden) closeQuick();
