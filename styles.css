@@ -1112,3 +1112,34 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 #settings-shortcuts .key-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
 #settings-shortcuts kbd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #settings-shortcuts .keycap { min-width: 0; }
+
+/* Shell only. Guest pages and their zoom and colour preferences are independent. */
+html[data-shell-theme=light] {
+  color-scheme: light;
+  --ink: #e6e9f2;
+  --chrome: #f3f5fa;
+  --panel: #ffffff;
+  --panel-2: #f1f3f9;
+  --panel-3: #e1e6f0;
+  --edge: #a4abba;
+  --text: #171b2a;
+  --muted: #3e4659;
+  --faint: #51586a;
+  --danger: #a41335;
+  --accent-text: color-mix(in srgb, var(--accent) 30%, #121322) !important;
+  --tint: rgba(var(--accent-rgb), .08);
+  --tint-2: rgba(var(--accent-rgb), .14);
+}
+html[data-shell-theme=light] body :is(.drawer, .quick, #tabpreview, #tabsearch) { background: var(--panel); }
+html[data-shell-theme=light] :is(.field, select, #url, .recovery-key) { background-color: var(--panel); }
+html[data-shell-theme=light] :is(.btn.ghost:hover:not(:disabled), .tab:not(.active):hover) {
+  background-color: var(--panel-3);
+}
+html[data-shell-theme=light] .sidesetup .wp-quick button:hover { color: var(--text); }
+html[data-shell-theme=light] :focus-visible { outline-color: #203b80; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-motion=full][data-shell-theme] :is(#modal .card, .drawer, .quick, .gxmenu, .webpanel, #toolbar, #sidebar) {
+    transition-property: background-color, color;
+    transition-duration: 160ms;
+  }
+}
