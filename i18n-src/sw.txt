@@ -797,3 +797,7 @@
 809|Hamisha alamisho
 810|Anwani hii tayari imehifadhiwa.
 811|Ungependa kufuta folda na kuhifadhi yaliyomo?
+812|Ongeza kwenye kikundi kipya
+813|Ongeza kwenye kikundi kilichopo
+814|Ondoa kwenye kikundi
+815|Vichupo na kiolesura

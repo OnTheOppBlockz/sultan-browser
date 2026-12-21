@@ -809,3 +809,7 @@
 809|Exportar favoritos
 810|Este endereço já está salvo.
 811|Excluir a pasta e manter o conteúdo?
+812|Adicionar a um novo grupo
+813|Adicionar a um grupo existente
+814|Remover do grupo
+815|Guias e interface

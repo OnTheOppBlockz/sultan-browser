@@ -809,3 +809,7 @@
 809|Exportera bokmärken
 810|Adressen är redan sparad.
 811|Vill du ta bort mappen och behålla innehållet?
+812|Lägg till i ny grupp
+813|Lägg till i befintlig grupp
+814|Ta bort från grupp
+815|Flikar och gränssnitt

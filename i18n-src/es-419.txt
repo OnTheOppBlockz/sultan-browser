@@ -809,3 +809,7 @@
 809|Exportar marcadores
 810|Esta dirección ya está guardada.
 811|¿Eliminar la carpeta y conservar su contenido?
+812|Añadir a un grupo nuevo
+813|Añadir a un grupo existente
+814|Quitar del grupo
+815|Pestañas e interfaz

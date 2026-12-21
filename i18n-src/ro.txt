@@ -809,3 +809,7 @@
 809|Exportă marcajele
 810|Această adresă este deja salvată.
 811|Ștergi dosarul și păstrezi conținutul?
+812|Adaugă la un grup nou
+813|Adaugă la un grup existent
+814|Elimină din grup
+815|File și interfață

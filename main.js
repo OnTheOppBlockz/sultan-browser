@@ -68,6 +68,7 @@ const DEFAULT_SETTINGS = {
   cornerStyle: 'sharp',
   uiDensity: 'normal',
   sidebarPosition: 'left',
+  settingsCategory: 'look',
   animations: 'full',    // full, reduced or off
   uiSoundVolume: 35,     // percent, separate from the video volume limit
   rememberVideo: true,    // remember video speed and volume per site
@@ -187,6 +188,7 @@ function sanitizeSettings(patch) {
   }
   if (['sharp', 'soft', 'round'].includes(patch.cornerStyle)) out.cornerStyle = patch.cornerStyle;
   if (['compact', 'normal', 'roomy'].includes(patch.uiDensity)) out.uiDensity = patch.uiDensity;
+  if (['look', 'privacy', 'lock', 'hiding', 'tabs', 'language', 'video', 'downloads', 'bookmarks', 'about'].includes(patch.settingsCategory)) out.settingsCategory = patch.settingsCategory;
   if (['left', 'right'].includes(patch.sidebarPosition)) out.sidebarPosition = patch.sidebarPosition;
   if (['full', 'reduced', 'off'].includes(patch.animations)) out.animations = patch.animations;
   if (Number.isFinite(patch.uiSoundVolume)) out.uiSoundVolume = Math.min(100, Math.max(0, Math.round(patch.uiSoundVolume)));
@@ -2840,13 +2842,22 @@ ipcMain.handle('control:stats', (e) => {
   return { cpu: Math.round(cpu * 10) / 10, memMB: Math.round(memKB / 1024), totalMemMB: Math.round(os.totalmem() / 1048576), cores: os.cpus().length, tabs };
 });
 // Right-click menu for a tab; resolves with the chosen action (or null)
+const { savedGroup } = require('./tab-restore');
 ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
   if (!fromUI(e) || !info) { resolve(null); return; }
   const pick = (action) => () => resolve(action);
+  const groups = Array.isArray(info.groups) ? info.groups.filter(g => g && Number.isInteger(g.id) && typeof g.name === 'string') : [];
   buildMenu([
     { label: 'Reload', click: pick('reload') },
     { label: 'Duplicate tab', click: pick('duplicate') },
     { label: info.pinned ? 'Unpin tab' : 'Pin tab', enabled: !!(info.isWeb || info.pinned), click: pick('pin') },
+    ...(!info.pinned ? [
+      { label: 'Add to new group', click: pick('group-new') },
+      ...(groups.length ? [{ label: 'Add to existing group', submenu: groups.map((g, i) => ({
+        label: (i + 1) + '. ' + g.name.slice(0, 40).replace(/&/g, '&&'), click: pick('group-' + g.id),
+      })) }] : []),
+      ...(info.grouped ? [{ label: 'Remove from group', click: pick('group-remove') }] : []),
+    ] : []),
     info.split === 'in' ? { label: 'Exit split screen', click: pick('unsplit') } : { label: 'Split screen with this tab', enabled: !!info.canSplit, click: pick('split') },
     ...(info.island ? [info.island === 'collapsed' ? { label: 'Unfold tab island', click: pick('island-unfold') } : { label: 'Fold tab island into one tab', click: pick('island-fold') }] : []),
     { label: 'Put tab to sleep', enabled: !!info.canSleep, click: pick('sleep') },
@@ -2994,7 +3005,7 @@ ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
 ipcMain.on('tabs:report', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
   openTabs = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 40)
-    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned, ws: Number.isInteger(t.ws) ? t.ws : 0 }));
+    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned, group: t.pinned ? undefined : savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0 }));
 });
 // Tab previews: a small picture of a tab's page, made in memory only (never saved)
 ipcMain.handle('tab:preview', async (e, wcId) => {

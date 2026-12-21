@@ -809,3 +809,7 @@
 809|Esporta preferiti
 810|Questo indirizzo è già salvato.
 811|Eliminare la cartella e conservarne il contenuto?
+812|Aggiungi a un nuovo gruppo
+813|Aggiungi a un gruppo esistente
+814|Rimuovi dal gruppo
+815|Schede e interfaccia

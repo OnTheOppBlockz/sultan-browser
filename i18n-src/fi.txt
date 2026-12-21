@@ -809,3 +809,7 @@
 809|Vie kirjanmerkit
 810|Tämä osoite on jo tallennettu.
 811|Poistetaanko kansio ja säilytetään sen sisältö?
+812|Lisää uuteen ryhmään
+813|Lisää olemassa olevaan ryhmään
+814|Poista ryhmästä
+815|Välilehdet ja käyttöliittymä

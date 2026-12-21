@@ -50,3 +50,7 @@
 809|Export bookmarks
 810|This address is already saved.
 811|Delete the folder and keep its contents?
+812|Add to new group
+813|Add to existing group
+814|Remove from group
+815|Tabs and interface
