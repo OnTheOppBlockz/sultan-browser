@@ -850,3 +850,5 @@
 850|Dunkel
 851|Video-, Zoom- und Leseeinstellungen pro Website merken
 852|Gespeicherte Video-, Zoom- und Leseeinstellungen für alle Websites löschen.
+853|Tabs links schließen
+854|Doppelte Tabs schließen

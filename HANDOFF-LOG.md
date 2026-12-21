@@ -2,6 +2,12 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## C3 · Workspace tab cleanup
+
+Added Close tabs to the left and Close duplicate tabs at English lines 853–854. All bulk actions stay in the current workspace and skip pins. Deduplication compares exact HTTP(S) addresses including query and fragment, retaining active, playing and split tabs. If a candidate changes during the menu, the operation stops. A bulk close keeps its complete web address list in memory for recovery, even above ten entries, until another close or Clear. It does not preserve unsaved form state.
+
+Run test/tab-cleanup.js and check the native context menu in Windows. One combined run missed the final pointer drop in test/tab-groups.js. Three immediate reruns passed. Recheck drag release when working on compact tabs.
+
 ## C2 · Duplicate tabs
 
 Duplicate uses the current or sleeping HTTP(S) address, normal link placement and the per-tab mute choice. The original guest is left alone. No new strings. The app owns one browsing mainWin. The lock window is not a browsing destination, so Move to window remains deferred. Test with test/tab-duplicate.js and check the native context menu on Windows.

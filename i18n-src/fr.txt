@@ -850,3 +850,5 @@
 850|Sombre
 851|Mémoriser les réglages vidéo, de zoom et de lecture par site
 852|Effacer les réglages vidéo, de zoom et de lecture enregistrés pour tous les sites.
+853|Fermer les onglets à gauche
+854|Fermer les onglets en double

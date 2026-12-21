@@ -850,3 +850,5 @@
 850|Tumšs
 851|Atcerēties katras vietnes video, tālummaiņas un lasīšanas iestatījumus
 852|Notīrīt visu vietņu saglabātos video, tālummaiņas un lasīšanas iestatījumus.
+853|Aizvērt cilnes pa kreisi
+854|Aizvērt ciļņu dublikātus

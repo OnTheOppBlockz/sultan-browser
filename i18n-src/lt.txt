@@ -850,3 +850,5 @@
 850|Tamsi
 851|Įsiminti kiekvienos svetainės vaizdo, mastelio ir skaitymo nuostatas
 852|Išvalyti visų svetainių įrašytas vaizdo, mastelio ir skaitymo nuostatas.
+853|Užverti korteles kairėje
+854|Užverti pasikartojančias korteles

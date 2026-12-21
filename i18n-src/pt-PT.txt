@@ -850,3 +850,5 @@
 850|Escuro
 851|Memorizar as definições de vídeo, zoom e leitura de cada site
 852|Limpar as definições de vídeo, zoom e leitura guardadas para todos os sites.
+853|Fechar separadores à esquerda
+854|Fechar separadores duplicados

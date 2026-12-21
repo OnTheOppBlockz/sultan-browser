@@ -850,3 +850,5 @@
 850|Tamno
 851|Zapamti postavke videozapisa, zumiranja i čitanja za svaku stranicu
 852|Izbriši spremljene postavke videozapisa, zumiranja i čitanja za sve stranice.
+853|Zatvori kartice slijeva
+854|Zatvori duplicirane kartice

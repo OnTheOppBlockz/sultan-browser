@@ -850,3 +850,5 @@
 850|Mørk
 851|Husk video-, zoom- og læseindstillinger for hvert websted
 852|Ryd gemte video-, zoom- og læseindstillinger for alle websteder.
+853|Luk faner til venstre
+854|Luk dublerede faner

@@ -850,3 +850,5 @@
 850|Tume
 851|Jäta iga saidi video-, suumi- ja lugemisseaded meelde
 852|Kustuta kõigi saitide salvestatud video-, suumi- ja lugemisseaded.
+853|Sulge vasakul olevad kaardid
+854|Sulge duplikaatkaardid

@@ -672,11 +672,14 @@ function newTab(url = START_PAGE, opts = {}) {
     e.preventDefault();
     const host = audioHost(t);
     const menuWs = currentWs;
+    const plan = tabClosePlan(t);
     const action = await window.sultan.tabMenu({
       siteMuted: mutedSites.has(host),
       canSleep: !t.sleeping && t.id !== activeId && /^https?:/.test(safeUrl(t.view)),
-      count: tabs.length,
-      hasRight: tabs.indexOf(t) < tabs.length - 1,
+      hasOthers: !!plan['close-others'].length,
+      hasLeft: !!plan['close-left'].length,
+      hasRight: !!plan['close-right'].length,
+      hasDuplicates: !!plan['close-duplicates'].length,
       isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(t.view)),
       ...groupDetails(t),
       pinned: !!t.pinned,
@@ -691,7 +694,7 @@ function newTab(url = START_PAGE, opts = {}) {
       applyAudio();
       return;
     }
-    tabAction(t, action);
+    tabAction(t, action, plan);
   });
   // A tab opened from a link goes right after the tab it came from (and after that tab's other link tabs),
   // like Opera GX, instead of at the far end
@@ -1100,26 +1103,34 @@ function fadeTab(tab) {
   setTimeout(remove, 230);
 }
 
-function closeTab(id) {
+function rememberClosed(entries) {
+  if (!entries.length) return;
+  // Retain ten individual entries, or the whole latest batch if it is bigger.
+  closedTabs.splice(0, Math.max(0, closedTabs.length + entries.length - 10));
+  closedTabs.push(...entries);
+  updateStartLists({ closed: recentList() });
+}
+
+function closeTab(id, batch = null) {
   const i = tabs.findIndex((t) => t.id === id);
   if (i === -1) return;
   if (activeId === id) { pageFind.close(false); pageSnapshot.cancel(); }
-  sound('closeTab');
+  if (!batch) sound('closeTab');
   const [t] = tabs.splice(i, 1);
   if (previewFor === t) hidePreview();
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (/^https?:/.test(lastUrl)) {
-    closedTabs.push({ id: t.id, url: lastUrl, title: t.title || lastUrl });
-    if (closedTabs.length > 10) closedTabs.shift();
-    updateStartLists({ closed: recentList() });
+    const entry = { id: t.id, url: lastUrl, title: t.title || lastUrl };
+    if (batch) batch.push(entry);
+    else rememberClosed([entry]);
   }
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
   let wcGone = -1; try { if (t.view) wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
   const restoreFocus = t.tab.contains(document.activeElement);
   tabObserver.unobserve(t.tab);
-  fadeTab(t.tab);
+  if (!batch) fadeTab(t.tab);
   t.tab.remove();
   t.view?.remove();
   if (tabs.length === 0) { newTab(START_PAGE, { quiet: true }); return; }
@@ -1155,8 +1166,46 @@ function updateStartLists(detail) {
   for (const { view } of tabs) sendStartList(view, detail);
 }
 
-function tabAction(t, action) {
+// Build the native menu from a workspace snapshot. Keep URLs in the renderer.
+// Recheck the plan when the asynchronous menu resolves, before closing any tab.
+function tabClosePlan(anchor) {
+  const local = tabs.filter(inWs).map(t => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }));
+  const pivot = local.findIndex(row => row.t === anchor);
+  const loose = row => !row.t.pinned && row.t !== anchor;
+  const keep = new Map();
+  const priority = t => t.pinned || t.playing || splitPair?.includes(t.id) ? 4 :
+    t.id === activeId ? 3 : t === anchor ? 2 : 1;
+  for (const { t, url } of local) {
+    if (!/^https?:\/\//i.test(url)) continue;
+    if (!keep.has(url) || priority(t) > priority(keep.get(url))) keep.set(url, t);
+  }
+  return {
+    'close-left': local.slice(0, pivot).filter(loose),
+    'close-right': local.slice(pivot + 1).filter(loose),
+    'close-others': local.filter(loose),
+    'close-duplicates': local.filter(({ t, url }) => keep.has(url) && keep.get(url) !== t &&
+      t.id !== activeId && priority(t) < 4),
+  };
+}
+
+function closeRelated(t, action, original) {
+  const rows = tabClosePlan(t)[action];
+  const before = original?.[action];
+  if (!rows.length || (before && (before.length !== rows.length ||
+      rows.some(({ t, url }, i) => t !== before[i].t || url !== before[i].url)))) return;
+  // Switch once to a survivor. Closing a range must not wake each sleeping
+  // neighbour on the way, or redirect focus into a different workspace.
+  if (rows.some(row => row.t.id === activeId)) activate(t.id);
+  const batch = [];
+  sound('closeTab');
+  for (const row of rows) closeTab(row.t.id, batch);
+  rememberClosed(batch);
+}
+
+function tabAction(t, action, plan) {
   if (!action || !tabs.includes(t) || !inWs(t)) return;
+  if (['close-left', 'close-right', 'close-others', 'close-duplicates'].includes(action))
+    return closeRelated(t, action, plan);
   if (action.startsWith('group-')) return groupAction(t, action);
   const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (action === 'reload') { if (t.sleeping) wakeTab(t); else t.view.reload(); }
@@ -1173,8 +1222,6 @@ function tabAction(t, action) {
   else if (action === 'unsplit') endSplit();
   else if (action === 'sleep') sleepTab(t);
   else if (action === 'close') closeTab(t.id);
-  else if (action === 'close-others') tabs.filter((x) => x !== t && !x.pinned).forEach((x) => closeTab(x.id)); // pinned tabs stay
-  else if (action === 'close-right') tabs.slice(tabs.indexOf(t) + 1).forEach((x) => closeTab(x.id));
 }
 
 /* ---------- zoom ---------- */

@@ -850,3 +850,5 @@
 850|Gelap
 851|Ingat tetapan video, zum dan bacaan bagi setiap laman
 852|Kosongkan tetapan video, zum dan bacaan yang disimpan untuk semua laman.
+853|Tutup tab di sebelah kiri
+854|Tutup tab pendua

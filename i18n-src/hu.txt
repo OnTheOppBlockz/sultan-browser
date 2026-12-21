@@ -850,3 +850,5 @@
 850|Sötét
 851|Videó-, nagyítási és olvasási beállítások megjegyzése webhelyenként
 852|Az összes webhely mentett videó-, nagyítási és olvasási beállításainak törlése.
+853|Balra lévő lapok bezárása
+854|Ismétlődő lapok bezárása

@@ -850,3 +850,5 @@
 850|Koyu
 851|Video, yakınlaştırma ve okuma ayarlarını her site için hatırla
 852|Tüm siteler için kaydedilen video, yakınlaştırma ve okuma ayarlarını temizle.
+853|Soldaki sekmeleri kapat
+854|Yinelenen sekmeleri kapat

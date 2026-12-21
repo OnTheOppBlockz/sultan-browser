@@ -850,3 +850,5 @@
 850|Tumma
 851|Muista kunkin sivuston video-, zoomaus- ja lukuasetukset
 852|Poista kaikkien sivustojen tallennetut video-, zoomaus- ja lukuasetukset.
+853|Sulje vasemmalla olevat välilehdet
+854|Sulje päällekkäiset välilehdet

@@ -850,3 +850,5 @@
 850|Tmavé
 851|Pamatovat si nastavení videa, přiblížení a čtení pro každý web
 852|Vymazat uložené nastavení videa, přiblížení a čtení pro všechny weby.
+853|Zavřít karty vlevo
+854|Zavřít duplicitní karty

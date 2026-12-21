@@ -850,3 +850,5 @@
 850|Fosc
 851|Recorda els ajustos de vídeo, zoom i lectura de cada lloc
 852|Esborra els ajustos de vídeo, zoom i lectura desats per a tots els llocs.
+853|Tanca les pestanyes de l’esquerra
+854|Tanca les pestanyes duplicades

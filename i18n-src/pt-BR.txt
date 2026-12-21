@@ -850,3 +850,5 @@
 850|Escuro
 851|Lembrar as configurações de vídeo, zoom e leitura de cada site
 852|Limpar as configurações de vídeo, zoom e leitura salvas para todos os sites.
+853|Fechar guias à esquerda
+854|Fechar guias duplicadas

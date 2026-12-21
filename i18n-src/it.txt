@@ -850,3 +850,5 @@
 850|Scuro
 851|Ricorda le impostazioni di video, zoom e lettura per ogni sito
 852|Cancella le impostazioni di video, zoom e lettura salvate per tutti i siti.
+853|Chiudi le schede a sinistra
+854|Chiudi le schede duplicate

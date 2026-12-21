@@ -850,3 +850,5 @@
 850|Mörkt
 851|Kom ihåg video-, zoom- och läsinställningar för varje webbplats
 852|Rensa sparade video-, zoom- och läsinställningar för alla webbplatser.
+853|Stäng flikar till vänster
+854|Stäng dubblettflikar

@@ -850,3 +850,5 @@
 850|Gelap
 851|Ingat pengaturan video, zoom, dan baca tiap situs
 852|Hapus pengaturan video, zoom, dan baca yang disimpan untuk semua situs.
+853|Tutup tab di sebelah kiri
+854|Tutup tab duplikat

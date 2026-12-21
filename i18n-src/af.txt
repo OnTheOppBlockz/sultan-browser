@@ -838,3 +838,5 @@
 850|Donker
 851|Onthou video-, zoem- en leesinstellings per werf
 852|Vee die gestoorde video-, zoem- en leesinstellings vir alle werwe uit.
+853|Sluit oortjies aan die linkerkant
+854|Sluit duplikaatoortjies

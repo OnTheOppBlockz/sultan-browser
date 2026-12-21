@@ -850,3 +850,5 @@
 850|Ciemny
 851|Zapamiętaj ustawienia wideo, powiększenia i czytania dla każdej witryny
 852|Wyczyść zapisane ustawienia wideo, powiększenia i czytania dla wszystkich witryn.
+853|Zamknij karty po lewej
+854|Zamknij zduplikowane karty

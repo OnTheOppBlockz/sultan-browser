@@ -2882,7 +2882,9 @@ ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
     { label: 'Add to favorites', enabled: !!info.isWeb, click: pick('favorite') },
     { type: 'separator' },
     { label: 'Close tab', click: pick('close') },
-    { label: 'Close other tabs', enabled: info.count > 1, click: pick('close-others') },
+    { label: 'Close other tabs', enabled: !!info.hasOthers, click: pick('close-others') },
+    { label: 'Close duplicate tabs', enabled: !!info.hasDuplicates, click: pick('close-duplicates') },
+    { label: 'Close tabs to the left', enabled: !!info.hasLeft, click: pick('close-left') },
     { label: 'Close tabs to the right', enabled: !!info.hasRight, click: pick('close-right') },
   ]).popup({ window: mainWin, callback: () => resolve(null) });
 }));

@@ -850,3 +850,5 @@
 850|Temno
 851|Zapomni si nastavitve videa, povečave in branja za vsako spletno mesto
 852|Počisti shranjene nastavitve videa, povečave in branja za vsa spletna mesta.
+853|Zapri zavihke na levi
+854|Zapri podvojene zavihke

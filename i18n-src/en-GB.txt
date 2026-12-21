@@ -91,3 +91,5 @@
 850|Dark
 851|Remember video, zoom and reader settings per site
 852|Clear saved video, zoom and reader settings for all sites.
+853|Close tabs to the left
+854|Close duplicate tabs
