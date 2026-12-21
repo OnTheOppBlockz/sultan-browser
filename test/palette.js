@@ -16,7 +16,10 @@ async function run(browser, lang) {
   await page.evaluateOnNewDocument(installUIStubs, lang, dict, LANGUAGES);
   await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
   await page.waitForSelector('#tabs .tab-select');
-  const open = () => page.evaluate(() => testEvents.onHotkey('palette'));
+  const open = async () => {
+    await page.evaluate(() => testEvents.onHotkey('palette'));
+    await page.waitForSelector('.palette input');
+  };
   const search = text => page.$eval('.palette input', (input, value) => {
     input.value = value;
     input.dispatchEvent(new Event('input'));
@@ -44,6 +47,11 @@ async function run(browser, lang) {
   assert.deepEqual(await active(), [T('New tab'),'Ctrl+T']);
   await key('ArrowDown'); assert.equal((await active())[1], 'Ctrl+Shift+T');
   await key('ArrowUp'); assert.equal((await active())[1], 'Ctrl+T');
+  for (const combo of ['Ctrl+2', 'Ctrl+9', 'Ctrl + 9']) {
+    await search(combo);
+    const match = await active();
+    assert(match && match[1].includes('Ctrl+2') && match[1].includes('Ctrl+9'), combo + ' must find the last tab');
+  }
   await search('zzzzzqqqqq'); assert.equal(await active(), null);
   await search('qsr mrk'); assert.equal((await active())[0], 'Quasar Marker');
   await search('example.org/recent'); assert.equal((await active())[0], 'Orion Visit');
@@ -57,6 +65,22 @@ async function run(browser, lang) {
   assert.equal(await page.evaluate(() => current().view.src),'https://example.org/bookmark');
   await open(); await key('Escape');
   assert.equal(await page.$('.palette'), null);
+  if (lang === 'en-US') {
+    for (const size of [8, 9, 10]) {
+      await page.evaluate(count => {
+        while (tabs.length < count) newTab();
+        tabs.forEach((tab, i) => { tab.title = 'Position ' + (i + 1); });
+      }, size);
+      await open();
+      await search('Ctrl+9');
+      assert.equal((await active())[0], 'Position ' + size);
+      assert.equal(await page.$$eval('#command-results [role=option]', rows =>
+        rows.filter(row => row.lastChild.textContent.includes('Ctrl+9')).length), 1);
+      await search('Ctrl+8');
+      assert.equal((await active())[0], 'Position 8');
+      await key('Escape');
+    }
+  }
   await page.evaluate(() => { mode = 'decoy'; });
   await open();
   assert(await page.evaluate(() => !document.querySelector('.palette [aria-checked]') &&

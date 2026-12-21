@@ -823,9 +823,35 @@
 823|Falha na captura
 824|Paleta de comandos
 825|Silenciar aba
-826|Ativar som da aba
+826|Ativar o som da aba
 827|Silenciar site
-828|Ativar som do site
+828|Ativar o som do site
 829|Diferenciar maiúsculas de minúsculas
 830|Palavras inteiras
 831|Destacar tudo
+832|Adicionar a um novo grupo
+833|Adicionar a um grupo existente
+834|Remover do grupo
+835|Guias e interface
+836|Informações do site
+837|Conexão segura
+838|Página local
+839|Anúncios e rastreadores bloqueados
+840|Pesquisar atalhos
+841|Guia anterior
+842|Mover guia
+843|Mover bloco de acesso rápido
+844|Mover item da lista
+845|Fonte
+846|Largura do texto
+847|Espaçamento entre linhas
+848|Claro
+849|Sépia
+850|Escuro
+851|Lembrar as configurações de vídeo, zoom e leitura de cada site
+852|Limpar as configurações de vídeo, zoom e leitura salvas para todos os sites.
+853|Fechar guias à esquerda
+854|Fechar guias duplicadas
+855|Guias compactas
+856|Fechar grupo
+857|Reabrir grupo

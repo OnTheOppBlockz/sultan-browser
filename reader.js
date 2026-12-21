@@ -1,0 +1,178 @@
+// Article controls run in the same isolated world as Readability. Only five
+// validated appearance values cross back to the existing site preference store.
+const fonts = ['Georgia', 'Arial', 'Consolas'];
+const widths = [540, 640, 720, 840, 960];
+const spacing = [1.35, 1.5, 1.65, 1.8, 2];
+const themes = {
+  dark: ['#16141c', '#e6e1ee', '#aaa4b9'],
+  light: ['#fbfaf7', '#1d1b22', '#5b5763'],
+  sepia: ['#f4ecd8', '#3b3024', '#6d5c48'],
+};
+function preferences(value) {
+  return {
+    font: fonts.includes(value?.font) ? value.font : fonts[0],
+    size: Number.isInteger(value?.size) && value.size >= 14 && value.size <= 34 ? value.size : 20,
+    width: widths.includes(value?.width) ? value.width : 720,
+    spacing: spacing.includes(value?.spacing) ? value.spacing : 1.65,
+    theme: typeof value?.theme === 'string' && Object.hasOwn(themes, value.theme) ? value.theme : 'dark',
+  };
+}
+
+function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, themes }) {
+  if (location.href !== url) return { none: true };
+  if (window.__sultanReader) {
+    window.__sultanReader.close();
+    return { closed: true };
+  }
+  const art = new Readability(document.cloneNode(true), { charThreshold: 300 }).parse();
+  if (!art?.content || (art.textContent || '').trim().length < 200) return { none: true };
+  const host = document.createElement('div');
+  host.id = '__sultan_reader';
+  host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;';
+  const root = host.attachShadow({ mode: 'closed' });
+  root.innerHTML = `
+    <style>
+      :host { all:initial }
+      * { box-sizing:border-box }
+      .wrap { position:absolute; inset:0; display:flex; flex-direction:column; font:14px system-ui,sans-serif }
+      .bar { flex:none; display:flex; flex-wrap:wrap; justify-content:center; align-items:end;
+        gap:10px; padding:12px; max-height:40vh; overflow:auto; border-bottom:1px solid currentColor }
+      label { display:grid; gap:4px; font-size:12px; font-weight:600; min-width:0; max-width:100%; overflow-wrap:anywhere }
+      button, select { font:600 14px system-ui,sans-serif; background:inherit; border:1px solid currentColor;
+        color:inherit; border-radius:7px; padding:6px 9px; cursor:pointer; min-height:36px; max-width:100% }
+      button { overflow-wrap:anywhere }
+      :is(button,select):hover { background:color-mix(in srgb,currentColor 10%,transparent) }
+      :focus-visible { outline:2px solid currentColor; outline-offset:2px }
+      button:disabled { opacity:.45; cursor:default }
+      .size { display:flex; align-items:center; gap:7px }
+      output { min-width:4ch; text-align:center; font-variant-numeric:tabular-nums }
+      main { min-height:0; flex:auto; overflow:auto; overscroll-behavior:contain }
+      main:focus-visible { outline-offset:-3px }
+      article { box-sizing:content-box; margin:auto; padding:24px clamp(14px,4vw,36px) 80px; overflow-wrap:anywhere }
+      h1 { font-size:1.9em; line-height:1.25; margin:.2em 0 .3em }
+      .by { font:14px system-ui,sans-serif; margin-bottom:2em }
+      img,video,figure { max-width:100%; height:auto } a { color:inherit }
+      pre { white-space:pre-wrap } table { max-width:100%; overflow:auto; display:block }
+    </style>
+    <div class="wrap" role="dialog" aria-labelledby="reader-title">
+      <div class="bar"><div class="size"><button data-a="smaller">A−</button><output></output><button data-a="bigger">A+</button></div></div>
+      <main tabindex="0"><article><h1 id="reader-title"></h1><div class="by"></div><div class="body"></div></article></main>
+    </div>`;
+  const wrap = root.querySelector('.wrap');
+  const bar = root.querySelector('.bar');
+  const article = root.querySelector('article');
+  const smaller = root.querySelector('[data-a=smaller]');
+  const bigger = root.querySelector('[data-a=bigger]');
+  const labelButton = (btn, text) => { btn.title = text; btn.setAttribute('aria-label', text); };
+  labelButton(smaller, labels.smaller);
+  labelButton(bigger, labels.bigger);
+  bar.lang = lang;
+  bar.dir = /^(ar|fa|he|ur)\b/.test(lang) ? 'rtl' : 'ltr';
+  article.dir = art.dir === 'rtl' || art.dir === 'ltr' ? art.dir : 'auto';
+  root.querySelector('h1').textContent = art.title || document.title;
+  const number = new Intl.NumberFormat(lang);
+  root.querySelector('.by').textContent = [art.byline, art.siteName,
+    number.format(Math.max(1, Math.round((art.length || 0) / 1100))) + ' ' + labels.min].filter(Boolean).join(' · ');
+  const body = root.querySelector('.body');
+  body.innerHTML = art.content;
+  body.querySelectorAll('script,style,iframe,object,embed,form').forEach(node => node.remove());
+  for (const node of body.querySelectorAll('*')) {
+    for (const attr of node.getAttributeNames()) if (attr.startsWith('on')) node.removeAttribute(attr);
+  }
+
+  const paint = () => {
+    const [bg, text, secondary] = themes[prefs.theme];
+    wrap.style.colorScheme = prefs.theme === 'dark' ? 'dark' : 'light';
+    wrap.style.background = bg;
+    wrap.style.color = text;
+    root.querySelector('.by').style.color = secondary;
+    const fallback = ['serif', 'sans-serif', 'monospace'][fonts.indexOf(prefs.font)];
+    Object.assign(article.style, { fontFamily: prefs.font + ', ' + fallback, maxWidth: prefs.width + 'px',
+      fontSize: prefs.size + 'px', lineHeight: String(prefs.spacing) });
+    root.querySelector('output').textContent = number.format(prefs.size);
+    smaller.disabled = prefs.size <= 14;
+    bigger.disabled = prefs.size >= 34;
+  };
+  // Resolve only on a real change or close. No polling and no page-visible IPC bridge.
+  let pending = null, changed = false;
+  function changedStyle() {
+    paint();
+    if (pending) { pending({ ...prefs }); pending = null; }
+    else changed = true;
+  }
+  function select(key, title, choices, format) {
+    const label = document.createElement('label');
+    label.textContent = title;
+    const field = document.createElement('select');
+    field.dataset.a = key;
+    for (const choice of choices) field.append(new Option(format(choice), String(choice)));
+    field.value = String(prefs[key]);
+    field.onchange = () => {
+      const value = choices[field.selectedIndex];
+      if (value === undefined) return;
+      prefs[key] = value;
+      changedStyle();
+    };
+    label.append(field);
+    bar.append(label);
+  }
+  select('font', labels.font, fonts, name => name);
+  select('width', labels.width, widths, value => number.format(value) + ' px');
+  select('spacing', labels.spacing, spacing, value => number.format(value));
+  select('theme', labels.theme, ['light', 'sepia', 'dark'], name => labels[name]);
+  smaller.onclick = () => { prefs.size = Math.max(14, prefs.size - 2); changedStyle(); };
+  bigger.onclick = () => { prefs.size = Math.min(34, prefs.size + 2); changedStyle(); };
+  const previous = document.activeElement;
+  const overflow = document.documentElement.style.overflow;
+  const close = () => {
+    host.remove();
+    document.documentElement.style.overflow = overflow;
+    removeEventListener('keydown', onKey, true);
+    removeEventListener('pagehide', close);
+    observer.disconnect();
+    delete window.__sultanReader;
+    if (pending) pending(null);
+    if (previous?.isConnected) previous.focus({ preventScroll: true });
+  };
+  const onKey = e => {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+  };
+  const observer = new MutationObserver(() => { if (!host.isConnected) close(); });
+  const button = document.createElement('button');
+  button.textContent = labels.close;
+  button.dataset.a = 'close';
+  button.onclick = close;
+  bar.append(button);
+  window.__sultanReader = {
+    id, close, next: () => {
+      if (changed) { changed = false; return { ...prefs }; }
+      return new Promise(resolve => { pending = resolve; });
+    },
+  };
+  addEventListener('pagehide', close, { once: true });
+  addEventListener('keydown', onKey, true);
+  document.documentElement.style.overflow = 'hidden';
+  paint();
+  document.documentElement.appendChild(host);
+  observer.observe(document.documentElement, { childList: true });
+  root.querySelector('main').focus();
+  return { opened: true };
+}
+
+function script(id, url, lang, T, stored) {
+  const labels = {
+    smaller: T('Smaller text'), bigger: T('Larger text'), theme: T('Colours'), close: T('Close reader'),
+    min: T('min read'), font: T('Font'), width: T('Text width'), spacing: T('Line spacing'),
+    dark: T('Dark'), light: T('Light'), sepia: T('Sepia'),
+  };
+  const args = { id, url, lang, labels, prefs: preferences(stored), fonts, widths, spacing, themes };
+  return '(' + showReader.toString() + ')(' + JSON.stringify(args) + ')';
+}
+async function follow(id, execute, save) {
+  const next = 'window.__sultanReader?.id === ' + id + ' ? window.__sultanReader.next() : null';
+  for (;;) {
+    const result = await execute(next);
+    if (!result || !save(preferences(result))) return;
+  }
+}
+module.exports = { preferences, script, follow };

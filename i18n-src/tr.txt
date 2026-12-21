@@ -826,6 +826,32 @@
 826|Sekmenin sesini aç
 827|Sitenin sesini kapat
 828|Sitenin sesini aç
-829|Büyük/küçük harf eşleştir
+829|Büyük/küçük harfe duyarlı
 830|Tam sözcükler
 831|Tümünü vurgula
+832|Yeni gruba ekle
+833|Mevcut gruba ekle
+834|Gruptan çıkar
+835|Sekmeler ve arayüz
+836|Site bilgileri
+837|Güvenli bağlantı
+838|Yerel sayfa
+839|Engellenen reklamlar ve izleyiciler
+840|Kısayollarda ara
+841|Önceki sekme
+842|Sekmeyi taşı
+843|Hızlı erişim kutucuğunu taşı
+844|Liste öğesini taşı
+845|Yazı tipi
+846|Metin genişliği
+847|Satır aralığı
+848|Açık
+849|Sepya
+850|Koyu
+851|Video, yakınlaştırma ve okuma ayarlarını her site için hatırla
+852|Tüm siteler için kaydedilen video, yakınlaştırma ve okuma ayarlarını temizle.
+853|Soldaki sekmeleri kapat
+854|Yinelenen sekmeleri kapat
+855|Kompakt sekmeler
+856|Grubu kapat
+857|Grubu yeniden aç

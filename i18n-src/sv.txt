@@ -826,6 +826,32 @@
 826|Slå på ljudet på fliken
 827|Stäng av ljudet på webbplatsen
 828|Slå på ljudet på webbplatsen
-829|Matcha gemener och versaler
+829|Skilj på stora och små bokstäver
 830|Hela ord
-831|Markera alla
+831|Markera alla träffar
+832|Lägg till i ny grupp
+833|Lägg till i befintlig grupp
+834|Ta bort från grupp
+835|Flikar och gränssnitt
+836|Webbplatsinformation
+837|Säker anslutning
+838|Lokal sida
+839|Blockerade annonser och spårare
+840|Sök bland kortkommandon
+841|Föregående flik
+842|Flytta flik
+843|Flytta snabbvalsruta
+844|Flytta listobjekt
+845|Teckensnitt
+846|Textbredd
+847|Radavstånd
+848|Ljust
+849|Sepia
+850|Mörkt
+851|Kom ihåg video-, zoom- och läsinställningar för varje webbplats
+852|Rensa sparade video-, zoom- och läsinställningar för alla webbplatser.
+853|Stäng flikar till vänster
+854|Stäng dubblettflikar
+855|Kompakta flikar
+856|Stäng grupp
+857|Öppna gruppen igen

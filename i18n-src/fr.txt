@@ -829,3 +829,29 @@
 829|Respecter la casse
 830|Mots entiers
 831|Tout surligner
+832|Ajouter à un nouveau groupe
+833|Ajouter à un groupe existant
+834|Retirer du groupe
+835|Onglets et interface
+836|Informations sur le site
+837|Connexion sécurisée
+838|Page locale
+839|Publicités et traqueurs bloqués
+840|Rechercher un raccourci
+841|Onglet précédent
+842|Déplacer l’onglet
+843|Déplacer la vignette d’accès rapide
+844|Déplacer un élément de la liste
+845|Police
+846|Largeur du texte
+847|Interligne
+848|Clair
+849|Sépia
+850|Sombre
+851|Mémoriser les réglages vidéo, de zoom et de lecture par site
+852|Effacer les réglages vidéo, de zoom et de lecture enregistrés pour tous les sites.
+853|Fermer les onglets à gauche
+854|Fermer les onglets en double
+855|Onglets compacts
+856|Fermer le groupe
+857|Rouvrir le groupe

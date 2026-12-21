@@ -829,3 +829,29 @@
 829|Razlikuj velike in male črke
 830|Cele besede
 831|Označi vse
+832|Dodaj v novo skupino
+833|Dodaj v obstoječo skupino
+834|Odstrani iz skupine
+835|Zavihki in vmesnik
+836|Podatki o spletnem mestu
+837|Varna povezava
+838|Lokalna stran
+839|Blokirani oglasi in sledilniki
+840|Išči bližnjice
+841|Prejšnji zavihek
+842|Premakni zavihek
+843|Premakni ploščico hitrega dostopa
+844|Premakni element seznama
+845|Pisava
+846|Širina besedila
+847|Razmik med vrsticami
+848|Svetlo
+849|Sepija
+850|Temno
+851|Zapomni si nastavitve videa, povečave in branja za vsako spletno mesto
+852|Počisti shranjene nastavitve videa, povečave in branja za vsa spletna mesta.
+853|Zapri zavihke na levi
+854|Zapri podvojene zavihke
+855|Strnjeni zavihki
+856|Zapri skupino
+857|Znova odpri skupino

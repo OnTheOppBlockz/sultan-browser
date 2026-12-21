@@ -826,6 +826,32 @@
 826|Slå lyden til på fanen
 827|Slå lyden fra på webstedet
 828|Slå lyden til på webstedet
-829|Forskel på store og små bogstaver
+829|Skeln mellem store og små bogstaver
 830|Hele ord
 831|Fremhæv alle
+832|Føj til ny gruppe
+833|Føj til eksisterende gruppe
+834|Fjern fra gruppe
+835|Faner og brugerflade
+836|Webstedsoplysninger
+837|Sikker forbindelse
+838|Lokal side
+839|Blokerede reklamer og trackere
+840|Søg i genveje
+841|Forrige fane
+842|Flyt fane
+843|Flyt hurtigvalgsfelt
+844|Flyt listepunkt
+845|Skrifttype
+846|Tekstbredde
+847|Linjeafstand
+848|Lys
+849|Sepia
+850|Mørk
+851|Husk video-, zoom- og læseindstillinger for hvert websted
+852|Ryd gemte video-, zoom- og læseindstillinger for alle websteder.
+853|Luk faner til venstre
+854|Luk dublerede faner
+855|Kompakte faner
+856|Luk gruppe
+857|Genåbn gruppe

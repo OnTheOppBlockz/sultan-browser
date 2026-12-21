@@ -815,17 +815,43 @@
 815|Restablecer valores predeterminados
 816|Captura de página
 817|Área visible
-818|Seleccionar región
+818|Seleccionar un área
 819|Página completa
 820|Lápiz
 821|Flecha
 822|Se alcanzó la altura máxima
-823|Error al capturar
+823|No se pudo capturar la página
 824|Paleta de comandos
 825|Silenciar pestaña
-826|Activar sonido de la pestaña
+826|Activar el sonido de la pestaña
 827|Silenciar sitio
-828|Activar sonido del sitio
+828|Activar el sonido del sitio
 829|Distinguir mayúsculas y minúsculas
 830|Palabras completas
 831|Resaltar todo
+832|Añadir a un grupo nuevo
+833|Añadir a un grupo existente
+834|Quitar del grupo
+835|Pestañas e interfaz
+836|Información del sitio
+837|Conexión segura
+838|Página local
+839|Anuncios y rastreadores bloqueados
+840|Buscar atajos
+841|Pestaña anterior
+842|Mover pestaña
+843|Mover mosaico de acceso rápido
+844|Mover elemento de la lista
+845|Fuente
+846|Ancho del texto
+847|Interlineado
+848|Claro
+849|Sepia
+850|Oscuro
+851|Recordar los ajustes de vídeo, zoom y lectura de cada sitio
+852|Borrar los ajustes de vídeo, zoom y lectura guardados para todos los sitios.
+853|Cerrar pestañas a la izquierda
+854|Cerrar pestañas duplicadas
+855|Pestañas compactas
+856|Cerrar grupo
+857|Volver a abrir el grupo

@@ -821,11 +821,37 @@
 821|Freccia
 822|Altezza massima raggiunta
 823|Cattura non riuscita
-824|Tavolozza dei comandi
-825|Disattiva audio scheda
-826|Riattiva audio scheda
-827|Disattiva audio sito
-828|Riattiva audio sito
+824|Riquadro comandi
+825|Disattiva l’audio della scheda
+826|Riattiva l’audio della scheda
+827|Disattiva l’audio del sito
+828|Riattiva l’audio del sito
 829|Distingui maiuscole e minuscole
 830|Parole intere
 831|Evidenzia tutto
+832|Aggiungi a un nuovo gruppo
+833|Aggiungi a un gruppo esistente
+834|Rimuovi dal gruppo
+835|Schede e interfaccia
+836|Informazioni sul sito
+837|Connessione sicura
+838|Pagina locale
+839|Annunci e tracker bloccati
+840|Cerca scorciatoie
+841|Scheda precedente
+842|Sposta scheda
+843|Sposta riquadro di accesso rapido
+844|Sposta elemento dell’elenco
+845|Carattere
+846|Larghezza del testo
+847|Interlinea
+848|Chiaro
+849|Seppia
+850|Scuro
+851|Ricorda le impostazioni di video, zoom e lettura per ogni sito
+852|Cancella le impostazioni di video, zoom e lettura salvate per tutti i siti.
+853|Chiudi le schede a sinistra
+854|Chiudi le schede duplicate
+855|Schede compatte
+856|Chiudi gruppo
+857|Riapri gruppo

@@ -67,6 +67,7 @@ async function checkDownloadFocus(page, translate) {
   await send(1, 10);
   await page.focus('#btn-downloads');
   await page.keyboard.press('Enter');
+  await page.waitForSelector('.dl .acts button');
   await page.focus('.dl .acts button');
   const control = await page.evaluateHandle(() => document.activeElement);
   await send(1, 55);
@@ -90,6 +91,7 @@ async function checkDownloadFocus(page, translate) {
     window.sultan.downloadAction = async (id, action) => { downloadCalls.push([id, action]); return true; };
     testEvents.onHotkey('downloads');
   });
+  await page.waitForSelector('.download-page input', { visible:true });
   assert(await page.evaluate(() => document.activeElement.matches('.download-page input')));
   await send(3, 80, { state: 'cancelled', retryable: true, name: 'Report', started: Date.now() - 172800000 });
   await send(4, 90, { state: 'completed', name: 'Report.pdf', path: 'Report.pdf' });
@@ -177,6 +179,7 @@ async function checkUI(browser, lang) {
     window.sultan.historyKeep = async entries => { historyWrites.push(entries.map(h => h.url)); return true; };
     testEvents.onHotkey('history');
   });
+  await page.waitForSelector('.history-controls input', { visible:true });
   const historyCount = () => page.$$eval('.history-list .hist', rows => rows.length);
   assert(await focused('.history-controls input'));
   for (const [range, total] of [['today', 1], ['yesterday', 1], ['week', 3], ['all', 4]]) {

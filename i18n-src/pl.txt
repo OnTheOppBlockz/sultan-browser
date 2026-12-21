@@ -829,3 +829,29 @@
 829|Uwzględnij wielkość liter
 830|Całe słowa
 831|Wyróżnij wszystko
+832|Dodaj do nowej grupy
+833|Dodaj do istniejącej grupy
+834|Usuń z grupy
+835|Karty i interfejs
+836|Informacje o witrynie
+837|Bezpieczne połączenie
+838|Strona lokalna
+839|Zablokowane reklamy i elementy śledzące
+840|Szukaj skrótów
+841|Poprzednia karta
+842|Przenieś kartę
+843|Przenieś kafelek szybkiego wybierania
+844|Przenieś element listy
+845|Czcionka
+846|Szerokość tekstu
+847|Interlinia
+848|Jasny
+849|Sepia
+850|Ciemny
+851|Zapamiętaj ustawienia wideo, powiększenia i czytania dla każdej witryny
+852|Wyczyść zapisane ustawienia wideo, powiększenia i czytania dla wszystkich witryn.
+853|Zamknij karty po lewej
+854|Zamknij zduplikowane karty
+855|Kompaktowe karty
+856|Zamknij grupę
+857|Otwórz grupę ponownie

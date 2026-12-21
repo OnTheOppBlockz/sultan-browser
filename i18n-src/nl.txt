@@ -829,3 +829,29 @@
 829|Hoofdlettergevoelig
 830|Hele woorden
 831|Alles markeren
+832|Toevoegen aan nieuwe groep
+833|Toevoegen aan bestaande groep
+834|Uit groep verwijderen
+835|Tabbladen en interface
+836|Sitegegevens
+837|Beveiligde verbinding
+838|Lokale pagina
+839|Geblokkeerde advertenties en trackers
+840|Sneltoetsen zoeken
+841|Vorig tabblad
+842|Tabblad verplaatsen
+843|Snelkeuzetegel verplaatsen
+844|Lijstitem verplaatsen
+845|Lettertype
+846|Tekstbreedte
+847|Regelafstand
+848|Licht
+849|Sepia
+850|Donker
+851|Video-, zoom- en leesinstellingen per site onthouden
+852|Wis de opgeslagen video-, zoom- en leesinstellingen voor alle sites.
+853|Tabbladen links sluiten
+854|Dubbele tabbladen sluiten
+855|Compacte tabbladen
+856|Groep sluiten
+857|Groep opnieuw openen

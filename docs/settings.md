@@ -1,0 +1,39 @@
+# Find a setting
+
+Open **Settings** using the sliders in the sidebar. Type a word in **Search settings**. Matches appear across all categories. Press **Enter** to move to the first matching control. Clearing the search returns to the category you selected.
+
+To browse with the keyboard, press **Tab** from the search box. Press **Up** or **Down** to switch categories and **Home** or **End** to jump to the first or last one. Press **Tab** to move into the controls. Sultan remembers your last category. Search words are temporary.
+
+| Category | What you can change |
+| --- | --- |
+| Look and feel | Interface sounds, sound volume, animations, corners, spacing, sidebar side and wallpaper |
+| Privacy and blocking | Site permissions, ad blocking, sign-ins, saved history, addresses and cards |
+| Lock and wipe | Automatic lock, passwords, recovery key, backup and erase options |
+| Hiding | Screen capture protection, disguise and what happens when you switch apps |
+| Tabs and interface | Restored tabs, start page and search engine |
+| Shortcuts | Search keyboard commands and change the panic and boss keys |
+| Language and writing | App language, translation, spelling and filling in forms |
+| Video and sound | Protected streaming, headphone behaviour, volume limit, saved zoom and reader settings |
+| Downloads | Risky downloads and where the video button saves files |
+| Bookmarks | The bookmarks bar under the address bar |
+| About | Updates, welcome guide, browser version and streaming status |
+
+## Look up a shortcut
+
+Choose **Shortcuts** and type a command, category or combination such as **Ctrl+P**. You can change the panic and boss keys. Select the current combination, then press the new keys. **Esc** cancels. **Default** restores the original combination.
+
+Focus a tab or speed dial tile before pressing **Ctrl+Shift+Left** or **Ctrl+Shift+Right** to move it. In a reorderable list, use **Ctrl+Shift+Up** or **Ctrl+Shift+Down**. **Ctrl+9** selects the last tab.
+
+## Read an article
+
+On a web article, open the Sultan menu and choose **Reader mode**. Use **A−** or **A+** to adjust the type size. Choose Georgia, Arial or Consolas, change the text width and line spacing, or switch between light, sepia and dark. Sultan uses local fonts and falls back to the corresponding system font if one is missing. **Esc** returns to the page.
+
+In **Settings > Video and sound**, the switch for remembered site settings applies to the reader as well. When it is on, changing the controls saves your preferences for that site. Turning it off uses the defaults on the next article. **Forget** clears the saved choices for all sites, including video speed, volume and zoom.
+
+## Make Sultan quieter or easier to follow
+
+**Interface sounds** starts off. Turn it on and move **Sound volume** to hear a sample. This slider changes button and tab sounds. Use **Video and sound > Volume limit** for videos.
+
+Choose **Reduced** for shorter movement or **Off** to stop interface animations. Your system’s reduced-motion preference also applies. For more space between controls, set **UI density** to **Roomy**.
+
+[Back to the guide](../README.md)

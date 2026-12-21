@@ -829,3 +829,29 @@
 829|Sama kirjainkoko
 830|Kokonaiset sanat
 831|Korosta kaikki
+832|Lisää uuteen ryhmään
+833|Lisää olemassa olevaan ryhmään
+834|Poista ryhmästä
+835|Välilehdet ja käyttöliittymä
+836|Sivuston tiedot
+837|Suojattu yhteys
+838|Paikallinen sivu
+839|Estetyt mainokset ja seurantaohjelmat
+840|Hae pikanäppäimiä
+841|Edellinen välilehti
+842|Siirrä välilehteä
+843|Siirrä pikavalintaruutua
+844|Siirrä luettelon kohdetta
+845|Fontti
+846|Tekstin leveys
+847|Riviväli
+848|Vaalea
+849|Seepia
+850|Tumma
+851|Muista kunkin sivuston video-, zoomaus- ja lukuasetukset
+852|Poista kaikkien sivustojen tallennetut video-, zoomaus- ja lukuasetukset.
+853|Sulje vasemmalla olevat välilehdet
+854|Sulje päällekkäiset välilehdet
+855|Tiiviit välilehdet
+856|Sulje ryhmä
+857|Avaa ryhmä uudelleen

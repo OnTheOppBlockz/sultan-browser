@@ -829,3 +829,29 @@
 829|Razlikuj velika i mala slova
 830|Cijele riječi
 831|Istakni sve
+832|Dodaj u novu grupu
+833|Dodaj u postojeću grupu
+834|Ukloni iz grupe
+835|Kartice i sučelje
+836|Informacije o web-lokaciji
+837|Sigurna veza
+838|Lokalna stranica
+839|Blokirani oglasi i alati za praćenje
+840|Pretraži prečace
+841|Prethodna kartica
+842|Premjesti karticu
+843|Premjesti pločicu brzog pristupa
+844|Premjesti stavku popisa
+845|Font
+846|Širina teksta
+847|Prored
+848|Svijetlo
+849|Sepija
+850|Tamno
+851|Zapamti postavke videozapisa, zumiranja i čitanja za svaku stranicu
+852|Izbriši spremljene postavke videozapisa, zumiranja i čitanja za sve stranice.
+853|Zatvori kartice slijeva
+854|Zatvori duplicirane kartice
+855|Kompaktne kartice
+856|Zatvori grupu
+857|Ponovno otvori grupu

@@ -829,3 +829,29 @@
 829|Cocokkan kapitalisasi
 830|Kata utuh
 831|Sorot semua
+832|Tambahkan ke grup baru
+833|Tambahkan ke grup yang ada
+834|Keluarkan dari grup
+835|Tab dan antarmuka
+836|Informasi situs
+837|Koneksi aman
+838|Halaman lokal
+839|Iklan dan pelacak yang diblokir
+840|Cari pintasan
+841|Tab sebelumnya
+842|Pindahkan tab
+843|Pindahkan ubin akses cepat
+844|Pindahkan item daftar
+845|Fon
+846|Lebar teks
+847|Spasi baris
+848|Terang
+849|Sepia
+850|Gelap
+851|Ingat pengaturan video, zoom, dan baca tiap situs
+852|Hapus pengaturan video, zoom, dan baca yang disimpan untuk semua situs.
+853|Tutup tab di sebelah kiri
+854|Tutup tab duplikat
+855|Tab ringkas
+856|Tutup grup
+857|Buka kembali grup

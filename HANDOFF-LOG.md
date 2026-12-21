@@ -1,61 +1,115 @@
 # Sultan UI handoff
 
-The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
+See the [architecture guide](docs/ARCHITECTURE.md) for entry points and test setup. The first seven Astra 2 features were merged through `7fa46f7`. The follow-up PRs below are listed in dependency order. A Chromium result uses simulated Electron APIs unless an entry specifies otherwise.
 
-## G6 · Session restore performance
+## C5 · Recently closed groups
 
-- tab-restore.js builds the tab strip and selects the foreground tab once. renderer.js now creates the guest and its listeners on first use, avoids duplicate mute writes, drops sleeping previews and indexes tab elements for island updates. A restored sleeping tab can have a null view until first use. Call wakeTab before using it. Existing live-tab sleep behavior is preserved.
-- index.html and the package file list load the helper. No settings, storage, main process, version or release changes. test/appearance.js shares its simulated services with test/performance.js and test/restore.js.
-- See test/PERFORMANCE.md for the 1, 10 and 30 tab results, methodology and outstanding Windows checks. The measurements cover Chromium renderer startup and JS heap with simulated Electron services. No total Windows memory or native launch figures were obtained. npm start and node test/smoke.js could not open the first Electron window on this Linux host.
+Close group saves a single entry in the existing in-memory list. Search by group name, member title or web address with Ctrl+Space. Ctrl+Shift+T or a start-page entry also restores the group. Reopen preserves order, colour, mute and selection, waking only one tab. Home uses a fresh start page, with no stored local hash. The list is cleared by Cleaner, Fresh start and manual lock. Automatic locking destroys the browsing window. No storage format changes. English lines 856–857.
 
-## A · Interface sounds
+test/reopen-group.js covers group recovery, memory-only summaries, workspace selection, lazy views and clearing with simulated services. Verify native locking, menu labels and restart on Windows.
 
-- Follow-up in sounds.js, test/sounds.js. The lock window now accepts its first focus event within 750 ms of loading, while keeping the five-second expiry. The deterministic timing tests passed. Please check the sound by ear on Windows. No new settings. The native startup block below still applies.
-- Added sounds.js to the browser and lock window and the package.json file list. Updated renderer.js, styles.css, main.js settings, and the translation sources and output. The English master in this archive is i18n-src/en.txt.
-- Reused uiSounds (boolean, default false). Added uiSoundVolume (integer 0–100, default 35). The volume is independent of video limits. The mute button, lost focus, cover and decoy mode suppress cues.
-- The lock button and menu leave a one-use local volume and time for the arriving lock window, valid for five seconds. Automatic and panic locks are deliberately silent. Unlock plays in the new browser window. No delay or password code change.
-- The Linux host blocks the sockets Electron needs on startup. npm start and node test/smoke.js could not start Sultan, including on the original source. Tested the actual renderer in headless Chromium with substitute Electron methods in English, German and Arabic. Verified default silence, switch, volume, tab, hover, blocked popup, error, download, mute and lock cue events. Translation build passed.
-- Claude should check the sound balance, window focus on manual lock and Web Audio on unlock on Windows, then run the native tests.
+## C4 · Compact tabs and stable dragging
 
-## B · Motion
+Optional Compact tabs in Settings, off by default. English line 855. The title still names the selector and close remains keyboard accessible. Includes the C1 follow-up for normal widths. The last tab's six-pixel overlap made the overflow chevron oscillate when the strip fitted, moving the pointer target. A trailing spacer now accounts for it, and drag completion uses the release coordinates. Keep this correction with C1 in any integration.
 
-- Follow-up in renderer.js, styles.css, test/appearance.js. Clear entrance styles after completion or cancellation on tabs, the unlock logo and settings headings. The Chromium test now switches motion off and on and checks both existing and new tabs. No new settings. The native startup block below still applies.
-- Updated renderer.js, styles.css, theme.js, start.html, start.js, main.js settings and translations. Added animations = full (default), reduced or off. Reduced keeps short fades. The operating system's reduced-motion preference disables animation even in Full mode.
-- Tabs, panels, settings, notifications and buttons use short CSS feedback. The arriving window animates the crest after unlock. Closing destroys the view immediately and animates an inert copy of the tab. New Sultan pages stop living wallpaper motion in Reduced and Off.
-- Translation build and three-language Chromium checks passed, including system preference changes and immediate tab removal. Native startup remains blocked. Please check the unlock transition with a real Windows window manager.
+The accessibility tree, focus, close, restoring normal width, release coordinates, eight-frame stability and repeated group drags passed in Chromium. Check the Windows title bar, screen readers and persistence on restart.
 
-## C · Layout and patterns
+## C3 · Workspace tab cleanup
 
-- Follow-up in renderer.js, start.js, test/appearance.js. Refresh the clock and colours on local start pages without reloading. The Chromium test checks that search text survives, external pages get no preview, and a personal picture waits for a new page. No new settings. The native startup block below still applies.
-- Added cornerStyle = sharp (default), soft or round, uiDensity = compact, normal (default) or roomy, and sidebarPosition = left (default) or right. Extended wallpaper with orbit, weave and dunes. Defaults and allowed values are the only main.js edits in A–C.
-- Updated theme.js, renderer.js, styles.css, start.html, start.js and translations. Shared the wallpaper picker between Settings and Quick setup. Existing personal pictures still come from the original preload when a new page opens. The new patterns are static CSS with a live local preview.
-- English, German and Arabic Chromium checks passed for the controls, all three patterns, right-hand drawer alignment and resizing a pinned panel. Translation build passed. Native startup remains blocked. Check the right sidebar beside Windows title bar buttons and a real pinned site.
+Added Close tabs to the left and Close duplicate tabs at English lines 853–854. All bulk actions stay in the current workspace and skip pins. Deduplication compares exact HTTP(S) addresses including query and fragment, retaining active, playing and split tabs. If a candidate changes during the menu, the operation stops. A bulk close keeps its complete web address list in memory for recovery, even above ten entries, until another close or Clear. It does not preserve unsaved form state.
 
-## D · Keyboard and readability
+Run test/tab-cleanup.js and check the native context menu in Windows. One combined run missed the final pointer drop in test/tab-groups.js. Three immediate reruns passed. Recheck drag release when working on compact tabs.
 
-- Follow-up in renderer.js, test/appearance.js. Retain buttons during progress updates and label each progress bar with the filename. The Chromium test checks pause, resume, completion and unknown totals. Please check Narrator on Windows and coordinate renderDownloads with G5. No new settings. The native startup block below still applies.
-- Updated renderer.js, theme.js, styles.css, index.html, lock.html, error.html, start.html, start.js and start-decoy.html. Added ui-access.js to the UI pages and the packaging list. No settings added. lock.js is unchanged.
-- Added translated icon and field names, focus indicators, dialog focus containment and return, keyboard access to the menu, tab strip, tab search, password visibility buttons, resize handles and list reordering. Kept the toast status region mounted. Corrected low-contrast swatches, small text and accent text.
-- Added test/appearance.js for headless Chromium with substitute Electron methods. Run with node test/appearance.js followed by the path to Chrome. This supplements the native smoke test.
-- Chromium checks passed in English, German and Arabic, including 860 × 520 layout checks. Automated axe checks found no remaining violations in tested views. Some surfaces, including gradients, require visual judgment. No screen-reader certification. Please verify with Narrator, native window controls and a real guest tab on Windows. The native startup limitation still applies.
+## C2 · Duplicate tabs
 
-## E · Translation review
+Duplicate uses the current or sleeping HTTP(S) address, normal link placement and the per-tab mute choice. The original guest is left alone. No new strings. The app owns one browsing mainWin. The lock window is not a browsing destination, so Move to window remains deferred. Test with test/tab-duplicate.js and check the native context menu on Windows.
 
-- Follow-up in renderer.js, test/appearance.js. Reuse existing translations for three English-only captions in the menu, Settings and Quick setup. No dictionary changes. The Chromium test checks all three labels and accepts --all-languages for a full run. No new settings. The native startup block below still applies.
-- Updated renderer.js and i18n-src, then regenerated i18n with node tools/i18n-build.js. No settings added. All 55 languages include the new settings. Each has the same 19 new entries (786–804). English (US) uses the source directly.
-- Corrected old directions that assumed the sidebar was on the left. Removed third-party comparisons from the old introductory copy. The two related external bookmark sources use Browser (O) and Browser (OG) in the interface, with their original importer IDs unchanged. Check that these abbreviations are clear enough.
-- Reviewed wording for the appearance controls, translation settings and other messages in selected languages including German, Arabic, French and Spanish. Checked all language files for the exact spelling of Sultan, Google, Widevine and Netflix. This is a targeted review. Native speakers can still improve the translations.
-- Translation build and three-language Chromium checks passed. Native startup remains blocked.
+## C1 · Crowded tabs
 
-## F · Documentation and final checks
+The chevron opens a searchable list of the current workspace in strip order, including folded tabs. Ctrl+Space keeps the cross-workspace search and recency order. Run test/tab-overflow.js with a Chromium path for the 1, 10 and 30 tab cases. Verify the native Windows title bar region and high DPI separately. Reuses existing language entries.
 
-- Follow-up in README.md. Added a PowerShell walkthrough for the language build, Chromium tests, native smoke test and manual review in a fresh profile. The colour picker is now described by its rainbow border. The Windows commands still need a Windows run. No new settings. The native startup block below still applies.
-- Updated README.md with a guide to Look and feel, instructions for seeing the new backgrounds and keyboard shortcuts. Drafted release-notes/2.5.0.md. No settings added. The version is still 2.4.0. The separate 2.4.1 notes are untouched.
-- JavaScript syntax, translation rebuild and the English, German and Arabic Chromium tests passed. All nine requested cues produced audio in an offline rendering check. The new settings accepted valid values and rejected invalid choices. Volume stayed in the 0–100 range. Tests of solid accent colours passed the 4.5:1 contrast threshold.
-- Windows review is still needed. Run npm start and node test/smoke.js in a Windows checkout, check manual lock and unlock sound timing by ear, and try the right sidebar, keyboard and Narrator with real pages. The Linux environment blocked Electron startup before a window could open.
-- The six commits are included here. Do not reapply the offline patch. If 2.4.1 must ship with the default language change alone, use the pre-UI commit 9562ae7 as the starting point for that work.
+## B4 · Reader appearance
 
-## G3 · Bookmarks
+Added English lines 845–852 for Reader. Reused the isolated Readability view, the per-site preferences store and its existing remember and forget controls. Choose between Georgia, Arial and Consolas with system fallbacks, set the width, text size, line spacing and colour scheme. The player script receives only speed and volume.
+
+The reader test runs real extraction and isolated browser code with simulated Electron IPC. It passed across 55 languages, including same-site restore, clearing, disabled and decoy cases. Verify Windows font availability, actual Electron isolation and persistence after unlocking. No version or release changes.
+
+## Compatibility check on 7fa46f7
+
+This separate review branch combines the features in #14–21 with the guide and keyboard follow-ups from #38, #40 and #42 and the intact tab-search fix from #46. Do not merge this combined copy alongside those individual PRs. The original branches remain unchanged. The address-bar site control remains mandatory. The toolbar list test now checks it separately. The Ctrl+K entry follows the merged palette. Both Cleaner actions and the site audio and Find handlers are retained.
+
+The rebuilt English catalogue adds 832–834 (tab groups), 835 (Settings), 836–839 (site panel) and 840–844 (Shortcuts) after main's 831 entries. Tests use synthetic data and mocked Electron services in Chromium. Native Windows checks are still required.
+
+## B3 · Keyboard shortcuts
+
+Settings > Shortcuts has five groups, a local filter and global Settings search. Only the original panic and boss key controls are editable. New en.txt lines 840–844 on this branch. Companion history, downloads and snapshot bindings appear when their handlers are present. Check the palette after integrating that feature.
+
+B1 correction: the native Back/Forward handler consumes Alt+Left/Right. Speed dial reordering now uses Ctrl+Shift+Left/Right like tab reordering. The speed-dial tests exercise these keys. test/shortcuts.js checks the actual hotkeyFor mapping and the local Chromium UI with simulated services. Check global key registration and focused webviews in Electron on Windows.
+
+## B2 · Tab preview cards
+
+Hover an inactive tab or focus it and press Down. The card shows the title, site and an available renderer working-set reading. A shared process may show the same number on more than one tab. Sleep is guarded during media playback and split view. Existing background muting and the separate audio assignment remain unchanged. No new en.txt lines.
+
+Run test/tab-cards.js with Chrome. It simulates Electron metrics and guest views. Verify actual process numbers, native pointer transitions and media in Windows.
+
+## B1 · Start page and speed dial
+
+Reused the Add a site tile and existing bookmark controls. Drag or use Ctrl+Shift+Left/Right to reorder the first 12 links across folders, retaining their folder IDs and leaving later links alone. Recently closed uses the in-memory list and stable tab IDs. No new language keys. Run test/speed-dial.js with Chrome, then verify webview messages, right-click, saved order after unlock and live clearing on Windows. The local Chromium test simulates Electron services.
+
+## User guide and draft release notes
+
+- Added eight linked how-to pages, the ten Settings categories and updated shortcuts in the README and draft 2.5.0 notes. Companion feature guidance was checked against astra/snapshot and its underlying toolbar, history and downloads changes. Ctrl+K remains marked planned until there is code to verify.
+- Checked all 16 relative links, script references, shortcut mappings and the UI regressions. Confirm feature availability, palette shortcut and final wording after combining both queues. No release or package version change.
+
+## Per-site zoom
+
+- Zoom already existed on the keyboard. The site panel now uses the same steps and remembered preferences, with a live percentage and Reset. An older preference response cannot overwrite a manual adjustment or a new URL. New writes skip local pages and decoy mode.
+- test/site-zoom.js covers keyboard and button agreement, persistence calls and delayed responses. The site panel passed checks in 55 languages with simulated guests. Verify Windows guest zoom across domains, reload, lock and restart. No new strings or storage changes.
+
+## Site information
+
+- The button left of the address opens a keyboard-accessible popover. It reads the actual guest URL, the current page counter when present and six permission choices. It uses existing bridges only, hides controls in decoy mode and discards stale results on a tab change. The shield's accessible name includes the badge.
+- The one-time clear action needs a new bridge from Claude. The existing siteForget sets a continuing policy and does not clear active site storage. Nothing in the main process changed.
+- test/site-info.js passed with stubs in 55 languages, with English, German and Arabic accessibility checks. Verify real site permission prompts, blocker counts, keyboard focus and native reload on Windows.
+
+## Settings categories
+
+- Ten categories use the original controls, including linked password forms. Category buttons support arrows, Home and End. Search across categories and press Enter to reach the first control. Explicit navigation saves the last category with a validated settings key. The query stays in memory.
+- All 55 languages passed test/settings-layout.js at 860 × 520. Automated accessibility scans of all ten categories in English, German and Arabic found no violations. Windows Narrator and native dialogs still need checking. When combining with the toolbar PR, keep its customization row under Look and feel.
+
+## Named tab groups
+
+- Right-click an unpinned tab to create, join or leave a group. Click its label to fold it, right-click to rename or recolour it. Drop on a label or group member to join, on a loose tab or empty space to leave. Named groups take precedence over automatic link islands.
+- Added optional validated metadata to the existing tab report and restore. The existing limit of 40 web tabs applies. Sleeping tabs stay lazy. No change to vault or encryption routines.
+- Headless Chromium with simulated Electron services passed test/tab-groups.js, restore, appearance and bookmarks. Native launch failed on a blocked startup socket here. Check the Windows context menu, lock/unlock restore and split view in Electron.
+
+## Review queue
+
+| Change | Automated checks | Still needs review |
+| --- | --- | --- |
+| [B5 Accessibility](https://github.com/OnTheOppBlockz/sultan-browser/pull/25) | 40 axe scans across ten views in English, German, Arabic and Hebrew | Screen reader walkthrough and screens added after the baseline |
+| [B6 Right-to-left layout](https://github.com/OnTheOppBlockz/sultan-browser/pull/26) | Arabic and Hebrew, both sidebar sides, three densities, 860 × 520 at 150% | Windows display scaling |
+| [B8 History tests](https://github.com/OnTheOppBlockz/sultan-browser/pull/27) | Berlin calendar boundaries, duplicate visits, concurrent visits, write failures and memory-only deletion | Native persistence across restarts |
+| [B9 Panel feedback](https://github.com/OnTheOppBlockz/sultan-browser/pull/28) | Partial download removal, retry, empty state and feature regressions | Native file actions |
+| [B7 Translation review](https://github.com/OnTheOppBlockz/sultan-browser/pull/29) | Ten locales revised. Find, palette and audio ran in all 55 languages | Native-speaker review |
+| [B10 Renderer cleanup](https://github.com/OnTheOppBlockz/sultan-browser/pull/30) | Syntax, unused and unreachable code, restore and appearance | Enter and leave fullscreen in Electron |
+| [C40 Architecture](https://github.com/OnTheOppBlockz/sultan-browser/pull/31) | Relative links and downloads and toolbar unit tests | Check the map when moving modules |
+
+## C34 · Load panels on demand
+
+Based on astra/panel-lifetime at 15e0584. Run `node test/lazy-panels.js <Chromium path> <previous checkout>` to compare ten fresh pages per checkout after warmup. The Chromium 158 shell with simulated Electron APIs loaded 10 scripts instead of 15, with 255,285 bytes of initial script source, down from 283,751. Median DOMContentLoaded was 49.5 ms versus 65.3 ms. This measures the local shell only. Native Windows startup and first-use latency still need measurement.
+
+The lazy-loading, history, downloads, appearance, find, palette, snapshot, RTL and panel lifetime checks passed. All 30 reference screenshots matched. The translation build passed with no new strings. Native launch and smoke checks require the project's castLabs Electron build, unavailable here.
+
+## C33 · Translation picker
+
+Open Translate page from the menu or command palette to choose a target. The last confirmed target for each source language stays in memory for this window. The address bar and native shortcut still use the configured default. Automatic transmission was left out because Sultan promises that page text is sent only on request.
+
+The picker test passed in 55 interface languages in stubbed Chromium, including Escape, navigation, tab changes, restoring the original and switching source languages. The translation build passed with existing labels. No live translation service was called. Native Windows and Electron checks are pending.
+
+## Browser features
+
+### G3 · Bookmarks
 
 - Favorites now doubles as a bookmark manager. The bar is optional under Look and feel. The only new setting, bookmarksBar, is a boolean and defaults to false. The bar follows UI density.
 - The same favorites array carries links and folder records in display order. Old links without folderId stay at the root. A folder has type "folder", an id, a title and an optional folderId. The import destination is marked imported. Folder deletion promotes children. The first 12 links remain the speed dials. Adding another page no longer truncates imports at 200 entries.
@@ -64,42 +118,101 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - node test/bookmarks.js checks old data, nested imports, duplicate URLs, HTML round trips, ordering, retention past 200 entries and simulated IPC. node test/bookmarks-ui.js with Chrome and --all-languages exercises the manager. Chromium checks passed in 55 languages. Dragging, keyboard changes and automated accessibility scans were checked in English, German and Arabic.
 - npm start and node test/smoke.js could not open Electron on this host. Please check native file dialogs, lock and reopen with an old profile, encrypted backup restoration and the packaged HTML parser on Windows.
 
-## G5 · Downloads
+### G5 · Downloads
 
 - Added a searchable, day-grouped Downloads page (sidebar or Ctrl+J), transfer speed and ETA, retry for failed/cancelled HTTP(S) downloads, desktop drag for completed files, and a Cleaner option to forget finished entries. Active transfers remain. No settings or persisted download data.
 - Moved the renderer download section to downloads-ui.js. Updated the menu, hotkeys and Cleaner. Main-process actions in download-actions.js use only known IDs. Retry passes through will-download. The existing risky-file check stays in place. Custom streams, private videos and blob URLs have no replayable normal file URL and cannot use this retry path.
 - Passed syntax, translations, action tests and Chromium appearance checks with simulated services in English, German and Arabic. A standalone headless Electron check cancelled, retried and verified a local HTTP file. Full app startup is blocked by Linux socket restrictions. Check native drag, Explorer, Save dialog, guarded files and smoke on Windows.
 
-## G4 · History
+### G4 · History
 
 - History now fills the browsing area and opens with Ctrl+H or the sidebar. Search checks titles and URLs across the entire in-memory list. Calendar ranges use local midnight. The seven-day view includes today.
 - Deletion asks for confirmation in the page for a single visit or all filtered results. It retains new visits and calls the existing historyKeep bridge immediately when retention is enabled. No changes to the vault, storage format or settings.
 - Moved the history section of renderer.js to history-ui.js, added the menu shortcut and hotkey, updated packaging, styles, translations and appearance tests. Verify native Ctrl+H, persistence after relaunch and Narrator on Windows. The Linux app launch is blocked by a socket restriction.
 
-## Customisable toolbar
+### Customisable toolbar
 
 - Right-click the toolbar outside the text field or open Settings > Look and feel > Customise toolbar. Toggle buttons, drag rows or use arrow buttons. Reset and Save restores the original positions. Cancel discards edits.
 - toolbarButtons stores visible button IDs in order, including conditional translation and mini-player controls. The allowlist in toolbar.js matches the 15 toolbar buttons in index.html. An empty array hides all buttons. Invalid arrays fall back to defaults on startup and are ignored by sanitizeSettings. No URLs or page data are saved.
 - Added toolbar-ui.js, packaging, styles, translations and tests. Renderer changes cover the settings row and application of saved layouts, mini-player title and mute hint. Verify Windows drag and restart with a saved layout.
 - Independent feature PRs share the same translation baseline. When integrating with History, keep both sets of source lines with distinct numbers and rebuild the JSON with node tools/i18n-build.js.
 
-## Page snapshot · Astra 2
+### Page snapshot · Astra 2
 
 - Ctrl+Shift+S or the customisable camera button captures a visible web page, a dragged region or a vertical scroll through the page. The preview supports pen, arrow, undo and explicit copy or PNG save. No automatic files or uploads.
 - The guest-only IPC checks the shell frame, mode, unlock state and host. Full captures stop at 20,000 px with a notice and limit width to 2,000 px. The original scroll position is restored on the same page. Sticky headers may repeat and changing pages can shift between tiles.
 - Run node test/snapshot.js with a Chromium path. Simulated tiles, drawing, clipboard, export, tab cancellation and height cap passed. Native Electron startup was blocked by the Linux socket restriction. Check real capture, Windows clipboard, Save dialog and protection on Windows.
 
-## Command palette · Astra 2
+### Command palette · Astra 2
 
 - Ctrl+K or the Sultan menu opens local fuzzy search for menu actions, settings, quick switches, limiters, sidebar buttons, open tabs, web bookmarks and the most recent 100 visits. The palette stays open for toggles. Decoy mode omits saved data and settings. Boss mode closes it.
 - Run node test/palette.js with a Chromium path and --all-languages. The checks use simulated services. Native Windows shortcut handling and Narrator still need verification.
 
-## Per-tab audio · Astra 2
+### Per-tab audio · Astra 2
 
 - The existing speaker toggles this tab without pausing playback. The tab context menu toggles a session-only mute for the exact hostname, including other tabs and later visits until Fresh start or lock. Independent mute reasons combine with global mute, focus, boss mode and split visibility.
 - node test/tab-audio.js with a Chromium path and --all-languages passed in 55 languages with simulated guests, including the pause helper. Restore, appearance and palette regressions passed. Physical headphones, actual audio and native Windows menus still need verification.
 
-## Find in page · Astra 2
+### Find in page · Astra 2
 
 - Ctrl+F keeps Electron's native search by default. Added Match case, Whole words and Highlight all switches, stale response checks and Escape focus return. Whole-word and single-highlight modes use visible top-level HTTP(S) page text in an isolated world. They exclude frames, form fields and shadow roots.
 - node test/find.js with a Chromium path and --all-languages passed in all 55 languages. Includes real HTML text ranges in Chromium and simulated guest events in the UI. Verify native Electron match events, guest focus and protected pages on Windows. The Linux startup socket remained blocked.
+
+## Earlier UI work
+
+The following notes describe the original handoff. Commit references and release plans in this section are historical.
+
+The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
+
+### G6 · Session restore performance
+
+- tab-restore.js builds the tab strip and selects the foreground tab once. renderer.js now creates the guest and its listeners on first use, avoids duplicate mute writes, drops sleeping previews and indexes tab elements for island updates. A restored sleeping tab can have a null view until first use. Call wakeTab before using it. Existing live-tab sleep behavior is preserved.
+- index.html and the package file list load the helper. No settings, storage, main process, version or release changes. test/appearance.js shares its simulated services with test/performance.js and test/restore.js.
+- See test/PERFORMANCE.md for the 1, 10 and 30 tab results, methodology and outstanding Windows checks. The measurements cover Chromium renderer startup and JS heap with simulated Electron services. No total Windows memory or native launch figures were obtained. npm start and node test/smoke.js could not open the first Electron window on this Linux host.
+
+### A · Interface sounds
+
+- Follow-up in sounds.js, test/sounds.js. The lock window now accepts its first focus event within 750 ms of loading, while keeping the five-second expiry. The deterministic timing tests passed. Please check the sound by ear on Windows. No new settings. The native startup block below still applies.
+- Added sounds.js to the browser and lock window and the package.json file list. Updated renderer.js, styles.css, main.js settings, and the translation sources and output. The English master in this archive is i18n-src/en.txt.
+- Reused uiSounds (boolean, default false). Added uiSoundVolume (integer 0–100, default 35). The volume is independent of video limits. The mute button, lost focus, cover and decoy mode suppress cues.
+- The lock button and menu leave a one-use local volume and time for the arriving lock window, valid for five seconds. Automatic and panic locks are deliberately silent. Unlock plays in the new browser window. No delay or password code change.
+- The Linux host blocks the sockets Electron needs on startup. npm start and node test/smoke.js could not start Sultan, including on the original source. Tested the actual renderer in headless Chromium with substitute Electron methods in English, German and Arabic. Verified default silence, switch, volume, tab, hover, blocked popup, error, download, mute and lock cue events. Translation build passed.
+- Claude should check the sound balance, window focus on manual lock and Web Audio on unlock on Windows, then run the native tests.
+
+### B · Motion
+
+- Follow-up in renderer.js, styles.css, test/appearance.js. Clear entrance styles after completion or cancellation on tabs, the unlock logo and settings headings. The Chromium test now switches motion off and on and checks both existing and new tabs. No new settings. The native startup block below still applies.
+- Updated renderer.js, styles.css, theme.js, start.html, start.js, main.js settings and translations. Added animations = full (default), reduced or off. Reduced keeps short fades. The operating system's reduced-motion preference disables animation even in Full mode.
+- Tabs, panels, settings, notifications and buttons use short CSS feedback. The arriving window animates the crest after unlock. Closing destroys the view immediately and animates an inert copy of the tab. New Sultan pages stop living wallpaper motion in Reduced and Off.
+- Translation build and three-language Chromium checks passed, including system preference changes and immediate tab removal. Native startup remains blocked. Please check the unlock transition with a real Windows window manager.
+
+### C · Layout and patterns
+
+- Follow-up in renderer.js, start.js, test/appearance.js. Refresh the clock and colours on local start pages without reloading. The Chromium test checks that search text survives, external pages get no preview, and a personal picture waits for a new page. No new settings. The native startup block below still applies.
+- Added cornerStyle = sharp (default), soft or round, uiDensity = compact, normal (default) or roomy, and sidebarPosition = left (default) or right. Extended wallpaper with orbit, weave and dunes. Defaults and allowed values are the only main.js edits in A–C.
+- Updated theme.js, renderer.js, styles.css, start.html, start.js and translations. Shared the wallpaper picker between Settings and Quick setup. Existing personal pictures still come from the original preload when a new page opens. The new patterns are static CSS with a live local preview.
+- English, German and Arabic Chromium checks passed for the controls, all three patterns, right-hand drawer alignment and resizing a pinned panel. Translation build passed. Native startup remains blocked. Check the right sidebar beside Windows title bar buttons and a real pinned site.
+
+### D · Keyboard and readability
+
+- Follow-up in renderer.js, test/appearance.js. Retain buttons during progress updates and label each progress bar with the filename. The Chromium test checks pause, resume, completion and unknown totals. Please check Narrator on Windows and coordinate renderDownloads with G5. No new settings. The native startup block below still applies.
+- Updated renderer.js, theme.js, styles.css, index.html, lock.html, error.html, start.html, start.js and start-decoy.html. Added ui-access.js to the UI pages and the packaging list. No settings added. lock.js is unchanged.
+- Added translated icon and field names, focus indicators, dialog focus containment and return, keyboard access to the menu, tab strip, tab search, password visibility buttons, resize handles and list reordering. Kept the toast status region mounted. Corrected low-contrast swatches, small text and accent text.
+- Added test/appearance.js for headless Chromium with substitute Electron methods. Run with node test/appearance.js followed by the path to Chrome. This supplements the native smoke test.
+- Chromium checks passed in English, German and Arabic, including 860 × 520 layout checks. Automated axe checks found no remaining violations in tested views. Some surfaces, including gradients, require visual judgment. No screen-reader certification. Please verify with Narrator, native window controls and a real guest tab on Windows. The native startup limitation still applies.
+
+### E · Translation review
+
+- Follow-up in renderer.js, test/appearance.js. Reuse existing translations for three English-only captions in the menu, Settings and Quick setup. No dictionary changes. The Chromium test checks all three labels and accepts --all-languages for a full run. No new settings. The native startup block below still applies.
+- Updated renderer.js and i18n-src, then regenerated i18n with node tools/i18n-build.js. No settings added. All 55 languages include the new settings. Each has the same 19 new entries (786–804). English (US) uses the source directly.
+- Corrected old directions that assumed the sidebar was on the left. Removed third-party comparisons from the old introductory copy. The two related external bookmark sources use Browser (O) and Browser (OG) in the interface, with their original importer IDs unchanged. Check that these abbreviations are clear enough.
+- Reviewed wording for the appearance controls, translation settings and other messages in selected languages including German, Arabic, French and Spanish. Checked all language files for the exact spelling of Sultan, Google, Widevine and Netflix. This is a targeted review. Native speakers can still improve the translations.
+- Translation build and three-language Chromium checks passed. Native startup remains blocked.
+
+### F · Documentation and final checks
+
+- Follow-up in README.md. Added a PowerShell walkthrough for the language build, Chromium tests, native smoke test and manual review in a fresh profile. The colour picker is now described by its rainbow border. The Windows commands still need a Windows run. No new settings. The native startup block below still applies.
+- Updated README.md with a guide to Look and feel, instructions for seeing the new backgrounds and keyboard shortcuts. Drafted release-notes/2.5.0.md. No settings added. The version is still 2.4.0. The separate 2.4.1 notes are untouched.
+- JavaScript syntax, translation rebuild and the English, German and Arabic Chromium tests passed. All nine requested cues produced audio in an offline rendering check. The new settings accepted valid values and rejected invalid choices. Volume stayed in the 0–100 range. Tests of solid accent colours passed the 4.5:1 contrast threshold.
+- Windows review is still needed. Run npm start and node test/smoke.js in a Windows checkout, check manual lock and unlock sound timing by ear, and try the right sidebar, keyboard and Narrator with real pages. The Linux environment blocked Electron startup before a window could open.
+- The six commits are included here. Do not reapply the offline patch. If 2.4.1 must ship with the default language change alone, use the pre-UI commit 9562ae7 as the starting point for that work.

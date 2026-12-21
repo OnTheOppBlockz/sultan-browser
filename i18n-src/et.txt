@@ -829,3 +829,29 @@
 829|Erista suur- ja väiketähti
 830|Terved sõnad
 831|Tõsta kõik esile
+832|Lisa uude rühma
+833|Lisa olemasolevasse rühma
+834|Eemalda rühmast
+835|Vahelehed ja liides
+836|Saidi teave
+837|Turvaline ühendus
+838|Kohalik leht
+839|Blokeeritud reklaamid ja jälitajad
+840|Otsi kiirklahve
+841|Eelmine vahekaart
+842|Teisalda vahekaart
+843|Teisalda kiirvaliku paan
+844|Teisalda loendiüksus
+845|Kirjatüüp
+846|Teksti laius
+847|Reavahe
+848|Hele
+849|Seepia
+850|Tume
+851|Jäta iga saidi video-, suumi- ja lugemisseaded meelde
+852|Kustuta kõigi saitide salvestatud video-, suumi- ja lugemisseaded.
+853|Sulge vasakul olevad kaardid
+854|Sulge duplikaatkaardid
+855|Kompaktsed kaardid
+856|Sulge rühm
+857|Ava rühm uuesti

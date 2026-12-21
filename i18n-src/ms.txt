@@ -829,3 +829,29 @@
 829|Padankan huruf besar dan kecil
 830|Perkataan penuh
 831|Serlahkan semua
+832|Tambah ke kumpulan baharu
+833|Tambah ke kumpulan sedia ada
+834|Alih keluar daripada kumpulan
+835|Tab dan antara muka
+836|Maklumat laman
+837|Sambungan selamat
+838|Halaman setempat
+839|Iklan dan penjejak yang disekat
+840|Cari pintasan
+841|Tab sebelumnya
+842|Alihkan tab
+843|Alihkan jubin akses pantas
+844|Alihkan item senarai
+845|Fon
+846|Lebar teks
+847|Jarak baris
+848|Cerah
+849|Sepia
+850|Gelap
+851|Ingat tetapan video, zum dan bacaan bagi setiap laman
+852|Kosongkan tetapan video, zum dan bacaan yang disimpan untuk semua laman.
+853|Tutup tab di sebelah kiri
+854|Tutup tab pendua
+855|Tab padat
+856|Tutup kumpulan
+857|Buka semula kumpulan

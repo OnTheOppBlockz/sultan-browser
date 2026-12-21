@@ -817,3 +817,29 @@
 829|Linganisha herufi kubwa na ndogo
 830|Maneno kamili
 831|Angazia yote
+832|Ongeza kwenye kikundi kipya
+833|Ongeza kwenye kikundi kilichopo
+834|Ondoa kwenye kikundi
+835|Vichupo na kiolesura
+836|Maelezo ya tovuti
+837|Muunganisho salama
+838|Ukurasa wa ndani
+839|Matangazo na vifuatiliaji vilivyozuiwa
+840|Tafuta njia za mkato
+841|Kichupo kilichotangulia
+842|Hamisha kichupo
+843|Hamisha kigae cha ufikiaji wa haraka
+844|Hamisha kipengee cha orodha
+845|Fonti
+846|Upana wa maandishi
+847|Nafasi kati ya mistari
+848|Angavu
+849|Sepia
+850|Nyeusi
+851|Kumbuka mipangilio ya video, ukuzaji na usomaji kwa kila tovuti
+852|Futa mipangilio ya video, ukuzaji na usomaji iliyohifadhiwa kwa tovuti zote.
+853|Funga vichupo vilivyo kushoto
+854|Funga vichupo vilivyorudiwa
+855|Vichupo vidogo
+856|Funga kikundi
+857|Fungua kikundi tena

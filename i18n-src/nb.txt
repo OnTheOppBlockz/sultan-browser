@@ -829,3 +829,29 @@
 829|Skill mellom store og små bokstaver
 830|Hele ord
 831|Fremhev alle
+832|Legg til i ny gruppe
+833|Legg til i eksisterende gruppe
+834|Fjern fra gruppen
+835|Faner og grensesnitt
+836|Nettstedsinformasjon
+837|Sikker tilkobling
+838|Lokal side
+839|Blokkerte annonser og sporere
+840|Søk i hurtigtaster
+841|Forrige fane
+842|Flytt fane
+843|Flytt hurtigvalgflis
+844|Flytt listeelement
+845|Skrifttype
+846|Tekstbredde
+847|Linjeavstand
+848|Lys
+849|Sepia
+850|Mørk
+851|Husk video-, zoom- og leseinnstillinger for hvert nettsted
+852|Fjern lagrede video-, zoom- og leseinnstillinger for alle nettsteder.
+853|Lukk faner til venstre
+854|Lukk dupliserte faner
+855|Kompakte faner
+856|Lukk gruppe
+857|Åpne gruppe på nytt

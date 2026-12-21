@@ -120,7 +120,17 @@ if (location.protocol === 'https:' && window.top === window) {
 
 /* ---------- Sultan's own start page: the "Add a site" tile asks the Sultan window to open its form ---------- */
 if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
-  addEventListener('message', (e) => { if (e.source === window && e.data && e.data.sultanStart === 'add-site') ipcRenderer.sendToHost('start-add-site'); });
+  addEventListener('message', e => {
+    if (e.source !== window || !e.data) return;
+    const { sultanStart: action, value } = e.data;
+    if (['add-site', 'edit', 'remove', 'order', 'reopen'].includes(action)) {
+      ipcRenderer.sendToHost('start-action', action, value);
+    }
+  });
+  ipcRenderer.on('start-list', (_, detail) => {
+    window.dispatchEvent(new CustomEvent('sultan-start-list', { detail }));
+    if (detail.dials && !detail.initial) showPictures();
+  });
   // Speed-dial pictures (like Opera GX): Sultan hands them over from your encrypted vault
   const showPictures = async () => {
     let pics = [];

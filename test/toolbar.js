@@ -14,6 +14,10 @@ test('only unique known toolbar IDs in an array are accepted', () => {
 test('default order matches all toolbar buttons and packaging', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   const bar = html.slice(html.indexOf('<div class="toolbar">'), html.indexOf('<div id="findbar"'));
-  assert.deepEqual([...bar.matchAll(/<button[^>]+id="([^"]+)"/g)].map(m => m[1]), ids);
+  const buttons = [...bar.matchAll(/<button[^>]+id="([^"]+)"/g)].map(m => m[1]);
+  // The site controls belong to the address field and must always remain available.
+  assert.equal(buttons.filter(id => id === 'url-lock').length, 1);
+  assert(!valid(['url-lock']));
+  assert.deepEqual(buttons.filter(id => id !== 'url-lock'), ids);
   for (const name of ['toolbar.js', 'toolbar-ui.js']) assert(require('../package.json').build.files.includes(name));
 });

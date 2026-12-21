@@ -826,6 +826,32 @@
 826|Activează sunetul filei
 827|Dezactivează sunetul site-ului
 828|Activează sunetul site-ului
-829|Distinge majusculele
+829|Diferențiază majusculele de minuscule
 830|Cuvinte întregi
 831|Evidențiază tot
+832|Adaugă la un grup nou
+833|Adaugă la un grup existent
+834|Elimină din grup
+835|File și interfață
+836|Informații despre site
+837|Conexiune sigură
+838|Pagină locală
+839|Reclame și instrumente de urmărire blocate
+840|Caută comenzi rapide
+841|Fila anterioară
+842|Mută fila
+843|Mută dala de acces rapid
+844|Mută elementul din listă
+845|Font
+846|Lățimea textului
+847|Spațiere între rânduri
+848|Luminos
+849|Sepia
+850|Întunecat
+851|Reține setările video, de zoom și de lectură pentru fiecare site
+852|Șterge setările video, de zoom și de lectură salvate pentru toate site-urile.
+853|Închide filele din stânga
+854|Închide filele duplicate
+855|File compacte
+856|Închide grupul
+857|Redeschide grupul

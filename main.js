@@ -70,6 +70,7 @@ const DEFAULT_SETTINGS = {
   cornerStyle: 'sharp',
   uiDensity: 'normal',
   sidebarPosition: 'left',
+  settingsCategory: 'look',
   animations: 'full',    // full, reduced or off
   uiSoundVolume: 35,     // percent, separate from the video volume limit
   rememberVideo: true,    // remember video speed and volume per site
@@ -81,6 +82,7 @@ const DEFAULT_SETTINGS = {
   startClock: false,      // big clock on the Sultan page (Opera GX's speed dial has none)
   darkSites: false,       // ask websites for their dark design (Opera GX's "force dark pages")
   sidebarHide: [],        // sidebar buttons switched off in sidebar setup
+  compactTabs: false,
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
@@ -106,7 +108,7 @@ const DEFAULT_SETTINGS = {
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard',
 ];
 
 const DECOY_FAVORITES = [
@@ -191,6 +193,7 @@ function sanitizeSettings(patch) {
   }
   if (['sharp', 'soft', 'round'].includes(patch.cornerStyle)) out.cornerStyle = patch.cornerStyle;
   if (['compact', 'normal', 'roomy'].includes(patch.uiDensity)) out.uiDensity = patch.uiDensity;
+  if (['look', 'privacy', 'lock', 'hiding', 'tabs', 'shortcuts', 'language', 'video', 'downloads', 'bookmarks', 'about'].includes(patch.settingsCategory)) out.settingsCategory = patch.settingsCategory;
   if (['left', 'right'].includes(patch.sidebarPosition)) out.sidebarPosition = patch.sidebarPosition;
   if (['full', 'reduced', 'off'].includes(patch.animations)) out.animations = patch.animations;
   if (Number.isFinite(patch.uiSoundVolume)) out.uiSoundVolume = Math.min(100, Math.max(0, Math.round(patch.uiSoundVolume)));
@@ -2855,15 +2858,27 @@ ipcMain.handle('control:stats', (e) => {
   return { cpu: Math.round(cpu * 10) / 10, memMB: Math.round(memKB / 1024), totalMemMB: Math.round(os.totalmem() / 1048576), cores: os.cpus().length, tabs };
 });
 // Right-click menu for a tab; resolves with the chosen action (or null)
+const { savedGroup } = require('./tab-restore');
 ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
   if (!fromUI(e) || !info) { resolve(null); return; }
   const pick = (action) => () => resolve(action);
+  const groups = Array.isArray(info.groups) ? info.groups.filter(g => g && Number.isInteger(g.id) && typeof g.name === 'string') : [];
   buildMenu([
     { label: 'Reload', click: pick('reload') },
     { label: 'Duplicate tab', click: pick('duplicate') },
     { label: info.siteMuted ? 'Unmute site' : 'Mute site', enabled: !!info.isWeb,
       click: pick(info.siteMuted ? 'unmute-site' : 'mute-site') },
     { label: info.pinned ? 'Unpin tab' : 'Pin tab', enabled: !!(info.isWeb || info.pinned), click: pick('pin') },
+    ...(!info.pinned ? [
+      { label: 'Add to new group', click: pick('group-new') },
+      ...(groups.length ? [{ label: 'Add to existing group', submenu: groups.map((g, i) => ({
+        label: (i + 1) + '. ' + g.name.slice(0, 40).replace(/&/g, '&&'), click: pick('group-' + g.id),
+      })) }] : []),
+      ...(info.grouped ? [
+        { label: 'Remove from group', click: pick('group-remove') },
+        { label: 'Close group', enabled: !!info.canCloseGroup, click: pick('close-group') },
+      ] : []),
+    ] : []),
     info.split === 'in' ? { label: 'Exit split screen', click: pick('unsplit') } : { label: 'Split screen with this tab', enabled: !!info.canSplit, click: pick('split') },
     ...(info.island ? [info.island === 'collapsed' ? { label: 'Unfold tab island', click: pick('island-unfold') } : { label: 'Fold tab island into one tab', click: pick('island-fold') }] : []),
     { label: 'Put tab to sleep', enabled: !!info.canSleep, click: pick('sleep') },
@@ -2871,7 +2886,9 @@ ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
     { label: 'Add to favorites', enabled: !!info.isWeb, click: pick('favorite') },
     { type: 'separator' },
     { label: 'Close tab', click: pick('close') },
-    { label: 'Close other tabs', enabled: info.count > 1, click: pick('close-others') },
+    { label: 'Close other tabs', enabled: !!info.hasOthers, click: pick('close-others') },
+    { label: 'Close duplicate tabs', enabled: !!info.hasDuplicates, click: pick('close-duplicates') },
+    { label: 'Close tabs to the left', enabled: !!info.hasLeft, click: pick('close-left') },
     { label: 'Close tabs to the right', enabled: !!info.hasRight, click: pick('close-right') },
   ]).popup({ window: mainWin, callback: () => resolve(null) });
 }));
@@ -3011,7 +3028,7 @@ ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
 ipcMain.on('tabs:report', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
   openTabs = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 40)
-    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned, ws: Number.isInteger(t.ws) ? t.ws : 0 }));
+    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned, group: t.pinned ? undefined : savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0 }));
 });
 // Tab previews: a small picture of a tab's page, made in memory only (never saved)
 ipcMain.handle('tab:preview', async (e, wcId) => {
@@ -3298,15 +3315,18 @@ ipcMain.handle('video:pref-set', (e, host, pref) => {
   if (Number.isFinite(volume) && volume >= 0 && volume <= 1) cur.volume = Math.round(volume * 100) / 100;
   const zoom = Number(pref.zoom);
   if (Number.isFinite(zoom) && zoom >= 0.5 && zoom <= 3) cur.zoom = Math.round(zoom * 100) / 100;
+  storeSitePreferences(k, cur);
+});
+function storeSitePreferences(k, cur) {
   videoPrefs[k] = cur;
   const keys = Object.keys(videoPrefs);
   if (keys.length > 300) delete videoPrefs[keys[0]];
   clearTimeout(videoPrefsTimer);                 // slider drags send many changes: write once they settle
   videoPrefsTimer = setTimeout(saveVault, 1500);
-});
+}
 ipcMain.handle('video:pref-clear', (e) => {
   if (!fromUI(e)) return;
-  // forgets speed, volume and zoom; sites where you paused blocking or hid elements keep that
+  // forgets speed, volume, zoom and reader appearance; sites where you paused blocking or hid elements keep that
   for (const [k, v] of Object.entries(videoPrefs)) {
     const keep = {};
     if (v && v.noBlock) keep.noBlock = true;
@@ -3673,52 +3693,8 @@ ipcMain.handle('translate:info', (e) => (fromUI(e) ? { to: translateTarget(), na
 /* ====================== reader mode ====================== */
 
 let readabilitySrc = null;
-const READER_JS = (labels) => `(() => {
-  const old = document.getElementById('__sultan_reader');
-  if (old) { old.remove(); document.documentElement.style.overflow = window.__sultanReaderOverflow || ''; return { closed: true }; }
-  let art = null;
-  try { art = new Readability(document.cloneNode(true), { charThreshold: 300 }).parse(); } catch (e) { art = null; }
-  if (!art || !art.content || (art.textContent || '').trim().length < 200) return { none: true };
-  const L = ${JSON.stringify(labels)};
-  const host = document.createElement('div');
-  host.id = '__sultan_reader';
-  host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;';
-  const root = host.attachShadow({ mode: 'closed' });
-  let size = 20, theme = 'dark';
-  const themes = { dark: ['#16141c', '#e6e1ee', '#a9a3b6'], light: ['#fbfaf7', '#1d1b22', '#5b5763'], sepia: ['#f4ecd8', '#3b3024', '#6d5c48'] };
-  root.innerHTML = '<style>' +
-    ':host{all:initial}.wrap{position:absolute;inset:0;overflow:auto;font-family:Georgia,"Times New Roman",serif;}' +
-    '.bar{position:sticky;top:0;display:flex;gap:6px;justify-content:flex-end;padding:10px 16px;backdrop-filter:blur(6px)}' +
-    '.bar button{font:600 13px system-ui,sans-serif;border:1px solid currentColor;background:transparent;color:inherit;border-radius:6px;padding:6px 10px;cursor:pointer;opacity:.8}' +
-    '.bar button:hover{opacity:1}article{max-width:720px;margin:0 auto;padding:8px 24px 80px;line-height:1.65}' +
-    'h1{font-size:1.9em;line-height:1.25;margin:.2em 0 .3em}.by{font:14px system-ui,sans-serif;opacity:.75;margin-bottom:2em}' +
-    'img,video,figure{max-width:100%;height:auto}a{color:inherit}pre{white-space:pre-wrap}table{max-width:100%;overflow:auto;display:block}' +
-    '</style><div class="wrap"><div class="bar"><button data-a="smaller" title="' + L.smaller + '">A\\u2212</button><button data-a="bigger" title="' + L.bigger + '">A+</button>' +
-    '<button data-a="theme">' + L.theme + '</button><button data-a="close">' + L.close + '</button></div><article><h1></h1><div class="by"></div><div class="body"></div></article></div>';
-  const wrap = root.querySelector('.wrap');
-  root.querySelector('h1').textContent = art.title || document.title;
-  root.querySelector('.by').textContent = [art.byline, art.siteName, Math.max(1, Math.round((art.length || 0) / 1100)) + ' ' + L.min].filter(Boolean).join(' \\u00b7 ');
-  const body = root.querySelector('.body');
-  body.innerHTML = art.content;
-  body.querySelectorAll('script, style, iframe, object, embed, form, [onclick], [onerror], [onload]').forEach((n) => { if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|FORM)$/.test(n.tagName)) n.remove(); else ['onclick', 'onerror', 'onload'].forEach((a) => n.removeAttribute(a)); });
-  const paint = () => { const c = themes[theme]; wrap.style.background = c[0]; wrap.style.color = c[1]; root.querySelector('.bar').style.background = c[0] + 'e6'; root.querySelector('article').style.fontSize = size + 'px'; };
-  const close = () => { host.remove(); document.documentElement.style.overflow = window.__sultanReaderOverflow || ''; removeEventListener('keydown', onKey, true); };
-  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  root.querySelector('.bar').addEventListener('click', (e) => {
-    const a = e.target && e.target.dataset && e.target.dataset.a;
-    if (a === 'smaller') size = Math.max(14, size - 2); else if (a === 'bigger') size = Math.min(34, size + 2);
-    else if (a === 'theme') theme = theme === 'dark' ? 'light' : theme === 'light' ? 'sepia' : 'dark';
-    else if (a === 'close') return close();
-    paint();
-  });
-  addEventListener('keydown', onKey, true);
-  window.__sultanReaderOverflow = document.documentElement.style.overflow;
-  document.documentElement.style.overflow = 'hidden';
-  paint();
-  document.documentElement.appendChild(host);
-  wrap.focus();
-  return { opened: true };
-})()`;
+const reader = require('./reader');
+let readerSequence = 0;
 ipcMain.handle('reader:toggle', async (e, wcId) => {
   const wc = tabContents(e, wcId);
   if (!wc || !isWebUrl(wc.getURL())) return { none: true };
@@ -3726,9 +3702,23 @@ ipcMain.handle('reader:toggle', async (e, wcId) => {
     try { readabilitySrc = fs.readFileSync(require.resolve('@mozilla/readability/Readability.js'), 'utf8'); } catch { readabilitySrc = ''; }
   }
   if (!readabilitySrc) return { none: true };
-  const labels = { smaller: T('Smaller text'), bigger: T('Larger text'), theme: T('Colours'), close: T('Close reader'), min: T('min read') };
+  const id = ++readerSequence;
+  const url = wc.getURL();
+  const key = siteKey(new URL(url).hostname);
+  const remember = () => mode === 'real' && settings.rememberVideo !== false && !!key;
+  const saved = remember() ? videoPrefs[key]?.reader : null;
+  const execute = code => wc.executeJavaScriptInIsolatedWorld(1997, [{ code }]);
   try {
-    return await wc.executeJavaScriptInIsolatedWorld(1997, [{ code: readabilitySrc + '\n;' + READER_JS(labels) }]) || { none: true };
+    const result = await execute(readabilitySrc + '\n;' + reader.script(id, url, tLang, T, saved));
+    if (result?.opened && remember()) {
+      reader.follow(id, execute, prefs => {
+        if (!remember() || wc.isDestroyed() || tabContents(e, wcId) !== wc ||
+            siteKey(new URL(wc.getURL()).hostname) !== key) return false;
+        storeSitePreferences(key, { ...videoPrefs[key], reader: prefs });
+        return true;
+      }).catch(() => { /* the document or tab is gone */ });
+    }
+    return result || { none: true };
   } catch { return { none: true }; }
 });
 
