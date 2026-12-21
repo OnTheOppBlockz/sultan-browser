@@ -809,3 +809,16 @@
 809|Eksportēt grāmatzīmes
 810|Šī adrese jau ir saglabāta.
 811|Dzēst mapi un saglabāt tās saturu?
+812|Pievienot jaunai grupai
+813|Pievienot esošai grupai
+814|Noņemt no grupas
+815|Cilnes un saskarne
+816|Informācija par vietni
+817|Drošs savienojums
+818|Vietējā lapa
+819|Bloķētās reklāmas un izsekotāji
+820|Meklēt īsinājumtaustiņus
+821|Iepriekšējā cilne
+822|Pārvietot cilni
+823|Pārvietot ātrās piekļuves elementu
+824|Pārvietot saraksta vienumu

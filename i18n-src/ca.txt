@@ -809,3 +809,16 @@
 809|Exporta les adreces d’interès
 810|Aquesta adreça ja està desada.
 811|Vols suprimir la carpeta i conservar-ne el contingut?
+812|Afegeix a un grup nou
+813|Afegeix a un grup existent
+814|Treu del grup
+815|Pestanyes i interfície
+816|Informació del lloc
+817|Connexió segura
+818|Pàgina local
+819|Anuncis i rastrejadors bloquejats
+820|Cerca dreceres
+821|Pestanya anterior
+822|Mou la pestanya
+823|Mou el mosaic d’accés ràpid
+824|Mou un element de la llista

@@ -809,3 +809,16 @@
 809|Izvozi zaznamke
 810|Ta naslov je že shranjen.
 811|Želite izbrisati mapo in obdržati njeno vsebino?
+812|Dodaj v novo skupino
+813|Dodaj v obstoječo skupino
+814|Odstrani iz skupine
+815|Zavihki in vmesnik
+816|Podatki o spletnem mestu
+817|Varna povezava
+818|Lokalna stran
+819|Blokirani oglasi in sledilniki
+820|Išči bližnjice
+821|Prejšnji zavihek
+822|Premakni zavihek
+823|Premakni ploščico hitrega dostopa
+824|Premakni element seznama

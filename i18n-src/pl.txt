@@ -809,3 +809,16 @@
 809|Eksportuj zakładki
 810|Ten adres jest już zapisany.
 811|Usunąć folder i zachować jego zawartość?
+812|Dodaj do nowej grupy
+813|Dodaj do istniejącej grupy
+814|Usuń z grupy
+815|Karty i interfejs
+816|Informacje o witrynie
+817|Bezpieczne połączenie
+818|Strona lokalna
+819|Zablokowane reklamy i elementy śledzące
+820|Szukaj skrótów
+821|Poprzednia karta
+822|Przenieś kartę
+823|Przenieś kafelek szybkiego wybierania
+824|Przenieś element listy

@@ -809,3 +809,16 @@
 809|Izvezi oznake
 810|Ova je adresa već spremljena.
 811|Izbrisati mapu i zadržati sadržaj?
+812|Dodaj u novu grupu
+813|Dodaj u postojeću grupu
+814|Ukloni iz grupe
+815|Kartice i sučelje
+816|Informacije o web-lokaciji
+817|Sigurna veza
+818|Lokalna stranica
+819|Blokirani oglasi i alati za praćenje
+820|Pretraži prečace
+821|Prethodna kartica
+822|Premjesti karticu
+823|Premjesti pločicu brzog pristupa
+824|Premjesti stavku popisa

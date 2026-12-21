@@ -118,6 +118,22 @@
   }
   #date, #later h2, #clock { color: #eeeaf6; background: rgba(10,9,14,.82); padding: 4px 8px; }
   main { scroll-padding-bottom: 60px; }
+  #later[hidden], .empty[hidden] { display: none; }
+  .tile.dragging { opacity: .55; }
+  .tile.drop-here { outline: 2px dashed var(--accent); outline-offset: 4px; }
+  #dial-actions { margin: 0; inset: auto; padding: 5px; background: #17141e; color: #eeeaf6;
+    border: 1px solid #625874; border-radius: 8px; box-shadow: 0 8px 26px #0009; }
+  #recent { margin-top: 26px; width: min(1000px, 100%); }
+  #recent h2 { font: 600 14px var(--hud); display: inline-block; background: #100e17dc; padding: 4px 8px; }
+  #recent div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(158px,100%), 1fr)); gap: 8px; }
+  #recent button, #dial-actions button { min-width: 0; display: block; width: 100%; text-align: start;
+    color: inherit; background: #13111cea; border: 1px solid #ffffff25; border-radius: var(--radius, 5px);
+    padding: 9px 13px; font: inherit; cursor: pointer; }
+  #dial-actions button { min-width: 130px; background: transparent; border-color: transparent; }
+  #recent :is(span, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #recent small { color: #c4bcd3; margin-top: 3px; }
+  :is(#recent, #dial-actions) button:hover { border-color: var(--accent); background: #2b2636; }
+  :is(#recent, #dial-actions) button:focus-visible { outline: 2px solid white; }
 </style>
 </head>
 <body>
@@ -132,6 +148,14 @@
       <svg class="glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
     </form>
     <div id="dials"></div>
+    <div id="dial-actions" popover>
+      <button type="button" data-action="edit">Edit</button>
+      <button type="button" data-action="remove">Remove</button>
+    </div>
+    <section id="recent" aria-labelledby="recent-title" hidden>
+      <h2 id="recent-title">Recently closed</h2>
+      <div></div>
+    </section>
     <nav id="later" hidden></nav>
   </main>
   <div class="hint">What Sultan keeps is encrypted with your password. Ctrl+Shift+X locks instantly.</div>

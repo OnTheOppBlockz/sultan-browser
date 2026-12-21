@@ -809,3 +809,16 @@
 809|Xuất dấu trang
 810|Địa chỉ này đã được lưu.
 811|Xóa thư mục và giữ lại nội dung?
+812|Thêm vào nhóm mới
+813|Thêm vào nhóm hiện có
+814|Xóa khỏi nhóm
+815|Thẻ và giao diện
+816|Thông tin trang web
+817|Kết nối an toàn
+818|Trang cục bộ
+819|Quảng cáo và trình theo dõi đã chặn
+820|Tìm phím tắt
+821|Thẻ trước
+822|Di chuyển thẻ
+823|Di chuyển ô truy cập nhanh
+824|Di chuyển mục trong danh sách

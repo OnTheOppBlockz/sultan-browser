@@ -809,3 +809,16 @@
 809|Bladwijzers exporteren
 810|Dit adres is al opgeslagen.
 811|De map verwijderen en de inhoud behouden?
+812|Toevoegen aan nieuwe groep
+813|Toevoegen aan bestaande groep
+814|Uit groep verwijderen
+815|Tabbladen en interface
+816|Sitegegevens
+817|Beveiligde verbinding
+818|Lokale pagina
+819|Geblokkeerde advertenties en trackers
+820|Sneltoetsen zoeken
+821|Vorig tabblad
+822|Tabblad verplaatsen
+823|Snelkeuzetegel verplaatsen
+824|Lijstitem verplaatsen

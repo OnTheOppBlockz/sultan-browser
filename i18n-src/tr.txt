@@ -809,3 +809,16 @@
 809|Yer işaretlerini dışa aktar
 810|Bu adres zaten kayıtlı.
 811|Klasör silinsin ve içeriği korunsun mu?
+812|Yeni gruba ekle
+813|Mevcut gruba ekle
+814|Gruptan çıkar
+815|Sekmeler ve arayüz
+816|Site bilgileri
+817|Güvenli bağlantı
+818|Yerel sayfa
+819|Engellenen reklamlar ve izleyiciler
+820|Kısayollarda ara
+821|Önceki sekme
+822|Sekmeyi taşı
+823|Hızlı erişim kutucuğunu taşı
+824|Liste öğesini taşı

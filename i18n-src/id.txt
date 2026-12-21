@@ -809,3 +809,16 @@
 809|Ekspor bookmark
 810|Alamat ini sudah disimpan.
 811|Hapus folder dan pertahankan isinya?
+812|Tambahkan ke grup baru
+813|Tambahkan ke grup yang ada
+814|Keluarkan dari grup
+815|Tab dan antarmuka
+816|Informasi situs
+817|Koneksi aman
+818|Halaman lokal
+819|Iklan dan pelacak yang diblokir
+820|Cari pintasan
+821|Tab sebelumnya
+822|Pindahkan tab
+823|Pindahkan ubin akses cepat
+824|Pindahkan item daftar

@@ -809,3 +809,16 @@
 809|Exportovat záložky
 810|Tato adresa už je uložená.
 811|Smazat složku a ponechat její obsah?
+812|Přidat do nové skupiny
+813|Přidat do existující skupiny
+814|Odebrat ze skupiny
+815|Karty a rozhraní
+816|Informace o webu
+817|Zabezpečené připojení
+818|Místní stránka
+819|Zablokované reklamy a sledovací prvky
+820|Hledat zkratky
+821|Předchozí karta
+822|Přesunout kartu
+823|Přesunout dlaždici rychlého přístupu
+824|Přesunout položku seznamu

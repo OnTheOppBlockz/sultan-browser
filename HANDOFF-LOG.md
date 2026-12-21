@@ -2,6 +2,49 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## B3 · Keyboard shortcuts
+
+Settings > Shortcuts has five groups, a local filter and global Settings search. Only the original panic and boss key controls are editable. New en.txt lines 820–824. Companion history, downloads and snapshot bindings appear when their handlers are present. Check the palette after integrating that feature.
+
+B1 correction: the native Back/Forward handler consumes Alt+Left/Right. Speed dial reordering now uses Ctrl+Shift+Left/Right like tab reordering. The speed-dial tests exercise these keys. test/shortcuts.js checks the actual hotkeyFor mapping and the local Chromium UI with simulated services. Check global key registration and focused webviews in Electron on Windows.
+
+## B2 · Tab preview cards
+
+Hover an inactive tab or focus it and press Down. The card shows the title, site and an available renderer working-set reading. A shared process may show the same number on more than one tab. Sleep is guarded during media playback and split view. Existing background muting and the separate audio assignment remain unchanged. No new en.txt lines.
+
+Run test/tab-cards.js with Chrome. It simulates Electron metrics and guest views. Verify actual process numbers, native pointer transitions and media in Windows.
+
+## B1 · Start page and speed dial
+
+Reused the Add a site tile and existing bookmark controls. Drag or use Alt+Left/Right to reorder the first 12 links across folders, retaining their folder IDs and leaving later links alone. Recently closed uses the in-memory list and stable tab IDs. No new language keys. Run test/speed-dial.js with Chrome, then verify webview messages, right-click, saved order after unlock and live clearing on Windows. The local Chromium test simulates Electron services.
+
+## User guide and draft release notes
+
+- Added eight linked how-to pages, the ten Settings categories and updated shortcuts in the README and draft 2.5.0 notes. Companion feature guidance was checked against astra/snapshot and its underlying toolbar, history and downloads changes. Ctrl+K remains marked planned until there is code to verify.
+- Checked all 16 relative links, script references, shortcut mappings and the UI regressions. Confirm feature availability, palette shortcut and final wording after combining both queues. No release or package version change.
+
+## Per-site zoom
+
+- Zoom already existed on the keyboard. The site panel now uses the same steps and remembered preferences, with a live percentage and Reset. An older preference response cannot overwrite a manual adjustment or a new URL. New writes skip local pages and decoy mode.
+- test/site-zoom.js covers keyboard and button agreement, persistence calls and delayed responses. The site panel passed checks in 55 languages with simulated guests. Verify Windows guest zoom across domains, reload, lock and restart. No new strings or storage changes.
+
+## Site information
+
+- The button left of the address opens a keyboard-accessible popover. It reads the actual guest URL, the current page counter when present and six permission choices. It uses existing bridges only, hides controls in decoy mode and discards stale results on a tab change. The shield's accessible name includes the badge.
+- The one-time clear action needs a new bridge from Claude. The existing siteForget sets a continuing policy and does not clear active site storage. Nothing in the main process changed.
+- test/site-info.js passed with stubs in 55 languages, with English, German and Arabic accessibility checks. Verify real site permission prompts, blocker counts, keyboard focus and native reload on Windows.
+
+## Settings categories
+
+- Ten categories use the original controls, including linked password forms. Category buttons support arrows, Home and End. Search across categories and press Enter to reach the first control. Explicit navigation saves the last category with a validated settings key. The query stays in memory.
+- All 55 languages passed test/settings-layout.js at 860 × 520. Automated accessibility scans of all ten categories in English, German and Arabic found no violations. Windows Narrator and native dialogs still need checking. When combining with the toolbar PR, keep its customization row under Look and feel.
+
+## Named tab groups
+
+- Right-click an unpinned tab to create, join or leave a group. Click its label to fold it, right-click to rename or recolour it. Drop on a label or group member to join, on a loose tab or empty space to leave. Named groups take precedence over automatic link islands.
+- Added optional validated metadata to the existing tab report and restore. The existing limit of 40 web tabs applies. Sleeping tabs stay lazy. No change to vault or encryption routines.
+- Headless Chromium with simulated Electron services passed test/tab-groups.js, restore, appearance and bookmarks. Native launch failed on a blocked startup socket here. Check the Windows context menu, lock/unlock restore and split view in Electron.
+
 ## G6 · Session restore performance
 
 - tab-restore.js builds the tab strip and selects the foreground tab once. renderer.js now creates the guest and its listeners on first use, avoids duplicate mute writes, drops sleeping previews and indexes tab elements for island updates. A restored sleeping tab can have a null view until first use. Call wakeTab before using it. Existing live-tab sleep behavior is preserved.

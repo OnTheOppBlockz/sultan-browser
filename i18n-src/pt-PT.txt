@@ -809,3 +809,16 @@
 809|Exportar favoritos
 810|Este endereço já está guardado.
 811|Eliminar a pasta e manter o conteúdo?
+812|Adicionar a um novo grupo
+813|Adicionar a um grupo existente
+814|Remover do grupo
+815|Separadores e interface
+816|Informações do site
+817|Ligação segura
+818|Página local
+819|Anúncios e rastreadores bloqueados
+820|Pesquisar atalhos
+821|Separador anterior
+822|Mover separador
+823|Mover mosaico de acesso rápido
+824|Mover item da lista

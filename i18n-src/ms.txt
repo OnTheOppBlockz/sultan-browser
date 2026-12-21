@@ -809,3 +809,16 @@
 809|Eksport penanda halaman
 810|Alamat ini sudah disimpan.
 811|Padam folder dan kekalkan kandungannya?
+812|Tambah ke kumpulan baharu
+813|Tambah ke kumpulan sedia ada
+814|Alih keluar daripada kumpulan
+815|Tab dan antara muka
+816|Maklumat laman
+817|Sambungan selamat
+818|Halaman setempat
+819|Iklan dan penjejak yang disekat
+820|Cari pintasan
+821|Tab sebelumnya
+822|Alihkan tab
+823|Alihkan jubin akses pantas
+824|Alihkan item senarai

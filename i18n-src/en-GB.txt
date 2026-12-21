@@ -50,3 +50,16 @@
 809|Export bookmarks
 810|This address is already saved.
 811|Delete the folder and keep its contents?
+812|Add to new group
+813|Add to existing group
+814|Remove from group
+815|Tabs and interface
+816|Site information
+817|Secure connection
+818|Local page
+819|Ads and trackers blocked
+820|Search shortcuts
+821|Previous tab
+822|Move tab
+823|Move speed dial tile
+824|Move list item

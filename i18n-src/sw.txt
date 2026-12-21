@@ -797,3 +797,16 @@
 809|Hamisha alamisho
 810|Anwani hii tayari imehifadhiwa.
 811|Ungependa kufuta folda na kuhifadhi yaliyomo?
+812|Ongeza kwenye kikundi kipya
+813|Ongeza kwenye kikundi kilichopo
+814|Ondoa kwenye kikundi
+815|Vichupo na kiolesura
+816|Maelezo ya tovuti
+817|Muunganisho salama
+818|Ukurasa wa ndani
+819|Matangazo na vifuatiliaji vilivyozuiwa
+820|Tafuta njia za mkato
+821|Kichupo kilichotangulia
+822|Hamisha kichupo
+823|Hamisha kigae cha ufikiaji wa haraka
+824|Hamisha kipengee cha orodha

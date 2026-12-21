@@ -809,3 +809,16 @@
 809|Vie kirjanmerkit
 810|Tämä osoite on jo tallennettu.
 811|Poistetaanko kansio ja säilytetään sen sisältö?
+812|Lisää uuteen ryhmään
+813|Lisää olemassa olevaan ryhmään
+814|Poista ryhmästä
+815|Välilehdet ja käyttöliittymä
+816|Sivuston tiedot
+817|Suojattu yhteys
+818|Paikallinen sivu
+819|Estetyt mainokset ja seurantaohjelmat
+820|Hae pikanäppäimiä
+821|Edellinen välilehti
+822|Siirrä välilehteä
+823|Siirrä pikavalintaruutua
+824|Siirrä luettelon kohdetta
