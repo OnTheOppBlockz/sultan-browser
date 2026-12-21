@@ -962,7 +962,16 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 #modal-body .row:not(.appearance-choice) .label:not(:empty) { min-width: min(165px, 100%); }
 #modal-body .row.appearance-wall { flex-wrap: nowrap; }
 @media (forced-colors: active) {
-  body :focus-visible { outline-color: Highlight !important; }
+  body :focus-visible, .tab:has(.tab-select:focus-visible) {
+    outline-color: Highlight !important;
+    box-shadow: none !important;
+  }
+  /* Selection remains distinct from keyboard focus when shadows disappear. */
+  .tab.active, .swatch[aria-pressed=true], .wp[aria-pressed=true],
+  .shader[aria-pressed=true], .settings-nav button[aria-current=page] {
+    border-bottom: 3px double CanvasText;
+  }
+  .tab.active::after, .swatch.sel::after { display: none; }
   input.sw { appearance: auto; }
   input.sw::after { display: none; }
 }
