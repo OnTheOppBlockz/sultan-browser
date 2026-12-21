@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 53274)
+Total output lines: 3788
+
 const tabsEl = document.getElementById('tabs');
 const viewsEl = document.getElementById('views');
 const urlEl = document.getElementById('url');
@@ -240,6 +243,9 @@ const tabSearch = document.getElementById('tabsearch');
 const tabSearchInput = document.getElementById('tabsearch-input');
 const tabSearchList = document.getElementById('tabsearch-list');
 let tabSearchSel = 0;
+let tabSearchOpener = null;
+// Keyboard and pointer selection must refer to the same visible results.
+let tabSearchItems = [];
 function tabSearchMatches() {
   const q = tabSearchInput.value.trim().toLowerCase();
   const hit = (title, url) => !q || (title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q);
@@ -251,6 +257,10 @@ function tabSearchMatches() {
   return open.concat(closed);
 }
 function pickTabSearch(it) {
+  if (it && (it.closed ? !closedTabs.includes(it.closed) : !tabs.includes(it.t))) {
+    drawTabSearch();
+    return;
+  }
   closeTabSearch();
   if (!it) return;
   if (it.closed) { const i = closedTabs.lastIndexOf(it.closed); if (i >= 0) closedTabs.splice(i, 1); newTab(it.closed.url); }
@@ -258,6 +268,7 @@ function pickTabSearch(it) {
 }
 function drawTabSearch() {
   const items = tabSearchMatches();
+  tabSearchItems = items;
   tabSearchSel = Math.max(0, Math.min(tabSearchSel, items.length - 1));
   const rows = [];
   items.forEach((it, i) => {
@@ -287,6 +298,7 @@ function drawTabSearch() {
 }
 function openTabSearch() {
   closePanel(); closeQuick(); hidePreview();
+  if (tabSearch.hidden) tabSearchOpener = document.activeElement;
   tabSearchInput.value = '';
   tabSearchSel = 0;
   drawTabSearch();
@@ -302,16 +314,35 @@ function closeTabSearch() {
   tabSearchInput.removeAttribute('aria-activedescendant');
   const button = document.getElementById('btn-tabsearch');
   button.setAttribute('aria-expanded', 'false');
-  if (restore) button.focus();
+  if (restore) {
+    if (tabSearchOpener?.isConnected) tabSearchOpener.focus();
+    if (document.activeElement === document.body || tabSearch.contains(document.activeElement)) button.focus();
+  }
+  tabSearchOpener = null;
+  tabSearchItems = [];
+  tabSearchList.replaceChildren();
 }
 document.getElementById('btn-tabsearch').addEventListener('click', () => { if (tabSearch.hidden) openTabSearch(); else closeTabSearch(); });
 tabSearchInput.addEventListener('input', () => { tabSearchSel = 0; drawTabSearch(); });
 tabSearchInput.addEventListener('keydown', (e) => {
-  const items = tabSearchMatches();
-  if (e.key === 'ArrowDown') { e.preventDefault(); tabSearchSel = Math.min(items.length - 1, tabSearchSel + 1); drawTabSearch(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); tabSearchSel = Math.max(0, tabSearchSel - 1); drawTabSearch(); }
-  else if (e.key === 'Enter') { e.preventDefault(); pickTabSearch(items[tabSearchSel]); }
-  else if (e.key === 'Escape') { e.preventDefault(); closeTabSearch(); }
+  if (e.isComposing) { e.stopPropagation(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const next = tabSearchSel + (e.key === 'ArrowDown' ? 1 : -1);
+    if (next < 0 || next >= tabSearchItems.length) return;
+    const previous = document.getElementById('ts-option-' + tabSearchSel);
+    const row = document.getElementById('ts-option-' + next);
+    previous.classList.remove('sel');
+    previous.setAttribute('aria-selected', 'false');
+    tabSearchSel = next;
+    row.classList.add('sel');
+    row.setAttribute('aria-selected', 'true');
+    tabSearchInput.setAttribute('aria-activedescendant', row.id);
+    row.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (tabSearchItems.length) pickTabSearch(tabSearchItems[tabSearchSel]);
+  } else if (e.key === 'Escape') { e.preventDefault(); closeTabSearch(); }
 });
 tabSearchInput.addEventListener('blur', () => setTimeout(() => { if (!tabSearch.contains(document.activeElement)) closeTabSearch(); }, 120));
 
@@ -1890,229 +1921,7 @@ function laterAge(t) {
 function renderLater(body) {
   body.replaceChildren();
   const t = current();
-  const pageUrl = t ? (t.sleeping ? t.sleepUrl : safeUrl(t.view)) : '';
-  const addBtn = el('button', { className: 'btn', textContent: 'Add this page' });
-  addBtn.disabled = !/^https?:/.test(pageUrl) || watchLater.some((w) => w.url === pageUrl);
-  addBtn.addEventListener('click', async () => { watchLater = await window.sultan.laterAdd({ title: t.title, url: pageUrl }); refreshStartPage(); renderLater(body); });
-  body.append(el('div', { className: 'row' },
-    el('div', { className: 'label hint', textContent: mode === 'decoy' ? 'Saved for later' : 'Encrypted with your password. Right-click any link and choose “Save link to Watch later”.' }), addBtn));
-  if (!watchLater.length) { body.append(el('div', { className: 'empty', textContent: 'Nothing saved yet. Press Alt+W on a video, or right-click a link.' })); return; }
-  const list = el('div');
-  const search = listSearch('later', watchLater.length, 'Search Watch later', () => drawLater());
-  if (search) body.append(search);
-  body.append(list);
-  const drawLater = () => {
-  list.replaceChildren();
-  const shown = watchLater.filter((w) => listMatch('later', w));
-  if (!shown.length) list.append(el('div', { className: 'empty', textContent: 'No matches.' }));
-  for (const w of shown) {
-    let host = w.url;
-    try { host = new URL(w.url).hostname.replace(/^www\./, ''); } catch { /* keep */ }
-    const open = el('button', { className: 'open', title: w.url }, letterTile(w.title, w.url),
-      el('span', { className: 'txt' }, el('span', { textContent: w.title }), el('small', { textContent: host + '  \u00b7  ' + laterAge(w.added || Date.now()) })));
-    open.addEventListener('click', (e) => {
-      if (e.ctrlKey || e.button === 1) { newTab(w.url); return; }
-      const cur = current(); if (cur) go(cur.view, w.url); closePanel();
-    });
-    open.addEventListener('auxclick', (e) => { if (e.button === 1) newTab(w.url); });
-    const del = el('button', { className: 'nav-btn', title: 'Remove (watched)' });
-    del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    del.addEventListener('click', async () => { watchLater = await window.sultan.laterRemove(w.url); refreshStartPage(); renderLater(body); });
-    const row = el('div', { className: 'fav later', draggable: !listQuery.later }, open, del);
-    row.dataset.url = w.url;
-    list.append(row);
-  }
-  };
-  drawLater();
-  enableListDrag(list, async (urls) => { watchLater = await window.sultan.laterOrder(urls); refreshStartPage(); });
-  const clear = el('button', { className: 'btn ghost small', textContent: 'Clear all' });
-  let armed = false;
-  clear.addEventListener('click', async () => {
-    if (!armed) { armed = true; clear.textContent = 'Click again to clear ' + watchLater.length; setTimeout(() => { armed = false; clear.textContent = 'Clear all'; }, 3000); return; }
-    watchLater = await window.sultan.laterRemove('*'); refreshStartPage(); renderLater(body);
-  });
-  body.append(el('div', { className: 'row end' }, clear));
-}
-document.getElementById('btn-later').addEventListener('click', () => togglePanel('later', 'Watch later', renderLater));
-window.sultan.onLaterChanged((list) => { watchLater = list; refreshStartPage(); if (panelName === 'later' && panelRedraw) panelRedraw(); });
-async function saveToLater() {
-  const t = current();
-  if (!t) return;
-  const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
-  if (!/^https?:/.test(url)) { toast('Open a page first'); return; }
-  watchLater = await window.sultan.laterAdd({ title: t.title, url });
-  refreshStartPage();
-}
-
-
-/* ====================== Sultan Control ====================== */
-
-// A ring gauge (270° arc) like a gaming dashboard
-function gauge(label) {
-  const R = 46;
-  const C = 2 * Math.PI * R;
-  const ARC = C * 0.75;
-  const wrap = el('div', { className: 'ctl-tile' });
-  const g = el('div', { className: 'gauge' });
-  g.innerHTML = `<svg viewBox="0 0 112 112"><circle class="track" cx="56" cy="56" r="${R}" stroke-dasharray="${ARC} ${C}"/><circle class="bar" cx="56" cy="56" r="${R}" stroke-dasharray="${ARC} ${C}" stroke-dashoffset="${ARC}"/></svg>`;
-  const v = el('div', { className: 'v', textContent: '–' });
-  const u = el('div', { className: 'u' });
-  g.append(el('div', { className: 'read' }, v, u));
-  // a live line of the last minute, like the graphs in Sultan Control
-  const spark = el('div', { className: 'spark' });
-  spark.innerHTML = '<svg viewBox="0 0 100 24" preserveAspectRatio="none"><path class="area" d=""/><path class="line" d=""/></svg>';
-  const line = spark.querySelector('.line'), area = spark.querySelector('.area');
-  const pts = [];
-  wrap.append(g, el('div', { className: 'k', textContent: label }), spark);
-  const bar = g.querySelector('.bar');
-  return {
-    node: wrap, v, u,
-    set(fraction) {
-      const f = Math.max(0, Math.min(1, fraction));
-      bar.style.strokeDashoffset = String(ARC * (1 - f));
-      wrap.classList.toggle('high', f >= 0.85);
-      pts.push(f); if (pts.length > 40) pts.shift();
-      const step = 100 / 39;
-      const d = pts.map((p, i) => (i ? 'L' : 'M') + (100 - (pts.length - 1 - i) * step).toFixed(1) + ' ' + (23 - p * 22).toFixed(1)).join(' ');
-      line.setAttribute('d', d);
-      area.setAttribute('d', d ? d + ' L100 24 L' + (100 - (pts.length - 1) * step).toFixed(1) + ' 24 Z' : '');
-    },
-  };
-}
-
-// A limiter card like GX Control's: name, an on/off switch, a level, and what it does
-const limiterLast = {};
-function limiter(name, hint, options, key) {
-  const sel = el('select', { ariaLabel: T(name) });
-  for (const [value, text] of options) sel.append(el('option', { value, textContent: text, selected: settings[key] === value }));
-  const sw = el('input', { type: 'checkbox', className: 'sw lim-sw', checked: !!settings[key] });
-  sw.setAttribute('aria-label', T(name));
-  const card = el('div', { className: 'limiter' + (settings[key] ? ' on' : '') });
-  const sync = () => { card.classList.toggle('on', !!settings[key]); sw.checked = !!settings[key]; sel.value = String(settings[key] || 0); };
-  sel.addEventListener('change', async () => { await saveSetting({ [key]: Number(sel.value) }); sync(); sound('click'); });
-  sw.addEventListener('change', async () => {
-    if (sw.checked) {
-      const fallback = Number((options.find(([v]) => v) || [0])[0]);
-      await saveSetting({ [key]: limiterLast[key] || (options[2] ? Number(options[2][0]) : fallback) });
-    } else { if (settings[key]) limiterLast[key] = settings[key]; await saveSetting({ [key]: 0 }); }
-    sync();
-  });
-  card.append(el('div', { className: 'top-line' }, el('div', { className: 'name', textContent: name }), sel, sw), el('div', { className: 'hint', textContent: hint }));
-  return card;
-}
-
-const fmtMB = (mb) => (mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb > 0 && mb < 1 ? (mb * 1024 < 1 ? '1 KB' : Math.round(mb * 1024) + ' KB') : Math.round(mb) + ' MB');
-
-// Cleaner, like GX Cleaner: pick what to clear, one click
-function cleanerSection() {
-  const opts = [['cache', 'Cache (pictures and files sites stored)', true], ['cookies', 'Cookies and sign-ins (signs you out)', false],
-    ['storage', 'Site storage (sites\u2019 own saved data)', false], ['history', 'History', false], ['downloads', 'Downloads', false], ['closed', 'Recently closed tabs', true]];
-  const boxes = {};
-  const rows = opts.map(([key, label, on]) => {
-    const box = el('input', { type: 'checkbox', className: 'sw', checked: on });
-    box.dataset.clean = key;
-    box.setAttribute('aria-label', T(label));
-    boxes[key] = box;
-    return el('label', { className: 'row' }, el('div', { className: 'label', textContent: label }), box);
-  });
-  const btn = el('button', { className: 'btn', textContent: 'Clean' });
-  const note = el('div', { className: 'hint' });
-  btn.addEventListener('click', async () => {
-    const pick = Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, b.checked]));
-    if (!Object.values(pick).some(Boolean)) { note.textContent = 'Choose something to clean.'; return; }
-    btn.disabled = true;
-    try {
-      await window.sultan.cleanerRun(pick);
-      if (pick.history) { history.length = 0; keepHistorySoon(); }
-      if (pick.downloads) await clearFinishedDownloads();
-      if (pick.closed) closedTabs.length = 0;
-      note.textContent = 'Cleaned. Your favorites, saved logins and private videos are untouched.';
-      sound('open');
-    } catch { note.textContent = 'Couldn\u2019t clean right now.'; } finally { btn.disabled = false; }
-  });
-  return el('div', { className: 'cleaner' }, el('div', { className: 'section-title', textContent: 'Cleaner' }), ...rows, el('div', { className: 'row' }, note, btn));
-}
-
-function renderControl(body) {
-  body.replaceChildren();
-  const cpu = gauge('CPU');
-  const ram = gauge('Memory');
-  const list = el('div');
-  body.append(
-    el('div', { className: 'hint', textContent: 'Live use of Sultan on this PC. Set limits, and put tabs you aren’t using to sleep.' }),
-    el('div', { className: 'gauges' }, cpu.node, ram.node),
-    el('div', { className: 'section-title', textContent: 'Hot tabs' }),
-    list,
-    limiter('RAM limiter', 'When Sultan uses more than this, the tabs you used least recently go to sleep (never the one you’re watching, never one playing sound).',
-      [[0, 'Off'], [1024, '1 GB'], [2048, '2 GB'], [3072, '3 GB'], [4096, '4 GB'], [6144, '6 GB']], 'ramLimitMB'),
-    limiter('CPU limiter', 'When Sultan keeps using more of the processor than this, the busiest tab in the background goes to sleep (never the one you\u2019re watching, never one playing sound).',
-      [[0, 'Off'], [25, '25%'], [50, '50%'], [75, '75%']], 'cpuLimit'),
-    limiter('Network limiter', 'Caps download and upload speed for every tab.',
-      [[0, 'Off'], [1, '1 Mbit/s'], [5, '5 Mbit/s'], [10, '10 Mbit/s'], [25, '25 Mbit/s']], 'netLimit'),
-    limiter('Tab sleep', 'Tabs you haven’t looked at for this long are unloaded to save memory.',
-      [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes']], 'autoSleepMinutes'),
-    cleanerSection(),
-  );
-
-  let busy = false;
-  async function refresh() {
-    if (busy) return;
-    busy = true;
-    try {
-      const stats = await window.sultan.controlStats();
-      if (!stats) return;
-      const cpuPct = Math.min(100, stats.cpu / Math.max(1, stats.cores));
-      cpu.v.textContent = (Math.round(cpuPct * 10) / 10) + '%';
-      cpu.u.textContent = stats.cores + ' cores';
-      cpu.set(cpuPct / 100);
-      const limit = settings.ramLimitMB || stats.totalMemMB;
-      ram.v.textContent = fmtMB(stats.memMB);
-      ram.u.textContent = settings.ramLimitMB ? 'of ' + fmtMB(settings.ramLimitMB) + ' limit' : 'of ' + fmtMB(stats.totalMemMB);
-      ram.set(stats.memMB / limit);
-      const byId = new Map(stats.tabs.map((x) => [x.id, x]));
-      const rows = tabs.map((t) => {
-        let id = -1;
-        try { id = t.view.getWebContentsId(); } catch { /* not ready */ }
-        return { t, st: byId.get(id) || { memMB: 0, cpu: 0 } };
-      }).sort((x, y) => (y.st.cpu * 20 + y.st.memMB) - (x.st.cpu * 20 + x.st.memMB)); // hottest first: CPU weighs most, like GX's Hot Tabs Killer
-      list.replaceChildren(...rows.map(({ t, st }) => {
-        const sleepBtn = el('button', { className: 'btn ghost small', textContent: t.sleeping ? 'Asleep' : 'Sleep' });
-        sleepBtn.disabled = t.sleeping || t.id === activeId;
-        sleepBtn.addEventListener('click', () => { sleepTab(t); refresh(); });
-        const closeBtn = el('button', { className: 'btn ghost small', textContent: 'Close' });
-        closeBtn.addEventListener('click', () => { closeTab(t.id); refresh(); });
-        const cpuNow = Math.round(st.cpu / Math.max(1, stats.cores) * 10) / 10; // share of the whole processor
-        const hot = !t.sleeping && (st.cpu >= 25 || st.memMB >= 700); // a quarter of one core, or 700 MB
-        return el('div', { className: 'ctl-tab' + (hot ? ' hot' : '') },
-          el('div', { className: 'info' },
-            el('div', { className: 'name' + (t.id === activeId ? ' current' : ''), textContent: (t.id === activeId ? '● ' : '') + (t.title || 'New tab') }),
-            el('div', { className: 'num', textContent: t.sleeping ? 'asleep' : cpuNow + '% CPU · ' + st.memMB + ' MB' })),
-          sleepBtn, closeBtn);
-      }));
-    } finally { busy = false; }
-  }
-  refresh();
-  const timer = setInterval(refresh, 1500);
-  panelCleanup = () => clearInterval(timer);
-}
-
-document.getElementById('btn-control').addEventListener('click', () => togglePanel('control', 'Sultan Control', renderControl));
-
-// The tab that's been out of sight longest, which isn't playing sound
-function sleepCandidate() {
-  let pick = null;
-  for (const t of tabs) {
-    if (t.sleeping || t.id === activeId || !/^https?:/.test(safeUrl(t.view))) continue;
-    let audible = false;
-    try { audible = t.view.isCurrentlyAudible(); } catch { /* ignore */ }
-    if (!audible && (!pick || t.lastActive < pick.lastActive)) pick = t;
-  }
-  return pick;
-}
-
-// Auto-sleep: unload tabs that have been idle for the chosen time
-setInterval(() => {
-  const minutes = settings.autoSleepMinutes;
+  const pageUrl…3274 tokens truncated…;
   if (!minutes) return;
   for (const t of tabs) {
     if (t.sleeping || t.id === activeId || Date.now() - t.lastActive < minutes * 60000) continue;
