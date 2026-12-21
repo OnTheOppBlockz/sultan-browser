@@ -1628,6 +1628,7 @@ function closeModal() {
   if (modalEl.hidden) return;
   if (modalCleanup) { modalCleanup(); modalCleanup = null; }
   modalEl.hidden = true;
+  modalBody.replaceChildren();
   document.body.classList.remove('modal');
   modalBackground(false);
   if (modalOpener?.isConnected) modalOpener.focus();
@@ -1640,7 +1641,13 @@ modalEl.addEventListener('mousedown', (e) => { if (e.target === modalEl) closeMo
 /* ---------- slide-out panel next to the sidebar (one at a time, like a gaming browser's sidebar panels) ---------- */
 const drawer = document.getElementById('drawer');
 const drawerTitle = document.getElementById('drawer-title');
-const drawerBody = document.getElementById('drawer-body');
+let drawerBody = document.getElementById('drawer-body');
+function releaseDrawerBody() {
+  // A late async builder can only append to its detached container.
+  const next = el('div', { id: 'drawer-body', className: 'drawer-body' });
+  drawerBody.replaceWith(next);
+  drawerBody = next;
+}
 let panelName = '';
 let panelRedraw = null;   // re-renders the open panel (used by downloads)
 let panelCleanup = null;
@@ -1651,7 +1658,7 @@ function openPanel(name, title, build) {
   if (panelCleanup) { panelCleanup(); panelCleanup = null; }
   panelName = name;
   drawerTitle.textContent = title;
-  drawerBody.replaceChildren();
+  if (!drawer.hidden) releaseDrawerBody();
   drawer.hidden = false;
   panelRedraw = () => { if (panelName === name) build(drawerBody); };
   build(drawerBody);
@@ -1664,6 +1671,7 @@ function closePanel() {
   if (panelCleanup) { panelCleanup(); panelCleanup = null; }
   if (drawer.contains(document.activeElement)) document.querySelector('.side-btn[data-panel].active')?.focus();
   drawer.hidden = true;
+  releaseDrawerBody();
   panelName = '';
   panelRedraw = null;
   document.querySelectorAll('.side-btn[data-panel]').forEach((b) => b.classList.remove('active'));
@@ -3029,6 +3037,7 @@ function wallpaperPicker() {
 
 const QUICK_SWITCHES = [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus']];
 function drawQuick() {
+  if (quickEl.hidden) return;
   const focusIndex = [...quickBody.querySelectorAll(interactive)].indexOf(document.activeElement);
   quickBody.replaceChildren();
 
@@ -3088,8 +3097,8 @@ function drawQuick() {
   if (focusIndex >= 0) quickBody.querySelectorAll(interactive)[focusIndex]?.focus({ preventScroll: true });
 }
 
-function openQuick() { closePanel(); closeWebPanel(); drawQuick(); quickEl.hidden = false; document.getElementById('quick-close').focus(); quickBtn.classList.add('active'); sound('open'); }
-function closeQuick() { if (quickEl.hidden) return; if (quickEl.contains(document.activeElement)) quickBtn.focus(); quickEl.hidden = true; quickBtn.classList.remove('active'); sound('close'); }
+function openQuick() { closePanel(); closeWebPanel(); quickEl.hidden = false; drawQuick(); document.getElementById('quick-close').focus(); quickBtn.classList.add('active'); sound('open'); }
+function closeQuick() { if (quickEl.hidden) return; if (quickEl.contains(document.activeElement)) quickBtn.focus(); quickEl.hidden = true; quickBody.replaceChildren(); quickBtn.classList.remove('active'); sound('close'); }
 quickBtn.addEventListener('click', () => (quickEl.hidden ? openQuick() : closeQuick()));
 document.getElementById('quick-close').addEventListener('click', closeQuick);
 
