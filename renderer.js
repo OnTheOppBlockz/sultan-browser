@@ -3399,13 +3399,14 @@ function drawMini() {
 }
 function scanMini() {
   const sources = [];
-  function add(view, source) {
+  function add(view, source, tab) {
     try {
-      if (view.isAudioMuted()) return;
+      // Hidden tabs are muted by the shell even while their media keeps playing.
+      if (shouldMute() || (tab ? tab.tabMuted || mutedSites.has(audioHost(tab)) : view.isAudioMuted())) return;
       const url = view.getURL();
       const saved = miniPaused.get(view);
       const paused = saved && saved.url === url && Date.now() - saved.at < 1800000;
-      const audible = view.isCurrentlyAudible();
+      const audible = tab?.playing || view.isCurrentlyAudible();
       if (!audible && !paused) return;
       // Chromium can report residual audio briefly after pause.
       if (audible && paused && Date.now() - saved.at > 1500) miniPaused.delete(view);
@@ -3416,7 +3417,7 @@ function scanMini() {
     if (panelOpen !== panel) add(view, { panel, title: panelHost(panel) });
   }
   for (const t of tabs) {
-    if (!t.sleeping && t.id !== activeId) add(t.view, { id:t.id, title:t.title || T('Playing') });
+    if (!t.sleeping && t.id !== activeId) add(t.view, { id:t.id, title:t.title || T('Playing') }, t);
   }
   miniSources = sources;
   miniSrc = sources.find(s => s.view === miniSrc?.view) || sources[0] || null;
@@ -3439,6 +3440,11 @@ miniPlay.addEventListener('click', async () => {
   try {
     const state = await src.view.executeJavaScript(MEDIA_TOGGLE, true);
     if (!src.view.isConnected || src.view.getURL() !== src.url || bossOn) return;
+    const tab = tabs.find(t => t.view === src.view);
+    if (tab && (state === 'paused' || state === 'playing')) {
+      tab.playing = state === 'playing';
+      updateTabAudio(tab);
+    }
     if (state === 'paused') miniPaused.set(src.view, { url:src.url, at:Date.now() });
     else if (state === 'playing') miniPaused.delete(src.view);
     else { toast(T('Not available.')); return; }
