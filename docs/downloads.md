@@ -10,3 +10,9 @@
 To change where the video button saves files, open **Settings > Downloads**. **Alt+D** saves the current video. **Ctrl+J** shows the list.
 
 [Back to the guide](../README.md)
+
+## Choose a folder for this session
+
+In Downloads, select **Folder** to pick a destination. Cancel keeps your previous choice. **Ask each time** starts checked whenever you choose a folder. Clear it to save new PDFs, pictures, plain text, audio and video in supported formats directly to that folder. Existing names, pending duplicates and other file types still use the Save dialog. Download protection remains active.
+
+**Reset to default** clears the folder and restores prompting. Locking Sultan also forgets the folder. Private videos keep their separate storage.

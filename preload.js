@@ -62,6 +62,7 @@ contextBridge.exposeInMainWorld('sultan', {
   videosPosition: (p) => ipcRenderer.invoke('videos:position', p),
   videosImport: () => ipcRenderer.invoke('videos:import'),
   onVideosChanged: (fn) => on('videos-changed', fn),
+  downloadLocation: command => ipcRenderer.invoke('download:location', command),
   downloadAction: (id, action) => ipcRenderer.invoke('download:action', { id, action }),
   changePassword: (current, next) => ipcRenderer.invoke('auth:change', { current, next }),
   recoveryCreate: () => ipcRenderer.invoke('recovery:create'),

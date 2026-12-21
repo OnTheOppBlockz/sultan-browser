@@ -26,3 +26,54 @@ test('open, reveal and drag only use a tracked, completed file', async () => {
   assert.equal(await act(rows, 3, 'forget'), false);
   assert.deepEqual(events, [['drag', '/saved'], ['show', '/saved'], ['open', '/saved']]);
 });
+
+test('folder chooser cancellation, stale dialogs, reset and window isolation', async () => {
+  const { change } = require('../download-actions').locationController();
+  const owner = {};
+  const initial = { folder:'', ask:true };
+  const choose = () => ({ filePaths:['/selected'] });
+  assert.deepEqual(await change(owner, 'read'), initial);
+  assert.equal(await change(owner, 'automatic'), null);
+  assert.equal(await change(owner, 'choose', choose, () => false), null);
+  assert.deepEqual(await change(owner, 'choose', choose, () => true), { folder:'/selected', ask:true });
+  const selected = await change(owner, 'automatic');
+  assert.deepEqual(await change(owner, 'choose', () => ({ canceled:true }), () => true), selected);
+  assert.deepEqual(await change({}, 'read'), initial);
+  const pending = change(owner, 'choose', choose, () => true);
+  assert.deepEqual(await change(owner, 'reset'), initial);
+  assert.equal(await pending, null);
+  assert.deepEqual(await change(owner, 'read'), initial);
+});
+
+test('automatic saving requires opt-in and prompts on existing, pending or unsupported names', async t => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { EventEmitter } = require('node:events');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sultan-save-'));
+  t.after(() => fs.rmSync(dir, { recursive:true, force:true }));
+  const owner = {};
+  const { change, apply } = require('../download-actions').locationController();
+  const item = name => {
+    const row = new EventEmitter();
+    row.setSavePath = file => { row.file = file; };
+    row.setSaveDialogOptions = opts => { row.suggestion = opts.defaultPath; };
+    apply(owner, row, name);
+    return row;
+  };
+  await change(owner, 'choose', () => ({ filePaths:[dir] }), () => true);
+  assert.equal(item('a.pdf').suggestion, path.join(dir,'a.pdf'));
+  assert.equal(item('a.pdf').file, undefined);
+  await change(owner,'automatic');
+  const first = item('a.pdf');
+  assert.equal(first.file,path.join(dir,'a.pdf'));
+  assert.equal(item('A.pdf').file,undefined);
+  first.emit('done');
+  fs.writeFileSync(first.file,'keep');
+  for (const name of ['a.pdf','../a.pdf','CON.txt','test.exe','test.html','file.zip','sub/file.pdf']) {
+    assert.equal(item(name).file,undefined);
+  }
+  assert.equal(fs.readFileSync(first.file,'utf8'),'keep');
+  assert.equal(item('fresh.png').file,path.join(dir,'fresh.png'));
+  await change(owner,'ask');
+  assert.equal(item('other.txt').file,undefined);
+});

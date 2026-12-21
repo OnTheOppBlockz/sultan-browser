@@ -1,3 +1,34 @@
+function downloadLocationControls() {
+  const controls = el('div', { className:'download-location' });
+  const choose = el('button', { className:'btn small', textContent:T('Folder') + '…' });
+  const reset = el('button', { className:'btn small ghost', textContent:T('Reset to default') });
+  const ask = el('input', { type:'checkbox', checked:true });
+  const label = el('label', {}, ask, ' ', T('Ask each time'));
+  const status = el('div', { role:'status', className:'hint', dir:'auto', translate:false });
+  status.style.overflowWrap = 'anywhere';
+  controls.append(el('div', { className:'row' }, choose, reset), status, label);
+  let pref = { folder:'', ask:true };
+  async function update(command) {
+    choose.disabled = reset.disabled = ask.disabled = true;
+    try {
+      const result = await window.sultan.downloadLocation(command);
+      if (!result) throw Error();
+      pref = result;
+      status.textContent = pref.folder || T('Default');
+    } catch { status.textContent = T('Not available.'); }
+    finally {
+      ask.checked = pref.ask;
+      choose.disabled = false;
+      reset.disabled = ask.disabled = !pref.folder;
+    }
+  }
+  choose.onclick = () => update('choose');
+  reset.onclick = () => update('reset');
+  ask.onchange = () => update(ask.checked ? 'ask' : 'automatic');
+  update('read');
+  return controls;
+}
+
 const downloadDate = new Intl.DateTimeFormat(SULTAN_LANG, { dateStyle: 'full' });
 const downloadETA = new Intl.RelativeTimeFormat(SULTAN_LANG, { style: 'short' });
 function downloadSize(bytes, rate = false) {
@@ -44,10 +75,10 @@ function drawDownloads(container) {
     const search = el('input', { type: 'search', className: 'field', placeholder: T('Search ').trim() });
     search.addEventListener('input', () => renderDownloads(container));
     body = el('div', { className: 'download-list' });
-    container.append(el('div', { className: 'hint', textContent: T('This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).') }), search, body);
+    container.append(el('div', { className: 'hint', textContent: T('This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).') }), search, ...(mode === 'real' ? [downloadLocationControls()] : []), body);
     search.focus();
   }
-  const query = container.querySelector('input').value.trim().toLocaleLowerCase(SULTAN_LANG);
+  const query = container.querySelector('input[type=search]').value.trim().toLocaleLowerCase(SULTAN_LANG);
   const items = [...downloadsList.values()].sort((a, b) => b.started - a.started || b.id - a.id).filter(d => d.name.toLocaleLowerCase(SULTAN_LANG).includes(query));
   const rows = [...body.querySelectorAll('.dl')];
   // Byte updates must not detach the button a keyboard user is pressing.

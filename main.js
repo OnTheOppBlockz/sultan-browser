@@ -143,6 +143,7 @@ let blocklist = new Set();
 let blockerReady = Promise.resolve();
 let opening = false;           // an unlock is in progress (stops a double Enter opening two windows)
 const downloadActions = require('./download-actions');
+const downloadLocations = downloadActions.locationController();
 const downloads = new Map();   // this session's downloads (memory only)
 const videoNames = new Map();  // video address -> page title, for naming saved videos
 let downloadSeq = 0;
@@ -1097,6 +1098,7 @@ function setupSession() {
     }
     // Tests set SULTAN_DOWNLOAD_DIR to skip the Save dialog (it can't be driven automatically)
     if (process.env.SULTAN_DOWNLOAD_DIR) item.setSavePath(path.join(process.env.SULTAN_DOWNLOAD_DIR, saveName));
+    else if (mode === 'real' && mainWin && !bossActive) downloadLocations.apply(mainWin, item, saveName);
     const id = ++downloadSeq;
     downloads.set(id, item);
     const started = Date.now();
@@ -3480,6 +3482,17 @@ ipcMain.handle('later:remove', (e, url) => {
 });
 
 /* ---- downloads panel ---- */
+ipcMain.handle('download:location', async (e, command) => {
+  const owner = mainWin;
+  const current = () => owner === mainWin && fromUI(e) && e.senderFrame === e.sender.mainFrame &&
+    mode === 'real' && !bossActive;
+  if (!current()) return null;
+  try {
+    return await downloadLocations.change(owner, command, () => dialog.showOpenDialog(owner, {
+      title: T('Downloads'), properties: ['openDirectory', 'createDirectory']
+    }), current);
+  } catch { return null; }
+});
 ipcMain.handle('download:action', async (e, { id, action } = {}) => {
   if (!fromUI(e) || e.senderFrame !== e.sender.mainFrame || bossActive) return false;
   try {
