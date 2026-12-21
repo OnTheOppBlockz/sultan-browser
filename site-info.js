@@ -1,0 +1,125 @@
+// Display the committed guest URL, never an address being edited or the
+// destination printed on a local error page.
+const siteButton = document.getElementById('url-lock');
+const sitePanel = document.getElementById('site-info');
+let siteContext = null;
+
+function closeSiteInfo() {
+  siteContext = null;
+  if (sitePanel.matches(':popover-open')) sitePanel.hidePopover();
+}
+
+function updateSiteCounter() {
+  const ctx = siteContext;
+  if (!ctx?.counter) return;
+  let n;
+  try { n = blockedCounts[ctx.view.getWebContentsId()]; } catch { /* guest gone */ }
+  ctx.counter.hidden = !Number.isSafeInteger(n) || n < 0;
+  ctx.counter.lastElementChild.textContent = ctx.counter.hidden ? '' : n.toLocaleString();
+}
+
+function positionSiteInfo() {
+  const anchor = siteButton.getBoundingClientRect();
+  sitePanel.style.top = anchor.bottom + 5 + 'px';
+  sitePanel.style.left = Math.max(8, Math.min(anchor.left, window.innerWidth - 388)) + 'px';
+  sitePanel.style.maxHeight = Math.max(110, window.innerHeight - anchor.bottom - 18) + 'px';
+}
+
+function renderSiteInfo() {
+  const tab = current();
+  const view = tab?.view;
+  const url = safeUrl(view);
+  const ctx = siteContext = { tab, view };
+  const host = tab && hostOfTab(tab);
+  const secure = !!host && /^https:/i.test(url);
+  const message = host ? (secure ? 'Secure connection' : 'This site has no secure connection')
+    : /\/error\.html(?:[?#]|$)/.test(url) ? 'Can’t reach this page' : 'Local page';
+  const heading = el('h3', { className: 'notranslate', dir: 'ltr', textContent: host || T('Site information') });
+  const state = el('div', { className: 'site-state ' + (host ? secure ? 'https' : 'http' : ''), textContent: T(message) });
+  const close = el('button', { type: 'button', className: 'nav-btn', title: T('Close (Esc)'), textContent: '×', autofocus: true });
+  close.onclick = () => { closeSiteInfo(); siteButton.focus(); };
+  sitePanel.replaceChildren(el('div', { className: 'site-head' }, heading, close), state);
+  positionSiteInfo();
+  if (!host) return;
+
+  ctx.counter = el('div', { className: 'row' }, el('span', { textContent: T('Ads and trackers blocked') }), el('strong'));
+  sitePanel.append(ctx.counter);
+  updateSiteCounter();
+  // This is the existing key used by both permission and blocking bridges.
+  const key = host.toLowerCase().replace(/^www\./, '');
+  if (mode !== 'real' || !key || key.length > 120) return;
+  const valid = () => ctx === siteContext && current() === tab && view === tab.view &&
+    !tab.sleeping && hostOfTab(tab) === host && mode === 'real';
+  const status = el('div', { className: 'hint' });
+  status.setAttribute('role', 'status');
+  const controls = el('div');
+  sitePanel.append(controls, status);
+  const failed = () => { if (valid()) status.textContent = T('Could not save'); };
+
+  if (settings.adblock) {
+    const pause = el('input', { type: 'checkbox', className: 'sw', disabled: true });
+    const text = T('Pause blocking on this site');
+    pause.setAttribute('aria-label', text);
+    controls.append(el('label', { className: 'row' }, el('span', { textContent: text }), pause));
+    window.sultan.adblockSiteGet(host).then(value => {
+      if (!valid()) return;
+      pause.checked = !!value;
+      pause.disabled = false;
+    }).catch(() => { if (valid()) status.textContent = T('Failed'); });
+    pause.onchange = async () => {
+      if (!valid()) return;
+      const desired = pause.checked;
+      pause.disabled = true;
+      status.textContent = '';
+      try {
+        const value = await window.sultan.adblockSite(host, desired);
+        if (value !== desired) throw new Error('Rejected');
+        if (valid()) {
+          closeSiteInfo();
+          updateShield();
+          view.reload();
+        }
+      } catch {
+        pause.checked = !desired;
+        failed();
+      } finally { pause.disabled = false; }
+    };
+  }
+
+  const permissions = el('div', { className: 'site-perms' });
+  const loading = el('div', { className: 'hint', textContent: T('Loading…') });
+  controls.append(el('h4', { textContent: T('Site permissions') }), permissions, loading);
+  window.sultan.permList().then(list => {
+    if (!valid()) return;
+    const saved = list.find(entry => entry.site === key)?.perms || {};
+    for (const [kind, label] of Object.entries(PERM_NAMES)) {
+      let previous = saved[kind] || '';
+      const select = el('select', { ariaLabel: T(label) });
+      select.dataset.permission = kind;
+      for (const [value, text] of [['', 'Default'], ['allow', 'Allow'], ['block', 'Block']]) {
+        select.append(el('option', { value, textContent: T(text), selected: previous === value }));
+      }
+      select.onchange = async () => {
+        if (!valid()) return;
+        select.disabled = true;
+        status.textContent = '';
+        const value = select.value;
+        try {
+          if (!await window.sultan.permSet(key, kind, value)) throw new Error('Rejected');
+          previous = value;
+        } catch { select.value = previous; failed(); }
+        finally { select.disabled = false; }
+      };
+      permissions.append(el('label', { className: 'row' }, el('span', { textContent: T(label) }), select));
+    }
+    loading.remove();
+  }).catch(() => { if (valid()) loading.textContent = T('Failed'); });
+}
+
+sitePanel.addEventListener('beforetoggle', event => {
+  const opening = event.newState === 'open';
+  siteButton.setAttribute('aria-expanded', String(opening));
+  if (opening) renderSiteInfo();
+  else siteContext = null;
+});
+window.addEventListener('resize', () => { if (siteContext) positionSiteInfo(); });

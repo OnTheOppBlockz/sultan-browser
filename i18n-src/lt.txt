@@ -809,3 +809,11 @@
 809|Eksportuoti adresyną
 810|Šis adresas jau išsaugotas.
 811|Pašalinti aplanką ir palikti jo turinį?
+812|Pridėti prie naujos grupės
+813|Pridėti prie esamos grupės
+814|Pašalinti iš grupės
+815|Kortelės ir sąsaja
+816|Svetainės informacija
+817|Saugus ryšys
+818|Vietinis puslapis
+819|Užblokuotos reklamos ir sekimo priemonės

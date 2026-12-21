@@ -809,3 +809,11 @@
 809|Eksportér bogmærker
 810|Denne adresse er allerede gemt.
 811|Vil du slette mappen og beholde indholdet?
+812|Føj til ny gruppe
+813|Føj til eksisterende gruppe
+814|Fjern fra gruppe
+815|Faner og brugerflade
+816|Webstedsoplysninger
+817|Sikker forbindelse
+818|Lokal side
+819|Blokerede reklamer og trackere
