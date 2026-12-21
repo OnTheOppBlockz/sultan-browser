@@ -1,5 +1,4 @@
-const pageSnapshot = (() => {
-  const button = document.getElementById('btn-snapshot');
+const pageSnapshotImpl = (() => {
   let session;
   const canvas = (width, height) => el('canvas', { width, height });
   function cancel() {
@@ -173,6 +172,5 @@ const pageSnapshot = (() => {
       tools[0].focus();
     }
   }
-  button.addEventListener('click', open);
   return { open, cancel };
 })();

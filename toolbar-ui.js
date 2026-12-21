@@ -18,6 +18,7 @@ const toolbarEditor = (() => {
     const key = order.join('|');
     if (last === key && bar.dataset.layoutReady) return;
     last = key;
+    document.getElementById('mp-next')?.remove();
     bar.dataset.layoutReady = '1';
     const custom = key !== ids.join('|');
     bar.classList.toggle('custom-toolbar', custom);
@@ -103,6 +104,7 @@ const toolbarEditor = (() => {
       save.onclick = async () => {
         const toolbarButtons = [...list.children].filter(row => row.querySelector('input').checked).map(row => row.dataset.id);
         save.disabled = true;
+        feedback.textContent = T('Loading…');
         try {
           await saveSetting({ toolbarButtons });
           if (save.isConnected) closeModal();

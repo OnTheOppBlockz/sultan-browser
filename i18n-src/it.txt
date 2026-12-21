@@ -821,11 +821,11 @@
 821|Freccia
 822|Altezza massima raggiunta
 823|Cattura non riuscita
-824|Tavolozza dei comandi
-825|Disattiva audio scheda
-826|Riattiva audio scheda
-827|Disattiva audio sito
-828|Riattiva audio sito
+824|Riquadro comandi
+825|Disattiva l’audio della scheda
+826|Riattiva l’audio della scheda
+827|Disattiva l’audio del sito
+828|Riattiva l’audio del sito
 829|Distingui maiuscole e minuscole
 830|Parole intere
 831|Evidenzia tutto

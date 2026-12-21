@@ -103,10 +103,10 @@
 
     <nav id="bookmark-bar" hidden></nav>
     <div id="findbar" hidden>
-      <input id="find-input" type="text" placeholder="Find in page" spellcheck="false" autocomplete="off">
+      <input id="find-input" dir="auto" type="text" placeholder="Find in page" spellcheck="false" autocomplete="off">
       <span id="find-count" role="status" dir="auto"></span>
       <button class="nav-btn" id="find-case" title="Match case" aria-pressed="false">Aa</button>
-      <button class="nav-btn" id="find-word" title="Whole words" aria-pressed="false">|ab|</button>
+      <button class="nav-btn" id="find-word" title="Whole words" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5v14M22 5v14M10 10v7m0-4a3 3 0 1 0 0 1m4-8v11m0-4a3 3 0 1 1 0 1"/></svg></button>
       <button class="nav-btn" id="find-all" title="Highlight all" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M4 16l2-5 9-9 5 5-9 9H4zm2-5 5 5"/></svg></button>
       <button class="nav-btn" id="find-prev" title="Previous (Shift+Enter)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
       <button class="nav-btn" id="find-next" title="Next (Enter)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -218,7 +218,7 @@
   </div>
 
   <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
-  <div id="tabsearch" hidden><div class="ts-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="tabsearch-input" role="combobox" aria-controls="tabsearch-list" aria-expanded="false" aria-autocomplete="list" type="text" placeholder="Search in open tabs" autocomplete="off" spellcheck="false"></div><div id="tabsearch-list" role="listbox" aria-label="Search in open tabs"></div></div>
+  <div id="tabsearch" hidden><div class="ts-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="tabsearch-input" dir="auto" role="combobox" aria-controls="tabsearch-list" aria-expanded="false" aria-autocomplete="list" type="text" placeholder="Search in open tabs" autocomplete="off" spellcheck="false"></div><div id="tabsearch-list" role="listbox" aria-label="Search in open tabs"></div></div>
   <div id="tabpreview" role="group" tabindex="-1" aria-labelledby="tp-heading" aria-describedby="tp-site tp-memory" hidden>
     <div class="tp-img"></div>
     <div id="tp-heading" class="tp-title"></div>
@@ -232,7 +232,6 @@
 
   <script src="i18n-core.js"></script>
   <script src="i18n-dom.js"></script>
-  <script src="history-ui.js" defer></script>
   <script src="ui-access.js"></script>
   <script src="tab-restore.js"></script>
   <script src="toolbar.js"></script>
@@ -242,11 +241,7 @@
   <script src="theme.js"></script>
   <script src="sounds.js"></script>
   <script src="bookmarks-ui.js"></script>
-  <script src="find-ui.js"></script>
-  <script src="palette.js"></script>
-  <script src="snapshot-ui.js"></script>
   <script src="site-info.js"></script>
   <script src="renderer.js"></script>
-  <script src="downloads-ui.js"></script>
 </body>
 </html>

@@ -79,7 +79,6 @@ let nextId = 1;
 let muted = false;     // the speaker button
 let bossOn = false;
 let focusLost = false;
-let fullscreen = false;
 
 /* ====================== toast ====================== */
 
@@ -823,8 +822,6 @@ function attachTabView(t, url) {
     injectCap(view);
   });
   view.addEventListener('did-navigate-in-page', () => { if (activeId === id) showUrl(safeUrl(view)); });
-  view.addEventListener('enter-html-full-screen', () => { fullscreen = true; });
-  view.addEventListener('leave-html-full-screen', () => { fullscreen = false; });
 
   viewsEl.appendChild(view);
 }
@@ -878,6 +875,7 @@ function activate(id) {
   if (typeof hidePreview === 'function') hidePreview();
   if (activeId !== id) pageFind.close(false);
   if (activeId !== id) pageSnapshot.cancel();
+  if (activeId !== id && document.getElementById('page-translate-target')) closeModal();
   activeId = id;
   const selectedGroup = current()?.group;
   if (selectedGroup && interfaceReady) selectedGroup.folded = false;
@@ -1484,12 +1482,24 @@ async function runInPage(code) {
   toast('No video found');
 }
 
-const changeSpeed = (delta) => runInPage(`(() => {
-  const v = ${FIND_VIDEO};
-  if (!v) return 'No video found';
-  v.playbackRate = Math.min(4, Math.max(0.25, +(v.playbackRate + (${delta})).toFixed(2)));
-  return 'Speed ' + v.playbackRate + 'x';
-})()`);
+let speedRequest = 0;
+async function changeSpeed(delta) {
+  const request = ++speedRequest;
+  const tab = current();
+  const view = tab?.view;
+  if (!view || bossOn || tab.sleeping) return;
+  const response = await runInVideoFrame(`(() => {
+    const v = ${FIND_VIDEO};
+    if (!v) return null;
+    v.playbackRate = Math.min(4, Math.max(0.25, +(v.playbackRate + (${delta < 0 ? -0.25 : 0.25})).toFixed(2)));
+    return v.playbackRate;
+  })()`);
+  if (request !== speedRequest || bossOn || current() !== tab || tab.view !== view || tab.sleeping) return;
+  const rate = Number(response?.result);
+  if (!response?.found || !Number.isFinite(rate) || rate <= 0) return toast('No video found');
+  const label = new Intl.NumberFormat(SULTAN_LANG, { maximumFractionDigits: 2 }).format(rate);
+  toast(T('Speed ') + '\u2066' + label + '×\u2069 · ' + T('Slower (Alt+[)') + ' · ' + T('Faster (Alt+])'));
+}
 
 const togglePip = () => runInPage(`(() => {
   const v = ${FIND_VIDEO};
@@ -1951,6 +1961,7 @@ function closeModal() {
   if (modalEl.hidden) return;
   if (modalCleanup) { modalCleanup(); modalCleanup = null; }
   modalEl.hidden = true;
+  modalBody.replaceChildren();
   document.body.classList.remove('modal');
   modalBackground(false);
   if (modalOpener?.isConnected) modalOpener.focus();
@@ -1963,7 +1974,114 @@ modalEl.addEventListener('mousedown', (e) => { if (e.target === modalEl) closeMo
 /* ---------- slide-out panel next to the sidebar (one at a time, like a gaming browser's sidebar panels) ---------- */
 const drawer = document.getElementById('drawer');
 const drawerTitle = document.getElementById('drawer-title');
-const drawerBody = document.getElementById('drawer-body');
+let drawerBody = document.getElementById('drawer-body');
+function releaseDrawerBody() {
+  // A late async builder can only append to its detached container.
+  const next = el('div', { id: 'drawer-body', className: 'drawer-body' });
+  drawerBody.replaceWith(next);
+  drawerBody = next;
+}
+
+// Classic scripts also work in file:// windows. Only fixed local paths are used.
+// Keep just the latest request per panel while its first load is in flight.
+function lazyPanel(src, resolve, { toggle = false } = {}) {
+  let implementation, pending, loading = false;
+  function show(...args) {
+    if (implementation) return implementation.open(...args);
+    // Match the loaded palette's toggle behavior even during the first script fetch.
+    pending = toggle && pending ? null : args;
+    if (loading) return;
+    loading = true;
+    const script = document.createElement('script');
+    script.src = src;
+    script.onerror = () => {
+      script.remove();
+      loading = false;
+      if (pending) toast(T('Not available.'));
+      pending = null;
+    };
+    script.onload = () => {
+      implementation = resolve();
+      const request = pending;
+      pending = null;
+      if (request) implementation.open(...request);
+    };
+    document.head.append(script);
+  }
+  function stop(...args) {
+    pending = null;
+    if (implementation) return implementation.close(...args);
+  }
+  return { open: show, close: stop, cancel: stop, discard: () => { pending = null; },
+    result: (...args) => implementation?.result?.(...args) };
+}
+
+const pageFind = lazyPanel('find-ui.js', () => pageFindImpl);
+const commandPalette = lazyPanel('palette.js', () => commandPaletteImpl, { toggle: true });
+const pageSnapshot = lazyPanel('snapshot-ui.js', () => ({ open: pageSnapshotImpl.open, close: pageSnapshotImpl.cancel }));
+function discardPendingTools() {
+  pageFind.discard();
+  commandPalette.discard();
+  pageSnapshot.discard();
+}
+window.addEventListener('pointerdown', discardPendingTools, true);
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') discardPendingTools();
+}, true);
+document.getElementById('btn-snapshot').addEventListener('click', () => pageSnapshot.open());
+
+// Closing or replacing a drawer detaches its body before a late script can render.
+function lazyDrawer(src, draw) {
+  return lazyPanel(src, () => ({ open(body) {
+    if (body === drawerBody && !drawer.hidden) draw(body);
+  } })).open;
+}
+const renderHistory = lazyDrawer('history-ui.js', body => drawHistory(body));
+const renderDownloads = lazyDrawer('downloads-ui.js', body => drawDownloads(body));
+
+const downloadsList = new Map(); // id -> latest state (memory only)
+const dlBadge = document.getElementById('dl-badge');
+
+async function clearFinishedDownloads(entries = [...downloadsList.values()]) {
+  const finished = entries.filter(d => d.state !== 'progressing');
+  const results = await Promise.allSettled(finished.map(async d => {
+    if (!await window.sultan.downloadAction(d.id, 'forget')) throw Error();
+    downloadsList.delete(d.id);
+  }));
+  if (panelName === 'downloads') panelRedraw();
+  if (results.some(result => result.status === 'rejected')) throw Error();
+}
+
+window.sultan.onDownload((d) => {
+  if (d.state === 'completed' && downloadsList.get(d.id)?.state !== 'completed') sound('done');
+  const previous = downloadsList.get(d.id);
+  const now = Date.now();
+  const elapsed = now - previous?.sampleTime;
+  const sample = !previous || elapsed >= 500 || previous.paused !== d.paused;
+  const speed = elapsed >= 500 && !previous?.paused ? (d.received - previous.sampleBytes) * 1000 / elapsed : previous?.speed;
+  downloadsList.set(d.id, { ...d, name: d.path && !d.private ? d.path : d.name,
+    started: d.started || previous?.started || now, speed: d.speed ?? speed,
+    sampleTime: sample ? now : previous.sampleTime, sampleBytes: sample ? d.received : previous.sampleBytes });
+  dlBadge.hidden = ![...downloadsList.values()].some((x) => x.state === 'progressing');
+  if (panelName === 'downloads' && panelRedraw && !dlRedrawQueued) {
+    dlRedrawQueued = true;
+    requestAnimationFrame(() => { dlRedrawQueued = false; if (panelName === 'downloads' && panelRedraw) panelRedraw(); });
+  }
+});
+let dlRedrawQueued = false;
+
+document.getElementById('btn-downloads').addEventListener('click', () => togglePanel('downloads', T('Downloads'), renderDownloads));
+// Use calendar dates so the last seven days include today across DST changes.
+function historyBounds(range, now = new Date()) {
+  const day = offset => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).getTime();
+  if (range === 'today') return [day(0), day(1)];
+  if (range === 'yesterday') return [day(-1), day(0)];
+  if (range === 'week') return [day(-6), day(1)];
+  return [-Infinity, Infinity];
+}
+
+document.getElementById('btn-history').addEventListener('click', () => togglePanel('history', T('History'), renderHistory));
+
 let panelName = '';
 let panelRedraw = null;   // re-renders the open panel (used by downloads)
 let panelCleanup = null;
@@ -1974,7 +2092,7 @@ function openPanel(name, title, build) {
   if (panelCleanup) { panelCleanup(); panelCleanup = null; }
   panelName = name;
   drawerTitle.textContent = title;
-  drawerBody.replaceChildren();
+  if (!drawer.hidden) releaseDrawerBody();
   drawer.hidden = false;
   panelRedraw = () => { if (panelName === name) build(drawerBody); };
   build(drawerBody);
@@ -1987,6 +2105,7 @@ function closePanel() {
   if (panelCleanup) { panelCleanup(); panelCleanup = null; }
   if (drawer.contains(document.activeElement)) document.querySelector('.side-btn[data-panel].active')?.focus();
   drawer.hidden = true;
+  releaseDrawerBody();
   panelName = '';
   panelRedraw = null;
   document.querySelectorAll('.side-btn[data-panel]').forEach((b) => b.classList.remove('active'));
@@ -2018,6 +2137,7 @@ function letterTile(title, url) {
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
+  if (tag === 'input' && props.type === 'search' && !props.dir) node.dir = 'auto';
   if (tag === 'input' && props.placeholder) node.setAttribute('aria-label', T(props.placeholder));
   if (tag === 'input' && node.classList.contains('rename')) node.setAttribute('aria-label', T('Rename'));
   if (tag === 'button' && props.title && node.matches('.nav-btn, .wp-del, .wp-btn')) node.setAttribute('aria-label', T(props.title));
@@ -3307,6 +3427,7 @@ function wallpaperPicker() {
 
 const QUICK_SWITCHES = [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus']];
 function drawQuick() {
+  if (quickEl.hidden) return;
   const focusIndex = [...quickBody.querySelectorAll(interactive)].indexOf(document.activeElement);
   quickBody.replaceChildren();
 
@@ -3366,8 +3487,8 @@ function drawQuick() {
   if (focusIndex >= 0) quickBody.querySelectorAll(interactive)[focusIndex]?.focus({ preventScroll: true });
 }
 
-function openQuick() { closePanel(); closeWebPanel(); drawQuick(); quickEl.hidden = false; document.getElementById('quick-close').focus(); quickBtn.classList.add('active'); sound('open'); }
-function closeQuick() { if (quickEl.hidden) return; if (quickEl.contains(document.activeElement)) quickBtn.focus(); quickEl.hidden = true; quickBtn.classList.remove('active'); sound('close'); }
+function openQuick() { closePanel(); closeWebPanel(); quickEl.hidden = false; drawQuick(); document.getElementById('quick-close').focus(); quickBtn.classList.add('active'); sound('open'); }
+function closeQuick() { if (quickEl.hidden) return; if (quickEl.contains(document.activeElement)) quickBtn.focus(); quickEl.hidden = true; quickBody.replaceChildren(); quickBtn.classList.remove('active'); sound('close'); }
 quickBtn.addEventListener('click', () => (quickEl.hidden ? openQuick() : closeQuick()));
 document.getElementById('quick-close').addEventListener('click', closeQuick);
 
@@ -3507,65 +3628,111 @@ const HOTKEYS = {
 for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) activate(t.id); };
 }
-window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) { if (name !== 'palette') commandPalette.close(); HOTKEYS[name](); } });
+window.sultan.onHotkey(name => {
+  if (bossOn || !HOTKEYS[name]) return;
+  pageFind.discard();
+  pageSnapshot.discard();
+  if (name !== 'palette') commandPalette.close();
+  HOTKEYS[name]();
+});
 
-/* ---------- mini player (like GX's): sound from a sidebar site or a tab in the background gets controls in the toolbar ---------- */
+/* ---------- background media sources ---------- */
 const miniEl = document.getElementById('miniplayer');
-let miniSrc = null; // { kind: 'tab'|'panel', id or url, title, paused, at }
-const MEDIA_TOGGLE = `(() => {
-  const m = [...document.querySelectorAll('video, audio')];
-  const playing = m.filter((x) => !x.paused && !x.ended);
-  if (playing.length) { playing.forEach((x) => x.pause()); window.__sultanMiniPaused = playing; return 'paused'; }
-  const back = (window.__sultanMiniPaused || []).filter((x) => x.isConnected);
-  const pick = back.length ? back : m.filter((x) => x.currentTime > 0).slice(0, 1);
-  pick.forEach((x) => { x.play().catch(() => {}); });
-  return pick.length ? 'playing' : 'none';
+const miniPlay = document.getElementById('mp-play');
+const miniNext = el('button', { id:'mp-next', className:'nav-btn', hidden:true, textContent:'⇥' });
+const miniPaused = new WeakMap();
+let miniSrc = null;
+let miniSources = [];
+let miniBusy = false;
+const MEDIA_TOGGLE = `(async () => {
+  const media = [...document.querySelectorAll('video, audio')];
+  const playing = media.filter(x => !x.paused && !x.ended);
+  if (playing.length) {
+    playing.forEach(x => x.pause());
+    window.__sultanMiniPaused = playing;
+    return playing.every(x => x.paused) ? 'paused' : 'playing';
+  }
+  const back = media.filter(x => window.__sultanMiniPaused?.includes(x) && !x.ended);
+  const pick = back.length ? back : media.filter(x => x.currentTime > 0 && !x.ended).slice(0, 1);
+  await Promise.allSettled(pick.map(x => x.play()));
+  return pick.some(x => !x.paused && !x.ended) ? 'playing' : 'none';
 })()`;
-function miniView(src) {
-  if (!src) return null;
-  if (src.kind === 'panel') { try { return panelViews.get(src.url) || null; } catch { return null; } }
-  const t = tabs.find((x) => x.id === src.id);
-  return t && !t.sleeping ? t.view : null;
-}
+
 function drawMini() {
-  const v = miniView(miniSrc);
-  if (!miniSrc || !v || bossOn) { miniEl.hidden = true; return; }
-  miniEl.hidden = false;
-  miniEl.classList.toggle('paused', !!miniSrc.paused);
-  document.getElementById('mp-play').title = miniSrc.paused ? 'Play' : 'Pause';
-  document.querySelector('#mp-title span').textContent = miniSrc.title || 'Playing';
+  miniEl.hidden = !miniSrc || bossOn;
+  miniNext.hidden = miniEl.hidden || miniSources.length < 2;
+  if (miniEl.hidden) return;
+  miniEl.classList.toggle('paused', miniSrc.paused);
+  miniPlay.disabled = miniBusy;
+  miniPlay.title = T(miniSrc.paused ? 'Play' : 'Pause');
+  miniPlay.setAttribute('aria-label', miniPlay.title + ' · ' + miniSrc.title);
+  document.querySelector('#mp-title span').textContent = miniSrc.title;
+  if (!miniNext.hidden) {
+    const next = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
+    miniNext.title = T('Mini player') + ' · ' + T('Next (Enter)') + ' · ' + next.title;
+    miniNext.setAttribute('aria-label', miniNext.title);
+    if (miniPlay.nextSibling !== miniNext) miniPlay.after(miniNext);
+  }
 }
 function scanMini() {
-  // what's making sound out of sight right now: a sidebar site, or a tab that isn't in front
-  let found = null;
-  try { for (const [url, v] of panelViews) { try { if (v.isCurrentlyAudible() && !v.isAudioMuted() && (panelOpen !== url)) { found = { kind: 'panel', url, title: (v.getTitle() || panelHost(url)) }; break; } } catch { /* not ready */ } } } catch { /* panels not set up */ }
-  if (!found) for (const t of tabs) {
-    if (t.id === activeId || t.sleeping) continue;
-    try { if (t.view.isCurrentlyAudible() && !t.view.isAudioMuted()) { found = { kind: 'tab', id: t.id, title: t.title || 'A tab' }; break; } } catch { /* not ready */ }
+  const sources = [];
+  function add(view, source, tab) {
+    try {
+      // Hidden tabs are muted by the shell even while their media keeps playing.
+      if (shouldMute() || (tab ? tab.tabMuted || mutedSites.has(audioHost(tab)) : view.isAudioMuted())) return;
+      const url = view.getURL();
+      const saved = miniPaused.get(view);
+      const paused = saved && saved.url === url && Date.now() - saved.at < 1800000;
+      const audible = tab?.playing || view.isCurrentlyAudible();
+      if (!audible && !paused) return;
+      // Chromium can report residual audio briefly after pause.
+      if (audible && paused && Date.now() - saved.at > 1500) miniPaused.delete(view);
+      sources.push({ ...source, view, url, paused: !!paused && miniPaused.has(view) });
+    } catch { /* detached or loading */ }
   }
-  if (found) { miniSrc = { ...found, paused: false, at: Date.now() }; }
-  else if (miniSrc && !miniSrc.paused) {
-    // it stopped by itself, or came to the front: keep the controls a little while, then let them go
-    const v = miniView(miniSrc);
-    const inFront = miniSrc.kind === 'tab' ? miniSrc.id === activeId : panelOpen === miniSrc.url;
-    if (!v || inFront || Date.now() - miniSrc.at > 4000) miniSrc = null;
-  } else if (miniSrc && miniSrc.paused && (!miniView(miniSrc) || Date.now() - miniSrc.at > 30 * 60 * 1000)) miniSrc = null;
+  for (const [panel, view] of panelViews) {
+    if (panelOpen !== panel) add(view, { panel, title: panelHost(panel) });
+  }
+  for (const t of tabs) {
+    if (!t.sleeping && t.id !== activeId) add(t.view, { id:t.id, title:t.title || T('Playing') }, t);
+  }
+  miniSources = sources;
+  miniSrc = sources.find(s => s.view === miniSrc?.view) || sources[0] || null;
   drawMini();
 }
 setInterval(scanMini, 1200);
-document.getElementById('mp-play').addEventListener('click', async () => {
-  const v = miniView(miniSrc);
-  if (!v) { miniSrc = null; drawMini(); return; }
-  let r = 'none';
-  try { r = await v.executeJavaScript(MEDIA_TOGGLE, true); } catch { /* page busy */ }
-  if (r === 'paused') { miniSrc.paused = true; miniSrc.at = Date.now(); }
-  else if (r === 'playing') { miniSrc.paused = false; miniSrc.at = Date.now(); }
+miniNext.onclick = () => {
+  scanMini();
+  if (miniNext.hidden) return;
+  miniSrc = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
   drawMini();
-  sound('click');
+};
+miniPlay.addEventListener('click', async () => {
+  const src = miniSrc;
+  if (!src || miniBusy || bossOn) return;
+  scanMini();
+  if (miniSrc?.view !== src.view || miniSrc.url !== src.url) return;
+  miniBusy = true;
+  drawMini();
+  try {
+    const state = await src.view.executeJavaScript(MEDIA_TOGGLE, true);
+    if (!src.view.isConnected || src.view.getURL() !== src.url || bossOn) return;
+    const tab = tabs.find(t => t.view === src.view);
+    if (tab && (state === 'paused' || state === 'playing')) {
+      tab.playing = state === 'playing';
+      updateTabAudio(tab);
+    }
+    if (state === 'paused') miniPaused.set(src.view, { url:src.url, at:Date.now() });
+    else if (state === 'playing') miniPaused.delete(src.view);
+    else { toast(T('Not available.')); return; }
+    sound('click');
+  } catch { if (!bossOn) toast(T('Not available.')); }
+  finally { miniBusy = false; scanMini(); }
 });
 document.getElementById('mp-title').addEventListener('click', () => {
-  if (!miniSrc) return;
-  if (miniSrc.kind === 'tab') activate(miniSrc.id); else openWebPanel(miniSrc.url);
+  if (!miniSrc || bossOn) return;
+  if (miniSrc.panel) openWebPanel(miniSrc.panel); else activate(miniSrc.id);
+  scanMini();
 });
 
 /* ---------- the Sultan menu (like the GX menu behind its logo) ---------- */
@@ -3607,7 +3774,7 @@ function menuEntries(collect) {
     item('Command palette', 'Ctrl+K', () => commandPalette.open()),
     ...(real ? [item('Page snapshot', 'Ctrl+Shift+S', () => pageSnapshot.open())] : []),
     sep(),
-    item('Translate page', '', () => toggleTranslate()),
+    item('Translate page', '', () => toggleTranslate(true)),
     item('Reader mode', '', () => toggleReader()),
     item('Print\u2026', 'Ctrl+P', () => printPage()),
     sep(),
@@ -3847,7 +4014,16 @@ async function toggleReader() {
 const trBtn = document.getElementById('btn-translate');
 const langBase = (l) => String(l || '').toLowerCase().split(/[-_]/)[0];
 let trTarget = { to: 'en-US', name: 'English' };
-async function refreshTranslateTarget() { try { trTarget = (await window.sultan.translateInfo()) || trTarget; } catch { /* keep */ } updateTranslateBtn(); }
+// Remember picker choices for this window only. No page text leaves on language detection.
+const sessionTargets = new Map();
+async function refreshTranslateTarget() {
+  try {
+    const next = await window.sultan.translateInfo();
+    if (next && next.to !== trTarget.to) sessionTargets.clear();
+    if (next) trTarget = next;
+  } catch { /* keep */ }
+  updateTranslateBtn();
+}
 function updateTranslateBtn() {
   if (!trBtn) return;
   const t = current();
@@ -3858,13 +4034,54 @@ function updateTranslateBtn() {
   trBtn.classList.toggle('busy', !!(t && t.translated === 'working'));
   trBtn.title = t && t.translated === 'done' ? T('Show original') : T('Translate this page into') + ' ' + trTarget.name;
 }
-function toggleTranslate() {
+function toggleTranslate(choose = false) {
   const t = current();
-  if (!t || t.sleeping || !/^https?:/.test(safeUrl(t.view))) { toast('Only web pages can be translated'); return; }
+  if (bossOn || !t || t.sleeping || !/^https?:/.test(safeUrl(t.view))) { toast('Only web pages can be translated'); return; }
   if (t.translated) { t.view.send('sultan:translate-restore'); t.translated = ''; updateTranslateBtn(); return; }
-  t.translated = 'working';
-  updateTranslateBtn();
-  t.view.send('sultan:translate', { to: trTarget.to });
+  const view = t.view;
+  const url = safeUrl(view);
+  const source = langBase(t.pageLang);
+  const remember = /^[a-z]{2,3}$/.test(source) && !['und','zxx','mul'].includes(source);
+  const { LANGUAGES, CODES } = window.SultanI18n;
+  function start(to) {
+    if (bossOn || current() !== t || t.view !== view || t.sleeping || t.translated ||
+        safeUrl(view) !== url || !CODES.includes(to)) return;
+    t.translated = 'working';
+    updateTranslateBtn();
+    view.send('sultan:translate', { to });
+  }
+  // The address bar and the native "Translate to [language]" command keep their default.
+  if (!choose) return start(trTarget.to);
+  const target = sessionTargets.get(source) || trTarget.to;
+  const pick = el('select', { id: 'page-translate-target', className: 'notranslate', dir: 'auto',
+    ariaLabel: T('Translate this page into') });
+  for (const [code, name] of LANGUAGES) {
+    pick.append(el('option', { value: code, textContent: name, lang: code, selected: code === target }));
+  }
+  openModal(T('Translate page'), body => {
+    const cancel = el('button', { type: 'button', className: 'btn ghost', textContent: T('Cancel') });
+    const submit = el('button', { type: 'submit', className: 'btn' }, T('Translate this page'),
+      ' · ', el('bdi', { className: 'notranslate', textContent: 'Google Translate' }));
+    const form = el('form', {},
+      el('div', { className: 'row' }, el('label', { htmlFor: pick.id, textContent: T('Translate this page into') }), pick),
+      el('div', { className: 'row end' }, cancel, submit));
+    cancel.onclick = closeModal;
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (!form.isConnected || !CODES.includes(pick.value)) return;
+      const to = pick.value;
+      closeModal();
+      if (current() !== t || t.view !== view || safeUrl(view) !== url) return;
+      if (remember) sessionTargets.set(source, to);
+      start(to);
+    };
+    // Never carry confirmation across a reload, even at the same address.
+    const dismiss = () => { if (form.isConnected) closeModal(); };
+    view.addEventListener('did-start-navigation', dismiss);
+    modalCleanup = () => view.removeEventListener('did-start-navigation', dismiss);
+    body.append(form);
+  });
+  pick.focus();
 }
 function onTranslateMessage(view, channel, arg) {
   const t = tabs.find((x) => x.view === view);

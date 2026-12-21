@@ -826,7 +826,7 @@
 826|Sekmenin sesini aç
 827|Sitenin sesini kapat
 828|Sitenin sesini aç
-829|Büyük/küçük harf eşleştir
+829|Büyük/küçük harfe duyarlı
 830|Tam sözcükler
 831|Tümünü vurgula
 832|Yeni gruba ekle

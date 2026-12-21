@@ -184,9 +184,10 @@ body:not(.plain) .tabs::after { content: ""; flex: 0 0 6px; }
 .nav-btn.on { color: var(--accent-text); }
 /* Toolbar layout and the keyboard-accessible order editor */
 .toolbar .toolbar-off, .custom-toolbar :is(.tool-sep, #miniplayer),
-.custom-toolbar:has(#miniplayer[hidden]) :is(#mp-play, #mp-title),
-body.boss .custom-toolbar :is(#mp-play, #mp-title) { display: none !important; }
+.custom-toolbar:has(#miniplayer[hidden]) :is(#mp-play, #mp-title, #mp-next),
+body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !important; }
 .custom-toolbar #btn-translate { position: static; transform: none; flex: none; }
+#mp-play.toolbar-off + #mp-next, body.plain #mp-next { display: none !important; }
 .custom-toolbar #mp-title { max-width: clamp(48px, 100vw - 790px, 170px); }
 .custom-toolbar:has(#miniplayer.paused) #mp-play .ic-pause,
 .custom-toolbar:has(#miniplayer:not(.paused)) #mp-play .ic-play { display: none; }
@@ -1037,6 +1038,7 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
   padding: 11px; gap: 12px; border-radius: 8px; align-items: center; cursor: pointer;
 }
 #command-results [role=option] > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#command-results [role=option] > small { white-space: normal; overflow-wrap: anywhere; }
 #command-results [role=option] > :last-child { text-align: end; }
 #command-results [role=option]:hover { background: var(--tint); }
 #command-results [aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
