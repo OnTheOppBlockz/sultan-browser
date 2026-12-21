@@ -26,9 +26,23 @@ let recoverySet = false;
 let START_PAGE = '';
 
 // New tabs and the Home button open Google by default; the local Sultan page is the alternative
+// Like the accent, these display-only choices stay in the local shell.
+const visualOptions = {
+  clockLayout: [['classic', 'Normal'], ['inline', 'Roomy'], ['compact', 'Compact']],
+  tileSize: [['auto', 'Default'], ['small', 'Compact'], ['medium', 'Normal'], ['large', 'Roomy']],
+  shellTheme: [['dark', 'Dark'], ['light', 'Light']],
+};
+const visual = {};
+for (const [key, choices] of Object.entries(visualOptions)) {
+  let saved;
+  try { saved = localStorage.getItem('sultan-' + key); } catch { /* use default */ }
+  visual[key] = (choices.find(([value]) => value === saved) || choices[0])[0];
+}
 function startAppearance() {
+  const { clockLayout, tileSize } = visual;
   const a = SultanTheme.ACCENTS[accentIndex];
   return {
+    clockLayout, tileSize,
     w: settings.wallpaper || 'grid', motion: settings.animations, corners: settings.cornerStyle, density: settings.uiDensity,
     a: [a.color, a.color2, a.on], c: !!settings.startClock,
   };
@@ -2651,6 +2665,29 @@ function appearanceChoice(body, key, label, options) {
     el('label', { className: 'label', htmlFor: select.id, textContent: T(label) }), select));
 }
 
+function visualChoice(body, key, label) {
+  const select = el('select', { id: 'look-' + key });
+  const isClock = key === 'clockLayout';
+  const options = isClock ? [['off', 'Off'], ...visualOptions[key]] : visualOptions[key];
+  const selected = isClock && !settings.startClock ? 'off' : visual[key];
+  for (const [value, name] of options) {
+    select.append(el('option', { value, textContent: T(name), selected: selected === value }));
+  }
+  select.onchange = () => {
+    if (select.value !== 'off') {
+      visual[key] = select.value;
+      try { localStorage.setItem('sultan-' + key, visual[key]); } catch { /* session only */ }
+    }
+    if (isClock && !!settings.startClock !== (select.value !== 'off')) {
+      return saveSetting({ startClock: select.value !== 'off' });
+    }
+    if (key === 'shellTheme') document.documentElement.dataset.shellTheme = visual.shellTheme;
+    else { refreshStartPage(); refreshOpenStartPages(); }
+  };
+  body.append(el('div', { className: 'row appearance-choice' },
+    el('label', { className: 'label', htmlFor: select.id, textContent: label }), select));
+}
+
 function addSoundVolume(body) {
   const volume = el('input', { id: 'ui-volume', type: 'range', min: 0, max: 100, value: settings.uiSoundVolume ?? 35 });
   const value = el('span', { className: 'volume-value' });
@@ -2693,6 +2730,11 @@ function renderSettings(root) {
     body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, el('div', { className: 'hint', textContent: hint })), box));
     if (key === 'uiSounds') {
       addSoundVolume(body);
+      if (mode === 'real') {
+        visualChoice(body, 'shellTheme', T('Colours'));
+        visualChoice(body, 'clockLayout', T('Clock on the Sultan page'));
+        visualChoice(body, 'tileSize', T('Start page') + ' · ' + T('UI density'));
+      }
       appearanceChoice(body, 'animations', 'Animations', [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]);
       appearanceChoice(body, 'cornerStyle', 'Corner roundness', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]);
       appearanceChoice(body, 'uiDensity', 'UI density', [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']]);
@@ -3040,6 +3082,7 @@ function onSettings() {
     tabsEl.classList.toggle('compact', compact);
     updateStrip();
   }
+  document.documentElement.dataset.shellTheme = mode === 'real' ? visual.shellTheme : 'dark';
   SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
   refreshOpenStartPages();
   applySidebarSetup();
