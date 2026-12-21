@@ -821,3 +821,4 @@
 821|Nyíl
 822|A magassági korlát elérve
 823|Sikertelen képrögzítés
+824|Parancspaletta

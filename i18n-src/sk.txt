@@ -821,3 +821,4 @@
 821|Šípka
 822|Dosiahnutá maximálna výška
 823|Snímka sa nepodarila
+824|Paleta príkazov

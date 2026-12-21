@@ -821,3 +821,4 @@
 821|Strelica
 822|Dosegnuta je najveća visina
 823|Snimanje nije uspjelo
+824|Paleta naredbi

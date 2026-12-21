@@ -821,3 +821,4 @@
 821|Flèche
 822|Hauteur maximale atteinte
 823|Échec de la capture
+824|Palette de commandes

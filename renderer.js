@@ -3051,6 +3051,7 @@ function wallpaperPicker() {
   return wp;
 }
 
+const QUICK_SWITCHES = [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus']];
 function drawQuick() {
   const focusIndex = [...quickBody.querySelectorAll(interactive)].indexOf(document.activeElement);
   quickBody.replaceChildren();
@@ -3099,7 +3100,7 @@ function drawQuick() {
   quickBody.append(shaders);
 
   quickBody.append(el('div', { className: 'section-title', textContent: 'Quick switches' }));
-  for (const [key, label] of [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus']]) {
+  for (const [key, label] of QUICK_SWITCHES) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     wireSwitch(box, key, label);
     quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label', textContent: label }), box));
@@ -3177,7 +3178,7 @@ window.sultan.onWinFocus((focused) => {
 
 window.sultan.onBoss((on) => {
   bossOn = on;
-  if (on) pageSnapshot.cancel();
+  if (on) { pageSnapshot.cancel(); commandPalette.close(); }
   document.body.classList.toggle('boss', on);
   document.title = on ? 'Q3 Budget Review' : 'Sultan';
   if (on) { closeModal(); closePanel(); closeQuick(); hideSuggest(); closePictureInPicture(); }
@@ -3210,6 +3211,7 @@ async function freshStart() {
 /* ====================== hotkeys (sent from the main process) ====================== */
 
 const HOTKEYS = {
+  palette: () => commandPalette.open(),
   snapshot: () => pageSnapshot.open(),
   downloads: () => { closeModal(); openPanel('downloads', T('Downloads'), renderDownloads); },
   'new-tab': () => newTab(),
@@ -3248,7 +3250,7 @@ const HOTKEYS = {
 for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) activate(t.id); };
 }
-window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) HOTKEYS[name](); });
+window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) { if (name !== 'palette') commandPalette.close(); HOTKEYS[name](); } });
 
 /* ---------- mini player (like GX's): sound from a sidebar site or a tab in the background gets controls in the toolbar ---------- */
 const miniEl = document.getElementById('miniplayer');
@@ -3328,21 +3330,25 @@ gxMenu.addEventListener('keydown', e => {
   e.preventDefault();
   options[(dest + options.length) % options.length].focus();
 });
-function openGxMenu() {
-  closeQuick(); closePanel();
+function menuEntries(collect) {
   const real = mode === 'real';
   const item = (label, keys, fn, opts = {}) => {
+    if (collect) collect(label, keys, fn);
     const b = el('button', { className: 'gm-item' + (opts.danger ? ' danger' : ''), type: 'button' }, el('span', { textContent: label }), el('kbd', { textContent: keys || '' }));
     b.addEventListener('click', () => { closeGxMenu(); fn(); });
     return b;
   };
   const sep = () => el('div', { className: 'gm-sep' });
-  const vbtn = (label, keys, fn) => { const b = el('button', { className: 'gm-vbtn', type: 'button', textContent: label, title: label + ' (' + keys + ')' }); b.addEventListener('click', () => { closeGxMenu(); fn(); }); return b; };
-  gxMenu.replaceChildren(
+  const vbtn = (label, keys, fn) => {
+    if (collect) collect(label, keys, fn);
+    const b = el('button', { className: 'gm-vbtn', type: 'button', textContent: label, title: label + ' (' + keys + ')' }); b.addEventListener('click', () => { closeGxMenu(); fn(); }); return b; };
+  return [
     el('div', { className: 'gm-head' }, el('b', { textContent: 'SULTAN' }), el('span', { textContent: real ? T('Private by default') : T('Browser') })),
     item('New tab', 'Ctrl+T', () => newTab()),
     item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
     item('Search in tabs', 'Ctrl+Space', openTabSearch),
+    item('Command palette', 'Ctrl+K', () => commandPalette.open()),
+    ...(real ? [item('Page snapshot', 'Ctrl+Shift+S', () => pageSnapshot.open())] : []),
     sep(),
     item('Translate page', '', () => toggleTranslate()),
     item('Reader mode', '', () => toggleReader()),
@@ -3368,7 +3374,11 @@ function openGxMenu() {
     sep(),
     item('Lock Sultan', 'Ctrl+Shift+X', manualLock),
     item('Close Sultan', 'Alt+F4', () => window.sultan.quit(), { danger: true }),
-  );
+  ];
+}
+function openGxMenu() {
+  closeQuick(); closePanel();
+  gxMenu.replaceChildren(...menuEntries());
   for (const button of gxMenu.querySelectorAll('button')) button.setAttribute('role', 'menuitem');
   gxMenu.hidden = false;
   crestEl.setAttribute('aria-expanded', 'true');

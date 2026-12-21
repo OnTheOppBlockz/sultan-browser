@@ -88,3 +88,8 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - Ctrl+Shift+S or the customisable camera button captures a visible web page, a dragged region or a vertical scroll through the page. The preview supports pen, arrow, undo and explicit copy or PNG save. No automatic files or uploads.
 - The guest-only IPC checks the shell frame, mode, unlock state and host. Full captures stop at 20,000 px with a notice and limit width to 2,000 px. The original scroll position is restored on the same page. Sticky headers may repeat and changing pages can shift between tiles.
 - Run node test/snapshot.js with a Chromium path. Simulated tiles, drawing, clipboard, export, tab cancellation and height cap passed. Native Electron startup was blocked by the Linux socket restriction. Check real capture, Windows clipboard, Save dialog and protection on Windows.
+
+## Command palette · Astra 2
+
+- Ctrl+K or the Sultan menu opens local fuzzy search for menu actions, settings, quick switches, limiters, sidebar buttons, open tabs, web bookmarks and the most recent 100 visits. The palette stays open for toggles. Decoy mode omits saved data and settings. Boss mode closes it.
+- Run node test/palette.js with a Chromium path and --all-languages. The checks use simulated services. Native Windows shortcut handling and Narrator still need verification.

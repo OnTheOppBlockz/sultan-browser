@@ -821,3 +821,4 @@
 821|Strzałka
 822|Osiągnięto limit wysokości
 823|Nie udało się wykonać zrzutu
+824|Paleta poleceń

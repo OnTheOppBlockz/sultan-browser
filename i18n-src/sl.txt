@@ -821,3 +821,4 @@
 821|Puščica
 822|Dosežena je največja višina
 823|Zajem ni uspel
+824|Paleta ukazov

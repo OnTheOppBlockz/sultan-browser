@@ -821,3 +821,4 @@
 821|Panah
 822|Batas tinggi tercapai
 823|Gagal mengambil cuplikan
+824|Palet perintah

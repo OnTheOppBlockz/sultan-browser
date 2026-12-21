@@ -62,3 +62,4 @@
 821|Arrow
 822|Height limit reached
 823|Snapshot failed
+824|Command palette

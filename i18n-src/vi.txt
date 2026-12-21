@@ -821,3 +821,4 @@
 821|Mũi tên
 822|Đã đạt giới hạn chiều cao
 823|Không chụp được ảnh
+824|Bảng lệnh

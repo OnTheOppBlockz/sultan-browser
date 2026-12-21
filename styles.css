@@ -990,3 +990,21 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 .shot-stage { max-height: 52vh; overflow: auto; margin-top: 12px; }
 .shot-stage canvas { display: block; max-width: 100%; margin: auto; touch-action: none; cursor: crosshair; }
 .shot-stage:empty { display: none; }
+
+.palette {
+  width: min(670px, 90vw); margin: 12vh auto auto; padding: 14px; border-radius: 16px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--accent);
+  box-shadow: 0 16px 70px #000a;
+}
+.palette::backdrop { background: #07061099; }
+.palette .field { width: 100%; padding: 12px; font-size: 16px; }
+.palette [role=status]:not(:empty) { padding: 16px; }
+#command-results { max-height: 55vh; overflow-y: auto; margin-top: 10px; }
+#command-results [role=option] {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25%) minmax(0, 26%);
+  padding: 11px; gap: 12px; border-radius: 8px; align-items: center; cursor: pointer;
+}
+#command-results [role=option] > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#command-results [role=option] > :last-child { text-align: end; }
+#command-results [role=option]:hover { background: var(--tint); }
+#command-results [aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }

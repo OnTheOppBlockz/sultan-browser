@@ -821,3 +821,4 @@
 821|Pil
 822|Maxhöjden har nåtts
 823|Det gick inte att ta bilden
+824|Kommandopalett

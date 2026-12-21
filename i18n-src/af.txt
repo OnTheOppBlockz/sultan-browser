@@ -809,3 +809,4 @@
 821|Pyl
 822|Maksimum hoogte bereik
 823|Opname het misluk
+824|Opdragpalet

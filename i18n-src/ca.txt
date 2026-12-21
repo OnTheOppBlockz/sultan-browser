@@ -821,3 +821,4 @@
 821|Fletxa
 822|S’ha assolit l’alçada màxima
 823|La captura ha fallat
+824|Paleta d’ordres

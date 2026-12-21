@@ -1949,6 +1949,7 @@ function hotkeyFor(input) {
       if (k === 'f') return 'find';
       if (k === 'p') return 'print';
       if (k === 'd') return 'bookmark';
+      if (k === 'k') return 'palette';
       if (k === 'j') return 'downloads';
       if (k === ' ' || k === 'space') return 'tab-search';
       if (k === '0') return 'zoom-reset';

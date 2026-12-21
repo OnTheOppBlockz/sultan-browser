@@ -821,3 +821,4 @@
 821|Rodyklė
 822|Pasiektas aukščio limitas
 823|Nepavyko užfiksuoti
+824|Komandų paletė

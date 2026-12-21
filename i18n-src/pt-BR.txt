@@ -821,3 +821,4 @@
 821|Seta
 822|Altura máxima atingida
 823|Falha na captura
+824|Paleta de comandos

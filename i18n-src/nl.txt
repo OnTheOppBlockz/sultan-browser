@@ -821,3 +821,4 @@
 821|Pijl
 822|Maximale hoogte bereikt
 823|Opname mislukt
+824|Opdrachtenpalet

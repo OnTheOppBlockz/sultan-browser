@@ -821,3 +821,4 @@
 821|Flecha
 822|Se alcanzó la altura máxima
 823|Error al capturar
+824|Paleta de comandos

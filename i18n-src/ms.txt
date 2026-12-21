@@ -821,3 +821,4 @@
 821|Anak panah
 822|Had ketinggian dicapai
 823|Gagal mengambil petikan
+824|Palet perintah

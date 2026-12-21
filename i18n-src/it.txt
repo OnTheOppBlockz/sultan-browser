@@ -821,3 +821,4 @@
 821|Freccia
 822|Altezza massima raggiunta
 823|Cattura non riuscita
+824|Tavolozza dei comandi

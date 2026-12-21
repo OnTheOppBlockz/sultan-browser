@@ -821,3 +821,4 @@
 821|Nool
 822|Kõrguse piir on saavutatud
 823|Kuvatõmmis ebaõnnestus
+824|Käsupalett

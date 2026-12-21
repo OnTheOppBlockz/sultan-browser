@@ -821,3 +821,4 @@
 821|Ok
 822|Yükseklik sınırına ulaşıldı
 823|Görüntü alınamadı
+824|Komut paleti

@@ -809,3 +809,4 @@
 821|Palaso
 822|Naabot ang limitasyon sa taas
 823|Hindi makuha ang larawan
+824|Paleta ng utos

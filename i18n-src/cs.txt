@@ -821,3 +821,4 @@
 821|Šipka
 822|Dosažena maximální výška
 823|Pořízení snímku se nezdařilo
+824|Paleta příkazů

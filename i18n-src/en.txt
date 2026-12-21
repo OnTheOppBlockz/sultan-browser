@@ -821,3 +821,4 @@ Pen
 Arrow
 Height limit reached
 Snapshot failed
+Command palette

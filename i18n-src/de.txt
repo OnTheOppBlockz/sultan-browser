@@ -821,3 +821,4 @@
 821|Pfeil
 822|Maximale Höhe erreicht
 823|Aufnahme fehlgeschlagen
+824|Befehlspalette

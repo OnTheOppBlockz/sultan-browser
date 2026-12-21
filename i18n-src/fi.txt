@@ -821,3 +821,4 @@
 821|Nuoli
 822|Enimmäiskorkeus saavutettu
 823|Kuvakaappaus epäonnistui
+824|Komentovalikoima

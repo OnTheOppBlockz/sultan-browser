@@ -821,3 +821,4 @@
 821|Pil
 822|Maksimal højde nået
 823|Kunne ikke tage skærmbillede
+824|Kommandopalet
