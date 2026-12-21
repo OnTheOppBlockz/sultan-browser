@@ -30,6 +30,23 @@ async function measure(browser, dir) {
   } finally { await page.close(); }
 }
 
+async function paletteToggle(browser) {
+  const page = await shell(browser, root);
+  try {
+    await page.evaluate(() => {
+      testEvents.onHotkey('palette');
+      testEvents.onHotkey('palette');
+    });
+    await page.waitForFunction(() => typeof commandPaletteImpl !== 'undefined');
+    assert.equal(await page.$('.palette'), null, 'second shortcut cancels the pending palette');
+    await page.evaluate(() => testEvents.onHotkey('palette'));
+    await page.waitForSelector('.palette input', { visible:true });
+    await page.evaluate(() => testEvents.onHotkey('palette'));
+    assert.equal(await page.$('.palette'), null);
+    assert.equal(await page.$$eval('script[src="palette.js"]', scripts => scripts.length), 1);
+  } finally { await page.close(); }
+}
+
 async function races(browser) {
   const page = await shell(browser, root);
   const errors = [];
@@ -61,6 +78,7 @@ async function races(browser) {
 (async () => {
   const browser = await puppeteer.launch({ executablePath:process.argv[2], pipe:true });
   try {
+    await paletteToggle(browser);
     const dirs = process.argv[3] ? [path.resolve(process.argv[3]),root] : [root];
     const samples = new Map(dirs.map(dir => [dir,[]]));
     for (let i=0; i<11; i++) {

@@ -1652,11 +1652,12 @@ function releaseDrawerBody() {
 
 // Classic scripts also work in file:// windows. Only fixed local paths are used.
 // Keep just the latest request per panel while its first load is in flight.
-function lazyPanel(src, resolve) {
+function lazyPanel(src, resolve, { toggle = false } = {}) {
   let implementation, pending, loading = false;
   function show(...args) {
     if (implementation) return implementation.open(...args);
-    pending = args;
+    // Match the loaded palette's toggle behavior even during the first script fetch.
+    pending = toggle && pending ? null : args;
     if (loading) return;
     loading = true;
     const script = document.createElement('script');
@@ -1684,7 +1685,7 @@ function lazyPanel(src, resolve) {
 }
 
 const pageFind = lazyPanel('find-ui.js', () => pageFindImpl);
-const commandPalette = lazyPanel('palette.js', () => commandPaletteImpl);
+const commandPalette = lazyPanel('palette.js', () => commandPaletteImpl, { toggle: true });
 const pageSnapshot = lazyPanel('snapshot-ui.js', () => ({ open: pageSnapshotImpl.open, close: pageSnapshotImpl.cancel }));
 function discardPendingTools() {
   pageFind.discard();
@@ -3338,7 +3339,13 @@ const HOTKEYS = {
 for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) activate(t.id); };
 }
-window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) { discardPendingTools(); if (name !== 'palette') commandPalette.close(); HOTKEYS[name](); } });
+window.sultan.onHotkey(name => {
+  if (bossOn || !HOTKEYS[name]) return;
+  pageFind.discard();
+  pageSnapshot.discard();
+  if (name !== 'palette') commandPalette.close();
+  HOTKEYS[name]();
+});
 
 /* ---------- mini player (like GX's): sound from a sidebar site or a tab in the background gets controls in the toolbar ---------- */
 const miniEl = document.getElementById('miniplayer');
