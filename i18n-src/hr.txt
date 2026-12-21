@@ -809,3 +809,6 @@
 809|Izvezi oznake
 810|Ova je adresa već spremljena.
 811|Izbrisati mapu i zadržati sadržaj?
+812|Dodaj u novu grupu
+813|Dodaj u postojeću grupu
+814|Ukloni iz grupe

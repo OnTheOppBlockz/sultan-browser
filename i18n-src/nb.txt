@@ -809,3 +809,6 @@
 809|Eksporter bokmerker
 810|Denne adressen er allerede lagret.
 811|Vil du slette mappen og beholde innholdet?
+812|Legg til i ny gruppe
+813|Legg til i eksisterende gruppe
+814|Fjern fra gruppen

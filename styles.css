@@ -937,3 +937,25 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 .bm-manager .nav-btn { flex: none; }
 .bm-manager .open > svg, #bookmark-bar svg { width: 19px; height: 19px; flex: none; color: var(--accent-text); }
 .bm-manager .open > svg { width: 28px; height: 24px; }
+
+/* Named groups stay visible as compact buttons when the strip overflows. */
+.group-label {
+  -webkit-app-region: no-drag; flex: none; max-width: 144px; margin: 0 6px 4px 9px;
+  padding: 4px 9px; color: var(--gc); background: color-mix(in srgb, var(--gc) 12%, var(--ink));
+  border: 1px solid color-mix(in srgb, var(--gc) 55%, transparent); border-radius: 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;
+}
+.group-label::before { content: '▾ '; }
+.group-label[aria-expanded=false]::before { content: '▸ '; }
+.group-label:hover, .group-label.selected { color: #14131a; background: var(--gc); }
+.tab.grouped { box-shadow: inset 0 -3px var(--group-color); }
+.tab.group-hidden { display: none; }
+.tabs .drop-before { border-inline-start: 3px solid var(--accent-text); }
+.tabs .drop-after { border-inline-end: 3px solid var(--accent-text); }
+.tabs.drop-out, .tabs .drop-out { outline: 2px dashed var(--accent-text); outline-offset: -2px; }
+.group-editor { display: grid; gap: 16px; }
+.group-editor fieldset { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; border: 0; margin: 0; }
+.group-editor legend { margin-bottom: 10px; }
+.group-editor input[type=radio] { appearance: none; width: 30px; height: 30px; margin: 2px; border-radius: 50%; background: var(--gc); cursor: pointer; }
+.group-editor input[type=radio]:checked { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px white, inset 0 0 0 10px var(--gc), inset 0 0 0 17px var(--ink); }
+.group-editor .btn { justify-self: end; }

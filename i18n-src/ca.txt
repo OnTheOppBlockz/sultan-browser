@@ -809,3 +809,6 @@
 809|Exporta les adreces d’interès
 810|Aquesta adreça ja està desada.
 811|Vols suprimir la carpeta i conservar-ne el contingut?
+812|Afegeix a un grup nou
+813|Afegeix a un grup existent
+814|Treu del grup

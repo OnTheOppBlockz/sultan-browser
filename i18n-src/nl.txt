@@ -809,3 +809,6 @@
 809|Bladwijzers exporteren
 810|Dit adres is al opgeslagen.
 811|De map verwijderen en de inhoud behouden?
+812|Toevoegen aan nieuwe groep
+813|Toevoegen aan bestaande groep
+814|Uit groep verwijderen

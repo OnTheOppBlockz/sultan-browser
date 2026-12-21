@@ -809,3 +809,6 @@
 809|Eksportēt grāmatzīmes
 810|Šī adrese jau ir saglabāta.
 811|Dzēst mapi un saglabāt tās saturu?
+812|Pievienot jaunai grupai
+813|Pievienot esošai grupai
+814|Noņemt no grupas

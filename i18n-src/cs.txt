@@ -809,3 +809,6 @@
 809|Exportovat záložky
 810|Tato adresa už je uložená.
 811|Smazat složku a ponechat její obsah?
+812|Přidat do nové skupiny
+813|Přidat do existující skupiny
+814|Odebrat ze skupiny
