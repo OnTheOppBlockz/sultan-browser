@@ -244,6 +244,8 @@ body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !im
 .site-state { margin: 3px 0 10px; color: var(--muted); }
 .site-state.https { color: #68deba; }
 .site-state.http { color: #ffc274; }
+html[data-shell-theme=light] .site-state.https { color: #096644; }
+html[data-shell-theme=light] .site-state.http { color: #884100; }
 #site-info h4 { margin: 16px 0 4px; color: var(--accent-text); }
 #site-info .row { padding: 7px 0; }
 #site-info select { max-width: 58%; min-width: 0; font-size: 12px; }
