@@ -817,3 +817,8 @@
 817|Conexión segura
 818|Página local
 819|Anuncios y rastreadores bloqueados
+820|Buscar atajos
+821|Pestaña anterior
+822|Mover pestaña
+823|Mover mosaico de acceso rápido
+824|Mover elemento de la lista

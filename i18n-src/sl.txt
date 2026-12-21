@@ -817,3 +817,8 @@
 817|Varna povezava
 818|Lokalna stran
 819|Blokirani oglasi in sledilniki
+820|Išči bližnjice
+821|Prejšnji zavihek
+822|Premakni zavihek
+823|Premakni ploščico hitrega dostopa
+824|Premakni element seznama

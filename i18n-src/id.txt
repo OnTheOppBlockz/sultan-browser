@@ -817,3 +817,8 @@
 817|Koneksi aman
 818|Halaman lokal
 819|Iklan dan pelacak yang diblokir
+820|Cari pintasan
+821|Tab sebelumnya
+822|Pindahkan tab
+823|Pindahkan ubin akses cepat
+824|Pindahkan item daftar

@@ -817,3 +817,8 @@
 817|Güvenli bağlantı
 818|Yerel sayfa
 819|Engellenen reklamlar ve izleyiciler
+820|Kısayollarda ara
+821|Önceki sekme
+822|Sekmeyi taşı
+823|Hızlı erişim kutucuğunu taşı
+824|Liste öğesini taşı

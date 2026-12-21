@@ -817,3 +817,8 @@
 817|Suojattu yhteys
 818|Paikallinen sivu
 819|Estetyt mainokset ja seurantaohjelmat
+820|Hae pikanäppäimiä
+821|Edellinen välilehti
+822|Siirrä välilehteä
+823|Siirrä pikavalintaruutua
+824|Siirrä luettelon kohdetta

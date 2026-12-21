@@ -817,3 +817,8 @@
 817|Saugus ryšys
 818|Vietinis puslapis
 819|Užblokuotos reklamos ir sekimo priemonės
+820|Ieškoti sparčiųjų klavišų
+821|Ankstesnė kortelė
+822|Perkelti kortelę
+823|Perkelti sparčiosios prieigos plytelę
+824|Perkelti sąrašo elementą

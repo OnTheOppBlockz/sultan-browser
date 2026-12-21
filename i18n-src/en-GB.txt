@@ -58,3 +58,8 @@
 817|Secure connection
 818|Local page
 819|Ads and trackers blocked
+820|Search shortcuts
+821|Previous tab
+822|Move tab
+823|Move speed dial tile
+824|Move list item

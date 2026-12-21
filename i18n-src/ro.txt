@@ -817,3 +817,8 @@
 817|Conexiune sigură
 818|Pagină locală
 819|Reclame și instrumente de urmărire blocate
+820|Caută comenzi rapide
+821|Fila anterioară
+822|Mută fila
+823|Mută dala de acces rapid
+824|Mută elementul din listă

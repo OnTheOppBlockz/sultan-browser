@@ -2,6 +2,12 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## B3 · Keyboard shortcuts
+
+Settings > Shortcuts has five groups, a local filter and global Settings search. Only the original panic and boss key controls are editable. New en.txt lines 820–824. Companion history, downloads and snapshot bindings appear when their handlers are present. Check the palette after integrating that feature.
+
+B1 correction: the native Back/Forward handler consumes Alt+Left/Right. Speed dial reordering now uses Ctrl+Shift+Left/Right like tab reordering. The speed-dial tests exercise these keys. test/shortcuts.js checks the actual hotkeyFor mapping and the local Chromium UI with simulated services. Check global key registration and focused webviews in Electron on Windows.
+
 ## B2 · Tab preview cards
 
 Hover an inactive tab or focus it and press Down. The card shows the title, site and an available renderer working-set reading. A shared process may show the same number on more than one tab. Sleep is guarded during media playback and split view. Existing background muting and the separate audio assignment remain unchanged. No new en.txt lines.

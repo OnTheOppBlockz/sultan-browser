@@ -110,7 +110,7 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | Alt+M | Sound on / off |
 | Alt+O | Open the popup or redirect Sultan just blocked (if you wanted it) |
 
-The panic and boss keys can be changed in **Settings > Tabs and interface > Shortcuts**, where you'll also find the full list.
+The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll also find the full list.
 
 ## 5. If something goes wrong
 
@@ -180,7 +180,7 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 
 **Lock and privacy**
 - Password stored only as a salted scrypt hash. Wrong guesses are slowed down.
-- Ctrl+Shift+X locks Sultan and wipes the current session from any app, even when Sultan isn't focused. You can change this panic key and the boss key in Settings > Tabs and interface > Shortcuts (handy if another app or game uses them).
+- Ctrl+Shift+X locks Sultan and wipes the current session from any app, even when Sultan isn't focused. You can change this panic key and the boss key in Settings > Shortcuts (handy if another app or game uses them).
 - Auto-lock after idle time (5 / 10 / 20 / 60 minutes or never), with a warning 15 seconds before so it never catches you mid-read.
 - Locks straight away when the PC goes to sleep, the lid closes, or Windows locks (Win+L). Switch in Settings.
 - **Stay signed in** (on by default): the browsing session lives in memory, but your sites' sign-ins (cookies) are copied into your encrypted vault a few seconds after you sign in, and put back when you unlock. So locking or closing Sultan doesn't sign you out. Sites that keep the sign-in in their own storage instead (Discord, for one) are covered too: that storage is kept the same way for secure (https) sites. Settings > *Stay signed in to sites* off: every lock signs you out everywhere, as in older versions. Cache and site storage are still wiped on every lock. For sites you'd rather leave no trace of, the shield menu has *Forget me on this site* (like Brave's): its sign-in and history are never kept.
@@ -295,7 +295,7 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 - **Reopen my tabs after unlocking** (Settings > Tabs and interface, off by default): your open tabs are saved encrypted when Sultan locks or closes and come back after unlocking. The tab you were on loads; the others wait asleep until you click them. The panic key never saves tabs.
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
 - Find in page, zoom, tab icons, right-click menus for pages and tabs, reopen closed tab, and Sultan remembers its window size.
-- Settings remembers the last of ten categories you opened. Search for a word such as “clipboard” or “backup” across categories and press Enter to reach the first match.
+- Settings remembers the last of eleven categories you opened. Search for a word such as “clipboard” or “backup” across categories and press Enter to reach the first match.
 - Shortcuts: Ctrl+T / Ctrl+W new and close tab, Ctrl+Shift+T reopen, Ctrl+Tab and Ctrl+1–9 switch tabs, Ctrl+L address bar, Ctrl+F find, Ctrl+D favorite, Ctrl + / − / 0 zoom, F5 reload, Alt+Left/Right back/forward, F11 full screen. They work even while a page has focus. The full list is in Settings.
 - A clean error page for sites that can't be reached or pages that crash.
 

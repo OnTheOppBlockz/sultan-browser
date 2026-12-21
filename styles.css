@@ -1012,3 +1012,10 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 .site-zoom span { flex: 1 1 auto; }
 .site-zoom output { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
 .site-zoom button:disabled { opacity: .6; cursor: default; }
+
+#settings-shortcuts h4 { margin: 20px 0 6px; color: var(--accent-text); font-size: 13px; }
+#settings-shortcuts .row { flex-wrap: wrap; gap: 8px; }
+#settings-shortcuts .label { flex: 1 1 155px; min-width: 0; }
+#settings-shortcuts .key-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
+#settings-shortcuts kbd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#settings-shortcuts .keycap { min-width: 0; }

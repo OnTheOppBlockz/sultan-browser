@@ -817,3 +817,8 @@
 817|Connessione sicura
 818|Pagina locale
 819|Annunci e tracker bloccati
+820|Cerca scorciatoie
+821|Scheda precedente
+822|Sposta scheda
+823|Sposta riquadro di accesso rapido
+824|Sposta elemento dell’elenco

@@ -2699,7 +2699,7 @@ function renderSettings(root) {
   pages.about.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Welcome guide', el('div', { className: 'hint', textContent: 'The panic and boss keys, sound, the recovery key and updates, in one page.' })), tourBtn));
 
   // Shortcut reference, with the two keys that work from any app made changeable
-  pages.tabs.append(el('div', { className: 'section-title', textContent: 'Shortcuts' }));
+  const editableKeys = [];
   for (const [which, label, hint] of [
     ['panicKey', 'Panic key', 'Locks and wipes from any app.'],
     ['bossKey', 'Boss key', T('Swaps to a harmless-looking document and mutes sound. Press it again to come back.')],
@@ -2737,33 +2737,14 @@ function renderSettings(root) {
       const res = await window.sultan.setKey(which, 'default');
       if (res.ok) { settings[which] = res.key; btn.textContent = prettyKey(res.key); note.textContent = hint; refreshKeyHints(); } else note.textContent = res.error;
     });
-    pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, note), btn, reset));
+    const keyLabel = T(label);
+    btn.id = 'key-' + which;
+    const name = el('span', { id: 'key-name-' + which, textContent: keyLabel });
+    btn.setAttribute('aria-labelledby', name.id + ' ' + btn.id);
+    reset.setAttribute('aria-label', keyLabel + ' · ' + T('Default'));
+    editableKeys.push(el('div', { className: 'row' }, el('div', { className: 'label' }, name, note), btn, reset));
   }
-  const keys = [
-    ['Ctrl+T / Ctrl+W', 'New tab / close tab'],
-    ['Ctrl+Shift+T', 'Reopen the last closed tab'],
-    ['Ctrl+Tab, Ctrl+1\u20139', 'Next tab, jump to a tab'],
-    ['Ctrl+L', 'Address bar'],
-    ['Ctrl+F', 'Find in page'],
-    ['Ctrl+D', 'Add page to favorites'],
-    ['Ctrl+Space', 'Search in your open tabs'],
-    ['Ctrl+ + / \u2212 / 0', 'Zoom in / out / reset'],
-    ['F5, Alt+\u2190 / \u2192', 'Reload, back / forward'],
-    ['F11', 'Full screen'],
-    ['Alt+P / Alt+T', 'Picture-in-picture / theater mode'],
-    ['Alt+[ / Alt+]', 'Video slower / faster'],
-    ['Alt+M', 'Sound on / off'],
-    ['Alt+D', 'Save the video on the page'],
-    ['Alt+O', 'Open the last blocked popup or redirect'],
-    ['Alt+W', 'Save the page to Watch later'],
-    ['Alt+J / Alt+L', 'Video: back / forward 10 seconds'],
-    ['Alt+K', 'Video: play / pause'],
-    ['Alt+R', 'Video: loop a section (start, end, stop)'],
-    ['Ctrl+Shift+Delete', 'Fresh start: close all tabs, clear cookies and history (stays unlocked)'],
-  ];
-  const table = el('div', { className: 'keys' });
-  for (const [k, what] of keys) table.append(el('div', { className: 'row' }, el('div', { className: 'label', textContent: what }), el('kbd', { textContent: k })));
-  pages.tabs.append(table);
+  pages.shortcuts.filterShortcuts = buildShortcuts(pages.shortcuts, editableKeys);
 
   // Erase everything now: same as the 5-wrong-passwords wipe, on purpose
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Erase Sultan' }));

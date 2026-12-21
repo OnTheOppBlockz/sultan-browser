@@ -817,3 +817,8 @@
 817|Sikker tilkobling
 818|Lokal side
 819|Blokkerte annonser og sporere
+820|Søk i hurtigtaster
+821|Forrige fane
+822|Flytt fane
+823|Flytt hurtigvalgflis
+824|Flytt listeelement

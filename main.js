@@ -188,7 +188,7 @@ function sanitizeSettings(patch) {
   }
   if (['sharp', 'soft', 'round'].includes(patch.cornerStyle)) out.cornerStyle = patch.cornerStyle;
   if (['compact', 'normal', 'roomy'].includes(patch.uiDensity)) out.uiDensity = patch.uiDensity;
-  if (['look', 'privacy', 'lock', 'hiding', 'tabs', 'language', 'video', 'downloads', 'bookmarks', 'about'].includes(patch.settingsCategory)) out.settingsCategory = patch.settingsCategory;
+  if (['look', 'privacy', 'lock', 'hiding', 'tabs', 'shortcuts', 'language', 'video', 'downloads', 'bookmarks', 'about'].includes(patch.settingsCategory)) out.settingsCategory = patch.settingsCategory;
   if (['left', 'right'].includes(patch.sidebarPosition)) out.sidebarPosition = patch.sidebarPosition;
   if (['full', 'reduced', 'off'].includes(patch.animations)) out.animations = patch.animations;
   if (Number.isFinite(patch.uiSoundVolume)) out.uiSoundVolume = Math.min(100, Math.max(0, Math.round(patch.uiSoundVolume)));

@@ -805,3 +805,8 @@
 817|Ligtas na koneksyon
 818|Lokal na pahina
 819|Mga na-block na ad at tracker
+820|Maghanap ng mga shortcut
+821|Nakaraang tab
+822|Ilipat ang tab
+823|Ilipat ang tile ng mabilisang pag-access
+824|Ilipat ang item sa listahan

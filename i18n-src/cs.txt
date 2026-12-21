@@ -817,3 +817,8 @@
 817|Zabezpečené připojení
 818|Místní stránka
 819|Zablokované reklamy a sledovací prvky
+820|Hledat zkratky
+821|Předchozí karta
+822|Přesunout kartu
+823|Přesunout dlaždici rychlého přístupu
+824|Přesunout položku seznamu

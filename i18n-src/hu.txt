@@ -817,3 +817,8 @@
 817|Biztonságos kapcsolat
 818|Helyi oldal
 819|Letiltott hirdetések és követők
+820|Billentyűparancsok keresése
+821|Előző lap
+822|Lap áthelyezése
+823|Gyorshívócsempe áthelyezése
+824|Listaelem áthelyezése

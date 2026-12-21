@@ -817,3 +817,8 @@
 817|Sambungan selamat
 818|Halaman setempat
 819|Iklan dan penjejak yang disekat
+820|Cari pintasan
+821|Tab sebelumnya
+822|Alihkan tab
+823|Alihkan jubin akses pantas
+824|Alihkan item senarai

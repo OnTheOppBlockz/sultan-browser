@@ -817,3 +817,8 @@
 817|Connexion sécurisée
 818|Page locale
 819|Publicités et traqueurs bloqués
+820|Rechercher un raccourci
+821|Onglet précédent
+822|Déplacer l’onglet
+823|Déplacer la vignette d’accès rapide
+824|Déplacer un élément de la liste

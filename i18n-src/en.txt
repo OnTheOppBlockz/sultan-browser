@@ -817,3 +817,8 @@ Site information
 Secure connection
 Local page
 Ads and trackers blocked
+Search shortcuts
+Previous tab
+Move tab
+Move speed dial tile
+Move list item

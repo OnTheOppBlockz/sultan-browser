@@ -817,3 +817,8 @@
 817|Sichere Verbindung
 818|Lokale Seite
 819|Blockierte Werbung und Tracker
+820|Tastenkürzel suchen
+821|Vorheriger Tab
+822|Tab verschieben
+823|Schnellwahlkachel verschieben
+824|Listeneintrag verschieben

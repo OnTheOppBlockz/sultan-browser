@@ -817,3 +817,8 @@
 817|Säker anslutning
 818|Lokal sida
 819|Blockerade annonser och spårare
+820|Sök bland kortkommandon
+821|Föregående flik
+822|Flytta flik
+823|Flytta snabbvalsruta
+824|Flytta listobjekt

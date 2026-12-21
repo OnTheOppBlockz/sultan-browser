@@ -26,7 +26,7 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
       });
       assert(available);
       const pages = await page.$$eval('[data-category]', els => els.map(x => x.dataset.category));
-      assert.equal(pages.length, 10);
+      assert.equal(pages.length, 11);
       await page.keyboard.press('Tab');
       await page.keyboard.press('ArrowDown');
       assert.equal(await page.evaluate(() => document.activeElement.dataset.category), 'privacy');

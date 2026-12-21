@@ -80,9 +80,9 @@ function tileFor(d) {
     menu.style.top = Math.max(4, Math.min(e.clientY || box.top, innerHeight - menu.offsetHeight - 4)) + 'px';
     menu.querySelector('button').focus();
   });
-  a.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight Shift+F10');
+  a.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowLeft Control+Shift+ArrowRight Shift+F10');
   a.addEventListener('keydown', e => {
-    if (!e.altKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    if (!e.ctrlKey || !e.shiftKey || e.altKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     e.preventDefault();
     const target = e.key === 'ArrowLeft' ? a.previousElementSibling : a.nextElementSibling;
     if (target?.dataset.key) moveDial(a, target);

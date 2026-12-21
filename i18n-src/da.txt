@@ -817,3 +817,8 @@
 817|Sikker forbindelse
 818|Lokal side
 819|Blokerede reklamer og trackere
+820|Søg i genveje
+821|Forrige fane
+822|Flyt fane
+823|Flyt hurtigvalgsfelt
+824|Flyt listepunkt

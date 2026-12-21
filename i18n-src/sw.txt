@@ -805,3 +805,8 @@
 817|Muunganisho salama
 818|Ukurasa wa ndani
 819|Matangazo na vifuatiliaji vilivyozuiwa
+820|Tafuta njia za mkato
+821|Kichupo kilichotangulia
+822|Hamisha kichupo
+823|Hamisha kigae cha ufikiaji wa haraka
+824|Hamisha kipengee cha orodha

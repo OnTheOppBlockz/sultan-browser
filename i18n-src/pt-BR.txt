@@ -817,3 +817,8 @@
 817|Conexão segura
 818|Página local
 819|Anúncios e rastreadores bloqueados
+820|Pesquisar atalhos
+821|Guia anterior
+822|Mover guia
+823|Mover bloco de acesso rápido
+824|Mover item da lista

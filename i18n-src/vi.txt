@@ -817,3 +817,8 @@
 817|Kết nối an toàn
 818|Trang cục bộ
 819|Quảng cáo và trình theo dõi đã chặn
+820|Tìm phím tắt
+821|Thẻ trước
+822|Di chuyển thẻ
+823|Di chuyển ô truy cập nhanh
+824|Di chuyển mục trong danh sách

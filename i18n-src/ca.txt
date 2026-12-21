@@ -817,3 +817,8 @@
 817|Connexió segura
 818|Pàgina local
 819|Anuncis i rastrejadors bloquejats
+820|Cerca dreceres
+821|Pestanya anterior
+822|Mou la pestanya
+823|Mou el mosaic d’accés ràpid
+824|Mou un element de la llista

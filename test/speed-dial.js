@@ -56,9 +56,11 @@ async function run(browser) {
     await page.mouse.up();
     await expected('order', [b, a, c]);
     await page.focus('a.tile');
-    await page.keyboard.down('Alt');
+    await page.keyboard.down('Control');
+    await page.keyboard.down('Shift');
     await page.keyboard.press('ArrowRight');
-    await page.keyboard.up('Alt');
+    await page.keyboard.up('Shift');
+    await page.keyboard.up('Control');
     await expected('order', [a, b, c]);
     await page.evaluate(() => setList({ closed: [{ id: 33, title: '<b>private</b>', host: 'hidden.test' }] }));
     assert.equal(await page.$eval('#recent span', n => n.textContent), '<b>private</b>');

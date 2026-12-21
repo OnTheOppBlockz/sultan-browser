@@ -817,3 +817,8 @@
 817|Beveiligde verbinding
 818|Lokale pagina
 819|Geblokkeerde advertenties en trackers
+820|Sneltoetsen zoeken
+821|Vorig tabblad
+822|Tabblad verplaatsen
+823|Snelkeuzetegel verplaatsen
+824|Lijstitem verplaatsen

@@ -817,3 +817,8 @@
 817|Drošs savienojums
 818|Vietējā lapa
 819|Bloķētās reklāmas un izsekotāji
+820|Meklēt īsinājumtaustiņus
+821|Iepriekšējā cilne
+822|Pārvietot cilni
+823|Pārvietot ātrās piekļuves elementu
+824|Pārvietot saraksta vienumu

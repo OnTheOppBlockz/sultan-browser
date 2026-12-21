@@ -817,3 +817,8 @@
 817|Sigurna veza
 818|Lokalna stranica
 819|Blokirani oglasi i alati za praćenje
+820|Pretraži prečace
+821|Prethodna kartica
+822|Premjesti karticu
+823|Premjesti pločicu brzog pristupa
+824|Premjesti stavku popisa

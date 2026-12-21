@@ -2,7 +2,7 @@
 // input values, live status messages and the original change handlers.
 const SETTINGS_PAGES = {
   look: 'Look and feel', privacy: 'Privacy and blocking', lock: 'Lock and wipe',
-  hiding: 'Hiding', tabs: 'Tabs and interface', language: 'Language and writing',
+  hiding: 'Hiding', tabs: 'Tabs and interface', shortcuts: 'Shortcuts', language: 'Language and writing',
   video: 'Video and sound', downloads: 'Downloads', bookmarks: 'Bookmarks', about: 'About',
 };
 
@@ -56,6 +56,12 @@ function settingsLayout(root) {
     let first = '';
     for (const [key, page] of Object.entries(pages)) {
       const matchPage = !query || matches(page.firstElementChild, query);
+      if (key === 'shortcuts') {
+        const found = page.filterShortcuts(matchPage ? '' : query);
+        page.hidden = query ? !found : active !== key;
+        if (!page.hidden && !first) first = key;
+        continue;
+      }
       // A section heading and the fields, buttons and status below it form
       // one search result. Never leave just one field of a password form.
       const units = [];
@@ -114,4 +120,78 @@ function revealSetting(heading) {
   heading.focus({ preventScroll: true });
   heading.scrollIntoView({ block: 'start' });
   playEntrance(heading, 'visited-section');
+}
+
+// This is a reference. Only the two existing global shortcuts have editable controls.
+function buildShortcuts(page, editable) {
+  const filter = el('input', { type: 'search', className: 'field shortcut-filter',
+    placeholder: T('Search shortcuts'), ariaLabel: T('Search shortcuts'), autocomplete: 'off' });
+  const status = el('div', { className: 'settings-status' });
+  status.setAttribute('role', 'status');
+  page.append(filter);
+  const groups = [];
+  function group(title, rows) {
+    const heading = el('h4', { textContent: T(title) });
+    const section = el('div', { className: 'keys' }, heading);
+    for (const row of rows) {
+      if (row instanceof HTMLElement) { section.append(row); continue; }
+      const [what, ...keys] = row;
+      const badges = el('div', { className: 'key-list', translate: false, dir: 'ltr' });
+      for (const key of keys) badges.append(el('kbd', { textContent: key }));
+      section.append(el('div', { className: 'row' }, el('div', { className: 'label', textContent: T(what) }), badges));
+    }
+    groups.push(section);
+    page.append(section);
+  }
+  group('Tabs and interface', [
+    ['New tab', 'Ctrl+T'], ['Close tab', 'Ctrl+W'], ['Reopen the last closed tab', 'Ctrl+Shift+T'],
+    ['Next tab, jump to a tab', 'Ctrl+Tab', 'Ctrl+PageDown', 'Ctrl+1–9'],
+    ['Previous tab', 'Ctrl+Shift+Tab', 'Ctrl+PageUp'], ['Search in your open tabs', 'Ctrl+Space'],
+    ['Move tab', 'Ctrl+Shift+←', 'Ctrl+Shift+→'], ['Tab previews when you hover', '↓'],
+    ['Move speed dial tile', 'Ctrl+Shift+←', 'Ctrl+Shift+→'],
+    ['Move list item', 'Ctrl+Shift+↑', 'Ctrl+Shift+↓'],
+  ]);
+  const browser = [
+    ['Address bar', 'Ctrl+L'], ['Back', 'Alt+←'], ['Forward', 'Alt+→'], ['Reload', 'F5', 'Ctrl+R'],
+    ['Full screen', 'F11'], ['Find in page', 'Ctrl+F'], ['Print…', 'Ctrl+P'],
+    ['Add page to favorites', 'Ctrl+D'], ['Zoom in / out / reset', 'Ctrl++', 'Ctrl+=', 'Ctrl+−', 'Ctrl+0'],
+    ['Open the last blocked popup or redirect', 'Alt+O'], ['Close Sultan', 'Alt+F4'],
+  ];
+  // These handlers arrive with the companion PRs. Don't advertise unavailable commands.
+  if (HOTKEYS.history) browser.push(['History', 'Ctrl+H']);
+  if (HOTKEYS.downloads) browser.push(['Downloads', 'Ctrl+J']);
+  if (HOTKEYS.snapshot) browser.push(['Page snapshot', 'Ctrl+Shift+S']);
+  group('Browser', browser);
+  group('Find in page', [['Next (Enter)', 'Enter'], ['Previous (Shift+Enter)', 'Shift+Enter'], ['Close (Esc)', 'Esc']]);
+  group('Video and sound', [
+    ['Picture-in-picture / theater mode', 'Alt+P', 'Alt+T'], ['Video slower / faster', 'Alt+[', 'Alt+]'],
+    ['Sound on / off', 'Alt+M'], ['Save the video on the page', 'Alt+D'],
+    ['Save the page to Watch later', 'Alt+W'], ['Video: back / forward 10 seconds', 'Alt+J', 'Alt+L'],
+    ['Video: play / pause', 'Alt+K'], ['Video: loop a section (start, end, stop)', 'Alt+R'],
+  ]);
+  group('Lock and wipe', [...editable, ['Fresh start: close all tabs, clear cookies and history (stays unlocked)', 'Ctrl+Shift+Delete']]);
+  page.append(status);
+  const normalize = value => value.normalize('NFKC').toLowerCase().replace(/−/g, '-').replace(/\s*\+\s*/g, '+');
+  function search(value) {
+    const words = normalize(value).trim().split(/\s+/);
+    let count = 0;
+    for (const section of groups) {
+      const title = section.firstElementChild.textContent;
+      let any = false;
+      for (const row of section.querySelectorAll('.row')) {
+        const text = normalize(title + ' ' + row.textContent);
+        row.hidden = !words.every(word => text.includes(word));
+        if (!row.hidden) { any = true; count++; }
+      }
+      section.hidden = !any;
+    }
+    status.textContent = count ? '' : T('No matches');
+    return count > 0;
+  }
+  filter.oninput = () => search(filter.value);
+  return query => {
+    filter.value = '';
+    filter.hidden = !!query;
+    return search(query);
+  };
 }

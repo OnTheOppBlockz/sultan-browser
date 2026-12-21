@@ -817,3 +817,8 @@
 817|Turvaline ühendus
 818|Kohalik leht
 819|Blokeeritud reklaamid ja jälitajad
+820|Otsi kiirklahve
+821|Eelmine vahekaart
+822|Teisalda vahekaart
+823|Teisalda kiirvaliku paan
+824|Teisalda loendiüksus

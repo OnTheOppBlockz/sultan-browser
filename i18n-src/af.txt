@@ -805,3 +805,8 @@
 817|Veilige verbinding
 818|Plaaslike bladsy
 819|Advertensies en spoorders geblokkeer
+820|Soek kortpaaie
+821|Vorige oortjie
+822|Skuif oortjie
+823|Skuif snelkiesteël
+824|Skuif lysitem
