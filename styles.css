@@ -1143,3 +1143,20 @@ html[data-shell-theme=light] body:not(.plain) .toolbar .nav-btn:hover { color: v
     transition-duration: 160ms;
   }
 }
+
+/* Scale the controls, keeping guest hosts, split coordinates and the stage at 1:1. */
+:root { --shell-scale: 1; }
+body > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
+.main > :is(.top, .toolbar, #bookmark-bar, #findbar, #savebar, #permbar, #hangbar, #updatebar, #nagbar),
+.stage > :is(.quick, .drawer), .webpanel > .drawer-head {
+  zoom: var(--shell-scale);
+}
+.top { padding-right: calc((100vw - env(titlebar-area-width, 100vw)) / var(--shell-scale) + 8px); }
+.toolbar { flex-wrap: wrap; height: auto; min-height: var(--toolbar); align-content: center; row-gap: 3px; padding-block: 4px; }
+.toolbar .tools { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.toolbar .url-wrap { min-width: min(220px, 100%); }
+.stage > :is(.drawer, .quick) { max-width: 100%; }
+#modal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+#modal .card { max-width: 94%; max-height: 92%; }
+#modal .card:has(.settings-layout) { width: min(990px, 94%); height: min(740px, 90%); max-height: 92%; }
+.settings-results .row { flex-wrap: wrap; }
