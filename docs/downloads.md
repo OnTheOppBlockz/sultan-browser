@@ -1,7 +1,5 @@
 # Manage downloads
 
-This page covers the Downloads preview.
-
 1. Press **Ctrl+J** or choose **Downloads** in the sidebar. Search by file name or browse by day.
 2. For a running download, use **Pause**, **Resume** or **Cancel**. Speed and time remaining appear when Sultan has enough information.
 3. If an ordinary web download fails or you cancel it, choose **Try again** when available. Private videos and some streams cannot be retried this way.
