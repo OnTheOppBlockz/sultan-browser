@@ -813,3 +813,7 @@
 813|Lisää olemassa olevaan ryhmään
 814|Poista ryhmästä
 815|Välilehdet ja käyttöliittymä
+816|Sivuston tiedot
+817|Suojattu yhteys
+818|Paikallinen sivu
+819|Estetyt mainokset ja seurantaohjelmat

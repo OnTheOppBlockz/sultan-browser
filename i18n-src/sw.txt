@@ -801,3 +801,7 @@
 813|Ongeza kwenye kikundi kilichopo
 814|Ondoa kwenye kikundi
 815|Vichupo na kiolesura
+816|Maelezo ya tovuti
+817|Muunganisho salama
+818|Ukurasa wa ndani
+819|Matangazo na vifuatiliaji vilivyozuiwa

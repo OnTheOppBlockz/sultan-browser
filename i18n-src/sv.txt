@@ -813,3 +813,7 @@
 813|Lägg till i befintlig grupp
 814|Ta bort från grupp
 815|Flikar och gränssnitt
+816|Webbplatsinformation
+817|Säker anslutning
+818|Lokal sida
+819|Blockerade annonser och spårare

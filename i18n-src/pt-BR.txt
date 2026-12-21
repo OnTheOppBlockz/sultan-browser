@@ -813,3 +813,7 @@
 813|Adicionar a um grupo existente
 814|Remover do grupo
 815|Guias e interface
+816|Informações do site
+817|Conexão segura
+818|Página local
+819|Anúncios e rastreadores bloqueados

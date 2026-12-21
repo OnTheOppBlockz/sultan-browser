@@ -37,6 +37,7 @@
       "ui-access.js",
       "bookmarks.js",
       "bookmarks-ui.js",
+      "site-info.js",
       "renderer.js",
       "lock.js",
       "error.js",

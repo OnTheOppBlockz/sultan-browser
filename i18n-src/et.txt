@@ -813,3 +813,7 @@
 813|Lisa olemasolevasse rühma
 814|Eemalda rühmast
 815|Vahelehed ja liides
+816|Saidi teave
+817|Turvaline ühendus
+818|Kohalik leht
+819|Blokeeritud reklaamid ja jälitajad

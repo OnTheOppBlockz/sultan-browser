@@ -801,3 +801,7 @@
 813|Idagdag sa kasalukuyang grupo
 814|Alisin sa grupo
 815|Mga tab at interface
+816|Impormasyon ng site
+817|Ligtas na koneksyon
+818|Lokal na pahina
+819|Mga na-block na ad at tracker

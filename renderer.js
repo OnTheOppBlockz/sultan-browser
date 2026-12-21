@@ -564,7 +564,7 @@ function attachTabView(t, url) {
     try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }
     t.playing = !!still; updateTabAudio(t); updateSoundHint();
   });
-  view.addEventListener('did-start-navigation', (e) => { if (e.isMainFrame && !e.isInPlace) { t.playing = false; updateTabAudio(t); } });
+  view.addEventListener('did-start-navigation', (e) => { if (e.isMainFrame && !e.isInPlace) { if (activeId === id) closeSiteInfo(); t.playing = false; updateTabAudio(t); } });
 
   const titleEl = tab.querySelector('.title');
   const favEl = tab.querySelector('.fav');
@@ -624,6 +624,7 @@ function attachTabView(t, url) {
     applyVideoPref(view);
   });
   view.addEventListener('did-navigate', () => {
+    if (activeId === id) closeSiteInfo();
     t.pageLang = ''; t.translated = '';
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
     if (t.pinned) savePins(); // a pinned tab remembers where it is
@@ -685,6 +686,7 @@ function updateTabAudio(t) {
 }
 
 function activate(id) {
+  if (activeId !== id) closeSiteInfo();
   { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
   if (typeof hidePreview === 'function') hidePreview();
   if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
@@ -732,7 +734,6 @@ function showUrl(url) {
   const focused = document.activeElement === urlEl;
   if (focused && urlEl.dataset.edited === '1') return; // you're typing: leave it alone
   const allSelected = focused && urlEl.value.length > 0 && urlEl.selectionStart === 0 && urlEl.selectionEnd === urlEl.value.length;
-  document.getElementById('url-wrap').classList.toggle('secure', /^https:/.test(text));
   if (urlEl.value !== text) urlEl.value = text;
   updateTranslateBtn();
   if ((allSelected || (focused && urlEl.dataset.fresh === '1')) && text) urlEl.select(); // keep "type to replace" working while a page loads
@@ -3012,7 +3013,7 @@ document.getElementById('wp-tab').addEventListener('click', () => { const v = op
 const hostOfTab = (t) => { try { const u = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
 // Number of ads and trackers stopped on the current tab's page
 let blockedCounts = {};
-window.sultan.onBlockedCounts((c) => { blockedCounts = c || {}; updateShieldCount(); });
+window.sultan.onBlockedCounts((c) => { blockedCounts = c || {}; updateShieldCount(); updateSiteCounter(); });
 function updateShieldCount() {
   const t = current();
   let n = 0;
@@ -3021,6 +3022,9 @@ function updateShieldCount() {
   if (!badge) { badge = el('span', { className: 'count' }); shield.append(badge); }
   badge.textContent = n > 999 ? '999+' : String(n);
   badge.hidden = !n || !settings.adblock || shield.classList.contains('paused');
+  badge.id = 'shield-count';
+  if (badge.hidden) shield.removeAttribute('aria-labelledby');
+  else shield.setAttribute('aria-labelledby', 'btn-shield shield-count');
 }
 async function updateShield() {
   updateShieldCount();

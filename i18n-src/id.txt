@@ -813,3 +813,7 @@
 813|Tambahkan ke grup yang ada
 814|Keluarkan dari grup
 815|Tab dan antarmuka
+816|Informasi situs
+817|Koneksi aman
+818|Halaman lokal
+819|Iklan dan pelacak yang diblokir

@@ -813,3 +813,7 @@
 813|Zu bestehender Gruppe hinzufügen
 814|Aus Gruppe entfernen
 815|Tabs und Benutzeroberfläche
+816|Websiteinformationen
+817|Sichere Verbindung
+818|Lokale Seite
+819|Blockierte Werbung und Tracker

@@ -813,3 +813,7 @@
 813|Dodaj do istniejącej grupy
 814|Usuń z grupy
 815|Karty i interfejs
+816|Informacje o witrynie
+817|Bezpieczne połączenie
+818|Strona lokalna
+819|Zablokowane reklamy i elementy śledzące

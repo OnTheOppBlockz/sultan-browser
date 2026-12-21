@@ -813,3 +813,7 @@
 813|Toevoegen aan bestaande groep
 814|Uit groep verwijderen
 815|Tabbladen en interface
+816|Sitegegevens
+817|Beveiligde verbinding
+818|Lokale pagina
+819|Geblokkeerde advertenties en trackers

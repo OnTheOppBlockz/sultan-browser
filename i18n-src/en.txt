@@ -813,3 +813,7 @@ Add to new group
 Add to existing group
 Remove from group
 Tabs and interface
+Site information
+Secure connection
+Local page
+Ads and trackers blocked

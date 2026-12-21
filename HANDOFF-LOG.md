@@ -2,6 +2,12 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## Site information
+
+- The button left of the address opens a keyboard-accessible popover. It reads the actual guest URL, the current page counter when present and six permission choices. It uses existing bridges only, hides controls in decoy mode and discards stale results on a tab change. The shield's accessible name includes the badge.
+- The one-time clear action needs a new bridge from Claude. The existing siteForget sets a continuing policy and does not clear active site storage. Nothing in the main process changed.
+- test/site-info.js passed with stubs in 55 languages, with English, German and Arabic accessibility checks. Verify real site permission prompts, blocker counts, keyboard focus and native reload on Windows.
+
 ## Settings categories
 
 - Ten categories use the original controls, including linked password forms. Category buttons support arrows, Home and End. Search across categories and press Enter to reach the first control. Explicit navigation saves the last category with a validated settings key. The query stays in memory.

@@ -813,3 +813,7 @@
 813|Hozzáadás meglévő csoporthoz
 814|Eltávolítás a csoportból
 815|Lapok és kezelőfelület
+816|Webhelyadatok
+817|Biztonságos kapcsolat
+818|Helyi oldal
+819|Letiltott hirdetések és követők

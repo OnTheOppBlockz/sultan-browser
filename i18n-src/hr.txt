@@ -813,3 +813,7 @@
 813|Dodaj u postojeću grupu
 814|Ukloni iz grupe
 815|Kartice i sučelje
+816|Informacije o web-lokaciji
+817|Sigurna veza
+818|Lokalna stranica
+819|Blokirani oglasi i alati za praćenje

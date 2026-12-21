@@ -813,3 +813,7 @@
 813|Adaugă la un grup existent
 814|Elimină din grup
 815|File și interfață
+816|Informații despre site
+817|Conexiune sigură
+818|Pagină locală
+819|Reclame și instrumente de urmărire blocate

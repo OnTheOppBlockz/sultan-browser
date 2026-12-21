@@ -813,3 +813,7 @@
 813|Tambah ke kumpulan sedia ada
 814|Alih keluar daripada kumpulan
 815|Tab dan antara muka
+816|Maklumat laman
+817|Sambungan selamat
+818|Halaman setempat
+819|Iklan dan penjejak yang disekat

@@ -54,3 +54,7 @@
 813|Add to existing group
 814|Remove from group
 815|Tabs and interface
+816|Site information
+817|Secure connection
+818|Local page
+819|Ads and trackers blocked

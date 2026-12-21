@@ -813,3 +813,7 @@
 813|Mevcut gruba ekle
 814|Gruptan çıkar
 815|Sekmeler ve arayüz
+816|Site bilgileri
+817|Güvenli bağlantı
+818|Yerel sayfa
+819|Engellenen reklamlar ve izleyiciler

@@ -813,3 +813,7 @@
 813|Afegeix a un grup existent
 814|Treu del grup
 815|Pestanyes i interfície
+816|Informació del lloc
+817|Connexió segura
+818|Pàgina local
+819|Anuncis i rastrejadors bloquejats

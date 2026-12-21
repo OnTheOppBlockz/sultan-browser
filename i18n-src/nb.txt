@@ -813,3 +813,7 @@
 813|Legg til i eksisterende gruppe
 814|Fjern fra gruppen
 815|Faner og grensesnitt
+816|Nettstedsinformasjon
+817|Sikker tilkobling
+818|Lokal side
+819|Blokkerte annonser og sporere

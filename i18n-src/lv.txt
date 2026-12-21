@@ -813,3 +813,7 @@
 813|Pievienot esošai grupai
 814|Noņemt no grupas
 815|Cilnes un saskarne
+816|Informācija par vietni
+817|Drošs savienojums
+818|Vietējā lapa
+819|Bloķētās reklāmas un izsekotāji

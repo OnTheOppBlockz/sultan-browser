@@ -813,3 +813,7 @@
 813|Pridať do existujúcej skupiny
 814|Odstrániť zo skupiny
 815|Karty a rozhranie
+816|Informácie o webe
+817|Zabezpečené pripojenie
+818|Miestna stránka
+819|Zablokované reklamy a sledovacie prvky

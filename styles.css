@@ -188,7 +188,6 @@ body.plain .crest span {
 }
 .url-wrap.focus .url-frame { background: var(--accent); }
 .url-wrap.focus { filter: drop-shadow(0 0 7px var(--accent-glow)); }
-.url-lock { display: none; }
 .url-frame::before { content: ""; } /* keeps flex layout stable */
 #url {
   flex: 1; min-width: 0; height: 100%; padding: 0 14px 0 14px; border: 0; outline: none; color: var(--text);
@@ -196,11 +195,27 @@ body.plain .crest span {
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 #url::placeholder { color: var(--faint); }
-.url-wrap.secure #url { padding-left: 34px; }
-.url-wrap.secure .url-lock {
-  display: grid; place-items: center; position: absolute; left: 10px; top: 0; bottom: 0; color: var(--muted); z-index: 1; pointer-events: none;
+#url { padding-left: 37px; }
+.url-lock {
+  position: absolute; left: 4px; display: grid; place-items: center; width: 28px; height: 26px;
+  color: var(--muted); z-index: 1; background: var(--panel-3); border-radius: 6px;
 }
-.url-wrap.secure .url-lock svg { width: 14px; height: 14px; }
+.url-lock svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.url-lock:hover, .url-lock[aria-expanded=true] { color: var(--accent-text); background: var(--panel-2); }
+#site-info {
+  position: fixed; inset: auto; margin: 0; width: min(380px, 100vw - 16px); overflow: auto; padding: 14px 18px;
+  color: var(--text); background: var(--panel); border: 1px solid var(--edge); border-top: 2px solid var(--accent);
+  border-radius: 9px; box-shadow: 0 12px 40px #0009; overflow-wrap: anywhere;
+}
+.site-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.site-head h3 { font-size: 16px; margin: 0; min-width: 0; }
+.site-state { margin: 3px 0 10px; color: var(--muted); }
+.site-state.https { color: #68deba; }
+.site-state.http { color: #ffc274; }
+#site-info h4 { margin: 16px 0 4px; color: var(--accent-text); }
+#site-info .row { padding: 7px 0; }
+#site-info select { max-width: 58%; min-width: 0; font-size: 12px; }
+#site-info .hint:not(:empty) { padding: 8px 0; }
 
 /* address suggestions */
 .suggest {

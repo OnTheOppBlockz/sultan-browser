@@ -801,3 +801,7 @@
 813|Voeg by bestaande groep
 814|Verwyder uit groep
 815|Oortjies en koppelvlak
+816|Werfinligting
+817|Veilige verbinding
+818|Plaaslike bladsy
+819|Advertensies en spoorders geblokkeer
