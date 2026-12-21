@@ -826,3 +826,6 @@ Mute tab
 Unmute tab
 Mute site
 Unmute site
+Match case
+Whole words
+Highlight all

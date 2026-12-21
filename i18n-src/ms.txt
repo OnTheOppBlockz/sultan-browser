@@ -826,3 +826,6 @@
 826|Nyahsenyapkan tab
 827|Senyapkan laman
 828|Nyahsenyapkan laman
+829|Padankan huruf besar dan kecil
+830|Perkataan penuh
+831|Serlahkan semua

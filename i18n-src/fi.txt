@@ -826,3 +826,6 @@
 826|Poista välilehden mykistys
 827|Mykistä sivusto
 828|Poista sivuston mykistys
+829|Sama kirjainkoko
+830|Kokonaiset sanat
+831|Korosta kaikki

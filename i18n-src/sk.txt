@@ -826,3 +826,6 @@
 826|Zapnúť zvuk karty
 827|Stlmiť web
 828|Zapnúť zvuk webu
+829|Rozlišovať veľkosť písmen
+830|Celé slová
+831|Zvýrazniť všetko

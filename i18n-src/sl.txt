@@ -826,3 +826,6 @@
 826|Vklopi zvok zavihka
 827|Utišaj spletno mesto
 828|Vklopi zvok spletnega mesta
+829|Razlikuj velike in male črke
+830|Cele besede
+831|Označi vse

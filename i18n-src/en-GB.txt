@@ -67,3 +67,6 @@
 826|Unmute tab
 827|Mute site
 828|Unmute site
+829|Match case
+830|Whole words
+831|Highlight all

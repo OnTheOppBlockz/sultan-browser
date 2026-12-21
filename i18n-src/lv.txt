@@ -826,3 +826,6 @@
 826|Ieslēgt cilnes skaņu
 827|Izslēgt vietnes skaņu
 828|Ieslēgt vietnes skaņu
+829|Reģistrjutīgs
+830|Veseli vārdi
+831|Izcelt visu

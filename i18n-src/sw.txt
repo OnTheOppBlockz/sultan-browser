@@ -814,3 +814,6 @@
 826|Washa sauti ya kichupo
 827|Zima sauti ya tovuti
 828|Washa sauti ya tovuti
+829|Linganisha herufi kubwa na ndogo
+830|Maneno kamili
+831|Angazia yote

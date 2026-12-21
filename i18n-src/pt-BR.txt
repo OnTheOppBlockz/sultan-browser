@@ -826,3 +826,6 @@
 826|Ativar som da aba
 827|Silenciar site
 828|Ativar som do site
+829|Diferenciar maiúsculas de minúsculas
+830|Palavras inteiras
+831|Destacar tudo

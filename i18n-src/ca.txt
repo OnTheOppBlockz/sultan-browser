@@ -826,3 +826,6 @@
 826|Activa el so de la pestanya
 827|Silencia el lloc
 828|Activa el so del lloc
+829|Distingeix majúscules i minúscules
+830|Paraules senceres
+831|Ressalta-ho tot

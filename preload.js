@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('sultan', {
   bookmarkSources: () => ipcRenderer.invoke('bookmarks:sources'),
   importBookmarks: (from) => ipcRenderer.invoke('bookmarks:import', from),
   vaultOrder: (urls) => ipcRenderer.invoke('vault:order', urls),
+  findRanges: (id, options) => ipcRenderer.invoke('page:find-ranges', id, options),
   snapshot: (id, action, data) => ipcRenderer.invoke('page:snapshot', id, action, data),
   capture: (id) => ipcRenderer.invoke('capture', id),
   loginsFor: (origin) => ipcRenderer.invoke('logins:for', origin),

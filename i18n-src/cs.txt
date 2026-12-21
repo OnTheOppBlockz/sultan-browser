@@ -826,3 +826,6 @@
 826|Zapnout zvuk karty
 827|Ztlumit web
 828|Zapnout zvuk webu
+829|Rozlišovat velikost písmen
+830|Celá slova
+831|Zvýraznit vše

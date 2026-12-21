@@ -826,3 +826,6 @@
 826|Uključi zvuk kartice
 827|Utišaj web-mjesto
 828|Uključi zvuk web-mjesta
+829|Razlikuj velika i mala slova
+830|Cijele riječi
+831|Istakni sve

@@ -30,6 +30,8 @@
       "signin-preload.js",
       "start.js",
       "tab-restore.js",
+      "find-page.js",
+      "find-ui.js",
       "palette.js",
       "snapshot-ui.js",
       "snapshot.js",

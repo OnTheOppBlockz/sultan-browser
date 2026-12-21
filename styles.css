@@ -1008,3 +1008,8 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 #command-results [role=option] > :last-child { text-align: end; }
 #command-results [role=option]:hover { background: var(--tint); }
 #command-results [aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
+
+#findbar [aria-pressed] { font: 600 12px var(--ui); min-width: 34px; }
+#findbar [aria-pressed=true] { color: var(--on-accent); background: var(--accent); }
+#findbar [aria-pressed=true] svg { stroke: currentColor; }
+#findbar :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

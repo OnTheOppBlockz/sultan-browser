@@ -826,3 +826,6 @@
 826|Stummschaltung des Tabs aufheben
 827|Website stummschalten
 828|Stummschaltung der Website aufheben
+829|Groß- und Kleinschreibung beachten
+830|Ganze Wörter
+831|Alle hervorheben

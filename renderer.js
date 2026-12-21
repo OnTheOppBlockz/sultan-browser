@@ -609,7 +609,7 @@ function attachTabView(t, url) {
     page.search = new URLSearchParams({ c: 1001, d: 'The page crashed', u: t.sleeping ? t.sleepUrl : safeUrl(view), ...errorTheme() }).toString();
     go(view, page.href);
   });
-  view.addEventListener('found-in-page', (e) => { if (activeId === id && e.result.finalUpdate) showFindResult(e.result); });
+  view.addEventListener('found-in-page', (e) => { pageFind.result(t, e.result); });
 
   view.addEventListener('page-title-updated', (e) => {
     if (t.sleeping) return;
@@ -645,6 +645,7 @@ function attachTabView(t, url) {
     applyVideoPref(view);
   });
   view.addEventListener('did-navigate', () => {
+    if (activeId === id) pageFind.close(false);
     if (mutedSites.size) applyAudio();
     t.pageLang = ''; t.translated = '';
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
@@ -711,7 +712,7 @@ function updateTabAudio(t) {
 function activate(id) {
   { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
   if (typeof hidePreview === 'function') hidePreview();
-  if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
+  if (activeId !== id) pageFind.close(false);
   if (activeId !== id) pageSnapshot.cancel();
   activeId = id;
   queueMicrotask(() => { try { showPermbar(); } catch { /* starting up */ } });
@@ -944,6 +945,7 @@ function fadeTab(tab) {
 function closeTab(id) {
   const i = tabs.findIndex((t) => t.id === id);
   if (i === -1) return;
+  if (activeId === id) { pageFind.close(false); pageSnapshot.cancel(); }
   sound('closeTab');
   const [t] = tabs.splice(i, 1);
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
@@ -1002,48 +1004,6 @@ function zoom(direction) {
     try { window.sultan.videoPrefSet(new URL(safeUrl(t.view)).hostname, { zoom: next }); } catch { /* not a web page */ }
   }
 }
-
-/* ---------- find in page ---------- */
-const findbar = document.getElementById('findbar');
-const findInput = document.getElementById('find-input');
-const findCount = document.getElementById('find-count');
-let findTab = null;
-
-function showFindResult(r) {
-  findCount.textContent = r.matches ? r.activeMatchOrdinal + ' / ' + r.matches : (findInput.value ? 'No matches' : '');
-}
-function openFind() {
-  const t = current();
-  if (!t) return;
-  findbar.hidden = false;
-  findTab = t;
-  findInput.focus();
-  findInput.select();
-  if (findInput.value) runFind(true, false);
-}
-function closeFind() {
-  findbar.hidden = true;
-  findCount.textContent = '';
-  try { if (findTab) findTab.view.stopFindInPage('clearSelection'); } catch { /* tab gone */ }
-  findTab = null;
-}
-// followUp = Enter / next / previous (continue the current search); otherwise a new search starts
-function runFind(forward, followUp) {
-  const t = current();
-  if (!t) return;
-  if (!findInput.value) { try { t.view.stopFindInPage('clearSelection'); } catch { /* ignore */ } findCount.textContent = ''; return; }
-  findTab = t;
-  // Electron: findNext=true means "start a new search", false means "go to the next match"
-  t.view.findInPage(findInput.value, { forward, findNext: !followUp });
-}
-findInput.addEventListener('input', () => runFind(true, false));
-findInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') { e.preventDefault(); runFind(!e.shiftKey, true); }
-  else if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
-});
-document.getElementById('find-next').addEventListener('click', () => runFind(true, true));
-document.getElementById('find-prev').addEventListener('click', () => runFind(false, true));
-document.getElementById('find-close').addEventListener('click', closeFind);
 
 /* ---------- favorites shortcut (Ctrl+D) ---------- */
 async function bookmarkPage() {
@@ -3196,7 +3156,7 @@ window.sultan.onWinFocus((focused) => {
 
 window.sultan.onBoss((on) => {
   bossOn = on;
-  if (on) { pageSnapshot.cancel(); commandPalette.close(); }
+  if (on) { pageFind.close(false); pageSnapshot.cancel(); commandPalette.close(); }
   document.body.classList.toggle('boss', on);
   document.title = on ? 'Q3 Budget Review' : 'Sultan';
   if (on) { closeModal(); closePanel(); closeQuick(); hideSuggest(); closePictureInPicture(); }
@@ -3213,6 +3173,7 @@ function closePictureInPicture() {
 // Fresh start (Ctrl+Shift+Delete): closes every tab and forgets cookies, cache and this session's
 // history, without locking. Favorites, logins and Watch later stay.
 async function freshStart() {
+  pageFind.close(false); pageSnapshot.cancel(); commandPalette.close();
   const old = tabs.slice();
   mutedSites.clear();
   history.length = 0;
@@ -3245,7 +3206,7 @@ const HOTKEYS = {
   mute: toggleMute,
   reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else t.view.reload(); } },
   history: () => { closeModal(); openPanel('history', T('History'), renderHistory); },
-  find: openFind,
+  find: pageFind.open,
   bookmark: bookmarkPage,
   'tab-search': openTabSearch,
   'zoom-in': () => zoom(1),

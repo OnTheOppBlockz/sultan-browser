@@ -826,3 +826,6 @@
 826|Aktifkan suara tab
 827|Bisukan situs
 828|Aktifkan suara situs
+829|Cocokkan kapitalisasi
+830|Kata utuh
+831|Sorot semua

@@ -826,3 +826,6 @@
 826|Bật tiếng thẻ
 827|Tắt tiếng trang web
 828|Bật tiếng trang web
+829|Phân biệt chữ hoa và chữ thường
+830|Nguyên từ
+831|Đánh dấu tất cả

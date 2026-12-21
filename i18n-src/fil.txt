@@ -814,3 +814,6 @@
 826|I-unmute ang tab
 827|I-mute ang site
 828|I-unmute ang site
+829|Itugma ang laki ng titik
+830|Buong salita
+831|I-highlight lahat

@@ -826,3 +826,6 @@
 826|Sekmenin sesini aç
 827|Sitenin sesini kapat
 828|Sitenin sesini aç
+829|Büyük/küçük harf eşleştir
+830|Tam sözcükler
+831|Tümünü vurgula

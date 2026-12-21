@@ -826,3 +826,6 @@
 826|Dempen van tabblad opheffen
 827|Site dempen
 828|Dempen van site opheffen
+829|Hoofdlettergevoelig
+830|Hele woorden
+831|Alles markeren

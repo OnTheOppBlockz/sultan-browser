@@ -98,3 +98,8 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 
 - The existing speaker toggles this tab without pausing playback. The tab context menu toggles a session-only mute for the exact hostname, including other tabs and later visits until Fresh start or lock. Independent mute reasons combine with global mute, focus, boss mode and split visibility.
 - node test/tab-audio.js with a Chromium path and --all-languages passed in 55 languages with simulated guests, including the pause helper. Restore, appearance and palette regressions passed. Physical headphones, actual audio and native Windows menus still need verification.
+
+## Find in page · Astra 2
+
+- Ctrl+F keeps Electron's native search by default. Added Match case, Whole words and Highlight all switches, stale response checks and Escape focus return. Whole-word and single-highlight modes use visible top-level HTTP(S) page text in an isolated world. They exclude frames, form fields and shadow roots.
+- node test/find.js with a Chromium path and --all-languages passed in all 55 languages. Includes real HTML text ranges in Chromium and simulated guest events in the UI. Verify native Electron match events, guest focus and protected pages on Windows. The Linux startup socket remained blocked.

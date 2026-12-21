@@ -826,3 +826,6 @@
 826|Réactiver le son de l’onglet
 827|Couper le son du site
 828|Réactiver le son du site
+829|Respecter la casse
+830|Mots entiers
+831|Tout surligner

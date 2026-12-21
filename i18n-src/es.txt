@@ -826,3 +826,6 @@
 826|Activar sonido de la pestaña
 827|Silenciar sitio
 828|Activar sonido del sitio
+829|Distinguir mayúsculas y minúsculas
+830|Palabras completas
+831|Resaltar todo

@@ -826,3 +826,6 @@
 826|Įjungti kortelės garsą
 827|Nutildyti svetainę
 828|Įjungti svetainės garsą
+829|Skirti didžiąsias ir mažąsias raides
+830|Visi žodžiai
+831|Paryškinti viską

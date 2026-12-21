@@ -826,3 +826,6 @@
 826|Luba vahelehe heli
 827|Vaigista sait
 828|Luba saidi heli
+829|Erista suur- ja väiketähti
+830|Terved sõnad
+831|Tõsta kõik esile

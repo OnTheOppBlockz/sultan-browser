@@ -826,3 +826,6 @@
 826|Slå på lyden i fanen
 827|Demp nettstedet
 828|Slå på lyden på nettstedet
+829|Skill mellom store og små bokstaver
+830|Hele ord
+831|Fremhev alle

@@ -826,3 +826,6 @@
 826|Włącz dźwięk karty
 827|Wycisz witrynę
 828|Włącz dźwięk witryny
+829|Uwzględnij wielkość liter
+830|Całe słowa
+831|Wyróżnij wszystko

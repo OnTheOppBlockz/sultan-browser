@@ -3599,6 +3599,12 @@ require('./snapshot').install({
   allowed: e => fromUI(e) && e.senderFrame === e.sender.mainFrame && mode === 'real' && !!vaultKey && !bossActive,
   tabContents,
 });
+ipcMain.handle('page:find-ranges', (e, id, options) => {
+  if (!fromUI(e) || e.senderFrame !== e.sender.mainFrame || (bossActive && options?.query)) return null;
+  const wc = tabContents(e, id);
+  if (!wc || wc.getType() !== 'webview' || !/^https?:/.test(wc.getURL())) return null;
+  return require('./find-page').searchGuest(wc, options);
+});
 ipcMain.handle('page:print', (e, wcId) => {
   const wc = tabContents(e, wcId);
   if (!wc) return false;

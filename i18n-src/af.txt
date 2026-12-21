@@ -814,3 +814,6 @@
 826|Ontdemp oortjie
 827|Demp werf
 828|Ontdemp werf
+829|Hooflettergevoelig
+830|Hele woorde
+831|Merk alles
