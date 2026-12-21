@@ -853,3 +853,5 @@
 853|Užverti korteles kairėje
 854|Užverti pasikartojančias korteles
 855|Kompaktiškos kortelės
+856|Užverti grupę
+857|Vėl atverti grupę

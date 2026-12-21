@@ -853,3 +853,5 @@
 853|Đóng các thẻ bên trái
 854|Đóng các thẻ trùng lặp
 855|Thẻ thu gọn
+856|Đóng nhóm
+857|Mở lại nhóm

@@ -853,3 +853,5 @@
 853|Tabs links schließen
 854|Doppelte Tabs schließen
 855|Kompakte Tabs
+856|Gruppe schließen
+857|Gruppe wieder öffnen

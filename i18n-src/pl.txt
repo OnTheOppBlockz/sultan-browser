@@ -853,3 +853,5 @@
 853|Zamknij karty po lewej
 854|Zamknij zduplikowane karty
 855|Kompaktowe karty
+856|Zamknij grupę
+857|Otwórz grupę ponownie

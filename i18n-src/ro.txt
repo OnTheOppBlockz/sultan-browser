@@ -853,3 +853,5 @@
 853|Închide filele din stânga
 854|Închide filele duplicate
 855|File compacte
+856|Închide grupul
+857|Redeschide grupul

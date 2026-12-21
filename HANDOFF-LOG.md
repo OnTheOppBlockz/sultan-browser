@@ -2,6 +2,12 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## C5 · Recently closed groups
+
+Close group saves a single entry in the existing in-memory list. Search by group name, member title or web address with Ctrl+Space. Ctrl+Shift+T or a start-page entry also restores the group. Reopen preserves order, colour, mute and selection, waking only one tab. Home uses a fresh start page, with no stored local hash. The list is cleared by Cleaner, Fresh start and manual lock. Automatic locking destroys the browsing window. No storage format changes. English lines 856–857.
+
+test/reopen-group.js covers group recovery, memory-only summaries, workspace selection, lazy views and clearing with simulated services. Verify native locking, menu labels and restart on Windows.
+
 ## C4 · Compact tabs and stable dragging
 
 Optional Compact tabs in Settings, off by default. English line 855. The title still names the selector and close remains keyboard accessible. Includes the C1 follow-up for normal widths. The last tab's six-pixel overlap made the overflow chevron oscillate when the strip fitted, moving the pointer target. A trailing spacer now accounts for it, and drag completion uses the release coordinates. Keep this correction with C1 in any integration.

@@ -853,3 +853,5 @@
 853|Cerrar pestañas a la izquierda
 854|Cerrar pestañas duplicadas
 855|Pestañas compactas
+856|Cerrar grupo
+857|Volver a abrir el grupo

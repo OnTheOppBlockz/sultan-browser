@@ -853,3 +853,5 @@
 853|Lukk faner til venstre
 854|Lukk dupliserte faner
 855|Kompakte faner
+856|Lukk gruppe
+857|Åpne gruppe på nytt

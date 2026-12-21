@@ -853,3 +853,5 @@
 853|Fechar guias à esquerda
 854|Fechar guias duplicadas
 855|Guias compactas
+856|Fechar grupo
+857|Reabrir grupo

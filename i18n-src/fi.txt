@@ -853,3 +853,5 @@
 853|Sulje vasemmalla olevat välilehdet
 854|Sulje päällekkäiset välilehdet
 855|Tiiviit välilehdet
+856|Sulje ryhmä
+857|Avaa ryhmä uudelleen

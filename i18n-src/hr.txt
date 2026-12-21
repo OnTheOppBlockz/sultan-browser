@@ -853,3 +853,5 @@
 853|Zatvori kartice slijeva
 854|Zatvori duplicirane kartice
 855|Kompaktne kartice
+856|Zatvori grupu
+857|Ponovno otvori grupu

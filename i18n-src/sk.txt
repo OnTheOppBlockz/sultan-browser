@@ -853,3 +853,5 @@
 853|Zavrieť karty vľavo
 854|Zavrieť duplicitné karty
 855|Kompaktné karty
+856|Zavrieť skupinu
+857|Znova otvoriť skupinu

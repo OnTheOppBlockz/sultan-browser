@@ -853,3 +853,5 @@
 853|Chiudi le schede a sinistra
 854|Chiudi le schede duplicate
 855|Schede compatte
+856|Chiudi gruppo
+857|Riapri gruppo

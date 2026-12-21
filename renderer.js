@@ -285,7 +285,9 @@ function tabSearchMatches() {
   if (stripSearch) return open; // preserve the order of this workspace, including folded tabs
   open.sort((a, b) => (b.t.lastActive || 0) - (a.t.lastActive || 0)); // most recently used first
   // then the tabs you closed recently (newest first), to bring one back
-  const closed = closedTabs.slice().reverse().filter((c) => hit(c.title, c.url)).slice(0, 5).map((c) => ({ closed: c, url: c.url }));
+  const closed = closedTabs.slice().reverse()
+    .filter(c => hit(c.title, c.url) || c.members?.some(m => hit(m.title, m.url)))
+    .map(c => ({ closed: c, url: c.url }));
   return open.concat(closed);
 }
 function pickTabSearch(it) {
@@ -311,7 +313,8 @@ function drawTabSearch() {
     if (it.closed && (i === 0 || !items[i - 1].closed)) rows.push(el('div', { className: 'ts-head', textContent: 'Recently closed' }));
     const row = it.closed
       ? el('div', { className: 'ts-row closed' + (i === tabSearchSel ? ' sel' : '') },
-        el('span', { className: 'ts-title notranslate', dir: 'auto', textContent: it.closed.title }), el('span', { className: 'ts-host', textContent: host + ' \u00b7 reopen' }))
+        el('span', { className: 'ts-title notranslate', dir: 'auto', textContent: it.closed.title }), el('span', { className: 'ts-host',
+          textContent: it.closed.members ? reopenGroupLabel(it.closed) : host + T(' \u00b7 reopen') }))
       : el('div', { className: 'ts-row' + (i === tabSearchSel ? ' sel' : '') + (t.id === activeId ? ' current' : '') },
         el('span', { className: 'ts-title notranslate', dir: 'auto', textContent: (t.pinned ? '\u{1F4CC} ' : '') + (t.title || T('New tab')) }),
         el('span', { className: 'ts-host', textContent: t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host }));
@@ -358,6 +361,7 @@ function closeTabSearch() {
   }
   tabSearchOpener = null;
   tabSearchItems = [];
+  tabSearchInput.value = '';
   tabSearchList.replaceChildren();
 }
 overflowBtn.addEventListener('click', () => {
@@ -680,6 +684,7 @@ function newTab(url = START_PAGE, opts = {}) {
     const action = await window.sultan.tabMenu({
       siteMuted: mutedSites.has(host),
       canSleep: !t.sleeping && t.id !== activeId && /^https?:/.test(safeUrl(t.view)),
+      canCloseGroup: !!plan['close-group'].length,
       hasOthers: !!plan['close-others'].length,
       hasLeft: !!plan['close-left'].length,
       hasRight: !!plan['close-right'].length,
@@ -1149,17 +1154,36 @@ function closeTab(id, batch = null) {
 }
 
 const closedTabs = []; // in memory only; gone when you lock
+const reopenGroupLabel = entry => T('Reopen group') + ' (' + entry.members.length + ')';
+function clearRecentlyClosed() {
+  closedTabs.length = 0;
+  if (!tabSearch.hidden) closeTabSearch();
+  updateStartLists({ closed: [] });
+}
+
 function reopenClosed(id) {
   const index = closedTabs.findIndex(c => c.id === id);
   if (index < 0) return;
   const [entry] = closedTabs.splice(index, 1);
   updateStartLists({ closed: recentList() });
-  newTab(entry.url);
+  if (!entry.members) return newTab(entry.url);
+
+  // Allocate a fresh group identity in case its old id has since been reused.
+  const ws = workspaces.some(w => w.id === entry.ws) ? entry.ws : 0;
+  const group = { id: 1 + Math.max(0, ...tabs.map(t => t.group?.id || 0)),
+    name: entry.title, color: entry.color, folded: false };
+  const restored = entry.members.map(m => {
+    const t = newTab(m.url || START_PAGE, { ws, restored: m, quiet: true, tabMuted: m.tabMuted });
+    t.group = group;
+    return t;
+  });
+  activate(restored[entry.selected].id);
 }
 // The recently closed list never goes into a URL, history or a settings record.
 function recentList() {
-  return closedTabs.slice(-5).reverse().map(({ id, title, url }) => ({
-    id, title: String(title).slice(0, 100), host: hostOf(url),
+  return closedTabs.slice(-5).reverse().map(entry => ({
+    id: entry.id, title: String(entry.title).slice(0, 100),
+    host: entry.members ? reopenGroupLabel(entry) : hostOf(entry.url),
   }));
 }
 function sendStartList(view, detail) {
@@ -1175,6 +1199,9 @@ function updateStartLists(detail) {
 function tabClosePlan(anchor) {
   const local = tabs.filter(inWs).map(t => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }));
   const pivot = local.findIndex(row => row.t === anchor);
+  const group = anchor.group ? local.filter(row => !row.t.pinned && row.t.group === anchor.group) : [];
+  const restorable = group.every(({ url }) => /^https?:\/\//i.test(url) ||
+    url.split('#')[0] === localStartURL || url === START_PAGE);
   const loose = row => !row.t.pinned && row.t !== anchor;
   const keep = new Map();
   const priority = t => t.pinned || t.playing || splitPair?.includes(t.id) ? 4 :
@@ -1184,6 +1211,7 @@ function tabClosePlan(anchor) {
     if (!keep.has(url) || priority(t) > priority(keep.get(url))) keep.set(url, t);
   }
   return {
+    'close-group': restorable ? group : [],
     'close-left': local.slice(0, pivot).filter(loose),
     'close-right': local.slice(pivot + 1).filter(loose),
     'close-others': local.filter(loose),
@@ -1199,16 +1227,34 @@ function closeRelated(t, action, original) {
       rows.some(({ t, url }, i) => t !== before[i].t || url !== before[i].url)))) return;
   // Switch once to a survivor. Closing a range must not wake each sleeping
   // neighbour on the way, or redirect focus into a different workspace.
-  if (rows.some(row => row.t.id === activeId)) activate(t.id);
+  const closingGroup = action === 'close-group';
+  const selected = rows.findIndex(row => row.t.id === activeId);
+  let groupEntry;
+  if (closingGroup) {
+    // Never retain a local start page hash or a guest reference. Each member
+    // needs just a web address (empty means Home), title and mute choice.
+    groupEntry = {
+      id: t.id, title: t.group.name, color: t.group.color, ws: currentWs, url: '',
+      selected: Math.max(0, selected),
+      members: rows.map(({ t, url }) => ({
+        url: /^https?:\/\//i.test(url) ? url : '', title: t.title, tabMuted: !!t.tabMuted,
+      })),
+    };
+  }
+  if (selected >= 0) {
+    const next = closingGroup ? tabs.find(x => inWs(x) && x.group !== t.group) : t;
+    if (next) activate(next.id);
+    else newTab(START_PAGE, { quiet: true });
+  }
   const batch = [];
   sound('closeTab');
   for (const row of rows) closeTab(row.t.id, batch);
-  rememberClosed(batch);
+  rememberClosed(groupEntry ? [groupEntry] : batch);
 }
 
 function tabAction(t, action, plan) {
   if (!action || !tabs.includes(t) || !inWs(t)) return;
-  if (['close-left', 'close-right', 'close-others', 'close-duplicates'].includes(action))
+  if (['close-group', 'close-left', 'close-right', 'close-others', 'close-duplicates'].includes(action))
     return closeRelated(t, action, plan);
   if (action.startsWith('group-')) return groupAction(t, action);
   const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
@@ -2298,7 +2344,7 @@ function cleanerSection() {
     try {
       await window.sultan.cleanerRun(pick);
       if (pick.history) { history.length = 0; keepHistorySoon(); }
-      if (pick.closed) { closedTabs.length = 0; updateStartLists({ closed: [] }); }
+      if (pick.closed) clearRecentlyClosed();
       if (pick.downloads) await clearFinishedDownloads();
       note.textContent = 'Cleaned. Your favorites, saved logins and private videos are untouched.';
       sound('open');
@@ -3334,6 +3380,7 @@ function soundLevel() {
 }
 function sound(kind) { SultanSounds.play(kind, soundLevel()); }
 function manualLock() {
+  clearRecentlyClosed();
   SultanSounds.queueLock(soundLevel());
   window.sultan.lock();
 }
@@ -3386,7 +3433,7 @@ window.sultan.onWinFocus((focused) => {
 
 window.sultan.onBoss((on) => {
   bossOn = on;
-  if (on) { pageFind.close(false); pageSnapshot.cancel(); commandPalette.close(); }
+  if (on) { pageFind.close(false); pageSnapshot.cancel(); commandPalette.close(); closeTabSearch(); }
   document.body.classList.toggle('boss', on);
   document.title = on ? 'Q3 Budget Review' : 'Sultan';
   if (on) { closeModal(); closePanel(); closeQuick(); hideSuggest(); closePictureInPicture(); }
@@ -3408,7 +3455,7 @@ async function freshStart() {
   mutedSites.clear();
   history.length = 0;
   keepHistorySoon();
-  closedTabs.length = 0;
+  clearRecentlyClosed();
   for (const t of old) { try { t.view?.remove(); t.tab.remove(); } catch { /* gone */ } }
   tabs = [];
   activeId = null;

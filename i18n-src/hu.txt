@@ -853,3 +853,5 @@
 853|Balra lévő lapok bezárása
 854|Ismétlődő lapok bezárása
 855|Kompakt lapok
+856|Csoport bezárása
+857|Csoport újbóli megnyitása

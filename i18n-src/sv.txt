@@ -853,3 +853,5 @@
 853|Stäng flikar till vänster
 854|Stäng dubblettflikar
 855|Kompakta flikar
+856|Stäng grupp
+857|Öppna gruppen igen

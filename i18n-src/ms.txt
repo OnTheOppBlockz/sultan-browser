@@ -853,3 +853,5 @@
 853|Tutup tab di sebelah kiri
 854|Tutup tab pendua
 855|Tab padat
+856|Tutup kumpulan
+857|Buka semula kumpulan

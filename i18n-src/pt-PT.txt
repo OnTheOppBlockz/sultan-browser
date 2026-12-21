@@ -853,3 +853,5 @@
 853|Fechar separadores à esquerda
 854|Fechar separadores duplicados
 855|Separadores compactos
+856|Fechar grupo
+857|Reabrir grupo

@@ -94,3 +94,5 @@
 853|Close tabs to the left
 854|Close duplicate tabs
 855|Compact tabs
+856|Close group
+857|Reopen group

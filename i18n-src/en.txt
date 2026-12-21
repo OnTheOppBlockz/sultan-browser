@@ -853,3 +853,5 @@ Clear saved video, zoom and reader settings for all sites.
 Close tabs to the left
 Close duplicate tabs
 Compact tabs
+Close group
+Reopen group

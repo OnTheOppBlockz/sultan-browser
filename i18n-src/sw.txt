@@ -841,3 +841,5 @@
 853|Funga vichupo vilivyo kushoto
 854|Funga vichupo vilivyorudiwa
 855|Vichupo vidogo
+856|Funga kikundi
+857|Fungua kikundi tena

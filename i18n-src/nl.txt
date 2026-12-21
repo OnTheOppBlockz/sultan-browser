@@ -853,3 +853,5 @@
 853|Tabbladen links sluiten
 854|Dubbele tabbladen sluiten
 855|Compacte tabbladen
+856|Groep sluiten
+857|Groep opnieuw openen

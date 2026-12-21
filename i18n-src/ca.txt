@@ -853,3 +853,5 @@
 853|Tanca les pestanyes de l’esquerra
 854|Tanca les pestanyes duplicades
 855|Pestanyes compactes
+856|Tanca el grup
+857|Torna a obrir el grup

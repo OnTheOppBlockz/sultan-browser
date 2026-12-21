@@ -853,3 +853,5 @@
 853|Luk faner til venstre
 854|Luk dublerede faner
 855|Kompakte faner
+856|Luk gruppe
+857|Genåbn gruppe

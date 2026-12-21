@@ -853,3 +853,5 @@
 853|Aizvērt cilnes pa kreisi
 854|Aizvērt ciļņu dublikātus
 855|Kompaktas cilnes
+856|Aizvērt grupu
+857|Atkārtoti atvērt grupu

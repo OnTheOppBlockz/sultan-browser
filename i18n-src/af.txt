@@ -841,3 +841,5 @@
 853|Sluit oortjies aan die linkerkant
 854|Sluit duplikaatoortjies
 855|Kompakte oortjies
+856|Sluit groep
+857|Maak groep weer oop

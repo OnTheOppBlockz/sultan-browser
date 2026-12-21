@@ -853,3 +853,5 @@
 853|Fermer les onglets à gauche
 854|Fermer les onglets en double
 855|Onglets compacts
+856|Fermer le groupe
+857|Rouvrir le groupe

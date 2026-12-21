@@ -841,3 +841,5 @@
 853|Isara ang mga tab sa kaliwa
 854|Isara ang mga dobleng tab
 855|Mga compact na tab
+856|Isara ang grupo
+857|Buksan muli ang grupo

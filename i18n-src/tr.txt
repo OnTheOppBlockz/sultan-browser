@@ -853,3 +853,5 @@
 853|Soldaki sekmeleri kapat
 854|Yinelenen sekmeleri kapat
 855|Kompakt sekmeler
+856|Grubu kapat
+857|Grubu yeniden aç

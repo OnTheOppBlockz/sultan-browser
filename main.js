@@ -2874,7 +2874,10 @@ ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
       ...(groups.length ? [{ label: 'Add to existing group', submenu: groups.map((g, i) => ({
         label: (i + 1) + '. ' + g.name.slice(0, 40).replace(/&/g, '&&'), click: pick('group-' + g.id),
       })) }] : []),
-      ...(info.grouped ? [{ label: 'Remove from group', click: pick('group-remove') }] : []),
+      ...(info.grouped ? [
+        { label: 'Remove from group', click: pick('group-remove') },
+        { label: 'Close group', enabled: !!info.canCloseGroup, click: pick('close-group') },
+      ] : []),
     ] : []),
     info.split === 'in' ? { label: 'Exit split screen', click: pick('unsplit') } : { label: 'Split screen with this tab', enabled: !!info.canSplit, click: pick('split') },
     ...(info.island ? [info.island === 'collapsed' ? { label: 'Unfold tab island', click: pick('island-unfold') } : { label: 'Fold tab island into one tab', click: pick('island-fold') }] : []),
