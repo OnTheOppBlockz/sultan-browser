@@ -47,12 +47,19 @@
     }
     return color;
   }
-  for (const accent of ACCENTS) accent.on = textOn(accent.color);
+
   function customColor() { try { const v = localStorage.getItem('sultan-theme-custom'); return HEX.test(v || '') ? v.toLowerCase() : '#ff3cac'; } catch { return '#ff3cac'; } }
   const CUSTOM = { name: 'Custom', custom: true, color: '', color2: '', on: '' };
   function fillCustom(hex) { CUSTOM.color = hex; CUSTOM.color2 = shade(hex); CUSTOM.on = textOn(hex); }
   fillCustom(customColor());
-  ACCENTS.push(CUSTOM);
+  // Index 8 is persisted by older versions. Append new presets after it.
+  const CUSTOM_INDEX = ACCENTS.length;
+  ACCENTS.push(CUSTOM,
+    { name: 'Coral', color: '#ff806b', color2: '#ffb686' },
+    { name: 'Jade', color: '#22c997', color2: '#95ebbe' },
+    { name: 'Iris', color: '#938cff', color2: '#cda3ff' },
+    { name: 'Honey', color: '#ffd45c', color2: '#ffae4f' });
+  for (const accent of ACCENTS) accent.on = textOn(accent.color);
   function setCustom(hex) {
     if (!HEX.test(hex || '')) return false;
     try { localStorage.setItem('sultan-theme-custom', hex.toLowerCase()); } catch { /* ignore */ }
@@ -83,6 +90,6 @@
     root.dataset.motion = ['reduced', 'off'].includes(settings.animations) ? settings.animations : 'full';
   }
 
-  window.SultanTheme = { appearance, ACCENTS, PLAIN, apply, saved, save, clamp, setCustom, CUSTOM_INDEX: ACCENTS.length - 1 };
+  window.SultanTheme = { appearance, ACCENTS, PLAIN, apply, saved, save, clamp, setCustom, CUSTOM_INDEX };
   apply(ACCENTS[saved()]);
 })();
