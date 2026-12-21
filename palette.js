@@ -88,7 +88,7 @@ const commandPalette = (() => {
     closeTabSearch(); closePanel(); closeQuick(); closeGxMenu(); closeModal();
     const box = dialog = el('dialog', { className: 'palette' });
     box.setAttribute('translate', 'no');
-    const input = el('input', { className: 'field', type: 'text', autocomplete: 'off',
+    const input = el('input', { className: 'field', type: 'text', dir: 'auto', autocomplete: 'off',
       placeholder: T('Command palette'), role: 'combobox', spellcheck: false });
     const list = el('div', { id: 'command-results', role: 'listbox' });
     const status = el('div', { role: 'status' });

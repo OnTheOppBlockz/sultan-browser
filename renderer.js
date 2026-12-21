@@ -1698,6 +1698,7 @@ function letterTile(title, url) {
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
+  if (tag === 'input' && props.type === 'search' && !props.dir) node.dir = 'auto';
   if (tag === 'input' && props.placeholder) node.setAttribute('aria-label', T(props.placeholder));
   if (tag === 'input' && node.classList.contains('rename')) node.setAttribute('aria-label', T('Rename'));
   if (tag === 'button' && props.title && node.matches('.nav-btn, .wp-del, .wp-btn')) node.setAttribute('aria-label', T(props.title));
