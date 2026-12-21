@@ -1136,9 +1136,9 @@ html[data-shell-theme=light] :is(.btn.ghost:hover:not(:disabled), .tab:not(.acti
   background-color: var(--panel-3);
 }
 html[data-shell-theme=light] .sidesetup .wp-quick button:hover { color: var(--text); }
-html[data-shell-theme=light] :focus-visible { outline-color: #203b80; }
+html[data-shell-theme=light] body:not(.plain) .toolbar .nav-btn:hover { color: var(--text); }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  html[data-motion=full][data-shell-theme] :is(#modal .card, .drawer, .quick, .gxmenu, .webpanel, #toolbar, #sidebar) {
+  html[data-motion=full][data-shell-theme] :is(#modal .card, .drawer, .quick, .gxmenu, .webpanel, .toolbar, .sidebar, .top) {
     transition-property: background-color, color;
     transition-duration: 160ms;
   }
