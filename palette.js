@@ -66,9 +66,12 @@ const commandPaletteImpl = (() => {
     const visibleTabs = tabs.filter(t => inWs(t));
     for (const tab of tabs) {
       const index = visibleTabs.indexOf(tab);
-      const n = index < 0 ? 0 : index < 8 ? index + 1 : index === visibleTabs.length - 1 ? 9 : 0;
+      // Ctrl+9 always selects the last tab, including a short workspace.
+      const keys = [];
+      if (index >= 0 && index < 8) keys.push('Ctrl+' + (index + 1));
+      if (index >= 0 && index === visibleTabs.length - 1) keys.push('Ctrl+9');
       const url = tab.sleeping ? tab.sleepUrl : safeUrl(tab.view);
-      add('Search in open tabs', tab.title || T('New tab'), (n ? 'Ctrl+' + n + '  ' : '') + (/^https?:/i.test(url) ? url : ''),
+      add('Search in open tabs', tab.title || T('New tab'), (keys.length ? keys.join(' / ') + '  ' : '') + (/^https?:/i.test(url) ? url : ''),
         () => { if (tabs.includes(tab)) activate(tab.id); });
     }
     if (real) {
@@ -134,7 +137,7 @@ const commandPaletteImpl = (() => {
       } finally { busy = false; }
     }
     function render(index = 0) {
-      const query = fold(input.value.trim());
+      const query = fold(input.value.trim()).replace(/^ctrl\s*\+\s*([1-9])$/, 'ctrl+$1');
       matches = entries.map(item => ({ item, rank: Math.min(score(item.label, query), 2 + score(item.extra, query)) }))
         .filter(m => Number.isFinite(m.rank)).sort((a,b) => a.rank-b.rank).map(m => m.item);
       status.textContent = matches.length ? '' : T('No matches');
