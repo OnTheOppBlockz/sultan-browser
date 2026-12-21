@@ -32,6 +32,7 @@ async function run(browser) {
     window.sultan.historyKeep = () => new Promise(resolve => { calls++; window.finishWrite = resolve; });
     testEvents.onHotkey('history');
   });
+  await page.waitForSelector('.history-list', { visible:true });
   const rows = () => page.$$eval('.history-list .hist', list => list.length);
   const confirm = async () => {
     await page.click('.history-list .btn');

@@ -1648,6 +1648,106 @@ function releaseDrawerBody() {
   drawerBody.replaceWith(next);
   drawerBody = next;
 }
+
+// Classic scripts also work in file:// windows. Only fixed local paths are used.
+// Keep just the latest request per panel while its first load is in flight.
+function lazyPanel(src, resolve) {
+  let implementation, pending, loading = false;
+  function show(...args) {
+    if (implementation) return implementation.open(...args);
+    pending = args;
+    if (loading) return;
+    loading = true;
+    const script = document.createElement('script');
+    script.src = src;
+    script.onerror = () => {
+      script.remove();
+      loading = false;
+      if (pending) toast(T('Not available.'));
+      pending = null;
+    };
+    script.onload = () => {
+      implementation = resolve();
+      const request = pending;
+      pending = null;
+      if (request) implementation.open(...request);
+    };
+    document.head.append(script);
+  }
+  function stop(...args) {
+    pending = null;
+    if (implementation) return implementation.close(...args);
+  }
+  return { open: show, close: stop, cancel: stop, discard: () => { pending = null; },
+    result: (...args) => implementation?.result?.(...args) };
+}
+
+const pageFind = lazyPanel('find-ui.js', () => pageFindImpl);
+const commandPalette = lazyPanel('palette.js', () => commandPaletteImpl);
+const pageSnapshot = lazyPanel('snapshot-ui.js', () => ({ open: pageSnapshotImpl.open, close: pageSnapshotImpl.cancel }));
+function discardPendingTools() {
+  pageFind.discard();
+  commandPalette.discard();
+  pageSnapshot.discard();
+}
+window.addEventListener('pointerdown', discardPendingTools, true);
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') discardPendingTools();
+}, true);
+document.getElementById('btn-snapshot').addEventListener('click', () => pageSnapshot.open());
+
+// Closing or replacing a drawer detaches its body before a late script can render.
+function lazyDrawer(src, draw) {
+  return lazyPanel(src, () => ({ open(body) {
+    if (body === drawerBody && !drawer.hidden) draw(body);
+  } })).open;
+}
+const renderHistory = lazyDrawer('history-ui.js', body => drawHistory(body));
+const renderDownloads = lazyDrawer('downloads-ui.js', body => drawDownloads(body));
+
+const downloadsList = new Map(); // id -> latest state (memory only)
+const dlBadge = document.getElementById('dl-badge');
+
+async function clearFinishedDownloads(entries = [...downloadsList.values()]) {
+  const finished = entries.filter(d => d.state !== 'progressing');
+  const results = await Promise.allSettled(finished.map(async d => {
+    if (!await window.sultan.downloadAction(d.id, 'forget')) throw Error();
+    downloadsList.delete(d.id);
+  }));
+  if (panelName === 'downloads') panelRedraw();
+  if (results.some(result => result.status === 'rejected')) throw Error();
+}
+
+window.sultan.onDownload((d) => {
+  if (d.state === 'completed' && downloadsList.get(d.id)?.state !== 'completed') sound('done');
+  const previous = downloadsList.get(d.id);
+  const now = Date.now();
+  const elapsed = now - previous?.sampleTime;
+  const sample = !previous || elapsed >= 500 || previous.paused !== d.paused;
+  const speed = elapsed >= 500 && !previous?.paused ? (d.received - previous.sampleBytes) * 1000 / elapsed : previous?.speed;
+  downloadsList.set(d.id, { ...d, name: d.path && !d.private ? d.path : d.name,
+    started: d.started || previous?.started || now, speed: d.speed ?? speed,
+    sampleTime: sample ? now : previous.sampleTime, sampleBytes: sample ? d.received : previous.sampleBytes });
+  dlBadge.hidden = ![...downloadsList.values()].some((x) => x.state === 'progressing');
+  if (panelName === 'downloads' && panelRedraw && !dlRedrawQueued) {
+    dlRedrawQueued = true;
+    requestAnimationFrame(() => { dlRedrawQueued = false; if (panelName === 'downloads' && panelRedraw) panelRedraw(); });
+  }
+});
+let dlRedrawQueued = false;
+
+document.getElementById('btn-downloads').addEventListener('click', () => togglePanel('downloads', T('Downloads'), renderDownloads));
+// Use calendar dates so the last seven days include today across DST changes.
+function historyBounds(range, now = new Date()) {
+  const day = offset => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).getTime();
+  if (range === 'today') return [day(0), day(1)];
+  if (range === 'yesterday') return [day(-1), day(0)];
+  if (range === 'week') return [day(-6), day(1)];
+  return [-Infinity, Infinity];
+}
+
+document.getElementById('btn-history').addEventListener('click', () => togglePanel('history', T('History'), renderHistory));
+
 let panelName = '';
 let panelRedraw = null;   // re-renders the open panel (used by downloads)
 let panelCleanup = null;
@@ -3237,7 +3337,7 @@ const HOTKEYS = {
 for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) activate(t.id); };
 }
-window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) { if (name !== 'palette') commandPalette.close(); HOTKEYS[name](); } });
+window.sultan.onHotkey((name) => { if (!bossOn && HOTKEYS[name]) { discardPendingTools(); if (name !== 'palette') commandPalette.close(); HOTKEYS[name](); } });
 
 /* ---------- mini player (like GX's): sound from a sidebar site or a tab in the background gets controls in the toolbar ---------- */
 const miniEl = document.getElementById('miniplayer');

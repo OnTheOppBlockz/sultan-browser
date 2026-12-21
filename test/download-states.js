@@ -28,6 +28,7 @@ async function run(browser) {
   });
   await page.click('#btn-downloads');
   const clear = '.download-list .row.end button';
+  await page.waitForSelector(clear);
   await page.click(clear);
   assert.deepEqual(await page.$eval(clear, b => [b.disabled,b.textContent]), [true,'Loading…']);
   await page.evaluate(() => finish(false));

@@ -1,4 +1,4 @@
-const commandPalette = (() => {
+const commandPaletteImpl = (() => {
   let dialog;
   function close() {
     if (!dialog) return;

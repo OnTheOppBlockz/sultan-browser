@@ -55,6 +55,7 @@ async function run(browser, lang) {
     };
     testEvents.onHotkey('find');
   });
+  await page.waitForSelector('#find-input', { visible:true });
   const click = id => page.click('#find-' + id);
   const count = () => page.$eval('#find-count', node => node.textContent);
   assert.equal(await page.$eval('#find-word', b => b.ariaLabel), T('Whole words'));

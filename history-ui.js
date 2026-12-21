@@ -1,13 +1,4 @@
-// Use calendar dates so the last seven days include today across DST changes.
-function historyBounds(range, now = new Date()) {
-  const day = offset => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).getTime();
-  if (range === 'today') return [day(0), day(1)];
-  if (range === 'yesterday') return [day(-1), day(0)];
-  if (range === 'week') return [day(-6), day(1)];
-  return [-Infinity, Infinity];
-}
-
-function renderHistory(body) {
+function drawHistory(body) {
   drawer.classList.add('history-page');
   const filter = el('input', { className: 'field', type: 'search', placeholder: T('Search history') });
   const relative = new Intl.RelativeTimeFormat(SULTAN_LANG, { numeric: 'auto' });
@@ -115,5 +106,3 @@ function renderHistory(body) {
   draw();
   filter.focus();
 }
-
-document.getElementById('btn-history').addEventListener('click', () => togglePanel('history', T('History'), renderHistory));

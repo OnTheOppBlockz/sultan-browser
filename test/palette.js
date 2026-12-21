@@ -16,7 +16,10 @@ async function run(browser, lang) {
   await page.evaluateOnNewDocument(installUIStubs, lang, dict, LANGUAGES);
   await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
   await page.waitForSelector('#tabs .tab-select');
-  const open = () => page.evaluate(() => testEvents.onHotkey('palette'));
+  const open = async () => {
+    await page.evaluate(() => testEvents.onHotkey('palette'));
+    await page.waitForSelector('.palette input');
+  };
   const search = text => page.$eval('.palette input', (input, value) => {
     input.value = value;
     input.dispatchEvent(new Event('input'));

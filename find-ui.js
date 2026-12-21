@@ -1,4 +1,4 @@
-const pageFind = (() => {
+const pageFindImpl = (() => {
   const bar = document.getElementById('findbar');
   const input = document.getElementById('find-input');
   const count = document.getElementById('find-count');

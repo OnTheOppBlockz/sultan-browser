@@ -1,22 +1,9 @@
-const downloadsList = new Map(); // id -> latest state (memory only)
-const dlBadge = document.getElementById('dl-badge');
-
 const downloadDate = new Intl.DateTimeFormat(SULTAN_LANG, { dateStyle: 'full' });
 const downloadETA = new Intl.RelativeTimeFormat(SULTAN_LANG, { style: 'short' });
 function downloadSize(bytes, rate = false) {
   const scale = bytes >= 1e9 ? 3 : bytes >= 1e6 ? 2 : bytes >= 1000 ? 1 : 0;
   const unit = ['byte', 'kilobyte', 'megabyte', 'gigabyte'][scale] + (rate ? '-per-second' : '');
   return new Intl.NumberFormat(SULTAN_LANG, { style: 'unit', unit, maximumFractionDigits: 1 }).format(bytes / 1000 ** scale);
-}
-
-async function clearFinishedDownloads(entries = [...downloadsList.values()]) {
-  const finished = entries.filter(d => d.state !== 'progressing');
-  const results = await Promise.allSettled(finished.map(async d => {
-    if (!await window.sultan.downloadAction(d.id, 'forget')) throw Error();
-    downloadsList.delete(d.id);
-  }));
-  if (panelName === 'downloads') panelRedraw();
-  if (results.some(result => result.status === 'rejected')) throw Error();
 }
 
 async function runDownloadAction(button, run) {
@@ -48,7 +35,7 @@ function updateDownloadProgress(row, d) {
   row.querySelector('.meta').textContent = (d.paused ? T('Paused · ') : '') + details.join(' · ');
 }
 
-function renderDownloads(container) {
+function drawDownloads(container) {
   if (panelName !== 'downloads') return;
   let body = container.querySelector('.download-list');
   if (!body) {
@@ -131,23 +118,3 @@ function renderDownloads(container) {
   }
   if (focused) (nextFocus || document.getElementById('drawer-close')).focus();
 }
-
-window.sultan.onDownload((d) => {
-  if (d.state === 'completed' && downloadsList.get(d.id)?.state !== 'completed') sound('done');
-  const previous = downloadsList.get(d.id);
-  const now = Date.now();
-  const elapsed = now - previous?.sampleTime;
-  const sample = !previous || elapsed >= 500 || previous.paused !== d.paused;
-  const speed = elapsed >= 500 && !previous?.paused ? (d.received - previous.sampleBytes) * 1000 / elapsed : previous?.speed;
-  downloadsList.set(d.id, { ...d, name: d.path && !d.private ? d.path : d.name,
-    started: d.started || previous?.started || now, speed: d.speed ?? speed,
-    sampleTime: sample ? now : previous.sampleTime, sampleBytes: sample ? d.received : previous.sampleBytes });
-  dlBadge.hidden = ![...downloadsList.values()].some((x) => x.state === 'progressing');
-  if (panelName === 'downloads' && panelRedraw && !dlRedrawQueued) {
-    dlRedrawQueued = true;
-    requestAnimationFrame(() => { dlRedrawQueued = false; if (panelName === 'downloads' && panelRedraw) panelRedraw(); });
-  }
-});
-let dlRedrawQueued = false;
-
-document.getElementById('btn-downloads').addEventListener('click', () => togglePanel('downloads', T('Downloads'), renderDownloads));

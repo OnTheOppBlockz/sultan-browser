@@ -6,7 +6,7 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 
 1. Electron starts [main.js](../main.js). It owns windows, sessions, settings, storage, downloads, native dialogs and IPC handlers.
 2. [preload.js](../preload.js) exposes named methods and event subscriptions on `window.sultan`. Follow each channel string to the corresponding handler in main.
-3. [index.html](../index.html) defines the shell and loads classic scripts. They share a global scope. Check script order before adding top-level initializers. History is deferred and downloads loads after the renderer.
+3. [index.html](../index.html) defines the shell and loads classic scripts. They share a global scope. Check script order before adding top-level initializers. The renderer loads History, Downloads, Find, Palette and Snapshot scripts on first use. Download tracking and the badge start immediately. Toolbar and bookmark modules still initialize with the window to render the configured bars.
 4. The boot function in [renderer.js](../renderer.js) requests initial state through `init`. [tab-restore.js](../tab-restore.js) helps restore the strip. Follow `newTab`, `activate`, `sleepTab`, `wakeTab` and `closeTab` for the lifetime of a tab and its webview. A sleeping tab can still have a strip entry.
 5. [start.html](../start.html) and [start.js](../start.js) implement the start page. The shell's own controls live outside guest content.
 

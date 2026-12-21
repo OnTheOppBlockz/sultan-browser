@@ -50,6 +50,7 @@ async function run(browser) {
     } } });
     testEvents.onHotkey('snapshot');
   });
+  await page.waitForSelector('.shot-actions button', { visible:true });
   const click = n => page.click('.shot-actions button:nth-child(' + n + ')');
   const area = '.shot-stage canvas';
   const info = () => page.$eval(area, c => [c.width,c.height,offset,c.getContext('2d').getImageData(0,c.height-1,1,1).data[0]]);

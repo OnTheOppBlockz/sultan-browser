@@ -14,6 +14,12 @@ See the [architecture guide](docs/ARCHITECTURE.md) for entry points and test set
 | [B10 Renderer cleanup](https://github.com/OnTheOppBlockz/sultan-browser/pull/30) | Syntax, unused and unreachable code, restore and appearance | Enter and leave fullscreen in Electron |
 | [C40 Architecture](https://github.com/OnTheOppBlockz/sultan-browser/pull/31) | Relative links and downloads and toolbar unit tests | Check the map when moving modules |
 
+## C34 · Load panels on demand
+
+Based on astra/panel-lifetime at 15e0584. Run `node test/lazy-panels.js <Chromium path> <previous checkout>` to compare ten fresh pages per checkout after warmup. The Chromium 158 shell with simulated Electron APIs loaded 10 scripts instead of 15, with 255,285 bytes of initial script source, down from 283,751. Median DOMContentLoaded was 49.5 ms versus 65.3 ms. This measures the local shell only. Native Windows startup and first-use latency still need measurement.
+
+The lazy-loading, history, downloads, appearance, find, palette, snapshot, RTL and panel lifetime checks passed. All 30 reference screenshots matched. The translation build passed with no new strings. Native launch and smoke checks require the project's castLabs Electron build, unavailable here.
+
 ## Browser features
 
 ### G3 · Bookmarks

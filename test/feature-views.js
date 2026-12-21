@@ -30,6 +30,7 @@ async function views(browser, lang, viewport, inspect, setup = () => {}) {
     await check('audio','.tab .audio');
     for (const id of ['favs','history','downloads']) {
       await page.click('#btn-' + id);
+      if (id !== 'favs') await page.waitForSelector(id === 'history' ? '.history-controls' : '.download-page input');
       await check(id,'#drawer');
       await page.evaluate(() => closePanel());
     }
