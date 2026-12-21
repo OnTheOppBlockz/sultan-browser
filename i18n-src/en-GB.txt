@@ -96,3 +96,6 @@
 855|Compact tabs
 856|Close group
 857|Reopen group
+858|That isn't a bookmarks file.
+859|That file is damaged.
+860|Open when finished

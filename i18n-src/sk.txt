@@ -855,3 +855,6 @@
 855|Kompaktné karty
 856|Zavrieť skupinu
 857|Znova otvoriť skupinu
+858|Toto nie je súbor so záložkami.
+859|Súbor je poškodený.
+860|Otvoriť po dokončení

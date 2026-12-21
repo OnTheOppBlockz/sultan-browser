@@ -12,7 +12,7 @@ function restoreTabStrip(init, workspaces, create, select) {
   const front = saved.find(entry => entry.active) || saved[0];
   let selected, previous;
   for (const entry of saved) {
-    const t = create(entry.url, { restored: entry, ws: valid.has(entry.ws) ? entry.ws : 0 });
+    const t = create(entry.url, { restored: entry, tabMuted: entry.tabMuted === true, ws: valid.has(entry.ws) ? entry.ws : 0 });
     const g = savedGroup(entry.group);
     if (g) {
       t.group = previous?.ws === t.ws && previous.group?.id === g.id ? previous.group : g;

@@ -855,3 +855,6 @@
 855|Compacte tabbladen
 856|Groep sluiten
 857|Groep opnieuw openen
+858|Dit is geen bladwijzerbestand.
+859|Het bestand is beschadigd.
+860|Openen na downloaden

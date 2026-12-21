@@ -855,3 +855,6 @@
 855|Guias compactas
 856|Fechar grupo
 857|Reabrir grupo
+858|Este não é um arquivo de marcadores.
+859|O arquivo está danificado.
+860|Abrir ao concluir

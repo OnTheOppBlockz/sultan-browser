@@ -78,8 +78,16 @@ async function checkDownloadFocus(page, translate) {
   assert(await page.$eval('.dl [role=progressbar]', bar => !bar.hasAttribute('aria-valuenow')));
   assert(await page.$$eval('.dl [role=progressbar]', bars => bars.length === 2 && bars.every(bar =>
     document.getElementById(bar.getAttribute('aria-labelledby')) === bar.closest('.dl').querySelector('.name'))));
+  await send(2, 20, { total: 60 });
   await send(1, 55, { paused: true });
+  assert(await page.$$eval('.dl [role=progressbar]', bars => bars.length === 2 && bars.every(bar => {
+    const name = document.getElementById(bar.getAttribute('aria-labelledby'));
+    return name === bar.closest('.dl').querySelector('.name') &&
+      name.textContent === 'File ' + bar.closest('.dl').dataset.download;
+  })));
   assert.equal(await page.evaluate(() => document.activeElement.textContent), translate('Resume'));
+  await send(1, 65, { paused: false });
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), translate('Pause'));
   await send(1, 100, { state: 'completed' });
   assert(await page.evaluate(() => document.activeElement.matches('.dl') && document.activeElement.querySelector('.name').textContent === 'File 1'));
   assert(await page.$eval('#drawer-body', body => body.scrollWidth === body.clientWidth));
@@ -105,6 +113,191 @@ async function checkDownloadFocus(page, translate) {
   await page.keyboard.press('Escape');
 }
 
+async function checkPolish(browser) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.setOfflineMode(true);
+    await page.evaluateOnNewDocument(installUIStubs, 'en-US', {}, LANGUAGES);
+    await page.evaluateOnNewDocument(() => {
+      const init = window.sultan.init;
+      window.sultan.init = async () => {
+        const data = await init();
+        data.settings.uiSounds = true;
+        return data;
+      };
+    });
+    await page.goto(pageURL('index.html'));
+    await page.waitForSelector('.tab-select');
+    assert.equal(await page.evaluate(() => testTones), 0, 'fresh unlock stays silent with sounds enabled');
+    const motion = await page.evaluate(async () => {
+      const next = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await saveSetting({ uiSounds: false, animations: 'full' });
+      const tab = newTab();
+      const entered = tab.tab.classList.contains('arriving');
+      const view = tab.view;
+      const append = document.body.append;
+      let detached = false;
+      document.body.append = function (node, ...rest) {
+        if (node.classList?.contains('departing')) detached = !view.isConnected && node.inert &&
+          node.getAttribute('aria-hidden') === 'true' && !node.querySelector('webview');
+        return append.call(this, node, ...rest);
+      };
+      try { closeTab(tab.id); } finally { document.body.append = append; }
+      await next();
+      const cleared = !tab.tab.classList.contains('arriving');
+      openModal('Settings', renderSettings);
+      const heading = document.getElementById('af-section');
+      revealSetting(heading);
+      const started = heading.classList.contains('visited-section');
+      document.querySelector('[data-category=look]').click();
+      await next();
+      const cancelled = !heading.classList.contains('visited-section');
+      revealSetting(heading);
+      await Promise.all(heading.getAnimations().map(a => a.finished.catch(() => {})));
+      await next();
+      const completed = !heading.classList.contains('visited-section');
+      closeModal();
+      return { entered, detached, cleared, started, cancelled, completed };
+    });
+    assert.deepEqual(Object.keys(motion).filter(k => !motion[k]), []);
+    await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'reduce' }]);
+    assert(await page.evaluate(() => {
+      const tab = newTab();
+      const still = !tab.tab.classList.contains('arriving') && getComputedStyle(tab.tab).animationName === 'none';
+      closeTab(tab.id);
+      return still && !document.querySelector('.tab.departing');
+    }), 'live system preference overrides full motion');
+    await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'no-preference' }]);
+    await page.evaluate(async () => {
+      await saveSetting({ animations:'off', sidebarPosition:'right', panelPinned:true, panelWidth:380 });
+      panelSites = [{ url:'https://example.test/', title:'Test' }];
+    });
+    for (const [width, height] of [[860,520],[1280,800]]) {
+      await page.setViewport({ width, height });
+      const geometry = await page.evaluate(() => {
+        const box = s => document.querySelector(s).getBoundingClientRect();
+        document.getElementById('btn-favs').click();
+        const drawerRight = box('#drawer').right;
+        openWebPanel(panelSites[0].url);
+        const stage = box('#stage'), panel = box('#webpanel'), handle = box('#wp-resize');
+        return [drawerRight === stage.right, panel.right === stage.right,
+          Math.abs(box('#views').right - panel.left) < 1, Math.abs(handle.left + handle.width / 2 - panel.left) < 2];
+      });
+      assert(geometry.every(Boolean), 'right panel and divider ' + geometry);
+      const size = () => page.$eval('#webpanel', p => p.offsetWidth);
+      const initial = await size();
+      await page.focus('#wp-resize');
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await size(), initial + 20);
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await size(), initial);
+      const grip = await page.$eval('#wp-resize', node => {
+        const r = node.getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      });
+      await page.mouse.move(...grip);
+      await page.mouse.down();
+      await page.mouse.move(grip[0] - 25, grip[1], { steps: 3 });
+      await page.mouse.up();
+      assert(Math.abs(await size() - initial - 25) <= 2, 'drag edge nearest the page');
+      await page.evaluate(() => closeWebPanel());
+    }
+    await page.evaluate(() => { document.getElementById('btn-quick').click(); });
+    const ratios = await page.evaluate(() => {
+      const rgba = color => color.match(/[\d.]+/g).map(Number);
+      const lum = rgb => rgb.slice(0, 3).map(v => v/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4)
+        .reduce((n,v,i) => n + v * [.2126,.7152,.0722][i], 0);
+      const ratio = (x,y) => (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+      const values = [];
+      const saved = accentIndex;
+      for (const [i, accent] of SultanTheme.ACCENTS.entries()) {
+        if (accent.custom) continue;
+        SultanTheme.apply(accent);
+        const button = getComputedStyle(document.querySelectorAll('#quick .swatch')[i]);
+        values.push(ratio(lum(rgba(button.color)), lum(rgba(button.backgroundColor))));
+        for (const key of ['orbit','weave','dunes']) {
+          const label = getComputedStyle(document.querySelector('#quick .wp-' + key + ' span'));
+          // White behind the translucent label is the worst case for light text.
+          const bg = rgba(label.backgroundColor);
+          values.push(ratio(lum(rgba(label.color)), lum(bg.slice(0,3).map(c => c*bg[3]+255*(1-bg[3])))));
+        }
+      }
+      SultanTheme.apply(SultanTheme.ACCENTS[saved]);
+      return values;
+    });
+    assert(ratios.length >= 32 && ratios.every(r => r >= 4.5), 'minimum contrast ' + Math.min(...ratios));
+    await page.focus('#btn-settings');
+    const openConfirm = () => page.evaluate(() => {
+      closeQuick();
+      openModal('Confirm', body => {
+        const cancel = el('button', { id: 'fixture-cancel', textContent:'Cancel' });
+        cancel.onclick = closeModal;
+        const ok = el('button', { id: 'fixture-ok', textContent:'OK' });
+        ok.onclick = closeModal;
+        body.append(cancel, ok);
+      });
+    });
+    await openConfirm();
+    await page.keyboard.press('Tab');
+    assert(await page.$eval('#fixture-cancel', e => e === document.activeElement));
+    await page.keyboard.press('Tab');
+    assert(await page.$eval('#fixture-ok', e => e === document.activeElement));
+    await page.keyboard.press('Tab');
+    assert(await page.$eval('#modal-close', e => e === document.activeElement));
+    await page.keyboard.press('Escape');
+    assert(await page.$eval('#btn-settings', e => e === document.activeElement));
+    await openConfirm();
+    await page.keyboard.down('Shift');
+    await page.keyboard.press('Tab');
+    await page.keyboard.up('Shift');
+    assert(await page.$eval('#fixture-ok', e => e === document.activeElement));
+    await page.keyboard.press('Enter');
+    assert(await page.$eval('#btn-settings', e => e === document.activeElement));
+
+    const wallpapers = ['orbit','weave','dunes','grid','rain','particles','aurora','none','mine'];
+    // Settings and error pages have no living wallpaper renderer. Guard that
+    // distinction even when a living theme is selected in the shell.
+    await page.evaluate(() => openModal('Settings', renderSettings));
+    const stationary = (selector) => page.evaluate(selector => {
+      const area = document.querySelector(selector);
+      return !area.querySelector('canvas') && !area.getAnimations({subtree:true})
+        .some(a => a.effect.getTiming().iterations === Infinity);
+    }, selector);
+    for (const animations of ['reduced','off']) {
+      for (const wallpaper of wallpapers) {
+        await page.evaluate(patch => saveSetting(patch), { animations, wallpaper });
+        assert(await stationary('#modal'), animations + ' settings ' + wallpaper);
+      }
+    }
+    // error.html accepts only error details and theme colours, never the wallpaper.
+    await page.goto(pageURL('error.html') + '?c=-105&a=%233e93ff');
+    assert(await stationary('body'), 'error page stays static');
+    await page.goto(pageURL('start.html') + '#' + encodeURIComponent(JSON.stringify({ w:'orbit' })));
+    const still = await page.evaluate(async wallpapers => {
+      const raf = window.requestAnimationFrame.bind(window);
+      let frames = 0;
+      window.requestAnimationFrame = callback => {
+        if (callback === frame) frames++;
+        return raf(callback);
+      };
+      const failures = [];
+      for (const motion of ['reduced','off','full']) {
+        for (const w of wallpapers) {
+          if (motion === 'full' && !['orbit','weave','dunes'].includes(w)) continue;
+          dispatchEvent(new CustomEvent('sultan-appearance', { detail: { motion, w } }));
+          await new Promise(resolve => raf(resolve));
+          if (running || frames || (motion !== 'full' && !still)) failures.push([w,motion]);
+        }
+      }
+      return failures;
+    }, wallpapers);
+    assert.deepEqual(still, []);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+}
+
 async function checkUI(browser, lang) {
   const page = await browser.newPage();
   const errors = [];
@@ -117,6 +310,10 @@ async function checkUI(browser, lang) {
   await page.goto(pageURL('index.html'));
   await page.waitForSelector('#tabs .tab-select');
   assert.equal(await page.evaluate(() => testTones), 0);
+  await page.evaluate(() => openWhatsNew('2.5.0'));
+  assert(await page.$$eval('.wn-card b', (labels, expected) =>
+    labels.some(label => label.textContent === expected), translate('Sultan Control')));
+  await press('Escape');
   await page.click('#crest');
   assert.equal(await page.$eval('#gxmenu .gm-head span', e => e.textContent), translate('Private by default'));
   await press('Escape');
@@ -189,6 +386,10 @@ async function checkUI(browser, lang) {
   await page.type('.history-controls input', 'ENTRY-2');
   assert.equal(await historyCount(), 1);
   await page.click('.history-list .btn');
+  await press('Tab');
+  assert(await focused('.history-question button:last-child'));
+  await press('Tab');
+  assert(await focused('.history-question button:first-of-type'));
   await press('Escape');
   assert(await focused('.history-list .btn'));
   assert.equal(await page.evaluate(() => historyWrites.length), 0);
@@ -277,8 +478,10 @@ async function checkUI(browser, lang) {
   await page.goto(start);
   assert(await page.evaluate(() => document.documentElement.dataset.pattern === 'dunes' && still));
   await page.type('form input', 'keep my search');
-  for (const script of messages) await page.evaluate(script);
+  await page.evaluate(messages[0]);
+  assert.equal(await page.$eval('form input', input => input.value), 'keep my search');
   assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--accent')), accent);
+  await page.evaluate(messages[1]);
   assert(await page.evaluate(() => document.querySelector('#clock').offsetHeight > 0));
   assert.equal(await page.$eval('form input', input => input.value), 'keep my search');
   await page.evaluate(() => {
@@ -300,9 +503,12 @@ async function checkUI(browser, lang) {
 
 async function run(browser, languages = ['en-US', 'de', 'ar']) {
   checkResources();
+  require('./i18n-completeness')();
+  await checkPolish(browser);
   for (const lang of languages) await checkUI(browser, lang);
 }
 module.exports = run;
+module.exports.checkPolish = checkPolish;
 module.exports.installUIStubs = installUIStubs;
 if (require.main === module) {
   (async () => {

@@ -6,6 +6,13 @@ const { pathToFileURL } = require('node:url');
 const { installUIStubs } = require('./appearance');
 const { CODES, LANGUAGES, makeTranslator } = require('../i18n-core');
 
+const main = require('node:fs').readFileSync(path.resolve(__dirname,'../main.js'),'utf8');
+const hotkeyFor = require('node:vm').runInNewContext(main.slice(main.indexOf('function hotkeyFor('),
+  main.indexOf('function hotkeyHandler(')) + '\nhotkeyFor');
+const shortcut = hotkeyFor({ type:'keyDown', key:'K', control:true });
+assert.equal(shortcut,'palette');
+assert.equal(hotkeyFor({ type:'keyDown', key:'S', control:true, shift:true }),'snapshot');
+
 async function run(browser, lang) {
   const page = await browser.newPage();
   const dict = lang === 'en-US' ? {} : require('../i18n/' + lang + '.json');
@@ -17,7 +24,7 @@ async function run(browser, lang) {
   await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
   await page.waitForSelector('#tabs .tab-select');
   const open = async () => {
-    await page.evaluate(() => testEvents.onHotkey('palette'));
+    await page.evaluate(name => testEvents.onHotkey(name),shortcut);
     await page.waitForSelector('.palette input');
   };
   const search = text => page.$eval('.palette input', (input, value) => {
@@ -38,6 +45,8 @@ async function run(browser, lang) {
   });
   await page.click('#crest');
   const count = await page.$$eval('#gxmenu button', nodes => nodes.length);
+  await page.$$eval('#gxmenu button', buttons => buttons.find(b => b.querySelector('kbd')?.textContent === 'Ctrl+K').click());
+  await page.waitForSelector('.palette input');
   await key('Escape');
   await open();
   assert.equal(await page.evaluate(() => document.activeElement.matches('.palette [role=combobox]')), true);
@@ -58,14 +67,44 @@ async function run(browser, lang) {
   await search(T('Interface sounds'));
   await key('Enter');
   await page.waitForFunction(() => settings.uiSounds && document.querySelector('.palette [aria-checked=true]'));
+  assert(await page.evaluate(() => {
+    const box = document.activeElement;
+    return box.matches('.palette input') && document.getElementById(box.getAttribute('aria-activedescendant')).ariaSelected === 'true';
+  }));
   await search('vgdc'); assert.equal((await active())[0], 'Vega Document');
   await key('Enter');
-  assert(await page.evaluate(() => activeId === firstId));
+  assert(await page.evaluate(() => activeId === firstId && !document.querySelector(".palette") &&
+    document.activeElement === current().tab.querySelector(".tab-select")));
   await open(); await search('Quasar Marker'); await key('Enter');
   assert.equal(await page.evaluate(() => current().view.src),'https://example.org/bookmark');
   await open(); await key('Escape');
   assert.equal(await page.$('.palette'), null);
   if (lang === 'en-US') {
+    await page.evaluate(() => {
+      history.splice(0, history.length, ...Array.from({ length:101 }, (_,i) =>
+        ({ title:'Visit ' + i, url:'https://example.org/' + i, at:i + 1 })));
+      favorites.push({ title:'مرحباً بالعالم', url:'https://example.org/ar' },
+        { title:'日本語検索', url:'https://example.org/ja' }, { title:'Local only', url:'file:///local' });
+    });
+    await open();
+    assert(await page.evaluate(() => {
+      const group = name => [...document.querySelectorAll('.palette small')]
+        .filter(n => n.textContent === name).map(n => n.previousSibling.textContent);
+      const visits = group('History');
+      const switches = [...TOGGLES,...QUICK_SWITCHES].filter(Array.isArray);
+      const unique = switches.filter(([key],i) => switches.findIndex(([k]) => k === key) === i);
+      return visits.length === 100 && visits.every((v,i) => v === 'Visit ' + (100-i)) &&
+        history[0].at === 1 && !group('Favorites').includes('Local only') &&
+        unique.every(([,name]) => group('Settings').includes(name)) &&
+        SIDEBAR_ITEMS.every(([, ,name]) => group('Sultan sidebar').includes(name)) &&
+        ['RAM limiter','CPU limiter','Network limiter','Tab sleep'].every(name => group('Sultan Control').includes(name));
+    }));
+    for (const [query,title] of [['Quxsar','Quasar Marker'],['DarkPages','Dark pages (sites that have a dark design)'],
+      ['検索','日本語検索'],['مرحبا','مرحباً بالعالم']]) {
+      await search(query);
+      assert.equal((await active())?.[0],title,query);
+    }
+    await key('Escape');
     for (const size of [8, 9, 10]) {
       await page.evaluate(count => {
         while (tabs.length < count) newTab();
@@ -85,6 +124,13 @@ async function run(browser, lang) {
   await open();
   assert(await page.evaluate(() => !document.querySelector('.palette [aria-checked]') &&
     ![...document.querySelectorAll('.palette small')].some(n => [T('Favorites'),T('History')].includes(n.textContent))));
+  assert(await page.evaluate(() => {
+    const forbidden = ['Favorites','History','Quick setup (look and colour)','Settings','Private videos',
+      'Saved logins','Page snapshot','Welcome guide'].map(x => T(x));
+    return [...document.querySelectorAll('.palette [role=option]')].every(row =>
+      [T('Browser'),T('Search in open tabs')].includes(row.children[1].textContent) &&
+      !forbidden.includes(row.firstChild.textContent));
+  }));
   await page.evaluate(() => testEvents.onBoss(true));
   assert.equal(await page.$('.palette'),null);
   assert.deepEqual(errors,[]);

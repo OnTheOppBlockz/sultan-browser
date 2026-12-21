@@ -5,6 +5,14 @@ const folder = item => item.type === 'folder';
 const key = item => folder(item) ? item.id : item.url;
 const parent = item => item.folderId || '';
 const clean = value => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+// An empty list has no record to carry a preference. Remember it only for
+// this particular live list until a real bookmark or folder can hold it.
+const emptyRootImports = new WeakSet();
+function keepRootImports(items) {
+  if (!items.length) emptyRootImports.add(items);
+  else if (!items.some(f => f.importToRoot)) items[0] = { ...items[0], importToRoot: true };
+}
+
 function address(value) {
   try {
     const url = new URL(value);
@@ -19,7 +27,9 @@ function change(items, action) {
   const item = items.find(f => key(f) === target);
   if (folderId && !folders.has(folderId)) return null;
   if (op === 'folder' && clean(title)) {
-    return [...items, { type: 'folder', id: crypto.randomUUID(), folderId, title: clean(title) }];
+    const next = [...items, { type: 'folder', id: crypto.randomUUID(), folderId, title: clean(title) }];
+    if (emptyRootImports.has(items)) keepRootImports(next);
+    return next;
   }
   if (op === 'dial-order') {
     // Replace only the first twelve link slots. Folder records, membership and the tail stay intact.
@@ -41,7 +51,12 @@ function change(items, action) {
   if (!item) return null;
   if (op === 'delete') {
     // Deleting a folder lifts its children one level, never discards them.
-    return items.filter(f => f !== item).map(f => folder(item) && parent(f) === item.id ? { ...f, folderId: parent(item) } : f);
+    const next = items.filter(f => f !== item).map(f =>
+      folder(item) && parent(f) === item.id ? { ...f, folderId: parent(item) } : f);
+    // The automatic folder was explicitly removed. Keep that choice on a
+    // surviving record, without adding a fake bookmark or an empty folder.
+    if (item.imported || item.importToRoot) keepRootImports(next);
+    return next;
   }
   if (op !== 'edit' || !clean(title)) return null;
   const updated = { ...item, title: clean(title), folderId };
@@ -59,43 +74,111 @@ function change(items, action) {
   return items.map(f => f === item ? updated : f);
 }
 
+class ImportError extends Error {
+  constructor(code) {
+    super(code === 'format' ? 'Unsupported bookmark format' : 'Damaged bookmark file');
+    this.code = code;
+  }
+}
+
 // Resolve HTML entities, quoted and unquoted attributes, and optional end
 // tags using an inert parser. No browser, resource loads or script execution.
 function htmlTree(text) {
   const { parseFragment } = require('parse5');
-  const root = parseFragment(text);
+  let brokenRow = false, hasList = false, hasLink = false;
+  // A missing closing quote can swallow the following row, even with HTML
+  // error recovery. Drop an unfinished opening tag at the next markup boundary.
+  const source = text.replace(/<a(?=\s)[^<]*/gi, (part, offset) => {
+    let quote = '';
+    for (let i = 2; i < part.length; i++) {
+      const c = part[i];
+      if (quote) { if (c === quote) quote = ''; }
+      else if (c === '"' || c === "'") quote = c;
+      else if (c === '>') return part;
+    }
+    if (offset + part.length === text.length) throw new ImportError('damaged');
+    brokenRow = true;
+    return '';
+  });
   const links = [];
-  const label = node => (node.childNodes || []).map(n => n.nodeName === '#text' ? n.value : label(n)).join('');
+  const skip = new Set(['script', 'style', 'template', 'noscript']);
+  const block = new Set(['h3', 'dl', 'dt', 'dd', 'a', 'p']);
+  // A malformed heading can contain the next list. Read its inline label
+  // only, but still visit all following links and folders. Avoid recursive
+  // traversal of arbitrarily deep markup.
+  function label(node) {
+    let value = '';
+    const stack = [...(node.childNodes || [])].reverse();
+    while (stack.length && value.length < 1024) {
+      const n = stack.pop();
+      if (block.has(n.tagName)) break;
+      if (n.nodeName === '#text') value += n.value.slice(0, 1024);
+      else if (!skip.has(n.tagName)) {
+        for (let i = n.childNodes?.length - 1; i >= 0; i--) stack.push(n.childNodes[i]);
+      }
+    }
+    return value;
+  }
+  // parse5 normally repairs a cut-off file. Require complete lists, while
+  // allowing omitted row end tags and recoverable errors between links.
+  const fragment = parseFragment(source, {
+    sourceCodeLocationInfo: true,
+    onParseError({ code }) {
+      if (code.startsWith('eof-')) throw new ImportError('damaged');
+    },
+  });
+  const stack = [{ node: fragment, list: links }];
   let pending = null;
-  function walk(node, list) {
+  while (stack.length) {
+    let { node, list } = stack.pop();
+    if (!node) { pending = null; continue; }
+    if (skip.has(node.tagName)) continue;
+    const loc = node.sourceCodeLocation;
+    if ((node.tagName === 'h3' || node.tagName === 'a') && loc?.endOffset === source.length && !loc.endTag) {
+      throw new ImportError('damaged');
+    }
     if (node.tagName === 'h3') {
       pending = { type: 'folder', name: label(node), children: [] };
       list.push(pending);
-      return;
-    }
-    if (node.tagName === 'dl') {
+    } else if (node.tagName === 'dl') {
+      if (!loc?.endTag) throw new ImportError('damaged');
+      hasList = true;
       if (pending) list = pending.children;
       pending = null;
-    }
-    if (node.tagName === 'a') {
+      stack.push({}); // clear any unused heading at the end of this list
+    } else if (node.tagName === 'a') {
       pending = null;
-      list.push({ type: 'url', name: label(node), url: node.attrs.find(a => a.name === 'href')?.value });
-      return;
+      const url = node.attrs.find(a => a.name === 'href')?.value;
+      if (url) {
+        hasLink = true;
+        list.push({ type: 'url', name: label(node), url });
+      } else brokenRow = true;
     }
-    for (const n of node.childNodes || []) walk(n, list);
-    if (node.tagName === 'dl') pending = null;
+    for (let i = node.childNodes?.length - 1; i >= 0; i--)
+      stack.push({ node: node.childNodes[i], list });
   }
-  walk(root, links);
+  if (!hasLink && brokenRow) throw new ImportError('damaged');
+  if (!hasList && !hasLink) {
+    throw new ImportError(/<!doctype\s+netscape-bookmark|<dt\b/i.test(text) ? 'damaged' : 'format');
+  }
   return links;
 }
 
 function read(text) {
+  // Also check the bytes read in case the file grew after the IPC stat.
+  if (Buffer.byteLength(text, 'utf8') > 64 * 1024 * 1024) throw new RangeError('Bookmark import exceeds 64 MiB');
   const raw = text.trimStart();
-  if (raw.startsWith('{')) {
-    const { roots } = JSON.parse(raw);
-    if (roots && typeof roots === 'object') return Object.values(roots);
-  } else if (raw.startsWith('<')) return htmlTree(raw);
-  throw new Error('Unsupported bookmark format');
+  if (raw.startsWith('{') || raw.startsWith('[')) {
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new ImportError('damaged'); }
+    if (!Object.hasOwn(data, 'roots')) throw new ImportError('format');
+    const { roots } = data;
+    if (!roots || typeof roots !== 'object' || Array.isArray(roots)) throw new ImportError('damaged');
+    return Object.values(roots);
+  }
+  if (/<(?:!doctype\s+netscape-bookmark|(?:dl|dt|h3|a)\b)/i.test(raw)) return htmlTree(raw);
+  throw new ImportError('format');
 }
 
 // Reuse matching destination folders on repeat imports. Dedupe URLs across
@@ -121,7 +204,7 @@ function merge(items, nodes, importedName) {
     return entry.id;
   };
   let root = '';
-  if (importedName) {
+  if (importedName && !emptyRootImports.has(items) && !items.some(f => f.importToRoot)) {
     root = items.find(f => folder(f) && f.imported && !parent(f))?.id || ensure('', importedName, true);
   }
   let added = 0;
@@ -131,7 +214,7 @@ function merge(items, nodes, importedName) {
       if (!child || typeof child !== 'object') continue;
       if (child.type === 'folder' && Array.isArray(child.children)) {
         const name = clean(child.name);
-        walk(child.children, name ? ensure(folderId, name, child.imported) : folderId, depth + 1);
+        walk(child.children, name ? ensure(folderId, name, !importedName && child.imported) : folderId, depth + 1);
       } else if (child.type === 'url') {
         const url = address(child.url);
         if (!url || urls.has(url)) continue;
@@ -142,7 +225,9 @@ function merge(items, nodes, importedName) {
     }
   }
   walk(nodes, root, 0);
-  return { items: importedName && !added ? items : result, added, root };
+  if (importedName && !added) return { items, added, root: items.some(f => f.id === root) ? root : '' };
+  if (emptyRootImports.has(items)) keepRootImports(result);
+  return { items: result, added, root };
 }
 
 function tree(items) {
@@ -165,18 +250,20 @@ function html(items, title) {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
   const lines = ['<!DOCTYPE NETSCAPE-Bookmark-file-1>', '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
     '<TITLE>' + escape(title) + '</TITLE>', '<H1>' + escape(title) + '</H1>'];
-  function emit(nodes) {
-    lines.push('<DL><p>');
-    for (const n of nodes) {
-      if (folder(n)) {
-        lines.push('<DT><H3>' + escape(n.name) + '</H3>');
-        emit(n.children);
-      } else lines.push('<DT><A HREF="' + escape(n.url) + '">' + escape(n.name) + '</A>');
-    }
-    lines.push('</DL><p>');
+  // Keep the next sibling for each open list without using the JS call stack.
+  const stack = [tree(items).values()];
+  lines.push('<DL><p>');
+  while (stack.length) {
+    const { value: n, done } = stack.at(-1).next();
+    if (done) {
+      lines.push('</DL><p>');
+      stack.pop();
+    } else if (folder(n)) {
+      lines.push('<DT><H3>' + escape(n.name) + '</H3>', '<DL><p>');
+      stack.push(n.children.values());
+    } else lines.push('<DT><A HREF="' + escape(n.url) + '">' + escape(n.name) + '</A>');
   }
-  emit(tree(items));
   return lines.join('\r\n') + '\r\n';
 }
 
-module.exports = { change, read, merge, tree, html, address };
+module.exports = { change, read, merge, tree, html, address, ImportError };

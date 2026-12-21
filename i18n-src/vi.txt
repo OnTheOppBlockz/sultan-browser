@@ -855,3 +855,6 @@
 855|Thẻ thu gọn
 856|Đóng nhóm
 857|Mở lại nhóm
+858|Đây không phải là tệp dấu trang.
+859|Tệp này bị hỏng.
+860|Mở khi tải xong

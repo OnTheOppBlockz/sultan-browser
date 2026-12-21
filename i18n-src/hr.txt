@@ -855,3 +855,6 @@
 855|Kompaktne kartice
 856|Zatvori grupu
 857|Ponovno otvori grupu
+858|Ovo nije datoteka s oznakama.
+859|Datoteka je oštećena.
+860|Otvori nakon dovršetka

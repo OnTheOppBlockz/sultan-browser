@@ -150,6 +150,7 @@ body:not(.plain) .tabs::after { content: ""; flex: 0 0 6px; }
 }
 .tabs.compact .tab:not(.pinned):has(.audio:not([hidden]), .isl-count) { width: 110px; }
 .tabs.compact .tab:not(.pinned):has(.audio:not([hidden])):has(.isl-count) { width: 136px; }
+.tabs.compact .tab:not(.pinned) .close { width: 24px; height: 24px; }
 .tabs.compact .tab:not(.pinned) .title { display: none; }
 .tabs.compact .tab:not(.pinned):not(:hover):not(:focus-within):not(.active) .close { display: none; }
 #btn-overflow { margin-left: 0; color: var(--accent-text); }
@@ -207,6 +208,8 @@ body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !im
 /* A video is playing in this tab but Sultan is muted: the button glows so it's easy to find */
 #btn-mute.attention { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); animation: pulse .22s ease-out; }
 #soundhint { position: fixed; z-index: 60; width: 260px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel, #17131c); color: var(--text, #eee); font: inherit; font-size: 13px; text-align: left; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent); }
+#soundhint span { min-width: 0; }
+#soundhint bdi { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #soundhint svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #soundhint:hover { background: color-mix(in srgb, var(--accent) 14%, var(--panel, #17131c)); }
 @media (prefers-reduced-motion: reduce) { #btn-mute.attention { animation: none; } }
@@ -244,6 +247,8 @@ body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !im
 .site-state { margin: 3px 0 10px; color: var(--muted); }
 .site-state.https { color: #68deba; }
 .site-state.http { color: #ffc274; }
+html[data-shell-theme=light] .site-state.https { color: #096644; }
+html[data-shell-theme=light] .site-state.http { color: #884100; }
 #site-info h4 { margin: 16px 0 4px; color: var(--accent-text); }
 #site-info .row { padding: 7px 0; }
 #site-info select { max-width: 58%; min-width: 0; font-size: 12px; }
@@ -774,7 +779,7 @@ body.boss .gxmenu, body.plain .gxmenu .gm-head span { display: none; }
 .miniplayer .ic-play { display: none; }
 .miniplayer.paused .ic-play { display: block; }
 .miniplayer.paused .ic-pause { display: none; }
-.mp-title { min-width: 0; max-width: 170px; border: 0; background: none; color: var(--text); font: 500 12px var(--ui, sans-serif); cursor: pointer; overflow: hidden; padding: 0 2px; }
+.mp-title { width: clamp(48px, 100vw - 790px, 170px); min-width: 0; max-width: 170px; border: 0; background: none; color: var(--text); font: 500 12px var(--ui, sans-serif); cursor: pointer; overflow: hidden; padding: 0 2px; }
 .mp-title span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .miniplayer:not(.paused) .mp-title span::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; vertical-align: 1px; background: var(--accent);
   box-shadow: 0 0 6px var(--accent); animation: pulse .22s ease-out; transform: rotate(45deg); }
@@ -962,7 +967,16 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 #modal-body .row:not(.appearance-choice) .label:not(:empty) { min-width: min(165px, 100%); }
 #modal-body .row.appearance-wall { flex-wrap: nowrap; }
 @media (forced-colors: active) {
-  body :focus-visible { outline-color: Highlight !important; }
+  body :focus-visible, .tab:has(.tab-select:focus-visible) {
+    outline-color: Highlight !important;
+    box-shadow: none !important;
+  }
+  /* Selection remains distinct from keyboard focus when shadows disappear. */
+  .tab.active, .swatch[aria-pressed=true], .wp[aria-pressed=true],
+  .shader[aria-pressed=true], .settings-nav button[aria-current=page] {
+    border-bottom: 3px double CanvasText;
+  }
+  .tab.active::after, .swatch.sel::after { display: none; }
   input.sw { appearance: auto; }
   input.sw::after { display: none; }
 }
@@ -1112,3 +1126,51 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 #settings-shortcuts .key-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
 #settings-shortcuts kbd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #settings-shortcuts .keycap { min-width: 0; }
+
+/* Shell only. Guest pages and their zoom and colour preferences are independent. */
+html[data-shell-theme=light] {
+  color-scheme: light;
+  --ink: #e6e9f2;
+  --chrome: #f3f5fa;
+  --panel: #ffffff;
+  --panel-2: #f1f3f9;
+  --panel-3: #e1e6f0;
+  --edge: #a4abba;
+  --text: #171b2a;
+  --muted: #3e4659;
+  --faint: #51586a;
+  --danger: #a41335;
+  --accent-text: color-mix(in srgb, var(--accent) 30%, #121322) !important;
+  --tint: rgba(var(--accent-rgb), .08);
+  --tint-2: rgba(var(--accent-rgb), .14);
+}
+html[data-shell-theme=light] body :is(.drawer, .quick, #tabpreview, #tabsearch) { background: var(--panel); }
+html[data-shell-theme=light] :is(.field, select, #url, .recovery-key) { background-color: var(--panel); }
+html[data-shell-theme=light] :is(.btn.ghost:hover:not(:disabled), .tab:not(.active):hover) {
+  background-color: var(--panel-3);
+}
+html[data-shell-theme=light] .sidesetup .wp-quick button:hover { color: var(--text); }
+html[data-shell-theme=light] body:not(.plain) .toolbar .nav-btn:hover { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-motion=full][data-shell-theme] :is(#modal .card, .drawer, .quick, .gxmenu, .webpanel, .toolbar, .sidebar, .top) {
+    transition-property: background-color, color;
+    transition-duration: 160ms;
+  }
+}
+
+/* Scale the controls, keeping guest hosts, split coordinates and the stage at 1:1. */
+:root { --shell-scale: 1; }
+body > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
+.main > :is(.top, .toolbar, #bookmark-bar, #findbar, #savebar, #permbar, #hangbar, #updatebar, #nagbar),
+.stage > :is(.quick, .drawer), .webpanel > .drawer-head {
+  zoom: var(--shell-scale);
+}
+.top { padding-right: calc((100vw - env(titlebar-area-width, 100vw)) / var(--shell-scale) + 8px); }
+.toolbar { flex-wrap: wrap; height: auto; min-height: var(--toolbar); align-content: center; row-gap: 3px; padding-block: 4px; }
+.toolbar .tools { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.toolbar .url-wrap { min-width: min(220px, 100%); }
+.stage > :is(.drawer, .quick) { max-width: 100%; }
+#modal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+#modal .card { max-width: 94%; max-height: 92%; }
+#modal .card:has(.settings-layout) { width: min(990px, 94%); height: min(740px, 90%); max-height: 92%; }
+.settings-results .row { flex-wrap: wrap; }

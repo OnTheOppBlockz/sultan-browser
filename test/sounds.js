@@ -69,4 +69,112 @@ assert.equal(ui.starts.length, 1, 'hover is throttled');
 advance(160);
 ui.sounds.play('hover', 35);
 assert.equal(ui.starts.length, 2);
-console.log('PASS  manual lock timing, stale cues, silence and hover throttling');
+for (const [loadDelay, focusDelay, expected] of [
+  [0, 749, 2], [0, 751, 0], [4500, 499, 2], [4500, 501, 0],
+]) {
+  const f = fixture();
+  f.load('index.html', true).sounds.queueLock(100);
+  f.advance(loadDelay);
+  const first = f.load('lock.html', false);
+  const second = f.load('lock.html', true);
+  f.advance(focusDelay);
+  first.focus();
+  first.focus();
+  assert.equal(first.starts.length, expected, 'focus at ' + (loadDelay + focusDelay));
+  assert.deepEqual(second.starts, [], 'waiting first window already consumed the cue');
+}
+
+// Drive the shipping idle check and registered panic callback. All Electron
+// windows, persistence and timers are replaced by test doubles.
+async function silentLock(reason) {
+  const keys = new Map(), f = fixture();
+  const ui = f.load('index.html', true);
+  const noop = () => {};
+  let lock, task, panic;
+  const host = {
+    settings: { idleMinutes: 1 }, webContents: { getAllWebContents: () => [] },
+    powerMonitor: { getSystemIdleTime: () => 61 },
+    globalShortcut: { unregisterAll: noop, register: (k, cb) => keys.set(k, cb) },
+    validKey: () => false, LOCK_KEY: 'panic', BOSS_KEY: 'boss',
+    mainWin: { isDestroyed: () => false, isFullScreen: () => false, hide: noop, destroy: noop },
+    lockWin: null, createLockWindow() { lock = f.load('lock.html', false); },
+    closeSignInWindows: noop, setTimeout: noop, clearTimeout: noop, keepSoonTimer: null,
+    storageSaveTimer: null, keepSignIns: async () => {}, crypto: { randomBytes: noop },
+    app: { clearRecentDocuments: noop }, clearSultanClipboard: noop, flushVideoPrefs: noop,
+    rememberTabs(value) { panic = value; }, saveBounds: noop, applyIdentity: noop, wipeSession: noop,
+    SultanSounds: ui.sounds, pendingPerms: new Map(), downloads: new Map(),
+  };
+  for (const key of ['strictBypass','strictBlocked','httpAllowed','httpsUpgraded','dialPicTaken',
+    'trCache','faviconCache']) host[key] = new Set();
+  const body = name => {
+    const start = main.indexOf(name);
+    assert(start >= 0, name);
+    return main.slice(start, main.indexOf('\n}', start) + 2);
+  };
+  const handlers = vm.runInNewContext([
+    body('async function lockNow('), body('function idleShouldLock('),
+    body('function idleCheck('), body('function registerGlobalKeys('),
+    '({ lockNow, idleCheck, registerGlobalKeys })',
+  ].join('\n'), host);
+  host.lockNow = opts => (task = handlers.lockNow(opts));
+  if (reason === 'panic') {
+    handlers.registerGlobalKeys();
+    keys.get('panic')();
+  } else handlers.idleCheck();
+  await task;
+  assert.equal(panic, reason === 'panic');
+  lock.focus();
+  lock.focus();
+  const fresh = f.load('index.html', true);
+  fresh.sounds.play('unlock', 100);
+  assert.deepEqual([...ui.starts, ...lock.starts, ...fresh.starts], [], reason);
+}
+
+// Evaluate the shipping notification gate in a controlled renderer state.
+const renderer = fs.readFileSync(path.resolve(__dirname, '../renderer.js'), 'utf8');
+const state = {
+  settings: { uiSounds: true, uiSoundVolume: 73 }, mode: 'real', muted: false, bossOn: false,
+  covered: false, focusLost: false, events: [],
+  document: { body: { classList: { contains: name => name === 'covered' && state.covered } } },
+  SultanSounds: { play: (kind, level) => state.events.push([kind, level]) },
+};
+vm.runInNewContext(renderer.slice(renderer.indexOf('function soundLevel()'), renderer.indexOf('function manualLock()')), state);
+for (const [key, disabled, enabled] of [['muted', true, false], ['focusLost', true, false],
+  ['covered', true, false], ['bossOn', true, false], ['mode', 'decoy', 'real']]) {
+  state.events.length = 0;
+  state.sound('click');
+  state[key] = disabled;
+  state.sound('click');
+  state.settings.uiSounds = false;
+  state[key] = enabled;
+  state.sound('click');
+  state.settings.uiSounds = true;
+  state.sound('click');
+  assert.deepEqual(state.events, [['click', 73], ['click', 73]], key);
+}
+state.events.length = 0;
+for (const patch of [{ muted:true }, { covered:true, focusLost:true }, { muted:false }, { covered:false },
+  { mode:'decoy', focusLost:false }, { bossOn:true, mode:'real' }, { bossOn:false }]) {
+  Object.assign(state, patch);
+  state.sound('click');
+}
+assert.deepEqual(state.events, [['click', 73]], 'all suppression reasons must clear');
+assert.doesNotMatch(renderer, /sound\(['"]unlock['"]\)/);
+
+// Load just the same validation declarations as the settings test.
+const main = fs.readFileSync(path.resolve(__dirname, '../main.js'), 'utf8');
+const declarations = [['const BOOLEAN_SETTINGS =', '\n];'], ['const ENGINES =', '\n};'],
+  ['const PAGE_FILTERS =', '\n};'], ['const SIDEBAR_ITEMS =', '];'], ['function sanitizeSettings(', '\n}']];
+const sanitize = vm.runInNewContext(declarations.map(([start, end]) => {
+  const i = main.indexOf(start);
+  return main.slice(i, main.indexOf(end, i) + end.length);
+}).join('\n') + '\nsanitizeSettings', { toolbar: require('../toolbar'), i18n: require('../i18n-core') });
+for (const level of [0, 100, -1, 101, Infinity, NaN, '35', null]) {
+  const patch = sanitize({ uiSoundVolume: level });
+  const valid = level === 0 || level === 100;
+  assert.equal(Object.hasOwn(patch, 'uiSoundVolume'), valid);
+  assert.equal(({ uiSoundVolume: 73, ...patch }).uiSoundVolume, valid ? level : 73);
+}
+Promise.all(['automatic','panic'].map(silentLock)).then(() => {
+  console.log('PASS  lock boundaries, single consumption, silent paths, suppression transitions, volume and hover');
+}).catch(error => { console.error(error); process.exitCode = 1; });

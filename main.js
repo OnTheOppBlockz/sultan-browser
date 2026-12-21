@@ -143,6 +143,7 @@ let blocklist = new Set();
 let blockerReady = Promise.resolve();
 let opening = false;           // an unlock is in progress (stops a double Enter opening two windows)
 const downloadActions = require('./download-actions');
+const downloadLocations = downloadActions.locationController();
 const downloads = new Map();   // this session's downloads (memory only)
 const videoNames = new Map();  // video address -> page title, for naming saved videos
 let downloadSeq = 0;
@@ -196,7 +197,10 @@ function sanitizeSettings(patch) {
   if (['look', 'privacy', 'lock', 'hiding', 'tabs', 'shortcuts', 'language', 'video', 'downloads', 'bookmarks', 'about'].includes(patch.settingsCategory)) out.settingsCategory = patch.settingsCategory;
   if (['left', 'right'].includes(patch.sidebarPosition)) out.sidebarPosition = patch.sidebarPosition;
   if (['full', 'reduced', 'off'].includes(patch.animations)) out.animations = patch.animations;
-  if (Number.isFinite(patch.uiSoundVolume)) out.uiSoundVolume = Math.min(100, Math.max(0, Math.round(patch.uiSoundVolume)));
+  // Invalid updates leave the last saved sound level untouched.
+  if (Number.isFinite(patch.uiSoundVolume) && patch.uiSoundVolume >= 0 && patch.uiSoundVolume <= 100) {
+    out.uiSoundVolume = Math.round(patch.uiSoundVolume);
+  }
   if (Number.isFinite(patch.volumeCap)) out.volumeCap = Math.min(100, Math.max(10, Math.round(patch.volumeCap)));
   if ([0, 5, 10, 20, 60].includes(patch.idleMinutes)) out.idleMinutes = patch.idleMinutes;
   if (['google', 'sultan'].includes(patch.startPage)) out.startPage = patch.startPage;
@@ -1097,12 +1101,15 @@ function setupSession() {
     }
     // Tests set SULTAN_DOWNLOAD_DIR to skip the Save dialog (it can't be driven automatically)
     if (process.env.SULTAN_DOWNLOAD_DIR) item.setSavePath(path.join(process.env.SULTAN_DOWNLOAD_DIR, saveName));
+    else if (mode === 'real' && mainWin && !bossActive) downloadLocations.apply(mainWin, item, saveName);
     const id = ++downloadSeq;
     downloads.set(id, item);
     const started = Date.now();
     const report = (state, result) => {
       if (!mainWin || mainWin.isDestroyed() || !downloads.has(id)) return;
       mainWin.webContents.send('download', {
+        canOpenAfter: !result && mode === 'real' && downloadActions.eligibleImage(item),
+        openAfter: !result && downloadActions.requested(item),
         id, started, retryable: !!result?.retry, speed: item.getCurrentBytesPerSecond(),
         name: item.getFilename(), state: result ? state : 'progressing', paused: item.isPaused(),
         received: item.getReceivedBytes(), total: item.getTotalBytes(), path: item.getSavePath() ? path.basename(item.getSavePath()) : '',
@@ -1115,6 +1122,11 @@ function setupSession() {
       const result = downloadActions.finished(item, state);
       downloads.set(id, result);
       report(state, result);
+      const owner = mainWin;
+      const current = () => !!owner && owner === mainWin && !owner.isDestroyed() &&
+        mode === 'real' && !bossActive && downloads.get(id) === result;
+      downloadActions.openCompletedImage(item, state, current, file => shell.openPath(file))
+        .catch(() => { if (current()) notify(T('Not available.')); });
       if (state === 'completed') notify('Saved: ' + name);
       else if (state === 'interrupted') notify('Download failed: ' + name);
     });
@@ -2807,7 +2819,12 @@ ipcMain.handle('bookmarks:import', async (e, from) => {
     const result = bookmarks.merge(favorites, bookmarks.read(text), T('Imported'));
     if (!result.added) return { ok: true, added: 0, favorites };
     return { ...storeBookmarks(result.items), added: result.added, root: result.root };
-  } catch { return { error: T('That file couldn’t be read.') }; }
+  } catch (error) {
+    if (error instanceof bookmarks.ImportError) {
+      return { error: error.code === 'format' ? T("That isn't a bookmarks file.") : T('That file is damaged.') };
+    }
+    return { error: T('That file couldn’t be read.') };
+  }
 });
 
 ipcMain.handle('vault:rename', (e, url, title) => {
@@ -3480,9 +3497,23 @@ ipcMain.handle('later:remove', (e, url) => {
 });
 
 /* ---- downloads panel ---- */
+ipcMain.handle('download:location', async (e, command) => {
+  const owner = mainWin;
+  const current = () => owner === mainWin && fromUI(e) && e.senderFrame === e.sender.mainFrame &&
+    mode === 'real' && !bossActive;
+  if (!current()) return null;
+  try {
+    return await downloadLocations.change(owner, command, () => dialog.showOpenDialog(owner, {
+      title: T('Downloads'), properties: ['openDirectory', 'createDirectory']
+    }), current);
+  } catch { return null; }
+});
 ipcMain.handle('download:action', async (e, { id, action } = {}) => {
   if (!fromUI(e) || e.senderFrame !== e.sender.mainFrame || bossActive) return false;
   try {
+    if (action === 'open-after' || action === 'cancel-open') {
+      return mode === 'real' && downloadActions.requestOpen(downloads.get(id), action === 'open-after');
+    }
     return await downloadActions.act(downloads, id, action, {
       // Re-enter will-download, including its risky-file checks and Save dialog.
       retry: url => session.fromPartition(PARTITION).downloadURL(url),

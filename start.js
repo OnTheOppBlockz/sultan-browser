@@ -25,6 +25,8 @@ function applyLook(look) {
   const root = document.documentElement;
   root.dataset.corners = ['soft', 'round'].includes(look.corners) ? look.corners : 'sharp';
   root.dataset.density = ['compact', 'roomy'].includes(look.density) ? look.density : 'normal';
+  root.dataset.clockLayout = ['inline', 'compact'].includes(look.clockLayout) ? look.clockLayout : 'classic';
+  root.dataset.tileSize = ['small', 'medium', 'large'].includes(look.tileSize) ? look.tileSize : 'auto';
   root.dataset.pattern = ['orbit', 'weave', 'dunes'].includes(look.w) ? look.w : '';
   if (root.dataset.pattern || look.w === 'mine') return 'none';
   return ['grid', 'particles', 'aurora', 'rain', 'none'].includes(look.w) ? look.w : 'grid';
@@ -197,10 +199,12 @@ if (Array.isArray(data.s) && /^https:\/\/(www\.google\.com|duckduckgo\.com|searc
 /* ---------------- clock ---------------- */
 const clock = document.getElementById('clock');
 const date = document.getElementById('date');
+let locale;
+try { [locale] = Intl.DateTimeFormat.supportedLocalesOf([document.documentElement.lang]); } catch { /* OS default */ }
 function tick() {
   const now = new Date();
-  clock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  date.textContent = now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+  clock.textContent = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  date.textContent = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 tick();
 setInterval(tick, 10000);

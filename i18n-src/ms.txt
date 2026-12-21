@@ -855,3 +855,6 @@
 855|Tab padat
 856|Tutup kumpulan
 857|Buka semula kumpulan
+858|Ini bukan fail penanda halaman.
+859|Fail ini rosak.
+860|Buka apabila selesai

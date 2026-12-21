@@ -855,3 +855,6 @@
 855|Kompakte faner
 856|Lukk gruppe
 857|Åpne gruppe på nytt
+858|Dette er ikke en bokmerkefil.
+859|Filen er skadet.
+860|Åpne når nedlastingen er ferdig

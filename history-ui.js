@@ -16,7 +16,7 @@ function drawHistory(body) {
   const cancel = el('button', { className: 'btn ghost small', textContent: T('Cancel') });
   const confirm = el('button', { className: 'btn small', textContent: T('Delete') });
   const question = el('div', { className: 'label', id: 'history-question', translate: false });
-  const bar = el('div', { className: 'row history-question', role: 'group', hidden: true }, question, cancel, confirm);
+  const bar = el('div', { className: 'row history-question', role: 'dialog', tabIndex: -1, hidden: true }, question, cancel, confirm);
   bar.setAttribute('aria-labelledby', question.id);
   const controls = el('div', { className: 'history-controls' }, filter, ranges, remove);
   const hint = settings.keepHistory === false || mode !== 'real' ? T('Kept in memory only and wiped when you lock or close Sultan.') :
@@ -24,10 +24,11 @@ function drawHistory(body) {
   body.append(el('p', { className: 'hint', textContent: hint }), controls, status, bar, list);
   let shown = [], pending, opener, busy = false;
   function ask(entries, trigger) {
-    if (busy || !entries.length) return;
+    if (pending || !entries.length) return;
+    if (historyDeletion) return toast(T('Loading…'));
     pending = new Set(entries);
     opener = trigger;
-    const label = entries.length === 1 ? entries[0].url :
+    const label = trigger !== remove ? entries[0].url :
       [ranges.selectedOptions[0].textContent, filter.value.trim(), count.format(entries.length)].filter(Boolean).join(' · ');
     question.textContent = T('Delete') + ' · ' + label + '?';
     bar.hidden = false;
@@ -38,21 +39,32 @@ function drawHistory(body) {
     bar.hidden = true;
     list.inert = controls.inert = false;
     pending = null;
-    if (body.contains(opener)) opener.focus();
+    (body.contains(opener) && !opener.disabled ? opener : filter).focus();
   }
   cancel.onclick = dismiss;
   bar.onkeydown = e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!busy) dismiss(); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (busy) bar.focus();
+      else if (document.activeElement === cancel) confirm.focus();
+      else if (document.activeElement === confirm) cancel.focus();
+      else (e.shiftKey ? confirm : cancel).focus();
+    }
   };
   remove.onclick = () => ask(shown, remove);
   confirm.onclick = async () => {
     if (!pending || busy) return;
     const targets = pending;
     busy = cancel.disabled = confirm.disabled = true;
+    bar.setAttribute('aria-busy', 'true');
+    bar.focus();
     confirm.textContent = T('Loading…');
     try {
       if (mode === 'real' && settings.keepHistory !== false) {
         clearTimeout(historyTimer);
+        historyDeletion = { changed: false };
         const saved = await window.sultan.historyKeep(history.filter(item => !targets.has(item)));
         if (!saved) throw Error();
       }
@@ -63,13 +75,18 @@ function drawHistory(body) {
       keepHistorySoon();
       if (bar.isConnected) { dismiss(); toast(T('Couldn’t clean right now.')); }
     } finally {
+      const changed = historyDeletion?.changed;
+      historyDeletion = null;
+      if (changed) keepHistorySoon();
       busy = cancel.disabled = confirm.disabled = false;
+      bar.removeAttribute('aria-busy');
       confirm.textContent = T('Delete');
     }
   };
 
   function draw() {
-    if (pending) return;
+    // Filtering can update the list underneath the confirmation. The
+    // question and its captured set of visits stay fixed until dismissed.
     const [start, end] = historyBounds(ranges.value);
     const query = filter.value.trim().toLocaleLowerCase(SULTAN_LANG);
     shown = history.filter(h => h.at >= start && h.at < end && Number.isFinite(new Date(h.at).getTime()) &&

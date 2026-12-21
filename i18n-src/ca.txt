@@ -855,3 +855,6 @@
 855|Pestanyes compactes
 856|Tanca el grup
 857|Torna a obrir el grup
+858|Aquest fitxer no és d’adreces d’interès.
+859|El fitxer està malmès.
+860|Obre en acabar
