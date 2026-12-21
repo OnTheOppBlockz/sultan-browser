@@ -1182,12 +1182,24 @@ async function runInPage(code) {
   toast('No video found');
 }
 
-const changeSpeed = (delta) => runInPage(`(() => {
-  const v = ${FIND_VIDEO};
-  if (!v) return 'No video found';
-  v.playbackRate = Math.min(4, Math.max(0.25, +(v.playbackRate + (${delta})).toFixed(2)));
-  return 'Speed ' + v.playbackRate + 'x';
-})()`);
+let speedRequest = 0;
+async function changeSpeed(delta) {
+  const request = ++speedRequest;
+  const tab = current();
+  const view = tab?.view;
+  if (!view || bossOn || tab.sleeping) return;
+  const response = await runInVideoFrame(`(() => {
+    const v = ${FIND_VIDEO};
+    if (!v) return null;
+    v.playbackRate = Math.min(4, Math.max(0.25, +(v.playbackRate + (${delta < 0 ? -0.25 : 0.25})).toFixed(2)));
+    return v.playbackRate;
+  })()`);
+  if (request !== speedRequest || bossOn || current() !== tab || tab.view !== view || tab.sleeping) return;
+  const rate = Number(response?.result);
+  if (!response?.found || !Number.isFinite(rate) || rate <= 0) return toast('No video found');
+  const label = new Intl.NumberFormat(SULTAN_LANG, { maximumFractionDigits: 2 }).format(rate);
+  toast(T('Speed ') + '\u2066' + label + '×\u2069 · ' + T('Slower (Alt+[)') + ' · ' + T('Faster (Alt+])'));
+}
 
 const togglePip = () => runInPage(`(() => {
   const v = ${FIND_VIDEO};
