@@ -829,3 +829,16 @@
 829|Büyük/küçük harf eşleştir
 830|Tam sözcükler
 831|Tümünü vurgula
+832|Yeni gruba ekle
+833|Mevcut gruba ekle
+834|Gruptan çıkar
+835|Sekmeler ve arayüz
+836|Site bilgileri
+837|Güvenli bağlantı
+838|Yerel sayfa
+839|Engellenen reklamlar ve izleyiciler
+840|Kısayollarda ara
+841|Önceki sekme
+842|Sekmeyi taşı
+843|Hızlı erişim kutucuğunu taşı
+844|Liste öğesini taşı

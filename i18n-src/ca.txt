@@ -829,3 +829,16 @@
 829|Distingeix majúscules i minúscules
 830|Paraules senceres
 831|Ressalta-ho tot
+832|Afegeix a un grup nou
+833|Afegeix a un grup existent
+834|Treu del grup
+835|Pestanyes i interfície
+836|Informació del lloc
+837|Connexió segura
+838|Pàgina local
+839|Anuncis i rastrejadors bloquejats
+840|Cerca dreceres
+841|Pestanya anterior
+842|Mou la pestanya
+843|Mou el mosaic d’accés ràpid
+844|Mou un element de la llista

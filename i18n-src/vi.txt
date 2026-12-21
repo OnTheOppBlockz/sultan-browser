@@ -829,3 +829,16 @@
 829|Phân biệt chữ hoa và chữ thường
 830|Nguyên từ
 831|Đánh dấu tất cả
+832|Thêm vào nhóm mới
+833|Thêm vào nhóm hiện có
+834|Xóa khỏi nhóm
+835|Thẻ và giao diện
+836|Thông tin trang web
+837|Kết nối an toàn
+838|Trang cục bộ
+839|Quảng cáo và trình theo dõi đã chặn
+840|Tìm phím tắt
+841|Thẻ trước
+842|Di chuyển thẻ
+843|Di chuyển ô truy cập nhanh
+844|Di chuyển mục trong danh sách

@@ -829,3 +829,16 @@
 829|Erista suur- ja väiketähti
 830|Terved sõnad
 831|Tõsta kõik esile
+832|Lisa uude rühma
+833|Lisa olemasolevasse rühma
+834|Eemalda rühmast
+835|Vahelehed ja liides
+836|Saidi teave
+837|Turvaline ühendus
+838|Kohalik leht
+839|Blokeeritud reklaamid ja jälitajad
+840|Otsi kiirklahve
+841|Eelmine vahekaart
+842|Teisalda vahekaart
+843|Teisalda kiirvaliku paan
+844|Teisalda loendiüksus

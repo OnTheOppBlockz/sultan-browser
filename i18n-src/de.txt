@@ -829,3 +829,16 @@
 829|Groß- und Kleinschreibung beachten
 830|Ganze Wörter
 831|Alle hervorheben
+832|Zu neuer Gruppe hinzufügen
+833|Zu bestehender Gruppe hinzufügen
+834|Aus Gruppe entfernen
+835|Tabs und Benutzeroberfläche
+836|Websiteinformationen
+837|Sichere Verbindung
+838|Lokale Seite
+839|Blockierte Werbung und Tracker
+840|Tastenkürzel suchen
+841|Vorheriger Tab
+842|Tab verschieben
+843|Schnellwahlkachel verschieben
+844|Listeneintrag verschieben

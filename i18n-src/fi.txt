@@ -829,3 +829,16 @@
 829|Sama kirjainkoko
 830|Kokonaiset sanat
 831|Korosta kaikki
+832|Lisää uuteen ryhmään
+833|Lisää olemassa olevaan ryhmään
+834|Poista ryhmästä
+835|Välilehdet ja käyttöliittymä
+836|Sivuston tiedot
+837|Suojattu yhteys
+838|Paikallinen sivu
+839|Estetyt mainokset ja seurantaohjelmat
+840|Hae pikanäppäimiä
+841|Edellinen välilehti
+842|Siirrä välilehteä
+843|Siirrä pikavalintaruutua
+844|Siirrä luettelon kohdetta

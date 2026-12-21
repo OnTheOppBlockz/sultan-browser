@@ -829,3 +829,16 @@
 829|Kis- és nagybetűk megkülönböztetése
 830|Egész szavak
 831|Összes kiemelése
+832|Hozzáadás új csoporthoz
+833|Hozzáadás meglévő csoporthoz
+834|Eltávolítás a csoportból
+835|Lapok és kezelőfelület
+836|Webhelyadatok
+837|Biztonságos kapcsolat
+838|Helyi oldal
+839|Letiltott hirdetések és követők
+840|Billentyűparancsok keresése
+841|Előző lap
+842|Lap áthelyezése
+843|Gyorshívócsempe áthelyezése
+844|Listaelem áthelyezése

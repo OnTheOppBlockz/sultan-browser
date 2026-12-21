@@ -829,3 +829,16 @@ Unmute site
 Match case
 Whole words
 Highlight all
+Add to new group
+Add to existing group
+Remove from group
+Tabs and interface
+Site information
+Secure connection
+Local page
+Ads and trackers blocked
+Search shortcuts
+Previous tab
+Move tab
+Move speed dial tile
+Move list item

@@ -817,3 +817,16 @@
 829|Hooflettergevoelig
 830|Hele woorde
 831|Merk alles
+832|Voeg by nuwe groep
+833|Voeg by bestaande groep
+834|Verwyder uit groep
+835|Oortjies en koppelvlak
+836|Werfinligting
+837|Veilige verbinding
+838|Plaaslike bladsy
+839|Advertensies en spoorders geblokkeer
+840|Soek kortpaaie
+841|Vorige oortjie
+842|Skuif oortjie
+843|Skuif snelkiesteël
+844|Skuif lysitem

@@ -829,3 +829,16 @@
 829|Forskel på store og små bogstaver
 830|Hele ord
 831|Fremhæv alle
+832|Føj til ny gruppe
+833|Føj til eksisterende gruppe
+834|Fjern fra gruppe
+835|Faner og brugerflade
+836|Webstedsoplysninger
+837|Sikker forbindelse
+838|Lokal side
+839|Blokerede reklamer og trackere
+840|Søg i genveje
+841|Forrige fane
+842|Flyt fane
+843|Flyt hurtigvalgsfelt
+844|Flyt listepunkt

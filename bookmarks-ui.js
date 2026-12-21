@@ -205,6 +205,8 @@ const SultanBookmarks = (() => {
           keep.focus();
         });
         const row = el('div', { className: 'fav', draggable: !q }, open, rename, del);
+        rename.dataset.action = 'edit';
+        del.dataset.action = 'remove';
         row.dataset.url = key(item);
         list.append(row);
       }
@@ -252,5 +254,11 @@ const SultanBookmarks = (() => {
       el('small', { className: 'hint', textContent: 'HTML' + T(' (this copy is a normal, unencrypted file)') }), sources);
     root.insertBefore(transfer, list);
   }
-  return { manager, updateBar };
+  // The start page uses the same editor and delete confirmation, even for nested links.
+  function dialAction(item, action) {
+    visit({ type: 'folder', id: parent(item) });
+    const row = [...drawerBody.querySelectorAll('.fav')].find(r => r.dataset.url === item.url);
+    row?.querySelector('[data-action="' + action + '"]')?.click();
+  }
+  return { manager, updateBar, dialAction };
 })();

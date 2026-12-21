@@ -829,3 +829,16 @@
 829|Distinguir mayúsculas y minúsculas
 830|Palabras completas
 831|Resaltar todo
+832|Añadir a un grupo nuevo
+833|Añadir a un grupo existente
+834|Quitar del grupo
+835|Pestañas e interfaz
+836|Información del sitio
+837|Conexión segura
+838|Página local
+839|Anuncios y rastreadores bloqueados
+840|Buscar atajos
+841|Pestaña anterior
+842|Mover pestaña
+843|Mover mosaico de acceso rápido
+844|Mover elemento de la lista

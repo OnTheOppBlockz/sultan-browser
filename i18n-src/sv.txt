@@ -829,3 +829,16 @@
 829|Matcha gemener och versaler
 830|Hela ord
 831|Markera alla
+832|Lägg till i ny grupp
+833|Lägg till i befintlig grupp
+834|Ta bort från grupp
+835|Flikar och gränssnitt
+836|Webbplatsinformation
+837|Säker anslutning
+838|Lokal sida
+839|Blockerade annonser och spårare
+840|Sök bland kortkommandon
+841|Föregående flik
+842|Flytta flik
+843|Flytta snabbvalsruta
+844|Flytta listobjekt

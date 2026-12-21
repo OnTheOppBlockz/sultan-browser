@@ -2,7 +2,23 @@
 
 Sultan is a password-locked browser for Windows. It opens sites over HTTPS where available, blocks ads and trackers, and asks before a site can use your camera, microphone or location. Your saved favorites, history and logins are encrypted with your password.
 
-**In this source preview**, open **Settings > Look and feel** to adjust interface sounds, motion, corners, spacing, the sidebar and the start page. [See the options](#look-and-feel). The installed release may have different settings.
+## What’s new in the source preview
+
+These guides cover development builds. The installed release may have different controls. History, Downloads, toolbar customization, snapshots, the command palette, tab audio and the updated Find bar are on `main`. Tab groups and the redesigned Settings pages are in the tab and Settings preview.
+
+| I want to… | Start here |
+| --- | --- |
+| [Save a page or import bookmarks](docs/bookmarks.md) | Press **Ctrl+D** or open **Favorites** |
+| [Group tabs and restore them later](docs/tabs.md) | Right-click an unpinned tab |
+| [Find a setting, change sounds or reduce motion](docs/settings.md) | Open **Settings** and type in the search box |
+| [Check a site, change permissions or zoom](docs/site-info.md) | Select the icon to the left of the address |
+| [Find a visit or remove matching results](docs/history.md) | **Ctrl+H** |
+| [Check progress or retry a download](docs/downloads.md) | **Ctrl+J** |
+| [Show, hide and reorder buttons](docs/toolbar.md) | Right-click the toolbar |
+| [Capture and mark up a page](docs/snapshot.md) | **Ctrl+Shift+S** |
+| [Run a command or switch tabs](docs/toolbar.md#command-palette) | **Ctrl+K** |
+| Mute one tab | Click the speaker on the tab playing audio |
+| Find a whole word on the current page | Press **Ctrl+F** and turn on **Whole words** |
 
 **Version 2.4** added 55 interface languages, site permissions, fingerprint protection, HTTPS-first browsing, a PDF viewer, printing, spell check, page translation, reader mode, and saved addresses and cards.
 
@@ -13,18 +29,18 @@ Sultan is a password-locked browser for Windows. It opens sites over HTTPS where
 1. Go to the **[Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest)**.
 2. Under **Assets**, click **Sultan-Setup-x.y.z.exe** to download it (x.y.z is the newest version number).
 3. Open the downloaded file.
-4. If Windows shows **"Windows protected your PC"**: click **More info**, then **Run anyway**. (This appears because Sultan isn't signed with a paid certificate. It only happens on the first install, never for updates.)
+4. If Windows displays an unexpected publisher warning, stop and check the download source before continuing.
 5. Click through the installer. You can keep all the defaults.
 6. Start Sultan from the **desktop icon** or the **Start menu**.
 
 ## 2. First start
 
 1. **Create your password.** You need it every time you open Sultan, so pick one you won't forget.
-2. **Create your recovery key right away.** Open **Settings** (the sliders in the sidebar) > **Recovery key** > **Create recovery key**. Write the key on paper and keep it away from the PC. It is the only way back in if you forget your password.
+2. **Create your recovery key right away.** Open **Settings** (the sliders in the sidebar) > **Lock and wipe** > **Recovery key** > **Create recovery key**. Write the key on paper and keep it away from the PC. It is the only way back in if you forget your password.
 3. Optional: set a **decoy password** in Settings. Typing it on the lock screen opens a plain, harmless-looking browser instead of the real one.
 4. To bring over bookmarks, open **Favorites** in the sidebar. Choose a browser or an exported file under **Import bookmarks**.
 
-On the first start a short **welcome guide** shows the panic key, boss key, privacy protection and recovery key. You can open it again any time from **Settings > Help**.
+On the first start a short **welcome guide** shows the panic key, boss key, privacy protection and recovery key. You can open it again any time from **Settings > About > Help**.
 
 ## 3. Updates (automatic)
 
@@ -34,7 +50,7 @@ You don't need to do anything.
 - Security fixes for Sultan's built-in Chromium engine come the same way: GitHub checks for a newer engine **every day** (security patches straight away, new major versions once they've had their first fixes). Each new engine first has to pass Sultan's smoke test, where the real app is started and checked; only then is a new Sultan version published. If the test fails, nothing is published and an issue on the repository says why. Every release is also smoke-tested on Windows before it goes out.
 - When it's ready, a bar appears: **"Sultan x.y.z is ready"**. Click **Restart now**, or just keep going: it installs by itself the next time you close Sultan.
 - Your password, favorites, logins, Watch later list and settings are always kept.
-- To turn it off: **Settings > Update Sultan automatically**. (Not recommended: you would also miss the security fixes.)
+- To turn it off: **Settings > About > Update Sultan automatically**. (Not recommended: you would also miss the security fixes.)
 - To see which version you have: **Settings**, scroll to the bottom (About). The newest version is always on the [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest).
 
 ## Tabs, sidebar and video tools
@@ -86,6 +102,12 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | **Ctrl+Shift+B** | **Boss key:** swaps to a harmless-looking document and mutes sound. Press again to come back |
 | Ctrl+T / Ctrl+W | New tab / close tab |
 | Ctrl+D | Add the page to favorites |
+| Ctrl+Shift+T | Reopen the last closed tab |
+| Ctrl+− / Ctrl++ / Ctrl+0 | Zoom out, zoom in or reset |
+| Ctrl+F | Find in the current page |
+| Ctrl+K | Open the command palette |
+| Ctrl+H / Ctrl+J | History / Downloads |
+| Ctrl+Shift+S | Take a page snapshot |
 | Ctrl+Space | Search in your open tabs (or the magnifier in the tab bar) |
 | Alt+W | Save the page to Watch later |
 | Alt+D | Save the video on the page |
@@ -99,18 +121,18 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 ## 5. If something goes wrong
 
 - **A site won't play a video or log in:** click the **shield** in the address bar and choose to pause blocking for that site, then reload.
-- **"Sign in with Google" says the browser isn't secure** ("Couldn't sign you in"): close the sign-in window and try once more. If it keeps happening, open **Settings > Google sign-in shows Sultan as**, switch it (Google Chrome / Firefox), and try again. As a last resort, sign in to that site with email and password.
+- **"Sign in with Google" says the browser isn't secure** ("Couldn't sign you in"): close the sign-in window and try once more. If it keeps happening, open **Settings > Privacy and blocking > Google sign-in shows Sultan as**, switch it (Google Chrome / Firefox), and try again. As a last resort, sign in to that site with email and password.
 - **A popup you wanted was blocked:** press **Alt+O**.
 - **An empty gap where an ad was:** most are folded away automatically. If one stays, it does no harm; send a screenshot of the site so it can be added.
 - **Theater mode doesn't fit a player well:** press **Esc** and use the player's own fullscreen button instead.
-- **The update bar never appears:** check that **Settings > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
+- **The update bar never appears:** check that **Settings > About > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
 - **Netflix, Disney+ or other DRM-protected video won't play:** check Settings > About says *Protected streaming (Widevine): ready*. If it says it couldn't be set up, check the internet connection and restart Sultan (it downloads the module once).
 - **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
 - If **sound is missing**, check the speaker button (**Alt+M**). For videos, check **Volume limit**. For browser controls, check **Settings > Look and feel > Interface sounds** and **Sound volume**.
 - **A site says it has no secure connection:** the site only works over plain http. Click **Continue to the insecure site** if you trust it; Sultan remembers that until it locks. Your router and other devices at home always open normally.
-- **A site can't use your camera or microphone:** you may have clicked Block. Reset it in **Settings > Site permissions**.
-- **A site looks wrong or a captcha keeps failing:** fingerprinting protection very rarely confuses a site. Pause blocking for that site with the shield, or switch off **Settings > Block fingerprinting**.
-- **Signed out after locking:** check **Settings > Stay signed in to sites** is on. A *Fresh start* (Ctrl+Shift+Delete) signs you out everywhere on purpose.
+- **A site can't use your camera or microphone:** you may have clicked Block. Reset it in **Settings > Privacy and blocking > Site permissions**.
+- **A site looks wrong or a captcha keeps failing:** fingerprinting protection very rarely confuses a site. Pause blocking for that site with the shield, or switch off **Settings > Privacy and blocking > Block fingerprinting**.
+- **Signed out after locking:** check **Settings > Privacy and blocking > Stay signed in to sites** is on. A *Fresh start* (Ctrl+Shift+Delete) signs you out everywhere on purpose.
 - **"Your saved favorites and logins couldn't be opened":** the vault file was damaged (e.g. a power cut while saving). Sultan keeps the previous copy and opens it automatically when it can; if neither opens, it leaves both untouched and never saves over them.
 - **A page froze:** after a few seconds a bar says *"This page isn't responding"*. Click **Reload page** (or **Wait** if it's just slow). The rest of Sultan keeps working either way.
 
@@ -157,32 +179,32 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 **Privacy protection**
 - **Fingerprinting protection** (like Brave): sites can recognise a PC without cookies by reading how it draws pictures (canvas, WebGL) and plays sound. Sultan changes those readouts very slightly, differently for every site and anew every time it locks, so they can't be used to follow you. The graphics card shows as a common one, and the processor count and memory as common values. Settings > *Block fingerprinting*.
 - **HTTPS everywhere**: every site opens over a secure connection. If a site has none, Sultan says so and offers *Go back* or *Continue to the insecure site*. Your router and other devices at home (192.168.x.x, .local names and so on) are left alone.
-- **Site permissions**: camera, microphone, location and notifications are asked for once per site, in a bar above the page (Allow / Block). The answer is kept encrypted and listed in Settings > *Site permissions*, where you can reset it. Pages on plain http never get them.
+- **Site permissions**: camera, microphone, location and notifications are asked for once per site, in a bar above the page (Allow / Block). The answer is kept encrypted and listed in Settings > Privacy and blocking > *Site permissions*, where you can reset it. Pages on plain http never get them.
 - **Tracking tags** (fbclid, gclid, msclkid and others) are taken off links before the page opens.
 - **WebRTC** can't leak your real IP address to sites.
 - Ad and tracker blocking with the EasyList, EasyPrivacy and uBlock lists, disguised (CNAME) trackers unmasked over encrypted DNS, third-party cookies blocked.
 
 **Lock and privacy**
 - Password stored only as a salted scrypt hash. Wrong guesses are slowed down.
-- Ctrl+Shift+X locks and wipes everything from any app, even when Sultan isn't focused. You can change this panic key and the boss key in Settings > Shortcuts (handy if another app or game uses them).
+- Ctrl+Shift+X locks Sultan and wipes the current session from any app, even when Sultan isn't focused. You can change this panic key and the boss key in Settings > Shortcuts (handy if another app or game uses them).
 - Auto-lock after idle time (5 / 10 / 20 / 60 minutes or never), with a warning 15 seconds before so it never catches you mid-read.
 - Locks straight away when the PC goes to sleep, the lid closes, or Windows locks (Win+L). Switch in Settings.
 - **Stay signed in** (on by default): the browsing session lives in memory, but your sites' sign-ins (cookies) are copied into your encrypted vault a few seconds after you sign in, and put back when you unlock. So locking or closing Sultan doesn't sign you out. Sites that keep the sign-in in their own storage instead (Discord, for one) are covered too: that storage is kept the same way for secure (https) sites. Settings > *Stay signed in to sites* off: every lock signs you out everywhere, as in older versions. Cache and site storage are still wiped on every lock. For sites you'd rather leave no trace of, the shield menu has *Forget me on this site* (like Brave's): its sign-in and history are never kept.
 - **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, logins and Watch later stay.
-- Decoy password: set one in Settings. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
+- Decoy password: set one in Settings > Lock and wipe. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
 - Encrypted favorites: stored with AES-256-GCM using a key derived from your password. Rename one with its pencil, and drag them into the order you want (the first 12 are your speed dials).
 - Open **Favorites** to manage bookmarks. Choose **New folder** to create a folder, or use the pencil to change a name, web address or parent folder. Search covers all folders. Clear the search to reorder items by dragging or with **Ctrl+Shift+Up/Down**. Deleting a folder moves its contents up one level.
-- **Settings > Look and feel > Bookmarks bar** shows top-level links and folders under the address bar. It starts off and follows the selected UI density.
+- **Settings > Bookmarks > Bookmarks bar** shows top-level links and folders under the address bar. It starts off and follows the selected UI density.
 - **Import bookmarks** accepts a Chrome or Edge `Bookmarks` file or a bookmarks HTML export from browsers such as Firefox. Sultan puts new web links under **Imported** and skips duplicates. You can also choose a detected browser. **Browser (O)** and **Browser (OG)** are the two abbreviated browser names.
 - **Export bookmarks** saves a standard **unencrypted HTML file** with folder names, titles and addresses. Use **Encrypted backup** for a protected copy.
 - Change your password in Settings at any time.
 - The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.
 - **Erase Sultan** (Settings): deletes everything on purpose, after your password and a second click.
-- **Encrypted backup** (Settings > Backup): exports your favorites, logins, Watch later list and remembered video settings to one `.sultanbackup` file, encrypted with your Sultan password. Restoring needs the password the backup was made with, adds to what you already have and never overwrites anything. Keep the file off this PC (a USB stick, for example).
+- **Encrypted backup** (Settings > Lock and wipe > Backup): exports your favorites, logins, Watch later list and remembered video settings to one `.sultanbackup` file, encrypted with your Sultan password. Restoring needs the password the backup was made with, adds to what you already have and never overwrites anything. Keep the file off this PC (a USB stick, for example).
 - Pauses and mutes when your headphones disconnect, so a video never carries on through the speakers. Switch in Settings.
 - Clears the clipboard when Sultan locks, if you copied something in Sultan (text you copied in other apps is left alone). Switch in Settings.
 - Optional: lock when the window is minimised (off by default, switch in Settings).
-- **Recovery key:** create one in Settings > Recovery key and write it down (it's shown once and never saved by Sultan). If you forget your password, click "Forgot password?" on the lock screen, enter the key and choose a new password. Your favorites and logins stay. Without a recovery key, a forgotten password can't be recovered, so until you make one, a bar after unlocking reminds you ("Don't ask again" stops it).
+- **Recovery key:** create one in Settings > Lock and wipe > Recovery key and write it down (it's shown once and never saved by Sultan). If you forget your password, click "Forgot password?" on the lock screen, enter the key and choose a new password. Your favorites and logins stay. Without a recovery key, a forgotten password can't be recovered, so until you make one, a bar after unlocking reminds you ("Don't ask again" stops it).
 - **Know if someone tried to get in:** if wrong passwords were typed on the lock screen while you were away, Sultan tells you after you unlock: how many, and when the last one was. (A typo you make yourself right before unlocking isn't reported.)
 - **Erase after 5 wrong attempts** (on by default, switch in Settings): 5 wrong passwords or recovery keys in a row erase your password, favorites, logins, private videos, settings and recovery key, and Sultan starts fresh. The count survives restarts, the lock screen warns you from the third wrong attempt, and the decoy password never counts as wrong.
 - Files are saved crash-safe (written in full, then swapped in), so a power cut can't corrupt your password, favorites or logins.
@@ -245,12 +267,12 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 - **Spell check** while you type, in your language and English. Right-click a word for suggestions.
 - **Translate pages**: on a page in another language a translate button appears in the address bar. One click translates it (text the page adds later too); click again for the original. The page's text goes to Google Translate only when you click.
 - **Reader mode** (Sultan menu): the article on its own, without clutter, with bigger or smaller text and light, sepia or dark colours.
-- **Addresses and cards**: fill in order forms with one click. Saved encrypted; only the last 4 digits of a card are ever shown, and the security code (CVC) is never saved. Settings > *Addresses and cards*.
-- **55 languages**, the same ones Chrome offers. Sultan starts in English; pick another language (or *Windows language*) under Settings > *Language*. Right-to-left languages (Arabic, Persian, Hebrew, Urdu) read right to left; the layout itself stays as it is.
+- **Addresses and cards**: fill in order forms with one click. Saved encrypted; only the last 4 digits of a card are ever shown, and the security code (CVC) is never saved. Settings > Privacy and blocking > *Addresses and cards*.
+- **55 languages**, the same ones Chrome offers. Sultan starts in English; pick another language (or *Windows language*) under Settings > Language and writing > *Language*. Right-to-left languages (Arabic, Persian, Hebrew, Urdu) read right to left; the layout itself stays as it is.
 - Right-click any image and choose "Search image with Google Lens" to see where it appears online. This sends the image's address to Google, which nothing else in Sultan does without you asking.
 
 **Private videos**
-- When you press the download arrow, Sultan asks where to save: **Private videos** or a normal file. To skip the question, set "Video button saves to" in Settings.
+- When you press the download arrow, Sultan asks where to save: **Private videos** or a normal file. To skip the question, set "Video button saves to" in Settings > Downloads.
 - Private videos are encrypted with your password (AES-256-GCM, in 1 MB pieces) and kept in Sultan's own folder. Other people using your PC can't find or play them, not even with another video player: they only play inside Sultan, and only while it's unlocked. The list of titles is encrypted too.
 - The film icon in the sidebar lists them: click to play (with seeking; it carries on where you stopped), pencil to rename, arrow to export a normal copy (for example to a USB stick), X twice to delete.
 - The search box finds videos by title.
@@ -270,16 +292,16 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 - The downloads icon in the sidebar shows this session's downloads with progress, Pause / Resume / Cancel, and Open / Show in folder when done. A dot on the icon means something is downloading.
 
 **Browsing**
-- Pick your search engine in Settings: Google (the default), DuckDuckGo, Brave Search, Bing or Startpage. The address bar, the Sultan page and right-click searches all follow it.
+- Pick your search engine under Settings > Tabs and interface from Google (the default), DuckDuckGo, Brave Search, Bing or Startpage. The address bar, the Sultan page and right-click searches all follow it.
 - New tabs and the Home button open your search engine's home page (google.com by default). Quick setup switches new tabs to the Sultan page instead.
 - Address-bar suggestions as you type: a search, open tabs ("Switch to tab"), favorites, Watch later, and pages from this session. Arrow keys and Enter pick one.
-- Favorites and Watch later get a search box once they hold more than 6 items.
+- Favorites searches across folders. Watch later offers a search box for longer lists.
 - History (clock icon) lists the pages you visited. With *Keep history* on (the default) it's kept encrypted with your password between unlocks; off, it's forgotten every time you lock. *Clear* empties it.
 - Drag tabs to reorder them. A speaker on a tab shows it's playing (crossed out when muted or in the background); click it to pause that tab without switching to it. With lots of tabs, the strip scrolls with the mouse wheel and tabs without an icon show a letter badge.
-- **Reopen my tabs** (Settings, off by default): your open tabs are saved encrypted when Sultan locks or closes and come back after unlocking. The tab you were on loads; the others wait asleep until you click them. The panic key never saves tabs.
+- **Reopen my tabs after unlocking** (Settings > Tabs and interface, off by default): your open tabs are saved encrypted when Sultan locks or closes and come back after unlocking. The tab you were on loads; the others wait asleep until you click them. The panic key never saves tabs.
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
 - Find in page, zoom, tab icons, right-click menus for pages and tabs, reopen closed tab, and Sultan remembers its window size.
-- Settings has a search box at the top: type a word ("clipboard", "backup") to see just those settings.
+- Settings remembers the last of eleven categories you opened. Search for a word such as “clipboard” or “backup” across categories and press Enter to reach the first match.
 - Shortcuts: Ctrl+T / Ctrl+W new and close tab, Ctrl+Shift+T reopen, Ctrl+Tab and Ctrl+1–9 switch tabs, Ctrl+L address bar, Ctrl+F find, Ctrl+D favorite, Ctrl + / − / 0 zoom, F5 reload, Alt+Left/Right back/forward, F11 full screen. They work even while a page has focus. The full list is in Settings.
 - A clean error page for sites that can't be reached or pages that crash.
 
@@ -315,6 +337,13 @@ npm ci
 node node_modules/electron/install.js
 node tools/i18n-build.js
 node test/appearance.js "$chrome"
+node test/bookmarks.js
+node test/bookmarks-ui.js "$chrome"
+node test/tab-groups.js "$chrome"
+node test/settings-layout.js "$chrome" --all-languages
+node test/site-info.js "$chrome"
+node test/site-zoom.js "$chrome"
+node test/restore.js "$chrome"
 node test/smoke.js
 ```
 

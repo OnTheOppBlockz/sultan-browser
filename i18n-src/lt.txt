@@ -829,3 +829,16 @@
 829|Skirti didžiąsias ir mažąsias raides
 830|Visi žodžiai
 831|Paryškinti viską
+832|Pridėti prie naujos grupės
+833|Pridėti prie esamos grupės
+834|Pašalinti iš grupės
+835|Kortelės ir sąsaja
+836|Svetainės informacija
+837|Saugus ryšys
+838|Vietinis puslapis
+839|Užblokuotos reklamos ir sekimo priemonės
+840|Ieškoti sparčiųjų klavišų
+841|Ankstesnė kortelė
+842|Perkelti kortelę
+843|Perkelti sparčiosios prieigos plytelę
+844|Perkelti sąrašo elementą

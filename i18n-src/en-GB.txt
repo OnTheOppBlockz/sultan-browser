@@ -70,3 +70,16 @@
 829|Match case
 830|Whole words
 831|Highlight all
+832|Add to new group
+833|Add to existing group
+834|Remove from group
+835|Tabs and interface
+836|Site information
+837|Secure connection
+838|Local page
+839|Ads and trackers blocked
+840|Search shortcuts
+841|Previous tab
+842|Move tab
+843|Move speed dial tile
+844|Move list item

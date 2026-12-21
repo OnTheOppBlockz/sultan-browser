@@ -1,0 +1,12 @@
+# Manage downloads
+
+1. Press **Ctrl+J** or choose **Downloads** in the sidebar. Search by file name or browse by day.
+2. For a running download, use **Pause**, **Resume** or **Cancel**. Speed and time remaining appear when Sultan has enough information.
+3. If an ordinary web download fails or you cancel it, choose **Try again** when available. Private videos and some streams cannot be retried this way.
+4. For a completed file, choose **Open** or **Show in folder**. You can also drag a completed file to the desktop.
+
+**Remove from list** forgets an entry. **Clear finished** leaves active transfers running. Files you saved stay on disk when the list is cleared or Sultan locks.
+
+To change where the video button saves files, open **Settings > Downloads**. **Alt+D** saves the current video. **Ctrl+J** shows the list.
+
+[Back to the guide](../README.md)

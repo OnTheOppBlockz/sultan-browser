@@ -829,3 +829,16 @@
 829|Rozlišovať veľkosť písmen
 830|Celé slová
 831|Zvýrazniť všetko
+832|Pridať do novej skupiny
+833|Pridať do existujúcej skupiny
+834|Odstrániť zo skupiny
+835|Karty a rozhranie
+836|Informácie o webe
+837|Zabezpečené pripojenie
+838|Miestna stránka
+839|Zablokované reklamy a sledovacie prvky
+840|Hľadať skratky
+841|Predchádzajúca karta
+842|Presunúť kartu
+843|Presunúť dlaždicu rýchleho prístupu
+844|Presunúť položku zoznamu

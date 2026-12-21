@@ -829,3 +829,16 @@
 829|Reģistrjutīgs
 830|Veseli vārdi
 831|Izcelt visu
+832|Pievienot jaunai grupai
+833|Pievienot esošai grupai
+834|Noņemt no grupas
+835|Cilnes un saskarne
+836|Informācija par vietni
+837|Drošs savienojums
+838|Vietējā lapa
+839|Bloķētās reklāmas un izsekotāji
+840|Meklēt īsinājumtaustiņus
+841|Iepriekšējā cilne
+842|Pārvietot cilni
+843|Pārvietot ātrās piekļuves elementu
+844|Pārvietot saraksta vienumu

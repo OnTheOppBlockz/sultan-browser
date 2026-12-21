@@ -829,3 +829,16 @@
 829|Distinge majusculele
 830|Cuvinte întregi
 831|Evidențiază tot
+832|Adaugă la un grup nou
+833|Adaugă la un grup existent
+834|Elimină din grup
+835|File și interfață
+836|Informații despre site
+837|Conexiune sigură
+838|Pagină locală
+839|Reclame și instrumente de urmărire blocate
+840|Caută comenzi rapide
+841|Fila anterioară
+842|Mută fila
+843|Mută dala de acces rapid
+844|Mută elementul din listă

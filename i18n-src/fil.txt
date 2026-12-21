@@ -817,3 +817,16 @@
 829|Itugma ang laki ng titik
 830|Buong salita
 831|I-highlight lahat
+832|Idagdag sa bagong grupo
+833|Idagdag sa kasalukuyang grupo
+834|Alisin sa grupo
+835|Mga tab at interface
+836|Impormasyon ng site
+837|Ligtas na koneksyon
+838|Lokal na pahina
+839|Mga na-block na ad at tracker
+840|Maghanap ng mga shortcut
+841|Nakaraang tab
+842|Ilipat ang tab
+843|Ilipat ang tile ng mabilisang pag-access
+844|Ilipat ang item sa listahan

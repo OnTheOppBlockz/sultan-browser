@@ -829,3 +829,16 @@
 829|Distinguir maiúsculas de minúsculas
 830|Palavras inteiras
 831|Realçar tudo
+832|Adicionar a um novo grupo
+833|Adicionar a um grupo existente
+834|Remover do grupo
+835|Separadores e interface
+836|Informações do site
+837|Ligação segura
+838|Página local
+839|Anúncios e rastreadores bloqueados
+840|Pesquisar atalhos
+841|Separador anterior
+842|Mover separador
+843|Mover mosaico de acesso rápido
+844|Mover item da lista
