@@ -815,17 +815,17 @@
 815|Restablecer valores predeterminados
 816|Captura de página
 817|Área visible
-818|Seleccionar región
+818|Seleccionar un área
 819|Página completa
 820|Lápiz
 821|Flecha
 822|Se alcanzó la altura máxima
-823|Error al capturar
+823|No se pudo capturar la página
 824|Paleta de comandos
 825|Silenciar pestaña
-826|Activar sonido de la pestaña
+826|Activar el sonido de la pestaña
 827|Silenciar sitio
-828|Activar sonido del sitio
+828|Activar el sonido del sitio
 829|Distinguir mayúsculas y minúsculas
 830|Palabras completas
 831|Resaltar todo

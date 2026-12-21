@@ -826,6 +826,6 @@
 826|Slå på ljudet på fliken
 827|Stäng av ljudet på webbplatsen
 828|Slå på ljudet på webbplatsen
-829|Matcha gemener och versaler
+829|Skilj på stora och små bokstäver
 830|Hela ord
-831|Markera alla
+831|Markera alla träffar

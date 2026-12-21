@@ -823,9 +823,9 @@
 823|Falha na captura
 824|Paleta de comandos
 825|Silenciar aba
-826|Ativar som da aba
+826|Ativar o som da aba
 827|Silenciar site
-828|Ativar som do site
+828|Ativar o som do site
 829|Diferenciar maiúsculas de minúsculas
 830|Palavras inteiras
 831|Destacar tudo

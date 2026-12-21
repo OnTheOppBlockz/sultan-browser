@@ -826,6 +826,6 @@
 826|Slå lyden til på fanen
 827|Slå lyden fra på webstedet
 828|Slå lyden til på webstedet
-829|Forskel på store og små bogstaver
+829|Skeln mellem store og små bogstaver
 830|Hele ord
 831|Fremhæv alle

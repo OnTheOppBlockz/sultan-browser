@@ -811,7 +811,7 @@
 811|Eliminar a pasta e manter o conteúdo?
 812|Tudo
 813|Últimos 7 dias
-814|Personalizar barra de ferramentas
+814|Personalizar a barra de ferramentas
 815|Repor predefinições
 816|Captura da página
 817|Área visível
@@ -822,10 +822,10 @@
 822|Altura máxima atingida
 823|Falha na captura
 824|Paleta de comandos
-825|Silenciar separador
-826|Ativar som do separador
-827|Silenciar site
-828|Ativar som do site
+825|Silenciar o separador
+826|Ativar o som do separador
+827|Silenciar o site
+828|Ativar o som do site
 829|Distinguir maiúsculas de minúsculas
 830|Palavras inteiras
 831|Realçar tudo

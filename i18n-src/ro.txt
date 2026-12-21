@@ -826,6 +826,6 @@
 826|Activează sunetul filei
 827|Dezactivează sunetul site-ului
 828|Activează sunetul site-ului
-829|Distinge majusculele
+829|Diferențiază majusculele de minuscule
 830|Cuvinte întregi
 831|Evidențiază tot
