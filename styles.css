@@ -1004,3 +1004,7 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
   .settings-nav { gap: 2px; }
   .settings-nav button { padding: 6px 9px; }
 }
+#site-info .site-zoom { gap: 6px; flex-wrap: wrap; }
+.site-zoom span { flex: 1 1 auto; }
+.site-zoom output { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+.site-zoom button:disabled { opacity: .6; cursor: default; }

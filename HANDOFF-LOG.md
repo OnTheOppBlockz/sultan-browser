@@ -2,6 +2,11 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## Per-site zoom
+
+- Zoom already existed on the keyboard. The site panel now uses the same steps and remembered preferences, with a live percentage and Reset. An older preference response cannot overwrite a manual adjustment or a new URL. New writes skip local pages and decoy mode.
+- test/site-zoom.js covers keyboard and button agreement, persistence calls and delayed responses. The site panel passed checks in 55 languages with simulated guests. Verify Windows guest zoom across domains, reload, lock and restart. No new strings or storage changes.
+
 ## Site information
 
 - The button left of the address opens a keyboard-accessible popover. It reads the actual guest URL, the current page counter when present and six permission choices. It uses existing bridges only, hides controls in decoy mode and discards stale results on a tab change. The shield's accessible name includes the badge.

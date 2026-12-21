@@ -42,6 +42,7 @@ function renderSiteInfo() {
   positionSiteInfo();
   if (!host) return;
 
+  addSiteZoom(ctx);
   ctx.counter = el('div', { className: 'row' }, el('span', { textContent: T('Ads and trackers blocked') }), el('strong'));
   sitePanel.append(ctx.counter);
   updateSiteCounter();
@@ -123,3 +124,30 @@ sitePanel.addEventListener('beforetoggle', event => {
   else siteContext = null;
 });
 window.addEventListener('resize', () => { if (siteContext) positionSiteInfo(); });
+
+// These controls and the three shortcuts use the same scale and persistence.
+function addSiteZoom(ctx) {
+  const now = pageZoom(ctx.view);
+  if (now == null) return;
+  const label = T('Zoom ').trim();
+  const scale = el('output', { ariaLabel: label });
+  const button = (direction, text, key) => {
+    const title = direction === 0 ? T('Reset') : label + ' ' + text;
+    const b = el('button', { type: 'button', className: 'btn small ghost', textContent: text,
+      title: title + ' (' + key + ')', ariaLabel: title });
+    b.onclick = () => { if (ctx === siteContext && current() === ctx.tab) zoom(direction); };
+    return b;
+  };
+  const lower = button(-1, '−', 'Ctrl+−');
+  const higher = button(1, '+', 'Ctrl++');
+  const reset = button(0, T('Reset'), 'Ctrl+0');
+  ctx.updateZoom = n => {
+    scale.textContent = Math.round(n * 100) + '%';
+    lower.disabled = n <= ZOOM_STEPS[0];
+    higher.disabled = n >= ZOOM_STEPS.at(-1);
+    reset.disabled = Math.abs(n - 1) < 0.001;
+  };
+  ctx.updateZoom(now);
+  sitePanel.append(el('div', { className: 'row site-zoom' },
+    el('span', { textContent: label }), lower, scale, higher, reset));
+}

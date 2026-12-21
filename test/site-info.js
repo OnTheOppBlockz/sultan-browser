@@ -46,6 +46,7 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
       await close();
       await page.evaluate(() => {
         current().view.src = 'https://www.alpha.test/path';
+        current().view.getZoomFactor = () => 1;
         urlEl.value = 'https://elsewhere.test/';
       });
       await open();

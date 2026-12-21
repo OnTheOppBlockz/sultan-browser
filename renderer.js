@@ -971,18 +971,32 @@ function tabAction(t, action) {
 
 /* ---------- zoom ---------- */
 const ZOOM_STEPS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+// A preference read can finish after a click or a navigation. Never apply
+// an old scale over a newer user choice on this guest.
+const zoomChanges = new WeakMap();
+function pageZoom(view) {
+  try {
+    const n = view.getZoomFactor();
+    if (Number.isFinite(n) && n > 0) return n;
+  } catch { /* not ready */ }
+  return null;
+}
+
 function zoom(direction) {
   const t = current();
-  if (!t) return;
-  let now = 1;
-  try { now = t.view.getZoomFactor(); } catch { return; }
-  let i = ZOOM_STEPS.findIndex((z) => Math.abs(z - now) < 0.01);
-  if (i < 0) i = ZOOM_STEPS.indexOf(1);
-  const next = direction === 0 ? 1 : ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, Math.max(0, i + direction))];
-  t.view.setZoomFactor(next);
-  toast('Zoom ' + Math.round(next * 100) + '%');
-  if (settings.rememberVideo !== false) {
-    try { window.sultan.videoPrefSet(new URL(safeUrl(t.view)).hostname, { zoom: next }); } catch { /* not a web page */ }
+  const view = t?.view;
+  const now = pageZoom(view);
+  if (!now) return;
+  let next = 1;
+  if (direction > 0) next = ZOOM_STEPS.find(z => z > now + 0.001) ?? ZOOM_STEPS.at(-1);
+  if (direction < 0) next = ZOOM_STEPS.findLast(z => z < now - 0.001) ?? ZOOM_STEPS[0];
+  try { view.setZoomFactor(next); } catch { return; }
+  zoomChanges.set(view, (zoomChanges.get(view) || 0) + 1);
+  siteContext?.updateZoom?.(next);
+  toast(T('Zoom ') + Math.round(next * 100) + '%');
+  const host = hostOfTab(t);
+  if (mode === 'real' && host && settings.rememberVideo !== false) {
+    window.sultan.videoPrefSet(host, { zoom: next }).catch(() => toast(T('Could not save')));
   }
 }
 
@@ -1353,12 +1367,20 @@ const abLoop = () => runInPage(`(() => {
 // Puts your remembered speed/volume for this site on each new video (volume never above the cap)
 async function applyVideoPref(view) {
   if (settings.rememberVideo === false) return;
+  const url = safeUrl(view);
+  if (!/^https?:/.test(url)) return;
   let host;
-  try { host = new URL(safeUrl(view)).hostname; } catch { return; }
-  if (!/^https?:/.test(safeUrl(view))) return;
+  try { host = new URL(url).hostname; } catch { return; }
+  const revision = zoomChanges.get(view);
   const pref = await window.sultan.videoPrefGet(host);
-  if (!pref) return;
-  if (pref.zoom) { try { if (Math.abs(view.getZoomFactor() - pref.zoom) > 0.01) view.setZoomFactor(pref.zoom); } catch { /* not ready */ } }
+  if (!pref || safeUrl(view) !== url || settings.rememberVideo === false) return;
+  if (mode === 'real' && revision === zoomChanges.get(view) &&
+      Number.isFinite(pref.zoom) && pref.zoom >= 0.5 && pref.zoom <= 3) {
+    try {
+      if (Math.abs(view.getZoomFactor() - pref.zoom) > 0.001) view.setZoomFactor(pref.zoom);
+      if (siteContext?.view === view) siteContext.updateZoom?.(pref.zoom);
+    } catch { /* guest gone */ }
+  }
   if (!pref.rate && pref.volume == null) return;
   const code = `(() => {
     window.__sultanPref = ${JSON.stringify(pref)};
