@@ -297,11 +297,28 @@ function pickTabSearch(it) {
     return;
   }
   closeTabSearch();
-  if (it.closed) reopenClosed(it.closed.id);
-  else activate(it.t.id);
+  if (it.closed) {
+    reopenClosed(it.closed.id);
+    current()?.tab.querySelector('.tab-select').focus();
+  } else activate(it.t.id);
 }
-function drawTabSearch() {
+// Preserve identity rather than row number when a neighbouring tab closes.
+// Defer one redraw until a batch and any replacement tab have settled.
+let tabSearchRefresh = false;
+function scheduleTabSearchRefresh() {
+  if (tabSearch.hidden || tabSearchRefresh) return;
+  tabSearchRefresh = true;
+  queueMicrotask(() => {
+    tabSearchRefresh = false;
+    if (!tabSearch.hidden) drawTabSearch(tabSearchItems[tabSearchSel]);
+  });
+}
+function drawTabSearch(previous) {
   const items = tabSearchMatches();
+  if (previous) {
+    const index = items.findIndex(item => previous.t ? item.t === previous.t : item.closed === previous.closed);
+    if (index >= 0) tabSearchSel = index;
+  }
   tabSearchItems = items;
   tabSearchSel = Math.max(0, Math.min(tabSearchSel, items.length - 1));
   const rows = [];
@@ -1124,6 +1141,7 @@ function closeTab(id, batch = null) {
   if (activeId === id) { pageFind.close(false); pageSnapshot.cancel(); }
   if (!batch) sound('closeTab');
   const [t] = tabs.splice(i, 1);
+  scheduleTabSearchRefresh();
   if (previewFor === t) hidePreview();
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
