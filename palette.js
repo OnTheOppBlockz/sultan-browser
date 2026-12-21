@@ -116,7 +116,12 @@ const commandPalette = (() => {
     }
     async function run(item) {
       if (!item || busy || dialog !== box || bossOn) return;
-      if (!item.checked) { close(); return item.run(); }
+      if (!item.checked) {
+        close();
+        try { await item.run(); } catch { toast(T('Not available.')); }
+        return;
+      }
+      status.textContent = T('Loading…');
       busy = true;
       try {
         await item.run();
@@ -124,6 +129,8 @@ const commandPalette = (() => {
           render(selected);
           input.focus();
         }
+      } catch {
+        if (dialog === box) status.textContent = T('Not available.');
       } finally { busy = false; }
     }
     function render(index = 0) {

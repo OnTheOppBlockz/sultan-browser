@@ -103,6 +103,7 @@ const toolbarEditor = (() => {
       save.onclick = async () => {
         const toolbarButtons = [...list.children].filter(row => row.querySelector('input').checked).map(row => row.dataset.id);
         save.disabled = true;
+        feedback.textContent = T('Loading…');
         try {
           await saveSetting({ toolbarButtons });
           if (save.isConnected) closeModal();

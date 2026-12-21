@@ -58,6 +58,7 @@ function renderHistory(body) {
     if (!pending || busy) return;
     const targets = pending;
     busy = cancel.disabled = confirm.disabled = true;
+    confirm.textContent = T('Loading…');
     try {
       if (mode === 'real' && settings.keepHistory !== false) {
         clearTimeout(historyTimer);
@@ -70,7 +71,10 @@ function renderHistory(body) {
     } catch {
       keepHistorySoon();
       if (bar.isConnected) { dismiss(); toast(T('Couldn’t clean right now.')); }
-    } finally { busy = cancel.disabled = confirm.disabled = false; }
+    } finally {
+      busy = cancel.disabled = confirm.disabled = false;
+      confirm.textContent = T('Delete');
+    }
   };
 
   function draw() {

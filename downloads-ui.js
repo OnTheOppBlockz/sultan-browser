@@ -11,10 +11,25 @@ function downloadSize(bytes, rate = false) {
 
 async function clearFinishedDownloads(entries = [...downloadsList.values()]) {
   const finished = entries.filter(d => d.state !== 'progressing');
-  await Promise.all(finished.map(async d => {
-    if (await window.sultan.downloadAction(d.id, 'forget')) downloadsList.delete(d.id);
+  const results = await Promise.allSettled(finished.map(async d => {
+    if (!await window.sultan.downloadAction(d.id, 'forget')) throw Error();
+    downloadsList.delete(d.id);
   }));
   if (panelName === 'downloads') panelRedraw();
+  if (results.some(result => result.status === 'rejected')) throw Error();
+}
+
+async function runDownloadAction(button, run) {
+  if (button.disabled) return;
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = T('Loading…');
+  try { await run(); }
+  catch { toast(T('Not available.')); }
+  finally {
+    button.textContent = label;
+    button.disabled = false;
+  }
 }
 
 function updateDownloadProgress(row, d) {
@@ -63,7 +78,7 @@ function renderDownloads(container) {
   if (items.some((d) => d.state !== 'progressing')) {
     const clear = el('button', { className: 'btn ghost small', textContent: T('Clear finished') });
     if (focused && !previous) nextFocus = clear;
-    clear.addEventListener('click', () => clearFinishedDownloads(items));
+    clear.addEventListener('click', () => runDownloadAction(clear, () => clearFinishedDownloads(items)));
     body.append(el('div', { className: 'row end' }, clear));
   }
   let day;
@@ -78,10 +93,10 @@ function renderDownloads(container) {
     const act = (label, action, ghost = true) => {
       const b = el('button', { className: 'btn small' + (ghost ? ' ghost' : ''), textContent: T(label) });
       b.dataset.action = action === 'resume' ? 'pause' : action;
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => runDownloadAction(b, async () => {
         if (!await window.sultan.downloadAction(d.id, action)) return toast(T('Not available.'));
         if (action === 'forget') { downloadsList.delete(d.id); renderDownloads(container); }
-      });
+      }));
       acts.append(b);
     };
     if (d.state === 'progressing') { act(d.paused ? 'Resume' : 'Pause', d.paused ? 'resume' : 'pause'); act('Cancel', 'cancel'); }
@@ -102,7 +117,7 @@ function renderDownloads(container) {
       name.draggable = true;
       name.addEventListener('dragstart', event => {
         event.preventDefault();
-        window.sultan.downloadAction(d.id, 'drag').then(ok => { if (!ok) toast(T('Not available.')); });
+        window.sultan.downloadAction(d.id, 'drag').catch(() => false).then(ok => { if (!ok) toast(T('Not available.')); });
       });
     }
     row.setAttribute('aria-labelledby', name.id);
