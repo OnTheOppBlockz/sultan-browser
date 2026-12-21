@@ -809,3 +809,6 @@
 809|Eksportuj zakładki
 810|Ten adres jest już zapisany.
 811|Usunąć folder i zachować jego zawartość?
+812|Dodaj do nowej grupy
+813|Dodaj do istniejącej grupy
+814|Usuń z grupy

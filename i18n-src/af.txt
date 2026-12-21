@@ -797,3 +797,6 @@
 809|Voer boekmerke uit
 810|Hierdie adres is reeds gestoor.
 811|Vee die vouer uit en behou die inhoud?
+812|Voeg by nuwe groep
+813|Voeg by bestaande groep
+814|Verwyder uit groep

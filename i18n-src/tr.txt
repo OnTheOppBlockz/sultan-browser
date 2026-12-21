@@ -809,3 +809,6 @@
 809|Yer işaretlerini dışa aktar
 810|Bu adres zaten kayıtlı.
 811|Klasör silinsin ve içeriği korunsun mu?
+812|Yeni gruba ekle
+813|Mevcut gruba ekle
+814|Gruptan çıkar

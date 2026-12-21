@@ -809,3 +809,6 @@
 809|Eksportuoti adresyną
 810|Šis adresas jau išsaugotas.
 811|Pašalinti aplanką ir palikti jo turinį?
+812|Pridėti prie naujos grupės
+813|Pridėti prie esamos grupės
+814|Pašalinti iš grupės

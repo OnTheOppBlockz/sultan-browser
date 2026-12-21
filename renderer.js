@@ -207,6 +207,7 @@ tabsEl.addEventListener('wheel', (e) => {
 
 /* ---------- pinned tabs: icon only, always on the left, reopened at every unlock ---------- */
 function setPinned(t, on) {
+  if (on) t.group = null;
   t.pinned = !!on;
   t.tab.classList.toggle('pinned', t.pinned);
   // pinned tabs sit together at the start of the strip
@@ -215,6 +216,7 @@ function setPinned(t, on) {
   else { const firstLoose = tabs.find((x) => !x.pinned && x !== t); if (firstLoose) tabsEl.insertBefore(t.tab, firstLoose.tab); else tabsEl.appendChild(t.tab); }
   const order = [...tabsEl.children];
   tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+  refreshIslands();
   t.tab.title = t.pinned ? t.title : '';
   savePins();
   if (typeof updateTabWidths === 'function') updateTabWidths();
@@ -374,21 +376,11 @@ function enableTabDrag(tab, t) {
   let cover = null;
   let splitDrop = false;
   const hint = () => document.getElementById('split-hint');
-  const reorder = (e) => {
-    for (const other of tabsEl.children) {
-      if (other === tab) continue;
-      if (other.classList.contains('pinned') !== tab.classList.contains('pinned')) continue; // pinned and loose tabs don't mix
-      const r = other.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right) continue;
-      const before = e.clientX < r.left + r.width / 2;
-      // move the other tab, never the dragged one
-      if (before && other.previousElementSibling !== tab) tabsEl.insertBefore(other, tab.nextElementSibling);
-      else if (!before && other.nextElementSibling !== tab) tabsEl.insertBefore(other, tab);
-      // keep the tab list in the same order as the strip (Ctrl+1-9 and closing follow it)
-      const order = [...tabsEl.children];
-      tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
-      break;
-    }
+  let drop;
+  const mark = target => {
+    drop?.node.classList.remove('drop-before', 'drop-after', 'drop-out');
+    drop = target;
+    if (drop) drop.node.classList.add(drop.before == null ? 'drop-out' : drop.before ? 'drop-before' : 'drop-after');
   };
   const move = (e) => {
     if (!moved && Math.abs(e.clientX - startX) < 6) return;
@@ -405,13 +397,16 @@ function enableTabDrag(tab, t) {
     const views = document.getElementById('views').getBoundingClientRect();
     splitDrop = tabs.length > 1 && e.clientY > views.top + 30 && e.clientX > views.left + views.width / 2 && e.clientX < views.right;
     hint().hidden = !splitDrop;
-    if (!splitDrop && e.clientY < views.top) reorder(e);
+    mark(!splitDrop && e.clientY < views.top ? groupDrop(t, e.clientX) : null);
   };
-  const end = () => {
+  const end = e => {
+    const target = drop;
+    mark(null);
     if (cover) { cover.remove(); cover = null; }
     tab.classList.remove('dragging');
     hint().hidden = true;
-    if (moved && splitDrop) {
+    if (moved && e.type === 'pointerup' && target) target.apply();
+    if (moved && e.type === 'pointerup' && splitDrop) {
       // the tab you dragged goes on the right, beside the one you were on
       let base = current();
       if (!base || base === t) base = tabs.filter((x) => x !== t).sort((a, b) => b.lastActive - a.lastActive)[0];
@@ -426,7 +421,7 @@ function enableTabDrag(tab, t) {
     tab.setPointerCapture(e.pointerId);
   });
   tab.addEventListener('pointermove', (e) => { if (tab.hasPointerCapture(e.pointerId)) move(e); });
-  tab.addEventListener('pointerup', (e) => { if (tab.hasPointerCapture(e.pointerId)) tab.releasePointerCapture(e.pointerId); end(); });
+  tab.addEventListener('pointerup', (e) => { if (tab.hasPointerCapture(e.pointerId)) tab.releasePointerCapture(e.pointerId); end(e); });
   tab.addEventListener('pointercancel', end);
 }
 
@@ -458,17 +453,14 @@ function newTab(url = START_PAGE, opts = {}) {
   selector.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const available = tabs.filter(x => x.tab.offsetWidth && (!event.shiftKey || x.pinned === t.pinned));
+    const available = tabs.filter(x => x.tab.offsetWidth && (!event.shiftKey || !!x.pinned === !!t.pinned));
     const at = available.indexOf(t);
     const step = event.key === 'ArrowLeft' ? -1 : 1;
     const dest = event.key === 'Home' ? 0 : event.key === 'End' ? available.length - 1 : at + step;
     const next = available[dest];
     if (!next || next === t) return;
     if (event.ctrlKey && event.shiftKey) {
-      tabsEl.insertBefore(tab, dest < at ? next.tab : next.tab.nextSibling);
-      const order = [...tabsEl.children];
-      tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
-      if (t.pinned) savePins();
+      placeTab(t, next, dest < at);
       selector.focus();
     } else {
       next.tab.querySelector('.tab-select').focus();
@@ -525,6 +517,7 @@ function newTab(url = START_PAGE, opts = {}) {
       count: tabs.length,
       hasRight: tabs.indexOf(t) < tabs.length - 1,
       isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(t.view)),
+      ...groupDetails(t),
       pinned: !!t.pinned,
       split: splitPair ? (splitPair.includes(t.id) ? 'in' : 'other') : '',
       island: (() => { const isl = islandOf(t); return isl ? (collapsedIslands.has(isl.root.id) ? 'collapsed' : 'open') : ''; })(),
@@ -537,8 +530,9 @@ function newTab(url = START_PAGE, opts = {}) {
   const opener = opts.opener && tabs.includes(opts.opener) ? opts.opener : null;
   if (opener) {
     t.openedBy = opener.id;
+    if (opener.group && opener.ws === t.ws) t.group = opener.group;
     let after = opener.pinned ? [...tabsEl.children].filter((x) => x.classList.contains('pinned')).pop() : opener.tab;
-    if (!opener.pinned) for (let n = tabs.find((x) => x.tab === after.nextElementSibling); n && n.openedBy === opener.id; n = tabs.find((x) => x.tab === after.nextElementSibling)) after = n.tab;
+    if (!opener.pinned) for (let n = tabs.find((x) => x.tab === after.nextElementSibling); n && n.openedBy === opener.id && (n.group || null) === (t.group || null); n = tabs.find((x) => x.tab === after.nextElementSibling)) after = n.tab;
     tabsEl.insertBefore(tab, after ? after.nextElementSibling : tabsEl.firstElementChild);
     const order = [...tabsEl.children];
     tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
@@ -695,6 +689,9 @@ function activate(id) {
   if (typeof hidePreview === 'function') hidePreview();
   if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
   activeId = id;
+  const selectedGroup = current()?.group;
+  if (selectedGroup && interfaceReady) selectedGroup.folded = false;
+  if (selectedGroup || groupLabels.size) refreshGroups();
   queueMicrotask(() => { try { showPermbar(); } catch { /* starting up */ } });
   const pair = splitPair && splitPair.includes(id) ? splitPair : null; // split screen: both tabs of the pair are shown
   document.getElementById('views').classList.toggle('split', !!pair);
@@ -744,13 +741,15 @@ function showUrl(url) {
 /* ---------- tab islands (like Opera GX): a page and the tabs opened from its links share a coloured line ---------- */
 const collapsedIslands = new Set(); // ids of island roots folded into one tab
 function islandOf(t) {
+  if (t.group) return null;
   const byId = new Map(tabs.map((x) => [x.id, x]));
   const rootOf = (x) => { let r = x, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
   const root = rootOf(t);
-  const members = tabs.filter((x) => rootOf(x) === root && !x.pinned);
+  const members = tabs.filter((x) => rootOf(x) === root && !x.pinned && !x.group);
   return members.length >= 2 ? { root, members } : null;
 }
 function refreshIslands() {
+  refreshGroups();
   const byId = new Map(tabs.map((t) => [t.id, t]));
   const rootOf = (t) => { let r = t, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
   const byElement = new Map(tabs.map(t => [t.tab, t]));
@@ -759,7 +758,7 @@ function refreshIslands() {
   while (i < order.length) {
     const root = rootOf(order[i]);
     let j = i + 1;
-    while (j < order.length && !order[j].pinned && rootOf(order[j]) === root) j++;
+    while (j < order.length && !order[i].group && !order[j].group && !order[j].pinned && rootOf(order[j]) === root) j++;
     const island = j - i >= 2 && !order[i].pinned;
     const folded = island && collapsedIslands.has(root.id);
     for (let k = i; k < j; k++) {
@@ -841,6 +840,7 @@ function removeWorkspace(id) {
   for (const t of tabs) if ((t.ws || 0) === id) t.ws = 0;
   workspaces = workspaces.filter((w) => w.id !== id);
   if (currentWs === id) { currentWs = 0; applyWsVisibility(); const t = tabs.find((x) => inWs(x)); if (t) activate(t.id); }
+  applyWsVisibility();
   saveWorkspaces(); drawWorkspaces();
   if (!sideSetup.hidden) drawSideSetup();
 }
@@ -952,6 +952,7 @@ const closedTabs = []; // in memory only; gone when you lock
 
 function tabAction(t, action) {
   if (!action) return;
+  if (action.startsWith('group-')) return groupAction(t, action);
   const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (action === 'reload') { if (t.sleeping) wakeTab(t); else t.view.reload(); }
   else if (action === 'duplicate') newTab(/^https?:/.test(url) ? url : START_PAGE);
@@ -3661,7 +3662,7 @@ window.sultan.onRedirectBlocked((url) => {
   if (mode === 'real') {
     let lastReport = '';
     setInterval(() => {
-      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId, pinned: !!t.pinned, ws: t.ws || 0 }));
+      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId, pinned: !!t.pinned, group: t.group || undefined, ws: t.ws || 0 }));
       const sig = JSON.stringify(list);
       if (sig !== lastReport) { lastReport = sig; window.sultan.reportTabs(list); }
     }, 1000);

@@ -809,3 +809,6 @@
 809|Ekspordi järjehoidjad
 810|See aadress on juba salvestatud.
 811|Kas kustutada kaust ja säilitada selle sisu?
+812|Lisa uude rühma
+813|Lisa olemasolevasse rühma
+814|Eemalda rühmast

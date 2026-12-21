@@ -809,3 +809,6 @@
 809|Exporter les favoris
 810|Cette adresse est déjà enregistrée.
 811|Supprimer le dossier et conserver son contenu ?
+812|Ajouter à un nouveau groupe
+813|Ajouter à un groupe existant
+814|Retirer du groupe
