@@ -60,6 +60,41 @@ async function run(browser) {
       assert.equal(result.tabNodes, 1);
     });
   }
+  const firstUse = session(5);
+  firstUse.saved[0].tabMuted = true;
+  await sample(browser, dir, firstUse, async (page, stats) => {
+    assert.equal(stats.mutes, 1);
+    const checks = await page.evaluate(async () => {
+      const [front, idle, sibling, other] = tabs;
+      applyAudio();
+      const oneWrite = front.tabMuted && front.view.testMuted && restoreMetrics.mutes === 1;
+      const before = restoreMetrics.views;
+      let captures = 0;
+      window.sultan.tabPreview = async () => { captures++; return null; };
+      const asleep = idle.sleeping && idle.view === null;
+      idle.tab.querySelector('.audio').click();
+      await showPreview(idle, true);
+      const safe = idle.tabMuted && !tabPreview.hidden && tabPreview.querySelector('.tp-img').hidden &&
+        !captures && idle.view === null && restoreMetrics.views === before && restoreMetrics.mutes === 1;
+      hidePreview();
+      activate(idle.id);
+      applyAudio();
+      const attached = !idle.sleeping && idle.view.testMuted && restoreMetrics.views === before + 1 &&
+        restoreMetrics.mutes === 2;
+      // Opener links are session-local. Rebuild a live island on the restored strip.
+      sibling.openedBy = other.openedBy = idle.id;
+      collapsedIslands.add(idle.id);
+      refreshIslands();
+      const count = () => idle.tab.querySelector('.isl-count')?.textContent;
+      const folded = count() === '+2' && other.tab.classList.contains('island-hidden');
+      closeTab(sibling.id);
+      const indexed = count() === '+1' && islandOf(idle).members[1] === other && !sibling.tab.isConnected;
+      idle.tab.querySelector('.isl-count').click();
+      const expanded = !count() && !other.tab.classList.contains('island-hidden');
+      return { oneWrite, asleep, safe, attached, folded, indexed, expanded };
+    });
+    assert.deepEqual(Object.keys(checks).filter(key => !checks[key]), []);
+  });
   const scenario = session(3);
   scenario.saved[0].active = false;
   scenario.saved[2].active = true;

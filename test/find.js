@@ -9,7 +9,8 @@ const { searchGuest } = require('../find-page');
 
 async function matching(browser) {
   const guest = await browser.newPage();
-  await guest.setContent('<p>Cat cat catfish c<b>at</b> 猫</p><p hidden>cat</p><p>café CAFÉ + [a]</p>');
+  await guest.setContent('<iframe srcdoc="cat"></iframe><input value="cat"><textarea>cat</textarea><select><option>cat</option></select><button>cat</button><div id="host"></div><p dir="rtl">أهلا بالعالم أهلا</p><p>Cat cat catfish c<b>at</b> 猫</p><p hidden>cat</p><p>café CAFÉ + [a]</p>');
+  await guest.evaluate(() => document.querySelector('#host').attachShadow({ mode:'open' }).textContent = 'cat');
   const realm = guest.mainFrame().isolatedRealm();
   const wc = {
     mainFrame: guest.mainFrame(), getURL: () => guest.url(), isDestroyed: () => false,
@@ -27,6 +28,22 @@ async function matching(browser) {
   assert.equal((await search('café')).matches,2);
   assert.equal((await search('[a]')).matches,1);
   assert.equal((await search('nope')).matches,0);
+  for (const all of [true,false]) {
+    assert.equal((await search('أهلا',{ all })).matches,2);
+    assert.deepEqual(await realm.evaluate(() => {
+      const range = [...CSS.highlights.get('sultan-current')][0];
+      return [range.toString(), range.startOffset, range.startContainer.parentElement.dir];
+    }),['أهلا',0,'rtl']);
+  }
+  const execute = wc.executeJavaScriptInIsolatedWorld;
+  wc.executeJavaScriptInIsolatedWorld = async (...args) => {
+    const data = await execute(...args);
+    wc.executeJavaScriptInIsolatedWorld = execute;
+    await guest.evaluate(() => document.querySelector('p[dir]').firstChild.data = 'نص');
+    return data;
+  };
+  assert.equal(await search('أهلا'),null);
+  assert.equal(await realm.evaluate(() => CSS.highlights.size),0);
   await search('');
   assert.equal(await realm.evaluate(() => CSS.highlights.size),0);
   await guest.close();
@@ -53,6 +70,7 @@ async function run(browser, lang) {
       window.options = options;
       return { matches: 12, activeMatchOrdinal: 3 };
     };
+    document.activeElement.blur();
     testEvents.onHotkey('find');
   });
   await page.waitForSelector('#find-input', { visible:true });
@@ -79,6 +97,43 @@ async function run(browser, lang) {
   assert(await page.evaluate(() => !options.all && options.step === 1));
   await page.keyboard.press('Escape');
   assert(await page.evaluate(() => returned && document.querySelector('#findbar').hidden && options.query === ''));
+  if (lang === 'en-US') {
+    const open = async () => {
+      await page.evaluate(() => testEvents.onHotkey('find'));
+      await page.waitForSelector('#find-input',{visible:true});
+    };
+    for (const selector of ['#url','.tab-select']) {
+      await page.focus(selector);
+      await open();
+      await page.keyboard.press('Escape');
+      assert(await page.evaluate(sel => document.activeElement.matches(sel), selector),selector);
+    }
+    await page.evaluate(() => {
+      const frame = document.body.appendChild(document.createElement('iframe'));
+      const input = frame.contentDocument.body.appendChild(document.createElement('input'));
+      input.focus();
+    });
+    await open();
+    await page.keyboard.press('Escape');
+    assert(await page.evaluate(() => document.activeElement.contentDocument?.activeElement.matches('input')));
+    await page.evaluate(() => {
+      window.sultan.findRanges = (_,opts) => !opts.query ? Promise.resolve() :
+        new Promise(resolve => { window.complete = () => resolve({ matches:91,activeMatchOrdinal:1 }); });
+    });
+    await open();
+    await page.evaluate(async () => {
+      current().view.dispatchEvent(Object.assign(new Event('did-start-navigation'),{ isMainFrame:true }));
+      complete();
+      await Promise.resolve();
+    });
+    assert.equal(await count(),'');
+    assert(await page.$eval('#findbar',bar => bar.hidden));
+    await page.evaluate(() => { current().view.getURL = () => 'file:///protected'; });
+    await open();
+    await page.waitForFunction(text => document.querySelector('#find-count').textContent === text,{},T('Not available.'));
+    assert(await page.$eval('#find-word',b => b.disabled));
+    await page.keyboard.press('Escape');
+  }
   assert.deepEqual(errors, []);
   await page.close();
   console.log('PASS', lang);

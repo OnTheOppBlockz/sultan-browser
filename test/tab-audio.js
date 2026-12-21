@@ -28,8 +28,16 @@ async function run(browser, lang) {
     }
     applyAudio();
     check(first.silent && !second.silent, 'background policy');
+    let mediaCalls = 0;
+    first.view.executeJavaScript = async () => { mediaCalls++; };
     icon(first).click();
     check(current() === second && first.playing && first.tabMuted, 'no pause or activation');
+    icon(first).click();
+    check(!first.tabMuted && first.silent && mediaCalls === 0, 'background wins over speaker unmute without pausing');
+    activate(first.id);
+    check(!first.silent && second.silent, 'switch swaps visibility');
+    icon(first).click();
+    activate(second.id);
     splitPair = [first.id, second.id]; applyAudio();
     check(first.silent && !second.silent, 'split');
     check(icon(first).ariaLabel === T('Unmute tab'), 'accessible action');
@@ -45,9 +53,12 @@ async function run(browser, lang) {
     };
     await menu();
     check(first.silent && second.silent, 'exact site shared');
-    first.view.getURL = () => 'https://other.example/';
+    first.view.getURL = () => 'https://other.media.example/';
     first.view.dispatchEvent(new Event('did-navigate'));
     check(!first.silent && second.silent, 'new hostname');
+    first.view.getURL = () => 'https://media.example:8443/later';
+    first.view.dispatchEvent(new Event('did-navigate'));
+    check(first.silent && second.silent, 'later visit on same host');
     icon(second).click(); await menu();
     check(second.silent, 'tab mute survives site unmute');
     icon(second).click();
@@ -55,6 +66,18 @@ async function run(browser, lang) {
     testEvents.onBoss(true);
     check(first.silent && second.silent, 'boss mode');
     testEvents.onBoss(false);
+    settings.blurOnFocusLoss = true;
+    for (let mask = 0; mask < 32; mask++) {
+      muted = !!(mask & 1);
+      focusLost = !!(mask & 2);
+      bossOn = !!(mask & 4);
+      splitPair = mask & 8 ? null : [first.id,second.id];
+      if (mask & 16) mutedSites.add('media.example'); else mutedSites.clear();
+      applyAudio();
+      check(first.silent === Boolean(mask), 'independent mute reasons ' + mask);
+      check(second.silent === Boolean(mask & ~8), 'active tab ignores background bit ' + mask);
+    }
+    muted = focusLost = bossOn = false;
     let pauses = 0;
     for (const t of [first, second]) t.view.executeJavaScript = async code => {
       if (code.includes('m.pause()')) pauses++;
@@ -62,6 +85,23 @@ async function run(browser, lang) {
     };
     await pauseAllMedia();
     check(pauses === 2, 'headphone pause path');
+    await freshStart();
+    current().view.getURL = () => 'https://media.example/';
+    check(!tabSilent(current()), 'fresh start clears site mute');
+    mutedSites.add('media.example');
+    manualLock();
+    check(!mutedSites.size, 'manual lock clears session');
+    return MEDIA_TOGGLE;
+  }).then(async code => {
+    const media = [false,true].map(paused => ({
+      paused, pause() { this.paused = true; }, play() { this.paused = false; },
+    }));
+    const context = require('node:vm').createContext({ document:{ querySelectorAll:() => media }, window:{} });
+    const toggle = () => require('node:vm').runInContext(code,context);
+    assert.equal(await toggle(),'paused');
+    assert.deepEqual(media.map(m => m.paused),[true,true]);
+    assert.equal(await toggle(),'playing');
+    assert.deepEqual(media.map(m => m.paused),[false,true]);
   });
   assert.deepEqual(errors, []);
   await page.close();

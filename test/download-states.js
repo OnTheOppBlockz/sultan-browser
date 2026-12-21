@@ -17,6 +17,11 @@ async function run(browser) {
   await page.waitForSelector('#tabs .tab-select');
 
   await page.evaluate(() => {
+    window.sultan.downloadLocation = async command => {
+      if (command === 'choose') return { folder:'/fixture', ask:true };
+      if (command === 'automatic') return { folder:'/fixture', ask:false };
+      return { folder:'', ask:true };
+    };
     for (const id of [1,2,3]) downloadsList.set(id, {
       id, name:'item ' + id, state:'completed', total:42, started:Date.now()
     });
@@ -29,6 +34,14 @@ async function run(browser) {
   await page.click('#btn-downloads');
   const clear = '.download-list .row.end button';
   await page.waitForSelector(clear);
+  const option = '.download-location input';
+  assert(await page.$eval(option, b => b.disabled && b.checked));
+  await page.click('.download-location button');
+  assert(await page.$eval(option, b => !b.disabled && b.checked));
+  await page.click(option);
+  assert(await page.$eval(option, b => !b.checked));
+  await page.click('.download-location button:last-child');
+  assert(await page.$eval(option, b => b.disabled && b.checked));
   await page.click(clear);
   assert.deepEqual(await page.$eval(clear, b => [b.disabled,b.textContent]), [true,'Loading…']);
   await page.evaluate(() => finish(false));
@@ -42,6 +55,18 @@ async function run(browser) {
   await page.evaluate(() => { window.sultan.downloadAction = async () => true; });
   await page.click(clear);
   await page.waitForSelector('.download-list .empty');
+  await page.evaluate(() => {
+    window.actions = [];
+    window.sultan.downloadAction = async (id, action) => { actions.push([id,action]); return true; };
+    testEvents.onDownload({ id:5, name:'photo.png', state:'progressing', canOpenAfter:true, received:1, total:40 });
+  });
+  const after = '[data-action="open-after"]';
+  await page.waitForSelector(after);
+  assert.equal(await page.$eval(after, b => b.checked),false);
+  await page.click(after);
+  assert(await page.$eval(after, b => b.checked));
+  await page.click(after);
+  assert.deepEqual(await page.evaluate(() => actions),[[5,'open-after'],[5,'cancel-open']]);
   assert.deepEqual(errors,[]);
   console.log('PASS pending, partial failure, rejection, retry and empty downloads');
 }

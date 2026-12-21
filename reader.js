@@ -54,7 +54,7 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
       img,video,figure { max-width:100%; height:auto } a { color:inherit }
       pre { white-space:pre-wrap } table { max-width:100%; overflow:auto; display:block }
     </style>
-    <div class="wrap" role="dialog" aria-labelledby="reader-title">
+    <div class="wrap" role="dialog" aria-modal="true" aria-labelledby="reader-title">
       <div class="bar"><div class="size"><button data-a="smaller">A−</button><output></output><button data-a="bigger">A+</button></div></div>
       <main tabindex="0"><article><h1 id="reader-title"></h1><div class="by"></div><div class="body"></div></article></main>
     </div>`;
@@ -135,7 +135,18 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
     if (previous?.isConnected) previous.focus({ preventScroll: true });
   };
   const onKey = e => {
-    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    if (e.isComposing || e.defaultPrevented) return;
+    if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+    if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const stops = [...root.querySelectorAll('button, select, a[href], [tabindex], summary, audio[controls], video[controls]')]
+      .filter(node => node.tabIndex >= 0 && !node.disabled && node.getClientRects().length &&
+        !node.closest('[inert]') && getComputedStyle(node).visibility === 'visible');
+    if (!stops.length) return;
+    const first = stops[0], last = stops.at(-1);
+    if (!root.activeElement || root.activeElement === (e.shiftKey ? first : last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
   };
   const observer = new MutationObserver(() => { if (!host.isConnected) close(); });
   const button = document.createElement('button');

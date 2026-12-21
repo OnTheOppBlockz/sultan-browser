@@ -855,3 +855,6 @@
 855|Tiiviit välilehdet
 856|Sulje ryhmä
 857|Avaa ryhmä uudelleen
+858|Tämä ei ole kirjanmerkkitiedosto.
+859|Tiedosto on vioittunut.
+860|Avaa latauksen valmistuttua

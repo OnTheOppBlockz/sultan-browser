@@ -855,3 +855,6 @@
 855|Tab ringkas
 856|Tutup grup
 857|Buka kembali grup
+858|Ini bukan file bookmark.
+859|File ini rusak.
+860|Buka setelah selesai

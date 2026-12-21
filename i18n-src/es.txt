@@ -855,3 +855,6 @@
 855|Pestañas compactas
 856|Cerrar grupo
 857|Volver a abrir el grupo
+858|Este no es un archivo de marcadores.
+859|El archivo está dañado.
+860|Abrir al finalizar

@@ -6,6 +6,15 @@ const SultanBookmarks = (() => {
   const isFolder = item => item.type === 'folder';
   const key = item => isFolder(item) ? item.id : item.url;
   const parent = item => item.folderId || '';
+  // Match the model's HTTP(S) identity, including for older saved links.
+  function normalizeUrl(value) {
+    if (!value) return '';
+    try {
+      const url = new URL(value);
+      if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+    } catch { /* Invalid addresses are handled by the editor. */ }
+    return '';
+  }
   const button = (text, run, cls = 'btn ghost small') => {
     const b = el('button', { type: 'button', textContent: T(text), className: cls });
     b.addEventListener('click', run);
@@ -85,14 +94,16 @@ const SultanBookmarks = (() => {
       select.value = selected;
       return select;
     }
-    function show(id, focusKey) {
+    function show(id, focusKey, index = -1) {
       if (!root.isConnected || panelName !== 'favs') return;
       activeFolder = id;
       manager(body);
-      const row = [...body.querySelectorAll('.fav')].find(r => r.dataset.url === focusKey);
-      (row?.querySelector('.open') || body.querySelector('.bm-location select')).focus();
+      const rows = [...body.querySelectorAll('.bm-items .fav')];
+      const row = rows.find(r => r.dataset.url === focusKey) || rows[Math.min(index, rows.length - 1)];
+      const fallback = index < 0 ? '.bm-location select' : query ? '.bm-manager input[type=search]' : '.bm-manager > .bm-actions button:last-child';
+      (row?.querySelector('.open') || body.querySelector(fallback)).focus();
     }
-    async function apply(request, after, focusKey) {
+    async function apply(request, after, focusKey, index) {
       const result = await window.sultan.changeBookmark(request).catch(() => null);
       if (!result?.ok) {
         if (request.op === 'order') show(activeFolder);
@@ -101,7 +112,11 @@ const SultanBookmarks = (() => {
       }
       favorites = result.favorites;
       refreshStartPage();
-      if (after !== undefined) show(after, focusKey);
+      if (request.op === 'folder') {
+        focusKey = favorites.find(f => isFolder(f) && !folders.has(f.id) && parent(f) === after)?.id;
+      }
+      if (root.isConnected && (request.op === 'folder' || request.op === 'edit')) query = '';
+      if (after !== undefined) show(after, focusKey, index);
     }
     const pickerNav = picker(activeFolder);
     pickerNav.addEventListener('change', () => { query = ''; show(pickerNav.value); });
@@ -128,13 +143,10 @@ const SultanBookmarks = (() => {
         if (!title.value.trim()) { title.focus(); return; }
         let url;
         if (!folder) {
-          try {
-            const raw = address.value.trim();
-            const u = new URL(/^[a-z][\w+.-]*:/i.test(raw) ? raw : 'https://' + raw);
-            if (!/^https?:$/.test(u.protocol)) throw new Error();
-            url = u.href;
-          } catch { error.textContent = T('That doesn’t look like a web address.'); address.focus(); return; }
-          if (favorites.some(f => f !== item && f.url === url)) {
+          const raw = address.value.trim();
+          url = normalizeUrl(/^[a-z][\w+.-]*:/i.test(raw) ? raw : 'https://' + raw);
+          if (!url) { error.textContent = T('That doesn’t look like a web address.'); address.focus(); return; }
+          if (favorites.some(f => f !== item && normalizeUrl(f.url) === url)) {
             error.textContent = T('This address is already saved.');
             address.focus();
             return;
@@ -158,18 +170,18 @@ const SultanBookmarks = (() => {
     }
 
     const t = current();
-    const pageUrl = t ? (t.sleeping ? t.sleepUrl : safeUrl(t.view)) : '';
+    const pageUrl = t ? normalizeUrl(t.sleeping ? t.sleepUrl : safeUrl(t.view)) : '';
     const add = button('Add this page', async () => {
       add.disabled = true;
       const result = await window.sultan.vaultAdd({ title: t.title, url: pageUrl, folderId: activeFolder }).catch(() => null);
       add.disabled = false;
-      if (!result?.some(f => f.url === pageUrl)) { toast(T('Could not save')); return; }
+      if (!result?.some(f => normalizeUrl(f.url) === pageUrl)) { toast(T('Could not save')); return; }
       favorites = result;
       refreshStartPage();
       query = '';
       show(activeFolder, pageUrl);
     }, 'btn small');
-    add.disabled = !/^https?:\/\//i.test(pageUrl) || favorites.some(f => f.url === pageUrl);
+    add.disabled = !pageUrl || favorites.some(f => normalizeUrl(f.url) === pageUrl);
     actions.append(add, button('New folder', e => edit(null, e.currentTarget)));
 
     function draw() {
@@ -196,7 +208,8 @@ const SultanBookmarks = (() => {
         const del = control('Delete', 'M5 6h14M9 6V3h6v3M7 6l1 15h8l1-15M10 10v7m4-7v7', () => {
           const cancel = () => { editor.hidden = true; editor.replaceChildren(); del.focus(); };
           const keep = button('Cancel', cancel);
-          const confirm = button('Delete', () => apply({ op: 'delete', target: key(item) }, activeFolder));
+          const index = [...list.children].indexOf(row);
+          const confirm = button('Delete', () => apply({ op: 'delete', target: key(item) }, activeFolder, null, index));
           editor.replaceChildren(el('strong', { textContent: item.title, translate: false }),
             el('div', { className: 'hint', textContent: folder ? T('Delete the folder and keep its contents?') : item.url, translate: false }),
             el('div', { className: 'bm-actions' }, keep, confirm));
@@ -208,6 +221,7 @@ const SultanBookmarks = (() => {
         rename.dataset.action = 'edit';
         del.dataset.action = 'remove';
         row.dataset.url = key(item);
+        if (!q) open.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowUp Control+Shift+ArrowDown');
         list.append(row);
       }
       if (!list.childElementCount) list.append(el('div', { className: 'empty',
@@ -221,12 +235,17 @@ const SultanBookmarks = (() => {
     });
 
     const transfer = el('div', { className: 'bm-transfer' });
+    const formats = 'HTML / JSON ≤ ' + new Intl.NumberFormat(SULTAN_LANG).format(64) + ' MiB';
     async function run(source, b) {
       b.disabled = true;
       const result = await window.sultan.importBookmarks(source).catch(() => null);
       b.disabled = false;
       if (result?.cancelled) return;
-      if (!result?.ok) { toast(result?.error || T('That file couldn’t be read.')); return; }
+      if (!result?.ok) {
+        const message = result?.error || T('That file couldn’t be read.');
+        toast(message === T('That file couldn’t be read.') ? message + ' · ' + formats : message);
+        return;
+      }
       if (!result.added) { toast(T('Nothing new to import')); return; }
       favorites = result.favorites;
       refreshStartPage();
@@ -235,6 +254,7 @@ const SultanBookmarks = (() => {
       show(result.root);
     }
     const file = button('Import bookmarks', e => run('file', e.currentTarget));
+    file.title = formats;
     const exportBtn = button('Export bookmarks', async () => {
       exportBtn.disabled = true;
       const result = await window.sultan.exportBookmarks().catch(() => null);

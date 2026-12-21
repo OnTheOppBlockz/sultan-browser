@@ -216,3 +216,233 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - JavaScript syntax, translation rebuild and the English, German and Arabic Chromium tests passed. All nine requested cues produced audio in an offline rendering check. The new settings accepted valid values and rejected invalid choices. Volume stayed in the 0–100 range. Tests of solid accent colours passed the 4.5:1 contrast threshold.
 - Windows review is still needed. Run npm start and node test/smoke.js in a Windows checkout, check manual lock and unlock sound timing by ear, and try the right sidebar, keyboard and Narrator with real pages. The Linux environment blocked Electron startup before a window could open.
 - The six commits are included here. Do not reapply the offline patch. If 2.4.1 must ship with the default language change alone, use the pre-UI commit 9562ae7 as the starting point for that work.
+
+## Toolbar · Snapshot · Palette · Tab audio · Astra 2
+
+Source was GitHub main 7ebd719 (2.4.0). The brief came without a source archive. This tree already has English entries through 857 and 16 configurable controls including the camera. The live DOM and allowlist agree. The site control stays in the address field and the additional next-source button is created at runtime. No version, release or workflow changes.
+
+### Implementation and shared edits
+
+- palette.js orders visits by time before taking 100, matches joined words and single-character word edits, and focuses the selected tab button. Toggle actions keep focus in the combobox.
+- find-page.js invalidates isolated ranges on text or child changes and checks the guest again before returning. find-ui.js discards pending searches on navigation, restores prior focus on Escape and shows the existing unavailable message after two seconds without a native result. A late matching native result can still replace it.
+- snapshot-ui.js clears the drawing surface before replaying marks, including over transparent pixels.
+- Shared renderer.js around 193–201 and 785–787 updates the mute notice and mini-player title on title changes. Around 3516, manual lock clears session host mutes. Automatic lock destroys the renderer.
+- Shared styles.css around 210–211 and 779 truncates the notice title and reserves mini-player title width.
+- Shared README.md around 179–182, 314–315 and 324–327 covers features, customization, capture limits and protected-page Find.
+- No new i18n range. Reused English line 645 for “Not available.” The build left all dictionaries unchanged. No index.html or main.js edits.
+
+### Tests and results
+
+Baseline and final checks passed on Linux with Chromium and simulated Electron services. All 73 JavaScript files passed node --check. node tools/i18n-build.js reported no missing lines. The final appearance suite also passed in English, German and Arabic.
+
+- test/toolbar.js passed four tests including live DOM parity, production settings sanitization, startup and empty layout at 860 × 520, translation and media visibility, title truncation, ordering, partial drag cancellation, Save across reload and Reset.
+- test/snapshot.js passed production IPC registration with simulated senders, host, guest, mode and unlock state. All three modes, outside drag, explicit exports, no HTTP(S) requests, exact pen and arrow undo, 19,999/20,000/20,001 heights and 2,001 width passed. A real Chromium fixture produced sticky headers at rows 0, 100 and 200 and restored offsets 0 and 135. Switching tabs during a pending tile closed the preview, restored scroll and allowed recapture.
+- test/palette.js passed all 55 languages. Includes menu and shortcut mapping, decoy exclusions, boss dismissal, source groups, time rank 100 versus 101, typo and joined-word matching, Arabic and Japanese queries, navigation, focus and selected option state.
+- test/tab-audio.js passed all 55 languages. Includes all 32 mute combinations, background and split precedence, exact hosts, later visits, Fresh start, manual lock, speaker isolation and simulated media pause/resume.
+- test/find.js passed all 55 languages. Includes isolated Chromium ranges, frame, field and shadow exclusion, Arabic text, delayed navigation and mutation results, focus restoration with a frame standing in for guest input, and native timeout. Extended fixtures run once where language independent.
+
+### Windows verification items
+
+- Check native Ctrl+K, Ctrl+Shift+S, Ctrl+F, Alt+M, Escape, menu dispatch and boss mode with shell and guest focus. Verify protected pages, a focused webview input and focus after tab changes.
+- Use Narrator for selection, toggle state, Find counts, timeout and capture notices. Check physical drag, drop, cancellation, minimum size, display scaling and saved layout after restart.
+- Check Electron capture at several zoom and DPI levels, sticky or shifting pages, cancellation and scroll restoration. Inspect actual copied pixels and the PNG Save dialog, including cancellation and reopening the file.
+- Listen on physical speakers and headphones. Check unplug, pause/resume, tab and host mutes, split visibility, focus loss, boss mode, Fresh start and manual and automatic lock followed by unlock. Confirm session mutes are gone.
+- Native Electron launch and smoke tests were deliberately omitted on this Linux host because of the documented socket restriction.
+
+## UI polish · Docs · Release readiness · Astra 4
+
+**21 December 2026 · Hold for Windows verification.** The source is version 2.4.0 at integrated main `7ebd7192a788758ce62a6f65f728acd0db4b5b33` plus this change and Astra 2’s verified handoff. All 218 original files were checked against their GitHub blob identifiers before editing. The brief’s earlier 786–804 language range is present in this newer tree, which runs through English line 857. The final tree has 220 tracked files.
+
+### Changes and merge points
+
+- **G6.** `tab-restore.js` accepts a supplied tab mute flag. `test/restore.js` covers an inert sleeping tab with a null view, hover preview without capture, mute before wake, one guest and one mute write on activation, and a folded island shrinking from +2 to +1. The fixture attaches session-local opener links to the restored strip. Neither opener links nor a new mute field were added to the on-disk format. `test/performance.js` and [the measurement report](test/PERFORMANCE.md#50-tab-stress-test) add 50 tabs.
+- **A.** `sounds.js` drops the unlock sound. `test/sounds.js` drives the idle and panic handlers with substitutes for Electron, checks oscillator event lists, two arrivals, 749/751 ms focus and 4,999/5,001 ms expiry, and overlapping suppression states. The owner approved the narrow update to `test/settings-validation.js` around lines 60–73. Sound volume accepts finite values from 0 to 100 and rounds them. Invalid input contributes no sound-volume field, preserving the previous level. The video limit still clamps. The initial setting remains 35%.
+- **B–D.** `ui-access.js` keeps keyboard focus inside History’s inline confirmation. `test/appearance.js` covers cancellation, completion, system preference changes after load, detached guests and inert closing copies, still wallpapers, static Settings and error surfaces, live local colour and clock changes, pointer and arrow resizing on the right, two download labels, confirmation focus and eight accents across three pattern captions. 860 × 520 is also the native minimum. A second size of 1280 × 800 was checked. Astra 1’s existing `test/bookmarks-ui.js` covers bar density at 34/38/42 px. Downloads has no additional confirmation in this checkout. The History and Downloads modules and their tests were left intact.
+- **E.** New `test/i18n-completeness.js` checks the nineteen exact line numbers per language, key sets, existing captions, product spelling and removed UI strings. It runs from the appearance suite too. US English uses the source, British English uses an overlay and sixteen catalogues omit twelve retired lines deliberately excluded by the builder. This corrects the earlier missing-key alert. No active entry was missing and no catalogue edit was needed.
+- **Shared edits.** `renderer.js` around 1152–1156 and 1264 detaches a closing view and refreshes island counts after background and bulk closes. Line 2969 uses the translatable Sultan Control heading in the update notice. Lines 3514–3521 and 3944 suppress cues under the privacy cover and on a fresh unlock. `main.js` around 199–202 only changes validation of the existing sound-volume field. Astra 2’s renderer edits at 193–201, 785–787 and 3523 and styles around 210 and 779 are preserved. No other shared runtime files changed.
+- **F.** Updated `README.md`, `release-notes/2.5.0.md`, this log and the new [Windows checklist](WINDOWS-CHECKLIST.md). No version, workflow, signing, engine or persistence changes. The ZIP is a source tree without installed dependencies.
+
+### Performance warning
+
+The first 50-tab medians were **1,486.6 ms ready, 249.4 ms restore and 1,096.14 KiB JS heap**. Restore was **4.45×** the same run’s 30-tab value of 56.1 ms. The unchanged checkout also crossed 2×. A separate repeat after the other suites finished measured **687.9 ms ready, 69.5 ms restore and 1,095.42 KiB** at 50, against 1,198.7 ms, 112.4 ms and 1,078.02 KiB at 30. Each case created and attached one guest with one mute and one scroll. Both sets of absolute times exceed twice the historical 30-tab times on the earlier host. Treat the first warning as unresolved until a controlled repeat on Windows. The native saver caps the web tab list at 40. The synthetic 50-tab fixture exercises renderer capacity.
+
+### Release decision and remaining integration
+
+Prefer **2.4.0 → 2.5.0** as a single UI and features release after verification. The draft includes integrated bookmarks, history, downloads, toolbar, snapshots, palette, audio, Find, reader, site controls, tab groups and start-page work. If the English default must ship earlier, prepare **2.4.1** separately from pre-UI `9562ae7` with its existing note. The owner alone changes the version after the checklist passes. A new version may trigger publication.
+
+Astra 2’s ZIP and patch arrived during packaging. The archive SHA-256 was `978bc72b62effd9a62936823e59c0fcc31c025710843d0dcd0d4423fb10a7672`. Applying the patch to an untouched base reproduced all 218 files byte for byte. The combined tree keeps the media titles, session mute reset, snapshot undo, palette search and focus, and Find fixes in the appended Astra 2 entry above. The manual lock handler clears both host mutes and recent tabs before passing the one-use cue. Both README changes are folded in. Ten Astra 2 files outside the shared documentation and renderer match the supplied archive exactly.
+
+No separate Astra 1 archive was available at integration. Check any incoming changes to bookmarks, history, file actions and downloads against this tree and fold new user-facing behavior into the notes. Review separate download proposals #57 and #59 before describing either as shipped. UI drafts #58 and #60–66 are separate. Preserve shared UI edits and translation numbering, rebuild languages, then rerun the affected suites and Windows checks before release.
+
+### Test results · 21 December 2026
+
+The table records the complete Astra 4 pass before the Astra 2 archive arrived. The combined-tree reruns follow it.
+
+Linux with Node.js 24.24.0, HeadlessChrome 158.0.8127.0, Puppeteer Core 26.3.0 and axe-core 4.14.1. The Chromium path below points to the local headless launcher. The Windows checklist uses the installed Chrome executable. The comparison directory is the untouched integrated checkout. Browser tests use simulated Electron services. No native launch was attempted. The initial bookmark and Reader runs lacked parse5 and Readability. Both passed after installing the locked versions 8.1.1 and 0.6.0 in the temporary test environment.
+
+| Suite | Command | Chromium | Result |
+| --- | --- | --- | --- |
+| Syntax | `node --check` on each root, tools, test and build JavaScript file | Unneeded | Pass · 73 before, 74 after |
+| Language build | `node tools/i18n-build.js` | Unneeded | Pass · no missing lines or generated changes |
+| accessibility | `node test/accessibility.js "$chrome" "$axe"` | Yes | Pass · 40 scans, zero violations |
+| appearance | `node test/appearance.js "$chrome"` | Yes | Pass · en-US, de, ar |
+| bookmarks-ui | `node test/bookmarks-ui.js "$chrome"` | Yes | Pass |
+| bookmarks | `node test/bookmarks.js` | Unneeded | Pass |
+| compact-tabs | `node test/compact-tabs.js "$chrome"` | Yes | Pass |
+| download-states | `node test/download-states.js "$chrome"` | Yes | Pass |
+| downloads | `node test/downloads.js` | Unneeded | Pass |
+| feature-views | Loaded by accessibility, rtl-layout and visual-regression | Yes | Pass · shared helper |
+| find | `node test/find.js "$chrome"` | Yes | Pass |
+| history | `node test/history.js "$chrome"` | Yes | Pass |
+| i18n-completeness | `node test/i18n-completeness.js` | Unneeded | Pass · 55 languages |
+| lazy-panels | `node test/lazy-panels.js "$chrome"` | Yes | Pass |
+| media-sources | `node test/media-sources.js "$chrome"` | Yes | Pass |
+| palette | `node test/palette.js "$chrome"` | Yes | Pass |
+| panel-lifetime | `node test/panel-lifetime.js "$chrome"` | Yes | Pass |
+| performance | `node test/performance.js "$chrome" ../baseline 11` | Yes | Pass · two runs, timing warning above |
+| reader | `node test/reader.js "$chrome"` | Yes | Pass |
+| reopen-group | `node test/reopen-group.js "$chrome"` | Yes | Pass |
+| restore | `node test/restore.js "$chrome"` | Yes | Pass |
+| rtl-layout | `node test/rtl-layout.js "$chrome"` | Yes | Pass · 120 checks, zero failures |
+| settings-layout | `node test/settings-layout.js "$chrome"` | Yes | Pass |
+| settings-validation | `node test/settings-validation.js` | Unneeded | Pass · 58 tests |
+| shortcuts | `node test/shortcuts.js "$chrome"` | Yes | Pass |
+| site-info | `node test/site-info.js "$chrome"` | Yes | Pass |
+| site-zoom | `node test/site-zoom.js "$chrome"` | Yes | Pass |
+| smoke | `node test/smoke.js` | Native Electron | Pending · Windows only |
+| snapshot | `node test/snapshot.js "$chrome"` | Yes | Pass |
+| sounds | `node test/sounds.js` | Unneeded | Pass |
+| speed-dial | `node test/speed-dial.js "$chrome"` | Yes | Pass |
+| speed-feedback | `node test/speed-feedback.js "$chrome"` | Yes | Pass |
+| tab-audio | `node test/tab-audio.js "$chrome"` | Yes | Pass |
+| tab-cards | `node test/tab-cards.js "$chrome"` | Yes | Pass |
+| tab-cleanup | `node test/tab-cleanup.js "$chrome"` | Yes | Pass |
+| tab-duplicate | `node test/tab-duplicate.js "$chrome"` | Yes | Pass |
+| tab-groups | `node test/tab-groups.js "$chrome"` | Yes | Pass |
+| tab-overflow | `node test/tab-overflow.js "$chrome"` | Yes | Pass |
+| tab-search-selection | `node test/tab-search-selection.js "$chrome"` | Yes | Pass |
+| toolbar | `node test/toolbar.js` | Unneeded | Pass |
+| translation-picker | `node test/translation-picker.js "$chrome"` | Yes | Pass |
+| visual-regression | `node test/visual-regression.js "$chrome" ../final-views` | Yes | Pass · 30 of 30 PNGs matched the baseline byte for byte |
+
+All 38 runnable entry points completed successfully. The performance warning is separate from the runner’s exit status. `$axe` is the path to `axe-core/axe.min.js`. For the visual comparison the same screenshot command ran from the original checkout into a second empty directory. Files were compared by name and bytes. The update-notice heading received a separate three-language appearance rerun.
+
+**Left for Windows.** Follow [WINDOWS-CHECKLIST.md](WINDOWS-CHECKLIST.md) for the complete commands, click paths, owners and pass criteria. Outstanding work includes native smoke and timing, lock focus and audio by ear, Narrator and display scaling, native keyboard and drag behavior, site prompts, reader and media guests, downloads and Explorer, old-profile and backup checks, clipboard capture, packaged imports, Widevine production verification and language review. No installer or public release was produced.
+
+
+### Combined verification · 21 December 2026
+
+After including Astra 2, all 74 JavaScript syntax checks and the translation build passed with no dictionary changes. The following 17 targeted entry points passed again. The toolbar run supplied Chromium to include its new fourth test. Palette, Find, tab audio and appearance used the default English, German and Arabic runs. Astra 2’s separate all-language results are recorded above.
+
+| Suite | Combined command | Result |
+| --- | --- | --- |
+| i18n-completeness | `node test/i18n-completeness.js` | Pass · 55 languages |
+| sounds | `node test/sounds.js` | Pass |
+| settings-validation | `node test/settings-validation.js` | Pass · 58 tests |
+| toolbar | `node test/toolbar.js "$chrome"` | Pass · 4 tests, zero skipped |
+| snapshot | `node test/snapshot.js "$chrome"` | Pass |
+| palette | `node test/palette.js "$chrome"` | Pass |
+| find | `node test/find.js "$chrome"` | Pass |
+| tab-audio | `node test/tab-audio.js "$chrome"` | Pass |
+| appearance | `node test/appearance.js "$chrome"` | Pass |
+| restore | `node test/restore.js "$chrome"` | Pass |
+| media-sources | `node test/media-sources.js "$chrome"` | Pass |
+| speed-feedback | `node test/speed-feedback.js "$chrome"` | Pass |
+| lazy-panels | `node test/lazy-panels.js "$chrome"` | Pass |
+| panel-lifetime | `node test/panel-lifetime.js "$chrome"` | Pass |
+| rtl-layout | `node test/rtl-layout.js "$chrome"` | Pass · 120 checks, zero failures |
+| accessibility | `node test/accessibility.js "$chrome" "$axe"` | Pass · 40 scans, zero violations |
+| visual-regression | `node test/visual-regression.js "$chrome" ../merged-views` | Pass · 30 PNGs matched the original checkout byte for byte |
+
+The earlier benchmark applies to the Astra 4 pass. Rerun it on the combined Windows candidate. For integration, use either the complete combined archive or apply the incremental Astra 4 patch to the matching Astra 2 tree. That patch is based on the verified Astra 2 source, so applying both packages would duplicate changes.
+## Bookmarks · Downloads · History · Astra 1
+
+### Integration and scope
+
+Used the merged Sultan 2.4.0 source at `7ebd7192a788758ce62a6f65f728acd0db4b5b33` from PR #56. The older source ZIP predates the requested managers and tests. The merged tree includes translation lines 786–804 and continues through 857. Before editing, all 73 JavaScript files passed syntax checks. The language build, bookmark model and UI tests and download action tests passed.
+
+This handoff includes the full source tree. When combining parallel work, take only the files and shared edits listed below. No changes to the version, main process, vault, encryption, dependencies, engine, release workflows or other Astras’ modules.
+
+### Implementation
+
+- `bookmarks.js` and `bookmarks-ui.js` recover usable links around damaged HTML, enforce the import size limit after reading, preserve existing order and skip duplicate URLs. The existing localized read error now includes the accepted formats and 64 MiB limit. The main process reports the same error for oversized and unreadable files.
+- Removing the automatic **Imported** folder promotes its children and directs later imports to the top level. A surviving favorite or folder carries the optional `importToRoot` flag through the existing encrypted save path. If the list is empty, the choice lasts for that live list. Closing with no records left resets it. There are no placeholder favorites or separate files.
+- Bookmark edits focus the affected row. Deletion focuses an adjacent or promoted item when possible. Keyboard reordering is available only with an empty filter. **Browser (O)** and **Browser (OG)** still send the original `Opera` and `Opera GX` IDs. The abbreviations may be hard to distinguish for first-time users. Please review their clarity before release.
+- `download-actions.js` checks the stored record and URL chain and prevents concurrent retry dispatches for one record. `downloads-ui.js` keeps controls and focus stable during progress, search and cleanup. Search uses the displayed and original filenames and any supplied page title. Ordinary native reports currently provide filenames and a saved basename. The title field is optional and was tested with simulated reports.
+- `history-ui.js` distinguishes a visit URL from the range, query and count of a filtered deletion, even for one result. The target set stays fixed while results change. Tab and Shift+Tab stay in the confirmation. Escape cancels before saving. Deletion calls the existing save bridge immediately when retention is enabled. New visits, including a return to the same URL, survive.
+
+### Shared edits in this tree
+
+- `renderer.js` around lines 72–77 defers scheduled history snapshots until a pending deletion settles. Lines 2064–2071 reset download rate samples on pause and resume and keep the original filename and available title.
+- `README.md` around lines 168 and 173 clarifies the start page and adds Ctrl+J and Ctrl+H to **Use the keyboard**. Lines 196–201 cover folders, search, the first 12 links, import size, order, duplicates and removal of **Imported**.
+- `HANDOFF-LOG.md` has only this appended section. No edits to the shared markup or stylesheet.
+- No new i18n line range. Existing localized strings, standard format and unit symbols and locale-aware number and date formatting cover these changes. `node tools/i18n-build.js` rebuilt 54 dictionaries plus the US English source with no missing lines or changed output.
+
+### Checks passed on Linux
+
+Node 24.24.0 and headless Chromium 158.0.8127.0 ran against local pages with stand-ins for Electron. All 75 JavaScript files in the root, tools, build and test directories passed `node --check`.
+
+| Test file | Coverage |
+| --- | --- |
+| `test/bookmarks.js` expanded | Malformed HTML, six nested levels, duplicate titles and URLs, parent deletion in either order, Unicode round trips, reordered items, speed dials, reimport and more than 200 records. Simulated file dialogs and IPC used a real 64 MiB minus one byte payload, an oversized stat and an oversized in-memory input. No partial save. |
+| `test/bookmarks-ui.js` expanded | All 55 languages with `--all-languages`. Extended keyboard, focus, import, display and export checks in English, German and Arabic. Arabic also exercised nested paths, edit targets and pointer dragging. |
+| `test/downloads.js` expanded | Five passing tests. Actual IPC and will-download handlers ran with simulated services. Covered stale and concurrent IDs, rejection recovery, retry eligibility, risky-file cancellation and tracked file actions. |
+| `test/downloads-ui.js` new | Berlin midnight, both DST transitions, unknown totals, pause and resume with reported and sampled rates, ETA, retry visibility, title and filename search, scroll restoration, focus during updates and Cleaner retention of active transfers. |
+| `test/history-ui.js` new | New York midnight, recent visits in the week view, live search through 2,000 entries, empty results during confirmation, distinct deletion scopes, synchronous bridge invocation, follow-up visits, hotkey mapping, menu, sidebar, tab order and Escape. |
+
+Unchanged regression suites also passed in Chromium. They were `test/download-states.js`, `test/history.js`, `test/appearance.js`, `test/shortcuts.js`, `test/panel-lifetime.js`, `test/lazy-panels.js` and `test/speed-dial.js`. Coverage included Berlin's 23-hour and 25-hour history days, failed saves, memory-only and decoy deletion, three-language appearance and shortcuts, 50 panel cycles and speed-dial ordering.
+
+### Windows verification items
+
+No native Electron startup or smoke test was attempted for this assignment. Use a disposable Windows profile with test data.
+
+- Run native startup and the smoke suite. Verify lock, unlock, restart and persistence of bookmark order, folder promotion, the deleted import folder choice and speed dials. Check decoy isolation.
+- Use native Chrome and Edge files, HTML exports and detected browser profiles. Check the two abbreviated labels, cancel and read errors, files just below and above 64 MiB, and Unicode folders after export and reimport. Check Arabic targets and focus at Windows display scales.
+- Exercise actual HTTP(S) download cancellation, failure, repeated retry, the risky-file guard, Save dialog, pause, resume, speed, ETA and late progress during removal or Cleaner. Confirm blob URLs, private videos and custom streams have no retry. Check Open, Show in folder and **drag a completed file to the Windows desktop**. No real desktop drag was attempted here.
+- Check Ctrl+H and Ctrl+J from a focused guest page, sidebar and menu entry points, search focus, Tab, Shift+Tab and Escape. Verify history deletion across lock and restart, a new visit made during deletion, and behavior with Keep history off or in decoy mode.
+- Use Windows Narrator to check bookmark controls, progress and paused state, search results and both history confirmations, including focus after cancel, save and failure.
+
+## Bookmarks/Downloads/History hardening · Astra 1 (follow-up)
+
+The starting tree at `5087593` matched all 220 files in the prior Astra 1 delivery. The version remains 2.4.0. This pass adds no settings, screens or dependencies. The vault, passwords, encryption, retry rules, bookmark merge logic and history code are unchanged.
+
+### Changes and merge notes
+
+- **1.1** In `bookmarks.js`, typed import errors distinguish an unrecognized file from damaged JSON or a truncated bookmark export. A broken row between usable links can still be skipped. A cut-off list fails before any records are saved. A valid empty export still returns zero additions.
+- **1.2** In `bookmarks-ui.js`, the editor and **Add this page** normalize both saved and incoming HTTP(S) addresses. This covers older records without a final slash, hostname case and default ports. The model treats a hostname with `www.` and one without it as distinct. The UI preserves that distinction.
+- **1.3** In `bookmarks.js`, an explicit stack replaces recursive HTML output. The existing limit for merging imported folders is unchanged. The deep export test verifies parsing through the leaf and does not attempt to merge a 50,000-level import.
+- **1.4** In `downloads-ui.js`, a successful single removal refreshes the badge even if the drawer closed during the request. Bulk cleanup also refreshes it after all replies, including partial failures. Only active transfers count.
+- **1.5** No change. An additional Chromium check revisited the same URL after opening a filtered week deletion and before confirming it. The new visit survived in memory and in the snapshot sent to the simulated save bridge. The results refreshed to one match and search regained focus.
+
+### Shared files and translation range
+
+- `main.js` lines 2810–2815 change only the bookmark import catch block. File access failures, directories and oversize inputs keep the existing read error. The 64 MiB limit and `SULTAN_DIALOG_PATH` are unchanged.
+- `renderer.js` lines 2049–2051, 2059 and 2078 define and call the download badge helper. Bulk cleanup lives here so Cleaner can run before the Downloads script loads.
+- **Reserved translation lines 858–859** in `i18n-src/en.txt` and entries 858–859 in the other 54 `i18n-src/*.txt` sources. Line 858 is “That isn't a bookmarks file.” Line 859 is “That file is damaged.” The existing read error remains at 694. All 54 generated `i18n/*.json` files changed only by these two keys. If another Astra used this range, renumber this pair together across all sources and rerun `node tools/i18n-build.js`.
+- `HANDOFF-LOG.md` from line 267 is this appended section.
+
+### Verification on Linux
+
+- All 75 JavaScript files passed `node --check`. The translation build reported no missing lines. A second build produced identical dictionaries.
+- `node test/bookmarks.js` passed. Added actual import handler tests with simulated IPC for all three errors, no partial writes, empty exports and recoverable rows. The new export tests compare exact HTML bytes and parse a 50,000-folder chain down to its Unicode link.
+- `node test/downloads.js` passed all five tests. The extended assertions verify first removal succeeds, repeated removal fails and an active row stays.
+- `test/bookmarks-ui.js` passed with `--all-languages` in Chromium 158. Both new messages displayed in all 55 languages. English, German and Arabic checks also verified that a duplicate stays in the editor with a localized alert and no save request.
+- `test/downloads-ui.js` passed with late single and bulk removal replies, deliberately stale badge states and drawer reopening. The existing download states, history, history UI, appearance, shortcuts, panel lifetime, lazy panels and speed-dial tests also passed.
+- Additional local checks compared 100 generated trees byte for byte with the prior exporter. The actual handler used temporary on-disk files through the test path with simulated IPC and a stand-in save call. It accepted exactly 64 MiB and rejected one byte over. Missing files, directories, malformed JSON, unrelated JSON and truncated HTML produced the expected errors.
+
+### Windows verification items
+
+Native Electron startup and smoke tests were not run on Linux. Use a disposable Windows profile and copies of test data.
+
+- Check native open and save dialogs, cancellation, detected Chrome and Edge files, the three error messages and HTML export. Check the real badge after cancellation and cleanup with the drawer closed.
+- Lock, reopen and restart with a copy of an old profile. Verify legacy URL duplicates, bookmark folders, history retention and encrypted favorites after unlock.
+- Exercise encrypted restore with a deliberately damaged test vault or backup. Confirm the failure is reported and the existing profile stays intact. No real vault or password was used here.
+
+## Combined source integration · Astra 1, 2 and 4
+
+Starting at 7ebd719, this integration includes the superseding Astra 1b patch from Crosswalk, PR #67 (already includes Astra 2) and the independent changes from #57–66. The existing main already includes the earlier stacks through #56. The paused extensions work remains separate.
+
+- The bookmark import errors use 858–859. Open when finished moves to 860. Regenerated the dictionaries and verified all 55 languages against the active strings. The twelve omissions flagged by the visual audit in some locales are retired strings.
+- The downloads search targets the search field alongside the folder controls. Matching retains filename and page title support. Row refresh tracks stream restrictions and image-opening eligibility and selection. The retry fixture now models real mode and uses the combined action module.
+- All 84 JavaScript syntax checks and 48 runnable test entry points passed with Node and headless Chromium on Linux, using simulated Electron services as applicable. This includes 40 axe scans and 120 RTL checks. An initial screenshot comparison had two pixels of rounding variation in each of two dark site views. Two consecutive standalone sets of 56 PNGs matched exactly.
+- See WINDOWS-CHECKLIST.md and the sections above for native verification, including dialogs, audio, assistive technology, performance, restart and lock. No native Electron smoke run or Windows installer validation was performed. Package version and release workflow are unchanged.

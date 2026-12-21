@@ -855,3 +855,6 @@
 855|Kompaktiškos kortelės
 856|Užverti grupę
 857|Vėl atverti grupę
+858|Tai ne adresyno failas.
+859|Failas sugadintas.
+860|Atverti baigus siųsti

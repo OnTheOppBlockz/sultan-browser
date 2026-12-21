@@ -855,3 +855,6 @@
 855|Kompakte Tabs
 856|Gruppe schließen
 857|Gruppe wieder öffnen
+858|Das ist keine Lesezeichendatei.
+859|Die Datei ist beschädigt.
+860|Nach dem Download öffnen

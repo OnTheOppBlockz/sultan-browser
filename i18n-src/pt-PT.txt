@@ -855,3 +855,6 @@
 855|Separadores compactos
 856|Fechar grupo
 857|Reabrir grupo
+858|Este não é um ficheiro de marcadores.
+859|O ficheiro está danificado.
+860|Abrir quando terminar

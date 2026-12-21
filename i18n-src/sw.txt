@@ -843,3 +843,6 @@
 855|Vichupo vidogo
 856|Funga kikundi
 857|Fungua kikundi tena
+858|Hii si faili ya alamisho.
+859|Faili hii imeharibika.
+860|Fungua upakuaji ukikamilika

@@ -26,9 +26,24 @@ let recoverySet = false;
 let START_PAGE = '';
 
 // New tabs and the Home button open Google by default; the local Sultan page is the alternative
+// Like the accent, these display-only choices stay in the local shell.
+const visualOptions = {
+  clockLayout: [['classic', 'Normal'], ['inline', 'Roomy'], ['compact', 'Compact']],
+  tileSize: [['auto', 'Default'], ['small', 'Compact'], ['medium', 'Normal'], ['large', 'Roomy']],
+  shellScale: [100, 90, 110, 125, 150].map(n => [String(n), n + '%']),
+  shellTheme: [['dark', 'Dark'], ['light', 'Light']],
+};
+const visual = {};
+for (const [key, choices] of Object.entries(visualOptions)) {
+  let saved;
+  try { saved = localStorage.getItem('sultan-' + key); } catch { /* use default */ }
+  visual[key] = (choices.find(([value]) => value === saved) || choices[0])[0];
+}
 function startAppearance() {
+  const { clockLayout, tileSize } = visual;
   const a = SultanTheme.ACCENTS[accentIndex];
   return {
+    clockLayout, tileSize,
     w: settings.wallpaper || 'grid', motion: settings.animations, corners: settings.cornerStyle, density: settings.uiDensity,
     a: [a.color, a.color2, a.on], c: !!settings.startClock,
   };
@@ -69,8 +84,12 @@ let tabs = [];
 let activeId = null;
 const history = []; // { url, title, at }: kept in your encrypted vault with "Keep history" on, otherwise this session only
 let historyTimer = null;
+let historyDeletion = null;
 function keepHistorySoon() {
   if (mode !== 'real') return;
+  // A visit may arrive while the deletion is saving. Wait until we know
+  // which visits survived before taking the next snapshot.
+  if (historyDeletion) { historyDeletion.changed = true; return; }
   clearTimeout(historyTimer);
   historyTimer = setTimeout(() => { window.sultan.historyKeep(settings.keepHistory === false ? [] : history.slice(0, 2000)).catch(() => {}); }, 1500);
 }
@@ -190,6 +209,15 @@ function updateSoundHint(justStarted) {
   const silent = muted && !bossOn && activePlaying();
   muteBtn.classList.toggle('attention', silent);
   if (!silent || muteBtn.classList.contains('toolbar-off')) { soundHint.hidden = true; return; }
+  const title = current()?.title || '';
+  const label = soundHint.querySelector('span');
+  let track = label.querySelector('bdi');
+  if (!track) {
+    track = document.createElement('bdi');
+    track.setAttribute('translate', 'no');
+    label.append(track);
+  }
+  track.textContent = soundHint.title = title;
   if (justStarted && soundHintShown < 3 && !document.body.classList.contains('boss')) {
     soundHintShown++;
     const r = muteBtn.getBoundingClientRect();
@@ -297,11 +325,28 @@ function pickTabSearch(it) {
     return;
   }
   closeTabSearch();
-  if (it.closed) reopenClosed(it.closed.id);
-  else activate(it.t.id);
+  if (it.closed) {
+    reopenClosed(it.closed.id);
+    current()?.tab.querySelector('.tab-select').focus();
+  } else activate(it.t.id);
 }
-function drawTabSearch() {
+// Preserve identity rather than row number when a neighbouring tab closes.
+// Defer one redraw until a batch and any replacement tab have settled.
+let tabSearchRefresh = false;
+function scheduleTabSearchRefresh() {
+  if (tabSearch.hidden || tabSearchRefresh) return;
+  tabSearchRefresh = true;
+  queueMicrotask(() => {
+    tabSearchRefresh = false;
+    if (!tabSearch.hidden) drawTabSearch(tabSearchItems[tabSearchSel]);
+  });
+}
+function drawTabSearch(previous) {
   const items = tabSearchMatches();
+  if (previous) {
+    const index = items.findIndex(item => previous.t ? item.t === previous.t : item.closed === previous.closed);
+    if (index >= 0) tabSearchSel = index;
+  }
   tabSearchItems = items;
   tabSearchSel = Math.max(0, Math.min(tabSearchSel, items.length - 1));
   const rows = [];
@@ -721,6 +766,7 @@ function newTab(url = START_PAGE, opts = {}) {
   tabObserver.observe(tab);
   if (t.sleeping) return t;
   attachTabView(t, url);
+  if (!opts.quiet) announceTab('New tab');
   activate(id);
   if (url === START_PAGE) { urlEl.dataset.fresh = '1'; urlEl.focus(); urlEl.select(); }
   return t;
@@ -773,6 +819,9 @@ function attachTabView(t, url) {
     if (t.sleeping) return;
     t.title = e.title || T('New tab');
     titleEl.textContent = t.title;
+    if (t.id === activeId) updateSoundHint();
+    const source = miniSources.find(item => item.view === view);
+    if (source) { source.title = t.title; drawMini(); }
     setBadge();
     const h = history.find((x) => x.url === safeUrl(view));
     if (h) { h.title = t.title; keepHistorySoon(); }
@@ -869,7 +918,31 @@ function updateTabAudio(t) {
   btn.title = label + (silent && t.playing ? ' · ' + T('Playing muted') : '');
 }
 
+// A close may select a survivor or open a replacement. Report the initiating
+// action once, after synchronous tab changes, without exposing page titles.
+const tabStatus = document.getElementById('tab-status');
+let pendingTabAction = '';
+function announceTab(action) {
+  if (!interfaceReady || mode !== 'real' || bossOn || focusLost || document.hidden) return;
+  if (pendingTabAction) {
+    if (action === 'Close tab') pendingTabAction = action;
+    return;
+  }
+  pendingTabAction = action;
+  queueMicrotask(() => {
+    const label = pendingTabAction;
+    pendingTabAction = '';
+    if (bossOn || focusLost || document.hidden || document.body.classList.contains('covered')) return;
+    const visible = tabs.filter(inWs);
+    const index = visible.indexOf(current());
+    if (index < 0) return;
+    const number = new Intl.NumberFormat(SULTAN_LANG);
+    tabStatus.textContent = T(label) + ' · ' + number.format(index + 1) + ' / ' + number.format(visible.length);
+  });
+}
+
 function activate(id) {
+  if (activeId !== id) announceTab('Switch to tab');
   if (activeId !== id) closeSiteInfo();
   { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
   if (typeof hidePreview === 'function') hidePreview();
@@ -1122,8 +1195,10 @@ function closeTab(id, batch = null) {
   const i = tabs.findIndex((t) => t.id === id);
   if (i === -1) return;
   if (activeId === id) { pageFind.close(false); pageSnapshot.cancel(); }
+  announceTab('Close tab');
   if (!batch) sound('closeTab');
   const [t] = tabs.splice(i, 1);
+  scheduleTabSearchRefresh();
   if (previewFor === t) hidePreview();
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
@@ -1137,9 +1212,11 @@ function closeTab(id, batch = null) {
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
   const restoreFocus = t.tab.contains(document.activeElement);
   tabObserver.unobserve(t.tab);
+  t.view?.remove();
   if (!batch) fadeTab(t.tab);
   t.tab.remove();
-  t.view?.remove();
+  // A background close does not activate a survivor, so refresh its island here.
+  if (activeId !== id && !batch) refreshIslands();
   if (tabs.length === 0) { newTab(START_PAGE, { quiet: true }); return; }
   if (activeId === id) {
     // the next tab in the same workspace (pinned tabs show in every workspace)
@@ -1247,6 +1324,7 @@ function closeRelated(t, action, original) {
   const batch = [];
   sound('closeTab');
   for (const row of rows) closeTab(row.t.id, batch);
+  refreshIslands();
   rememberClosed(groupEntry ? [groupEntry] : batch);
 }
 
@@ -2042,12 +2120,17 @@ const renderDownloads = lazyDrawer('downloads-ui.js', body => drawDownloads(body
 const downloadsList = new Map(); // id -> latest state (memory only)
 const dlBadge = document.getElementById('dl-badge');
 
+function refreshBadge() {
+  dlBadge.hidden = ![...downloadsList.values()].some(x => x.state === 'progressing');
+}
+
 async function clearFinishedDownloads(entries = [...downloadsList.values()]) {
   const finished = entries.filter(d => d.state !== 'progressing');
   const results = await Promise.allSettled(finished.map(async d => {
     if (!await window.sultan.downloadAction(d.id, 'forget')) throw Error();
     downloadsList.delete(d.id);
   }));
+  refreshBadge();
   if (panelName === 'downloads') panelRedraw();
   if (results.some(result => result.status === 'rejected')) throw Error();
 }
@@ -2057,12 +2140,16 @@ window.sultan.onDownload((d) => {
   const previous = downloadsList.get(d.id);
   const now = Date.now();
   const elapsed = now - previous?.sampleTime;
-  const sample = !previous || elapsed >= 500 || previous.paused !== d.paused;
-  const speed = elapsed >= 500 && !previous?.paused ? (d.received - previous.sampleBytes) * 1000 / elapsed : previous?.speed;
+  const reset = !previous || !!previous.paused !== !!d.paused || d.received < previous.sampleBytes;
+  const sample = reset || elapsed >= 500;
+  const measured = reset ? 0 : sample ? (d.received - previous.sampleBytes) * 1000 / elapsed : previous.speed;
+  const rate = d.speed ?? measured;
+  const speed = !d.paused && d.state === 'progressing' && Number.isFinite(rate) ? Math.max(0, rate) : 0;
   downloadsList.set(d.id, { ...d, name: d.path && !d.private ? d.path : d.name,
-    started: d.started || previous?.started || now, speed: d.speed ?? speed,
+    filename: d.name || previous?.filename, pageTitle: d.pageTitle ?? d.title ?? previous?.pageTitle,
+    started: d.started ?? previous?.started ?? now, speed,
     sampleTime: sample ? now : previous.sampleTime, sampleBytes: sample ? d.received : previous.sampleBytes });
-  dlBadge.hidden = ![...downloadsList.values()].some((x) => x.state === 'progressing');
+  refreshBadge();
   if (panelName === 'downloads' && panelRedraw && !dlRedrawQueued) {
     dlRedrawQueued = true;
     requestAnimationFrame(() => { dlRedrawQueued = false; if (panelName === 'downloads' && panelRedraw) panelRedraw(); });
@@ -2117,7 +2204,7 @@ function togglePanel(name, title, build) {
 document.getElementById('drawer-close').addEventListener('click', closePanel);
 
 window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
   if (!modalEl.hidden) closeModal();
   else if (!sideSetup.hidden) { sideSetupBtn.click(); sideSetupBtn.focus(); }
   else if (!quickEl.hidden) closeQuick();
@@ -2651,6 +2738,38 @@ function appearanceChoice(body, key, label, options) {
     el('label', { className: 'label', htmlFor: select.id, textContent: T(label) }), select));
 }
 
+function applyShellScale() {
+  const scale = mode === 'real' ? Number(visual.shellScale) / 100 : 1;
+  document.documentElement.style.setProperty('--shell-scale', String(scale));
+}
+function visualChoice(body, key, label) {
+  const select = el('select', { id: 'look-' + key });
+  const isClock = key === 'clockLayout';
+  const options = isClock ? [['off', 'Off'], ...visualOptions[key]] : visualOptions[key];
+  const selected = isClock && !settings.startClock ? 'off' : visual[key];
+  for (const [value, name] of options) {
+    select.append(el('option', { value, textContent: T(name), selected: selected === value }));
+  }
+  select.onchange = () => {
+    if (select.value !== 'off') {
+      visual[key] = select.value;
+      try { localStorage.setItem('sultan-' + key, visual[key]); } catch { /* session only */ }
+    }
+    if (isClock && !!settings.startClock !== (select.value !== 'off')) {
+      return saveSetting({ startClock: select.value !== 'off' });
+    }
+    if (key === 'shellScale') {
+      applyShellScale();
+      select.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (key === 'shellTheme') document.documentElement.dataset.shellTheme = visual.shellTheme;
+    else { refreshStartPage(); refreshOpenStartPages(); }
+  };
+  body.append(el('div', { className: 'row appearance-choice' },
+    el('label', { className: 'label', htmlFor: select.id, textContent: label }), select));
+}
+
 function addSoundVolume(body) {
   const volume = el('input', { id: 'ui-volume', type: 'range', min: 0, max: 100, value: settings.uiSoundVolume ?? 35 });
   const value = el('span', { className: 'volume-value' });
@@ -2693,6 +2812,12 @@ function renderSettings(root) {
     body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, el('div', { className: 'hint', textContent: hint })), box));
     if (key === 'uiSounds') {
       addSoundVolume(body);
+      if (mode === 'real') {
+        visualChoice(body, 'shellScale', T('Browser') + ' · ' + T('Zoom ').trim());
+        visualChoice(body, 'shellTheme', T('Colours'));
+        visualChoice(body, 'clockLayout', T('Clock on the Sultan page'));
+        visualChoice(body, 'tileSize', T('Start page') + ' · ' + T('UI density'));
+      }
       appearanceChoice(body, 'animations', 'Animations', [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]);
       appearanceChoice(body, 'cornerStyle', 'Corner roundness', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]);
       appearanceChoice(body, 'uiDensity', 'UI density', [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']]);
@@ -2951,7 +3076,7 @@ const WHATS_NEW = {
   2: [
     ['Workspaces', 'Separate sets of tabs, switched at the top of the sidebar. Add one in the sidebar\u2019s \u2026 menu.'],
     ['Sultan menu', 'Click the sidebar logo to see everything in one place.'],
-    ['GX Control', 'Live graphs, and a switch on every limiter.'],
+    ['Sultan Control', 'Live graphs, and a switch on every limiter.'],
     ['Mini player', 'Music from a sidebar site gets play/pause in the toolbar.'],
     ['Your own wallpaper', 'Quick setup > Your picture\u2026 (kept encrypted).'],
     ['Page shaders', 'Quick setup > Page shader: Night, Mono, Vivid or Retro over web pages.'],
@@ -3040,6 +3165,8 @@ function onSettings() {
     tabsEl.classList.toggle('compact', compact);
     updateStrip();
   }
+  applyShellScale();
+  document.documentElement.dataset.shellTheme = mode === 'real' ? visual.shellTheme : 'dark';
   SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
   refreshOpenStartPages();
   applySidebarSetup();
@@ -3496,11 +3623,16 @@ document.getElementById('quick-close').addEventListener('click', closeQuick);
 
 let interfaceReady = false;
 function soundLevel() {
-  return settings.uiSounds && mode === 'real' && !muted && !bossOn && !focusLost
+  return settings.uiSounds && mode === 'real' && !muted && !bossOn && !focusLost &&
+    !document.body.classList.contains('covered')
     ? (settings.uiSoundVolume ?? 35) : 0;
 }
-function sound(kind) { SultanSounds.play(kind, soundLevel()); }
+function sound(kind) {
+  const level = soundLevel();
+  if (level > 0) SultanSounds.play(kind, level);
+}
 function manualLock() {
+  mutedSites.clear();
   clearRecentlyClosed();
   SultanSounds.queueLock(soundLevel());
   window.sultan.lock();
@@ -3921,7 +4053,7 @@ window.sultan.onRedirectBlocked((url) => {
 
   interfaceReady = true;
   if (mode === 'real') playEntrance(crestEl.querySelector('.logo'), 'unlocked');
-  sound('unlock');
+  // A fresh window must never disclose an unlock through sound.
 
   // Someone typed wrong passwords while you were away: say so once
   if (init.intrusion && init.intrusion.count) {

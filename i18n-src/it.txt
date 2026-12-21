@@ -855,3 +855,6 @@
 855|Schede compatte
 856|Chiudi gruppo
 857|Riapri gruppo
+858|Questo non è un file di segnalibri.
+859|Il file è danneggiato.
+860|Apri al termine del download

@@ -21,3 +21,114 @@ test('default order matches all toolbar buttons and packaging', () => {
   assert.deepEqual(buttons.filter(id => id !== 'url-lock'), ids);
   for (const name of ['toolbar.js', 'toolbar-ui.js']) assert(require('../package.json').build.files.includes(name));
 });
+
+test('sanitizeSettings rejects the entire layout, including valid prefixes', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
+  function block(name, end) {
+    const start = src.indexOf('\n' + name);
+    assert(start >= 0);
+    return src.slice(start,src.indexOf(end,start) + end.length);
+  }
+  const clean = require('node:vm').runInNewContext([
+    block('const BOOLEAN_SETTINGS =','\n];'), block('const ENGINES =','\n};'),
+    block('const PAGE_FILTERS =','\n};'), block('const SIDEBAR_ITEMS =','];'),
+    block('function sanitizeSettings(', '\n}'), 'sanitizeSettings',
+  ].join('\n'), { toolbar:require('../toolbar'), i18n:require('../i18n-core') });
+  for (const bad of ['unknown', 1, null, ids[1]]) {
+    assert(!Object.hasOwn(clean({ toolbarButtons:[ids[1],bad] }), 'toolbarButtons'));
+  }
+  for (const layout of [[],[ids[2],ids[0]]]) assert.deepEqual([...clean({ toolbarButtons:layout }).toolbarButtons],layout);
+});
+
+test('live toolbar, saved layouts, conditional controls and editor', { skip:!process.argv[2] }, async () => {
+  const browser = await require('puppeteer-core').launch({ executablePath:process.argv[2], pipe:true });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(4000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.setViewport({ width:860, height:520 });
+    await page.evaluateOnNewDocument(require('./appearance').installUIStubs,'en-US',{},require('../i18n-core').LANGUAGES);
+    await page.evaluateOnNewDocument(() => {
+      const init = sultan.init;
+      sultan.init = async () => {
+        const state = await init();
+        if (sessionStorage.layout) state.settings.toolbarButtons = JSON.parse(sessionStorage.layout);
+        return state;
+      };
+      const save = sultan.setSettings;
+      sultan.setSettings = patch => {
+        if (patch.toolbarButtons) sessionStorage.layout = JSON.stringify(patch.toolbarButtons);
+        return save(patch);
+      };
+    });
+    const ready = () => page.waitForSelector('.toolbar[data-layout-ready]');
+    await page.goto(require('node:url').pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+    await ready();
+    const order = () => page.$$eval('.toolbar button:not(#url-lock):not(.toolbar-off)', nodes => nodes.map(n => n.id));
+    assert.deepEqual(await order(),ids);
+    const custom = ['mp-title','btn-back','btn-translate','mp-play','btn-mute','btn-home'];
+    for (const layout of [['btn-home','unknown'],['btn-home',1],['btn-home','btn-home'],[],custom]) {
+      await page.evaluate(value => { sessionStorage.layout = JSON.stringify(value); },layout);
+      await page.reload(); await ready();
+      assert.deepEqual(await order(),valid(layout) ? layout : ids);
+      if (!layout.length) assert(await page.evaluate(() => {
+        const bar = document.querySelector('.toolbar');
+        const rect = document.querySelector('#url').getBoundingClientRect();
+        return rect.width > 100 && rect.right <= innerWidth && rect.left >= 0 && bar.scrollWidth <= bar.clientWidth &&
+          [...bar.querySelectorAll('button:not(#url-lock)')].every(b => !b.getClientRects().length);
+      }));
+    }
+    await page.evaluate(() => {
+      const visible = id => !!document.getElementById(id).getClientRects().length;
+      const source = current();
+      source.view.getURL = () => 'https://example.org/';
+      source.pageLang = 'en'; updateTranslateBtn();
+      if (visible('btn-translate') || visible('mp-play')) throw Error('unexpected controls');
+      source.pageLang = 'de'; updateTranslateBtn();
+      if (!visible('btn-translate')) throw Error('translation missing');
+      newTab();
+      source.playing = true; scanMini();
+      if (!visible('mp-title') || !visible('mp-play')) throw Error('missing media controls');
+      const span = document.querySelector('#mp-title span');
+      const size = () => document.querySelector('#url').getBoundingClientRect().width;
+      const width = size();
+      const title = 'Long title '.repeat(100);
+      source.view.dispatchEvent(Object.assign(new Event('page-title-updated'), { title }));
+      if (span.textContent !== title || span.scrollWidth <= span.clientWidth ||
+          getComputedStyle(span).textOverflow !== 'ellipsis' || size() !== width) throw Error('title shift');
+      source.playing = false; scanMini();
+      if (visible('mp-play') || visible('mp-title')) throw Error('stale media');
+      muted = true;
+      current().view.dispatchEvent(new Event('media-started-playing'));
+      current().view.dispatchEvent(Object.assign(new Event('page-title-updated'), { title }));
+      const hint = soundHint.querySelector('bdi');
+      if (soundHint.hidden || soundHint.title !== title || hint.textContent !== title ||
+          hint.scrollWidth <= hint.clientWidth || getComputedStyle(hint).textOverflow !== 'ellipsis') throw Error('mute hint');
+    });
+    assert.deepEqual(await order(),custom);
+    const open = () => page.evaluate(() => toolbarEditor.open());
+    const action = n => page.click('.toolbar-actions button:nth-child(' + n + ')');
+    const drag = drop => page.evaluate(drop => {
+      const [a,b,c] = document.querySelectorAll('.toolbar-options li');
+      b.querySelector('button').click();
+      const dataTransfer = new DataTransfer();
+      const send = (node,type) => node.dispatchEvent(new DragEvent(type,{ dataTransfer, clientY:b.getBoundingClientRect().top + 1 }));
+      send(c,'dragstart'); send(b,'dragover');
+      if (drop) send(b,'drop');
+      send(c,'dragend');
+    },drop);
+    await open(); await drag(false); await action(2);
+    assert.deepEqual(await order(),custom);
+    await open(); await drag(true); await action(3);
+    await page.waitForSelector('#modal',{ hidden:true });
+    await page.reload(); await ready();
+    assert.deepEqual(await order(),[custom[2],custom[1],custom[0],...custom.slice(3)]);
+    await open(); await action(1); await action(3);
+    await page.waitForSelector('#modal',{ hidden:true });
+    assert.deepEqual(await order(),ids);
+    assert(await page.$('#miniplayer #mp-title'));
+    assert(await page.$('#url-form #btn-translate'));
+    assert.deepEqual(errors,[]);
+  } finally { await browser.close(); }
+});

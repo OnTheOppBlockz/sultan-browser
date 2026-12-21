@@ -855,3 +855,6 @@
 855|Onglets compacts
 856|Fermer le groupe
 857|Rouvrir le groupe
+858|Ce n’est pas un fichier de signets.
+859|Ce fichier est endommagé.
+860|Ouvrir à la fin du téléchargement

@@ -855,3 +855,6 @@
 855|Strnjeni zavihki
 856|Zapri skupino
 857|Znova odpri skupino
+858|To ni datoteka z zaznamki.
+859|Datoteka je poškodovana.
+860|Odpri po končanem prenosu

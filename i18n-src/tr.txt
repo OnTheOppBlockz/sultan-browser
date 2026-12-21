@@ -855,3 +855,6 @@
 855|Kompakt sekmeler
 856|Grubu kapat
 857|Grubu yeniden aç
+858|Bu bir yer imleri dosyası değil.
+859|Bu dosya hasarlı.
+860|İndirme tamamlandığında aç

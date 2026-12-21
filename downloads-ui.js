@@ -1,3 +1,34 @@
+function downloadLocationControls() {
+  const controls = el('div', { className:'download-location' });
+  const choose = el('button', { className:'btn small', textContent:T('Folder') + '…' });
+  const reset = el('button', { className:'btn small ghost', textContent:T('Reset to default') });
+  const ask = el('input', { type:'checkbox', checked:true });
+  const label = el('label', {}, ask, ' ', T('Ask each time'));
+  const status = el('div', { role:'status', className:'hint', dir:'auto', translate:false });
+  status.style.overflowWrap = 'anywhere';
+  controls.append(el('div', { className:'row' }, choose, reset), status, label);
+  let pref = { folder:'', ask:true };
+  async function update(command) {
+    choose.disabled = reset.disabled = ask.disabled = true;
+    try {
+      const result = await window.sultan.downloadLocation(command);
+      if (!result) throw Error();
+      pref = result;
+      status.textContent = pref.folder || T('Default');
+    } catch { status.textContent = T('Not available.'); }
+    finally {
+      ask.checked = pref.ask;
+      choose.disabled = false;
+      reset.disabled = ask.disabled = !pref.folder;
+    }
+  }
+  choose.onclick = () => update('choose');
+  reset.onclick = () => update('reset');
+  ask.onchange = () => update(ask.checked ? 'ask' : 'automatic');
+  update('read');
+  return controls;
+}
+
 const downloadDate = new Intl.DateTimeFormat(SULTAN_LANG, { dateStyle: 'full' });
 const downloadETA = new Intl.RelativeTimeFormat(SULTAN_LANG, { style: 'short' });
 function downloadSize(bytes, rate = false) {
@@ -6,17 +37,37 @@ function downloadSize(bytes, rate = false) {
   return new Intl.NumberFormat(SULTAN_LANG, { style: 'unit', unit, maximumFractionDigits: 1 }).format(bytes / 1000 ** scale);
 }
 
-async function runDownloadAction(button, run) {
-  if (button.disabled) return;
-  const label = button.textContent;
-  button.disabled = true;
-  button.textContent = T('Loading…');
-  try { await run(); }
-  catch { toast(T('Not available.')); }
-  finally {
-    button.textContent = label;
-    button.disabled = false;
+// A progress report, Cleaner or a search can replace a row while IPC is
+// outstanding. Track the logical action and re-enable its current button.
+const pendingDownloadControls = new Set();
+function bindDownloadAction(button, key, run) {
+  button.dataset.operation = key;
+  button.dataset.label = button.textContent;
+  function refresh(node) {
+    const busy = pendingDownloadControls.has(key);
+    // Pause and Resume share a focusable control even while awaiting a reply.
+    if (node.dataset.action === 'pause') node.setAttribute('aria-disabled', String(busy));
+    else node.disabled = busy;
+    node.setAttribute('aria-busy', String(busy));
+    node.textContent = busy ? T('Loading…') : node.dataset.label;
   }
+  refresh(button);
+  button.addEventListener('click', async () => {
+    if (pendingDownloadControls.has(key) || !button.isConnected) return;
+    pendingDownloadControls.add(key);
+    refresh(button);
+    try { await run(); }
+    catch { toast(T('Not available.')); }
+    finally {
+      pendingDownloadControls.delete(key);
+      if (button.isConnected) refresh(button);
+      else {
+        const replacement = [...drawerBody.querySelectorAll('.download-list [data-operation]')]
+          .find(node => node.dataset.operation === key);
+        if (replacement) refresh(replacement);
+      }
+    }
+  });
 }
 
 function updateDownloadProgress(row, d) {
@@ -27,7 +78,8 @@ function updateDownloadProgress(row, d) {
   if (known) bar.setAttribute('aria-valuenow', String(pct));
   else bar.removeAttribute('aria-valuenow');
   const details = [downloadSize(d.received) + (known ? ' / ' + downloadSize(d.total) + ' · ' + pct + '%' : '')];
-  if (!d.paused && d.speed > 0) {
+  if (d.paused) details.push(downloadSize(0, true));
+  else if (d.speed > 0) {
     details.push(downloadSize(d.speed, true));
     const seconds = Math.ceil((d.total - d.received) / d.speed);
     if (known && seconds > 0) details.push(downloadETA.format(seconds >= 60 ? Math.ceil(seconds / 60) : seconds, seconds >= 60 ? 'minute' : 'second'));
@@ -42,16 +94,28 @@ function drawDownloads(container) {
     drawer.classList.add('download-page');
     panelCleanup = () => drawer.classList.remove('download-page');
     const search = el('input', { type: 'search', className: 'field', placeholder: T('Search ').trim() });
-    search.addEventListener('input', () => renderDownloads(container));
+    let unfilteredTop;
+    search.addEventListener('input', () => {
+      const filtering = !!search.value.trim();
+      if (filtering && unfilteredTop === undefined) unfilteredTop = container.scrollTop;
+      renderDownloads(container);
+      if (!filtering && unfilteredTop !== undefined) {
+        container.scrollTop = unfilteredTop;
+        unfilteredTop = undefined;
+      }
+    });
     body = el('div', { className: 'download-list' });
-    container.append(el('div', { className: 'hint', textContent: T('This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).') }), search, body);
+    container.append(el('div', { className: 'hint', textContent: T('This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).') }), search, ...(mode === 'real' ? [downloadLocationControls()] : []), body);
     search.focus();
   }
-  const query = container.querySelector('input').value.trim().toLocaleLowerCase(SULTAN_LANG);
-  const items = [...downloadsList.values()].sort((a, b) => b.started - a.started || b.id - a.id).filter(d => d.name.toLocaleLowerCase(SULTAN_LANG).includes(query));
+  const query = container.querySelector('input[type=search]').value.trim().toLocaleLowerCase(SULTAN_LANG);
+  const items = [...downloadsList.values()]
+    .filter(d => !query || [d.name, d.filename, d.pageTitle, d.title].some(value =>
+      typeof value === 'string' && value.toLocaleLowerCase(SULTAN_LANG).includes(query)))
+    .sort((a, b) => b.started - a.started || b.id - a.id);
   const rows = [...body.querySelectorAll('.dl')];
   // Byte updates must not detach the button a keyboard user is pressing.
-  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.retryable, d.started]);
+  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.stream, !!d.retryable, !!d.canOpenAfter, !!d.openAfter, d.started]);
   if (items.length && items.length === rows.length && items.every((d, i) => rows[i].dataset.layout === layoutKey(d))) {
     items.forEach((d, i) => { if (d.state === 'progressing') updateDownloadProgress(rows[i], d); });
     return;
@@ -60,18 +124,27 @@ function drawDownloads(container) {
   const previous = focused?.closest('.dl')?.dataset.download;
   const action = focused?.dataset.action;
   let nextFocus;
+  const oldRows = new Map(rows.map(row => [row.dataset.layout, row]));
+  const scroll = container.scrollTop;
   body.replaceChildren();
   if (!items.length) body.append(el('div', { className: 'empty', role: 'status', textContent: query ? T('No matches.') : T('No downloads yet. Use the save-video button (Alt+D) on a page with a video.') }));
   if (items.some((d) => d.state !== 'progressing')) {
     const clear = el('button', { className: 'btn ghost small', textContent: T('Clear finished') });
     if (focused && !previous) nextFocus = clear;
-    clear.addEventListener('click', () => runDownloadAction(clear, () => clearFinishedDownloads(items)));
+    bindDownloadAction(clear, 'clear', () => clearFinishedDownloads(items));
     body.append(el('div', { className: 'row end' }, clear));
   }
   let day;
   for (const d of items) {
     const label = downloadDate.format(d.started);
     if (day !== label) body.append(el('h3', { className: 'section-title', textContent: day = label }));
+    const same = oldRows.get(layoutKey(d));
+    if (same) {
+      if (d.state === 'progressing') updateDownloadProgress(same, d);
+      body.append(same);
+      if (focused && same.contains(focused)) nextFocus = focused;
+      continue;
+    }
     let meta = '';
     if (d.state === 'completed') meta = T('Done · ') + downloadSize(d.total || d.received);
     else if (d.state === 'cancelled') meta = T('Cancelled');
@@ -80,22 +153,42 @@ function drawDownloads(container) {
     const act = (label, action, ghost = true) => {
       const b = el('button', { className: 'btn small' + (ghost ? ' ghost' : ''), textContent: T(label) });
       b.dataset.action = action === 'resume' ? 'pause' : action;
-      b.addEventListener('click', () => runDownloadAction(b, async () => {
+      bindDownloadAction(b, d.id + '-' + b.dataset.action, async () => {
         if (!await window.sultan.downloadAction(d.id, action)) return toast(T('Not available.'));
-        if (action === 'forget') { downloadsList.delete(d.id); renderDownloads(container); }
-      }));
+        if (action === 'forget') {
+          downloadsList.delete(d.id);
+          refreshBadge();
+          if (panelName === 'downloads') panelRedraw();
+        }
+      });
       acts.append(b);
     };
     if (d.state === 'progressing') { act(d.paused ? 'Resume' : 'Pause', d.paused ? 'resume' : 'pause'); act('Cancel', 'cancel'); }
+    if (d.state === 'progressing' && d.canOpenAfter && !d.private) {
+      const option = el('input', { type:'checkbox', checked:!!d.openAfter });
+      option.dataset.action = 'open-after';
+      option.onchange = async () => {
+        const enabled = option.checked;
+        option.disabled = true;
+        try {
+          if (!await window.sultan.downloadAction(d.id, enabled ? 'open-after' : 'cancel-open')) throw Error();
+          const latest = downloadsList.get(d.id);
+          if (latest?.state === 'progressing') latest.openAfter = enabled;
+        } catch { option.checked = !enabled; toast(T('Not available.')); }
+        finally { option.disabled = false; }
+      };
+      acts.append(el('label', {}, option, ' ', T('Open when finished')));
+    }
     if (d.state === 'completed' && d.private) {
       const b = el('button', { className: 'btn small', textContent: T('Private videos') });
       b.dataset.action = 'private';
       b.addEventListener('click', () => togglePanel('videos', 'Private videos', renderVideos));
       acts.append(b);
     } else if (d.state === 'completed') { act('Open', 'open', false); act('Show in folder', 'show'); }
-    if (d.retryable) act('Try again', 'retry', false);
+    if (d.retryable && !d.private && !d.stream && ['cancelled', 'failed', 'interrupted'].includes(d.state))
+      act('Try again', 'retry', false);
     if (d.state !== 'progressing') act('Remove from list', 'forget');
-    const name = el('div', { className: 'name', id: 'download-name-' + body.childElementCount, textContent: d.name, translate: false });
+    const name = el('div', { className: 'name', id: 'download-name-' + d.id, textContent: d.name, translate: false });
     const row = el('div', { className: 'dl', role: 'group', tabIndex: -1 },
       name,
       el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' ? ' bad' : ''), textContent: meta }),
@@ -114,7 +207,8 @@ function drawDownloads(container) {
     if (d.state === 'progressing') updateDownloadProgress(row, d);
     body.append(row);
     // On completion, do not move focus from Cancel to Open or Remove.
-    if (previous === row.dataset.download) nextFocus = [...acts.children].find(b => b.dataset.action === action) || row;
+    if (previous === row.dataset.download) nextFocus = [...acts.querySelectorAll('[data-action]')].find(b => b.dataset.action === action) || row;
   }
-  if (focused) (nextFocus || document.getElementById('drawer-close')).focus();
+  container.scrollTop = scroll;
+  if (focused) (nextFocus || container.querySelector('input')).focus();
 }

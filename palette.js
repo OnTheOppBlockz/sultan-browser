@@ -7,11 +7,23 @@ const commandPaletteImpl = (() => {
     dialog = null;
   }
 
-  // Match a literal phrase first, then ordered letters with a penalty for gaps.
+  // One changed, missing or extra character in a word. Avoid noisy short queries.
+  function near(word, query) {
+    if (Math.abs(word.length - query.length) > 1) return false;
+    let i = 0;
+    while (i < word.length && word[i] === query[i]) i++;
+    return word.slice(i + Number(word.length >= query.length)) ===
+      query.slice(i + Number(query.length >= word.length));
+  }
   const fold = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
   function score(text, query) {
     const start = text.indexOf(query);
     if (start >= 0) return start === 0 ? 0 : 1 + start / text.length;
+    if (query.length >= 4) {
+      const compact = text.replace(/\s+/g, '');
+      if (compact.includes(query)) return 2;
+      if (text.split(/[^\p{L}\p{N}]+/u).some(word => near(word, query))) return 2.5;
+    }
     let pos = 0, first = -1;
     for (const letter of query) {
       const match = text.indexOf(letter, pos);
@@ -72,10 +84,13 @@ const commandPaletteImpl = (() => {
       if (index >= 0 && index === visibleTabs.length - 1) keys.push('Ctrl+9');
       const url = tab.sleeping ? tab.sleepUrl : safeUrl(tab.view);
       add('Search in open tabs', tab.title || T('New tab'), (keys.length ? keys.join(' / ') + '  ' : '') + (/^https?:/i.test(url) ? url : ''),
-        () => { if (tabs.includes(tab)) activate(tab.id); });
+        () => { if (tabs.includes(tab)) {
+          activate(tab.id);
+          tab.tab.querySelector('.tab-select')?.focus();
+        } });
     }
     if (real) {
-      for (const [group, list] of [['Favorites', favorites], ['History', history.slice(0,100)]]) {
+      for (const [group, list] of [['Favorites', favorites], ['History', [...history].sort((a,b) => (b.at || 0) - (a.at || 0)).slice(0,100)]]) {
         for (const { title, url } of list) {
           if (!/^https?:\/\//i.test(url)) continue;
           add(group, title || url, url, () => newTab(url));

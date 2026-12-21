@@ -3,12 +3,18 @@ const pageFindImpl = (() => {
   const input = document.getElementById('find-input');
   const count = document.getElementById('find-count');
   const controls = ['case','word','all'].map(id => document.getElementById('find-' + id));
-  let tab, nativeId, custom = false, revision = 0, pending;
+  let opener, tab, nativeId, custom = false, revision = 0, pending;
   function show(result) {
     count.textContent = result?.matches ? result.activeMatchOrdinal + ' / ' + result.matches : T('No matches');
   }
+  function navigation(e) {
+    if (e.isMainFrame) close(false);
+  }
   function result(target, data) {
-    if (tab === target && !custom && data.finalUpdate && data.requestId === nativeId && input.value) show(data);
+    if (tab === target && !custom && data.finalUpdate && data.requestId === nativeId && input.value) {
+      clearTimeout(pending);
+      show(data);
+    }
   }
   function clear() {
     clearTimeout(pending);
@@ -26,9 +32,14 @@ const pageFindImpl = (() => {
     if (!tab) return;
     const target = tab;
     clear();
+    target.view?.removeEventListener('did-start-navigation', navigation);
     tab = null;
     bar.hidden = true;
-    if (focus && target === current()) target.view?.focus();
+    if (focus && target === current()) {
+      if (opener?.isConnected && opener !== document.body && opener.getClientRects().length) opener.focus();
+      else target.view?.focus();
+    }
+    opener = null;
   }
   async function run(step = 0, debounce = false) {
     if (!tab || tab !== current()) return;
@@ -43,18 +54,29 @@ const pageFindImpl = (() => {
     if (!step) count.textContent = '';
     try {
       if (!custom) {
+        nativeId = null;
         nativeId = tab.view.findInPage(query, { forward: step >= 0, findNext: !step, matchCase });
+        pending = setTimeout(() => {
+          if (token === revision) count.textContent = T('Not available.');
+        }, 2000);
         return;
       }
       if (debounce) { pending = setTimeout(() => run(), 100); return; }
       const data = await window.sultan.findRanges(tab.view.getWebContentsId(), { query, matchCase, whole, all, step });
-      if (token === revision) show(data);
-    } catch { if (token === revision) show(null); }
+      if (token !== revision) return;
+      if (data) show(data);
+      else count.textContent = '';
+    } catch { if (token === revision) count.textContent = T('Not available.'); }
   }
   function open() {
     const target = current();
     if (!target?.view || bossOn) return;
+    if (!tab) {
+      const active = document.activeElement;
+      opener = active instanceof HTMLIFrameElement ? active.contentDocument?.activeElement || active : active;
+    }
     tab = target;
+    tab.view.addEventListener('did-start-navigation', navigation);
     bar.hidden = false;
     const web = /^https?:/.test(safeUrl(tab.view));
     controls[1].disabled = controls[2].disabled = !web;

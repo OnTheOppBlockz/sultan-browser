@@ -855,3 +855,6 @@
 855|File compacte
 856|Închide grupul
 857|Redeschide grupul
+858|Acesta nu este un fișier de marcaje.
+859|Fișierul este deteriorat.
+860|Deschide la finalizarea descărcării

@@ -855,3 +855,6 @@
 855|Kompaktas cilnes
 856|Aizvērt grupu
 857|Atkārtoti atvērt grupu
+858|Šis nav grāmatzīmju fails.
+859|Fails ir bojāts.
+860|Atvērt pēc lejupielādes
