@@ -34,6 +34,7 @@ async function run(browser, languages = ['en-US', 'de', 'ar']) {
       refreshStartPage();
     });
     await click('#btn-settings');
+    await click('[data-category=bookmarks]');
     const box = '[data-setting=bookmarksBar]';
     assert.equal(await page.$eval(box, e => e.getAttribute('aria-label')), t('Bookmarks bar'));
     await click(box);

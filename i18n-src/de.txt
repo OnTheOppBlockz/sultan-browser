@@ -809,3 +809,11 @@
 809|Lesezeichen exportieren
 810|Diese Adresse ist bereits gespeichert.
 811|Ordner löschen und Inhalt behalten?
+812|Zu neuer Gruppe hinzufügen
+813|Zu bestehender Gruppe hinzufügen
+814|Aus Gruppe entfernen
+815|Tabs und Benutzeroberfläche
+816|Websiteinformationen
+817|Sichere Verbindung
+818|Lokale Seite
+819|Blockierte Werbung und Tracker

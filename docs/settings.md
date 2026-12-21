@@ -1,0 +1,26 @@
+# Find a setting
+
+Open **Settings** using the sliders in the sidebar. Type a word in **Search settings**. Matches appear across all categories. Press **Enter** to move to the first matching control. Clearing the search returns to the category you selected.
+
+To browse with the keyboard, press **Tab** from the search box. Press **Up** or **Down** to switch categories and **Home** or **End** to jump to the first or last one. Press **Tab** to move into the controls. Sultan remembers your last category. Search words are temporary.
+
+| Category | What you can change |
+| --- | --- |
+| Look and feel | Interface sounds, sound volume, animations, corners, spacing, sidebar side and wallpaper |
+| Privacy and blocking | Site permissions, ad blocking, sign-ins, saved history, addresses and cards |
+| Lock and wipe | Automatic lock, passwords, recovery key, backup and erase options |
+| Hiding | Screen capture protection, disguise and what happens when you switch apps |
+| Tabs and interface | Restored tabs, start page, search engine and shortcuts |
+| Language and writing | App language, translation, spelling and filling in forms |
+| Video and sound | Protected streaming, headphone behaviour, volume limit and remembered zoom |
+| Downloads | Risky downloads and where the video button saves files |
+| Bookmarks | The bookmarks bar under the address bar |
+| About | Updates, welcome guide, browser version and streaming status |
+
+## Make Sultan quieter or easier to follow
+
+**Interface sounds** starts off. Turn it on and move **Sound volume** to hear a sample. This slider changes button and tab sounds. Use **Video and sound > Volume limit** for videos.
+
+Choose **Reduced** for shorter movement or **Off** to stop interface animations. Your system’s reduced-motion preference also applies. For more space between controls, set **UI density** to **Roomy**.
+
+[Back to the guide](../README.md)

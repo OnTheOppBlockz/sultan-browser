@@ -809,3 +809,11 @@ Imported
 Export bookmarks
 This address is already saved.
 Delete the folder and keep its contents?
+Add to new group
+Add to existing group
+Remove from group
+Tabs and interface
+Site information
+Secure connection
+Local page
+Ads and trackers blocked
