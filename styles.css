@@ -150,6 +150,7 @@ body:not(.plain) .tabs::after { content: ""; flex: 0 0 6px; }
 }
 .tabs.compact .tab:not(.pinned):has(.audio:not([hidden]), .isl-count) { width: 110px; }
 .tabs.compact .tab:not(.pinned):has(.audio:not([hidden])):has(.isl-count) { width: 136px; }
+.tabs.compact .tab:not(.pinned) .close { width: 24px; height: 24px; }
 .tabs.compact .tab:not(.pinned) .title { display: none; }
 .tabs.compact .tab:not(.pinned):not(:hover):not(:focus-within):not(.active) .close { display: none; }
 #btn-overflow { margin-left: 0; color: var(--accent-text); }
