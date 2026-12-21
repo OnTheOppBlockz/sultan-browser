@@ -106,6 +106,9 @@ body.plain .crest span {
   background-image: repeating-linear-gradient(115deg, transparent 0 14px, rgba(255,255,255,.018) 14px 15px);
 }
 .tabs { display: flex; align-items: flex-end; min-width: 0; height: 100%; padding-left: 6px; flex: 0 1 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+/* Give the last slanted tab its six-pixel overlap back, even when hidden
+   workspace tabs follow it. Otherwise a fitted strip falsely overflows. */
+body:not(.plain) .tabs::after { content: ""; flex: 0 0 6px; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
   -webkit-app-region: no-drag; position: relative; flex: 0 1 auto; width: 210px; min-width: 82px; height: 32px;
@@ -140,6 +143,15 @@ body.plain .crest span {
 .tab.sleeping .title::before { content: "z\00a0"; color: var(--accent-text); }
 .tab.narrow:not(.pinned) { gap: 4px; padding: 0 15px 0 9px; }
 .tab.narrow:not(.pinned):has(.audio:not([hidden]), .isl-count) { min-width: 110px; }
+/* Keep room for the close action even before hover, avoiding layout shifts.
+   The selector remains labelled by its full title in the accessibility tree. */
+.tabs.compact .tab:not(.pinned) {
+  flex: none; width: 68px; min-width: 68px; gap: 4px; padding: 0 15px 0 9px;
+}
+.tabs.compact .tab:not(.pinned):has(.audio:not([hidden]), .isl-count) { width: 110px; }
+.tabs.compact .tab:not(.pinned):has(.audio:not([hidden])):has(.isl-count) { width: 136px; }
+.tabs.compact .tab:not(.pinned) .title { display: none; }
+.tabs.compact .tab:not(.pinned):not(:hover):not(:focus-within):not(.active) .close { display: none; }
 #btn-overflow { margin-left: 0; color: var(--accent-text); }
 #btn-overflow[aria-expanded=true] { background: var(--tint); }
 .tab.narrow:not(.active):not(:hover) .close { display: none; }

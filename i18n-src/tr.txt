@@ -852,3 +852,4 @@
 852|Tüm siteler için kaydedilen video, yakınlaştırma ve okuma ayarlarını temizle.
 853|Soldaki sekmeleri kapat
 854|Yinelenen sekmeleri kapat
+855|Kompakt sekmeler

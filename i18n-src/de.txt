@@ -852,3 +852,4 @@
 852|Gespeicherte Video-, Zoom- und Leseeinstellungen für alle Websites löschen.
 853|Tabs links schließen
 854|Doppelte Tabs schließen
+855|Kompakte Tabs

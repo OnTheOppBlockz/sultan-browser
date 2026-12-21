@@ -560,6 +560,9 @@ function enableTabDrag(tab, t) {
     mark(!splitDrop && e.clientY < views.top ? groupDrop(t, e.clientX) : null);
   };
   const end = e => {
+    // The last pointermove may have been coalesced. Resolve the actual
+    // release point, especially when the target is only an icon wide.
+    if (moved && e.type === 'pointerup') move(e);
     const target = drop;
     mark(null);
     if (cover) { cover.remove(); cover = null; }
@@ -573,6 +576,7 @@ function enableTabDrag(tab, t) {
       if (base) { if (activeId !== base.id) activate(base.id); startSplit(t); }
     }
     splitDrop = false;
+    moved = false;
   };
   tab.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('.close, .audio, .isl-count')) return;
@@ -2455,6 +2459,7 @@ const TOGGLES = [
   ['translateOffer', 'Offer to translate pages', 'A translate button appears in the address bar on pages in another language. Only when you click it, the page\u2019s text is sent to Google Translate.'],
   ['autofill', 'Fill in addresses and cards', 'Offers your saved addresses and cards on order forms. They are encrypted with your password; card security codes are never saved.'],
   'tabs',
+  ['compactTabs', T('Compact tabs'), ''],
   ['restoreTabs', 'Reopen my tabs after unlocking', 'Remembers your open tabs, encrypted with your password, and reopens them next time. The panic key never saves them.'],
   ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
   ['keepHistory', 'Keep history', 'History is kept encrypted with your password. Off: it\u2019s forgotten every time you lock.'],
@@ -2864,6 +2869,11 @@ function refreshOpenStartPages() {
 }
 
 function onSettings() {
+  const compact = mode === 'real' && settings.compactTabs === true;
+  if (tabsEl.classList.contains('compact') !== compact) {
+    tabsEl.classList.toggle('compact', compact);
+    updateStrip();
+  }
   SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
   refreshOpenStartPages();
   applySidebarSetup();

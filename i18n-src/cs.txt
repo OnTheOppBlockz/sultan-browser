@@ -852,3 +852,4 @@
 852|Vymazat uložené nastavení videa, přiblížení a čtení pro všechny weby.
 853|Zavřít karty vlevo
 854|Zavřít duplicitní karty
+855|Kompaktní karty

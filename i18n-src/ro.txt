@@ -852,3 +852,4 @@
 852|Șterge setările video, de zoom și de lectură salvate pentru toate site-urile.
 853|Închide filele din stânga
 854|Închide filele duplicate
+855|File compacte

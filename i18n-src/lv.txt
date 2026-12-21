@@ -852,3 +852,4 @@
 852|Notīrīt visu vietņu saglabātos video, tālummaiņas un lasīšanas iestatījumus.
 853|Aizvērt cilnes pa kreisi
 854|Aizvērt ciļņu dublikātus
+855|Kompaktas cilnes

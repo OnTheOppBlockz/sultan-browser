@@ -852,3 +852,4 @@
 852|Wis de opgeslagen video-, zoom- en leesinstellingen voor alle sites.
 853|Tabbladen links sluiten
 854|Dubbele tabbladen sluiten
+855|Compacte tabbladen

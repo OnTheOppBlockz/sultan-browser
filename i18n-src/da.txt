@@ -852,3 +852,4 @@
 852|Ryd gemte video-, zoom- og læseindstillinger for alle websteder.
 853|Luk faner til venstre
 854|Luk dublerede faner
+855|Kompakte faner

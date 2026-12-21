@@ -82,6 +82,7 @@ const DEFAULT_SETTINGS = {
   startClock: false,      // big clock on the Sultan page (Opera GX's speed dial has none)
   darkSites: false,       // ask websites for their dark design (Opera GX's "force dark pages")
   sidebarHide: [],        // sidebar buttons switched off in sidebar setup
+  compactTabs: false,
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
@@ -107,7 +108,7 @@ const DEFAULT_SETTINGS = {
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard',
 ];
 
 const DECOY_FAVORITES = [

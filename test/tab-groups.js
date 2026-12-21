@@ -37,6 +37,18 @@ async function run(browser) {
       groupAction(tabs[4], 'group-1');
     });
     assert.deepEqual(await read(), [2, 4, 0, 1]);
+    // A fitted row must stay still between pointer targeting and pointerdown.
+    // The final DOM tab belongs to a hidden workspace.
+    const widths = await page.evaluate(async () => {
+      const samples = [];
+      for (let frame = 0; frame < 8; frame++) {
+        await new Promise(requestAnimationFrame);
+        samples.push([tabsEl.clientWidth, tabsEl.scrollWidth, overflowBtn.hidden]);
+      }
+      return samples;
+    });
+    assert(widths.every(([width, scroll, hidden]) => width === widths[0][0] && scroll === width && hidden),
+      JSON.stringify(widths));
     const drag = async (from, to) => {
       const [a, b] = await page.evaluate((i, j) => [i,j].map(n => {
         const r = tabs[n].tab.getBoundingClientRect();

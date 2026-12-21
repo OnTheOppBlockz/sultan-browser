@@ -852,3 +852,4 @@
 852|Fjern lagrede video-, zoom- og leseinnstillinger for alle nettsteder.
 853|Lukk faner til venstre
 854|Lukk dupliserte faner
+855|Kompakte faner

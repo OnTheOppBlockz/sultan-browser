@@ -852,3 +852,4 @@
 852|Wyczyść zapisane ustawienia wideo, powiększenia i czytania dla wszystkich witryn.
 853|Zamknij karty po lewej
 854|Zamknij zduplikowane karty
+855|Kompaktowe karty

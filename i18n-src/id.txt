@@ -852,3 +852,4 @@
 852|Hapus pengaturan video, zoom, dan baca yang disimpan untuk semua situs.
 853|Tutup tab di sebelah kiri
 854|Tutup tab duplikat
+855|Tab ringkas

@@ -2,6 +2,12 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## C4 · Compact tabs and stable dragging
+
+Optional Compact tabs in Settings, off by default. English line 855. The title still names the selector and close remains keyboard accessible. Includes the C1 follow-up for normal widths. The last tab's six-pixel overlap made the overflow chevron oscillate when the strip fitted, moving the pointer target. A trailing spacer now accounts for it, and drag completion uses the release coordinates. Keep this correction with C1 in any integration.
+
+The accessibility tree, focus, close, restoring normal width, release coordinates, eight-frame stability and repeated group drags passed in Chromium. Check the Windows title bar, screen readers and persistence on restart.
+
 ## C3 · Workspace tab cleanup
 
 Added Close tabs to the left and Close duplicate tabs at English lines 853–854. All bulk actions stay in the current workspace and skip pins. Deduplication compares exact HTTP(S) addresses including query and fragment, retaining active, playing and split tabs. If a candidate changes during the menu, the operation stops. A bulk close keeps its complete web address list in memory for recovery, even above ten entries, until another close or Clear. It does not preserve unsaved form state.

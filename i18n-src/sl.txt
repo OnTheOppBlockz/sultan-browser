@@ -852,3 +852,4 @@
 852|Počisti shranjene nastavitve videa, povečave in branja za vsa spletna mesta.
 853|Zapri zavihke na levi
 854|Zapri podvojene zavihke
+855|Strnjeni zavihki

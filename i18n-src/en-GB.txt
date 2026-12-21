@@ -93,3 +93,4 @@
 852|Clear saved video, zoom and reader settings for all sites.
 853|Close tabs to the left
 854|Close duplicate tabs
+855|Compact tabs

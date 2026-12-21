@@ -852,3 +852,4 @@
 852|Xóa cài đặt video, thu phóng và chế độ đọc đã lưu cho tất cả các trang.
 853|Đóng các thẻ bên trái
 854|Đóng các thẻ trùng lặp
+855|Thẻ thu gọn

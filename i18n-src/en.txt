@@ -852,3 +852,4 @@ Remember video, zoom and reader settings per site
 Clear saved video, zoom and reader settings for all sites.
 Close tabs to the left
 Close duplicate tabs
+Compact tabs

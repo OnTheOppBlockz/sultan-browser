@@ -840,3 +840,4 @@
 852|Vee die gestoorde video-, zoem- en leesinstellings vir alle werwe uit.
 853|Sluit oortjies aan die linkerkant
 854|Sluit duplikaatoortjies
+855|Kompakte oortjies

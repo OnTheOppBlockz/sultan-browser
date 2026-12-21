@@ -852,3 +852,4 @@
 852|Effacer les réglages vidéo, de zoom et de lecture enregistrés pour tous les sites.
 853|Fermer les onglets à gauche
 854|Fermer les onglets en double
+855|Onglets compacts

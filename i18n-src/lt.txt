@@ -852,3 +852,4 @@
 852|Išvalyti visų svetainių įrašytas vaizdo, mastelio ir skaitymo nuostatas.
 853|Užverti korteles kairėje
 854|Užverti pasikartojančias korteles
+855|Kompaktiškos kortelės

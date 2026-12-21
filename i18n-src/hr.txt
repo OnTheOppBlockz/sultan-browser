@@ -852,3 +852,4 @@
 852|Izbriši spremljene postavke videozapisa, zumiranja i čitanja za sve stranice.
 853|Zatvori kartice slijeva
 854|Zatvori duplicirane kartice
+855|Kompaktne kartice

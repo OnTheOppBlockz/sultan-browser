@@ -852,3 +852,4 @@
 852|Esborra els ajustos de vídeo, zoom i lectura desats per a tots els llocs.
 853|Tanca les pestanyes de l’esquerra
 854|Tanca les pestanyes duplicades
+855|Pestanyes compactes

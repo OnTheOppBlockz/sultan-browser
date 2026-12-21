@@ -852,3 +852,4 @@
 852|Rensa sparade video-, zoom- och läsinställningar för alla webbplatser.
 853|Stäng flikar till vänster
 854|Stäng dubblettflikar
+855|Kompakta flikar

@@ -852,3 +852,4 @@
 852|Limpar as definições de vídeo, zoom e leitura guardadas para todos os sites.
 853|Fechar separadores à esquerda
 854|Fechar separadores duplicados
+855|Separadores compactos

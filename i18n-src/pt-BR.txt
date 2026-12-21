@@ -852,3 +852,4 @@
 852|Limpar as configurações de vídeo, zoom e leitura salvas para todos os sites.
 853|Fechar guias à esquerda
 854|Fechar guias duplicadas
+855|Guias compactas

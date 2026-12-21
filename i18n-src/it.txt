@@ -852,3 +852,4 @@
 852|Cancella le impostazioni di video, zoom e lettura salvate per tutti i siti.
 853|Chiudi le schede a sinistra
 854|Chiudi le schede duplicate
+855|Schede compatte
