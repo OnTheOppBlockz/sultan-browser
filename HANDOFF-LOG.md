@@ -2,6 +2,10 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## C2 · Duplicate tabs
+
+Duplicate uses the current or sleeping HTTP(S) address, normal link placement and the per-tab mute choice. The original guest is left alone. No new strings. The app owns one browsing mainWin. The lock window is not a browsing destination, so Move to window remains deferred. Test with test/tab-duplicate.js and check the native context menu on Windows.
+
 ## C1 · Crowded tabs
 
 The chevron opens a searchable list of the current workspace in strip order, including folded tabs. Ctrl+Space keeps the cross-workspace search and recency order. Run test/tab-overflow.js with a Chromium path for the 1, 10 and 30 tab cases. Verify the native Windows title bar region and high DPI separately. Reuses existing language entries.

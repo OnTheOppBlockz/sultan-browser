@@ -628,6 +628,7 @@ function newTab(url = START_PAGE, opts = {}) {
   });
   const t = {
     id, tab, view: null, title: opts.restored ? opts.restored.title || url : T('New tab'),
+    tabMuted: !!opts.tabMuted,
     sleeping: !!opts.restored, sleepUrl: opts.restored ? url : '', lastActive: Date.now(),
   };
   if (t.sleeping) tab.classList.add('sleeping');
@@ -670,6 +671,7 @@ function newTab(url = START_PAGE, opts = {}) {
   tab.addEventListener('contextmenu', async (e) => {
     e.preventDefault();
     const host = audioHost(t);
+    const menuWs = currentWs;
     const action = await window.sultan.tabMenu({
       siteMuted: mutedSites.has(host),
       canSleep: !t.sleeping && t.id !== activeId && /^https?:/.test(safeUrl(t.view)),
@@ -682,6 +684,7 @@ function newTab(url = START_PAGE, opts = {}) {
       island: (() => { const isl = islandOf(t); return isl ? (collapsedIslands.has(isl.root.id) ? 'collapsed' : 'open') : ''; })(),
       canSplit: tabs.length > 1,
     });
+    if (currentWs !== menuWs || !tabs.includes(t) || !inWs(t)) return;
     if (action === 'mute-site' || action === 'unmute-site') {
       if (!host || !tabs.includes(t) || host !== audioHost(t)) return;
       if (action === 'mute-site') mutedSites.add(host); else mutedSites.delete(host);
@@ -1153,11 +1156,15 @@ function updateStartLists(detail) {
 }
 
 function tabAction(t, action) {
-  if (!action) return;
+  if (!action || !tabs.includes(t) || !inWs(t)) return;
   if (action.startsWith('group-')) return groupAction(t, action);
   const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (action === 'reload') { if (t.sleeping) wakeTab(t); else t.view.reload(); }
-  else if (action === 'duplicate') newTab(/^https?:/.test(url) ? url : START_PAGE);
+  else if (action === 'duplicate') {
+    // Use the saved address without starting a sleeping source. Share only
+    // normal link placement and the mute choice, never the source guest.
+    newTab(/^https?:\/\//i.test(url) ? url : START_PAGE, { opener: t, tabMuted: t.tabMuted });
+  }
   else if (action === 'later') { window.sultan.laterAdd({ title: t.title, url }).then((l) => { watchLater = l; refreshStartPage(); }); }
   else if (action === 'favorite') { window.sultan.vaultAdd({ title: t.title, url }).then((f) => { favorites = f; refreshStartPage(); toast('Added to favorites'); }); }
   else if (action === 'pin') setPinned(t, !t.pinned);
