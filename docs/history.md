@@ -1,7 +1,5 @@
 # Find or delete a visit
 
-This page covers the History preview. Check that your build has **Search history**.
-
 1. Press **Ctrl+H** or select the clock in the sidebar.
 2. Search by page title or web address. Choose **Today**, **Yesterday**, **Last 7 days** or **All**. The last seven days include today.
 3. Select a result to open the page.

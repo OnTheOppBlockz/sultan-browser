@@ -4,7 +4,7 @@ Sultan is a password-locked browser for Windows. It opens sites over HTTPS where
 
 ## What’s new in the source preview
 
-These guides cover development builds. The installed release may have different controls. History, Downloads, toolbar customization and snapshots are in separate preview branches. The command palette is planned.
+These guides cover development builds. The installed release may have different controls. History, Downloads, toolbar customization, snapshots, the command palette, tab audio and the updated Find bar are on `main`. Tab groups and the redesigned Settings pages are in the tab and Settings preview.
 
 | I want to… | Start here |
 | --- | --- |
@@ -12,10 +12,13 @@ These guides cover development builds. The installed release may have different 
 | [Group tabs and restore them later](docs/tabs.md) | Right-click an unpinned tab |
 | [Find a setting, change sounds or reduce motion](docs/settings.md) | Open **Settings** and type in the search box |
 | [Check a site, change permissions or zoom](docs/site-info.md) | Select the icon to the left of the address |
-| [Find a visit or remove matching results](docs/history.md) | **Ctrl+H** in the History preview |
-| [Check progress or retry a download](docs/downloads.md) | **Ctrl+J** in the Downloads preview |
-| [Show, hide and reorder buttons](docs/toolbar.md) | Right-click the toolbar in the customization preview |
-| [Capture and mark up a page](docs/snapshot.md) | **Ctrl+Shift+S** in the snapshot preview |
+| [Find a visit or remove matching results](docs/history.md) | **Ctrl+H** |
+| [Check progress or retry a download](docs/downloads.md) | **Ctrl+J** |
+| [Show, hide and reorder buttons](docs/toolbar.md) | Right-click the toolbar |
+| [Capture and mark up a page](docs/snapshot.md) | **Ctrl+Shift+S** |
+| [Run a command or switch tabs](docs/toolbar.md#command-palette) | **Ctrl+K** |
+| Mute one tab | Click the speaker on the tab playing audio |
+| Find a whole word on the current page | Press **Ctrl+F** and turn on **Whole words** |
 
 **Version 2.4** added 55 interface languages, site permissions, fingerprint protection, HTTPS-first browsing, a PDF viewer, printing, spell check, page translation, reader mode, and saved addresses and cards.
 
@@ -102,6 +105,9 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | Ctrl+Shift+T | Reopen the last closed tab |
 | Ctrl+− / Ctrl++ / Ctrl+0 | Zoom out, zoom in or reset |
 | Ctrl+F | Find in the current page |
+| Ctrl+K | Open the command palette |
+| Ctrl+H / Ctrl+J | History / Downloads |
+| Ctrl+Shift+S | Take a page snapshot |
 | Ctrl+Space | Search in your open tabs (or the magnifier in the tab bar) |
 | Alt+W | Save the page to Watch later |
 | Alt+D | Save the video on the page |
