@@ -855,3 +855,4 @@
 855|Kompakt sekmeler
 856|Grubu kapat
 857|Grubu yeniden aç
+858|İndirme tamamlandığında aç

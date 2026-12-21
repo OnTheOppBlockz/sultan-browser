@@ -855,3 +855,4 @@ Close duplicate tabs
 Compact tabs
 Close group
 Reopen group
+Open when finished

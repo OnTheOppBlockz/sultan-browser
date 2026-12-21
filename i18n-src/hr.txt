@@ -855,3 +855,4 @@
 855|Kompaktne kartice
 856|Zatvori grupu
 857|Ponovno otvori grupu
+858|Otvori nakon dovršetka

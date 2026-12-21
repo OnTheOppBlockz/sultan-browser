@@ -55,6 +55,18 @@ async function run(browser) {
   await page.evaluate(() => { window.sultan.downloadAction = async () => true; });
   await page.click(clear);
   await page.waitForSelector('.download-list .empty');
+  await page.evaluate(() => {
+    window.actions = [];
+    window.sultan.downloadAction = async (id, action) => { actions.push([id,action]); return true; };
+    testEvents.onDownload({ id:5, name:'photo.png', state:'progressing', canOpenAfter:true, received:1, total:40 });
+  });
+  const after = '[data-action="open-after"]';
+  await page.waitForSelector(after);
+  assert.equal(await page.$eval(after, b => b.checked),false);
+  await page.click(after);
+  assert(await page.$eval(after, b => b.checked));
+  await page.click(after);
+  assert.deepEqual(await page.evaluate(() => actions),[[5,'open-after'],[5,'cancel-open']]);
   assert.deepEqual(errors,[]);
   console.log('PASS pending, partial failure, rejection, retry and empty downloads');
 }

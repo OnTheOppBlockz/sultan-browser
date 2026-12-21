@@ -855,3 +855,4 @@
 855|Thẻ thu gọn
 856|Đóng nhóm
 857|Mở lại nhóm
+858|Mở khi tải xong

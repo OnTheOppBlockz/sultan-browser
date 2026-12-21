@@ -843,3 +843,4 @@
 855|Mga compact na tab
 856|Isara ang grupo
 857|Buksan muli ang grupo
+858|Buksan kapag tapos na

@@ -855,3 +855,4 @@
 855|Kompakte faner
 856|Luk gruppe
 857|Genåbn gruppe
+858|Åbn efter download

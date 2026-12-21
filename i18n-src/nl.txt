@@ -855,3 +855,4 @@
 855|Compacte tabbladen
 856|Groep sluiten
 857|Groep opnieuw openen
+858|Openen na downloaden

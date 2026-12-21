@@ -77,3 +77,44 @@ test('automatic saving requires opt-in and prompts on existing, pending or unsup
   await change(owner,'ask');
   assert.equal(item('other.txt').file,undefined);
 });
+
+test('open on completion is opt-in, single-use, and limited to matching local images', async t => {
+  const { requestOpen, openCompletedImage, requested } = require('../download-actions');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sultan-image-'));
+  t.after(() => fs.rmSync(dir,{ recursive:true, force:true }));
+  const file = path.join(dir,'sample.png');
+  const item = {
+    getState:() => 'progressing', getURL:() => 'https://example.test/sample.png',
+    getSavePath:() => file, getFilename:() => 'sample.png', getMimeType:() => 'image/png'
+  };
+  const calls = [];
+  const done = (state = 'completed', current = () => true) =>
+    openCompletedImage(item, state, current, async f => { calls.push(f); });
+  fs.writeFileSync(file, Buffer.from('89504e470d0a1a0a','hex'));
+  await done();
+  for (const change of [{ getFilename:() => 'sample.exe' }, { getSavePath:() => file + '.exe' },
+    { getURL:() => 'http://example.test/sample.png' }, { getMimeType:() => 'text/html' },
+    { getState:() => 'completed' }]) assert.equal(requestOpen({ ...item, ...change },true),false);
+  assert(requestOpen(item,true));
+  assert(requested(item));
+  assert(requestOpen(item,false));
+  await done();
+  for (const state of ['cancelled','interrupted']) {
+    requestOpen(item,true);
+    await done(state);
+    assert(!requested(item));
+  }
+  requestOpen(item,true);
+  await done('completed', () => false);
+  requestOpen(item,true);
+  fs.writeFileSync(file,'Not a PNG');
+  await done();
+  assert.deepEqual(calls,[]);
+  fs.writeFileSync(file, Buffer.from('89504e470d0a1a0a','hex'));
+  requestOpen(item,true);
+  await done();
+  await done();
+  assert.deepEqual(calls,[file]);
+});

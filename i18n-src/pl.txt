@@ -855,3 +855,4 @@
 855|Kompaktowe karty
 856|Zamknij grupę
 857|Otwórz grupę ponownie
+858|Otwórz po pobraniu

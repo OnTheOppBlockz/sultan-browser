@@ -855,3 +855,4 @@
 855|Pestanyes compactes
 856|Tanca el grup
 857|Torna a obrir el grup
+858|Obre en acabar

@@ -82,7 +82,7 @@ function drawDownloads(container) {
   const items = [...downloadsList.values()].sort((a, b) => b.started - a.started || b.id - a.id).filter(d => d.name.toLocaleLowerCase(SULTAN_LANG).includes(query));
   const rows = [...body.querySelectorAll('.dl')];
   // Byte updates must not detach the button a keyboard user is pressing.
-  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.retryable, d.started]);
+  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.retryable, !!d.canOpenAfter, !!d.openAfter, d.started]);
   if (items.length && items.length === rows.length && items.every((d, i) => rows[i].dataset.layout === layoutKey(d))) {
     items.forEach((d, i) => { if (d.state === 'progressing') updateDownloadProgress(rows[i], d); });
     return;
@@ -118,6 +118,21 @@ function drawDownloads(container) {
       acts.append(b);
     };
     if (d.state === 'progressing') { act(d.paused ? 'Resume' : 'Pause', d.paused ? 'resume' : 'pause'); act('Cancel', 'cancel'); }
+    if (d.state === 'progressing' && d.canOpenAfter && !d.private) {
+      const option = el('input', { type:'checkbox', checked:!!d.openAfter });
+      option.dataset.action = 'open-after';
+      option.onchange = async () => {
+        const enabled = option.checked;
+        option.disabled = true;
+        try {
+          if (!await window.sultan.downloadAction(d.id, enabled ? 'open-after' : 'cancel-open')) throw Error();
+          const latest = downloadsList.get(d.id);
+          if (latest?.state === 'progressing') latest.openAfter = enabled;
+        } catch { option.checked = !enabled; toast(T('Not available.')); }
+        finally { option.disabled = false; }
+      };
+      acts.append(el('label', {}, option, ' ', T('Open when finished')));
+    }
     if (d.state === 'completed' && d.private) {
       const b = el('button', { className: 'btn small', textContent: T('Private videos') });
       b.dataset.action = 'private';
@@ -145,7 +160,7 @@ function drawDownloads(container) {
     if (d.state === 'progressing') updateDownloadProgress(row, d);
     body.append(row);
     // On completion, do not move focus from Cancel to Open or Remove.
-    if (previous === row.dataset.download) nextFocus = [...acts.children].find(b => b.dataset.action === action) || row;
+    if (previous === row.dataset.download) nextFocus = [...acts.querySelectorAll('[data-action]')].find(b => b.dataset.action === action) || row;
   }
   if (focused) (nextFocus || document.getElementById('drawer-close')).focus();
 }

@@ -855,3 +855,4 @@
 855|Kompaktné karty
 856|Zavrieť skupinu
 857|Znova otvoriť skupinu
+858|Otvoriť po dokončení

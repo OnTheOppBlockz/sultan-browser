@@ -1105,6 +1105,8 @@ function setupSession() {
     const report = (state, result) => {
       if (!mainWin || mainWin.isDestroyed() || !downloads.has(id)) return;
       mainWin.webContents.send('download', {
+        canOpenAfter: !result && mode === 'real' && downloadActions.eligibleImage(item),
+        openAfter: !result && downloadActions.requested(item),
         id, started, retryable: !!result?.retry, speed: item.getCurrentBytesPerSecond(),
         name: item.getFilename(), state: result ? state : 'progressing', paused: item.isPaused(),
         received: item.getReceivedBytes(), total: item.getTotalBytes(), path: item.getSavePath() ? path.basename(item.getSavePath()) : '',
@@ -1117,6 +1119,11 @@ function setupSession() {
       const result = downloadActions.finished(item, state);
       downloads.set(id, result);
       report(state, result);
+      const owner = mainWin;
+      const current = () => !!owner && owner === mainWin && !owner.isDestroyed() &&
+        mode === 'real' && !bossActive && downloads.get(id) === result;
+      downloadActions.openCompletedImage(item, state, current, file => shell.openPath(file))
+        .catch(() => { if (current()) notify(T('Not available.')); });
       if (state === 'completed') notify('Saved: ' + name);
       else if (state === 'interrupted') notify('Download failed: ' + name);
     });
@@ -3496,6 +3503,9 @@ ipcMain.handle('download:location', async (e, command) => {
 ipcMain.handle('download:action', async (e, { id, action } = {}) => {
   if (!fromUI(e) || e.senderFrame !== e.sender.mainFrame || bossActive) return false;
   try {
+    if (action === 'open-after' || action === 'cancel-open') {
+      return mode === 'real' && downloadActions.requestOpen(downloads.get(id), action === 'open-after');
+    }
     return await downloadActions.act(downloads, id, action, {
       // Re-enter will-download, including its risky-file checks and Save dialog.
       retry: url => session.fromPartition(PARTITION).downloadURL(url),

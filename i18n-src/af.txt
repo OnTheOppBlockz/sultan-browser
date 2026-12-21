@@ -843,3 +843,4 @@
 855|Kompakte oortjies
 856|Sluit groep
 857|Maak groep weer oop
+858|Maak oop wanneer voltooi

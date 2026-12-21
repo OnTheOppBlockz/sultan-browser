@@ -855,3 +855,4 @@
 855|Schede compatte
 856|Chiudi gruppo
 857|Riapri gruppo
+858|Apri al termine del download

@@ -855,3 +855,4 @@
 855|Kompakta flikar
 856|Stäng grupp
 857|Öppna gruppen igen
+858|Öppna när hämtningen är klar

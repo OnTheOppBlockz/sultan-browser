@@ -855,3 +855,4 @@
 855|Tab padat
 856|Tutup kumpulan
 857|Buka semula kumpulan
+858|Buka apabila selesai

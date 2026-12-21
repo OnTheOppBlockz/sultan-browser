@@ -855,3 +855,4 @@
 855|Strnjeni zavihki
 856|Zapri skupino
 857|Znova odpri skupino
+858|Odpri po končanem prenosu

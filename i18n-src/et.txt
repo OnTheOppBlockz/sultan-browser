@@ -855,3 +855,4 @@
 855|Kompaktsed kaardid
 856|Sulge rühm
 857|Ava rühm uuesti
+858|Ava pärast allalaadimist

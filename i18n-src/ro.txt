@@ -855,3 +855,4 @@
 855|File compacte
 856|Închide grupul
 857|Redeschide grupul
+858|Deschide la finalizarea descărcării

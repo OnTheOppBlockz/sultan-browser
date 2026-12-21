@@ -855,3 +855,4 @@
 855|Guias compactas
 856|Fechar grupo
 857|Reabrir grupo
+858|Abrir ao concluir

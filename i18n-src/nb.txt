@@ -855,3 +855,4 @@
 855|Kompakte faner
 856|Lukk gruppe
 857|Åpne gruppe på nytt
+858|Åpne når nedlastingen er ferdig

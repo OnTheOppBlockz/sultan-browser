@@ -855,3 +855,4 @@
 855|Kompaktiškos kortelės
 856|Užverti grupę
 857|Vėl atverti grupę
+858|Atverti baigus siųsti

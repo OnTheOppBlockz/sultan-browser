@@ -855,3 +855,4 @@
 855|Kompakt lapok
 856|Csoport bezárása
 857|Csoport újbóli megnyitása
+858|Megnyitás a letöltés végén

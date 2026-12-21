@@ -855,3 +855,4 @@
 855|Kompaktas cilnes
 856|Aizvērt grupu
 857|Atkārtoti atvērt grupu
+858|Atvērt pēc lejupielādes

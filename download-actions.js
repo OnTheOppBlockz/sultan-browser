@@ -83,3 +83,43 @@ function locationController() {
   return { change, apply };
 }
 module.exports.locationController = locationController;
+
+// Opt-in applies to one live item. A retry gets a new identity.
+const openRequests = new WeakSet();
+function eligibleImage(item) {
+  try {
+    const mime = item.getMimeType();
+    const matches = name => mime === 'image/png' ? /\.png$/i.test(name) :
+      mime === 'image/jpeg' && /\.jpe?g$/i.test(name);
+    return /^https:\/\//i.test(item.getURL()) && matches(item.getFilename()) &&
+      !!item.getSavePath() && matches(item.getSavePath());
+  } catch { return false; }
+}
+
+function requestOpen(item, enabled) {
+  if (!item || item.getState() !== 'progressing') return false;
+  if (!enabled) { openRequests.delete(item); return true; }
+  if (!eligibleImage(item)) return false;
+  openRequests.add(item);
+  return true;
+}
+
+async function openCompletedImage(item, state, current, open) {
+  if (!openRequests.delete(item) || state !== 'completed' || !eligibleImage(item) || !current()) return;
+  const file = item.getSavePath();
+  const png = item.getMimeType() === 'image/png';
+  const fs = require('node:fs/promises');
+  const stat = await fs.lstat(file);
+  if (!stat.isFile() || !current()) return;
+  const handle = await fs.open(file, 'r');
+  const signature = Buffer.from(png ? '89504e470d0a1a0a' : 'ffd8ff', 'hex');
+  const bytes = Buffer.alloc(signature.length);
+  try { await handle.read(bytes, 0, bytes.length, 0); }
+  finally { await handle.close(); }
+  if (!bytes.equals(signature)) return;
+  const latest = await fs.lstat(file);
+  if (!latest.isFile() || stat.dev !== latest.dev || stat.ino !== latest.ino ||
+      stat.size !== latest.size || stat.mtimeMs !== latest.mtimeMs || !current()) return;
+  if (await open(file)) throw Error('Open failed');
+}
+Object.assign(module.exports, { eligibleImage, requestOpen, openCompletedImage, requested:item => openRequests.has(item) });
