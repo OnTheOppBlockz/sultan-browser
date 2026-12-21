@@ -2,6 +2,10 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## Tab search selection · replacement for draft #44
+
+Built against 7fa46f7. Kept only the tab-search changes and regression test from #44. The draft's renderer contains truncated text and loses unrelated code. The replacement keeps the complete Watch Later and Control sections. No new translations. Local Chromium checks with simulated Electron services cover English, German and Arabic, title changes, stale entries, keyboard selection, composition and focus return. Verify native Ctrl+Space and focus transfer in Windows.
+
 ## G6 · Session restore performance
 
 - tab-restore.js builds the tab strip and selects the foreground tab once. renderer.js now creates the guest and its listeners on first use, avoids duplicate mute writes, drops sleeping previews and indexes tab elements for island updates. A restored sleeping tab can have a null view until first use. Call wakeTab before using it. Existing live-tab sleep behavior is preserved.

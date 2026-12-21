@@ -240,6 +240,9 @@ const tabSearch = document.getElementById('tabsearch');
 const tabSearchInput = document.getElementById('tabsearch-input');
 const tabSearchList = document.getElementById('tabsearch-list');
 let tabSearchSel = 0;
+let tabSearchOpener = null;
+// Keyboard and pointer selection must refer to the same visible results.
+let tabSearchItems = [];
 function tabSearchMatches() {
   const q = tabSearchInput.value.trim().toLowerCase();
   const hit = (title, url) => !q || (title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q);
@@ -251,6 +254,10 @@ function tabSearchMatches() {
   return open.concat(closed);
 }
 function pickTabSearch(it) {
+  if (it && (it.closed ? !closedTabs.includes(it.closed) : !tabs.includes(it.t))) {
+    drawTabSearch();
+    return;
+  }
   closeTabSearch();
   if (!it) return;
   if (it.closed) { const i = closedTabs.lastIndexOf(it.closed); if (i >= 0) closedTabs.splice(i, 1); newTab(it.closed.url); }
@@ -258,6 +265,7 @@ function pickTabSearch(it) {
 }
 function drawTabSearch() {
   const items = tabSearchMatches();
+  tabSearchItems = items;
   tabSearchSel = Math.max(0, Math.min(tabSearchSel, items.length - 1));
   const rows = [];
   items.forEach((it, i) => {
@@ -287,6 +295,7 @@ function drawTabSearch() {
 }
 function openTabSearch() {
   closePanel(); closeQuick(); hidePreview();
+  if (tabSearch.hidden) tabSearchOpener = document.activeElement;
   tabSearchInput.value = '';
   tabSearchSel = 0;
   drawTabSearch();
@@ -302,16 +311,35 @@ function closeTabSearch() {
   tabSearchInput.removeAttribute('aria-activedescendant');
   const button = document.getElementById('btn-tabsearch');
   button.setAttribute('aria-expanded', 'false');
-  if (restore) button.focus();
+  if (restore) {
+    if (tabSearchOpener?.isConnected) tabSearchOpener.focus();
+    if (document.activeElement === document.body || tabSearch.contains(document.activeElement)) button.focus();
+  }
+  tabSearchOpener = null;
+  tabSearchItems = [];
+  tabSearchList.replaceChildren();
 }
 document.getElementById('btn-tabsearch').addEventListener('click', () => { if (tabSearch.hidden) openTabSearch(); else closeTabSearch(); });
 tabSearchInput.addEventListener('input', () => { tabSearchSel = 0; drawTabSearch(); });
 tabSearchInput.addEventListener('keydown', (e) => {
-  const items = tabSearchMatches();
-  if (e.key === 'ArrowDown') { e.preventDefault(); tabSearchSel = Math.min(items.length - 1, tabSearchSel + 1); drawTabSearch(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); tabSearchSel = Math.max(0, tabSearchSel - 1); drawTabSearch(); }
-  else if (e.key === 'Enter') { e.preventDefault(); pickTabSearch(items[tabSearchSel]); }
-  else if (e.key === 'Escape') { e.preventDefault(); closeTabSearch(); }
+  if (e.isComposing) { e.stopPropagation(); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const next = tabSearchSel + (e.key === 'ArrowDown' ? 1 : -1);
+    if (next < 0 || next >= tabSearchItems.length) return;
+    const previous = document.getElementById('ts-option-' + tabSearchSel);
+    const row = document.getElementById('ts-option-' + next);
+    previous.classList.remove('sel');
+    previous.setAttribute('aria-selected', 'false');
+    tabSearchSel = next;
+    row.classList.add('sel');
+    row.setAttribute('aria-selected', 'true');
+    tabSearchInput.setAttribute('aria-activedescendant', row.id);
+    row.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (tabSearchItems.length) pickTabSearch(tabSearchItems[tabSearchSel]);
+  } else if (e.key === 'Escape') { e.preventDefault(); closeTabSearch(); }
 });
 tabSearchInput.addEventListener('blur', () => setTimeout(() => { if (!tabSearch.contains(document.activeElement)) closeTabSearch(); }, 120));
 
