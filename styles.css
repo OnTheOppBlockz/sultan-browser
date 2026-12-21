@@ -169,9 +169,10 @@ body.plain .crest span {
 .nav-btn.on { color: var(--accent-text); }
 /* Toolbar layout and the keyboard-accessible order editor */
 .toolbar .toolbar-off, .custom-toolbar :is(.tool-sep, #miniplayer),
-.custom-toolbar:has(#miniplayer[hidden]) :is(#mp-play, #mp-title),
-body.boss .custom-toolbar :is(#mp-play, #mp-title) { display: none !important; }
+.custom-toolbar:has(#miniplayer[hidden]) :is(#mp-play, #mp-title, #mp-next),
+body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !important; }
 .custom-toolbar #btn-translate { position: static; transform: none; flex: none; }
+#mp-play.toolbar-off + #mp-next, body.plain #mp-next { display: none !important; }
 .custom-toolbar #mp-title { max-width: clamp(48px, 100vw - 790px, 170px); }
 .custom-toolbar:has(#miniplayer.paused) #mp-play .ic-pause,
 .custom-toolbar:has(#miniplayer:not(.paused)) #mp-play .ic-play { display: none; }

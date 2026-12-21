@@ -3347,63 +3347,97 @@ window.sultan.onHotkey(name => {
   HOTKEYS[name]();
 });
 
-/* ---------- mini player (like GX's): sound from a sidebar site or a tab in the background gets controls in the toolbar ---------- */
+/* ---------- background media sources ---------- */
 const miniEl = document.getElementById('miniplayer');
-let miniSrc = null; // { kind: 'tab'|'panel', id or url, title, paused, at }
-const MEDIA_TOGGLE = `(() => {
-  const m = [...document.querySelectorAll('video, audio')];
-  const playing = m.filter((x) => !x.paused && !x.ended);
-  if (playing.length) { playing.forEach((x) => x.pause()); window.__sultanMiniPaused = playing; return 'paused'; }
-  const back = (window.__sultanMiniPaused || []).filter((x) => x.isConnected);
-  const pick = back.length ? back : m.filter((x) => x.currentTime > 0).slice(0, 1);
-  pick.forEach((x) => { x.play().catch(() => {}); });
-  return pick.length ? 'playing' : 'none';
+const miniPlay = document.getElementById('mp-play');
+const miniNext = el('button', { id:'mp-next', className:'nav-btn', hidden:true, textContent:'⇥' });
+const miniPaused = new WeakMap();
+let miniSrc = null;
+let miniSources = [];
+let miniBusy = false;
+const MEDIA_TOGGLE = `(async () => {
+  const media = [...document.querySelectorAll('video, audio')];
+  const playing = media.filter(x => !x.paused && !x.ended);
+  if (playing.length) {
+    playing.forEach(x => x.pause());
+    window.__sultanMiniPaused = playing;
+    return playing.every(x => x.paused) ? 'paused' : 'playing';
+  }
+  const back = media.filter(x => window.__sultanMiniPaused?.includes(x) && !x.ended);
+  const pick = back.length ? back : media.filter(x => x.currentTime > 0 && !x.ended).slice(0, 1);
+  await Promise.allSettled(pick.map(x => x.play()));
+  return pick.some(x => !x.paused && !x.ended) ? 'playing' : 'none';
 })()`;
-function miniView(src) {
-  if (!src) return null;
-  if (src.kind === 'panel') { try { return panelViews.get(src.url) || null; } catch { return null; } }
-  const t = tabs.find((x) => x.id === src.id);
-  return t && !t.sleeping ? t.view : null;
-}
+
 function drawMini() {
-  const v = miniView(miniSrc);
-  if (!miniSrc || !v || bossOn) { miniEl.hidden = true; return; }
-  miniEl.hidden = false;
-  miniEl.classList.toggle('paused', !!miniSrc.paused);
-  document.getElementById('mp-play').title = miniSrc.paused ? 'Play' : 'Pause';
-  document.querySelector('#mp-title span').textContent = miniSrc.title || 'Playing';
+  miniEl.hidden = !miniSrc || bossOn;
+  miniNext.hidden = miniEl.hidden || miniSources.length < 2;
+  if (miniEl.hidden) return;
+  miniEl.classList.toggle('paused', miniSrc.paused);
+  miniPlay.disabled = miniBusy;
+  miniPlay.title = T(miniSrc.paused ? 'Play' : 'Pause');
+  miniPlay.setAttribute('aria-label', miniPlay.title + ' · ' + miniSrc.title);
+  document.querySelector('#mp-title span').textContent = miniSrc.title;
+  if (!miniNext.hidden) {
+    const next = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
+    miniNext.title = T('Mini player') + ' · ' + T('Next (Enter)') + ' · ' + next.title;
+    miniNext.setAttribute('aria-label', miniNext.title);
+    if (miniPlay.nextSibling !== miniNext) miniPlay.after(miniNext);
+  }
 }
 function scanMini() {
-  // what's making sound out of sight right now: a sidebar site, or a tab that isn't in front
-  let found = null;
-  try { for (const [url, v] of panelViews) { try { if (v.isCurrentlyAudible() && !v.isAudioMuted() && (panelOpen !== url)) { found = { kind: 'panel', url, title: (v.getTitle() || panelHost(url)) }; break; } } catch { /* not ready */ } } } catch { /* panels not set up */ }
-  if (!found) for (const t of tabs) {
-    if (t.id === activeId || t.sleeping) continue;
-    try { if (t.view.isCurrentlyAudible() && !t.view.isAudioMuted()) { found = { kind: 'tab', id: t.id, title: t.title || 'A tab' }; break; } } catch { /* not ready */ }
+  const sources = [];
+  function add(view, source) {
+    try {
+      if (view.isAudioMuted()) return;
+      const url = view.getURL();
+      const saved = miniPaused.get(view);
+      const paused = saved && saved.url === url && Date.now() - saved.at < 1800000;
+      const audible = view.isCurrentlyAudible();
+      if (!audible && !paused) return;
+      // Chromium can report residual audio briefly after pause.
+      if (audible && paused && Date.now() - saved.at > 1500) miniPaused.delete(view);
+      sources.push({ ...source, view, url, paused: !!paused && miniPaused.has(view) });
+    } catch { /* detached or loading */ }
   }
-  if (found) { miniSrc = { ...found, paused: false, at: Date.now() }; }
-  else if (miniSrc && !miniSrc.paused) {
-    // it stopped by itself, or came to the front: keep the controls a little while, then let them go
-    const v = miniView(miniSrc);
-    const inFront = miniSrc.kind === 'tab' ? miniSrc.id === activeId : panelOpen === miniSrc.url;
-    if (!v || inFront || Date.now() - miniSrc.at > 4000) miniSrc = null;
-  } else if (miniSrc && miniSrc.paused && (!miniView(miniSrc) || Date.now() - miniSrc.at > 30 * 60 * 1000)) miniSrc = null;
+  for (const [panel, view] of panelViews) {
+    if (panelOpen !== panel) add(view, { panel, title: panelHost(panel) });
+  }
+  for (const t of tabs) {
+    if (!t.sleeping && t.id !== activeId) add(t.view, { id:t.id, title:t.title || T('Playing') });
+  }
+  miniSources = sources;
+  miniSrc = sources.find(s => s.view === miniSrc?.view) || sources[0] || null;
   drawMini();
 }
 setInterval(scanMini, 1200);
-document.getElementById('mp-play').addEventListener('click', async () => {
-  const v = miniView(miniSrc);
-  if (!v) { miniSrc = null; drawMini(); return; }
-  let r = 'none';
-  try { r = await v.executeJavaScript(MEDIA_TOGGLE, true); } catch { /* page busy */ }
-  if (r === 'paused') { miniSrc.paused = true; miniSrc.at = Date.now(); }
-  else if (r === 'playing') { miniSrc.paused = false; miniSrc.at = Date.now(); }
+miniNext.onclick = () => {
+  scanMini();
+  if (miniNext.hidden) return;
+  miniSrc = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
   drawMini();
-  sound('click');
+};
+miniPlay.addEventListener('click', async () => {
+  const src = miniSrc;
+  if (!src || miniBusy || bossOn) return;
+  scanMini();
+  if (miniSrc?.view !== src.view || miniSrc.url !== src.url) return;
+  miniBusy = true;
+  drawMini();
+  try {
+    const state = await src.view.executeJavaScript(MEDIA_TOGGLE, true);
+    if (!src.view.isConnected || src.view.getURL() !== src.url || bossOn) return;
+    if (state === 'paused') miniPaused.set(src.view, { url:src.url, at:Date.now() });
+    else if (state === 'playing') miniPaused.delete(src.view);
+    else { toast(T('Not available.')); return; }
+    sound('click');
+  } catch { if (!bossOn) toast(T('Not available.')); }
+  finally { miniBusy = false; scanMini(); }
 });
 document.getElementById('mp-title').addEventListener('click', () => {
-  if (!miniSrc) return;
-  if (miniSrc.kind === 'tab') activate(miniSrc.id); else openWebPanel(miniSrc.url);
+  if (!miniSrc || bossOn) return;
+  if (miniSrc.panel) openWebPanel(miniSrc.panel); else activate(miniSrc.id);
+  scanMini();
 });
 
 /* ---------- the Sultan menu (like the GX menu behind its logo) ---------- */
