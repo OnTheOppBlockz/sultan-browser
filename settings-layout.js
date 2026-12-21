@@ -6,6 +6,19 @@ const SETTINGS_PAGES = {
   video: 'Video and sound', downloads: 'Downloads', bookmarks: 'Bookmarks', about: 'About',
 };
 
+// Read-only key combinations are valid results too. Focus them on demand
+// without adding every shortcut to the normal Tab sequence.
+function focusSettingsResult(root, event) {
+  if (event.key !== 'Enter' || event.isComposing) return;
+  event.preventDefault();
+  const candidates = root.querySelectorAll(interactive + ', .keys .row[tabindex="-1"]');
+  for (const node of candidates) {
+    if (!node.getClientRects().length || node === event.target) continue;
+    node.focus();
+    break;
+  }
+}
+
 function settingsLayout(root) {
   const filter = el('input', { className: 'field settings-filter', type: 'search',
     placeholder: T('Search settings'), autocomplete: 'off' });
@@ -95,12 +108,7 @@ function settingsLayout(root) {
     if (selected && root.offsetHeight) selected.scrollIntoView({ block: 'nearest' });
   }
   filter.oninput = draw;
-  filter.onkeydown = e => {
-    if (e.key === 'Enter' && !e.isComposing) {
-      e.preventDefault();
-      [...results.querySelectorAll(interactive)].find(node => node.getClientRects().length)?.focus();
-    }
-  };
+  filter.onkeydown = e => focusSettingsResult(results, e);
   modalCleanup = () => root.classList.remove('settings-layout');
   return { pages, finish() {
     for (const heading of results.querySelectorAll('.section-title')) {
@@ -138,7 +146,9 @@ function buildShortcuts(page, editable) {
       const [what, ...keys] = row;
       const badges = el('div', { className: 'key-list', translate: false, dir: 'ltr' });
       for (const key of keys) badges.append(el('kbd', { textContent: key }));
-      section.append(el('div', { className: 'row' }, el('div', { className: 'label', textContent: T(what) }), badges));
+      const result = el('div', { className: 'row', tabIndex: -1, role: 'group',
+        ariaLabel: [T(what), ...keys].join(', ') }, el('div', { className: 'label', textContent: T(what) }), badges);
+      section.append(result);
     }
     groups.push(section);
     page.append(section);
@@ -189,6 +199,7 @@ function buildShortcuts(page, editable) {
     return count > 0;
   }
   filter.oninput = () => search(filter.value);
+  filter.onkeydown = e => focusSettingsResult(page, e);
   return query => {
     filter.value = '';
     filter.hidden = !!query;

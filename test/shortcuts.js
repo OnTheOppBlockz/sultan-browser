@@ -76,7 +76,22 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
       await search('zzxx___');
       assert.equal((await visible()).length, 0);
       assert.equal(await page.$eval('#settings-shortcuts [role=status]', e => e.textContent), t('No matches'));
-      await search('ctrl+pageup', '.settings-filter');
+      for (const selector of ['.shortcut-filter', '.settings-filter']) {
+        await page.focus(selector);
+        await search('zzxx___', selector);
+        await page.keyboard.press('Enter');
+        assert(await page.evaluate(sel => document.activeElement.matches(sel), selector));
+        await search('ctrl+pageup', selector);
+        await page.$eval(selector, input => input.dispatchEvent(new KeyboardEvent('keydown', {
+          key: 'Enter', isComposing: true, bubbles: true
+        })));
+        assert(await page.evaluate(sel => document.activeElement.matches(sel), selector));
+        await page.keyboard.press('Enter');
+        assert(await page.evaluate(() => document.activeElement.tabIndex === -1 &&
+          document.activeElement.ariaLabel.includes('Ctrl+PageUp')));
+        assert(await page.evaluate(() => document.activeElement.matches('#settings-shortcuts .row') &&
+          document.activeElement.textContent.includes('Ctrl+PageUp')), selector + ' should focus the matching shortcut');
+      }
       assert.deepEqual(await visible(), [t('Previous tab') + 'Ctrl+Shift+TabCtrl+PageUp']);
       await page.click('[data-category=shortcuts]');
       assert((await visible()).length >= 35);
