@@ -70,7 +70,6 @@ let nextId = 1;
 let muted = false;     // the speaker button
 let bossOn = false;
 let focusLost = false;
-let fullscreen = false;
 
 /* ====================== toast ====================== */
 
@@ -660,8 +659,6 @@ function attachTabView(t, url) {
     injectCap(view);
   });
   view.addEventListener('did-navigate-in-page', () => { if (activeId === id) showUrl(safeUrl(view)); });
-  view.addEventListener('enter-html-full-screen', () => { fullscreen = true; });
-  view.addEventListener('leave-html-full-screen', () => { fullscreen = false; });
 
   viewsEl.appendChild(view);
 }
