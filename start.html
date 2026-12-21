@@ -134,6 +134,26 @@
   #recent small { color: #c4bcd3; margin-top: 3px; }
   :is(#recent, #dial-actions) button:hover { border-color: var(--accent); background: #2b2636; }
   :is(#recent, #dial-actions) button:focus-visible { outline: 2px solid white; }
+  .time-block { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
+  .no-clock .time-block { display: none; }
+  .time-block #clock { font-size: min(76px, 11vw, 11vh); letter-spacing: .025em; }
+  .time-block #date { letter-spacing: .08em; text-transform: none; text-align: center; }
+  [data-clock-layout=inline] .time-block {
+    flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px;
+  }
+  [data-clock-layout=inline] #clock { font-size: min(42px, 10vw); }
+  [data-clock-layout=inline] #date { margin: 0; font-size: 15px; }
+  [data-clock-layout=compact] #clock { font-size: 26px; font-weight: 600; }
+  [data-clock-layout=compact] #date { margin: 2px 0 12px; }
+  [data-tile-size=small] { --tile-width: 144px; --tile-height: 84px; }
+  [data-tile-size=medium] { --tile-width: 184px; --tile-height: 106px; }
+  [data-tile-size=large] { --tile-width: 224px; --tile-height: 138px; }
+  :root:not([data-tile-size=auto]) body #dials {
+    grid-template-columns: repeat(auto-fit, minmax(0, min(100%, var(--tile-width))));
+    justify-content: center;
+  }
+  :root:not([data-tile-size=auto]) #dials .tile .card { height: var(--tile-height); }
+  #dials .tile { min-width: 0; }
 </style>
 </head>
 <body>
@@ -141,8 +161,10 @@
   <div id="mywp" aria-hidden="true"></div>
   <div class="vignette"></div>
   <main>
-    <div id="clock">--:--</div>
-    <div id="date"></div>
+    <div class="time-block" dir="auto">
+      <div id="clock">--:--</div>
+      <div id="date"></div>
+    </div>
     <form action="https://www.google.com/search" method="get">
       <div class="frame"><input name="q" type="search" placeholder="Search Google" autocomplete="off" autofocus></div>
       <svg class="glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
