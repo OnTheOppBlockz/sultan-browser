@@ -30,6 +30,7 @@ let START_PAGE = '';
 const visualOptions = {
   clockLayout: [['classic', 'Normal'], ['inline', 'Roomy'], ['compact', 'Compact']],
   tileSize: [['auto', 'Default'], ['small', 'Compact'], ['medium', 'Normal'], ['large', 'Roomy']],
+  shellScale: [100, 90, 110, 125, 150].map(n => [String(n), n + '%']),
   shellTheme: [['dark', 'Dark'], ['light', 'Light']],
 };
 const visual = {};
@@ -2665,6 +2666,10 @@ function appearanceChoice(body, key, label, options) {
     el('label', { className: 'label', htmlFor: select.id, textContent: T(label) }), select));
 }
 
+function applyShellScale() {
+  const scale = mode === 'real' ? Number(visual.shellScale) / 100 : 1;
+  document.documentElement.style.setProperty('--shell-scale', String(scale));
+}
 function visualChoice(body, key, label) {
   const select = el('select', { id: 'look-' + key });
   const isClock = key === 'clockLayout';
@@ -2680,6 +2685,11 @@ function visualChoice(body, key, label) {
     }
     if (isClock && !!settings.startClock !== (select.value !== 'off')) {
       return saveSetting({ startClock: select.value !== 'off' });
+    }
+    if (key === 'shellScale') {
+      applyShellScale();
+      select.scrollIntoView({ block: 'nearest' });
+      return;
     }
     if (key === 'shellTheme') document.documentElement.dataset.shellTheme = visual.shellTheme;
     else { refreshStartPage(); refreshOpenStartPages(); }
@@ -2731,6 +2741,7 @@ function renderSettings(root) {
     if (key === 'uiSounds') {
       addSoundVolume(body);
       if (mode === 'real') {
+        visualChoice(body, 'shellScale', T('Browser') + ' · ' + T('Zoom ').trim());
         visualChoice(body, 'shellTheme', T('Colours'));
         visualChoice(body, 'clockLayout', T('Clock on the Sultan page'));
         visualChoice(body, 'tileSize', T('Start page') + ' · ' + T('UI density'));
@@ -3082,6 +3093,7 @@ function onSettings() {
     tabsEl.classList.toggle('compact', compact);
     updateStrip();
   }
+  applyShellScale();
   document.documentElement.dataset.shellTheme = mode === 'real' ? visual.shellTheme : 'dark';
   SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
   refreshOpenStartPages();
