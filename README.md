@@ -4,7 +4,7 @@ Sultan is a password-locked browser for Windows. It opens sites over HTTPS where
 
 ## What’s new in the source preview
 
-These guides cover development builds. The installed release may have different controls. History, Downloads, toolbar customization, snapshots, the command palette, tab audio and the updated Find bar are on `main`. Tab groups and the redesigned Settings pages are in the tab and Settings preview.
+These guides describe this source tree, including tab groups, the eleven Settings categories and the new browsing tools. Your installed release may have different controls.
 
 | I want to… | Start here |
 | --- | --- |
@@ -58,9 +58,9 @@ You don't need to do anything.
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
 - **Workspaces**: in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
 - Click the **Sultan logo** in the sidebar for new tab, history, downloads, Control, settings, lock and close. On a page with a video it also has the video tools (theater, pop-out, loop, speed, save).
-- **Blocking inside embedded players too:** uBlock's anti-ad scripts, the plain-Chrome identity and the pop-out button now also work inside frames (most video sites embed their player that way), as in Brave and uBlock.
-- **Every video:** the video tools and keys (speed, loop, theater, pop-out, save, skip) also work on videos inside players embedded from another site and in players built as web components. A speed or volume Sultan remembers for a site is used in its embedded players too.
-- **Mini player:** when a sidebar site plays music while you browse, play/pause controls appear in the toolbar; click the title to go to it.
+- Sultan applies blocking rules inside embedded players on supported pages.
+- Video tools can also work in embedded players and web components. Their availability depends on the site and player.
+- **Mini player** lets you cycle through available media sources and pause or resume the selected one. Select the title to return to its source.
 - **Page shaders**: Quick setup > *Page shader* lays a look over web pages: Night (warmer, dimmer), Mono, Vivid or Retro. Sultan's own pages stay as they are.
 - **Your own wallpaper:** Quick setup > *Your picture…* puts a picture from your PC behind the start page (kept encrypted with your password).
 - **Sites in the sidebar**: in the **…** menu, type an address (e.g. discord.com/app or web.telegram.org) or click *Add this page*. The site gets its own sidebar button and opens in a panel beside the page; it keeps running while you browse, until you lock. Right-click its button to remove it; drag the edge nearest the page to resize it. One-click picks for Discord, Telegram, WhatsApp, Spotify, Twitch and Instagram are in the same menu. Unread messages show as a number on the site's button, and the pin in the panel's header keeps it beside the page instead of over it. The list is kept encrypted with your password.
@@ -102,7 +102,7 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | **Ctrl+Shift+B** | **Boss key:** swaps to a harmless-looking document and mutes sound. Press again to come back |
 | Ctrl+T / Ctrl+W | New tab / close tab |
 | Ctrl+D | Add the page to favorites |
-| Ctrl+Shift+T | Reopen the last closed tab |
+| Ctrl+Shift+T | Reopen the last closed tab or group in this session |
 | Ctrl+− / Ctrl++ / Ctrl+0 | Zoom out, zoom in or reset |
 | Ctrl+F | Find in the current page |
 | Ctrl+K | Open the command palette |
@@ -150,50 +150,53 @@ Open **Settings** with the sliders in the sidebar. Click **Look and feel** under
 
 | Setting | What it changes |
 | --- | --- |
-| **Interface sounds** | Off by default. Turn it on for quiet cues when you open or close a tab, lock from the menu or button, unlock, finish a download, or hit a loading error. Blocked popups, switches and sidebar buttons have their own cues. |
-| **Sound volume** | Starts at 35%. Set it anywhere from 0% to 100%. The video volume limit is separate. |
-| **Animations** | **Full** adds short transitions. **Reduced** keeps brief fades and stills the living wallpapers. **Off** removes motion. The system’s reduced-motion preference takes priority. |
-| **Corner roundness** | **Sharp** keeps Sultan’s angled edges. **Soft** and **Round** smooth the corners of tabs, controls and cards. |
-| **UI density** | Choose **Compact** to fit more controls, **Normal** for the original spacing or **Roomy** for larger targets. |
-| **Sidebar position** | Pick **Left** or **Right**. The menu, drawers and pinned sites follow the sidebar. |
-| **Start page wallpaper** | Choose a built-in design or a picture from your PC. The picture stays in your encrypted vault. |
+| **Interface sounds** | **Off** by default. Enable quiet cues for tabs, controls, completed downloads, loading errors, blocked popups and manual locking from the button or menu. |
+| **Sound volume** | **35%** by default. Choose 0–100% independently of the video volume limit. Invalid updates leave the previous level in place. |
+| **Animations** | **Full** by default. **Reduced** keeps short fades and stills the living wallpapers. **Off** removes motion. The system’s reduced-motion preference takes priority even in Full. |
+| **Corner roundness** | **Sharp** by default. **Soft** and **Round** smooth the corners of tabs, controls and cards. |
+| **UI density** | **Normal** by default. **Compact** fits more controls and **Roomy** gives you larger targets. The optional bookmarks bar follows this choice. |
+| **Sidebar position** | **Left** by default. Choose **Right** to move the menu, drawers and pinned sites to the opposite edge. |
+| **Start page wallpaper** | **Neon grid** by default on the Sultan page. Choose a design or a personal picture in **Quick setup**. The picture stays in your encrypted vault. |
 
-Sultan generates its sounds locally using Web Audio. They play only in Sultan’s own interface. **Alt+M** mutes them. Panic and automatic locks stay silent.
+Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, the privacy cover, boss mode and decoy mode suppress them. Automatic locks, the panic key and unlocking into a fresh window stay silent.
 
 ### Set up your start page
 
 1. Open **Quick setup** with the palette button in the toolbar.
 2. Set **New tabs open** to **Sultan page**. Your search engine’s home page uses its own background.
 3. Pick **Orbit** for concentric arcs, **Weave** for a crossed pattern or **Dunes** for layered curves. These three designs stay still and follow your accent colour. **Neon grid**, **Particles**, **Aurora**, **Data rain**, **Plain** and **Your picture…** are also available.
-4. Open a new tab to see your search box, the first 12 favorites and recent Watch later items. Quick setup also has a clock switch, eight preset accent colours and a custom colour picker.
+4. Open a new tab. Type in the search box and change the clock or accent in Quick setup. Open Sultan pages update in place and keep your search. External pages receive no preview. Open a new Sultan page to load a personal picture.
+5. The first 12 favorite links become speed dials. Drag a tile or focus it and press **Ctrl+Shift+Left/Right** to move it. **Add a site** adds a favorite. Watch later and recently closed tabs or groups appear when available. The recently closed list lasts only for this unlocked session.
 
 ### Use the keyboard
 
 - Press **Tab** or **Shift+Tab** to move between controls. **Enter** or **Space** activates a focused button. **Esc** closes a menu, drawer or dialog.
 - Focus the sidebar logo and press **Enter**. Use **Up** and **Down** to browse the menu.
 - Focus a tab and use **Left** or **Right** to move focus, then **Enter** to switch. **Ctrl+Shift+Left/Right** reorders tabs. **Ctrl+Shift+Up/Down** reorders favorites and Watch later items when the list is unfiltered.
-- Focus the divider beside a pinned site or between two tabs. Use **Left** or **Right** to resize. **Enter** on the split-screen divider returns to one page.
+- Focus the divider nearest the page to resize a pinned site. With the sidebar on the **Right**, **Left** widens the panel by 20 pixels and **Right** narrows it by 20, within the available space. The directions reverse on the left. Drag the same edge with the mouse.
+- Use **Left** and **Right** on the split-screen divider. **Enter** returns to one page.
+- Press **Ctrl+Space** to search across workspaces. Use **Up**, **Down** and **Enter** to choose a result. The tab strip’s chevron lists the current workspace in strip order, including folded tabs.
+- In a confirmation dialog, use **Tab** and **Shift+Tab** to cycle between actions. **Esc** cancels and returns focus to the control that opened it when that control still exists.
 
 ## Features
 
 **Privacy protection**
-- **Fingerprinting protection** (like Brave): sites can recognise a PC without cookies by reading how it draws pictures (canvas, WebGL) and plays sound. Sultan changes those readouts very slightly, differently for every site and anew every time it locks, so they can't be used to follow you. The graphics card shows as a common one, and the processor count and memory as common values. Settings > *Block fingerprinting*.
-- **HTTPS everywhere**: every site opens over a secure connection. If a site has none, Sultan says so and offers *Go back* or *Continue to the insecure site*. Your router and other devices at home (192.168.x.x, .local names and so on) are left alone.
-- **Site permissions**: camera, microphone, location and notifications are asked for once per site, in a bar above the page (Allow / Block). The answer is kept encrypted and listed in Settings > Privacy and blocking > *Site permissions*, where you can reset it. Pages on plain http never get them.
+- **Block fingerprinting** under **Settings > Privacy and blocking** limits information sites can collect from graphics, audio and device details. Sites may still recognize you.
+- **HTTPS-first browsing** tries to upgrade public HTTP pages. If the secure connection fails, you can go back or choose to continue over HTTP.
+- **Site permissions** let you allow or block camera, microphone, location, notifications, clipboard reading and MIDI on eligible HTTPS or local pages. Review saved choices under **Settings > Privacy and blocking > Site permissions**.
 - **Tracking tags** (fbclid, gclid, msclkid and others) are taken off links before the page opens.
-- **WebRTC** can't leak your real IP address to sites.
+- Sultan limits direct WebRTC connections to reduce exposure of network addresses. Websites can still see the address used to connect to them.
 - Ad and tracker blocking with the EasyList, EasyPrivacy and uBlock lists, disguised (CNAME) trackers unmasked over encrypted DNS, third-party cookies blocked.
 
 **Lock and privacy**
 - Password stored only as a salted scrypt hash. Wrong guesses are slowed down.
 - Ctrl+Shift+X locks Sultan and wipes the current session from any app, even when Sultan isn't focused. You can change this panic key and the boss key in Settings > Shortcuts (handy if another app or game uses them).
-- Auto-lock after idle time (5 / 10 / 20 / 60 minutes or never), with a warning 15 seconds before so it never catches you mid-read.
-- Locks straight away when the PC goes to sleep, the lid closes, or Windows locks (Win+L). Switch in Settings.
+- Choose 5, 10, 20 or 60 minutes of inactivity, or disable idle lock. The default is 10 minutes. A warning appears about 15 seconds before locking. Fullscreen and audible pages delay idle lock.
+- When enabled, Sultan locks when Windows locks or the PC enters sleep. Closing a laptop lid depends on the Windows power settings.
 - **Stay signed in** (on by default): the browsing session lives in memory, but your sites' sign-ins (cookies) are copied into your encrypted vault a few seconds after you sign in, and put back when you unlock. So locking or closing Sultan doesn't sign you out. Sites that keep the sign-in in their own storage instead (Discord, for one) are covered too: that storage is kept the same way for secure (https) sites. Settings > *Stay signed in to sites* off: every lock signs you out everywhere, as in older versions. Cache and site storage are still wiped on every lock. For sites you'd rather leave no trace of, the shield menu has *Forget me on this site* (like Brave's): its sign-in and history are never kept.
 - **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, logins and Watch later stay.
 - Decoy password: set one in Settings > Lock and wipe. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
-- Encrypted favorites: stored with AES-256-GCM using a key derived from your password. Rename one with its pencil, and drag them into the order you want (the first 12 are your speed dials).
-- Open **Favorites** to manage bookmarks. Choose **New folder** to create a folder, or use the pencil to change a name, web address or parent folder. Search covers all folders. Clear the search to reorder items by dragging or with **Ctrl+Shift+Up/Down**. Deleting a folder moves its contents up one level.
+- Open **Favorites** to manage encrypted bookmarks. Choose **New folder** to create a folder, or **Edit** to change a name, address or parent folder. Search covers all folders. Clear the search to reorder items by dragging or with **Ctrl+Shift+Up/Down**. Deleting a folder moves its contents up one level.
 - **Settings > Bookmarks > Bookmarks bar** shows top-level links and folders under the address bar. It starts off and follows the selected UI density.
 - **Import bookmarks** accepts a Chrome or Edge `Bookmarks` file or a bookmarks HTML export from browsers such as Firefox. Sultan puts new web links under **Imported** and skips duplicates. You can also choose a detected browser. **Browser (O)** and **Browser (OG)** are the two abbreviated browser names.
 - **Export bookmarks** saves a standard **unencrypted HTML file** with folder names, titles and addresses. Use **Encrypted backup** for a protected copy.
@@ -201,17 +204,16 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 - The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.
 - **Erase Sultan** (Settings): deletes everything on purpose, after your password and a second click.
 - **Encrypted backup** (Settings > Lock and wipe > Backup): exports your favorites, logins, Watch later list and remembered video settings to one `.sultanbackup` file, encrypted with your Sultan password. Restoring needs the password the backup was made with, adds to what you already have and never overwrites anything. Keep the file off this PC (a USB stick, for example).
-- Pauses and mutes when your headphones disconnect, so a video never carries on through the speakers. Switch in Settings.
+- With pause on unplug enabled, Sultan pauses and mutes when Windows reports a headphone disconnect. See **Honest limits** for devices that share an audio output.
 - Clears the clipboard when Sultan locks, if you copied something in Sultan (text you copied in other apps is left alone). Switch in Settings.
 - Optional: lock when the window is minimised (off by default, switch in Settings).
 - **Recovery key:** create one in Settings > Lock and wipe > Recovery key and write it down (it's shown once and never saved by Sultan). If you forget your password, click "Forgot password?" on the lock screen, enter the key and choose a new password. Your favorites and logins stay. Without a recovery key, a forgotten password can't be recovered, so until you make one, a bar after unlocking reminds you ("Don't ask again" stops it).
 - **Know if someone tried to get in:** if wrong passwords were typed on the lock screen while you were away, Sultan tells you after you unlock: how many, and when the last one was. (A typo you make yourself right before unlocking isn't reported.)
 - **Erase after 5 wrong attempts** (on by default, switch in Settings): 5 wrong passwords or recovery keys in a row erase your password, favorites, logins, private videos, settings and recovery key, and Sultan starts fresh. The count survives restarts, the lock screen warns you from the third wrong attempt, and the decoy password never counts as wrong.
-- Files are saved crash-safe (written in full, then swapped in), so a power cut can't corrupt your password, favorites or logins.
-- Screenshots and screen sharing see a black window (toggle in Settings).
-- No camera, mic, location, notification or device (USB, Bluetooth, serial) access for any site, and sites can't even check whether you have them. Pages and the browser window both run sandboxed.
-- Tested: after browsing with cookies, site storage, databases and caches and then closing Sultan, no trace of the pages or site addresses is left anywhere in Sultan's data folder.
-- WebRTC IP leak protection, encrypted DNS (so visited sites don't land in Windows' own DNS cache), plain http upgraded to https, third-party cookies blocked.
+- Sultan writes replacement data before swapping files. Keep an encrypted backup in case of disk failure or interrupted updates.
+- Screen capture protection can hide the Sultan window from supported Windows capture tools. Check it with the tools you use.
+- The browser denies direct device permission requests such as USB access. Site permissions for the camera and microphone are managed separately.
+- Browsing uses an in-memory session. Saved history, bookmarks, sign-ins, downloaded files and other retained data can remain after you close Sultan.
 - Videos are kept out of Windows' media pop-up (the box that appears when you press the volume keys, which would show the video's title and picture, even on the Windows lock screen). Because of that, your keyboard's play/pause media keys don't control Sultan; use Alt+K.
 - Websites see an ordinary Chrome. Sultan's name (and the engine's) is removed from what the browser tells sites, so it doesn't appear in their logs, doesn't make you stand out, and sites that refuse unusual browsers (such as Google sign-in) work normally.
 - Only one Sultan can run at a time.
@@ -251,7 +253,7 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 
 **Video tools**
 - Picture-in-picture (Alt+P; the boss key and locking close it, since it floats above other apps), theater mode (Alt+T: the site's whole player fills the window with its own buttons, including players embedded from another site; Esc leaves it), speed down/up (Alt+[ and Alt+]), sound (Alt+M).
-- Works the same on every site: back / forward 10 seconds (Alt+J / Alt+L), play / pause (Alt+K).
+- On supported players, use **Alt+J** and **Alt+L** to skip 10 seconds, **Alt+K** to play or pause and **Alt+[** or **Alt+]** to change speed. A short message shows the speed and both shortcut hints.
 - **Loop a section** (loop button or Alt+R): press at the start, again at the end, and the video repeats that part; press a third time to stop.
 - **Remembers your speed, volume and zoom per site**: each site opens at the zoom, and its videos at the speed and volume, you last used there (never above the volume limit). Stored encrypted; "Forget" in Settings clears them, and there's a switch to turn it off.
 - A volume limit (default 60%). Only the tab you're looking at can make sound.
@@ -268,8 +270,8 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 - **Translate pages**: on a page in another language a translate button appears in the address bar. One click translates it (text the page adds later too); click again for the original. For a different language, open the Sultan menu, choose **Translate page**, pick a language and confirm. The picker remembers your choice for that source language until you close the window or change the default translation language. The address bar still uses your default. The page's text goes to Google Translate only when you click.
 - **Reader mode** (Sultan menu): adjust the font, text size, column width, line spacing and colours. The per-site setting under Video and sound controls whether Sultan remembers these choices.
 - **Addresses and cards**: fill in order forms with one click. Saved encrypted; only the last 4 digits of a card are ever shown, and the security code (CVC) is never saved. Settings > Privacy and blocking > *Addresses and cards*.
-- **55 languages**, the same ones Chrome offers. Sultan starts in English; pick another language (or *Windows language*) under Settings > Language and writing > *Language*. Right-to-left languages (Arabic, Persian, Hebrew, Urdu) read right to left; the layout itself stays as it is.
-- Right-click any image and choose "Search image with Google Lens" to see where it appears online. This sends the image's address to Google, which nothing else in Sultan does without you asking.
+- **55 interface languages**. Sultan starts in English. Choose a language or **Windows language** under **Settings > Language and writing**. Arabic, Persian, Hebrew and Urdu use right-to-left text. Choose the sidebar side independently.
+- When available, **Search image with Google Lens** in the image menu sends the image’s address to Google.
 
 **Private videos**
 - When you press the download arrow, Sultan asks where to save: **Private videos** or a normal file. To skip the question, set "Video button saves to" in Settings > Downloads.
@@ -283,22 +285,26 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 **Saving videos**
 - The download arrow in the toolbar (or Alt+D) saves the video you're watching, named after the page it's on. You choose where it goes.
 - **Streamed videos too:** many sites send video in small pieces (HLS). Start the video playing, then press the download arrow: Sultan picks the best quality, fetches the pieces and joins them into one file (`.ts`, which plays in VLC and most players, or `.mp4` for newer-style streams). Progress, Pause and Cancel are in the Downloads panel.
-- If a page also plays preview clips, Sultan takes the longest stream, which is the video itself.
+- When several streams are available Sultan prefers a longer stream. Check the selection on pages with previews.
 - Some sites send the sound separately from the picture. Those can be saved to **Private videos**, where Sultan plays both together (as a normal file they're refused, so you never get a silent video).
 - Some streams can't be saved, and Sultan says why: encrypted streams and live streams. Videos in the DASH format (.mpd) aren't supported yet.
 - Videos saved as a normal file are ordinary files in the folder you pick, so anyone using your PC can find them there; Private videos avoid that. Only save content you have the right to keep.
 
 **Downloads**
-- The downloads icon in the sidebar shows this session's downloads with progress, Pause / Resume / Cancel, and Open / Show in folder when done. A dot on the icon means something is downloading.
+- Press **Ctrl+J** or use the sidebar to search this session’s transfers by filename or browse by day. Check speed and estimated time when available, pause, resume or cancel. Retry supported failed or cancelled web downloads. Custom streams, private videos and blob links cannot be retried this way.
+- Open a completed file, reveal it in its folder or drag it to the desktop. Cleaner can remove completed entries from the list while transfers continue.
 
 **Browsing**
 - Pick your search engine under Settings > Tabs and interface from Google (the default), DuckDuckGo, Brave Search, Bing or Startpage. The address bar, the Sultan page and right-click searches all follow it.
 - New tabs and the Home button open your search engine's home page (google.com by default). Quick setup switches new tabs to the Sultan page instead.
 - Address-bar suggestions as you type: a search, open tabs ("Switch to tab"), favorites, Watch later, and pages from this session. Arrow keys and Enter pick one.
 - Favorites searches across folders. Watch later offers a search box for longer lists.
-- History (clock icon) lists the pages you visited. With *Keep history* on (the default) it's kept encrypted with your password between unlocks; off, it's forgotten every time you lock. *Clear* empties it.
-- Drag tabs to reorder them. A speaker on a tab shows it's playing (crossed out when muted or in the background); click it to pause that tab without switching to it. With lots of tabs, the strip scrolls with the mouse wheel and tabs without an icon show a letter badge.
-- **Reopen my tabs after unlocking** (Settings > Tabs and interface, off by default): your open tabs are saved encrypted when Sultan locks or closes and come back after unlocking. The tab you were on loads; the others wait asleep until you click them. The panic key never saves tabs.
+- **Ctrl+H** opens History. Search titles and addresses or filter by local date. Confirm before deleting a visit or matching results. **Keep history** starts on and stores visits encrypted between unlocks. With it off, locking forgets this session’s history.
+- Drag tabs to reorder them. The speaker mutes one tab while playback continues. Right-click a tab and choose **Mute site** to silence that hostname for this session. The mouse wheel scrolls a crowded strip.
+- Right-click an unpinned tab to group it. Name, colour, fold or reopen the group. Use **Compact tabs** in Settings for a narrower strip. Right-click a tab to close duplicates or tabs to its left or right in the current workspace.
+- Right-click the toolbar to choose and reorder buttons. **Ctrl+K** searches commands, settings, tabs, bookmarks and recent visits. **Ctrl+Shift+S** opens page capture with drawing, copying and PNG export.
+- **Ctrl+F** offers case matching, whole words and highlighting. Whole-word and single-highlight searches cover visible top-level web text and skip frames, form fields and shadow roots. The icon beside the address opens site information, permissions and zoom.
+- **Reopen my tabs after unlocking** is off by default under **Settings > Tabs and interface**. When enabled, Sultan saves a list of up to 40 web tabs on normal close or lock. The selected tab loads and the rest wait until needed. Pinned tabs are stored separately. Panic skips regular session recovery.
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
 - Find in page, zoom, tab icons, right-click menus for pages and tabs, reopen closed tab, and Sultan remembers its window size.
 - Settings remembers the last of eleven categories you opened. Search for a word such as “clipboard” or “backup” across categories and press Enter to reach the first match.
@@ -321,7 +327,7 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 - Sultan uses the castLabs build of Electron. Check **Settings > About** to see your installed engine version.
 - Pause-on-unplug needs Windows to list your headphones as their own audio device. Bluetooth and USB headphones always are; on some laptops, wired headphones in the headphone jack share the speakers' device and won't trigger it.
 - Sultan keeps your browsing private from other people using your PC and makes you much harder for sites and trackers to follow. It doesn't hide your IP address from the sites you visit or your internet provider: use a VPN or Tor for that.
-- The translations of Sultan's own menus and settings were written for this project and may read a little unnatural in some languages. Corrections are welcome.
+- Sultan’s interface translations were machine-assisted. Native speakers are welcome to suggest corrections.
 
 ---
 
@@ -336,18 +342,29 @@ $chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
 npm ci
 node node_modules/electron/install.js
 node tools/i18n-build.js
+node test/i18n-completeness.js
+node test/sounds.js
 node test/appearance.js "$chrome"
 node test/bookmarks.js
 node test/bookmarks-ui.js "$chrome"
+node test/downloads.js
+node test/download-states.js "$chrome"
+node test/history.js "$chrome"
+node test/toolbar.js
+node test/snapshot.js "$chrome"
+node test/palette.js "$chrome"
+node test/tab-audio.js "$chrome"
+node test/find.js "$chrome"
 node test/tab-groups.js "$chrome"
 node test/settings-layout.js "$chrome" --all-languages
 node test/site-info.js "$chrome"
 node test/site-zoom.js "$chrome"
 node test/restore.js "$chrome"
+node test/settings-validation.js
 node test/smoke.js
 ```
 
-The language build should report no missing lines. The appearance test opens the local interface in Chromium with simulated Electron services. It checks English, German and Arabic. The smoke test starts the actual app with a temporary profile.
+The language build should report no missing lines. The catalogue check covers all 55 languages. Appearance uses simulated Electron services in English, German and Arabic. Append `--all-languages` to the appearance command for the full language run. The smoke test starts the actual app with a temporary profile. See [the Windows checklist](WINDOWS-CHECKLIST.md) for all suites, manual checks and pass criteria, and [the restore benchmark](test/PERFORMANCE.md) for the comparison checkout.
 
 For a manual check, start Sultan with a fresh test profile. Keep the printed folder path so you can remove the test data after closing Sultan.
 
@@ -357,10 +374,7 @@ Write-Output $profileDir
 npm start -- "--user-data-dir=$profileDir"
 ```
 
-- Check that sounds start off. Enable them and try opening and closing tabs, locking from the menu, unlocking and muting.
-- Switch between **Off**, **Reduced** and **Full**. Check old and new tabs, then try Windows with animation effects disabled.
-- Choose **Sultan page** in Quick setup. Try a new colour, a wallpaper and the clock. Check the right sidebar at the smallest window size.
-- Use Tab and Narrator in Settings and Downloads. Check that you can follow a download, pause it and resume it by keyboard. Repeat in German and Arabic.
+Use this profile for [the manual checks](WINDOWS-CHECKLIST.md#manual-checks). Start with sounds off. After enabling them, listen for a single manual lock cue and a silent unlock. Record failures before moving on to the release decision.
 
 ### Running and packaging Sultan
 

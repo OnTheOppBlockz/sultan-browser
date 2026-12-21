@@ -1137,9 +1137,11 @@ function closeTab(id, batch = null) {
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
   const restoreFocus = t.tab.contains(document.activeElement);
   tabObserver.unobserve(t.tab);
+  t.view?.remove();
   if (!batch) fadeTab(t.tab);
   t.tab.remove();
-  t.view?.remove();
+  // A background close does not activate a survivor, so refresh its island here.
+  if (activeId !== id && !batch) refreshIslands();
   if (tabs.length === 0) { newTab(START_PAGE, { quiet: true }); return; }
   if (activeId === id) {
     // the next tab in the same workspace (pinned tabs show in every workspace)
@@ -1247,6 +1249,7 @@ function closeRelated(t, action, original) {
   const batch = [];
   sound('closeTab');
   for (const row of rows) closeTab(row.t.id, batch);
+  refreshIslands();
   rememberClosed(groupEntry ? [groupEntry] : batch);
 }
 
@@ -2951,7 +2954,7 @@ const WHATS_NEW = {
   2: [
     ['Workspaces', 'Separate sets of tabs, switched at the top of the sidebar. Add one in the sidebar\u2019s \u2026 menu.'],
     ['Sultan menu', 'Click the sidebar logo to see everything in one place.'],
-    ['GX Control', 'Live graphs, and a switch on every limiter.'],
+    ['Sultan Control', 'Live graphs, and a switch on every limiter.'],
     ['Mini player', 'Music from a sidebar site gets play/pause in the toolbar.'],
     ['Your own wallpaper', 'Quick setup > Your picture\u2026 (kept encrypted).'],
     ['Page shaders', 'Quick setup > Page shader: Night, Mono, Vivid or Retro over web pages.'],
@@ -3496,10 +3499,14 @@ document.getElementById('quick-close').addEventListener('click', closeQuick);
 
 let interfaceReady = false;
 function soundLevel() {
-  return settings.uiSounds && mode === 'real' && !muted && !bossOn && !focusLost
+  return settings.uiSounds && mode === 'real' && !muted && !bossOn && !focusLost &&
+    !document.body.classList.contains('covered')
     ? (settings.uiSoundVolume ?? 35) : 0;
 }
-function sound(kind) { SultanSounds.play(kind, soundLevel()); }
+function sound(kind) {
+  const level = soundLevel();
+  if (level > 0) SultanSounds.play(kind, level);
+}
 function manualLock() {
   clearRecentlyClosed();
   SultanSounds.queueLock(soundLevel());
@@ -3921,7 +3928,7 @@ window.sultan.onRedirectBlocked((url) => {
 
   interfaceReady = true;
   if (mode === 'real') playEntrance(crestEl.querySelector('.logo'), 'unlocked');
-  sound('unlock');
+  // A fresh window must never disclose an unlock through sound.
 
   // Someone typed wrong passwords while you were away: say so once
   if (init.intrusion && init.intrusion.count) {

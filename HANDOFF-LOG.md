@@ -216,3 +216,79 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 - JavaScript syntax, translation rebuild and the English, German and Arabic Chromium tests passed. All nine requested cues produced audio in an offline rendering check. The new settings accepted valid values and rejected invalid choices. Volume stayed in the 0–100 range. Tests of solid accent colours passed the 4.5:1 contrast threshold.
 - Windows review is still needed. Run npm start and node test/smoke.js in a Windows checkout, check manual lock and unlock sound timing by ear, and try the right sidebar, keyboard and Narrator with real pages. The Linux environment blocked Electron startup before a window could open.
 - The six commits are included here. Do not reapply the offline patch. If 2.4.1 must ship with the default language change alone, use the pre-UI commit 9562ae7 as the starting point for that work.
+
+## UI polish · Docs · Release readiness · Astra 4
+
+**21 December 2026 · Hold for Windows verification.** The source is version 2.4.0 at integrated main `7ebd7192a788758ce62a6f65f728acd0db4b5b33` plus this change. All 218 original files were checked against their GitHub blob identifiers before editing. The brief’s earlier 786–804 language range is present in this newer tree, which runs through English line 857. The final tree has 220 tracked files.
+
+### Changes and merge points
+
+- **G6.** `tab-restore.js` accepts a supplied tab mute flag. `test/restore.js` covers an inert sleeping tab with a null view, hover preview without capture, mute before wake, one guest and one mute write on activation, and a folded island shrinking from +2 to +1. The fixture attaches session-local opener links to the restored strip. Neither opener links nor a new mute field were added to the on-disk format. `test/performance.js` and [the measurement report](test/PERFORMANCE.md#50-tab-stress-test) add 50 tabs.
+- **A.** `sounds.js` drops the unlock sound. `test/sounds.js` drives the idle and panic handlers with substitutes for Electron, checks oscillator event lists, two arrivals, 749/751 ms focus and 4,999/5,001 ms expiry, and overlapping suppression states. The owner approved the narrow update to `test/settings-validation.js` around lines 60–73. Sound volume accepts finite values from 0 to 100 and rounds them. Invalid input contributes no sound-volume field, preserving the previous level. The video limit still clamps. The initial setting remains 35%.
+- **B–D.** `ui-access.js` keeps keyboard focus inside History’s inline confirmation. `test/appearance.js` covers cancellation, completion, system preference changes after load, detached guests and inert closing copies, still wallpapers, static Settings and error surfaces, live local colour and clock changes, pointer and arrow resizing on the right, two download labels, confirmation focus and eight accents across three pattern captions. 860 × 520 is also the native minimum. A second size of 1280 × 800 was checked. Astra 1’s existing `test/bookmarks-ui.js` covers bar density at 34/38/42 px. Downloads has no additional confirmation in this checkout. The History and Downloads modules and their tests were left intact.
+- **E.** New `test/i18n-completeness.js` checks the nineteen exact line numbers per language, key sets, existing captions, product spelling and removed UI strings. It runs from the appearance suite too. US English uses the source, British English uses an overlay and sixteen catalogues omit twelve retired lines deliberately excluded by the builder. This corrects the earlier missing-key alert. No active entry was missing and no catalogue edit was needed.
+- **Shared edits.** `renderer.js` around 1140–1144 and 1252 detaches a closing view and refreshes island counts after background and bulk closes. Line 2957 uses the translatable Sultan Control heading in the update notice. Lines 3502–3509 and 3931 suppress cues under the privacy cover and on a fresh unlock. `main.js` around 199–202 only changes validation of the existing sound-volume field. No other shared runtime files changed.
+- **F.** Updated `README.md`, `release-notes/2.5.0.md`, this log and the new [Windows checklist](WINDOWS-CHECKLIST.md). No version, workflow, signing, engine or persistence changes. The ZIP is a source tree without installed dependencies.
+
+### Performance warning
+
+The first 50-tab medians were **1,486.6 ms ready, 249.4 ms restore and 1,096.14 KiB JS heap**. Restore was **4.45×** the same run’s 30-tab value of 56.1 ms. The unchanged checkout also crossed 2×. A separate repeat after the other suites finished measured **687.9 ms ready, 69.5 ms restore and 1,095.42 KiB** at 50, against 1,198.7 ms, 112.4 ms and 1,078.02 KiB at 30. Each case created and attached one guest with one mute and one scroll. Both sets of absolute times exceed twice the historical 30-tab times on the earlier host. Treat the first warning as unresolved until a controlled repeat on Windows. The native saver caps the web tab list at 40. The synthetic 50-tab fixture exercises renderer capacity.
+
+### Release decision and remaining integration
+
+Prefer **2.4.0 → 2.5.0** as a single UI and features release after verification. The draft includes integrated bookmarks, history, downloads, toolbar, snapshots, palette, audio, Find, reader, site controls, tab groups and start-page work. If the English default must ship earlier, prepare **2.4.1** separately from pre-UI `9562ae7` with its existing note. The owner alone changes the version after the checklist passes. A new version may trigger publication.
+
+No separate Astra 1 or Astra 2 archive was available at handoff. Their final additions to the release notes remain pending. Compare incoming bookmark, history and download changes and toolbar, snapshot, palette, media and Find changes with this base. Review the separate download folder and image-opening proposals #57 and #59 before describing either as shipped. UI drafts #58 and #60–66 are separate from this integrated baseline. Preserve both sides of any shared UI and translation edits, rebuild languages, then rerun the affected suites and Windows checks before release.
+
+### Test results · 21 December 2026
+
+Linux with Node.js 24.24.0, HeadlessChrome 158.0.8127.0, Puppeteer Core 26.3.0 and axe-core 4.14.1. The Chromium path below points to the local headless launcher. The Windows checklist uses the installed Chrome executable. The comparison directory is the untouched integrated checkout. Browser tests use simulated Electron services. No native launch was attempted. The initial bookmark and Reader runs lacked parse5 and Readability. Both passed after installing the locked versions 8.1.1 and 0.6.0 in the temporary test environment.
+
+| Suite | Command | Chromium | Result |
+| --- | --- | --- | --- |
+| Syntax | `node --check` on each root, tools, test and build JavaScript file | Unneeded | Pass · 73 before, 74 after |
+| Language build | `node tools/i18n-build.js` | Unneeded | Pass · no missing lines or generated changes |
+| accessibility | `node test/accessibility.js "$chrome" "$axe"` | Yes | Pass · 40 scans, zero violations |
+| appearance | `node test/appearance.js "$chrome"` | Yes | Pass · en-US, de, ar |
+| bookmarks-ui | `node test/bookmarks-ui.js "$chrome"` | Yes | Pass |
+| bookmarks | `node test/bookmarks.js` | Unneeded | Pass |
+| compact-tabs | `node test/compact-tabs.js "$chrome"` | Yes | Pass |
+| download-states | `node test/download-states.js "$chrome"` | Yes | Pass |
+| downloads | `node test/downloads.js` | Unneeded | Pass |
+| feature-views | Loaded by accessibility, rtl-layout and visual-regression | Yes | Pass · shared helper |
+| find | `node test/find.js "$chrome"` | Yes | Pass |
+| history | `node test/history.js "$chrome"` | Yes | Pass |
+| i18n-completeness | `node test/i18n-completeness.js` | Unneeded | Pass · 55 languages |
+| lazy-panels | `node test/lazy-panels.js "$chrome"` | Yes | Pass |
+| media-sources | `node test/media-sources.js "$chrome"` | Yes | Pass |
+| palette | `node test/palette.js "$chrome"` | Yes | Pass |
+| panel-lifetime | `node test/panel-lifetime.js "$chrome"` | Yes | Pass |
+| performance | `node test/performance.js "$chrome" ../baseline 11` | Yes | Pass · two runs, timing warning above |
+| reader | `node test/reader.js "$chrome"` | Yes | Pass |
+| reopen-group | `node test/reopen-group.js "$chrome"` | Yes | Pass |
+| restore | `node test/restore.js "$chrome"` | Yes | Pass |
+| rtl-layout | `node test/rtl-layout.js "$chrome"` | Yes | Pass · 120 checks, zero failures |
+| settings-layout | `node test/settings-layout.js "$chrome"` | Yes | Pass |
+| settings-validation | `node test/settings-validation.js` | Unneeded | Pass · 58 tests |
+| shortcuts | `node test/shortcuts.js "$chrome"` | Yes | Pass |
+| site-info | `node test/site-info.js "$chrome"` | Yes | Pass |
+| site-zoom | `node test/site-zoom.js "$chrome"` | Yes | Pass |
+| smoke | `node test/smoke.js` | Native Electron | Pending · Windows only |
+| snapshot | `node test/snapshot.js "$chrome"` | Yes | Pass |
+| sounds | `node test/sounds.js` | Unneeded | Pass |
+| speed-dial | `node test/speed-dial.js "$chrome"` | Yes | Pass |
+| speed-feedback | `node test/speed-feedback.js "$chrome"` | Yes | Pass |
+| tab-audio | `node test/tab-audio.js "$chrome"` | Yes | Pass |
+| tab-cards | `node test/tab-cards.js "$chrome"` | Yes | Pass |
+| tab-cleanup | `node test/tab-cleanup.js "$chrome"` | Yes | Pass |
+| tab-duplicate | `node test/tab-duplicate.js "$chrome"` | Yes | Pass |
+| tab-groups | `node test/tab-groups.js "$chrome"` | Yes | Pass |
+| tab-overflow | `node test/tab-overflow.js "$chrome"` | Yes | Pass |
+| tab-search-selection | `node test/tab-search-selection.js "$chrome"` | Yes | Pass |
+| toolbar | `node test/toolbar.js` | Unneeded | Pass |
+| translation-picker | `node test/translation-picker.js "$chrome"` | Yes | Pass |
+| visual-regression | `node test/visual-regression.js "$chrome" ../final-views` | Yes | Pass · 30 of 30 PNGs matched the baseline byte for byte |
+
+All 38 runnable entry points completed successfully. The performance warning is separate from the runner’s exit status. `$axe` is the path to `axe-core/axe.min.js`. For the visual comparison the same screenshot command ran from the original checkout into a second empty directory. Files were compared by name and bytes. The update-notice heading received a separate three-language appearance rerun.
+
+**Left for Windows.** Follow [WINDOWS-CHECKLIST.md](WINDOWS-CHECKLIST.md) for the complete commands, click paths, owners and pass criteria. Outstanding work includes native smoke and timing, lock focus and audio by ear, Narrator and display scaling, native keyboard and drag behavior, site prompts, reader and media guests, downloads and Explorer, old-profile and backup checks, clipboard capture, packaged imports, Widevine production verification and language review. No installer or public release was produced.

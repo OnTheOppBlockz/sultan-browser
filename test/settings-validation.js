@@ -58,10 +58,16 @@ test('width, version and language boundaries', () => {
   assert.deepEqual(clean({ language:'', translateTo:'auto', extra:1 }), {});
 });
 test('volume limits and rounding', () => {
-  for (const [key,min] of [['volumeCap',10],['uiSoundVolume',0]]) {
-    for (const [value,result] of [[-1,min],[45.5,46],[110,100]]) {
-      assert.deepEqual(clean({ [key]:value }), { [key]:result });
-    }
+  for (const [value,result] of [[-1,10],[45.5,46],[110,100]]) {
+    assert.deepEqual(clean({ volumeCap:value }), { volumeCap:result });
+  }
+  for (const [value,result] of [[0,0],[45.5,46],[100,100]]) {
+    assert.deepEqual(clean({ uiSoundVolume:value }), { uiSoundVolume:result });
+  }
+  for (const value of [-1,-0.1,100.1,101,110]) {
+    assert.deepEqual(clean({ uiSoundVolume:value }), {});
+  }
+  for (const key of ['volumeCap','uiSoundVolume']) {
     for (const value of [NaN,Infinity,'50']) assert.deepEqual(clean({ [key]:value }), {});
   }
 });

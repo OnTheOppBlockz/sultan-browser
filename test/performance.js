@@ -88,7 +88,7 @@ function median(rows, field) {
 async function compare(browser, before, repeats = 9) {
   assert(Number.isInteger(repeats) && repeats > 0 && repeats % 2, 'Use an odd sample count');
   console.log(await browser.version(), 'Median of', repeats, 'measured loads after one warm-up per case');
-  for (const count of [1, 10, 30]) {
+  for (const count of [1, 10, 30, 50]) {
     const scenario = session(count);
     const cases = [{ name: 'before', dir: before, rows: [] }, { name: 'after', dir: root, rows: [] }];
     for (let i = 0; i <= repeats; i++) {
