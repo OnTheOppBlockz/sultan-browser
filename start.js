@@ -1,5 +1,5 @@
 // Sultan start page: living wallpaper, clock, search and speed-dial cards (from your favorites).
-// Everything it shows arrives in the page address (#...), so nothing is fetched and nothing leaves the PC.
+// The initial grid is local. Recent tabs arrive only through a live message from the shell.
 let data = {};
 try { data = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { data = {}; }
 
@@ -35,48 +35,128 @@ let lastWallpaper = data.w;
 /* ---------------- speed dial ---------------- */
 const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 const dials = document.getElementById('dials');
-const items = (Array.isArray(data.d) ? data.d : []).slice(0, 12);
-for (const d of items) {
+const sendStart = (sultanStart, value) => window.postMessage({ sultanStart, value }, '*');
+const add = document.createElement('button');
+add.type = 'button';
+add.setAttribute('aria-label', T('Add a site'));
+add.className = 'tile add';
+add.innerHTML = '<div class="card"><b>+</b></div><div class="bar"><span>Add a site</span></div>';
+add.addEventListener('click', () => sendStart('add-site'));
+const empty = document.createElement('div');
+empty.className = 'empty';
+empty.innerHTML = 'Your favorites show up here. Press <b>Ctrl+D</b> on any page to add one.';
+dials.after(empty);
+
+const menu = document.getElementById('dial-actions');
+let dragged = null;
+function tileFor(d) {
   let url;
-  try { url = new URL(String(d.url)); } catch { continue; }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+  try { url = new URL(d.url); } catch { return; }
+  if (!/^https?:$/.test(url.protocol)) return;
   const host = url.hostname.replace(/^www\./, '');
   const title = String(d.title || host).slice(0, 60);
   const a = document.createElement('a');
   a.className = 'tile';
+  a.translate = false;
   a.href = url.href;
+  a.dataset.key = d.url;
   a.style.setProperty('--h', hueOf(host));
-  const card = document.createElement('div');
-  card.className = 'card';
-  const letter = document.createElement('b');
-  letter.textContent = (title.trim()[0] || '?').toUpperCase();
-  card.append(letter);
-  const bar = document.createElement('div');
-  bar.className = 'bar';
-  const name = document.createElement('span');
-  name.textContent = title;
-  const small = document.createElement('small');
-  small.textContent = host;
-  bar.append(name, small);
-  a.append(card, bar);
-  dials.append(a);
+  a.innerHTML = '<div class="card"><b></b></div><div class="bar"><span></span><small></small></div>';
+  a.querySelector('b').textContent = ([...title.trim()][0] || '?').toUpperCase();
+  a.querySelector('span').textContent = title;
+  a.querySelector('small').textContent = host;
+  a.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    const box = a.getBoundingClientRect();
+    menu.onclick = event => {
+      const action = event.target.dataset.action;
+      if (!action) return;
+      menu.hidePopover();
+      a.focus();
+      sendStart(action, d.url);
+    };
+    menu.showPopover();
+    menu.style.left = Math.max(4, Math.min(e.clientX || box.left, innerWidth - menu.offsetWidth - 4)) + 'px';
+    menu.style.top = Math.max(4, Math.min(e.clientY || box.top, innerHeight - menu.offsetHeight - 4)) + 'px';
+    menu.querySelector('button').focus();
+  });
+  a.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight Shift+F10');
+  a.addEventListener('keydown', e => {
+    if (!e.altKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    const target = e.key === 'ArrowLeft' ? a.previousElementSibling : a.nextElementSibling;
+    if (target?.dataset.key) moveDial(a, target);
+  });
+  a.addEventListener('dragstart', e => {
+    dragged = a;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.clearData();
+    e.dataTransfer.setData('text/plain', '');
+    a.classList.add('dragging');
+  });
+  a.addEventListener('dragend', () => { dragged = null; a.classList.remove('dragging'); });
+  a.addEventListener('dragover', e => {
+    if (!dragged || dragged === a) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    a.classList.add('drop-here');
+  });
+  a.addEventListener('dragleave', () => a.classList.remove('drop-here'));
+  a.addEventListener('drop', e => {
+    e.preventDefault();
+    a.classList.remove('drop-here');
+    if (dragged && dragged !== a) moveDial(dragged, a);
+  });
+  return a;
 }
-// "Add a site" tile, like Opera GX's speed dial (Sultan opens a small form; the page itself stores nothing)
-if (items.length < 12) {
-  const add = document.createElement('button');
-  add.type = 'button';
-  add.setAttribute('aria-label', T('Add a site'));
-  add.className = 'tile add';
-  add.innerHTML = '<div class="card"><b>+</b></div><div class="bar"><span>Add a site</span></div>';
-  add.addEventListener('click', () => window.postMessage({ sultanStart: 'add-site' }, '*'));
-  dials.append(add);
+function moveDial(from, to) {
+  const tiles = [...dials.querySelectorAll('a')];
+  const before = tiles.map(tile => tile.getBoundingClientRect());
+  dials.insertBefore(from, tiles.indexOf(from) < tiles.indexOf(to) ? to.nextSibling : to);
+  dragged = null;
+  from.classList.remove('dragging');
+  from.focus({ preventScroll: true });
+  if (!still) tiles.forEach((tile, i) => {
+    const after = tile.getBoundingClientRect();
+    const x = before[i].left - after.left, y = before[i].top - after.top;
+    if (x || y) tile.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }],
+      { duration: 180, easing: 'ease-out' });
+  });
+  sendStart('order', [...dials.querySelectorAll('a')].map(a => a.dataset.key));
 }
-if (!items.length) {
-  const empty = document.createElement('div');
-  empty.className = 'empty';
-  empty.innerHTML = 'Your favorites show up here. Press <b>Ctrl+D</b> on any page to add one.';
-  dials.after(empty);
+function drawDials(items) {
+  const links = items.slice(0, 12).map(tileFor).filter(Boolean);
+  const old = [...dials.querySelectorAll('a')];
+  // Keep the focus, thumbnails and in-flight animation on a successful reorder.
+  if (dials.children.length && links.length === old.length &&
+      links.every((link, i) => link.dataset.key === old[i].dataset.key && link.textContent === old[i].textContent)) return;
+  menu.hidePopover();
+  dragged = null;
+  dials.replaceChildren(...links);
+  if (links.length < 12) dials.append(add);
+  empty.hidden = !!links.length;
 }
+drawDials(Array.isArray(data.d) ? data.d : []);
+
+const recent = document.getElementById('recent');
+window.addEventListener('sultan-start-list', ({ detail }) => {
+  if (detail.dials) drawDials(detail.dials);
+  if (!detail.closed) return;
+  const list = recent.querySelector('div');
+  list.replaceChildren();
+  for (const entry of detail.closed) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.translate = false;
+    b.title = entry.title;
+    b.innerHTML = '<span></span><small></small>';
+    b.firstChild.textContent = entry.title;
+    b.lastChild.textContent = entry.host;
+    b.onclick = () => sendStart('reopen', entry.id);
+    list.append(b);
+  }
+  recent.hidden = !list.childElementCount;
+});
 
 /* ---------------- watch later ---------------- */
 const later = (Array.isArray(data.l) ? data.l : []).slice(0, 5);

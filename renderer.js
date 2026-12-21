@@ -34,14 +34,18 @@ function startAppearance() {
   };
 }
 
+const localStartURL = new URL('start.html', location.href).href;
+const dialLinks = () => favorites.filter(f => f.url).slice(0, 12).map(({ title, url }) => ({ title, url }));
+const isLocalStart = view => mode === 'real' && safeUrl(view).split('#')[0] === localStartURL;
+
 function computeStartPage() {
   if (settings.startPage === 'sultan') {
     if (mode === 'decoy') return new URL('start-decoy.html', location.href).href;
     // speed dials + theme colours travel in the address (a local page, nothing leaves your PC)
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: favorites.filter(f => f.url).slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], ...startAppearance() };
-    return new URL('start.html', location.href).href + '#' + encodeURIComponent(JSON.stringify(payload));
+    const payload = { d: dialLinks(), l: later, s: [engine().name, engine().q], ...startAppearance() };
+    return localStartURL + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
 }
@@ -51,9 +55,14 @@ function errorTheme() {
   return { a: a.color, o: a.on };
 }
 // call whenever favorites, theme or settings change, so new tabs show the current speed dial
+let lastDialItems;
 function refreshStartPage() {
   START_PAGE = computeStartPage();
   SultanBookmarks.updateBar();
+  if (lastDialItems !== favorites) {
+    lastDialItems = favorites;
+    updateStartLists({ dials: dialLinks() });
+  }
 }
 
 let tabs = [];
@@ -245,7 +254,7 @@ function tabSearchMatches() {
 function pickTabSearch(it) {
   closeTabSearch();
   if (!it) return;
-  if (it.closed) { const i = closedTabs.lastIndexOf(it.closed); if (i >= 0) closedTabs.splice(i, 1); newTab(it.closed.url); }
+  if (it.closed) { const i = closedTabs.lastIndexOf(it.closed); if (i >= 0) reopenClosed(it.closed.id); }
   else activate(it.t.id);
 }
 function drawTabSearch() {
@@ -617,6 +626,7 @@ function attachTabView(t, url) {
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
   view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
   view.addEventListener('dom-ready', () => {
+    if (isLocalStart(view)) sendStartList(view, { initial: true, closed: recentList(), dials: dialLinks() });
     // A replacement guest must receive its mute state even on a same-tab reload.
     t.appliedMute = undefined;
     applyAudio();
@@ -930,7 +940,11 @@ function closeTab(id) {
   const [t] = tabs.splice(i, 1);
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
-  if (/^https?:/.test(lastUrl)) { closedTabs.push({ url: lastUrl, title: t.title || lastUrl }); if (closedTabs.length > 10) closedTabs.shift(); }
+  if (/^https?:/.test(lastUrl)) {
+    closedTabs.push({ id: t.id, url: lastUrl, title: t.title || lastUrl });
+    if (closedTabs.length > 10) closedTabs.shift();
+    updateStartLists({ closed: recentList() });
+  }
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
   let wcGone = -1; try { if (t.view) wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
@@ -950,6 +964,26 @@ function closeTab(id) {
 }
 
 const closedTabs = []; // in memory only; gone when you lock
+function reopenClosed(id) {
+  const index = closedTabs.findIndex(c => c.id === id);
+  if (index < 0) return;
+  const [entry] = closedTabs.splice(index, 1);
+  updateStartLists({ closed: recentList() });
+  newTab(entry.url);
+}
+// The recently closed list never goes into a URL, history or a settings record.
+function recentList() {
+  return closedTabs.slice(-5).reverse().map(({ id, title, url }) => ({
+    id, title: String(title).slice(0, 100), host: hostOf(url),
+  }));
+}
+function sendStartList(view, detail) {
+  if (!isLocalStart(view)) return;
+  try { view.send('start-list', detail)?.catch(() => {}); } catch { /* navigating */ }
+}
+function updateStartLists(detail) {
+  for (const { view } of tabs) sendStartList(view, detail);
+}
 
 function tabAction(t, action) {
   if (!action) return;
@@ -1473,12 +1507,8 @@ function openAddSite() {
       favorites = await window.sultan.vaultAdd({ title, url: u.href });
       refreshStartPage();
       closeModal();
-      // start pages already open show the new tile straight away
-      for (const t of tabs) { if (/\/start\.html(#|$)/.test(safeUrl(t.view))) go2(t); }
       toast('Added \u201c' + title + '\u201d to your speed dial');
     };
-    // only the part after # changes, which a browser doesn't treat as a new page: so load, then reload
-    const go2 = (t) => { try { t.view.loadURL(START_PAGE).then(() => t.view.reload()).catch(() => {}); } catch { /* closed */ } };
     save.addEventListener('click', go);
     for (const f of [name, addr]) f.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     body.append(
@@ -1493,7 +1523,23 @@ function openAddSite() {
 
 async function handleGuestMessage(view, e) {
   if (e.channel === 'video-pref') { rememberVideoPref(view, e.args[0]); return; }
-  if (e.channel === 'start-add-site') { if (/\/start\.html(#|$)/.test(safeUrl(view)) && mode === 'real') openAddSite(); return; }
+  if (e.channel === 'start-action') {
+    if (!isLocalStart(view) || current()?.view !== view) return;
+    const [action, value] = e.args;
+    if (action === 'add-site') openAddSite();
+    if (action === 'reopen' && recentList().some(c => c.id === value)) reopenClosed(value);
+    if (action === 'edit' || action === 'remove') {
+      const item = favorites.filter(f => f.url).slice(0, 12).find(f => f.url === value);
+      if (item) SultanBookmarks.dialAction(item, action);
+    }
+    if (action === 'order') {
+      const result = await window.sultan.changeBookmark({ op: 'dial-order', order: value }).catch(() => null);
+      if (mode !== 'real') return;
+      if (result?.ok) { favorites = result.favorites; refreshStartPage(); }
+      else { sendStartList(view, { dials: dialLinks() }); toast(T('Could not save')); }
+    }
+    return;
+  }
   if (e.channel === 'private-pos') { if (/^sultan-video:/.test(safeUrl(view))) window.sultan.videosPosition(e.args[0]); return; }
   if (e.channel === 'page-lang' || e.channel === 'translate-state') { onTranslateMessage(view, e.channel, e.args[0]); return; }
   if (e.channel === 'autofill-manage') { openAddressesAndCards(); return; }
@@ -2097,7 +2143,7 @@ function cleanerSection() {
     try {
       await window.sultan.cleanerRun(pick);
       if (pick.history) { history.length = 0; keepHistorySoon(); }
-      if (pick.closed) closedTabs.length = 0;
+      if (pick.closed) { closedTabs.length = 0; updateStartLists({ closed: [] }); }
       note.textContent = 'Cleaned. Your favorites, saved logins and private videos are untouched.';
       sound('open');
     } catch { note.textContent = 'Couldn\u2019t clean right now.'; } finally { btn.disabled = false; }
@@ -3342,7 +3388,7 @@ const HOTKEYS = {
   'fresh-start': freshStart,
   back: () => { const t = current(); if (t && t.view.canGoBack()) t.view.goBack(); },
   forward: () => { const t = current(); if (t && t.view.canGoForward()) t.view.goForward(); },
-  'reopen-tab': () => { const c = closedTabs.pop(); if (c) newTab(c.url); else toast('No closed tab to reopen'); },
+  'reopen-tab': () => { const c = closedTabs.at(-1); if (c) reopenClosed(c.id); else toast('No closed tab to reopen'); },
   'save-video': () => saveVideo(),
   print: () => printPage(),
   translate: () => toggleTranslate(),

@@ -16,3 +16,9 @@ In **Favorites**, choose **Import bookmarks**. Select Chrome or Edge, a browser 
 **Export bookmarks** writes titles, folders and web addresses to an unencrypted HTML file. Anyone with the file can read it. For a protected copy, use **Settings > Lock and wipe > Backup**.
 
 [Back to the guide](../README.md)
+
+## Organize the start page
+
+The first twelve bookmarked pages appear as tiles. Drag a tile onto another to change the order, or focus it and press Alt+Left or Alt+Right. This also reorders your bookmarks. Each page stays in its folder. Right-click a tile to edit it or remove it from Bookmarks. Removal asks for confirmation. When there is room, select **Add a site** to create a bookmark.
+
+The **Recently closed** row shows up to five pages from this session. Choose one to reopen it in a new tab. Clearing recently closed tabs also removes the row.
