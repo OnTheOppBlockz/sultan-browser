@@ -20,6 +20,12 @@ Based on astra/panel-lifetime at 15e0584. Run `node test/lazy-panels.js <Chromiu
 
 The lazy-loading, history, downloads, appearance, find, palette, snapshot, RTL and panel lifetime checks passed. All 30 reference screenshots matched. The translation build passed with no new strings. Native launch and smoke checks require the project's castLabs Electron build, unavailable here.
 
+## C33 · Translation picker
+
+Open Translate page from the menu or command palette to choose a target. The last confirmed target for each source language stays in memory for this window. The address bar and native shortcut still use the configured default. Automatic transmission was left out because Sultan promises that page text is sent only on request.
+
+The picker test passed in 55 interface languages in stubbed Chromium, including Escape, navigation, tab changes, restoring the original and switching source languages. The translation build passed with existing labels. No live translation service was called. Native Windows and Electron checks are pending.
+
 ## Browser features
 
 ### G3 · Bookmarks

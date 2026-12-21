@@ -243,7 +243,7 @@ Sultan generates its sounds locally using Web Audio. They play only in Sultan’
 - **PDFs** open right in the tab, with Chrome's own viewer.
 - **Print** with Ctrl+P (or the Sultan menu).
 - **Spell check** while you type, in your language and English. Right-click a word for suggestions.
-- **Translate pages**: on a page in another language a translate button appears in the address bar. One click translates it (text the page adds later too); click again for the original. The page's text goes to Google Translate only when you click.
+- **Translate pages**: on a page in another language a translate button appears in the address bar. One click translates it (text the page adds later too); click again for the original. For a different language, open the Sultan menu, choose **Translate page**, pick a language and confirm. The picker remembers your choice for that source language until you close the window or change the default translation language. The address bar still uses your default. The page's text goes to Google Translate only when you click.
 - **Reader mode** (Sultan menu): the article on its own, without clutter, with bigger or smaller text and light, sepia or dark colours.
 - **Addresses and cards**: fill in order forms with one click. Saved encrypted; only the last 4 digits of a card are ever shown, and the security code (CVC) is never saved. Settings > *Addresses and cards*.
 - **55 languages**, the same ones Chrome offers. Sultan starts in English; pick another language (or *Windows language*) under Settings > *Language*. Right-to-left languages (Arabic, Persian, Hebrew, Urdu) read right to left; the layout itself stays as it is.

@@ -711,6 +711,7 @@ function activate(id) {
   if (typeof hidePreview === 'function') hidePreview();
   if (activeId !== id) pageFind.close(false);
   if (activeId !== id) pageSnapshot.cancel();
+  if (activeId !== id && document.getElementById('page-translate-target')) closeModal();
   activeId = id;
   queueMicrotask(() => { try { showPermbar(); } catch { /* starting up */ } });
   const pair = splitPair && splitPair.includes(id) ? splitPair : null; // split screen: both tabs of the pair are shown
@@ -3437,7 +3438,7 @@ function menuEntries(collect) {
     item('Command palette', 'Ctrl+K', () => commandPalette.open()),
     ...(real ? [item('Page snapshot', 'Ctrl+Shift+S', () => pageSnapshot.open())] : []),
     sep(),
-    item('Translate page', '', () => toggleTranslate()),
+    item('Translate page', '', () => toggleTranslate(true)),
     item('Reader mode', '', () => toggleReader()),
     item('Print\u2026', 'Ctrl+P', () => printPage()),
     sep(),
@@ -3677,7 +3678,16 @@ async function toggleReader() {
 const trBtn = document.getElementById('btn-translate');
 const langBase = (l) => String(l || '').toLowerCase().split(/[-_]/)[0];
 let trTarget = { to: 'en-US', name: 'English' };
-async function refreshTranslateTarget() { try { trTarget = (await window.sultan.translateInfo()) || trTarget; } catch { /* keep */ } updateTranslateBtn(); }
+// Remember picker choices for this window only. No page text leaves on language detection.
+const sessionTargets = new Map();
+async function refreshTranslateTarget() {
+  try {
+    const next = await window.sultan.translateInfo();
+    if (next && next.to !== trTarget.to) sessionTargets.clear();
+    if (next) trTarget = next;
+  } catch { /* keep */ }
+  updateTranslateBtn();
+}
 function updateTranslateBtn() {
   if (!trBtn) return;
   const t = current();
@@ -3688,13 +3698,54 @@ function updateTranslateBtn() {
   trBtn.classList.toggle('busy', !!(t && t.translated === 'working'));
   trBtn.title = t && t.translated === 'done' ? T('Show original') : T('Translate this page into') + ' ' + trTarget.name;
 }
-function toggleTranslate() {
+function toggleTranslate(choose = false) {
   const t = current();
-  if (!t || t.sleeping || !/^https?:/.test(safeUrl(t.view))) { toast('Only web pages can be translated'); return; }
+  if (bossOn || !t || t.sleeping || !/^https?:/.test(safeUrl(t.view))) { toast('Only web pages can be translated'); return; }
   if (t.translated) { t.view.send('sultan:translate-restore'); t.translated = ''; updateTranslateBtn(); return; }
-  t.translated = 'working';
-  updateTranslateBtn();
-  t.view.send('sultan:translate', { to: trTarget.to });
+  const view = t.view;
+  const url = safeUrl(view);
+  const source = langBase(t.pageLang);
+  const remember = /^[a-z]{2,3}$/.test(source) && !['und','zxx','mul'].includes(source);
+  const { LANGUAGES, CODES } = window.SultanI18n;
+  function start(to) {
+    if (bossOn || current() !== t || t.view !== view || t.sleeping || t.translated ||
+        safeUrl(view) !== url || !CODES.includes(to)) return;
+    t.translated = 'working';
+    updateTranslateBtn();
+    view.send('sultan:translate', { to });
+  }
+  // The address bar and the native "Translate to [language]" command keep their default.
+  if (!choose) return start(trTarget.to);
+  const target = sessionTargets.get(source) || trTarget.to;
+  const pick = el('select', { id: 'page-translate-target', className: 'notranslate', dir: 'auto',
+    ariaLabel: T('Translate this page into') });
+  for (const [code, name] of LANGUAGES) {
+    pick.append(el('option', { value: code, textContent: name, lang: code, selected: code === target }));
+  }
+  openModal(T('Translate page'), body => {
+    const cancel = el('button', { type: 'button', className: 'btn ghost', textContent: T('Cancel') });
+    const submit = el('button', { type: 'submit', className: 'btn' }, T('Translate this page'),
+      ' · ', el('bdi', { className: 'notranslate', textContent: 'Google Translate' }));
+    const form = el('form', {},
+      el('div', { className: 'row' }, el('label', { htmlFor: pick.id, textContent: T('Translate this page into') }), pick),
+      el('div', { className: 'row end' }, cancel, submit));
+    cancel.onclick = closeModal;
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (!form.isConnected || !CODES.includes(pick.value)) return;
+      const to = pick.value;
+      closeModal();
+      if (current() !== t || t.view !== view || safeUrl(view) !== url) return;
+      if (remember) sessionTargets.set(source, to);
+      start(to);
+    };
+    // Never carry confirmation across a reload, even at the same address.
+    const dismiss = () => { if (form.isConnected) closeModal(); };
+    view.addEventListener('did-start-navigation', dismiss);
+    modalCleanup = () => view.removeEventListener('did-start-navigation', dismiss);
+    body.append(form);
+  });
+  pick.focus();
 }
 function onTranslateMessage(view, channel, arg) {
   const t = tabs.find((x) => x.view === view);
