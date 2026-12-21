@@ -34,14 +34,18 @@ function startAppearance() {
   };
 }
 
+const localStartURL = new URL('start.html', location.href).href;
+const dialLinks = () => favorites.filter(f => f.url).slice(0, 12).map(({ title, url }) => ({ title, url }));
+const isLocalStart = view => mode === 'real' && safeUrl(view).split('#')[0] === localStartURL;
+
 function computeStartPage() {
   if (settings.startPage === 'sultan') {
     if (mode === 'decoy') return new URL('start-decoy.html', location.href).href;
     // speed dials + theme colours travel in the address (a local page, nothing leaves your PC)
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: favorites.filter(f => f.url).slice(0, 12).map((f) => ({ title: f.title, url: f.url })), l: later, s: [engine().name, engine().q], ...startAppearance() };
-    return new URL('start.html', location.href).href + '#' + encodeURIComponent(JSON.stringify(payload));
+    const payload = { d: dialLinks(), l: later, s: [engine().name, engine().q], ...startAppearance() };
+    return localStartURL + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
 }
@@ -51,9 +55,14 @@ function errorTheme() {
   return { a: a.color, o: a.on };
 }
 // call whenever favorites, theme or settings change, so new tabs show the current speed dial
+let lastDialItems;
 function refreshStartPage() {
   START_PAGE = computeStartPage();
   SultanBookmarks.updateBar();
+  if (lastDialItems !== favorites) {
+    lastDialItems = favorites;
+    updateStartLists({ dials: dialLinks() });
+  }
 }
 
 let tabs = [];
@@ -207,6 +216,7 @@ tabsEl.addEventListener('wheel', (e) => {
 
 /* ---------- pinned tabs: icon only, always on the left, reopened at every unlock ---------- */
 function setPinned(t, on) {
+  if (on) t.group = null;
   t.pinned = !!on;
   t.tab.classList.toggle('pinned', t.pinned);
   // pinned tabs sit together at the start of the strip
@@ -215,6 +225,7 @@ function setPinned(t, on) {
   else { const firstLoose = tabs.find((x) => !x.pinned && x !== t); if (firstLoose) tabsEl.insertBefore(t.tab, firstLoose.tab); else tabsEl.appendChild(t.tab); }
   const order = [...tabsEl.children];
   tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+  refreshIslands();
   t.tab.title = t.pinned ? t.title : '';
   savePins();
   if (typeof updateTabWidths === 'function') updateTabWidths();
@@ -243,7 +254,7 @@ function tabSearchMatches() {
 function pickTabSearch(it) {
   closeTabSearch();
   if (!it) return;
-  if (it.closed) { const i = closedTabs.lastIndexOf(it.closed); if (i >= 0) closedTabs.splice(i, 1); newTab(it.closed.url); }
+  if (it.closed) { const i = closedTabs.lastIndexOf(it.closed); if (i >= 0) reopenClosed(it.closed.id); }
   else activate(it.t.id);
 }
 function drawTabSearch() {
@@ -374,21 +385,11 @@ function enableTabDrag(tab, t) {
   let cover = null;
   let splitDrop = false;
   const hint = () => document.getElementById('split-hint');
-  const reorder = (e) => {
-    for (const other of tabsEl.children) {
-      if (other === tab) continue;
-      if (other.classList.contains('pinned') !== tab.classList.contains('pinned')) continue; // pinned and loose tabs don't mix
-      const r = other.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right) continue;
-      const before = e.clientX < r.left + r.width / 2;
-      // move the other tab, never the dragged one
-      if (before && other.previousElementSibling !== tab) tabsEl.insertBefore(other, tab.nextElementSibling);
-      else if (!before && other.nextElementSibling !== tab) tabsEl.insertBefore(other, tab);
-      // keep the tab list in the same order as the strip (Ctrl+1-9 and closing follow it)
-      const order = [...tabsEl.children];
-      tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
-      break;
-    }
+  let drop;
+  const mark = target => {
+    drop?.node.classList.remove('drop-before', 'drop-after', 'drop-out');
+    drop = target;
+    if (drop) drop.node.classList.add(drop.before == null ? 'drop-out' : drop.before ? 'drop-before' : 'drop-after');
   };
   const move = (e) => {
     if (!moved && Math.abs(e.clientX - startX) < 6) return;
@@ -405,13 +406,16 @@ function enableTabDrag(tab, t) {
     const views = document.getElementById('views').getBoundingClientRect();
     splitDrop = tabs.length > 1 && e.clientY > views.top + 30 && e.clientX > views.left + views.width / 2 && e.clientX < views.right;
     hint().hidden = !splitDrop;
-    if (!splitDrop && e.clientY < views.top) reorder(e);
+    mark(!splitDrop && e.clientY < views.top ? groupDrop(t, e.clientX) : null);
   };
-  const end = () => {
+  const end = e => {
+    const target = drop;
+    mark(null);
     if (cover) { cover.remove(); cover = null; }
     tab.classList.remove('dragging');
     hint().hidden = true;
-    if (moved && splitDrop) {
+    if (moved && e.type === 'pointerup' && target) target.apply();
+    if (moved && e.type === 'pointerup' && splitDrop) {
       // the tab you dragged goes on the right, beside the one you were on
       let base = current();
       if (!base || base === t) base = tabs.filter((x) => x !== t).sort((a, b) => b.lastActive - a.lastActive)[0];
@@ -426,7 +430,7 @@ function enableTabDrag(tab, t) {
     tab.setPointerCapture(e.pointerId);
   });
   tab.addEventListener('pointermove', (e) => { if (tab.hasPointerCapture(e.pointerId)) move(e); });
-  tab.addEventListener('pointerup', (e) => { if (tab.hasPointerCapture(e.pointerId)) tab.releasePointerCapture(e.pointerId); end(); });
+  tab.addEventListener('pointerup', (e) => { if (tab.hasPointerCapture(e.pointerId)) tab.releasePointerCapture(e.pointerId); end(e); });
   tab.addEventListener('pointercancel', end);
 }
 
@@ -458,17 +462,14 @@ function newTab(url = START_PAGE, opts = {}) {
   selector.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const available = tabs.filter(x => x.tab.offsetWidth && (!event.shiftKey || x.pinned === t.pinned));
+    const available = tabs.filter(x => x.tab.offsetWidth && (!event.shiftKey || !!x.pinned === !!t.pinned));
     const at = available.indexOf(t);
     const step = event.key === 'ArrowLeft' ? -1 : 1;
     const dest = event.key === 'Home' ? 0 : event.key === 'End' ? available.length - 1 : at + step;
     const next = available[dest];
     if (!next || next === t) return;
     if (event.ctrlKey && event.shiftKey) {
-      tabsEl.insertBefore(tab, dest < at ? next.tab : next.tab.nextSibling);
-      const order = [...tabsEl.children];
-      tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
-      if (t.pinned) savePins();
+      placeTab(t, next, dest < at);
       selector.focus();
     } else {
       next.tab.querySelector('.tab-select').focus();
@@ -525,6 +526,7 @@ function newTab(url = START_PAGE, opts = {}) {
       count: tabs.length,
       hasRight: tabs.indexOf(t) < tabs.length - 1,
       isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(t.view)),
+      ...groupDetails(t),
       pinned: !!t.pinned,
       split: splitPair ? (splitPair.includes(t.id) ? 'in' : 'other') : '',
       island: (() => { const isl = islandOf(t); return isl ? (collapsedIslands.has(isl.root.id) ? 'collapsed' : 'open') : ''; })(),
@@ -537,8 +539,9 @@ function newTab(url = START_PAGE, opts = {}) {
   const opener = opts.opener && tabs.includes(opts.opener) ? opts.opener : null;
   if (opener) {
     t.openedBy = opener.id;
+    if (opener.group && opener.ws === t.ws) t.group = opener.group;
     let after = opener.pinned ? [...tabsEl.children].filter((x) => x.classList.contains('pinned')).pop() : opener.tab;
-    if (!opener.pinned) for (let n = tabs.find((x) => x.tab === after.nextElementSibling); n && n.openedBy === opener.id; n = tabs.find((x) => x.tab === after.nextElementSibling)) after = n.tab;
+    if (!opener.pinned) for (let n = tabs.find((x) => x.tab === after.nextElementSibling); n && n.openedBy === opener.id && (n.group || null) === (t.group || null); n = tabs.find((x) => x.tab === after.nextElementSibling)) after = n.tab;
     tabsEl.insertBefore(tab, after ? after.nextElementSibling : tabsEl.firstElementChild);
     const order = [...tabsEl.children];
     tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
@@ -570,7 +573,7 @@ function attachTabView(t, url) {
     try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }
     t.playing = !!still; updateTabAudio(t); updateSoundHint();
   });
-  view.addEventListener('did-start-navigation', (e) => { if (e.isMainFrame && !e.isInPlace) { t.playing = false; updateTabAudio(t); } });
+  view.addEventListener('did-start-navigation', (e) => { if (e.isMainFrame && !e.isInPlace) { if (activeId === id) closeSiteInfo(); t.playing = false; updateTabAudio(t); } });
 
   const titleEl = tab.querySelector('.title');
   const favEl = tab.querySelector('.fav');
@@ -623,6 +626,7 @@ function attachTabView(t, url) {
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
   view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
   view.addEventListener('dom-ready', () => {
+    if (isLocalStart(view)) sendStartList(view, { initial: true, closed: recentList(), dials: dialLinks() });
     // A replacement guest must receive its mute state even on a same-tab reload.
     t.appliedMute = undefined;
     applyAudio();
@@ -630,6 +634,7 @@ function attachTabView(t, url) {
     applyVideoPref(view);
   });
   view.addEventListener('did-navigate', () => {
+    if (activeId === id) closeSiteInfo();
     t.pageLang = ''; t.translated = '';
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
     if (t.pinned) savePins(); // a pinned tab remembers where it is
@@ -691,10 +696,14 @@ function updateTabAudio(t) {
 }
 
 function activate(id) {
+  if (activeId !== id) closeSiteInfo();
   { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
   if (typeof hidePreview === 'function') hidePreview();
   if (typeof findbar !== 'undefined' && !findbar.hidden && findTab && findTab.id !== id) closeFind();
   activeId = id;
+  const selectedGroup = current()?.group;
+  if (selectedGroup && interfaceReady) selectedGroup.folded = false;
+  if (selectedGroup || groupLabels.size) refreshGroups();
   queueMicrotask(() => { try { showPermbar(); } catch { /* starting up */ } });
   const pair = splitPair && splitPair.includes(id) ? splitPair : null; // split screen: both tabs of the pair are shown
   document.getElementById('views').classList.toggle('split', !!pair);
@@ -735,7 +744,6 @@ function showUrl(url) {
   const focused = document.activeElement === urlEl;
   if (focused && urlEl.dataset.edited === '1') return; // you're typing: leave it alone
   const allSelected = focused && urlEl.value.length > 0 && urlEl.selectionStart === 0 && urlEl.selectionEnd === urlEl.value.length;
-  document.getElementById('url-wrap').classList.toggle('secure', /^https:/.test(text));
   if (urlEl.value !== text) urlEl.value = text;
   updateTranslateBtn();
   if ((allSelected || (focused && urlEl.dataset.fresh === '1')) && text) urlEl.select(); // keep "type to replace" working while a page loads
@@ -744,13 +752,15 @@ function showUrl(url) {
 /* ---------- tab islands (like Opera GX): a page and the tabs opened from its links share a coloured line ---------- */
 const collapsedIslands = new Set(); // ids of island roots folded into one tab
 function islandOf(t) {
+  if (t.group) return null;
   const byId = new Map(tabs.map((x) => [x.id, x]));
   const rootOf = (x) => { let r = x, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
   const root = rootOf(t);
-  const members = tabs.filter((x) => rootOf(x) === root && !x.pinned);
+  const members = tabs.filter((x) => rootOf(x) === root && !x.pinned && !x.group);
   return members.length >= 2 ? { root, members } : null;
 }
 function refreshIslands() {
+  refreshGroups();
   const byId = new Map(tabs.map((t) => [t.id, t]));
   const rootOf = (t) => { let r = t, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
   const byElement = new Map(tabs.map(t => [t.tab, t]));
@@ -759,7 +769,7 @@ function refreshIslands() {
   while (i < order.length) {
     const root = rootOf(order[i]);
     let j = i + 1;
-    while (j < order.length && !order[j].pinned && rootOf(order[j]) === root) j++;
+    while (j < order.length && !order[i].group && !order[j].group && !order[j].pinned && rootOf(order[j]) === root) j++;
     const island = j - i >= 2 && !order[i].pinned;
     const folded = island && collapsedIslands.has(root.id);
     for (let k = i; k < j; k++) {
@@ -841,6 +851,7 @@ function removeWorkspace(id) {
   for (const t of tabs) if ((t.ws || 0) === id) t.ws = 0;
   workspaces = workspaces.filter((w) => w.id !== id);
   if (currentWs === id) { currentWs = 0; applyWsVisibility(); const t = tabs.find((x) => inWs(x)); if (t) activate(t.id); }
+  applyWsVisibility();
   saveWorkspaces(); drawWorkspaces();
   if (!sideSetup.hidden) drawSideSetup();
 }
@@ -929,7 +940,11 @@ function closeTab(id) {
   const [t] = tabs.splice(i, 1);
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
-  if (/^https?:/.test(lastUrl)) { closedTabs.push({ url: lastUrl, title: t.title || lastUrl }); if (closedTabs.length > 10) closedTabs.shift(); }
+  if (/^https?:/.test(lastUrl)) {
+    closedTabs.push({ id: t.id, url: lastUrl, title: t.title || lastUrl });
+    if (closedTabs.length > 10) closedTabs.shift();
+    updateStartLists({ closed: recentList() });
+  }
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
   let wcGone = -1; try { if (t.view) wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
@@ -949,9 +964,30 @@ function closeTab(id) {
 }
 
 const closedTabs = []; // in memory only; gone when you lock
+function reopenClosed(id) {
+  const index = closedTabs.findIndex(c => c.id === id);
+  if (index < 0) return;
+  const [entry] = closedTabs.splice(index, 1);
+  updateStartLists({ closed: recentList() });
+  newTab(entry.url);
+}
+// The recently closed list never goes into a URL, history or a settings record.
+function recentList() {
+  return closedTabs.slice(-5).reverse().map(({ id, title, url }) => ({
+    id, title: String(title).slice(0, 100), host: hostOf(url),
+  }));
+}
+function sendStartList(view, detail) {
+  if (!isLocalStart(view)) return;
+  try { view.send('start-list', detail)?.catch(() => {}); } catch { /* navigating */ }
+}
+function updateStartLists(detail) {
+  for (const { view } of tabs) sendStartList(view, detail);
+}
 
 function tabAction(t, action) {
   if (!action) return;
+  if (action.startsWith('group-')) return groupAction(t, action);
   const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (action === 'reload') { if (t.sleeping) wakeTab(t); else t.view.reload(); }
   else if (action === 'duplicate') newTab(/^https?:/.test(url) ? url : START_PAGE);
@@ -969,18 +1005,32 @@ function tabAction(t, action) {
 
 /* ---------- zoom ---------- */
 const ZOOM_STEPS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+// A preference read can finish after a click or a navigation. Never apply
+// an old scale over a newer user choice on this guest.
+const zoomChanges = new WeakMap();
+function pageZoom(view) {
+  try {
+    const n = view.getZoomFactor();
+    if (Number.isFinite(n) && n > 0) return n;
+  } catch { /* not ready */ }
+  return null;
+}
+
 function zoom(direction) {
   const t = current();
-  if (!t) return;
-  let now = 1;
-  try { now = t.view.getZoomFactor(); } catch { return; }
-  let i = ZOOM_STEPS.findIndex((z) => Math.abs(z - now) < 0.01);
-  if (i < 0) i = ZOOM_STEPS.indexOf(1);
-  const next = direction === 0 ? 1 : ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, Math.max(0, i + direction))];
-  t.view.setZoomFactor(next);
-  toast('Zoom ' + Math.round(next * 100) + '%');
-  if (settings.rememberVideo !== false) {
-    try { window.sultan.videoPrefSet(new URL(safeUrl(t.view)).hostname, { zoom: next }); } catch { /* not a web page */ }
+  const view = t?.view;
+  const now = pageZoom(view);
+  if (!now) return;
+  let next = 1;
+  if (direction > 0) next = ZOOM_STEPS.find(z => z > now + 0.001) ?? ZOOM_STEPS.at(-1);
+  if (direction < 0) next = ZOOM_STEPS.findLast(z => z < now - 0.001) ?? ZOOM_STEPS[0];
+  try { view.setZoomFactor(next); } catch { return; }
+  zoomChanges.set(view, (zoomChanges.get(view) || 0) + 1);
+  siteContext?.updateZoom?.(next);
+  toast(T('Zoom ') + Math.round(next * 100) + '%');
+  const host = hostOfTab(t);
+  if (mode === 'real' && host && settings.rememberVideo !== false) {
+    window.sultan.videoPrefSet(host, { zoom: next }).catch(() => toast(T('Could not save')));
   }
 }
 
@@ -1351,12 +1401,20 @@ const abLoop = () => runInPage(`(() => {
 // Puts your remembered speed/volume for this site on each new video (volume never above the cap)
 async function applyVideoPref(view) {
   if (settings.rememberVideo === false) return;
+  const url = safeUrl(view);
+  if (!/^https?:/.test(url)) return;
   let host;
-  try { host = new URL(safeUrl(view)).hostname; } catch { return; }
-  if (!/^https?:/.test(safeUrl(view))) return;
+  try { host = new URL(url).hostname; } catch { return; }
+  const revision = zoomChanges.get(view);
   const pref = await window.sultan.videoPrefGet(host);
-  if (!pref) return;
-  if (pref.zoom) { try { if (Math.abs(view.getZoomFactor() - pref.zoom) > 0.01) view.setZoomFactor(pref.zoom); } catch { /* not ready */ } }
+  if (!pref || safeUrl(view) !== url || settings.rememberVideo === false) return;
+  if (mode === 'real' && revision === zoomChanges.get(view) &&
+      Number.isFinite(pref.zoom) && pref.zoom >= 0.5 && pref.zoom <= 3) {
+    try {
+      if (Math.abs(view.getZoomFactor() - pref.zoom) > 0.001) view.setZoomFactor(pref.zoom);
+      if (siteContext?.view === view) siteContext.updateZoom?.(pref.zoom);
+    } catch { /* guest gone */ }
+  }
   if (!pref.rate && pref.volume == null) return;
   const code = `(() => {
     window.__sultanPref = ${JSON.stringify(pref)};
@@ -1449,12 +1507,8 @@ function openAddSite() {
       favorites = await window.sultan.vaultAdd({ title, url: u.href });
       refreshStartPage();
       closeModal();
-      // start pages already open show the new tile straight away
-      for (const t of tabs) { if (/\/start\.html(#|$)/.test(safeUrl(t.view))) go2(t); }
       toast('Added \u201c' + title + '\u201d to your speed dial');
     };
-    // only the part after # changes, which a browser doesn't treat as a new page: so load, then reload
-    const go2 = (t) => { try { t.view.loadURL(START_PAGE).then(() => t.view.reload()).catch(() => {}); } catch { /* closed */ } };
     save.addEventListener('click', go);
     for (const f of [name, addr]) f.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     body.append(
@@ -1469,7 +1523,23 @@ function openAddSite() {
 
 async function handleGuestMessage(view, e) {
   if (e.channel === 'video-pref') { rememberVideoPref(view, e.args[0]); return; }
-  if (e.channel === 'start-add-site') { if (/\/start\.html(#|$)/.test(safeUrl(view)) && mode === 'real') openAddSite(); return; }
+  if (e.channel === 'start-action') {
+    if (!isLocalStart(view) || current()?.view !== view) return;
+    const [action, value] = e.args;
+    if (action === 'add-site') openAddSite();
+    if (action === 'reopen' && recentList().some(c => c.id === value)) reopenClosed(value);
+    if (action === 'edit' || action === 'remove') {
+      const item = favorites.filter(f => f.url).slice(0, 12).find(f => f.url === value);
+      if (item) SultanBookmarks.dialAction(item, action);
+    }
+    if (action === 'order') {
+      const result = await window.sultan.changeBookmark({ op: 'dial-order', order: value }).catch(() => null);
+      if (mode !== 'real') return;
+      if (result?.ok) { favorites = result.favorites; refreshStartPage(); }
+      else { sendStartList(view, { dials: dialLinks() }); toast(T('Could not save')); }
+    }
+    return;
+  }
   if (e.channel === 'private-pos') { if (/^sultan-video:/.test(safeUrl(view))) window.sultan.videosPosition(e.args[0]); return; }
   if (e.channel === 'page-lang' || e.channel === 'translate-state') { onTranslateMessage(view, e.channel, e.args[0]); return; }
   if (e.channel === 'autofill-manage') { openAddressesAndCards(); return; }
@@ -2073,7 +2143,7 @@ function cleanerSection() {
     try {
       await window.sultan.cleanerRun(pick);
       if (pick.history) { history.length = 0; keepHistorySoon(); }
-      if (pick.closed) closedTabs.length = 0;
+      if (pick.closed) { closedTabs.length = 0; updateStartLists({ closed: [] }); }
       note.textContent = 'Cleaned. Your favorites, saved logins and private videos are untouched.';
       sound('open');
     } catch { note.textContent = 'Couldn\u2019t clean right now.'; } finally { btn.disabled = false; }
@@ -2299,19 +2369,19 @@ document.getElementById('btn-downloads').addEventListener('click', () => toggleP
 /* ====================== settings ====================== */
 
 const TOGGLES = [
-  'Look and feel',
+  'look',
   ['bookmarksBar', T('Bookmarks bar'), T('Encrypted with your password. Your first 12 also appear as speed dials on the Sultan start page.')],
   ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
-  'Lock and wipe',
+  'lock',
   ['wipeOnFailures', 'Erase everything after 5 wrong passwords', 'Wrong recovery keys count too. The lock screen warns you from the third wrong attempt. Your decoy password never counts as wrong.'],
   ['lockOnSleep', 'Lock when the PC sleeps or Windows locks', 'Closing the lid, sleep, or Win+L locks Sultan straight away.'],
   ['lockOnMinimize', 'Lock when minimised', 'Minimising the window locks Sultan.'],
   ['clearClipboard', 'Clear the clipboard when locking', 'Removes a copied link or text so it can\u2019t be pasted somewhere else later.'],
-  'Hiding',
+  'hiding',
   ['blurOnFocusLoss', 'Blur and mute when Sultan loses focus', 'Hides the page behind a blurred cover as soon as you switch away.'],
   ['captureProtection', 'Block screenshots and screen sharing', 'Sultan shows up black in screen captures and recordings.'],
   ['disguise', 'Show as \u201cDocuments\u201d in the taskbar', 'Changes the window title and icon.'],
-  'Privacy and blocking',
+  'privacy',
   ['httpsOnly', 'Always use secure connections', 'Opens every site over https. If a site has no secure version, Sultan asks before opening it unprotected. Your router and other devices at home are left as they are.'],
   ['fingerprintGuard', 'Block fingerprinting', 'Sites can recognise a PC without cookies by reading how it draws pictures and plays sound. Sultan changes these readouts slightly for every site, as Brave does.'],
   ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed weekly.'],
@@ -2320,17 +2390,17 @@ const TOGGLES = [
   ['redirectGuard', 'Stop redirects to other sites', 'Pages can only send you to another site when you clicked a link there. Stops ads hijacking the tab. Alt+O opens a stopped address.'],
   ['downloadGuard', 'Block risky downloads', 'Stops .exe, .msi, .bat, .scr and other program files.'],
   ['blockThirdPartyCookies', 'Block third-party cookies', 'Some players need these; turn off if a video won\u2019t load.'],
-  'Language and writing',
+  'language',
   ['spellcheck', 'Check spelling while I type', 'Red underlines and suggestions (right-click the word) in your language and English. The dictionaries are downloaded once from Google; what you type never leaves your PC.'],
   ['translateOffer', 'Offer to translate pages', 'A translate button appears in the address bar on pages in another language. Only when you click it, the page\u2019s text is sent to Google Translate.'],
   ['autofill', 'Fill in addresses and cards', 'Offers your saved addresses and cards on order forms. They are encrypted with your password; card security codes are never saved.'],
-  'Tabs, logins and interface',
+  'tabs',
   ['restoreTabs', 'Reopen my tabs after unlocking', 'Remembers your open tabs, encrypted with your password, and reopens them next time. The panic key never saves them.'],
   ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
   ['keepHistory', 'Keep history', 'History is kept encrypted with your password. Off: it\u2019s forgotten every time you lock.'],
   ['saveLogins', 'Offer to save and fill logins', 'Saved logins are encrypted with your password and wiped from memory when you lock.'],
   ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
-  'Video and sound',
+  'video',
   ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
   ['rememberVideo', 'Remember speed, volume and zoom per site', 'Each site opens at the zoom, and its videos at the speed and volume, you last used there. Stored encrypted.'],
 ];
@@ -2376,35 +2446,17 @@ function wireSwitch(box, key, label) {
   });
 }
 
-function renderSettings(body) {
-  // Filter box: type a word and only the matching settings stay visible
-  const filter = el('input', { className: 'field settings-filter', type: 'search', placeholder: 'Search settings', autocomplete: 'off' });
-  body.append(filter);
-  filter.addEventListener('input', () => {
-    const q = filter.value.trim().toLowerCase();
-    let section = null; // { title, items: [] }
-    const sections = [];
-    for (const node of body.children) {
-      if (node === filter || node.classList.contains('settings-nav')) continue;
-      if (node.classList.contains('section-title')) { section = { title: node, items: [] }; sections.push(section); }
-      else if (section) section.items.push(node);
-      else { section = { title: null, items: [node] }; sections.push(section); }
-    }
-    for (const sec of sections) {
-      const titleHit = !q || (sec.title && sec.title.textContent.toLowerCase().includes(q));
-      let any = false;
-      for (const item of sec.items) {
-        const show = titleHit || (item.classList.contains('row') && item.textContent.toLowerCase().includes(q));
-        item.style.display = show ? '' : 'none';
-        any = any || show;
-      }
-      if (sec.title) sec.title.style.display = any ? '' : 'none';
-    }
-  });
-  renderLanguageRows(body);
+function renderSettings(root) {
+  const layout = settingsLayout(root);
+  const pages = layout.pages;
+  renderLanguageRows(pages.language);
+  const category = { bookmarksBar: 'bookmarks', widevine: 'video', downloadGuard: 'downloads',
+    keepSignedIn: 'privacy', keepHistory: 'privacy', saveLogins: 'privacy', autoUpdate: 'about' };
+  let section = 'look';
   for (const entry of TOGGLES) {
-    if (typeof entry === 'string') { body.append(el('div', { className: 'section-title', textContent: T(entry) })); continue; }
+    if (typeof entry === 'string') { section = entry; continue; }
     const [key, label, hint] = entry;
+    const body = pages[category[key] || section];
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     wireSwitch(box, key, label);
     body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, el('div', { className: 'hint', textContent: hint })), box));
@@ -2425,42 +2477,42 @@ function renderSettings(body) {
   const rangeLabel = el('span', { textContent: settings.volumeCap + '%' });
   range.addEventListener('input', () => { rangeLabel.textContent = range.value + '%'; });
   range.addEventListener('change', () => saveSetting({ volumeCap: Number(range.value) }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Volume limit', el('div', { className: 'hint', textContent: 'Videos can never play louder than this.' })), range, rangeLabel));
+  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Volume limit', el('div', { className: 'hint', textContent: 'Videos can never play louder than this.' })), range, rangeLabel));
   const forget = el('button', { className: 'btn ghost small', textContent: 'Forget' });
   forget.addEventListener('click', async () => { await window.sultan.videoPrefClear(); forget.textContent = 'Forgotten'; forget.disabled = true; });
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clears the video speed, volume and zoom Sultan remembered for each site.' })), forget));
+  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clears the video speed, volume and zoom Sultan remembered for each site.' })), forget));
 
   const idle = el('select', { ariaLabel: T('Auto-lock after') });
   for (const [value, text] of [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [20, '20 minutes'], [60, '1 hour']]) {
     idle.append(el('option', { value, textContent: text, selected: settings.idleMinutes === value }));
   }
   idle.addEventListener('change', () => saveSetting({ idleMinutes: Number(idle.value) }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Auto-lock after', el('div', { className: 'hint', textContent: 'Counts time without mouse or keyboard use on this PC. Never locks in fullscreen or while sound is playing.' })), idle));
+  pages.lock.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Auto-lock after', el('div', { className: 'hint', textContent: 'Counts time without mouse or keyboard use on this PC. Never locks in fullscreen or while sound is playing.' })), idle));
 
   const start = el('select', { ariaLabel: T('Start page') });
   for (const [value, text] of [['google', engine().name], ['sultan', 'Sultan page']]) {
     start.append(el('option', { value, textContent: text, selected: settings.startPage === value }));
   }
   start.addEventListener('change', () => saveSetting({ startPage: start.value }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Start page', el('div', { className: 'hint', textContent: 'What new tabs and the Home button open: your search engine\u2019s home page, or the Sultan page.' })), start));
+  pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Start page', el('div', { className: 'hint', textContent: 'What new tabs and the Home button open: your search engine\u2019s home page, or the Sultan page.' })), start));
   const vs = el('select', { ariaLabel: T('Video button saves to') });
   for (const [value, text] of [['ask', 'Ask each time'], ['private', 'Private videos'], ['file', 'A normal file']]) vs.append(el('option', { value, textContent: text, selected: (settings.videoSave || 'ask') === value }));
   vs.addEventListener('change', () => saveSetting({ videoSave: vs.value }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
+  pages.downloads.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
   const eng = el('select', { ariaLabel: T('Search engine') });
   for (const [value, e] of Object.entries(ENGINES)) eng.append(el('option', { value, textContent: e.name, selected: (settings.searchEngine || 'google') === value }));
   eng.addEventListener('change', () => saveSetting({ searchEngine: eng.value }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Search engine', el('div', { className: 'hint', textContent: 'Used by the address bar, the Sultan page and right-click searches. DuckDuckGo, Brave Search and Startpage don\u2019t track your searches.' })), eng));
+  pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Search engine', el('div', { className: 'hint', textContent: 'Used by the address bar, the Sultan page and right-click searches. DuckDuckGo, Brave Search and Startpage don\u2019t track your searches.' })), eng));
   const gid = el('select', { ariaLabel: T('Google sign-in shows Sultan as') });
   for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
   gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
+  pages.privacy.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
 
-  renderAutofillSection(body);
-  renderPermissionSection(body);
+  renderAutofillSection(pages.privacy);
+  renderPermissionSection(pages.privacy);
 
   // Duress password
-  body.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));
   const input = el('input', { type: 'password', className: 'field', placeholder: duressSet ? 'Change decoy password' : 'Set a decoy password', autocomplete: 'off' });
   const status = el('div', { className: 'hint', textContent: duressSet ? 'A decoy password is set.' : 'Entering this on the lock screen opens a plain browser with none of your favorites or settings.' });
   const save = el('button', { className: 'btn', textContent: 'Save' });
@@ -2474,10 +2526,10 @@ function renderSettings(body) {
     const res = await window.sultan.setDuress('');
     if (res.ok) { duressSet = false; status.textContent = 'Decoy password removed.'; }
   });
-  body.append(el('div', { className: 'row' }, input, save, clear), status);
+  pages.lock.append(el('div', { className: 'row' }, input, save, clear), status);
 
   // Change the main password (favorites and logins are re-encrypted with it)
-  body.append(el('div', { className: 'section-title', textContent: 'Change password' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Change password' }));
   const oldPw = el('input', { type: 'password', className: 'field', placeholder: 'Current password', autocomplete: 'off' });
   const newPw = el('input', { type: 'password', className: 'field', placeholder: 'New password (at least 6 characters)', autocomplete: 'off' });
   const newPw2 = el('input', { type: 'password', className: 'field', placeholder: 'Repeat new password', autocomplete: 'off' });
@@ -2491,10 +2543,10 @@ function renderSettings(body) {
     if (res.ok) { oldPw.value = newPw.value = newPw2.value = ''; changeNote.textContent = 'Password changed. Use the new one next time you unlock.'; }
     else changeNote.textContent = res.error;
   });
-  body.append(el('div', { className: 'add-login' }, oldPw, newPw, newPw2, el('div', {}, changeBtn)), changeNote);
+  pages.lock.append(el('div', { className: 'add-login' }, oldPw, newPw, newPw2, el('div', {}, changeBtn)), changeNote);
 
   // Recovery key: the only way back in if you forget your password
-  body.append(el('div', { className: 'section-title', textContent: 'Recovery key' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Recovery key' }));
   const recBox = el('div');
   const drawRecovery = (shownKey) => {
     recBox.replaceChildren();
@@ -2529,10 +2581,10 @@ function renderSettings(body) {
     recBox.append(row);
   };
   drawRecovery();
-  body.append(recBox);
+  pages.lock.append(recBox);
 
   // Encrypted backup of favorites, logins, Watch later and video settings
-  body.append(el('div', { className: 'section-title', textContent: 'Backup' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Backup' }));
   const bkPw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
   const bkSave = el('button', { className: 'btn', textContent: 'Export backup\u2026' });
   const bkLoad = el('button', { className: 'btn ghost', textContent: 'Restore from backup\u2026' });
@@ -2559,16 +2611,16 @@ function renderSettings(body) {
   };
   bkSave.addEventListener('click', () => runBackup(false));
   bkLoad.addEventListener('click', () => runBackup(true));
-  body.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote);
+  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote);
 
   // Help: the welcome guide again
-  body.append(el('div', { className: 'section-title', textContent: 'Help' }));
+  pages.about.append(el('div', { className: 'section-title', textContent: 'Help' }));
   const tourBtn = el('button', { className: 'btn ghost', textContent: 'Show the welcome guide' });
   tourBtn.addEventListener('click', () => { closeModal(); openTour(); });
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Welcome guide', el('div', { className: 'hint', textContent: 'The panic and boss keys, sound, the recovery key and updates, in one page.' })), tourBtn));
+  pages.about.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Welcome guide', el('div', { className: 'hint', textContent: 'The panic and boss keys, sound, the recovery key and updates, in one page.' })), tourBtn));
 
   // Shortcut reference, with the two keys that work from any app made changeable
-  body.append(el('div', { className: 'section-title', textContent: 'Shortcuts' }));
+  pages.tabs.append(el('div', { className: 'section-title', textContent: 'Shortcuts' }));
   for (const [which, label, hint] of [
     ['panicKey', 'Panic key', 'Locks and wipes from any app.'],
     ['bossKey', 'Boss key', T('Swaps to a harmless-looking document and mutes sound. Press it again to come back.')],
@@ -2606,7 +2658,7 @@ function renderSettings(body) {
       const res = await window.sultan.setKey(which, 'default');
       if (res.ok) { settings[which] = res.key; btn.textContent = prettyKey(res.key); note.textContent = hint; refreshKeyHints(); } else note.textContent = res.error;
     });
-    body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, note), btn, reset));
+    pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, note), btn, reset));
   }
   const keys = [
     ['Ctrl+T / Ctrl+W', 'New tab / close tab'],
@@ -2632,10 +2684,10 @@ function renderSettings(body) {
   ];
   const table = el('div', { className: 'keys' });
   for (const [k, what] of keys) table.append(el('div', { className: 'row' }, el('div', { className: 'label', textContent: what }), el('kbd', { textContent: k })));
-  body.append(table);
+  pages.tabs.append(table);
 
   // Erase everything now: same as the 5-wrong-passwords wipe, on purpose
-  body.append(el('div', { className: 'section-title', textContent: 'Erase Sultan' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Erase Sultan' }));
   const wipePw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
   const wipeBtn = el('button', { className: 'btn danger', textContent: 'Erase everything' });
   const wipeNote = el('div', { className: 'hint', textContent: 'Deletes your password, favorites, logins, Watch later list, private videos, saved tabs, settings and recovery key from this PC, then starts fresh. Make a backup first if you want to keep anything. This can\u2019t be undone.' });
@@ -2651,12 +2703,11 @@ function renderSettings(body) {
     const res = await window.sultan.wipeNow(wipePw.value);
     if (!res.ok) { wipeBtn.disabled = false; wipeArmed = false; wipeBtn.textContent = 'Erase everything'; wipeNote.textContent = res.error; }
   });
-  body.append(el('div', { className: 'add-login' }, wipePw, el('div', {}, wipeBtn)), wipeNote);
+  pages.lock.append(el('div', { className: 'add-login' }, wipePw, el('div', {}, wipeBtn)), wipeNote);
 
   // About: which engine Sultan runs on (security fixes arrive with newer versions)
-  body.append(el('div', { className: 'section-title', textContent: 'About' }));
   const about = el('div', { className: 'hint about', textContent: 'Sultan' });
-  body.append(about);
+  pages.about.append(about);
   window.sultan.about().then((a) => {
     if (!a) return;
     const age = a.ageDays < 45 ? 'up to date' : 'about ' + Math.round(a.ageDays / 30) + ' months old';
@@ -2667,29 +2718,14 @@ function renderSettings(body) {
   });
   // whether Netflix & co. can play here
   const drm = el('div', { className: 'hint about' });
-  body.append(drm);
+  pages.about.append(drm);
   window.sultan.widevineStatus().then((w) => {
     if (!w) return;
     drm.textContent = 'Protected streaming (Widevine): ' + ({ ready: 'ready' + (w.version ? ', version ' + w.version : ''), installing: 'being set up\u2026', failed: 'could not be set up (check the internet connection, then restart Sultan)', off: 'switched off', unsupported: 'not available in this build' }[w.state] || w.state) + '.';
   }).catch(() => {});
 
-  // Jump bar under the search box (like the category list in GX's settings): one click scrolls to a section
-  const nav = el('div', { className: 'settings-nav' });
-  for (const t of body.querySelectorAll(':scope > .section-title')) {
-    const chip = el('button', { type: 'button', textContent: t.textContent });
-    t.tabIndex = -1;
-    t.setAttribute('role', 'heading');
-    t.setAttribute('aria-level', '3');
-    chip.addEventListener('click', () => {
-      filter.value = '';
-      filter.dispatchEvent(new Event('input'));
-      t.focus({ preventScroll: true });
-      t.scrollIntoView({ block: 'start' });
-      playEntrance(t, 'visited-section');
-    });
-    nav.append(chip);
-  }
-  filter.after(nav);
+  layout.finish();
+
 }
 
 document.getElementById('btn-settings').addEventListener('click', () => { closePanel(); closeQuick(); openModal('Settings', renderSettings); });
@@ -2746,7 +2782,7 @@ function openTour() {
     rec.addEventListener('click', () => {
       closeModal(); openModal('Settings', renderSettings);
       const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key' || e.textContent === T('Recovery key'));
-      if (title) title.scrollIntoView({ block: 'start' });
+      revealSetting(title);
     });
     body.append(card(I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>'),
       'Make a recovery key',
@@ -3045,7 +3081,7 @@ document.getElementById('wp-tab').addEventListener('click', () => { const v = op
 const hostOfTab = (t) => { try { const u = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
 // Number of ads and trackers stopped on the current tab's page
 let blockedCounts = {};
-window.sultan.onBlockedCounts((c) => { blockedCounts = c || {}; updateShieldCount(); });
+window.sultan.onBlockedCounts((c) => { blockedCounts = c || {}; updateShieldCount(); updateSiteCounter(); });
 function updateShieldCount() {
   const t = current();
   let n = 0;
@@ -3054,6 +3090,9 @@ function updateShieldCount() {
   if (!badge) { badge = el('span', { className: 'count' }); shield.append(badge); }
   badge.textContent = n > 999 ? '999+' : String(n);
   badge.hidden = !n || !settings.adblock || shield.classList.contains('paused');
+  badge.id = 'shield-count';
+  if (badge.hidden) shield.removeAttribute('aria-labelledby');
+  else shield.setAttribute('aria-labelledby', 'btn-shield shield-count');
 }
 async function updateShield() {
   updateShieldCount();
@@ -3349,7 +3388,7 @@ const HOTKEYS = {
   'fresh-start': freshStart,
   back: () => { const t = current(); if (t && t.view.canGoBack()) t.view.goBack(); },
   forward: () => { const t = current(); if (t && t.view.canGoForward()) t.view.goForward(); },
-  'reopen-tab': () => { const c = closedTabs.pop(); if (c) newTab(c.url); else toast('No closed tab to reopen'); },
+  'reopen-tab': () => { const c = closedTabs.at(-1); if (c) reopenClosed(c.id); else toast('No closed tab to reopen'); },
   'save-video': () => saveVideo(),
   print: () => printPage(),
   translate: () => toggleTranslate(),
@@ -3644,7 +3683,7 @@ window.sultan.onRedirectBlocked((url) => {
     closePanel(); closeQuick();
     openModal('Settings', renderSettings);
     const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key' || e.textContent === T('Recovery key'));
-    if (title) title.scrollIntoView({ block: 'start' });
+    revealSetting(title);
   });
 
   // The welcome guide, once (the decoy never shows it)
@@ -3661,7 +3700,7 @@ window.sultan.onRedirectBlocked((url) => {
   if (mode === 'real') {
     let lastReport = '';
     setInterval(() => {
-      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId, pinned: !!t.pinned, ws: t.ws || 0 }));
+      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId, pinned: !!t.pinned, group: t.group || undefined, ws: t.ws || 0 }));
       const sig = JSON.stringify(list);
       if (sig !== lastReport) { lastReport = sig; window.sultan.reportTabs(list); }
     }, 1000);
@@ -3760,7 +3799,7 @@ function openAddressesAndCards() {
   if (mode !== 'real') return;
   closePanel(); closeQuick();
   openModal('Settings', renderSettings);
-  setTimeout(() => { const s = document.getElementById('af-section'); if (s) s.scrollIntoView({ block: 'start' }); }, 50);
+  setTimeout(() => { const s = document.getElementById('af-section'); revealSetting(s); }, 50);
 }
 /* ---------- site permissions: camera, microphone, location, notifications ---------- */
 const PERM_NAMES = { camera: 'camera', microphone: 'microphone', geolocation: 'your location', notifications: 'notifications', 'clipboard-read': 'your clipboard', midi: 'MIDI devices' };

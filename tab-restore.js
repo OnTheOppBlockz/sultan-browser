@@ -10,10 +10,24 @@ function restoreTabStrip(init, workspaces, create, select) {
   }
   const valid = new Set(workspaces.map(space => space.id));
   const front = saved.find(entry => entry.active) || saved[0];
-  let selected;
+  let selected, previous;
   for (const entry of saved) {
     const t = create(entry.url, { restored: entry, ws: valid.has(entry.ws) ? entry.ws : 0 });
+    const g = savedGroup(entry.group);
+    if (g) {
+      t.group = previous?.ws === t.ws && previous.group?.id === g.id ? previous.group : g;
+    }
+    previous = t;
     if (entry === front) selected = t;
   }
   select(selected.id);
 }
+
+// Bound the optional metadata both at the report boundary and on restore.
+function savedGroup(g) {
+  if (!g || !Number.isInteger(g.id) || g.id < 1 || g.id > 2147483647 ||
+      typeof g.name !== 'string' || !g.name.trim() ||
+      !Number.isInteger(g.color) || g.color < 0 || g.color >= 8) return undefined;
+  return { id: g.id, name: g.name.trim().slice(0, 40), color: g.color, folded: g.folded === true };
+}
+if (typeof module !== 'undefined') module.exports = { savedGroup };
