@@ -2,6 +2,12 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## B2 · Tab preview cards
+
+Hover an inactive tab or focus it and press Down. The card shows the title, site and an available renderer working-set reading. A shared process may show the same number on more than one tab. Sleep is guarded during media playback and split view. Existing background muting and the separate audio assignment remain unchanged. No new en.txt lines.
+
+Run test/tab-cards.js with Chrome. It simulates Electron metrics and guest views. Verify actual process numbers, native pointer transitions and media in Windows.
+
 ## B1 · Start page and speed dial
 
 Reused the Add a site tile and existing bookmark controls. Drag or use Alt+Left/Right to reorder the first 12 links across folders, retaining their folder IDs and leaving later links alone. Recently closed uses the in-memory list and stable tab IDs. No new language keys. Run test/speed-dial.js with Chrome, then verify webview messages, right-click, saved order after unlock and live clearing on Windows. The local Chromium test simulates Electron services.

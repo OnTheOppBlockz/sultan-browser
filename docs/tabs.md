@@ -17,4 +17,10 @@ To restore groups after unlocking, turn on **Settings > Tabs and interface > Reo
 
 Use **Ctrl+Space** to search open tabs by title or address. Selecting a result in a folded group opens it. With a tab focused, use **Ctrl+Shift+Left** or **Ctrl+Shift+Right** to move it. Moving onto another group’s tab joins that group.
 
+## Check a background tab
+
+Hover over the tab or focus it and press **Down**. Press **Esc** to dismiss the card. The memory reading comes from the tab’s renderer process. Tabs sharing a process can show the same number. If no reading is available, the card omits it.
+
+Choose **Sleep** to unload a background page. Reopening it reloads the address, so save any work first. Playing media and split views are protected from this action. Previewing a sleeping tab leaves it asleep.
+
 [Back to the guide](../README.md)

@@ -318,19 +318,103 @@ tabSearchInput.addEventListener('blur', () => setTimeout(() => { if (!tabSearch.
 
 /* ---------- tab previews: hover a tab to see its page (like Opera GX) ---------- */
 const tabPreview = document.getElementById('tabpreview');
-let previewTimer = null;
+const previewSleep = tabPreview.querySelector('.tp-sleep');
+const previewMemory = tabPreview.querySelector('.tp-memory');
+let previewTimer, previewWatch, previewExit;
 let previewFor = null;
-function hidePreview() { clearTimeout(previewTimer); previewTimer = null; previewFor = null; tabPreview.hidden = true; }
-// Moving from a tab straight onto the web page doesn't always say "left the tab", so while a preview
-// is open Sultan checks a few times a second that the pointer is still on that tab.
-document.addEventListener('mousemove', (e) => { if (!tabPreview.hidden && previewFor && !previewFor.tab.contains(e.target)) hidePreview(); });
-let previewWatch = null;
-function watchPreview() {
+let previewRevision = 0;
+function hidePreview() {
+  clearTimeout(previewTimer);
+  clearTimeout(previewExit);
   clearInterval(previewWatch);
+  previewTimer = previewExit = previewFor = null;
+  previewRevision++;
+  tabPreview.hidden = true;
+  tabPreview.querySelector('.tp-img').replaceChildren();
+}
+function previewAllowed(t) {
+  return t && t.id !== activeId && t.tab.offsetWidth && settings.tabPreviews !== false &&
+    !document.body.matches('.boss, .covered, .modal') && !document.hidden;
+}
+function leavePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = null;
+  // Give the pointer time to travel from the tab across the gap to the card.
+  clearTimeout(previewExit);
+  previewExit = setTimeout(() => {
+    previewExit = null;
+    if (!tabPreview.matches(':hover, :focus-within') && !previewFor?.tab.matches(':hover')) hidePreview();
+  }, 200);
+}
+tabPreview.addEventListener('mouseenter', () => { clearTimeout(previewExit); previewExit = null; });
+tabPreview.addEventListener('mouseleave', leavePreview);
+tabPreview.addEventListener('focusout', leavePreview);
+window.addEventListener('blur', hidePreview);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !previewFor) return;
+  e.preventDefault();
+  const back = tabPreview.contains(document.activeElement);
+  const tab = previewFor.tab;
+  hidePreview();
+  if (back) tab.querySelector('.tab-select').focus();
+});
+function canSleepFromCard(t) {
+  if (t.sleeping || t.playing || splitPair?.includes(t.id) || !/^https?:/.test(safeUrl(t.view))) return false;
+  try { return !t.view.isCurrentlyAudible(); } catch { return false; }
+}
+previewSleep.onclick = () => {
+  const t = previewFor;
+  if (!previewAllowed(t) || !canSleepFromCard(t)) return;
+  if (sleepTab(t)) {
+    hidePreview();
+    t.tab.querySelector('.tab-select').focus({ preventScroll: true });
+  }
+};
+async function showPreview(t, keyboard) {
+  hidePreview();
+  if (!previewAllowed(t)) return;
+  previewFor = t;
+  const revision = previewRevision;
+  const r = t.tab.getBoundingClientRect();
+  tabPreview.style.left = Math.max(8, Math.min(innerWidth - 312, r.left)) + 'px';
+  tabPreview.style.top = Math.round(r.bottom + 3) + 'px';
+  const wasSleeping = t.sleeping;
+  const address = t.sleeping ? t.sleepUrl : safeUrl(t.view);
+  const host = /^https?:/.test(address) ? hostOf(address).replace(/^www\./, '') : T('Local page');
+  tabPreview.querySelector('.tp-title').textContent = t.title || T('New tab');
+  tabPreview.querySelector('.tp-host').textContent = host;
+  const imgBox = tabPreview.querySelector('.tp-img');
+  imgBox.hidden = t.sleeping || !t.previewData;
+  if (!imgBox.hidden) {
+    const img = new Image();
+    img.alt = '';
+    img.src = t.previewData;
+    imgBox.append(img);
+  }
+  previewMemory.textContent = t.sleeping ? T('Asleep') : '';
+  previewSleep.hidden = t.sleeping || !/^https?:/.test(address);
+  previewSleep.disabled = !canSleepFromCard(t);
+  previewSleep.textContent = T('Sleep');
+  previewSleep.title = T('Put tab to sleep');
+  tabPreview.hidden = false;
+  if (keyboard) (previewSleep.disabled ? tabPreview : previewSleep).focus();
   previewWatch = setInterval(() => {
-    if (tabPreview.hidden) { clearInterval(previewWatch); previewWatch = null; return; }
-    if (!previewFor || !previewFor.tab.matches(':hover') || settings.tabPreviews === false) hidePreview();
-  }, 250);
+    if (!previewAllowed(t) || t.sleeping !== wasSleeping ||
+        (!t.sleeping && safeUrl(t.view) !== address)) return hidePreview();
+    if (!previewExit && !t.tab.matches(':hover') && !tabPreview.matches(':hover, :focus-within')) return hidePreview();
+    const disabled = !canSleepFromCard(t);
+    if (disabled && document.activeElement === previewSleep) tabPreview.focus();
+    previewSleep.disabled = disabled;
+  }, 300);
+  if (t.sleeping) return;
+  // Working-set figures are per renderer process. A process can serve multiple tabs.
+  try {
+    const id = t.view.getWebContentsId();
+    const stats = await window.sultan.controlStats();
+    if (revision !== previewRevision || t.sleeping || safeUrl(t.view) !== address || t.view.getWebContentsId() !== id) return;
+    const mb = stats?.tabs?.find(row => row.id === id)?.memMB;
+    if (Number.isFinite(mb) && mb > 0) previewMemory.textContent = T('Memory') + ' · ' + fmtMB(mb);
+  } catch { /* an unavailable metric is omitted */ }
 }
 // Background tabs aren't drawn, so the picture of the tab in front is kept (in memory only) for later:
 // when the mouse heads for the tab strip, every few seconds while you watch, and just before you switch.
@@ -338,45 +422,37 @@ let snapBusy = false;
 async function snapActive() {
   const t = current();
   if (!t || t.sleeping || snapBusy || (settings.tabPreviews === false && settings.dialPictures === false) || document.hidden || document.body.classList.contains('boss') || document.body.classList.contains('covered')) return;
+  const address = safeUrl(t.view);
+  if (t.lastPreview && Date.now() - t.lastPreview < 1000) return;
+  t.lastPreview = Date.now();
   snapBusy = true;
-  try { const d = await window.sultan.tabPreview(t.view.getWebContentsId()); if (d && !t.sleeping) t.previewData = d; } catch { /* gone */ } finally { snapBusy = false; }
+  try {
+    const d = await window.sultan.tabPreview(t.view.getWebContentsId());
+    if (d && !t.sleeping && safeUrl(t.view) === address) t.previewData = d;
+  } catch { /* gone */ } finally { snapBusy = false; }
 }
 setInterval(snapActive, 8000);
 function enableTabPreview(tab, t) {
-  // "entered" isn't always reported after the pointer was on the web page, so moving over a tab counts too
   const start = () => {
-    if (settings.tabPreviews === false) return;
-    if (previewFor === t || previewTimer) return; // already showing or about to
-    snapActive(); // the page in front is visible now: keep its picture for when you hover its tab later
-    if (t.id === activeId || document.body.classList.contains('boss')) return;
-    previewTimer = setTimeout(async () => {
+    if (previewFor === t || previewTimer || !previewAllowed(t)) return;
+    hidePreview();
+    previewTimer = setTimeout(() => {
       previewTimer = null;
-      previewFor = t;
-      const r = tab.getBoundingClientRect();
-      tabPreview.style.left = Math.max(8, Math.min(window.innerWidth - 312, r.left)) + 'px';
-      tabPreview.style.top = Math.round(r.bottom + 6) + 'px';
-      tabPreview.querySelector('.tp-title').textContent = t.title || T('New tab');
-      let host = '';
-      try { host = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)).hostname.replace(/^www\./, ''); } catch { /* local page */ }
-      tabPreview.querySelector('.tp-host').textContent = t.sleeping ? (host ? host + ' \u00b7 asleep' : 'asleep') : host;
-      const imgBox = tabPreview.querySelector('.tp-img');
-      imgBox.replaceChildren();
-      imgBox.hidden = true;
-      tabPreview.hidden = false;
-      watchPreview();
-      const data = t.sleeping ? null : t.previewData; // how the page looked when you last had it in front
-      if (previewFor !== t || !data) return;
-      const img = new Image();
-      img.alt = '';
-      img.src = data;
-      imgBox.append(img);
-      imgBox.hidden = false;
+      if (tab.matches(':hover')) showPreview(t, false);
     }, 450);
   };
-  tab.addEventListener('mouseenter', start);
+  tab.addEventListener('mouseenter', () => {
+    if (settings.tabPreviews !== false) snapActive();
+    start();
+  });
   tab.addEventListener('mousemove', start);
-  tab.addEventListener('mouseleave', hidePreview);
+  tab.addEventListener('mouseleave', leavePreview);
   tab.addEventListener('mousedown', hidePreview);
+  tab.querySelector('.tab-select').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' || e.ctrlKey || e.altKey || e.shiftKey || !previewAllowed(t)) return;
+    e.preventDefault();
+    showPreview(t, true);
+  });
 }
 
 function enableTabDrag(tab, t) {
@@ -457,7 +533,7 @@ function newTab(url = START_PAGE, opts = {}) {
   const selector = el('button', { type: 'button', className: 'tab-select' });
   tab.querySelector('.title').id = 'tab-title-' + id;
   selector.setAttribute('aria-labelledby', 'tab-title-' + id);
-  selector.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowLeft Control+Shift+ArrowRight');
+  selector.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowLeft Control+Shift+ArrowRight ArrowDown');
   tab.prepend(selector);
   selector.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -634,6 +710,8 @@ function attachTabView(t, url) {
     applyVideoPref(view);
   });
   view.addEventListener('did-navigate', () => {
+    t.previewData = null;
+    if (previewFor === t) hidePreview();
     if (activeId === id) closeSiteInfo();
     t.pageLang = ''; t.translated = '';
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
@@ -938,6 +1016,7 @@ function closeTab(id) {
   if (i === -1) return;
   sound('closeTab');
   const [t] = tabs.splice(i, 1);
+  if (previewFor === t) hidePreview();
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (/^https?:/.test(lastUrl)) {
