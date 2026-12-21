@@ -2,6 +2,11 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## User guide and draft release notes
+
+- Added eight linked how-to pages, the ten Settings categories and updated shortcuts in the README and draft 2.5.0 notes. Companion feature guidance was checked against astra/snapshot and its underlying toolbar, history and downloads changes. Ctrl+K remains marked planned until there is code to verify.
+- Checked all 16 relative links, script references, shortcut mappings and the UI regressions. Confirm feature availability, palette shortcut and final wording after combining both queues. No release or package version change.
+
 ## Per-site zoom
 
 - Zoom already existed on the keyboard. The site panel now uses the same steps and remembered preferences, with a live percentage and Reset. An older preference response cannot overwrite a manual adjustment or a new URL. New writes skip local pages and decoy mode.
