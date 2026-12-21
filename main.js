@@ -68,6 +68,7 @@ const DEFAULT_SETTINGS = {
   cornerStyle: 'sharp',
   uiDensity: 'normal',
   sidebarPosition: 'left',
+  settingsCategory: 'look',
   animations: 'full',    // full, reduced or off
   uiSoundVolume: 35,     // percent, separate from the video volume limit
   rememberVideo: true,    // remember video speed and volume per site
@@ -187,6 +188,7 @@ function sanitizeSettings(patch) {
   }
   if (['sharp', 'soft', 'round'].includes(patch.cornerStyle)) out.cornerStyle = patch.cornerStyle;
   if (['compact', 'normal', 'roomy'].includes(patch.uiDensity)) out.uiDensity = patch.uiDensity;
+  if (['look', 'privacy', 'lock', 'hiding', 'tabs', 'language', 'video', 'downloads', 'bookmarks', 'about'].includes(patch.settingsCategory)) out.settingsCategory = patch.settingsCategory;
   if (['left', 'right'].includes(patch.sidebarPosition)) out.sidebarPosition = patch.sidebarPosition;
   if (['full', 'reduced', 'off'].includes(patch.animations)) out.animations = patch.animations;
   if (Number.isFinite(patch.uiSoundVolume)) out.uiSoundVolume = Math.min(100, Math.max(0, Math.round(patch.uiSoundVolume)));

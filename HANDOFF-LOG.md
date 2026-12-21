@@ -2,6 +2,11 @@
 
 The six UI commits build on 9562ae7. The supplied archive matched the files on main at that commit. No version bump, release, engine, credentials, vault, web permissions, blocking or authentication changes.
 
+## Settings categories
+
+- Ten categories use the original controls, including linked password forms. Category buttons support arrows, Home and End. Search across categories and press Enter to reach the first control. Explicit navigation saves the last category with a validated settings key. The query stays in memory.
+- All 55 languages passed test/settings-layout.js at 860 × 520. Automated accessibility scans of all ten categories in English, German and Arabic found no violations. Windows Narrator and native dialogs still need checking. When combining with the toolbar PR, keep its customization row under Look and feel.
+
 ## Named tab groups
 
 - Right-click an unpinned tab to create, join or leave a group. Click its label to fold it, right-click to rename or recolour it. Drop on a label or group member to join, on a loose tab or empty space to leave. Named groups take precedence over automatic link islands.

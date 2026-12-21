@@ -2300,19 +2300,19 @@ document.getElementById('btn-downloads').addEventListener('click', () => toggleP
 /* ====================== settings ====================== */
 
 const TOGGLES = [
-  'Look and feel',
+  'look',
   ['bookmarksBar', T('Bookmarks bar'), T('Encrypted with your password. Your first 12 also appear as speed dials on the Sultan start page.')],
   ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
-  'Lock and wipe',
+  'lock',
   ['wipeOnFailures', 'Erase everything after 5 wrong passwords', 'Wrong recovery keys count too. The lock screen warns you from the third wrong attempt. Your decoy password never counts as wrong.'],
   ['lockOnSleep', 'Lock when the PC sleeps or Windows locks', 'Closing the lid, sleep, or Win+L locks Sultan straight away.'],
   ['lockOnMinimize', 'Lock when minimised', 'Minimising the window locks Sultan.'],
   ['clearClipboard', 'Clear the clipboard when locking', 'Removes a copied link or text so it can\u2019t be pasted somewhere else later.'],
-  'Hiding',
+  'hiding',
   ['blurOnFocusLoss', 'Blur and mute when Sultan loses focus', 'Hides the page behind a blurred cover as soon as you switch away.'],
   ['captureProtection', 'Block screenshots and screen sharing', 'Sultan shows up black in screen captures and recordings.'],
   ['disguise', 'Show as \u201cDocuments\u201d in the taskbar', 'Changes the window title and icon.'],
-  'Privacy and blocking',
+  'privacy',
   ['httpsOnly', 'Always use secure connections', 'Opens every site over https. If a site has no secure version, Sultan asks before opening it unprotected. Your router and other devices at home are left as they are.'],
   ['fingerprintGuard', 'Block fingerprinting', 'Sites can recognise a PC without cookies by reading how it draws pictures and plays sound. Sultan changes these readouts slightly for every site, as Brave does.'],
   ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed weekly.'],
@@ -2321,17 +2321,17 @@ const TOGGLES = [
   ['redirectGuard', 'Stop redirects to other sites', 'Pages can only send you to another site when you clicked a link there. Stops ads hijacking the tab. Alt+O opens a stopped address.'],
   ['downloadGuard', 'Block risky downloads', 'Stops .exe, .msi, .bat, .scr and other program files.'],
   ['blockThirdPartyCookies', 'Block third-party cookies', 'Some players need these; turn off if a video won\u2019t load.'],
-  'Language and writing',
+  'language',
   ['spellcheck', 'Check spelling while I type', 'Red underlines and suggestions (right-click the word) in your language and English. The dictionaries are downloaded once from Google; what you type never leaves your PC.'],
   ['translateOffer', 'Offer to translate pages', 'A translate button appears in the address bar on pages in another language. Only when you click it, the page\u2019s text is sent to Google Translate.'],
   ['autofill', 'Fill in addresses and cards', 'Offers your saved addresses and cards on order forms. They are encrypted with your password; card security codes are never saved.'],
-  'Tabs, logins and interface',
+  'tabs',
   ['restoreTabs', 'Reopen my tabs after unlocking', 'Remembers your open tabs, encrypted with your password, and reopens them next time. The panic key never saves them.'],
   ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
   ['keepHistory', 'Keep history', 'History is kept encrypted with your password. Off: it\u2019s forgotten every time you lock.'],
   ['saveLogins', 'Offer to save and fill logins', 'Saved logins are encrypted with your password and wiped from memory when you lock.'],
   ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
-  'Video and sound',
+  'video',
   ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
   ['rememberVideo', 'Remember speed, volume and zoom per site', 'Each site opens at the zoom, and its videos at the speed and volume, you last used there. Stored encrypted.'],
 ];
@@ -2377,35 +2377,17 @@ function wireSwitch(box, key, label) {
   });
 }
 
-function renderSettings(body) {
-  // Filter box: type a word and only the matching settings stay visible
-  const filter = el('input', { className: 'field settings-filter', type: 'search', placeholder: 'Search settings', autocomplete: 'off' });
-  body.append(filter);
-  filter.addEventListener('input', () => {
-    const q = filter.value.trim().toLowerCase();
-    let section = null; // { title, items: [] }
-    const sections = [];
-    for (const node of body.children) {
-      if (node === filter || node.classList.contains('settings-nav')) continue;
-      if (node.classList.contains('section-title')) { section = { title: node, items: [] }; sections.push(section); }
-      else if (section) section.items.push(node);
-      else { section = { title: null, items: [node] }; sections.push(section); }
-    }
-    for (const sec of sections) {
-      const titleHit = !q || (sec.title && sec.title.textContent.toLowerCase().includes(q));
-      let any = false;
-      for (const item of sec.items) {
-        const show = titleHit || (item.classList.contains('row') && item.textContent.toLowerCase().includes(q));
-        item.style.display = show ? '' : 'none';
-        any = any || show;
-      }
-      if (sec.title) sec.title.style.display = any ? '' : 'none';
-    }
-  });
-  renderLanguageRows(body);
+function renderSettings(root) {
+  const layout = settingsLayout(root);
+  const pages = layout.pages;
+  renderLanguageRows(pages.language);
+  const category = { bookmarksBar: 'bookmarks', widevine: 'video', downloadGuard: 'downloads',
+    keepSignedIn: 'privacy', keepHistory: 'privacy', saveLogins: 'privacy', autoUpdate: 'about' };
+  let section = 'look';
   for (const entry of TOGGLES) {
-    if (typeof entry === 'string') { body.append(el('div', { className: 'section-title', textContent: T(entry) })); continue; }
+    if (typeof entry === 'string') { section = entry; continue; }
     const [key, label, hint] = entry;
+    const body = pages[category[key] || section];
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     wireSwitch(box, key, label);
     body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, el('div', { className: 'hint', textContent: hint })), box));
@@ -2426,42 +2408,42 @@ function renderSettings(body) {
   const rangeLabel = el('span', { textContent: settings.volumeCap + '%' });
   range.addEventListener('input', () => { rangeLabel.textContent = range.value + '%'; });
   range.addEventListener('change', () => saveSetting({ volumeCap: Number(range.value) }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Volume limit', el('div', { className: 'hint', textContent: 'Videos can never play louder than this.' })), range, rangeLabel));
+  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Volume limit', el('div', { className: 'hint', textContent: 'Videos can never play louder than this.' })), range, rangeLabel));
   const forget = el('button', { className: 'btn ghost small', textContent: 'Forget' });
   forget.addEventListener('click', async () => { await window.sultan.videoPrefClear(); forget.textContent = 'Forgotten'; forget.disabled = true; });
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clears the video speed, volume and zoom Sultan remembered for each site.' })), forget));
+  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clears the video speed, volume and zoom Sultan remembered for each site.' })), forget));
 
   const idle = el('select', { ariaLabel: T('Auto-lock after') });
   for (const [value, text] of [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [20, '20 minutes'], [60, '1 hour']]) {
     idle.append(el('option', { value, textContent: text, selected: settings.idleMinutes === value }));
   }
   idle.addEventListener('change', () => saveSetting({ idleMinutes: Number(idle.value) }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Auto-lock after', el('div', { className: 'hint', textContent: 'Counts time without mouse or keyboard use on this PC. Never locks in fullscreen or while sound is playing.' })), idle));
+  pages.lock.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Auto-lock after', el('div', { className: 'hint', textContent: 'Counts time without mouse or keyboard use on this PC. Never locks in fullscreen or while sound is playing.' })), idle));
 
   const start = el('select', { ariaLabel: T('Start page') });
   for (const [value, text] of [['google', engine().name], ['sultan', 'Sultan page']]) {
     start.append(el('option', { value, textContent: text, selected: settings.startPage === value }));
   }
   start.addEventListener('change', () => saveSetting({ startPage: start.value }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Start page', el('div', { className: 'hint', textContent: 'What new tabs and the Home button open: your search engine\u2019s home page, or the Sultan page.' })), start));
+  pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Start page', el('div', { className: 'hint', textContent: 'What new tabs and the Home button open: your search engine\u2019s home page, or the Sultan page.' })), start));
   const vs = el('select', { ariaLabel: T('Video button saves to') });
   for (const [value, text] of [['ask', 'Ask each time'], ['private', 'Private videos'], ['file', 'A normal file']]) vs.append(el('option', { value, textContent: text, selected: (settings.videoSave || 'ask') === value }));
   vs.addEventListener('change', () => saveSetting({ videoSave: vs.value }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
+  pages.downloads.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
   const eng = el('select', { ariaLabel: T('Search engine') });
   for (const [value, e] of Object.entries(ENGINES)) eng.append(el('option', { value, textContent: e.name, selected: (settings.searchEngine || 'google') === value }));
   eng.addEventListener('change', () => saveSetting({ searchEngine: eng.value }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Search engine', el('div', { className: 'hint', textContent: 'Used by the address bar, the Sultan page and right-click searches. DuckDuckGo, Brave Search and Startpage don\u2019t track your searches.' })), eng));
+  pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Search engine', el('div', { className: 'hint', textContent: 'Used by the address bar, the Sultan page and right-click searches. DuckDuckGo, Brave Search and Startpage don\u2019t track your searches.' })), eng));
   const gid = el('select', { ariaLabel: T('Google sign-in shows Sultan as') });
   for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
   gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
+  pages.privacy.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
 
-  renderAutofillSection(body);
-  renderPermissionSection(body);
+  renderAutofillSection(pages.privacy);
+  renderPermissionSection(pages.privacy);
 
   // Duress password
-  body.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));
   const input = el('input', { type: 'password', className: 'field', placeholder: duressSet ? 'Change decoy password' : 'Set a decoy password', autocomplete: 'off' });
   const status = el('div', { className: 'hint', textContent: duressSet ? 'A decoy password is set.' : 'Entering this on the lock screen opens a plain browser with none of your favorites or settings.' });
   const save = el('button', { className: 'btn', textContent: 'Save' });
@@ -2475,10 +2457,10 @@ function renderSettings(body) {
     const res = await window.sultan.setDuress('');
     if (res.ok) { duressSet = false; status.textContent = 'Decoy password removed.'; }
   });
-  body.append(el('div', { className: 'row' }, input, save, clear), status);
+  pages.lock.append(el('div', { className: 'row' }, input, save, clear), status);
 
   // Change the main password (favorites and logins are re-encrypted with it)
-  body.append(el('div', { className: 'section-title', textContent: 'Change password' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Change password' }));
   const oldPw = el('input', { type: 'password', className: 'field', placeholder: 'Current password', autocomplete: 'off' });
   const newPw = el('input', { type: 'password', className: 'field', placeholder: 'New password (at least 6 characters)', autocomplete: 'off' });
   const newPw2 = el('input', { type: 'password', className: 'field', placeholder: 'Repeat new password', autocomplete: 'off' });
@@ -2492,10 +2474,10 @@ function renderSettings(body) {
     if (res.ok) { oldPw.value = newPw.value = newPw2.value = ''; changeNote.textContent = 'Password changed. Use the new one next time you unlock.'; }
     else changeNote.textContent = res.error;
   });
-  body.append(el('div', { className: 'add-login' }, oldPw, newPw, newPw2, el('div', {}, changeBtn)), changeNote);
+  pages.lock.append(el('div', { className: 'add-login' }, oldPw, newPw, newPw2, el('div', {}, changeBtn)), changeNote);
 
   // Recovery key: the only way back in if you forget your password
-  body.append(el('div', { className: 'section-title', textContent: 'Recovery key' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Recovery key' }));
   const recBox = el('div');
   const drawRecovery = (shownKey) => {
     recBox.replaceChildren();
@@ -2530,10 +2512,10 @@ function renderSettings(body) {
     recBox.append(row);
   };
   drawRecovery();
-  body.append(recBox);
+  pages.lock.append(recBox);
 
   // Encrypted backup of favorites, logins, Watch later and video settings
-  body.append(el('div', { className: 'section-title', textContent: 'Backup' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Backup' }));
   const bkPw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
   const bkSave = el('button', { className: 'btn', textContent: 'Export backup\u2026' });
   const bkLoad = el('button', { className: 'btn ghost', textContent: 'Restore from backup\u2026' });
@@ -2560,16 +2542,16 @@ function renderSettings(body) {
   };
   bkSave.addEventListener('click', () => runBackup(false));
   bkLoad.addEventListener('click', () => runBackup(true));
-  body.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote);
+  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote);
 
   // Help: the welcome guide again
-  body.append(el('div', { className: 'section-title', textContent: 'Help' }));
+  pages.about.append(el('div', { className: 'section-title', textContent: 'Help' }));
   const tourBtn = el('button', { className: 'btn ghost', textContent: 'Show the welcome guide' });
   tourBtn.addEventListener('click', () => { closeModal(); openTour(); });
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Welcome guide', el('div', { className: 'hint', textContent: 'The panic and boss keys, sound, the recovery key and updates, in one page.' })), tourBtn));
+  pages.about.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Welcome guide', el('div', { className: 'hint', textContent: 'The panic and boss keys, sound, the recovery key and updates, in one page.' })), tourBtn));
 
   // Shortcut reference, with the two keys that work from any app made changeable
-  body.append(el('div', { className: 'section-title', textContent: 'Shortcuts' }));
+  pages.tabs.append(el('div', { className: 'section-title', textContent: 'Shortcuts' }));
   for (const [which, label, hint] of [
     ['panicKey', 'Panic key', 'Locks and wipes from any app.'],
     ['bossKey', 'Boss key', T('Swaps to a harmless-looking document and mutes sound. Press it again to come back.')],
@@ -2607,7 +2589,7 @@ function renderSettings(body) {
       const res = await window.sultan.setKey(which, 'default');
       if (res.ok) { settings[which] = res.key; btn.textContent = prettyKey(res.key); note.textContent = hint; refreshKeyHints(); } else note.textContent = res.error;
     });
-    body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, note), btn, reset));
+    pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, note), btn, reset));
   }
   const keys = [
     ['Ctrl+T / Ctrl+W', 'New tab / close tab'],
@@ -2633,10 +2615,10 @@ function renderSettings(body) {
   ];
   const table = el('div', { className: 'keys' });
   for (const [k, what] of keys) table.append(el('div', { className: 'row' }, el('div', { className: 'label', textContent: what }), el('kbd', { textContent: k })));
-  body.append(table);
+  pages.tabs.append(table);
 
   // Erase everything now: same as the 5-wrong-passwords wipe, on purpose
-  body.append(el('div', { className: 'section-title', textContent: 'Erase Sultan' }));
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Erase Sultan' }));
   const wipePw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
   const wipeBtn = el('button', { className: 'btn danger', textContent: 'Erase everything' });
   const wipeNote = el('div', { className: 'hint', textContent: 'Deletes your password, favorites, logins, Watch later list, private videos, saved tabs, settings and recovery key from this PC, then starts fresh. Make a backup first if you want to keep anything. This can\u2019t be undone.' });
@@ -2652,12 +2634,11 @@ function renderSettings(body) {
     const res = await window.sultan.wipeNow(wipePw.value);
     if (!res.ok) { wipeBtn.disabled = false; wipeArmed = false; wipeBtn.textContent = 'Erase everything'; wipeNote.textContent = res.error; }
   });
-  body.append(el('div', { className: 'add-login' }, wipePw, el('div', {}, wipeBtn)), wipeNote);
+  pages.lock.append(el('div', { className: 'add-login' }, wipePw, el('div', {}, wipeBtn)), wipeNote);
 
   // About: which engine Sultan runs on (security fixes arrive with newer versions)
-  body.append(el('div', { className: 'section-title', textContent: 'About' }));
   const about = el('div', { className: 'hint about', textContent: 'Sultan' });
-  body.append(about);
+  pages.about.append(about);
   window.sultan.about().then((a) => {
     if (!a) return;
     const age = a.ageDays < 45 ? 'up to date' : 'about ' + Math.round(a.ageDays / 30) + ' months old';
@@ -2668,29 +2649,14 @@ function renderSettings(body) {
   });
   // whether Netflix & co. can play here
   const drm = el('div', { className: 'hint about' });
-  body.append(drm);
+  pages.about.append(drm);
   window.sultan.widevineStatus().then((w) => {
     if (!w) return;
     drm.textContent = 'Protected streaming (Widevine): ' + ({ ready: 'ready' + (w.version ? ', version ' + w.version : ''), installing: 'being set up\u2026', failed: 'could not be set up (check the internet connection, then restart Sultan)', off: 'switched off', unsupported: 'not available in this build' }[w.state] || w.state) + '.';
   }).catch(() => {});
 
-  // Jump bar under the search box (like the category list in GX's settings): one click scrolls to a section
-  const nav = el('div', { className: 'settings-nav' });
-  for (const t of body.querySelectorAll(':scope > .section-title')) {
-    const chip = el('button', { type: 'button', textContent: t.textContent });
-    t.tabIndex = -1;
-    t.setAttribute('role', 'heading');
-    t.setAttribute('aria-level', '3');
-    chip.addEventListener('click', () => {
-      filter.value = '';
-      filter.dispatchEvent(new Event('input'));
-      t.focus({ preventScroll: true });
-      t.scrollIntoView({ block: 'start' });
-      playEntrance(t, 'visited-section');
-    });
-    nav.append(chip);
-  }
-  filter.after(nav);
+  layout.finish();
+
 }
 
 document.getElementById('btn-settings').addEventListener('click', () => { closePanel(); closeQuick(); openModal('Settings', renderSettings); });
@@ -2747,7 +2713,7 @@ function openTour() {
     rec.addEventListener('click', () => {
       closeModal(); openModal('Settings', renderSettings);
       const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key' || e.textContent === T('Recovery key'));
-      if (title) title.scrollIntoView({ block: 'start' });
+      revealSetting(title);
     });
     body.append(card(I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>'),
       'Make a recovery key',
@@ -3645,7 +3611,7 @@ window.sultan.onRedirectBlocked((url) => {
     closePanel(); closeQuick();
     openModal('Settings', renderSettings);
     const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key' || e.textContent === T('Recovery key'));
-    if (title) title.scrollIntoView({ block: 'start' });
+    revealSetting(title);
   });
 
   // The welcome guide, once (the decoy never shows it)
@@ -3761,7 +3727,7 @@ function openAddressesAndCards() {
   if (mode !== 'real') return;
   closePanel(); closeQuick();
   openModal('Settings', renderSettings);
-  setTimeout(() => { const s = document.getElementById('af-section'); if (s) s.scrollIntoView({ block: 'start' }); }, 50);
+  setTimeout(() => { const s = document.getElementById('af-section'); revealSetting(s); }, 50);
 }
 /* ---------- site permissions: camera, microphone, location, notifications ---------- */
 const PERM_NAMES = { camera: 'camera', microphone: 'microphone', geolocation: 'your location', notifications: 'notifications', 'clipboard-read': 'your clipboard', midi: 'MIDI devices' };

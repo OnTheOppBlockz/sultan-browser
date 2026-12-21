@@ -31,6 +31,7 @@
       "start.js",
       "tab-restore.js",
       "tab-groups.js",
+      "settings-layout.js",
       "theme.js",
       "sounds.js",
       "ui-access.js",

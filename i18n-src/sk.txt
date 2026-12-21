@@ -812,3 +812,4 @@
 812|Pridať do novej skupiny
 813|Pridať do existujúcej skupiny
 814|Odstrániť zo skupiny
+815|Karty a rozhranie

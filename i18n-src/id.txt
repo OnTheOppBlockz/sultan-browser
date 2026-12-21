@@ -812,3 +812,4 @@
 812|Tambahkan ke grup baru
 813|Tambahkan ke grup yang ada
 814|Keluarkan dari grup
+815|Tab dan antarmuka

@@ -812,3 +812,4 @@
 812|Zu neuer Gruppe hinzufügen
 813|Zu bestehender Gruppe hinzufügen
 814|Aus Gruppe entfernen
+815|Tabs und Benutzeroberfläche

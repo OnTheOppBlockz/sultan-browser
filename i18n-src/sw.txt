@@ -800,3 +800,4 @@
 812|Ongeza kwenye kikundi kipya
 813|Ongeza kwenye kikundi kilichopo
 814|Ondoa kwenye kikundi
+815|Vichupo na kiolesura

@@ -812,3 +812,4 @@
 812|Dodaj v novo skupino
 813|Dodaj v obstoječo skupino
 814|Odstrani iz skupine
+815|Zavihki in vmesnik

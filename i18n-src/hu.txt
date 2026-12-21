@@ -812,3 +812,4 @@
 812|Hozzáadás új csoporthoz
 813|Hozzáadás meglévő csoporthoz
 814|Eltávolítás a csoportból
+815|Lapok és kezelőfelület

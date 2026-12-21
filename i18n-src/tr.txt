@@ -812,3 +812,4 @@
 812|Yeni gruba ekle
 813|Mevcut gruba ekle
 814|Gruptan çıkar
+815|Sekmeler ve arayüz

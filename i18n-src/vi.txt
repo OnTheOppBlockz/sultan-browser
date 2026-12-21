@@ -812,3 +812,4 @@
 812|Thêm vào nhóm mới
 813|Thêm vào nhóm hiện có
 814|Xóa khỏi nhóm
+815|Thẻ và giao diện

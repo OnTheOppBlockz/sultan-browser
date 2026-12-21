@@ -800,3 +800,4 @@
 812|Idagdag sa bagong grupo
 813|Idagdag sa kasalukuyang grupo
 814|Alisin sa grupo
+815|Mga tab at interface

@@ -812,3 +812,4 @@ Delete the folder and keep its contents?
 Add to new group
 Add to existing group
 Remove from group
+Tabs and interface

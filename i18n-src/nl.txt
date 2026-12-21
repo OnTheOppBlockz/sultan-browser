@@ -812,3 +812,4 @@
 812|Toevoegen aan nieuwe groep
 813|Toevoegen aan bestaande groep
 814|Uit groep verwijderen
+815|Tabbladen en interface

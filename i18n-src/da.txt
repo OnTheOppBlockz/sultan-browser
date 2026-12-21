@@ -812,3 +812,4 @@
 812|Føj til ny gruppe
 813|Føj til eksisterende gruppe
 814|Fjern fra gruppe
+815|Faner og brugerflade

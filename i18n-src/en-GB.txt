@@ -53,3 +53,4 @@
 812|Add to new group
 813|Add to existing group
 814|Remove from group
+815|Tabs and interface

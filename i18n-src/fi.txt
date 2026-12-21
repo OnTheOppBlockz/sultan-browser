@@ -812,3 +812,4 @@
 812|Lisää uuteen ryhmään
 813|Lisää olemassa olevaan ryhmään
 814|Poista ryhmästä
+815|Välilehdet ja käyttöliittymä

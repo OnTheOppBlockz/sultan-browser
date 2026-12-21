@@ -812,3 +812,4 @@
 812|Lisa uude rühma
 813|Lisa olemasolevasse rühma
 814|Eemalda rühmast
+815|Vahelehed ja liides

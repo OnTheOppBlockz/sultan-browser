@@ -812,3 +812,4 @@
 812|Pievienot jaunai grupai
 813|Pievienot esošai grupai
 814|Noņemt no grupas
+815|Cilnes un saskarne

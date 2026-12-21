@@ -812,3 +812,4 @@
 812|Dodaj do nowej grupy
 813|Dodaj do istniejącej grupy
 814|Usuń z grupy
+815|Karty i interfejs

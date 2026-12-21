@@ -812,3 +812,4 @@
 812|Añadir a un grupo nuevo
 813|Añadir a un grupo existente
 814|Quitar del grupo
+815|Pestañas e interfaz

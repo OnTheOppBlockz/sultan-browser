@@ -812,3 +812,4 @@
 812|Ajouter à un nouveau groupe
 813|Ajouter à un groupe existant
 814|Retirer du groupe
+815|Onglets et interface

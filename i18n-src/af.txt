@@ -800,3 +800,4 @@
 812|Voeg by nuwe groep
 813|Voeg by bestaande groep
 814|Verwyder uit groep
+815|Oortjies en koppelvlak

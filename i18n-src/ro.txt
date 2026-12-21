@@ -812,3 +812,4 @@
 812|Adaugă la un grup nou
 813|Adaugă la un grup existent
 814|Elimină din grup
+815|File și interfață

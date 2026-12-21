@@ -812,3 +812,4 @@
 812|Pridėti prie naujos grupės
 813|Pridėti prie esamos grupės
 814|Pašalinti iš grupės
+815|Kortelės ir sąsaja
