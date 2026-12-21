@@ -38,7 +38,7 @@ Use the same measurement method on both revisions. The table above should remain
 
 ## 50-tab stress test
 
-On 21 December 2026 the expanded runner compared the integrated source at `7ebd7192a788758ce62a6f65f728acd0db4b5b33` with the Astra 4 changes. Both directories use the same test runner and simulated Electron services. Measurements used HeadlessChrome 158.0.8127.0 on Linux at 1280 × 800, animations off, one warm-up per case and the median of 11 alternating measured loads. The metrics and forced garbage collection follow the method above. The only later renderer change was a label in the update notice.
+On 21 December 2026 the expanded runner compared the integrated source at `7ebd7192a788758ce62a6f65f728acd0db4b5b33` with the Astra 4 changes. Both directories use the same test runner and simulated Electron services. Measurements used HeadlessChrome 158.0.8127.0 on Linux at 1280 × 800, animations off, one warm-up per case and the median of 11 alternating measured loads. The metrics and forced garbage collection follow the method above. These runs precede the update-notice label correction and the subsequent Astra 2 integration. Repeat on the combined candidate before release.
 
 For each pair the original checkout is on the left and the candidate on the right. Every row on both sides had one attached element, one created view, one mute call and one tab scroll. The 50-tab fixture supplies a synthetic list directly. The native session saver caps the list at 40.
 

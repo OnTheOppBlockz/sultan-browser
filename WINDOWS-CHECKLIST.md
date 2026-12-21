@@ -23,14 +23,14 @@ node test/sounds.js
 node test/settings-validation.js
 node test/bookmarks.js
 node test/downloads.js
-node test/toolbar.js
+node test/toolbar.js "$chrome"
 ```
 
 | Done | Task and reviewer | Pass condition for the commands above |
 | --- | --- | --- |
 | [ ] | Astra 4 · E, F | The engine installs, syntax passes and the build reports no missing lines. Each of the 55 languages covers the 19 appearance entries. |
 | [ ] | Astra 4 · A, settings validation | Both sound and settings tests agree on retaining the previous level for invalid input. Only the video limit clamps out-of-range numbers. |
-| [ ] | Astra 1 · G3, G5 and Astra 2 · Toolbar | Bookmarks, download actions and toolbar unit tests finish without failures. |
+| [ ] | Astra 1 · G3, G5 and Astra 2 · Toolbar | Bookmarks, download actions and all four toolbar tests finish without failures or skips. |
 
 Run these browser checks with the installed engine still closed. Each name below maps to a row in the [test report](HANDOFF-LOG.md#ui-polish--docs--release-readiness--astra-4). The shared feature views run through the last three UI checks.
 
@@ -107,11 +107,11 @@ npm start -- "--user-data-dir=$profileDir"
 
 | Done | Task | Command or click path | Pass condition |
 | --- | --- | --- | --- |
-| [ ] | Toolbar | Right-click the toolbar outside the address field. Toggle buttons, reorder by drag and arrow controls, Cancel, then Save and restart. Try Reset > Save. | Cancel discards changes. Saved order persists, mandatory site controls remain usable and reset restores defaults. |
-| [ ] | Palette | Press Ctrl+K inside a real web page, repeat while loading and try a command, switch, favorite and tab with Narrator. Press Esc. Repeat in decoy and boss modes. | One palette opens or closes per request. Selection and labels are announced. Switches keep it open, Esc returns focus and private data stays out of decoy mode. Boss mode closes it. |
-| [ ] | Find | Ctrl+F on a page with several matching words. Toggle Match case, Whole words and Highlight all. Navigate between matches, switch tabs and press Esc. Repeat on a protected or unsupported page. | Native counts and selected matches update, old results do not leak across pages and focus returns to the guest. Restricted pages fail gracefully. |
-| [ ] | Snapshot | Press Ctrl+Shift+S. Try Visible area, Select region and Full page on a long page. Mark with Pen and Arrow, Undo, copy to Paint and Save to PNG. Try Cancel and change tabs mid-capture. Repeat with Block screenshots and screen sharing enabled. | The preview contains only the intended guest. Scroll position returns and long captures indicate truncation. Paste and saved PNG match the preview. No implicit save occurs. Verify Windows capture protection separately with Snipping Tool. |
-| [ ] | Tab audio, C22–C24 | Play test media on two tabs at the same host and a sidebar site. Toggle a speaker, right-click > Mute site, use Alt+M and try split view, focus loss and boss mode. Cycle mini-player sources, pause and resume. Try Alt+[ and Alt+], unplug a separate USB headset, then lock. | Playback and mute remain independent. Other suppression reasons still apply. Site mute expires on lock. The selected source, localized speed hints and actual audio agree. Audible media stays awake under limiters. With pause on unplug enabled there is no speaker spill. |
+| [ ] | Toolbar | Right-click the toolbar outside the address field. Toggle buttons, reorder by drag and arrow controls, cancel a drag, then Cancel, Save and restart. Try a long media title and change it during playback. Try Reset > Save. | Cancel discards changes. Saved order persists, mandatory site controls remain usable and reset restores defaults. The mute notice and mini-player title update without crowding the address field. |
+| [ ] | Palette | Press Ctrl+K inside a real web page, repeat while loading and try a command, switch, favorite and tab with Narrator. Press Esc. Repeat in decoy and boss modes. | One palette opens or closes per request. Narrator announces selection and switch state. Choosing a tab focuses its button. Switches keep it open, Esc returns focus and private data stays out of decoy mode. Boss mode closes it. |
+| [ ] | Find | Ctrl+F on a page with several matching words. Toggle Match case, Whole words and Highlight all. Navigate between matches, switch tabs and press Esc. Repeat with focus in an input and on a protected page. Check a delayed result with Narrator. | Native counts and selected matches update, old results do not leak across pages and focus returns to the guest. With no result after two seconds, Find reports unavailability. A matching late reply can replace the notice. Narrator reads counts and status. |
+| [ ] | Snapshot | Press Ctrl+Shift+S. Try Visible area, Select region and Full page on a long page. Mark with Pen and Arrow, Undo, copy to Paint and Save to PNG. Try Cancel and change tabs mid-capture. Repeat with a sticky header, different zoom and DPI, Narrator and Block screenshots and screen sharing enabled. | The preview contains only the intended guest. Scroll position returns and long captures indicate truncation. Narrator announces capture notices. Undo clears the last mark. Cancel Save and reopen a saved PNG. Paste and saved PNG match the preview. No implicit save occurs. Verify Windows capture protection separately with Snipping Tool. |
+| [ ] | Tab audio, C22–C24 | Play test media on two tabs at the same host and a sidebar site. Toggle a speaker, right-click > Mute site, use Alt+M and try split view, focus loss and boss mode. Cycle mini-player sources, pause and resume. Try Alt+[ and Alt+], unplug a separate USB headset, then try Fresh start, manual and automatic lock and unlock in separate trials. | Playback and mute remain independent. Other suppression reasons still apply. Session host mutes clear on Fresh start and both locks. The selected source, localized speed hints and actual audio agree. Audible media stays awake under limiters. With pause on unplug enabled there is no speaker spill. |
 
 ### Owner · Packaging and signing, coordinated by Astra 4
 

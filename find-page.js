@@ -4,11 +4,22 @@
 // single highlight, find text ranges in the guest's isolated top-level world.
 function findRanges({ query, matchCase, whole, all, step }) {
   const registry = CSS.highlights;
+  globalThis.sultanObserver?.disconnect();
+  delete globalThis.sultanObserver;
   const previous = globalThis.sultanMatch;
   registry.delete('sultan-results');
   registry.delete('sultan-current');
   delete globalThis.sultanMatch;
   if (!query || !document.body) return { matches: 0 };
+  // DOM Ranges track edits, which can silently turn a hit into unrelated text.
+  const observer = globalThis.sultanObserver = new MutationObserver(() => {
+    observer.disconnect();
+    delete globalThis.sultanObserver;
+    delete globalThis.sultanMatch;
+    registry.delete('sultan-results');
+    registry.delete('sultan-current');
+  });
+  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
   const expression = new RegExp(RegExp.escape(query), matchCase ? 'gu' : 'giu');
   const words = whole && new Intl.Segmenter(undefined, { granularity: 'word' });
   const results = [];
@@ -40,7 +51,7 @@ function findRanges({ query, matchCase, whole, all, step }) {
       continue;
     }
     const parent = node.parentElement;
-    if (!node.length || parent.closest('script,style,noscript,textarea,select') ||
+    if (!node.length || parent.closest('script,style,noscript,textarea,select,button,iframe') ||
         !parent.checkVisibility({ visibilityProperty: true })) continue;
     let owner = parent;
     while (owner.parentElement && ['inline','contents'].includes(getComputedStyle(owner).display)) owner = owner.parentElement;
@@ -93,6 +104,8 @@ function searchGuest(wc, options) {
     if (wc.isDestroyed() || wc.mainFrame !== frame || wc.getURL() !== url) return null;
     const code = '(' + findRanges.toString() + ')(' + JSON.stringify(args) + ')';
     const result = await wc.executeJavaScriptInIsolatedWorld(1996, [{ code }]);
+    if (args.query && !await wc.executeJavaScriptInIsolatedWorld(1996, [{ code: '!!globalThis.sultanObserver' }])) return null;
+    if (wc.isDestroyed() || wc.mainFrame !== frame || wc.getURL() !== url) return null;
     if (!args.query && state.key) {
       const key = state.key;
       state.key = null;

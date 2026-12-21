@@ -180,6 +180,10 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 
 ## Features
 
+- The camera button or **Ctrl+Shift+S** captures the visible page, a dragged region or a scrolling page. Draw with the pen or arrow and undo marks. Only **Copy** or **Save** exports the result. Sultan never uploads snapshots.
+- Open the command palette with **Ctrl+K** or the Sultan menu. Search commands, settings, tabs, web favorites and the 100 most recent visits. Toggles keep focus in the search box. Selecting a tab closes the palette and focuses its tab button.
+- Click a tab’s speaker to mute it without pausing playback. Right-click a tab to mute its exact hostname across tabs and later visits until Fresh start or lock. Sibling hosts keep their own sound settings.
+
 **Privacy protection**
 - **Block fingerprinting** under **Settings > Privacy and blocking** limits information sites can collect from graphics, audio and device details. Sites may still recognize you.
 - **HTTPS-first browsing** tries to upgrade public HTTP pages. If the secure connection fails, you can go back or choose to continue over HTTP.
@@ -300,10 +304,9 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - Address-bar suggestions as you type: a search, open tabs ("Switch to tab"), favorites, Watch later, and pages from this session. Arrow keys and Enter pick one.
 - Favorites searches across folders. Watch later offers a search box for longer lists.
 - **Ctrl+H** opens History. Search titles and addresses or filter by local date. Confirm before deleting a visit or matching results. **Keep history** starts on and stores visits encrypted between unlocks. With it off, locking forgets this session’s history.
-- Drag tabs to reorder them. The speaker mutes one tab while playback continues. Right-click a tab and choose **Mute site** to silence that hostname for this session. The mouse wheel scrolls a crowded strip.
+- Drag tabs to reorder them. The mouse wheel scrolls a crowded strip.
 - Right-click an unpinned tab to group it. Name, colour, fold or reopen the group. Use **Compact tabs** in Settings for a narrower strip. Right-click a tab to close duplicates or tabs to its left or right in the current workspace.
-- Right-click the toolbar to choose and reorder buttons. **Ctrl+K** searches commands, settings, tabs, bookmarks and recent visits. **Ctrl+Shift+S** opens page capture with drawing, copying and PNG export.
-- **Ctrl+F** offers case matching, whole words and highlighting. Whole-word and single-highlight searches cover visible top-level web text and skip frames, form fields and shadow roots. The icon beside the address opens site information, permissions and zoom.
+- **Ctrl+F** offers case matching, whole words and highlighting. The icon beside the address opens site information, permissions and zoom.
 - **Reopen my tabs after unlocking** is off by default under **Settings > Tabs and interface**. When enabled, Sultan saves a list of up to 40 web tabs on normal close or lock. The selected tab loads and the rest wait until needed. Pinned tabs are stored separately. Panic skips regular session recovery.
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
 - Find in page, zoom, tab icons, right-click menus for pages and tabs, reopen closed tab, and Sultan remembers its window size.
@@ -313,6 +316,8 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 
 ## Customize
 
+- Right-click the toolbar outside the address field. Drag buttons or use the arrows, then choose **Save**. **Cancel** discards your edits. To restore the original positions, choose **Reset to default** and save. You can hide every optional button and still use the address field and keyboard shortcuts.
+
 - Your own blocked domains: create `blocklist.txt` in `%APPDATA%\Sultan` (one domain per line).
 - Edit colours in `theme.js`, sound cues in `sounds.js`, living wallpapers in `start.js` and static patterns in `start.html`.
 - Search engines: `ENGINES` in `renderer.js` and `main.js`.
@@ -320,6 +325,10 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - Fake boss-key page: the `#boss` block in `index.html`.
 
 ## Honest limits
+
+- A scrolling snapshot can repeat a sticky header in each tile.
+- Pages that shift while loading can leave gaps or repeated content between tiles. Full-page capture stops at 20,000 page pixels and limits the image to 2,000 pixels wide and 20,000 pixels high. A warning appears when the height limit cuts off content.
+- Find normally uses Electron search. On protected pages that never return a result, the bar displays “Not available.” Whole words and single highlighting search visible top-level HTTP(S) text, excluding frames, form fields and shadow trees. Press **Esc** to return to the previous focus.
 
 - The ad blocker stops ads loading, hides the boxes the filter lists know about, and folds away the empty space a blocked ad frame or picture leaves behind. A site that builds ads in an unusual way can still leave a gap now and then.
 - Theater mode enlarges the site's whole player, keeping its own buttons, including players embedded from another site. Press Esc or Alt+T to leave. A very unusual player may still not fit perfectly.
@@ -350,7 +359,7 @@ node test/bookmarks-ui.js "$chrome"
 node test/downloads.js
 node test/download-states.js "$chrome"
 node test/history.js "$chrome"
-node test/toolbar.js
+node test/toolbar.js "$chrome"
 node test/snapshot.js "$chrome"
 node test/palette.js "$chrome"
 node test/tab-audio.js "$chrome"

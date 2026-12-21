@@ -101,6 +101,8 @@ const pageSnapshotImpl = (() => {
       const marks = [];
       const colour = getComputedStyle(document.body).getPropertyValue('--accent').trim();
       function paint() {
+        // Replace transparent pixels too, so undo cannot leave ink behind.
+        ctx.clearRect(0, 0, surface.width, surface.height);
         ctx.drawImage(base, 0, 0);
         ctx.strokeStyle = colour;
         ctx.lineWidth = Math.max(3, surface.width / 450);

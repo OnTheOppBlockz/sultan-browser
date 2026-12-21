@@ -190,6 +190,15 @@ function updateSoundHint(justStarted) {
   const silent = muted && !bossOn && activePlaying();
   muteBtn.classList.toggle('attention', silent);
   if (!silent || muteBtn.classList.contains('toolbar-off')) { soundHint.hidden = true; return; }
+  const title = current()?.title || '';
+  const label = soundHint.querySelector('span');
+  let track = label.querySelector('bdi');
+  if (!track) {
+    track = document.createElement('bdi');
+    track.setAttribute('translate', 'no');
+    label.append(track);
+  }
+  track.textContent = soundHint.title = title;
   if (justStarted && soundHintShown < 3 && !document.body.classList.contains('boss')) {
     soundHintShown++;
     const r = muteBtn.getBoundingClientRect();
@@ -773,6 +782,9 @@ function attachTabView(t, url) {
     if (t.sleeping) return;
     t.title = e.title || T('New tab');
     titleEl.textContent = t.title;
+    if (t.id === activeId) updateSoundHint();
+    const source = miniSources.find(item => item.view === view);
+    if (source) { source.title = t.title; drawMini(); }
     setBadge();
     const h = history.find((x) => x.url === safeUrl(view));
     if (h) { h.title = t.title; keepHistorySoon(); }
@@ -3508,6 +3520,7 @@ function sound(kind) {
   if (level > 0) SultanSounds.play(kind, level);
 }
 function manualLock() {
+  mutedSites.clear();
   clearRecentlyClosed();
   SultanSounds.queueLock(soundLevel());
   window.sultan.lock();
