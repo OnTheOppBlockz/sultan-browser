@@ -468,3 +468,7 @@ P5 35–40. The new Settings fixture first failed on unfinished IME input, match
 Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
+
+
+## Astra 5 — keep keyboard focus during speed-dial refresh
+Continuation card, base `3d84eea`, branch `astra5/start-dial-focus`. The live start-page favorites redraw discarded keyboard focus even when URL survived. Reproduced three failures in a Node VM DOM focus model of shipping `drawDials`; preserve URL identity, choose nearest remaining dial or Add, keep Add focused when available, otherwise last tile. Never move external search focus; unchanged updates keep existing node. `node --test test/start-dial-focus.js` 4/4 pass, JS syntax passed. No frozen core edits. Browser keyboard/scroll testing still pending; #106 edits different start.js hunks.
