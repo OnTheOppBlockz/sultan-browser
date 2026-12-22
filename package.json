@@ -29,6 +29,7 @@
       "guest-preload.js",
       "signin-preload.js",
       "start.js",
+      "local-math.js",
       "tab-restore.js",
       "find-page.js",
       "find-ui.js",

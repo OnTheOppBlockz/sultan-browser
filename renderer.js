@@ -1423,7 +1423,7 @@ urlEl.addEventListener('mouseup', (e) => { if (selectOnMouseUp) { e.preventDefau
 
 document.getElementById('url-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const pick = suggestions[suggestSel];
+  const pick = suggestions[suggestSel] || calculationRow(urlEl.value);
   hideSuggest();
   urlEl.dataset.edited = '0';
   if (pick) { openSuggestion(pick); return; }
@@ -1438,7 +1438,14 @@ const suggestEl = document.getElementById('suggest');
 let suggestions = [];
 let suggestSel = -1;
 
+function calculationRow(text) {
+  const value = SultanMath.solve(text);
+  if (value === undefined) return null;
+  return { kind: 'math', label: value ?? T('Not available.'), detail: text.trim(), value };
+}
+
 const ICONS = {
+  math: '<svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
   go: '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
   tab: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9h18"/></svg>',
@@ -1450,6 +1457,8 @@ const ICONS = {
 function buildSuggestions(text) {
   const q = text.trim().toLowerCase();
   if (!q) return [];
+  const calculation = calculationRow(text);
+  if (calculation) return [calculation];
   const target = toUrl(text);
   const out = [target.startsWith(engine().q)
     ? { kind: 'search', label: text.trim(), detail: engine().name + ' search', url: target }
@@ -1476,7 +1485,7 @@ function buildSuggestions(text) {
   return out.slice(0, 8);
 }
 
-const KIND_LABEL = { search: '', go: '', tab: 'Switch to tab', fav: 'Favorite', later: 'Watch later', hist: 'Visited' };
+const KIND_LABEL = { math: '', search: '', go: '', tab: 'Switch to tab', fav: 'Favorite', later: 'Watch later', hist: 'Visited' };
 
 function drawSuggest() {
   urlEl.removeAttribute('aria-activedescendant');
@@ -1498,6 +1507,14 @@ function drawSuggest() {
 }
 function hideSuggest() { urlEl.removeAttribute('aria-activedescendant'); suggestions = []; suggestSel = -1; suggestEl.hidden = true; urlEl.setAttribute('aria-expanded', 'false'); }
 function openSuggestion(sg) {
+  if (sg.kind === 'math') {
+    urlEl.focus();
+    urlEl.dataset.edited = '1';
+    if (sg.value === null) { toast('Not available.'); return; }
+    urlEl.value = sg.value;
+    urlEl.select();
+    return;
+  }
   if (sg.kind === 'tab' && tabs.some((t) => t.id === sg.tabId)) { activate(sg.tabId); return; }
   const t = current();
   if (t) { go(t.view, sg.url); t.view.focus(); }
