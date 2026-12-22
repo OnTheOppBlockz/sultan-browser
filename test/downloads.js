@@ -13,6 +13,46 @@ test('only failed or cancelled HTTP(S) downloads have a retry URL', async () => 
   assert.deepEqual(calls, ['https://example.org/a', 'https://example.org/a']);
 });
 
+test('a resumable interruption stays live until done and accepts cancel or resume', async () => {
+  const calls = [];
+  const item = { getState:() => 'interrupted', canResume:() => true,
+    resume:() => calls.push('resume'), cancel:() => calls.push('cancel') };
+  const rows = new Map([[7,item]]);
+  assert.equal(await act(rows,7,'forget'),false);
+  assert.equal(await act(rows,7,'retry',{ retry:assert.fail }),false);
+  assert.equal(await act(rows,7,'resume'),true);
+  assert.equal(await act(rows,7,'cancel'),true);
+  assert.deepEqual(calls,['resume','cancel']);
+  assert.equal(rows.get(7),item);
+  rows.set(7,finished(item,'interrupted'));
+  assert.equal(await act(rows,7,'cancel'),false);
+  assert.equal(await act(rows,7,'forget'),true);
+});
+
+test('cancel revokes automatic opening before a racing completion callback', async () => {
+  const { requestOpen, requested } = require('../download-actions');
+  let state = 'progressing';
+  const observed = [];
+  const item = { getState:() => state, getURL:() => 'https://example.test/a.png',
+    getFilename:() => 'a.png', getSavePath:() => '/a.png', getMimeType:() => 'image/png',
+    canResume:() => true, cancel:() => observed.push(requested(item)) };
+  const rows = new Map([[1,item]]);
+  for (const phase of ['progressing','interrupted']) {
+    state = 'progressing';
+    assert(requestOpen(item,true));
+    state = phase;
+    assert.equal(await act(rows,1,'cancel'),true);
+    assert.equal(requested(item),false);
+  }
+  assert.deepEqual(observed,[false,false]);
+  state = 'progressing';
+  assert(requestOpen(item,true));
+  state = 'interrupted';
+  assert(requestOpen(item,false));
+  assert(!requested(item));
+  assert(!requestOpen(item,true));
+});
+
 test('open, reveal and drag only use a tracked, completed file', async () => {
   const events = [];
   const services = Object.fromEntries(['drag', 'show', 'open'].map(key => [key, file => { events.push([key, file]); }]));

@@ -22,7 +22,21 @@ async function act(items, id, action, services) {
   const item = items.get(id);
   if (!item) return false;
   const state = item.getState();
-  if (action === 'forget' && state !== 'progressing') return items.delete(id);
+  // Electron also reports 'interrupted' on updated before the terminal
+  // done event. Keep the live item and its original destination in that case.
+  const resumable = state === 'interrupted' && item.canResume?.();
+  if (state === 'progressing' || resumable) {
+    if (action === 'cancel') {
+      // Cancellation can race with completion. Revoke consent before
+      // invoking the native method, even if the transfer still finishes.
+      openRequests.delete(item);
+      item.cancel();
+    } else if (action === 'pause' && !resumable && !item.isPaused()) item.pause();
+    else if (action === 'resume' && (resumable || item.canResume())) item.resume();
+    else return false;
+    return true;
+  }
+  if (action === 'forget') return items.delete(id);
   if (action === 'retry') {
     if (!failed(state) || !item.retry || item.private || item.stream || pendingRetries.has(item)) return false;
     pendingRetries.add(item);
@@ -35,13 +49,6 @@ async function act(items, id, action, services) {
       else await request;
       return true;
     } finally { pendingRetries.delete(item); }
-  }
-  if (state === 'progressing') {
-    if (action === 'cancel') item.cancel();
-    else if (action === 'pause' && !item.isPaused()) item.pause();
-    else if (action === 'resume' && item.canResume()) item.resume();
-    else return false;
-    return true;
   }
   if (state !== 'completed' || !item.getSavePath()) return false;
   const file = item.getSavePath();
@@ -112,7 +119,9 @@ function eligibleImage(item) {
 }
 
 function requestOpen(item, enabled) {
-  if (!item || item.getState() !== 'progressing') return false;
+  if (!item) return false;
+  if (!enabled && openRequests.has(item)) return openRequests.delete(item);
+  if (item.getState() !== 'progressing') return false;
   if (!enabled) { openRequests.delete(item); return true; }
   if (!eligibleImage(item)) return false;
   openRequests.add(item);
