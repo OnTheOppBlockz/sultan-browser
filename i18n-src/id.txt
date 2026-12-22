@@ -858,3 +858,5 @@
 858|Ini bukan file bookmark.
 859|File ini rusak.
 860|Buka setelah selesai
+861|Halaman
+862|Margin

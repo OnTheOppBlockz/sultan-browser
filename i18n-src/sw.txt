@@ -846,3 +846,5 @@
 858|Hii si faili ya alamisho.
 859|Faili hii imeharibika.
 860|Fungua upakuaji ukikamilika
+861|Kurasa
+862|Pambizo

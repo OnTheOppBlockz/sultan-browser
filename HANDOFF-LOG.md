@@ -446,3 +446,9 @@ Starting at 7ebd719, this integration includes the superseding Astra 1b patch fr
 - The downloads search targets the search field alongside the folder controls. Matching retains filename and page title support. Row refresh tracks stream restrictions and image-opening eligibility and selection. The retry fixture now models real mode and uses the combined action module.
 - All 84 JavaScript syntax checks and 48 runnable test entry points passed with Node and headless Chromium on Linux, using simulated Electron services as applicable. This includes 40 axe scans and 120 RTL checks. An initial screenshot comparison had two pixels of rounding variation in each of two dark site views. Two consecutive standalone sets of 56 PNGs matched exactly.
 - See WINDOWS-CHECKLIST.md and the sections above for native verification, including dialogs, audio, assistive technology, performance, restart and lock. No native Electron smoke run or Windows installer validation was performed. Package version and release workflow are unchanged.
+
+## C27 · Print ranges and margins · Astra 2
+
+Ctrl+P and the menu share a form. Blank pages use the native default. Inclusive numbers 1–9999 convert to sorted zero-based ranges. The shared validator merges overlaps and ignores arbitrary printer flags. The main process checks the sender frame and guest and always requests a visible system dialog. English lines 861–862 add Pages and Margins.
+
+Run `node test/print-options.js <chromium> --all-languages` for the renderer and simulated print handler. On Windows check an eight-page fixture with pages 1, 3–5 and 8, each margin preset, printer overrides, cancellation, Narrator and unavailable printers. No physical output verified on Linux.

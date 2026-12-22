@@ -858,3 +858,5 @@
 858|Ce n’est pas un fichier de signets.
 859|Ce fichier est endommagé.
 860|Ouvrir à la fin du téléchargement
+861|Pages
+862|Marges

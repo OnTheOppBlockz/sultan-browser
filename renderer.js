@@ -4128,10 +4128,52 @@ window.sultan.onRedirectBlocked((url) => {
 /* ---------- printing, reader mode ---------- */
 function printPage() {
   const t = current();
-  if (!t || t.sleeping) return;
-  let id = 0;
-  try { id = t.view.getWebContentsId(); } catch { return; }
-  window.sultan.print(id);
+  if (bossOn || !t?.view || t.sleeping || !modalEl.hidden || document.querySelector('dialog[open]')) return;
+  const view = t.view;
+  let id;
+  try { id = view.getWebContentsId(); } catch { return; }
+  const url = safeUrl(view);
+  const pages = el('input', { className:'field', id:'print-pages', dir:'ltr',
+    placeholder:T('All'), autocomplete:'off' });
+  const margin = el('select', { className:'field', id:'print-margin' });
+  for (const value of SultanPrint.margins) {
+    margin.append(el('option', { value, textContent:value === 'default' ? T('Default') : value + ' px' }));
+  }
+  const row = (label, control) => el('label', { className:'row' },
+    el('span', { className:'label', textContent:T(label) }), control);
+  const example = el('div', { className:'hint', id:'print-example', dir:'ltr', textContent:'1, 3-5, 8' });
+  pages.setAttribute('aria-label', T('Pages'));
+  pages.setAttribute('aria-describedby', example.id);
+  const submit = el('button', { type:'submit', className:'btn', textContent:T('Print…') });
+  const cancel = el('button', { type:'button', className:'btn ghost', textContent:T('Cancel') });
+  cancel.onclick = closeModal;
+  const form = el('form', {}, row('Pages',pages), example, row('Margins',margin),
+    el('div', { className:'row' }, submit, cancel));
+  const request = () => ({ pages:pages.value, margin:margin.value });
+  pages.oninput = () => {
+    const invalid = !SultanPrint.options(request());
+    pages.setAttribute('aria-invalid', String(invalid));
+    submit.disabled = invalid;
+    example.classList.toggle('error', invalid);
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const settings = request();
+    if (!form.isConnected || !SultanPrint.options(settings)) return;
+    closeModal();
+    try {
+      if (bossOn || current() !== t || t.view !== view || t.sleeping || url !== safeUrl(view) ||
+          id !== view.getWebContentsId()) return;
+      if (!await window.sultan.print(id, settings)) toast('Not available.');
+    } catch { toast('Not available.'); }
+  };
+  openModal(T('Print…'), body => {
+    body.append(form);
+    const navigate = e => { if (e.isMainFrame) closeModal(); };
+    view.addEventListener('did-start-navigation', navigate);
+    modalCleanup = () => view.removeEventListener('did-start-navigation', navigate);
+  });
+  pages.focus();
 }
 async function toggleReader() {
   const t = current();

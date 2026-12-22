@@ -858,3 +858,5 @@
 858|Šis nav grāmatzīmju fails.
 859|Fails ir bojāts.
 860|Atvērt pēc lejupielādes
+861|Lappuses
+862|Piemales

@@ -858,3 +858,5 @@
 858|Toto nie je súbor so záložkami.
 859|Súbor je poškodený.
 860|Otvoriť po dokončení
+861|Strany
+862|Okraje

@@ -3656,10 +3656,14 @@ ipcMain.handle('page:find-ranges', (e, id, options) => {
   if (!wc || wc.getType() !== 'webview' || !/^https?:/.test(wc.getURL())) return null;
   return require('./find-page').searchGuest(wc, options);
 });
-ipcMain.handle('page:print', (e, wcId) => {
+ipcMain.handle('page:print', (e, wcId, request = {}) => {
+  if (!fromUI(e) || e.senderFrame !== e.sender.mainFrame || bossActive ||
+      !Number.isSafeInteger(wcId) || !request || typeof request !== 'object' || Array.isArray(request)) return false;
   const wc = tabContents(e, wcId);
-  if (!wc) return false;
-  try { wc.print({ silent: false, printBackground: true }, (ok, why) => { if (!ok && why && why !== 'cancelled' && why !== 'Print job canceled') notify('Printing didn\u2019t work: ' + why); }); } catch { return false; }
+  if (!wc || wc.getType() !== 'webview') return false;
+  const options = require('./print-options').options(request);
+  if (!options) return false;
+  try { wc.print(options, (ok, why) => { if (!ok && why && why !== 'cancelled' && why !== 'Print job canceled') notify('Printing didn\u2019t work: ' + why); }); } catch { return false; }
   return true;
 });
 

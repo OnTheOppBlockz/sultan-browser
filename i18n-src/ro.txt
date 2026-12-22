@@ -858,3 +858,5 @@
 858|Acesta nu este un fișier de marcaje.
 859|Fișierul este deteriorat.
 860|Deschide la finalizarea descărcării
+861|Pagini
+862|Margini

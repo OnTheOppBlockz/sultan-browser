@@ -858,3 +858,5 @@
 858|Đây không phải là tệp dấu trang.
 859|Tệp này bị hỏng.
 860|Mở khi tải xong
+861|Trang
+862|Lề

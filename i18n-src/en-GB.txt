@@ -99,3 +99,5 @@
 858|That isn't a bookmarks file.
 859|That file is damaged.
 860|Open when finished
+861|Pages
+862|Margins

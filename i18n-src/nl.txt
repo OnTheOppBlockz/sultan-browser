@@ -858,3 +858,5 @@
 858|Dit is geen bladwijzerbestand.
 859|Het bestand is beschadigd.
 860|Openen na downloaden
+861|Pagina’s
+862|Marges

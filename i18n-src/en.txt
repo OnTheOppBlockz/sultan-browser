@@ -858,3 +858,5 @@ Reopen group
 That isn't a bookmarks file.
 That file is damaged.
 Open when finished
+Pages
+Margins

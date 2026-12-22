@@ -858,3 +858,5 @@
 858|Este no es un archivo de marcadores.
 859|El archivo está dañado.
 860|Abrir al finalizar
+861|Páginas
+862|Márgenes

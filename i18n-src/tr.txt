@@ -858,3 +858,5 @@
 858|Bu bir yer imleri dosyası değil.
 859|Bu dosya hasarlı.
 860|İndirme tamamlandığında aç
+861|Sayfalar
+862|Kenar boşlukları

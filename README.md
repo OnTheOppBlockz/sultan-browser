@@ -273,7 +273,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 
 **Everyday browsing (like Chrome)**
 - **PDFs** open right in the tab, with Chrome's own viewer.
-- **Print** with Ctrl+P (or the Sultan menu).
+- **Print** with Ctrl+P or the Sultan menu. Leave **Pages** empty for all pages or enter a list such as `1, 3-5, 8`. Select **Margins** and choose **Print** to confirm in the system dialog. Check the final settings there because printer drivers may override requested values.
 - **Spell check** while you type, in your language and English. Right-click a word for suggestions.
 - **Translate pages**: on a page in another language a translate button appears in the address bar. One click translates it (text the page adds later too); click again for the original. For a different language, open the Sultan menu, choose **Translate page**, pick a language and confirm. The picker remembers your choice for that source language until you close the window or change the default translation language. The address bar still uses your default. The page's text goes to Google Translate only when you click.
 - **Reader mode** (Sultan menu): adjust the font, text size, column width, line spacing and colours. The per-site setting under Video and sound controls whether Sultan remembers these choices.

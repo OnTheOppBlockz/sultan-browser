@@ -35,6 +35,7 @@
       "palette.js",
       "snapshot-ui.js",
       "snapshot.js",
+      "print-options.js",
       "toolbar.js",
       "toolbar-ui.js",
       "tab-groups.js",
