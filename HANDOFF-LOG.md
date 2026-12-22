@@ -468,3 +468,9 @@ P5 35–40. The new Settings fixture first failed on unfinished IME input, match
 Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
+
+## Astra 3 · Keyboard focus in Customise toolbar
+
+Saving keeps the Save button focusable while guarding against duplicate submissions. A failed write leaves keyboard retry available. If a successful save hides the toolbar opener, focus falls back to the address field. An unchanged opener still receives focus normally.
+
+Run `node test/toolbar.js <Chromium path>` for pending, duplicate, retry and opener checks. The browser test uses simulated settings writes. On Windows, open the editor from Home using the keyboard, hide Home and save. Verify Narrator announces the address field.

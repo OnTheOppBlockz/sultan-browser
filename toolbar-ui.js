@@ -44,6 +44,7 @@ const toolbarEditor = (() => {
     if (mode !== 'real' || bossOn) return;
     closePanel();
     closeQuick();
+    const fromToolbar = bar.contains(document.activeElement);
     openModal(T('Customise toolbar'), body => {
       const current = valid(settings.toolbarButtons) ? settings.toolbarButtons : ids;
       const list = el('ol', { className: 'toolbar-options' });
@@ -102,14 +103,19 @@ const toolbarEditor = (() => {
       reset.onclick = () => { draw(ids); feedback.textContent = T('Reset to default'); };
       cancel.onclick = closeModal;
       save.onclick = async () => {
+        if (save.getAttribute('aria-disabled') === 'true') return;
         const toolbarButtons = [...list.children].filter(row => row.querySelector('input').checked).map(row => row.dataset.id);
-        save.disabled = true;
+        save.setAttribute('aria-disabled', 'true');
         feedback.textContent = T('Loading…');
         try {
           await saveSetting({ toolbarButtons });
-          if (save.isConnected) closeModal();
+          if (save.isConnected) {
+            closeModal();
+            // The chosen layout may have hidden the button that opened the editor.
+            if (fromToolbar && document.activeElement === document.body) document.getElementById('url').focus();
+          }
         } catch { feedback.textContent = T('Not available.'); }
-        finally { save.disabled = false; }
+        finally { save.removeAttribute('aria-disabled'); }
       };
       body.append(list, feedback, el('div', { className: 'row toolbar-actions' }, reset, cancel, save));
     });
