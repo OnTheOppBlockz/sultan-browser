@@ -39,10 +39,10 @@ function withinButton(bounds,state) {
     bounds.maxX < Math.ceil((r.x+r.width)*d) && bounds.maxY < Math.ceil((r.y+r.height)*d);
 }
 
-async function diagnose({browser,comparePage,captureViews,settle,difference,output,observe=siteState}) {
+async function diagnose({browser,comparePage,captureViews,settle,difference,output,observe=siteState,chromiumArgs=[]}) {
   if (fs.existsSync(output)) throw Error('Choose a new diagnostic directory; refusing to overwrite '+output);
   fs.mkdirSync(output,{recursive:true});
-  const result = {version:1,browser:await browser.version(),platform:process.platform,arch:process.arch,language,viewport,view:viewName,expectedContexts:contexts,expectedFramesPerContext:frames,captures:[],comparisons:[],errors:[]};
+  const result = {version:1,browser:await browser.version(),platform:process.platform,arch:process.arch,chromiumArgs:[...chromiumArgs],language,viewport,view:viewName,expectedContexts:contexts,expectedFramesPerContext:frames,captures:[],comparisons:[],errors:[]};
   const save = () => fs.writeFileSync(path.join(output,'diagnostics.json'),JSON.stringify(result,null,2));
   let baseline;
   async function compare(kind,reference,current) {
@@ -93,20 +93,28 @@ async function diagnose({browser,comparePage,captureViews,settle,difference,outp
   save();
   return result;
 }
-async function run(executablePath,output) {
-  if(!executablePath||!output)throw Error('Usage: node test/site-raster-diagnostics.js <Chromium> <new directory>');
+function parseArgs(args) {
+  const [executablePath,output,...flags]=args;
+  if(!executablePath||!output||executablePath.startsWith('--')||output.startsWith('--')||
+     flags.length>1||flags.some(flag=>flag!=='--disable-partial-raster')){
+    throw Error('Usage: node test/site-raster-diagnostics.js <Chromium> <new directory> [--disable-partial-raster]');
+  }
+  return {executablePath,output,chromiumArgs:flags};
+}
+async function run(...args) {
+  const {executablePath,output,chromiumArgs}=parseArgs(args);
   if(fs.existsSync(output))throw Error('Choose a new diagnostic directory; refusing to overwrite '+output);
   const {captureViews,settle}=require('./visual-regression');
   const {difference}=require('./visual-matrix');
-  const browser=await require('puppeteer-core').launch({executablePath,pipe:true});
+  const browser=await require('puppeteer-core').launch({executablePath,pipe:true,args:chromiumArgs});
   try {
     const comparePage=await browser.newPage();
     await comparePage.setOfflineMode(true);
-    const result=await diagnose({browser,comparePage,captureViews,settle,difference,output});
+    const result=await diagnose({browser,comparePage,captureViews,settle,difference,output,chromiumArgs});
     console.log(JSON.stringify({ok:result.ok,captures:result.captures.length,comparisons:result.comparisons.length,
       differences:result.comparisons.filter(c=>c.status!=='match'),errors:result.errors},null,2));
     if(!result.ok)process.exitCode=1;
   }finally{await browser.close();}
 }
-module.exports={diagnose,withinButton};
+module.exports={diagnose,withinButton,parseArgs};
 if(require.main===module)run(...process.argv.slice(2)).catch(error=>{console.error(error);process.exitCode=1;});
