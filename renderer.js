@@ -3791,6 +3791,7 @@ const MEDIA_TOGGLE = `(async () => {
 })()`;
 
 function drawMini() {
+  const nextFocused = document.activeElement === miniNext;
   miniEl.hidden = !miniSrc || bossOn;
   miniNext.hidden = miniEl.hidden || miniSources.length < 2;
   if (miniEl.hidden) return;
@@ -3799,6 +3800,11 @@ function drawMini() {
   miniPlay.title = T(miniSrc.paused ? 'Play' : 'Pause');
   miniPlay.setAttribute('aria-label', miniPlay.title + ' · ' + miniSrc.title);
   document.querySelector('#mp-title span').textContent = miniSrc.title;
+  // A background source can disappear while Next has keyboard focus.
+  if (nextFocused && miniNext.hidden) {
+    const target = miniPlay.disabled ? document.getElementById('mp-title') : miniPlay;
+    target.focus({ preventScroll:true });
+  }
   if (!miniNext.hidden) {
     const next = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
     miniNext.title = T('Mini player') + ' · ' + T('Next (Enter)') + ' · ' + next.title;
