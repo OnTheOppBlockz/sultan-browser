@@ -84,5 +84,6 @@ test('site search updates are bounded and atomic', () => {
   const b = { ...a, key: 'docs' };
   assert.deepEqual(clean({ siteSearch: [a] }), { siteSearch: [b] });
   assert.deepEqual(clean({ siteSearch: [a, b] }), {});
+  assert.deepEqual(clean({ siteSearch: [a, { ...b, key: 'do\u034Fcs' }] }), {});
   assert.deepEqual(clean({ siteSearch: [] }), { siteSearch: [] });
 });

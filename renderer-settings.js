@@ -156,7 +156,7 @@ function renderSiteSearch(body) {
     list.append(row);
     return key;
   }
-  for (const item of SultanSearch.shortcuts(settings.siteSearch) || []) append(item);
+  for (const item of SultanSearch.editableShortcuts(settings.siteSearch) || []) append(item);
   add.onclick = () => { if (!add.disabled) { append().focus(); validate(); } };
   list.oninput = validate;
   save.onclick = async () => {
