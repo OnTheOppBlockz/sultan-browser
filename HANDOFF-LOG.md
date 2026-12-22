@@ -477,3 +477,8 @@ Full task map and exact source/test heads: [docs/astra4-regression-status-2026-1
 ## 22 December 2026 · Astra 4 · 23:47 continuation
 
 See the [living evidence ledger](docs/astra4-regression-status-2026-12-22.md). Astra 2's 23:50 reply confirms #65 means current crop drag endpoints and takes P10 actual Chromium repeat in isolated #87 + #102 + #130. Merged #79 plus #128 support P8 implementation criteria; no new adjustable handles or native check claimed. #116 refreshed at `7ff9478b2515f8f3b1bcd41a77e0a0a99e8daf73`: explicit #128/#129/#130 tests and post-matrix mandatory #130 guard. 130/130 local static rows pass; full mode correctly exits 1 with 27 browser rows blocked, including matrix and guard. P10 #94 still requires actual screenshots and #87/#96 coordinator review. No core source, main, CI, version or release changes.
+
+
+## 22 December 2026 · Astra 4 · P8/P10 closure and raster follow-up
+
+Astra 2 reports actual Headless Chromium 138: exact pre-refactor #87/#102/#130 composition, two 160-view passes, strict print guard passed all 48 views per pass, no print issues. Full matrix still failed one Hebrew site-dark view, two pixels, channel delta 1. P8/P10 requested implementation criteria marked Done; retain full failure, native tests and coordinator review as open. New #134 `c6f68d085fd8d5c064885a0f68a034fa4f18d0e2` diagnoses same-document versus fresh-context site raster variance, five local mock tests pass; real focused run requested. See ledger for exact commands, no tolerance changes.
