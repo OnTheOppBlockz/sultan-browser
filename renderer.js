@@ -298,8 +298,15 @@ let stripSearch = false;
 // Keyboard and pointer selection must refer to the same visible results.
 let tabSearchItems = [];
 function tabSearchMatches() {
-  const q = tabSearchInput.value.trim().toLowerCase();
-  const hit = (title, url) => !q || (title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q);
+  const fold = value => value.normalize('NFC').toLowerCase();
+  const q = fold(tabSearchInput.value.trim());
+  const hit = (title, url) => {
+    if (!q || fold(title || '').includes(q) || fold(url).includes(q)) return true;
+    // Search readable paths too. Always reopen the untouched address.
+    if (!url.includes('%')) return false;
+    try { return fold(decodeURI(url)).includes(q); }
+    catch { return false; } // malformed escape, already searched as written
+  };
   const open = (stripSearch ? tabs.filter(inWs) : tabs).map((t) => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }))
     .filter(({ t, url }) => hit(t.title, url));
   if (stripSearch) return open; // preserve the order of this workspace, including folded tabs

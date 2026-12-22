@@ -4,6 +4,8 @@ See the [architecture guide](docs/ARCHITECTURE.md) for entry points and test set
 
 ## C5 · Recently closed groups
 
+Astra 3 · Tab search matches canonically equivalent text and readable URL paths. test/reopen-group.js covers decomposed accents, Arabic paths, raw escapes, malformed escapes and keyboard reopen with the original URL. Chromium passed. Native Windows verification remains separate.
+
 Close group saves a single entry in the existing in-memory list. Search by group name, member title or web address with Ctrl+Space. Ctrl+Shift+T or a start-page entry also restores the group. Reopen preserves order, colour, mute and selection, waking only one tab. Home uses a fresh start page, with no stored local hash. The list is cleared by Cleaner, Fresh start and manual lock. Automatic locking destroys the browsing window. No storage format changes. English lines 856–857.
 
 test/reopen-group.js covers group recovery, memory-only summaries, workspace selection, lazy views and clearing with simulated services. Verify native locking, menu labels and restart on Windows.
