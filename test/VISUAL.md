@@ -29,7 +29,17 @@ Start-Process "$work\candidate\repeat-2\index.html"
 
 Each full pass captures 112 images. The 14 views run in en-US, de, ar and he at 860 × 520 with DPR 1.25 and 1100 × 760 with DPR 1. The Settings and site information fixtures also exercise light and dark themes and 125% shell scale. Use the same mode for every run. The older byte comparison remains available with `node test/visual-regression.js "$chrome" "$work\legacy"`. Its output has a different file layout.
 
-The first capture writes PNGs and metadata.json. A comparison also writes report.json, a local index.html and copies of reference images in previous/. Open a thumbnail for full resolution. The gallery puts differences first. The JSON reports the number and percentage of differing RGBA pixels and the largest per-channel difference from 0 to 255. Size changes show both dimensions. If pixels match but view metadata is missing or different, the view is classified as a metadata difference, rather than a match. The gallery also reports the number of validation issues, including environment drift. There is no tolerance threshold. Repeats from 2 through 10 compare each fresh capture with the first candidate pass. Any difference, missing file, comparison failure or metadata mismatch makes the command exit nonzero.
+The first capture writes PNGs and metadata.json. A comparison also writes report.json, a local index.html and copies of reference images in previous/. Open a thumbnail for full resolution. The gallery puts differences first. The JSON reports the number and percentage of differing RGBA pixels and the largest per-channel difference from 0 to 255, and inclusive pixel-space bounds for every nonzero difference. Size changes show both dimensions. If pixels match but view metadata is missing or different, the view is classified as a metadata difference, rather than a match. The gallery also reports the number of validation issues, including environment drift. There is no tolerance threshold. Repeats from 2 through 10 compare each fresh capture with the first candidate pass. Any difference, missing file, comparison failure or metadata mismatch makes the command exit nonzero.
+
+## Focus an unstable view
+
+A full repeat on Linux Chromium 138 reported two changed pixels each in en-US and he, wide `site-dark` views (maximum channel delta 1). The tool correctly failed; this is not yet a reproducible root cause. To isolate the case without hiding any pixel differences:
+
+```powershell
+node test/visual-matrix.js "$chrome" "$work\site-repeat" --case=en-US-1100x760-1 --case=he-1100x760-1 --view=site-dark --repeat=3
+```
+
+This runs the existing view interactions but saves only the two requested screenshots per pass. Use the same focused options for baseline/candidate comparisons and use a separate output directory from a full pass. `--case` may be repeated, `--view` selects one exact view name, and `--quick` cannot be combined with `--case`. A misspelled or absent view fails. The gallery and JSON give exact inclusive pixel coordinates; compare these against the address bar and other nearby elements to distinguish a rendering issue from content/layout changes. No tolerance, retry-to-pass, or pixels excluded.
 
 ## Investigate a failure
 
