@@ -36,6 +36,7 @@
       "snapshot-ui.js",
       "snapshot.js",
       "print-options.js",
+      "page-export.js",
       "toolbar.js",
       "toolbar-ui.js",
       "tab-groups.js",

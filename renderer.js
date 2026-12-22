@@ -4147,26 +4147,40 @@ function printPage() {
   const submit = el('button', { type:'submit', className:'btn', textContent:T('Print…') });
   const cancel = el('button', { type:'button', className:'btn ghost', textContent:T('Cancel') });
   cancel.onclick = closeModal;
-  const form = el('form', {}, row('Pages',pages), example, row('Margins',margin),
-    el('div', { className:'row' }, submit, cancel));
+  const actions = el('div', { className:'row' }, submit);
+  actions.style.flexWrap = 'wrap';
+  const pdf = el('button', { type:'button', id:'save-pdf', className:'btn', textContent:T('Save') + ' PDF' });
+  const html = el('button', { type:'button', id:'save-html', className:'btn ghost', textContent:T('Save') + ' HTML' });
+  if (mode === 'real' && /^https?:\/\//i.test(url)) actions.append(pdf, html);
+  actions.append(cancel);
+  const form = el('form', {}, row('Pages',pages), example, row('Margins',margin), actions);
   const request = () => ({ pages:pages.value, margin:margin.value });
   pages.oninput = () => {
     const invalid = !SultanPrint.options(request());
     pages.setAttribute('aria-invalid', String(invalid));
-    submit.disabled = invalid;
+    submit.disabled = pdf.disabled = invalid;
     example.classList.toggle('error', invalid);
   };
-  form.onsubmit = async event => {
-    event.preventDefault();
-    const settings = request();
+  form.onsubmit = event => { event.preventDefault(); send('print'); };
+  pdf.onclick = () => send('pdf');
+  html.onclick = () => send('html');
+  async function send(format) {
+    const settings = format === 'html' ? {} : request();
     if (!form.isConnected || !SultanPrint.options(settings)) return;
     closeModal();
     try {
       if (bossOn || current() !== t || t.view !== view || t.sleeping || url !== safeUrl(view) ||
           id !== view.getWebContentsId()) return;
-      if (!await window.sultan.print(id, settings)) toast('Not available.');
-    } catch { toast('Not available.'); }
-  };
+      if (format === 'print') {
+        if (!await window.sultan.print(id, settings)) toast('Not available.');
+        return;
+      }
+      const result = await window.sultan.exportPage(id, format, settings);
+      if (result !== null && !bossOn && mode === 'real') {
+        toast(result ? T('Saved: ') + format.toUpperCase() : 'Could not save');
+      }
+    } catch { if (!bossOn) toast('Not available.'); }
+  }
   openModal(T('Print…'), body => {
     body.append(form);
     const navigate = e => { if (e.isMainFrame) closeModal(); };

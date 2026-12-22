@@ -3667,6 +3667,12 @@ ipcMain.handle('page:print', (e, wcId, request = {}) => {
   return true;
 });
 
+require('./page-export').install({
+  ipcMain, dialog, owner:() => mainWin, tabContents,
+  allowed:e => fromUI(e) && e.senderFrame === e.sender.mainFrame &&
+    mode === 'real' && !!vaultKey && !bossActive,
+});
+
 /* ====================== translating pages ====================== */
 
 // Text from the page is sent to Google Translate only when you ask for a translation (button or menu)

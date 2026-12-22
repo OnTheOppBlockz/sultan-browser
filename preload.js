@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('sultan', {
   restart: () => ipcRenderer.invoke('app:restart'),
 
   // browser window
+  exportPage: (id, format, options) => ipcRenderer.invoke('page:export', id, format, options),
   print: (wcId, options) => ipcRenderer.invoke('page:print', wcId, options),
   readerToggle: (wcId) => ipcRenderer.invoke('reader:toggle', wcId),
   translateInfo: () => ipcRenderer.invoke('translate:info'),

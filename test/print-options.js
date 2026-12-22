@@ -88,6 +88,22 @@ async function run(browser, lang) {
     current().view.dispatchEvent(Object.assign(new Event('did-start-navigation'),{isMainFrame:true}));
   });
   assert.equal(await page.$('#print-pages'),null);
+  assert.equal(await page.$('#save-html'),null);
+  await page.evaluate(() => {
+    current().view.getURL = () => 'https://example.org/';
+    window.exportsSent = [];
+    window.sultan.exportPage = async (...args) => { exportsSent.push(args); return null; };
+    testEvents.onHotkey('print');
+  });
+  await page.type('#print-pages','2-1');
+  assert(await page.$eval('#save-pdf', b => b.disabled));
+  assert(await page.$eval('#modal .card', n => n.scrollWidth <= n.clientWidth));
+  await page.click('#save-html');
+  await page.evaluate(() => testEvents.onHotkey('print'));
+  await page.type('#print-pages','3');
+  await page.select('#print-margin','48');
+  await page.click('#save-pdf');
+  assert.deepEqual(await page.evaluate(() => exportsSent),[[1,'html',{}],[1,'pdf',{pages:'3',margin:'48'}]]);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('PASS',lang);

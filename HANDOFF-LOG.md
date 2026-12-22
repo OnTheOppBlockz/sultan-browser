@@ -452,3 +452,9 @@ Starting at 7ebd719, this integration includes the superseding Astra 1b patch fr
 Ctrl+P and the menu share a form. Blank pages use the native default. Inclusive numbers 1–9999 convert to sorted zero-based ranges. The shared validator merges overlaps and ignores arbitrary printer flags. The main process checks the sender frame and guest and always requests a visible system dialog. English lines 861–862 add Pages and Margins.
 
 Run `node test/print-options.js <chromium> --all-languages` for the renderer and simulated print handler. On Windows check an eight-page fixture with pages 1, 3–5 and 8, each margin preset, printer overrides, cancellation, Narrator and unavailable printers. No physical output verified on Linux.
+
+## C28 · Explicit PDF and HTML export · Astra 2
+
+Ctrl+P offers Save PDF and Save HTML on HTTP(S) pages in the unlocked real profile. PDF uses the C27 selection and converts pixels to inches at 96 px per inch. HTMLOnly saves the whole document and can retain scripts and external references. Files are outside the vault. Each save requires a native destination and stages output beside it before replacing a file. Cancellation returns quietly. A changed guest, lock or main-frame navigation invalidates a pending request.
+
+Run `node test/page-export.js <chromium>` for file handling with simulated Electron APIs and a Chromium PDF page-count check. The C27 all-language fixture also exercises both buttons. On Windows check native overwrite and cancel, real Electron HTMLOnly output, PDF margins, locking during export, access-denied destinations and Narrator.
