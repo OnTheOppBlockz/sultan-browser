@@ -8,6 +8,7 @@ const saved = { title: 'Quasar Marker', url: 'https://saved.test/item' };
 const later = { title: 'Later', url: 'https://later.test/show' };
 const visit = { title: 'Orion Visit', url: 'https://history.test/page' };
 async function modifiedClicks(page, selector, verify) {
+  await page.waitForSelector(selector, { visible: true });
   await page.keyboard.down('Control');
   try { await page.click(selector); } finally { await page.keyboard.up('Control'); }
   await verify();
