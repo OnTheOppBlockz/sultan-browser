@@ -13,6 +13,11 @@ const memory = 'https://fixture-memory.invalid/';
 
 async function run() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-history-'));
+  const server = require('node:http').createServer((_req, res) => {
+    res.setHeader('Content-Type', 'text/plain');
+    res.end('! local verification filter list\n');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
     fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({
       startPage: 'sultan', widevine: false, autoUpdate: false, restoreTabs: false,
@@ -21,24 +26,27 @@ async function run() {
     }));
     for (const phase of ['seed', 'restart']) {
       const child = spawn(require('electron'), ['--user-data-dir=' + profile,
-        '--disable-gpu', '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND',
+        '--disable-gpu', '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
         __filename], { stdio: 'inherit', timeout: 70000,
         env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FAKE_UPDATE: 'history-test',
+          SULTAN_FILTER_LISTS: 'http://127.0.0.1:' + server.address().port + '/list',
           SULTAN_HISTORY_TEST: JSON.stringify({ profile, phase }) } });
       const [code, signal] = await once(child, 'close');
       assert.equal(code, 0, 'Electron ' + phase + ' failed: ' + signal);
     }
     console.log('PASS all native history checks (real IPC and encrypted profile restart)');
-  } finally { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); }
+  } finally { server.close(); fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); }
 }
 
 async function check() {
   const { app, BrowserWindow } = require('electron');
   const { profile, phase } = JSON.parse(process.env.SULTAN_HISTORY_TEST);
+  console.log('Native phase:', phase, process.platform, process.versions.electron);
   assert.equal(path.resolve(app.getPath('userData')), path.resolve(profile));
   // Do not touch the Windows account's recent-documents list.
   app.clearRecentDocuments = () => {};
   require('../main');
+  console.log('Main loaded');
   async function until(fn, label) {
     for (let i = 0; i < 500; i++) {
       const result = await fn();
@@ -50,13 +58,17 @@ async function check() {
   const screen = name => until(() => BrowserWindow.getAllWindows().map(w => w.webContents)
     .find(w => w.getURL().endsWith('/' + name + '.html') && !w.isLoadingMainFrame()), name);
   async function unlock(first) {
+    console.log('Waiting for lock');
     const lock = await screen('lock');
+    console.log('Lock loaded');
     await until(() => lock.executeJavaScript(first ? 'setupMode' : 'subtitle.textContent.includes("Enter")'), 'lock form');
     await lock.executeJavaScript("pw.value = pw2.value = 'local-test-123'; go.click()").catch(e => {
       if (!lock.isDestroyed()) throw e;
     });
+    console.log('Password submitted; waiting for shell');
     const ui = await screen('index');
     await until(() => ui.executeJavaScript('interfaceReady'), 'shell ready');
+    console.log('Shell ready');
     return ui;
   }
   let ui = await unlock(phase === 'seed');
@@ -69,6 +81,7 @@ async function check() {
     ui = await unlock(false);
   }
   if (phase === 'seed') {
+    console.log('Seeding encrypted history');
     assert.equal(await js(`(async () => {
       remember(${JSON.stringify(deleted)}, 'Fixture delete');
       remember(${JSON.stringify(retained)}, 'Fixture retain');
@@ -76,6 +89,7 @@ async function check() {
       return window.sultan.historyKeep(history.slice());
     })()`), true);
     assert.ok((await urls()).includes(deleted));
+    console.log('Seed persisted; deleting and reopening');
     assert.deepEqual(await js(`(() => {
       closePanel(); document.getElementById('btn-history').click();
       const f = document.querySelector('.history-controls input');
@@ -90,6 +104,7 @@ async function check() {
       document.querySelector('.history-list .btn').focus();
       return [pending, document.querySelectorAll('.history-list .hist').length];
     })()`), [true, 1]);
+    console.log('Reopened while save pending');
     await until(() => js('historyDeletion === null'), 'real history save');
     assert.deepEqual(await js(`[
       document.querySelectorAll('.history-list .hist').length,
