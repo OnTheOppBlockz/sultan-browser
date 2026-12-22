@@ -757,6 +757,9 @@ function newTab(url = START_PAGE, opts = {}) {
   tab.classList.toggle('ws-hidden', !inWs(t));
   if (interfaceReady) playEntrance(tab, 'arriving');
   tabObserver.observe(tab);
+  // Refresh open search results after a background or restored tab joins the strip.
+  // The queued refresh preserves the displayed selection by identity.
+  scheduleTabSearchRefresh();
   if (t.sleeping) return t;
   attachTabView(t, url);
   if (opts.background && current()) {
