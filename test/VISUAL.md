@@ -8,12 +8,13 @@ Use a local Chromium executable and the project's installed puppeteer-core depen
 $chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
 $work = Join-Path $env:TEMP "sultan-visual-$(New-Guid)"
 New-Item -ItemType Directory -Path $work | Out-Null
+node test/visual-matrix-node.js
 node test/visual-matrix-check.js "$chrome"
 node test/visual-matrix.js "$chrome" "$work\trial" --quick --repeat=2
 Start-Process "$work\trial\repeat-2\index.html"
 ```
 
-The check generates tiny local PNGs in a disposable directory. Expect a single changed pixel out of four, a resize and two missing files, followed by PASS. It also checks the fixed clock, clean comparisons, metadata drift and repeat classification. Quick mode runs 14 English views in an 860 × 520 viewport at DPR 1.25. A clean repeat should report zero differences. Run sequentially if a busy machine causes navigation timeouts.
+The Node-only check requires no Chromium or Puppeteer installation. It covers byte-identical image comparisons, missing PNGs, malformed metadata, environment drift and gallery classification. The browser check generates tiny local PNGs in a disposable directory. Expect a single changed pixel out of four, a resize and two missing files, followed by PASS. It also checks the fixed clock, clean comparisons, metadata drift and repeat classification. Quick mode runs 14 English views in an 860 × 520 viewport at DPR 1.25. A clean repeat should report zero differences. Run sequentially if a busy machine causes navigation timeouts.
 
 ## Compare a change
 
@@ -28,7 +29,7 @@ Start-Process "$work\candidate\repeat-2\index.html"
 
 Each full pass captures 112 images. The 14 views run in en-US, de, ar and he at 860 × 520 with DPR 1.25 and 1100 × 760 with DPR 1. The Settings and site information fixtures also exercise light and dark themes and 125% shell scale. Use the same mode for every run. The older byte comparison remains available with `node test/visual-regression.js "$chrome" "$work\legacy"`. Its output has a different file layout.
 
-The first capture writes PNGs and metadata.json. A comparison also writes report.json, a local index.html and copies of reference images in previous/. Open a thumbnail for full resolution. The gallery puts differences first. The JSON reports the number and percentage of differing RGBA pixels and the largest per-channel difference from 0 to 255. Size changes show both dimensions. There is no tolerance threshold. Repeats from 2 through 10 compare each fresh capture with the first candidate pass. Any difference, missing file, comparison failure or metadata mismatch makes the command exit nonzero.
+The first capture writes PNGs and metadata.json. A comparison also writes report.json, a local index.html and copies of reference images in previous/. Open a thumbnail for full resolution. The gallery puts differences first. The JSON reports the number and percentage of differing RGBA pixels and the largest per-channel difference from 0 to 255. Size changes show both dimensions. If pixels match but view metadata is missing or different, the view is classified as a metadata difference, rather than a match. The gallery also reports the number of validation issues, including environment drift. There is no tolerance threshold. Repeats from 2 through 10 compare each fresh capture with the first candidate pass. Any difference, missing file, comparison failure or metadata mismatch makes the command exit nonzero.
 
 ## Investigate a failure
 
