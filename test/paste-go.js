@@ -25,6 +25,7 @@ async function run(browser) {
       return [reads, field.value, button.textContent, button.disabled, loads.length];
     });
     assert.deepEqual(await state(), [1, 'example.test/hello', 'Open', false, 0]);
+    assert.equal(await page.$eval('#paste-target', input => input.form.querySelector('[role=status]').textContent), 'example.test');
     await page.keyboard.press('Enter');
     assert.deepEqual(await page.evaluate(() => loads), ['https://example.test/hello']);
     await page.evaluate(() => {
@@ -44,6 +45,8 @@ async function run(browser) {
       await edit(bad);
       assert((await state())[3]);
     }
+    await edit('https://www.google.com/search?q=already');
+    assert.equal((await state())[2], 'Open');
     await edit('  café & tea  ');
     assert.deepEqual(await state(), [2, '  café & tea  ', 'Search the web', false, 1]);
     await page.keyboard.press('Enter');

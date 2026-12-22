@@ -1423,7 +1423,11 @@ function pasteTarget(value) {
     const target = toUrl(text);
     const url = new URL(target);
     if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
-    return { href: url.href, search: target === engine().q + encodeURIComponent(text) };
+    // A configured search may have query parameters after the user's terms.
+    // Show the actual destination host, including for site-specific shortcuts.
+    const provider = engine();
+    const search = text.startsWith('@') || target === provider.q + encodeURIComponent(text) + (provider.suffix || '');
+    return { href: url.href, host: url.host, search };
   } catch { return null; }
 }
 
@@ -1441,7 +1445,7 @@ async function pasteAndGo() {
     const dest = pasteTarget(field.value);
     submit.disabled = !dest;
     submit.textContent = dest?.search ? T('Search the web') : T('Open');
-    status.textContent = dest?.search ? engine().name : (!dest && field.value.trim() ? T('That doesn’t look like a web address.') : '');
+    status.textContent = dest ? dest.host : (field.value.trim() ? T('That doesn’t look like a web address.') : '');
     return dest;
   }
   const active = () => field.isConnected && mode === 'real' && !bossOn && current() === tab;
