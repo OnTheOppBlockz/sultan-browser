@@ -858,3 +858,4 @@
 858|To nie jest plik zakładek.
 859|Plik jest uszkodzony.
 860|Otwórz po pobraniu
+861|Kopiuj tytuł i adres URL

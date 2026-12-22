@@ -846,3 +846,4 @@
 858|Dit is nie ’n boekmerklêer nie.
 859|Die lêer is beskadig.
 860|Maak oop wanneer voltooi
+861|Kopieer titel en URL

@@ -858,3 +858,4 @@
 858|Ini bukan fail penanda halaman.
 859|Fail ini rosak.
 860|Buka apabila selesai
+861|Salin tajuk dan URL

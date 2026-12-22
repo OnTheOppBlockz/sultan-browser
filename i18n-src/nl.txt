@@ -858,3 +858,4 @@
 858|Dit is geen bladwijzerbestand.
 859|Het bestand is beschadigd.
 860|Openen na downloaden
+861|Titel en URL kopiëren

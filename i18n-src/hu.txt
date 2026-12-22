@@ -858,3 +858,4 @@
 858|Ez nem könyvjelzőfájl.
 859|A fájl sérült.
 860|Megnyitás a letöltés végén
+861|Cím és URL másolása

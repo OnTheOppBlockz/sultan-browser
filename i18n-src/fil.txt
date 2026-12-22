@@ -846,3 +846,4 @@
 858|Hindi ito file ng mga bookmark.
 859|Sira ang file na ito.
 860|Buksan kapag tapos na
+861|Kopyahin ang pamagat at URL

@@ -858,3 +858,4 @@
 858|Ovo nije datoteka s oznakama.
 859|Datoteka je oštećena.
 860|Otvori nakon dovršetka
+861|Kopiraj naslov i URL

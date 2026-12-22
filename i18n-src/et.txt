@@ -858,3 +858,4 @@
 858|See ei ole järjehoidjate fail.
 859|Fail on kahjustatud.
 860|Ava pärast allalaadimist
+861|Kopeeri pealkiri ja URL

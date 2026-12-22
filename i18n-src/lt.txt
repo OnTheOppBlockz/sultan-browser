@@ -858,3 +858,4 @@
 858|Tai ne adresyno failas.
 859|Failas sugadintas.
 860|Atverti baigus siųsti
+861|Kopijuoti pavadinimą ir URL

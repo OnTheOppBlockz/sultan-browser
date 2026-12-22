@@ -858,3 +858,4 @@
 858|Este não é um ficheiro de marcadores.
 859|O ficheiro está danificado.
 860|Abrir quando terminar
+861|Copiar título e URL

@@ -858,3 +858,4 @@
 858|Toto nie je súbor so záložkami.
 859|Súbor je poškodený.
 860|Otvoriť po dokončení
+861|Kopírovať názov a URL

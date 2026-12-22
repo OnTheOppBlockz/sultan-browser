@@ -3886,6 +3886,36 @@ gxMenu.addEventListener('keydown', e => {
   e.preventDefault();
   options[(dest + options.length) % options.length].focus();
 });
+// Take the committed guest URL at invocation time. The address field may contain
+// an unfinished search and the cached tab title may belong to a previous page.
+function pageToCopy() {
+  const view = current()?.view;
+  if (!view || mode !== 'real' || bossOn) return null;
+  try {
+    const url = new URL(safeUrl(view));
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
+    return url.href;
+  } catch { return null; }
+}
+
+async function copyPage(markdown) {
+  const url = pageToCopy();
+  if (!url) return toast('Not available.');
+  let title = '';
+  try { title = current().view.getTitle().replace(/\s+/gu, ' ').trim(); } catch { /* use the URL */ }
+  let text = title && title !== url ? title + '\n' + url : url;
+  if (markdown) {
+    // Escape Markdown punctuation in the label and preserve literal URL parentheses.
+    const label = (title || url).replace(/[\\[\]()*_<>~&\x60]/g, '\\$&');
+    const href = url.replace(/[()&]/g, '\\$&');
+    text = '[' + label + '](' + href + ')';
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied');
+  } catch { toast('Copy failed'); }
+}
+
 function menuEntries(collect) {
   const real = mode === 'real';
   const item = (label, keys, fn, opts = {}) => {
@@ -3906,6 +3936,10 @@ function menuEntries(collect) {
     item('Command palette', 'Ctrl+K', () => commandPalette.open()),
     ...(real ? [item('Page snapshot', 'Ctrl+Shift+S', () => pageSnapshot.open())] : []),
     sep(),
+    ...(pageToCopy() ? [
+      item(T('Copy title and URL'), '', () => copyPage(false)),
+      item(T('Copy title and URL') + ' (Markdown)', '', () => copyPage(true)),
+    ] : []),
     item('Translate page', '', () => toggleTranslate(true)),
     item('Reader mode', '', () => toggleReader()),
     item('Print\u2026', 'Ctrl+P', () => printPage()),

@@ -858,3 +858,4 @@
 858|Dette er ikke en bokmerkefil.
 859|Filen er skadet.
 860|Åpne når nedlastingen er ferdig
+861|Kopier tittel og URL

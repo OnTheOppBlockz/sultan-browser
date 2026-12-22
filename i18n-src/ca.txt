@@ -858,3 +858,4 @@
 858|Aquest fitxer no és d’adreces d’interès.
 859|El fitxer està malmès.
 860|Obre en acabar
+861|Copia el títol i l’URL

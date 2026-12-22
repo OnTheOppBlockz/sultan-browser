@@ -858,3 +858,4 @@
 858|Det er ikke en bogmærkefil.
 859|Filen er beskadiget.
 860|Åbn efter download
+861|Kopiér titel og URL

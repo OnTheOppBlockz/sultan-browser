@@ -858,3 +858,4 @@
 858|To ni datoteka z zaznamki.
 859|Datoteka je poškodovana.
 860|Odpri po končanem prenosu
+861|Kopiraj naslov strani in URL
