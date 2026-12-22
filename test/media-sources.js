@@ -91,6 +91,20 @@ async function run(browser) {
     await cpuCheck();
     const protectedWhileAudible = !t.sleeping;
     t.view.audible = false;
+    // Silence can be a muted player. Confirm the guest has actually paused
+    // before expecting automatic sleep. A second player may still be active.
+    scanMini();
+    if (!t.playing || miniSrc?.id !== t.id) throw Error('Silent playback lost its media controls');
+    const pause = async stillPlaying => {
+      t.view.executeJavaScript = async () => stillPlaying;
+      t.view.dispatchEvent(new Event('media-paused'));
+      await Promise.resolve();
+      scanMini();
+    };
+    await pause(true);
+    if (!t.playing || miniSrc?.id !== t.id) throw Error('A second player is still active');
+    await pause(false);
+    if (t.playing || !miniEl.hidden) throw Error('Controls remained after the final player paused');
     const candidate = sleepCandidate() === t;
     await cpuCheck();
     await cpuCheck();
