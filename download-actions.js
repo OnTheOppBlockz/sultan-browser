@@ -66,8 +66,11 @@ function locationController() {
     if (command === 'read') return prior;
     if (command === 'reset') next = { folder:'', ask:true };
     else if (command === 'choose') {
+      // Invalidate older pickers even if this one is cancelled or rejects.
+      const snapshot = { ...prior };
+      prefs.set(owner, snapshot);
       const result = await choose();
-      if (!current() || prefs.get(owner) !== saved) return null;
+      if (!current() || prefs.get(owner) !== snapshot) return null;
       if (result.canceled || !result.filePaths?.[0]) return prior;
       next = { folder:result.filePaths[0], ask:true };
     } else if (command === 'ask' || (command === 'automatic' && prior.folder)) {

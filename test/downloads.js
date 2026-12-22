@@ -201,3 +201,19 @@ test('open on completion is opt-in, single-use, and limited to matching local im
   await done();
   assert.deepEqual(calls,[file]);
 });
+
+test('cancelling the latest folder picker invalidates earlier pending choices for that window', async () => {
+  const { change } = require('../download-actions').locationController();
+  const owner = {};
+  const current = () => true;
+  await change(owner, 'choose', () => ({ filePaths:['/original'] }), current);
+  const original = await change(owner, 'automatic');
+  let finish;
+  const older = change(owner, 'choose', () => new Promise(resolve => { finish = resolve; }), current);
+  const other = change({}, 'choose', () => ({ filePaths:['/other'] }), current);
+  assert.deepEqual(await change(owner, 'choose', () => ({ canceled:true }), current), original);
+  finish({ filePaths:['/stale'] });
+  assert.equal(await older, null);
+  assert.deepEqual(await change(owner, 'read'), original);
+  assert.deepEqual(await other, { folder:'/other', ask:true });
+});
