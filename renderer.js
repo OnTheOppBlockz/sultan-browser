@@ -1396,9 +1396,15 @@ const current = () => tabs.find((t) => t.id === activeId);
 
 /* ====================== address bar + navigation ====================== */
 
+function siteShortcut(text) {
+  return mode === 'real' ? SultanSearch.shortcut(settings, text) : undefined;
+}
+
 function toUrl(input) {
   const text = input.trim();
   if (!text) return START_PAGE;
+  const match = siteShortcut(text);
+  if (match !== undefined) return match ? SultanSearch.url(match.provider, match.query) : null;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) return text;
   if (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?([/?#]|$)/i.test(text)) return 'http://' + text;
   if (!/\s/.test(text) && /\.[a-z]{2,}([/:?#]|$)/i.test(text)) return 'https://' + text;
@@ -1421,8 +1427,9 @@ document.getElementById('url-form').addEventListener('submit', (e) => {
   urlEl.dataset.edited = '0';
   if (pick) { openSuggestion(pick); return; }
   const t = current();
-  if (t) go(t.view, toUrl(urlEl.value));
-  t && t.view.focus();
+  const target = toUrl(urlEl.value);
+  if (!target) { toast('Not available.'); return; }
+  if (t) { go(t.view, target); t.view.focus(); }
 });
 
 /* ---------- address suggestions: open tabs, favorites, this session's history, Google search ---------- */
@@ -1441,6 +1448,10 @@ const ICONS = {
 };
 
 function buildSuggestions(text) {
+  const match = siteShortcut(text);
+  if (match === null) return [];
+  if (match) return [{ kind: 'search', label: match.query, detail: match.provider.name,
+    url: SultanSearch.url(match.provider, match.query) }];
   const q = text.trim().toLowerCase();
   if (!q) return [];
   const target = toUrl(text);
@@ -1843,7 +1854,9 @@ async function handleGuestMessage(view, e) {
       if (item) SultanBookmarks.dialAction(item, action);
     }
     if (action === 'search' && typeof value === 'string' && value.trim() && !bossOn) {
-      go(view, SultanSearch.url(engine(), value));
+      const match = siteShortcut(value);
+      if (match === null) { toast('Not available.'); return; }
+      go(view, match ? SultanSearch.url(match.provider, match.query) : SultanSearch.url(engine(), value));
     }
     if (action === 'order') {
       const result = await window.sultan.changeBookmark({ op: 'dial-order', order: value }).catch(() => null);
@@ -2836,6 +2849,61 @@ function renderSearchEngine(body, start) {
   body.append(el('div', {}, el('div', { className: 'row' }, el('label', { className: 'label', htmlFor: eng.id, textContent: T('Search engine') }), eng), editor));
 }
 
+function renderSiteSearch(body) {
+  const box = el('div', { id: 'site-search' });
+  const list = el('div');
+  const add = el('button', { type: 'button', className: 'btn ghost', textContent: T('Add') });
+  const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
+  const status = el('div', { className: 'hint', role: 'status' });
+  const entries = () => [...list.children].map(row => ({
+    key: row.querySelector('.site-key').value.trim(), template: row.querySelector('.site-url').value.trim(),
+  }));
+  function validate() {
+    add.disabled = list.children.length >= SultanSearch.limit;
+    const rows = entries();
+    const keys = rows.map(row => SultanSearch.keyOf(row.key));
+    for (const [i, row] of [...list.children].entries()) {
+      const key = keys[i];
+      const unique = keys.indexOf(key) === keys.lastIndexOf(key);
+      const valid = SultanSearch.validKey(key);
+      row.querySelector('.site-key').setAttribute('aria-invalid', String(!valid || !unique));
+      row.querySelector('.site-url').setAttribute('aria-invalid', String(!SultanSearch.custom(rows[i].template)));
+    }
+    save.disabled = !SultanSearch.shortcuts(rows);
+    status.textContent = save.disabled ? T('Could not save') : '';
+  }
+  function append(item = {}) {
+    const key = el('input', { className: 'field site-key', value: item.key || '', maxLength: 32, ariaLabel: T('Name'),
+      placeholder: 'wiki', spellcheck: false, autocomplete: 'off', dir: 'auto' });
+    const url = el('input', { className: 'field site-url', value: item.template || '', maxLength: 2048,
+      ariaLabel: T('Site address (https://...)') + ' · %s', placeholder: 'https://example.com/search?q=%s',
+      spellcheck: false, autocomplete: 'off', dir: 'ltr' });
+    key.setAttribute('aria-label', T('Name'));
+    url.setAttribute('aria-label', T('Address') + ' · %s');
+    const remove = el('button', { type: 'button', className: 'btn ghost', textContent: T('Remove') });
+    const row = el('div', {}, el('div', { className: 'row' }, '@', el('div', { className: 'label' }, key), remove), url);
+    remove.onclick = () => { row.remove(); validate(); add.focus(); };
+    list.append(row);
+    return key;
+  }
+  for (const item of SultanSearch.shortcuts(settings.siteSearch) || []) append(item);
+  add.onclick = () => { if (!add.disabled) { append().focus(); validate(); } };
+  list.oninput = validate;
+  save.onclick = async () => {
+    const siteSearch = SultanSearch.shortcuts(entries());
+    if (!siteSearch) return;
+    await saveSetting({ siteSearch });
+    status.textContent = T('Address saved');
+    hideSuggest();
+  };
+  box.append(el('div', { className: 'row' }, el('div', { className: 'label' },
+    T('Search engine') + ' · ' + T('Shortcuts'),
+    el('div', { className: 'hint' }, '@wiki ' + T('Search the web'))), add),
+    list, el('div', { className: 'row' }, el('div', { className: 'label' }, status), save));
+  validate();
+  body.append(box);
+}
+
 function renderSettings(root) {
   const layout = settingsLayout(root);
   const pages = layout.pages;
@@ -2898,6 +2966,7 @@ function renderSettings(root) {
   vs.addEventListener('change', () => saveSetting({ videoSave: vs.value }));
   pages.downloads.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
   renderSearchEngine(pages.tabs, start);
+  renderSiteSearch(pages.tabs);
   const gid = el('select', { ariaLabel: T('Google sign-in shows Sultan as') });
   for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
   gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));

@@ -34,6 +34,35 @@ const SultanSearch = (() => {
     return provider.q + encodeURIComponent(text.trim().toWellFormed()) + (provider.suffix || '');
   }
 
+  const limit = 20;
+  const keyOf = value => typeof value === 'string' ? value.trim().normalize('NFKC').toLowerCase() : '';
+  const validKey = key => /^[\p{L}\p{N}][\p{L}\p{N}\p{M}_-]{0,31}$/u.test(key);
+  function shortcuts(list) {
+    if (!Array.isArray(list) || list.length > limit) return null;
+    const seen = new Set();
+    const clean = [];
+    for (const item of list) {
+      const key = keyOf(item?.key);
+      if (!validKey(key) || seen.has(key) || !custom(item?.template)) return null;
+      seen.add(key);
+      clean.push({ key, template: item.template });
+    }
+    return clean;
+  }
+
+  // An unrecognized or incomplete shortcut stays local. A doubled @ escapes
+  // the prefix when searching for a literal handle with the default provider.
+  function shortcut(settings, raw) {
+    const text = raw.trim();
+    if (!text.startsWith('@')) return undefined;
+    if (text.startsWith('@@')) return { provider: selected(settings), query: text.slice(1) };
+    const match = /^@(\S+)\s+(.+)$/su.exec(text);
+    if (!match) return null;
+    const key = keyOf(match[1]);
+    const entry = shortcuts(settings.siteSearch)?.find(item => item.key === key);
+    return entry ? { provider: custom(entry.template), query: match[2] } : null;
+  }
+
   function preferences(patch) {
     if (patch.searchEngine === 'custom' && custom(patch.searchTemplate)) {
       return { searchEngine: 'custom', searchTemplate: patch.searchTemplate };
@@ -44,6 +73,6 @@ const SultanSearch = (() => {
     return {};
   }
 
-  return { engines, custom, selected, url, preferences };
+  return { engines, custom, selected, url, preferences, limit, keyOf, validKey, shortcuts, shortcut };
 })();
 if (typeof module !== 'undefined') module.exports = SultanSearch;

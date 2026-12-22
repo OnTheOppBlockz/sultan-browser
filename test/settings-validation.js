@@ -78,3 +78,11 @@ test('toolbar and sidebar lists are copied and validated independently', () => {
   assert.deepEqual(structuredClone(result), { toolbarButtons:['btn-home'], sidebarHide:['history','downloads'] });
   assert.deepEqual(clean({ toolbarButtons:['bad'], sidebarHide:42, uiDensity:'compact' }), { uiDensity:'compact' });
 });
+
+test('site search updates are bounded and atomic', () => {
+  const a = { key: 'Docs', template: 'https://docs.test/?q=%s' };
+  const b = { ...a, key: 'docs' };
+  assert.deepEqual(clean({ siteSearch: [a] }), { siteSearch: [b] });
+  assert.deepEqual(clean({ siteSearch: [a, b] }), {});
+  assert.deepEqual(clean({ siteSearch: [] }), { siteSearch: [] });
+});

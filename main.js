@@ -199,6 +199,8 @@ function sanitizeSettings(patch) {
   if ([0, 5, 10, 20, 60].includes(patch.idleMinutes)) out.idleMinutes = patch.idleMinutes;
   if (['google', 'sultan'].includes(patch.startPage)) out.startPage = patch.startPage;
   Object.assign(out, SultanSearch.preferences(patch));
+  const siteSearch = SultanSearch.shortcuts(patch.siteSearch);
+  if (siteSearch) out.siteSearch = siteSearch;
   if (['chrome', 'firefox'].includes(patch.googleIdentity)) out.googleIdentity = patch.googleIdentity;
   if (['ask', 'private', 'file'].includes(patch.videoSave)) out.videoSave = patch.videoSave;
   if ([0, 1, 5, 10, 25].includes(patch.netLimit)) out.netLimit = patch.netLimit;
