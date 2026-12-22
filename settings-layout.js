@@ -19,6 +19,12 @@ function focusSettingsResult(root, event) {
   }
 }
 
+// IME pre-edit text must leave the visible results and scroll position alone.
+function bindSettingsSearch(input, update) {
+  input.addEventListener('input', event => { if (!event.isComposing) update(); });
+  input.addEventListener('compositionend', update);
+}
+
 function settingsLayout(root) {
   const filter = el('input', { className: 'field settings-filter', type: 'search',
     placeholder: T('Search settings'), autocomplete: 'off' });
@@ -31,12 +37,17 @@ function settingsLayout(root) {
   let active = Object.hasOwn(SETTINGS_PAGES, settings.settingsCategory) ? settings.settingsCategory : 'look';
   const pages = {};
   const buttons = [];
+  // Remember each unfiltered category only for this open Settings dialog.
+  const offsets = new Map();
+  const number = new Intl.NumberFormat(SULTAN_LANG);
+  let displayed = '';
   for (const [id, label] of Object.entries(SETTINGS_PAGES)) {
     const title = el('h3', { textContent: T(label), id: 'category-' + id });
     const panel = el('section', { id: 'settings-' + id }, title);
     panel.setAttribute('aria-labelledby', title.id);
     pages[id] = panel;
     const button = el('button', { type: 'button', textContent: T(label) });
+    button.append(el('span', { className: 'match-count', translate: false }));
     button.dataset.category = id;
     button.setAttribute('aria-controls', panel.id);
     button.onclick = () => {
@@ -66,11 +77,15 @@ function settingsLayout(root) {
 
   function draw() {
     const query = lower(filter.value.trim());
+    if (displayed) offsets.set(displayed, results.scrollTop);
+    displayed = query ? '' : active;
+    const counts = {};
     let first = '';
     for (const [key, page] of Object.entries(pages)) {
       const matchPage = !query || matches(page.firstElementChild, query);
       if (key === 'shortcuts') {
         const found = page.filterShortcuts(matchPage ? '' : query);
+        counts[key] = found;
         page.hidden = query ? !found : active !== key;
         if (!page.hidden && !first) first = key;
         continue;
@@ -87,27 +102,29 @@ function settingsLayout(root) {
         if (section) section.push(row);
         else units.push([row]);
       }
-      let any = false;
+      counts[key] = 0;
       for (const unit of units) {
         const show = matchPage || unit.some(row => matches(row, query));
         for (const row of unit) row.hidden = !show;
-        any ||= show;
+        if (show) counts[key]++;
       }
-      page.hidden = query ? !(any || matchPage) : active !== key;
+      page.hidden = query ? !(counts[key] || matchPage) : active !== key;
       if (!page.hidden && !first) first = key;
     }
     for (const button of buttons) {
       const current = button.dataset.category === first;
+      const count = counts[button.dataset.category];
+      button.querySelector('.match-count').textContent = query ? ' (' + number.format(count) + ')' : '';
       button.tabIndex = current || (!first && button.dataset.category === active) ? 0 : -1;
       if (current) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
     status.textContent = first ? '' : T('No matches');
-    results.scrollTop = 0;
+    results.scrollTop = offsets.get(displayed) || 0;
     const selected = nav.querySelector('[aria-current]');
     if (selected && root.offsetHeight) selected.scrollIntoView({ block: 'nearest' });
   }
-  filter.oninput = draw;
+  bindSettingsSearch(filter, draw);
   filter.onkeydown = e => focusSettingsResult(results, e);
   modalCleanup = () => root.classList.remove('settings-layout');
   return { pages, finish() {
@@ -199,9 +216,9 @@ function buildShortcuts(page, editable) {
       section.hidden = !any;
     }
     status.textContent = count ? '' : T('No matches');
-    return count > 0;
+    return count;
   }
-  filter.oninput = () => search(filter.value);
+  bindSettingsSearch(filter, () => search(filter.value));
   filter.onkeydown = e => focusSettingsResult(page, e);
   return query => {
     filter.value = '';

@@ -446,3 +446,13 @@ Starting at 7ebd719, this integration includes the superseding Astra 1b patch fr
 - The downloads search targets the search field alongside the folder controls. Matching retains filename and page title support. Row refresh tracks stream restrictions and image-opening eligibility and selection. The retry fixture now models real mode and uses the combined action module.
 - All 84 JavaScript syntax checks and 48 runnable test entry points passed with Node and headless Chromium on Linux, using simulated Electron services as applicable. This includes 40 axe scans and 120 RTL checks. An initial screenshot comparison had two pixels of rounding variation in each of two dark site views. Two consecutive standalone sets of 56 PNGs matched exactly.
 - See WINDOWS-CHECKLIST.md and the sections above for native verification, including dialogs, audio, assistive technology, performance, restart and lock. No native Electron smoke run or Windows installer validation was performed. Package version and release workflow are unchanged.
+
+## 22 December 2026 · Astra 4 · P4 verification and P5 Settings recovery
+
+Started from merged main `c969388`. The P4 fixes in #66 are already present. The strip integration, compact tabs, tab groups and overflow suites passed again on Chromium 158, including 1, 10, 30 and 100 tabs. The end-of-strip tests simulate drop calculations. Physical Windows dragging remains on the checklist.
+
+P5 35–40. The new Settings fixture first failed on unfinished IME input, match counts and both scroll recovery checks. `settings-layout.js` now waits for composition to finish in each search, counts matching field groups or shortcuts using local digits and remembers each category’s vertical position for the lifetime of the dialog. Clearing a query or returning to a category restores the prior position. No new translated labels, stored preferences or shortcut bindings.
+
+Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
+
+P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
