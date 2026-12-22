@@ -188,6 +188,7 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 
 ### C · Layout and patterns
 
+- P1 C7–12 (Astra 3). Fixed light Find button contrast in styles.css. Extended test/accessibility.js to both themes and test/start-layout.js to all nine clock and tile pairs. Chromium passed 80 axe checks and 27 layout cases. Two final 56-view captures matched after earlier RTL address bar pixel variation. Windows checks remain separate.
 - Follow-up in renderer.js, start.js, test/appearance.js. Refresh the clock and colours on local start pages without reloading. The Chromium test checks that search text survives, external pages get no preview, and a personal picture waits for a new page. No new settings. The native startup block below still applies.
 - Added cornerStyle = sharp (default), soft or round, uiDensity = compact, normal (default) or roomy, and sidebarPosition = left (default) or right. Extended wallpaper with orbit, weave and dunes. Defaults and allowed values are the only main.js edits in A–C.
 - Updated theme.js, renderer.js, styles.css, start.html, start.js and translations. Shared the wallpaper picker between Settings and Quick setup. Existing personal pictures still come from the original preload when a new page opens. The new patterns are static CSS with a live local preview.
