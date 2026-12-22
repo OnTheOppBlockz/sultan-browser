@@ -201,6 +201,7 @@ if (laterBox.children.length) {
 // validates its template, so the page fragment cannot redirect searches.
 const form = document.querySelector('form');
 const searchField = form.querySelector('input');
+guardSearchForm(searchField);
 function showProvider(name) {
   searchField.placeholder = T('Search ') + String(name || 'Google').slice(0, 100);
 }
