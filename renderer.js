@@ -1412,6 +1412,67 @@ function toUrl(input) {
   return engine().q + encodeURIComponent(text);
 }
 
+// The menu and palette only register this command. Clipboard access begins
+// inside the user's action and the destination is confirmed before navigation.
+function pasteTarget(value) {
+  const text = value.trim();
+  if (!text || text.length > 8192) return null;
+  const hostPort = /^(?:localhost|[\w.-]+\.[a-z]{2,}):\d+(?:[/?#]|$)/i.test(text);
+  if (!hostPort && /^[a-z][a-z0-9+.-]*:/i.test(text) && !/^https?:\/\//i.test(text)) return null;
+  try {
+    const target = toUrl(text);
+    const url = new URL(target);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
+    return { href: url.href, search: target === engine().q + encodeURIComponent(text) };
+  } catch { return null; }
+}
+
+async function pasteAndGo() {
+  const tab = current();
+  if (mode !== 'real' || bossOn || !tab?.view) return;
+  const field = el('input', { id: 'paste-target', type: 'text', className: 'field', dir: 'auto',
+    autocomplete: 'off', spellcheck: false, ariaLabel: T('Address bar') });
+  const submit = el('button', { type: 'submit', className: 'btn' });
+  const cancel = el('button', { type: 'button', className: 'btn ghost', textContent: T('Cancel') });
+  const status = el('div', { className: 'hint', role: 'status' });
+  const form = el('form', {}, field, status, el('div', { className: 'row' }, cancel, submit));
+  let edited = false;
+  function refresh() {
+    const dest = pasteTarget(field.value);
+    submit.disabled = !dest;
+    submit.textContent = dest?.search ? T('Search the web') : T('Open');
+    status.textContent = dest?.search ? engine().name : (!dest && field.value.trim() ? T('That doesn’t look like a web address.') : '');
+    return dest;
+  }
+  const active = () => field.isConnected && mode === 'real' && !bossOn && current() === tab;
+  field.oninput = () => { edited = true; refresh(); };
+  form.onsubmit = e => {
+    e.preventDefault();
+    const dest = refresh();
+    if (!dest || !active()) return;
+    closeModal();
+    hideSuggest();
+    urlEl.dataset.edited = '0';
+    go(tab.view, dest.href);
+    tab.view.focus();
+  };
+  cancel.onclick = closeModal;
+  openModal(T('Paste'), body => body.append(form));
+  modalCleanup = () => { field.value = ''; };
+  refresh();
+  field.focus();
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!active() || edited) return;
+    field.value = text.trim().replace(/\s+/gu, ' ');
+    refresh();
+    field.select();
+  } catch {
+    // Manual paste into the field still works when clipboard access is denied.
+    if (active() && !edited) status.textContent = T('Paste') + ' (Ctrl+V)';
+  }
+}
+
 // Like other browsers: clicking the address bar selects it all, so typing replaces the address
 let selectOnMouseUp = false;
 urlEl.addEventListener('input', () => { urlEl.dataset.edited = '1'; urlEl.dataset.fresh = '0'; });
@@ -3903,6 +3964,7 @@ function menuEntries(collect) {
     item('New tab', 'Ctrl+T', () => newTab()),
     item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
     item('Search in tabs', 'Ctrl+Space', openTabSearch),
+    ...(real ? [item(T('Paste') + ' → ' + T('Open') + ' / ' + T('Search the web'), '', pasteAndGo)] : []),
     item('Command palette', 'Ctrl+K', () => commandPalette.open()),
     ...(real ? [item('Page snapshot', 'Ctrl+Shift+S', () => pageSnapshot.open())] : []),
     sep(),
