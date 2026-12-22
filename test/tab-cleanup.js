@@ -35,6 +35,33 @@ async function run(browser) {
         active: left ? 'Tab 15' : 'Tab 0', preserved: true, views: left ? 2 : 1, saved: true });
     });
   }
+  // The menu is asynchronous. A different page can become active while
+  // the set of closing tabs and their addresses stays exactly the same.
+  for (const action of ['close-left', 'close-right', 'close-duplicates']) {
+    const scenario = session(6);
+    scenario.spaces = [{ id: 2, name: 'Other' }];
+    scenario.saved[5].ws = 2;
+    scenario.saved[4].url = scenario.saved[5].url = scenario.saved[3].url;
+    scenario.pinned = [{ url: 'https://pin.test/', title: 'Pinned' }];
+    await sample(browser, root, scenario, async page => {
+      const result = await page.evaluate(async action => {
+        const anchor = tabs[3];
+        const before = tabs.slice();
+        window.sultan.tabMenu = async () => {
+          activate(tabs[action === 'close-right' ? 4 : 2].id);
+          return action;
+        };
+        anchor.tab.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
+        await Promise.resolve();
+        const unchanged = tabs.length === before.length && before.every((t, i) => tabs[i] === t);
+        const plan = tabClosePlan(anchor);
+        tabAction(anchor, action, plan);
+        return [unchanged, plan[action].length > 0 && tabs.length < before.length,
+          tabs.includes(before[0]), tabs.includes(before[6])];
+      }, action);
+      assert.deepEqual(result, [true, true, true, true], action);
+    });
+  }
   const data = session(10);
   data.pinned = [{ url: 'https://pin.test/', title: 'Pin' }];
   data.spaces = [{ id: 2, name: 'Other' }];

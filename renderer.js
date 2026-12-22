@@ -1308,6 +1308,7 @@ function tabClosePlan(anchor) {
     if (!keep.has(url) || priority(t) > priority(keep.get(url))) keep.set(url, t);
   }
   return {
+    activeId,
     'close-group': restorable ? group : [],
     'close-left': local.slice(0, pivot).filter(loose),
     'close-right': local.slice(pivot + 1).filter(loose),
@@ -1318,6 +1319,8 @@ function tabClosePlan(anchor) {
 }
 
 function closeRelated(t, action, original) {
+  // A tab switch can leave the same rows but change which page the user is viewing.
+  if (original && original.activeId !== activeId) return;
   const rows = tabClosePlan(t)[action];
   const before = original?.[action];
   if (!rows.length || (before && (before.length !== rows.length ||
