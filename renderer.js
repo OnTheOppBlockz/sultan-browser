@@ -9,14 +9,7 @@ const modalTitle = document.getElementById('modal-title');
 const modalBody = document.getElementById('modal-body');
 const coverImg = document.getElementById('cover-img');
 
-const ENGINES = {
-  google: { name: 'Google', home: 'https://www.google.com/', q: 'https://www.google.com/search?q=' },
-  duckduckgo: { name: 'DuckDuckGo', home: 'https://duckduckgo.com/', q: 'https://duckduckgo.com/?q=' },
-  brave: { name: 'Brave Search', home: 'https://search.brave.com/', q: 'https://search.brave.com/search?q=' },
-  bing: { name: 'Bing', home: 'https://www.bing.com/', q: 'https://www.bing.com/search?q=' },
-  startpage: { name: 'Startpage', home: 'https://www.startpage.com/', q: 'https://www.startpage.com/do/search?query=' },
-};
-const engine = () => ENGINES[settings.searchEngine] || ENGINES.google;
+const engine = () => SultanSearch.selected(settings);
 
 let mode = 'real';
 let settings = {};
@@ -59,7 +52,7 @@ function computeStartPage() {
     // speed dials + theme colours travel in the address (a local page, nothing leaves your PC)
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: dialLinks(), l: later, s: [engine().name, engine().q], ...startAppearance() };
+    const payload = { d: dialLinks(), l: later, provider: engine().name, ...startAppearance() };
     return localStartURL + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
@@ -766,10 +759,39 @@ function newTab(url = START_PAGE, opts = {}) {
   tabObserver.observe(tab);
   if (t.sleeping) return t;
   attachTabView(t, url);
+  if (opts.background && current()) {
+    selector.setAttribute('aria-pressed', 'false');
+    applyAudio();
+    return t;
+  }
   if (!opts.quiet) announceTab('New tab');
   activate(id);
   if (url === START_PAGE) { urlEl.dataset.fresh = '1'; urlEl.focus(); urlEl.select(); }
   return t;
+}
+
+function openSavedBackground(url) {
+  const opener = current();
+  if (bossOn || !opener || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
+  let dest;
+  try { dest = new URL(url); } catch { return; }
+  if (dest.username || dest.password) return;
+  newTab(dest.href, { opener, background: true });
+}
+
+// Only link rows opt in. Folder, command and tab controls retain their normal actions.
+function bindSavedLink(node, url, foreground, enabled = () => true) {
+  if (!url) return node.addEventListener('click', foreground);
+  const modified = e => e.button === 1 || (e.button === 0 && (e.ctrlKey || e.metaKey));
+  node.addEventListener('mousedown', e => { if (modified(e)) e.preventDefault(); });
+  const open = e => {
+    if (modified(e)) {
+      e.preventDefault();
+      if (node.isConnected && enabled()) openSavedBackground(url);
+    } else if (e.button === 0) foreground(e);
+  };
+  node.addEventListener('click', open);
+  node.addEventListener('auxclick', open);
 }
 
 // Defer the guest, preload and event listeners until a restored tab is shown.
@@ -1403,13 +1425,84 @@ const current = () => tabs.find((t) => t.id === activeId);
 
 /* ====================== address bar + navigation ====================== */
 
+function siteShortcut(text) {
+  return mode === 'real' ? SultanSearch.shortcut(settings, text) : undefined;
+}
+
 function toUrl(input) {
   const text = input.trim();
   if (!text) return START_PAGE;
+  const match = siteShortcut(text);
+  if (match !== undefined) return match ? SultanSearch.url(match.provider, match.query) : null;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) return text;
   if (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?([/?#]|$)/i.test(text)) return 'http://' + text;
   if (!/\s/.test(text) && /\.[a-z]{2,}([/:?#]|$)/i.test(text)) return 'https://' + text;
-  return engine().q + encodeURIComponent(text);
+  return SultanSearch.url(engine(), text);
+}
+
+// The menu and palette only register this command. Clipboard access begins
+// inside the user's action and the destination is confirmed before navigation.
+function pasteTarget(value) {
+  const text = value.trim();
+  if (!text || text.length > 8192) return null;
+  const hostPort = /^(?:localhost|[\w.-]+\.[a-z]{2,}):\d+(?:[/?#]|$)/i.test(text);
+  if (!hostPort && /^[a-z][a-z0-9+.-]*:/i.test(text) && !/^https?:\/\//i.test(text)) return null;
+  try {
+    const target = toUrl(text);
+    const url = new URL(target);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
+    // A configured search may have query parameters after the user's terms.
+    // Show the actual destination host, including for site-specific shortcuts.
+    const provider = engine();
+    const search = text.startsWith('@') || target === provider.q + encodeURIComponent(text) + (provider.suffix || '');
+    return { href: url.href, host: url.host, search };
+  } catch { return null; }
+}
+
+async function pasteAndGo() {
+  const tab = current();
+  if (mode !== 'real' || bossOn || !tab?.view) return;
+  const field = el('input', { id: 'paste-target', type: 'text', className: 'field', dir: 'auto',
+    autocomplete: 'off', spellcheck: false, ariaLabel: T('Address bar') });
+  const submit = el('button', { type: 'submit', className: 'btn' });
+  const cancel = el('button', { type: 'button', className: 'btn ghost', textContent: T('Cancel') });
+  const status = el('div', { className: 'hint', role: 'status' });
+  const form = el('form', {}, field, status, el('div', { className: 'row' }, cancel, submit));
+  let edited = false;
+  function refresh() {
+    const dest = pasteTarget(field.value);
+    submit.disabled = !dest;
+    submit.textContent = dest?.search ? T('Search the web') : T('Open');
+    status.textContent = dest ? dest.host : (field.value.trim() ? T('That doesn’t look like a web address.') : '');
+    return dest;
+  }
+  const active = () => field.isConnected && mode === 'real' && !bossOn && current() === tab;
+  field.oninput = () => { edited = true; refresh(); };
+  form.onsubmit = e => {
+    e.preventDefault();
+    const dest = refresh();
+    if (!dest || !active()) return;
+    closeModal();
+    hideSuggest();
+    urlEl.dataset.edited = '0';
+    go(tab.view, dest.href);
+    tab.view.focus();
+  };
+  cancel.onclick = closeModal;
+  openModal(T('Paste'), body => body.append(form));
+  modalCleanup = () => { field.value = ''; };
+  refresh();
+  field.focus();
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!active() || edited) return;
+    field.value = text.trim().replace(/\s+/gu, ' ');
+    refresh();
+    field.select();
+  } catch {
+    // Manual paste into the field still works when clipboard access is denied.
+    if (active() && !edited) status.textContent = T('Paste') + ' (Ctrl+V)';
+  }
 }
 
 // Like other browsers: clicking the address bar selects it all, so typing replaces the address
@@ -1423,13 +1516,14 @@ urlEl.addEventListener('mouseup', (e) => { if (selectOnMouseUp) { e.preventDefau
 
 document.getElementById('url-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const pick = suggestions[suggestSel];
+  const pick = suggestions[suggestSel] || calculationRow(urlEl.value);
   hideSuggest();
   urlEl.dataset.edited = '0';
   if (pick) { openSuggestion(pick); return; }
   const t = current();
-  if (t) go(t.view, toUrl(urlEl.value));
-  t && t.view.focus();
+  const target = toUrl(urlEl.value);
+  if (!target) { toast('Not available.'); return; }
+  if (t) { go(t.view, target); t.view.focus(); }
 });
 
 /* ---------- address suggestions: open tabs, favorites, this session's history, Google search ---------- */
@@ -1438,7 +1532,14 @@ const suggestEl = document.getElementById('suggest');
 let suggestions = [];
 let suggestSel = -1;
 
+function calculationRow(text) {
+  const value = SultanMath.solve(text);
+  if (value === undefined) return null;
+  return { kind: 'math', label: value ?? T('Not available.'), detail: text.trim(), value };
+}
+
 const ICONS = {
+  math: '<svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',
   go: '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
   tab: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9h18"/></svg>',
@@ -1447,36 +1548,58 @@ const ICONS = {
   later: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7l5.5-3.5z"/></svg>',
 };
 
+const dismissedSuggestions = new Set();
+
 function buildSuggestions(text) {
+  const match = siteShortcut(text);
+  if (match === null) return [];
+  if (match) return [{ kind: 'search', label: match.query, detail: match.provider.name,
+    url: SultanSearch.url(match.provider, match.query) }];
   const q = text.trim().toLowerCase();
   if (!q) return [];
+  const calculation = calculationRow(text);
+  if (calculation) return [calculation];
   const target = toUrl(text);
-  const out = [target.startsWith(engine().q)
-    ? { kind: 'search', label: text.trim(), detail: engine().name + ' search', url: target }
-    : { kind: 'go', label: target, detail: '', url: target }];
-  const seen = new Set([target]);
-  const hit = (title, url) => (title || '').toLowerCase().includes(q) || url.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').includes(q);
+  const primary = target.startsWith(engine().q)
+    ? { kind: 'search', label: text.trim(), detail: engine().name, url: target }
+    : { kind: 'go', label: target, detail: '', url: target };
+  let canonical = target;
+  try { canonical = new URL(target).href; } catch { /* still allow editing */ }
+
+  // Sources are ordered by the preferred action for a duplicated URL. Keep
+  // open tabs switchable and prefer saved links over a visit to the same page.
+  const matches = new Map();
+  function add(kind, title, raw, tabId) {
+    if (typeof raw !== 'string' || !/^https?:\/\//i.test(raw)) return;
+    const name = typeof title === 'string' ? title : '';
+    const label = name.toLowerCase();
+    const address = raw.toLowerCase().replace(/^https?:\/\/(www\.)?/, '');
+    if (!label.includes(q) && !address.includes(q) && !raw.toLowerCase().includes(q)) return;
+    let url;
+    try { url = new URL(raw); } catch { return; }
+    if (url.username || url.password || url.href === canonical || dismissedSuggestions.has(url.href)) return;
+    const rank = label === q || address === q ? 0 : label.startsWith(q) || address.startsWith(q) ? 1 : 2;
+    const duplicate = matches.get(url.href);
+    if (duplicate) {
+      duplicate.rank = Math.min(duplicate.rank, rank);
+      return;
+    }
+    matches.set(url.href, { kind, label: name || url.href, detail: name ? url.href : '', url: url.href, tabId, rank });
+  }
   for (const t of tabs) {
-    const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
-    if (t.id === activeId || !/^https?:/.test(url) || seen.has(url) || !hit(t.title, url)) continue;
-    seen.add(url); out.push({ kind: 'tab', label: t.title || url, detail: url, url, tabId: t.id });
+    if (t.id !== activeId) add('tab', t.title, t.sleeping ? t.sleepUrl : safeUrl(t.view), t.id);
   }
-  for (const f of favorites) {
-    if (!f.url || seen.has(f.url) || !hit(f.title, f.url)) continue;
-    seen.add(f.url); out.push({ kind: 'fav', label: f.title, detail: f.url, url: f.url });
+  for (const f of favorites) add('fav', f.title, f.url);
+  for (const w of watchLater) add('later', w.title, w.url);
+  if (settings.keepHistory !== false) {
+    for (const h of history) add('hist', h.title, h.url);
   }
-  for (const w of watchLater) {
-    if (seen.has(w.url) || !hit(w.title, w.url)) continue;
-    seen.add(w.url); out.push({ kind: 'later', label: w.title, detail: w.url, url: w.url });
-  }
-  for (const h of history) {
-    if (seen.has(h.url) || !hit(h.title, h.url)) continue;
-    seen.add(h.url); out.push({ kind: 'hist', label: h.title || h.url, detail: h.title ? h.url : '', url: h.url });
-  }
-  return out.slice(0, 8);
+  // Stable ties retain tab order, bookmark order and newest-first history.
+  const ranked = [...matches.values()].sort((a, b) => a.rank - b.rank);
+  return [primary, ...ranked.slice(0, 7)];
 }
 
-const KIND_LABEL = { search: '', go: '', tab: 'Switch to tab', fav: 'Favorite', later: 'Watch later', hist: 'Visited' };
+const KIND_LABEL = { math: '', search: '', go: '', tab: 'Switch to tab', fav: 'Favorite', later: 'Watch later', hist: 'Visited' };
 
 function drawSuggest() {
   urlEl.removeAttribute('aria-activedescendant');
@@ -1490,7 +1613,8 @@ function drawSuggest() {
     b.innerHTML = ICONS[sg.kind];
     b.append(el('span', { className: 't', textContent: sg.label }), el('span', { className: 'u', textContent: sg.detail }), el('span', { className: 'k', textContent: KIND_LABEL[sg.kind] }));
     b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the address bar focused
-    b.addEventListener('click', () => { hideSuggest(); urlEl.dataset.edited = '0'; openSuggestion(sg); });
+    const saved = ['fav', 'hist', 'later'].includes(sg.kind);
+    bindSavedLink(b, saved && sg.url, () => { hideSuggest(); urlEl.dataset.edited = '0'; openSuggestion(sg); });
     suggestEl.append(b);
   });
   suggestEl.hidden = suggestions.length === 0;
@@ -1498,6 +1622,14 @@ function drawSuggest() {
 }
 function hideSuggest() { urlEl.removeAttribute('aria-activedescendant'); suggestions = []; suggestSel = -1; suggestEl.hidden = true; urlEl.setAttribute('aria-expanded', 'false'); }
 function openSuggestion(sg) {
+  if (sg.kind === 'math') {
+    urlEl.focus();
+    urlEl.dataset.edited = '1';
+    if (sg.value === null) { toast('Not available.'); return; }
+    urlEl.value = sg.value;
+    urlEl.select();
+    return;
+  }
   if (sg.kind === 'tab' && tabs.some((t) => t.id === sg.tabId)) { activate(sg.tabId); return; }
   const t = current();
   if (t) { go(t.view, sg.url); t.view.focus(); }
@@ -1506,6 +1638,17 @@ function openSuggestion(sg) {
 urlEl.addEventListener('input', () => { suggestions = buildSuggestions(urlEl.value); suggestSel = suggestions.length ? 0 : -1; drawSuggest(); });
 urlEl.addEventListener('keydown', (e) => {
   if (suggestEl.hidden) return;
+  if (e.isComposing) return;
+  if (e.key === 'Delete' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && suggestSel > 0) {
+    e.preventDefault();
+    if (e.repeat) return;
+    dismissedSuggestions.add(suggestions[suggestSel].url);
+    if (dismissedSuggestions.size > 256) dismissedSuggestions.delete(dismissedSuggestions.values().next().value);
+    suggestions = buildSuggestions(urlEl.value);
+    suggestSel = Math.min(suggestSel, suggestions.length - 1);
+    drawSuggest();
+    return;
+  }
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     const n = suggestions.length;
@@ -1844,10 +1987,18 @@ async function handleGuestMessage(view, e) {
     if (!isLocalStart(view) || current()?.view !== view) return;
     const [action, value] = e.args;
     if (action === 'add-site') openAddSite();
+    if (action === 'background' && [...dialLinks(), ...watchLater.slice(0, 5)].some(item => item.url === value)) {
+      openSavedBackground(value);
+    }
     if (action === 'reopen' && recentList().some(c => c.id === value)) reopenClosed(value);
     if (action === 'edit' || action === 'remove') {
       const item = favorites.filter(f => f.url).slice(0, 12).find(f => f.url === value);
       if (item) SultanBookmarks.dialAction(item, action);
+    }
+    if (action === 'search' && typeof value === 'string' && value.trim() && !bossOn) {
+      const match = siteShortcut(value);
+      if (match === null) { toast('Not available.'); return; }
+      go(view, match ? SultanSearch.url(match.provider, match.query) : SultanSearch.url(engine(), value));
     }
     if (action === 'order') {
       const result = await window.sultan.changeBookmark({ op: 'dial-order', order: value }).catch(() => null);
@@ -2308,7 +2459,7 @@ function renderFavorites(body) {
     try { host = new URL(fav.url).hostname; } catch { /* keep */ }
     const open = el('button', { className: 'open', title: fav.url }, letterTile(fav.title, fav.url),
       el('span', { className: 'txt' }, el('span', { textContent: fav.title }), el('small', { textContent: host })));
-    open.addEventListener('click', () => { const cur = current(); if (cur) go(cur.view, fav.url); closePanel(); });
+    bindSavedLink(open, fav.url, () => { const cur = current(); if (cur) go(cur.view, fav.url); closePanel(); });
     const del = el('button', { className: 'nav-btn', title: 'Remove' });
     del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     del.addEventListener('click', async () => { favorites = await window.sultan.vaultRemove(fav.url); refreshStartPage(); renderFavorites(body); });
@@ -2437,11 +2588,9 @@ function renderLater(body) {
     try { host = new URL(w.url).hostname.replace(/^www\./, ''); } catch { /* keep */ }
     const open = el('button', { className: 'open', title: w.url }, letterTile(w.title, w.url),
       el('span', { className: 'txt' }, el('span', { textContent: w.title }), el('small', { textContent: host + '  \u00b7  ' + laterAge(w.added || Date.now()) })));
-    open.addEventListener('click', (e) => {
-      if (e.ctrlKey || e.button === 1) { newTab(w.url); return; }
+    bindSavedLink(open, w.url, () => {
       const cur = current(); if (cur) go(cur.view, w.url); closePanel();
     });
-    open.addEventListener('auxclick', (e) => { if (e.button === 1) newTab(w.url); });
     const del = el('button', { className: 'nav-btn', title: 'Remove (watched)' });
     del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     del.addEventListener('click', async () => { watchLater = await window.sultan.laterRemove(w.url); refreshStartPage(); renderLater(body); });
@@ -2796,6 +2945,105 @@ function wireSwitch(box, key, label) {
   });
 }
 
+function renderSearchEngine(body, start) {
+  const eng = el('select', { id: 'search-engine', ariaLabel: T('Search engine') });
+  for (const [value, provider] of Object.entries(SultanSearch.engines)) {
+    eng.append(el('option', { value, textContent: provider.name, selected: settings.searchEngine === value }));
+  }
+  const custom = SultanSearch.custom(settings.searchTemplate);
+  const choice = el('option', { value: 'custom', textContent: custom?.name || T('Add') + '…',
+    selected: settings.searchEngine === 'custom' && !!custom });
+  eng.append(choice);
+  const input = el('input', { id: 'search-template', type: 'text', className: 'field', dir: 'ltr',
+    autocomplete: 'off', spellcheck: false, maxLength: 2048, value: custom ? settings.searchTemplate : '',
+    ariaLabel: T('Site address (https://...)') + ' · %s' });
+  const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
+  const hint = el('div', { className: 'hint', role: 'status' });
+  const editor = el('div', { hidden: eng.value !== 'custom' },
+    el('div', { className: 'hint', dir: 'ltr', translate: false, textContent: 'https://example.com/search?q=%s' }),
+    el('div', { className: 'row' }, el('div', { className: 'label' }, input), save), hint);
+  function validateTemplate() {
+    const valid = !!SultanSearch.custom(input.value.trim());
+    save.disabled = !valid;
+    input.setAttribute('aria-invalid', String(!valid && !!input.value));
+    hint.textContent = !valid && input.value ? T('That doesn’t look like a web address.') : '';
+  }
+  input.oninput = validateTemplate;
+  validateTemplate();
+  eng.onchange = async () => {
+    editor.hidden = eng.value !== 'custom';
+    if (!editor.hidden) { input.focus(); return; }
+    await saveSetting({ searchEngine: eng.value });
+    start.options[0].textContent = engine().name;
+  };
+  save.onclick = async () => {
+    const value = input.value.trim();
+    if (eng.value !== 'custom' || !SultanSearch.custom(value)) return;
+    await saveSetting({ searchEngine: 'custom', searchTemplate: value });
+    choice.textContent = start.options[0].textContent = engine().name;
+    toast('Address saved');
+  };
+  input.onkeydown = e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save.click(); }
+  };
+  body.append(el('div', {}, el('div', { className: 'row' }, el('label', { className: 'label', htmlFor: eng.id, textContent: T('Search engine') }), eng), editor));
+}
+
+function renderSiteSearch(body) {
+  const box = el('div', { id: 'site-search' });
+  const list = el('div');
+  const add = el('button', { type: 'button', className: 'btn ghost', textContent: T('Add') });
+  const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
+  const status = el('div', { className: 'hint', role: 'status' });
+  const entries = () => [...list.children].map(row => ({
+    key: row.querySelector('.site-key').value.trim(), template: row.querySelector('.site-url').value.trim(),
+  }));
+  function validate() {
+    add.disabled = list.children.length >= SultanSearch.limit;
+    const rows = entries();
+    const keys = rows.map(row => SultanSearch.keyOf(row.key));
+    for (const [i, row] of [...list.children].entries()) {
+      const key = keys[i];
+      const unique = keys.indexOf(key) === keys.lastIndexOf(key);
+      const valid = SultanSearch.validKey(key);
+      row.querySelector('.site-key').setAttribute('aria-invalid', String(!valid || !unique));
+      row.querySelector('.site-url').setAttribute('aria-invalid', String(!SultanSearch.custom(rows[i].template)));
+    }
+    save.disabled = !SultanSearch.shortcuts(rows);
+    status.textContent = save.disabled ? T('Could not save') : '';
+  }
+  function append(item = {}) {
+    const key = el('input', { className: 'field site-key', value: item.key || '', maxLength: 32, ariaLabel: T('Name'),
+      placeholder: 'wiki', spellcheck: false, autocomplete: 'off', dir: 'auto' });
+    const url = el('input', { className: 'field site-url', value: item.template || '', maxLength: 2048,
+      ariaLabel: T('Site address (https://...)') + ' · %s', placeholder: 'https://example.com/search?q=%s',
+      spellcheck: false, autocomplete: 'off', dir: 'ltr' });
+    key.setAttribute('aria-label', T('Name'));
+    url.setAttribute('aria-label', T('Address') + ' · %s');
+    const remove = el('button', { type: 'button', className: 'btn ghost', textContent: T('Remove') });
+    const row = el('div', {}, el('div', { className: 'row' }, '@', el('div', { className: 'label' }, key), remove), url);
+    remove.onclick = () => { row.remove(); validate(); add.focus(); };
+    list.append(row);
+    return key;
+  }
+  for (const item of SultanSearch.shortcuts(settings.siteSearch) || []) append(item);
+  add.onclick = () => { if (!add.disabled) { append().focus(); validate(); } };
+  list.oninput = validate;
+  save.onclick = async () => {
+    const siteSearch = SultanSearch.shortcuts(entries());
+    if (!siteSearch) return;
+    await saveSetting({ siteSearch });
+    status.textContent = T('Address saved');
+    hideSuggest();
+  };
+  box.append(el('div', { className: 'row' }, el('div', { className: 'label' },
+    T('Search engine') + ' · ' + T('Shortcuts'),
+    el('div', { className: 'hint' }, '@wiki ' + T('Search the web'))), add),
+    list, el('div', { className: 'row' }, el('div', { className: 'label' }, status), save));
+  validate();
+  body.append(box);
+}
+
 function renderSettings(root) {
   const layout = settingsLayout(root);
   const pages = layout.pages;
@@ -2857,10 +3105,8 @@ function renderSettings(root) {
   for (const [value, text] of [['ask', 'Ask each time'], ['private', 'Private videos'], ['file', 'A normal file']]) vs.append(el('option', { value, textContent: text, selected: (settings.videoSave || 'ask') === value }));
   vs.addEventListener('change', () => saveSetting({ videoSave: vs.value }));
   pages.downloads.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
-  const eng = el('select', { ariaLabel: T('Search engine') });
-  for (const [value, e] of Object.entries(ENGINES)) eng.append(el('option', { value, textContent: e.name, selected: (settings.searchEngine || 'google') === value }));
-  eng.addEventListener('change', () => saveSetting({ searchEngine: eng.value }));
-  pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Search engine', el('div', { className: 'hint', textContent: 'Used by the address bar, the Sultan page and right-click searches. DuckDuckGo, Brave Search and Startpage don\u2019t track your searches.' })), eng));
+  renderSearchEngine(pages.tabs, start);
+  renderSiteSearch(pages.tabs);
   const gid = el('select', { ariaLabel: T('Google sign-in shows Sultan as') });
   for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
   gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
@@ -3173,6 +3419,7 @@ function onSettings() {
   toolbarEditor.apply(mode === 'real' ? settings.toolbarButtons : undefined);
   updateTranslateBtn();
   refreshStartPage();
+  updateStartLists({ provider: engine().name });
   refreshKeyHints();
   urlEl.placeholder = 'Search ' + engine().name + ' or enter address';
   if (!quickEl.hidden) drawQuick();
@@ -3632,6 +3879,8 @@ function sound(kind) {
   if (level > 0) SultanSounds.play(kind, level);
 }
 function manualLock() {
+  dismissedSuggestions.clear();
+  hideSuggest();
   mutedSites.clear();
   clearRecentlyClosed();
   SultanSounds.queueLock(soundLevel());
@@ -3703,6 +3952,8 @@ function closePictureInPicture() {
 // Fresh start (Ctrl+Shift+Delete): closes every tab and forgets cookies, cache and this session's
 // history, without locking. Favorites, logins and Watch later stay.
 async function freshStart() {
+  dismissedSuggestions.clear();
+  hideSuggest();
   pageFind.close(false); pageSnapshot.cancel(); commandPalette.close();
   const old = tabs.slice();
   mutedSites.clear();
@@ -3791,6 +4042,7 @@ const MEDIA_TOGGLE = `(async () => {
 })()`;
 
 function drawMini() {
+  const nextFocused = document.activeElement === miniNext;
   miniEl.hidden = !miniSrc || bossOn;
   miniNext.hidden = miniEl.hidden || miniSources.length < 2;
   if (miniEl.hidden) return;
@@ -3799,6 +4051,11 @@ function drawMini() {
   miniPlay.title = T(miniSrc.paused ? 'Play' : 'Pause');
   miniPlay.setAttribute('aria-label', miniPlay.title + ' · ' + miniSrc.title);
   document.querySelector('#mp-title span').textContent = miniSrc.title;
+  // A background source can disappear while Next has keyboard focus.
+  if (nextFocused && miniNext.hidden) {
+    const target = miniPlay.disabled ? document.getElementById('mp-title') : miniPlay;
+    target.focus({ preventScroll:true });
+  }
   if (!miniNext.hidden) {
     const next = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
     miniNext.title = T('Mini player') + ' · ' + T('Next (Enter)') + ' · ' + next.title;
@@ -3886,6 +4143,36 @@ gxMenu.addEventListener('keydown', e => {
   e.preventDefault();
   options[(dest + options.length) % options.length].focus();
 });
+// Take the committed guest URL at invocation time. The address field may contain
+// an unfinished search and the cached tab title may belong to a previous page.
+function pageToCopy() {
+  const view = current()?.view;
+  if (!view || mode !== 'real' || bossOn) return null;
+  try {
+    const url = new URL(safeUrl(view));
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
+    return url.href;
+  } catch { return null; }
+}
+
+async function copyPage(markdown) {
+  const url = pageToCopy();
+  if (!url) return toast('Not available.');
+  let title = '';
+  try { title = current().view.getTitle().replace(/\s+/gu, ' ').trim(); } catch { /* use the URL */ }
+  let text = title && title !== url ? title + '\n' + url : url;
+  if (markdown) {
+    // Escape Markdown punctuation in the label and preserve literal URL parentheses.
+    const label = (title || url).replace(/[\\[\]()*_<>~&\x60]/g, '\\$&');
+    const href = url.replace(/[()&]/g, '\\$&');
+    text = '[' + label + '](' + href + ')';
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied');
+  } catch { toast('Copy failed'); }
+}
+
 function menuEntries(collect) {
   const real = mode === 'real';
   const item = (label, keys, fn, opts = {}) => {
@@ -3903,9 +4190,14 @@ function menuEntries(collect) {
     item('New tab', 'Ctrl+T', () => newTab()),
     item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
     item('Search in tabs', 'Ctrl+Space', openTabSearch),
+    ...(real ? [item(T('Paste') + ' → ' + T('Open') + ' / ' + T('Search the web'), '', pasteAndGo)] : []),
     item('Command palette', 'Ctrl+K', () => commandPalette.open()),
     ...(real ? [item('Page snapshot', 'Ctrl+Shift+S', () => pageSnapshot.open())] : []),
     sep(),
+    ...(pageToCopy() ? [
+      item(T('Copy title and URL'), '', () => copyPage(false)),
+      item(T('Copy title and URL') + ' (Markdown)', '', () => copyPage(true)),
+    ] : []),
     item('Translate page', '', () => toggleTranslate(true)),
     item('Reader mode', '', () => toggleReader()),
     item('Print\u2026', 'Ctrl+P', () => printPage()),
@@ -4128,10 +4420,66 @@ window.sultan.onRedirectBlocked((url) => {
 /* ---------- printing, reader mode ---------- */
 function printPage() {
   const t = current();
-  if (!t || t.sleeping) return;
-  let id = 0;
-  try { id = t.view.getWebContentsId(); } catch { return; }
-  window.sultan.print(id);
+  if (bossOn || !t?.view || t.sleeping || !modalEl.hidden || document.querySelector('dialog[open]')) return;
+  const view = t.view;
+  let id;
+  try { id = view.getWebContentsId(); } catch { return; }
+  const url = safeUrl(view);
+  const pages = el('input', { className:'field', id:'print-pages', dir:'ltr',
+    placeholder:T('All'), autocomplete:'off' });
+  const margin = el('select', { className:'field', id:'print-margin' });
+  for (const value of SultanPrint.margins) {
+    margin.append(el('option', { value, textContent:value === 'default' ? T('Default') : value + ' px' }));
+  }
+  const row = (label, control) => el('label', { className:'row' },
+    el('span', { className:'label', textContent:T(label) }), control);
+  const example = el('div', { className:'hint', id:'print-example', dir:'ltr', textContent:'1, 3-5, 8' });
+  pages.setAttribute('aria-label', T('Pages'));
+  pages.setAttribute('aria-describedby', example.id);
+  const submit = el('button', { type:'submit', className:'btn', textContent:T('Print…') });
+  const cancel = el('button', { type:'button', className:'btn ghost', textContent:T('Cancel') });
+  cancel.onclick = closeModal;
+  const actions = el('div', { className:'row' }, submit);
+  actions.style.flexWrap = 'wrap';
+  const pdf = el('button', { type:'button', id:'save-pdf', className:'btn', textContent:T('Save') + ' PDF' });
+  const html = el('button', { type:'button', id:'save-html', className:'btn ghost', textContent:T('Save') + ' HTML' });
+  if (mode === 'real' && /^https?:\/\//i.test(url)) actions.append(pdf, html);
+  actions.append(cancel);
+  const form = el('form', {}, row('Pages',pages), example, row('Margins',margin), actions);
+  const request = () => ({ pages:pages.value, margin:margin.value });
+  pages.oninput = () => {
+    const invalid = !SultanPrint.options(request());
+    pages.setAttribute('aria-invalid', String(invalid));
+    submit.disabled = pdf.disabled = invalid;
+    example.classList.toggle('error', invalid);
+  };
+  form.onsubmit = event => { event.preventDefault(); send('print'); };
+  pdf.onclick = () => send('pdf');
+  html.onclick = () => send('html');
+  async function send(format) {
+    const settings = format === 'html' ? {} : request();
+    if (!form.isConnected || !SultanPrint.options(settings)) return;
+    closeModal();
+    try {
+      if (bossOn || current() !== t || t.view !== view || t.sleeping || url !== safeUrl(view) ||
+          id !== view.getWebContentsId()) return;
+      if (format === 'print') {
+        if (!await window.sultan.print(id, settings)) toast('Not available.');
+        return;
+      }
+      const result = await window.sultan.exportPage(id, format, settings);
+      if (result !== null && !bossOn && mode === 'real') {
+        toast(result ? T('Saved: ') + format.toUpperCase() : 'Could not save');
+      }
+    } catch { if (!bossOn) toast('Not available.'); }
+  }
+  openModal(T('Print…'), body => {
+    body.append(form);
+    const navigate = e => { if (e.isMainFrame) closeModal(); };
+    view.addEventListener('did-start-navigation', navigate);
+    modalCleanup = () => view.removeEventListener('did-start-navigation', navigate);
+  });
+  pages.focus();
 }
 async function toggleReader() {
   const t = current();

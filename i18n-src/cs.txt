@@ -858,3 +858,6 @@
 858|Toto není soubor se záložkami.
 859|Soubor je poškozený.
 860|Otevřít po dokončení
+861|Stránky
+862|Okraje
+863|Kopírovat název a URL

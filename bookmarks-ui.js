@@ -62,7 +62,7 @@ const SultanBookmarks = (() => {
       if (parent(item)) continue;
       const b = el('button', { translate: false, title: item.url || item.title },
         isFolder(item) ? folderIcon() : letterTile(item.title, item.url), el('span', { textContent: item.title }));
-      b.addEventListener('click', () => visit(item));
+      bindSavedLink(b, !isFolder(item) && item.url, () => visit(item));
       strip.append(b);
     }
     bar.append(strip);
@@ -195,7 +195,7 @@ const SultanBookmarks = (() => {
         const open = el('button', { className: 'open', title: item.url || item.title, translate: false },
           folder ? folderIcon() : letterTile(item.title, item.url),
           el('span', { className: 'txt' }, el('span', { textContent: item.title }), el('small', { textContent: sub })));
-        open.addEventListener('click', () => visit(item));
+        bindSavedLink(open, !folder && item.url, () => visit(item));
         const control = (label, d, click) => {
           const b = button('', click, 'nav-btn');
           b.title = T(label);

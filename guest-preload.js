@@ -123,7 +123,10 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   addEventListener('message', e => {
     if (e.source !== window || !e.data) return;
     const { sultanStart: action, value } = e.data;
-    if (['add-site', 'edit', 'remove', 'order', 'reopen'].includes(action)) {
+    if (['add-site', 'edit', 'remove', 'order', 'reopen', 'background'].includes(action)) {
+      ipcRenderer.sendToHost('start-action', action, value);
+    }
+    if (action === 'search' && typeof value === 'string' && value.trim()) {
       ipcRenderer.sendToHost('start-action', action, value);
     }
   });

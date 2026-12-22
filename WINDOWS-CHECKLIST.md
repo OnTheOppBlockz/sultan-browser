@@ -121,3 +121,10 @@ npm start -- "--user-data-dir=$profileDir"
 | [ ] | F · Widevine | For a production-signed candidate inspect the build’s **Widevine VMP signing with castLabs EVS** step and run `python -m castlabs_evs.vmp verify-pkg dist/win-unpacked` with the owner’s configured tooling. In the installed app open Settings > About, then play authorized protected test media. | Production signing and verification succeed, Widevine becomes ready and playback works. A skipped signing step or development signature leaves production playback unverified. Keep credentials out of the report. |
 
 Attach observations to the handoff. Reconcile any subsequent feature handoffs and rerun affected checks. The repository owner decides when to change the version and authorize publication.
+
+### Astra 4 · P5 Settings and Reader
+
+| Done | Task | Command or click path | Pass condition |
+| --- | --- | --- | --- |
+| [ ] | 35–40 | Run `node test/settings-recovery.js "$chrome"`. In Settings, scroll down, use a Japanese IME in both search fields, clear a query with no results and switch categories. Try a duplicate boss or panic shortcut on the test profile. | Partial composition preserves the previous list. Counts follow confirmed text. Clearing search and returning to a category restores position. A rejected shortcut leaves the previous binding active. Check Narrator focus and feedback. |
+| [ ] | 41–44 | Run `node test/large-type.js "$chrome"`. In Reader use Arabic and Japanese articles in a narrow split. Try all fonts at 34 px and double spacing. Change themes while halfway down. | No missing glyphs, horizontal clipping, lost focus or jump to the beginning. |

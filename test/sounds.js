@@ -163,12 +163,12 @@ assert.doesNotMatch(renderer, /sound\(['"]unlock['"]\)/);
 
 // Load just the same validation declarations as the settings test.
 const main = fs.readFileSync(path.resolve(__dirname, '../main.js'), 'utf8');
-const declarations = [['const BOOLEAN_SETTINGS =', '\n];'], ['const ENGINES =', '\n};'],
+const declarations = [['const BOOLEAN_SETTINGS =', '\n];'],
   ['const PAGE_FILTERS =', '\n};'], ['const SIDEBAR_ITEMS =', '];'], ['function sanitizeSettings(', '\n}']];
 const sanitize = vm.runInNewContext(declarations.map(([start, end]) => {
   const i = main.indexOf(start);
   return main.slice(i, main.indexOf(end, i) + end.length);
-}).join('\n') + '\nsanitizeSettings', { toolbar: require('../toolbar'), i18n: require('../i18n-core') });
+}).join('\n') + '\nsanitizeSettings', { SultanSearch: require('../search-engines'), toolbar: require('../toolbar'), i18n: require('../i18n-core') });
 for (const level of [0, 100, -1, 101, Infinity, NaN, '35', null]) {
   const patch = sanitize({ uiSoundVolume: level });
   const valid = level === 0 || level === 100;

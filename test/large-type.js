@@ -37,17 +37,32 @@ async function run(browser, languages = ['ar', 'he', 'ja']) {
     const opened = await page.evaluate(reader.script(1, page.url(), lang, makeTranslator(dict),
       { size: 34, width: 540, spacing: 2 }));
     assert(opened.opened);
-    for (const theme of ['light', 'dark', 'sepia']) {
-      const view = await page.evaluate(theme => {
+    for (const [font, fallback] of [['Georgia','serif'],['Arial','sans-serif'],['Consolas','monospace']]) {
+      const styles = await page.evaluate(async font => {
         const $ = s => fixture.querySelector(s);
-        const choice = $('[data-a=theme]');
-        choice.value = theme;
-        choice.dispatchEvent(new Event('change'));
-        const style = getComputedStyle($('article'));
-        return [style.fontSize, style.lineHeight, $('main').scrollWidth <= $('main').clientWidth,
-          $('.bar').scrollWidth <= $('.bar').clientWidth, $('.wrap').style.colorScheme];
-      }, theme);
-      assert.deepEqual(view, ['34px', '68px', true, true, theme === 'dark' ? 'dark' : 'light']);
+        const change = (key, value) => {
+          const field = $('[data-a=' + key + ']');
+          field.value = value;
+          field.dispatchEvent(new Event('change'));
+        };
+        change('font', font);
+        await document.fonts.ready;
+        const main = $('main');
+        main.scrollTop = 137;
+        const before = main.scrollTop;
+        const views = [];
+        for (const theme of ['light', 'dark', 'sepia']) {
+          change('theme', theme);
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          const style = getComputedStyle($('article'));
+          views.push([style.fontFamily, style.fontSize, style.lineHeight, main.scrollWidth <= main.clientWidth,
+            $('.bar').scrollWidth <= $('.bar').clientWidth, $('.wrap').style.colorScheme,
+            before > 0 && main.scrollTop === before]);
+        }
+        return views;
+      }, font);
+      assert.deepEqual(styles, ['light', 'dark', 'sepia'].map(theme =>
+        [font + ', ' + fallback, '34px', '68px', true, true, theme === 'dark' ? 'dark' : 'light', true]));
     }
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
