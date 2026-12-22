@@ -78,17 +78,25 @@ async function run(browser) {
       canOpenAfter:true, received:2, total:40, ...data });
   });
   const choice = () => page.$eval(after, b => [b.checked,b.disabled]);
-  await page.click(after);
+  const rowFocused = () => page.$eval(after, b => document.activeElement === b.closest('.dl'));
+  await page.focus(after);
+  await page.keyboard.press('Space');
+  assert(await rowFocused());
   await page.evaluate(() => { photo({ paused:true, openAfter:false }); panelRedraw(); });
   assert.deepEqual(await choice(),[true,true]);
+  assert(await rowFocused());
   await page.$eval(after, b => b.click());
   assert.equal(await page.evaluate(() => actions.length),3);
   await page.evaluate(() => settleChoice(true));
+  assert(await rowFocused());
   assert.deepEqual(await choice(),[true,false]);
   await page.click(after);
   await page.evaluate(() => { photo({ openAfter:true }); panelRedraw(); });
   assert.deepEqual(await choice(),[false,true]);
+  const search = '#drawer input[type=search]';
+  await page.focus(search);
   await page.evaluate(() => settleChoice(false));
+  assert(await page.$eval(search, input => document.activeElement === input));
   assert.deepEqual(await choice(),[true,false]);
   await page.click(after);
   await page.evaluate(() => {

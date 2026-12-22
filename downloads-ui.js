@@ -179,6 +179,8 @@ function drawDownloads(container) {
         if (!option.isConnected || pendingOpenChoices.has(d.id)) return;
         const enabled = option.checked;
         pendingOpenChoices.set(d.id, enabled);
+        // Disabling a focused checkbox otherwise sends keyboard focus to the document.
+        if (document.activeElement === option) row.focus({ preventScroll: true });
         option.disabled = true;
         try {
           if (!await window.sultan.downloadAction(d.id, enabled ? 'open-after' : 'cancel-open')) throw Error();
