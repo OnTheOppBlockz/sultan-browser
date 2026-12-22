@@ -26,6 +26,8 @@ Duplicate uses the current or sleeping HTTP(S) address, normal link placement an
 
 ## C1 · Crowded tabs
 
+Astra 3 · Page Up and Page Down now move the selection by the visible list height. test/tab-overflow.js checks scrolling, limits and the active option in Chromium. Native Windows keyboard checks remain separate.
+
 The chevron opens a searchable list of the current workspace in strip order, including folded tabs. Ctrl+Space keeps the cross-workspace search and recency order. Run test/tab-overflow.js with a Chromium path for the 1, 10 and 30 tab cases. Verify the native Windows title bar region and high DPI separately. Reuses existing language entries.
 
 ## B4 · Reader appearance

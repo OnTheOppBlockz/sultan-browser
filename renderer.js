@@ -411,12 +411,16 @@ tabSearchInput.addEventListener('input', () => { tabSearchSel = 0; drawTabSearch
 tabSearchInput.addEventListener('keydown', (e) => {
   if (e.isComposing) { e.stopPropagation(); return; }
   const jump = !tabSearchInput.value && (e.key === 'Home' || e.key === 'End');
-  if (jump || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+  const page = (e.key === 'PageDown' || e.key === 'PageUp') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+  if (jump || page || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
-    const next = jump ? (e.key === 'Home' ? 0 : tabSearchItems.length - 1)
-      : tabSearchSel + (e.key === 'ArrowDown' ? 1 : -1);
-    if (next < 0 || next >= tabSearchItems.length) return;
+    if (!tabSearchItems.length) return;
     const previous = document.getElementById('ts-option-' + tabSearchSel);
+    const step = page ? Math.max(1, Math.floor(tabSearchList.clientHeight / Math.max(1, previous.offsetHeight))) : 1;
+    const delta = e.key === 'ArrowDown' || e.key === 'PageDown' ? step : -step;
+    const last = tabSearchItems.length - 1;
+    const next = jump ? (e.key === 'Home' ? 0 : last) : Math.max(0, Math.min(last, tabSearchSel + delta));
+    if (next === tabSearchSel && !page && !jump) return;
     const row = document.getElementById('ts-option-' + next);
     previous.classList.remove('sel');
     previous.setAttribute('aria-selected', 'false');
