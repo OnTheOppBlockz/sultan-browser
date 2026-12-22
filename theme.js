@@ -61,7 +61,7 @@
     { name: 'Honey', color: '#ffd45c', color2: '#ffae4f' });
   for (const accent of ACCENTS) accent.on = textOn(accent.color);
   function setCustom(hex) {
-    if (!HEX.test(hex || '')) return false;
+    if (typeof hex !== 'string' || !HEX.test(hex)) return false;
     try { localStorage.setItem('sultan-theme-custom', hex.toLowerCase()); } catch { /* ignore */ }
     fillCustom(hex.toLowerCase());
     return true;
@@ -78,7 +78,12 @@
     el.setProperty('--on-accent', accent.on);
     el.setProperty('--accent-glow', accent === PLAIN ? 'transparent' : 'rgba(' + hexToRgb(accent.color) + ',.45)');
   }
-  const clamp = (i) => ((Number(i) || 0) % ACCENTS.length + ACCENTS.length) % ACCENTS.length;
+  function clamp(i) {
+    // A corrupted localStorage value must not index ACCENTS with NaN or a fraction.
+    const index = typeof i === 'number' || typeof i === 'string' ? Number(i) : 0;
+    if (!Number.isSafeInteger(index)) return 0;
+    return (index % ACCENTS.length + ACCENTS.length) % ACCENTS.length;
+  }
   function saved() { try { return clamp(localStorage.getItem('sultan-theme')); } catch { return 0; } }
   function save(i) { try { localStorage.setItem('sultan-theme', String(clamp(i))); } catch { /* ignore */ } }
 
