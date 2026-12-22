@@ -49,14 +49,19 @@ async function browserChecks(browser) {
   try {
     await page.setContent('<aside class="sidebar"><button class="side-btn">A</button><button class="side-btn paused">B</button><button class="side-btn active">C</button></aside>');
     await page.addStyleTag({ path: stylesheet });
-    for (const theme of ['dark', 'light']) {
-      await page.evaluate(t => { document.documentElement.dataset.shellTheme = t; document.body.classList.add('plain'); }, theme);
+    // The decoy is always dark in the app. Never combine its plain class with light theme tokens.
+    for (const [theme, plain] of [['dark', false], ['light', false], ['dark', true]]) {
+      await page.evaluate(({ theme, plain }) => {
+        document.documentElement.dataset.shellTheme = theme;
+        document.body.classList.toggle('plain', plain);
+      }, { theme, plain });
       const colors = await page.evaluate(() => {
         const bg = getComputedStyle(document.querySelector('.sidebar')).backgroundColor;
         return ['.side-btn', '.side-btn.paused'].map(s => [getComputedStyle(document.querySelector(s)).color, bg]);
       });
-      for (const [fg, bg] of colors) assert(contrast(fg, bg) >= 3, `${theme}: ${fg} on ${bg}`);
+      for (const [fg, bg] of colors) assert(contrast(fg, bg) >= 3, `${plain ? 'decoy' : theme}: ${fg} on ${bg}`);
     }
+    await page.evaluate(() => { document.body.classList.remove('plain'); document.documentElement.dataset.shellTheme = 'light'; });
     const session = await page.createCDPSession();
     await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
     assert(await page.evaluate(() => matchMedia('(forced-colors: active)').matches));
