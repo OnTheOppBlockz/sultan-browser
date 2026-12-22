@@ -147,6 +147,19 @@ test('automatic saving requires opt-in and prompts on existing, pending or unsup
   assert.equal(item('a.pdf').suggestion, path.join(dir,'a.pdf'));
   assert.equal(item('a.pdf').file, undefined);
   await change(owner,'automatic');
+  // A failed automatic save falls back to the dialog. Cancelling it
+  // later must not release a newer download's reservation.
+  const fallback = new EventEmitter();
+  fallback.setSaveDialogOptions = () => {};
+  fallback.setSavePath = () => { throw Error('Unavailable'); };
+  apply(owner, fallback, 'retry.pdf');
+  const retry = item('retry.pdf');
+  assert.equal(retry.file, path.join(dir,'retry.pdf'));
+  fallback.emit('done', {}, 'cancelled');
+  assert.equal(item('RETRY.pdf').file, undefined);
+  retry.emit('done', {}, 'cancelled');
+  assert.equal(item('retry.pdf').file, path.join(dir,'retry.pdf'));
+
   const first = item('a.pdf');
   assert.equal(first.file,path.join(dir,'a.pdf'));
   assert.equal(item('A.pdf').file,undefined);

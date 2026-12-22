@@ -58,7 +58,7 @@ module.exports = { finished, act };
 // supplies a path. Falling back to the Save dialog must never overwrite a file.
 function locationController() {
   const prefs = new WeakMap();
-  const pending = new Set();
+  const pending = new Map();
   async function change(owner, command, choose, current) {
     const saved = prefs.get(owner);
     const prior = saved || { folder:'', ask:true };
@@ -90,9 +90,10 @@ function locationController() {
       item.setSaveDialogOptions({ defaultPath:file });
       if (pref.ask || pending.has(key) || !/\.(pdf|png|jpe?g|gif|webp|mp3|wav|mp4|webm|txt)$/i.test(name)) return;
       try { fs.lstatSync(file); return; } catch (error) { if (error.code !== 'ENOENT') return; }
-      pending.add(key);
-      item.once('done', () => pending.delete(key));
-      try { item.setSavePath(file); } catch { pending.delete(key); }
+      const reservation = Symbol();
+      pending.set(key, reservation);
+      const release = () => { if (pending.get(key) === reservation) pending.delete(key); };
+      try { item.once('done', release); item.setSavePath(file); } catch { release(); }
     } catch { /* Missing or read-only directory. Leave the normal dialog enabled. */ }
   }
   return { change, apply };
