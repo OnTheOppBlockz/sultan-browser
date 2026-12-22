@@ -128,3 +128,10 @@ Attach observations to the handoff. Reconcile any subsequent feature handoffs an
 | --- | --- | --- | --- |
 | [ ] | 35–40 | Run `node test/settings-recovery.js "$chrome"`. In Settings, scroll down, use a Japanese IME in both search fields, clear a query with no results and switch categories. Try a duplicate boss or panic shortcut on the test profile. | Partial composition preserves the previous list. Counts follow confirmed text. Clearing search and returning to a category restores position. A rejected shortcut leaves the previous binding active. Check Narrator focus and feedback. |
 | [ ] | 41–44 | Run `node test/large-type.js "$chrome"`. In Reader use Arabic and Japanese articles in a narrow split. Try all fonts at 34 px and double spacing. Change themes while halfway down. | No missing glyphs, horizontal clipping, lost focus or jump to the beginning. |
+
+## Native video picture-in-picture (Astra 2, C21)
+
+- [ ] With local sample videos in a top-level page and an embedded player, use Alt+P and the toolbar. Check that the floating window opens and closes once per action. Repeat with PiP disabled and confirm no false success message.
+- [ ] Pause the floating video, start a second video in another frame and toggle PiP again. Check that the original floating window closes.
+- [ ] Activate the boss key during opening and again after opening. Check for any visible video above the hidden browser. Repeat with lock and unlock.
+- [ ] Resize the floating window, move it near each work-area edge and reopen it. Repeat after disconnecting a second monitor and switching display scale. Record the observed size and position. Chromium controls native video PiP bounds. Sultan does not currently enforce size restoration or snapping.

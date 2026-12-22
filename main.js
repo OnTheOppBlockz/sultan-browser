@@ -3423,9 +3423,15 @@ ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
   scored.forEach((n, i) => { if (n > best) { best = n; at = i; } });
   if (at < 0 || best < 0) return { found: false };
   const frame = frames[at];
+  if (opts?.pip && bossActive) return null;
   if (opts && opts.skipMain && frame === wc.mainFrame) return { found: true, result: null, frame: 'main' };
   try {
     const result = await frame.executeJavaScript(code, true);
+    // The boss key may have hidden the window while Chromium was opening PiP.
+    if (opts?.pip && bossActive && result === 'on') {
+      await frame.executeJavaScript('document.pictureInPictureElement && document.exitPictureInPicture()', false);
+      return null;
+    }
     return { found: true, result: result == null ? null : String(result).slice(0, 4000), frame: frame === wc.mainFrame ? 'main' : 'sub' };
   } catch { return { found: false }; }
 });
