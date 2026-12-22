@@ -861,3 +861,4 @@
 861|Stránky
 862|Okraje
 863|Kopírovat název a URL
+864|QR kód

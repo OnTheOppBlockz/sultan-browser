@@ -861,3 +861,4 @@
 861|Leheküljed
 862|Veerised
 863|Kopeeri pealkiri ja URL
+864|QR-kood

@@ -861,3 +861,4 @@ Open when finished
 Pages
 Margins
 Copy title and URL
+QR code

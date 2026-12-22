@@ -849,3 +849,4 @@
 861|Kurasa
 862|Pambizo
 863|Nakili kichwa na URL
+864|Msimbo wa QR
