@@ -40,6 +40,10 @@ for (const f of ['index.html', 'lock.html', 'start.html', 'error.html', 'start-d
 }
 // JS: plain string literals (and the prose pieces of template literals)
 const JS = { 'renderer.js': 'all', 'lock.js': 'all', 'start.js': 'all', 'error.js': 'all', 'main.js': 'ui' };
+for (const name of fs.readdirSync(ROOT).sort()) {
+  if (/^renderer-.*\.js$/.test(name)) JS[name] = 'all';
+  if (/^main-.*\.js$/.test(name)) JS[name] = 'ui';
+}
 for (const [f, how] of Object.entries(JS)) {
   let s = fs.readFileSync(path.join(ROOT, f), 'utf8');
   s = s.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');

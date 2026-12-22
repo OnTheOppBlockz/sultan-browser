@@ -16,7 +16,7 @@ function run() {
   assert.equal(new Set(CODES).size, 55);
   assert.equal(new Set(additions).size, 19);
   const root = path.resolve(__dirname, '..');
-  const renderer = fs.readFileSync(path.join(root, 'renderer.js'), 'utf8');
+  const renderer = fs.readdirSync(root).filter(name => /^renderer(?:-.*)?\.js$/.test(name)).map(name => fs.readFileSync(path.join(root, name), 'utf8')).join('\n');
   for (const old of removed) {
     assert(!english.includes(old), old);
     for (const name of fs.readdirSync(root).filter(name => /\.(js|html)$/.test(name))) {

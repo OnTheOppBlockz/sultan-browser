@@ -113,12 +113,12 @@ async function silentLock(reason) {
   };
   const handlers = vm.runInNewContext([
     body('async function lockNow('), body('function idleShouldLock('),
-    body('function idleCheck('), body('function registerGlobalKeys('),
-    '({ lockNow, idleCheck, registerGlobalKeys })',
+    body('function idleCheck('),
+    '({ lockNow, idleCheck })',
   ].join('\n'), host);
   host.lockNow = opts => (task = handlers.lockNow(opts));
   if (reason === 'panic') {
-    handlers.registerGlobalKeys();
+    require('../main-preferences')(host).registerGlobalKeys();
     keys.get('panic')();
   } else handlers.idleCheck();
   await task;
@@ -131,7 +131,8 @@ async function silentLock(reason) {
 }
 
 // Evaluate the shipping notification gate in a controlled renderer state.
-const renderer = fs.readFileSync(path.resolve(__dirname, '../renderer.js'), 'utf8');
+const renderer = fs.readFileSync(path.resolve(__dirname, '../renderer-appearance.js'), 'utf8');
+const allRenderer = fs.readdirSync(path.resolve(__dirname, '..')).filter(name => /^renderer(?:-.*)?\.js$/.test(name)).map(name => fs.readFileSync(path.resolve(__dirname, '..', name), 'utf8')).join('\n');
 const state = {
   settings: { uiSounds: true, uiSoundVolume: 73 }, mode: 'real', muted: false, bossOn: false,
   covered: false, focusLost: false, events: [],
@@ -159,7 +160,7 @@ for (const patch of [{ muted:true }, { covered:true, focusLost:true }, { muted:f
   state.sound('click');
 }
 assert.deepEqual(state.events, [['click', 73]], 'all suppression reasons must clear');
-assert.doesNotMatch(renderer, /sound\(['"]unlock['"]\)/);
+assert.doesNotMatch(allRenderer, /sound\(['"]unlock['"]\)/);
 
 // Load just the same validation declarations as the settings test.
 const main = fs.readFileSync(path.resolve(__dirname, '../main.js'), 'utf8');
