@@ -148,7 +148,10 @@ const pageSnapshotImpl = (() => {
         surface.onpointermove(e);
         const [x,y] = stroke.points[0], [a,b] = stroke.points.at(-1);
         stroke = null;
-        if (!crop) return;
+        if (!crop) {
+          undo.disabled = false;
+          return;
+        }
         if (a === x || b === y) { marks.pop(); paint(); return; }
         const part = canvas(Math.abs(a-x), Math.abs(b-y));
         part.getContext('2d').drawImage(base, -Math.min(x,a), -Math.min(y,b));
@@ -159,7 +162,16 @@ const pageSnapshotImpl = (() => {
       const tools = ['Pen','Arrow'].map(name => action(name, () => { tool = name; highlight(); }));
       function highlight() { tools.forEach((b,i) => b.setAttribute('aria-pressed', String(i === (tool === 'Pen' ? 0 : 1)))); }
       highlight();
-      action('Undo', () => { marks.pop(); paint(); });
+      const undo = action('Undo', () => {
+        if (stroke || !marks.length) return;
+        marks.pop();
+        paint();
+        if (!marks.length) {
+          if (document.activeElement === undo) tools[tool === 'Pen' ? 0 : 1].focus();
+          undo.disabled = true;
+        }
+      });
+      undo.disabled = true;
       const png = () => new Promise(resolve => surface.toBlob(resolve, 'image/png'));
       action('Copy', async () => {
         const blob = await png();

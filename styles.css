@@ -1052,7 +1052,7 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
   padding: 11px; gap: 12px; border-radius: 8px; align-items: center; cursor: pointer;
 }
 #command-results [role=option] > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#command-results [role=option] > small { white-space: normal; overflow-wrap: anywhere; }
+#command-results [role=option] > :is(small, kbd) { white-space: normal; overflow-wrap: anywhere; }
 #command-results [role=option] > :last-child { text-align: end; }
 #command-results [role=option]:hover { background: var(--tint); }
 #command-results [aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
