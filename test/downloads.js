@@ -75,7 +75,6 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
   const path = require('node:path');
   const { EventEmitter } = require('node:events');
   const source = fs.readFileSync(path.resolve(__dirname, '../main.js'), 'utf8');
-  const listener = source.indexOf("ses.on('will-download'");
   const ipc = source.indexOf("ipcMain.handle('download:action'");
   const ses = new EventEmitter(), frame = {}, sender = { senderFrame: frame, sender:{ mainFrame:frame } };
   const downloads = new Map(), urls = [];
@@ -86,7 +85,7 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
     ipcMain:{handle: (key, fn) => { invoke = fn; }}, settings:{downloadGuard:true},
     RISKY_EXT:new Set(['.exe']), notify() {}, mainWin:null, process:{env:{}},
     videoNames:new Map(), downloadSeq:20 };
-  vm.runInNewContext(source.slice(listener, source.indexOf('\n}', listener)), sandbox);
+  require('../main-downloads')(sandbox).installDownloadListener(ses);
   vm.runInNewContext(source.slice(ipc, source.indexOf('\n});',ipc) + 4), sandbox);
   ses.downloadURL = url => {
     urls.push(url);
