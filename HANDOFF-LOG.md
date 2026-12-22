@@ -63,6 +63,8 @@ Reused the Add a site tile and existing bookmark controls. Drag or use Ctrl+Shif
 
 ## Per-site zoom
 
+Astra 3 · docs/site-info.md and test/site-zoom.js cover keyboard zoom, Escape focus return and independent browser scaling. Chromium passed keyboard and pointer checks. Native Windows page zoom and persistence remain unverified. No settings changed.
+
 - Zoom already existed on the keyboard. The site panel now uses the same steps and remembered preferences, with a live percentage and Reset. An older preference response cannot overwrite a manual adjustment or a new URL. New writes skip local pages and decoy mode.
 - test/site-zoom.js covers keyboard and button agreement, persistence calls and delayed responses. The site panel passed checks in 55 languages with simulated guests. Verify Windows guest zoom across domains, reload, lock and restart. No new strings or storage changes.
 
