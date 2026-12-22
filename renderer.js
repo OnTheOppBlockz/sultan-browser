@@ -4434,24 +4434,30 @@ function printPage() {
   const row = (label, control) => el('label', { className:'row' },
     el('span', { className:'label', textContent:T(label) }), control);
   const example = el('div', { className:'hint', id:'print-example', dir:'ltr', textContent:'1, 3-5, 8' });
+  // Keep the live region mounted before input starts so a screen reader can
+  // announce the transition to an invalid range. Reuse translated UI keys.
+  const error = el('div', { className:'hint', id:'print-error', textContent:'' });
+  error.setAttribute('role', 'status');
+  error.setAttribute('aria-atomic', 'true');
   pages.setAttribute('aria-label', T('Pages'));
-  pages.setAttribute('aria-describedby', example.id);
-  const submit = el('button', { type:'submit', className:'btn', textContent:T('Print…') });
-  const cancel = el('button', { type:'button', className:'btn ghost', textContent:T('Cancel') });
+  pages.setAttribute('aria-describedby', example.id + ' ' + error.id);
+  pages.setAttribute('aria-invalid', 'false');
+  const submit = el('button', { type:'submit', id:'print-submit', className:'btn', textContent:T('Print…') });
+  const cancel = el('button', { type:'button', id:'print-cancel', className:'btn ghost', textContent:T('Cancel') });
   cancel.onclick = closeModal;
-  const actions = el('div', { className:'row' }, submit);
-  actions.style.flexWrap = 'wrap';
+  const actions = el('div', { className:'row print-actions' }, submit);
   const pdf = el('button', { type:'button', id:'save-pdf', className:'btn', textContent:T('Save') + ' PDF' });
   const html = el('button', { type:'button', id:'save-html', className:'btn ghost', textContent:T('Save') + ' HTML' });
   if (mode === 'real' && /^https?:\/\//i.test(url)) actions.append(pdf, html);
   actions.append(cancel);
-  const form = el('form', {}, row('Pages',pages), example, row('Margins',margin), actions);
+  const form = el('form', { id:'print-form' }, row('Pages',pages), example, error, row('Margins',margin), actions);
   const request = () => ({ pages:pages.value, margin:margin.value });
   pages.oninput = () => {
     const invalid = !SultanPrint.options(request());
     pages.setAttribute('aria-invalid', String(invalid));
     submit.disabled = pdf.disabled = invalid;
-    example.classList.toggle('error', invalid);
+    const message = invalid ? T('Pages') + ': ' + T('Try again') : '';
+    if (error.textContent !== message) error.textContent = message;
   };
   form.onsubmit = event => { event.preventDefault(); send('print'); };
   pdf.onclick = () => send('pdf');
