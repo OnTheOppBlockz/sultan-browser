@@ -468,3 +468,9 @@ P5 35–40. The new Settings fixture first failed on unfinished IME input, match
 Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
+
+
+## Astra 5 — bookmark bar keyboard focus (2026-12-22)
+- Keep keyboard focus on the same saved URL or folder ID when the bar redraws; fall back to a neighboring item or home and do not steal external focus.
+- `node --test test/bookmark-bar-focus.js`: 3 focused failures on original main, 3 pass after. Syntax checks pass. Added `node test/keyboard-panel-walk.js <Chromium>` covering keyboard-only entry/exit of tab search, bookmarks, history confirmation, downloads and settings in en-US/de/ar; fixture syntax checked, actual Chromium runtime unavailable in this environment. Native Windows/Electron pending.
+- No frozen core edits. Independent of #95's separate editor hunk. Reconcile append-only handoff at integration.
