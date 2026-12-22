@@ -1,0 +1,59 @@
+name: Native Windows history persistence
+on:
+  push:
+    branches:
+      - 'verify/windows/astra5-history-persistence'
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Record candidate
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @(
+            "Commit: $(git rev-parse HEAD)"
+            "OS: $([System.Environment]::OSVersion.VersionString)"
+            "Node: $(node --version)"
+          ) | Set-Content evidence/metadata.txt
+          Get-Content evidence/metadata.txt
+      - run: npm ci --no-audit --no-fund
+      - run: node node_modules/electron/install.js
+      - name: Node history regressions
+        shell: pwsh
+        run: |
+          node --test test/history-reopen.js 2>&1 | Tee-Object -FilePath evidence/history-node.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native Windows real IPC and encrypted restart
+        shell: pwsh
+        run: |
+          node test/history-native.cjs 2>&1 | Tee-Object -FilePath evidence/history-native.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Chrome history UI with simulated IPC
+        if: success() || failure()
+        shell: pwsh
+        run: |
+          $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $chrome) { throw "Chrome not found" }
+          node test/history.js $chrome 2>&1 | Tee-Object -FilePath evidence/history-chrome.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test/history-ui.js $chrome 2>&1 | Tee-Object -FilePath evidence/history-ui-chrome.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve verification logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-history-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
