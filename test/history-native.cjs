@@ -89,9 +89,11 @@ async function check() {
       return window.sultan.historyKeep(history.slice());
     })()`), true);
     assert.ok((await urls()).includes(deleted));
-    console.log('Seed persisted; deleting and reopening');
+    console.log('Seed persisted; loading lazy History module');
+    await js("closePanel(); document.getElementById('btn-history').click()");
+    await until(() => js("!!document.querySelector('.history-controls input')"), 'history controls');
+    console.log('History loaded; deleting and reopening');
     assert.deepEqual(await js(`(() => {
-      closePanel(); document.getElementById('btn-history').click();
       const f = document.querySelector('.history-controls input');
       f.value = 'fixture-delete'; f.dispatchEvent(new Event('input'));
       document.querySelector('.history-list .btn').click();
@@ -125,8 +127,9 @@ async function check() {
     await js('saveSetting({ keepHistory: false })');
     assert.equal(await js('settings.keepHistory'), false);
     await js(`remember(${JSON.stringify(memory)}, 'Fixture memory'); closePanel();
-      document.getElementById('btn-history').click();
-      const input = document.querySelector('.history-controls input'); input.value = 'fixture-memory';
+      document.getElementById('btn-history').click();`);
+    await until(() => js("!!document.querySelector('.history-controls input')"), 'history controls after restart');
+    await js(`const input = document.querySelector('.history-controls input'); input.value = 'fixture-memory';
       input.dispatchEvent(new Event('input'));
       document.querySelector('.history-list .btn').click();
       document.querySelector('.history-question button:last-child').click();`);
