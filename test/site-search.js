@@ -16,6 +16,20 @@ assert.equal(search.shortcut(prefs, '@unknown text'), null);
 assert.equal(search.shortcut(prefs, '@@name').query, '@name');
 assert.equal(search.shortcut(prefs, 'mail@example.test'), undefined);
 assert.equal(search.shortcut({ siteSearch: [{ ...entry, key: '本' }] }, '@本 文').query, '文');
+// Two indistinguishable keys must never send terms to different hosts.
+const other = { template: 'https://other.test/?query=%s' };
+for (const key of ['wiki\uFE0F', 'wi\u034Fki', 'w\u{E0100}iki', '\u3164']) {
+  assert.equal(search.validKey(search.keyOf(key)), false, JSON.stringify(key));
+  assert.equal(search.shortcuts([entry, { ...other, key }]), null);
+  assert.equal(search.shortcut(prefs, '@' + key + ' question'), null);
+}
+assert.equal(search.shortcuts([{ ...entry, key: 'Café' }, { ...other, key: 'CAFE\u0301' }]), null);
+const multilingual = { siteSearch: [{ ...entry, key: 'Café' }, { ...other, key: 'किताब' }] };
+assert.equal(search.shortcut(multilingual, '@cafe\u0301 query').provider.name, 'docs.test');
+assert.equal(search.shortcut(multilingual, '@किताब query').provider.name, 'other.test');
+const legacy = { siteSearch: [entry, { ...other, key: 'wiki\uFE0F' }] };
+assert.equal(search.shortcut(legacy, '@wiki ordinary').provider.name, 'docs.test');
+assert.equal(search.shortcut(legacy, '@wiki\uFE0F hidden'), null);
 
 async function run(browser) {
   await sample(browser, path.resolve(__dirname, '..'), session(1), async page => {
@@ -35,6 +49,11 @@ async function run(browser) {
     await page.click(button);
     await page.type('#site-search .site-key:focus', 'wiki');
     await page.type('#site-search > div:nth-child(2) > div:last-child .site-url', template);
+    assert(await page.$eval(save, b => b.disabled));
+    const second = '#site-search > div:nth-child(2) > div:last-child .site-key';
+    await page.$eval(second, el => { el.focus(); el.select(); });
+    await page.keyboard.sendCharacter('wiki\uFE0F');
+    assert.equal(await page.$eval(second, el => el.getAttribute('aria-invalid')), 'true');
     assert(await page.$eval(save, b => b.disabled));
     await page.click('#site-search > div:nth-child(2) > div:last-child button');
     await page.click(save);
@@ -67,6 +86,17 @@ async function run(browser) {
     await page.click('#site-search > div:nth-child(2) button');
     await page.click(save);
     assert.deepEqual(await page.evaluate(() => settings.siteSearch), []);
+    // Older versions accepted invisible marks. Keep every row available for repair.
+    await page.keyboard.press('Escape');
+    await page.evaluate(prefs => testEvents.onSettings({ ...settings, ...prefs }), legacy);
+    await page.click('#btn-settings');
+    await page.click('[data-category=tabs]');
+    assert.deepEqual(await page.$$eval('.site-key', fields => fields.map(f => f.value)), ['wiki', 'wiki\uFE0F']);
+    assert(await page.$eval(save, b => b.disabled));
+    await page.$eval(second, el => { el.focus(); el.select(); });
+    await page.keyboard.type('info');
+    await page.click(save);
+    assert.deepEqual(await page.evaluate(() => settings.siteSearch), [entry, { ...other, key: 'info' }]);
     assert.deepEqual(requests, []);
   });
   console.log('PASS  shortcut save, rename, delete, duplicate and invalid rejection, empty queries, escaping and no typing requests');
