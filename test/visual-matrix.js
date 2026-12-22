@@ -1,8 +1,6 @@
 // Local, synthetic UI comparisons. See test/VISUAL.md for the commands.
 const fs = require('node:fs');
 const path = require('node:path');
-const puppeteer = require('puppeteer-core');
-const { captureViews } = require('./visual-regression');
 
 const viewports = [
   { width:860, height:520, deviceScaleFactor:1.25 },
@@ -11,6 +9,7 @@ const viewports = [
 const languages = ['en-US','de','ar','he'];
 
 async function capture(browser, directory, quick) {
+  const { captureViews } = require('./visual-regression');
   const metadata = {
     version:1, browser:await browser.version(), platform:process.platform, arch:process.arch,
     timezone:'UTC', instant:'2026-06-15T12:00:00.000Z', views:{},
@@ -48,8 +47,11 @@ async function capture(browser, directory, quick) {
 function readMetadata(directory) {
   const file = path.join(directory,'metadata.json');
   if (!fs.existsSync(file)) throw Error('Missing baseline metadata at ' + file + '. Capture a fresh visual-matrix baseline first.');
-  const metadata = JSON.parse(fs.readFileSync(file,'utf8'));
-  if (metadata.version !== 1 || !metadata.views || !Object.keys(metadata.views).length) {
+  let metadata;
+  try { metadata = JSON.parse(fs.readFileSync(file,'utf8')); }
+  catch (error) { throw Error('Invalid baseline metadata at ' + file + ': ' + error.message); }
+  if (!metadata || metadata.version !== 1 || !metadata.views || typeof metadata.views !== 'object' ||
+      Array.isArray(metadata.views) || !Object.keys(metadata.views).length) {
     throw Error('Unsupported or empty visual baseline in ' + file);
   }
   return metadata;
@@ -103,13 +105,17 @@ async function compare(page, directory, baseline, repeat = false) {
       row.status = !row.before && !row.after ? 'missing both' : !row.before ? 'missing baseline' : 'missing current';
       continue;
     }
-    if (!expected.views[file] || !actual.views[file]) problems.push('Missing metadata for ' + file);
-    else if (JSON.stringify(expected.views[file]) !== JSON.stringify(actual.views[file])) {
+    let metadataStatus;
+    if (!expected.views[file] || !actual.views[file]) {
+      metadataStatus = 'missing metadata';
+      problems.push('Missing metadata for ' + file);
+    } else if (JSON.stringify(expected.views[file]) !== JSON.stringify(actual.views[file])) {
+      metadataStatus = 'metadata mismatch';
       problems.push('View or font metadata mismatch for ' + file);
     }
     try {
       Object.assign(row,await difference(page,fs.readFileSync(left),fs.readFileSync(right)));
-      row.status = row.sizes ? 'resized' : row.pixels ? (repeat ? 'unstable' : 'changed') : 'match';
+      row.status = row.sizes ? 'resized' : row.pixels ? (repeat ? 'unstable' : 'changed') : metadataStatus || 'match';
     } catch (error) {
       row.status = 'comparison failed';
       problems.push(file + ' ' + error.message);
@@ -122,7 +128,8 @@ function report(directory, baseline, result, label) {
   const safe = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const {problems, rows} = result;
   const changed = rows.filter(row => row.status !== 'match');
-  const heading = label + ' · ' + changed.length + ' differences across ' + rows.length + ' views';
+  const heading = label + ' · ' + changed.length + ' differences across ' + rows.length + ' views' +
+    (problems.length ? ' · ' + problems.length + ' validation issues' : '');
   const previous = path.join(directory,'previous');
   fs.mkdirSync(previous);
   const cards = [...changed,...rows.filter(row => row.status === 'match')].map(row => {
@@ -153,7 +160,7 @@ async function run(executablePath, output, ...options) {
   }
   if (baseline) readMetadata(baseline);
   if (fs.existsSync(output)) throw Error('Choose a new output directory. Refusing to overwrite ' + output);
-  const browser = await puppeteer.launch({executablePath,pipe:true});
+  const browser = await require('puppeteer-core').launch({executablePath,pipe:true});
   let failed = false;
   try {
     const page = await browser.newPage();
