@@ -5,20 +5,29 @@ const views = require('./feature-views');
   const browser = await puppeteer.launch({ executablePath:process.argv[2], pipe:true });
   let checks = 0;
   const failed = new Set();
+  const url = 'https://example.org/' + 'long-path/'.repeat(24) + 'العربية/עברית?q=123';
   try {
-    for (const lang of ['ar','he']) {
+    for (const lang of ['ar','he']) for (const theme of ['dark','light']) {
       await views(browser, lang, { width:860, height:520, deviceScaleFactor:1.5 }, async (page,name) => {
+        await page.evaluate((expected, url) => {
+          if (document.documentElement.dataset.shellTheme !== expected) throw Error('Expected ' + expected);
+          showUrl(url);
+        }, theme, url);
         for (const side of ['left','right']) for (const density of ['compact','normal','roomy']) {
-          const bad = await page.evaluate(async (sidebarPosition, uiDensity) => {
+          const bad = await page.evaluate(async (sidebarPosition, uiDensity, url) => {
             SultanTheme.appearance({ ...settings, sidebarPosition, uiDensity, animations:'off' });
             await new Promise(resolve => requestAnimationFrame(resolve));
             const problems = [];
+            const address = document.getElementById('url');
+            if (address.value !== url || getComputedStyle(address).direction !== 'ltr')
+              problems.push('mixed URL');
+
             for (const field of document.querySelectorAll('input[type=search],#find-input,.palette input')) {
               if (!field.getClientRects().length) continue;
               const old = field.value;
               field.value = document.documentElement.lang === 'ar' ? 'مثال 123' : 'דוגמה 123';
               if (getComputedStyle(field).direction !== 'rtl') problems.push('rtl input');
-              field.value = 'https://example.org/';
+              field.value = address.value;
               if (getComputedStyle(field).direction !== 'ltr') problems.push('url input');
               field.value = old;
             }
@@ -32,10 +41,13 @@ const views = require('./feature-views');
             const sidebar = document.querySelector('.sidebar').getBoundingClientRect();
             if ((sidebar.left < 1) !== (sidebarPosition === 'left')) problems.push('sidebar');
             return problems;
-          },side,density);
+          },side,density,url);
           checks++;
-          for (const error of bad) failed.add([lang,name,side,density,error].join(' '));
+          for (const error of bad) failed.add([lang,theme,name,side,density,error].join(' '));
         }
+      }, async page => {
+        await page.setOfflineMode(true);
+        await page.evaluateOnNewDocument(value => localStorage.setItem('sultan-shellTheme', value), theme);
       });
     }
   } finally { await browser.close(); }
