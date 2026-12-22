@@ -15,7 +15,12 @@ async function run(browser, lang) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(6000);
-  const key = name => page.keyboard.press(name);
+  async function key(name) {
+    if (name !== 'Shift+Tab') return page.keyboard.press(name);
+    await page.keyboard.down('Shift');
+    try { await page.keyboard.press('Tab'); }
+    finally { await page.keyboard.up('Shift'); }
+  }
   const focused = selector => page.evaluate(s => document.activeElement.matches(s), selector);
   async function tabTo(selector, limit = 160) {
     for (let i=0; i<limit; i++) {
