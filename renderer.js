@@ -766,10 +766,39 @@ function newTab(url = START_PAGE, opts = {}) {
   tabObserver.observe(tab);
   if (t.sleeping) return t;
   attachTabView(t, url);
+  if (opts.background && current()) {
+    selector.setAttribute('aria-pressed', 'false');
+    applyAudio();
+    return t;
+  }
   if (!opts.quiet) announceTab('New tab');
   activate(id);
   if (url === START_PAGE) { urlEl.dataset.fresh = '1'; urlEl.focus(); urlEl.select(); }
   return t;
+}
+
+function openSavedBackground(url) {
+  const opener = current();
+  if (bossOn || !opener || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
+  let dest;
+  try { dest = new URL(url); } catch { return; }
+  if (dest.username || dest.password) return;
+  newTab(dest.href, { opener, background: true });
+}
+
+// Only link rows opt in. Folder, command and tab controls retain their normal actions.
+function bindSavedLink(node, url, foreground, enabled = () => true) {
+  if (!url) return node.addEventListener('click', foreground);
+  const modified = e => e.button === 1 || (e.button === 0 && (e.ctrlKey || e.metaKey));
+  node.addEventListener('mousedown', e => { if (modified(e)) e.preventDefault(); });
+  const open = e => {
+    if (modified(e)) {
+      e.preventDefault();
+      if (node.isConnected && enabled()) openSavedBackground(url);
+    } else if (e.button === 0) foreground(e);
+  };
+  node.addEventListener('click', open);
+  node.addEventListener('auxclick', open);
 }
 
 // Defer the guest, preload and event listeners until a restored tab is shown.
@@ -1490,7 +1519,8 @@ function drawSuggest() {
     b.innerHTML = ICONS[sg.kind];
     b.append(el('span', { className: 't', textContent: sg.label }), el('span', { className: 'u', textContent: sg.detail }), el('span', { className: 'k', textContent: KIND_LABEL[sg.kind] }));
     b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the address bar focused
-    b.addEventListener('click', () => { hideSuggest(); urlEl.dataset.edited = '0'; openSuggestion(sg); });
+    const saved = ['fav', 'hist', 'later'].includes(sg.kind);
+    bindSavedLink(b, saved && sg.url, () => { hideSuggest(); urlEl.dataset.edited = '0'; openSuggestion(sg); });
     suggestEl.append(b);
   });
   suggestEl.hidden = suggestions.length === 0;
@@ -1844,6 +1874,9 @@ async function handleGuestMessage(view, e) {
     if (!isLocalStart(view) || current()?.view !== view) return;
     const [action, value] = e.args;
     if (action === 'add-site') openAddSite();
+    if (action === 'background' && [...dialLinks(), ...watchLater.slice(0, 5)].some(item => item.url === value)) {
+      openSavedBackground(value);
+    }
     if (action === 'reopen' && recentList().some(c => c.id === value)) reopenClosed(value);
     if (action === 'edit' || action === 'remove') {
       const item = favorites.filter(f => f.url).slice(0, 12).find(f => f.url === value);
@@ -2308,7 +2341,7 @@ function renderFavorites(body) {
     try { host = new URL(fav.url).hostname; } catch { /* keep */ }
     const open = el('button', { className: 'open', title: fav.url }, letterTile(fav.title, fav.url),
       el('span', { className: 'txt' }, el('span', { textContent: fav.title }), el('small', { textContent: host })));
-    open.addEventListener('click', () => { const cur = current(); if (cur) go(cur.view, fav.url); closePanel(); });
+    bindSavedLink(open, fav.url, () => { const cur = current(); if (cur) go(cur.view, fav.url); closePanel(); });
     const del = el('button', { className: 'nav-btn', title: 'Remove' });
     del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     del.addEventListener('click', async () => { favorites = await window.sultan.vaultRemove(fav.url); refreshStartPage(); renderFavorites(body); });
@@ -2437,11 +2470,9 @@ function renderLater(body) {
     try { host = new URL(w.url).hostname.replace(/^www\./, ''); } catch { /* keep */ }
     const open = el('button', { className: 'open', title: w.url }, letterTile(w.title, w.url),
       el('span', { className: 'txt' }, el('span', { textContent: w.title }), el('small', { textContent: host + '  \u00b7  ' + laterAge(w.added || Date.now()) })));
-    open.addEventListener('click', (e) => {
-      if (e.ctrlKey || e.button === 1) { newTab(w.url); return; }
+    bindSavedLink(open, w.url, () => {
       const cur = current(); if (cur) go(cur.view, w.url); closePanel();
     });
-    open.addEventListener('auxclick', (e) => { if (e.button === 1) newTab(w.url); });
     const del = el('button', { className: 'nav-btn', title: 'Remove (watched)' });
     del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     del.addEventListener('click', async () => { watchLater = await window.sultan.laterRemove(w.url); refreshStartPage(); renderLater(body); });

@@ -38,6 +38,17 @@ let lastWallpaper = data.w;
 const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 const dials = document.getElementById('dials');
 const sendStart = (sultanStart, value) => window.postMessage({ sultanStart, value }, '*');
+function bindBackgroundLink(link, url) {
+  const modified = e => e.button === 1 || (e.button === 0 && (e.ctrlKey || e.metaKey));
+  link.addEventListener('mousedown', e => { if (modified(e)) e.preventDefault(); });
+  const open = e => {
+    if (!modified(e)) return;
+    e.preventDefault();
+    sendStart('background', url);
+  };
+  link.addEventListener('click', open);
+  link.addEventListener('auxclick', open);
+}
 const add = document.createElement('button');
 add.type = 'button';
 add.setAttribute('aria-label', T('Add a site'));
@@ -61,6 +72,7 @@ function tileFor(d) {
   a.className = 'tile';
   a.translate = false;
   a.href = url.href;
+  bindBackgroundLink(a, d.url);
   a.dataset.key = d.url;
   a.style.setProperty('--h', hueOf(host));
   a.innerHTML = '<div class="card"><b></b></div><div class="bar"><span></span><small></small></div>';
@@ -169,6 +181,7 @@ for (const w of later) {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
   const a = document.createElement('a');
   a.href = url.href;
+  bindBackgroundLink(a, w.url);
   const name = document.createElement('span');
   name.textContent = String(w.title || url.hostname).slice(0, 80);
   const small = document.createElement('small');
