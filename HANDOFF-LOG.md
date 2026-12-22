@@ -203,6 +203,8 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 
 ### E · Translation review
 
+Astra 3 · test/appearance-locales.js now shares the active catalogue rules from test/i18n-completeness.js. It checks visibility and scale at 100% and 150%. All 55 locales passed. No settings changed. Native smoke failed at startup on Linux because the Electron single-instance socket was denied. Windows smoke and listening checks remain open.
+
 - Follow-up in renderer.js, test/appearance.js. Reuse existing translations for three English-only captions in the menu, Settings and Quick setup. No dictionary changes. The Chromium test checks all three labels and accepts --all-languages for a full run. No new settings. The native startup block below still applies.
 - Updated renderer.js and i18n-src, then regenerated i18n with node tools/i18n-build.js. No settings added. All 55 languages include the new settings. Each has the same 19 new entries (786–804). English (US) uses the source directly.
 - Corrected old directions that assumed the sidebar was on the left. Removed third-party comparisons from the old introductory copy. The two related external bookmark sources use Browser (O) and Browser (OG) in the interface, with their original importer IDs unchanged. Check that these abbreviations are clear enough.
