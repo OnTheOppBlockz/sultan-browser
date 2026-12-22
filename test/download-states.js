@@ -67,6 +67,37 @@ async function run(browser) {
   assert(await page.$eval(after, b => b.checked));
   await page.click(after);
   assert.deepEqual(await page.evaluate(() => actions),[[5,'open-after'],[5,'cancel-open']]);
+  // Pause rebuilds the row. The pending choice must follow the transfer
+  // even when a progress event still contains the previous value.
+  await page.evaluate(() => {
+    window.sultan.downloadAction = (id, action) => new Promise(resolve => {
+      actions.push([id,action]);
+      window.settleChoice = resolve;
+    });
+    window.photo = data => testEvents.onDownload({ id:5, name:'photo.png', state:'progressing',
+      canOpenAfter:true, received:2, total:40, ...data });
+  });
+  const choice = () => page.$eval(after, b => [b.checked,b.disabled]);
+  await page.click(after);
+  await page.evaluate(() => { photo({ paused:true, openAfter:false }); panelRedraw(); });
+  assert.deepEqual(await choice(),[true,true]);
+  await page.$eval(after, b => b.click());
+  assert.equal(await page.evaluate(() => actions.length),3);
+  await page.evaluate(() => settleChoice(true));
+  assert.deepEqual(await choice(),[true,false]);
+  await page.click(after);
+  await page.evaluate(() => { photo({ openAfter:true }); panelRedraw(); });
+  assert.deepEqual(await choice(),[false,true]);
+  await page.evaluate(() => settleChoice(false));
+  assert.deepEqual(await choice(),[true,false]);
+  await page.click(after);
+  await page.evaluate(() => {
+    photo({ state:'completed', canOpenAfter:false, openAfter:false });
+    panelRedraw();
+    settleChoice(true);
+  });
+  assert.equal(await page.$(after),null);
+  assert.equal(await page.evaluate(() => downloadsList.get(5).openAfter),false);
   assert.deepEqual(errors,[]);
   console.log('PASS pending, partial failure, rejection, retry and empty downloads');
 }

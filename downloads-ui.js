@@ -70,7 +70,15 @@ function bindDownloadAction(button, key, run) {
   });
 }
 
+// Progress reports can replace a row before the main process replies.
+// An explicit false is a pending cancellation, not an absent request.
+const pendingOpenChoices = new Map();
 function updateDownloadProgress(row, d) {
+  const option = row.querySelector('[data-action="open-after"]');
+  if (option) {
+    option.checked = pendingOpenChoices.get(d.id) ?? !!d.openAfter;
+    option.disabled = pendingOpenChoices.has(d.id);
+  }
   const bar = row.querySelector('.prog');
   const known = d.total > 0;
   const pct = known ? Math.max(0, Math.min(100, Math.round(100 * d.received / d.total))) : 0;
@@ -115,7 +123,7 @@ function drawDownloads(container) {
     .sort((a, b) => b.started - a.started || b.id - a.id);
   const rows = [...body.querySelectorAll('.dl')];
   // Byte updates must not detach the button a keyboard user is pressing.
-  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.stream, !!d.retryable, !!d.canOpenAfter, !!d.openAfter, d.started]);
+  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.stream, !!d.retryable, !!d.canOpenAfter, d.started]);
   if (items.length && items.length === rows.length && items.every((d, i) => rows[i].dataset.layout === layoutKey(d))) {
     items.forEach((d, i) => { if (d.state === 'progressing') updateDownloadProgress(rows[i], d); });
     return;
@@ -168,14 +176,19 @@ function drawDownloads(container) {
       const option = el('input', { type:'checkbox', checked:!!d.openAfter });
       option.dataset.action = 'open-after';
       option.onchange = async () => {
+        if (!option.isConnected || pendingOpenChoices.has(d.id)) return;
         const enabled = option.checked;
+        pendingOpenChoices.set(d.id, enabled);
         option.disabled = true;
         try {
           if (!await window.sultan.downloadAction(d.id, enabled ? 'open-after' : 'cancel-open')) throw Error();
           const latest = downloadsList.get(d.id);
-          if (latest?.state === 'progressing') latest.openAfter = enabled;
-        } catch { option.checked = !enabled; toast(T('Not available.')); }
-        finally { option.disabled = false; }
+          if (latest?.state === 'progressing' && latest.canOpenAfter && !latest.private) latest.openAfter = enabled;
+        } catch { toast(T('Not available.')); }
+        finally {
+          pendingOpenChoices.delete(d.id);
+          if (panelName === 'downloads') panelRedraw();
+        }
       };
       acts.append(el('label', {}, option, ' ', T('Open when finished')));
     }
