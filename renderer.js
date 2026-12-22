@@ -1447,33 +1447,49 @@ const ICONS = {
   later: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7l5.5-3.5z"/></svg>',
 };
 
+const dismissedSuggestions = new Set();
+
 function buildSuggestions(text) {
   const q = text.trim().toLowerCase();
   if (!q) return [];
   const target = toUrl(text);
-  const out = [target.startsWith(engine().q)
-    ? { kind: 'search', label: text.trim(), detail: engine().name + ' search', url: target }
-    : { kind: 'go', label: target, detail: '', url: target }];
-  const seen = new Set([target]);
-  const hit = (title, url) => (title || '').toLowerCase().includes(q) || url.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').includes(q);
+  const primary = target.startsWith(engine().q)
+    ? { kind: 'search', label: text.trim(), detail: engine().name, url: target }
+    : { kind: 'go', label: target, detail: '', url: target };
+  let canonical = target;
+  try { canonical = new URL(target).href; } catch { /* still allow editing */ }
+
+  // Sources are ordered by the preferred action for a duplicated URL. Keep
+  // open tabs switchable and prefer saved links over a visit to the same page.
+  const matches = new Map();
+  function add(kind, title, raw, tabId) {
+    if (typeof raw !== 'string' || !/^https?:\/\//i.test(raw)) return;
+    const name = typeof title === 'string' ? title : '';
+    const label = name.toLowerCase();
+    const address = raw.toLowerCase().replace(/^https?:\/\/(www\.)?/, '');
+    if (!label.includes(q) && !address.includes(q) && !raw.toLowerCase().includes(q)) return;
+    let url;
+    try { url = new URL(raw); } catch { return; }
+    if (url.username || url.password || url.href === canonical || dismissedSuggestions.has(url.href)) return;
+    const rank = label === q || address === q ? 0 : label.startsWith(q) || address.startsWith(q) ? 1 : 2;
+    const duplicate = matches.get(url.href);
+    if (duplicate) {
+      duplicate.rank = Math.min(duplicate.rank, rank);
+      return;
+    }
+    matches.set(url.href, { kind, label: name || url.href, detail: name ? url.href : '', url: url.href, tabId, rank });
+  }
   for (const t of tabs) {
-    const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
-    if (t.id === activeId || !/^https?:/.test(url) || seen.has(url) || !hit(t.title, url)) continue;
-    seen.add(url); out.push({ kind: 'tab', label: t.title || url, detail: url, url, tabId: t.id });
+    if (t.id !== activeId) add('tab', t.title, t.sleeping ? t.sleepUrl : safeUrl(t.view), t.id);
   }
-  for (const f of favorites) {
-    if (!f.url || seen.has(f.url) || !hit(f.title, f.url)) continue;
-    seen.add(f.url); out.push({ kind: 'fav', label: f.title, detail: f.url, url: f.url });
+  for (const f of favorites) add('fav', f.title, f.url);
+  for (const w of watchLater) add('later', w.title, w.url);
+  if (settings.keepHistory !== false) {
+    for (const h of history) add('hist', h.title, h.url);
   }
-  for (const w of watchLater) {
-    if (seen.has(w.url) || !hit(w.title, w.url)) continue;
-    seen.add(w.url); out.push({ kind: 'later', label: w.title, detail: w.url, url: w.url });
-  }
-  for (const h of history) {
-    if (seen.has(h.url) || !hit(h.title, h.url)) continue;
-    seen.add(h.url); out.push({ kind: 'hist', label: h.title || h.url, detail: h.title ? h.url : '', url: h.url });
-  }
-  return out.slice(0, 8);
+  // Stable ties retain tab order, bookmark order and newest-first history.
+  const ranked = [...matches.values()].sort((a, b) => a.rank - b.rank);
+  return [primary, ...ranked.slice(0, 7)];
 }
 
 const KIND_LABEL = { search: '', go: '', tab: 'Switch to tab', fav: 'Favorite', later: 'Watch later', hist: 'Visited' };
@@ -1506,6 +1522,17 @@ function openSuggestion(sg) {
 urlEl.addEventListener('input', () => { suggestions = buildSuggestions(urlEl.value); suggestSel = suggestions.length ? 0 : -1; drawSuggest(); });
 urlEl.addEventListener('keydown', (e) => {
   if (suggestEl.hidden) return;
+  if (e.isComposing) return;
+  if (e.key === 'Delete' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && suggestSel > 0) {
+    e.preventDefault();
+    if (e.repeat) return;
+    dismissedSuggestions.add(suggestions[suggestSel].url);
+    if (dismissedSuggestions.size > 256) dismissedSuggestions.delete(dismissedSuggestions.values().next().value);
+    suggestions = buildSuggestions(urlEl.value);
+    suggestSel = Math.min(suggestSel, suggestions.length - 1);
+    drawSuggest();
+    return;
+  }
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     const n = suggestions.length;
@@ -3632,6 +3659,8 @@ function sound(kind) {
   if (level > 0) SultanSounds.play(kind, level);
 }
 function manualLock() {
+  dismissedSuggestions.clear();
+  hideSuggest();
   mutedSites.clear();
   clearRecentlyClosed();
   SultanSounds.queueLock(soundLevel());
@@ -3703,6 +3732,8 @@ function closePictureInPicture() {
 // Fresh start (Ctrl+Shift+Delete): closes every tab and forgets cookies, cache and this session's
 // history, without locking. Favorites, logins and Watch later stay.
 async function freshStart() {
+  dismissedSuggestions.clear();
+  hideSuggest();
   pageFind.close(false); pageSnapshot.cancel(); commandPalette.close();
   const old = tabs.slice();
   mutedSites.clear();
