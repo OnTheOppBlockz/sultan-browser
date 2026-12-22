@@ -21,6 +21,7 @@ function parse(args){
   return {out:path.resolve(out),staticOnly:!!values.static,chrome:values.chrome&&path.resolve(values.chrome),axe:values.axe&&path.resolve(values.axe),repeat};
 }
 const staticSuites=['settings-validation','settings-locale-search','sidebar-contrast','group-contrast','alert-contrast','tab-preview-scale','print-accessibility','page-export','visual-matrix-node','sounds','i18n-completeness','astra4-signoff-runner'];
+const nodeTestSuites=['capture-geometry-contract','strip-drop-contract','print-visual-evidence-check'];
 const browserSuites=['forced-colors','panel-keys','shell-scale','tab-preview-scale','large-type','rtl-layout','appearance','appearance-locales','strip-integration','tab-overflow','compact-tabs','tab-groups','tab-cards','reopen-group','settings-layout','settings-recovery','saved-layout','media-layout','capture-search','sidebar-contrast','group-contrast','alert-contrast','visual-matrix-check','print-accessibility'];
 function gitInfo(){
   const get=args=>{const r=spawnSync('git',args,{cwd:root,encoding:'utf8'});return r.status===0?r.stdout.trim():null;};
@@ -45,6 +46,7 @@ function run(config){
   const scripts=['.','test','tools'].flatMap(dir=>fs.existsSync(path.join(root,dir))?fs.readdirSync(path.join(root,dir)).filter(file=>file.endsWith('.js')).map(file=>path.join(dir,file)):[]);
   for(const script of scripts)execute('syntax-'+script.replace(/[\\/]/g,'-'),process.execPath,['--check',script],script);
   for(const name of staticSuites)execute('static-'+name,process.execPath,['test/'+name+'.js'],'test/'+name+'.js');
+  for(const name of nodeTestSuites)execute('static-'+name,process.execPath,['--test','test/'+name+'.js'],'test/'+name+'.js');
   if(!config.staticOnly){
     let blocker;
     try{require.resolve('puppeteer-core',{paths:[root]});}
@@ -60,7 +62,13 @@ function run(config){
     };
     for(const name of browserSuites)suite(name,[]);
     suite('accessibility',axe?[axe]:[]);
-    suite('visual-matrix',[path.join(config.out,'visual'),'--repeat='+config.repeat]);
+    const visual=path.join(config.out,'visual'),repeatFlag='--repeat='+config.repeat;
+    suite('visual-matrix',[visual,repeatFlag]);
+    // The full-matrix comparator can pass if the same required views are absent
+    // from both runs. Independently validate the print inventory, even if the
+    // matrix failed, so incomplete evidence cannot look like successful sign-off.
+    if(blocker)record({name:'browser-print-visual-evidence',status:'blocked',reason:blocker});
+    else execute('browser-print-visual-evidence',process.execPath,['test/print-visual-evidence.js',visual,repeatFlag],'test/print-visual-evidence.js');
   }
   report.finishedAt=new Date().toISOString();
   report.counts=Object.fromEntries(['pass','fail','missing','blocked'].map(status=>[status,report.rows.filter(row=>row.status===status).length]));
