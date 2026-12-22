@@ -24,6 +24,12 @@ Run test/tab-cleanup.js and check the native context menu in Windows. One combin
 
 Duplicate uses the current or sleeping HTTP(S) address, normal link placement and the per-tab mute choice. The original guest is left alone. No new strings. The app owns one browsing mainWin. The lock window is not a browsing destination, so Move to window remains deferred. Test with test/tab-duplicate.js and check the native context menu on Windows.
 
+## P1 tab management · Astra 3 verification
+
+Run `node test/tab-management.js <Chromium path>` for C1–C6. The combined workflow starts at 1, 10 and 30 tabs, checks the compact tab’s accessible name, duplicates the final tab, removes duplicates and searches for a closed pair. Only the selected member should wake on reopen.
+
+The six focused suites also passed on 3d84eea with simulated Electron services. They cover keyboard overflow, sleeping and pinned duplicates, workspace cleanup, compact focus and drag, closed group recovery and modified clicks on saved links, history and palette results. The native menu has Duplicate and omits Move to window while Sultan uses one browser window. The translation build and 55-language completeness check passed. Native Windows menus and Electron smoke are separate checks. No application code changed.
+
 ## C1 · Crowded tabs
 
 The chevron opens a searchable list of the current workspace in strip order, including folded tabs. Ctrl+Space keeps the cross-workspace search and recency order. Run test/tab-overflow.js with a Chromium path for the 1, 10 and 30 tab cases. Verify the native Windows title bar region and high DPI separately. Reuses existing language entries.
