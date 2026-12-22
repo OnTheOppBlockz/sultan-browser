@@ -5,8 +5,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
-const {diagnose,withinButton}=require('./site-raster-diagnostics');
-async function fixture(t,{change,changeState,missing}={}){
+const {diagnose,withinButton,parseArgs}=require('./site-raster-diagnostics');
+async function fixture(t,{change,changeState,missing,chromiumArgs=[]}={}){
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-site-diagnostic-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const output=path.join(root,'evidence');
@@ -27,7 +27,7 @@ async function fixture(t,{change,changeState,missing}={}){
   };
   const settle=async()=>['mock font'];
   const difference=async(_,a,b)=>a.equals(b)?{pixels:0,maxDelta:0}:{pixels:2,maxDelta:1,bounds:{minX:11,minY:21,maxX:12,maxY:22}};
-  const params={browser,captureViews,settle,difference,output,observe:async page=>page.state()};
+  const params={browser,captureViews,settle,difference,output,chromiumArgs,observe:async page=>page.state()};
   const result=await diagnose(params);
   assert.equal(closed,3);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(output,'diagnostics.json'),'utf8')),result);
@@ -64,4 +64,14 @@ test('pixel extent is classified against the actual device-scaled button rectang
   assert.equal(withinButton({minX:12,minY:25,maxX:49,maxY:62},state),true);
   assert.equal(withinButton({minX:11,minY:25,maxX:49,maxY:62},state),false);
   assert.equal(withinButton(null,state),null);
+});
+
+test('raster-path experiment must be explicit, separately recorded, and never accepts arbitrary flags',async t=>{
+  assert.deepEqual(parseArgs(['/chrome','fresh']).chromiumArgs,[]);
+  const diagnostic=parseArgs(['/chrome','other','--disable-partial-raster']);
+  assert.deepEqual(diagnostic.chromiumArgs,['--disable-partial-raster']);
+  for(const args of [[],['/chrome'],['/chrome','out','--no-sandbox'],['/chrome','out','--disable-partial-raster','--disable-partial-raster']])assert.throws(()=>parseArgs(args),/Usage:/);
+  const {result}=await fixture(t,{chromiumArgs:diagnostic.chromiumArgs});
+  assert.deepEqual(result.chromiumArgs,['--disable-partial-raster']);
+  assert.equal(result.ok,true);
 });
