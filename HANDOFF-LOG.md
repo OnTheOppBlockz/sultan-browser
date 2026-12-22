@@ -468,3 +468,7 @@ P5 35–40. The new Settings fixture first failed on unfinished IME input, match
 Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
+
+
+## Astra 5 — start-page payload recovery
+Continuation card, base `3d84eea`, branch `astra5/start-payload-recovery`. Reproduced a crash on a JSON null fragment and null live appearance detail with the complete start script under Node VM DOM/style stubs; both now fall back safely. Invalid accent types are ignored; missing foreground is recomputed using the existing theme luminance threshold. `node --test test/start-payload.js` 2/2 pass; syntax passed. No renderer/main changes, no feature duplication with #94. Native Chromium/Windows visual verification pending.
