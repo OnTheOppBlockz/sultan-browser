@@ -38,6 +38,17 @@ let lastWallpaper = data.w;
 const hueOf = (text) => { let h = 0; for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
 const dials = document.getElementById('dials');
 const sendStart = (sultanStart, value) => window.postMessage({ sultanStart, value }, '*');
+function bindBackgroundLink(link, url) {
+  const modified = e => e.button === 1 || (e.button === 0 && (e.ctrlKey || e.metaKey));
+  link.addEventListener('mousedown', e => { if (modified(e)) e.preventDefault(); });
+  const open = e => {
+    if (!modified(e)) return;
+    e.preventDefault();
+    sendStart('background', url);
+  };
+  link.addEventListener('click', open);
+  link.addEventListener('auxclick', open);
+}
 const add = document.createElement('button');
 add.type = 'button';
 add.setAttribute('aria-label', T('Add a site'));
@@ -61,6 +72,7 @@ function tileFor(d) {
   a.className = 'tile';
   a.translate = false;
   a.href = url.href;
+  bindBackgroundLink(a, d.url);
   a.dataset.key = d.url;
   a.style.setProperty('--h', hueOf(host));
   a.innerHTML = '<div class="card"><b></b></div><div class="bar"><span></span><small></small></div>';
@@ -169,6 +181,7 @@ for (const w of later) {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
   const a = document.createElement('a');
   a.href = url.href;
+  bindBackgroundLink(a, w.url);
   const name = document.createElement('span');
   name.textContent = String(w.title || url.hostname).slice(0, 80);
   const small = document.createElement('small');
@@ -184,17 +197,22 @@ if (laterBox.children.length) {
 }
 
 /* ---------------- search engine ---------------- */
-// Searches go to the engine you picked in Settings (only https engines Sultan knows are accepted)
+// Send only submitted text. The shell selects the configured provider and
+// validates its template, so the page fragment cannot redirect searches.
 const form = document.querySelector('form');
-if (Array.isArray(data.s) && /^https:\/\/(www\.google\.com|duckduckgo\.com|search\.brave\.com|www\.bing\.com|www\.startpage\.com)\//.test(String(data.s[1]))) {
-  const [engineName, engineQ] = [String(data.s[0]).slice(0, 30), String(data.s[1])];
-  form.querySelector('input').placeholder = 'Search ' + engineName;
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const q = form.querySelector('input').value.trim();
-    if (q) location.href = engineQ + encodeURIComponent(q);
-  });
+const searchField = form.querySelector('input');
+function showProvider(name) {
+  searchField.placeholder = T('Search ') + String(name || 'Google').slice(0, 100);
 }
+showProvider(data.provider);
+window.addEventListener('sultan-start-list', ({ detail }) => {
+  if (detail.provider) showProvider(detail.provider);
+});
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const query = searchField.value.trim();
+  if (query) sendStart('search', query);
+});
 
 /* ---------------- clock ---------------- */
 const clock = document.getElementById('clock');

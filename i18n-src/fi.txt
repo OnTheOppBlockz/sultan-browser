@@ -858,3 +858,6 @@
 858|Tämä ei ole kirjanmerkkitiedosto.
 859|Tiedosto on vioittunut.
 860|Avaa latauksen valmistuttua
+861|Sivut
+862|Reunukset
+863|Kopioi otsikko ja URL-osoite

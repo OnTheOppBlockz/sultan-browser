@@ -846,3 +846,6 @@
 858|Dit is nie ’n boekmerklêer nie.
 859|Die lêer is beskadig.
 860|Maak oop wanneer voltooi
+861|Bladsye
+862|Kantlyne
+863|Kopieer titel en URL

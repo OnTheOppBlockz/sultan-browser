@@ -858,3 +858,6 @@
 858|Questo non è un file di segnalibri.
 859|Il file è danneggiato.
 860|Apri al termine del download
+861|Pagine
+862|Margini
+863|Copia titolo e URL

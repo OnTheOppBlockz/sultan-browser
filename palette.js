@@ -37,8 +37,8 @@ const commandPaletteImpl = (() => {
   function commands() {
     const real = mode === 'real';
     const items = [];
-    function add(group, title, detail, run, checked) {
-      items.push({ group: T(group), title, detail, run, checked,
+    function add(group, title, detail, run, checked, savedUrl) {
+      items.push({ group: T(group), title, detail, run, checked, savedUrl,
         label: fold(title), extra: fold(detail + ' ' + T(group)) });
     }
     menuEntries((label, keys, fn) => {
@@ -93,7 +93,7 @@ const commandPaletteImpl = (() => {
       for (const [group, list] of [['Favorites', favorites], ['History', [...history].sort((a,b) => (b.at || 0) - (a.at || 0)).slice(0,100)]]) {
         for (const { title, url } of list) {
           if (!/^https?:\/\//i.test(url)) continue;
-          add(group, title || url, url, () => newTab(url));
+          add(group, title || url, url, () => newTab(url), null, url);
         }
       }
     }
@@ -166,7 +166,7 @@ const commandPaletteImpl = (() => {
           row.lastChild.textContent = item.checked() ? '✓' : T('Off');
         }
         row.onmousedown = e => e.preventDefault();
-        row.onclick = () => run(item);
+        bindSavedLink(row, item.savedUrl, () => run(item), () => !busy && dialog === box);
         return row;
       }));
       select(Math.min(index, matches.length - 1));

@@ -858,3 +858,6 @@
 858|Das ist keine Lesezeichendatei.
 859|Die Datei ist beschädigt.
 860|Nach dem Download öffnen
+861|Seiten
+862|Seitenränder
+863|Titel und URL kopieren

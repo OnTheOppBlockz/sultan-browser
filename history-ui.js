@@ -106,12 +106,12 @@ function drawHistory(body) {
       const open = el('button', { className: 'open', title: h.url, translate: false }, letterTile(h.title, h.url),
         el('span', { className: 'txt' }, el('span', { textContent: h.title || h.url }),
           el('small', { textContent: time.format(h.at) + ' · ' + h.url })));
-      open.onclick = () => {
+      bindSavedLink(open, h.url, () => {
         if (!/^https?:\/\//i.test(h.url)) return;
         const cur = current();
         if (cur && !cur.sleeping) go(cur.view, h.url); else newTab(h.url);
         closePanel();
-      };
+      });
       const del = el('button', { className: 'btn ghost small', textContent: T('Delete'), ariaLabel: T('Delete') + ' · ' + h.url });
       del.onclick = () => ask([h], del);
       fragment.append(el('div', { className: 'hist' }, open, del));

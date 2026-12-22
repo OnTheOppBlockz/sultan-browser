@@ -525,6 +525,17 @@ body.plain .tool-sep { display: none; }
 .tab .audio:hover { background: rgba(255,255,255,.08); }
 .about.warn { color: var(--accent-text); }
 .fav.dragging { opacity: .5; }
+/* The row moves with the insertion point. Keep its slot visible without
+   changing row height or moving the pointer's drop boundary. */
+.bm-items .fav.dragging {
+  opacity: 1;
+  background: var(--tint);
+  outline: 2px dashed var(--accent-text);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .bm-items .fav.dragging { outline-color: Highlight; }
+}
 .fav[draggable="true"] { cursor: grab; }
 .field.rename { flex: 1; min-width: 0; height: 34px; }
 .btn.danger { background: #c4203c; color: #fff; }
@@ -1052,7 +1063,7 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
   padding: 11px; gap: 12px; border-radius: 8px; align-items: center; cursor: pointer;
 }
 #command-results [role=option] > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#command-results [role=option] > small { white-space: normal; overflow-wrap: anywhere; }
+#command-results [role=option] > :is(small, kbd) { white-space: normal; overflow-wrap: anywhere; }
 #command-results [role=option] > :last-child { text-align: end; }
 #command-results [role=option]:hover { background: var(--tint); }
 #command-results [aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
