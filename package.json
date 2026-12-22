@@ -3,7 +3,7 @@
   "productName": "Sultan",
   "version": "2.4.1",
   "description": "Sultan - a private, password-locked browser",
-  "main": "main.js",
+  "main": "bootstrap.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis",
@@ -24,6 +24,9 @@
       "output": "dist"
     },
     "files": [
+      "bootstrap.js",
+      "pip-window.js",
+      "pip-win32.js",
       "main.js",
       "preload.js",
       "guest-preload.js",
@@ -106,7 +109,8 @@
     "electron-updater": "^6.8.11",
     "hls.js": "^1.5.20",
     "tldts-experimental": "^7.0.0",
-    "parse5": "8.1.1"
+    "parse5": "8.1.1",
+    "koffi": "3.5.1"
   },
   "author": "Sultan",
   "repository": {
