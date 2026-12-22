@@ -161,8 +161,10 @@ const SultanBookmarks = (() => {
       if (!folder) editor.append(address);
       editor.append(el('label', {}, T('Folder'), dest), error, el('div', { className: 'bm-actions' }, button('Cancel', cancel), save));
       editor.onkeydown = e => {
+        // Escape during IME composition cancels the composition, not the editor.
+        if (e.isComposing) return;
         if (e.key === 'Escape') { e.stopPropagation(); cancel(); }
-        if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.isComposing) { e.preventDefault(); save.click(); }
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); save.click(); }
       };
       editor.hidden = false;
       title.focus();
