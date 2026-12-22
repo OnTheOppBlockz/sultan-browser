@@ -84,6 +84,25 @@ async function nodeChecks() {
   console.log('PASS print dialog state (VM; ' + CODES.length + ' languages)');
 }
 
+// Puppeteer models modifier state with down/up, not combined key names.
+async function keyWithModifier(keyboard, modifier, key) {
+  await keyboard.down(modifier);
+  try { await keyboard.press(key); }
+  finally { await keyboard.up(modifier); }
+}
+
+async function keyboardContract() {
+  const calls = [];
+  const keyboard = Object.fromEntries(['down', 'press', 'up'].map(method => [method, async key => calls.push([method, key])]));
+  await keyWithModifier(keyboard, 'Shift', 'Tab');
+  await keyWithModifier(keyboard, 'Control', 'a');
+  assert.deepEqual(calls, [['down','Shift'],['press','Tab'],['up','Shift'],['down','Control'],['press','a'],['up','Control']]);
+  keyboard.press = async () => { throw Error('Synthetic key failure'); };
+  await assert.rejects(() => keyWithModifier(keyboard, 'Shift', 'Tab'), /Synthetic key failure/);
+  assert.deepEqual(calls.slice(-2), [['down','Shift'],['up','Shift']]);
+  console.log('PASS print keyboard modifier contract');
+}
+
 async function capturePrintViews(browser, lang, viewport, inspect, setup = () => {}) {
   const { installUIStubs } = require('./appearance');
   const page = await browser.newPage();
@@ -92,7 +111,8 @@ async function capturePrintViews(browser, lang, viewport, inspect, setup = () =>
   page.setDefaultTimeout(5000);
   const active = () => page.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim());
   const press = async (key, expected) => {
-    await page.keyboard.press(key);
+    if (key === 'Shift+Tab') await keyWithModifier(page.keyboard, 'Shift', 'Tab');
+    else await page.keyboard.press(key);
     assert.equal(await active(), expected, lang + ': ' + key);
   };
   const bounds = async () => {
@@ -168,7 +188,7 @@ async function capturePrintViews(browser, lang, viewport, inspect, setup = () =>
       await bounds();
       await inspect(page, 'print-invalid-' + theme);
       await page.focus('#print-pages');
-      await page.keyboard.press('Control+A');
+      await keyWithModifier(page.keyboard, 'Control', 'a');
       await page.keyboard.press('Backspace');
       // Deliberately test Arabic-Indic, Persian, full-width and ASCII input.
       await page.type('#print-pages', '٣،۱-۲，４');
@@ -210,6 +230,7 @@ async function capturePrintViews(browser, lang, viewport, inspect, setup = () =>
 module.exports = { capturePrintViews, nodeChecks };
 if (require.main === module) (async () => {
   await nodeChecks();
+  await keyboardContract();
   if (!process.argv[2]) return;
   const {setup,settle} = require('./visual-regression');
   const browser = await require('puppeteer-core').launch({executablePath:process.argv[2],pipe:true});
