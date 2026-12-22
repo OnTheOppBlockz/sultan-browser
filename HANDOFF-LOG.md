@@ -477,3 +477,7 @@ Based on 2.4.1 (3d84eea). The report used to count pins against the 40-tab limit
 - Chromium passed restore, tab groups and Settings recovery. The new two-renderer check changes the restore switch, motion, corners, density, sidebar and wallpaper, then passes the preferences to a fresh renderer with 40 regular tabs and a pin. Only the selected guest loads. This simulates the bridge and does not exercise disk persistence.
 - Settings layout, appearance and appearance overflow checks passed in 55 languages. The translation build reported no missing required lines.
 - Native check pending. In this Linux runner, Electron failed to create its single-instance socket (operation not permitted) on a headless launch and the smoke test failed at startup. On Windows, enable restore with a test profile, pin one page and open 50 ordinary web tabs. Select tab 48 in a second workspace, wait for the tab report, quit normally and reopen. Check the pin, tabs 1–39 and 48, active workspace and appearance. Repeat with restore off.
+
+### Astra 3 · Restore test compatibility with #96
+
+The disk test uses the preferences factory when main loads it, with fresh settings per launch. The original inline functions still run on #85. No production files changed. The session and settings suites passed 64 tests on #85. With the combined tab changes on #96, those suites plus bookmark stress and core modules passed 68 tests. Windows restart verification remains separate.
