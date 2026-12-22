@@ -56,6 +56,7 @@ async function run(executablePath) {
     assert.deepEqual(rows['resize.png'].sizes,['2×2','3×2']);
     const {status,pixels,percent,maxDelta} = rows['change.png'];
     assert.deepEqual([status,pixels,percent,maxDelta],['changed',1,25,255]);
+    assert.deepEqual(rows['change.png'].bounds,{minX:0,minY:0,maxX:0,maxY:0});
     assert(report(after,before,result,'Intentional changes'));
     assert.match(fs.readFileSync(path.join(after,'index.html'),'utf8'),/previous\/change.png/);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(after,'report.json'))),result);
