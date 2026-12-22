@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const puppeteer = require('puppeteer-core');
 const views = require('./feature-views');
+const { capturePrintViews } = require('./print-accessibility');
 
 async function setup(page) {
   await page.setOfflineMode(true);
@@ -104,6 +105,9 @@ async function captureViews(browser, lang, viewport, inspect) {
       await page.click('#btn-settings');
       await page.select('#look-shellScale', '100');
     }
+  }, setup);
+  await capturePrintViews(browser, lang, viewport, async (page, name) => {
+    await inspect(page, name, await settle(page));
   }, setup);
 }
 

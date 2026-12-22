@@ -26,7 +26,9 @@ Start-Process "$work\candidate\index.html"
 Start-Process "$work\candidate\repeat-2\index.html"
 ```
 
-Each full pass captures 112 images. The 14 views run in en-US, de, ar and he at 860 × 520 with DPR 1.25 and 1100 × 760 with DPR 1. The Settings and site information fixtures also exercise light and dark themes and 125% shell scale. Use the same mode for every run. The older byte comparison remains available with `node test/visual-regression.js "$chrome" "$work\legacy"`. Its output has a different file layout.
+Each full pass captures 160 images (20 views per language and viewport). The views run in en-US, de, ar and he at 860 × 520 with DPR 1.25 and 1100 × 760 with DPR 1. The Settings and site information fixtures also exercise light and dark themes and 125% shell scale. Six print views cover valid and invalid web exports and local print-only pages in both themes. An older 112-image baseline will report new print views; review the six variants before accepting a new full baseline. Use the same mode for every run. The older byte comparison remains available with `node test/visual-regression.js "$chrome" "$work\legacy"`. Its output has a different file layout.
+
+Run `node test/print-accessibility.js` for the renderer state test across 55 languages, and `node test/print-accessibility.js "$chrome"` for keyboard focus, error recovery, forced-colour emulation and a 430 × 260 CSS-pixel viewport at DPR 2 (200% reflow proxy). This does not replace Windows display scaling, native printing or Narrator.
 
 The first capture writes PNGs and metadata.json. A comparison also writes report.json, a local index.html and copies of reference images in previous/. Open a thumbnail for full resolution. The gallery puts differences first. The JSON reports the number and percentage of differing RGBA pixels and the largest per-channel difference from 0 to 255. Size changes show both dimensions. There is no tolerance threshold. Repeats from 2 through 10 compare each fresh capture with the first candidate pass. Any difference, missing file, comparison failure or metadata mismatch makes the command exit nonzero.
 

@@ -1184,4 +1184,32 @@ body > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
 #modal { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 #modal .card { max-width: 94%; max-height: 92%; }
 #modal .card:has(.settings-layout) { width: min(990px, 94%); height: min(740px, 90%); max-height: 92%; }
+
+/* Print/export: preserve label order and reflow at large text or narrow
+   viewports. The card can scroll vertically; controls must not clip inline. */
+#print-form { min-width: 0; }
+#modal-body #print-form .row:not(.print-actions) {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px;
+  padding-block: 8px; border-bottom: 0;
+}
+#modal-body #print-form .row .label { min-width: 0; overflow-wrap: anywhere; }
+#print-form .field {
+  width: 100%; min-width: 0; max-width: 100%; height: auto;
+  min-height: 34px; padding-block: 7px;
+}
+#print-form .print-actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 8px; align-items: stretch;
+}
+#print-form .print-actions .btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+#print-error { color: var(--danger); overflow-wrap: anywhere; }
+#print-error:not(:empty) { margin-block: 6px; }
+#print-pages[aria-invalid=true] { border: 2px solid var(--danger); }
+@media (forced-colors: active) {
+  #print-form .btn:disabled {
+    opacity: 1; background: Canvas; color: GrayText; border: 1px solid GrayText;
+  }
+  #print-pages[aria-invalid=true] { border: 2px dashed CanvasText; }
+  #print-error { color: CanvasText; }
+}
 .settings-results .row { flex-wrap: wrap; }
