@@ -30,10 +30,10 @@ test('sanitizeSettings rejects the entire layout, including valid prefixes', () 
     return src.slice(start,src.indexOf(end,start) + end.length);
   }
   const clean = require('node:vm').runInNewContext([
-    block('const BOOLEAN_SETTINGS =','\n];'), block('const ENGINES =','\n};'),
+    block('const BOOLEAN_SETTINGS =','\n];'),
     block('const PAGE_FILTERS =','\n};'), block('const SIDEBAR_ITEMS =','];'),
     block('function sanitizeSettings(', '\n}'), 'sanitizeSettings',
-  ].join('\n'), { toolbar:require('../toolbar'), i18n:require('../i18n-core') });
+  ].join('\n'), { SultanSearch: require('../search-engines'), toolbar:require('../toolbar'), i18n:require('../i18n-core') });
   for (const bad of ['unknown', 1, null, ids[1]]) {
     assert(!Object.hasOwn(clean({ toolbarButtons:[ids[1],bad] }), 'toolbarButtons'));
   }

@@ -184,17 +184,22 @@ if (laterBox.children.length) {
 }
 
 /* ---------------- search engine ---------------- */
-// Searches go to the engine you picked in Settings (only https engines Sultan knows are accepted)
+// Send only submitted text. The shell selects the configured provider and
+// validates its template, so the page fragment cannot redirect searches.
 const form = document.querySelector('form');
-if (Array.isArray(data.s) && /^https:\/\/(www\.google\.com|duckduckgo\.com|search\.brave\.com|www\.bing\.com|www\.startpage\.com)\//.test(String(data.s[1]))) {
-  const [engineName, engineQ] = [String(data.s[0]).slice(0, 30), String(data.s[1])];
-  form.querySelector('input').placeholder = 'Search ' + engineName;
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const q = form.querySelector('input').value.trim();
-    if (q) location.href = engineQ + encodeURIComponent(q);
-  });
+const searchField = form.querySelector('input');
+function showProvider(name) {
+  searchField.placeholder = T('Search ') + String(name || 'Google').slice(0, 100);
 }
+showProvider(data.provider);
+window.addEventListener('sultan-start-list', ({ detail }) => {
+  if (detail.provider) showProvider(detail.provider);
+});
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const query = searchField.value.trim();
+  if (query) sendStart('search', query);
+});
 
 /* ---------------- clock ---------------- */
 const clock = document.getElementById('clock');

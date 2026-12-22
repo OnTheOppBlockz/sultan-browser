@@ -126,6 +126,9 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
     if (['add-site', 'edit', 'remove', 'order', 'reopen'].includes(action)) {
       ipcRenderer.sendToHost('start-action', action, value);
     }
+    if (action === 'search' && typeof value === 'string' && value.trim()) {
+      ipcRenderer.sendToHost('start-action', action, value);
+    }
   });
   ipcRenderer.on('start-list', (_, detail) => {
     window.dispatchEvent(new CustomEvent('sultan-start-list', { detail }));

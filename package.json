@@ -49,6 +49,7 @@
       "download-actions.js",
       "site-info.js",
       "reader.js",
+      "search-engines.js",
       "renderer.js",
       "lock.js",
       "error.js",

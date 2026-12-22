@@ -53,7 +53,7 @@ const DEFAULT_SETTINGS = {
   blockThirdPartyCookies: true,
   saveLogins: true,
   startPage: 'google',
-  searchEngine: 'google', // google, duckduckgo, brave, bing or startpage
+  searchEngine: 'google', // built-in provider or a validated custom HTTPS template
   googleIdentity: 'chrome', // how Sultan presents itself on Google's sign-in pages: 'chrome' or 'firefox'
   netLimit: 0,            // Mbit/s, 0 = off
   ramLimitMB: 0,          // 0 = off; otherwise idle tabs sleep when Sultan uses more than this
@@ -178,14 +178,8 @@ function saveSettings() {
   try { writeFileSafe(userFile('settings.json'), JSON.stringify(settings)); } catch { /* ignore */ }
 }
 
-const ENGINES = {
-  google: { name: 'Google', home: 'https://www.google.com/', q: 'https://www.google.com/search?q=' },
-  duckduckgo: { name: 'DuckDuckGo', home: 'https://duckduckgo.com/', q: 'https://duckduckgo.com/?q=' },
-  brave: { name: 'Brave Search', home: 'https://search.brave.com/', q: 'https://search.brave.com/search?q=' },
-  bing: { name: 'Bing', home: 'https://www.bing.com/', q: 'https://www.bing.com/search?q=' },
-  startpage: { name: 'Startpage', home: 'https://www.startpage.com/', q: 'https://www.startpage.com/do/search?query=' },
-};
-const engine = () => ENGINES[settings.searchEngine] || ENGINES.google;
+const SultanSearch = require('./search-engines');
+const engine = () => SultanSearch.selected(settings);
 
 function sanitizeSettings(patch) {
   const out = {};
@@ -204,7 +198,7 @@ function sanitizeSettings(patch) {
   if (Number.isFinite(patch.volumeCap)) out.volumeCap = Math.min(100, Math.max(10, Math.round(patch.volumeCap)));
   if ([0, 5, 10, 20, 60].includes(patch.idleMinutes)) out.idleMinutes = patch.idleMinutes;
   if (['google', 'sultan'].includes(patch.startPage)) out.startPage = patch.startPage;
-  if (Object.keys(ENGINES).includes(patch.searchEngine)) out.searchEngine = patch.searchEngine;
+  Object.assign(out, SultanSearch.preferences(patch));
   if (['chrome', 'firefox'].includes(patch.googleIdentity)) out.googleIdentity = patch.googleIdentity;
   if (['ask', 'private', 'file'].includes(patch.videoSave)) out.videoSave = patch.videoSave;
   if ([0, 1, 5, 10, 25].includes(patch.netLimit)) out.netLimit = patch.netLimit;
@@ -2389,7 +2383,7 @@ function showPageMenu(contents, params) {
     items.push({ role: 'copy' });
     items.push({
       label: 'Search ' + engine().name + ' for \u201c' + (text.length > 30 ? text.slice(0, 30) + '\u2026' : text) + '\u201d',
-      click: () => send('open-tab', engine().q + encodeURIComponent(text)),
+      click: () => send('open-tab', SultanSearch.url(engine(), text)),
     });
   } else {
     items.push({ label: 'Save page to Watch later', enabled: isWebUrl(contents.getURL()), click: () => addWatchLater(contents.getURL(), contents.getTitle()) });

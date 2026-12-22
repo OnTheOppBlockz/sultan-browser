@@ -9,14 +9,7 @@ const modalTitle = document.getElementById('modal-title');
 const modalBody = document.getElementById('modal-body');
 const coverImg = document.getElementById('cover-img');
 
-const ENGINES = {
-  google: { name: 'Google', home: 'https://www.google.com/', q: 'https://www.google.com/search?q=' },
-  duckduckgo: { name: 'DuckDuckGo', home: 'https://duckduckgo.com/', q: 'https://duckduckgo.com/?q=' },
-  brave: { name: 'Brave Search', home: 'https://search.brave.com/', q: 'https://search.brave.com/search?q=' },
-  bing: { name: 'Bing', home: 'https://www.bing.com/', q: 'https://www.bing.com/search?q=' },
-  startpage: { name: 'Startpage', home: 'https://www.startpage.com/', q: 'https://www.startpage.com/do/search?query=' },
-};
-const engine = () => ENGINES[settings.searchEngine] || ENGINES.google;
+const engine = () => SultanSearch.selected(settings);
 
 let mode = 'real';
 let settings = {};
@@ -59,7 +52,7 @@ function computeStartPage() {
     // speed dials + theme colours travel in the address (a local page, nothing leaves your PC)
     let later = [];
     try { later = watchLater.slice(0, 5).map((w) => ({ title: w.title, url: w.url })); } catch { /* not loaded yet */ }
-    const payload = { d: dialLinks(), l: later, s: [engine().name, engine().q], ...startAppearance() };
+    const payload = { d: dialLinks(), l: later, provider: engine().name, ...startAppearance() };
     return localStartURL + '#' + encodeURIComponent(JSON.stringify(payload));
   }
   return engine().home;
@@ -1409,7 +1402,7 @@ function toUrl(input) {
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) return text;
   if (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?([/?#]|$)/i.test(text)) return 'http://' + text;
   if (!/\s/.test(text) && /\.[a-z]{2,}([/:?#]|$)/i.test(text)) return 'https://' + text;
-  return engine().q + encodeURIComponent(text);
+  return SultanSearch.url(engine(), text);
 }
 
 // Like other browsers: clicking the address bar selects it all, so typing replaces the address
@@ -1848,6 +1841,9 @@ async function handleGuestMessage(view, e) {
     if (action === 'edit' || action === 'remove') {
       const item = favorites.filter(f => f.url).slice(0, 12).find(f => f.url === value);
       if (item) SultanBookmarks.dialAction(item, action);
+    }
+    if (action === 'search' && typeof value === 'string' && value.trim() && !bossOn) {
+      go(view, SultanSearch.url(engine(), value));
     }
     if (action === 'order') {
       const result = await window.sultan.changeBookmark({ op: 'dial-order', order: value }).catch(() => null);
@@ -2796,6 +2792,50 @@ function wireSwitch(box, key, label) {
   });
 }
 
+function renderSearchEngine(body, start) {
+  const eng = el('select', { id: 'search-engine', ariaLabel: T('Search engine') });
+  for (const [value, provider] of Object.entries(SultanSearch.engines)) {
+    eng.append(el('option', { value, textContent: provider.name, selected: settings.searchEngine === value }));
+  }
+  const custom = SultanSearch.custom(settings.searchTemplate);
+  const choice = el('option', { value: 'custom', textContent: custom?.name || T('Add') + '…',
+    selected: settings.searchEngine === 'custom' && !!custom });
+  eng.append(choice);
+  const input = el('input', { id: 'search-template', type: 'text', className: 'field', dir: 'ltr',
+    autocomplete: 'off', spellcheck: false, maxLength: 2048, value: custom ? settings.searchTemplate : '',
+    ariaLabel: T('Site address (https://...)') + ' · %s' });
+  const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
+  const hint = el('div', { className: 'hint', role: 'status' });
+  const editor = el('div', { hidden: eng.value !== 'custom' },
+    el('div', { className: 'hint', dir: 'ltr', translate: false, textContent: 'https://example.com/search?q=%s' }),
+    el('div', { className: 'row' }, el('div', { className: 'label' }, input), save), hint);
+  function validateTemplate() {
+    const valid = !!SultanSearch.custom(input.value.trim());
+    save.disabled = !valid;
+    input.setAttribute('aria-invalid', String(!valid && !!input.value));
+    hint.textContent = !valid && input.value ? T('That doesn’t look like a web address.') : '';
+  }
+  input.oninput = validateTemplate;
+  validateTemplate();
+  eng.onchange = async () => {
+    editor.hidden = eng.value !== 'custom';
+    if (!editor.hidden) { input.focus(); return; }
+    await saveSetting({ searchEngine: eng.value });
+    start.options[0].textContent = engine().name;
+  };
+  save.onclick = async () => {
+    const value = input.value.trim();
+    if (eng.value !== 'custom' || !SultanSearch.custom(value)) return;
+    await saveSetting({ searchEngine: 'custom', searchTemplate: value });
+    choice.textContent = start.options[0].textContent = engine().name;
+    toast('Address saved');
+  };
+  input.onkeydown = e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save.click(); }
+  };
+  body.append(el('div', {}, el('div', { className: 'row' }, el('label', { className: 'label', htmlFor: eng.id, textContent: T('Search engine') }), eng), editor));
+}
+
 function renderSettings(root) {
   const layout = settingsLayout(root);
   const pages = layout.pages;
@@ -2857,10 +2897,7 @@ function renderSettings(root) {
   for (const [value, text] of [['ask', 'Ask each time'], ['private', 'Private videos'], ['file', 'A normal file']]) vs.append(el('option', { value, textContent: text, selected: (settings.videoSave || 'ask') === value }));
   vs.addEventListener('change', () => saveSetting({ videoSave: vs.value }));
   pages.downloads.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
-  const eng = el('select', { ariaLabel: T('Search engine') });
-  for (const [value, e] of Object.entries(ENGINES)) eng.append(el('option', { value, textContent: e.name, selected: (settings.searchEngine || 'google') === value }));
-  eng.addEventListener('change', () => saveSetting({ searchEngine: eng.value }));
-  pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Search engine', el('div', { className: 'hint', textContent: 'Used by the address bar, the Sultan page and right-click searches. DuckDuckGo, Brave Search and Startpage don\u2019t track your searches.' })), eng));
+  renderSearchEngine(pages.tabs, start);
   const gid = el('select', { ariaLabel: T('Google sign-in shows Sultan as') });
   for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
   gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
@@ -3173,6 +3210,7 @@ function onSettings() {
   toolbarEditor.apply(mode === 'real' ? settings.toolbarButtons : undefined);
   updateTranslateBtn();
   refreshStartPage();
+  updateStartLists({ provider: engine().name });
   refreshKeyHints();
   urlEl.placeholder = 'Search ' + engine().name + ' or enter address';
   if (!quickEl.hidden) drawQuick();

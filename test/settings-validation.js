@@ -17,13 +17,12 @@ function declaration(start, end) {
 }
 const code = [
   declaration('const BOOLEAN_SETTINGS =', '\n];'),
-  declaration('const ENGINES =', '\n};'),
   declaration('const PAGE_FILTERS =', '\n};'),
   declaration('const SIDEBAR_ITEMS =', '];'),
   declaration('function sanitizeSettings(', '\n}'),
   '({ sanitizeSettings, BOOLEAN_SETTINGS })'
 ].join('\n');
-const { sanitizeSettings, BOOLEAN_SETTINGS } = vm.runInNewContext(code, { toolbar, i18n });
+const { sanitizeSettings, BOOLEAN_SETTINGS } = vm.runInNewContext(code, { toolbar, i18n, SultanSearch: require('../search-engines') });
 const clean = patch => structuredClone(sanitizeSettings(patch));
 
 for (const key of BOOLEAN_SETTINGS) {
@@ -37,7 +36,7 @@ const choices = {
   cornerStyle:['sharp','soft','round'], uiDensity:['compact','normal','roomy'],
   sidebarPosition:['left','right'], animations:['full','reduced','off'],
   idleMinutes:[0,5,10,20,60], startPage:['google','sultan'],
-  searchEngine:['google','duckduckgo','brave','bing','startpage'],
+  searchEngine:['google','duckduckgo','brave','bing','startpage','ecosia'],
   googleIdentity:['chrome','firefox'], videoSave:['ask','private','file'],
   netLimit:[0,1,5,10,25], autoSleepMinutes:[0,5,10,30],
   ramLimitMB:[0,1024,2048,3072,4096,6144], cpuLimit:[0,25,50,75],
