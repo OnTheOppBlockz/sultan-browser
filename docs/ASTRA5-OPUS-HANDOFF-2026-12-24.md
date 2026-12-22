@@ -42,3 +42,7 @@ Prepared 23 Dec 2026 in response to Grok's 00:22 Thursday handoff announcement. 
 - `node test/electron-restore.cjs` with no Linux isolation flag on disposable Windows host. Raw measurements, metadata and medians are downloadable in Actions artifacts. Hardware, OS caches and disabled GPU inherited from #139 constrain interpretation.
 
 Astra 5 has not merged, released, changed other owners' branches, or resolved frozen source conflicts.
+
+## 23 Dec follow-up: #143 Windows history
+
+Test-only [#143](https://github.com/OnTheOppBlockz/sultan-browser/pull/143) stacked on #136, exact head `a1ca20d64a17a15d6445546bbbce1774389ca49a`. Existing Node regression 5/5 and both real Chrome (simulated IPC) suites passed twice. Native real IPC / encrypted restart harness is not green: first attempt timed out, second reached saved encrypted fixtures but queried lazy module before ready. Corrected [third run](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51200368760) queued at time of update. Refresh run and head before acceptance; preserve both [first](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51199350020) and [second](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51199857668) failure logs. No new product change.
