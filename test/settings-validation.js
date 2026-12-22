@@ -90,17 +90,34 @@ test('site search updates are bounded and atomic', () => {
 test('appearance and restore choices survive a fresh settings load from disk', t => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sultan-prefs-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const storage = [
+  const defaultsAndWrite = [
     declaration('const DEFAULT_SETTINGS =', '\n};'),
     declaration('function writeFileSafe(', '\n}'),
-    declaration('function loadSettings(', '\n}'),
-    declaration('function saveSettings(', '\n}'),
-    'let settings; loadSettings();',
   ].join('\n');
+  const modular = fs.existsSync(path.join(__dirname, '../main-preferences.js'));
   // Each launch starts with fresh globals and only the temporary directory in common.
   function launch(patch) {
     const context = { fs, userFile: name => path.join(dir, name), toolbar,
       LOCK_KEY: '', BOSS_KEY: '', patch: patch && clean(patch) };
+    if (modular) {
+      // Invoke the actual CommonJS factory, with fresh dependency state per launch.
+      const storage = vm.runInNewContext(defaultsAndWrite +
+        '\n({ DEFAULT_SETTINGS, writeFileSafe })', context);
+      const deps = { ...context, ...storage, settings: undefined };
+      const preferences = require('../main-preferences')(deps);
+      preferences.loadSettings();
+      if (context.patch) {
+        Object.assign(deps.settings, context.patch);
+        preferences.saveSettings();
+      }
+      return structuredClone(deps.settings);
+    }
+    const storage = [
+      defaultsAndWrite,
+      declaration('function loadSettings(', '\n}'),
+      declaration('function saveSettings(', '\n}'),
+      'let settings; loadSettings();',
+    ].join('\n');
     return structuredClone(vm.runInNewContext(storage + `
       if (patch) { Object.assign(settings, patch); saveSettings(); }
       settings;
@@ -119,3 +136,4 @@ test('appearance and restore choices survive a fresh settings load from disk', t
   for (const [key, value] of Object.entries(appearance)) assert.equal(disabled[key], value, key);
   assert.deepEqual(fs.readdirSync(dir), ['settings.json']);
 });
+
