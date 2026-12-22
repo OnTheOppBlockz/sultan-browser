@@ -6,10 +6,12 @@ const SETTINGS_PAGES = {
   video: 'Video and sound', downloads: 'Downloads', bookmarks: 'Bookmarks', about: 'About',
 };
 
+const composingSettingsInputs = new WeakSet();
+
 // Read-only key combinations are valid results too. Focus them on demand
 // without adding every shortcut to the normal Tab sequence.
 function focusSettingsResult(root, event) {
-  if (event.key !== 'Enter' || event.isComposing) return;
+  if (event.key !== 'Enter' || event.isComposing || composingSettingsInputs.has(event.target)) return;
   event.preventDefault();
   const candidates = root.querySelectorAll(interactive + ', .keys .row[tabindex="-1"]');
   for (const node of candidates) {
@@ -21,8 +23,14 @@ function focusSettingsResult(root, event) {
 
 // IME pre-edit text must leave the visible results and scroll position alone.
 function bindSettingsSearch(input, update) {
-  input.addEventListener('input', event => { if (!event.isComposing) update(); });
-  input.addEventListener('compositionend', update);
+  input.addEventListener('compositionstart', () => composingSettingsInputs.add(input));
+  input.addEventListener('input', event => {
+    if (!event.isComposing && !composingSettingsInputs.has(input)) update();
+  });
+  input.addEventListener('compositionend', () => {
+    composingSettingsInputs.delete(input);
+    update();
+  });
 }
 
 function settingsLayout(root) {
@@ -71,7 +79,8 @@ function settingsLayout(root) {
     buttons[dest].focus();
     buttons[dest].click();
   };
-  const lower = text => text.normalize('NFKC').toLocaleLowerCase();
+  // Settings are translated into SULTAN_LANG, which may differ from the host locale.
+  const lower = text => text.normalize('NFKC').toLocaleLowerCase(SULTAN_LANG);
   const matches = (node, query) => lower(node.textContent).includes(query) ||
     [...node.querySelectorAll('input[placeholder]')].some(input => lower(input.placeholder).includes(query));
 
