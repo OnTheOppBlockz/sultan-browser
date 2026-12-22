@@ -44,9 +44,12 @@ async function pasteAndGo() {
   const cancel = el('button', { type: 'button', className: 'btn ghost', textContent: T('Cancel') });
   const status = el('div', { className: 'hint', role: 'status' });
   const form = el('form', {}, field, status, el('div', { className: 'row' }, cancel, submit));
+  guardSearchForm(field);
   let edited = false;
+  let previewURL;
   function refresh() {
     const dest = pasteTarget(field.value);
+    previewURL = dest?.href;
     submit.disabled = !dest;
     submit.textContent = dest?.search ? T('Search the web') : T('Open');
     status.textContent = dest ? dest.host : (field.value.trim() ? T('That doesn’t look like a web address.') : '');
@@ -56,8 +59,11 @@ async function pasteAndGo() {
   field.oninput = () => { edited = true; refresh(); };
   form.onsubmit = e => {
     e.preventDefault();
+    // A settings change can redirect the same words to another provider.
+    // Show the new destination and require confirmation again.
+    const confirmed = previewURL;
     const dest = refresh();
-    if (!dest || !active()) return;
+    if (!dest || dest.href !== confirmed || !active()) return;
     closeModal();
     hideSuggest();
     urlEl.dataset.edited = '0';
