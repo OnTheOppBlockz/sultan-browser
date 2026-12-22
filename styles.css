@@ -22,6 +22,8 @@
   --muted: #b7b0c6;
   --faint: #a7a0b7;
   --danger: #ff5a6e;
+  --sidebar-icon: #9690a6;
+  --sidebar-paused: #ffd479;
 
   --tint: rgba(var(--accent-rgb), .12);
   --tint-2: rgba(var(--accent-rgb), .22);
@@ -77,7 +79,7 @@ body.plain .crest span {
 .sidebar .spacer { flex: 1; }
 
 .side-btn {
-  width: 40px; height: 40px; display: grid; place-items: center; position: relative; color: #9690a6;
+  width: 40px; height: 40px; display: grid; place-items: center; position: relative; color: var(--sidebar-icon);
   transition: transform .12s;
 }
 .side-btn svg { width: 21px; height: 21px; }
@@ -539,7 +541,7 @@ body.plain .tool-sep { display: none; }
 .fav[draggable="true"] { cursor: grab; }
 .field.rename { flex: 1; min-width: 0; height: 34px; }
 .btn.danger { background: #c4203c; color: #fff; }
-.side-btn.paused { color: #ffd479; }
+.side-btn.paused { color: var(--sidebar-paused); }
 .settings-filter { margin: 0 0 8px; }
 .keycap { min-width: 130px; font-family: var(--hud, monospace); letter-spacing: .04em; }
 .nav-btn.armed { color: #ff6b81; }
@@ -983,7 +985,7 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
     box-shadow: none !important;
   }
   /* Selection remains distinct from keyboard focus when shadows disappear. */
-  .tab.active, .swatch[aria-pressed=true], .wp[aria-pressed=true],
+  .side-btn.active, .tab.active, .swatch[aria-pressed=true], .wp[aria-pressed=true],
   .shader[aria-pressed=true], .settings-nav button[aria-current=page] {
     border-bottom: 3px double CanvasText;
   }
@@ -1151,6 +1153,9 @@ html[data-shell-theme=light] {
   --muted: #3e4659;
   --faint: #51586a;
   --danger: #a41335;
+  /* Icon-only controls must remain distinguishable on pale chrome, including paused state. */
+  --sidebar-icon: #3e4659;
+  --sidebar-paused: #774500;
   --accent-text: color-mix(in srgb, var(--accent) 30%, #121322) !important;
   --tint: rgba(var(--accent-rgb), .08);
   --tint-2: rgba(var(--accent-rgb), .14);
