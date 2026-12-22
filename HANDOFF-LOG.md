@@ -468,3 +468,12 @@ P5 35–40. The new Settings fixture first failed on unfinished IME input, match
 Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
+
+## Astra 3 — Keep the active tab when restoring a large session
+
+Based on 2.4.1 (3d84eea). The report used to count pins against the 40-tab limit, then drop them when loading. A selected regular tab after slot 40 also disappeared. Both cases failed before the fix. Pins now use their separate list and a later active web tab takes the last regular slot. The first 39 stay in order. The existing limit, save format and panic behavior are unchanged.
+
+- Passed 63 tests with `node --test test/settings-validation.js test/session-report.js`. The report tests run the production handler and save decision with simulated storage.
+- Chromium passed restore, tab groups and Settings recovery. The new two-renderer check changes the restore switch, motion, corners, density, sidebar and wallpaper, then passes the preferences to a fresh renderer with 40 regular tabs and a pin. Only the selected guest loads. This simulates the bridge and does not exercise disk persistence.
+- Settings layout, appearance and appearance overflow checks passed in 55 languages. The translation build reported no missing required lines.
+- Native check pending. In this Linux runner, Electron failed to create its single-instance socket (operation not permitted) on a headless launch and the smoke test failed at startup. On Windows, enable restore with a test profile, pin one page and open 50 ordinary web tabs. Select tab 48 in a second workspace, wait for the tab report, quit normally and reopen. Check the pin, tabs 1–39 and 48, active workspace and appearance. Repeat with restore off.
