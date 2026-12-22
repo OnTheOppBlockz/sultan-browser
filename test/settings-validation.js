@@ -86,3 +86,36 @@ test('site search updates are bounded and atomic', () => {
   assert.deepEqual(clean({ siteSearch: [a, b] }), {});
   assert.deepEqual(clean({ siteSearch: [] }), { siteSearch: [] });
 });
+
+test('appearance and restore choices survive a fresh settings load from disk', t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sultan-prefs-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const storage = [
+    declaration('const DEFAULT_SETTINGS =', '\n};'),
+    declaration('function writeFileSafe(', '\n}'),
+    declaration('function loadSettings(', '\n}'),
+    declaration('function saveSettings(', '\n}'),
+    'let settings; loadSettings();',
+  ].join('\n');
+  // Each launch starts with fresh globals and only the temporary directory in common.
+  function launch(patch) {
+    const context = { fs, userFile: name => path.join(dir, name), toolbar,
+      LOCK_KEY: '', BOSS_KEY: '', patch: patch && clean(patch) };
+    return structuredClone(vm.runInNewContext(storage + `
+      if (patch) { Object.assign(settings, patch); saveSettings(); }
+      settings;
+    `, context));
+  }
+  const appearance = { animations: 'reduced', cornerStyle: 'round', uiDensity: 'compact',
+    sidebarPosition: 'right', wallpaper: 'dunes' };
+  assert.equal(launch().restoreTabs, false);
+  launch({ ...appearance, restoreTabs: true });
+  const restored = launch();
+  assert.equal(restored.restoreTabs, true);
+  for (const [key, value] of Object.entries(appearance)) assert.equal(restored[key], value, key);
+  launch({ restoreTabs: false });
+  const disabled = launch();
+  assert.equal(disabled.restoreTabs, false);
+  for (const [key, value] of Object.entries(appearance)) assert.equal(disabled[key], value, key);
+  assert.deepEqual(fs.readdirSync(dir), ['settings.json']);
+});

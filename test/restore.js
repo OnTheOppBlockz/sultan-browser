@@ -6,6 +6,38 @@ const { session, sample } = require('./performance');
 const dir = path.resolve(__dirname, '..');
 
 async function run(browser) {
+  // Carry only the preferences returned by the UI bridge into a fresh renderer.
+  const first = session(0);
+  first.preferences = { restoreTabs: false };
+  const restart = session(40);
+  restart.saved[0].active = false;
+  Object.assign(restart.saved[39], { active: true, ws: 4, url: 'https://example.test/47' });
+  restart.spaces = [{ id: 4, name: 'Research' }];
+  restart.pinned = [{ title: 'Pinned', url: 'https://pinned.test/' }];
+  await sample(browser, dir, first, async page => {
+    await page.click('#btn-settings');
+    await page.select('#look-animations', 'reduced');
+    await page.select('#look-cornerStyle', 'round');
+    await page.select('#look-uiDensity', 'compact');
+    await page.select('#look-sidebarPosition', 'right');
+    await page.click('#modal .wp-dunes');
+    await page.click('.settings-nav [data-category=tabs]');
+    await page.click('[data-setting=restoreTabs]');
+    await page.waitForFunction(() => settings.restoreTabs);
+    restart.preferences = await page.evaluate(() => ({ ...settings }));
+  });
+  await sample(browser, dir, restart, async (page, stats) => {
+    assert.equal(stats.views, 1);
+    assert.equal(stats.attached, 1);
+    assert.deepEqual(await page.evaluate(() => {
+      const { motion, corners, density, sidebar } = document.documentElement.dataset;
+      return [motion, corners, density, sidebar, startAppearance().w, currentWs,
+        current().view.src, tabs[0].pinned, tabs[0].sleeping];
+    }), ['reduced', 'round', 'compact', 'right', 'dunes', 4, 'https://example.test/47', true, true]);
+    await page.click('#btn-settings');
+    assert(await page.$eval('[data-setting=restoreTabs]', box => box.checked));
+    assert.equal(await page.$eval('#modal .wp-dunes', b => b.getAttribute('aria-pressed')), 'true');
+  });
   for (const n of [1, 10, 30]) {
     await sample(browser, dir, session(n), async (page, stats) => {
       assert.equal(stats.attached, 1, 'only the active guest is connected');
@@ -121,7 +153,7 @@ async function run(browser) {
   await sample(browser, dir, fallback, async page => {
     assert(await page.evaluate(() => current() === tabs[0] && current().view.src.endsWith('/0')));
   });
-  console.log('PASS  restore, pinned tabs, workspaces, split, mute, sleep, close and fresh start');
+  console.log('PASS  Settings and appearance reload, restore, pinned tabs, workspaces, split, mute, sleep, close and fresh start');
 }
 module.exports = run;
 if (require.main === module) {
