@@ -468,3 +468,8 @@ P5 35–40. The new Settings fixture first failed on unfinished IME input, match
 Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
+
+## Astra 5 · Start-page accent persistence
+Base: `3d84eea`. The existing Orbit, Weave and Dunes patterns, three clock arrangements and twelve presets are already integrated; preserve them and leave Astra 3's #92 visual coverage unchanged. Malformed persisted theme indices (e.g. Infinity/fractions) previously indexed ACCENTS with NaN or a fraction and crashed shared theme initialization. Reject non-safe-integer indices, falling back to preset zero, and reject non-string custom color input. Keep historical index 8 and integer wraparound.
+
+`node test/theme-state.js` fails before and passes after, covering invalid storage, every accent index, malformed colour input, and persistence. Node syntax checks passed. Native UI and Chromium visual tests were not run because this runner has no Chromium executable.
