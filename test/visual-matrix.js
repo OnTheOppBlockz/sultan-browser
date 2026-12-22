@@ -7,8 +7,28 @@ const viewports = [
   { width:1100, height:760, deviceScaleFactor:1 },
 ];
 const languages = ['en-US','de','ar','he'];
+const caseId = (lang, viewport) => [lang, viewport.width + 'x' + viewport.height, viewport.deviceScaleFactor].join('-');
+const knownCases = new Set(viewports.flatMap(viewport => languages.map(lang => caseId(lang, viewport))));
+const usage = 'Usage: node test/visual-matrix.js <Chromium> <new directory> [baseline] [--quick | --case=<language-widthxheight-DPR> ...] [--view=<name>] [--repeat=1..10]';
 
-async function capture(browser, directory, quick) {
+function parseOptions(options) {
+  const positional = options.filter(arg => !arg.startsWith('--'));
+  const cases = options.filter(arg => arg.startsWith('--case=')).map(arg => arg.slice(7));
+  const views = options.filter(arg => arg.startsWith('--view=')).map(arg => arg.slice(7));
+  const repeats = options.filter(arg => arg.startsWith('--repeat='));
+  const quick = options.includes('--quick');
+  const repeat = Number((repeats[0] || '--repeat=1').slice(9));
+  if (positional.length > 1 || views.length > 1 || repeats.length > 1 ||
+      (quick && cases.length) || cases.some(id => !knownCases.has(id)) ||
+      new Set(cases).size !== cases.length || views.some(view => !/^[\w-]+$/.test(view)) ||
+      !Number.isInteger(repeat) || repeat < 1 || repeat > 10 ||
+      options.some(arg => arg.startsWith('--') && arg !== '--quick' && !/^--repeat=\d+$/.test(arg) && !arg.startsWith('--case=') && !arg.startsWith('--view='))) {
+    throw Error(usage);
+  }
+  return {baseline:positional[0],quick,cases,view:views[0],repeat};
+}
+
+async function capture(browser, directory, quick, cases = [], onlyView) {
   const { captureViews } = require('./visual-regression');
   const metadata = {
     version:1, browser:await browser.version(), platform:process.platform, arch:process.arch,
@@ -17,10 +37,13 @@ async function capture(browser, directory, quick) {
   fs.mkdirSync(directory);
   for (const viewport of quick ? viewports.slice(0,1) : viewports) {
     for (const lang of quick ? languages.slice(0,1) : languages) {
-      const prefix = [lang, viewport.width + 'x' + viewport.height, viewport.deviceScaleFactor].join('-');
+      const prefix = caseId(lang, viewport);
+      if (cases.length && !cases.includes(prefix)) continue;
+      let captured = 0;
       const context = await browser.createBrowserContext();
       try {
         await captureViews(context,lang,viewport,async (page,view,fonts) => {
+          if (onlyView && view !== onlyView) return;
           const file = prefix + '-' + view + '.png';
           const sample = await page.evaluate(() => ({
             instant:new Date().toISOString(), scale:getComputedStyle(document.documentElement).getPropertyValue('--shell-scale'),
@@ -35,9 +58,11 @@ async function capture(browser, directory, quick) {
           if (sample.instant !== metadata.instant) throw Error('Fixture clock moved in ' + file);
           metadata.views[file] = {lang,viewport,view,fonts,...sample};
           await page.screenshot({path:path.join(directory,file)});
+          captured++;
         });
       } finally { await context.close(); }
-      console.log(prefix, 'captured');
+      if (!captured) throw Error('No matching view ' + onlyView + ' for ' + prefix);
+      console.log(prefix, captured, 'views captured');
     }
   }
   fs.writeFileSync(path.join(directory,'metadata.json'), JSON.stringify(metadata,null,2));
@@ -76,13 +101,20 @@ async function difference(page, left, right) {
     const size = frame => frame.width + '×' + frame.height;
     if (size(before) !== size(after)) return {sizes:[size(before),size(after)]};
     let pixels = 0, maxDelta = 0;
+    let minX = before.width, minY = before.height, maxX = -1, maxY = -1;
     for (let i=0; i<before.data.length; i+=4) {
       let delta = 0;
       for (let j=i; j<i+4; j++) delta = Math.max(delta,Math.abs(before.data[j]-after.data[j]));
-      if (delta) pixels++;
+      if (delta) {
+        const x = (i / 4) % before.width, y = Math.floor(i / 4 / before.width);
+        minX = Math.min(minX,x); minY = Math.min(minY,y);
+        maxX = Math.max(maxX,x); maxY = Math.max(maxY,y);
+        pixels++;
+      }
       maxDelta = Math.max(delta,maxDelta);
     }
-    return {pixels,percent:100*pixels/(before.width*before.height),maxDelta};
+    return {pixels,percent:100*pixels/(before.width*before.height),maxDelta,
+      ...(pixels ? {bounds:{minX,minY,maxX,maxY}} : {})};
   },left.toString('base64'),right.toString('base64'));
 }
 
@@ -133,9 +165,10 @@ function report(directory, baseline, result, label) {
   const previous = path.join(directory,'previous');
   fs.mkdirSync(previous);
   const cards = [...changed,...rows.filter(row => row.status === 'match')].map(row => {
-    const {file,status,percent,pixels,maxDelta,sizes} = row;
+    const {file,status,percent,pixels,maxDelta,sizes,bounds} = row;
     if (row.before) fs.copyFileSync(path.join(baseline,file),path.join(previous,file));
-    const details = sizes ? sizes.join(' → ') : pixels ? pixels + ' pixels · ' + percent.toFixed(5) + '% · max channel change ' + maxDelta : '';
+    const details = sizes ? sizes.join(' → ') : pixels ? pixels + ' pixels · ' + percent.toFixed(5) + '% · max channel change ' + maxDelta +
+      (bounds ? ' · pixel bounds x' + bounds.minX + '–' + bounds.maxX + ', y' + bounds.minY + '–' + bounds.maxY : '') : '';
     const image = (src,title) => '<figure><figcaption>' + title + '</figcaption>' +
       (src ? '<a href="' + src + '"><img loading="lazy" src="' + src + '" alt="' + title + ' ' + file + '"></a>' : 'Missing') + '</figure>';
     return '<article><h2>' + file + '</h2><strong>' + status + '</strong> ' + details +
@@ -152,12 +185,8 @@ function report(directory, baseline, result, label) {
 }
 
 async function run(executablePath, output, ...options) {
-  const baseline = options.find(arg => !arg.startsWith('--'));
-  const repeat = Number((options.find(arg => arg.startsWith('--repeat=')) || '--repeat=1').slice(9));
-  if (!executablePath || !output || options.some(arg => arg !== baseline && arg !== '--quick' && !/^--repeat=\d+$/.test(arg)) ||
-      !Number.isInteger(repeat) || repeat < 1 || repeat > 10) {
-    throw Error('Usage: node test/visual-matrix.js <Chromium> <new directory> [baseline] [--quick] [--repeat=1..10]');
-  }
+  if (!executablePath || !output) throw Error(usage);
+  const {baseline,repeat,quick,cases,view} = parseOptions(options);
   if (baseline) readMetadata(baseline);
   if (fs.existsSync(output)) throw Error('Choose a new output directory. Refusing to overwrite ' + output);
   const browser = await require('puppeteer-core').launch({executablePath,pipe:true});
@@ -168,7 +197,7 @@ async function run(executablePath, output, ...options) {
     for (let n=1; n<=repeat; n++) {
       const directory = n === 1 ? output : path.join(output,'repeat-' + n);
       const reference = n === 1 ? baseline : output;
-      await capture(browser,directory,options.includes('--quick'));
+      await capture(browser,directory,quick,cases,view);
       if (reference) {
         const result = await compare(page,directory,reference,n > 1);
         if (report(directory,reference,result,n > 1 ? 'Repeat ' + n : 'Visual comparison')) failed = true;
@@ -178,5 +207,5 @@ async function run(executablePath, output, ...options) {
   if (failed) process.exitCode = 1;
 }
 
-module.exports = { capture, compare, difference, report, readMetadata };
+module.exports = { capture, compare, difference, report, readMetadata, parseOptions };
 if (require.main === module) run(...process.argv.slice(2)).catch(err => { console.error(err); process.exitCode = 1; });
