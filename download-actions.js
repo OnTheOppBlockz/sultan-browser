@@ -1,6 +1,7 @@
 // DownloadItem objects can disappear after 'done'. Keep only the final path
 // or a retry URL in memory. The renderer can only refer to an existing id.
 const pendingRetries = new WeakSet();
+const cancelledItems = new WeakSet();
 const failed = state => ['cancelled', 'interrupted', 'failed'].includes(state);
 
 function finished(item, state) {
@@ -29,6 +30,8 @@ async function act(items, id, action, services) {
     if (action === 'cancel') {
       // Cancellation can race with completion. Revoke consent before
       // invoking the native method, even if the transfer still finishes.
+      // Late progress and queued checkbox events can arrive before done.
+      cancelledItems.add(item);
       openRequests.delete(item);
       item.cancel();
     } else if (action === 'pause' && !resumable && !item.isPaused()) item.pause();
@@ -113,6 +116,7 @@ module.exports.locationController = locationController;
 // Opt-in applies to one live item. A retry gets a new identity.
 const openRequests = new WeakMap();
 function eligibleImage(item) {
+  if (cancelledItems.has(item)) return false;
   try {
     const mime = item.getMimeType();
     const matches = name => mime === 'image/png' ? /\.png$/i.test(name) :
