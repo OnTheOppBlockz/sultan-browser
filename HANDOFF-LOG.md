@@ -468,3 +468,9 @@ P5 35–40. The new Settings fixture first failed on unfinished IME input, match
 Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
+
+## Astra 3 · Restore hidden toolbar buttons from the command palette
+
+In the regular browser, press Ctrl+K, search for the translated Customise toolbar command and press Enter. From Close, press Shift+Tab three times to reach Reset to default. Press Enter, Tab twice and Enter to save. The command uses the existing editor and is omitted from the decoy palette.
+
+Run `node test/palette.js <Chromium path> --all-languages`. The fixture starts recovery with every optional toolbar button hidden. It dispatches the mapped hotkey through the simulated bridge, checks that the command occurs once and verifies keyboard navigation, the restored layout and return of address field focus. On Windows, repeat with the physical shortcut and Narrator.

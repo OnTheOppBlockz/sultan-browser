@@ -46,6 +46,7 @@ const commandPaletteImpl = (() => {
       add('Browser', T(label), keys, fn);
     });
     if (real) {
+      add('Settings', T('Customise toolbar'), '', toolbarEditor.open);
       const seen = new Set();
       for (const entry of [...TOGGLES, ...QUICK_SWITCHES]) {
         if (!Array.isArray(entry)) continue;

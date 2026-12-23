@@ -1,6 +1,6 @@
 # Arrange the toolbar
 
-1. Right-click the toolbar outside the address field to open **Customise toolbar**. You can also find it under **Settings > Look and feel**.
+1. Press **Ctrl+K**, search for **Customise toolbar** and press **Enter**. This works even if every optional button is hidden. You can also right-click the toolbar outside the address field or use **Settings > Look and feel**.
 2. Show or hide individual buttons. Drag a row or use its arrow buttons to change the order.
 3. Choose **Save** to keep your layout or **Cancel** to discard changes.
 

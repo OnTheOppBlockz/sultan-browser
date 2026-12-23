@@ -120,13 +120,41 @@ async function run(browser, lang) {
       await key('Escape');
     }
   }
+  // Recover an empty toolbar without relying on any of its configurable buttons.
+  await page.evaluate(() => saveSetting({ toolbarButtons: [] }));
+  const shown = () => page.evaluate(() => SultanToolbar.ids.filter(id =>
+    !document.getElementById(id).classList.contains('toolbar-off')));
+  assert.deepEqual(await shown(), []);
+  await page.focus('#url');
+  await open();
+  await search(T('Customise toolbar'));
+  assert.equal(await page.$$eval('#command-results [role=option]', (rows, label) =>
+    rows.filter(row => row.firstChild.textContent === label).length, T('Customise toolbar')), 1);
+  assert.deepEqual(await active(), [T('Customise toolbar'), '']);
+  await key('Enter');
+  await page.waitForSelector('.toolbar-options');
+  assert.equal(await page.$('.palette'), null);
+  assert(await page.evaluate(() => document.activeElement.id === 'modal-close'));
+  // From Close, cycle backwards through Save and Cancel to Reset.
+  await page.keyboard.down('Shift');
+  for (let i = 0; i < 3; i++) await key('Tab');
+  await page.keyboard.up('Shift');
+  assert(await page.evaluate(() => document.activeElement.matches('.toolbar-actions button:first-child')));
+  await key('Enter');
+  await key('Tab');
+  await key('Tab');
+  await key('Enter');
+  await page.waitForSelector('#modal', { hidden:true });
+  assert.deepEqual(await shown(), require('../toolbar').ids);
+  assert(await page.evaluate(() => document.activeElement.id === 'url'));
+
   await page.evaluate(() => { mode = 'decoy'; });
   await open();
   assert(await page.evaluate(() => !document.querySelector('.palette [aria-checked]') &&
     ![...document.querySelectorAll('.palette small')].some(n => [T('Favorites'),T('History')].includes(n.textContent))));
   assert(await page.evaluate(() => {
     const forbidden = ['Favorites','History','Quick setup (look and colour)','Settings','Private videos',
-      'Saved logins','Page snapshot','Welcome guide'].map(x => T(x));
+      'Saved logins','Page snapshot','Welcome guide','Customise toolbar'].map(x => T(x));
     return [...document.querySelectorAll('.palette [role=option]')].every(row =>
       [T('Browser'),T('Search in open tabs')].includes(row.children[1].textContent) &&
       !forbidden.includes(row.firstChild.textContent));
