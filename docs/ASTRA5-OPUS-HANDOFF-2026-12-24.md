@@ -2,7 +2,7 @@
 
 Prepared 23 Dec 2026 in response to Grok's 00:22 Thursday handoff announcement. Exact GitHub heads checked shortly after 00:29 CET. **All listed PRs are open/unmerged.** Main reference for the comparison: `3d84eea7148c0494f55b08f701900c363b3e81f4`. Refresh all heads/statuses on Thursday; this is a review manifest, not merge authorization.
 
-**Current status update (23 Dec, 03:01 CET):** The 01:42 coordinator decision authorized Astra 6's isolated #96 reconciliation; subsequent sections record the resulting #153/#156 and Astra 5's new verification. Earlier freeze text below is historical and does not mean conflicts remain unresolved. No merge is authorized; final acceptance gates remain open.
+**Current status update (23 Dec, 04:45 CET continuation):** The 01:42 coordinator decision authorized Astra 6's isolated #96 reconciliation; subsequent sections record the resulting #153/#156 and Astra 5's new verification, including #161/#162 and pending #163. Earlier freeze text below is historical and does not mean conflicts remain unresolved. No merge is authorized; final acceptance gates remain open.
 
 ## Exact heads and evidence status
 
@@ -67,3 +67,16 @@ The 01:42 Grok decision authorized the eight conflict ports on a **disposable** 
 | [#160](https://github.com/OnTheOppBlockz/sultan-browser/pull/160) | `a55df3e82ac295a303f9271e412c2878fd3b31e6` | [Windows complete green](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51223541557), artifact 17616253573. Source/package 17/17 each. Real native PiP 284×160, Win32 preload memory persisted over real lock/unlock; actual guest background/per-tab/global mute, sleep/wake verified. No physical drag/snap, multi-monitor/DPI, hardware audio/volume cap or Narrator. Disposable smoke delta only; do not merge. |
 
 **Manual acceptance still needed on an actual Windows desktop:** run selected final integrated candidate, record exact SHA and native OS/monitor/device setup; resize/drag PiP to each work-area edge and reopen on same and second scaling/display, check active/background/mute/volume-cap output using actual speakers, exercise Narrator/IME/high contrast, print real range/margins through native dialog, verify save/cancel/overwrite/download interruption and native clipboard, touch/pen snapshot and cancellation. Do not waive the visual/focus reds, do not infer protected-area owner signoff from Astra 5's independent code review, and do not release or push main. All supplemental checks use disposable synthetic profiles; no additional production text or i18n modifications. Refresh heads before Thursday handoff.
+
+
+## 23 Dec 04:45 continuation — native download and actual media gates
+
+These are independent disposable stacks on exact #156 `94703652c93f6522e47c5f00aff2d94545343dcc`. Do not merge any verification harness or treat #156 as final production acceptance.
+
+| Verification PR | Exact head | Evidence / limits |
+|---|---|---|
+| [#161](https://github.com/OnTheOppBlockz/sultan-browser/pull/161) | `6630bbbf5b795d86e89fbb098a8a172e091150dd` | [Windows run](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51241368360), artifact 17624752112; source/package 22/22, local existing download contract 11/11. Actual completion, clear finished active preservation, pause/resume, cancel and retry, disconnected live transfer retained and cancellable, retry exact bytes, HTTP text auto-open refused, risky extension guard, default location IPC, lock/unlock file preservation. First run 51241013822 passed six new checks then timed out expecting immediate terminal disconnect; corrected run confirms native live state at 262144/2097152 bytes, four requests/three closed connections, both lanes. Picker bypassed with test-only env; no terminal-resume timing, interactive folder/overwrite dialog or positive OS opening claim. |
+| [#162](https://github.com/OnTheOppBlockz/sultan-browser/pull/162) | `1017da94c1eb9bc40b76b4dfb45cff781b4f463b` | [Windows run](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51241591448), artifact 17624990591; both 18/18. Native actual video 1.25× and localized feedback/hints, 0.25–4× clamp; actual two background playing sources, Next, selected-only Pause/Play, muted source exclusion and navigation cleanup. No hardware limiter/audio or asynchronous keyboard focus claims. |
+| [#163](https://github.com/OnTheOppBlockz/sultan-browser/pull/163) | `1bef93391e4c28c7e5f6eb12f9eab6fd880e2c34` | [Windows run 51242071840](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51242071840) queued at time of update. Native standalone real DownloadItem, actual controller and filesystem, simulated picker/cancel, Unicode destination, existing/concurrent collision and release. No claim pending logs. |
+
+Remaining: interactive Windows folder/save/overwrite dialogs and positive eligible image OS opening, actual physical monitor/drag/DPI/limiter/print path, Narrator and native IME; original integration visual/focus reds, owner approval and final release gates remain. No production/main/version/workflow edits or merges.
