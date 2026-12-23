@@ -43,8 +43,12 @@ const pageSnapshotImpl = (() => {
     const close = action('Close', cancel);
     dialog.append(status, stage, actions, close);
     document.body.append(dialog);
+    const captureChoices = [];
+    let choosing = true;
     for (const label of ['Visible area', 'Select region', 'Full page']) {
-      action(label, async () => {
+      const button = action(label, async () => {
+        if (!choosing) return;
+        choosing = false;
         const id = view.getWebContentsId();
         const call = async (op, data) => {
           if (!valid()) throw Error();
@@ -101,6 +105,14 @@ const pageSnapshotImpl = (() => {
           if (!valid()) return;
           status.textContent = capped ? T('Height limit reached') + ' · ' + image.height + ' px' : T(label);
           edit(image, label === 'Select region', call);
+        } catch {
+          if (valid()) {
+            stage.replaceChildren();
+            actions.replaceChildren(...captureChoices);
+            status.textContent = T('Snapshot failed');
+            choosing = true;
+            button.focus();
+          }
         } finally {
           state.capturing = false;
           if (session !== state) view.removeEventListener('did-start-navigation', navigate);
@@ -108,6 +120,7 @@ const pageSnapshotImpl = (() => {
           if (captureTails.get(view) === tail) captureTails.delete(view);
         }
       });
+      captureChoices.push(button);
     }
     state.url = safeUrl(view);
     dialog.showModal();
