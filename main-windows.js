@@ -131,6 +131,7 @@ async function openAfterAuth() {
     await Promise.race([deps.restoreSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); // you're still signed in to your sites
     await Promise.race([deps.widevineReady, new Promise((r) => setTimeout(r, 3000))]); // Netflix & co. can play straight away
     deps.startKeepTimer();
+    deps.beginExportSession();
     createMainWindow();
     deps.remindIfEngineOld();
     deps.tellUpdateReady();
@@ -188,6 +189,7 @@ function clearSultanClipboard() {
 function toggleBoss() {
   if (!deps.mainWin || deps.mainWin.isDestroyed()) return;
   deps.bossActive = !deps.bossActive;
+  if (deps.bossActive) deps.invalidateBossExports();
   deps.applyIdentity(deps.mainWin);
   try {
     deps.mainWin.setTitleBarOverlay({ color: deps.bossActive ? '#185abd' : '#0b0a0f', symbolColor: deps.bossActive ? '#ffffff' : '#d9d4e4', height: 40 });

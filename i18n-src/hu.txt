@@ -861,3 +861,4 @@
 861|Oldalak
 862|Margók
 863|Cím és URL másolása
+864|QR-kód

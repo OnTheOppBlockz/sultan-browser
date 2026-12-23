@@ -861,3 +861,4 @@
 861|Pages
 862|Marges
 863|Copier le titre et l’URL
+864|Code QR

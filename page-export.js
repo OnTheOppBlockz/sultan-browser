@@ -20,10 +20,11 @@ function pdfOptions(request) {
   return result;
 }
 
-function install({ ipcMain, dialog, owner, allowed, tabContents }) {
-  let busy = false;
+function install({ ipcMain, dialog, owner, allowed, session, tabContents }) {
+  let busySession = null;
   ipcMain.handle('page:export', async (event, id, format, request) => {
-    if (busy || !allowed(event) || !Number.isSafeInteger(id) ||
+    const token = session();
+    if (!token || busySession === token || !allowed(event) || !Number.isSafeInteger(id) ||
         (format !== 'pdf' && format !== 'html')) return false;
     const wc = tabContents(event,id);
     if (!wc || wc.getType() !== 'webview') return false;
@@ -35,10 +36,10 @@ function install({ ipcMain, dialog, owner, allowed, tabContents }) {
     const win = owner();
     let dir, stale = false;
     const invalidate = (details, _url, _sameDocument, mainFrame) => { if (details?.isMainFrame || mainFrame) stale = true; };
-    const current = () => !stale && allowed(event) && owner() === win && !wc.isDestroyed() &&
+    const current = () => !stale && session() === token && allowed(event) && owner() === win && !wc.isDestroyed() &&
       tabContents(event,id) === wc && wc.getURL() === url;
     wc.on('did-start-navigation', invalidate);
-    busy = true;
+    busySession = token;
     try {
       const host = new URL(url).hostname.replace(/[^a-z0-9.-]/gi, '_').slice(0,100);
       const { canceled, filePath } = await dialog.showSaveDialog(win, {
@@ -66,7 +67,7 @@ function install({ ipcMain, dialog, owner, allowed, tabContents }) {
     finally {
       wc.removeListener('did-start-navigation', invalidate);
       if (dir) await fs.rm(dir,{ recursive:true, force:true }).catch(() => {});
-      busy = false;
+      if (busySession === token) busySession = null;
     }
   });
 }

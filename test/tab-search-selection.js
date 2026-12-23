@@ -62,6 +62,26 @@ async function run(browser, lang) {
     }
     await key('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-tabsearch');
+    // Background tabs can arrive while either search mode is open; preserve the
+    // selected identity even when a newer tab sorts ahead of it in global search.
+    for (const fromStrip of [true, false]) {
+      await page.evaluate(fromStrip => openTabSearch(fromStrip), fromStrip);
+      const result = await page.evaluate(async () => {
+        const previous = tabSearchItems[tabSearchSel].t;
+        const added = newTab(START_PAGE, { background: true });
+        await new Promise(resolve => queueMicrotask(resolve));
+        const result = {
+          included: tabSearchItems.some(item => item.t === added),
+          selected: tabSearchItems[tabSearchSel].t === previous,
+          visible: !tabSearch.hidden && document.activeElement === tabSearchInput,
+          options: tabSearchList.querySelectorAll('[role=option]').length,
+        };
+        closeTab(added.id);
+        return result;
+      });
+      assert.deepEqual(result, { included: true, selected: true, visible: true, options: 3 });
+      await key('Escape');
+    }
     // A discarded recently closed entry must not reopen or redirect Enter.
     await page.evaluate(() => closedTabs.push({ title: 'Closed example', url: 'https://example.test/closed' }));
     await open();

@@ -122,6 +122,7 @@ let mainWin = null;
 let settings = { ...DEFAULT_SETTINGS };
 let mode = 'real';            // 'real' or 'decoy' (duress password)
 let bossActive = false;
+let exportSession = null; // Opaque identity only, never hold a vault key across a picker.
 let vaultKey = null;          // only in memory, only while unlocked
 let favorites = [];
 let logins = [];              // saved logins: only ever stored encrypted, only in memory while unlocked
@@ -158,6 +159,8 @@ const { createLockWindow, savedBounds, saveBounds, createMainWindow, openAfterAu
   get blockerReady() { return blockerReady; },
   get bossActive() { return bossActive; },
   set bossActive(value) { bossActive = value; },
+  beginExportSession() { exportSession = mode === 'real' && vaultKey ? Symbol() : null; },
+  invalidateBossExports() { if (exportSession) exportSession = Symbol(); },
   get clipOnEnter() { return clipOnEnter; },
   set clipOnEnter(value) { clipOnEnter = value; },
   get clipOnLeave() { return clipOnLeave; },
@@ -565,6 +568,7 @@ function noteIntrusion() {
 const attemptsLeft = () => (settings.wipeOnFailures ? Math.max(0, WIPE_AFTER - readFailures()) : null);
 
 function wipeEverything() {
+  exportSession = null;
   for (const f of ['auth.json', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
@@ -1390,6 +1394,7 @@ function rememberTabs(panic) {
 }
 
 async function lockNow(opts = {}) {
+  exportSession = null; // Stop exports before the first await, including during sign-in persistence.
   // the panic key hides Sultan at once, before anything else happens
   if (opts.panic && mainWin && !mainWin.isDestroyed()) { try { mainWin.hide(); } catch { /* closing */ } }
   closeSignInWindows();
@@ -2088,8 +2093,15 @@ ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
 /* ---- open tabs (for "Reopen my tabs") ---- */
 ipcMain.on('tabs:report', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
-  openTabs = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 40)
-    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned, group: t.pinned ? undefined : savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0 }));
+  // Pins reopen separately. Reserve the final slot for a later active tab.
+  const regular = list.filter(t => t && !t.pinned && isWebUrl(String(t.url)));
+  const selected = regular.findIndex(t => t.active);
+  const kept = regular.slice(0, 40);
+  if (selected >= kept.length) kept[kept.length - 1] = regular[selected];
+  openTabs = kept.map(t => ({
+    url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active,
+    pinned: false, group: savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0,
+  }));
 });
 // Tab previews: a small picture of a tab's page, made in memory only (never saved)
 ipcMain.handle('tab:preview', async (e, wcId) => {
@@ -2438,9 +2450,15 @@ ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
   scored.forEach((n, i) => { if (n > best) { best = n; at = i; } });
   if (at < 0 || best < 0) return { found: false };
   const frame = frames[at];
+  if (opts?.pip && bossActive) return null;
   if (opts && opts.skipMain && frame === wc.mainFrame) return { found: true, result: null, frame: 'main' };
   try {
     const result = await frame.executeJavaScript(code, true);
+    // The boss key may have hidden the window while Chromium was opening PiP.
+    if (opts?.pip && bossActive && result === 'on') {
+      await frame.executeJavaScript('document.pictureInPictureElement && document.exitPictureInPicture()', false);
+      return null;
+    }
     return { found: true, result: result == null ? null : String(result).slice(0, 4000), frame: frame === wc.mainFrame ? 'main' : 'sub' };
   } catch { return { found: false }; }
 });
@@ -2632,6 +2650,7 @@ ipcMain.handle('page:print', (e, wcId, request = {}) => {
 });
 
 require('./page-export').install({
+  session:() => exportSession,
   ipcMain, dialog, owner:() => mainWin, tabContents,
   allowed:e => fromUI(e) && e.senderFrame === e.sender.mainFrame &&
     mode === 'real' && !!vaultKey && !bossActive,

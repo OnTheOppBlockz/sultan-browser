@@ -861,3 +861,4 @@
 861|Strani
 862|Robovi
 863|Kopiraj naslov strani in URL
+864|Koda QR

@@ -84,5 +84,47 @@ test('site search updates are bounded and atomic', () => {
   const b = { ...a, key: 'docs' };
   assert.deepEqual(clean({ siteSearch: [a] }), { siteSearch: [b] });
   assert.deepEqual(clean({ siteSearch: [a, b] }), {});
+  assert.deepEqual(clean({ siteSearch: [a, { ...b, key: 'do\u034Fcs' }] }), {});
   assert.deepEqual(clean({ siteSearch: [] }), { siteSearch: [] });
+});
+
+test('appearance and restore choices survive a fresh settings load from disk', t => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sultan-prefs-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const modular = source.includes("require('./main-preferences.js')");
+  const storage = [
+    declaration('const DEFAULT_SETTINGS =', '\n};'),
+    declaration('function writeFileSafe(', '\n}'),
+    'let settings;',
+    modular
+      ? `const { loadSettings, saveSettings } = createPreferences({
+          fs, userFile, toolbar, DEFAULT_SETTINGS, writeFileSafe,
+          get settings() { return settings; },
+          set settings(value) { settings = value; }
+        });`
+      : [declaration('function loadSettings(', '\n}'), declaration('function saveSettings(', '\n}')].join('\n'),
+    'loadSettings();',
+  ].join('\n');
+  // Each launch starts with fresh globals and only the temporary directory in common.
+  function launch(patch) {
+    const context = { fs, createPreferences: modular ? require('../main-preferences.js') : undefined,
+      userFile: name => path.join(dir, name), toolbar,
+      LOCK_KEY: '', BOSS_KEY: '', patch: patch && clean(patch) };
+    return structuredClone(vm.runInNewContext(storage + `
+      if (patch) { Object.assign(settings, patch); saveSettings(); }
+      settings;
+    `, context));
+  }
+  const appearance = { animations: 'reduced', cornerStyle: 'round', uiDensity: 'compact',
+    sidebarPosition: 'right', wallpaper: 'dunes' };
+  assert.equal(launch().restoreTabs, false);
+  launch({ ...appearance, restoreTabs: true });
+  const restored = launch();
+  assert.equal(restored.restoreTabs, true);
+  for (const [key, value] of Object.entries(appearance)) assert.equal(restored[key], value, key);
+  launch({ restoreTabs: false });
+  const disabled = launch();
+  assert.equal(disabled.restoreTabs, false);
+  for (const [key, value] of Object.entries(appearance)) assert.equal(disabled[key], value, key);
+  assert.deepEqual(fs.readdirSync(dir), ['settings.json']);
 });

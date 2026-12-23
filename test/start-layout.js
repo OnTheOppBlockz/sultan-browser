@@ -47,24 +47,34 @@ async function run(browser, languages = ['en-US', 'ar', 'he']) {
       document.documentElement.dataset.tileSize === 'small' && document.querySelector('#clock').offsetHeight > 0 &&
       document.querySelector('#date').textContent === new Date().toLocaleDateString(document.documentElement.lang,
         { weekday: 'long', day: 'numeric', month: 'long' })));
-    await page.focus('#dials a');
-    for (const [clockLayout, tileSize, height] of [['classic','small',84], ['inline','medium',106], ['compact','large',138]]) {
-      const actual = await page.evaluate((clockLayout, tileSize) => {
-        const first = document.activeElement;
-        dispatchEvent(new CustomEvent('sultan-appearance', { detail: { clockLayout, tileSize, c: true, w: 'orbit' } }));
-        const main = document.querySelector('main');
-        return [first === document.activeElement, first.querySelector('.card').offsetHeight,
-          main.scrollWidth <= main.clientWidth, document.documentElement.dataset.clockLayout];
-      }, clockLayout, tileSize);
-      assert.deepEqual(actual, [true, height, true, clockLayout]);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
+    for (const clockLayout of ['classic', 'inline', 'compact']) {
+      for (const [tileSize, height] of [['small', 84], ['medium', 106], ['large', 138]]) {
+        await page.focus('#dials a');
+        const actual = await page.evaluate((clockLayout, tileSize, lang) => {
+          const first = document.activeElement;
+          const second = first.nextElementSibling;
+          dispatchEvent(new CustomEvent('sultan-appearance', { detail: { clockLayout, tileSize, c: true, w: 'orbit' } }));
+          const main = document.querySelector('main');
+          const focused = first === document.activeElement;
+          const dataTransfer = new DataTransfer();
+          first.dispatchEvent(new DragEvent('dragstart', { dataTransfer }));
+          second.dispatchEvent(new DragEvent('drop', { dataTransfer }));
+          const date = new Date().toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
+          return {
+            layout: document.documentElement.dataset.clockLayout,
+            height: first.querySelector('.card').offsetHeight,
+            fits: main.scrollWidth <= main.clientWidth,
+            localized: document.querySelector('#date').textContent === date,
+            moved: first.previousElementSibling === second,
+            focus: focused && first === document.activeElement,
+          };
+        }, clockLayout, tileSize, lang);
+        assert.deepEqual(actual, {
+          layout: clockLayout, height, fits: true, localized: true, moved: true, focus: true,
+        }, [lang, clockLayout, tileSize].join(' '));
+      }
     }
-    assert(await page.evaluate(() => {
-      const [a, b] = document.querySelectorAll('#dials a');
-      const dataTransfer = new DataTransfer();
-      a.dispatchEvent(new DragEvent('dragstart', { dataTransfer }));
-      b.dispatchEvent(new DragEvent('drop', { dataTransfer }));
-      return a === document.activeElement && a.previousElementSibling === b;
-    }));
     assert.deepEqual(errors, []);
     await page.close();
     console.log('PASS start layout', lang);

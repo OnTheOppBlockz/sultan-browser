@@ -136,6 +136,45 @@ async function copyPage(markdown) {
   } catch { toast('Copy failed'); }
 }
 
+// Only an explicit menu or palette command creates a QR image of the committed URL.
+function showPageQR() {
+  const url = pageToCopy();
+  if (!url) return toast('Not available.');
+  const view = current().view;
+  const modules = LocalQR.encode(url);
+  if (!modules) return toast('Not available.');
+  const size = modules.length + 8; // four-module quiet zone on every side
+  const scale = Math.max(2, Math.floor(400 / size));
+  const canvas = el('canvas', { id: 'page-qr', width: size * scale, height: size * scale });
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', T('QR code'));
+  Object.assign(canvas.style, {
+    display: 'block', margin: '0 auto', maxWidth: '100%', height: 'auto',
+    backgroundColor: '#fff', imageRendering: 'pixelated', forcedColorAdjust: 'none',
+  });
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  modules.forEach((row, y) => row.forEach((value, x) => {
+    if (value) ctx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale);
+  }));
+  const shownUrl = el('p', { textContent: url, dir: 'ltr' });
+  Object.assign(shownUrl.style, { overflowWrap: 'anywhere', userSelect: 'text', textAlign: 'start' });
+  openModal(T('QR code'), body => {
+    body.append(canvas, shownUrl);
+    const navigate = e => { if (e.isMainFrame) closeModal(); };
+    view.addEventListener('did-start-navigation', navigate);
+    view.addEventListener('did-navigate-in-page', navigate);
+    modalCleanup = () => {
+      view.removeEventListener('did-start-navigation', navigate);
+      view.removeEventListener('did-navigate-in-page', navigate);
+      canvas.width = canvas.height = 0;
+      shownUrl.textContent = '';
+    };
+  });
+}
+
 function menuEntries(collect) {
   const real = mode === 'real';
   const item = (label, keys, fn, opts = {}) => {
@@ -160,6 +199,7 @@ function menuEntries(collect) {
     ...(pageToCopy() ? [
       item(T('Copy title and URL'), '', () => copyPage(false)),
       item(T('Copy title and URL') + ' (Markdown)', '', () => copyPage(true)),
+      item(T('QR code'), '', showPageQR),
     ] : []),
     item('Translate page', '', () => toggleTranslate(true)),
     item('Reader mode', '', () => toggleReader()),

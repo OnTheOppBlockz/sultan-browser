@@ -67,6 +67,45 @@ async function run(browser) {
   assert(await page.$eval(after, b => b.checked));
   await page.click(after);
   assert.deepEqual(await page.evaluate(() => actions),[[5,'open-after'],[5,'cancel-open']]);
+  // Pause rebuilds the row. The pending choice must follow the transfer
+  // even when a progress event still contains the previous value.
+  await page.evaluate(() => {
+    window.sultan.downloadAction = (id, action) => new Promise(resolve => {
+      actions.push([id,action]);
+      window.settleChoice = resolve;
+    });
+    window.photo = data => testEvents.onDownload({ id:5, name:'photo.png', state:'progressing',
+      canOpenAfter:true, received:2, total:40, ...data });
+  });
+  const choice = () => page.$eval(after, b => [b.checked,b.disabled]);
+  const rowFocused = () => page.$eval(after, b => document.activeElement === b.closest('.dl'));
+  await page.focus(after);
+  await page.keyboard.press('Space');
+  assert(await rowFocused());
+  await page.evaluate(() => { photo({ paused:true, openAfter:false }); panelRedraw(); });
+  assert.deepEqual(await choice(),[true,true]);
+  assert(await rowFocused());
+  await page.$eval(after, b => b.click());
+  assert.equal(await page.evaluate(() => actions.length),3);
+  await page.evaluate(() => settleChoice(true));
+  assert(await rowFocused());
+  assert.deepEqual(await choice(),[true,false]);
+  await page.click(after);
+  await page.evaluate(() => { photo({ openAfter:true }); panelRedraw(); });
+  assert.deepEqual(await choice(),[false,true]);
+  const search = '#drawer input[type=search]';
+  await page.focus(search);
+  await page.evaluate(() => settleChoice(false));
+  assert(await page.$eval(search, input => document.activeElement === input));
+  assert.deepEqual(await choice(),[true,false]);
+  await page.click(after);
+  await page.evaluate(() => {
+    photo({ state:'completed', canOpenAfter:false, openAfter:false });
+    panelRedraw();
+    settleChoice(true);
+  });
+  assert.equal(await page.$(after),null);
+  assert.equal(await page.evaluate(() => downloadsList.get(5).openAfter),false);
   assert.deepEqual(errors,[]);
   console.log('PASS pending, partial failure, rejection, retry and empty downloads');
 }

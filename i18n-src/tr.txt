@@ -861,3 +861,4 @@
 861|Sayfalar
 862|Kenar boşlukları
 863|Başlığı ve URL’yi kopyala
+864|QR kodu

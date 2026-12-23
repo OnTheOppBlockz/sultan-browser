@@ -861,3 +861,4 @@
 861|Sidor
 862|Marginaler
 863|Kopiera titel och URL
+864|QR-kod

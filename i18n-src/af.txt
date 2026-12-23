@@ -849,3 +849,4 @@
 861|Bladsye
 862|Kantlyne
 863|Kopieer titel en URL
+864|QR-kode

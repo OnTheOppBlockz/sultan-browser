@@ -861,3 +861,4 @@
 861|Puslapiai
 862|Paraštės
 863|Kopijuoti pavadinimą ir URL
+864|QR kodas

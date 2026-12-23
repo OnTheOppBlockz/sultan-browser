@@ -128,3 +128,19 @@ Attach observations to the handoff. Reconcile any subsequent feature handoffs an
 | --- | --- | --- | --- |
 | [ ] | 35–40 | Run `node test/settings-recovery.js "$chrome"`. In Settings, scroll down, use a Japanese IME in both search fields, clear a query with no results and switch categories. Try a duplicate boss or panic shortcut on the test profile. | Partial composition preserves the previous list. Counts follow confirmed text. Clearing search and returning to a category restores position. A rejected shortcut leaves the previous binding active. Check Narrator focus and feedback. |
 | [ ] | 41–44 | Run `node test/large-type.js "$chrome"`. In Reader use Arabic and Japanese articles in a narrow split. Try all fonts at 34 px and double spacing. Change themes while halfway down. | No missing glyphs, horizontal clipping, lost focus or jump to the beginning. |
+
+### Astra 4 · P10 Print and export accessibility (pending)
+
+| Done | Task | Command or click path | Pass condition |
+| --- | --- | --- | --- |
+| [ ] | 85–88 | In an unlocked synthetic web page, focus the address bar and use Ctrl+P. Repeat through the keyboard-operated browser menu. Tab and Shift+Tab around the dialog. With Narrator, enter 2-1, then 1,3-5; Escape and reopen. | Initial Pages focus, logical tab loop, return to the opener, one meaningful invalid-range announcement, clear invalid state and re-enabled Print/PDF after correction; HTML remains available for the web page. No jobs when cancelled. |
+| [ ] | 89–94 | Run `node test/print-accessibility.js "$chrome"` and `node test/visual-matrix.js "$chrome" "$work\p10"`. Review new print views. On Windows check 200% display scaling and the narrowest supported shell, German and Arabic, both themes, and high contrast/forced colours. Repeat on the local start page. | No horizontal clipping, controls can be reached by scrolling, numerals remain readable, keyboard focus is visible, invalid/disabled cues remain distinguishable without colour, and export actions appear only on eligible web pages. Compare screenshots and record browser, display scale and Narrator result. |
+
+## #91 confirmed PiP check (pre-#112 behavior)
+
+## Native video picture-in-picture (Astra 2, C21)
+
+- [ ] With local sample videos in a top-level page and an embedded player, use Alt+P and the toolbar. Check that the floating window opens and closes once per action. Repeat with PiP disabled and confirm no false success message.
+- [ ] Pause the floating video, start a second video in another frame and toggle PiP again. Check that the original floating window closes.
+- [ ] Activate the boss key during opening and again after opening. Check for any visible video above the hidden browser. Repeat with lock and unlock.
+- [ ] Resize the floating window, move it near each work-area edge and reopen it. Repeat after disconnecting a second monitor and switching display scale. Record the observed size and position. Chromium controls native video PiP bounds. Sultan does not currently enforce size restoration or snapping.

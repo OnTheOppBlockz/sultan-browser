@@ -15,6 +15,10 @@ Choose **Allow** or **Block** next to a permission. Choose **Default** to clear 
 
 Choose **−** or **+** beside the percentage. **Reset** returns to 100%. The shortcuts are **Ctrl+−**, **Ctrl++** and **Ctrl+0**.
 
+With the keyboard, focus **Site information** beside the address and press **Enter**. Press **Tab** until you reach **−** or **+**, then press **Space** to change the page zoom. **Esc** returns focus to **Site information**.
+
+To resize Sultan’s own controls, open **Settings > Look and feel > Browser · Zoom**. Choose 90%, 100%, 110%, 125% or 150%. The web page keeps its own zoom level.
+
 To reuse your choice on the next visit, turn on **Settings > Video and sound > Remember video, zoom and reader settings per site**. The same switch controls video preferences. **Forget** under **Remembered site settings** clears the saved speed, volume, zoom and reader settings for all sites.
 
 [Back to the guide](../README.md)

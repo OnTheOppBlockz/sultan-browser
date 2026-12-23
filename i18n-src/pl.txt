@@ -861,3 +861,4 @@
 861|Strony
 862|Marginesy
 863|Kopiuj tytuł i adres URL
+864|Kod QR

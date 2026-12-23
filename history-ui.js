@@ -1,3 +1,6 @@
+// The visible drawer may have been replaced while a deletion was saving.
+let refreshOpenHistory = null;
+
 function drawHistory(body) {
   drawer.classList.add('history-page');
   const filter = el('input', { className: 'field', type: 'search', placeholder: T('Search history') });
@@ -71,6 +74,7 @@ function drawHistory(body) {
       // A new visit to the same URL is a different object. Keep it.
       for (let i = history.length - 1; i >= 0; i--) if (targets.has(history[i])) history.splice(i, 1);
       if (bar.isConnected) { dismiss(); draw(); filter.focus(); }
+      else refreshOpenHistory?.();
     } catch {
       keepHistorySoon();
       if (bar.isConnected) { dismiss(); toast(T('Couldn’t clean right now.')); }
@@ -119,7 +123,17 @@ function drawHistory(body) {
     list.replaceChildren(fragment);
   }
   filter.oninput = ranges.onchange = draw;
-  panelCleanup = () => drawer.classList.remove('history-page');
+  const refresh = () => {
+    if (!list.isConnected) return;
+    const restoreFocus = list.contains(document.activeElement);
+    draw();
+    if (restoreFocus) filter.focus();
+  };
+  refreshOpenHistory = refresh;
+  panelCleanup = () => {
+    drawer.classList.remove('history-page');
+    if (refreshOpenHistory === refresh) refreshOpenHistory = null;
+  };
   draw();
   filter.focus();
 }

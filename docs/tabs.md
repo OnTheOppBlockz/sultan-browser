@@ -17,6 +17,15 @@ To restore groups after unlocking, turn on **Settings > Tabs and interface > Reo
 
 Use **Ctrl+Space** to search open tabs by title or address. Selecting a result in a folded group opens it. With a tab focused, use **Ctrl+Shift+Left** or **Ctrl+Shift+Right** to move it. Moving onto another group’s tab joins that group.
 
+## Work with a crowded tab strip
+
+When tabs overflow, open **Search in open tabs** at the end of the strip. Use the arrow keys to select a result and press **Enter** to switch. To fit more tabs, turn on **Settings > Tabs and interface > Compact tabs**. This changes the strip without shrinking web pages.
+
+- Right-click a tab and choose **Duplicate tab** to open its address again. A sleeping source stays asleep. Unsaved form edits are not copied.
+- Use **Close tabs to the left** or **Close duplicate tabs** to clean up the current workspace. Pins and other workspaces stay open. Duplicate matching includes the query and the part after `#`.
+- Use **Close group**, then **Ctrl+Shift+T** to reopen the last closed group. For an older group, press **Ctrl+Space** and search for the group or one of its pages. Locking Sultan or using Fresh start clears this list.
+- To keep your current page in front, hold **Ctrl** while clicking a bookmark or history entry, or use the middle mouse button. Both gestures also work on matching links in the command palette.
+
 ## Check a background tab
 
 Hover over the tab or focus it and press **Down**. Press **Esc** to dismiss the card. The memory reading comes from the tab’s renderer process. Tabs sharing a process can show the same number. If no reading is available, the card omits it.

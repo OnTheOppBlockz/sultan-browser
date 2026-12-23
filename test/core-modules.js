@@ -82,6 +82,8 @@ function loadMain(source, profile) {
   const requireFile = createRequire(path.join(root,'main.js'));
   const sandbox = { require: name => {
     if (name === 'electron') return electron;
+    if (name === './main-windows.js') return deps => { request.windowDeps = deps; return requireFile(name)(deps); };
+    if (name === './page-export') return { install: deps => { request.exportDeps = deps; return requireFile(name).install(deps); } };
     // Never start optional network-backed blockers or update services in a unit test.
     if (['@ghostery/adblocker-electron','@cliqz/adblocker-electron','tldts-experimental','electron-updater'].includes(name)) throw new Error('optional package disabled in fixture');
     return requireFile(name);
@@ -117,4 +119,59 @@ test('main composition registers IPC before startup and initializes the private 
     assert.equal(playlist.segments[0],'https://fixture.test/movie/part.ts');
     assert.equal(playlist.ended,true);
   } finally { fs.rmSync(profile,{recursive:true,force:true}); }
+});
+
+
+test('export session composition retains opaque identities and rejects stale sessions across modes', () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-export-core-'));
+  try {
+    const m = loadMain(read('main.js'), profile);
+    const {windowDeps: windows, exportDeps: exports} = m.request;
+    assert.equal(exports.session(), null);
+    vm.runInContext("mode = 'real'; vaultKey = Buffer.alloc(32)", m.sandbox);
+    windows.beginExportSession();
+    const first = exports.session();
+    assert.equal(typeof first, 'symbol');
+    windows.invalidateBossExports();
+    const rotated = exports.session();
+    assert.equal(typeof rotated, 'symbol');
+    assert.notEqual(rotated, first);
+    vm.runInContext("exportSession = null", m.sandbox);
+    windows.invalidateBossExports();
+    assert.equal(exports.session(), null, 'boss mode may not create an unlocked session');
+    windows.beginExportSession();
+    assert.notEqual(exports.session(), rotated, 'rapid unlock has distinct identity');
+    vm.runInContext("mode = 'decoy'", m.sandbox);
+    windows.beginExportSession();
+    assert.equal(exports.session(), null);
+    vm.runInContext("mode = 'real'; vaultKey = null", m.sandbox);
+    windows.beginExportSession();
+    assert.equal(exports.session(), null);
+  } finally { fs.rmSync(profile, {recursive:true, force:true}); }
+});
+
+test('window factory begins export identity before creating the shell and invalidates before boss notification', async () => {
+  const events = [], noop = () => {};
+  const deps = {
+    settings:{}, path, titleNow:()=>'', iconNow:()=>'', signInWins:[],
+    opening:false, mainWin:null, lockWin:null, bossActive:false,
+    blockerReady:Promise.resolve(), restoreSignIns:async()=>{}, widevineReady:Promise.resolve(),
+    startKeepTimer:noop, remindIfEngineOld:noop, tellUpdateReady:noop, clipQueue:noop,
+    applyIdentity:()=>events.push('identity'),
+    beginExportSession:()=>events.push('begin'), invalidateBossExports:()=>events.push('invalidate'),
+    BrowserWindow:class extends EventEmitter {
+      constructor(){ super(); events.push('window'); this.webContents = Object.assign(new EventEmitter(), {setWindowOpenHandler:noop, send:(name,value)=>events.push(name+':'+value)}); }
+      isDestroyed(){return false;} setContentProtection(){} loadFile(){} setTitleBarOverlay(){}
+    },
+    hotkeyHandler:noop,
+  };
+  // Use real factory with synthetic timers so no long desktop timeout remains.
+  const factory = vm.runInNewContext(read('main-windows.js')+'\nmodule.exports', {module:{exports:{}}, __dirname:root, setTimeout:noop});
+  const windows = factory(deps);
+  await windows.openAfterAuth();
+  assert.deepEqual(events.slice(0,2), ['begin','window']);
+  windows.toggleBoss();
+  assert.deepEqual(events.slice(2), ['invalidate','identity','boss:true']);
+  windows.toggleBoss();
+  assert.deepEqual(events.slice(5), ['identity','boss:false']);
 });

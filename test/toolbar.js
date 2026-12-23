@@ -129,6 +129,43 @@ test('live toolbar, saved layouts, conditional controls and editor', { skip:!pro
     assert.deepEqual(await order(),ids);
     assert(await page.$('#miniplayer #mp-title'));
     assert(await page.$('#url-form #btn-translate'));
+    // A pending write must keep keyboard navigation inside the dialog.
+    const saveButton = '.toolbar-actions button:last-child';
+    const focused = selector => page.$eval(selector, button => button === document.activeElement);
+    await page.focus('#btn-home');
+    await open();
+    await page.evaluate(() => {
+      const original = sultan.setSettings;
+      window.attempts = 0;
+      sultan.setSettings = () => new Promise((resolve, reject) => {
+        window.attempts++;
+        window.failWrite = () => {
+          sultan.setSettings = original;
+          reject(new Error('test write failed'));
+        };
+      });
+    });
+    await page.focus(saveButton);
+    await page.keyboard.press('Enter');
+    assert(await focused(saveButton), 'pending save keeps focus');
+    assert.equal(await page.$eval(saveButton, b => b.getAttribute('aria-disabled')), 'true');
+    await page.keyboard.press('Space');
+    assert.equal(await page.evaluate(() => window.attempts), 1);
+    await page.evaluate(() => window.failWrite());
+    await page.waitForFunction(() => document.querySelector('.toolbar-options + .hint').textContent === 'Not available.');
+    assert(await focused(saveButton), 'failed save leaves retry focused');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#modal', { hidden:true });
+    assert(await focused('#btn-home'), 'unchanged opener receives focus');
+
+    // Removing the menu opener must leave a reachable keyboard target.
+    await page.evaluate(() => document.activeElement.dispatchEvent(new MouseEvent('contextmenu', { bubbles:true, cancelable:true })));
+    await page.click('.toolbar-options [data-id="btn-home"] input');
+    await page.focus(saveButton);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#modal', { hidden:true });
+    assert(!(await order()).includes('btn-home'));
+    assert(await focused('#url'), 'removed opener returns focus to the address field');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 });
