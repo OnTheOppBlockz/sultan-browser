@@ -29,6 +29,49 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable exact-head #206 localized print ranges replay.
+function replayPrintLocalizedRanges(){
+  const {spawnSync}=require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','print-localized-range-replay');fs.mkdirSync(evidence,{recursive:true});
+  const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'));
+  const chrome=candidates.find(p=>fs.existsSync(p));if(!chrome)throw Error('No Chrome');
+  const fileSha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+  const expected={"print-options.js":"c578bd01ae219af8ef19eb498641f36a725f955d","test/print-options.js":"3e19eb31611f71f76a80cfe02bf8bd35d6b0633e","test/print-localized-ranges.js":"7c5f0a5dcb351e81db8b936acf5bd60269502b02","test/print-range-baseline-parser.js":"12c906b64bb44d125f7c05e213940b9c4d8a8240","test/print-range-original-fixture.js":"1f4154ee46af0edbd894a39b47ecf45de45c0d24","test/metadata-corrected-fixture.js":"1e4e2d5def7b32bc2e1eda81b29f49fe206c1f9f","test/download-location-focus-replayed.js":"eda5bfe8aa46c9c74b8fa45415cf44ec763f722d","test/download-localization-browser.js":"eb4ebd946479f5fd04990686a81e0b8d8e76c588"};
+  const metadata={base:'4ce3f4eac561bc826b6266b5c6dfd2d5b151c8dd',patch:'873e69ca4e11c08dc38436f0aa1e72ca868fef99',os:os.version(),chrome,files:{},results:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(metadata,null,2));
+  for(const [p,sha] of Object.entries(expected)){metadata.files[p]=fileSha(path.join(ROOT,p));if(metadata.files[p]!==sha)throw Error('Unexpected blob '+p)}save();
+  const baseline=path.join(ROOT,'.print-range-baseline');fs.mkdirSync(baseline);
+  const skip=new Set(['node_modules','evidence','dist','docs']);
+  for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||skip.has(entry.name))continue;
+    fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true});
+  }
+  fs.copyFileSync(path.join(ROOT,'test','print-range-baseline-parser.js'),path.join(baseline,'print-options.js'));
+  if(fileSha(path.join(baseline,'print-options.js'))!==expected['test/print-range-baseline-parser.js'])throw Error('Baseline bytes changed');
+  const commands=[
+    ['runner','browser',ROOT,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],45000],
+    ['baseline','model',baseline,['test/print-localized-ranges.js'],30000],
+    ['patched','model',ROOT,['test/print-localized-ranges.js'],30000],
+    ['patched','locale-model',ROOT,['test/download-localization.js'],30000],
+    ['patched','terminal-model',ROOT,['test/download-row-metadata.js'],30000],
+    ['patched','regression-models',ROOT,['--test','test/download-clear-overlap.js','test/download-location-focus.js','test/download-action-focus.js','test/mini-player-labels.js','test/mini-player-hide-focus.js','test/mini-player-pre-disable-focus.js','test/downloads.js','test/print-feedback.js'],30000]
+  ];
+  for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'localized-print-'+i,dir,['test/print-options.js',chrome],120000]);
+  for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'original-print-fixture',dir,['test/print-range-original-fixture.js',chrome],120000]);
+  for(const name of ['download-clear-overlap-browser','download-states','download-location-focus-replayed','metadata-corrected-fixture','download-localization-browser','panel-keys','lazy-panels','panel-lifetime','keyboard-panel-walk'])commands.push(['patched',name,ROOT,['test/'+name+'.js',chrome],120000]);
+  commands.push(['patched','all-languages',ROOT,['test/print-options.js',chrome,'--all-languages'],180000]);
+  commands.push(['patched','layout',ROOT,['test/media-layout.js',chrome,path.join(evidence,'patched-layout')],120000]);
+  for(const [lane,name,dir,args,timeout] of commands){
+    const t=Date.now();const r=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8',timeout,maxBuffer:16*1024*1024});
+    const result={lane,name,status:r.status,error:r.error?.message||null,elapsedMs:Date.now()-t};
+    fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(result));metadata.results.push(result);save();
+    console.log('PRINT_LOCALIZED_RANGES_REPLAY',JSON.stringify(result));console.log(r.stdout||'');console.log(r.stderr||'');
+  }
+  return metadata.results.every(r=>r.lane==='baseline'&&r.name!=='original-print-fixture'||r.status===0&&!r.error);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!replayPrintLocalizedRanges())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
