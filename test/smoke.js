@@ -88,6 +88,17 @@ const server = http.createServer((req, res) => {
   ok(/Google Chrome/.test(brands), 'pages see the plain-Chrome identity (' + brands + ')');
   await main.evaluate(() => HOTKEYS.faster()); await sleep(800);
   ok(await main.evaluate(() => tabs[0].view.executeJavaScript('document.getElementById("v").playbackRate')) > 1, 'the video tools reach a video');
+  if(process.platform==='win32'){
+    try {
+      if(!packaged){
+        const {spawnSync}=require('child_process');
+        const result=spawnSync(process.execPath,['--test','test/pip-window.js'],{cwd:ROOT,stdio:'inherit',timeout:30000});
+        ok(result.status===0,'existing PiP lifecycle and geometry models');
+      }
+      await require('./native-pip-geometry').run({main,pid:app.pid,lane:packaged?'packaged':'source'});
+      ok(true,'actual Windows PiP four-edge snap, interior non-snap, resize memory and reopened size');
+    }catch(e){ok(false,'native PiP geometry: '+e.message);}
+  }
   await main.evaluate(() => newTab()); await sleep(1500);
   ok(await main.evaluate(() => tabs.length) === 2, 'a new tab opens');
   await main.evaluate(async () => { favorites = await window.sultan.vaultAdd({ title: 'Smoke fav', url: 'https://example.com/' }); });
