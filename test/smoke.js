@@ -1,7 +1,8 @@
 // Sultan smoke test: starts the real app on this machine and checks that the basics still work.
 // Used by the automatic engine updates (a new Electron/Chromium is only released if this passes).
 // Run:  xvfb-run -a node test/smoke.js        (Linux)   or   node test/smoke.js   (Windows/macOS)
-const { spawn } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
+const snapshotNativeSmoke = require('./snapshot-native-smoke');
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
@@ -17,6 +18,7 @@ const ok = (c, m) => { console.log((c ? 'PASS' : 'FAIL') + '  ' + m); if (!c) fa
 
 // A tiny local web site: a page with a video and a link, and a filter list that blocks one address
 const PAGES = {
+  '/snapshot.html': '<!doctype html><title>Snapshot fixture</title><style>body{margin:0;height:4200px;background:linear-gradient(#294c6f,#86b969)}</style><p>Local native capture fixture</p>',
   '/page.html': '<!doctype html><title>Smoke page</title><p id="t">hello</p><video id="v" width="320" height="180"></video>'
     + '<script>window.result = "pending"; fetch("http://ads.smoke-blocked.localhost:' + PORT + '/ad.js", { mode: "no-cors" }).then(() => { result = "loaded"; }).catch(() => { result = "blocked"; });</script>',
   '/list.txt': '! smoke test list\n||smoke-blocked.localhost^\n',
@@ -30,6 +32,10 @@ const server = http.createServer((req, res) => {
 });
 
 (async () => {
+  // Verification branch only: build translations and run the exact model regressions before launching the app.
+  execFileSync(process.execPath, ['tools/i18n-build.js'], { cwd: ROOT, stdio: 'inherit' });
+  execFileSync('git', ['diff', '--exit-code', '--', 'i18n'], { cwd: ROOT, stdio: 'inherit' });
+  execFileSync(process.execPath, ['--test', 'test/capture-geometry-contract.js', 'test/snapshot-pointer-ownership.js', 'test/snapshot-capture-order.js'], { cwd: ROOT, stdio: 'inherit' });
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
@@ -88,6 +94,8 @@ const server = http.createServer((req, res) => {
   ok(/Google Chrome/.test(brands), 'pages see the plain-Chrome identity (' + brands + ')');
   await main.evaluate(() => HOTKEYS.faster()); await sleep(800);
   ok(await main.evaluate(() => tabs[0].view.executeJavaScript('document.getElementById("v").playbackRate')) > 1, 'the video tools reach a video');
+  try { await snapshotNativeSmoke(main, 'http://localhost:' + PORT + '/snapshot.html'); }
+  catch (error) { console.error('FAIL  snapshot native smoke', error.stack || error); return finish(1); }
   await main.evaluate(() => newTab()); await sleep(1500);
   ok(await main.evaluate(() => tabs.length) === 2, 'a new tab opens');
   await main.evaluate(async () => { favorites = await window.sultan.vaultAdd({ title: 'Smoke fav', url: 'https://example.com/' }); });
