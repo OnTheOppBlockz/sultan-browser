@@ -7,14 +7,17 @@
   const assert = require('node:assert/strict');
   const {execFileSync, spawnSync} = require('node:child_process');
   const home = path.resolve(__dirname, '..');
-  const branch = 'verify/windows/astra8-menu-edf5';
+  const branch = 'verify/windows/astra7-menu-cdp';
   const base = 'c335dab3d3812faf57d2c87a001299004a1792ff';
   const print = 'a7c9751fdc87b56aa4e8e6aa8acaa6f3917ff113';
   const ime = 'e225114e34bf2d2bb4971edf0b27b26118142a34';
   const ancestor = '3d84eea7148c0494f55b08f701900c363b3e81f4';
   const menu = '19bb15c635b6c31737e82201b5d7e275230fba26';
   const motion = 'abb96663242cad193768fdab147fce0f3bf05637';
+  const guestFixtures = '7f6c2e0be09d8b3c2f6e7dd65672f75b4c6766e1';
   const pinned = {
+    'test/snapshot.js': [guestFixtures,'d51c5a63b3b17380a0a9a70b6ee5ca1a99c57f38'],
+    'test/speed-feedback.js': [guestFixtures,'e4766a27c812b505fd135a07028aeb4faef445ab'],
     'test/appearance.js': [motion,'90a7a0417384c76da44fc6337e65c5e864b38db8'],
     'test/menu-pointer.js': [menu, '64d125411bd5efaf5a77b61065fee69548145b5f'],
     'test/alert-contrast.js': [menu, '4b21ab1ddeb4069c31ea2b9789121e24f78d60ee'],
@@ -53,7 +56,7 @@
   if (!process.env.SULTAN_SMOKE_EXE) {
     fs.mkdirSync(evidence);
     fs.mkdirSync(stage);
-    git('fetch','--no-tags','--depth=1','origin',base,print,ime,ancestor,menu,motion);
+    git('fetch','--no-tags','--depth=1','origin',base,print,ime,ancestor,menu,motion,guestFixtures);
     assert.equal(git('diff','--name-only',base,'HEAD').toString().trim(),'test/smoke.js');
     const archive = path.join(stage,'base.tar');
     git('-c','core.autocrlf=false','archive','--format=tar','-o',archive,base);
@@ -76,7 +79,7 @@
       }
       assert.equal(hash(dest),expected,file);
     }
-    fs.writeFileSync(path.join(evidence,'pins.json'),JSON.stringify({base,print,ime,ancestor,menu,motion,pinned},null,2));
+    fs.writeFileSync(path.join(evidence,'pins.json'),JSON.stringify({base,print,ime,ancestor,menu,motion,guestFixtures,pinned},null,2));
     const chrome = ['ProgramFiles','ProgramFiles(x86)','LOCALAPPDATA'].map(k =>
       path.join(process.env[k] || '', 'Google','Chrome','Application','chrome.exe')).find(f => fs.existsSync(f));
     assert(chrome,'Windows Chrome required');
@@ -91,7 +94,7 @@
     // Additional automated WINDOWS-CHECKLIST.md rows outside astra4-signoff.
     console.log('ASTRA8 system motion',execFileSync(process.execPath,['-e',
       "const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{const page=await b.newPage();console.log(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches))}finally{await b.close()}})()",chrome],{cwd:stage,encoding:'utf8',timeout:60000}).trim());
-    const extra = ["bookmarks-ui","download-states","find","history","lazy-panels","media-sources","palette","panel-lifetime","reader","restore","shortcuts","site-info","site-zoom","snapshot","speed-dial","speed-feedback","tab-audio","tab-cleanup","tab-duplicate","tab-search-selection","translation-picker"];
+    const extra = ["bookmarks-ui","download-states","find","history","lazy-panels","media-sources","palette","panel-lifetime","reader","restore","shortcuts","site-info","site-zoom","speed-dial","tab-audio","tab-cleanup","tab-duplicate","tab-search-selection","translation-picker"];
     const failed = [];
     function check(name, args) {
       if (!run(name,args)) failed.push(name);
@@ -102,6 +105,9 @@
         check('syntax-'+file,['--check',path.join(build,file)]);
       }
     }
+    // Resolve the previous two red checks first. Both are still required.
+    assert(run('snapshot',['test/snapshot.js',chrome]),'snapshot failed');
+    assert(run('speed-feedback',['test/speed-feedback.js',chrome]),'speed-feedback failed');
     for (const name of ['bookmarks','downloads']) check(name,['test/'+name+'.js']);
     for (const name of ['toolbar',...extra]) check(name,['test/'+name+'.js',chrome]);
     check('appearance-all',['test/appearance.js',chrome,'--all-languages']);
