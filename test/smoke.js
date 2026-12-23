@@ -37,6 +37,16 @@ const server = http.createServer((req, res) => {
   // launch the unpacked Windows build instead of Electron with a source path.
   const packaged = process.env.SULTAN_SMOKE_EXE;
   const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if(!packaged){
+    const {spawnSync}=require('child_process');
+    const profile=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-native-margins-'));
+    const evidence=path.join(ROOT,'evidence','native-pdf-margins');
+    fs.mkdirSync(evidence);
+    const parser=spawnSync(process.execPath,[path.join(__dirname,'pdf-fixture-margins.js')],{cwd:ROOT,stdio:'inherit',timeout:30000});
+    const result=spawnSync(electron,[path.join(__dirname,'native-pdf-margins.js'),'--no-sandbox','--disable-gpu'],{env:{...process.env,SULTAN_MARGIN_PROFILE:profile,SULTAN_MARGIN_EVIDENCE:evidence},stdio:'inherit',timeout:90000});
+    try{fs.rmSync(profile,{recursive:true,force:true});}catch{}
+    if(parser.status!==0||result.status!==0)throw Error('Native PDF geometry or parser fixture failed: '+parser.status+'/'+result.status);
+  }
   if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
   const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
