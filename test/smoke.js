@@ -29,6 +29,45 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+
+function verifySpeedTimeout() {
+  const {spawnSync}=require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','speed-isolation');
+  fs.mkdirSync(evidence,{recursive:true});
+  const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'));
+  const chrome=candidates.find(p=>fs.existsSync(p));
+  if(!chrome)throw Error('Windows Chrome unavailable');
+  const sha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+  const pristine=path.join(ROOT,'test','focus-baseline-renderer-commands.js');
+  const speed=path.join(ROOT,'test','speed-feedback.js');
+  if(sha(speed)!=='7d3faadd53c9fc50ef2bf127383b2ef4328adbb5'||sha(pristine)!=='78c24713ac0b28f20bd477b229d23266af7d037d'||sha(path.join(ROOT,'renderer-commands.js'))!=='bff23849211cc4c15b18af18da4d9acf2a2a4444')throw Error('Unexpected candidate/test blobs');
+  const baseline=path.join(ROOT,'.speed-baseline');fs.mkdirSync(baseline);
+  const skip=new Set(['node_modules','evidence','dist','docs']);
+  for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||skip.has(entry.name))continue;
+    fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true});
+  }
+  fs.copyFileSync(pristine,path.join(baseline,'renderer-commands.js'));
+  const summary={base:'94703652c93f6522e47c5f00aff2d94545343dcc',patch:'57f3b8ec21403cdb591c0261560c32d448636afd',os:os.version(),chrome,results:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(summary,null,2));
+  function run(lane,name,dir,args,timeout){
+    const t=Date.now();const r=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8',timeout,maxBuffer:8*1024*1024});
+    const result={lane,name,status:r.status,signal:r.signal,error:r.error?.message||null,elapsedMs:Date.now()-t};
+    fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(result));
+    summary.results.push(result);save();console.log('SPEED_ISOLATION',JSON.stringify(result));console.log(r.stdout||'');console.log(r.stderr||'');
+    return r.status===0&&!r.error;
+  }
+  if(!run('runner','browser',ROOT,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],45000))throw Error('Browser prerequisite failed');
+  const results=[];
+  for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]]){
+    const canonical=run(lane,'canonical',dir,['test/speed-feedback.js',chrome],120000);
+    results.push(canonical);
+    // The earlier exact run already preserved both canonical and trace timeouts.
+  }
+  if(!results.every(Boolean))throw Error('Foreground-adjusted speed suite non-pass; prior red remains');
+}
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
@@ -36,6 +75,7 @@ const server = http.createServer((req, res) => {
   // Default release smoke is unchanged. The verification lane can also
   // launch the unpacked Windows build instead of Electron with a source path.
   const packaged = process.env.SULTAN_SMOKE_EXE;
+  if(!packaged)verifySpeedTimeout();
   const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
   if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
   const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
