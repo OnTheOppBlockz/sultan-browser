@@ -95,11 +95,14 @@ module.exports = async function snapshotNativeSmoke(main, url, appPid) {
         "$cond=[System.Windows.Automation.AndCondition]::new($pidCond,$classCond)",
         "$deadline=(Get-Date).AddSeconds(15); do {$dlg=$root.FindFirst([System.Windows.Automation.TreeScope]::Children,$cond); if ($null -eq $dlg) {$owned=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCond); foreach ($w in $owned) {$dlg=$w.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$cond); if ($null -ne $dlg) {break}}}; if ($null -eq $dlg) {Start-Sleep -Milliseconds 100}} while ($null -eq $dlg -and (Get-Date) -lt $deadline)",
         "if ($null -eq $dlg) {$owned=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCond); foreach ($w in $owned) { Write-Host ('App UIA top-level class: '+$w.Current.ClassName+' name: '+$w.Current.Name) }; Write-Host ('App main window handle: '+(Get-Process -Id " + appPid + ").MainWindowHandle); throw 'App-owned native Save dialog not found'}",
+        "Write-Host ('Native dialog title: '+$dlg.Current.Name)",
         "$editId=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'1001')",
         "$editType=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)",
-        "$edit=$dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.AndCondition]::new($editId,$editType))",
-        "if ($null -eq $edit) {throw 'Save dialog filename field not found'}",
-        "$edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(" + psQuote(filename) + ")",
+        ...(cancel ? [] : [
+          "$editDeadline=(Get-Date).AddSeconds(6); do {$edit=$dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.AndCondition]::new($editId,$editType)); if ($null -eq $edit) {$editors=$dlg.FindAll([System.Windows.Automation.TreeScope]::Descendants,$editType); foreach ($e in $editors) {if ($e.Current.Name -match '^File name' -or $e.Current.AutomationId -eq '1001') {$edit=$e;break}}; if ($null -eq $edit -and $editors.Count -eq 1) {$edit=$editors.Item(0)}}; if ($null -eq $edit) {Start-Sleep -Milliseconds 100}} while ($null -eq $edit -and (Get-Date) -lt $editDeadline)",
+          "if ($null -eq $edit) {foreach ($e in $editors) {Write-Host ('Dialog edit: '+$e.Current.Name+' id '+$e.Current.AutomationId+' class '+$e.Current.ClassName)}; throw 'Save dialog filename field not found'}",
+          "$edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(" + psQuote(filename) + ")"
+        ]),
         "$buttonId=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'" + (cancel ? '2' : '1') + "')",
         "$buttonType=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)",
         "$button=$dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.AndCondition]::new($buttonId,$buttonType))",
