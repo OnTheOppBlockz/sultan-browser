@@ -119,6 +119,8 @@ async function checkPolish(browser) {
   page.on('pageerror', e => errors.push(e.message));
   try {
     await page.setOfflineMode(true);
+    // Make the initial full-motion check independent of the host accessibility setting.
+    await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'no-preference' }]);
     await page.evaluateOnNewDocument(installUIStubs, 'en-US', {}, LANGUAGES);
     await page.evaluateOnNewDocument(() => {
       const init = window.sultan.init;
