@@ -33,11 +33,13 @@ test('cancel revokes automatic opening before a racing completion callback', asy
   const { requestOpen, requested } = require('../download-actions');
   let state = 'progressing';
   const observed = [];
-  const item = { getState:() => state, getURL:() => 'https://example.test/a.png',
+  const makeItem = () => ({ getState:() => state, getURL:() => 'https://example.test/a.png',
     getFilename:() => 'a.png', getSavePath:() => '/a.png', getMimeType:() => 'image/png',
-    canResume:() => true, cancel:() => observed.push(requested(item)) };
-  const rows = new Map([[1,item]]);
+    canResume:() => true, cancel:() => observed.push(requested(item)) });
+  let item;
   for (const phase of ['progressing','interrupted']) {
+    item = makeItem();
+    const rows = new Map([[1,item]]);
     state = 'progressing';
     assert(requestOpen(item,true));
     state = phase;
@@ -45,12 +47,45 @@ test('cancel revokes automatic opening before a racing completion callback', asy
     assert.equal(requested(item),false);
   }
   assert.deepEqual(observed,[false,false]);
+  item = makeItem();
   state = 'progressing';
   assert(requestOpen(item,true));
   state = 'interrupted';
   assert(requestOpen(item,false));
   assert(!requested(item));
   assert(!requestOpen(item,true));
+});
+
+test('a late checkbox request after cancel cannot reopen the item or affect a retry', async t => {
+  const { requestOpen, requested, eligibleImage, openCompletedImage } = require('../download-actions');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sultan-cancel-'));
+  t.after(() => fs.rmSync(dir, { recursive:true, force:true }));
+  const file = path.join(dir,'photo.png');
+  fs.writeFileSync(file, Buffer.from('89504e470d0a1a0a','hex'));
+  const makeItem = () => ({
+    getState:() => 'progressing', getURL:() => 'https://example.test/photo.png',
+    getFilename:() => 'photo.png', getSavePath:() => file, getMimeType:() => 'image/png',
+    cancel() {}, // The done notification has not reached the app yet.
+  });
+  const calls = [];
+  const done = item => openCompletedImage(item,'completed',() => true,async name => { calls.push(name); });
+  for (const optedIn of [false,true]) {
+    const item = makeItem();
+    if (optedIn) assert(requestOpen(item,true));
+    assert(await act(new Map([[1,item]]),1,'cancel'));
+    assert.equal(requestOpen(item,true),false);
+    assert.equal(requested(item),false);
+    assert.equal(eligibleImage(item),false);
+    await done(item);
+    assert.deepEqual(calls,[]);
+  }
+  const retry = makeItem();
+  assert.equal(requested(retry),false);
+  assert(requestOpen(retry,true));
+  await done(retry);
+  assert.deepEqual(calls,[file]);
 });
 
 test('open, reveal and drag only use a tracked, completed file', async () => {
