@@ -36,6 +36,7 @@ async function run(browser) {
       });
     }
     try {
+      await page.bringToFront(); console.log('SEARCH shell foreground',await page.evaluate(()=>[document.visibilityState,document.hasFocus()]));
       await page.click('#btn-settings');
       await page.click('[data-category=tabs]');
       await page.select('#search-engine', 'custom');
@@ -65,12 +66,14 @@ async function run(browser) {
           window.sent = [];
           window.addEventListener('message', e => { if (e.data.sultanStart) sent.push(e.data); });
         });
+        await start.bringToFront(); console.log('SEARCH start foreground',key,await start.evaluate(()=>[document.visibilityState,document.hasFocus()]));
         await start.type('form input', query);
         assert.deepEqual(await start.evaluate(() => sent), []);
         await start.keyboard.press('Enter');
         await start.waitForFunction(() => sent.length);
         const sent = await start.evaluate(() => sent);
         assert.deepEqual(sent, [{ sultanStart: 'search', value: query.trim() }]);
+        await page.bringToFront(); console.log('SEARCH shell foreground',key,await page.evaluate(()=>[document.visibilityState,document.hasFocus()]));
         await page.focus('#url');
         await page.keyboard.down('Control');
         await page.keyboard.press('a');
