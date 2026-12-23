@@ -111,6 +111,8 @@ The picker test passed in 55 interface languages in stubbed Chromium, including 
 
 ### G3 · Bookmarks
 
+**P3 item 21 · Astra 3.** Run `node --test test/bookmark-stress.js`. A 20,099-row fixture imports 10,000 unique web links across 100 shelves. The test compares complete folder paths, link order, Unicode names and URLs after HTML export and reimport. A repeat import adds nothing, and a too-deep import leaves the existing list intact. Both cases, the bookmark model suite, all 55 Chromium bookmark UI locales and the translation build passed. No runtime changes. Native startup was blocked by the Linux runner denying Electron's single-instance socket.
+
 - Favorites now doubles as a bookmark manager. The bar is optional under Look and feel. The only new setting, bookmarksBar, is a boolean and defaults to false. The bar follows UI density.
 - The same favorites array carries links and folder records in display order. Old links without folderId stay at the root. A folder has type "folder", an id, a title and an optional folderId. The import destination is marked imported. Folder deletion promotes children. The first 12 links remain the speed dials. Adding another page no longer truncates imports at 200 entries.
 - bookmarks.js handles edits and interchange. main.js uses the existing saveVault call and the favorites portion of backup merging. Vault loading, encryption and password handling are unchanged. Import uses parse5 only for HTML and accepts HTTP(S) links from files up to 64 MiB. Export requires a Save dialog and creates unencrypted HTML. No separate bookmark database.
