@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   replay:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +37,7 @@ jobs:
           "$CHROME" --version | grep -F "158.0.8127.0"
           test -x "$CHROME"
           echo "CHROME=$CHROME" >> "$GITHUB_ENV"
+          export CHROME_PIN="$CHROME"
           {
             git rev-parse HEAD
             uname -a
@@ -50,6 +51,14 @@ jobs:
             sha256sum test/visual-matrix.js test/hebrew-site-raster-diagnostic.js
           } > evidence/hebrew-raster/environment.txt
           cat evidence/hebrew-raster/environment.txt
+          # No changes to Chromium sandbox. Diagnose launch separately before capture.
+          node - <<'JS' 2>&1 | tee evidence/hebrew-raster/startup.log
+          const p=require('puppeteer-core');
+          (async()=>{
+            const b=await p.launch({executablePath:process.env.CHROME_PIN,pipe:true,dumpio:true});
+            try{console.log('startup probe',await b.version());}finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
       - name: Original default full repeat (strict)
         if: steps.env.outcome == 'success'
         shell: bash
