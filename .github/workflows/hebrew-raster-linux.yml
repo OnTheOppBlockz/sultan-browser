@@ -26,7 +26,15 @@ jobs:
         shell: bash
         run: |
           mkdir -p evidence/hebrew-raster
-          CHROME="$(command -v google-chrome || command -v chromium)"
+          CHROME="$(node - <<'JS'
+          const {install,Browser}=require('@puppeteer/browsers');
+          (async()=>{
+            const b=await install({browser:Browser.CHROME,buildId:'158.0.8127.0',cacheDir:process.env.RUNNER_TEMP+'/hebrew-cft',downloadProgressCallback:()=>{}});
+            console.log(b.executablePath);
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          )"
+          "$CHROME" --version | grep -F "158.0.8127.0"
           test -x "$CHROME"
           echo "CHROME=$CHROME" >> "$GITHUB_ENV"
           {
