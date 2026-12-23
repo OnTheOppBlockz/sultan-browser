@@ -21,7 +21,13 @@ async function run(browser, lang) {
     found:true, result:String(await guest.evaluate(code))
   }));
   await page.evaluate(() => { window.sultan.videoRun = (_, score, code) => runFixture(code); });
+  // Creating the guest page activates it on some Chrome builds. The synthetic user
+  // clicks the browser shell, so explicitly foreground it before Puppeteer's click.
+  console.log('SPEED foreground before', lang, await page.evaluate(() => ({visibility:document.visibilityState,focus:document.hasFocus()})));
+  await page.bringToFront();
+  console.log('SPEED foreground after', lang, await page.evaluate(() => ({visibility:document.visibilityState,focus:document.hasFocus()})));
   await page.click('#btn-faster');
+  console.log('SPEED shell click complete', lang);
   await page.waitForFunction(() => toastEl.textContent.includes('×'));
   assert.equal(await guest.$eval('video', v => v.playbackRate), 1.25);
   assert(await page.evaluate(() => ['Slower (Alt+[)','Faster (Alt+])'].every(label => toastEl.textContent.includes(T(label)))));
