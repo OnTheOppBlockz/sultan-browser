@@ -80,6 +80,28 @@ async function run(browser, output) {
         scanMini();
         miniSrc.view.executeJavaScript = () => new Promise(resolve => { window.finishPause = resolve; });
       });
+      // A second source leaves Next usable while Play is waiting for the guest.
+      await page.evaluate(() => {
+        tabs.find(t => t.tabMuted).tabMuted = false;
+        scanMini();
+      });
+      await page.focus('#mp-play');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => miniPlay.disabled && !miniNext.hidden);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'mp-next', lang);
+      const beforeNext = await page.evaluate(() => miniSrc.id);
+      await page.keyboard.press('Enter');
+      assert.notEqual(await page.evaluate(() => miniSrc.id), beforeNext, lang);
+      await page.evaluate(() => {
+        tabs.find(t => t.view === miniSrc.view).tabMuted = true;
+        scanMini();
+      });
+      await page.waitForFunction(() => miniNext.hidden && document.activeElement === urlEl,
+        { timeout: 2500 });
+      await page.evaluate(() => finishPause('playing'));
+      await page.waitForFunction(() => !miniPlay.disabled);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'url', lang);
+
       await page.focus('#mp-play');
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => miniPlay.disabled && typeof finishPause === 'function');

@@ -27,8 +27,9 @@
       if (!player.hidden) {
         const play = document.getElementById('mp-play');
         const title = document.getElementById('mp-title');
-        for (const target of [play, title]) {
-          if (target.disabled || !target.getClientRects().length) continue;
+        const next = document.getElementById('mp-next');
+        for (const target of [play, title, next]) {
+          if (!target || target.disabled || !target.getClientRects().length) continue;
           target.focus({ preventScroll: true });
           if (document.activeElement === target) return;
         }
