@@ -29,15 +29,38 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Verification only: exact predecessor and snapshot export candidate.
+function snapshotExportReplay(){
+ const {spawnSync}=require('child_process'),crypto=require('crypto');
+ const evidence=path.join(ROOT,'evidence','snapshot-export');fs.mkdirSync(evidence,{recursive:true});
+ const chrome=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')).find(p=>fs.existsSync(p));if(!chrome)throw Error('Missing Chrome');
+ const hash=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+ const expected={'snapshot-ui.js':'f263362b7ad261d57751ac531d8756af4fc4e7db','test/snapshot-export-guard.js':'7d956dd8db5a0ec9c91140bf62d7c9e5b7ddf5b9','test/snapshot-capture-order.js':'d46dc91d81566df05237230af0f4c2a31408531a','test/snapshot-export-baseline.js':'6d5cddabddddb024a2d416387554846c77378c67','snapshot.js':'ca753b00b9aaa284fbb96782e389031bc5060627','test/snapshot-save-contract.js':'05a8517f2ec10af08bb571682c4cafa49217f37e'};
+ for(const [name,sha] of Object.entries(expected))if(hash(path.join(ROOT,name))!==sha)throw Error('Blob mismatch '+name);
+ const baseline=path.join(ROOT,'.snapshot-export-baseline');fs.mkdirSync(path.join(baseline,'test'),{recursive:true});fs.copyFileSync(path.join(ROOT,'test/snapshot-export-baseline.js'),path.join(baseline,'snapshot-ui.js'));fs.copyFileSync(path.join(ROOT,'styles.css'),path.join(baseline,'styles.css'));fs.copyFileSync(path.join(ROOT,'test/snapshot-export-guard.js'),path.join(baseline,'test/snapshot-export-guard.js'));
+ const meta={baseline:'6066833b20b2206c403b51df695594cc6d8bcd49',port:'7afd6cba4960aa67398f57e442bfbb4ee580a764',owner:'c15f6a8f2b8f8db0bc9d722fa2f1dcab785933b0',chrome,os:os.version(),expected,results:[]};
+ const cmds=[['baseline','model',['--test','--test-reporter=tap',path.join(baseline,'test/snapshot-export-guard.js')],1,'# fail 2'],['patched','models',['--test','--test-reporter=tap','test/snapshot-export-guard.js','test/snapshot-capture-order.js','test/snapshot-save-contract.js'],0,'# pass 21']];
+ for(let i=1;i<=3;i++)for(const [lane,dir,code,needle] of [['baseline',baseline,1,'SNAPSHOT_EXPORT_DOM_PASS 2/4'],['patched',ROOT,0,'SNAPSHOT_EXPORT_DOM_PASS 4/4']])cmds.push([lane,'dom-'+i,['test/snapshot-export-browser.js',chrome,dir],code,needle]);
+ cmds.push(['patched','prior-order-dom',['test/snapshot-order-browser.js',chrome,ROOT],0,'SNAPSHOT_ORDER_DOM_PASS 3/3']);
+ for(const [lane,name,args,code,needle] of cmds){const t=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});const pass=r.status===code&&!r.error&&(r.stdout||'').includes(needle);const out={lane,name,status:r.status,error:r.error?.message||null,pass,elapsedMs:Date.now()-t};meta.results.push(out);fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(meta,null,2));fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(out));console.log('SNAPSHOT_EXPORT_REPLAY',JSON.stringify(out));console.log(r.stdout||'');console.log(r.stderr||'');}
+ return meta.results.every(x=>x.pass);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!snapshotExportReplay())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -96,3 +119,4 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
