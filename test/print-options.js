@@ -104,6 +104,39 @@ async function run(browser, lang) {
   await page.select('#print-margin','48');
   await page.click('#save-pdf');
   assert.deepEqual(await page.evaluate(() => exportsSent),[[1,'html',{}],[1,'pdf',{pages:'3',margin:'48'}]]);
+  // A subframe history change does not close the dialog; a top-frame one does.
+  await page.focus('#url');
+  await page.evaluate(() => {
+    testEvents.onHotkey('print');
+    current().view.dispatchEvent(Object.assign(new Event('did-navigate-in-page'),{isMainFrame:false}));
+  });
+  assert(await page.$('#print-pages'));
+  await page.evaluate(() => {
+    current().view.dispatchEvent(Object.assign(new Event('did-navigate-in-page'),{isMainFrame:true}));
+  });
+  assert.equal(await page.$('#print-pages'),null);
+  assert.equal(await page.evaluate(() => document.activeElement.id),'url');
+  // Normal failures remain visible; a pending print response cannot surface
+  // a toast while the boss screen is active. The IPC here is a stub.
+  await page.evaluate(() => {
+    window.sultan.print = () => new Promise(resolve => { window.finishPrint = resolve; });
+    document.getElementById('toast').replaceChildren();
+    testEvents.onHotkey('print');
+  });
+  await page.click('#print-submit');
+  await page.evaluate(() => finishPrint(false));
+  await page.waitForFunction(() => !!document.getElementById('toast').textContent);
+  await page.evaluate(() => {
+    document.getElementById('toast').replaceChildren();
+    testEvents.onHotkey('print');
+  });
+  await page.click('#print-submit');
+  await page.evaluate(async () => {
+    bossOn = true;
+    try { finishPrint(false); await Promise.resolve(); await Promise.resolve(); }
+    finally { bossOn = false; }
+  });
+  assert.equal(await page.$eval('#toast', e => e.textContent),'');
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('PASS',lang);
