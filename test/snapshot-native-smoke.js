@@ -77,4 +77,26 @@ module.exports = async function snapshotNativeSmoke(main, url) {
   assert.equal(reopened.h, base.h);
   console.log('PASS  native cancel and immediate reopen restore scroll before visible capture');
   await close();
+
+  // Real same-URL guest navigation; the VM regressions cover exact pending-IPC ordering.
+  for (const cancelFirst of [false, true]) {
+    await guest('history.scrollRestoration="manual"; scrollTo(0,135); window.__astra7OldDocument=true');
+    await open(3);
+    await main.waitForFunction(async () => {
+      if (document.querySelector('.shot-stage canvas')) return false;
+      try { return await current().view.executeJavaScript('scrollY') !== 135; } catch { return false; }
+    }, { timeout: 15000, polling: 20 });
+    if (cancelFirst) await close();
+    await main.evaluate(u => current().view.loadURL(u), url);
+    await main.waitForFunction(async () => {
+      try { return await current().view.executeJavaScript('document.readyState==="complete" && !window.__astra7OldDocument'); }
+      catch { return false; }
+    }, { timeout: 15000 });
+    await wait('.snapshot', { hidden: true });
+    await open(1); await wait(canvas);
+    assert.equal(await guest('scrollY'), 0, 'replacement same-URL document must remain at initial scroll');
+    assert.equal((await image()).w, base.w);
+    console.log('PASS  native same-URL navigation ' + (cancelFirst ? 'after cancel' : 'during capture') + ' leaves replacement scroll intact');
+    await close();
+  }
 };
