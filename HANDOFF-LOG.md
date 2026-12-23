@@ -195,6 +195,8 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 
 ### D · Keyboard and readability
 
+Astra 3 · P2 13–18. test/rtl-layout.js now checks long mixed Arabic and Hebrew URLs offline across both themes. All 240 cases passed. Live-region mutations passed for tab actions. Separately verified #99 at 44a0d0b and #115 at 86e6727 in Chromium. Windows High Contrast, Narrator speech and native guest zoom still need Windows checks.
+
 - Follow-up in renderer.js, test/appearance.js. Retain buttons during progress updates and label each progress bar with the filename. The Chromium test checks pause, resume, completion and unknown totals. Please check Narrator on Windows and coordinate renderDownloads with G5. No new settings. The native startup block below still applies.
 - Updated renderer.js, theme.js, styles.css, index.html, lock.html, error.html, start.html, start.js and start-decoy.html. Added ui-access.js to the UI pages and the packaging list. No settings added. lock.js is unchanged.
 - Added translated icon and field names, focus indicators, dialog focus containment and return, keyboard access to the menu, tab strip, tab search, password visibility buttons, resize handles and list reordering. Kept the toast status region mounted. Corrected low-contrast swatches, small text and accent text.
