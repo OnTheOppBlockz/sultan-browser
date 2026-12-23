@@ -51,12 +51,13 @@
     git('fetch','--no-tags','--depth=1','origin',base,print,ime,ancestor);
     assert.equal(git('diff','--name-only',base,'HEAD').toString().trim(),'test/smoke.js');
     const archive = path.join(stage,'base.tar');
-    git('archive','--format=tar','-o',archive,base);
+    git('-c','core.autocrlf=false','archive','--format=tar','-o',archive,base);
     execFileSync('tar',['-xf',archive,'-C',stage]);
     fs.unlinkSync(archive);
     for (const [file,[ref,expected]] of Object.entries(pinned)) {
       const dest = path.join(stage,file);
       const data = git('cat-file','blob',ref+':'+file);
+      if (product.includes(file)) fs.writeFileSync(dest, git('cat-file','blob',base+':'+file));
       if (file === 'styles.css') {
         const original = path.join(stage,'base.css'), change = path.join(stage,'change.css');
         fs.writeFileSync(original, git('cat-file','blob',ancestor+':'+file));
@@ -65,7 +66,7 @@
         fs.unlinkSync(original);
         fs.unlinkSync(change);
       } else {
-        if (product.includes(file)) assert(git('cat-file','blob',ancestor+':'+file).equals(fs.readFileSync(dest)));
+        if (product.includes(file)) assert(git('cat-file','blob',ancestor+':'+file).equals(fs.readFileSync(dest)),file);
         fs.writeFileSync(dest,data);
       }
       assert.equal(hash(dest),expected,file);
