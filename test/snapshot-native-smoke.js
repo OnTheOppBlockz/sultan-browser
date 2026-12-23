@@ -1,9 +1,12 @@
 // Disposable Windows verification lane only; uses the existing real Electron smoke connection.
-// No native file dialogs, physical inputs or personal data; clipboard uses a synthetic fixture on disposable CI only.
+// No physical inputs or personal data; clipboard and native file dialog use synthetic fixtures on disposable CI only.
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
 
-module.exports = async function snapshotNativeSmoke(main, url) {
+module.exports = async function snapshotNativeSmoke(main, url, appPid) {
   const canvas = '.shot-stage canvas';
   const actions = '.snapshot .shot-actions button';
   const wait = (selector, options = {}) => main.waitForSelector(selector, { timeout: 20000, ...options });
@@ -75,6 +78,64 @@ module.exports = async function snapshotNativeSmoke(main, url) {
       console.log('PASS  native Windows clipboard synthetic screenshot dimensions and center RGB', pixel.w, pixel.h);
     } finally { ps("[System.Windows.Forms.Clipboard]::Clear()"); }
   } else console.log('SKIP native clipboard: disposable Windows Actions runner only');
+
+  // On the disposable Windows runner only, use UI Automation to operate the app's
+  // own modal Save dialog, identified by its exact PID and native dialog class.
+  // Never send global keystrokes or interact with other processes.
+  if (process.platform === 'win32' && process.env.GITHUB_ACTIONS === 'true') {
+    assert(Number.isSafeInteger(appPid) && appPid > 0);
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-snapshot-save-'));
+    const psQuote = value => "'" + value.replace(/'/g, "''") + "'";
+    const operate = (filename, cancel) => {
+      const script = [
+        "$ErrorActionPreference='Stop'; Add-Type -AssemblyName UIAutomationClient; Add-Type -AssemblyName UIAutomationTypes",
+        "$root=[System.Windows.Automation.AutomationElement]::RootElement",
+        "$pidCond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty," + appPid + ")",
+        "$classCond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ClassNameProperty,'#32770')",
+        "$cond=[System.Windows.Automation.AndCondition]::new($pidCond,$classCond)",
+        "$deadline=(Get-Date).AddSeconds(15); do {$dlg=$root.FindFirst([System.Windows.Automation.TreeScope]::Children,$cond); if ($null -eq $dlg) {Start-Sleep -Milliseconds 100}} while ($null -eq $dlg -and (Get-Date) -lt $deadline)",
+        "if ($null -eq $dlg) {throw 'App-owned native Save dialog not found'}",
+        "$editId=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'1001')",
+        "$editType=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)",
+        "$edit=$dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.AndCondition]::new($editId,$editType))",
+        "if ($null -eq $edit) {throw 'Save dialog filename field not found'}",
+        "$edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(" + psQuote(filename) + ")",
+        "$buttonId=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'" + (cancel ? '2' : '1') + "')",
+        "$buttonType=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)",
+        "$button=$dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.AndCondition]::new($buttonId,$buttonType))",
+        "if ($null -eq $button) {throw 'Native dialog action not found'}",
+        "$button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()"
+      ].join('; ');
+      execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-Command', script], { timeout: 30000, stdio: 'inherit' });
+    };
+    try {
+      const cancelled = path.join(scratch, 'cancelled.png');
+      await main.click(actions + ':nth-child(5)');
+      operate(cancelled, true);
+      await new Promise(resolve => setTimeout(resolve, 600));
+      assert.equal(fs.existsSync(cancelled), false, 'cancelled native Save writes no file');
+      assert(await main.$(canvas), 'cancel keeps the editor open');
+      console.log('PASS  native Windows snapshot Save dialog cancellation creates no file and keeps editor');
+
+      const target = path.join(scratch, 'saved.png');
+      const expected = await image();
+      await main.click(actions + ':nth-child(5)');
+      operate(target, false);
+      await wait('.snapshot', { hidden: true });
+      const bytes = fs.readFileSync(target);
+      assert.equal(bytes.subarray(0,8).toString('hex'), '89504e470d0a1a0a');
+      assert.equal(bytes.readUInt32BE(16), expected.w);
+      assert.equal(bytes.readUInt32BE(20), expected.h);
+      const decoded = await main.evaluate(png => new Promise((resolve,reject) => {
+        const img = new Image(); img.onload = () => {
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          c.getContext('2d').drawImage(img, 0, 0); resolve(c.toDataURL()); };
+        img.onerror = reject; img.src = png;
+      }), 'data:image/png;base64,' + bytes.toString('base64'));
+      assert.equal(decoded, expected.png, 'saved native PNG decodes to the exact synthetic canvas');
+      console.log('PASS  native Windows snapshot Save PNG dimensions and decoded raster', expected.w, expected.h);
+    } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
+  } else console.log('SKIP native Save dialog: disposable Windows Actions runner only');
   await close();
 
   await open(3); await wait(canvas);
