@@ -78,6 +78,28 @@ module.exports = async function snapshotNativeSmoke(main, url) {
   } else console.log('SKIP native clipboard: disposable Windows Actions runner only');
   await close();
   await snapshotNativeRetry(main, { w: base.w, h: base.h });
+  // Real keyboard-only coordinate selection; real canvas pixels from the local fixture.
+  await open(2); await wait(canvas);
+  const fields = '.snapshot .shot-coordinate input';
+  await wait(fields, { visible: true });
+  assert.equal(await main.evaluate(() => document.activeElement === document.querySelector('.shot-coordinate input')), true);
+  const originalPixel = await main.$eval(canvas, c => Array.from(c.getContext('2d').getImageData(30,45,1,1).data));
+  for (const [i,value] of ['10','20','50','70'].entries()) {
+    await main.focus('.snapshot .shot-coordinate:nth-child(' + (i+1) + ') input');
+    await main.keyboard.press('Control+A');
+    await main.keyboard.type(value);
+  }
+  assert.deepEqual(await main.$eval(fields, inputs => inputs.map(input => input.value)), ['10','20','50','70']);
+  await main.focus(actions);
+  await main.keyboard.press('Enter');
+  await main.waitForFunction(() => {
+    const c = document.querySelector('.shot-stage canvas');
+    return c?.width === 40 && c?.height === 50 && document.activeElement?.textContent === T('Pen');
+  }, { timeout: 10000 });
+  assert.deepEqual(await main.$eval(canvas, c => Array.from(c.getContext('2d').getImageData(20,25,1,1).data)), originalPixel);
+  console.log('PASS  real Electron keyboard coordinate crop has exact dimensions, pixels and editor focus');
+  await close();
+
 
   await open(3); await wait(canvas);
   const full = await image();
