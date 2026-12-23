@@ -2,6 +2,7 @@
 // No native file dialogs, physical inputs or personal data; clipboard uses a synthetic fixture on disposable CI only.
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const snapshotNativeRetry = require('./snapshot-native-retry');
 
 module.exports = async function snapshotNativeSmoke(main, url) {
   const canvas = '.shot-stage canvas';
@@ -76,6 +77,7 @@ module.exports = async function snapshotNativeSmoke(main, url) {
     } finally { ps("[System.Windows.Forms.Clipboard]::Clear()"); }
   } else console.log('SKIP native clipboard: disposable Windows Actions runner only');
   await close();
+  await snapshotNativeRetry(main, { w: base.w, h: base.h });
 
   await open(3); await wait(canvas);
   const full = await image();
