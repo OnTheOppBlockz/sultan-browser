@@ -82,6 +82,7 @@ async function run(browser) {
     } } });
     testEvents.onHotkey('snapshot');
   });
+  await page.bringToFront(); console.log('SNAPSHOT initial shell foreground',await page.evaluate(()=>[document.visibilityState,document.hasFocus()]));
   await page.waitForSelector('.shot-actions button', { visible:true });
   const click = n => page.click('.shot-actions button:nth-child(' + n + ')');
   const area = '.shot-stage canvas';
@@ -125,6 +126,7 @@ async function run(browser) {
   await page.waitForSelector(area);
   assert.deepEqual((await info()).slice(0,2),[200,100]);
   const start = async n => {
+    await page.bringToFront(); console.log('SNAPSHOT shell foreground',n,await page.evaluate(()=>[document.visibilityState,document.hasFocus()]));
     await page.evaluate(() => pageSnapshot.cancel());
     await page.click('#btn-snapshot'); await click(n);
   };
@@ -150,7 +152,14 @@ async function run(browser) {
     if (op === 'measure') return guest.evaluate(() => ({ y:scrollY,height:innerHeight,total:document.scrollingElement.scrollHeight }));
     if (op === 'scroll') return guest.evaluate(y => { scrollTo(0,y); return scrollY; },value);
     assert.equal(op,'tile');
-    return 'data:image/png;base64,' + await guest.screenshot({encoding:'base64'});
+    console.log('SNAPSHOT tile before',await guest.evaluate(()=>[document.visibilityState,document.hasFocus(),scrollY]));
+    await guest.bringToFront();
+    try {
+      console.log('SNAPSHOT tile foreground',await guest.evaluate(()=>[document.visibilityState,document.hasFocus(),scrollY]));
+      const png=await guest.screenshot({encoding:'base64'});
+      console.log('SNAPSHOT tile captured',png.length);
+      return 'data:image/png;base64,' + png;
+    } finally { await page.bringToFront(); console.log('SNAPSHOT shell restored',await page.evaluate(()=>[document.visibilityState,document.hasFocus()])); }
   });
   await page.evaluate(() => { sultan.snapshot = (_,op,value) => guestCapture(op,value); });
   for (const y of [0,135]) {
@@ -176,7 +185,9 @@ async function run(browser) {
   await start(3);
   await page.waitForFunction(() => !!window.resumeTile);
   await page.evaluate(() => { newTab(); resumeTile(); });
-  await guest.waitForFunction(() => scrollY === 135);
+  console.log('SNAPSHOT cancel restore before',await guest.evaluate(()=>[document.visibilityState,scrollY]));
+  await guest.waitForFunction(() => scrollY === 135,{polling:50});
+  console.log('SNAPSHOT cancel restore after',await guest.evaluate(()=>[document.visibilityState,scrollY]));
   await page.evaluate(() => activate(oldId));
   await page.evaluate(() => { window.resumeTile = null; });
   await start(1);
