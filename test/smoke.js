@@ -103,7 +103,7 @@ if (!process.env.SULTAN_SMOKE_EXE) {
     git8('fetch','--no-tags','--depth=1','origin',...commits);
     for(const sha of commits) if(git8('rev-parse',sha+'^{commit}').toString().trim()!==sha) throw Error('Wrong pin');
     const archive = path8.join(tmp8,'main.tar');
-    git8('archive','--format=tar','-o',archive,main8);
+    git8('-c','core.autocrlf=false','archive','--format=tar','-o',archive,main8);
     execFileSync('tar',['-xf',archive,'-C',stage8]);
     run8('version',['-e', "const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});console.log(await b.version());await b.close()})()",chrome8],/Chrome\/159\./);
     run8('main-print',['test/print-options.js',chrome8,'--all-languages']);
@@ -133,11 +133,16 @@ if (!process.env.SULTAN_SMOKE_EXE) {
       const actual = git8('hash-object','--no-filters',path8.join(stage8,file)).toString().trim();
       if(actual!==pin) throw Error(file+' differs from reviewed combination: '+actual);
     }
+    // Keep the catalogue compiler's original LF-delimited inputs on Windows.
+    for(const file of git8('ls-tree','-r','--name-only','-z',main8,'i18n-src').toString().split('\0').filter(Boolean)) {
+      if(/^i18n-src\/[A-Za-z0-9-]+\.txt$/.test(file)) fs8.writeFileSync(path8.join(stage8,file),blob(main8,file));
+    }
     run8('translations',['tools/i18n-build.js']);
+    if(!results8.at(-1).ok) throw Error('Cannot verify languages with failed catalogue build');
     for(const test of ['tab-preview-scale','print-accessibility','dial-actions','dial-names','watch-later-layout','start-tile-zoom','palette-forced-colors','download-progress-contrast','history-keyboard','settings-layout','find','bookmarks-ui']) {
       run8(test,['test/'+test+'.js',chrome8,'--all-languages']);
     }
-    run8('print-pixels',['-e', "const p=require('puppeteer-core'),fs=require('fs'),path=require('path');\nconst {capturePrintViews}=require('./test/print-accessibility'),{setup,settle}=require('./test/visual-regression');\n(async()=>{const browser=await p.launch({executablePath:process.argv[1],pipe:true});let pairs=0;const mismatches=[];\ntry{for(const lang of ['en-US','de','ar'])for(const width of [860,1280])for(const pass of [1,2]){\nawait capturePrintViews(browser,lang,{width,height:width===860?520:800},async(page,label)=>{\nawait settle(page);const name=lang+'-'+width+'-'+label;\nconst target=n=>path.join(process.env.ASTRA8_EVIDENCE,name+'-'+n+'.png');\nconst image=Buffer.from(await page.screenshot());fs.writeFileSync(target(pass),image);\nif(pass===2){pairs++;if(!image.equals(fs.readFileSync(target(1))))mismatches.push(name);}\n},setup);\n}}finally{await browser.close()}\nconsole.log({pairs,mismatches});if(pairs!==36||mismatches.length)process.exitCode=1;})();", chrome8]);
+    run8('print-pixels',['-e', "const p=require('puppeteer-core'),fs=require('fs'),path=require('path');\nconst {capturePrintViews}=require('./test/print-accessibility'),{setup,settle}=require('./test/visual-regression');\n(async()=>{const browser=await p.launch({executablePath:process.argv[1],pipe:true,args:['--disable-partial-raster']});let pairs=0;const mismatches=[];\ntry{for(const lang of ['en-US','de','ar'])for(const width of [860,1280])for(const pass of [1,2]){\nawait capturePrintViews(browser,lang,{width,height:width===860?520:800},async(page,label)=>{\nawait settle(page);const name=lang+'-'+width+'-'+label;\nconst target=n=>path.join(process.env.ASTRA8_EVIDENCE,name+'-'+n+'.png');\nconst image=Buffer.from(await page.screenshot());fs.writeFileSync(target(pass),image);\nif(pass===2){pairs++;if(!image.equals(fs.readFileSync(target(1))))mismatches.push(name);}\n},setup);\n}}finally{await browser.close()}\nconsole.log({pairs,mismatches});if(pairs!==36||mismatches.length)process.exitCode=1;})();", chrome8]);
     if(results8.some(x=>!x.ok)) throw Error('One or more Astra 8 checks failed. See evidence/astra8.');
   } finally { fs8.rmSync(tmp8,{recursive:true,force:true}); }
 }
