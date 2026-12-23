@@ -43,7 +43,7 @@ function replayFindPair(){
   function git(args){let r=spawnSync('git',args,{cwd:ROOT,encoding:'utf8'});if(r.status!==0)throw Error(r.stderr||'git failed');return r.stdout;}
   summary.head=git(['rev-parse','HEAD']).trim();
   const parents=git(['cat-file','-p','HEAD']).split('\n').filter(l=>l.startsWith('parent ')).map(l=>l.slice(7));
-  if(parents.length!==1||![summary.lane,'a86d9cd2073329b4f6ae123072972241c94de9f7'].includes(parents[0]))throw Error('Incorrect verification lane');
+  if(parents.length!==1||![summary.lane,'a86d9cd2073329b4f6ae123072972241c94de9f7','d61ec7caeee38b6425eb1008185d5f55784b11ab'].includes(parents[0]))throw Error('Incorrect verification lane');
   const expectedLane={"find-page.js":"b82f75b7c876328e80cff547cbf891bfabfe8774","test/find.js":"7e75c41945ac36406f656ae059c9298131fbaa2a","renderer.js":"8d1fb2229d73a5d992d71cc607d466459bbf834f","renderer-page-tools.js":"d3f5cd369579899f91d37b3ca58f03482e656ac9","test/appearance.js":"e16313748507724242499e3a342e7e43ba82448a","index.html":"26740ee8483f5735fb29acd010d889c325d3b566","i18n-core.js":"2d30c8020b13de71a35e1ee4f680d2defccaec30","test/i18n-completeness.js":"20aac5bc9812f0d8a94ccc2513a45507f87311a7",".github/workflows/windows-verification.yml":"3f2dc48e20b86c3ee915b3b66adf694ec8a1adfd"};
   for(const [file,expected] of Object.entries(expectedLane)){
     const actual=git(['rev-parse','HEAD:'+file]).trim();
@@ -93,13 +93,17 @@ function replayFindPair(){
   }
   const stage=fs.mkdtempSync(path.join(ROOT,'.astra4-find-'));
   function install(key,file){const v=exact[key];const dst=path.join(stage,file);fs.mkdirSync(path.dirname(dst),{recursive:true});fs.writeFileSync(dst,v.content,'utf8');if(gitBlob(fs.readFileSync(dst))!==v.sha)throw Error('Wrong staged blob '+file);}
-  function run(name,args,check,timeout=180000){
+  const electronNode=require(path.join(ROOT,'node_modules','electron'));
+  if(typeof electronNode!=='string'||!fs.existsSync(electronNode))throw Error('Missing installed Electron runtime');
+  function run(name,args,check,timeout=180000,useElectronNode=false){
     const t=Date.now();
-    const r=spawnSync(process.execPath,args,{cwd:stage,encoding:'utf8',timeout,maxBuffer:16*1024*1024,windowsHide:true});
+    const executable=useElectronNode?electronNode:process.execPath;
+    const env=useElectronNode?{...process.env,ELECTRON_RUN_AS_NODE:'1'}:process.env;
+    const r=spawnSync(executable,args,{cwd:stage,env,encoding:'utf8',timeout,maxBuffer:16*1024*1024,windowsHide:true});
     const stdout=r.stdout||'',stderr=r.stderr||'',log=stdout+'\n--- STDERR ---\n'+stderr;
     fs.writeFileSync(path.join(output,name+'.log'),log);
     const result=check(r,stdout,stderr);
-    const row={name,args,status:r.status,error:r.error?.message||null,signal:r.signal,detail:result,durationMs:Date.now()-t,logSha256:crypto.createHash('sha256').update(log).digest('hex'),pass:!!result.ok&&!r.error&&!r.signal};
+    const row={name,args,executable,useElectronNode,status:r.status,error:r.error?.message||null,signal:r.signal,detail:result,durationMs:Date.now()-t,logSha256:crypto.createHash('sha256').update(log).digest('hex'),pass:!!result.ok&&!r.error&&!r.signal};
     summary.rows.push(row);save();console.log('ASTRA4 FIND '+JSON.stringify(row));if(!row.pass)console.log(log.slice(-8000));
   }
   const localeInventory=(r,stdout,codes)=>{const actual=stdout.split(/\r?\n/).map(x=>x.match(/^PASS ([A-Za-z0-9-]+)$/)?.[1]).filter(Boolean);return {ok:r.status===0&&actual.length===codes.length&&new Set(actual).size===codes.length&&codes.every(x=>actual.includes(x)),locales:actual};};
@@ -113,22 +117,27 @@ function replayFindPair(){
     install('css/test/find-step-model.js','test/find-step-model.js');
     install('css/test/find-css-model.js','test/find-css-model.js');
     const models=['--test','--test-reporter=tap','test/find-step-model.js','test/find-css-model.js'];
+    // Run exact owner VM fixtures under the installed application's Node/V8,
+    // not workflow Node 22 (which lacks the production Chromium RegExp.escape API).
+    // No polyfill, fixture or production changes. Refuse to call the gate green
+    // unless the executable supports RegExp.escape in a fresh VM realm.
+    run('electron-node-runtime',['-e','const vm=require("node:vm");const out={node:process.version,v8:process.versions.v8,outer:typeof RegExp.escape,realm:vm.runInNewContext("typeof RegExp.escape")};console.log(JSON.stringify(out));if(out.outer!=="function"||out.realm!=="function")process.exitCode=1;'],(r,out)=>{let x;try{x=JSON.parse(out.trim());}catch{}return {ok:r.status===0&&x?.outer==='function'&&x?.realm==='function',runtime:x};},60000,true);
     run('browser-version',['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],(r,out)=>({ok:r.status===0&&/^(Chrome|Chromium)\/[0-9]/m.test(out),version:out.trim()}));
     install('baseline/find-page.js','find-page.js');install('baseline/test/find.js','test/find.js');
-    run('main-models',models,model(5,5));
+    run('main-models',models,model(5,5),180000,true);
     run('main-original-browser',['test/find.js',chrome],(r,out)=>localeInventory(r,out,short));
     install('step/test/find.js','test/find.js');
     run('main-step-browser-red',['test/find.js',chrome],expectedRed(26));
     install('step/find-page.js','find-page.js');
-    run('step-models',models,model(8,2));
+    run('step-models',models,model(8,2),180000,true);
     run('step-browser',['test/find.js',chrome],(r,out)=>localeInventory(r,out,short));
     install('css/test/find.js','test/find.js');
     run('step-css-browser-red',['test/find.js',chrome],expectedRed(52));
     install('css/find-page.js','find-page.js');
-    run('css-models',models,model(10,0));
+    run('css-models',models,model(10,0),180000,true);
     run('css-browser-55',['test/find.js',chrome,'--all-languages'],(r,out)=>localeInventory(r,out,codes),480000);
     run('lane-i18n-completeness',['test/i18n-completeness.js'],(r,out)=>({ok:r.status===0,output:out.slice(-2000)}));
-    summary.pass=summary.rows.length===10&&summary.rows.every(r=>r.pass);
+    summary.pass=summary.rows.length===11&&summary.rows.every(r=>r.pass);
   }finally{fs.rmSync(stage,{recursive:true,force:true,maxRetries:5,retryDelay:500});summary.stageRemoved=!fs.existsSync(stage);summary.pass=summary.pass&&summary.stageRemoved;save();}
   console.log('ASTRA4 FIND FINAL '+JSON.stringify({pass:summary.pass,rows:summary.rows.map(r=>({name:r.name,pass:r.pass,status:r.status,locales:r.detail.locales?.length})),stageRemoved:summary.stageRemoved}));
   return summary.pass;
