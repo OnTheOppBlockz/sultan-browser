@@ -42,6 +42,17 @@ async function matching(browser) {
       return [range.toString(), range.startOffset, range.startContainer.parentElement.dir];
     }),['أهلا',0,'rtl']);
   }
+  // Same-document navigation must not accumulate style registrations.
+  const highlightStyles = () => guest.evaluate(() => [...document.querySelectorAll('style')]
+    .filter(style => style.textContent.includes('::highlight(sultan-current)')).length);
+  for (const hash of ['find-one', 'find-two']) {
+    await guest.evaluate(hash => { location.hash = hash; }, hash);
+    await guest.waitForFunction(hash => location.hash === '#' + hash, {}, hash);
+    assert.equal((await search('cat')).matches,3);
+    assert.equal(await highlightStyles(),1);
+  }
+  await search('');
+  assert.equal(await highlightStyles(),0);
   const execute = wc.executeJavaScriptInIsolatedWorld;
   wc.executeJavaScriptInIsolatedWorld = async (...args) => {
     const data = await execute(...args);
