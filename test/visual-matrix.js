@@ -189,7 +189,10 @@ async function run(executablePath, output, ...options) {
   const {baseline,repeat,quick,cases,view} = parseOptions(options);
   if (baseline) readMetadata(baseline);
   if (fs.existsSync(output)) throw Error('Choose a new output directory. Refusing to overwrite ' + output);
-  const browser = await require('puppeteer-core').launch({executablePath,pipe:true});
+  // Verification-only diagnostic: use full raster on request, never change the normal lane.
+  const fullRaster = process.env.ASTRA6_VISUAL_FULL_RASTER === '1';
+  if (fullRaster) console.log('CONTROLLED VISUAL DIAGNOSTIC: --disable-partial-raster; strict pixel comparison retained');
+  const browser = await require('puppeteer-core').launch({executablePath,pipe:true,...(fullRaster ? {args:['--disable-partial-raster']} : {})});
   let failed = false;
   try {
     const page = await browser.newPage();

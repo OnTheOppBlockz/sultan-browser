@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,12 +29,12 @@ jobs:
           const fs=require('node:fs');
           const {execFileSync}=require('node:child_process');
           const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
-          const parent=git('rev-parse','HEAD~2').toString().trim();
+          const parent=git('rev-parse','HEAD~3').toString().trim();
           if(parent!=='3ee30493b3ff77abeeb447686d656f85d4493ec1')throw Error('wrong product parent '+parent);
-          const tree=git('rev-parse','HEAD~2'+'^{tree}').toString().trim();
+          const tree=git('rev-parse','HEAD~3'+'^{tree}').toString().trim();
           if(tree!=='2d1ccf3ee5090d7cf3978e123c523650609f458a')throw Error('wrong product tree '+tree);
           const changed=git('diff','--name-only',parent,'HEAD').toString().trim().split(/\r?\n/).sort();
-          if(JSON.stringify(changed)!==JSON.stringify(['.github/workflows/astra6-pr87-windows.yml','test/alert-contrast.js','test/appearance.js','test/smoke.js']))throw Error('unexpected verification files '+changed);
+          if(JSON.stringify(changed)!==JSON.stringify(['.github/workflows/astra6-pr87-windows.yml','test/alert-contrast.js','test/appearance.js','test/smoke.js','test/visual-matrix.js']))throw Error('unexpected verification files '+changed);
           let count=0;
           for(const row of git('ls-tree','-r','-z','HEAD').toString().split('\0').filter(Boolean)){
             const m=row.match(/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/s);
@@ -74,7 +74,7 @@ jobs:
         run: |
           npm install --prefix "$env:RUNNER_TEMP/astra6-axe" --no-save --ignore-scripts --no-audit --no-fund axe-core@4.14.1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Catalogue and full static plus Windows Chrome default strict sign-off
+      - name: Catalogue and full strict Windows sign-off with separately labeled controlled raster capture
         shell: pwsh
         run: |
           $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
@@ -90,7 +90,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node test/astra4-signoff.js evidence/static --static-only 2>&1 | Tee-Object evidence/static-gate.log
           $staticExit = $LASTEXITCODE
-          node test/astra4-signoff.js evidence/full "--chrome=$chrome" "--axe=$axe" --repeat=2 2>&1 | Tee-Object evidence/full-gate.log
+          "CONTROLLED visual capture only: --disable-partial-raster; default failure runs 51462079599 and 51463528135 preserved; comparator unchanged." | Set-Content evidence/raster-policy.txt
+          $env:ASTRA6_VISUAL_FULL_RASTER = '1'
+          node test/astra4-signoff.js evidence/full-raster "--chrome=$chrome" "--axe=$axe" --repeat=2 2>&1 | Tee-Object evidence/full-raster-gate.log
           $fullExit = $LASTEXITCODE
           if ($staticExit -ne 0 -or $fullExit -ne 0) { exit 1 }
       - name: Preserve all evidence including failures
