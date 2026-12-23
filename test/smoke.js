@@ -29,6 +29,106 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable exact-candidate accessibility/layout replay. Do not merge.
+// Existing fixture assertions remain untouched. Preserve every result even after red.
+function layoutReplay() {
+  const {spawnSync}=require('node:child_process');
+  const crypto=require('node:crypto');
+  const candidate='ef9d1124431cb09a1a4e1924f024ea7927b19f79';
+  const pins={
+  "test/appearance.js": "e16313748507724242499e3a342e7e43ba82448a",
+  "test/feature-views.js": "5b76de2e0e92a729856235356cd35834cf37334d",
+  "test/i18n-completeness.js": "20aac5bc9812f0d8a94ccc2513a45507f87311a7",
+  ".github/workflows/windows-verification.yml": "3f2dc48e20b86c3ee915b3b66adf694ec8a1adfd",
+  "styles.css": "945be7914a75d1b6ad502e9982dd4a5afda2086a",
+  "renderer.js": "8d1fb2229d73a5d992d71cc607d466459bbf834f",
+  "index.html": "26740ee8483f5735fb29acd010d889c325d3b566",
+  "i18n-core.js": "2d30c8020b13de71a35e1ee4f680d2defccaec30",
+  "reader.js": "042757a48c3e23e4e2119e37737bdedb6b135f62",
+  "package-lock.json": "6df213e82feea34bb5caf413d87fd2616d1cf5de",
+  "test/forced-colors.js": "0257acc00fdd425b3fcaeaa0f751e8169950d415",
+  "test/large-type.js": "65e491593f221c16ed2fc93f420618102155565b",
+  "test/rtl-layout.js": "42d13ffe25e2c517e948cc1238de638166f587d8",
+  "test/shell-scale.js": "78bcf251faf8179ab75d1d0d91d34a77f46e1c70",
+  "test/tab-preview-scale.js": "78f2c8380c7aea752372d2a886a730116d24c48f",
+  "test/settings-layout.js": "66309db0258c4f45041aacbca4192c9b947d413e",
+  "test/saved-layout.js": "b1765f90d161191f7e6ab0315661b0de35fc5a21",
+  "test/appearance-locales.js": "390423267298b854499ddf1129f235f5352d7091"
+};
+  const output=path.join(ROOT,'evidence','astra4-a11y-layout');
+  fs.mkdirSync(output,{recursive:false});
+  const summary={candidate,head:null,parent:null,pins:{},rows:[],pass:false};
+  const save=()=>fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2));
+  function git(args){let r=spawnSync('git',args,{cwd:ROOT,encoding:'utf8'});if(r.status!==0)throw Error(r.stderr||'git failed');return r.stdout.trim();}
+  summary.head=git(['rev-parse','HEAD']);
+  summary.parent=git(['cat-file','-p','HEAD']).split('\n').filter(l=>l.startsWith('parent ')).map(l=>l.slice(7));
+  for(const [file,expected] of Object.entries(pins)){
+    const actual=git(['rev-parse','HEAD:'+file]);
+    summary.pins[file]={expected,actual,match:actual===expected};
+  }
+  save();
+  if(summary.parent.length!==1||summary.parent[0]!==candidate||Object.values(summary.pins).some(p=>!p.match))
+    throw Error('Wrong candidate or fixture/source blob');
+  const chrome=[process.env.CHROME_PATH,path.join(process.env.ProgramFiles||'C:\\Program Files','Google','Chrome','Application','chrome.exe'),path.join(process.env['ProgramFiles(x86)']||'C:\\Program Files (x86)','Google','Chrome','Application','chrome.exe')].filter(Boolean).find(p=>fs.existsSync(p));
+  if(!chrome)throw Error('Windows Chrome executable absent');
+  const codes=require('../i18n-core').CODES;
+  if(codes.length!==55||new Set(codes).size!==55)throw Error('Expected 55 unique language codes');
+  const rows=[
+    ['browser-version',['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],60000],
+    ['forced-colors',['test/forced-colors.js',chrome],180000],
+    ['large-type',['test/large-type.js',chrome],180000],
+    ['rtl-layout',['test/rtl-layout.js',chrome],180000],
+    ['shell-scale',['test/shell-scale.js',chrome],180000],
+    ['tab-preview-scale',['test/tab-preview-scale.js',chrome],180000],
+    ['settings-layout-55',['test/settings-layout.js',chrome,'--all-languages'],360000],
+    ['saved-layout',['test/saved-layout.js',chrome,path.join(output,'saved-layout-png')],180000],
+    ['appearance-locales-55',['test/appearance-locales.js',chrome],360000]
+  ];
+  const inventory=(found,expected)=>found.length===expected.length&&new Set(found).size===found.length&&expected.every(code=>found.includes(code));
+  for(const [name,args,timeout] of rows){
+    const t=Date.now();
+    const r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout,maxBuffer:16*1024*1024,windowsHide:true});
+    const stdout=r.stdout||'',stderr=r.stderr||'';
+    const log=stdout+'\n--- STDERR ---\n'+stderr;
+    fs.writeFileSync(path.join(output,name+'.log'),log);
+    const row={name,args,status:r.status,signal:r.signal,error:r.error?.message||null,durationMs:Date.now()-t,sha256:crypto.createHash('sha256').update(log).digest('hex'),inventory:true};
+    const lines=stdout.split(/\r?\n/).map(x=>x.trim());
+    if(name==='browser-version')row.inventory=lines.some(l=>/^(Chrome|Chromium)\/[0-9]/.test(l));
+    if(name==='forced-colors')row.inventory=lines.includes('PASS forced colors');
+    if(name==='large-type'||name==='shell-scale'){
+      const prefix=name==='large-type'?'PASS large type ':'PASS shell scale ';
+      row.locales=lines.filter(l=>l.startsWith(prefix)).map(l=>l.slice(prefix.length));
+      row.inventory=inventory(row.locales,name==='large-type'?['ar','he','ja']:['en-US','ar','he']);
+    }
+    if(name==='rtl-layout')row.inventory=lines.some(l=>/checks:\s*240,\s*failures:\s*0/.test(l));
+    if(name==='tab-preview-scale')row.inventory=lines.some(l=>l.startsWith('PASS actual preview 90'));
+    if(name==='settings-layout-55'){
+      row.locales=lines.filter(l=>l.startsWith('PASS  settings ')).map(l=>l.slice('PASS  settings '.length));
+      row.inventory=inventory(row.locales,codes);
+    }
+    if(name==='appearance-locales-55'){
+      row.locales=lines.map(l=>l.match(/^([A-Za-z0-9-]+) 0$/)?.[1]).filter(Boolean);
+      row.inventory=inventory(row.locales,codes);
+    }
+    if(name==='saved-layout'){
+      row.locales=lines.map(l=>l.match(/^(en-US|ar|de) (860|1280) \{/)?.[1]).filter(Boolean);
+      row.inventory=inventory(row.locales,['en-US','ar','de']);
+    }
+    row.pass=r.status===0&&!row.error&&!row.signal&&row.inventory;
+    summary.rows.push(row);save();
+    console.log('ASTRA4 A11Y '+JSON.stringify(row));
+    if(!row.pass)console.log(log.slice(-8000));
+  }
+  summary.pass=summary.rows.length===rows.length&&summary.rows.every(r=>r.pass);
+  save();
+  console.log('ASTRA4 A11Y FINAL '+JSON.stringify({pass:summary.pass,rows:summary.rows.map(r=>({name:r.name,pass:r.pass,localeCount:r.locales?.length})),candidate:summary.candidate,head:summary.head}));
+  return summary.pass;
+}
+if (!process.env.SULTAN_SMOKE_EXE) {
+  try{if(!layoutReplay())failures++;}
+  catch(e){console.error('ASTRA4 A11Y failed',e);failures++;}
+}
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
