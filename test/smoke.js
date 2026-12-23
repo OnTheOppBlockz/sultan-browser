@@ -13,7 +13,9 @@
   const ime = 'e225114e34bf2d2bb4971edf0b27b26118142a34';
   const ancestor = '3d84eea7148c0494f55b08f701900c363b3e81f4';
   const menu = '19bb15c635b6c31737e82201b5d7e275230fba26';
+  const motion = 'abb96663242cad193768fdab147fce0f3bf05637';
   const pinned = {
+    'test/appearance.js': [motion,'90a7a0417384c76da44fc6337e65c5e864b38db8'],
     'test/menu-pointer.js': [menu, '64d125411bd5efaf5a77b61065fee69548145b5f'],
     'test/alert-contrast.js': [menu, '4b21ab1ddeb4069c31ea2b9789121e24f78d60ee'],
     'renderer.js': [print, 'a7994c256ad4d1e897cb5c956dd1f202bb903e5d'],
@@ -51,7 +53,7 @@
   if (!process.env.SULTAN_SMOKE_EXE) {
     fs.mkdirSync(evidence);
     fs.mkdirSync(stage);
-    git('fetch','--no-tags','--depth=1','origin',base,print,ime,ancestor,menu);
+    git('fetch','--no-tags','--depth=1','origin',base,print,ime,ancestor,menu,motion);
     assert.equal(git('diff','--name-only',base,'HEAD').toString().trim(),'test/smoke.js');
     const archive = path.join(stage,'base.tar');
     git('-c','core.autocrlf=false','archive','--format=tar','-o',archive,base);
@@ -74,7 +76,7 @@
       }
       assert.equal(hash(dest),expected,file);
     }
-    fs.writeFileSync(path.join(evidence,'pins.json'),JSON.stringify({base,print,ime,ancestor,menu,pinned},null,2));
+    fs.writeFileSync(path.join(evidence,'pins.json'),JSON.stringify({base,print,ime,ancestor,menu,motion,pinned},null,2));
     const chrome = ['ProgramFiles','ProgramFiles(x86)','LOCALAPPDATA'].map(k =>
       path.join(process.env[k] || '', 'Google','Chrome','Application','chrome.exe')).find(f => fs.existsSync(f));
     assert(chrome,'Windows Chrome required');
@@ -86,12 +88,34 @@
       return result.status === 0;
     }
     assert(run('translations',['tools/i18n-build.js']));
+    // Additional automated WINDOWS-CHECKLIST.md rows outside astra4-signoff.
+    console.log('ASTRA8 system motion',execFileSync(process.execPath,['-e',
+      "const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{const page=await b.newPage();console.log(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches))}finally{await b.close()}})()",chrome],{cwd:stage,encoding:'utf8',timeout:60000}).trim());
+    const extra = ["bookmarks-ui","download-states","find","history","lazy-panels","media-sources","palette","panel-lifetime","reader","restore","shortcuts","site-info","site-zoom","snapshot","speed-dial","speed-feedback","tab-audio","tab-cleanup","tab-duplicate","tab-search-selection","translation-picker"];
+    const failed = [];
+    function check(name, args) {
+      if (!run(name,args)) failed.push(name);
+    }
+    const build = path.join(stage,'build');
+    if (fs.existsSync(build)) {
+      for (const file of fs.readdirSync(build).filter(f => f.endsWith('.js'))) {
+        check('syntax-'+file,['--check',path.join(build,file)]);
+      }
+    }
+    for (const name of ['bookmarks','downloads']) check(name,['test/'+name+'.js']);
+    for (const name of ['toolbar',...extra]) check(name,['test/'+name+'.js',chrome]);
+    check('appearance-all',['test/appearance.js',chrome,'--all-languages']);
+    check('legacy-visual',['test/visual-regression.js',chrome,path.join(evidence,'screens')]);
+    // The unmodified checkout still contains the original #235 product here.
+    check('performance',['test/performance.js',chrome,home,'11']);
+    console.log('ASTRA8 performance',fs.readFileSync(path.join(evidence,'performance.log'),'utf8').slice(-1300));
+    console.log('ASTRA8 additional failures',JSON.stringify(failed));
     const menuOK = run('menu-pointer',['test/menu-pointer.js',chrome]);
     // Use a separate, temporary test dependency. Never modify the app's lockfile.
     const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'astra8-axe-'));
     const npm = path.join(path.dirname(process.execPath),'node_modules','npm','bin','npm-cli.js');
     execFileSync(process.execPath,[npm,'install','--prefix',temp,'--ignore-scripts','--no-save',
-      '--no-package-lock','--no-audit','--no-fund','axe-core@4.10.3'],{cwd:temp,timeout:120000});
+      '--no-package-lock','--no-audit','--no-fund','axe-core@4.14.1'],{cwd:temp,timeout:120000});
     const axe = path.join(temp,'node_modules','axe-core','axe.min.js');
     const suite = path.join(evidence,'full');
     const fullOK = run('full',['test/astra4-signoff.js',suite,'--chrome='+chrome,'--axe='+axe,'--repeat=2']);
@@ -109,6 +133,7 @@
     assert.match(version,/Chrome\/159\./);
     inventory(read('repeat-2/report.json'));
     assert(menuOK && fullOK && report.ok);
+    assert.deepEqual(failed,[]);
     console.log('ASTRA8 160/160 matched with default rendering');
     for (const file of product) fs.copyFileSync(path.join(stage,file),path.join(home,file));
     fs.rmSync(stage,{recursive:true});
