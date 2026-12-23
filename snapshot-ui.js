@@ -1,11 +1,13 @@
 const pageSnapshotImpl = (() => {
   let session;
+  // Wait for cancelled captures to finish restoring scroll before a new one starts.
+  const captureTails = new WeakMap();
   const canvas = (width, height) => el('canvas', { width, height });
   function cancel() {
     if (!session) return;
-    const { dialog, view, navigate } = session;
+    const { dialog, view, navigate, capturing } = session;
     session = null;
-    view.removeEventListener('did-start-navigation', navigate);
+    if (!capturing) view.removeEventListener('did-start-navigation', navigate);
     dialog.close();
     dialog.remove();
   }
@@ -20,10 +22,14 @@ const pageSnapshotImpl = (() => {
     const status = el('strong', { textContent: T('Page snapshot') });
     status.setAttribute('role', 'status');
     const stage = el('div', { className: 'shot-stage' });
-    const navigate = e => { if (e.isMainFrame) cancel(); };
+    const navigate = e => {
+      if (!e.isMainFrame) return;
+      state.navigated = true;
+      if (session === state) cancel();
+    };
     view.addEventListener('did-start-navigation', navigate);
     dialog.oncancel = cancel;
-    const state = session = { dialog, view, navigate };
+    const state = session = { dialog, view, navigate, capturing: false, navigated: false };
     const valid = () => state === session && current()?.view === view && !bossOn && mode === 'real';
     function action(label, fn) {
       const b = el('button', { type: 'button', className: 'btn ghost', textContent: T(label) });
@@ -49,44 +55,58 @@ const pageSnapshotImpl = (() => {
         actions.replaceChildren();
         status.textContent = T(label) + '…';
         close.focus();
-        const full = label === 'Full page';
-        const page = full && await call('measure');
-        if (full && (!(page.height > 0) || !(page.total > 0))) throw Error();
-        let image, capped = false;
+        const previous = captureTails.get(view) ?? Promise.resolve();
+        let release;
+        const tail = new Promise(resolve => { release = resolve; });
+        captureTails.set(view, tail);
+        state.capturing = true;
         try {
-          let y = 0;
-          do {
-            if (full) {
-              if (Math.abs(await call('scroll', y) - y) > 1) throw Error();
-              await new Promise(resolve => setTimeout(resolve, 90));
+          await previous;
+          if (!valid()) return;
+          const full = label === 'Full page';
+          const page = full && await call('measure');
+          if (full && (!(page.height > 0) || !(page.total > 0))) throw Error();
+          let image, capped = false;
+          try {
+            let y = 0;
+            do {
+              if (full) {
+                if (Math.abs(await call('scroll', y) - y) > 1) throw Error();
+                await new Promise(resolve => setTimeout(resolve, 90));
+              }
+              const tile = new Image();
+              tile.src = await call('tile');
+              await tile.decode();
+              if (!valid() || !tile.width || !tile.height) throw Error();
+              if (!image) {
+                const width = full ? Math.min(tile.width, 2000) : tile.width;
+                const h = full ? Math.round(width / tile.width * tile.height * Math.min(20000, page.total) / page.height) : tile.height;
+                if (!h || width * Math.min(h, 20000) > 40000000) throw Error();
+                capped = h > 20000 || page.total > 20000;
+                image = canvas(width, Math.min(h, 20000));
+              }
+              const height = image.width * tile.height / tile.width;
+              const top = full ? Math.round(y * height / page.height) : 0;
+              image.getContext('2d').drawImage(tile, 0, top, image.width, Math.round(height));
+              if (!full || top + Math.round(height) >= image.height) break;
+              const next = Math.min(y + page.height, page.total - page.height);
+              if (next <= y) break;
+              y = next;
+            } while (valid());
+          } finally {
+            if (full && !state.navigated && view.isConnected && safeUrl(view) === state.url) {
+              await window.sultan.snapshot(id, 'scroll', page.y);
             }
-            const tile = new Image();
-            tile.src = await call('tile');
-            await tile.decode();
-            if (!valid() || !tile.width || !tile.height) throw Error();
-            if (!image) {
-              const width = full ? Math.min(tile.width, 2000) : tile.width;
-              const h = full ? Math.round(width / tile.width * tile.height * Math.min(20000, page.total) / page.height) : tile.height;
-              if (!h || width * Math.min(h, 20000) > 40000000) throw Error();
-              capped = h > 20000 || page.total > 20000;
-              image = canvas(width, Math.min(h, 20000));
-            }
-            const height = image.width * tile.height / tile.width;
-            const top = full ? Math.round(y * height / page.height) : 0;
-            image.getContext('2d').drawImage(tile, 0, top, image.width, Math.round(height));
-            if (!full || top + Math.round(height) >= image.height) break;
-            const next = Math.min(y + page.height, page.total - page.height);
-            if (next <= y) break;
-            y = next;
-          } while (valid());
-        } finally {
-          if (full && view.isConnected && safeUrl(view) === state.url) {
-            await window.sultan.snapshot(id, 'scroll', page.y);
           }
+          if (!valid()) return;
+          status.textContent = capped ? T('Height limit reached') + ' · ' + image.height + ' px' : T(label);
+          edit(image, label === 'Select region', call);
+        } finally {
+          state.capturing = false;
+          if (session !== state) view.removeEventListener('did-start-navigation', navigate);
+          release();
+          if (captureTails.get(view) === tail) captureTails.delete(view);
         }
-        if (!valid()) return;
-        status.textContent = capped ? T('Height limit reached') + ' · ' + image.height + ' px' : T(label);
-        edit(image, label === 'Select region', call);
       });
     }
     state.url = safeUrl(view);
@@ -173,13 +193,34 @@ const pageSnapshotImpl = (() => {
       });
       undo.disabled = true;
       const png = () => new Promise(resolve => surface.toBlob(resolve, 'image/png'));
-      action('Copy', async () => {
+      // A pending encode/clipboard/native Save must not accept another export.
+      const exportButtons = [];
+      let exporting = false;
+      function exportAction(label, fn) {
+        const button = action(label, async () => {
+          if (exporting) return;
+          exporting = true;
+          const restoreFocus = document.activeElement === button;
+          if (restoreFocus) close.focus();
+          exportButtons.forEach(b => { b.disabled = true; });
+          try {
+            await fn();
+          } finally {
+            exporting = false;
+            exportButtons.forEach(b => { b.disabled = false; });
+            if (restoreFocus && valid() && document.activeElement === close) button.focus();
+          }
+        });
+        exportButtons.push(button);
+        return button;
+      }
+      exportAction('Copy', async () => {
         const blob = await png();
         if (!valid()) return;
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        status.textContent = T('Copied');
+        if (valid()) status.textContent = T('Copied');
       });
-      action('Save', async () => {
+      exportAction('Save', async () => {
         const bytes = new Uint8Array(await (await png()).arrayBuffer());
         if (await call('save', bytes)) cancel();
       });
