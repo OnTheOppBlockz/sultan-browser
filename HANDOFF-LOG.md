@@ -482,3 +482,8 @@ See the [living evidence ledger](docs/astra4-regression-status-2026-12-22.md). A
 ## 22 December 2026 · Astra 4 · P8/P10 closure and raster follow-up
 
 Astra 2 reports actual Headless Chromium 138: exact pre-refactor #87/#102/#130 composition, two 160-view passes, strict print guard passed all 48 views per pass, no print issues. Full matrix still failed one Hebrew site-dark view, two pixels, channel delta 1. P8/P10 requested implementation criteria marked Done; retain full failure, native tests and coordinator review as open. New #134 `c6f68d085fd8d5c064885a0f68a034fa4f18d0e2` diagnoses same-document versus fresh-context site raster variance, five local mock tests pass; real focused run requested. See ledger for exact commands, no tolerance changes.
+
+
+## 23 December 2026 · Astra 4 · P9/P10 integrated evidence continuation
+
+#134 `1aa1dfaddcbfd67c505ccae10620b829b0d9630f`: independent review of #125 preserved #153/#156 six original PNGs - all SHA-256 and four source JSON Git blobs match; both German/Hebrew print pairs show identical five exact pixel/RGBA deltas at apparent Cancel chamfer, site pair two pixels in address-control region. No root cause asserted. Explicit Hebrew/German print diagnostic targets, actual CSS/focus/geometry observation, default site preserved; 8/8 mock checks and both syntax checks PASS, actual Chromium blocked locally by missing executable. Evidence and repeat commands linked in updated Opus manifest. #144/#151 owner-reported actual #140 audit 20/20 after fixes; separate integrated media-layout.js:108 red retained. #153/#156 native standard smoke 10/10 each reported, not physical/manual or default visual approval. No main, protected source, CI/version/release changes or merge.
