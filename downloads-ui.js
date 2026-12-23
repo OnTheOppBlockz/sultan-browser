@@ -129,6 +129,12 @@ function refreshDownloadRow(row, d) {
   }
 }
 
+// Match canonically equivalent Unicode text without altering displayed names
+// or stripping accents. Normalize again after locale-sensitive case mapping.
+function downloadSearchText(value) {
+  return value.normalize('NFC').toLocaleLowerCase(SULTAN_LANG).normalize('NFC');
+}
+
 function drawDownloads(container) {
   if (panelName !== 'downloads') return;
   let body = container.querySelector('.download-list');
@@ -151,10 +157,10 @@ function drawDownloads(container) {
     container.append(el('div', { className: 'hint', textContent: T('This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).') }), search, ...(mode === 'real' ? [downloadLocationControls()] : []), body);
     search.focus();
   }
-  const query = container.querySelector('input[type=search]').value.trim().toLocaleLowerCase(SULTAN_LANG);
+  const query = downloadSearchText(container.querySelector('input[type=search]').value.trim());
   const items = [...downloadsList.values()]
     .filter(d => !query || [d.name, d.filename, d.pageTitle, d.title].some(value =>
-      typeof value === 'string' && value.toLocaleLowerCase(SULTAN_LANG).includes(query)))
+      typeof value === 'string' && downloadSearchText(value).includes(query)))
     .sort((a, b) => b.started - a.started || b.id - a.id);
   const rows = [...body.querySelectorAll('.dl')];
   // Byte updates must not detach the button a keyboard user is pressing.
