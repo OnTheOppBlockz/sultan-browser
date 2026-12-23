@@ -468,3 +468,18 @@ P5 35–40. The new Settings fixture first failed on unfinished IME input, match
 Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chromium executable. English, Arabic, Hebrew and Japanese passed. The fixture also covers no matches, heading focus and rejection of an occupied shortcut using simulated services. Existing settings-layout, shortcuts and panel-keys checks passed. Syntax checks, the language build and all 55 catalogue checks passed.
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
+
+## Astra 3 · Tab integration check for the #96 review
+
+Run `node test/tab-reopen-integration.js <Chromium path> <candidate directory>` against a candidate with built translations and all four tab changes below. The test uses simulated Electron services and local pages. It expects the combined behavior and will fail on plain main.
+
+The selected recently closed result must survive insertion of a same-title background tab. Enter must restore its original workspace, encoded URL and keyboard focus. A delayed Close right action must leave the reopened tab intact after the active tab changes.
+
+| Change removed in isolation | Expected failure |
+| --- | --- |
+| #88 at 2632566 | Reopens in the wrong workspace |
+| #93 at 5a9810c | Background match missing from open search |
+| #118 at bff38db | Composed query misses decomposed title |
+| #119 at 0ad40ce | Stale close removes two tabs |
+
+Both query cases passed on local copies of 3d84eea and b68d057 with the four renderer diffs applied to renderer.js and renderer-tabs.js respectively. All eight omission checks failed as expected. The workspace-40, tab-search-selection, reopen-group and tab-cleanup suites also passed on each combination. Repeat against the final candidate after coordinator review. No production changes are included here.
