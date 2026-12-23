@@ -29,6 +29,80 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable Astra 6 exact-candidate replay; existing packaged smoke is unchanged.
+function replayP3() {
+  const {spawnSync}=require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','p3-exact-replay');
+  fs.mkdirSync(evidence,{recursive:true});
+  const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean)
+    .flatMap(p=>[path.join(p,'Google','Chrome','Application','chrome.exe'),path.join(p,'Chromium','Application','chrome.exe'),path.join(p,'Microsoft','Edge','Application','msedge.exe')]);
+  const chrome=candidates.find(p=>fs.existsSync(p));
+  const exact=path.join(ROOT,'.p3-exact-replay');
+  const summary={productionHead:'afebc26e1508df519851eb28a8020cfde35c257f',chrome:chrome||null,platform:process.platform,rows:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(summary,null,2));
+  function run(name,cmd,args,cwd=exact) {
+    const start=Date.now();
+    const r=spawnSync(cmd,args,{cwd,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024});
+    fs.writeFileSync(path.join(evidence,name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+(r.error?.message||''));
+    const row={name,status:r.status,signal:r.signal,error:r.error?.message||null,elapsedMs:Date.now()-start};
+    summary.rows.push(row);save();console.log('P3 REPLAY '+JSON.stringify(row));return r.status===0&&!r.error;
+  }
+  save();
+  fs.mkdirSync(exact);
+  // Materialize object bytes from HEAD directly: the shallow runner does
+  // not have its parent and git archive can honor Windows text conversion.
+  // GitHub compare proves the only difference from production is this harness.
+  const list=spawnSync('git',['ls-tree','-r','-z','HEAD'],{cwd:ROOT,encoding:'utf8',maxBuffer:16*1024*1024});
+  if(list.status!==0)throw Error('ls-tree failed '+list.stderr);
+  const files=list.stdout.split('\0').filter(Boolean).map(line=>{
+    const m=/^(\d+) blob ([0-9a-f]{40})\t(.+)$/.exec(line);
+    if(!m||m[1]==='120000')throw Error('Unsupported tracked entry '+line);
+    return {sha:m[2],name:m[3]};
+  });
+  const result=spawnSync('git',['cat-file','--batch'],{cwd:ROOT,input:files.map(f=>f.sha).join('\n')+'\n',maxBuffer:256*1024*1024});
+  if(result.status!==0||result.error)throw Error('cat-file failed '+(result.stderr||result.error));
+  let offset=0;
+  for(const f of files){
+    const end=result.stdout.indexOf(10,offset);
+    const header=result.stdout.subarray(offset,end).toString('ascii').split(' ');
+    const size=Number(header[2]);
+    if(header[0]!==f.sha||header[1]!=='blob'||!Number.isSafeInteger(size)||size<0)throw Error('Invalid blob header');
+    offset=end+1;
+    const bytes=result.stdout.subarray(offset,offset+size);
+    const actual=crypto.createHash('sha1').update('blob '+size+'\0').update(bytes).digest('hex');
+    if(actual!==f.sha||result.stdout[offset+size]!==10)throw Error('Invalid object bytes '+f.name);
+    const target=path.resolve(exact,f.name);
+    if(!target.startsWith(exact+path.sep))throw Error('Unsafe tracked path');
+    fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);offset+=size+1;
+  }
+  if(offset!==result.stdout.length)throw Error('Trailing batch bytes');
+  summary.materializedBlobs=files.length;save();console.log('P3 REPLAY materialized '+files.length+' exact Git objects');
+  const blob=f=>{const b=fs.readFileSync(path.join(exact,f));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');};
+  const expected={'download-actions.js':'e9d32483af4fdb66e0d2729a1fe954daabe31c17','test/downloads.js':'4c2d3fac1350b9e5997c0dfd7fc8179a8f3829e9','renderer-commands.js':'bff23849211cc4c15b18af18da4d9acf2a2a4444','test/mini-player-pre-disable-focus.js':'8b14422695ba6010de9aff187debe76534d89342'};
+  summary.blobs=Object.fromEntries(Object.keys(expected).map(f=>[f,blob(f)]));save();
+  if(Object.keys(expected).some(f=>expected[f]!==summary.blobs[f]))throw Error('Candidate blob mismatch');
+  const digest=()=>Object.fromEntries(fs.readdirSync(path.join(exact,'i18n')).filter(f=>f.endsWith('.json')).sort().map(f=>[f,blob('i18n/'+f)]));
+  const before=digest();
+  run('i18n-build',process.execPath,['tools/i18n-build.js']);
+  const after=digest();
+  summary.localeRebuild={count:Object.keys(before).length,unchanged:JSON.stringify(before)===JSON.stringify(after)};
+  save();
+  run('i18n-completeness',process.execPath,['test/i18n-completeness.js']);
+  run('node-regressions',process.execPath,['--test','test/downloads.js','test/mini-player-pre-disable-focus.js','test/bookmark-stress.js','test/history-reopen.js','test/core-modules.js']);
+  if(!chrome){summary.chromeMissing=true;save();return false;}
+  run('browser-version',process.execPath,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome]);
+  for(const name of ['site-search','local-math','local-ranking','search-engines','workspace-40','restore','reopen-group','tab-search-selection','downloads-ui','download-states','media-layout','media-sources','speed-feedback','snapshot']){
+    run(name,process.execPath,['test/'+name+'.js',chrome]);
+  }
+  // Existing source smoke remains available even if a diagnostic is red.
+  const failed=summary.rows.filter(r=>r.status!==0);
+  summary.pass=!failed.length&&summary.localeRebuild.count===54&&summary.localeRebuild.unchanged;
+  save();console.log('P3 REPLAY complete '+JSON.stringify({pass:summary.pass,failed,localeRebuild:summary.localeRebuild}));
+  return summary.pass;
+}
+if(!process.env.SULTAN_SMOKE_EXE && !replayP3())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
