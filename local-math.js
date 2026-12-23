@@ -32,6 +32,10 @@ const SultanMath = (() => {
     const tokens = input.match(/\d+(?:\.\d+)?|\.\d+|[^\s]/gu) || [];
     if (!tokens.length || tokens.length > 64) return null;
     let pos = 0;
+    function bounded(number) {
+      if (!Number.isFinite(number) || Math.abs(number) > Number.MAX_SAFE_INTEGER) throw Error();
+      return number;
+    }
     function atom(depth) {
       if (depth > 12) throw Error();
       const token = tokens[pos++];
@@ -49,7 +53,7 @@ const SultanMath = (() => {
       while (tokens[pos] === '*' || tokens[pos] === '/') {
         const op = tokens[pos++], rhs = atom(depth);
         if (op === '/' && rhs === 0) throw Error();
-        value = op === '*' ? value * rhs : value / rhs;
+        value = bounded(op === '*' ? value * rhs : value / rhs);
       }
       return value;
     }
@@ -57,7 +61,7 @@ const SultanMath = (() => {
       let value = product(depth);
       while (tokens[pos] === '+' || tokens[pos] === '-') {
         const op = tokens[pos++], rhs = product(depth);
-        const result = op === '+' ? value + rhs : value - rhs;
+        const result = bounded(op === '+' ? value + rhs : value - rhs);
         const residue = Math.max(Math.abs(value), Math.abs(rhs)) * Number.EPSILON;
         value = !Number.isInteger(result) && Math.abs(result) <= residue ? 0 : result;
       }
