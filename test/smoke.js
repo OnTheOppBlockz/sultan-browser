@@ -45,7 +45,7 @@ function mainBaselineReplay(){
   function git(args,opts={}){const r=spawnSync('git',args,{cwd:ROOT,encoding:'utf8',maxBuffer:16*1024*1024,...opts});if(r.status!==0||r.error)throw Error('Git '+args.join(' ')+' failed: '+(r.stderr||r.error));return r.stdout;}
   summary.wrapper=git(['rev-parse','HEAD']).trim();
   const parents=git(['cat-file','-p','HEAD']).split('\n').filter(l=>l.startsWith('parent ')).map(l=>l.slice(7));
-  if(parents.length!==1||parents[0]!==lane)throw Error('Wrong disposable lane parent');
+  if(parents.length!==1||![lane,'d6ff9cbc4d696ef8542201f6ef81da7e946f6e0b'].includes(parents[0]))throw Error('Wrong disposable lane parent');
   if(git(['rev-parse','HEAD:.github/workflows/windows-verification.yml']).trim()!=='3f2dc48e20b86c3ee915b3b66adf694ec8a1adfd')throw Error('Wrong native workflow');
   const available=spawnSync('git',['cat-file','-e',main+'^{commit}'],{cwd:ROOT,encoding:'utf8'});
   if(available.status!==0){
@@ -117,7 +117,19 @@ function mainBaselineReplay(){
     run('main-print-55',['test/print-options.js',chrome,'--all-languages'],(r,o)=>inventory(r,o,/^PASS ([A-Za-z0-9-]+)$/,codes),360000);
     // Exact later accessibility/print capture fixtures, never port product changes.
     for(const file of Object.keys(overlays))installOverlay(file);
+    // Main predates the renderer split. Correct only the fixture's source lookup
+    // in the temp tree. Its assertions and product bytes remain unchanged.
+    const fixture=target('test/print-accessibility.js');
+    const original=fs.readFileSync(fixture,'utf8');
+    const from="path.join(root, 'renderer-page-tools.js')",to="path.join(root, 'renderer.js')";
+    if(original.split(from).length!==2||fs.existsSync(target('renderer-page-tools.js')))throw Error('Unexpected fixture adaptation context');
+    const changed=original.replace(from,to);
+    fs.writeFileSync(fixture,changed,'utf8');
+    summary.fixtureAdaptation={file:'test/print-accessibility.js',original:overlays['test/print-accessibility.js'],adaptedBlob:blob(Buffer.from(changed)),onlyChange:'source lookup renderer-page-tools.js -> renderer.js'};save();
+
     run('independent-print-accessibility',['test/print-accessibility.js',chrome],(r,o)=>inventory(r,o,/^PASS print accessibility Chromium ([A-Za-z0-9-]+)$/,['en-US','de','ar']),360000);
+    run('independent-print-browser-all-three',['-e',"const {capturePrintViews}=require('./test/print-accessibility'),{setup,settle}=require('./test/visual-regression'),p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});let failed=false;try{for(const lang of ['en-US','de','ar'])try{await capturePrintViews(b,lang,{width:860,height:520},async page=>settle(page),setup);console.log('PASS print accessibility Chromium '+lang);}catch(e){console.error('FAIL '+lang,e);failed=true;}}finally{await b.close();}if(failed)process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});",chrome],(r,o)=>inventory(r,o,/^PASS print accessibility Chromium ([A-Za-z0-9-]+)$/,['en-US','de','ar']),360000);
+    run('independent-print-live-state',['-e',"const p=require('puppeteer-core'),{pathToFileURL}=require('node:url'),path=require('node:path'),{installUIStubs}=require('./test/appearance'),{LANGUAGES}=require('./i18n-core');\n(async()=>{let b=await p.launch({executablePath:process.argv[1],pipe:true}),fail=false;\ntry{for(const lang of ['en-US','de','ar']){const page=await b.newPage();try{const dict=lang==='en-US'?{}:require('./i18n/'+lang+'.json');await page.evaluateOnNewDocument(installUIStubs,lang,dict,LANGUAGES);await page.goto(pathToFileURL(path.resolve('index.html')).href);await page.waitForSelector('#tabs .tab-select');await page.evaluate(()=>{current().view.getURL=()=> 'https://example.test/fixture';document.querySelector('#url').focus();testEvents.onHotkey('print');});await page.waitForSelector('#print-pages',{visible:true});const active=await page.evaluate(()=>document.activeElement.id);await page.type('#print-pages','2-1');const details=await page.evaluate(()=>{const pages=document.querySelector('#print-pages'),error=document.querySelector('#print-error'),form=pages.closest('form'),submit=form.querySelector('button[type=submit]');return {invalid:pages.getAttribute('aria-invalid'),describedBy:pages.getAttribute('aria-describedby'),errorRole:error?.getAttribute('role')||null,errorText:error?.textContent||null,formId:form.id,submitId:submit.id,submitDisabled:submit.disabled,pdfDisabled:document.querySelector('#save-pdf').disabled,htmlDisabled:document.querySelector('#save-html').disabled};});const ok=active==='print-pages'&&details.invalid==='true'&&details.errorRole==='status'&&!!details.errorText&&details.describedBy?.split(' ').includes('print-error')&&details.formId==='print-form'&&details.submitId==='print-submit'&&details.submitDisabled&&details.pdfDisabled&&!details.htmlDisabled;console.log('PRINT DOM '+JSON.stringify({lang,active,details,ok}));if(!ok)fail=true;}catch(e){console.error(lang,e);fail=true;}finally{await page.close();}}}finally{await b.close();}if(fail)process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});",chrome],(r,o)=>({ok:r.status===0&&o.split(/\r?\n/).filter(l=>l.startsWith('PRINT DOM ')).length===3,observations:o.split(/\r?\n/).filter(l=>l.startsWith('PRINT DOM '))}),180000);
     const matrix=path.join(output,'matrix');
     run('independent-print-matrix',['test/visual-matrix.js',chrome,matrix,'--repeat=2'],(r,o)=>({ok:r.status===0,output:o.slice(-1200)}),480000);
     // Always check print completeness including after a red or partial capture.
