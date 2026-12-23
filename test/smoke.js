@@ -29,15 +29,80 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Astra 3: test-only current-main preference replay. Never merge this lane.
+function verifyLocation() {
+  const { spawnSync } = require('node:child_process');
+  const assert = require('node:assert/strict');
+  const crypto = require('node:crypto');
+  const base = 'edf5d67213961e9c6f7b380b3b1fa8d4eb161feb';
+  const product = '28c856653567bd954af64dea387a6ce112e81226';
+  const output = path.join(ROOT,'evidence','astra3-download-location');
+  fs.mkdirSync(output,{recursive:true});
+  const summary={base,product,rows:[],restored:false};
+  const save=()=>fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(summary,null,2));
+  function git(args,encoding='utf8') {
+    const p=spawnSync('git',args,{cwd:ROOT,encoding,maxBuffer:16*1024*1024,timeout:120000});
+    if(p.status!==0||p.error)throw Error('git '+args.join(' ')+' '+(p.stderr||p.error));
+    return p.stdout;
+  }
+  function ensure(ref){
+    if(spawnSync('git',['cat-file','-e',ref+'^{commit}'],{cwd:ROOT}).status!==0){
+      git(['fetch','--no-tags','--depth=1','origin',ref]);assert.equal(git(['rev-parse','FETCH_HEAD']).trim(),ref);
+    }
+    assert.equal(git(['rev-parse',ref+'^{commit}']).trim(),ref);
+  }
+  const hash=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  function raw(ref,file,sha){let b=git(['show',ref+':'+file],null);assert.equal(hash(b),sha,file);return b}
+  ensure(base);ensure(product);
+  summary.head=git(['rev-parse','HEAD']).trim();
+  assert.equal(git(['rev-parse','HEAD:.github/workflows/windows-verification.yml']).trim(),'3f2dc48e20b86c3ee915b3b66adf694ec8a1adfd');
+  const filenames={"test/download-location-focus.js":"58b6e02db4635ca04a0d0077a94c81fa07a08b88","test/download-location-reopen.js":"1eb421b582e1904196feb384700840e95661059c","test/download-location-reopen-browser.js":"8dbe3527eb355c123532b73aaa936f430fc8d9e0","test/download-location-focus-browser.js":"5237fe65fd89ca6908e122a8eca9fa118998f8a7"};
+  for(const [name,sha] of Object.entries(filenames)){raw(product,name,sha);assert.equal(git(['rev-parse','HEAD:'+name]).trim(),sha)}
+  const baseBytes=raw(base,'downloads-ui.js','7b8240fd9c7caf49cc71ba9725bbf71b4b465660');
+  const productBytes=raw(product,'downloads-ui.js','c9139fe0beff7545d5f90dd6ec28fd145314e52f');
+  assert.equal(git(['rev-parse','HEAD:downloads-ui.js']).trim(),'c9139fe0beff7545d5f90dd6ec28fd145314e52f');
+  assert.equal(baseBytes.toString().split('const downloadDate =')[1],productBytes.toString().split('const downloadDate =')[1]);
+  const chrome=[process.env.CHROME_PATH,path.join(process.env.ProgramFiles||'C:\\Program Files','Google','Chrome','Application','chrome.exe'),path.join(process.env['ProgramFiles(x86)']||'C:\\Program Files (x86)','Google','Chrome','Application','chrome.exe')].filter(Boolean).find(p=>fs.existsSync(p));
+  assert(chrome,'real Windows Chrome missing');
+  const loc=path.join(ROOT,'downloads-ui.js');
+  const checkout=fs.readFileSync(loc);
+  function run(name,args,predicate){
+    const p=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024,windowsHide:true});
+    const log=(p.stdout||'')+'\n--- STDERR ---\n'+(p.stderr||'');
+    fs.writeFileSync(path.join(output,name+'.log'),log);
+    const pass=!p.error&&!p.signal&&predicate(p,log);
+    const row={name,status:p.status,pass,sha256:crypto.createHash('sha256').update(log).digest('hex')};summary.rows.push(row);save();console.log('LOCATION ROW '+JSON.stringify(row));if(!pass)console.error(log.slice(-4000));
+  }
+  try{
+    fs.writeFileSync(loc,baseBytes);
+    run('baseline-focus-model',['test/download-location-focus.js'],(p,l)=>p.status===1&&l.includes('choose: pending group focus'));
+    run('baseline-reopen-model',['test/download-location-reopen.js'],(p,l)=>p.status===1&&l.includes('refresh visible group'));
+    run('baseline-focus-chrome',['test/download-location-focus-browser.js',chrome],(p,l)=>p.status===1&&l.includes('en-US choose pending group focus'));
+    run('baseline-reopen-chrome',['test/download-location-reopen-browser.js',chrome],(p,l)=>p.status===1&&l.includes('TimeoutError')&&/download-location-reopen-browser\.js:51:/.test(l)&&!l.includes('PASS idle reopened group'));
+    fs.writeFileSync(loc,productBytes);
+    run('patched-focus-model',['test/download-location-focus.js'],(p,l)=>p.status===0&&l.includes('PASS 9/9'));
+    run('patched-reopen-model',['test/download-location-reopen.js'],(p,l)=>p.status===0&&l.includes('PASS 7/7'));
+    run('patched-focus-chrome',['test/download-location-focus-browser.js',chrome],(p,l)=>p.status===0&&['en-US','de','ar'].every(c=>l.includes('PASS '+c+' location preferences')));
+    run('patched-reopen-chrome',['test/download-location-reopen-browser.js',chrome],(p,l)=>p.status===0&&l.includes('PASS idle reopened group')&&l.includes('PASS late old read'));
+  }finally{fs.writeFileSync(loc,checkout);summary.restored=fs.readFileSync(loc).equals(checkout);save()}
+  summary.pass=summary.restored&&summary.rows.length===8&&summary.rows.every(r=>r.pass);save();console.log('LOCATION FINAL '+JSON.stringify(summary));return summary.pass;
+}
+
 (async () => {
+  if(!process.env.SULTAN_SMOKE_EXE && !verifyLocation()) failures++;
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -96,3 +161,4 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
