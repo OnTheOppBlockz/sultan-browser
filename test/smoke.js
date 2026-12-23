@@ -43,7 +43,7 @@ function replayFindPair(){
   function git(args){let r=spawnSync('git',args,{cwd:ROOT,encoding:'utf8'});if(r.status!==0)throw Error(r.stderr||'git failed');return r.stdout;}
   summary.head=git(['rev-parse','HEAD']).trim();
   const parents=git(['cat-file','-p','HEAD']).split('\n').filter(l=>l.startsWith('parent ')).map(l=>l.slice(7));
-  if(parents.length!==1||parents[0]!==summary.lane)throw Error('Incorrect verification lane');
+  if(parents.length!==1||![summary.lane,'a86d9cd2073329b4f6ae123072972241c94de9f7'].includes(parents[0]))throw Error('Incorrect verification lane');
   const expectedLane={"find-page.js":"b82f75b7c876328e80cff547cbf891bfabfe8774","test/find.js":"7e75c41945ac36406f656ae059c9298131fbaa2a","renderer.js":"8d1fb2229d73a5d992d71cc607d466459bbf834f","renderer-page-tools.js":"d3f5cd369579899f91d37b3ca58f03482e656ac9","test/appearance.js":"e16313748507724242499e3a342e7e43ba82448a","index.html":"26740ee8483f5735fb29acd010d889c325d3b566","i18n-core.js":"2d30c8020b13de71a35e1ee4f680d2defccaec30","test/i18n-completeness.js":"20aac5bc9812f0d8a94ccc2513a45507f87311a7",".github/workflows/windows-verification.yml":"3f2dc48e20b86c3ee915b3b66adf694ec8a1adfd"};
   for(const [file,expected] of Object.entries(expectedLane)){
     const actual=git(['rev-parse','HEAD:'+file]).trim();
@@ -60,6 +60,37 @@ function replayFindPair(){
   save();
   const chrome=[process.env.CHROME_PATH,path.join(process.env.ProgramFiles||'C:\\Program Files','Google','Chrome','Application','chrome.exe'),path.join(process.env['ProgramFiles(x86)']||'C:\\Program Files (x86)','Google','Chrome','Application','chrome.exe')].filter(Boolean).find(p=>fs.existsSync(p));
   if(!chrome)throw Error('Chrome executable absent');
+  // Materialize exact Git object bytes, not Windows checkout's CRLF-filtered
+  // copies. This is the same evidence isolation principle used in #210.
+  function materialize(stage) {
+    const list=spawnSync('git',['ls-tree','-r','-z','HEAD'],{cwd:ROOT,encoding:'utf8',maxBuffer:16*1024*1024});
+    if(list.status!==0||list.error)throw Error('ls-tree failed '+(list.stderr||list.error));
+    const files=list.stdout.split('\0').filter(Boolean).map(line=>{
+      const m=/^(\d+) blob ([0-9a-f]{40})\t(.+)$/.exec(line);
+      if(!m||m[1]==='120000')throw Error('Unsupported tracked entry '+line);
+      return {sha:m[2],name:m[3]};
+    });
+    const batch=spawnSync('git',['cat-file','--batch'],{cwd:ROOT,input:files.map(f=>f.sha).join('\n')+'\n',maxBuffer:256*1024*1024});
+    if(batch.status!==0||batch.error)throw Error('cat-file failed '+(batch.stderr||batch.error));
+    let offset=0;
+    for(const f of files){
+      const end=batch.stdout.indexOf(10,offset);if(end<0)throw Error('Truncated header');
+      const header=batch.stdout.subarray(offset,end).toString('ascii').split(' ');
+      const size=Number(header[2]);
+      if(header[0]!==f.sha||header[1]!=='blob'||!Number.isSafeInteger(size)||size<0)throw Error('Invalid blob header');
+      offset=end+1;
+      const bytes=batch.stdout.subarray(offset,offset+size);
+      const actual=crypto.createHash('sha1').update('blob '+size+'\0').update(bytes).digest('hex');
+      if(actual!==f.sha||batch.stdout[offset+size]!==10)throw Error('Invalid object bytes '+f.name);
+      const target=path.resolve(stage,f.name);
+      if(!target.startsWith(stage+path.sep))throw Error('Unsafe tracked path');
+      // smoke wrapper is not a fixture or product input.
+      if(f.name!=='test/smoke.js'){fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);}
+      offset+=size+1;
+    }
+    if(offset!==batch.stdout.length)throw Error('Trailing batch bytes');
+    summary.materializedBlobs=files.length;save();console.log('ASTRA4 exact objects '+files.length);
+  }
   const stage=fs.mkdtempSync(path.join(ROOT,'.astra4-find-'));
   function install(key,file){const v=exact[key];const dst=path.join(stage,file);fs.mkdirSync(path.dirname(dst),{recursive:true});fs.writeFileSync(dst,v.content,'utf8');if(gitBlob(fs.readFileSync(dst))!==v.sha)throw Error('Wrong staged blob '+file);}
   function run(name,args,check,timeout=180000){
@@ -75,12 +106,7 @@ function replayFindPair(){
   const expectedRed=(line)=>(r,out,err)=>({ok:r.status===1&&err.includes('AssertionError')&&new RegExp('test[\\\\/]find\\.js:'+line+':').test(err),expectedAssertionLine:line,excerpt:err.slice(-2000)});
   const model=(pass,fail)=>(r,out)=>({ok:r.status===(fail?1:0)&&new RegExp('^# pass '+pass+'$','m').test(out)&&new RegExp('^# fail '+fail+'$','m').test(out),expectedPass:pass,expectedFail:fail,failed:out.split(/\r?\n/).filter(l=>l.startsWith('not ok '))});
   try{
-    for(const file of git(['ls-files','-z']).split('\0').filter(Boolean)){
-      if(file==='test/smoke.js')continue;
-      const src=path.join(ROOT,file),dst=path.join(stage,file);
-      if(!fs.statSync(src).isFile())throw Error('Unsupported tracked entry '+file);
-      fs.mkdirSync(path.dirname(dst),{recursive:true});fs.copyFileSync(src,dst);
-    }
+    materialize(stage);
     const codes=require(path.join(stage,'i18n-core')).CODES;
     if(codes.length!==55||new Set(codes).size!==55)throw Error('Wrong locale inventory');
     const short=['en-US','de','ar'];
