@@ -29,7 +29,7 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
-// Disposable paired snapshot order verification, exact #235 smoke follows.
+// Disposable paired snapshot order verification, exact #235 smoke follows. Trigger pinned Windows run.
 function snapshotOrderReplay(){
  const {spawnSync}=require('child_process'),crypto=require('crypto');
  const evidence=path.join(ROOT,'evidence','snapshot-order');fs.mkdirSync(evidence,{recursive:true});
