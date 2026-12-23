@@ -1,6 +1,7 @@
 // Disposable Windows verification lane only; uses the existing real Electron smoke connection.
-// No native file dialogs, clipboard export, physical inputs or personal data.
+// No native file dialogs, physical inputs or personal data; clipboard uses a synthetic fixture on disposable CI only.
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 
 module.exports = async function snapshotNativeSmoke(main, url) {
   const canvas = '.shot-stage canvas';
@@ -54,6 +55,26 @@ module.exports = async function snapshotNativeSmoke(main, url) {
   await main.click(actions + ':nth-child(3)');
   assert.equal((await image()).png, base.png);
   console.log('PASS  real Electron renderer completed annotation and undo');
+
+  // Never read or overwrite a person's clipboard. This runs only on the disposable
+  // Windows Actions runner and seeds a known synthetic value first.
+  if (process.platform === 'win32' && process.env.GITHUB_ACTIONS === 'true') {
+    const ps = command => execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-Command',
+      "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Windows.Forms; " + command],
+      { encoding: 'utf8', timeout: 15000 }).trim();
+    ps("[System.Windows.Forms.Clipboard]::SetText('SULTAN_SNAPSHOT_SYNTHETIC_CLIPBOARD_TEST')");
+    const pixel = await main.$eval(canvas, c => {
+      const p = c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data;
+      return { w: c.width, h: c.height, rgb: Array.from(p).slice(0, 3) };
+    });
+    try {
+      await main.click(actions + ':nth-child(4)');
+      await main.waitForFunction(() => document.querySelector('.snapshot [role=status]')?.textContent === T('Copied'), { timeout: 10000 });
+      const nativeImage = JSON.parse(ps("$im=[System.Windows.Forms.Clipboard]::GetImage(); if ($null -eq $im) { throw 'No clipboard image' }; try { $p=$im.GetPixel([math]::Floor($im.Width/2),[math]::Floor($im.Height/2)); @{w=$im.Width;h=$im.Height;rgb=@($p.R,$p.G,$p.B)} | ConvertTo-Json -Compress } finally { $im.Dispose() }"));
+      assert.deepEqual(nativeImage, pixel, 'native clipboard bitmap matches real synthetic snapshot dimensions and center RGB');
+      console.log('PASS  native Windows clipboard synthetic screenshot dimensions and center RGB', pixel.w, pixel.h);
+    } finally { ps("[System.Windows.Forms.Clipboard]::Clear()"); }
+  } else console.log('SKIP native clipboard: disposable Windows Actions runner only');
   await close();
 
   await open(3); await wait(canvas);
