@@ -1,0 +1,111 @@
+# Disposable diagnostic evidence only. Never merge into product/main.
+name: Hebrew site raster Linux diagnostic
+on:
+  push:
+    branches:
+      - 'verify/linux/astra3-hebrew-raster'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked fixture dependencies
+        id: deps
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Record Linux and browser inventory
+        id: env
+        shell: bash
+        run: |
+          mkdir -p evidence/hebrew-raster
+          CHROME="$(node - <<'JS'
+          const {install,Browser}=require('@puppeteer/browsers');
+          (async()=>{
+            const b=await install({browser:Browser.CHROME,buildId:'138.0.7204.0',cacheDir:process.env.RUNNER_TEMP+'/hebrew-cft',downloadProgressCallback:()=>{}});
+            console.log(b.executablePath);
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          )"
+          "$CHROME" --version | grep -F "138.0.7204.0"
+          test -x "$CHROME"
+          echo "CHROME=$CHROME" >> "$GITHUB_ENV"
+          export CHROME_PIN="$CHROME"
+          {
+            git rev-parse HEAD
+            uname -a
+            cat /etc/os-release
+            "$CHROME" --version
+            node --version
+            node -p "require('puppeteer-core/package.json').version"
+            fc-match sans-serif
+            fc-match :lang=he
+            fc-list | sort
+            sha256sum test/visual-matrix.js test/hebrew-site-raster-diagnostic.js
+          } > evidence/hebrew-raster/environment.txt
+          cat evidence/hebrew-raster/environment.txt
+          # No changes to Chromium sandbox. Diagnose launch separately before capture.
+          node - <<'JS' 2>&1 | tee evidence/hebrew-raster/startup.log
+          const p=require('puppeteer-core');
+          (async()=>{
+            const b=await p.launch({executablePath:process.env.CHROME_PIN,pipe:true,dumpio:true});
+            try{console.log('startup probe',await b.version());}finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - name: Original default full repeat (strict)
+        if: steps.env.outcome == 'success'
+        shell: bash
+        run: |
+          set -o pipefail
+          node test/visual-matrix.js "$CHROME" evidence/hebrew-raster/full-default --repeat=2 2>&1 | tee evidence/hebrew-raster/full-default.log
+      - name: Full repaint diagnostic only (separate full matrix)
+        if: always() && steps.env.outcome == 'success'
+        shell: bash
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/chrome-full-repaint" <<'SH'
+          #!/usr/bin/env bash
+          exec "$CHROME" --disable-partial-raster "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/chrome-full-repaint"
+          node test/visual-matrix.js "$RUNNER_TEMP/chrome-full-repaint" evidence/hebrew-raster/full-repaint-diagnostic --repeat=2 2>&1 | tee evidence/hebrew-raster/full-repaint-diagnostic.log
+      - name: Focused raster diagnostics (default and flag separated)
+        if: always() && steps.env.outcome == 'success'
+        shell: bash
+        run: |
+          set -o pipefail
+          node test/hebrew-site-raster-diagnostic.js "$CHROME" evidence/hebrew-raster/focused 6 2>&1 | tee evidence/hebrew-raster/focused.log
+      - name: Summarize preserved evidence
+        if: always() && steps.env.outcome == 'success'
+        shell: bash
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs');
+          const root='evidence/hebrew-raster';
+          const report=root+'/full-default/repeat-2/report.json';
+          const focused=root+'/focused/comparisons.json';
+          if(fs.existsSync(report)){
+            const x=JSON.parse(fs.readFileSync(report));
+            console.log('FULL rows', x.rows.length, 'problems', x.problems, 'differences', x.rows.filter(r=>r.status!=='match'));
+          }else console.error('Full report missing');
+          const flagged=root+'/full-repaint-diagnostic/repeat-2/report.json';
+          if(fs.existsSync(flagged)){const x=JSON.parse(fs.readFileSync(flagged));console.log('FLAGGED diagnostic only rows',x.rows.length,'problems',x.problems,'differences',x.rows.filter(r=>r.status!=='match'));}
+          else console.error('Flagged report missing');
+          if(fs.existsSync(focused))console.log('FOCUSED', fs.readFileSync(focused,'utf8'));
+          else console.error('Focused report missing');
+          JS
+      - name: Preserve original, diagnostic and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hebrew-raster-linux-${{ github.sha }}
+          path: evidence/hebrew-raster/
+          if-no-files-found: warn
+          retention-days: 7
