@@ -29,6 +29,47 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable #182 real DOM preference group focus replay; original fixture and separate localized dictionary check.
+function replayLocationFocus(){
+  const {spawnSync}=require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','location-focus-replay');fs.mkdirSync(evidence,{recursive:true});
+  const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'));
+  const chrome=candidates.find(p=>fs.existsSync(p));if(!chrome)throw Error('No Chrome');
+  const fileSha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+  const expected={'downloads-ui.js':'1c89aaae2c53a9bedc70a134110e0a970db4c767','test/download-location-focus.js':'c845c29966f0e47a1fdaadf91543ac9774e6ac05','test/download-location-focus-browser.js':'5237fe65fd89ca6908e122a8eca9fa118998f8a7','test/download-location-focus-localized.js':'c9e9ddbc11fae95db920ebf366c17276501105f4','test/location-focus-baseline-ui.js':'fb2ee5af33e987db3cc0d6175003345f6466ff68','test/download-states.js':'2d020f2d90b182f1d95e3113b68309e511b7b27c','test/download-action-focus.js':'95df5157b28b51e2a6960b31e33e0e36d67af9d1','renderer-commands.js':'901c40202231f2ce511024fe32a92ff090013959','ui-access.js':'50ed3008d19b433ca2c77a838dc605592686ca24','test/mini-player-labels.js':'c29cfad3940648351599b6c7239a6dd022f748e1','test/media-layout.js':'994d2fff3dbd721bb24efccf339f668a0f23f0cc','test/mini-player-hide-focus.js':'d6ee60d6b20fd267bf9fb108efa54c393a6a10f2','test/mini-player-pre-disable-focus.js':'8b14422695ba6010de9aff187debe76534d89342','test/downloads.js':'4c2d3fac1350b9e5997c0dfd7fc8179a8f3829e9','download-actions.js':'e9d32483af4fdb66e0d2729a1fe954daabe31c17'};
+  const metadata={base:'fe8ed3e27dce2e076835c771277ec2a6a612bb74',patch:'c9b0988fcd0a3712ce2a3d0c0ef5a45914e657df',os:os.version(),chrome,files:{},results:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(metadata,null,2));
+  for(const [p,sha] of Object.entries(expected)){metadata.files[p]=fileSha(path.join(ROOT,p));if(metadata.files[p]!==sha)throw Error('Unexpected blob '+p)}save();
+  const baseline=path.join(ROOT,'.location-focus-baseline');fs.mkdirSync(baseline);
+  const skip=new Set(['node_modules','evidence','dist','docs']);
+  for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||skip.has(entry.name))continue;
+    fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true});
+  }
+  fs.copyFileSync(path.join(ROOT,'test','location-focus-baseline-ui.js'),path.join(baseline,'downloads-ui.js'));
+  if(fileSha(path.join(baseline,'downloads-ui.js'))!==expected['test/location-focus-baseline-ui.js'])throw Error('Baseline bytes changed');
+  const commands=[
+    ['runner','browser',ROOT,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome]],
+    ['baseline','model',baseline,['--test','test/download-location-focus.js']],
+    ['patched','model',ROOT,['--test','test/download-location-focus.js','test/download-action-focus.js','test/mini-player-labels.js','test/mini-player-hide-focus.js','test/mini-player-pre-disable-focus.js','test/downloads.js']]
+  ];
+  // Three fixed paired original fixture runs. Separate exact localization assertion with real dictionaries.
+  for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'prefs-'+i,dir,['test/download-location-focus-browser.js',chrome]]);
+  commands.push(['patched','localized',ROOT,['test/download-location-focus-localized.js',chrome]]);
+  for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'row-states',dir,['test/download-states.js',chrome]]);
+  commands.push(['patched','layout',ROOT,['test/media-layout.js',chrome,path.join(evidence,'patched-layout')]]);
+  for(const name of ['panel-keys','lazy-panels','panel-lifetime','keyboard-panel-walk'])commands.push(['patched',name,ROOT,['test/'+name+'.js',chrome]]);
+  for(const [lane,name,dir,args] of commands){
+    const t=Date.now();const r=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
+    const result={lane,name,status:r.status,error:r.error?.message||null,elapsedMs:Date.now()-t};
+    fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(result));metadata.results.push(result);save();
+    console.log('LOCATION_FOCUS_REPLAY',JSON.stringify(result));console.log(r.stdout||'');console.log(r.stderr||'');
+  }
+  return metadata.results.every(r=>r.lane==='baseline'||r.status===0&&!r.error);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!replayLocationFocus())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
