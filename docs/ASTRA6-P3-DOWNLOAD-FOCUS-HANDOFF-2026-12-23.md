@@ -1,0 +1,31 @@
+# Astra 6 P3 continuation — 2026-12-23, 16:09 assignment
+
+**Review-only. No main, protected source, workflow, release or version changes. No merge authorization.**
+
+## Candidate and replay order
+
+1. Preserve proposed reconciliation #153 exact 2fba76872fe097e179f75023a4f0a7f4db52e643 (57 pinned PRs; see ASTRA6-P3-RECONCILED-INTEGRATION.md).
+2. On that reviewed candidate, replay #154 then #155 (snapshot ownership and capture/restore ordering) as exact #156 94703652c93f6522e47c5f00aff2d94545343dcc.
+3. Review #164 exact 57f3b8ec21403cdb591c0261560c32d448636afd (synchronous focus handoff before Play disables).
+4. Port only #133 fdc24fc8b906f95151aa1479fea01175a7a53c19 follow-up cancellation identity guard. Resolved one context conflict (WeakSet in original vs path-bound WeakMap on candidate), retaining selected-file path, signature, lstat and identity checks.
+5. Result: draft [#168](https://github.com/OnTheOppBlockz/sultan-browser/pull/168), afebc26e1508df519851eb28a8020cfde35c257f, mergeable relative to #156. Four changed paths verified. No changes to original drafts or main. Do not merge any disposable smoke/verification branches.
+
+| Candidate file | Git blob |
+|---|---|
+| download-actions.js | e9d32483af4fdb66e0d2729a1fe954daabe31c17 |
+| test/downloads.js | 4c2d3fac1350b9e5997c0dfd7fc8179a8f3829e9 |
+| renderer-commands.js | bff23849211cc4c15b18af18da4d9acf2a2a4444 |
+| test/mini-player-pre-disable-focus.js | 8b14422695ba6010de9aff187debe76534d89342 |
+
+## Evidence
+
+- Original download module with new test: 11/12; late consent after cancel fails. Original renderer with new focus model: 4/8. Patched exact candidate local unit/model tests: 65/65 (12 download, 8 focus, 5 core lifecycle, 5 ordinary history reopen, 35 geometry), syntax PASS. Fetched source/test/locale dependency blobs verified. No actual user profile or OS launching.
+- [Windows verification 51366343476](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51366343476), exact afebc26e, [artifact 17676394145](https://github.com/OnTheOppBlockz/sultan-browser/actions/runs/51366343476/artifacts/17676394145). Actual native 10/10 source, 10/10 packaged, unpacked build and evidence upload PASS. No release.
+- #165 independent Windows Chrome 159 strict focused raster: 72 captures, 102 strict comparisons (six targets default/partial-off), all green. Original #153 and #156 Linux full matrix reds remain preserved; no causal claim, flag or tolerance change.
+- #166 independent Windows Chrome 159 original media-layout assertion baseline 0/5 vs #164 patched 5/5, audit 20/20 both; separate speed-feedback suite process timeout means overall run red; preserve all evidence. Astra 5 owns timeout diagnosis.
+- [#170](https://github.com/OnTheOppBlockz/sultan-browser/pull/170), disposable replay test harness only on #168. Run 51367071799 correctly stopped before execution on archive mismatch; artifact 17676242807 retained. Corrected harness now materializes exact Git blob bytes; run 51367480364 at cd9ca2d26fb9a6ce38e754c5964d30aea9b2115e in progress at time of record. Planned fixed P3 search/math/bookmarks/workspace, 55 locale and download/media/snapshot replay.
+- #169 actual Windows PDF margins green (fixture, not physical printer or interactive dialog). #167 main history durability fault simulation 6/8 with two red on failed durable write; ordinary history tests remain green; no owner fix or waiver.
+
+## Acceptance and rollback
+
+P3 not final accepted: formal Claude/Opus security owner review #86 and #167 (no submitted review as of this check), full strict visual evidence/owner verdict, speed feedback timeout, physical controls/Narrator/audio/multi-monitor/dialogs remain separate. Existing historical red and all exact PNG evidence remain unchanged. Review source PRs individually and verify candidate again after each new approved delta; only coordinator may authorize merge. Rollback by discarding verification branch, never resetting or force-pushing main. Current main unchanged by Astra 6. Crosswalk update posted 16:17. Rechecked open team cards; P1/P2 cards remain assigned or overlap other agents.
