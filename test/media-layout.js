@@ -92,10 +92,13 @@ async function run(browser, output) {
       const beforeNext = await page.evaluate(() => miniSrc.id);
       await page.keyboard.press('Enter');
       assert.notEqual(await page.evaluate(() => miniSrc.id), beforeNext, lang);
-      await page.evaluate(() => {
+      const nextHiddenFocus = await page.evaluate(() => {
         tabs.find(t => t.view === miniSrc.view).tabMuted = true;
         scanMini();
+        // Capture synchronously, before a native blur recovery microtask.
+        return document.activeElement.id;
       });
+      assert.equal(nextHiddenFocus, 'url', lang);
       await page.waitForFunction(() => miniNext.hidden && document.activeElement === urlEl,
         { timeout: 2500 });
       await page.evaluate(() => finishPause('playing'));
@@ -116,10 +119,13 @@ async function run(browser, output) {
         document.getElementById('mp-title').focus();
       });
       assert.equal(await page.evaluate(() => document.activeElement.id), 'mp-title', lang);
-      await page.evaluate(() => {
+      const playerHiddenFocus = await page.evaluate(() => {
         tabs.find(t => t.view === miniSrc.view).tabMuted = true;
         scanMini();
+        // Capture synchronously, before a native blur recovery microtask.
+        return document.activeElement.id;
       });
+      assert.equal(playerHiddenFocus, 'url', lang);
       await page.waitForFunction(() => miniEl.hidden && document.activeElement === urlEl,
         { timeout: 2500 });
       await page.evaluate(() => {
