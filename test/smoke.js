@@ -28,6 +28,7 @@ const smallPayload = Buffer.from('Sultan local download fixture\n');
 const downloadHits = new Map();
 let releaseSlow = false;
 let recoverBroken = false;
+let brokenConnections = 0;
 const server = http.createServer((req, res) => {
   const name = req.url.split('?')[0];
   if (['/finished.txt', '/held.txt', '/broken.txt', '/guard.exe'].includes(name)) {
@@ -43,7 +44,7 @@ const server = http.createServer((req, res) => {
     });
     if (broken) {
       res.write(body.subarray(0, 256 * 1024));
-      const timer = setTimeout(() => res.destroy(), 1000);
+      const timer = setTimeout(() => { brokenConnections++; res.destroy(); }, 1000);
       res.on('close', () => clearTimeout(timer));
     } else if (slow) {
       let sent = 0;
@@ -180,14 +181,34 @@ const server = http.createServer((req, res) => {
     fs.readFileSync(path.join(saveDir, 'held.txt')).equals(downloadPayload) && !newEntry.openAfter,
     'retry re-enters native listener as a fresh transfer with exact bytes and no inherited consent');
   await start('broken.txt');
-  const broken = await wait('terminal native network failure', () => entry('broken.txt', 'interrupted'), 30000);
-  ok(broken.retryable && !broken.openAfter && !broken.canOpenAfter,
-    'real disconnected HTTP transfer reports a terminal retryable interruption');
+  await wait('fixture disconnects an actual HTTP transfer', () => brokenConnections > 0);
+  await sleep(2500); // Electron may keep a resumable item live instead of firing done.
+  const broken = await wait('interrupted or retained live transfer', () => entry('broken.txt'));
+  console.log('Disconnected fixture: ' + JSON.stringify({
+    state: broken.state, paused: broken.paused, received: broken.received,
+    total: broken.total, retryable: broken.retryable, requests: downloadHits.get('/broken.txt'),
+    closedConnections: brokenConnections
+  }));
+  let terminal = broken;
+  if (broken.state === 'progressing') {
+    ok(!(await action(broken.id, 'forget')) && !broken.openAfter && !broken.canOpenAfter,
+      'disconnected but still-live native transfer cannot be forgotten or automatically opened');
+    const canceledBroken = await action(broken.id, 'cancel');
+    terminal = await wait('terminal result after cancel of interrupted transfer', async () => {
+      const current = await entry('broken.txt');
+      return current && ['cancelled','interrupted'].includes(current.state) && current;
+    });
+    ok(canceledBroken && terminal.retryable,
+      'disconnected live item accepts cancel and retains replay URL');
+  } else {
+    ok(broken.state === 'interrupted' && broken.retryable && !broken.openAfter && !broken.canOpenAfter,
+      'terminal native network interruption retains replay URL without auto-open');
+  }
   recoverBroken = true;
-  const recovered = await action(broken.id, 'retry');
-  const recoveredEntry = await wait('network-failure retry completion', () => entry('broken.txt', 'completed', broken.id));
-  ok(recovered && recoveredEntry.id !== broken.id && fs.readFileSync(path.join(saveDir, 'broken.txt')).equals(downloadPayload),
-    'native retry recovers an interrupted download with exact bytes');
+  const recovered = await action(terminal.id, 'retry');
+  const recoveredEntry = await wait('network-failure retry completion', () => entry('broken.txt', 'completed', terminal.id));
+  ok(recovered && recoveredEntry.id !== terminal.id && fs.readFileSync(path.join(saveDir, 'broken.txt')).equals(downloadPayload),
+    'native retry recovers disconnected download with exact bytes');
   await start('guard.exe');
   await wait('guard attachment reached server', () => downloadHits.get('/guard.exe'));
   await sleep(1000);
