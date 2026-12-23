@@ -55,7 +55,10 @@ const server = http.createServer((req, res) => {
     }
     console.log('PASS  all ' + codes.length + ' generated dictionaries match checked-in translations (plus en-US source)');
   } finally { fs.rmSync(localeScratch, { recursive: true, force: true }); }
-  execFileSync(process.execPath, ['--test', 'test/capture-geometry-contract.js', 'test/snapshot-pointer-ownership.js', 'test/snapshot-capture-order.js'], { cwd: ROOT, stdio: 'inherit' });
+  execFileSync(process.execPath, ['--test', 'test/capture-geometry-contract.js', 'test/snapshot-pointer-ownership.js', 'test/snapshot-capture-order.js', 'test/snapshot-save-contract.js'], { cwd: ROOT, stdio: 'inherit' });
+  const backendProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-save-backend-profile-'));
+  try { execFileSync(require(path.join(ROOT, 'node_modules', 'electron')), [path.join(ROOT, 'test/snapshot-save-electron.js'), '--user-data-dir=' + backendProfile, '--disable-gpu'], { cwd: ROOT, stdio: 'inherit', timeout: 30000 }); }
+  finally { fs.rmSync(backendProfile, { recursive:true, force:true }); }
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
