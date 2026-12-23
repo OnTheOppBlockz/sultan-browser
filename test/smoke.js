@@ -37,6 +37,17 @@ const server = http.createServer((req, res) => {
   // launch the unpacked Windows build instead of Electron with a source path.
   const packaged = process.env.SULTAN_SMOKE_EXE;
   const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  // Standalone actual Electron DownloadItem / filesystem fixture uses the
+  // candidate source. Packaged baseline is checked separately by this lane.
+  if (!packaged) {
+    const { spawnSync } = require('child_process');
+    const locationRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-native-location-'));
+    const unit = spawnSync(process.execPath,['--test',path.join(ROOT,'test','downloads.js')],{cwd:ROOT,stdio:'inherit',timeout:30000});
+    const fixture = spawnSync(electron,[path.join(__dirname,'native-download-location.js'),'--no-sandbox','--disable-gpu'],
+      {env:{...process.env,SULTAN_NATIVE_LOCATION_DIR:locationRoot},stdio:'inherit',timeout:90000});
+    try{fs.rmSync(locationRoot,{recursive:true,force:true});}catch{}
+    if(unit.status!==0||fixture.status!==0)throw Error('Native folder fixture or Node contract failed: '+unit.status+'/'+fixture.status);
+  }
   if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
   const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
