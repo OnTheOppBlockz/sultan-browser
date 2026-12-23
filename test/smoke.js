@@ -37,7 +37,7 @@ function replayTerminalMetadata(){
   const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'));
   const chrome=candidates.find(p=>fs.existsSync(p));if(!chrome)throw Error('No Chrome');
   const fileSha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
-  const expected={"downloads-ui.js":"4b412347f66771b77a55d09ae9e8d88530f348d5","test/downloads-ui.js":"96c82a97c1fc4273cc61faea5c0e32709606df21","test/download-row-metadata.js":"3d03c3e128a4010219806ad2891a14bbb1f991df","test/metadata-baseline-downloads-ui.js":"18a44c65e0ff4b3e069c70f6407035758c18c060","test/metadata-original-fixture.js":"ef94960ed65e2dc4a02a066797bbf929ddf988e5","test/download-location-focus-replayed.js":"eda5bfe8aa46c9c74b8fa45415cf44ec763f722d"};
+  const expected={"downloads-ui.js":"4b412347f66771b77a55d09ae9e8d88530f348d5","test/metadata-corrected-fixture.js":"1e4e2d5def7b32bc2e1eda81b29f49fe206c1f9f","test/downloads-ui.js":"96c82a97c1fc4273cc61faea5c0e32709606df21","test/download-row-metadata.js":"3d03c3e128a4010219806ad2891a14bbb1f991df","test/metadata-baseline-downloads-ui.js":"18a44c65e0ff4b3e069c70f6407035758c18c060","test/metadata-original-fixture.js":"ef94960ed65e2dc4a02a066797bbf929ddf988e5","test/download-location-focus-replayed.js":"eda5bfe8aa46c9c74b8fa45415cf44ec763f722d"};
   const metadata={base:'37859e32605546601979a1f0d72083275e7c4148',patch:'00732885e1a9a4351938aa3988ab4b5b7f7ef52d',os:os.version(),chrome,files:{},results:[]};
   const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(metadata,null,2));
   for(const [p,sha] of Object.entries(expected)){metadata.files[p]=fileSha(path.join(ROOT,p));if(metadata.files[p]!==sha)throw Error('Unexpected blob '+p)}save();
@@ -55,7 +55,7 @@ function replayTerminalMetadata(){
     ['patched','model',ROOT,['test/download-row-metadata.js'],30000],
     ['patched','regression-models',ROOT,['--test','test/download-clear-overlap.js','test/download-location-focus.js','test/download-action-focus.js','test/mini-player-labels.js','test/mini-player-hide-focus.js','test/mini-player-pre-disable-focus.js','test/downloads.js','test/print-feedback.js'],30000]
   ];
-  for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'metadata-'+i,dir,['test/downloads-ui.js',chrome],120000]);
+  for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'metadata-'+i,dir,['test/metadata-corrected-fixture.js',chrome],120000]);
   for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'original-fixture',dir,['test/metadata-original-fixture.js',chrome],120000]);
   for(const name of ['download-clear-overlap-browser','download-states','download-location-focus-replayed','print-options','panel-keys','lazy-panels','panel-lifetime','keyboard-panel-walk'])commands.push(['patched',name,ROOT,['test/'+name+'.js',chrome],120000]);
   commands.push(['patched','layout',ROOT,['test/media-layout.js',chrome,path.join(evidence,'patched-layout')],120000]);
