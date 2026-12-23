@@ -5,9 +5,9 @@ const pageSnapshotImpl = (() => {
   const canvas = (width, height) => el('canvas', { width, height });
   function cancel() {
     if (!session) return;
-    const { dialog, view, navigate } = session;
+    const { dialog, view, navigate, capturing } = session;
     session = null;
-    view.removeEventListener('did-start-navigation', navigate);
+    if (!capturing) view.removeEventListener('did-start-navigation', navigate);
     dialog.close();
     dialog.remove();
   }
@@ -22,10 +22,14 @@ const pageSnapshotImpl = (() => {
     const status = el('strong', { textContent: T('Page snapshot') });
     status.setAttribute('role', 'status');
     const stage = el('div', { className: 'shot-stage' });
-    const navigate = e => { if (e.isMainFrame) cancel(); };
+    const navigate = e => {
+      if (!e.isMainFrame) return;
+      state.navigated = true;
+      if (session === state) cancel();
+    };
     view.addEventListener('did-start-navigation', navigate);
     dialog.oncancel = cancel;
-    const state = session = { dialog, view, navigate };
+    const state = session = { dialog, view, navigate, capturing: false, navigated: false };
     const valid = () => state === session && current()?.view === view && !bossOn && mode === 'real';
     function action(label, fn) {
       const b = el('button', { type: 'button', className: 'btn ghost', textContent: T(label) });
@@ -55,6 +59,7 @@ const pageSnapshotImpl = (() => {
         let release;
         const tail = new Promise(resolve => { release = resolve; });
         captureTails.set(view, tail);
+        state.capturing = true;
         try {
           await previous;
           if (!valid()) return;
@@ -89,7 +94,7 @@ const pageSnapshotImpl = (() => {
               y = next;
             } while (valid());
           } finally {
-            if (full && view.isConnected && safeUrl(view) === state.url) {
+            if (full && !state.navigated && view.isConnected && safeUrl(view) === state.url) {
               await window.sultan.snapshot(id, 'scroll', page.y);
             }
           }
@@ -97,6 +102,8 @@ const pageSnapshotImpl = (() => {
           status.textContent = capped ? T('Height limit reached') + ' · ' + image.height + ' px' : T(label);
           edit(image, label === 'Select region', call);
         } finally {
+          state.capturing = false;
+          if (session !== state) view.removeEventListener('did-start-navigation', navigate);
           release();
           if (captureTails.get(view) === tail) captureTails.delete(view);
         }
