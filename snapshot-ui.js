@@ -132,19 +132,26 @@ const pageSnapshotImpl = (() => {
           Math.round(unit((e.clientY-r.top)/r.height)*base.height)];
       }
       surface.onpointerdown = e => {
-        if (!e.isPrimary || e.button !== 0) return;
+        if (stroke || !e.isPrimary || e.button !== 0) return;
         surface.setPointerCapture(e.pointerId);
-        stroke = { type: tool, points: [point(e)] };
+        stroke = { pointerId: e.pointerId, type: tool, points: [point(e)] };
         marks.push(stroke);
       };
       surface.onpointermove = e => {
-        if (!stroke || !e.isPrimary) return;
+        if (!stroke || e.pointerId !== stroke.pointerId) return;
         stroke.points.push(point(e));
         paint();
       };
-      surface.onpointercancel = () => { if (stroke) marks.pop(); stroke = null; paint(); };
+      function discardStroke(e) {
+        if (!stroke || (e && e.pointerId !== stroke.pointerId)) return;
+        marks.pop();
+        stroke = null;
+        paint();
+      }
+      surface.onpointercancel = discardStroke;
+      surface.onlostpointercapture = discardStroke;
       surface.onpointerup = e => {
-        if (!stroke || !e.isPrimary) return;
+        if (!stroke || e.pointerId !== stroke.pointerId) return;
         surface.onpointermove(e);
         const [x,y] = stroke.points[0], [a,b] = stroke.points.at(-1);
         stroke = null;
