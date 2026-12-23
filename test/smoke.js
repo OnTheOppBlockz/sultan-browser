@@ -46,7 +46,12 @@ function downloadPairReplay(){
   function blob(bytes){return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');}
   summary.head=git(['rev-parse','HEAD']).trim();
   const parents=git(['cat-file','-p','HEAD']).split('\n').filter(l=>l.startsWith('parent ')).map(l=>l.slice(7));
-  if(parents.length!==1||parents[0]!=='7fa5decf4e7b1fb74b73c7d84b1ce88635c2fbeb'||git(['cat-file','-p',parents[0]]).split('\n').filter(l=>l.startsWith('parent ')).join()!=='parent '+owner)throw Error('Wrong exact wrapper/owner chain');
+  const priorWrappers=['7e52658841f5c7c951e4be122b47777470f06d59','7fa5decf4e7b1fb74b73c7d84b1ce88635c2fbeb'];
+  if(parents.length!==1||parents[0]!==priorWrappers[0])throw Error('Wrong immediate wrapper parent');
+  for(const [i,pin] of priorWrappers.entries()){
+    if(spawnSync('git',['cat-file','-e',pin+'^{commit}'],{cwd:ROOT}).status!==0){git(['fetch','--no-tags','--depth=1','origin',pin],{timeout:120000});if(git(['rev-parse','FETCH_HEAD']).trim()!==pin)throw Error('Wrong fetched parent');}
+    if(git(['cat-file','-p',pin]).split('\n').filter(l=>l.startsWith('parent ')).join()!=='parent '+(priorWrappers[i+1]||owner))throw Error('Wrong exact wrapper/owner chain');
+  }
   for(const [file,sha] of Object.entries(expected)){
     const actual=git(['rev-parse','HEAD:'+file]).trim();summary.pins[file]={actual,expected:sha};if(actual!==sha)throw Error('Wrong exact owner blob '+file);
   }
