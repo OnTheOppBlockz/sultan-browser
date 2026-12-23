@@ -29,6 +29,61 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+const PARITY={"number":230,"baseline":"3d84eea7148c0494f55b08f701900c363b3e81f4","owner":"4d7679723d24e90d05e672d5edb5978e29fe0957","fixture":"test/download-progress-contrast.js","fixtureSha":"b39bdde82e550b341e6a58e8fa7262ce33973605","production":"styles.css","baseBlob":"77aa42ef41a0b290b1dfc06418903a5173b9324f","ownerBlob":"a3b7be58053020283ef614ecc3d5e8a94f957851","regression":"test/download-states.js","regressionSha":"50e56c53ced349ecdbbfe4bafa0a0dd7f6c1c291","regressionAll":false,"redNeedle":"en-US forced colors","captureMarker":"assert.deepEqual(state, [pct, 'solid', 'solid', 'solid'], lang + ' forced colors');","captureInsert":"\n      if (pct === 50 && ['en-US','de','ar'].includes(lang)) await page.screenshot({path:path.join(process.env.ASTRA4_VISUAL, lang+'-progress.png')});","captures":["en-US-progress.png","de-progress.png","ar-progress.png"]};
+/* Astra 4: independent exact Windows Chrome visual/state replay of one owner PR.
+ * Disposable test-only branch; workflow and #208 native lane unchanged.
+ */
+function parityReplay(){
+ const {spawnSync}=require('node:child_process'),crypto=require('node:crypto');
+ const lane='ef9d1124431cb09a1a4e1924f024ea7927b19f79';
+ const {baseline,owner,fixture,fixtureSha,production,baseBlob,ownerBlob,regression,regressionSha,regressionAll,redNeedle,captureMarker,captureInsert,captures}=PARITY;
+ const output=path.join(ROOT,'evidence','astra4-parity-'+PARITY.number);fs.mkdirSync(output,{recursive:false});
+ const s={lane,...PARITY,head:null,stages:{},rows:[],pass:false};
+ const save=()=>fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(s,null,2));
+ function git(args,opts={}){const r=spawnSync('git',args,{cwd:ROOT,encoding:'utf8',maxBuffer:16*1024*1024,...opts});if(r.status!==0||r.error)throw Error('Git '+args.join(' ')+' failed: '+(r.stderr||r.error));return r.stdout;}
+ const sha=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+ s.head=git(['rev-parse','HEAD']).trim();
+ if(git(['cat-file','-p','HEAD']).split('\n').filter(l=>l.startsWith('parent ')).join()!=='parent '+lane)throw Error('Wrong wrapper parent');
+ if(git(['rev-parse','HEAD:.github/workflows/windows-verification.yml']).trim()!=='3f2dc48e20b86c3ee915b3b66adf694ec8a1adfd')throw Error('Wrong workflow blob');
+ for(const ref of [baseline,owner]){if(spawnSync('git',['cat-file','-e',ref+'^{commit}'],{cwd:ROOT}).status!==0){git(['fetch','--no-tags','--depth=1','origin',ref],{timeout:120000});if(git(['rev-parse','FETCH_HEAD']).trim()!==ref)throw Error('Wrong fetched commit');}if(git(['rev-parse',ref+'^{commit}']).trim()!==ref)throw Error('Wrong ref');}
+ function raw(ref,file,expected){const actual=git(['rev-parse',ref+':'+file]).trim();if(actual!==expected)throw Error('Wrong pinned blob '+file);const data=git(['cat-file','blob',actual],{encoding:null,maxBuffer:32*1024*1024});if(sha(data)!==actual)throw Error('Raw blob hash mismatch '+file);return data;}
+ raw(baseline,production,baseBlob);raw(owner,production,ownerBlob);raw(owner,regression,regressionSha);raw(owner,'test/i18n-completeness.js','94a2a9cc38d01dcb08314c7a4719c637aa370feb');raw(owner,'test/appearance.js','e16313748507724242499e3a342e7e43ba82448a');
+ const fixtureBytes=raw(owner,fixture,fixtureSha),text=fixtureBytes.toString('utf8');if(text.split(captureMarker).length!==2)throw Error('Visual logging marker mismatch');
+ const captureText=text.replace(captureMarker,captureMarker+captureInsert);s.captureOnlyFixture=sha(Buffer.from(captureText));
+ const chrome=[process.env.CHROME_PATH,path.join(process.env.ProgramFiles||'C:\\Program Files','Google','Chrome','Application','chrome.exe'),path.join(process.env['ProgramFiles(x86)']||'C:\\Program Files (x86)','Google','Chrome','Application','chrome.exe')].filter(Boolean).find(p=>fs.existsSync(p));if(!chrome)throw Error('Chrome executable absent');
+ function materialize(ref,stage){
+  const files=git(['ls-tree','-r','-z',ref]).split('\0').filter(Boolean).map(line=>{const m=/^(\d+) blob ([0-9a-f]{40})\t(.+)$/.exec(line);if(!m||m[1]==='120000')throw Error('Unsupported tracked entry '+line);return {sha:m[2],name:m[3]}});
+  const data=git(['cat-file','--batch'],{input:files.map(f=>f.sha).join('\n')+'\n',encoding:null,maxBuffer:256*1024*1024});let offset=0;
+  for(const f of files){const end=data.indexOf(10,offset);if(end<0)throw Error('Truncated blob header');const [id,type,sizeText]=data.subarray(offset,end).toString('ascii').split(' '),size=Number(sizeText);if(id!==f.sha||type!=='blob'||!Number.isSafeInteger(size)||size<0)throw Error('Bad blob header');offset=end+1;const bytes=data.subarray(offset,offset+size);if(sha(bytes)!==id||data[offset+size]!==10)throw Error('Bad exact object '+f.name);const dest=path.resolve(stage,f.name);if(!dest.startsWith(stage+path.sep))throw Error('Unsafe path');fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,bytes);offset+=size+1;}
+  if(offset!==data.length)throw Error('Trailing blob bytes');s.stages[ref]={tree:git(['rev-parse',ref+'^{tree}']).trim(),objects:files.length};save();console.log('ASTRA4 PARITY STAGE '+JSON.stringify({ref,...s.stages[ref]}));
+ }
+ function run(stage,name,args,check,timeout=240000){const start=Date.now(),r=spawnSync(process.execPath,args,{cwd:stage,encoding:'utf8',timeout,maxBuffer:16*1024*1024,windowsHide:true,env:{...process.env,ASTRA4_VISUAL:output}});const out=r.stdout||'',err=r.stderr||'',log=out+'\n--- STDERR ---\n'+err;fs.writeFileSync(path.join(output,name+'.log'),log);let detail;try{detail=check(r,out,err)}catch(e){detail={ok:false,error:e.message}}const row={name,status:r.status,error:r.error?.message||null,signal:r.signal,detail,durationMs:Date.now()-start,sha256:crypto.createHash('sha256').update(log).digest('hex'),pass:!!detail.ok&&!r.error&&!r.signal};s.rows.push(row);save();console.log('ASTRA4 PARITY ROW '+JSON.stringify(row));if(!row.pass)console.log(log.slice(-6000));}
+ function inventory(r,out,regex,expected){const actual=out.split(/\r?\n/).map(x=>x.match(regex)?.[1]).filter(Boolean);return {ok:r.status===0&&actual.length===expected.length&&new Set(actual).size===expected.length&&expected.every(x=>actual.includes(x)),locales:actual}}
+ for(const ref of [baseline,owner]){
+  const stage=fs.mkdtempSync(path.join(ROOT,'.astra4-parity-'));
+  try{
+   materialize(ref,stage);
+   const deps=require(path.join(stage,'package-lock.json')).packages,pool=require(path.join(ROOT,'package-lock.json')).packages;
+   if(JSON.stringify(deps['node_modules/puppeteer-core'])!==JSON.stringify(pool['node_modules/puppeteer-core'])||require(path.join(ROOT,'node_modules/puppeteer-core/package.json')).version!==deps['node_modules/puppeteer-core'].version)throw Error('Locked Puppeteer mismatch');
+   const codes=require(path.join(stage,'i18n-core')).CODES;if(codes.length!==55||new Set(codes).size!==55)throw Error('Wrong locale inventory');
+   if(ref===baseline){
+    if(fs.existsSync(path.join(stage,fixture)))throw Error('Unexpected baseline fixture');fs.writeFileSync(path.join(stage,fixture),fixtureBytes);
+    run(stage,'baseline-real-chrome-red',[fixture,chrome],(r,o,e)=>({ok:r.status===1&&e.includes(redNeedle)&&/AssertionError/.test(e)&&!/PASS en-US/.test(o),expectedRed:true,excerpt:e.slice(0,2000)}));
+   }else{
+    run(stage,'chrome-version',['-e','const p=require("puppeteer-core"); (async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],(r,o)=>({ok:r.status===0&&/Chrome\/159\./.test(o),version:o.trim()}));
+    run(stage,'catalogue',['test/i18n-completeness.js'],(r,o)=>inventory(r,o,/^([A-Za-z0-9-]+) \d+ entries, 19 additions$/,codes));
+    run(stage,'exact-55',[fixture,chrome,'--all-languages'],(r,o)=>inventory(r,o,/^PASS ([A-Za-z0-9-]+)$/,codes),420000);
+    run(stage,'original-regression',[regression,chrome,...(regressionAll?['--all-languages']:[])],(r,o)=>regressionAll?inventory(r,o,/^PASS ([A-Za-z0-9-]+)$/,codes):({ok:r.status===0&&/PASS pending, partial failure, rejection, retry and empty downloads/.test(o)}),420000);
+    // Capture-only fixture amendment: all original assertions stay in place.
+    fs.writeFileSync(path.join(stage,fixture),captureText);
+    run(stage,'visual-55',[fixture,chrome,'--all-languages'],(r,o)=>{const a=inventory(r,o,/^PASS ([A-Za-z0-9-]+)$/,codes);const artifacts=captures.map(name=>{const b=fs.readFileSync(path.join(output,name));if(b.length<32||b.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Missing PNG '+name);return {name,bytes:b.length,width:b.readUInt32BE(16),height:b.readUInt32BE(20),sha256:crypto.createHash('sha256').update(b).digest('hex')}});return {...a,ok:a.ok&&artifacts.length===captures.length&&artifacts.every(x=>x.width>0&&x.height>0),artifacts}},420000);
+   }
+  }finally{fs.rmSync(stage,{recursive:true,force:true,maxRetries:5,retryDelay:500});if(!s.stages[ref])s.stages[ref]={};s.stages[ref].removed=!fs.existsSync(stage);save();}
+ }
+ s.pass=s.rows.length===6&&s.rows.every(r=>r.pass)&&[baseline,owner].every(ref=>s.stages[ref].removed);save();console.log('ASTRA4 PARITY FINAL '+JSON.stringify({head:s.head,owner,pass:s.pass,stages:s.stages,rows:s.rows.map(r=>({name:r.name,pass:r.pass,status:r.status,locales:r.detail.locales?.length,artifacts:r.detail.artifacts?.length}))}));return s.pass;
+}
+if(!process.env.SULTAN_SMOKE_EXE){try{if(!parityReplay())failures++;}catch(e){console.error('ASTRA4 PARITY ERROR',e);failures++;}}
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
