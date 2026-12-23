@@ -29,6 +29,73 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable #134 replay. The existing Windows workflow uploads evidence/
+// on success OR failure; execute every strict command once and preserve all
+// raw PNG, report, and stdout files, including red/incomplete diagnostics.
+function replayRaster() {
+  const { spawnSync } = require('child_process');
+  const root = path.join(ROOT,'evidence','raster-replay');
+  fs.mkdirSync(root); // refuse to overwrite a previous evidence directory
+  const baseDirs=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean);
+  const candidates=[
+    ...baseDirs.map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')),
+    ...baseDirs.map(p=>path.join(p,'Chromium','Application','chrome.exe')),
+    ...baseDirs.map(p=>path.join(p,'Microsoft','Edge','Application','msedge.exe'))
+  ];
+  const chrome=candidates.find(p=>fs.existsSync(p)&&fs.statSync(p).isFile());
+  const metadata={
+    candidate:'94703652c93f6522e47c5f00aff2d94545343dcc',
+    diagnosticHead:'1aa1dfaddcbfd67c505ccae10620b829b0d9630f',
+    diagnosticBlobs:{
+      'test/site-raster-diagnostics.js':'4918db7dfe9563baff5735e11fa15a59c3aeaf65',
+      'test/site-raster-diagnostics-check.js':'a7a493310ea00f39c36cc0f16b9243dc74e33acb',
+      'test/visual-regression.js':'a44f1719b58ff42af4510fe0532e23d70985294a',
+      'test/visual-matrix.js':'772c3ed5dc8cc06bd78d3d6df2bad71fc2e51f2b',
+      'test/print-accessibility.js':'3c02b9128ec776d7d11449f140b19f52e0859ef7'
+    },
+    host:{platform:process.platform,arch:process.arch,release:os.release(),version:os.version(),node:process.version},
+    chrome:chrome||null, browserSearchPaths:candidates,
+    fonts:process.env.WINDIR&&fs.existsSync(path.join(process.env.WINDIR,'Fonts'))?fs.readdirSync(path.join(process.env.WINDIR,'Fonts')).sort():[],
+    configs:[], results:[]
+  };
+  const save=()=>fs.writeFileSync(path.join(root,'summary.json'),JSON.stringify(metadata,null,2));
+  save();
+  if(!chrome)throw Error('No installed Chrome/Chromium/Edge executable on the runner; diagnostics blocked');
+  // Do not change any diagnostic flags, thresholds, or view code.
+  const commands=[
+    ['mock-contract',['--test','test/site-raster-diagnostics-check.js']],
+    ['site-default',['test/site-raster-diagnostics.js',chrome,path.join(root,'site-default')]],
+    ['site-partial-off',['test/site-raster-diagnostics.js',chrome,path.join(root,'site-partial-off'),'--disable-partial-raster']],
+    ['he-print-default',['test/site-raster-diagnostics.js',chrome,path.join(root,'he-print-default'),'--target=he-print-web-dark']],
+    ['he-print-partial-off',['test/site-raster-diagnostics.js',chrome,path.join(root,'he-print-partial-off'),'--target=he-print-web-dark','--disable-partial-raster']],
+    ['de-print-default',['test/site-raster-diagnostics.js',chrome,path.join(root,'de-print-default'),'--target=de-print-web-dark']],
+    ['de-print-partial-off',['test/site-raster-diagnostics.js',chrome,path.join(root,'de-print-partial-off'),'--target=de-print-web-dark','--disable-partial-raster']]
+  ];
+  metadata.configs=commands.map(([name,args])=>({name,args})); save();
+  for(const [name,args] of commands){
+    const started=Date.now();
+    const run=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:150000,maxBuffer:16*1024*1024});
+    fs.writeFileSync(path.join(root,name+'.log'),(run.stdout||'')+'\n'+(run.stderr||'')+'\n'+(run.error?.message||''));
+    const record={name,status:run.status,signal:run.signal,error:run.error?.message||null,durationMs:Date.now()-started};
+    if(name!=='mock-contract'){
+      const report=path.join(root,name,'diagnostics.json');
+      if(fs.existsSync(report)){
+        const d=JSON.parse(fs.readFileSync(report,'utf8'));
+        Object.assign(record,{browser:d.browser,target:d.target,chromiumArgs:d.chromiumArgs,ok:d.ok,captures:d.captures.length,comparisons:d.comparisons.length,errors:d.errors,
+          differences:d.comparisons.filter(c=>c.status!=='match')});
+        // Validate recorded state without reclassifying original pixels.
+        record.complete=d.captures.length===12&&d.comparisons.length===17&&d.errors.length===0;
+      }else record.complete=false;
+    }
+    metadata.results.push(record);save();
+    console.log('RASTER REPLAY '+JSON.stringify(record));
+  }
+  const pass=metadata.results.every(r=>r.status===0&&(r.name==='mock-contract'||r.ok===true&&r.complete===true));
+  console.log('RASTER REPLAY strict result: '+(pass?'PASS':'RED or BLOCKED')+'; all original capture evidence retained in '+root);
+  return pass;
+}
+if(!process.env.SULTAN_SMOKE_EXE && !replayRaster())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
