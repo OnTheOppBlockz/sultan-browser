@@ -29,6 +29,46 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable exact-head #196 terminal row metadata replay.
+function replayTerminalMetadata(){
+  const {spawnSync}=require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','terminal-metadata-replay');fs.mkdirSync(evidence,{recursive:true});
+  const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'));
+  const chrome=candidates.find(p=>fs.existsSync(p));if(!chrome)throw Error('No Chrome');
+  const fileSha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+  const expected={"downloads-ui.js":"4b412347f66771b77a55d09ae9e8d88530f348d5","test/metadata-corrected-fixture.js":"1e4e2d5def7b32bc2e1eda81b29f49fe206c1f9f","test/downloads-ui.js":"96c82a97c1fc4273cc61faea5c0e32709606df21","test/download-row-metadata.js":"3d03c3e128a4010219806ad2891a14bbb1f991df","test/metadata-baseline-downloads-ui.js":"18a44c65e0ff4b3e069c70f6407035758c18c060","test/metadata-original-fixture.js":"ef94960ed65e2dc4a02a066797bbf929ddf988e5","test/download-location-focus-replayed.js":"eda5bfe8aa46c9c74b8fa45415cf44ec763f722d"};
+  const metadata={base:'37859e32605546601979a1f0d72083275e7c4148',patch:'00732885e1a9a4351938aa3988ab4b5b7f7ef52d',os:os.version(),chrome,files:{},results:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(metadata,null,2));
+  for(const [p,sha] of Object.entries(expected)){metadata.files[p]=fileSha(path.join(ROOT,p));if(metadata.files[p]!==sha)throw Error('Unexpected blob '+p)}save();
+  const baseline=path.join(ROOT,'.metadata-baseline');fs.mkdirSync(baseline);
+  const skip=new Set(['node_modules','evidence','dist','docs']);
+  for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||skip.has(entry.name))continue;
+    fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true});
+  }
+  fs.copyFileSync(path.join(ROOT,'test','metadata-baseline-downloads-ui.js'),path.join(baseline,'downloads-ui.js'));
+  if(fileSha(path.join(baseline,'downloads-ui.js'))!==expected['test/metadata-baseline-downloads-ui.js'])throw Error('Baseline bytes changed');
+  const commands=[
+    ['runner','browser',ROOT,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],45000],
+    ['baseline','model',baseline,['test/download-row-metadata.js'],30000],
+    ['patched','model',ROOT,['test/download-row-metadata.js'],30000],
+    ['patched','regression-models',ROOT,['--test','test/download-clear-overlap.js','test/download-location-focus.js','test/download-action-focus.js','test/mini-player-labels.js','test/mini-player-hide-focus.js','test/mini-player-pre-disable-focus.js','test/downloads.js','test/print-feedback.js'],30000]
+  ];
+  for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'metadata-'+i,dir,['test/metadata-corrected-fixture.js',chrome],120000]);
+  for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'original-fixture',dir,['test/metadata-original-fixture.js',chrome],120000]);
+  for(const name of ['download-clear-overlap-browser','download-states','download-location-focus-replayed','print-options','panel-keys','lazy-panels','panel-lifetime','keyboard-panel-walk'])commands.push(['patched',name,ROOT,['test/'+name+'.js',chrome],120000]);
+  commands.push(['patched','layout',ROOT,['test/media-layout.js',chrome,path.join(evidence,'patched-layout')],120000]);
+  for(const [lane,name,dir,args,timeout] of commands){
+    const t=Date.now();const r=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8',timeout,maxBuffer:16*1024*1024});
+    const result={lane,name,status:r.status,error:r.error?.message||null,elapsedMs:Date.now()-t};
+    fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(result));metadata.results.push(result);save();
+    console.log('TERMINAL_METADATA_REPLAY',JSON.stringify(result));console.log(r.stdout||'');console.log(r.stderr||'');
+  }
+  return metadata.results.every(r=>r.lane==='baseline'&&r.name!=='original-fixture'||r.status===0&&!r.error);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!replayTerminalMetadata())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
