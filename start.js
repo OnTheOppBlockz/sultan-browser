@@ -61,6 +61,22 @@ empty.innerHTML = 'Your favorites show up here. Press <b>Ctrl+D</b> on any page 
 dials.after(empty);
 
 const menu = document.getElementById('dial-actions');
+menu.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+  const actions = [...menu.querySelectorAll('button:enabled')];
+  const index = actions.indexOf(e.target);
+  if (index < 0) return;
+  let next;
+  switch (e.key) {
+    case 'ArrowDown': next = (index + 1) % actions.length; break;
+    case 'ArrowUp': next = (index + actions.length - 1) % actions.length; break;
+    case 'Home': next = 0; break;
+    case 'End': next = actions.length - 1; break;
+    default: return; // Leave activation, Tab and Escape to the native controls.
+  }
+  e.preventDefault();
+  actions[next].focus();
+});
 let dragged = null;
 function tileFor(d) {
   let url;
