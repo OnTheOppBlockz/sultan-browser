@@ -1,5 +1,6 @@
 function downloadLocationControls() {
-  const controls = el('div', { className:'download-location' });
+  const controls = el('div', { className:'download-location', role:'group', tabIndex:-1 });
+  controls.setAttribute('aria-label', T('Folder'));
   const choose = el('button', { className:'btn small', textContent:T('Folder') + '…' });
   const reset = el('button', { className:'btn small ghost', textContent:T('Reset to default') });
   const ask = el('input', { type:'checkbox', checked:true });
@@ -9,6 +10,10 @@ function downloadLocationControls() {
   controls.append(el('div', { className:'row' }, choose, reset), status, label);
   let pref = { folder:'', ask:true };
   async function update(command) {
+    // Do not lose keyboard focus when the whole preference group is disabled.
+    const focused = document.activeElement;
+    const restore = [choose, reset, ask].includes(focused) ? focused : null;
+    if (restore) controls.focus({ preventScroll: true });
     choose.disabled = reset.disabled = ask.disabled = true;
     try {
       const result = await window.sultan.downloadLocation(command);
@@ -20,6 +25,9 @@ function downloadLocationControls() {
       ask.checked = pref.ask;
       choose.disabled = false;
       reset.disabled = ask.disabled = !pref.folder;
+      // Do not steal focus if the user moved elsewhere or closed the panel.
+      if (restore && controls.isConnected && document.activeElement === controls && document.hasFocus())
+        (restore.disabled ? choose : restore).focus({ preventScroll: true });
     }
   }
   choose.onclick = () => update('choose');
