@@ -98,6 +98,24 @@ const server = http.createServer((req, res) => {
   ok(!!main && await main.evaluate(() => favorites.some((f) => f.title === 'Smoke fav')), 'unlocking again works, and the encrypted favorites are still there');
   ok(errors.length === 0, 'no script errors in the browser window' + (errors.length ? ': ' + errors.join(' / ') : ''));
 
+  // Disposable verification branch only: run real-guest export with a controlled
+  // save-picker substitute in a separate Electron app and an isolated profile.
+  if (!packaged) {
+    const { spawnSync } = require('child_process');
+    const stage = spawnSync(process.execPath,['--test',path.join(ROOT,'test','page-export-session-stages.js')],{stdio:'inherit',timeout:30000});
+    ok(stage.status===0,'export-session stage regressions');
+    const profile=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-native-export-'));
+    try {
+      const native=spawnSync(electron,[path.join(ROOT,'test','native-page-export.js'),'--no-sandbox','--disable-gpu','--user-data-dir='+profile],{
+        env:{...process.env,SULTAN_NATIVE_EXPORT_DIR:profile},stdio:'inherit',timeout:75000,
+      });
+      if(native.error)console.error(native.error.message);
+      ok(native.status===0,'native Electron guest PDF/HTML export fixture');
+    } finally {
+      for(let i=0;i<5;i++){try{fs.rmSync(profile,{recursive:true,force:true});break;}catch{await sleep(1000);}}
+    }
+  }
+
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
