@@ -75,10 +75,12 @@ function tileFor(d) {
   bindBackgroundLink(a, d.url);
   a.dataset.key = d.url;
   a.style.setProperty('--h', hueOf(host));
-  a.innerHTML = '<div class="card"><b></b></div><div class="bar"><span></span><small></small></div>';
+  a.innerHTML = '<div class="card"><b aria-hidden="true"></b></div><div class="bar"><span></span><small></small></div>';
   a.querySelector('b').textContent = ([...title.trim()][0] || '?').toUpperCase();
   a.querySelector('span').textContent = title;
-  a.querySelector('small').textContent = host;
+  const domain = a.querySelector('small');
+  domain.textContent = host;
+  if (title === host) domain.setAttribute('aria-hidden', 'true');
   a.addEventListener('contextmenu', e => {
     e.preventDefault();
     const box = a.getBoundingClientRect();
