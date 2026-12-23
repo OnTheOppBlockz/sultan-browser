@@ -83,6 +83,18 @@ async function run(browser, lang) {
   await page.select('#print-margin','24');
   await page.click('#modal form [type=submit]');
   assert.deepEqual(await page.evaluate(() => jobs),[[1,{pages:'1,3-5',margin:'24'}]]);
+  // Localized decimal input is accepted even if the shell language differs.
+  await page.evaluate(() => testEvents.onHotkey('print'));
+  await page.$eval('#print-pages', n => {
+    n.value='३-१'; n.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert(await page.$eval('#print-submit',n=>n.disabled));
+  await page.$eval('#print-pages', n => {
+    n.value='१-३,๕'; n.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  assert(await page.$eval('#print-submit',n=>!n.disabled));
+  await page.click('#print-submit');
+  assert.deepEqual(await page.evaluate(()=>jobs.at(-1)),[1,{pages:'१-३,๕',margin:'default'}]);
   await page.evaluate(() => {
     testEvents.onHotkey('print');
     current().view.dispatchEvent(Object.assign(new Event('did-start-navigation'),{isMainFrame:true}));
