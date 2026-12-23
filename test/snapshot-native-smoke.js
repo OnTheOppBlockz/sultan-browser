@@ -93,8 +93,8 @@ module.exports = async function snapshotNativeSmoke(main, url, appPid) {
         "$pidCond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty," + appPid + ")",
         "$classCond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ClassNameProperty,'#32770')",
         "$cond=[System.Windows.Automation.AndCondition]::new($pidCond,$classCond)",
-        "$deadline=(Get-Date).AddSeconds(15); do {$dlg=$root.FindFirst([System.Windows.Automation.TreeScope]::Children,$cond); if ($null -eq $dlg) {Start-Sleep -Milliseconds 100}} while ($null -eq $dlg -and (Get-Date) -lt $deadline)",
-        "if ($null -eq $dlg) {throw 'App-owned native Save dialog not found'}",
+        "$deadline=(Get-Date).AddSeconds(15); do {$dlg=$root.FindFirst([System.Windows.Automation.TreeScope]::Children,$cond); if ($null -eq $dlg) {$owned=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCond); foreach ($w in $owned) {$dlg=$w.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$cond); if ($null -ne $dlg) {break}}}; if ($null -eq $dlg) {Start-Sleep -Milliseconds 100}} while ($null -eq $dlg -and (Get-Date) -lt $deadline)",
+        "if ($null -eq $dlg) {$owned=$root.FindAll([System.Windows.Automation.TreeScope]::Children,$pidCond); foreach ($w in $owned) { Write-Host ('App UIA top-level class: '+$w.Current.ClassName+' name: '+$w.Current.Name) }; Write-Host ('App main window handle: '+(Get-Process -Id " + appPid + ").MainWindowHandle); throw 'App-owned native Save dialog not found'}",
         "$editId=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,'1001')",
         "$editType=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)",
         "$edit=$dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.AndCondition]::new($editId,$editType))",
@@ -111,6 +111,8 @@ module.exports = async function snapshotNativeSmoke(main, url, appPid) {
     try {
       const cancelled = path.join(scratch, 'cancelled.png');
       await main.click(actions + ':nth-child(5)');
+      await new Promise(resolve => setTimeout(resolve,300));
+      console.log('Save UI status before native dialog automation:', await main.$eval('.snapshot [role=status]', e => e.textContent));
       operate(cancelled, true);
       await new Promise(resolve => setTimeout(resolve, 600));
       assert.equal(fs.existsSync(cancelled), false, 'cancelled native Save writes no file');
