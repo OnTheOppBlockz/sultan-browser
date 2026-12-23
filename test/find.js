@@ -22,6 +22,13 @@ async function matching(browser) {
   assert.equal(await realm.evaluate(() => CSS.highlights.get('sultan-results').size),3);
   assert.equal((await search('cat',{step:-1})).activeMatchOrdinal,3);
   assert.equal((await search('cat',{step:1})).activeMatchOrdinal,1);
+  // A new query can be stepped before its debounced initial search.
+  assert.equal((await search('café',{step:1})).activeMatchOrdinal,1);
+  assert.equal((await search('café',{step:1})).activeMatchOrdinal,2);
+  assert.equal((await search('cat',{step:-1})).activeMatchOrdinal,3);
+  assert.equal((await search('café',{step:-1})).activeMatchOrdinal,2);
+  await search('cat');
+  assert.equal((await search('cat',{matchCase:true,step:1})).activeMatchOrdinal,1);
   assert.equal((await search('cat',{matchCase:true})).matches,2);
   assert.equal((await search('cat',{whole:false,all:false})).matches,4);
   assert.equal(await realm.evaluate(() => CSS.highlights.size),1);
