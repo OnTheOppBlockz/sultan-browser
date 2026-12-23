@@ -1,11 +1,17 @@
-// Focused synthetic diagnosis for the recurrent Hebrew site-dark 2px variance.
+// Focused synthetic diagnosis for recurrent site-dark and print-web-dark variance.
 // No tolerance, retry-until-pass, app mutations, masking, or baseline replacement.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const viewport = {width:1100,height:760,deviceScaleFactor:1};
-const language = 'he', viewName = 'site-dark', contexts = 3, frames = 4;
+const contexts = 3, frames = 4;
+const targets = new Map([
+  ['he-site-dark', {language:'he',viewName:'site-dark',observe:siteState}],
+  ['he-print-web-dark', {language:'he',viewName:'print-web-dark',observe:printState}],
+  ['de-print-web-dark', {language:'de',viewName:'print-web-dark',observe:printState}],
+]);
+const defaultTarget = 'he-site-dark';
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 async function siteState(page) {
@@ -18,7 +24,7 @@ async function siteState(page) {
     };
     const styles = node => {
       const computed = getComputedStyle(node);
-      return Object.fromEntries(['color','backgroundColor','borderColor','outlineColor','outlineWidth','outlineOffset','stroke','strokeWidth','fill','opacity','transform','transformOrigin','filter','shapeRendering','zoom'].map(key => [key,computed[key]]));
+      return Object.assign(Object.fromEntries(['color','backgroundColor','borderColor','borderRadius','clipPath','boxShadow','outlineColor','outlineWidth','outlineOffset','stroke','strokeWidth','fill','opacity','transform','transformOrigin','filter','shapeRendering','zoom'].map(key => [key,computed[key]])),{corner:computed.getPropertyValue('--c')});
     };
     return {
       dpr:devicePixelRatio, dir:document.documentElement.dir,
@@ -32,6 +38,37 @@ async function siteState(page) {
     };
   });
 }
+async function printState(page) {
+  return page.evaluate(() => {
+    const modal = document.querySelector('#modal'), panel = modal?.querySelector('.card');
+    const form = document.querySelector('#print-form'), button = document.querySelector('#print-cancel');
+    const margin = document.querySelector('#print-margin');
+    if (!modal || modal.hidden || !panel || !form || !button || !margin ||
+        !document.querySelector('#save-pdf') || !document.querySelector('#save-html')) {
+      throw Error('Expected the open web print fixture');
+    }
+    const inspect = node => {
+      const {x,y,width,height} = node.getBoundingClientRect();
+      const css = getComputedStyle(node);
+      return {
+        rect:{x,y,width,height},
+        style:Object.fromEntries(['color','backgroundColor','borderColor','borderRadius',
+          'clipPath','boxShadow','outlineColor','outlineStyle','outlineWidth','outlineOffset',
+          'opacity','transform','transformOrigin','filter','zoom'].map(key => [key,css[key]])),
+        corner:css.getPropertyValue('--c'),
+        hover:node.matches(':hover'),focused:document.activeElement===node,
+        focusVisible:node.matches(':focus-visible')
+      };
+    };
+    return {
+      dpr:devicePixelRatio,dir:document.documentElement.dir,
+      scale:getComputedStyle(document.documentElement).getPropertyValue('--shell-scale'),
+      activeId:document.activeElement?.id || '',
+      button:inspect(button),panel:inspect(panel),form:inspect(form),margin:inspect(margin),
+      actions:[...form.querySelectorAll('.print-actions button')].map(node=>({id:node.id,...inspect(node)}))
+    };
+  });
+}
 function withinButton(bounds,state) {
   if (!bounds || !state?.button?.rect || !state.dpr) return null;
   const r = state.button.rect, d = state.dpr;
@@ -39,10 +76,14 @@ function withinButton(bounds,state) {
     bounds.maxX < Math.ceil((r.x+r.width)*d) && bounds.maxY < Math.ceil((r.y+r.height)*d);
 }
 
-async function diagnose({browser,comparePage,captureViews,settle,difference,output,observe=siteState,chromiumArgs=[]}) {
+async function diagnose({browser,comparePage,captureViews,settle,difference,output,observe,chromiumArgs=[],target=defaultTarget}) {
+  const selected=targets.get(target);
+  if(!selected)throw Error('Unknown diagnostic target: '+target);
+  const {language,viewName}=selected;
+  observe=observe||selected.observe;
   if (fs.existsSync(output)) throw Error('Choose a new diagnostic directory; refusing to overwrite '+output);
   fs.mkdirSync(output,{recursive:true});
-  const result = {version:1,browser:await browser.version(),platform:process.platform,arch:process.arch,chromiumArgs:[...chromiumArgs],language,viewport,view:viewName,expectedContexts:contexts,expectedFramesPerContext:frames,captures:[],comparisons:[],errors:[]};
+  const result = {version:1,browser:await browser.version(),platform:process.platform,arch:process.arch,chromiumArgs:[...chromiumArgs],target,language,viewport,view:viewName,expectedContexts:contexts,expectedFramesPerContext:frames,captures:[],comparisons:[],errors:[]};
   const save = () => fs.writeFileSync(path.join(output,'diagnostics.json'),JSON.stringify(result,null,2));
   let baseline;
   async function compare(kind,reference,current) {
@@ -95,14 +136,18 @@ async function diagnose({browser,comparePage,captureViews,settle,difference,outp
 }
 function parseArgs(args) {
   const [executablePath,output,...flags]=args;
+  const targetFlags=flags.filter(flag=>flag.startsWith('--target='));
+  const chromiumArgs=flags.filter(flag=>flag==='--disable-partial-raster');
+  const target=targetFlags.length?targetFlags[0].slice('--target='.length):defaultTarget;
   if(!executablePath||!output||executablePath.startsWith('--')||output.startsWith('--')||
-     flags.length>1||flags.some(flag=>flag!=='--disable-partial-raster')){
-    throw Error('Usage: node test/site-raster-diagnostics.js <Chromium> <new directory> [--disable-partial-raster]');
+     targetFlags.length>1||chromiumArgs.length>1||targetFlags.length+chromiumArgs.length!==flags.length||
+     !targets.has(target)){
+    throw Error('Usage: node test/site-raster-diagnostics.js <Chromium> <new directory> [--target=he-site-dark|he-print-web-dark|de-print-web-dark] [--disable-partial-raster]');
   }
-  return {executablePath,output,chromiumArgs:flags};
+  return {executablePath,output,chromiumArgs,target};
 }
 async function run(...args) {
-  const {executablePath,output,chromiumArgs}=parseArgs(args);
+  const {executablePath,output,chromiumArgs,target}=parseArgs(args);
   if(fs.existsSync(output))throw Error('Choose a new diagnostic directory; refusing to overwrite '+output);
   const {captureViews,settle}=require('./visual-regression');
   const {difference}=require('./visual-matrix');
@@ -110,11 +155,11 @@ async function run(...args) {
   try {
     const comparePage=await browser.newPage();
     await comparePage.setOfflineMode(true);
-    const result=await diagnose({browser,comparePage,captureViews,settle,difference,output,chromiumArgs});
+    const result=await diagnose({browser,comparePage,captureViews,settle,difference,output,chromiumArgs,target});
     console.log(JSON.stringify({ok:result.ok,captures:result.captures.length,comparisons:result.comparisons.length,
       differences:result.comparisons.filter(c=>c.status!=='match'),errors:result.errors},null,2));
     if(!result.ok)process.exitCode=1;
   }finally{await browser.close();}
 }
-module.exports={diagnose,withinButton,parseArgs};
+module.exports={diagnose,withinButton,parseArgs,printState};
 if(require.main===module)run(...process.argv.slice(2)).catch(error=>{console.error(error);process.exitCode=1;});
