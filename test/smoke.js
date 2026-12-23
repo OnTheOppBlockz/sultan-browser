@@ -29,6 +29,46 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable #186 real DOM print/export modal and feedback replay.
+function replayPrintFeedback(){
+  const {spawnSync}=require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','print-feedback-replay');fs.mkdirSync(evidence,{recursive:true});
+  const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'));
+  const chrome=candidates.find(p=>fs.existsSync(p));if(!chrome)throw Error('No Chrome');
+  const fileSha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+  const expected={'renderer-page-tools.js':'d3f5cd369579899f91d37b3ca58f03482e656ac9','test/print-feedback.js':'2626a644cd8a349dda94c700b21e517469214698','test/print-options.js':'1f4154ee46af0edbd894a39b47ecf45de45c0d24','test/print-options-original.js':'1efa063055ef173dcf5ccf69a61e16262dc1bdb0','test/print-feedback-baseline-renderer.js':'1844c45ad7b59bccda93f0a2b8ac07c5e8a887eb'};
+  const metadata={base:'c9b0988fcd0a3712ce2a3d0c0ef5a45914e657df',patch:'49c2844b7672ec92258fe624a7eaa6653bc6da5c',os:os.version(),chrome,files:{},results:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(metadata,null,2));
+  for(const [p,sha] of Object.entries(expected)){metadata.files[p]=fileSha(path.join(ROOT,p));if(metadata.files[p]!==sha)throw Error('Unexpected blob '+p)}save();
+  const baseline=path.join(ROOT,'.print-feedback-baseline');fs.mkdirSync(baseline);
+  const skip=new Set(['node_modules','evidence','dist','docs']);
+  for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||skip.has(entry.name))continue;
+    fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true});
+  }
+  fs.copyFileSync(path.join(ROOT,'test','print-feedback-baseline-renderer.js'),path.join(baseline,'renderer-page-tools.js'));
+  if(fileSha(path.join(baseline,'renderer-page-tools.js'))!==expected['test/print-feedback-baseline-renderer.js'])throw Error('Baseline bytes changed');
+  const commands=[
+    ['runner','browser',ROOT,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],45000],
+    ['baseline','model',baseline,['--test','test/print-feedback.js'],30000],
+    ['patched','model',ROOT,['--test','test/print-feedback.js'],30000]
+  ];
+  // Three fixed paired new fixture runs. Original assertions retained.
+  for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'print-'+i,dir,['test/print-options.js',chrome],120000]);
+  for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'original-print',dir,['test/print-options-original.js',chrome],120000]);
+  commands.push(['patched','all-languages',ROOT,['test/print-options.js',chrome,'--all-languages'],180000]);
+  for(const name of ['panel-keys','lazy-panels','panel-lifetime','keyboard-panel-walk'])commands.push(['patched',name,ROOT,['test/'+name+'.js',chrome],120000]);
+  for(const [lane,name,dir,args,timeout] of commands){
+    const t=Date.now();const r=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8',timeout,maxBuffer:16*1024*1024});
+    const result={lane,name,status:r.status,error:r.error?.message||null,elapsedMs:Date.now()-t};
+    fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(result));metadata.results.push(result);save();
+    console.log('PRINT_FEEDBACK_REPLAY',JSON.stringify(result));console.log(r.stdout||'');console.log(r.stderr||'');
+  }
+  return metadata.results.every(r=>r.lane==='baseline'||r.status===0&&!r.error);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!replayPrintFeedback())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
