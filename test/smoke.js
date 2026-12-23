@@ -29,15 +29,49 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable exact-current-main #105 Settings IME replay; workflow is unchanged #235.
+function replaySettingsIme(){
+ const {spawnSync}=require('child_process'),crypto=require('crypto');
+ const evidence=path.join(ROOT,'evidence','settings-ime-replay');fs.mkdirSync(evidence,{recursive:true});
+ const chrome=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')).find(p=>fs.existsSync(p));if(!chrome)throw Error('No Chrome');
+ const hash=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+ const expected={'settings-layout.js':'547bfbd61419555ef72759b66ea8ec15a5af15d6','test/settings-locale-search.js':'f194c03e620663244200d470107eef3ff7a872de','test/settings-ime-baseline.js':'aac5bd288bc601f2b7a7c30a3825415156ba6294'};
+ for(const [name,sha] of Object.entries(expected))if(hash(path.join(ROOT,name))!==sha)throw Error('Unexpected blob '+name);
+ const baseline=path.join(ROOT,'.settings-ime-baseline');fs.mkdirSync(baseline);
+ const skip=new Set(['node_modules','evidence','dist','docs']);
+ for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){if(entry.name.startsWith('.')||skip.has(entry.name))continue;fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true})}
+ fs.copyFileSync(path.join(ROOT,'test','settings-ime-baseline.js'),path.join(baseline,'settings-layout.js'));
+ if(hash(path.join(baseline,'settings-layout.js'))!==expected['test/settings-ime-baseline.js'])throw Error('Baseline bytes changed');
+ const meta={baseline:'edf5d67213961e9c6f7b380b3b1fa8d4eb161feb',port:'084f40b93fa80a062e754748e8a3766b07cade4e',owner:'e225114e34bf2d2bb4971edf0b27b26118142a34',chrome,os:os.version(),expected,results:[]};
+ const commands=[['runner','browser',ROOT,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],45000],
+ ['baseline','model',baseline,['test/settings-locale-search.js'],30000],['patched','model',ROOT,['test/settings-locale-search.js'],30000]];
+ for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'ime-dom-'+i,dir,['test/settings-ime-browser.js',chrome],120000]);
+ commands.push(['patched','validation',ROOT,['--test','test/settings-validation.js'],30000],['patched','settings-layout-55',ROOT,['test/settings-layout.js',chrome,'--all-languages'],180000],['patched','settings-recovery',ROOT,['test/settings-recovery.js',chrome],120000]);
+ for(const [lane,name,dir,args,timeout] of commands){
+  const t=Date.now(),r=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8',timeout,maxBuffer:16*1024*1024});
+  const result={lane,name,status:r.status,error:r.error?.message||null,elapsedMs:Date.now()-t};
+  meta.results.push(result);fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(meta,null,2));
+  fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(result));
+  console.log('SETTINGS_IME_REPLAY',JSON.stringify(result));console.log(r.stdout||'');console.log(r.stderr||'');
+ }
+ return meta.results.every(r=>r.lane==='baseline'||r.status===0&&!r.error);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!replaySettingsIme())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -96,3 +130,4 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
