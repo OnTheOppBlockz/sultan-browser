@@ -1,0 +1,3050 @@
+{
+  "version": 1,
+  "browser": "HeadlessChrome/138.0.7204.0",
+  "platform": "linux",
+  "arch": "x64",
+  "timezone": "UTC",
+  "instant": "2026-06-15T12:00:00.000Z",
+  "views": {
+    "en-US-860x520-1.25-audio.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "audio",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-favs.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "favs",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-history.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "history",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-downloads.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "downloads",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-settings.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "settings",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-settings-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "settings-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-site-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "site-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-site-dark.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "site-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-quick-scaled.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "quick-scaled",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-toolbar.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "toolbar",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-find.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "find",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-palette.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "palette",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-snapshot.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "snapshot",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-annotation.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "annotation",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-print-invalid-dark.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-invalid-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-print-web-dark.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-web-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-print-local-dark.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-local-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-print-invalid-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-invalid-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-print-web-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-web-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-860x520-1.25-print-local-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-local-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-audio.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "audio",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-favs.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "favs",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-history.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "history",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-downloads.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "downloads",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-settings.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "settings",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-settings-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "settings-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-site-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "site-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-site-dark.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "site-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-quick-scaled.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "quick-scaled",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-toolbar.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "toolbar",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-find.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "find",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-palette.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "palette",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-snapshot.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "snapshot",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-annotation.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "annotation",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-print-invalid-dark.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-invalid-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-print-web-dark.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-web-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-print-local-dark.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-local-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-print-invalid-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-invalid-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-print-web-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-web-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-860x520-1.25-print-local-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-local-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-audio.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "audio",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-favs.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "favs",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-history.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "history",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-downloads.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "downloads",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-settings.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "settings",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-settings-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "settings-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-site-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "site-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-site-dark.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "site-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-quick-scaled.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "quick-scaled",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-toolbar.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "toolbar",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-find.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "find",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-palette.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "palette",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-snapshot.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "snapshot",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-annotation.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "annotation",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-print-invalid-dark.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-invalid-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-print-web-dark.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-web-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-print-local-dark.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-local-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-print-invalid-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-invalid-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-print-web-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-web-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-860x520-1.25-print-local-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-local-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-audio.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "audio",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-favs.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "favs",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-history.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "history",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-downloads.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "downloads",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-settings.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "settings",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-settings-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "settings-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-site-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "site-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-site-dark.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "site-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-quick-scaled.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "quick-scaled",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-toolbar.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "toolbar",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-find.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "find",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-palette.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "palette",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-snapshot.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "snapshot",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-annotation.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "annotation",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-print-invalid-dark.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-invalid-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-print-web-dark.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-web-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-print-local-dark.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-local-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-print-invalid-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-invalid-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-print-web-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-web-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-860x520-1.25-print-local-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 860,
+        "height": 520,
+        "deviceScaleFactor": 1.25
+      },
+      "view": "print-local-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-audio.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "audio",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-favs.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "favs",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-history.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "history",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-downloads.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "downloads",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-settings.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "settings",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-settings-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "settings-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-site-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "site-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-site-dark.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "site-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-quick-scaled.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "quick-scaled",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-toolbar.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "toolbar",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-find.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "find",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-palette.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "palette",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-snapshot.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "snapshot",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-annotation.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "annotation",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-print-invalid-dark.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-invalid-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-print-web-dark.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-web-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-print-local-dark.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-local-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-print-invalid-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-invalid-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-print-web-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-web-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "en-US-1100x760-1-print-local-light.png": {
+      "lang": "en-US",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-local-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-audio.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "audio",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-favs.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "favs",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-history.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "history",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-downloads.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "downloads",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-settings.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "settings",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-settings-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "settings-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-site-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "site-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-site-dark.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "site-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-quick-scaled.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "quick-scaled",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-toolbar.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "toolbar",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-find.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "find",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-palette.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "palette",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-snapshot.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "snapshot",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-annotation.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "annotation",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-print-invalid-dark.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-invalid-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-print-web-dark.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-web-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-print-local-dark.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-local-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-print-invalid-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-invalid-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-print-web-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-web-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "de-1100x760-1-print-local-light.png": {
+      "lang": "de",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-local-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-audio.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "audio",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-favs.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "favs",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-history.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "history",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-downloads.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "downloads",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-settings.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "settings",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-settings-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "settings-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-site-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "site-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-site-dark.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "site-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-quick-scaled.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "quick-scaled",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-toolbar.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "toolbar",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-find.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "find",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-palette.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "palette",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-snapshot.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "snapshot",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-annotation.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "annotation",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-print-invalid-dark.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-invalid-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-print-web-dark.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-web-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-print-local-dark.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-local-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-print-invalid-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-invalid-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-print-web-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-web-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "ar-1100x760-1-print-local-light.png": {
+      "lang": "ar",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-local-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-audio.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "audio",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-favs.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "favs",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-history.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "history",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-downloads.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "downloads",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-settings.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "settings",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-settings-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "settings-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-site-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "site-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-site-dark.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "site-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-quick-scaled.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "quick-scaled",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1.25",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-toolbar.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "toolbar",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-find.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "find",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-palette.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "palette",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-snapshot.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "snapshot",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-annotation.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "annotation",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-print-invalid-dark.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-invalid-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-print-web-dark.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-web-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-print-local-dark.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-local-dark",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-print-invalid-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-invalid-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-print-web-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-web-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    },
+    "he-1100x760-1-print-local-light.png": {
+      "lang": "he",
+      "viewport": {
+        "width": 1100,
+        "height": 760,
+        "deviceScaleFactor": 1
+      },
+      "view": "print-local-light",
+      "fonts": [],
+      "instant": "2026-06-15T12:00:00.000Z",
+      "scale": "1",
+      "font": "\"Segoe UI Variable Text\", \"Segoe UI\", Inter, system-ui, sans-serif",
+      "widths": [
+        78.234375,
+        30,
+        42.171875,
+        48
+      ]
+    }
+  }
+}
