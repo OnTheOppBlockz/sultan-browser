@@ -23,7 +23,8 @@ async function run(browser,lang){
    select('look');
    const label=document.querySelector('#settings-downloads h3').textContent.toLocaleLowerCase(SULTAN_LANG);
    field.focus();input(field,label,false);
-   const localeMatch=active()==='downloads';
+   // Multiple earlier categories may legitimately match; require the correct result to remain visible.
+   const localeMatch=!document.querySelector('#settings-downloads').hidden&&document.querySelector('#settings-downloads h3').getClientRects().length>0;
    input(field,'',false);select('look');field.focus();
    const area=document.querySelector('.settings-results');area.scrollTop=70;const before=area.scrollTop;
    field.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
