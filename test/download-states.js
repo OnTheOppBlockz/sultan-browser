@@ -42,7 +42,9 @@ async function run(browser) {
   assert(await page.$eval(option, b => !b.checked));
   await page.click('.download-location button:last-child');
   assert(await page.$eval(option, b => b.disabled && b.checked));
-  await page.click(clear);
+  await page.focus(clear);
+  await page.keyboard.press('Enter');
+  assert(await page.$eval('#drawer input[type=search]', b => document.activeElement === b));
   assert.deepEqual(await page.$eval(clear, b => [b.disabled,b.textContent]), [true,'Loading…']);
   await page.evaluate(() => finish(false));
   await page.waitForFunction(() => document.querySelectorAll('.download-list .dl').length === 2);
@@ -50,11 +52,15 @@ async function run(browser) {
   assert.equal(await page.$eval('#toast', e => e.textContent), 'Not available.');
   const remove = '.download-list [data-action="forget"]';
   await page.evaluate(() => { window.sultan.downloadAction = async () => { throw Error(); }; });
-  await page.click(remove);
+  await page.focus(remove);
+  await page.keyboard.press('Enter');
+  assert(await page.$eval(remove, b => document.activeElement === b.closest('.dl')));
   assert.equal(await page.$eval(remove, b => b.disabled), false);
   await page.evaluate(() => { window.sultan.downloadAction = async () => true; });
-  await page.click(clear);
+  await page.focus(clear);
+  await page.keyboard.press('Enter');
   await page.waitForSelector('.download-list .empty');
+  assert(await page.$eval('#drawer input[type=search]', b => document.activeElement === b));
   await page.evaluate(() => {
     window.actions = [];
     window.sultan.downloadAction = async (id, action) => { actions.push([id,action]); return true; };
@@ -106,6 +112,22 @@ async function run(browser) {
   });
   assert.equal(await page.$(after),null);
   assert.equal(await page.evaluate(() => downloadsList.get(5).openAfter),false);
+  // A native-disabled Cancel retains the row across a state-changing redraw.
+  await page.evaluate(() => {
+    window.sultan.downloadAction = () => new Promise(resolve => { window.settleCancel = resolve; });
+    window.pending = data => testEvents.onDownload({ id:6, name:'pending.bin', state:'progressing', received:1, total:40, ...data });
+    pending({});
+  });
+  const cancel = '[data-action="cancel"]';
+  await page.waitForSelector(cancel);
+  await page.focus(cancel);
+  await page.keyboard.press('Enter');
+  assert(await page.$eval(cancel, b => b.disabled && document.activeElement === b.closest('.dl')));
+  await page.evaluate(() => { pending({ state:'cancelled', retryable:true }); panelRedraw(); });
+  assert(await page.$eval('.dl[data-download="6"]', row => document.activeElement === row));
+  await page.focus(search);
+  await page.evaluate(() => settleCancel(true));
+  assert(await page.$eval(search, input => document.activeElement === input));
   assert.deepEqual(errors,[]);
   console.log('PASS pending, partial failure, rejection, retry and empty downloads');
 }
