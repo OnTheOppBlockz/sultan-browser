@@ -29,6 +29,50 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable #174 label ownership replay; exact production files and fixture.
+function replayLabels(){
+  const {spawnSync}=require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','label-replay');fs.mkdirSync(evidence,{recursive:true});
+  const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'));
+  const chrome=candidates.find(p=>fs.existsSync(p));if(!chrome)throw Error('No Chrome');
+  const fileSha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+  const expected={'renderer-commands.js':'901c40202231f2ce511024fe32a92ff090013959','ui-access.js':'50ed3008d19b433ca2c77a838dc605592686ca24','test/mini-player-labels-browser.js':'c05c3aeeeb2a95aa077a3a796070558ddbf6c42f','test/mini-player-labels.js':'c29cfad3940648351599b6c7239a6dd022f748e1','test/label-baseline-renderer-commands.js':'937e6dbd97eb967e2000cdb4c8add38d7659cb6f','test/label-baseline-ui-access.js':'4fab746babe27c697030837d01ffcf57f7bec948','test/media-layout.js':'994d2fff3dbd721bb24efccf339f668a0f23f0cc','test/mini-player-hide-focus.js':'d6ee60d6b20fd267bf9fb108efa54c393a6a10f2','test/mini-player-pre-disable-focus.js':'8b14422695ba6010de9aff187debe76534d89342','test/downloads.js':'4c2d3fac1350b9e5997c0dfd7fc8179a8f3829e9','download-actions.js':'e9d32483af4fdb66e0d2729a1fe954daabe31c17','test/mini-player-keyboard-focus-audit.js':'1eec9526a0dc90f5eb508de52c6bce5ccfd4f945'};
+  const metadata={base:'3f3d5ce6bca7e421ad00fd4e743a95bcd63c48bb',patch:'95fee9b7bac5bf2947904f23ab7b3fc0580fc61a',os:os.version(),chrome,files:{},results:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(metadata,null,2));
+  for(const [p,sha] of Object.entries(expected)){metadata.files[p]=fileSha(path.join(ROOT,p));if(metadata.files[p]!==sha)throw Error('Unexpected blob '+p)}
+  save();
+  const baseline=path.join(ROOT,'.label-baseline');fs.mkdirSync(baseline);
+  const skip=new Set(['node_modules','evidence','dist','docs']);
+  for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||skip.has(entry.name))continue;
+    fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true});
+  }
+  for(const name of ['renderer-commands.js','ui-access.js']){
+    const source=path.join(ROOT,'test','label-baseline-'+name);
+    fs.copyFileSync(source,path.join(baseline,name));
+    if(fileSha(path.join(baseline,name))!==expected['test/label-baseline-'+name])throw Error('Baseline bytes changed');
+  }
+  const commands=[
+    ['runner','browser',ROOT,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome]],
+    ['baseline','model',baseline,['--test','test/mini-player-labels.js']],
+    ['patched','model',ROOT,['--test','test/mini-player-labels.js','test/mini-player-hide-focus.js','test/mini-player-pre-disable-focus.js','test/downloads.js']]
+  ];
+  // Three fixed paired label fixture runs, not retry-until-pass.
+  for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'labels-'+i,dir,['test/mini-player-labels-browser.js',chrome]]);
+  commands.push(['patched','layout',ROOT,['test/media-layout.js',chrome,path.join(evidence,'patched-layout')]]);
+  commands.push(['patched','audit',ROOT,['test/mini-player-keyboard-focus-audit.js',chrome]]);
+  for(const name of ['media-sources','toolbar-order','keyboard-panel-walk','panel-keys'])commands.push(['patched',name,ROOT,['test/'+name+'.js',chrome]]);
+  for(const [lane,name,dir,args] of commands){
+    const t=Date.now();const r=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
+    const result={lane,name,status:r.status,error:r.error?.message||null,elapsedMs:Date.now()-t};
+    fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(result));metadata.results.push(result);save();
+    console.log('LABEL_REPLAY',JSON.stringify(result));console.log(r.stdout||'');console.log(r.stderr||'');
+  }
+  return metadata.results.every(r=>r.lane==='baseline'||r.status===0&&!r.error);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!replayLabels())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
