@@ -46,7 +46,7 @@ function replayP3() {
     const r=spawnSync(cmd,args,{cwd,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024});
     fs.writeFileSync(path.join(evidence,name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+(r.error?.message||''));
     const row={name,status:r.status,signal:r.signal,error:r.error?.message||null,elapsedMs:Date.now()-start};
-    summary.rows.push(row);save();console.log('P3 REPLAY '+JSON.stringify(row));return r.status===0&&!r.error;
+    summary.rows.push(row);save();console.log('P3 REPLAY '+JSON.stringify(row));if(r.status!==0)console.log((r.stdout||'')+'\n'+(r.stderr||''));return r.status===0&&!r.error;
   }
   save();
   fs.mkdirSync(exact);
@@ -121,7 +121,8 @@ function replayP3() {
   ]);
   diagnostic('snapshot',[
     ["  await page.waitForSelector('.shot-actions button', { visible:true });","  await page.bringToFront(); console.log('SNAPSHOT initial shell foreground',await page.evaluate(()=>[document.visibilityState,document.hasFocus()]));\n  await page.waitForSelector('.shot-actions button', { visible:true });"],
-    ["    await page.evaluate(() => pageSnapshot.cancel());","    await page.bringToFront(); console.log('SNAPSHOT shell foreground',n,await page.evaluate(()=>[document.visibilityState,document.hasFocus()]));\n    await page.evaluate(() => pageSnapshot.cancel());"]
+    ["    await page.evaluate(() => pageSnapshot.cancel());","    await page.bringToFront(); console.log('SNAPSHOT shell foreground',n,await page.evaluate(()=>[document.visibilityState,document.hasFocus()]));\n    await page.evaluate(() => pageSnapshot.cancel());"],
+    ["    return 'data:image/png;base64,' + await guest.screenshot({encoding:'base64'});","    console.log('SNAPSHOT tile before',await guest.evaluate(()=>[document.visibilityState,document.hasFocus(),scrollY]));\n    await guest.bringToFront();\n    try {\n      console.log('SNAPSHOT tile foreground',await guest.evaluate(()=>[document.visibilityState,document.hasFocus(),scrollY]));\n      const png=await guest.screenshot({encoding:'base64'});\n      console.log('SNAPSHOT tile captured',png.length);\n      return 'data:image/png;base64,' + png;\n    } finally { await page.bringToFront(); console.log('SNAPSHOT shell restored',await page.evaluate(()=>[document.visibilityState,document.hasFocus()])); }"]
   ]);
   // Existing source smoke is reached only if all replay/diagnostic rows pass.
   const failed=summary.rows.filter(r=>r.status!==0);
