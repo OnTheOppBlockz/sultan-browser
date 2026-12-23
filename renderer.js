@@ -1121,6 +1121,8 @@ function addWorkspace(name) {
 function removeWorkspace(id) {
   // its tabs move to the main workspace, nothing is closed
   for (const t of tabs) if ((t.ws || 0) === id) t.ws = 0;
+  // Closed tabs and groups also move to Main before the ID can be reused.
+  for (const entry of closedTabs) if (entry.ws === id) entry.ws = 0;
   workspaces = workspaces.filter((w) => w.id !== id);
   if (currentWs === id) { currentWs = 0; applyWsVisibility(); const t = tabs.find((x) => inWs(x)); if (t) activate(t.id); }
   applyWsVisibility();
@@ -1225,7 +1227,7 @@ function closeTab(id, batch = null) {
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (/^https?:/.test(lastUrl)) {
-    const entry = { id: t.id, url: lastUrl, title: t.title || lastUrl };
+    const entry = { id: t.id, url: lastUrl, title: t.title || lastUrl, ws: t.pinned ? currentWs : t.ws };
     if (batch) batch.push(entry);
     else rememberClosed([entry]);
   }
@@ -1263,10 +1265,10 @@ function reopenClosed(id) {
   if (index < 0) return;
   const [entry] = closedTabs.splice(index, 1);
   updateStartLists({ closed: recentList() });
-  if (!entry.members) return newTab(entry.url);
+  const ws = workspaces.some(w => w.id === entry.ws) ? entry.ws : 0;
+  if (!entry.members) return newTab(entry.url, { ws });
 
   // Allocate a fresh group identity in case its old id has since been reused.
-  const ws = workspaces.some(w => w.id === entry.ws) ? entry.ws : 0;
   const group = { id: 1 + Math.max(0, ...tabs.map(t => t.group?.id || 0)),
     name: entry.title, color: entry.color, folded: false };
   const restored = entry.members.map(m => {
