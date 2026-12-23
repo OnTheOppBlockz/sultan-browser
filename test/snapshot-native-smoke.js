@@ -86,7 +86,8 @@ module.exports = async function snapshotNativeSmoke(main, url) {
   const originalPixel = await main.$eval(canvas, c => Array.from(c.getContext('2d').getImageData(30,45,1,1).data));
   for (const [i,value] of ['10','20','50','70'].entries()) {
     await main.focus('.snapshot .shot-coordinate:nth-child(' + (i+1) + ') input');
-    await main.keyboard.press('Control+A');
+    await main.keyboard.down('Control');
+    try { await main.keyboard.press('a'); } finally { await main.keyboard.up('Control'); }
     await main.keyboard.type(value);
   }
   assert.deepEqual(await main.$eval(fields, inputs => inputs.map(input => input.value)), ['10','20','50','70']);
