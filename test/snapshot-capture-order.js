@@ -17,8 +17,10 @@ function fixture() {
   let dialog, firstTile = true;
   const calls = [];
   const tile = deferred(), restore = deferred();
+  const listeners = new Set();
   const view = { isConnected: true, getWebContentsId: () => 1,
-    addEventListener() {}, removeEventListener() {} };
+    addEventListener(name, fn) { if (name === 'did-start-navigation') listeners.add(fn); },
+    removeEventListener(name, fn) { if (name === 'did-start-navigation') listeners.delete(fn); } };
   let activeView = view;
   const alternateView = { ...view, getWebContentsId: () => 2 };
   function el(tag, props = {}) {
@@ -56,7 +58,7 @@ function fixture() {
     const completion = d.children[2].children.find(b => b.textContent === label).onclick();
     return { completion, dialog: d };
   }
-  return { calls, tile, restore, open, cancel: () => implementation.cancel(), switchView: () => { activeView = alternateView; } };
+  return { calls, tile, restore, open, cancel: () => implementation.cancel(), switchView: () => { activeView = alternateView; }, navigate: () => { for (const fn of [...listeners]) fn({isMainFrame:true}); }, listenerCount: () => listeners.size };
 }
 
 test('reopened visible capture waits for cancelled full-page scroll restoration', async () => {
@@ -125,4 +127,31 @@ test('a different guest is not blocked by an abandoned capture', async () => {
   f.restore.resolve(37);
   await Promise.all([old.completion, next.completion]);
   assert.equal(completedIndependently, 200);
+});
+
+test('same-URL main-frame navigation does not restore old document scroll', async () => {
+  const f = fixture();
+  const old = f.open('Full page');
+  await tick();
+  f.navigate();
+  f.tile.resolve('fixture');
+  await tick();
+  f.restore.resolve(37);
+  await old.completion;
+  assert.deepEqual(f.calls, ['measure','scroll:0','tile']);
+  assert.equal(f.listenerCount(), 0);
+});
+
+test('same-URL navigation after manual cancellation also suppresses stale restoration', async () => {
+  const f = fixture();
+  const old = f.open('Full page');
+  await tick();
+  f.cancel();
+  f.navigate();
+  f.tile.resolve('fixture');
+  await tick();
+  f.restore.resolve(37);
+  await old.completion;
+  assert.deepEqual(f.calls, ['measure','scroll:0','tile']);
+  assert.equal(f.listenerCount(), 0);
 });
