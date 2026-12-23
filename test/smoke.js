@@ -41,7 +41,7 @@ function verifySpeedTimeout() {
   const sha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
   const pristine=path.join(ROOT,'test','focus-baseline-renderer-commands.js');
   const speed=path.join(ROOT,'test','speed-feedback.js');
-  if(sha(speed)!=='9f2ecb07bd732ef054eab65bdaff3ea082c2dfbf'||sha(pristine)!=='78c24713ac0b28f20bd477b229d23266af7d037d'||sha(path.join(ROOT,'renderer-commands.js'))!=='bff23849211cc4c15b18af18da4d9acf2a2a4444')throw Error('Unexpected candidate/test blobs');
+  if(sha(speed)!=='7d3faadd53c9fc50ef2bf127383b2ef4328adbb5'||sha(pristine)!=='78c24713ac0b28f20bd477b229d23266af7d037d'||sha(path.join(ROOT,'renderer-commands.js'))!=='bff23849211cc4c15b18af18da4d9acf2a2a4444')throw Error('Unexpected candidate/test blobs');
   const baseline=path.join(ROOT,'.speed-baseline');fs.mkdirSync(baseline);
   const skip=new Set(['node_modules','evidence','dist','docs']);
   for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
@@ -63,9 +63,9 @@ function verifySpeedTimeout() {
   for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]]){
     const canonical=run(lane,'canonical',dir,['test/speed-feedback.js',chrome],120000);
     results.push(canonical);
-    if(!canonical)run(lane,'trace',dir,['test/speed-feedback-trace.js',chrome],90000);
+    // The earlier exact run already preserved both canonical and trace timeouts.
   }
-  if(!results.every(Boolean))throw Error('Canonical speed suite non-pass; diagnostic trace is not a waiver');
+  if(!results.every(Boolean))throw Error('Foreground-adjusted speed suite non-pass; prior red remains');
 }
 
 (async () => {
