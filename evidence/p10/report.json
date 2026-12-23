@@ -1,0 +1,1451 @@
+{
+  "problems": [],
+  "rows": [
+    {
+      "file": "ar-1100x760-1-annotation.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-audio.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-downloads.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-favs.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-find.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-history.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-palette.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-print-invalid-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-print-invalid-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-print-local-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-print-local-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-print-web-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-print-web-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-quick-scaled.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-settings-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-settings.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-site-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-site-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-snapshot.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-1100x760-1-toolbar.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-annotation.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-audio.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-downloads.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-favs.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-find.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-history.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-palette.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-print-invalid-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-print-invalid-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-print-local-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-print-local-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-print-web-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-print-web-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-quick-scaled.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-settings-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-settings.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-site-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-site-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-snapshot.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "ar-860x520-1.25-toolbar.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-annotation.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-audio.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-downloads.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-favs.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-find.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-history.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-palette.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-print-invalid-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-print-invalid-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-print-local-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-print-local-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-print-web-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-print-web-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-quick-scaled.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-settings-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-settings.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-site-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-site-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-snapshot.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-1100x760-1-toolbar.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-annotation.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-audio.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-downloads.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-favs.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-find.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-history.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-palette.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-print-invalid-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-print-invalid-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-print-local-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-print-local-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-print-web-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-print-web-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-quick-scaled.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-settings-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-settings.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-site-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-site-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-snapshot.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "de-860x520-1.25-toolbar.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-annotation.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-audio.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-downloads.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-favs.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-find.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-history.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-palette.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-print-invalid-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-print-invalid-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-print-local-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-print-local-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-print-web-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-print-web-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-quick-scaled.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-settings-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-settings.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-site-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-site-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-snapshot.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-1100x760-1-toolbar.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-annotation.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-audio.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-downloads.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-favs.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-find.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-history.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-palette.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-print-invalid-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-print-invalid-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-print-local-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-print-local-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-print-web-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-print-web-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-quick-scaled.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-settings-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-settings.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-site-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-site-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-snapshot.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "en-US-860x520-1.25-toolbar.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-annotation.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-audio.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-downloads.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-favs.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-find.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-history.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-palette.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-print-invalid-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-print-invalid-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-print-local-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-print-local-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-print-web-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-print-web-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-quick-scaled.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-settings-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-settings.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-site-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 2,
+      "percent": 0.00023923444976076556,
+      "maxDelta": 1,
+      "bounds": {
+        "minX": 262,
+        "minY": 66,
+        "maxX": 297,
+        "maxY": 71
+      },
+      "status": "unstable"
+    },
+    {
+      "file": "he-1100x760-1-site-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-snapshot.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-1100x760-1-toolbar.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-annotation.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-audio.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-downloads.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-favs.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-find.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-history.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-palette.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-print-invalid-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-print-invalid-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-print-local-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-print-local-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-print-web-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-print-web-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-quick-scaled.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-settings-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-settings.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-site-dark.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-site-light.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-snapshot.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    },
+    {
+      "file": "he-860x520-1.25-toolbar.png",
+      "before": true,
+      "after": true,
+      "pixels": 0,
+      "percent": 0,
+      "maxDelta": 0,
+      "status": "match"
+    }
+  ]
+}
