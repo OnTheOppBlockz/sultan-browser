@@ -29,6 +29,86 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable #164 verification wrapper. Keep exact original media-layout
+// assertions and #140 audit. Separate baseline copy and patched candidate.
+function replayFocus() {
+  const { spawnSync } = require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','focus-replay');
+  fs.mkdirSync(evidence);
+  const baseDirs=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean);
+  const paths=[
+    ...baseDirs.map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')),
+    ...baseDirs.map(p=>path.join(p,'Chromium','Application','chrome.exe')),
+    ...baseDirs.map(p=>path.join(p,'Microsoft','Edge','Application','msedge.exe'))
+  ];
+  const chrome=paths.find(p=>fs.existsSync(p)&&fs.statSync(p).isFile());
+  const blob=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  const rawSha=p=>blob(fs.readFileSync(p));
+  // Git's Windows checkout may transform LF to CRLF. Record raw bytes,
+  // but check canonical text against the pinned Git object without editing
+  // either checkout's application code.
+  const sha=p=>blob(Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'),'utf8'));
+  const baseSource=path.join(ROOT,'test','focus-baseline-renderer-commands.js');
+  const metadata={base:'94703652c93f6522e47c5f00aff2d94545343dcc',patch:'57f3b8ec21403cdb591c0261560c32d448636afd',
+    os:os.version(),release:os.release(),chrome:chrome||null,searchPaths:paths,
+    rawFiles:{baseline:rawSha(baseSource),patched:rawSha(path.join(ROOT,'renderer-commands.js')),mediaLayout:rawSha(path.join(ROOT,'test','media-layout.js')),audit:rawSha(path.join(ROOT,'test','mini-player-keyboard-focus-audit.js')),model:rawSha(path.join(ROOT,'test','mini-player-pre-disable-focus.js'))},
+    files:{baseline:sha(baseSource),patched:sha(path.join(ROOT,'renderer-commands.js')),
+      mediaLayout:sha(path.join(ROOT,'test','media-layout.js')),audit:sha(path.join(ROOT,'test','mini-player-keyboard-focus-audit.js')),
+      model:sha(path.join(ROOT,'test','mini-player-pre-disable-focus.js'))},results:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(metadata,null,2));
+  save();
+  if(!chrome)throw Error('No Chrome/Chromium/Edge executable on Windows runner');
+  if(metadata.files.baseline!=='78c24713ac0b28f20bd477b229d23266af7d037d'||
+     metadata.files.patched!=='bff23849211cc4c15b18af18da4d9acf2a2a4444'||
+     metadata.files.mediaLayout!=='b6462682cbf799fce94648fd899286edba143588'||
+     metadata.files.audit!=='1eec9526a0dc90f5eb508de52c6bce5ccfd4f945'||
+     metadata.files.model!=='8b14422695ba6010de9aff187debe76534d89342')throw Error('Unexpected raw blob bytes');
+  const baseline=path.join(ROOT,'.focus-baseline');
+  fs.mkdirSync(baseline);
+  const skip=new Set(['node_modules','evidence','dist','docs']);
+  for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||skip.has(entry.name))continue;
+    fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true});
+  }
+  fs.copyFileSync(baseSource,path.join(baseline,'renderer-commands.js'));
+  if(sha(path.join(baseline,'renderer-commands.js'))!==metadata.files.baseline||rawSha(path.join(baseline,'renderer-commands.js'))!==metadata.rawFiles.baseline)throw Error('Baseline bytes changed');
+  const commands=[];
+  commands.push({name:'browser-version',lane:'prerequisite',cwd:ROOT,args:['-e',
+    'const p=require("puppeteer-core");(async()=>{let b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version());}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)})',chrome]});
+  commands.push({name:'baseline-model',lane:'baseline',cwd:baseline,args:['--test','test/mini-player-pre-disable-focus.js']});
+  commands.push({name:'patched-model',lane:'patched',cwd:ROOT,args:['--test','test/mini-player-pre-disable-focus.js']});
+  // Five predeclared paired observations, not retry-until-pass.
+  for(let i=1;i<=5;i++){
+    for(const lane of ['baseline','patched']){
+      commands.push({name:lane+'-layout-'+i,lane,cwd:lane==='baseline'?baseline:ROOT,
+        args:['test/media-layout.js',chrome,path.join(evidence,lane+'-layout-'+i)]});
+    }
+  }
+  for(const lane of ['baseline','patched']){
+    commands.push({name:lane+'-audit',lane,cwd:lane==='baseline'?baseline:ROOT,args:['test/mini-player-keyboard-focus-audit.js',chrome]});
+  }
+  for(const name of ['media-sources','speed-feedback','toolbar-order','keyboard-panel-walk','panel-keys','lazy-panels','panel-lifetime']){
+    commands.push({name:'patched-'+name,lane:'patched',cwd:ROOT,args:['test/'+name+'.js',chrome]});
+  }
+  metadata.commands=commands;save();
+  for(const cmd of commands){
+    const t=Date.now();
+    const r=spawnSync(process.execPath,cmd.args,{cwd:cmd.cwd,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
+    fs.writeFileSync(path.join(evidence,cmd.name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+(r.error?.message||''));
+    const record={name:cmd.name,lane:cmd.lane,status:r.status,signal:r.signal,error:r.error?.message||null,
+      durationMs:Date.now()-t,outputTail:((r.stdout||'')+'\n'+(r.stderr||'')).slice(-1600)};
+    metadata.results.push(record);save();
+    console.log('FOCUS REPLAY '+JSON.stringify(record));
+  }
+  // The baseline's intentional model reds and any real-browser baseline
+  // failures remain evidence, never conditions to waive a patched red.
+  const pass=metadata.results.every(r=>r.lane==='baseline'||r.status===0);
+  console.log('FOCUS REPLAY patched result: '+(pass?'PASS':'RED or BLOCKED')+'; baseline results retained separately');
+  return pass;
+}
+if(!process.env.SULTAN_SMOKE_EXE && !replayFocus())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
