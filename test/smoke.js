@@ -114,7 +114,7 @@ const server = http.createServer((req, res) => {
   ok(/Google Chrome/.test(brands), 'pages see the plain-Chrome identity (' + brands + ')');
   await main.evaluate(() => HOTKEYS.faster()); await sleep(800);
   ok(await main.evaluate(() => tabs[0].view.executeJavaScript('document.getElementById("v").playbackRate')) > 1, 'the video tools reach a video');
-  try { await snapshotNativeSmoke(main, 'http://localhost:' + PORT + '/snapshot.html'); }
+  try { await snapshotNativeSmoke(main, 'http://localhost:' + PORT + '/snapshot.html', app.pid); }
   catch (error) { console.error('FAIL  snapshot native smoke', error.stack || error); return finish(1); }
   await main.evaluate(() => newTab()); await sleep(1500);
   ok(await main.evaluate(() => tabs.length) === 2, 'a new tab opens');
