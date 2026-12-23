@@ -1,3 +1,133 @@
+// Test-only Windows verification. Run the existing smoke unchanged after isolated checks.
+if (!process.env.SULTAN_SMOKE_EXE) {
+  const fs8 = require('node:fs');
+  const path8 = require('node:path');
+  const {execFileSync, spawnSync} = require('node:child_process');
+  const home8 = path8.resolve(__dirname, '..');
+  const evidence8 = path8.join(home8, 'evidence', 'astra8');
+  fs8.mkdirSync(evidence8, {recursive:true});
+  const tmp8 = fs8.mkdtempSync(path8.join(home8, '.a8-'));
+  const stage8 = path8.join(tmp8, 'app');
+  const main8 = '3d84eea7148c0494f55b08f701900c363b3e81f4';
+  const pins8 = {
+  "87": [
+    "a7c9751fdc87b56aa4e8e6aa8acaa6f3917ff113",
+    [
+      "renderer.js",
+      "styles.css",
+      "test/print-accessibility.js",
+      "test/visual-regression.js"
+    ]
+  ],
+  "115": [
+    "86e6727d985301998a181ef7486a4e4493137583",
+    [
+      "styles.css",
+      "test/tab-preview-scale.js"
+    ]
+  ],
+  "215": [
+    "db1fb5a3f1026f2ff65528723c9b06be3926966c",
+    [
+      "start.js",
+      "test/dial-actions.js"
+    ]
+  ],
+  "217": [
+    "459e6f413854c92123b3016a130ded5718177100",
+    [
+      "start.js",
+      "test/dial-names.js"
+    ]
+  ],
+  "221": [
+    "6260a03f6da8867f640978bd9bc30f6bd0bddcb2",
+    [
+      "start.html",
+      "test/watch-later-layout.js"
+    ]
+  ],
+  "226": [
+    "3a1d928db7a9fde42ae8b45251b9d48ffa85f264",
+    [
+      "renderer.js",
+      "test/tab-audio-focus.js"
+    ]
+  ],
+  "227": [
+    "5500bb76eff1f98cbd7d8f5f6a7aa09b887130e6",
+    [
+      "styles.css",
+      "test/palette-forced-colors.js"
+    ]
+  ],
+  "228": [
+    "5aa9e83c3009b393bed08bda31830b26e17f90d9",
+    [
+      "test/history-keyboard.js"
+    ]
+  ],
+  "229": [
+    "5a54e355194bd454a167b9717fefd3f5d08286c3",
+    [
+      "start.html",
+      "test/start-tile-zoom.js"
+    ]
+  ],
+  "230": [
+    "4d7679723d24e90d05e672d5edb5978e29fe0957",
+    [
+      "styles.css",
+      "test/download-progress-contrast.js"
+    ]
+  ]
+};
+  const chrome8 = [process.env.CHROME_PATH, ...['ProgramFiles','ProgramFiles(x86)','LOCALAPPDATA'].map(k =>
+    path8.join(process.env[k] || '', 'Google','Chrome','Application','chrome.exe'))].find(f => f && fs8.existsSync(f));
+  const git8 = (...args) => execFileSync('git', args, {cwd:home8,timeout:120000,maxBuffer:64000000});
+  const results8 = [];
+  function run8(name, args, expected) {
+    const r = spawnSync(process.execPath,args,{cwd:stage8,encoding:'utf8',timeout:360000,maxBuffer:10000000,
+      env:{...process.env,ASTRA8_EVIDENCE:evidence8}});
+    const log = r.stdout + '\n' + r.stderr + '\n' + (r.error || '');
+    fs8.writeFileSync(path8.join(evidence8,name+'.log'),log);
+    const ok = r.status === 0 && (!expected || expected.test(log));
+    results8.push({name,ok,status:r.status});
+    fs8.writeFileSync(path8.join(evidence8,'runs.json'),JSON.stringify({main8,pins8,results8},null,2));
+    console.log('ASTRA8',name,ok?'PASS':'FAIL',log.trim().slice(ok?-150:-1100));
+  }
+  try {
+    if (!chrome8) throw Error('Installed Windows Chrome unavailable');
+    fs8.mkdirSync(stage8);
+    const commits = [main8,...Object.values(pins8).map(([sha])=>sha)];
+    git8('fetch','--no-tags','--depth=1','origin',...commits);
+    for(const sha of commits) if(git8('rev-parse',sha+'^{commit}').toString().trim()!==sha) throw Error('Wrong pin');
+    const archive = path8.join(tmp8,'main.tar');
+    git8('archive','--format=tar','-o',archive,main8);
+    execFileSync('tar',['-xf',archive,'-C',stage8]);
+    run8('version',['-e', "const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});console.log(await b.version());await b.close()})()",chrome8],/Chrome\/159\./);
+    run8('main-print',['test/print-options.js',chrome8,'--all-languages']);
+    const blob = (sha,file) => git8('cat-file','blob',sha+':'+file);
+    for(const [number,[sha,files]] of Object.entries(pins8)) {
+      for(const file of files) {
+        const dest = path8.join(stage8,file);
+        const data = blob(sha,file);
+        if(file.startsWith('test/')) { fs8.writeFileSync(dest,data); continue; }
+        const original = path8.join(tmp8,'base.txt'), change = path8.join(tmp8,'change.txt');
+        fs8.writeFileSync(original,blob(main8,file));
+        fs8.writeFileSync(change,data);
+        git8('merge-file',dest,original,change);
+        console.log('ASTRA8 staged',number,file,git8('hash-object',dest).toString().trim());
+      }
+    }
+    run8('translations',['tools/i18n-build.js']);
+    for(const test of ['tab-preview-scale','print-accessibility','dial-actions','dial-names','watch-later-layout','start-tile-zoom','palette-forced-colors','download-progress-contrast','history-keyboard','settings-layout','find','bookmarks-ui']) {
+      run8(test,['test/'+test+'.js',chrome8,'--all-languages']);
+    }
+    run8('print-pixels',['-e', "const p=require('puppeteer-core'),fs=require('fs'),path=require('path');\nconst {capturePrintViews}=require('./test/print-accessibility'),{setup,settle}=require('./test/visual-regression');\n(async()=>{const browser=await p.launch({executablePath:process.argv[1],pipe:true});let pairs=0;const mismatches=[];\ntry{for(const lang of ['en-US','de','ar'])for(const width of [860,1280])for(const pass of [1,2]){\nawait capturePrintViews(browser,lang,{width,height:width===860?520:800},async(page,label)=>{\nawait settle(page);const name=lang+'-'+width+'-'+label;\nconst target=n=>path.join(process.env.ASTRA8_EVIDENCE,name+'-'+n+'.png');\nconst image=Buffer.from(await page.screenshot());fs.writeFileSync(target(pass),image);\nif(pass===2){pairs++;if(!image.equals(fs.readFileSync(target(1))))mismatches.push(name);}\n},setup);\n}}finally{await browser.close()}\nconsole.log({pairs,mismatches});if(pairs!==36||mismatches.length)process.exitCode=1;})();", chrome8]);
+    if(results8.some(x=>!x.ok)) throw Error('One or more Astra 8 checks failed. See evidence/astra8.');
+  } finally { fs8.rmSync(tmp8,{recursive:true,force:true}); }
+}
 // Sultan smoke test: starts the real app on this machine and checks that the basics still work.
 // Used by the automatic engine updates (a new Electron/Chromium is only released if this passes).
 // Run:  xvfb-run -a node test/smoke.js        (Linux)   or   node test/smoke.js   (Windows/macOS)
