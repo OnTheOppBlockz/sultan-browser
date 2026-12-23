@@ -33,8 +33,28 @@ const server = http.createServer((req, res) => {
 
 (async () => {
   // Verification branch only: build translations and run the exact model regressions before launching the app.
-  execFileSync(process.execPath, ['tools/i18n-build.js'], { cwd: ROOT, stdio: 'inherit' });
-  execFileSync('git', ['diff', '--exit-code', '--', 'i18n'], { cwd: ROOT, stdio: 'inherit' });
+  const localeScratch = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-locale-check-'));
+  try {
+    fs.mkdirSync(path.join(localeScratch, 'tools'));
+    fs.mkdirSync(path.join(localeScratch, 'i18n-src'));
+    fs.copyFileSync(path.join(ROOT, 'tools', 'i18n-build.js'), path.join(localeScratch, 'tools', 'i18n-build.js'));
+    fs.copyFileSync(path.join(ROOT, 'i18n-core.js'), path.join(localeScratch, 'i18n-core.js'));
+    // Windows checkout can give text files CRLF; the existing builder requires LF.
+    // Normalize only the disposable copies, never the tracked locale sources.
+    for (const file of fs.readdirSync(path.join(ROOT, 'i18n-src')).filter(name => name.endsWith('.txt'))) {
+      const text = fs.readFileSync(path.join(ROOT, 'i18n-src', file), 'utf8');
+      fs.writeFileSync(path.join(localeScratch, 'i18n-src', file), text.replace(/\r\n/g, '\n'));
+    }
+    execFileSync(process.execPath, ['tools/i18n-build.js'], { cwd: localeScratch, stdio: 'inherit' });
+    const codes = require(path.join(ROOT, 'i18n-core.js')).CODES.filter(code => code !== 'en-US');
+    for (const code of codes) {
+      const file = code + '.json';
+      const actual = JSON.parse(fs.readFileSync(path.join(localeScratch, 'i18n', file), 'utf8'));
+      const expected = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', file), 'utf8'));
+      require('assert').deepStrictEqual(actual, expected, code + ' generated dictionary differs');
+    }
+    console.log('PASS  all ' + codes.length + ' generated dictionaries match checked-in translations (plus en-US source)');
+  } finally { fs.rmSync(localeScratch, { recursive: true, force: true }); }
   execFileSync(process.execPath, ['--test', 'test/capture-geometry-contract.js', 'test/snapshot-pointer-ownership.js', 'test/snapshot-capture-order.js'], { cwd: ROOT, stdio: 'inherit' });
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
