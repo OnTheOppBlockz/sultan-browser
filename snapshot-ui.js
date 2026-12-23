@@ -130,7 +130,7 @@ const pageSnapshotImpl = (() => {
       const ctx = surface.getContext('2d');
       stage.replaceChildren(surface);
       surface.setAttribute('aria-label', T(crop ? 'Select region' : 'Page snapshot'));
-      let tool = 'Pen', stroke;
+      let tool = 'Pen', stroke, region, regionCommitted = false;
       const marks = [];
       const colour = getComputedStyle(document.body).getPropertyValue('--accent').trim();
       function paint() {
@@ -140,6 +140,10 @@ const pageSnapshotImpl = (() => {
         ctx.strokeStyle = colour;
         ctx.lineWidth = Math.max(3, surface.width / 450);
         ctx.lineCap = ctx.lineJoin = 'round';
+        if (crop && !stroke && region) {
+          const [x,y,a,b] = region;
+          ctx.strokeRect(Math.min(x,a), Math.min(y,b), Math.abs(a-x), Math.abs(b-y));
+        }
         for (const { points, type } of marks) {
           const [x,y] = points[0], [a,b] = points.at(-1);
           if (crop) { ctx.strokeRect(x, y, a-x, b-y); continue; }
@@ -165,6 +169,7 @@ const pageSnapshotImpl = (() => {
           Math.round(unit((e.clientY-r.top)/r.height)*base.height)];
       }
       surface.onpointerdown = e => {
+        if (!valid() || regionCommitted) return;
         if (!e.isPrimary || e.button !== 0) return;
         surface.setPointerCapture(e.pointerId);
         stroke = { type: tool, points: [point(e)] };
@@ -186,12 +191,43 @@ const pageSnapshotImpl = (() => {
           return;
         }
         if (a === x || b === y) { marks.pop(); paint(); return; }
+        commitRegion(x,y,a,b);
+      };
+      function commitRegion(x,y,a,b) {
+        if (!valid() || regionCommitted || stroke || a === x || b === y) return;
+        regionCommitted = true;
         const part = canvas(Math.abs(a-x), Math.abs(b-y));
         part.getContext('2d').drawImage(base, -Math.min(x,a), -Math.min(y,b));
         status.textContent = T('Page snapshot');
+        actions.replaceChildren();
         edit(part, false, call);
-      };
-      if (crop) return;
+      }
+      if (crop) {
+        // Pixel coordinates provide a keyboard alternative to dragging the canvas.
+        const limits = [base.width, base.height, base.width, base.height];
+        const initial = limits.map((n,i) => i < 2 ? Math.floor(n / 4) : Math.ceil(n * 3 / 4));
+        const fields = ['X1', 'Y1', 'X2', 'Y2'].map((name,i) => {
+          const label = el('label', { className: 'shot-coordinate', textContent: name + ' (px)' });
+          const field = el('input', { type: 'number', className: 'field', min: '0', max: String(limits[i]), step: '1', required: true, value: String(initial[i]) });
+          label.append(field);
+          actions.append(label);
+          return field;
+        });
+        const ok = action('OK', () => { if (region) commitRegion(...region); });
+        function preview() {
+          if (!valid() || regionCommitted) return;
+          const values = fields.map(field => field.value === '' ? NaN : Number(field.value));
+          const validValues = values.map((n,i) => Number.isInteger(n) && n >= 0 && n <= limits[i]);
+          fields.forEach((field,i) => field.setAttribute('aria-invalid', String(!validValues[i])));
+          region = validValues.every(Boolean) && values[0] !== values[2] && values[1] !== values[3] ? values : null;
+          ok.disabled = !region;
+          paint();
+        }
+        fields.forEach(field => { field.oninput = preview; });
+        preview();
+        fields[0].focus();
+        return;
+      }
       const tools = ['Pen','Arrow'].map(name => action(name, () => { tool = name; highlight(); }));
       function highlight() { tools.forEach((b,i) => b.setAttribute('aria-pressed', String(i === (tool === 'Pen' ? 0 : 1)))); }
       highlight();
