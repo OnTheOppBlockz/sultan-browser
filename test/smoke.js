@@ -1,3 +1,148 @@
+// Disposable Windows verification only. The three product files are staged in
+// the ephemeral Actions checkout for BOTH native tests and the unsigned build.
+// Do not merge this harness. No changes are committed by the runner.
+{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const assert = require('node:assert/strict');
+  const {execFileSync, spawnSync} = require('node:child_process');
+  const home = path.resolve(__dirname, '..');
+  const branch = 'verify/windows/astra8-menu-edf5';
+  const base = 'c335dab3d3812faf57d2c87a001299004a1792ff';
+  const print = 'a7c9751fdc87b56aa4e8e6aa8acaa6f3917ff113';
+  const ime = 'e225114e34bf2d2bb4971edf0b27b26118142a34';
+  const ancestor = '3d84eea7148c0494f55b08f701900c363b3e81f4';
+  const menu = '19bb15c635b6c31737e82201b5d7e275230fba26';
+  const motion = 'abb96663242cad193768fdab147fce0f3bf05637';
+  const pinned = {
+    'test/appearance.js': [motion,'90a7a0417384c76da44fc6337e65c5e864b38db8'],
+    'test/menu-pointer.js': [menu, '64d125411bd5efaf5a77b61065fee69548145b5f'],
+    'test/alert-contrast.js': [menu, '4b21ab1ddeb4069c31ea2b9789121e24f78d60ee'],
+    'renderer.js': [print, 'a7994c256ad4d1e897cb5c956dd1f202bb903e5d'],
+    'styles.css': [print, 'e138e69ee6d2b71562e3319a6f88ed37d8ce0f82'],
+    'settings-layout.js': [ime, '547bfbd61419555ef72759b66ea8ec15a5af15d6'],
+    'test/print-accessibility.js': [print, '99d7924c297359dc9ac905d2fbca35701498f42d'],
+    'test/visual-regression.js': [print, 'a44f1719b58ff42af4510fe0532e23d70985294a'],
+    'test/settings-locale-search.js': [ime, 'f194c03e620663244200d470107eef3ff7a872de']
+  };
+  function inventory({rows, problems}) {
+    const views = ['audio','favs','history','downloads','settings','toolbar','find','palette',
+      'snapshot','annotation','settings-light','site-light','site-dark','quick-scaled',
+      'print-invalid-light','print-invalid-dark','print-web-light','print-web-dark',
+      'print-local-light','print-local-dark'];
+    const expected = new Set();
+    for (const language of ['en-US','de','ar','he'])
+      for (const size of ['860x520-1.25','1100x760-1'])
+        for (const view of views) expected.add([language,size,view].join('-')+'.png');
+    assert.deepEqual(problems, []);
+    assert.equal(rows.length, 160);
+    for (const row of rows) {
+      assert(expected.delete(row.file), 'Duplicate or unexpected '+row.file);
+      assert(row.before && row.after && row.status === 'match' && row.pixels === 0 && row.maxDelta === 0, row.file);
+    }
+    assert.equal(expected.size, 0);
+  }
+  assert.equal(process.env.GITHUB_ACTIONS, 'true');
+  assert.equal(process.env.GITHUB_REF, 'refs/heads/'+branch);
+  assert.equal(process.env.GITHUB_EVENT_NAME, 'push');
+  const git = (...args) => execFileSync('git', args, {cwd:home,timeout:120000,maxBuffer:64000000});
+  const evidence = path.join(home, 'evidence', 'astra8');
+  const stage = path.join(home,'.astra8-candidate');
+  const product = Object.keys(pinned).filter(file => !file.startsWith('test/'));
+  const hash = file => git('hash-object','--no-filters',file).toString().trim();
+  if (!process.env.SULTAN_SMOKE_EXE) {
+    fs.mkdirSync(evidence);
+    fs.mkdirSync(stage);
+    git('fetch','--no-tags','--depth=1','origin',base,print,ime,ancestor,menu,motion);
+    assert.equal(git('diff','--name-only',base,'HEAD').toString().trim(),'test/smoke.js');
+    const archive = path.join(stage,'base.tar');
+    git('-c','core.autocrlf=false','archive','--format=tar','-o',archive,base);
+    execFileSync('tar',['-xf',archive,'-C',stage]);
+    fs.unlinkSync(archive);
+    for (const [file,[ref,expected]] of Object.entries(pinned)) {
+      const dest = path.join(stage,file);
+      const data = git('cat-file','blob',ref+':'+file);
+      if (product.includes(file)) fs.writeFileSync(dest, git('cat-file','blob',base+':'+file));
+      if (file === 'styles.css') {
+        const original = path.join(stage,'base.css'), change = path.join(stage,'change.css');
+        fs.writeFileSync(original, git('cat-file','blob',ancestor+':'+file));
+        fs.writeFileSync(change, data);
+        git('merge-file',dest,original,change);
+        fs.unlinkSync(original);
+        fs.unlinkSync(change);
+      } else {
+        if (product.includes(file)) assert(git('cat-file','blob',ancestor+':'+file).equals(fs.readFileSync(dest)),file);
+        fs.writeFileSync(dest,data);
+      }
+      assert.equal(hash(dest),expected,file);
+    }
+    fs.writeFileSync(path.join(evidence,'pins.json'),JSON.stringify({base,print,ime,ancestor,menu,motion,pinned},null,2));
+    const chrome = ['ProgramFiles','ProgramFiles(x86)','LOCALAPPDATA'].map(k =>
+      path.join(process.env[k] || '', 'Google','Chrome','Application','chrome.exe')).find(f => fs.existsSync(f));
+    assert(chrome,'Windows Chrome required');
+    function run(name,args) {
+      const result = spawnSync(process.execPath,args,{cwd:stage,encoding:'utf8',timeout:900000,maxBuffer:10000000});
+      const log = [result.stdout,result.stderr,result.error].join('\n').trim();
+      fs.writeFileSync(path.join(evidence,name+'.log'),log);
+      console.log('ASTRA8',name,result.status,log.slice(result.status === 0 ? -180 : -1000));
+      return result.status === 0;
+    }
+    assert(run('translations',['tools/i18n-build.js']));
+    // Additional automated WINDOWS-CHECKLIST.md rows outside astra4-signoff.
+    console.log('ASTRA8 system motion',execFileSync(process.execPath,['-e',
+      "const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{const page=await b.newPage();console.log(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches))}finally{await b.close()}})()",chrome],{cwd:stage,encoding:'utf8',timeout:60000}).trim());
+    const extra = ["bookmarks-ui","download-states","find","history","lazy-panels","media-sources","palette","panel-lifetime","reader","restore","shortcuts","site-info","site-zoom","snapshot","speed-dial","speed-feedback","tab-audio","tab-cleanup","tab-duplicate","tab-search-selection","translation-picker"];
+    const failed = [];
+    function check(name, args) {
+      if (!run(name,args)) failed.push(name);
+    }
+    const build = path.join(stage,'build');
+    if (fs.existsSync(build)) {
+      for (const file of fs.readdirSync(build).filter(f => f.endsWith('.js'))) {
+        check('syntax-'+file,['--check',path.join(build,file)]);
+      }
+    }
+    for (const name of ['bookmarks','downloads']) check(name,['test/'+name+'.js']);
+    for (const name of ['toolbar',...extra]) check(name,['test/'+name+'.js',chrome]);
+    check('appearance-all',['test/appearance.js',chrome,'--all-languages']);
+    check('legacy-visual',['test/visual-regression.js',chrome,path.join(evidence,'screens')]);
+    // The unmodified checkout still contains the original #235 product here.
+    check('performance',['test/performance.js',chrome,home,'11']);
+    console.log('ASTRA8 performance',fs.readFileSync(path.join(evidence,'performance.log'),'utf8').slice(-1300));
+    console.log('ASTRA8 additional failures',JSON.stringify(failed));
+    const menuOK = run('menu-pointer',['test/menu-pointer.js',chrome]);
+    // Use a separate, temporary test dependency. Never modify the app's lockfile.
+    const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'astra8-axe-'));
+    const npm = path.join(path.dirname(process.execPath),'node_modules','npm','bin','npm-cli.js');
+    execFileSync(process.execPath,[npm,'install','--prefix',temp,'--ignore-scripts','--no-save',
+      '--no-package-lock','--no-audit','--no-fund','axe-core@4.14.1'],{cwd:temp,timeout:120000});
+    const axe = path.join(temp,'node_modules','axe-core','axe.min.js');
+    const suite = path.join(evidence,'full');
+    const fullOK = run('full',['test/astra4-signoff.js',suite,'--chrome='+chrome,'--axe='+axe,'--repeat=2']);
+    const report = JSON.parse(fs.readFileSync(path.join(suite,'report.json'),'utf8'));
+    for (const row of report.rows) {
+      if (row.status !== 'pass' || ['browser-alert-contrast','browser-accessibility','browser-print-visual-evidence'].includes(row.name))
+        console.log('ASTRA8',row.name,row.status,row.log ? fs.readFileSync(path.join(suite,row.log),'utf8').slice(-650) : row.reason);
+    }
+    const scans = fs.readFileSync(path.join(suite,'browser-accessibility.log'),'utf8');
+    assert.match(scans,/checks: 40, failures: 0/);
+    const out = path.join(suite,'visual');
+    const read = file => JSON.parse(fs.readFileSync(path.join(out,file),'utf8'));
+    const version = read('metadata.json').browser;
+    console.log('ASTRA8',version);
+    assert.match(version,/Chrome\/159\./);
+    inventory(read('repeat-2/report.json'));
+    assert(menuOK && fullOK && report.ok);
+    assert.deepEqual(failed,[]);
+    console.log('ASTRA8 160/160 matched with default rendering');
+    for (const file of product) fs.copyFileSync(path.join(stage,file),path.join(home,file));
+    fs.rmSync(stage,{recursive:true});
+  }
+  for (const file of product) {
+    assert.equal(hash(path.join(home,file)),pinned[file][1]);
+    console.log('ASTRA8 native candidate',file,pinned[file][1]);
+  }
+}
 // Sultan smoke test: starts the real app on this machine and checks that the basics still work.
 // Used by the automatic engine updates (a new Electron/Chromium is only released if this passes).
 // Run:  xvfb-run -a node test/smoke.js        (Linux)   or   node test/smoke.js   (Windows/macOS)
@@ -101,4 +246,3 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
-
