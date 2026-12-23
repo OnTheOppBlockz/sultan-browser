@@ -178,9 +178,9 @@ function drawDownloads(container) {
       const b = el('button', { className: 'btn small' + (ghost ? ' ghost' : ''), textContent: T(label) });
       b.dataset.action = action === 'resume' ? 'pause' : action;
       bindDownloadAction(b, d.id + '-' + b.dataset.action, async () => {
-        if (!await window.sultan.downloadAction(d.id, action)) return toast(T('Not available.'));
+        const ok = action === 'forget' ? await forgetFinishedDownload(d.id) : await window.sultan.downloadAction(d.id, action);
+        if (!ok) return toast(T('Not available.'));
         if (action === 'forget') {
-          downloadsList.delete(d.id);
           refreshBadge();
           if (panelName === 'downloads') panelRedraw();
         }
