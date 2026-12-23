@@ -210,12 +210,16 @@ tabSearchInput.addEventListener('input', () => { tabSearchSel = 0; drawTabSearch
 tabSearchInput.addEventListener('keydown', (e) => {
   if (e.isComposing) { e.stopPropagation(); return; }
   const jump = !tabSearchInput.value && (e.key === 'Home' || e.key === 'End');
-  if (jump || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+  const page = (e.key === 'PageDown' || e.key === 'PageUp') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+  if (jump || page || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
-    const next = jump ? (e.key === 'Home' ? 0 : tabSearchItems.length - 1)
-      : tabSearchSel + (e.key === 'ArrowDown' ? 1 : -1);
-    if (next < 0 || next >= tabSearchItems.length) return;
+    if (!tabSearchItems.length) return;
     const previous = document.getElementById('ts-option-' + tabSearchSel);
+    const step = page ? Math.max(1, Math.floor(tabSearchList.clientHeight / Math.max(1, previous.offsetHeight))) : 1;
+    const delta = e.key === 'ArrowDown' || e.key === 'PageDown' ? step : -step;
+    const last = tabSearchItems.length - 1;
+    const next = jump ? (e.key === 'Home' ? 0 : last) : Math.max(0, Math.min(last, tabSearchSel + delta));
+    if (next === tabSearchSel && !page && !jump) return;
     const row = document.getElementById('ts-option-' + next);
     previous.classList.remove('sel');
     previous.setAttribute('aria-selected', 'false');
@@ -454,13 +458,31 @@ const VIDEO_SCORE = `(() => { const v = ${'${FIND_VIDEO}'}; if (!v) return -1; r
 let speedRequest = 0;
 
 
-const togglePip = () => runInPage(`(() => {
-  const v = ${FIND_VIDEO};
-  if (!v) return 'No video found';
-  if (document.pictureInPictureElement) { document.exitPictureInPicture(); return 'Picture-in-picture off'; }
-  v.requestPictureInPicture().catch(() => {});
-  return 'Picture-in-picture on';
-})()`);
+const pendingPip = new WeakSet();
+async function togglePip() {
+  const tab = current(), view = tab?.view;
+  if (!view || tab.sleeping || bossOn || pendingPip.has(view)) return;
+  pendingPip.add(view);
+  try {
+    const response = await runInVideoFrame(`(async () => {
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+          return document.pictureInPictureElement ? 'failed' : 'off';
+        }
+        const v = ${FIND_VIDEO};
+        if (!v) return 'missing';
+        await v.requestPictureInPicture();
+        return document.pictureInPictureElement ? 'on' : 'failed';
+      } catch { return 'failed'; }
+    })()`, { pip:true });
+    if (bossOn || current() !== tab || tab.view !== view || tab.sleeping) return;
+    if (response?.found === false || response?.result === 'missing') toast('No video found');
+    else if (response?.result === 'on') toast('Picture-in-picture on');
+    else if (response?.result === 'off') toast('Picture-in-picture off');
+    else toast('Not available.');
+  } finally { pendingPip.delete(view); }
+}
 
 // Theater mode: the site's whole player (with its own buttons) fills the window. Works for a plain
 // <video>, for custom players built around one, and for players embedded from another site in a frame.

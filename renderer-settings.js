@@ -156,7 +156,7 @@ function renderSiteSearch(body) {
     list.append(row);
     return key;
   }
-  for (const item of SultanSearch.shortcuts(settings.siteSearch) || []) append(item);
+  for (const item of SultanSearch.editableShortcuts(settings.siteSearch) || []) append(item);
   add.onclick = () => { if (!add.disabled) { append().focus(); validate(); } };
   list.oninput = validate;
   save.onclick = async () => {
@@ -537,6 +537,13 @@ function onSettings() {
   updateStartLists({ provider: engine().name });
   refreshKeyHints();
   urlEl.placeholder = 'Search ' + engine().name + ' or enter address';
+  // An open primary row holds a URL resolved before this settings update.
+  // A removed shortcut must stay local, and a fallback must be visible.
+  if (suggestions[0]?.kind === 'search' && suggestions[0].url !== toUrl(urlEl.value)) {
+    const primary = buildSuggestions(urlEl.value)[0];
+    if (!primary) hideSuggest();
+    else { suggestions[0] = primary; drawSuggest(); }
+  }
   if (!quickEl.hidden) drawQuick();
   updateShield();
   applyAudio();

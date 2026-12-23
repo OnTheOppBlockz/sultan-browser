@@ -32,8 +32,7 @@ function instrument(scenario) {
     data.restoreTabs = scenario.saved;
     data.pinned = scenario.pinned || [];
     data.workspaces = scenario.spaces || [];
-    data.settings.restoreTabs = true;
-    data.settings.animations = 'off';
+    Object.assign(data.settings, { restoreTabs: true, animations: 'off' }, scenario.preferences);
     const observer = new MutationObserver(() => {
       if (!interfaceReady) return;
       counters.readyMs = performance.now();

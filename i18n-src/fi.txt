@@ -861,3 +861,4 @@
 861|Sivut
 862|Reunukset
 863|Kopioi otsikko ja URL-osoite
+864|QR-koodi

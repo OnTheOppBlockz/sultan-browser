@@ -35,6 +35,28 @@ async function run(browser) {
   });
   const state = () => page.evaluate(() => [miniSrc?.title, miniPlay.title, miniNext.hidden]);
   assert.deepEqual(await state(), ['Track 0','Pause',false]);
+  // A slow guest must not apply its pause to a different source or page.
+  await page.evaluate(() => {
+    const view = miniSrc.view;
+    view.getURL = () => 'https://fixture.test/original';
+    view.executeJavaScript = () => new Promise(resolve => {
+      window.finishPause = () => {
+        view.getURL = () => 'https://fixture.test/replacement';
+        resolve('paused');
+      };
+    });
+    scanMini();
+  });
+  await page.click('#mp-play');
+  assert(await page.$eval('#mp-play', button => button.disabled));
+  await page.click('#mp-next');
+  assert.deepEqual(await state(), ['Track 1','Pause',false]);
+  await page.evaluate(() => window.finishPause());
+  await page.waitForSelector('#mp-play:enabled');
+  assert.equal(await page.evaluate(() => miniPaused.has(miniSources.find(s => s.title === 'Track 0').view)), false);
+  assert.deepEqual(await state(), ['Track 1','Pause',false]);
+  await page.click('#mp-next');
+  assert.deepEqual(await state(), ['Track 0','Pause',false]);
   await page.click('#mp-next');
   await page.click('#mp-play');
   assert.deepEqual(await state(), ['Track 1','Play',false]);
@@ -69,6 +91,20 @@ async function run(browser) {
     await cpuCheck();
     const protectedWhileAudible = !t.sleeping;
     t.view.audible = false;
+    // Silence can be a muted player. Confirm the guest has actually paused
+    // before expecting automatic sleep. A second player may still be active.
+    scanMini();
+    if (!t.playing || miniSrc?.id !== t.id) throw Error('Silent playback lost its media controls');
+    const pause = async stillPlaying => {
+      t.view.executeJavaScript = async () => stillPlaying;
+      t.view.dispatchEvent(new Event('media-paused'));
+      await Promise.resolve();
+      scanMini();
+    };
+    await pause(true);
+    if (!t.playing || miniSrc?.id !== t.id) throw Error('A second player is still active');
+    await pause(false);
+    if (t.playing || !miniEl.hidden) throw Error('Controls remained after the final player paused');
     const candidate = sleepCandidate() === t;
     await cpuCheck();
     await cpuCheck();

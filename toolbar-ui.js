@@ -44,6 +44,7 @@ const toolbarEditor = (() => {
     if (mode !== 'real' || bossOn) return;
     closePanel();
     closeQuick();
+    const fromToolbar = bar.contains(document.activeElement);
     openModal(T('Customise toolbar'), body => {
       const current = valid(settings.toolbarButtons) ? settings.toolbarButtons : ids;
       const list = el('ol', { className: 'toolbar-options' });
@@ -52,10 +53,24 @@ const toolbarEditor = (() => {
       const cancel = el('button', { className: 'btn ghost', textContent: T('Cancel') });
       const feedback = el('div', { className: 'hint', role: 'status' });
       let dragging;
+      function updateSteps() {
+        // Keep focus on the activating arrow when a move reaches either end.
+        // Skip unavailable directions on subsequent keyboard traversal.
+        function step(button, available) {
+          button.tabIndex = available ? 0 : -1;
+          button.setAttribute('aria-disabled', available ? 'false' : 'true');
+        }
+        for (const row of list.children) {
+          const [up, down] = row.querySelectorAll('button');
+          step(up, row.previousElementSibling);
+          step(down, row.nextElementSibling);
+        }
+      }
       function move(row, target, after) {
         if (!target || target === row) return;
         const focus = row.contains(document.activeElement) ? document.activeElement : row.querySelector('input');
         if (after) target.after(row); else target.before(row);
+        updateSteps();
         focus.focus({ preventScroll: true });
         row.scrollIntoView({ block: 'nearest' });
         feedback.textContent = nodes.get(row.dataset.id).title + ' · ' + ([...list.children].indexOf(row) + 1) + ' / ' + ids.length;
@@ -97,19 +112,25 @@ const toolbarEditor = (() => {
           };
           list.append(row);
         }
+        updateSteps();
       }
       draw(current);
       reset.onclick = () => { draw(ids); feedback.textContent = T('Reset to default'); };
       cancel.onclick = closeModal;
       save.onclick = async () => {
+        if (save.getAttribute('aria-disabled') === 'true') return;
         const toolbarButtons = [...list.children].filter(row => row.querySelector('input').checked).map(row => row.dataset.id);
-        save.disabled = true;
+        save.setAttribute('aria-disabled', 'true');
         feedback.textContent = T('Loading…');
         try {
           await saveSetting({ toolbarButtons });
-          if (save.isConnected) closeModal();
+          if (save.isConnected) {
+            closeModal();
+            // The chosen layout may have hidden the button that opened the editor.
+            if (fromToolbar && document.activeElement === document.body) document.getElementById('url').focus();
+          }
         } catch { feedback.textContent = T('Not available.'); }
-        finally { save.disabled = false; }
+        finally { save.removeAttribute('aria-disabled'); }
       };
       body.append(list, feedback, el('div', { className: 'row toolbar-actions' }, reset, cancel, save));
     });

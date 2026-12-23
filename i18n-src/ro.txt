@@ -861,3 +861,4 @@
 861|Pagini
 862|Margini
 863|Copiază titlul și adresa URL
+864|Cod QR

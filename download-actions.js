@@ -22,7 +22,21 @@ async function act(items, id, action, services) {
   const item = items.get(id);
   if (!item) return false;
   const state = item.getState();
-  if (action === 'forget' && state !== 'progressing') return items.delete(id);
+  // Electron also reports 'interrupted' on updated before the terminal
+  // done event. Keep the live item and its original destination in that case.
+  const resumable = state === 'interrupted' && item.canResume?.();
+  if (state === 'progressing' || resumable) {
+    if (action === 'cancel') {
+      // Cancellation can race with completion. Revoke consent before
+      // invoking the native method, even if the transfer still finishes.
+      openRequests.delete(item);
+      item.cancel();
+    } else if (action === 'pause' && !resumable && !item.isPaused()) item.pause();
+    else if (action === 'resume' && (resumable || item.canResume())) item.resume();
+    else return false;
+    return true;
+  }
+  if (action === 'forget') return items.delete(id);
   if (action === 'retry') {
     if (!failed(state) || !item.retry || item.private || item.stream || pendingRetries.has(item)) return false;
     pendingRetries.add(item);
@@ -35,13 +49,6 @@ async function act(items, id, action, services) {
       else await request;
       return true;
     } finally { pendingRetries.delete(item); }
-  }
-  if (state === 'progressing') {
-    if (action === 'cancel') item.cancel();
-    else if (action === 'pause' && !item.isPaused()) item.pause();
-    else if (action === 'resume' && item.canResume()) item.resume();
-    else return false;
-    return true;
   }
   if (state !== 'completed' || !item.getSavePath()) return false;
   const file = item.getSavePath();
@@ -58,7 +65,7 @@ module.exports = { finished, act };
 // supplies a path. Falling back to the Save dialog must never overwrite a file.
 function locationController() {
   const prefs = new WeakMap();
-  const pending = new Set();
+  const pending = new Map();
   async function change(owner, command, choose, current) {
     const saved = prefs.get(owner);
     const prior = saved || { folder:'', ask:true };
@@ -66,8 +73,11 @@ function locationController() {
     if (command === 'read') return prior;
     if (command === 'reset') next = { folder:'', ask:true };
     else if (command === 'choose') {
+      // Invalidate older pickers even if this one is cancelled or rejects.
+      const snapshot = { ...prior };
+      prefs.set(owner, snapshot);
       const result = await choose();
-      if (!current() || prefs.get(owner) !== saved) return null;
+      if (!current() || prefs.get(owner) !== snapshot) return null;
       if (result.canceled || !result.filePaths?.[0]) return prior;
       next = { folder:result.filePaths[0], ask:true };
     } else if (command === 'ask' || (command === 'automatic' && prior.folder)) {
@@ -90,9 +100,10 @@ function locationController() {
       item.setSaveDialogOptions({ defaultPath:file });
       if (pref.ask || pending.has(key) || !/\.(pdf|png|jpe?g|gif|webp|mp3|wav|mp4|webm|txt)$/i.test(name)) return;
       try { fs.lstatSync(file); return; } catch (error) { if (error.code !== 'ENOENT') return; }
-      pending.add(key);
-      item.once('done', () => pending.delete(key));
-      try { item.setSavePath(file); } catch { pending.delete(key); }
+      const reservation = Symbol();
+      pending.set(key, reservation);
+      const release = () => { if (pending.get(key) === reservation) pending.delete(key); };
+      try { item.once('done', release); item.setSavePath(file); } catch { release(); }
     } catch { /* Missing or read-only directory. Leave the normal dialog enabled. */ }
   }
   return { change, apply };
@@ -100,7 +111,7 @@ function locationController() {
 module.exports.locationController = locationController;
 
 // Opt-in applies to one live item. A retry gets a new identity.
-const openRequests = new WeakSet();
+const openRequests = new WeakMap();
 function eligibleImage(item) {
   try {
     const mime = item.getMimeType();
@@ -112,16 +123,20 @@ function eligibleImage(item) {
 }
 
 function requestOpen(item, enabled) {
-  if (!item || item.getState() !== 'progressing') return false;
+  if (!item) return false;
+  if (!enabled && openRequests.has(item)) return openRequests.delete(item);
+  if (item.getState() !== 'progressing') return false;
   if (!enabled) { openRequests.delete(item); return true; }
   if (!eligibleImage(item)) return false;
-  openRequests.add(item);
+  openRequests.set(item, item.getSavePath());
   return true;
 }
 
 async function openCompletedImage(item, state, current, open) {
+  const selected = openRequests.get(item);
   if (!openRequests.delete(item) || state !== 'completed' || !eligibleImage(item) || !current()) return;
   const file = item.getSavePath();
+  if (file !== selected) return;
   const png = item.getMimeType() === 'image/png';
   const fs = require('node:fs/promises');
   const stat = await fs.lstat(file);

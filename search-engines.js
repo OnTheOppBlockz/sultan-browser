@@ -36,14 +36,19 @@ const SultanSearch = (() => {
 
   const limit = 20;
   const keyOf = value => typeof value === 'string' ? value.trim().normalize('NFKC').toLowerCase() : '';
-  const validKey = key => /^[\p{L}\p{N}][\p{L}\p{N}\p{M}_-]{0,31}$/u.test(key);
-  function shortcuts(list) {
+  const hasKeyShape = key => /^[\p{L}\p{N}][\p{L}\p{N}\p{M}_-]{0,31}$/u.test(key);
+  // Reject invisible letters and marks (fillers and variation selectors).
+  const validKey = key => hasKeyShape(key) && !/\p{Default_Ignorable_Code_Point}/u.test(key);
+  const shortcuts = list => readShortcuts(list, validKey);
+  // Keep old rows editable without letting one invalid key disable other sites.
+  const editableShortcuts = list => readShortcuts(list, hasKeyShape);
+  function readShortcuts(list, accepts) {
     if (!Array.isArray(list) || list.length > limit) return null;
     const seen = new Set();
     const clean = [];
     for (const item of list) {
       const key = keyOf(item?.key);
-      if (!validKey(key) || seen.has(key) || !custom(item?.template)) return null;
+      if (!accepts(key) || seen.has(key) || !custom(item?.template)) return null;
       seen.add(key);
       clean.push({ key, template: item.template });
     }
@@ -59,7 +64,8 @@ const SultanSearch = (() => {
     const match = /^@(\S+)\s+(.+)$/su.exec(text);
     if (!match) return null;
     const key = keyOf(match[1]);
-    const entry = shortcuts(settings.siteSearch)?.find(item => item.key === key);
+    if (!validKey(key)) return null;
+    const entry = editableShortcuts(settings.siteSearch)?.find(item => item.key === key);
     return entry ? { provider: custom(entry.template), query: match[2] } : null;
   }
 
@@ -73,6 +79,6 @@ const SultanSearch = (() => {
     return {};
   }
 
-  return { engines, custom, selected, url, preferences, limit, keyOf, validKey, shortcuts, shortcut };
+  return { engines, custom, selected, url, preferences, limit, keyOf, validKey, editableShortcuts, shortcuts, shortcut };
 })();
 if (typeof module !== 'undefined') module.exports = SultanSearch;

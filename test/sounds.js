@@ -92,6 +92,7 @@ async function silentLock(reason) {
   const noop = () => {};
   let lock, task, panic;
   const host = {
+    exportSession: Symbol(),
     settings: { idleMinutes: 1 }, webContents: { getAllWebContents: () => [] },
     powerMonitor: { getSystemIdleTime: () => 61 },
     globalShortcut: { unregisterAll: noop, register: (k, cb) => keys.set(k, cb) },
@@ -121,6 +122,7 @@ async function silentLock(reason) {
     require('../main-preferences')(host).registerGlobalKeys();
     keys.get('panic')();
   } else handlers.idleCheck();
+  assert.equal(host.exportSession, null, reason + ' must invalidate exports before awaiting sign-ins');
   await task;
   assert.equal(panic, reason === 'panic');
   lock.focus();

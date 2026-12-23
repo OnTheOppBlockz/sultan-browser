@@ -74,6 +74,54 @@ async function run(browser, output) {
         return { paused, muted, fallback, keepFocus:document.activeElement === urlEl };
       });
       await shot('single');
+      // The toolbar may place Play outside the player and omit the title.
+      await page.evaluate(() => {
+        toolbarEditor.apply(['mp-play']);
+        scanMini();
+        miniSrc.view.executeJavaScript = () => new Promise(resolve => { window.finishPause = resolve; });
+      });
+      // A second source leaves Next usable while Play is waiting for the guest.
+      await page.evaluate(() => {
+        tabs.find(t => t.tabMuted).tabMuted = false;
+        scanMini();
+      });
+      await page.focus('#mp-play');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => miniPlay.disabled && !miniNext.hidden);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'mp-next', lang);
+      const beforeNext = await page.evaluate(() => miniSrc.id);
+      await page.keyboard.press('Enter');
+      assert.notEqual(await page.evaluate(() => miniSrc.id), beforeNext, lang);
+      await page.evaluate(() => {
+        tabs.find(t => t.view === miniSrc.view).tabMuted = true;
+        scanMini();
+      });
+      await page.waitForFunction(() => miniNext.hidden && document.activeElement === urlEl,
+        { timeout: 2500 });
+      await page.evaluate(() => finishPause('playing'));
+      await page.waitForFunction(() => !miniPlay.disabled);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'url', lang);
+
+      await page.focus('#mp-play');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => miniPlay.disabled && typeof finishPause === 'function');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'url', lang);
+      await page.focus('#btn-settings');
+      await page.evaluate(() => finishPause('paused'));
+      await page.waitForFunction(() => !miniPlay.disabled);
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-settings', lang);
+      await page.evaluate(() => {
+        toolbarEditor.apply();
+        scanMini();
+        document.getElementById('mp-title').focus();
+      });
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'mp-title', lang);
+      await page.evaluate(() => {
+        tabs.find(t => t.view === miniSrc.view).tabMuted = true;
+        scanMini();
+      });
+      await page.waitForFunction(() => miniEl.hidden && document.activeElement === urlEl,
+        { timeout: 2500 });
       await page.evaluate(() => {
         for (const [id,state] of [[1,'progressing'],[2,'cancelled'],[3,'completed']]) {
           testEvents.onDownload({id, state, retryable:id === 2, started:Date.now(),

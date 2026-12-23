@@ -13,6 +13,46 @@ test('only failed or cancelled HTTP(S) downloads have a retry URL', async () => 
   assert.deepEqual(calls, ['https://example.org/a', 'https://example.org/a']);
 });
 
+test('a resumable interruption stays live until done and accepts cancel or resume', async () => {
+  const calls = [];
+  const item = { getState:() => 'interrupted', canResume:() => true,
+    resume:() => calls.push('resume'), cancel:() => calls.push('cancel') };
+  const rows = new Map([[7,item]]);
+  assert.equal(await act(rows,7,'forget'),false);
+  assert.equal(await act(rows,7,'retry',{ retry:assert.fail }),false);
+  assert.equal(await act(rows,7,'resume'),true);
+  assert.equal(await act(rows,7,'cancel'),true);
+  assert.deepEqual(calls,['resume','cancel']);
+  assert.equal(rows.get(7),item);
+  rows.set(7,finished(item,'interrupted'));
+  assert.equal(await act(rows,7,'cancel'),false);
+  assert.equal(await act(rows,7,'forget'),true);
+});
+
+test('cancel revokes automatic opening before a racing completion callback', async () => {
+  const { requestOpen, requested } = require('../download-actions');
+  let state = 'progressing';
+  const observed = [];
+  const item = { getState:() => state, getURL:() => 'https://example.test/a.png',
+    getFilename:() => 'a.png', getSavePath:() => '/a.png', getMimeType:() => 'image/png',
+    canResume:() => true, cancel:() => observed.push(requested(item)) };
+  const rows = new Map([[1,item]]);
+  for (const phase of ['progressing','interrupted']) {
+    state = 'progressing';
+    assert(requestOpen(item,true));
+    state = phase;
+    assert.equal(await act(rows,1,'cancel'),true);
+    assert.equal(requested(item),false);
+  }
+  assert.deepEqual(observed,[false,false]);
+  state = 'progressing';
+  assert(requestOpen(item,true));
+  state = 'interrupted';
+  assert(requestOpen(item,false));
+  assert(!requested(item));
+  assert(!requestOpen(item,true));
+});
+
 test('open, reveal and drag only use a tracked, completed file', async () => {
   const events = [];
   const services = Object.fromEntries(['drag', 'show', 'open'].map(key => [key, file => { events.push([key, file]); }]));
@@ -146,6 +186,19 @@ test('automatic saving requires opt-in and prompts on existing, pending or unsup
   assert.equal(item('a.pdf').suggestion, path.join(dir,'a.pdf'));
   assert.equal(item('a.pdf').file, undefined);
   await change(owner,'automatic');
+  // A failed automatic save falls back to the dialog. Cancelling it
+  // later must not release a newer download's reservation.
+  const fallback = new EventEmitter();
+  fallback.setSaveDialogOptions = () => {};
+  fallback.setSavePath = () => { throw Error('Unavailable'); };
+  apply(owner, fallback, 'retry.pdf');
+  const retry = item('retry.pdf');
+  assert.equal(retry.file, path.join(dir,'retry.pdf'));
+  fallback.emit('done', {}, 'cancelled');
+  assert.equal(item('RETRY.pdf').file, undefined);
+  retry.emit('done', {}, 'cancelled');
+  assert.equal(item('retry.pdf').file, path.join(dir,'retry.pdf'));
+
   const first = item('a.pdf');
   assert.equal(first.file,path.join(dir,'a.pdf'));
   assert.equal(item('A.pdf').file,undefined);
@@ -195,8 +248,32 @@ test('open on completion is opt-in, single-use, and limited to matching local im
   await done();
   assert.deepEqual(calls,[]);
   fs.writeFileSync(file, Buffer.from('89504e470d0a1a0a','hex'));
+  const alternate = path.join(dir,'other.png');
+  fs.copyFileSync(file, alternate);
+  assert(requestOpen(item,true));
+  item.getSavePath = () => alternate;
+  await done();
+  assert.deepEqual(calls,[]);
+  assert(!requested(item));
+  item.getSavePath = () => file;
   requestOpen(item,true);
   await done();
   await done();
   assert.deepEqual(calls,[file]);
+});
+
+test('cancelling the latest folder picker invalidates earlier pending choices for that window', async () => {
+  const { change } = require('../download-actions').locationController();
+  const owner = {};
+  const current = () => true;
+  await change(owner, 'choose', () => ({ filePaths:['/original'] }), current);
+  const original = await change(owner, 'automatic');
+  let finish;
+  const older = change(owner, 'choose', () => new Promise(resolve => { finish = resolve; }), current);
+  const other = change({}, 'choose', () => ({ filePaths:['/other'] }), current);
+  assert.deepEqual(await change(owner, 'choose', () => ({ canceled:true }), current), original);
+  finish({ filePaths:['/stale'] });
+  assert.equal(await older, null);
+  assert.deepEqual(await change(owner, 'read'), original);
+  assert.deepEqual(await other, { folder:'/other', ask:true });
 });

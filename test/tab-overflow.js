@@ -24,7 +24,28 @@ async function run(browser) {
       await page.waitForSelector(overflow, { visible: true });
       await page.focus(overflow);
       await key('Enter');
+      if (n === 30) {
+        const selected = () => page.evaluate(() => {
+          const row = tabSearchList.querySelector('[aria-selected=true]');
+          const box = row.getBoundingClientRect(), list = tabSearchList.getBoundingClientRect();
+          return [tabSearchSel, row.id === tabSearchInput.getAttribute('aria-activedescendant'),
+            box.top >= list.top - 1 && box.bottom <= list.bottom + 1, tabSearchList.scrollTop];
+        });
+        await key('PageDown');
+        const step = (await selected())[0];
+        assert(step > 1 && step < n - 1, 'advance one visible page');
+        await key('PageDown');
+        const [index, announced, visibleRow, scroll] = await selected();
+        assert(index === step * 2 && announced && visibleRow && scroll > 0);
+        await key('PageUp');
+        assert.equal((await selected())[0], step);
+        await key('Home');
+        await key('PageUp');
+        assert.equal((await selected())[0], 0);
+      }
       await key('End');
+      await key('PageDown');
+      assert.equal(await page.evaluate(() => tabSearchSel), n - 1);
       assert(await page.evaluate(() => {
         const row = tabSearchList.querySelector('.sel').getBoundingClientRect();
         return row.bottom <= tabSearchList.getBoundingClientRect().bottom + 1 &&

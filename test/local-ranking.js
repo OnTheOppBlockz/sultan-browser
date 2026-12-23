@@ -50,6 +50,31 @@ async function run(browser) {
         tabs.filter(t => t.sleeping).length];
     });
     assert.deepEqual(more, [8, 'fav', 1, 9]);
+    // A matching saved title must not take over a shortcut, even when the
+    // shortcut is incomplete or invalid. No automatic fallback to web search.
+    const conflicts = await page.evaluate(() => {
+      settings.siteSearch = [{ key: 'wiki', template: 'https://docs.test/?q=%s' }];
+      favorites = [{ title: '@wiki moon', url: 'https://other.test/' }];
+      history.unshift({ title: '@missing moon', url: 'https://old.test/' });
+      return ['@wiki', '@missing moon', '@wiki moon', '@ＷＩＫＩ moon'].map(text =>
+        buildSuggestions(text).map(row => [row.kind, row.url]));
+    });
+    const docs = [['search', 'https://docs.test/?q=moon']];
+    assert.deepEqual(conflicts, [[], [], docs, docs]);
+    // Display text may come from keyboards or pages with different Unicode forms.
+    const unicode = await page.evaluate(() => {
+      favorites = [
+        { title: 'Find Café', url: 'https://contains.test/' },
+        { title: 'Café radar', url: 'https://prefix.test/' },
+        { title: 'Cafe\u0301', url: 'https://exact.test/' },
+      ];
+      return ['CAFÉ', 'Cafe\u0301'].map(text => buildSuggestions(text).map(row => row.url));
+    });
+    for (const [i, query] of ['CAFÉ', 'Cafe\u0301'].entries()) {
+      assert.deepEqual(unicode[i], ['https://www.google.com/search?q=' + encodeURIComponent(query),
+        'https://exact.test/', 'https://prefix.test/', 'https://contains.test/']);
+    }
+    assert.deepEqual(requests, []);
   });
   console.log('PASS  stable ordering, normalized duplicates, Shift+Delete, history on/off, sleeping tabs and zero typing requests');
 }

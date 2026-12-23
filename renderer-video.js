@@ -6,7 +6,10 @@
 async function runInVideoFrame(code, opts) {
   const t = current();
   if (!t || t.sleeping) return null;
-  try { return await window.sultan.videoRun(t.view.getWebContentsId(), VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO), code, opts); } catch { return null; }
+  const score = VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO);
+  // Exit the existing floating player even when another frame is playing.
+  const rank = opts?.pip ? 'document.pictureInPictureElement ? Number.MAX_SAFE_INTEGER : ' + score : score;
+  try { return await window.sultan.videoRun(t.view.getWebContentsId(), rank, code, opts); } catch { return null; }
 }
 
 async function runInPage(code) {
