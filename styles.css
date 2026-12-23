@@ -22,6 +22,8 @@
   --muted: #b7b0c6;
   --faint: #a7a0b7;
   --danger: #ff5a6e;
+  --sidebar-icon: #9690a6;
+  --sidebar-paused: #ffd479;
 
   --tint: rgba(var(--accent-rgb), .12);
   --tint-2: rgba(var(--accent-rgb), .22);
@@ -77,7 +79,7 @@ body.plain .crest span {
 .sidebar .spacer { flex: 1; }
 
 .side-btn {
-  width: 40px; height: 40px; display: grid; place-items: center; position: relative; color: #9690a6;
+  width: 40px; height: 40px; display: grid; place-items: center; position: relative; color: var(--sidebar-icon);
   transition: transform .12s;
 }
 .side-btn svg { width: 21px; height: 21px; }
@@ -539,7 +541,7 @@ body.plain .tool-sep { display: none; }
 .fav[draggable="true"] { cursor: grab; }
 .field.rename { flex: 1; min-width: 0; height: 34px; }
 .btn.danger { background: #c4203c; color: #fff; }
-.side-btn.paused { color: #ffd479; }
+.side-btn.paused { color: var(--sidebar-paused); }
 .settings-filter { margin: 0 0 8px; }
 .keycap { min-width: 130px; font-family: var(--hud, monospace); letter-spacing: .04em; }
 .nav-btn.armed { color: #ff6b81; }
@@ -643,18 +645,20 @@ body:not(.plain) .drawer, body:not(.plain) .quick {
 .tab.pinned.sleeping .title::before { content: none; }
 
 /* tab preview popover */
-#tabpreview { position: fixed; z-index: 70; width: min(304px, calc(100vw - 16px)); padding: 10px; -webkit-app-region: no-drag;
+/* Preview coordinates are already measured in viewport pixels; scale its interior, not its anchor. */
+#tabpreview { position: fixed; z-index: 70; width: min(304px, calc(100vw - 16px)); padding: calc(10px * var(--shell-scale)); -webkit-app-region: no-drag;
+  font-size: calc(13px * var(--shell-scale)); max-height: calc(100dvh - var(--top) * var(--shell-scale) - 12px); overflow-y: auto;
   background: rgba(20, 17, 26, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border: 1px solid rgba(var(--accent-rgb), .4); box-shadow: 0 14px 34px rgba(0,0,0,.55), 0 0 16px rgba(var(--accent-rgb), .18);
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
 #tabpreview .tp-img { margin-bottom: 8px; background: #000; line-height: 0; }
 #tabpreview .tp-img img { width: 100%; max-height: min(180px, 30vh); object-fit: cover; object-position: top; display: block; }
 #tabpreview .tp-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#tabpreview .tp-host { color: var(--muted); font-size: 12px; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#tabpreview .tp-host { color: var(--muted); font-size: calc(12px * var(--shell-scale)); margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #tabpreview .tp-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 #tabpreview .tp-row:has(.tp-memory:not(:empty), button:not([hidden])) { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--edge); }
-#tabpreview .tp-memory { font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-#tabpreview .tp-sleep { flex-shrink: 0; max-width: 55%; white-space: normal; overflow-wrap: anywhere; }
+#tabpreview .tp-memory { font-size: calc(12px * var(--shell-scale)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#tabpreview .tp-sleep { font-size: calc(11px * var(--shell-scale)); flex-shrink: 0; max-width: 55%; white-space: normal; overflow-wrap: anywhere; }
 body.boss #tabpreview, body.covered #tabpreview, body.modal #tabpreview { display: none !important; }
 
 /* search in tabs (Ctrl+Space) */
@@ -983,7 +987,7 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
     box-shadow: none !important;
   }
   /* Selection remains distinct from keyboard focus when shadows disappear. */
-  .tab.active, .swatch[aria-pressed=true], .wp[aria-pressed=true],
+  .side-btn.active, .tab.active, .swatch[aria-pressed=true], .wp[aria-pressed=true],
   .shader[aria-pressed=true], .settings-nav button[aria-current=page] {
     border-bottom: 3px double CanvasText;
   }
@@ -1082,6 +1086,8 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 .group-label::before { content: '▾ '; }
 .group-label[aria-expanded=false]::before { content: '▸ '; }
 .group-label:hover, .group-label.selected { color: #14131a; background: var(--gc); }
+/* A colour chip alone must not encode current group selection. */
+.group-label.selected { text-decoration: underline; text-underline-offset: 2px; }
 .tab.grouped { box-shadow: inset 0 -3px var(--group-color); }
 .tab.group-hidden { display: none; }
 .tabs .drop-before { border-inline-start: 3px solid var(--accent-text); }
@@ -1092,6 +1098,10 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 .group-editor legend { margin-bottom: 10px; }
 .group-editor input[type=radio] { appearance: none; width: 30px; height: 30px; margin: 2px; border-radius: 50%; background: var(--gc); cursor: pointer; }
 .group-editor input[type=radio]:checked { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px white, inset 0 0 0 10px var(--gc), inset 0 0 0 17px var(--ink); }
+@media (forced-colors: active) {
+  .group-editor input[type=radio] { appearance: auto; }
+  .group-editor input[type=radio]:checked { box-shadow: none; }
+}
 .group-editor .btn { justify-self: end; }
 
 /* Search stays in view while the categories and their controls scroll independently. */
@@ -1151,9 +1161,16 @@ html[data-shell-theme=light] {
   --muted: #3e4659;
   --faint: #51586a;
   --danger: #a41335;
+  /* Icon-only controls must remain distinguishable on pale chrome, including paused state. */
+  --sidebar-icon: #3e4659;
+  --sidebar-paused: #774500;
   --accent-text: color-mix(in srgb, var(--accent) 30%, #121322) !important;
   --tint: rgba(var(--accent-rgb), .08);
   --tint-2: rgba(var(--accent-rgb), .14);
+}
+/* Pastel group colors remain the background and border identity, not low-contrast text. */
+html[data-shell-theme=light] .group-label {
+  color: var(--text); border-color: color-mix(in srgb, var(--gc) 44%, var(--text));
 }
 html[data-shell-theme=light] body :is(.drawer, .quick, #tabpreview, #tabsearch) { background: var(--panel); }
 html[data-shell-theme=light] :is(.field, select, #url, .recovery-key) { background-color: var(--panel); }
@@ -1161,6 +1178,11 @@ html[data-shell-theme=light] :is(.btn.ghost:hover:not(:disabled), .tab:not(.acti
   background-color: var(--panel-3);
 }
 html[data-shell-theme=light] .sidesetup .wp-quick button:hover { color: var(--text); }
+/* Keep warning and destructive controls readable on pale panels. */
+html[data-shell-theme=light] #nagbar.alert { border-left-color: #774500; }
+html[data-shell-theme=light] #nagbar.alert .savebar-icon { color: #774500; }
+html[data-shell-theme=light] .nav-btn.armed { color: var(--danger); }
+html[data-shell-theme=light] .gm-item.danger:hover { color: var(--danger); }
 html[data-shell-theme=light] body:not(.plain) .toolbar .nav-btn:hover { color: var(--text); }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html[data-motion=full][data-shell-theme] :is(#modal .card, .drawer, .quick, .gxmenu, .webpanel, .toolbar, .sidebar, .top) {

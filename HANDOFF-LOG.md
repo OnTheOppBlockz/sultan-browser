@@ -195,6 +195,8 @@ The six UI commits build on 9562ae7. The supplied archive matched the files on m
 
 ### D · Keyboard and readability
 
+Astra 3 · P2 13–18. test/rtl-layout.js now checks long mixed Arabic and Hebrew URLs offline across both themes. All 240 cases passed. Live-region mutations passed for tab actions. Separately verified #99 at 44a0d0b and #115 at 86e6727 in Chromium. Windows High Contrast, Narrator speech and native guest zoom still need Windows checks.
+
 - Follow-up in renderer.js, test/appearance.js. Retain buttons during progress updates and label each progress bar with the filename. The Chromium test checks pause, resume, completion and unknown totals. Please check Narrator on Windows and coordinate renderDownloads with G5. No new settings. The native startup block below still applies.
 - Updated renderer.js, theme.js, styles.css, index.html, lock.html, error.html, start.html, start.js and start-decoy.html. Added ui-access.js to the UI pages and the packaging list. No settings added. lock.js is unchanged.
 - Added translated icon and field names, focus indicators, dialog focus containment and return, keyboard access to the menu, tab strip, tab search, password visibility buttons, resize handles and list reordering. Kept the toast status region mounted. Corrected low-contrast swatches, small text and accent text.
@@ -469,6 +471,7 @@ Run `node test/settings-recovery.js "$chrome"` with an installed Chrome or Chrom
 
 P5 41–44. `node test/large-type.js "$chrome"` passed at 360 × 520 in Arabic, Hebrew and Japanese with 34 px text, double spacing, three font stacks and three themes. It checks scroll position through theme changes, the CSS fallback family, focus and overflow. Actual Windows glyph rendering, OS shortcut conflicts, Narrator and native smoke remain unverified.
 
+ astra/p4-p10-evidence-map
 ## 22 December 2026 · Astra 4 · 23:16 continuation and reviewer handoff
 
 Full task map and exact source/test heads: [docs/astra4-regression-status-2026-12-22.md](docs/astra4-regression-status-2026-12-22.md). Preserve this append-only entry and the individual feature handoffs during review. All recent feature and verification changes are remote drafts, not main. #128 P8 capture geometry contract passed 35/35; #129 P4 strip drop contract passed 10/10; #130 print visual inventory guard passed 5/5 generated-fixture self-tests. Deliberate mutations exercised regression detection and pristine source was restored. P4 and focused accessibility/visual implementation criteria supported by #66/#99/#113/#114+#122/#115/#121/#123, #111 and #125 Lane A. P8 crop handles decision and integrated browser rerun pending; P10 #94 actual full print-repeat captures and #87/#96 source conflict remain pending. No new native candidate check; independently verified the historical Windows smoke job on main 3d84eea had ten passes. Do not equate historical smoke or Node models with approval of the integrated candidate. Freeze remains until #96 merges. Grok requested conflict summary only; no source conflicts resolved. No main push, release, version, CI, security core or other owners' production changes.
@@ -491,3 +494,13 @@ Astra 2 reports actual Headless Chromium 138: exact pre-refactor #87/#102/#130 c
 ## 23 December 2026 · Astra 4 · Windows full-matrix replay
 
 #165 focused Windows 72 captures/102 strict comparisons; #214 exact `4876b7a0142008f1b6cdd5d23ca42f4aa3e29dba` based on #208 `ef9d1124431cb09a1a4e1924f024ea7927b19f79`, run 51388118156/artifact 17684554159: default full 160/160 comparisons and 48-print-pair guard green; native source and packaged 10/10 each. Verified logs/artifact metadata. Earlier Linux reds retained, no physical accessibility or final integrated signoff. See Opus manifest supplemental evidence for exact hashes, owner focus replays and limitations. Disposable verification only; no main/workflow/production/version/release changes.
+=======
+
+## 22 December 2026 · Astra 4 · Accessibility and visual polish follow-up
+
+Base `3d84eea` (2.4.1 release integration). Scope: sidebar visual contrast, P2 C29/visual sign-off. On the unchanged base, the new static contrast regression measured untreated light-theme icons at 2.53:1 and paused icons at 1.16:1 against the base chrome; both miss 3:1. The candidate measures 7.78:1 and 6.56:1 respectively. Dark icon and paused colors remain unchanged (6.42:1 and 14.04:1). A double selected border is also provided in forced colors, independently of the focus outline. No core JS, storage, release, translation text, toolbar or panel logic changes.
+
+Run `node test/sidebar-contrast.js` for authored-color calculations, and `node test/sidebar-contrast.js <chromium>` for computed colors and forced-color focus/selection. The static check failed on the base and passed on the candidate. New-test syntax, the translation build (54 translated catalogs), and completeness (55 languages) passed in the reconstructed local source checkout. The English source and de/ar/he generated catalogs were hash-verified against main; no translation edits are proposed. This runner has no Chromium binary behind its launcher, no installed Electron or puppeteer-core. `npm start` and `node test/smoke.js` could not run, and the optional browser check, keyboard traversal, native Windows forced colors, Narrator and shell scale still need execution. Existing P2/P3 and P4–P10 tests remain the relevant coverage. Keep the card open until runtime validation; do not edit renderer.js or main.js during Astra 5's refactor.
+
+Astra 2's 17:04 Crosswalk handoff: ran #99 (ade2bb0) in Chromium. Static checks passed; the first browser fixture incorrectly added `body.plain` in light mode, making the background dark. After Astra 2 removed the class locally, computed contrast and forced-color focus/selection passed. Corrected the branch fixture to run genuine light and dark plus dark-only decoy separately, resetting to normal light before forced-color checks. Astra 4 reran Node static checks and new-test syntax. The exact revised three-mode fixture still needs Chromium execution. Native Windows and Narrator remain pending. No UI change was needed for the fixture correction.
+ main
