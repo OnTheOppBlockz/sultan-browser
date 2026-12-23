@@ -193,13 +193,34 @@ const pageSnapshotImpl = (() => {
       });
       undo.disabled = true;
       const png = () => new Promise(resolve => surface.toBlob(resolve, 'image/png'));
-      action('Copy', async () => {
+      // A pending encode/clipboard/native Save must not accept another export.
+      const exportButtons = [];
+      let exporting = false;
+      function exportAction(label, fn) {
+        const button = action(label, async () => {
+          if (exporting) return;
+          exporting = true;
+          const restoreFocus = document.activeElement === button;
+          if (restoreFocus) close.focus();
+          exportButtons.forEach(b => { b.disabled = true; });
+          try {
+            await fn();
+          } finally {
+            exporting = false;
+            exportButtons.forEach(b => { b.disabled = false; });
+            if (restoreFocus && valid() && document.activeElement === close) button.focus();
+          }
+        });
+        exportButtons.push(button);
+        return button;
+      }
+      exportAction('Copy', async () => {
         const blob = await png();
         if (!valid()) return;
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        status.textContent = T('Copied');
+        if (valid()) status.textContent = T('Copied');
       });
-      action('Save', async () => {
+      exportAction('Save', async () => {
         const bytes = new Uint8Array(await (await png()).arrayBuffer());
         if (await call('save', bytes)) cancel();
       });
