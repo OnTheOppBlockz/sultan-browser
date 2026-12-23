@@ -84,9 +84,13 @@ function drawMini() {
   miniPlay.disabled = miniBusy;
   miniPlay.title = T(miniSrc.paused ? 'Play' : 'Pause');
   miniPlay.setAttribute('aria-label', miniPlay.title + ' · ' + miniSrc.title);
+  title.title = T('Go to it');
+  title.setAttribute('aria-label', title.title + ' · ' + miniSrc.title);
   document.querySelector('#mp-title span').textContent = miniSrc.title;
   if (!miniNext.hidden) {
     const next = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
+    // The title contains site text; translate only the action fragments.
+    miniNext.translate = false;
     miniNext.title = T('Mini player') + ' · ' + T('Next (Enter)') + ' · ' + next.title;
     miniNext.setAttribute('aria-label', miniNext.title);
     if (miniPlay.nextSibling !== miniNext) miniPlay.after(miniNext);
