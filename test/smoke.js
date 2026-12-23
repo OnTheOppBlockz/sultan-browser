@@ -29,6 +29,50 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable #190 real DOM clear/remove overlap replay.
+function replayDownloadOverlap(){
+  const {spawnSync}=require('child_process');
+  const crypto=require('crypto');
+  const evidence=path.join(ROOT,'evidence','download-overlap-replay');fs.mkdirSync(evidence,{recursive:true});
+  const candidates=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'));
+  const chrome=candidates.find(p=>fs.existsSync(p));if(!chrome)throw Error('No Chrome');
+  const fileSha=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+  const expected={'downloads-ui.js':'18a44c65e0ff4b3e069c70f6407035758c18c060','renderer-panels.js':'242fef678568125a94fb4b431b2a33cb3b574672','test/download-clear-overlap.js':'882f013d3e98961cfb4df8052b40fe65b08cbe61','test/download-clear-overlap-browser.js':'b6d6037964a9675c1af168b03d2e03aa84ecece3','test/overlap-baseline-downloads-ui.js':'1c89aaae2c53a9bedc70a134110e0a970db4c767','test/overlap-baseline-renderer-panels.js':'c8293ff87cbc1800c2c0411f8eb355930f40612d','test/download-location-focus-replayed.js':'eda5bfe8aa46c9c74b8fa45415cf44ec763f722d','test/download-states.js':'2d020f2d90b182f1d95e3113b68309e511b7b27c','test/print-options.js':'1f4154ee46af0edbd894a39b47ecf45de45c0d24'};
+  const metadata={base:'49c2844b7672ec92258fe624a7eaa6653bc6da5c',patch:'37859e32605546601979a1f0d72083275e7c4148',os:os.version(),chrome,files:{},results:[]};
+  const save=()=>fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(metadata,null,2));
+  for(const [p,sha] of Object.entries(expected)){metadata.files[p]=fileSha(path.join(ROOT,p));if(metadata.files[p]!==sha)throw Error('Unexpected blob '+p)}save();
+  const baseline=path.join(ROOT,'.overlap-baseline');fs.mkdirSync(baseline);
+  const skip=new Set(['node_modules','evidence','dist','docs']);
+  for(const entry of fs.readdirSync(ROOT,{withFileTypes:true})){
+    if(entry.name.startsWith('.')||skip.has(entry.name))continue;
+    fs.cpSync(path.join(ROOT,entry.name),path.join(baseline,entry.name),{recursive:true});
+  }
+  for(const name of ['downloads-ui.js','renderer-panels.js']){
+    fs.copyFileSync(path.join(ROOT,'test','overlap-baseline-'+name),path.join(baseline,name));
+    if(fileSha(path.join(baseline,name))!==expected['test/overlap-baseline-'+name])throw Error('Baseline bytes changed');
+  }
+  const commands=[
+    ['runner','browser',ROOT,['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],45000],
+    ['baseline','model',baseline,['--test','test/download-clear-overlap.js'],30000],
+    ['patched','model',ROOT,['--test','test/download-clear-overlap.js','test/download-location-focus.js','test/download-action-focus.js','test/mini-player-labels.js','test/mini-player-hide-focus.js','test/mini-player-pre-disable-focus.js','test/downloads.js','test/print-feedback.js'],30000]
+  ];
+  // Three fixed paired new fixture runs. No retries to get green.
+  for(let i=1;i<=3;i++)for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'overlap-'+i,dir,['test/download-clear-overlap-browser.js',chrome],120000]);
+  for(const [lane,dir] of [['baseline',baseline],['patched',ROOT]])commands.push([lane,'row-states',dir,['test/download-states.js',chrome],120000]);
+  commands.push(['patched','location-focus',ROOT,['test/download-location-focus-replayed.js',chrome],120000]);
+  commands.push(['patched','print-options',ROOT,['test/print-options.js',chrome],120000]);
+  commands.push(['patched','layout',ROOT,['test/media-layout.js',chrome,path.join(evidence,'patched-layout')],120000]);
+  for(const name of ['panel-keys','lazy-panels','panel-lifetime','keyboard-panel-walk'])commands.push(['patched',name,ROOT,['test/'+name+'.js',chrome],120000]);
+  for(const [lane,name,dir,args,timeout] of commands){
+    const t=Date.now();const r=spawnSync(process.execPath,args,{cwd:dir,encoding:'utf8',timeout,maxBuffer:16*1024*1024});
+    const result={lane,name,status:r.status,error:r.error?.message||null,elapsedMs:Date.now()-t};
+    fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(result));metadata.results.push(result);save();
+    console.log('DOWNLOAD_OVERLAP_REPLAY',JSON.stringify(result));console.log(r.stdout||'');console.log(r.stderr||'');
+  }
+  return metadata.results.every(r=>r.lane==='baseline'||r.status===0&&!r.error);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!replayDownloadOverlap())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
