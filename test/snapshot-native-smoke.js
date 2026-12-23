@@ -90,7 +90,7 @@ module.exports = async function snapshotNativeSmoke(main, url) {
     try { await main.keyboard.press('a'); } finally { await main.keyboard.up('Control'); }
     await main.keyboard.type(value);
   }
-  assert.deepEqual(await main.$eval(fields, inputs => inputs.map(input => input.value)), ['10','20','50','70']);
+  assert.deepEqual(await main.evaluate(() => Array.from(document.querySelectorAll('.snapshot .shot-coordinate input'), input => input.value)), ['10','20','50','70']);
   await main.focus(actions);
   await main.keyboard.press('Enter');
   await main.waitForFunction(() => {
