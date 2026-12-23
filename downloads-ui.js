@@ -111,6 +111,23 @@ function updateDownloadProgress(row, d) {
   row.querySelector('.meta').textContent = (d.paused ? T('Paused · ') : '') + details.join(' · ');
 }
 
+// Terminal reports can refine byte totals without changing the controls.
+// Update metadata on reused rows as well as on the initial render.
+function downloadTerminalMeta(d) {
+  if (d.state === 'completed') return T('Done · ') + downloadSize(d.total || d.received);
+  if (d.state === 'cancelled') return T('Cancelled');
+  if (d.state !== 'progressing') return T('Failed');
+  return '';
+}
+function refreshDownloadRow(row, d) {
+  if (d.state === 'progressing') updateDownloadProgress(row, d);
+  else {
+    const meta = row.querySelector('.meta');
+    const text = downloadTerminalMeta(d);
+    if (meta.textContent !== text) meta.textContent = text;
+  }
+}
+
 function drawDownloads(container) {
   if (panelName !== 'downloads') return;
   let body = container.querySelector('.download-list');
@@ -141,7 +158,7 @@ function drawDownloads(container) {
   // Byte updates must not detach the button a keyboard user is pressing.
   const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.stream, !!d.retryable, !!d.canOpenAfter, d.started]);
   if (items.length && items.length === rows.length && items.every((d, i) => rows[i].dataset.layout === layoutKey(d))) {
-    items.forEach((d, i) => { if (d.state === 'progressing') updateDownloadProgress(rows[i], d); });
+    items.forEach((d, i) => refreshDownloadRow(rows[i], d));
     return;
   }
   const focused = body.contains(document.activeElement) ? document.activeElement : null;
@@ -164,15 +181,12 @@ function drawDownloads(container) {
     if (day !== label) body.append(el('h3', { className: 'section-title', textContent: day = label }));
     const same = oldRows.get(layoutKey(d));
     if (same) {
-      if (d.state === 'progressing') updateDownloadProgress(same, d);
+      refreshDownloadRow(same, d);
       body.append(same);
       if (focused && same.contains(focused)) nextFocus = focused;
       continue;
     }
-    let meta = '';
-    if (d.state === 'completed') meta = T('Done · ') + downloadSize(d.total || d.received);
-    else if (d.state === 'cancelled') meta = T('Cancelled');
-    else if (d.state !== 'progressing') meta = T('Failed');
+    const meta = downloadTerminalMeta(d);
     const acts = el('div', { className: 'acts' });
     const act = (label, action, ghost = true) => {
       const b = el('button', { className: 'btn small' + (ghost ? ' ghost' : ''), textContent: T(label) });
