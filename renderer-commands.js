@@ -54,6 +54,17 @@ function drawMini() {
   miniNext.hidden = miniEl.hidden || miniSources.length < 2;
   if (miniEl.hidden) return;
   miniEl.classList.toggle('paused', miniSrc.paused);
+  // Move focus before disabling Play. Native blur/focusout from a disabled
+  // button can be deferred until a later rendering update; do not make
+  // keyboard continuity depend on that event or its recovery microtask.
+  if (miniBusy && document.activeElement === miniPlay && document.hasFocus() &&
+      !document.body.matches('.boss, .covered, .modal, .plain')) {
+    for (const target of [document.getElementById('mp-title'), miniNext, urlEl]) {
+      if (!target || target.disabled || target.hidden || !target.getClientRects().length) continue;
+      target.focus({ preventScroll:true });
+      if (document.activeElement === target) break;
+    }
+  }
   miniPlay.disabled = miniBusy;
   miniPlay.title = T(miniSrc.paused ? 'Play' : 'Pause');
   miniPlay.setAttribute('aria-label', miniPlay.title + ' · ' + miniSrc.title);
