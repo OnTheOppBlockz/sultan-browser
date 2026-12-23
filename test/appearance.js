@@ -119,6 +119,8 @@ async function checkPolish(browser) {
   page.on('pageerror', e => errors.push(e.message));
   try {
     await page.setOfflineMode(true);
+    // Make the initial full-motion check independent of the host accessibility setting.
+    await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'no-preference' }]);
     await page.evaluateOnNewDocument(installUIStubs, 'en-US', {}, LANGUAGES);
     await page.evaluateOnNewDocument(() => {
       const init = window.sultan.init;
@@ -305,6 +307,8 @@ async function checkUI(browser, lang) {
   const dict = dictionary(lang), translate = makeTranslator(dict);
   const press = key => page.keyboard.press(key);
   const focused = selector => page.evaluate(s => document.activeElement.matches(s), selector);
+  // Each locale page starts with its own explicit system motion preference.
+  await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'no-preference' }]);
   await page.evaluateOnNewDocument(installUIStubs, lang, dict, LANGUAGES);
   await page.setViewport({ width: 860, height: 520 });
   await page.goto(pageURL('index.html'));

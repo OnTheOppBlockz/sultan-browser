@@ -1,0 +1,105 @@
+name: Astra 6 exact print verification
+on:
+  push:
+    branches:
+      - 'verify/windows/astra6-pr87-current-main'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      SULTAN_FAKE_UPDATE: verification-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify exact candidate and materialize raw Git bytes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @'
+          const fs=require('node:fs');
+          const {execFileSync}=require('node:child_process');
+          const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
+          const parent=git('rev-parse','HEAD~3').toString().trim();
+          if(parent!=='3ee30493b3ff77abeeb447686d656f85d4493ec1')throw Error('wrong product parent '+parent);
+          const tree=git('rev-parse','HEAD~3'+'^{tree}').toString().trim();
+          if(tree!=='2d1ccf3ee5090d7cf3978e123c523650609f458a')throw Error('wrong product tree '+tree);
+          const changed=git('diff','--name-only',parent,'HEAD').toString().trim().split(/\r?\n/).sort();
+          if(JSON.stringify(changed)!==JSON.stringify(['.github/workflows/astra6-pr87-windows.yml','test/alert-contrast.js','test/appearance.js','test/smoke.js','test/visual-matrix.js']))throw Error('unexpected verification files '+changed);
+          let count=0;
+          for(const row of git('ls-tree','-r','-z','HEAD').toString().split('\0').filter(Boolean)){
+            const m=row.match(/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/s);
+            if(!m)throw Error('unexpected tree entry '+row);
+            fs.writeFileSync(m[3],git('cat-file','blob',m[2]));
+            if(git('hash-object','--no-filters',m[3]).toString().trim()!==m[2])throw Error('wrong blob '+m[3]);
+            count++;
+          }
+          console.log(JSON.stringify({parent,tree,head:git('rev-parse','HEAD').toString().trim(),count,node:process.version},null,2));
+          '@ | node - 2>&1 | Tee-Object evidence/exact-tree.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Fetch castLabs browser engine
+        run: node node_modules/electron/install.js
+      - name: Native source smoke
+        shell: pwsh
+        run: |
+          node test/smoke.js 2>&1 | Tee-Object evidence/source-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build unsigned unpacked candidate without publishing
+        shell: pwsh
+        run: |
+          npx electron-builder --win --x64 --dir --publish never 2>&1 | Tee-Object evidence/package.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native packaged startup and smoke
+        shell: pwsh
+        run: |
+          $env:SULTAN_SMOKE_EXE = (Resolve-Path dist/win-unpacked/Sultan.exe).Path
+          node test/smoke.js 2>&1 | Tee-Object evidence/packaged-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install pinned axe in isolated temp directory
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/astra6-axe" --no-save --ignore-scripts --no-audit --no-fund axe-core@4.14.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Catalogue and full strict Windows sign-off with separately labeled controlled raster capture
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          if (!(Test-Path $chrome)) { throw "Hosted Chrome not found: $chrome" }
+          $version = (Get-Item $chrome).VersionInfo.ProductVersion
+          "Chrome: $version; OS: $([System.Environment]::OSVersion.VersionString); Node: $(node --version)" | Set-Content evidence/chrome-version.txt
+          Get-Content evidence/chrome-version.txt
+          if ($version -notmatch '^159\.') { throw 'Expected Chrome 159; preserve environment mismatch' }
+          $axe = "$env:RUNNER_TEMP/astra6-axe/node_modules/axe-core/axe.min.js"
+          node tools/i18n-build.js 2>&1 | Tee-Object evidence/i18n-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code -- i18n i18n-src
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test/astra4-signoff.js evidence/static --static-only 2>&1 | Tee-Object evidence/static-gate.log
+          $staticExit = $LASTEXITCODE
+          "CONTROLLED visual capture only: --disable-partial-raster; default failure runs 51462079599 and 51463528135 preserved; comparator unchanged." | Set-Content evidence/raster-policy.txt
+          $env:ASTRA6_VISUAL_FULL_RASTER = '1'
+          node test/astra4-signoff.js evidence/full-raster "--chrome=$chrome" "--axe=$axe" --repeat=2 2>&1 | Tee-Object evidence/full-raster-gate.log
+          $fullExit = $LASTEXITCODE
+          if ($staticExit -ne 0 -or $fullExit -ne 0) { exit 1 }
+      - name: Preserve all evidence including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra6-pr87-exact-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
