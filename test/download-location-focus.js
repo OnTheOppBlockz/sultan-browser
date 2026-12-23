@@ -8,7 +8,7 @@ const code = src.slice(0, src.indexOf('const downloadDate ='));
 async function main() {
   let passed = 0;
   for (const kind of ['choose', 'ask', 'reset', 'cancel', 'reject', 'moved', 'closed', 'background', 'read']) {
-    const doc = { body:{}, foreground:true, hasFocus() { return this.foreground; } };
+    const doc = { body:{}, foreground:true, hasFocus() { return this.foreground; }, querySelector() { return null; } };
     const external = {};
     doc.activeElement = external;
     const requests = [], nodes = [];
@@ -35,7 +35,8 @@ async function main() {
     const status=nodes.find(n=>n.role==='status');
     assert.equal(doc.activeElement,external,'initial read must not steal focus');
     requests[0].resolve({folder:'/old',ask:true});
-    await Promise.resolve(); await Promise.resolve();
+    await new Promise(setImmediate);
+    assert.equal(choose.disabled,false,'initial read settled');
     assert.equal(doc.activeElement,external);
     if(kind==='read') { passed++; continue; }
     const active=kind==='ask'?ask:kind==='reset'?reset:choose;
