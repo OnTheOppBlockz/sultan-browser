@@ -29,6 +29,152 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Disposable Astra 4 P9/P10 proof on a pinned integration candidate.
+// The ordinary visual-matrix, comparison tolerance, and print guard are
+// untouched. This wrapper adds a complete 160-view inventory, hashes, logs
+// and the independently enforced print subset to the reviewed Windows lane.
+function fullMatrixInventory(matrixRoot) {
+  const crypto = require('node:crypto');
+  const expected = new Map();
+  const views = ['annotation','audio','downloads','favs','find','history','palette',
+    'print-invalid-dark','print-invalid-light','print-local-dark','print-local-light',
+    'print-web-dark','print-web-light','quick-scaled','settings-light','settings',
+    'site-dark','site-light','snapshot','toolbar'];
+  for (const viewport of [{width:860,height:520,deviceScaleFactor:1.25},{width:1100,height:760,deviceScaleFactor:1}]) {
+    for (const lang of ['en-US','de','ar','he']) {
+      for (const view of views) expected.set(
+        [lang,viewport.width+'x'+viewport.height,viewport.deviceScaleFactor,view].join('-')+'.png',
+        {lang,viewport,view});
+    }
+  }
+  const issues=[], passes=[];
+  const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+  const read=(file)=>{try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch(e){issues.push(file+': '+e.message);return null;}};
+  const checkNames=(names,label)=>{
+    for(const name of expected.keys()) if(!names.includes(name)) issues.push(label+' missing '+name);
+    for(const name of names) if(!expected.has(name)) issues.push(label+' unexpected '+name);
+    if(names.length!==expected.size || new Set(names).size!==names.length)issues.push(label+' wrong/duplicate inventory count '+names.length);
+  };
+  let baseline;
+  for (let pass=1;pass<=2;pass++) {
+    const dir=pass===1?matrixRoot:path.join(matrixRoot,'repeat-2');
+    const metaPath=path.join(dir,'metadata.json'), meta=read(metaPath);
+    const result={pass,metadataSha256:null,files:{},pngCount:0,metadataCount:0};
+    passes.push(result);
+    if(meta){
+      result.metadataSha256=sha(fs.readFileSync(metaPath));
+      result.browser=meta.browser;result.platform=meta.platform;result.arch=meta.arch;
+      if(meta.version!==1)issues.push('pass '+pass+' wrong metadata version');
+      for(const field of ['browser','platform','arch','timezone','instant']){
+        if(typeof meta[field]!=='string'||!meta[field])issues.push('pass '+pass+' missing '+field);
+        if(pass===2&&meta[field]!==baseline?.[field])issues.push('pass '+pass+' changed '+field);
+      }
+      const names=Object.keys(meta.views||{});result.metadataCount=names.length;
+      checkNames(names,'pass '+pass+' metadata');
+      for(const [name,{lang,viewport,view}] of expected){
+        const m=meta.views?.[name];
+        if(!m||m.lang!==lang||m.view!==view||!Array.isArray(m.fonts)||
+          Object.keys(viewport).some(key=>m.viewport?.[key]!==viewport[key]))
+          issues.push('pass '+pass+' invalid metadata '+name);
+        if(pass===2&&JSON.stringify(m)!==JSON.stringify(baseline?.views?.[name]))
+          issues.push('pass '+pass+' changed metadata '+name);
+      }
+    }
+    if(pass===1)baseline=meta;
+    let names=[];
+    try {names=fs.readdirSync(dir).filter(name=>name.endsWith('.png'));}catch(e){issues.push(dir+': '+e.message);}
+    result.pngCount=names.length;checkNames(names,'pass '+pass+' PNG');
+    for(const [name,{viewport}] of expected){
+      try{
+        const bytes=fs.readFileSync(path.join(dir,name));
+        if(bytes.length<45||!bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))||
+          bytes.toString('ascii',12,16)!=='IHDR'||bytes.readUInt32BE(16)!==viewport.width*viewport.deviceScaleFactor||
+          bytes.readUInt32BE(20)!==viewport.height*viewport.deviceScaleFactor||
+          bytes.toString('ascii',bytes.length-8,bytes.length-4)!=='IEND')issues.push('pass '+pass+' invalid PNG '+name);
+        result.files[name]=sha(bytes);
+      }catch(e){issues.push('pass '+pass+' unreadable '+name);}
+    }
+  }
+  const report=read(path.join(matrixRoot,'repeat-2','report.json'));
+  let changed=[];
+  if(!report||!Array.isArray(report.rows)||!Array.isArray(report.problems))issues.push('missing complete comparison report');
+  else {
+    checkNames(report.rows.map(row=>row.file),'comparison');
+    if(report.problems.length)issues.push('comparison reports validation problems: '+JSON.stringify(report.problems));
+    changed=report.rows.filter(row=>row.status!=='match'||row.before!==true||row.after!==true||row.pixels!==0||row.maxDelta!==0);
+    for(const row of changed)issues.push('nonmatching comparison '+row.file+' ('+row.status+')');
+  }
+  return {expectedViews:expected.size,expectedPrintViews:[...expected.values()].filter(e=>e.view.startsWith('print-')).length,
+    passes,comparisonRows:report?.rows?.length??0,differences:changed,
+    byteChanged:[...expected.keys()].filter(name=>passes[0].files[name]!==passes[1].files[name]),
+    issues,ok:issues.length===0};
+}
+
+function replayFullMatrix() {
+  const {spawnSync,execFileSync}=require('node:child_process');
+  const root=path.join(ROOT,'evidence','astra4-p10-full-repeat');
+  fs.mkdirSync(root); // fresh, not a resumption or baseline overwrite
+  const matrix=path.join(root,'matrix');
+  const pinnedCandidate='ef9d1124431cb09a1a4e1924f024ea7927b19f79';
+  const expectedBlobs={
+    '.github/workflows/windows-verification.yml':'3f2dc48e20b86c3ee915b3b66adf694ec8a1adfd',
+    'test/visual-matrix.js':'772c3ed5dc8cc06bd78d3d6df2bad71fc2e51f2b',
+    'test/visual-regression.js':'a44f1719b58ff42af4510fe0532e23d70985294a',
+    'test/print-visual-evidence.js':'6280de339720a8f00249489836a252b7aff865f0',
+    'test/print-accessibility.js':'3c02b9128ec776d7d11449f140b19f52e0859ef7',
+    'test/feature-views.js':'5b76de2e0e92a729856235356cd35834cf37334d'
+  };
+  const baseDirs=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean);
+  const candidates=[
+    ...baseDirs.map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')),
+    ...baseDirs.map(p=>path.join(p,'Chromium','Application','chrome.exe'))
+  ];
+  const chrome=candidates.find(p=>fs.existsSync(p)&&fs.statSync(p).isFile());
+  const git=(...args)=>execFileSync('git',args,{cwd:ROOT,encoding:'utf8'}).trim();
+  const summary={candidate:pinnedCandidate,checkout:null,actualBlobs:{},expectedBlobs,
+    host:{platform:process.platform,arch:process.arch,release:os.release(),version:os.version(),node:process.version},
+    chrome:chrome||null,chromiumArgs:[],fonts:process.env.WINDIR&&fs.existsSync(path.join(process.env.WINDIR,'Fonts'))?
+      fs.readdirSync(path.join(process.env.WINDIR,'Fonts')).sort():[],results:[],inventory:null,ok:false};
+  const save=()=>fs.writeFileSync(path.join(root,'summary.json'),JSON.stringify(summary,null,2));
+  save();
+  try{
+    summary.checkout=git('rev-parse','HEAD');
+    // actions/checkout may be shallow; compare the parent ID from the commit
+    // object itself, not HEAD^ requiring the parent object to be present.
+    const parents=git('cat-file','-p','HEAD').split('\n').filter(line=>line.startsWith('parent '));
+    if(parents.length!==1||parents[0]!=='parent '+pinnedCandidate)throw Error('wrong parent candidate');
+    for(const [file,expected] of Object.entries(expectedBlobs)){
+      const actual=git('rev-parse','HEAD:'+file);summary.actualBlobs[file]=actual;
+      if(actual!==expected)throw Error('changed fixture/workflow '+file);
+    }
+    save();
+    if(!chrome)throw Error('no installed Chrome or Chromium executable');
+    for(const [name,args] of [
+      ['visual-matrix',['test/visual-matrix.js',chrome,matrix,'--repeat=2']],
+      ['print-guard',['test/print-visual-evidence.js',matrix,'--repeat=2']]
+    ]){
+      // One default-configuration run only, even after red. Independently
+      // execute the print guard regardless of the matrix outcome.
+      const started=Date.now();
+      const run=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:600000,maxBuffer:16*1024*1024});
+      fs.writeFileSync(path.join(root,name+'.log'),(run.stdout||'')+'\n'+(run.stderr||'')+'\n'+(run.error?.message||''));
+      const record={name,args,status:run.status,error:run.error?.message||null,signal:run.signal,durationMs:Date.now()-started};
+      summary.results.push(record);save();console.log('ASTRA4 P10 '+JSON.stringify(record));
+    }
+    summary.inventory=fullMatrixInventory(matrix);
+    summary.ok=summary.results.length===2&&summary.results.every(r=>r.status===0)&&summary.inventory.ok;
+    console.log('ASTRA4 P10 inventory '+JSON.stringify({ok:summary.inventory.ok,expected:summary.inventory.expectedViews,
+      printExpected:summary.inventory.expectedPrintViews,counts:summary.inventory.passes.map(p=>[p.pngCount,p.metadataCount]),
+      comparisonRows:summary.inventory.comparisonRows,differences:summary.inventory.differences,issues:summary.inventory.issues}));
+  }catch(error){summary.error=String(error.message||error);console.error('ASTRA4 P10 '+summary.error);}
+  save();
+  return summary.ok;
+}
+// Continue with the unchanged native source smoke even on a visual red;
+// preserve the red exit so the workflow cannot report a green verification.
+// The package replay never recaptures or overwrites the visual evidence.
+if(!process.env.SULTAN_SMOKE_EXE && !replayFullMatrix())failures++;
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
