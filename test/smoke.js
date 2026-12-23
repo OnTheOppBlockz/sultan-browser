@@ -108,6 +108,15 @@ if (!process.env.SULTAN_SMOKE_EXE) {
     run8('version',['-e', "const p=require('puppeteer-core');(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});console.log(await b.version());await b.close()})()",chrome8],/Chrome\/159\./);
     run8('main-print',['test/print-options.js',chrome8,'--all-languages']);
     const blob = (sha,file) => git8('cat-file','blob',sha+':'+file);
+    // git archive can convert line endings on Windows. Use raw Git bytes
+    // for the first version of each product file, as for both merge inputs.
+    const expected = {
+      'renderer.js':'5fa65ef18e115e6ebc5f78bf0d0d8a98623259ec',
+      'styles.css':'3a1afc8dc3bf7c6e835e6e363c58b57978de1fe7',
+      'start.js':'a54269322eac6e55f86996ad95d3cf4df28bca97',
+      'start.html':'47cb32c29f8f055e1b39f7fec9a94a2d322866de'
+    };
+    for(const file of Object.keys(expected)) fs8.writeFileSync(path8.join(stage8,file),blob(main8,file));
     for(const [number,[sha,files]] of Object.entries(pins8)) {
       for(const file of files) {
         const dest = path8.join(stage8,file);
@@ -119,6 +128,10 @@ if (!process.env.SULTAN_SMOKE_EXE) {
         git8('merge-file',dest,original,change);
         console.log('ASTRA8 staged',number,file,git8('hash-object',dest).toString().trim());
       }
+    }
+    for(const [file,pin] of Object.entries(expected)) {
+      const actual = git8('hash-object','--no-filters',path8.join(stage8,file)).toString().trim();
+      if(actual!==pin) throw Error(file+' differs from reviewed combination: '+actual);
     }
     run8('translations',['tools/i18n-build.js']);
     for(const test of ['tab-preview-scale','print-accessibility','dial-actions','dial-names','watch-later-layout','start-tile-zoom','palette-forced-colors','download-progress-contrast','history-keyboard','settings-layout','find','bookmarks-ui']) {
