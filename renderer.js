@@ -133,9 +133,11 @@ const capScript = (percent) => `(() => {
   const K = Symbol.for('\u200b');
   const st = window[K] || (Object.defineProperty(window, K, { value: { cap: 1, on: false } }), window[K]);
   st.cap = ${percent / 100};
-  if (st.on) return;
-  st.on = true;
   const clamp = (m) => { if (m.volume > st.cap) m.volume = st.cap; };
+  // Reapplying a lower limit must clamp already-playing media immediately.
+  // Keep the existing listeners and observer; do not raise quieter media.
+  if (st.on) { document.querySelectorAll('video,audio').forEach(clamp); return; }
+  st.on = true;
   const hook = (m) => {
     if (m.__sc) return; m.__sc = 1; clamp(m);
     m.addEventListener('volumechange', () => clamp(m));
