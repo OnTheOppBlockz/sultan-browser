@@ -97,11 +97,29 @@ function refreshBadge() {
   dlBadge.hidden = ![...downloadsList.values()].some(x => x.state === 'progressing');
 }
 
+// Clear finished and a row's Remove action can overlap. Share one native
+// forget per id so a successful removal cannot be reported as a second failure.
+const pendingDownloadForgets = new Map();
+async function forgetFinishedDownload(id) {
+  if (pendingDownloadForgets.has(id)) return pendingDownloadForgets.get(id);
+  const current = downloadsList.get(id);
+  if (!current) return true;
+  if (current.state === 'progressing') return false;
+  const pending = (async () => {
+    if (!await window.sultan.downloadAction(id, 'forget')) return false;
+    // Keep an active row if a newer progress event arrived during IPC.
+    if (downloadsList.get(id)?.state !== 'progressing') downloadsList.delete(id);
+    return true;
+  })();
+  pendingDownloadForgets.set(id, pending);
+  try { return await pending; }
+  finally { pendingDownloadForgets.delete(id); }
+}
+
 async function clearFinishedDownloads(entries = [...downloadsList.values()]) {
-  const finished = entries.filter(d => d.state !== 'progressing');
+  const finished = entries.filter(d => d.state !== 'progressing' && downloadsList.get(d.id)?.state !== 'progressing');
   const results = await Promise.allSettled(finished.map(async d => {
-    if (!await window.sultan.downloadAction(d.id, 'forget')) throw Error();
-    downloadsList.delete(d.id);
+    if (!await forgetFinishedDownload(d.id)) throw Error();
   }));
   refreshBadge();
   if (panelName === 'downloads') panelRedraw();
