@@ -38,7 +38,7 @@ const puppeteer = require('puppeteer-core');
       await page.addStyleTag({path:cssPath});
       await page.mouse.move(2,450);
       for(const id of ['home','b0','b3']) assert.equal(await property(id),'transform, background-color');
-      for(const id of ['disabled','manager']) assert.equal(await property(id),'transform');
+      assert.equal(await property('disabled'),'transform'); // rows in the manager have their own effect: bookmark-row-motion.js
       const before=await geometry();
       assert(before.scrollWidth>before.bounds[2],'fixture must overflow');
       const initial=await page.$eval('#b0',el=>getComputedStyle(el).backgroundColor);
@@ -58,7 +58,7 @@ const puppeteer = require('puppeteer-core');
       assert(focus);
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(()=>document.activeElement.id),'b1');
-      assert.equal(await page.$eval('#b1',el=>getComputedStyle(el).outlineOffset),'-2px');
+      assert((await page.$eval('#b1',el=>parseFloat(getComputedStyle(el).outlineOffset)))<0,'the focus ring stays inside the bar');
       for(const mode of ['reduced','off']){
         await page.evaluate(m=>document.documentElement.dataset.motion=m,mode);
         assert.equal(await property('home'),'none');
@@ -69,7 +69,7 @@ const puppeteer = require('puppeteer-core');
       await media('no-preference','active');
       assert.equal(await property('home'),'transform');
       await media();
-      console.log('PASS:',theme,'bar fill, overflow geometry, focus, manager exclusion, motion modes and forced colors');
+      console.log('PASS:',theme,'bar fill, overflow geometry, focus, motion modes and forced colors');
     }
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

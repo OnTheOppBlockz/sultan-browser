@@ -1,4 +1,4 @@
-# Sultan Browser — 15-minute Windows checklist
+# Sultan Browser — 20-minute Windows checklist
 
 Jacob: use the installed Sultan candidate on a Windows PC. Before starting, note the Sultan version (Settings → About), Windows version and display scales. Have a harmless web page open, an account you can use for protected streaming, and the devices below ready. The times assume everything is ready.
 
@@ -40,3 +40,18 @@ Mark each check PASS, FAIL or SKIP (if a device or service is unavailable). For 
   **Do:** Press Ctrl+Shift+S → Visible area, then Save. Cancel the Windows Save dialog. Choose Save again, pick a test folder and a new PNG filename, and save it. Open the saved file in Photos.  
   **Expect:** The first Cancel saves nothing; the second Save creates one PNG at the chosen location, matching the preview.  
   **If it fails:** Note whether the dialog opened, the chosen destination, and whether the file was missing, wrong or did not match the preview.
+
+- [ ] **8. Your real accounts (2 min)**  
+  **Do:** Sign in to your email and one other site you use every day. Lock Sultan, unlock it and open both again.  
+  **Expect:** You are still signed in to both.  
+  **If it fails:** Note the site and whether the sign-in failed or was forgotten after unlocking. Never write down your password.
+
+- [ ] **9. A video call (2 min)**  
+  **Do:** Open a meeting page, such as Google Meet. Allow the camera and microphone, then share a window.  
+  **Expect:** Sultan asks which screen or window to share, and the other side sees only that one.  
+  **If it fails:** Note the service and whether the camera, the sound or the sharing failed.
+
+- [ ] **10. Sync between two PCs (3 min)**  
+  **Do:** Turn on sync in Sultan on both PCs with the same OneDrive or Google Drive folder and the same code. Add a favorite on one PC.  
+  **Expect:** It shows up on the other PC within a few minutes.  
+  **If it fails:** Note the cloud app, whether it had finished copying, and what Sultan says next to sync in Settings.
