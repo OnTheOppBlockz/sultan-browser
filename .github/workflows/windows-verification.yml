@@ -1,0 +1,71 @@
+# Explicit disposable candidate branches only. Never invoke release.yml.
+name: Native Windows verification
+on:
+  push:
+    branches:
+      - 'verify/windows/astra5-bookmark111'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # No updater downloads while testing the packaged candidate.
+      SULTAN_FAKE_UPDATE: verification-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Record candidate and machine
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @(
+            "Commit: $(git rev-parse HEAD)"
+            "OS: $([System.Environment]::OSVersion.VersionString)"
+            "Node: $(node --version)"
+            "Requested Electron: $(node -p "require('./package-lock.json').packages['node_modules/electron'].version")"
+          ) | Set-Content evidence/metadata.txt
+          Get-Content evidence/metadata.txt
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Fetch castLabs browser engine
+        run: node node_modules/electron/install.js
+      - name: Native source smoke
+        shell: pwsh
+        run: |
+          node test/smoke.js 2>&1 | Tee-Object -FilePath evidence/source-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build unpacked candidate without publishing
+        shell: pwsh
+        run: |
+          npx electron-builder --win --x64 --dir --publish never 2>&1 | Tee-Object -FilePath evidence/package.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native packaged startup and smoke
+        shell: pwsh
+        run: |
+          $env:SULTAN_SMOKE_EXE = (Resolve-Path dist/win-unpacked/Sultan.exe).Path
+          node test/smoke.js 2>&1 | Tee-Object -FilePath evidence/packaged-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve verification logs, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-verification-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
