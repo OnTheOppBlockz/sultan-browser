@@ -29,15 +29,40 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Verification only: exact #265 versus its #261 predecessor. No product edits.
+function pointerReplay(){
+ const {spawnSync}=require('child_process'),crypto=require('crypto');
+ const evidence=path.join(ROOT,'evidence','snapshot-keyboard-combined');fs.mkdirSync(evidence,{recursive:true});
+ const chrome=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')).find(p=>fs.existsSync(p));if(!chrome)throw Error('Missing Chrome');
+ const hash=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+ const expected={"snapshot-ui.js":"9a982278d9cd3d6c8473e6672a21fad381b65294","styles.css":"9c36734ce21afde8bdc7f1ef6888ceae9bd877f8","test/snapshot-keyboard-crop.js":"7aa6fe61c2ff49df97d0abaf9104879897847906","test/snapshot-pointer-ownership.js":"678ecfb7bd68c46dfc3bd8b1569213559bbcd042","test/snapshot-capture-retry.js":"306f658aa1b1abc38375194ffb8c6c2f7dcd7586","test/snapshot-capture-order.js":"d46dc91d81566df05237230af0f4c2a31408531a","test/snapshot-export-guard.js":"7d956dd8db5a0ec9c91140bf62d7c9e5b7ddf5b9","snapshot.js":"ca753b00b9aaa284fbb96782e389031bc5060627","test/snapshot-save-contract.js":"05a8517f2ec10af08bb571682c4cafa49217f37e","test/snapshot-keyboard-baseline.js":"7e76cfb74201b709928a024581cf788791bb39a7"};
+ for(const [name,sha] of Object.entries(expected))if(hash(path.join(ROOT,name))!==sha)throw Error('Blob mismatch '+name);
+ const baseline=path.join(ROOT,'.snapshot-keyboard-baseline');fs.mkdirSync(path.join(baseline,'test'),{recursive:true});fs.copyFileSync(path.join(ROOT,'test/snapshot-keyboard-baseline.js'),path.join(baseline,'snapshot-ui.js'));fs.copyFileSync(path.join(ROOT,'test/snapshot-keyboard-crop.js'),path.join(baseline,'test/snapshot-keyboard-crop.js'));
+ const meta={baseline:'edfae57536cd478adfb2449d3b3784fcc908afea',candidate:'74e376161f1dddb2bcf5b91372899d5501515c3f',chrome,os:os.version(),expected,results:[]};
+ const cmds=[['baseline','model',['--test','--test-reporter=tap',path.join(baseline,'test/snapshot-keyboard-crop.js')],1,'# fail 5'],['patched','models',['--test','--test-reporter=tap','test/snapshot-keyboard-crop.js','test/snapshot-pointer-ownership.js','test/snapshot-capture-retry.js','test/snapshot-capture-order.js','test/snapshot-export-guard.js','test/snapshot-save-contract.js'],0,'# pass 34'],['patched','i18n',['tools/i18n-build.js'],0,'']];
+ for(let i=1;i<=3;i++)cmds.push(['patched','pointer-dom-'+i,['test/snapshot-pointer-browser.js',chrome,ROOT],0,'SNAPSHOT_POINTER_DOM_PASS 4/4']);
+ cmds.push(['patched','keyboard-locales',['test/snapshot-region-browser.js',chrome,ROOT],0,'55 locales passed keyboard crop, layout, pixels and focus']);
+ cmds.push(['patched','native-crop',['test/native-snapshot-keyboard.js'],0,'PASS native snapshot keyboard capture 16x12 all 192 RGBA pixels']);
+ cmds.push(['patched','prior-order-dom',['test/snapshot-order-browser.js',chrome,ROOT],0,'SNAPSHOT_ORDER_DOM_PASS 3/3'],['patched','prior-export-dom',['test/snapshot-export-browser.js',chrome,ROOT],0,'SNAPSHOT_EXPORT_DOM_PASS 4/4'],['patched','prior-retry-dom',['test/snapshot-retry-browser.js',chrome,ROOT],0,'SNAPSHOT_RETRY_DOM_PASS 4/4']);
+ for(const [lane,name,args,code,needle] of cmds){const t=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024});const pass=r.status===code&&!r.error&&(r.stdout||'').includes(needle);const out={lane,name,status:r.status,error:r.error?.message||null,pass,elapsedMs:Date.now()-t};meta.results.push(out);fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(meta,null,2));fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(out));console.log('SNAPSHOT_POINTER_REPLAY',JSON.stringify(out));console.log(r.stdout||'');console.log(r.stderr||'');}
+ return meta.results.every(x=>x.pass);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!pointerReplay())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -96,3 +121,4 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
