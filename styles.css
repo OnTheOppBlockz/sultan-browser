@@ -82,6 +82,12 @@ body.plain .crest span {
   width: 40px; height: 40px; display: grid; place-items: center; position: relative; color: var(--sidebar-icon);
   transition: transform .12s;
 }
+/* Ease the fill of ordinary browsing drawers without delaying their icon or marker. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-motion=full] .sidebar .side-btn:is([data-panel=favs], [data-panel=later], [data-panel=downloads], [data-panel=history]):enabled {
+    transition: transform .12s, background-color .12s ease-out;
+  }
+}
 .side-btn svg { width: 21px; height: 21px; }
 .side-btn::before { /* accent marker on the window edge */
   content: ""; position: absolute; left: -8px; top: 9px; bottom: 9px; width: 3px; background: var(--accent);
