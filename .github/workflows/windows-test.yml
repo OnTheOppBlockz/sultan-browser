@@ -74,6 +74,7 @@ jobs:
       - run: npm ci
       - run: node node_modules/electron/install.js
       - name: Build this version's installer
+        shell: bash
         run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=99.0.0
       - name: Update from older versions
         shell: bash
