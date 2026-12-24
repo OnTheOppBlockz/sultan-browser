@@ -491,10 +491,10 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------- redirect guard: tell Sultan which links you really clicked ---------- */
 // Sent synchronously, so it always arrives before the navigation it explains.
-function intent(url) {
+function intent(url, link = false) {
   try {
     const u = new URL(url, location.href);
-    if (u.protocol === 'http:' || u.protocol === 'https:') ipcRenderer.sendSync('nav-intent', u.href);
+    if (u.protocol === 'http:' || u.protocol === 'https:') ipcRenderer.sendSync('nav-intent', u.href, link);
   } catch { /* not a link */ }
 }
 // Any real click, tap or key press, in any frame: without one, a page can't open a pop-up
@@ -505,7 +505,7 @@ const onPointer = (e) => {
   if (!e.isTrusted) return;               // only real clicks by you, never clicks faked by the page
   if (!isTop()) return;                   // clicks inside frames (ads, embedded players) never vouch for a page-wide navigation
   const a = linkOf(e.target);
-  if (a) intent(a.href);
+  if (a) intent(a.href, !e.ctrlKey && !e.shiftKey && !e.metaKey && e.button === 0 && a.target !== '_blank');
 };
 document.addEventListener('click', onPointer, true);
 document.addEventListener('auxclick', onPointer, true);   // middle-click: open in new tab

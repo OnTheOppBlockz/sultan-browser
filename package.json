@@ -53,6 +53,8 @@
       "download-actions.js",
       "dns-lookup.js",
       "password.js",
+      "page-asks.js",
+      "default-browser.js",
       "site-lists.js",
       "sync.js",
       "extensions.js",

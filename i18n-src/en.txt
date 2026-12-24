@@ -906,3 +906,20 @@ It was reported for scams, phishing or malware. Don’t enter passwords or card 
 Sultan stopped an ad for an adult site
 A page tried to send you to an adult site, so it was stopped.
 Choose an account
+Leave this page?
+What you typed here may be lost.
+Stay
+Leave
+Open another app?
+This site wants to open an app on your PC.
+Username
+This connection isn’t encrypted, so others on the network could read the password.
+Share your screen
+Choose what this site can see. Sultan itself stays black in the picture while “Hide from screen capture” is on.
+Nothing on this PC can be shared right now.
+You can leave this page now. Please try again.
+No app on this PC can open this link.
+Default browser
+Choose in Windows…
+This works in the installed Sultan on Windows.
+Opens links from email and other programs in Sultan. Windows shows its settings: pick Sultan there. If Sultan is locked, the link opens after you unlock.

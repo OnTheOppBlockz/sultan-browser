@@ -16,7 +16,7 @@ concurrency:
 jobs:
   test:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +30,7 @@ jobs:
       - name: Address lookups against the real providers
         shell: bash
         run: |
-          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js
+          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js
           node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Smoke test
         if: always()
@@ -52,3 +52,7 @@ jobs:
         if: always()
         shell: bash
         run: node test/passkeys.js || (echo "retrying once"; node test/passkeys.js)
+      - name: Everyday use
+        if: always()
+        shell: bash
+        run: node test/everyday.js || (echo "retrying once"; node test/everyday.js)

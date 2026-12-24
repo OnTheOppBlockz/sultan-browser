@@ -496,23 +496,6 @@ ipcMain.on('sultan:allow-http', (e, httpUrl) => {
 
 /* ---------- site permissions: camera, microphone, location, notifications ---------- */
 // Asked once per site in a bar above the page; the answer is kept with the site's other settings (encrypted).
-// Passkeys: Windows shows its own window, but when a security key holds several accounts for a site, Sultan has to
-// ask which one. Without an answer the engine cancels the sign-in.
-const passkeyAsks = new Map(); // id -> callback
-function choosePasskey(e, details, cb) {
-  e.preventDefault();
-  if (details.accounts.length === 1) return cb(details.accounts[0].credentialId);
-  if (!mainWin || mainWin.isDestroyed()) return cb();
-  const id = crypto.randomUUID();
-  passkeyAsks.set(id, cb);
-  mainWin.webContents.send('passkey-ask', { id, site: details.relyingPartyId, accounts: details.accounts.map((a) => ({ id: a.credentialId, name: String(a.name || a.displayName || '').slice(0, 120) })) });
-}
-ipcMain.on('passkey-answer', (e, id, credentialId) => {
-  const cb = fromUI(e) && passkeyAsks.get(id);
-  if (!cb) return;
-  passkeyAsks.delete(id);
-  if (credentialId) cb(String(credentialId)); else cb();
-});
 const ASKABLE = { media: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
 const ALWAYS = { fullscreen: 1, 'clipboard-sanitized-write': 1, pointerLock: 1 };
 const pendingPerms = new Map(); // id -> { cb, timer }
@@ -542,7 +525,10 @@ function setSitePerm(host, kind, value) {
   saveVault();
 }
 function permissionRequest(wc, permission, cb, details = {}) {
+  // An email address or a link for another app: Sultan asks and opens it itself
+  if (permission === 'openExternal') { cb(false); if (wc && !wc.isDestroyed() && details.externalURL) asks.external(wc, details.externalURL); return; }
   if (ALWAYS[permission]) return cb(true);
+  if (permission === 'display-capture') return cb(!!wc && !wc.isDestroyed() && mode === 'real'); // the picker is the question (page-asks.js)
   if (!ASKABLE[permission] || mode !== 'real' || !wc || wc.isDestroyed() || wc.getType() !== 'webview') return cb(false);
   const origin = details.requestingUrl || wc.getURL();
   let host = '';
@@ -989,7 +975,7 @@ function setupSession() {
   ses.setPermissionRequestHandler(permissionRequest);
   ses.setPermissionCheckHandler(permissionCheck);
   ses.setDevicePermissionHandler(() => false);
-  ses.on('select-webauthn-account', choosePasskey);
+  asks.watchSession(ses);
 
   ses.webRequest.onBeforeRequest((details, cb) => {
     let url;
@@ -2143,7 +2129,7 @@ function createMainWindow() {
     params.partition = PARTITION;
   });
 
-  mainWin.on('closed', () => { mainWin = null; });
+  mainWin.on('closed', () => { mainWin = null; windowReady = false; });
 }
 
 async function openAfterAuth() {
@@ -2237,7 +2223,7 @@ async function lockNow(opts = {}) {
   clearTimeout(keepSoonTimer); keepSoonTimer = null;
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await Promise.race([keepSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
-  strictBypass.clear(); strictBlocked.clear();
+  strictBypass.clear(); strictBlocked.clear(); asks.forget();
   httpAllowed.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
@@ -2505,9 +2491,9 @@ function redirectBlocked({ from, to, intended, enabled }) {
 }
 
 // The page script reports clicks and form submits synchronously, so they always arrive before the navigation
-ipcMain.on('nav-intent', (e, url) => {
+ipcMain.on('nav-intent', (e, url, link) => {
   // The page waits for this answer, so it must always be sent, whatever happens
-  try { if (e.sender.getType() === 'webview' && typeof url === 'string') addIntent(e.sender, url); } catch { /* ignore */ }
+  try { if (e.sender.getType() === 'webview' && typeof url === 'string') { addIntent(e.sender, url); if (link) lastLinks.set(e.sender.id, { url, at: Date.now() }); } } catch { /* ignore */ }
   e.returnValue = true;
 });
 
@@ -2516,9 +2502,11 @@ ipcMain.on('nav-intent', (e, url) => {
 const GESTURE_MS = 5000;
 const gestures = new Map(); // tab id -> { at, used }
 ipcMain.on('nav-gesture', (e) => {
-  try { if (e.sender.getType() === 'webview') gestures.set(e.sender.id, { at: Date.now(), used: false }); } catch { /* closing */ }
+  try { if (!e.sender.isDestroyed()) gestures.set(e.sender.id, { at: Date.now(), used: false }); } catch { /* closing */ }
   e.returnValue = true;
 });
+const lastLink = (wc) => { const l = lastLinks.get(wc.id); return l && Date.now() - l.at < 2000 ? l.url : ''; };
+const lastLinks = new Map(); // tab id -> the link you clicked last
 const recentGesture = (wc) => { const g = gestures.get(wc.id); return !!g && Date.now() - g.at < GESTURE_MS; };
 function takeGesture(wc) {
   if (!recentGesture(wc) || gestures.get(wc.id).used) return false;
@@ -2528,9 +2516,41 @@ function takeGesture(wc) {
 // Addresses pages opened in a new tab without a link you clicked: these tabs may not be passed on to another site
 const scriptTabs = new Map(); // address -> when
 
+const asks = require('./page-asks.js')({ app, win: () => mainWin, fromUI: (e) => fromUI(e), recentGesture, lastLink, sameSite, isLocal: localAddress, T: (text) => T(text), notify });
+let plainWindow = false; // the window being created now is an ordinary one, not a sign-in
+function watchPlainWindow(win, opener) {
+  signInWins.add(win);
+  win.once('closed', () => signInWins.delete(win));
+  try { win.setContentProtection(!!settings.captureProtection); win.removeMenu(); } catch { /* closing */ }
+  const wc = win.webContents;
+  wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+  asks.watchTab(wc);
+  // There is no address bar here, so the title says which site it is
+  const name = () => { let host = ''; try { host = new URL(wc.getURL()).hostname; } catch { /* a page written by its opener */ } win.setTitle([host || (() => { try { return new URL(opener).hostname; } catch { return ''; } })(), wc.getTitle()].filter(Boolean).join(' \u2013 ')); };
+  win.on('page-title-updated', (e) => { e.preventDefault(); name(); });
+  wc.on('did-navigate', name);
+  wc.on('context-menu', (_e, params) => showPageMenu(wc, params));
+  wc.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && (input.control || input.meta) && input.key.toLowerCase() === 'w') { e.preventDefault(); win.close(); } });
+  // The usual trick is to open an empty window and send it to an ad: such a window may not leave the site by itself
+  const guard = (e) => {
+    if (e.isMainFrame === false) return;
+    const at = /^https?:/.test(wc.getURL()) ? wc.getURL() : opener;
+    if (e.url.startsWith('file:')) return e.preventDefault();
+    if ((settings.blockHarmful === false || !(siteKind(e.url) === 'scam' || adultAd(at, e.url))) && !isPopupAd(e.url, at)
+      && (recentGesture(wc) || !redirectBlocked({ from: at, to: e.url, intended: false, enabled: settings.redirectGuard }))) return;
+    e.preventDefault();
+    if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('popup-blocked', e.url);
+    if (!/^https?:/.test(wc.getURL())) setImmediate(() => { if (!win.isDestroyed()) win.destroy(); });
+  };
+  wc.on('will-navigate', guard);
+  wc.on('will-redirect', guard);
+  wc.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url) && takeGesture(wc) && !isPopupAd(url, wc.getURL()) && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('open-tab', url); return { action: 'deny' }; });
+}
+
 app.on('web-contents-created', (_e, contents) => {
   if (contents.getType() !== 'webview') return;
-  contents.once('destroyed', () => { navIntents.delete(contents.id); gestures.delete(contents.id); cameFrom.delete(contents.id); });
+  contents.once('destroyed', () => { navIntents.delete(contents.id); gestures.delete(contents.id); cameFrom.delete(contents.id); lastLinks.delete(contents.id); });
+  asks.watchTab(contents);
   // Where the current page load began, when nobody asked for it to leave the site (null = you did)
   let guarded = null, opened = false;
   contents.on('did-start-navigation', (e) => {
@@ -2563,7 +2583,7 @@ app.on('web-contents-created', (_e, contents) => {
   contents.on('before-input-event', hotkeyHandler);
 
   // Popups: new tabs are allowed on the same site, or to a site you just clicked a link to
-  contents.setWindowOpenHandler(({ url }) => {
+  contents.setWindowOpenHandler(({ url, disposition, features }) => {
     if (settings.blockHarmful !== false && (siteKind(url) === 'scam' || adultAd(contents.getURL(), url))) {
       countBlocked({ webContentsId: contents.id, resourceType: 'popup', url });
       if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('popup-blocked', url);
@@ -2584,6 +2604,15 @@ app.on('web-contents-created', (_e, contents) => {
     }
     // A pop-up ad on the lists stays shut, even after a real click (Brave and uBlock do the same)
     if (isPopupAd(url, contents.getURL()) && !blockingPausedFor({ resourceType: 'popup', webContents: contents })) { countBlocked({ webContentsId: contents.id, resourceType: 'popup', url }); return { action: 'deny' }; }
+    // Pages that keep working with the window they opened (an invoice written into it, a chat, a payment step) get a
+    // real one. Everything else opens as a tab.
+    const own = /^(about:blank|blob:|$)/.test(url);
+    if (allowed && !link && mainWin && !mainWin.isDestroyed() && (own || (disposition === 'new-window' && sameSite(contents.getURL(), url)))) {
+      const size = (name, d, min, max) => Math.min(max, Math.max(min, Number((new RegExp('(?:^|,)\\s*' + name + '\\s*=\\s*(\\d+)').exec(features || '') || [])[1]) || d));
+      plainWindow = true;
+      return { action: 'allow', overrideBrowserWindowOptions: { width: size('width', 1000, 320, 1600), height: size('height', 720, 240, 1100), parent: mainWin, modal: false, show: true, autoHideMenuBar: true, backgroundColor: '#ffffff', icon: iconNow(),
+        webPreferences: { session: session.fromPartition(PARTITION), preload: path.join(__dirname, 'guest-preload.js'), nodeIntegrationInSubFrames: true, sandbox: true, contextIsolation: true, nodeIntegration: false, plugins: true, spellcheck: false } } };
+    }
     if (mainWin && !mainWin.isDestroyed()) {
       if (link || (allowed && sameSite(contents.getURL(), url))) {
         tabOpeners.set(new URL(url).href, { from: contents.getURL(), at: Date.now() });
@@ -2609,6 +2638,7 @@ app.on('web-contents-created', (_e, contents) => {
   contents.on('responsive', () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('tab-hung', contents.id, false); });
 
   contents.on('did-create-window', (win) => {
+    if (plainWindow) { plainWindow = false; watchPlainWindow(win, contents.getURL()); return; }
     signInWins.add(win);
     win.once('closed', () => signInWins.delete(win));
     try { win.setContentProtection(!!settings.captureProtection); } catch { /* ignore */ }
@@ -4060,13 +4090,29 @@ try {
 protocol.registerSchemesAsPrivileged([{ scheme: 'sultan-video', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } },
   { scheme: require('./extensions.js').STAND_IN, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
+// Links from other programs wait until Sultan is unlocked
+const defaultBrowser = require('./default-browser');
+let outsideLinks = [];
+let windowReady = false;
+function openFromOutside(url) {
+  if (!url) return;
+  if (windowReady && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('open-tab', url); else outsideLinks = [...outsideLinks, url].slice(-10);
+}
+openFromOutside(defaultBrowser.linkIn(process.argv));
+ipcMain.handle('links:waiting', (e) => { if (!fromUI(e)) return []; windowReady = true; const list = outsideLinks; outsideLinks = []; return list; });
+ipcMain.handle('default:set', async (e) => {
+  if (!fromUI(e) || process.platform !== 'win32' || !app.isPackaged) return false;
+  try { await defaultBrowser.register(process.execPath); await shell.openExternal('ms-settings:defaultapps?registeredAppUser=Sultan'); return true; } catch { return false; }
+});
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit(); // a second Sultan would fight over the same data; the first one keeps running
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_e, argv) => {
+    openFromOutside(defaultBrowser.linkIn(argv));
     const win = mainWin || lockWin;
-    if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.focus(); }
+    if (win && !win.isDestroyed() && !bossActive) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
 
   app.whenReady().then(() => {

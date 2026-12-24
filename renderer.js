@@ -229,6 +229,8 @@ soundHint.addEventListener('click', () => { soundHint.hidden = true; if (muted) 
 
 // loadURL rejects when a page fails to load; the error page handles that, so swallow it here
 function go(view, url) {
+  const t = tabs.find((x) => x.view === view);
+  if (t) lastMove = { t, action: () => go(view, url), at: Date.now() };
   try { const p = view.loadURL(url); if (p && p.catch) p.catch(() => {}); } catch { /* ignore */ }
 }
 
@@ -1740,9 +1742,9 @@ urlEl.addEventListener('keydown', (e) => {
 urlEl.addEventListener('focus', () => urlWrap.classList.add('focus'));
 urlEl.addEventListener('blur', () => { urlWrap.classList.remove('focus'); setTimeout(hideSuggest, 120); });
 
-document.getElementById('btn-back').addEventListener('click', () => { const t = current(); if (t && t.view.canGoBack()) t.view.goBack(); });
-document.getElementById('btn-forward').addEventListener('click', () => { const t = current(); if (t && t.view.canGoForward()) t.view.goForward(); });
-document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t) t.view.reload(); });
+document.getElementById('btn-back').addEventListener('click', () => { const t = current(); if (t && t.view.canGoBack()) move(t, () => t.view.goBack()); });
+document.getElementById('btn-forward').addEventListener('click', () => { const t = current(); if (t && t.view.canGoForward()) move(t, () => t.view.goForward()); });
+document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t) move(t, () => t.view.reload()); });
 document.getElementById('btn-newtab').addEventListener('click', () => newTab());
 document.getElementById('btn-home').addEventListener('click', () => { const t = current(); if (t) go(t.view, START_PAGE); });
 document.getElementById('btn-lock').addEventListener('click', manualLock);
@@ -3239,6 +3241,11 @@ function renderSettings(root) {
   dns.addEventListener('change', () => saveSetting({ dnsProvider: dns.value }));
   pages.privacy.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Address lookups (DNS)', el('div', { className: 'hint', textContent: 'Turns site names into addresses. The provider you choose can see which sites you visit, but not which pages. Cloudflare and Quad9 are encrypted. Windows uses the setting of this PC.' })), dns));
 
+  if (mode === 'real') {
+    const make = el('button', { className: 'btn ghost', textContent: 'Choose in Windows\u2026' });
+    make.addEventListener('click', async () => { if (!(await window.sultan.defaultSet())) toast('This works in the installed Sultan on Windows.'); });
+    pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Default browser', el('div', { className: 'hint', textContent: 'Opens links from email and other programs in Sultan. Windows shows its settings: pick Sultan there. If Sultan is locked, the link opens after you unlock.' })), make));
+  }
   if (mode === 'real') renderExtensions(pages.tabs);
   renderAutofillSection(pages.privacy);
   renderPermissionSection(pages.privacy);
@@ -4149,7 +4156,7 @@ const HOTKEYS = {
   slower: () => changeSpeed(-0.25),
   faster: () => changeSpeed(0.25),
   mute: toggleMute,
-  reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else t.view.reload(); } },
+  reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else move(t, () => t.view.reload()); } },
   history: () => { closeModal(); openPanel('history', T('History'), renderHistory); },
   find: pageFind.open,
   bookmark: bookmarkPage,
@@ -4163,8 +4170,8 @@ const HOTKEYS = {
   'play-pause': playPause,
   'ab-loop': abLoop,
   'fresh-start': freshStart,
-  back: () => { const t = current(); if (t && t.view.canGoBack()) t.view.goBack(); },
-  forward: () => { const t = current(); if (t && t.view.canGoForward()) t.view.goForward(); },
+  back: () => { const t = current(); if (t && t.view.canGoBack()) move(t, () => t.view.goBack()); },
+  forward: () => { const t = current(); if (t && t.view.canGoForward()) move(t, () => t.view.goForward()); },
   'reopen-tab': () => { const c = closedTabs.at(-1); if (c) reopenClosed(c.id); else toast('No closed tab to reopen'); },
   'save-video': () => saveVideo(),
   print: () => printPage(),
@@ -4641,6 +4648,9 @@ window.sultan.onRedirectBlocked((url) => {
     if (show) setTimeout(() => { if (!document.body.classList.contains('boss')) openWhatsNew(init.version); }, 900);
   }
 
+  // Links you clicked in other programs while Sultan was closed or locked
+  for (const url of await window.sultan.linksWaiting() || []) newTab(url);
+
   // Tell Sultan which tabs are open, so they can be reopened next time (only used with the switch on)
   if (mode === 'real') {
     let lastReport = '';
@@ -4891,16 +4901,45 @@ function answerPerm(allow) {
 }
 document.getElementById('permbar-allow').addEventListener('click', () => answerPerm(true));
 document.getElementById('permbar-block').addEventListener('click', () => answerPerm(false));
-window.sultan.onPasskeyAsk(({ id, site, accounts }) => {
-  openModal(T('Choose an account'), (body) => {
-    body.append(el('div', { className: 'hint', textContent: site, translate: false }));
-    for (const a of accounts) {
-      const b = el('button', { className: 'btn ghost passkey-choice', textContent: a.name, translate: false });
-      b.addEventListener('click', () => { window.sultan.passkeyAnswer(id, a.id); closeModal(); });
-      body.append(b);
-    }
-    modalCleanup = () => window.sultan.passkeyAnswer(id, ''); // closed without choosing; after a choice this does nothing
+/* ---------- questions from pages (page-asks.js) ---------- */
+const askQueue = [];
+let asking = false;
+const askButton = (className, text, onclick, extra = {}) => { const b = el('button', { className, textContent: text, ...extra }); b.addEventListener('click', onclick); return b; };
+const ASKS = {
+  leave: (q, answer) => ['Leave this page?', [el('div', { className: 'hint', textContent: 'What you typed here may be lost.' }),
+    el('div', { className: 'ask-buttons' }, askButton('btn stay-page', 'Stay', () => answer(null)), askButton('btn ghost leave-page', 'Leave', () => answer(true)))]],
+  app: (q, answer) => ['Open another app?', [el('div', { translate: false, textContent: q.site + ' \u2192 ' + q.name }), el('div', { className: 'hint', textContent: 'This site wants to open an app on your PC.' }),
+    el('div', { className: 'ask-buttons' }, askButton('btn open-app', 'Open', () => answer(true)), askButton('btn ghost', 'Cancel', () => answer(null)))]],
+  login: (q, answer) => {
+    const user = el('input', { className: 'field', id: 'auth-user', placeholder: T('Username'), ariaLabel: T('Username'), autocomplete: 'off', spellcheck: false }), pass = el('input', { className: 'field', id: 'auth-pass', type: 'password', placeholder: T('Password'), ariaLabel: T('Password'), autocomplete: 'off' });
+    const form = el('form', { className: 'add-login' }, user, pass, el('div', { className: 'ask-buttons' }, el('button', { className: 'btn', id: 'auth-ok', textContent: 'Sign in' }), askButton('btn ghost', 'Cancel', () => answer(null), { type: 'button' })));
+    form.addEventListener('submit', (e) => { e.preventDefault(); answer({ user: user.value, password: pass.value }); });
+    setTimeout(() => user.focus(), 0);
+    return ['Sign in', [el('div', { translate: false, textContent: q.host }), ...(q.plain ? [el('div', { className: 'hint', textContent: 'This connection isn\u2019t encrypted, so others on the network could read the password.' })] : []), form]];
+  },
+  share: (q, answer) => ['Share your screen', [el('div', { translate: false, textContent: q.site }), el('div', { className: 'hint', textContent: 'Choose what this site can see. Sultan itself stays black in the picture while \u201cHide from screen capture\u201d is on.' }),
+    el('div', { className: 'share-grid' }, ...q.sources.map((s) => { const b = askButton('btn ghost share-source', '', () => answer(s.id)); b.append(s.picture ? el('img', { src: s.picture, alt: '' }) : '', el('span', { translate: false, textContent: s.name })); return b; })),
+    ...(q.sources.length ? [] : [el('div', { textContent: 'Nothing on this PC can be shared right now.' })])]],
+  passkey: (q, answer) => ['Choose an account', [el('div', { className: 'hint', translate: false, textContent: q.site }), ...q.accounts.map((a) => askButton('btn ghost passkey-choice', a.name, () => answer(a.id), { translate: false }))]],
+};
+function nextAsk() {
+  if (asking || !askQueue.length) return;
+  const q = askQueue.shift();
+  if (!Object.hasOwn(ASKS, q.kind)) { window.sultan.askAnswer(q.id, null); return; }
+  asking = true;
+  let result = null;
+  const [title, parts] = ASKS[q.kind](q, (value) => { result = value; closeModal(); });
+  openModal(T(title), (body) => {
+    body.append(...parts);
+    modalCleanup = () => { asking = false; window.sultan.askAnswer(q.id, result); setTimeout(nextAsk, 0); }; // closing it any other way means no
   });
+}
+window.sultan.onAsk((q) => { askQueue.push(q); nextAsk(); });
+// You chose to leave a page with unsaved text: what you did is done again
+let lastMove = null;
+function move(t, action) { lastMove = { t, action, at: Date.now() }; action(); }
+window.sultan.onLeaveAgain((wcId) => {
+  if (lastMove && guestId(lastMove.t) === wcId && Date.now() - lastMove.at < 60000) { const { action } = lastMove; lastMove = null; action(); } else toast('You can leave this page now. Please try again.');
 });
 window.sultan.onPermAsk((req) => { permQueue.push(req); showPermbar(); });
 
