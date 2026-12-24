@@ -1054,6 +1054,12 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 .bm-editor select { margin-top: 5px; }
 .bm-transfer { border-block: 1px solid var(--edge); padding-block: 12px; }
 .bm-transfer .bm-actions:empty, .bm-editor .hint:empty { display: none; }
+/* Smooth bookmark row hover only outside a native list reorder. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-motion=full] .bm-manager .bm-items:not(:has(.fav.dragging)) .fav .open:enabled {
+    transition: transform .11s ease-out, background-color .12s ease-out;
+  }
+}
 .bm-manager .nav-btn { flex: none; }
 .bm-manager .open > svg, #bookmark-bar svg { width: 19px; height: 19px; flex: none; color: var(--accent-text); }
 .bm-manager .open > svg { width: 28px; height: 24px; }
