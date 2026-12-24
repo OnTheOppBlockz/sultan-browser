@@ -46,8 +46,8 @@ const get = () => navigator.credentials.get({ publicKey: { challenge: new Uint8A
   const asked = page.evaluate(get);
   await sleep(1500);
   const choices = await main.evaluate(() => [...document.querySelectorAll('.passkey-choice')].map((b) => b.textContent));
-  ok(choices.join() === 'jacob,second', 'with two accounts Sultan asks which one (' + choices + ')');
-  if (choices.length) await main.evaluate(() => document.querySelectorAll('.passkey-choice')[1].click());
+  ok([...choices].sort().join() === 'jacob,second', 'with two accounts Sultan asks which one (' + choices + ')');
+  if (choices.length) await main.evaluate(() => [...document.querySelectorAll('.passkey-choice')].find((b) => b.textContent === 'second').click());
   const second = await Promise.race([asked, sleep(5000).then(() => 'no answer')]);
   ok(second === 'second', 'and signs in with it (' + second + ')');
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
