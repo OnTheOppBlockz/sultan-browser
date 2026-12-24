@@ -29,15 +29,68 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+
+
+
+ // Verification-only: #300 exact current-main speed-dial focus product.
+function dialFocusVerification(){
+  const {spawnSync}=require('node:child_process'),crypto=require('node:crypto');
+  const output=path.join(ROOT,'evidence','dial-focus300');fs.mkdirSync(output,{recursive:true});
+  const expected={"start.js":"e7ccf7cdc940e71fc6cbef04945d4cf69b1bfb16","test/start-dial-focus.js":"b967a5bf5a37780080193ca5c4365c90fda94e63","test/start-dial-focus-browser.js":"7384c8872341f584dcc22a21534021a092c840b2","start.html":"f4f4eb4bc52b1ae783af4306dc451303cedc1c81","i18n-core.js":"2d30c8020b13de71a35e1ee4f680d2defccaec30","i18n-dom.js":"4d802d19439ed6ad423d67ac03850b821b11dcad","ui-access.js":"5730dc1c34ebab310120ea60079e9ba737db7c4c","renderer.js":"a96b20bbe8fc5baf673078bbc366d9228d49ad7e","guest-preload.js":"1cfc20b21ba89a88fdb6f77c470f8f8bd44b5b81","tools/i18n-build.js":"c91435d6c9196ae4da5d9a6486ffffa59090ff6b","test/i18n-completeness.js":"4058def5dddb6117ba72edfd3392a73208c211e5","test/i18n-line-endings.js":"1711fd91157d6ba689592f68d406225914f0b366"};
+  const hash=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  const git=(args)=>{const r=spawnSync('git',args,{cwd:ROOT,maxBuffer:16*1024*1024});if(r.status!==0)throw Error('Git object check '+args.join(' '));return r.stdout;};
+  if(git(['cat-file','-p','HEAD']).toString().split(/\r?\n/).find(l=>l.startsWith('parent '))?.slice(7)!=='5bb66f70256d3c324ecc5627a16dfa3bffe4f7fb')throw Error('Wrong product parent');
+  if(git(['rev-parse','HEAD~2']).toString().trim()!=='edf5d67213961e9c6f7b380b3b1fa8d4eb161feb')throw Error('Wrong baseline');
+  for(const [name,sha] of Object.entries(expected)){
+    const raw=git(['show','HEAD:'+name]);
+    const work=fs.readFileSync(path.join(ROOT,name));
+    if(hash(raw)!==sha||hash(Buffer.from(work.toString('utf8').replace(/\r\n/g,'\n')))!==sha)throw Error('Blob mismatch '+name);
+  }
+  const codes=require('../i18n-core').CODES;
+  if(codes.length!==55||new Set(codes).size!==55)throw Error('Unexpected locale inventory');
+  const chrome=[process.env.CHROME_PATH,...[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'))].filter(Boolean).find(p=>fs.existsSync(p));if(!chrome)throw Error('Missing Chrome');
+  const rows=[];
+  const run=(name,args,verify,env=process.env,timeout=240000)=>{
+    const start=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout,maxBuffer:16*1024*1024,env,windowsHide:true});
+    const stdout=r.stdout||'',stderr=r.stderr||'';
+    const row={name,status:r.status,error:r.error?.message||null,pass:!r.error&&verify(r.status,stdout,stderr),elapsedMs:Date.now()-start};
+    rows.push(row);fs.writeFileSync(path.join(output,name+'.log'),stdout+'\n'+stderr);fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({expected,chrome,rows},null,2));console.log('DIAL300_REPLAY',JSON.stringify(row));console.log(stdout);console.log(stderr);
+  };
+  const names=['retain','remove-neighbor','add-capacity','unchanged-external','scroll-neighbor'];
+  run('chrome-version',['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],(c,s)=>c===0&&/^(Chrome|Chromium)\/\d+/m.test(s));
+  const stage=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-dial-baseline-'));
+  try{
+    const old=git(['show','HEAD~2:start.js']);
+    if(hash(old)!=='22d1814d3fd2d6ff1b2f9472f74a285069d427cf')throw Error('Wrong baseline start.js bytes');
+    fs.writeFileSync(path.join(stage,'start.js'),old);
+    for(const f of ['start.html','i18n-core.js','i18n-dom.js','ui-access.js']){const raw=git(['show','HEAD~2:'+f]);if(hash(raw)!==expected[f])throw Error('Baseline UI input mismatch '+f);fs.writeFileSync(path.join(stage,f),raw);}
+    run('baseline-model',['--test','--test-reporter=tap','test/start-dial-focus.js'],(c,s)=>c===1&&/^# pass 1$/m.test(s)&&/^# fail 3$/m.test(s),{...process.env,START_FIXTURE:path.join(stage,'start.js')});
+    run('baseline-browser',['test/start-dial-focus-browser.js',chrome,'--baseline'],(c,s,e)=>c===1&&s.split(/\r?\n/).filter(l=>l.startsWith('PASS dial focus ')).length===1&&s.includes('PASS dial focus en-US unchanged-external')&&e.split(/\r?\n/).filter(l=>l.startsWith('FAIL dial focus ')).length===4&&names.filter(n=>n!=='unchanged-external').every(n=>e.includes('FAIL dial focus en-US '+n+':')),{...process.env,START_FIXTURE_ROOT:stage});
+  }finally{fs.rmSync(stage,{recursive:true,force:true,maxRetries:5,retryDelay:500});}
+  run('patched-model',['--test','--test-reporter=tap','test/start-dial-focus.js'],(c,s)=>c===0&&/^# pass 4$/m.test(s)&&/^# fail 0$/m.test(s));
+  run('patched-browser-55',['test/start-dial-focus-browser.js',chrome,'--all-languages'],(c,s)=>{const actual=s.split(/\r?\n/).filter(l=>l.startsWith('PASS dial focus ')).map(l=>l.slice('PASS dial focus '.length));return c===0&&actual.length===275&&new Set(actual).size===275&&codes.every(lang=>names.every(n=>actual.includes(lang+' '+n)));},process.env,480000);
+  run('line-endings',['--test','--test-reporter=tap','test/i18n-line-endings.js'],(c,s)=>c===0&&/^# pass 4$/m.test(s)&&/^# fail 0$/m.test(s));
+  run('catalogue-build',['tools/i18n-build.js'],(c,s)=>c===0&&s.split(/\r?\n/).filter(l=>/^[\w-]+: \d+ texts$/.test(l)).length===54);
+  run('catalogue-completeness',['test/i18n-completeness.js'],(c,s)=>c===0&&s.split(/\r?\n/).filter(l=>/entries, 19 additions$/.test(l)).length===55);
+  const diff=spawnSync('git',['diff','--exit-code','--','i18n','i18n-src'],{cwd:ROOT,encoding:'utf8'});const row={name:'catalogue-no-diff',status:diff.status,pass:diff.status===0&&!diff.stdout?.trim()&&!diff.error};rows.push(row);fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({expected,chrome,rows},null,2));console.log('DIAL300_REPLAY',JSON.stringify(row));if(!row.pass)console.log(diff.stdout,diff.stderr);
+  return rows.length===9&&rows.every(x=>x.pass);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!dialFocusVerification())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -79,12 +132,42 @@ const server = http.createServer((req, res) => {
   const page = await main.evaluate(() => tabs[0].view.executeJavaScript('({ t: document.getElementById("t").textContent, title: document.title, result: window.result })'));
   ok(page.t === 'hello' && page.title === 'Smoke page', 'a web page loads in a tab');
   ok(page.result === 'blocked', 'the ad blocker blocks an address on the filter list (' + page.result + ')');
+
   const brands = await main.evaluate(() => tabs[0].view.executeJavaScript('navigator.userAgentData ? navigator.userAgentData.brands.map((b) => b.brand).join("|") : ""'));
   ok(/Google Chrome/.test(brands), 'pages see the plain-Chrome identity (' + brands + ')');
   await main.evaluate(() => HOTKEYS.faster()); await sleep(800);
   ok(await main.evaluate(() => tabs[0].view.executeJavaScript('document.getElementById("v").playbackRate')) > 1, 'the video tools reach a video');
   await main.evaluate(() => newTab()); await sleep(1500);
   ok(await main.evaluate(() => tabs.length) === 2, 'a new tab opens');
+
+  // Real Electron start webview and native guest-preload IPC, synthetic dials only.
+  const dialState=await main.evaluate(async()=>{
+    const view=current().view;
+    const row=(n,title='Site '+n)=>({url:'https://native-focus-'+n+'.example/',title});
+    const entries=Array.from({length:12},(_,i)=>row(i));
+    const key=i=>entries[i].url;
+    const g=(fn,...args)=>view.executeJavaScript('('+fn.toString()+')(...'+JSON.stringify(args)+')');
+    const wait=async(fn)=>{for(let i=0;i<120;i++){try{if(await fn())return;}catch{}await new Promise(r=>setTimeout(r,50));}throw Error('Native start-page focus timed out');};
+    await view.loadURL(localStartURL+'#'+encodeURIComponent(JSON.stringify({w:'none',motion:'off',d:entries.slice(0,3)})));
+    await wait(()=>g(()=>document.querySelectorAll('#dials a').length===3));
+    view.focus();
+    await g(()=>{window.dialReplayEvents=0;window.addEventListener('sultan-start-list',()=>window.dialReplayEvents++);});
+    const focus=target=>g(target=>{const el=target==='add'?document.querySelector('#dials button.add'):target==='search'?document.querySelector('form input'):[...document.querySelectorAll('#dials a')].find(a=>a.dataset.key===target);if(!el)throw Error('No target '+target);el.focus();},target);
+    const active=()=>g(()=>{const el=document.activeElement;return el?.dataset.key||(el?.matches('#dials button.add')?'add':el?.matches('form input')?'search':el?.tagName);});
+    const redraw=async dials=>{const prior=await g(()=>window.dialReplayEvents);sendStartList(view,{dials});await wait(()=>g((prior,keys)=>window.dialReplayEvents>prior&&JSON.stringify([...document.querySelectorAll('#dials a')].map(a=>a.dataset.key))===JSON.stringify(keys),prior,dials.map(d=>d.url)));};
+    await focus(key(1));await redraw([row(0,'Retitled'),row(2),row(1,'Moved')]);const retain=await active()===key(1);
+    await redraw(entries.slice(0,3));await focus(key(1));await redraw([row(0),row(2)]);const neighbor=await active()===key(2);await redraw([]);const empty=await active()==='add';
+    await redraw(entries.slice(0,11));await focus('add');await redraw(entries.slice(0,11).map(d=>({...d,title:'Renamed '+d.title})));const add=await active()==='add';await redraw(entries);const full=await active()===key(11);
+    await redraw(entries.slice(0,2));await focus(key(0));await g(()=>{window.priorDial=document.activeElement;});await redraw(entries.slice(0,2));const identity=await g(()=>window.priorDial===document.activeElement);
+    await focus('search');await redraw([row(1,'Updated')]);const external=await active()==='search';
+    return {retain,neighbor,empty,add,full,identity,external};
+  });
+  console.log('NATIVE_DIAL_REPLAY',JSON.stringify(dialState));
+  ok(dialState.retain,'native speed dial keeps focused URL during rename/reorder');
+  ok(dialState.neighbor&&dialState.empty,'native speed dial neighbor and empty Add fallback');
+  ok(dialState.add&&dialState.full,'native speed dial Add focus at capacity');
+  ok(dialState.identity&&dialState.external,'native speed dial preserves unchanged node and external search focus');
+
   await main.evaluate(async () => { favorites = await window.sultan.vaultAdd({ title: 'Smoke fav', url: 'https://example.com/' }); });
 
   await main.evaluate(() => window.sultan.lock()); await sleep(2500);
@@ -96,3 +179,5 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
+
