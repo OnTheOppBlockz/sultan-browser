@@ -12,7 +12,7 @@ const captions = ['Private by default', 'Pick any colour',
 const removed = ['Click the logo at the top left for everything in one place.',
   'Sharper panels, menus and cards, closer to Opera GX.', 'GX Control',
   'In Chrome, Edge, Opera GX or Brave: Settings > Passwords > Export passwords. Then pick that file here.'];
-function run() {
+function run(languages = CODES) {
   assert.equal(new Set(CODES).size, 55);
   assert.equal(new Set(additions).size, 19);
   const root = path.resolve(__dirname, '..');
@@ -29,7 +29,7 @@ function run() {
   }
   for (const caption of captions) assert(renderer.includes("T('" + caption + "')"), caption);
 
-  for (const lang of CODES) {
+  for (const lang of languages) {
     const source = lang === 'en-US';
     const dict = source ? Object.fromEntries(english.map(s => [s,s])) : require('../i18n/' + lang + '.json');
     const numbers = source ? english.map((_, i) => i + 1) :

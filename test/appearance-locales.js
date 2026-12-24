@@ -1,12 +1,11 @@
 // node test/appearance-locales.js <Chrome executable> [language codes ...]
-// Inspect actual translated appearance controls. Report missing keys separately.
-const fs = require('node:fs');
+// Inspect actual translated appearance controls. Use the catalogue rules for retired entries and English fallbacks.
+const checkCatalogues = require('./i18n-completeness');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const puppeteer = require('puppeteer-core');
 const { installUIStubs } = require('./appearance');
 const { CODES, LANGUAGES } = require('../i18n-core');
-const source = new Set(fs.readFileSync(path.resolve(__dirname, '../i18n-src/en.txt'), 'utf8').trimEnd().split('\n'));
 const dictionary = lang => lang === 'en-US' ? {} : require('../i18n/' + lang + '.json');
 
 async function run(browser, languages = CODES) {
@@ -21,7 +20,7 @@ async function run(browser, languages = CODES) {
       await page.goto(pathToFileURL(path.resolve(__dirname, '../index.html')).href);
       await page.waitForSelector('.tab-select');
       await page.evaluate(() => document.getElementById('btn-settings').click());
-      await page.waitForSelector('#look-shellScale');
+      await page.waitForSelector('#look-shellScale', { visible: true });
       const failures = await page.evaluate(async () => {
         await document.fonts.ready;
         const issues = [];
@@ -29,6 +28,8 @@ async function run(browser, languages = CODES) {
         for (const n of ['100','150']) {
           scale.value = n;
           scale.dispatchEvent(new Event('change'));
+          const applied = getComputedStyle(document.documentElement).getPropertyValue('--shell-scale');
+          if (Number(applied) !== Number(n) / 100) issues.push([n, 'scale not applied']);
           const nodes = document.querySelectorAll('.settings-nav button, #settings-look :is(button, .label, .hint, .row), .settings-results');
           for (const node of nodes) {
             if (!node.getClientRects().length || node.scrollWidth <= node.clientWidth + 1) continue;
@@ -46,12 +47,7 @@ async function run(browser, languages = CODES) {
 module.exports = run;
 if (require.main === module) (async () => {
   const languages = process.argv.length > 3 ? process.argv.slice(3) : CODES;
-  for (const lang of languages) {
-    if (lang === 'en-US') continue;
-    const dict = dictionary(lang);
-    const missing = [...source].filter(k => !dict[k]?.trim());
-    if (missing.length) console.log(lang, lang === 'en-GB' ? 'English fallback' : 'missing', missing.length, missing.slice(0, 2));
-  }
+  checkCatalogues(languages);
   const browser = await puppeteer.launch({ executablePath: process.argv[2], pipe: true });
   try { await run(browser, languages); } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
