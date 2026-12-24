@@ -1717,7 +1717,10 @@ const VIDEO_SCORE = `(() => { const v = ${'${FIND_VIDEO}'}; if (!v) return -1; r
 async function runInVideoFrame(code, opts) {
   const t = current();
   if (!t || t.sleeping) return null;
-  try { return await window.sultan.videoRun(t.view.getWebContentsId(), VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO), code, opts); } catch { return null; }
+  const score = VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO);
+  // Exit the existing floating player even when another frame is playing.
+  const rank = opts?.pip ? 'document.pictureInPictureElement ? Number.MAX_SAFE_INTEGER : ' + score : score;
+  try { return await window.sultan.videoRun(t.view.getWebContentsId(), rank, code, opts); } catch { return null; }
 }
 async function runInPage(code) {
   const r = await runInVideoFrame(code);
@@ -1744,13 +1747,31 @@ async function changeSpeed(delta) {
   toast(T('Speed ') + '\u2066' + label + '×\u2069 · ' + T('Slower (Alt+[)') + ' · ' + T('Faster (Alt+])'));
 }
 
-const togglePip = () => runInPage(`(() => {
-  const v = ${FIND_VIDEO};
-  if (!v) return 'No video found';
-  if (document.pictureInPictureElement) { document.exitPictureInPicture(); return 'Picture-in-picture off'; }
-  v.requestPictureInPicture().catch(() => {});
-  return 'Picture-in-picture on';
-})()`);
+const pendingPip = new WeakSet();
+async function togglePip() {
+  const tab = current(), view = tab?.view;
+  if (!view || tab.sleeping || bossOn || pendingPip.has(view)) return;
+  pendingPip.add(view);
+  try {
+    const response = await runInVideoFrame(`(async () => {
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+          return document.pictureInPictureElement ? 'failed' : 'off';
+        }
+        const v = ${FIND_VIDEO};
+        if (!v) return 'missing';
+        await v.requestPictureInPicture();
+        return document.pictureInPictureElement ? 'on' : 'failed';
+      } catch { return 'failed'; }
+    })()`, { pip:true });
+    if (bossOn || current() !== tab || tab.view !== view || tab.sleeping) return;
+    if (response?.found === false || response?.result === 'missing') toast('No video found');
+    else if (response?.result === 'on') toast('Picture-in-picture on');
+    else if (response?.result === 'off') toast('Picture-in-picture off');
+    else toast('Not available.');
+  } finally { pendingPip.delete(view); }
+}
 
 // Theater mode: the site's whole player (with its own buttons) fills the window. Works for a plain
 // <video>, for custom players built around one, and for players embedded from another site in a frame.
