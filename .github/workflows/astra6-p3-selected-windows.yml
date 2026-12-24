@@ -1,0 +1,106 @@
+name: Astra 6 exact P3 selected integration verification
+on:
+  push:
+    branches:
+      - 'verify/windows/astra6-p3-selected-integration'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      SULTAN_FAKE_UPDATE: verification-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify exact candidate and materialize raw Git bytes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @'
+          const fs=require('node:fs');
+          const {execFileSync}=require('node:child_process');
+          const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
+          const parent=git('rev-parse','HEAD^').toString().trim();
+          if(parent!=='af99c43a56619667e9e96cc499044f4cc3571030')throw Error('wrong parent '+parent);
+          const tree=git('rev-parse','HEAD^'+'^{tree}').toString().trim();
+          if(tree!=='b544a6df3492643b50338ec7abc88ed6371f0fe6')throw Error('wrong candidate tree '+tree);
+          const changed=git('diff','--name-only',parent,'HEAD').toString().trim();
+          if(changed.split(/\r?\n/).sort().join(',')!=='.github/workflows/astra6-p3-selected-windows.yml,test/smoke.js')throw Error('unexpected verification files '+changed);
+          let count=0;
+          for(const row of git('ls-tree','-r','-z','HEAD').toString().split('\0').filter(Boolean)){
+            const m=row.match(/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/s);
+            if(!m)throw Error('unexpected tree entry '+row);
+            fs.writeFileSync(m[3],git('cat-file','blob',m[2]));
+            if(git('hash-object','--no-filters',m[3]).toString().trim()!==m[2])throw Error('wrong blob '+m[3]);
+            count++;
+          }
+          console.log(JSON.stringify({parent,tree,head:git('rev-parse','HEAD').toString().trim(),count,node:process.version},null,2));
+          '@ | node - 2>&1 | Tee-Object evidence/exact-tree.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Catalogue rebuild and completeness on exact raw Git bytes
+        shell: pwsh
+        run: |
+          node tools/i18n-build.js 2>&1 | Tee-Object evidence/i18n-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test/i18n-completeness.js 2>&1 | Tee-Object evidence/i18n-completeness.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code -- i18n i18n-src
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Bookmark model and nested stress
+        shell: pwsh
+        run: |
+          node --test test/bookmarks.js test/bookmark-stress.js 2>&1 | Tee-Object evidence/bookmark-model.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Windows Chrome address bar and workspace regressions
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          if (!(Test-Path $chrome)) { throw "Hosted Chrome absent: $chrome" }
+          "Chrome: $((Get-Item $chrome).VersionInfo.ProductVersion); OS: $([System.Environment]::OSVersion.VersionString); Node: $(node --version)" | Tee-Object evidence/machine.txt
+          foreach ($case in @('site-search','search-engines','local-math','workspace-40','tab-cleanup','reopen-group','tab-groups','restore','tab-search-selection','strip-integration')) {
+            node "test/$case.js" "$chrome" 2>&1 | Tee-Object "evidence/$case.log"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Windows Chrome bookmark UI all languages
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          node test/bookmarks-ui.js "$chrome" --all-languages 2>&1 | Tee-Object evidence/bookmark-ui.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Fetch castLabs browser engine
+        run: node node_modules/electron/install.js
+      - name: Native source smoke
+        shell: pwsh
+        run: |
+          node test/smoke.js 2>&1 | Tee-Object evidence/source-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build unsigned unpacked candidate without publishing
+        shell: pwsh
+        run: |
+          npx electron-builder --win --x64 --dir --publish never 2>&1 | Tee-Object evidence/package.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native packaged startup and smoke
+        shell: pwsh
+        run: |
+          $env:SULTAN_SMOKE_EXE = (Resolve-Path dist/win-unpacked/Sultan.exe).Path
+          node test/smoke.js 2>&1 | Tee-Object evidence/packaged-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve all evidence including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra6-p3-selected-exact-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
