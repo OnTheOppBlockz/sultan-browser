@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict'),test=require('node:test');
-const src=fs.readFileSync(process.env.BOOKMARK_UI_FIXTURE||path.resolve(__dirname,'../bookmarks-ui.js'),'utf8');
+const src=fs.readFileSync(process.env.BOOKMARK_UI_FIXTURE||path.resolve(__dirname,'../bookmarks-ui.js'),'utf8').replace(/\r\n/g,'\n');
 const handlers=[...src.matchAll(/      editor\.onkeydown = (e => \{\n[\s\S]*?\n      \});/g)];
 assert.equal(handlers.length,1,'exactly one editor handler');
 function replay(key,isComposing,tagName='INPUT'){
