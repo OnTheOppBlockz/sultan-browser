@@ -537,3 +537,8 @@ Run `node test/palette.js <Chromium path> --all-languages`. The fixture starts r
 The first Up and last Down buttons expose their unavailable state and drop out of the Tab sequence. A move to either end retains focus on the activating button. Dragging, rebuilding and resetting the list also refresh the boundaries. This change is independent of #147, which handles Save.
 
 Run `node test/toolbar-order.js <Chromium path>` and `node test/toolbar.js <Chromium path>`. On Windows, check that Narrator announces the new position and unavailable direction after moving a row to each end.
+## Astra 3 · Keyboard focus in Customise toolbar
+
+Saving keeps the Save button focusable while guarding against duplicate submissions. A failed write leaves keyboard retry available. If a successful save hides the toolbar opener, focus falls back to the address field. An unchanged opener still receives focus normally.
+
+Run `node test/toolbar.js <Chromium path>` for pending, duplicate, retry and opener checks. The browser test uses simulated settings writes. On Windows, open the editor from Home using the keyboard, hide Home and save. Verify Narrator announces the address field.

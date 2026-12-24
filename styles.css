@@ -203,6 +203,7 @@ body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !im
 .toolbar-options li[data-drop=after] { border-bottom-color: var(--accent); }
 .toolbar-actions { position: sticky; bottom: 0; background: var(--panel); z-index: 1; }
 .toolbar-actions button:first-child { margin-inline-end: auto; }
+.toolbar-actions button[aria-disabled="true"] { cursor: default; opacity: .65; }
 .tools { display: flex; align-items: center; gap: 1px; margin-left: 6px; }
 .tool-sep { width: 1px; height: 20px; margin: 0 6px; background: var(--edge); }
 #btn-mute .x { display: none; }
