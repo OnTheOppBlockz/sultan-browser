@@ -1,0 +1,83 @@
+name: Astra 6 exact current-main restore metrics
+on:
+  push:
+    branches:
+      - 'verify/windows/astra6-restore-metrics-main'
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      SULTAN_FAKE_UPDATE: verification-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify exact candidate and materialize raw Git bytes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @'
+          const fs=require('node:fs');
+          const {execFileSync}=require('node:child_process');
+          const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
+          const parent=git('rev-parse','HEAD^').toString().trim();
+          if(parent!=='fc99c5b1cfe2d61909975ae254926fe8ca1687af')throw Error('wrong parent '+parent);
+          const tree=git('rev-parse','HEAD^'+'^{tree}').toString().trim();
+          if(tree!=='c6e1409e5ad9ec66d8cdbff1218ed059131f0eed')throw Error('wrong candidate tree '+tree);
+          const changed=git('diff','--name-only',parent,'HEAD').toString().trim();
+          if(changed!=='.github/workflows/astra6-restore-metrics.yml')throw Error('unexpected verification files '+changed);
+          let count=0;
+          for(const row of git('ls-tree','-r','-z','HEAD').toString().split('\0').filter(Boolean)){
+            const m=row.match(/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/s);
+            if(!m)throw Error('unexpected tree entry '+row);
+            fs.writeFileSync(m[3],git('cat-file','blob',m[2]));
+            if(git('hash-object','--no-filters',m[3]).toString().trim()!==m[2])throw Error('wrong blob '+m[3]);
+            count++;
+          }
+          console.log(JSON.stringify({parent,tree,head:git('rev-parse','HEAD').toString().trim(),count,node:process.version},null,2));
+          '@ | node - 2>&1 | Tee-Object evidence/exact-tree.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record machine and exact candidate
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @(
+            "Commit: $(git rev-parse HEAD)"
+            "OS: $([System.Environment]::OSVersion.VersionString)"
+            "Node: $(node --version)"
+            "CPU: $((Get-CimInstance Win32_Processor).Name)"
+            "RAM bytes: $((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory)"
+            "Harness SHA256: $((Get-FileHash test/electron-restore.cjs).Hash)"
+          ) | Set-Content evidence/metadata.txt
+          Get-Content evidence/metadata.txt
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Fetch castLabs engine
+        run: node node_modules/electron/install.js
+      - name: Native Windows Electron restore
+        shell: pwsh
+        run: |
+          Remove-Item Env:SULTAN_TEST_ISOLATED -ErrorAction SilentlyContinue
+          node test/electron-restore.cjs 2> evidence/stderr.log | Tee-Object -FilePath evidence/restore.jsonl
+          if ($LASTEXITCODE -ne 0) { Get-Content evidence/stderr.log; exit $LASTEXITCODE }
+      - name: Validate observations and calculate medians
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'),a=require('assert/strict');const rows=fs.readFileSync('evidence/restore.jsonl','utf8').trim().split(/\r?\n/).filter(line=>line.trim()).map(JSON.parse);a.equal(rows.length,18);for(const n of [1,10,30])for(const p of ['cold','warm']){const r=rows.filter(x=>x.count===n&&x.phase===p);a.deepEqual(r.map(x=>x.trial).sort(),[1,2,3]);for(const x of r){a.equal(x.platform,'win32');a.equal(x.isolated,false);a.deepEqual(x.panels.map(y=>y.cycles),[0,25,50]);a.ok(x.panels.every(y=>y.guests===1));a.ok(x.totalKiB>x.rendererKiB&&x.rendererKiB>0)}const m=(k)=>r.map(x=>x[k]).sort((a,b)=>a-b)[1];console.log(JSON.stringify({count:n,phase:p,lockMs:m('lockMs'),readyMs:m('readyMs'),guestMs:m('guestMs'),rendererKiB:m('rendererKiB'),totalKiB:m('totalKiB')}))}" | Tee-Object -FilePath evidence/medians.jsonl
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve raw observations and failure logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-restore-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
