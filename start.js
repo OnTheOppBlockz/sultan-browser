@@ -144,11 +144,23 @@ function drawDials(items) {
   // Keep the focus, thumbnails and in-flight animation on a successful reorder.
   if (dials.children.length && links.length === old.length &&
       links.every((link, i) => link.dataset.key === old[i].dataset.key && link.textContent === old[i].textContent)) return;
+  const focused = document.activeElement;
+  const focusedIndex = old.indexOf(focused);
   menu.hidePopover();
   dragged = null;
   dials.replaceChildren(...links);
   if (links.length < 12) dials.append(add);
   empty.hidden = !!links.length;
+  // A live update can replace the focused anchor (or detach the Add button).
+  // Restore the same URL when possible, otherwise the nearest remaining tile.
+  // Never move focus away from the search field or another part of the page.
+  if (focusedIndex >= 0) {
+    const next = links.find(link => link.dataset.key === focused.dataset.key) ||
+      links[Math.min(focusedIndex, links.length - 1)] || add;
+    next.focus();
+  } else if (focused === add) {
+    (links.length < 12 ? add : links[links.length - 1]).focus();
+  }
 }
 drawDials(Array.isArray(data.d) ? data.d : []);
 
