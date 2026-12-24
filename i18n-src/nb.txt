@@ -364,7 +364,7 @@
 364|Lokkepassord fjernet.
 365|Endre passord
 366|Nåværende passord
-367|Nytt passord (minst 6 tegn)
+367|Nytt passord (minst 10 tegn)
 368|Gjenopprettingsnøkkelen virker fortsatt etter en endring.
 369|De nye passordene er ikke like.
 370|Passordet er endret. Bruk det nye neste gang du låser opp.
@@ -679,12 +679,12 @@
 679|Skjul dette elementet (en annonse som slapp gjennom)
 680|Logg på
 681|Passordet er allerede angitt.
-682|Bruk minst 6 tegn.
+682|Bruk minst 10 tegn.
 683|Ingen passord angitt.
 684|Sultans nøkkelfil er skadet, så favorittene og påloggingene dine kan ikke åpnes.
 685|Feil passord.
 686|Ingen gjenopprettingsnøkkel er opprettet.
-687|Bruk minst 6 tegn i det nye passordet.
+687|Bruk minst 10 tegn i det nye passordet.
 688|En gjenopprettingsnøkkel er 32 bokstaver og tall. Sjekk at du skrev inn alt.
 689|Gjenopprettingsnøkkelen er feil.
 690|Det er lokkepassordet ditt. Velg et annet.
@@ -862,3 +862,6 @@
 862|Marger
 863|Kopier tittel og URL
 864|QR-kode
+865|Adresseoppslag (DNS)
+866|Gjør nettstedsnavn om til adresser. Leverandøren du velger, kan se hvilke nettsteder du besøker, men ikke hvilke sider. Cloudflare og Quad9 er kryptert. Windows bruker innstillingen på denne PC-en.
+867|Det er ikke nok ledig minne til å kontrollere passordet. Lukk noen apper og prøv igjen.

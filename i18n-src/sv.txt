@@ -364,7 +364,7 @@
 364|Lockbetelösenord borttaget.
 365|Byt lösenord
 366|Nuvarande lösenord
-367|Nytt lösenord (minst 6 tecken)
+367|Nytt lösenord (minst 10 tecken)
 368|Din återställningsnyckel fungerar även efter en ändring.
 369|De nya lösenorden stämmer inte överens.
 370|Lösenordet har ändrats. Använd det nya nästa gång du låser upp.
@@ -679,12 +679,12 @@
 679|Dölj det här elementet (en annons som slank igenom)
 680|Logga in
 681|Lösenordet är redan angivet.
-682|Använd minst 6 tecken.
+682|Använd minst 10 tecken.
 683|Inget lösenord angivet.
 684|Sultans nyckelfil är skadad, så dina favoriter och inloggningar kan inte öppnas.
 685|Fel lösenord.
 686|Ingen återställningsnyckel har skapats.
-687|Använd minst 6 tecken för det nya lösenordet.
+687|Använd minst 10 tecken för det nya lösenordet.
 688|En återställningsnyckel består av 32 bokstäver och siffror. Kontrollera att du skrev hela.
 689|Återställningsnyckeln är fel.
 690|Det är ditt lockbetelösenord. Välj ett annat.
@@ -862,3 +862,6 @@
 862|Marginaler
 863|Kopiera titel och URL
 864|QR-kod
+865|Adressuppslag (DNS)
+866|Omvandlar webbplatsnamn till adresser. Leverantören du väljer kan se vilka webbplatser du besöker, men inte vilka sidor. Cloudflare och Quad9 är krypterade. Windows använder den här datorns inställning.
+867|Det finns inte tillräckligt med ledigt minne för att kontrollera lösenordet. Stäng några appar och försök igen.

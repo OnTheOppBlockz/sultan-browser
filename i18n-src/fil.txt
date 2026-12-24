@@ -356,7 +356,7 @@
 364|Inalis ang decoy password.
 365|Palitan ang password
 366|Kasalukuyang password
-367|Bagong password (hindi bababa sa 6 na character)
+367|Bagong password (hindi bababa sa 10 na character)
 368|Gagana pa rin ang iyong recovery key pagkatapos ng pagbabago.
 369|Hindi tugma ang mga bagong password.
 370|Napalitan ang password. Gamitin ang bago sa susunod mong pag-unlock.
@@ -667,12 +667,12 @@
 679|Itago ang elementong ito (ad na nakalusot)
 680|Mag-sign in
 681|May password na.
-682|Gumamit ng hindi bababa sa 6 na character.
+682|Gumamit ng hindi bababa sa 10 na character.
 683|Wala pang password.
 684|Sira ang key file ng Sultan, kaya hindi mabuksan ang iyong mga bookmark at login.
 685|Maling password.
 686|Wala pang nagawang recovery key.
-687|Gumamit ng hindi bababa sa 6 na character para sa bagong password.
+687|Gumamit ng hindi bababa sa 10 na character para sa bagong password.
 688|Ang recovery key ay 32 letra at numero. Tiyaking tinype mo ang lahat.
 689|Mali ang recovery key na ito.
 690|Iyan ang iyong decoy password. Pumili ng iba.
@@ -850,3 +850,6 @@
 862|Mga margin
 863|Kopyahin ang pamagat at URL
 864|QR code
+865|Paghahanap ng address (DNS)
+866|Ginagawang address ang mga pangalan ng site. Makikita ng provider na pipiliin mo kung aling mga site ang binibisita mo, pero hindi kung aling mga page. Naka-encrypt ang Cloudflare at Quad9. Ginagamit ng Windows ang setting ng PC na ito.
+867|Kulang ang libreng memory para suriin ang password. Magsara ng ilang app at subukan ulit.

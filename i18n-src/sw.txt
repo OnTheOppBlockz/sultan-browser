@@ -356,7 +356,7 @@
 364|Nenosiri la udanganyifu limeondolewa.
 365|Badilisha nenosiri
 366|Nenosiri la sasa
-367|Nenosiri jipya (angalau herufi 6)
+367|Nenosiri jipya (angalau herufi 10)
 368|Ufunguo wako wa kurejesha bado unafanya kazi baada ya mabadiliko.
 369|Manenosiri mapya hayalingani.
 370|Nenosiri limebadilishwa. Tumia jipya utakapofungua tena.
@@ -667,12 +667,12 @@
 679|Ficha kipengele hiki (tangazo lililopenya)
 680|Ingia
 681|Nenosiri tayari limewekwa.
-682|Tumia angalau herufi 6.
+682|Tumia angalau herufi 10.
 683|Hakuna nenosiri lililowekwa.
 684|Faili ya funguo ya Sultan imeharibika, kwa hivyo alamisho na kumbukumbu zako za kuingia haziwezi kufunguliwa.
 685|Nenosiri si sahihi.
 686|Hakuna ufunguo wa kurejesha ulioundwa.
-687|Tumia angalau herufi 6 kwa nenosiri jipya.
+687|Tumia angalau herufi 10 kwa nenosiri jipya.
 688|Ufunguo wa kurejesha una herufi na nambari 32. Hakikisha umeandika wote.
 689|Ufunguo huu wa kurejesha si sahihi.
 690|Hilo ni nenosiri lako la udanganyifu. Chagua lingine.
@@ -850,3 +850,6 @@
 862|Pambizo
 863|Nakili kichwa na URL
 864|Msimbo wa QR
+865|Utafutaji wa anwani (DNS)
+866|Hubadilisha majina ya tovuti kuwa anwani. Mtoa huduma unayemchagua anaweza kuona tovuti unazotembelea, lakini si kurasa zipi. Cloudflare na Quad9 zimesimbwa. Windows hutumia mpangilio wa kompyuta hii.
+867|Hakuna kumbukumbu ya kutosha kukagua nenosiri. Funga baadhi ya programu kisha ujaribu tena.

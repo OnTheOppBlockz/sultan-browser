@@ -364,7 +364,7 @@
 364|Lozinka-mamac uklonjena.
 365|Promijeni lozinku
 366|Trenutačna lozinka
-367|Nova lozinka (najmanje 6 znakova)
+367|Nova lozinka (najmanje 10 znakova)
 368|Vaš ključ za oporavak radi i nakon promjene.
 369|Nove lozinke se ne podudaraju.
 370|Lozinka promijenjena. Pri sljedećem otključavanju upotrijebite novu.
@@ -679,12 +679,12 @@
 679|Sakrij ovaj element (oglas koji se provukao)
 680|Prijava
 681|Lozinka je već postavljena.
-682|Upotrijebite najmanje 6 znakova.
+682|Upotrijebite najmanje 10 znakova.
 683|Lozinka nije postavljena.
 684|Sultanova datoteka ključeva je oštećena, pa se favoriti i prijave ne mogu otvoriti.
 685|Pogrešna lozinka.
 686|Ključ za oporavak nije izrađen.
-687|Za novu lozinku upotrijebite najmanje 6 znakova.
+687|Za novu lozinku upotrijebite najmanje 10 znakova.
 688|Ključ za oporavak ima 32 slova i broja. Provjerite jeste li ga unijeli cijelog.
 689|Taj ključ za oporavak je pogrešan.
 690|To je vaša lozinka-mamac. Odaberite drugu.
@@ -862,3 +862,6 @@
 862|Margine
 863|Kopiraj naslov i URL
 864|QR kôd
+865|Traženje adresa (DNS)
+866|Pretvara nazive web-lokacija u adrese. Odabrani pružatelj vidi koje web-lokacije posjećujete, ali ne i koje stranice. Cloudflare i Quad9 su šifrirani. Windows koristi postavku ovog računala.
+867|Nema dovoljno slobodne memorije za provjeru lozinke. Zatvorite neke aplikacije i pokušajte ponovno.

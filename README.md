@@ -191,12 +191,13 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - **Block fingerprinting** under **Settings > Privacy and blocking** limits information sites can collect from graphics, audio and device details. Sites may still recognize you.
 - **HTTPS-first browsing** tries to upgrade public HTTP pages. If the secure connection fails, you can go back or choose to continue over HTTP.
 - **Site permissions** let you allow or block camera, microphone, location, notifications, clipboard reading and MIDI on eligible HTTPS or local pages. Review saved choices under **Settings > Privacy and blocking > Site permissions**.
+- **Address lookups (DNS)** go to Cloudflare over an encrypted connection. Choose Quad9 or the setting of your PC under **Settings > Privacy and blocking**. Whoever answers these lookups can see which sites you visit.
 - **Tracking tags** (fbclid, gclid, msclkid and others) are taken off links before the page opens.
 - Sultan limits direct WebRTC connections to reduce exposure of network addresses. Websites can still see the address used to connect to them.
-- Ad and tracker blocking with the EasyList, EasyPrivacy and uBlock lists, disguised (CNAME) trackers unmasked over encrypted DNS, third-party cookies blocked.
+- Ad and tracker blocking with the EasyList, EasyPrivacy and uBlock lists, disguised (CNAME) trackers unmasked, third-party cookies blocked.
 
 **Lock and privacy**
-- Password stored only as a salted scrypt hash. Wrong guesses are slowed down.
+- Password stored only as a salted scrypt hash that needs 128 MB of memory per guess. New passwords need at least 10 characters. Older records are upgraded at the next unlock.
 - Ctrl+Shift+X locks Sultan and wipes the current session from any app, even when Sultan isn't focused. You can change this panic key and the boss key in Settings > Shortcuts (handy if another app or game uses them).
 - Choose 5, 10, 20 or 60 minutes of inactivity, or disable idle lock. The default is 10 minutes. A warning appears about 15 seconds before locking. Fullscreen and audible pages delay idle lock.
 - When enabled, Sultan locks when Windows locks or the PC enters sleep. Closing a laptop lid depends on the Windows power settings.
@@ -245,7 +246,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - The same filter lists Brave uses by default: EasyList, EasyPrivacy, uBlock filters, uBlock Badware, uBlock Privacy, uBlock Unbreak and uBlock Quick fixes, plus Peter Lowe's list, EasyList Cookie and your own domains (via Ghostery's maintained blocker engine). They refresh weekly.
 - **uBlock Origin's anti-ad scripts ("scriptlets")**, as in Brave and uBlock: for the sites the lists name, small scripts from uBlock's own library run before the page's own code and switch off pop-under and redirect scripts, ad loaders and anti-adblock checks.
 - **Hide this element:** if an ad still gets through, right-click it > *Hide this element*. Sultan hides that box and keeps hiding it on that site (kept encrypted with your site settings). The shield menu's *Show the elements you hid* undoes it.
-- **Disguised trackers are unmasked** (Brave's "CNAME uncloaking"): some sites hide a tracker behind an address of their own, like *metrics.site.com*, that really points to the tracker's server. Sultan looks up where such addresses really go (over its encrypted DNS) and blocks the tracker. Settings > *Unmask disguised trackers*.
+- **Disguised trackers are unmasked** (Brave's "CNAME uncloaking"): some sites hide a tracker behind an address of their own, like *metrics.site.com*, that really points to the tracker's server. Sultan looks up where such addresses really go (through the DNS provider you chose) and blocks the tracker. Settings > *Unmask disguised trackers*.
 - **No "use Chrome instead" prompts:** Google's sites push their own browser with pop-overs ("Switch to Chrome", "Try Chrome"). Sultan hides them; nothing is clicked or sent.
 - **Cookie banners are hidden** ("We use cookies…" pop-overs), with the EasyList Cookie list, as Brave does by default.
 - **Pop-up ad rules**, as in Brave and uBlock: the lists name thousands of pop-up ad sites. A new tab or window to one of them stays shut even when you really clicked, which stops the see-through ad link laid over a video player.

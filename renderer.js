@@ -3173,6 +3173,11 @@ function renderSettings(root) {
   gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
   pages.privacy.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
 
+  const dns = el('select', { ariaLabel: T('Address lookups (DNS)') });
+  for (const [value, text] of [['cloudflare', 'Cloudflare'], ['quad9', 'Quad9'], ['system', 'Windows']]) dns.append(el('option', { value, textContent: text, translate: false, selected: settings.dnsProvider === value }));
+  dns.addEventListener('change', () => saveSetting({ dnsProvider: dns.value }));
+  pages.privacy.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Address lookups (DNS)', el('div', { className: 'hint', textContent: 'Turns site names into addresses. The provider you choose can see which sites you visit, but not which pages. Cloudflare and Quad9 are encrypted. Windows uses the setting of this PC.' })), dns));
+
   renderAutofillSection(pages.privacy);
   renderPermissionSection(pages.privacy);
 
@@ -3196,7 +3201,7 @@ function renderSettings(root) {
   // Change the main password (favorites and logins are re-encrypted with it)
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Change password' }));
   const oldPw = el('input', { type: 'password', className: 'field', placeholder: 'Current password', autocomplete: 'off' });
-  const newPw = el('input', { type: 'password', className: 'field', placeholder: 'New password (at least 6 characters)', autocomplete: 'off' });
+  const newPw = el('input', { type: 'password', className: 'field', placeholder: 'New password (at least 10 characters)', autocomplete: 'off' });
   const newPw2 = el('input', { type: 'password', className: 'field', placeholder: 'Repeat new password', autocomplete: 'off' });
   const changeBtn = el('button', { className: 'btn', textContent: 'Change password' });
   const changeNote = el('div', { className: 'hint', textContent: 'Your recovery key keeps working after a change.' });

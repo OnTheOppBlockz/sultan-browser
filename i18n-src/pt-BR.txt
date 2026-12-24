@@ -364,7 +364,7 @@
 364|Senha de disfarce removida.
 365|Alterar senha
 366|Senha atual
-367|Nova senha (pelo menos 6 caracteres)
+367|Nova senha (pelo menos 10 caracteres)
 368|Sua chave de recuperação continua valendo depois de uma alteração.
 369|As novas senhas não coincidem.
 370|Senha alterada. Use a nova na próxima vez que desbloquear.
@@ -679,12 +679,12 @@
 679|Ocultar este elemento (um anúncio que passou)
 680|Entrar
 681|A senha já está definida.
-682|Use pelo menos 6 caracteres.
+682|Use pelo menos 10 caracteres.
 683|Nenhuma senha definida.
 684|O arquivo de chaves do Sultan está danificado, então seus favoritos e logins não podem ser abertos.
 685|Senha errada.
 686|Nenhuma chave de recuperação foi criada.
-687|Use pelo menos 6 caracteres na nova senha.
+687|Use pelo menos 10 caracteres na nova senha.
 688|Uma chave de recuperação tem 32 letras e números. Confira se você digitou tudo.
 689|Essa chave de recuperação está errada.
 690|Essa é sua senha de disfarce. Escolha outra.
@@ -862,3 +862,6 @@
 862|Margens
 863|Copiar título e URL
 864|Código QR
+865|Consulta de endereços (DNS)
+866|Converte nomes de sites em endereços. O provedor escolhido pode ver quais sites você visita, mas não quais páginas. Cloudflare e Quad9 são criptografados. Windows usa a configuração deste PC.
+867|Não há memória livre suficiente para verificar a senha. Feche alguns apps e tente novamente.

@@ -364,7 +364,7 @@
 364|Lokkeadgangskode fjernet.
 365|Skift adgangskode
 366|Nuværende adgangskode
-367|Ny adgangskode (mindst 6 tegn)
+367|Ny adgangskode (mindst 10 tegn)
 368|Din gendannelsesnøgle virker stadig efter en ændring.
 369|De nye adgangskoder er ikke ens.
 370|Adgangskoden er ændret. Brug den nye, næste gang du låser op.
@@ -679,12 +679,12 @@
 679|Skjul dette element (en reklame, der slap igennem)
 680|Log ind
 681|Adgangskoden er allerede angivet.
-682|Brug mindst 6 tegn.
+682|Brug mindst 10 tegn.
 683|Ingen adgangskode angivet.
 684|Sultans nøglefil er beskadiget, så dine favoritter og logins kan ikke åbnes.
 685|Forkert adgangskode.
 686|Der er ikke oprettet nogen gendannelsesnøgle.
-687|Brug mindst 6 tegn til den nye adgangskode.
+687|Brug mindst 10 tegn til den nye adgangskode.
 688|En gendannelsesnøgle består af 32 bogstaver og tal. Tjek, at du har skrevet det hele.
 689|Gendannelsesnøglen er forkert.
 690|Det er din lokkeadgangskode. Vælg en anden.
@@ -862,3 +862,6 @@
 862|Margener
 863|Kopiér titel og URL
 864|QR-kode
+865|Adresseopslag (DNS)
+866|Omsætter webstedsnavne til adresser. Den udbyder, du vælger, kan se, hvilke websteder du besøger, men ikke hvilke sider. Cloudflare og Quad9 er krypterede. Windows bruger denne pc's indstilling.
+867|Der er ikke nok ledig hukommelse til at kontrollere adgangskoden. Luk nogle apps, og prøv igen.

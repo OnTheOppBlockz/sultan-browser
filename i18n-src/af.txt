@@ -356,7 +356,7 @@
 364|Lokwagwoord verwyder.
 365|Verander wagwoord
 366|Huidige wagwoord
-367|Nuwe wagwoord (minstens 6 karakters)
+367|Nuwe wagwoord (minstens 10 karakters)
 368|Jou herstelsleutel werk steeds ná ’n verandering.
 369|Nuwe wagwoorde stem nie ooreen nie.
 370|Wagwoord verander. Gebruik die nuwe een die volgende keer as jy ontsluit.
@@ -667,12 +667,12 @@
 679|Versteek hierdie element (’n advertensie wat deurgeglip het)
 680|Meld aan
 681|’n Wagwoord is reeds gestel.
-682|Gebruik minstens 6 karakters.
+682|Gebruik minstens 10 karakters.
 683|Geen wagwoord gestel nie.
 684|Sultan se sleutellêer is beskadig, so jou boekmerke en aanmeldings kan nie oopgemaak word nie.
 685|Verkeerde wagwoord.
 686|Geen herstelsleutel is geskep nie.
-687|Gebruik minstens 6 karakters vir die nuwe wagwoord.
+687|Gebruik minstens 10 karakters vir die nuwe wagwoord.
 688|’n Herstelsleutel is 32 letters en syfers. Kontroleer dat jy alles ingetik het.
 689|Hierdie herstelsleutel is verkeerd.
 690|Dis jou lokwagwoord. Kies ’n ander een.
@@ -850,3 +850,6 @@
 862|Kantlyne
 863|Kopieer titel en URL
 864|QR-kode
+865|Adresopsoeke (DNS)
+866|Verander werfname in adresse. Die verskaffer wat jy kies, kan sien watter werwe jy besoek, maar nie watter bladsye nie. Cloudflare en Quad9 is geënkripteer. Windows gebruik hierdie rekenaar se instelling.
+867|Daar is nie genoeg vrye geheue om die wagwoord na te gaan nie. Maak 'n paar programme toe en probeer weer.

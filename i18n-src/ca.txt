@@ -364,7 +364,7 @@
 364|S'ha eliminat la contrasenya esquer.
 365|Canvia la contrasenya
 366|Contrasenya actual
-367|Contrasenya nova (com a mínim 6 caràcters)
+367|Contrasenya nova (com a mínim 10 caràcters)
 368|La clau de recuperació continua funcionant després d'un canvi.
 369|Les contrasenyes noves no coincideixen.
 370|S'ha canviat la contrasenya. Fes servir la nova el pròxim cop que desbloquegis.
@@ -679,12 +679,12 @@
 679|Amaga aquest element (un anunci que s'ha colat)
 680|Inicia la sessió
 681|La contrasenya ja està definida.
-682|Fes servir com a mínim 6 caràcters.
+682|Fes servir com a mínim 10 caràcters.
 683|No hi ha cap contrasenya definida.
 684|El fitxer de claus de Sultan està malmès, així que no es poden obrir els teus preferits ni inicis de sessió.
 685|Contrasenya incorrecta.
 686|No s'ha creat cap clau de recuperació.
-687|Fes servir com a mínim 6 caràcters per a la contrasenya nova.
+687|Fes servir com a mínim 10 caràcters per a la contrasenya nova.
 688|Una clau de recuperació té 32 lletres i números. Comprova que l'has escrit sencera.
 689|Aquesta clau de recuperació és incorrecta.
 690|Aquesta és la teva contrasenya esquer. Tria'n una altra.
@@ -862,3 +862,6 @@
 862|Marges
 863|Copia el títol i l’URL
 864|Codi QR
+865|Cerca d'adreces (DNS)
+866|Converteix els noms dels llocs en adreces. El proveïdor que triïs pot veure quins llocs visites, però no quines pàgines. Cloudflare i Quad9 estan xifrats. Windows fa servir la configuració d'aquest PC.
+867|No hi ha prou memòria lliure per comprovar la contrasenya. Tanca algunes aplicacions i torna-ho a provar.

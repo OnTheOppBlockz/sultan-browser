@@ -364,7 +364,7 @@
 364|Kata laluan umpan dialih keluar.
 365|Tukar kata laluan
 366|Kata laluan semasa
-367|Kata laluan baharu (sekurang-kurangnya 6 aksara)
+367|Kata laluan baharu (sekurang-kurangnya 10 aksara)
 368|Kunci pemulihan anda masih berfungsi selepas pertukaran.
 369|Kata laluan baharu tidak sepadan.
 370|Kata laluan ditukar. Gunakan yang baharu apabila membuka kunci seterusnya.
@@ -679,12 +679,12 @@
 679|Sembunyikan elemen ini (iklan yang terlepas)
 680|Log masuk
 681|Kata laluan sudah ditetapkan.
-682|Gunakan sekurang-kurangnya 6 aksara.
+682|Gunakan sekurang-kurangnya 10 aksara.
 683|Tiada kata laluan ditetapkan.
 684|Fail kunci Sultan rosak, jadi penanda halaman dan log masuk anda tidak dapat dibuka.
 685|Kata laluan salah.
 686|Tiada kunci pemulihan dicipta.
-687|Gunakan sekurang-kurangnya 6 aksara untuk kata laluan baharu.
+687|Gunakan sekurang-kurangnya 10 aksara untuk kata laluan baharu.
 688|Kunci pemulihan mengandungi 32 huruf dan nombor. Semak bahawa anda menaip semuanya.
 689|Kunci pemulihan ini salah.
 690|Itu kata laluan umpan anda. Pilih yang lain.
@@ -862,3 +862,6 @@
 862|Jidar
 863|Salin tajuk dan URL
 864|Kod QR
+865|Carian alamat (DNS)
+866|Menukar nama laman kepada alamat. Pembekal yang anda pilih boleh melihat laman yang anda lawati, tetapi bukan halamannya. Cloudflare dan Quad9 disulitkan. Windows menggunakan tetapan PC ini.
+867|Memori kosong tidak mencukupi untuk menyemak kata laluan. Tutup beberapa apl dan cuba lagi.

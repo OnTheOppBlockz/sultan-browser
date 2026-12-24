@@ -364,7 +364,7 @@
 364|Đã gỡ mật khẩu mồi.
 365|Đổi mật khẩu
 366|Mật khẩu hiện tại
-367|Mật khẩu mới (ít nhất 6 ký tự)
+367|Mật khẩu mới (ít nhất 10 ký tự)
 368|Khóa khôi phục của bạn vẫn hoạt động sau khi đổi.
 369|Mật khẩu mới không khớp.
 370|Đã đổi mật khẩu. Dùng mật khẩu mới vào lần mở khóa tiếp theo.
@@ -679,12 +679,12 @@
 679|Ẩn phần tử này (quảng cáo lọt lưới)
 680|Đăng nhập
 681|Mật khẩu đã được đặt.
-682|Dùng ít nhất 6 ký tự.
+682|Dùng ít nhất 10 ký tự.
 683|Chưa đặt mật khẩu.
 684|Tệp khóa của Sultan bị hỏng, nên không thể mở dấu trang và thông tin đăng nhập của bạn.
 685|Sai mật khẩu.
 686|Chưa tạo khóa khôi phục.
-687|Dùng ít nhất 6 ký tự cho mật khẩu mới.
+687|Dùng ít nhất 10 ký tự cho mật khẩu mới.
 688|Khóa khôi phục gồm 32 chữ cái và số. Hãy kiểm tra bạn đã nhập đủ.
 689|Khóa khôi phục này không đúng.
 690|Đó là mật khẩu mồi của bạn. Hãy chọn mật khẩu khác.
@@ -862,3 +862,6 @@
 862|Lề
 863|Sao chép tiêu đề và URL
 864|Mã QR
+865|Tra cứu địa chỉ (DNS)
+866|Chuyển tên trang web thành địa chỉ. Nhà cung cấp bạn chọn có thể thấy bạn truy cập trang web nào, nhưng không thấy trang cụ thể nào. Cloudflare và Quad9 được mã hóa. Windows dùng cài đặt của máy tính này.
+867|Không đủ bộ nhớ trống để kiểm tra mật khẩu. Hãy đóng một số ứng dụng rồi thử lại.

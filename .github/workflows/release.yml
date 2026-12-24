@@ -1,6 +1,7 @@
 # Builds the Windows installer on every push to main and publishes it as a GitHub release.
 # The installed Sultan checks these releases and updates itself.
-# A release is only made when the version in package.json is new.
+# A release is only made when the version in package.json is new. If the "release" environment has a required
+# reviewer (Settings > Environments), nothing is tagged, built or published until that person approves it.
 name: Build and release
 
 on:
@@ -9,75 +10,82 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: release
-  cancel-in-progress: false
+  contents: read
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is this version new?
+        id: version
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null 2>&1; then
+            echo "$v was already released; nothing to build."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
+    needs: check
+    if: needs.check.outputs.new == 'true'
     runs-on: windows-latest
+    environment: release
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tag this version (skips everything if it was already released)
-        id: tag
+      - name: Tag this version
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          v: ${{ needs.check.outputs.version }}
         run: |
-          v="v$(node -p "require('./package.json').version")"
-          if git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null 2>&1; then
-            echo "$v was already released; nothing to build."
-            echo "new=false" >> "$GITHUB_OUTPUT"
-          else
-            git tag "$v"
-            git push origin "$v"
-            # Create the release first (as a draft), so the uploads below can't race each other creating it
-            n="${v#v}"
-            # What's new comes from release-notes/<version>.md when that file exists
-            bash .github/release-body.sh "$n" "release-notes/$n.md" > notes.md
-            gh release create "$v" --draft --title "Sultan $n" --notes-file notes.md
-            echo "new=true" >> "$GITHUB_OUTPUT"
-            echo "version=$v" >> "$GITHUB_OUTPUT"
-          fi
+          git tag "$v"
+          git push origin "$v"
+          # Create the release first (as a draft), so the uploads below can't race each other creating it
+          n="${v#v}"
+          # What's new comes from release-notes/<version>.md when that file exists
+          bash .github/release-body.sh "$n" "release-notes/$n.md" > notes.md
+          gh release create "$v" --draft --title "Sultan $n" --notes-file notes.md
 
       - uses: actions/setup-node@v4
-        if: steps.tag.outputs.new == 'true'
         with:
           node-version: 22
           cache: npm
 
       - name: Install
-        if: steps.tag.outputs.new == 'true'
         run: npm ci
 
       # The castLabs engine (with Widevine) is fetched by its own install script, which npm skips for it
       - name: Fetch the browser engine
-        if: steps.tag.outputs.new == 'true'
         run: node node_modules/electron/install.js
 
       # The real app is started on this Windows machine and checked before anything is published
       # (lock screen, tabs, ad blocker, identity, video tools, lock/unlock with the vault). One retry.
       - name: Smoke test on Windows
-        if: steps.tag.outputs.new == 'true'
         shell: bash
         run: node test/smoke.js || (echo "retrying once"; node test/smoke.js)
 
       # Widevine signing for Netflix & co. (castLabs EVS). Uses the EVS_ACCOUNT_NAME and EVS_PASSWD secrets
       # when they are set; without them the build keeps the development signature.
       - uses: actions/setup-python@v5
-        if: steps.tag.outputs.new == 'true'
         with:
           python-version: '3.12'
 
       - name: Install the Widevine signing tool
-        if: steps.tag.outputs.new == 'true'
         run: python -m pip install --upgrade castlabs-evs
 
       - name: Build the installer and publish the release
-        if: steps.tag.outputs.new == 'true'
         run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -85,14 +93,12 @@ jobs:
           EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
 
       - name: Publish the release (installed copies see it from now on)
-        if: steps.tag.outputs.new == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "${{ steps.tag.outputs.version }}" --draft=false --latest
+        run: gh release edit "${{ needs.check.outputs.version }}" --draft=false --latest
 
       - name: Keep the installer as a download on this run too
-        if: steps.tag.outputs.new == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Sultan-Setup

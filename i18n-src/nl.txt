@@ -364,7 +364,7 @@
 364|Lokwachtwoord verwijderd.
 365|Wachtwoord wijzigen
 366|Huidig wachtwoord
-367|Nieuw wachtwoord (minstens 6 tekens)
+367|Nieuw wachtwoord (minstens 10 tekens)
 368|Je herstelsleutel blijft werken na een wijziging.
 369|De nieuwe wachtwoorden komen niet overeen.
 370|Wachtwoord gewijzigd. Gebruik het nieuwe bij de volgende ontgrendeling.
@@ -679,12 +679,12 @@
 679|Dit element verbergen (een advertentie die erdoor kwam)
 680|Inloggen
 681|Wachtwoord is al ingesteld.
-682|Gebruik minstens 6 tekens.
+682|Gebruik minstens 10 tekens.
 683|Geen wachtwoord ingesteld.
 684|Het sleutelbestand van Sultan is beschadigd, dus je favorieten en logins kunnen niet worden geopend.
 685|Verkeerd wachtwoord.
 686|Er is geen herstelsleutel gemaakt.
-687|Gebruik minstens 6 tekens voor het nieuwe wachtwoord.
+687|Gebruik minstens 10 tekens voor het nieuwe wachtwoord.
 688|Een herstelsleutel bestaat uit 32 letters en cijfers. Controleer of je alles hebt getypt.
 689|Die herstelsleutel is verkeerd.
 690|Dat is je lokwachtwoord. Kies een ander.
@@ -862,3 +862,6 @@
 862|Marges
 863|Titel en URL kopiëren
 864|QR-code
+865|Adressen opzoeken (DNS)
+866|Zet namen van sites om in adressen. De aanbieder die je kiest, kan zien welke sites je bezoekt, maar niet welke pagina's. Cloudflare en Quad9 zijn versleuteld. Windows gebruikt de instelling van deze pc.
+867|Er is niet genoeg vrij geheugen om het wachtwoord te controleren. Sluit enkele apps en probeer het opnieuw.

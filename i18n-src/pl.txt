@@ -364,7 +364,7 @@
 364|Usunięto hasło pozorne.
 365|Zmień hasło
 366|Obecne hasło
-367|Nowe hasło (co najmniej 6 znaków)
+367|Nowe hasło (co najmniej 10 znaków)
 368|Klucz odzyskiwania działa także po zmianie.
 369|Nowe hasła nie są zgodne.
 370|Hasło zmienione. Użyj nowego przy następnym odblokowaniu.
@@ -679,12 +679,12 @@
 679|Ukryj ten element (reklama, która się przedostała)
 680|Zaloguj się
 681|Hasło jest już ustawione.
-682|Użyj co najmniej 6 znaków.
+682|Użyj co najmniej 10 znaków.
 683|Nie ustawiono hasła.
 684|Plik kluczy Sultana jest uszkodzony, więc nie można otworzyć ulubionych i danych logowania.
 685|Błędne hasło.
 686|Nie utworzono klucza odzyskiwania.
-687|Użyj co najmniej 6 znaków w nowym haśle.
+687|Użyj co najmniej 10 znaków w nowym haśle.
 688|Klucz odzyskiwania ma 32 litery i cyfry. Sprawdź, czy wpisałeś całość.
 689|Ten klucz odzyskiwania jest błędny.
 690|To Twoje hasło pozorne. Wybierz inne.
@@ -862,3 +862,6 @@
 862|Marginesy
 863|Kopiuj tytuł i adres URL
 864|Kod QR
+865|Wyszukiwanie adresów (DNS)
+866|Zamienia nazwy witryn na adresy. Wybrany dostawca widzi, które witryny odwiedzasz, ale nie które strony. Cloudflare i Quad9 są szyfrowane. Windows używa ustawienia tego komputera.
+867|Za mało wolnej pamięci, aby sprawdzić hasło. Zamknij kilka aplikacji i spróbuj ponownie.

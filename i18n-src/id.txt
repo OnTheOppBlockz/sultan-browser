@@ -364,7 +364,7 @@
 364|Sandi umpan dihapus.
 365|Ubah sandi
 366|Sandi saat ini
-367|Sandi baru (minimal 6 karakter)
+367|Sandi baru (minimal 10 karakter)
 368|Kunci pemulihan Anda tetap berfungsi setelah perubahan.
 369|Sandi baru tidak cocok.
 370|Sandi diubah. Gunakan yang baru saat membuka kunci berikutnya.
@@ -679,12 +679,12 @@
 679|Sembunyikan elemen ini (iklan yang lolos)
 680|Login
 681|Sandi sudah diatur.
-682|Gunakan minimal 6 karakter.
+682|Gunakan minimal 10 karakter.
 683|Belum ada sandi yang diatur.
 684|File kunci Sultan rusak, jadi bookmark dan info login Anda tidak dapat dibuka.
 685|Sandi salah.
 686|Belum ada kunci pemulihan yang dibuat.
-687|Gunakan minimal 6 karakter untuk sandi baru.
+687|Gunakan minimal 10 karakter untuk sandi baru.
 688|Kunci pemulihan terdiri dari 32 huruf dan angka. Periksa apakah Anda mengetik semuanya.
 689|Kunci pemulihan ini salah.
 690|Itu sandi umpan Anda. Pilih yang lain.
@@ -862,3 +862,6 @@
 862|Margin
 863|Salin judul dan URL
 864|Kode QR
+865|Pencarian alamat (DNS)
+866|Mengubah nama situs menjadi alamat. Penyedia yang Anda pilih dapat melihat situs yang Anda kunjungi, tetapi tidak halamannya. Cloudflare dan Quad9 terenkripsi. Windows memakai setelan PC ini.
+867|Memori kosong tidak cukup untuk memeriksa kata sandi. Tutup beberapa aplikasi lalu coba lagi.

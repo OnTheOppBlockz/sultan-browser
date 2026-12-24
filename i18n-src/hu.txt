@@ -364,7 +364,7 @@
 364|Csalijelszó eltávolítva.
 365|Jelszó módosítása
 366|Jelenlegi jelszó
-367|Új jelszó (legalább 6 karakter)
+367|Új jelszó (legalább 10 karakter)
 368|A helyreállítási kulcsod módosítás után is működik.
 369|Az új jelszavak nem egyeznek.
 370|Jelszó módosítva. A következő feloldásnál az újat használd.
@@ -679,12 +679,12 @@
 679|Elem elrejtése (átjutott hirdetés)
 680|Bejelentkezés
 681|A jelszó már be van állítva.
-682|Legalább 6 karaktert használj.
+682|Legalább 10 karaktert használj.
 683|Nincs beállított jelszó.
 684|A Sultan kulcsfájlja sérült, ezért a kedvenceid és bejelentkezéseid nem nyithatók meg.
 685|Hibás jelszó.
 686|Nem jött létre helyreállítási kulcs.
-687|Az új jelszóhoz legalább 6 karaktert használj.
+687|Az új jelszóhoz legalább 10 karaktert használj.
 688|A helyreállítási kulcs 32 betűből és számból áll. Ellenőrizd, hogy az egészet beírtad-e.
 689|Ez a helyreállítási kulcs hibás.
 690|Ez a csalijelszavad. Válassz másikat.
@@ -862,3 +862,6 @@
 862|Margók
 863|Cím és URL másolása
 864|QR-kód
+865|Címfeloldás (DNS)
+866|A webhelyek nevét címekké alakítja. A választott szolgáltató látja, mely webhelyeket keresi fel, de azt nem, hogy mely oldalakat. A Cloudflare és a Quad9 titkosított. A Windows ennek a gépnek a beállítását használja.
+867|Nincs elég szabad memória a jelszó ellenőrzéséhez. Zárjon be néhány alkalmazást, és próbálja újra.

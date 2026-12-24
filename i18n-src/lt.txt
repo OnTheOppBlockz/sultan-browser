@@ -364,7 +364,7 @@
 364|Jaukų slaptažodis pašalintas.
 365|Keisti slaptažodį
 366|Dabartinis slaptažodis
-367|Naujas slaptažodis (bent 6 simboliai)
+367|Naujas slaptažodis (bent 10 simbolių)
 368|Jūsų atkūrimo raktas veikia ir po pakeitimo.
 369|Nauji slaptažodžiai nesutampa.
 370|Slaptažodis pakeistas. Kitą kartą atrakindami naudokite naują.
@@ -679,12 +679,12 @@
 679|Slėpti šį elementą (prasprūdusi reklama)
 680|Prisijungti
 681|Slaptažodis jau nustatytas.
-682|Naudokite bent 6 simbolius.
+682|Naudokite bent 10 simbolių.
 683|Slaptažodis nenustatytas.
 684|Sultan raktų failas sugadintas, todėl adresyno ir prisijungimų atidaryti negalima.
 685|Neteisingas slaptažodis.
 686|Atkūrimo raktas nesukurtas.
-687|Naujam slaptažodžiui naudokite bent 6 simbolius.
+687|Naujam slaptažodžiui naudokite bent 10 simbolių.
 688|Atkūrimo raktą sudaro 32 raidės ir skaičiai. Patikrinkite, ar įvedėte visą.
 689|Šis atkūrimo raktas neteisingas.
 690|Tai jūsų jaukų slaptažodis. Pasirinkite kitą.
@@ -862,3 +862,6 @@
 862|Paraštės
 863|Kopijuoti pavadinimą ir URL
 864|QR kodas
+865|Adresų paieška (DNS)
+866|Paverčia svetainių pavadinimus adresais. Pasirinktas teikėjas mato, kuriose svetainėse lankotės, bet ne kuriuos puslapius atveriate. Cloudflare ir Quad9 yra šifruojami. Windows naudoja šio kompiuterio nustatymą.
+867|Nepakanka laisvos atminties slaptažodžiui patikrinti. Uždarykite kelias programas ir bandykite dar kartą.

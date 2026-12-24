@@ -364,7 +364,7 @@
 364|Tarnpasswort entfernt.
 365|Passwort ändern
 366|Aktuelles Passwort
-367|Neues Passwort (mindestens 6 Zeichen)
+367|Neues Passwort (mindestens 10 Zeichen)
 368|Dein Wiederherstellungsschlüssel funktioniert nach einer Änderung weiter.
 369|Die neuen Passwörter stimmen nicht überein.
 370|Passwort geändert. Nutze beim nächsten Entsperren das neue.
@@ -679,12 +679,12 @@
 679|Dieses Element ausblenden (eine Werbung, die durchgekommen ist)
 680|Anmelden
 681|Passwort ist schon festgelegt.
-682|Nutze mindestens 6 Zeichen.
+682|Nutze mindestens 10 Zeichen.
 683|Kein Passwort festgelegt.
 684|Sultans Schlüsseldatei ist beschädigt, daher können deine Favoriten und Logins nicht geöffnet werden.
 685|Falsches Passwort.
 686|Es wurde kein Wiederherstellungsschlüssel erstellt.
-687|Nutze mindestens 6 Zeichen für das neue Passwort.
+687|Nutze mindestens 10 Zeichen für das neue Passwort.
 688|Ein Wiederherstellungsschlüssel besteht aus 32 Buchstaben und Ziffern. Prüf, ob du alles eingegeben hast.
 689|Dieser Wiederherstellungsschlüssel ist falsch.
 690|Das ist dein Tarnpasswort. Wähle ein anderes.
@@ -862,3 +862,6 @@
 862|Seitenränder
 863|Titel und URL kopieren
 864|QR-Code
+865|Adressauflösung (DNS)
+866|Übersetzt Namen von Websites in Adressen. Der gewählte Anbieter sieht, welche Websites du besuchst, aber nicht welche Seiten. Cloudflare und Quad9 sind verschlüsselt. Windows nutzt die Einstellung dieses PCs.
+867|Es ist nicht genug Arbeitsspeicher frei, um das Passwort zu prüfen. Schließe einige Apps und versuche es erneut.

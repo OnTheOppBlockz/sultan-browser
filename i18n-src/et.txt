@@ -364,7 +364,7 @@
 364|Peibutusparool eemaldatud.
 365|Muuda parooli
 366|Praegune parool
-367|Uus parool (vähemalt 6 märki)
+367|Uus parool (vähemalt 10 märki)
 368|Sinu taastevõti töötab ka pärast muutmist.
 369|Uued paroolid ei ühti.
 370|Parool muudetud. Kasuta järgmisel lukust avamisel uut.
@@ -679,12 +679,12 @@
 679|Peida see element (läbi pääsenud reklaam)
 680|Logi sisse
 681|Parool on juba määratud.
-682|Kasuta vähemalt 6 märki.
+682|Kasuta vähemalt 10 märki.
 683|Parooli pole määratud.
 684|Sultani võtmefail on kahjustatud, seega lemmikuid ja sisselogimisi ei saa avada.
 685|Vale parool.
 686|Taastevõtit pole loodud.
-687|Kasuta uues paroolis vähemalt 6 märki.
+687|Kasuta uues paroolis vähemalt 10 märki.
 688|Taastevõti koosneb 32 tähest ja numbrist. Kontrolli, kas sisestasid selle täielikult.
 689|See taastevõti on vale.
 690|See on sinu peibutusparool. Vali teine.
@@ -862,3 +862,6 @@
 862|Veerised
 863|Kopeeri pealkiri ja URL
 864|QR-kood
+865|Aadresside otsing (DNS)
+866|Muudab saitide nimed aadressideks. Valitud teenusepakkuja näeb, milliseid saite külastad, kuid mitte milliseid lehti. Cloudflare ja Quad9 on krüptitud. Windows kasutab selle arvuti seadet.
+867|Parooli kontrollimiseks pole piisavalt vaba mälu. Sulge mõned rakendused ja proovi uuesti.

@@ -364,7 +364,7 @@
 364|Parola momeală a fost eliminată.
 365|Schimbă parola
 366|Parola actuală
-367|Parolă nouă (cel puțin 6 caractere)
+367|Parolă nouă (cel puțin 10 caractere)
 368|Cheia de recuperare funcționează și după o schimbare.
 369|Parolele noi nu se potrivesc.
 370|Parola a fost schimbată. Folosește-o pe cea nouă la următoarea deblocare.
@@ -679,12 +679,12 @@
 679|Ascunde acest element (o reclamă care a scăpat)
 680|Conectează-te
 681|Parola este deja setată.
-682|Folosește cel puțin 6 caractere.
+682|Folosește cel puțin 10 caractere.
 683|Nicio parolă setată.
 684|Fișierul de chei al lui Sultan este deteriorat, așa că favoritele și datele de conectare nu pot fi deschise.
 685|Parolă greșită.
 686|Nu a fost creată nicio cheie de recuperare.
-687|Folosește cel puțin 6 caractere pentru parola nouă.
+687|Folosește cel puțin 10 caractere pentru parola nouă.
 688|O cheie de recuperare are 32 de litere și cifre. Verifică dacă ai introdus-o toată.
 689|Cheia de recuperare este greșită.
 690|Aceasta este parola ta momeală. Alege alta.
@@ -862,3 +862,6 @@
 862|Margini
 863|Copiază titlul și adresa URL
 864|Cod QR
+865|Căutarea adreselor (DNS)
+866|Transformă numele site-urilor în adrese. Furnizorul ales poate vedea ce site-uri vizitezi, dar nu și ce pagini. Cloudflare și Quad9 sunt criptate. Windows folosește setarea acestui PC.
+867|Nu există suficientă memorie liberă pentru a verifica parola. Închide câteva aplicații și încearcă din nou.

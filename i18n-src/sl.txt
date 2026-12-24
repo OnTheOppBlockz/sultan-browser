@@ -364,7 +364,7 @@
 364|Vabno geslo odstranjeno.
 365|Spremeni geslo
 366|Trenutno geslo
-367|Novo geslo (vsaj 6 znakov)
+367|Novo geslo (vsaj 10 znakov)
 368|Ključ za obnovitev deluje tudi po spremembi.
 369|Novi gesli se ne ujemata.
 370|Geslo spremenjeno. Ob naslednjem odklepu uporabite novo.
@@ -679,12 +679,12 @@
 679|Skrij ta element (oglas, ki se je izmuznil)
 680|Prijava
 681|Geslo je že nastavljeno.
-682|Uporabite vsaj 6 znakov.
+682|Uporabite vsaj 10 znakov.
 683|Geslo ni nastavljeno.
 684|Sultanova datoteka ključev je poškodovana, zato priljubljenih in prijav ni mogoče odpreti.
 685|Napačno geslo.
 686|Ključ za obnovitev ni bil ustvarjen.
-687|Za novo geslo uporabite vsaj 6 znakov.
+687|Za novo geslo uporabite vsaj 10 znakov.
 688|Ključ za obnovitev ima 32 črk in številk. Preverite, ali ste vnesli celotnega.
 689|Ta ključ za obnovitev je napačen.
 690|To je vaše vabno geslo. Izberite drugo.
@@ -862,3 +862,6 @@
 862|Robovi
 863|Kopiraj naslov strani in URL
 864|Koda QR
+865|Iskanje naslovov (DNS)
+866|Pretvori imena spletnih mest v naslove. Izbrani ponudnik vidi, katera spletna mesta obiščete, ne pa tudi katerih strani. Cloudflare in Quad9 sta šifrirana. Windows uporablja nastavitev tega računalnika.
+867|Ni dovolj prostega pomnilnika za preverjanje gesla. Zaprite nekaj aplikacij in poskusite znova.

@@ -364,7 +364,7 @@
 364|Password esca rimossa.
 365|Cambia password
 366|Password attuale
-367|Nuova password (almeno 6 caratteri)
+367|Nuova password (almeno 10 caratteri)
 368|La chiave di recupero continua a funzionare dopo una modifica.
 369|Le nuove password non corrispondono.
 370|Password cambiata. Usa quella nuova al prossimo sblocco.
@@ -679,12 +679,12 @@
 679|Nascondi questo elemento (una pubblicità sfuggita)
 680|Accedi
 681|Password già impostata.
-682|Usa almeno 6 caratteri.
+682|Usa almeno 10 caratteri.
 683|Nessuna password impostata.
 684|Il file delle chiavi di Sultan è danneggiato, quindi preferiti e accessi non possono essere aperti.
 685|Password errata.
 686|Non è stata creata alcuna chiave di recupero.
-687|Usa almeno 6 caratteri per la nuova password.
+687|Usa almeno 10 caratteri per la nuova password.
 688|Una chiave di recupero ha 32 lettere e numeri. Controlla di averla digitata tutta.
 689|Quella chiave di recupero è errata.
 690|Quella è la tua password esca. Scegline un’altra.
@@ -862,3 +862,6 @@
 862|Margini
 863|Copia titolo e URL
 864|Codice QR
+865|Ricerca indirizzi (DNS)
+866|Converte i nomi dei siti in indirizzi. Il fornitore scelto può vedere quali siti visiti, ma non quali pagine. Cloudflare e Quad9 sono crittografati. Windows usa l'impostazione di questo PC.
+867|Non c'è abbastanza memoria libera per controllare la password. Chiudi alcune app e riprova.

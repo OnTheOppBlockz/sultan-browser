@@ -364,7 +364,7 @@ Decoy password saved.
 Decoy password removed.
 Change password
 Current password
-New password (at least 6 characters)
+New password (at least 10 characters)
 Your recovery key keeps working after a change.
 The new passwords don’t match.
 Password changed. Use the new one next time you unlock.
@@ -679,12 +679,12 @@ Translate to
 Hide this element (an ad that got through)
 Sign in
 Password already set.
-Use at least 6 characters.
+Use at least 10 characters.
 No password set.
 Sultan's key file is damaged, so your favorites and logins can't be opened.
 Wrong password.
 No recovery key has been created.
-Use at least 6 characters for the new password.
+Use at least 10 characters for the new password.
 A recovery key is 32 letters and numbers. Check you typed all of it.
 That recovery key is wrong.
 That is your decoy password. Choose a different one.
@@ -862,3 +862,6 @@ Pages
 Margins
 Copy title and URL
 QR code
+Address lookups (DNS)
+Turns site names into addresses. The provider you choose can see which sites you visit, but not which pages. Cloudflare and Quad9 are encrypted. Windows uses the setting of this PC.
+There isn't enough free memory to check the password. Close some apps and try again.

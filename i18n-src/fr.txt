@@ -364,7 +364,7 @@
 364|Mot de passe leurre supprimé.
 365|Changer le mot de passe
 366|Mot de passe actuel
-367|Nouveau mot de passe (au moins 6 caractères)
+367|Nouveau mot de passe (au moins 10 caractères)
 368|Votre clé de récupération reste valable après un changement.
 369|Les nouveaux mots de passe ne correspondent pas.
 370|Mot de passe changé. Utilisez le nouveau au prochain déverrouillage.
@@ -679,12 +679,12 @@
 679|Masquer cet élément (une pub passée à travers)
 680|Se connecter
 681|Mot de passe déjà défini.
-682|Utilisez au moins 6 caractères.
+682|Utilisez au moins 10 caractères.
 683|Aucun mot de passe défini.
 684|Le fichier de clé de Sultan est endommagé, vos favoris et identifiants ne peuvent donc pas être ouverts.
 685|Mot de passe incorrect.
 686|Aucune clé de récupération n’a été créée.
-687|Utilisez au moins 6 caractères pour le nouveau mot de passe.
+687|Utilisez au moins 10 caractères pour le nouveau mot de passe.
 688|Une clé de récupération compte 32 lettres et chiffres. Vérifiez que vous l’avez saisie en entier.
 689|Cette clé de récupération est incorrecte.
 690|C’est votre mot de passe leurre. Choisissez-en un autre.
@@ -862,3 +862,6 @@
 862|Marges
 863|Copier le titre et l’URL
 864|Code QR
+865|Recherche d'adresses (DNS)
+866|Convertit les noms de sites en adresses. Le fournisseur choisi peut voir quels sites vous visitez, mais pas quelles pages. Cloudflare et Quad9 sont chiffrés. Windows utilise le réglage de ce PC.
+867|Il n'y a pas assez de mémoire libre pour vérifier le mot de passe. Fermez quelques applications et réessayez.

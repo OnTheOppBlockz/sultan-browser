@@ -1,0 +1,37 @@
+# Starts the real app on Windows and checks it after every change to main. Publishes nothing.
+name: Windows test
+
+on:
+  push:
+    branches: [main, 'test/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - name: Known security problems in what Sultan ships
+        run: npm audit --omit=dev
+      - name: Address lookups against the real providers
+        env:
+          LIVE_DNS: '1'
+        run: node --test test/dns-lookup.js
+      - name: Smoke test
+        if: always()
+        shell: bash
+        run: node test/smoke.js || (echo "retrying once"; node test/smoke.js)

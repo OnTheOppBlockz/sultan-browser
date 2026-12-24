@@ -364,7 +364,7 @@
 364|Māņu parole noņemta.
 365|Mainīt paroli
 366|Pašreizējā parole
-367|Jaunā parole (vismaz 6 rakstzīmes)
+367|Jaunā parole (vismaz 10 rakstzīmes)
 368|Jūsu atkopšanas atslēga darbojas arī pēc maiņas.
 369|Jaunās paroles nesakrīt.
 370|Parole nomainīta. Nākamajā atbloķēšanā izmantojiet jauno.
@@ -679,12 +679,12 @@
 679|Paslēpt šo elementu (reklāma, kas izsprukusi)
 680|Pierakstīties
 681|Parole jau ir iestatīta.
-682|Izmantojiet vismaz 6 rakstzīmes.
+682|Izmantojiet vismaz 10 rakstzīmes.
 683|Parole nav iestatīta.
 684|Sultan atslēgu fails ir bojāts, tāpēc izlasi un pieteikšanās datus nevar atvērt.
 685|Nepareiza parole.
 686|Atkopšanas atslēga nav izveidota.
-687|Jaunajai parolei izmantojiet vismaz 6 rakstzīmes.
+687|Jaunajai parolei izmantojiet vismaz 10 rakstzīmes.
 688|Atkopšanas atslēgā ir 32 burti un cipari. Pārbaudiet, vai ievadījāt to visu.
 689|Šī atkopšanas atslēga ir nepareiza.
 690|Tā ir jūsu māņu parole. Izvēlieties citu.
@@ -862,3 +862,6 @@
 862|Piemales
 863|Kopēt nosaukumu un URL
 864|QR kods
+865|Adrešu meklēšana (DNS)
+866|Pārvērš vietņu nosaukumus adresēs. Izvēlētais pakalpojuma sniedzējs redz, kuras vietnes apmeklējat, bet ne kuras lapas. Cloudflare un Quad9 ir šifrēti. Windows izmanto šī datora iestatījumu.
+867|Nepietiek brīvas atmiņas, lai pārbaudītu paroli. Aizveriet dažas lietotnes un mēģiniet vēlreiz.

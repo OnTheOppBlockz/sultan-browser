@@ -86,6 +86,7 @@ const DEFAULT_SETTINGS = {
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
+  dnsProvider: 'cloudflare', // who turns site names into addresses: cloudflare or quad9 (encrypted), or system (this PC's setting)
   cnameUncloak: true,     // look through a site's own addresses that really point to a tracker (Brave's "CNAME uncloaking")
   widevine: true,         // protected streaming (Netflix, Disney+, Prime Video): Google's Widevine module is fetched and kept up to date
   pageFilter: 'none',     // "shaders" like GX's: a look laid over web pages (none, night, mono, vivid, retro)
@@ -154,7 +155,9 @@ const userFile = (name) => path.join(app.getPath('userData'), name);
 // Write to a temporary file, then swap it in: a crash or power cut mid-save can't leave a half-written file
 function writeFileSafe(file, data) {
   const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, data);
+  // Flushed first: a power cut must never leave an empty password or settings file behind.
+  const fd = fs.openSync(tmp, 'w');
+  try { fs.writeFileSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   fs.renameSync(tmp, file);
 }
 
@@ -165,6 +168,7 @@ function loadSettings() {
     const saved = JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')) || {};
     settings = { ...DEFAULT_SETTINGS, ...saved };
     if (!toolbar.valid(settings.toolbarButtons)) settings.toolbarButtons = toolbar.ids;
+    if (!dnsLookup.valid(settings.dnsProvider)) settings.dnsProvider = DEFAULT_SETTINGS.dnsProvider;
     // The face scan was removed: forget any AWS keys an earlier version stored, and rewrite the file without them
     const old = ['awsAccessKey', 'awsSecretKey', 'awsRegion'].filter((k) => k in settings);
     if (old.length) { for (const k of old) delete settings[k]; saveSettings(); }
@@ -198,6 +202,7 @@ function sanitizeSettings(patch) {
   }
   if (Number.isFinite(patch.volumeCap)) out.volumeCap = Math.min(100, Math.max(10, Math.round(patch.volumeCap)));
   if ([0, 5, 10, 20, 60].includes(patch.idleMinutes)) out.idleMinutes = patch.idleMinutes;
+  if (dnsLookup.valid(patch.dnsProvider)) out.dnsProvider = patch.dnsProvider;
   if (['google', 'sultan'].includes(patch.startPage)) out.startPage = patch.startPage;
   Object.assign(out, SultanSearch.preferences(patch));
   const siteSearch = SultanSearch.shortcuts(patch.siteSearch);
@@ -278,6 +283,7 @@ function applyPageFilter(wc) {
   wc.insertCSS('html { filter: ' + f + ' !important; }', { cssOrigin: 'user' }).then((key) => { if (!wc.isDestroyed()) filterKeys.set(wc.id, key); }).catch(() => {});
 }
 function applySettings() {
+  applyDns();
   applyNetworkLimit();
   for (const wc of webContents.getAllWebContents()) applyPageFilter(wc);
   // Websites that have a dark design show it (the setting sites read as "prefers dark")
@@ -293,7 +299,15 @@ function applySettings() {
 
 /* ====================== password + vault ====================== */
 
-const hashPassword = (password, salt) => crypto.scryptSync(password, salt, 64);
+// Cost of one password guess. Records without "n" are from Sultan 2.5.0 or older and are
+// upgraded at the next unlock. Raising KDF_N upgrades everyone the same way.
+const KDF_N = 1 << 17;
+const MIN_PASSWORD = 10; // for new passwords only: older, shorter ones keep opening Sultan
+function stretch(password, saltHex, size, n = 1 << 14) {
+  const salt = Buffer.from(saltHex, 'hex');
+  try { return crypto.scryptSync(password, salt, size, { N: n, r: 8, p: 1, maxmem: 256 * 1024 * 1024 }); }
+  catch (e) { e.noMemory = true; throw e; } // each guess needs 128 MB
+}
 
 function readAuth() {
   try { return JSON.parse(fs.readFileSync(userFile('auth.json'), 'utf8')); } catch { return null; }
@@ -301,21 +315,22 @@ function readAuth() {
 function writeAuth(auth) { writeFileSafe(userFile('auth.json'), JSON.stringify(auth)); }
 
 function makeRecord(password) {
-  const salt = crypto.randomBytes(16);
-  return { salt: salt.toString('hex'), hash: hashPassword(password, salt).toString('hex') };
+  const salt = crypto.randomBytes(16).toString('hex');
+  return { salt, n: KDF_N, hash: stretch(password, salt, 64, KDF_N).toString('hex') };
 }
 
 function matches(record, password) {
   try {
-    const attempt = hashPassword(password, Buffer.from(record.salt, 'hex'));
+    const attempt = stretch(password, record.salt, 64, record.n);
     return crypto.timingSafeEqual(attempt, Buffer.from(record.hash, 'hex'));
-  } catch {
+  } catch (e) {
+    if (e.noMemory) throw e; // a full PC must never count as a wrong password (five of those erase everything)
     return false;
   }
 }
 
 function deriveVaultKey(password, auth) {
-  return crypto.scryptSync(password, Buffer.from(auth.vaultSalt, 'hex'), 32);
+  return stretch(password, auth.vaultSalt, 32, auth.n);
 }
 
 // Favorites and logins are encrypted with their own random key. That key is stored twice, each copy
@@ -858,18 +873,23 @@ function strictAdPage(details) {
 }
 /* ---------- disguised trackers ("CNAME uncloaking", as in Brave and uBlock on Firefox) ---------- */
 // Some sites hide a tracker behind an address of their own (metrics.site.com) that is really just a pointer
-// (a DNS "CNAME") to the tracker's server. Sultan looks the pointer up, over the same encrypted DNS it uses
+// (a DNS "CNAME") to the tracker's server. Sultan looks the pointer up, through the same DNS provider it uses
 // for everything, and judges the request by where it really goes.
+const dnsLookup = require('./dns-lookup');
+let dnsInUse = '';
+function applyDns() {
+  if (dnsInUse === settings.dnsProvider) return;
+  dnsInUse = settings.dnsProvider;
+  cnameCache.clear();
+  app.configureHostResolver(dnsLookup.resolver(dnsInUse));
+}
 const cnameCache = new Map();   // host -> { targets: [...], at }
 const cnamePending = new Map(); // host -> Promise
 const CNAME_TTL = 60 * 60 * 1000;
 const cnameTestMap = (() => { try { return process.env.SULTAN_CNAME_MAP ? JSON.parse(process.env.SULTAN_CNAME_MAP) : null; } catch { return null; } })();
 async function cnameOnce(host) {
   if (cnameTestMap) return cnameTestMap[host] ? [String(cnameTestMap[host])] : []; // automated tests only
-  const res = await net.fetch('https://cloudflare-dns.com/dns-query?type=CNAME&name=' + encodeURIComponent(host), { headers: { accept: 'application/dns-json' } });
-  if (!res.ok) return [];
-  const j = await res.json();
-  return (Array.isArray(j.Answer) ? j.Answer : []).filter((a) => a && a.type === 5 && typeof a.data === 'string').map((a) => a.data.replace(/\.$/, '').toLowerCase());
+  return dnsLookup.lookup(settings.dnsProvider, host, (...args) => net.fetch(...args));
 }
 function cnameTargets(host) {
   const hit = cnameCache.get(host);
@@ -2596,7 +2616,7 @@ ipcMain.handle('auth:state', (e) => {
 ipcMain.handle('auth:setup', (e, password) => {
   if (!fromLock(e)) return { ok: false, error: 'Not available.' };
   if (readAuth()) return { ok: false, error: 'Password already set.' };
-  if (typeof password !== 'string' || password.length < 6) return { ok: false, error: 'Use at least 6 characters.' };
+  if (typeof password !== 'string' || password.length < MIN_PASSWORD) return { ok: false, error: 'Use at least 10 characters.' };
   const key = crypto.randomBytes(32);
   writeAuth(passwordRecord(password, key));
   writeFailures(0);
@@ -2607,7 +2627,11 @@ ipcMain.handle('auth:setup', (e, password) => {
   return { ok: true };
 });
 
-ipcMain.handle('auth:verify', async (e, password) => {
+ipcMain.handle('auth:verify', (e, password) => verifyLock(e, password).catch((err) => {
+  if (err.noMemory) return { ok: false, error: 'There isn\'t enough free memory to check the password. Close some apps and try again.' };
+  throw err;
+}));
+async function verifyLock(e, password) {
   if (!fromLock(e) || opening) return { ok: false, error: '' };
   const pw = String(password);
   await attemptDelay();
@@ -2619,6 +2643,8 @@ ipcMain.handle('auth:verify', async (e, password) => {
     if (auth.wrap) {
       key = unwrapKey(auth.wrap, deriveVaultKey(pw, auth));
       if (!key) return { ok: false, error: 'Sultan\'s key file is damaged, so your favorites and logins can\'t be opened.' };
+      // Same vault key, locked again with the current cost. If this can't be saved, the old record still works.
+      if (auth.n !== KDF_N) { try { writeAuth({ ...auth, ...passwordRecord(pw, key) }); } catch { /* next unlock */ } }
     } else {
       // Older Sultan: the vault was locked straight with the password. Keep that key and store it locked.
       if (!auth.vaultSalt) auth.vaultSalt = crypto.randomBytes(16).toString('hex');
@@ -2635,6 +2661,7 @@ ipcMain.handle('auth:verify', async (e, password) => {
   }
 
   if (auth.duress && matches(auth.duress, pw)) {
+    if (auth.duress.n !== KDF_N) { try { writeAuth({ ...auth, duress: makeRecord(pw) }); } catch { /* next unlock */ } }
     writeFailures(0); // looks exactly like a normal unlock
     mode = 'decoy';
     vaultKey = null;
@@ -2648,14 +2675,14 @@ ipcMain.handle('auth:verify', async (e, password) => {
   }
 
   return registerFailure('Wrong password.');
-});
+}
 
 // Forgotten password: your recovery key lets you choose a new one
 ipcMain.handle('auth:recover', async (e, { key, password } = {}) => {
   if (!fromLock(e) || opening) return { ok: false, error: '' };
   const auth = readAuth();
   if (!auth || !auth.recovery) return { ok: false, error: 'No recovery key has been created.' };
-  if (typeof password !== 'string' || password.length < 6) return { ok: false, error: 'Use at least 6 characters for the new password.' };
+  if (typeof password !== 'string' || password.length < MIN_PASSWORD) return { ok: false, error: 'Use at least 10 characters for the new password.' };
   if (normalizeRecoveryKey(key).length !== 32) return { ok: false, error: 'A recovery key is 32 letters and numbers. Check you typed all of it.' };
   await attemptDelay();
   const vk = unwrapKey(auth.recovery.wrap, recoveryKek(key, auth.recovery.salt));
@@ -2727,7 +2754,7 @@ ipcMain.handle('duress:set', (e, password) => {
   const auth = readAuth();
   if (!auth) return { ok: false, error: 'No password set.' };
   if (password === '') { delete auth.duress; writeAuth(auth); return { ok: true, cleared: true }; }
-  if (typeof password !== 'string' || password.length < 6) return { ok: false, error: 'Use at least 6 characters.' };
+  if (typeof password !== 'string' || password.length < MIN_PASSWORD) return { ok: false, error: 'Use at least 10 characters.' };
   if (matches(auth, password)) return { ok: false, error: 'Must be different from your main password.' };
   auth.duress = makeRecord(password);
   writeAuth(auth);
@@ -3035,7 +3062,7 @@ ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey) return { ok: false, error: 'Not available.' };
   const auth = readAuth();
   if (!auth || !matches(auth, String(oldPw || ''))) return { ok: false, error: 'Your current password is wrong.' };
-  if (typeof newPw !== 'string' || newPw.length < 6) return { ok: false, error: 'Use at least 6 characters.' };
+  if (typeof newPw !== 'string' || newPw.length < MIN_PASSWORD) return { ok: false, error: 'Use at least 10 characters.' };
   if (auth.duress && matches(auth.duress, newPw)) return { ok: false, error: 'That is your decoy password. Choose a different one.' };
   // Favorites and logins keep their key; only the copy locked with your password changes (one crash-safe write)
   try { writeAuth({ ...auth, ...passwordRecord(newPw, vaultKey) }); } catch { return { ok: false, error: 'The password could not be changed. Your old password still works.' }; }
@@ -3885,13 +3912,8 @@ if (!gotLock) {
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
 
-    // Encrypted DNS so lookups aren't sent in plain text
-    app.configureHostResolver({
-      secureDnsMode: 'secure',
-      secureDnsServers: ['https://cloudflare-dns.com/dns-query'],
-    });
-
     loadSettings();
+    applyDns(); // before anything goes online
     refreshTranslator();
     loadBlocklist();
     setupSession();

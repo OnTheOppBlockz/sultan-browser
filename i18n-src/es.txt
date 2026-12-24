@@ -364,7 +364,7 @@
 364|Contraseña señuelo eliminada.
 365|Cambiar contraseña
 366|Contraseña actual
-367|Nueva contraseña (al menos 6 caracteres)
+367|Nueva contraseña (al menos 10 caracteres)
 368|Tu clave de recuperación sigue funcionando tras un cambio.
 369|Las contraseñas nuevas no coinciden.
 370|Contraseña cambiada. Usa la nueva la próxima vez que desbloquees.
@@ -679,12 +679,12 @@
 679|Ocultar este elemento (un anuncio que se coló)
 680|Iniciar sesión
 681|La contraseña ya está establecida.
-682|Usa al menos 6 caracteres.
+682|Usa al menos 10 caracteres.
 683|No hay contraseña establecida.
 684|El archivo de claves de Sultan está dañado, así que no se pueden abrir tus favoritos ni inicios de sesión.
 685|Contraseña incorrecta.
 686|No se ha creado ninguna clave de recuperación.
-687|Usa al menos 6 caracteres para la contraseña nueva.
+687|Usa al menos 10 caracteres para la contraseña nueva.
 688|Una clave de recuperación tiene 32 letras y números. Comprueba que la has escrito entera.
 689|Esa clave de recuperación es incorrecta.
 690|Esa es tu contraseña señuelo. Elige otra.
@@ -862,3 +862,6 @@
 862|Márgenes
 863|Copiar título y URL
 864|Código QR
+865|Búsqueda de direcciones (DNS)
+866|Convierte los nombres de los sitios en direcciones. El proveedor que elijas puede ver qué sitios visitas, pero no qué páginas. Cloudflare y Quad9 están cifrados. Windows usa la configuración de este PC.
+867|No hay suficiente memoria libre para comprobar la contraseña. Cierra algunas aplicaciones e inténtalo de nuevo.

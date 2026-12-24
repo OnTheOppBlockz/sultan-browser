@@ -364,7 +364,7 @@
 364|Návnadové heslo odstraněno.
 365|Změnit heslo
 366|Současné heslo
-367|Nové heslo (alespoň 6 znaků)
+367|Nové heslo (alespoň 10 znaků)
 368|Klíč pro obnovení bude fungovat i po změně.
 369|Nová hesla se neshodují.
 370|Heslo změněno. Při příštím odemčení použijte nové.
@@ -679,12 +679,12 @@
 679|Skrýt tento prvek (reklama, která proklouzla)
 680|Přihlásit se
 681|Heslo už je nastaveno.
-682|Použijte alespoň 6 znaků.
+682|Použijte alespoň 10 znaků.
 683|Heslo není nastaveno.
 684|Soubor klíčů Sultanu je poškozený, takže oblíbené a přihlášení nelze otevřít.
 685|Chybné heslo.
 686|Klíč pro obnovení nebyl vytvořen.
-687|Nové heslo musí mít alespoň 6 znaků.
+687|Nové heslo musí mít alespoň 10 znaků.
 688|Klíč pro obnovení má 32 písmen a číslic. Zkontrolujte, že jste zadali celý.
 689|Tento klíč pro obnovení je chybný.
 690|To je vaše návnadové heslo. Zvolte jiné.
@@ -862,3 +862,6 @@
 862|Okraje
 863|Kopírovat název a URL
 864|QR kód
+865|Vyhledávání adres (DNS)
+866|Převádí názvy webů na adresy. Zvolený poskytovatel vidí, které weby navštěvujete, ale ne které stránky. Cloudflare a Quad9 jsou šifrované. Windows používá nastavení tohoto počítače.
+867|K ověření hesla není dost volné paměti. Zavřete některé aplikace a zkuste to znovu.

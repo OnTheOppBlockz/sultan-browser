@@ -364,7 +364,7 @@
 364|Harhautussalasana poistettu.
 365|Vaihda salasana
 366|Nykyinen salasana
-367|Uusi salasana (vähintään 6 merkkiä)
+367|Uusi salasana (vähintään 10 merkkiä)
 368|Palautusavaimesi toimii myös vaihdon jälkeen.
 369|Uudet salasanat eivät täsmää.
 370|Salasana vaihdettu. Käytä uutta, kun seuraavan kerran avaat lukituksen.
@@ -679,12 +679,12 @@
 679|Piilota tämä elementti (läpi päässyt mainos)
 680|Kirjaudu sisään
 681|Salasana on jo asetettu.
-682|Käytä vähintään 6 merkkiä.
+682|Käytä vähintään 10 merkkiä.
 683|Salasanaa ei ole asetettu.
 684|Sultanin avaintiedosto on vioittunut, joten suosikkejasi ja kirjautumisiasi ei voi avata.
 685|Väärä salasana.
 686|Palautusavainta ei ole luotu.
-687|Käytä uudessa salasanassa vähintään 6 merkkiä.
+687|Käytä uudessa salasanassa vähintään 10 merkkiä.
 688|Palautusavaimessa on 32 kirjainta ja numeroa. Tarkista, että kirjoitit sen kokonaan.
 689|Palautusavain on väärä.
 690|Se on harhautussalasanasi. Valitse eri salasana.
@@ -862,3 +862,6 @@
 862|Reunukset
 863|Kopioi otsikko ja URL-osoite
 864|QR-koodi
+865|Osoitehaut (DNS)
+866|Muuttaa sivustojen nimet osoitteiksi. Valitsemasi palveluntarjoaja näkee, millä sivustoilla käyt, mutta ei mitä sivuja avaat. Cloudflare ja Quad9 ovat salattuja. Windows käyttää tämän tietokoneen asetusta.
+867|Vapaata muistia ei ole tarpeeksi salasanan tarkistamiseen. Sulje joitakin sovelluksia ja yritä uudelleen.

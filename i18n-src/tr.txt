@@ -364,7 +364,7 @@
 364|Tuzak şifre kaldırıldı.
 365|Şifreyi değiştir
 366|Mevcut şifre
-367|Yeni şifre (en az 6 karakter)
+367|Yeni şifre (en az 10 karakter)
 368|Kurtarma anahtarın değişiklikten sonra da çalışır.
 369|Yeni şifreler eşleşmiyor.
 370|Şifre değiştirildi. Bir dahaki kilit açışta yenisini kullan.
@@ -679,12 +679,12 @@
 679|Bu öğeyi gizle (araya sızmış bir reklam)
 680|Giriş yap
 681|Şifre zaten belirlenmiş.
-682|En az 6 karakter kullan.
+682|En az 10 karakter kullan.
 683|Şifre belirlenmemiş.
 684|Sultan’ın anahtar dosyası bozuk, bu yüzden favorilerin ve girişlerin açılamıyor.
 685|Yanlış şifre.
 686|Kurtarma anahtarı oluşturulmamış.
-687|Yeni şifre için en az 6 karakter kullan.
+687|Yeni şifre için en az 10 karakter kullan.
 688|Kurtarma anahtarı 32 harf ve rakamdan oluşur. Tamamını yazdığını kontrol et.
 689|O kurtarma anahtarı yanlış.
 690|Bu senin tuzak şifren. Farklı bir tane seç.
@@ -862,3 +862,6 @@
 862|Kenar boşlukları
 863|Başlığı ve URL’yi kopyala
 864|QR kodu
+865|Adres arama (DNS)
+866|Site adlarını adreslere çevirir. Seçtiğiniz sağlayıcı hangi siteleri ziyaret ettiğinizi görebilir, ama hangi sayfaları açtığınızı göremez. Cloudflare ve Quad9 şifrelidir. Windows bu bilgisayarın ayarını kullanır.
+867|Parolayı denetlemek için yeterli boş bellek yok. Bazı uygulamaları kapatıp yeniden deneyin.
