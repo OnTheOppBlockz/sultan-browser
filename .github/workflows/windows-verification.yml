@@ -1,0 +1,131 @@
+# Explicit disposable candidate branches only. Never invoke release.yml.
+name: Astra 5 exact print stack Windows verification
+on:
+  push:
+    branches:
+      - 'verify/windows/astra5-print334-default'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # No updater downloads while testing the packaged candidate.
+      SULTAN_FAKE_UPDATE: verification-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Record candidate and machine
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @(
+            "Commit: $(git rev-parse HEAD)"
+            "OS: $([System.Environment]::OSVersion.VersionString)"
+            "Node: $(node --version)"
+            "Requested Electron: $(node -p "require('./package-lock.json').packages['node_modules/electron'].version")"
+          ) | Set-Content evidence/metadata.txt
+          Get-Content evidence/metadata.txt
+      - name: Verify candidate parent and materialize exact raw blobs
+        shell: pwsh
+        run: |
+          git config core.autocrlf false
+          @'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const {execFileSync}=require('node:child_process');
+          const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
+          const parent=git('rev-parse','HEAD^').toString().trim();
+          assert.equal(parent,'f92fea06014901ecbe93cba0ba25297df8507a5f');
+          const tree=git('rev-parse','HEAD^'+'^{tree}').toString().trim();
+          assert.equal(tree,'61eb70a11f37f008db4ab678135cf159254f19a0');
+          const expected=['.github/workflows/windows-verification.yml','test/i18n-completeness.js','test/i18n-line-endings.js','test/smoke.js','tools/i18n-build.js'].sort();
+          assert.deepEqual(git('diff','--name-only',parent,'HEAD').toString().trim().split(/\r?\n/).sort(),expected);
+          let count=0;
+          for(const row of git('ls-tree','-r','-z','HEAD').toString().split('\0').filter(Boolean)){
+            const m=row.match(/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/s);
+            assert(m,'unexpected entry '+row);
+            fs.writeFileSync(m[3],git('cat-file','blob',m[2]));
+            assert.equal(git('hash-object','--no-filters',m[3]).toString().trim(),m[2],m[3]);
+            count++;
+          }
+          console.log('PRINT334_EXACT',JSON.stringify({parent,tree,head:git('rev-parse','HEAD').toString().trim(),count,node:process.version}));
+          '@ | node - 2>&1 | Tee-Object -FilePath evidence/exact-tree.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Fetch castLabs browser engine
+        run: node node_modules/electron/install.js
+      - name: Native source smoke
+        shell: pwsh
+        run: |
+          node test/smoke.js 2>&1 | Tee-Object -FilePath evidence/source-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build unpacked candidate without publishing
+        shell: pwsh
+        run: |
+          npx electron-builder --win --x64 --dir --publish never 2>&1 | Tee-Object -FilePath evidence/package.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native packaged startup and smoke
+        shell: pwsh
+        run: |
+          $env:SULTAN_SMOKE_EXE = (Resolve-Path dist/win-unpacked/Sultan.exe).Path
+          node test/smoke.js 2>&1 | Tee-Object -FilePath evidence/packaged-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Strict default Windows visual matrix and independent print inventory
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          if (!(Test-Path $chrome)) { throw "Hosted Chrome not found: $chrome" }
+          $version = (Get-Item $chrome).VersionInfo.ProductVersion
+          "Chrome: $version; OS: $([System.Environment]::OSVersion.VersionString); Node: $(node --version)" | Set-Content evidence/default-raster-policy.txt
+          "Default Chromium rendering; no raster overrides or tolerance changes." | Add-Content evidence/default-raster-policy.txt
+          Get-Content evidence/default-raster-policy.txt
+          if ($version -notmatch '^159\.') { throw 'Expected Chrome 159; retain environment mismatch evidence' }
+          node test/visual-matrix.js "$chrome" evidence/default-matrix --repeat=2 2>&1 | Tee-Object -FilePath evidence/default-matrix.log
+          $matrixExit = $LASTEXITCODE
+          node test/print-visual-evidence.js evidence/default-matrix --repeat=2 2>&1 | Tee-Object -FilePath evidence/print-inventory.log
+          $printExit = $LASTEXITCODE
+          @'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+          const root='evidence/default-matrix';
+          const read=(...p)=>JSON.parse(fs.readFileSync(path.join(root,...p),'utf8'));
+          const views=['audio','favs','history','downloads','settings','toolbar','find','palette','snapshot','annotation','settings-light','site-light','site-dark','quick-scaled','print-invalid-light','print-invalid-dark','print-web-light','print-web-dark','print-local-light','print-local-dark'];
+          const expected=new Set();
+          for(const lang of ['en-US','de','ar','he'])for(const size of ['860x520-1.25','1100x760-1'])for(const view of views)expected.add([lang,size,view].join('-')+'.png');
+          const baseline=read('metadata.json'),second=read('repeat-2','metadata.json'),report=read('repeat-2','report.json');
+          assert.match(baseline.browser,/Chrome\/159\./);
+          assert.deepEqual(Object.keys(baseline.views).sort(),[...expected].sort());
+          assert.deepEqual(Object.keys(second.views).sort(),[...expected].sort());
+          assert.deepEqual(report.problems,[]);
+          assert.equal(report.rows.length,160);
+          for(const row of report.rows){
+            assert(expected.delete(row.file),'duplicate or unexpected '+row.file);
+            assert(row.before===true&&row.after===true&&row.status==='match'&&row.pixels===0&&row.maxDelta===0,row.file);
+          }
+          assert.equal(expected.size,0);
+          console.log('PRINT334_DEFAULT 160/160 matched, two complete captures, zero strict deltas');
+          '@ | node - 2>&1 | Tee-Object -FilePath evidence/strict-inventory.log
+          $inventoryExit = $LASTEXITCODE
+          if ($matrixExit -ne 0 -or $printExit -ne 0 -or $inventoryExit -ne 0) { exit 1 }
+      - name: Preserve verification logs, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra5-print334-default-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
