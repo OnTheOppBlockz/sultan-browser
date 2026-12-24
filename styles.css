@@ -939,6 +939,12 @@ html[data-motion=reduced] .tab.departing { animation: fade-out .08s ease-in forw
 .tab { height: var(--tab-size); }
 #modal-body > .row, .drawer-body > .row { padding-block: var(--row-gap); }
 .appearance-choice select { width: 43%; max-width: 100%; }
+/* Keep appearance controls readable when the settings pane narrows at high UI scale. */
+#settings-look .appearance-choice { flex-wrap: wrap; gap: 8px 14px; }
+#settings-look .appearance-choice .label { flex: 1 1 165px; min-width: 0; }
+#settings-look .appearance-choice select {
+  flex: 0 1 43%; min-width: min(100%, 160px); max-width: 100%; margin-inline-start: auto;
+}
 .appearance-wall { flex-direction: column; align-items: stretch; gap: 9px; }
 .appearance-wall .wallpapers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sidesetup { position: fixed; }
