@@ -16,6 +16,12 @@ The accessibility tree, focus, close, restoring normal width, release coordinate
 
 ## C3 · Workspace tab cleanup
 
+Astra 3 · Discard a pending bulk close if the active tab changed while the menu was open. test/tab-cleanup.js exercises stale and fresh left, right and duplicate commands with pins and a second workspace. Chromium passed. Check native menu timing on Windows.
+
+**P3 item 22 · Astra 3.** Reopening a closed web tab now returns to its workspace. A shared pin uses the workspace where it was closed. Removing a workspace moves its closed entries to Main along with its live tabs, so a new workspace reusing the ID cannot inherit old tabs or groups. No workspace data is added to the start page or to disk.
+
+Run `node test/workspace-40.js <Chromium path>`. With 40 ordinary tabs plus one pin, the original code reopened a Reading tab in Work. A second case exposed reuse of a deleted workspace ID. Both now pass, including bulk closure, clearing and stale reopen attempts. Seven related Chromium suites and the translation build passed. Native startup was blocked by the Linux runner denying Electron's single-instance socket. On Windows, repeat Ctrl+Shift+T after a workspace switch and after deleting and recreating a workspace.
+
 Added Close tabs to the left and Close duplicate tabs at English lines 853–854. All bulk actions stay in the current workspace and skip pins. Deduplication compares exact HTTP(S) addresses including query and fragment, retaining active, playing and split tabs. If a candidate changes during the menu, the operation stops. A bulk close keeps its complete web address list in memory for recovery, even above ten entries, until another close or Clear. It does not preserve unsaved form state.
 
 Run test/tab-cleanup.js and check the native context menu in Windows. One combined run missed the final pointer drop in test/tab-groups.js. Three immediate reruns passed. Recheck drag release when working on compact tabs.
