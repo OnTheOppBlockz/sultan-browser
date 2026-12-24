@@ -7,7 +7,8 @@ const { CODES } = require('../i18n-core.js');
 const SRC = path.join(__dirname, '..', 'i18n-src');
 const OUT = path.join(__dirname, '..', 'i18n');
 const dec = (s) => s.replace(/\\n/g, '\n').replace(/\\\\/g, '\\');
-const en = fs.readFileSync(path.join(SRC, 'en.txt'), 'utf8').split('\n').filter((l) => l.length).map(dec);
+const readLines = file => fs.readFileSync(file, 'utf8').split(/\r?\n/);
+const en = readLines(path.join(SRC, 'en.txt')).filter((l) => l.length).map(dec);
 fs.mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const want = process.argv.slice(2);
@@ -18,7 +19,7 @@ for (const code of CODES) {
   const dict = {};
   const seen = new Set();
   const problems = [];
-  for (const [i, raw] of fs.readFileSync(file, 'utf8').split('\n').entries()) {
+  for (const [i, raw] of readLines(file).entries()) {
     if (!raw.trim()) continue;
     const m = raw.match(/^(\d+)\|(.*)$/);
     if (!m) { problems.push('line ' + (i + 1) + ' has no number'); continue; }
