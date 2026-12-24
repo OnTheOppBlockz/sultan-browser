@@ -625,8 +625,8 @@ async function initBlocker() {
       // (tests point SULTAN_FILTER_LISTS at local lists: this workspace can't reach the real ones)
       // uBlock Origin's script library comes with the lists; tests use a local copy
       const baseFetch = process.env.SULTAN_RESOURCES
-        ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : fetch(u, o))
-        : fetch;
+        ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : download(u))
+        : download;
       // The lists' pop-up rules ($popup) are read here too: the blocking engine leaves them out
       const listTexts = [];
       const OPTIONAL_LIST = /fanboy-cookiemonster|annoyances|newsletters/; // if one of these can't be fetched, the rest still loads
@@ -818,7 +818,7 @@ function stopPage(details, code) {
 // Scam, phishing and malware sites are always stopped. Adult sites are stopped when a page brings you there (an ad,
 // a pop-up, a redirect) or loads something from them, but not when you type the address or pick a search result.
 const siteLists = require('./site-lists').create({ file: (kind) => userFile('sites-' + kind + '.bin'), save: writeFileSafe,
-  fetchText: async (url) => { const res = await fetch(url); if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); } });
+  fetchText: async (url) => { const res = await download(url); if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); } });
 const siteKind = (address) => { try { const u = new URL(address); return /^https?:$/.test(u.protocol) && !isSignInHost(u.hostname) ? siteLists.kind(u.hostname.toLowerCase()) : ''; } catch { return ''; } };
 const isSearchPage = (address) => /^https:\/\/(www\.)?google\.[a-z.]+\//.test(address) || Object.values(SultanSearch.engines).concat(engine()).some((e) => e.home && sameSite(e.home, address));
 const adultAd = (from, to) => /^https?:/.test(from) && siteKind(to) === 'adult' && siteKind(from) !== 'adult' && !isSearchPage(from);
@@ -864,6 +864,9 @@ function applyDns() {
   cnameCache.clear();
   app.configureHostResolver(dnsLookup.resolver(dnsInUse));
 }
+// Chromium's downloader, not Node's fetch: that one can crash when a server closes the connection early, and it
+// ignores the address lookup you chose
+const download = (url) => net.fetch(String(url), { cache: 'no-store', credentials: 'omit' });
 const cnameCache = new Map();   // host -> { targets: [...], at }
 const cnamePending = new Map(); // host -> Promise
 const CNAME_TTL = 60 * 60 * 1000;

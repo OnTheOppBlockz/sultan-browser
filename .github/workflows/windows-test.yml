@@ -30,7 +30,7 @@ jobs:
       - name: Address lookups against the real providers
         shell: bash
         run: |
-          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js
+          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js test/downloads-engine.js
           node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Smoke test
         if: always()
