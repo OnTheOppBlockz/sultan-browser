@@ -47,6 +47,12 @@
   for (const element of document.querySelectorAll('button[title]:not(#crest), input[placeholder]')) {
     const attr = element.matches('button') ? 'title' : 'placeholder';
     label(element, attr);
+    // drawMini composes translated action + original track title. The
+    // generic tooltip observer must not overwrite those richer names.
+    if (element.id === 'mp-play' || element.id === 'mp-title') {
+      element.setAttribute('translate', 'no');
+      continue;
+    }
     names.observe(element, { attributes: true, attributeFilter: [attr] });
   }
   for (const icon of document.querySelectorAll('button svg')) icon.setAttribute('aria-hidden', 'true');

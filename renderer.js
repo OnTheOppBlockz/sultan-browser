@@ -4111,6 +4111,9 @@ function drawMini() {
   miniPlay.disabled = miniBusy;
   miniPlay.title = T(miniSrc.paused ? 'Play' : 'Pause');
   miniPlay.setAttribute('aria-label', miniPlay.title + ' · ' + miniSrc.title);
+  const title = document.getElementById('mp-title');
+  title.title = T('Go to it');
+  title.setAttribute('aria-label', title.title + ' · ' + miniSrc.title);
   document.querySelector('#mp-title span').textContent = miniSrc.title;
   // A background source can disappear while Next has keyboard focus.
   if (nextFocused && miniNext.hidden) {
@@ -4119,6 +4122,7 @@ function drawMini() {
   }
   if (!miniNext.hidden) {
     const next = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
+    miniNext.translate = false; // the name ends in site text
     miniNext.title = T('Mini player') + ' · ' + T('Next (Enter)') + ' · ' + next.title;
     miniNext.setAttribute('aria-label', miniNext.title);
     if (miniPlay.nextSibling !== miniNext) miniPlay.after(miniNext);
@@ -4526,6 +4530,8 @@ function printPage() {
   let id;
   try { id = view.getWebContentsId(); } catch { return; }
   const url = safeUrl(view);
+  const initialMode = mode;
+  const feedbackAllowed = () => !bossOn && mode === initialMode && t.view === view && view.isConnected;
   const pages = el('input', { className:'field', id:'print-pages', dir:'ltr',
     placeholder:T('All'), autocomplete:'off' });
   const margin = el('select', { className:'field', id:'print-margin' });
@@ -4571,20 +4577,24 @@ function printPage() {
       if (bossOn || current() !== t || t.view !== view || t.sleeping || url !== safeUrl(view) ||
           id !== view.getWebContentsId()) return;
       if (format === 'print') {
-        if (!await window.sultan.print(id, settings)) toast('Not available.');
+        if (!await window.sultan.print(id, settings) && feedbackAllowed()) toast('Not available.');
         return;
       }
       const result = await window.sultan.exportPage(id, format, settings);
-      if (result !== null && !bossOn && mode === 'real') {
+      if (result !== null && feedbackAllowed() && mode === 'real') {
         toast(result ? T('Saved: ') + format.toUpperCase() : 'Could not save');
       }
-    } catch { if (!bossOn) toast('Not available.'); }
+    } catch { if (feedbackAllowed()) toast('Not available.'); }
   }
   openModal(T('Print…'), body => {
     body.append(form);
     const navigate = e => { if (e.isMainFrame) closeModal(); };
     view.addEventListener('did-start-navigation', navigate);
-    modalCleanup = () => view.removeEventListener('did-start-navigation', navigate);
+    view.addEventListener('did-navigate-in-page', navigate);
+    modalCleanup = () => {
+      view.removeEventListener('did-start-navigation', navigate);
+      view.removeEventListener('did-navigate-in-page', navigate);
+    };
   });
   pages.focus();
 }
