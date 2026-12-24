@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { CODES, makeTranslator } = require('../i18n-core');
-const read = file => fs.readFileSync(path.resolve(__dirname, '../i18n-src', file + '.txt'), 'utf8');
+const read = file => fs.readFileSync(path.resolve(__dirname, '../i18n-src', file + '.txt'), 'utf8').replace(/\r\n/g, '\n');
 const english = read('en').trimEnd().split('\n').map(s => s.replace(/\\n/g, '\n').replace(/\\\\/g, '\\'));
 const additions = english.slice(785, 804);
 const retired = new Set([63,100,138,139,140,330,331,333,423,464,465,523]);
