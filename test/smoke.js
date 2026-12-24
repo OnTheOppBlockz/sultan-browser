@@ -29,15 +29,44 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+
+ // Verification-only #273 native History replay on the exact #264 product.
+function nativeHistoryReplay(){
+ const {spawnSync}=require('child_process'),crypto=require('crypto');
+ const evidence=path.join(ROOT,'evidence','history264');fs.mkdirSync(evidence,{recursive:true});
+ const chrome=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')).find(p=>fs.existsSync(p));if(!chrome)throw Error('Missing Chrome');
+ const hash=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+ const expected={"test/history-native.cjs":"5c7195a9ad5c646f10a45779b74fa13589f1ba24","history-ui.js":"35cedc94f0e8b64ab60ee9c43018d05a908448be","test/history-reopen.js":"039acb75e306e28905fcd662e8c469dde385fc17","renderer.js":"a96b20bbe8fc5baf673078bbc366d9228d49ad7e","main.js":"2cd3f66524e7a53a35cff4961297ab2975df58e4","tools/i18n-build.js":"57a227e271bbcab198bf988609c61ed21ef8d1d5","test/i18n-completeness.js":"94a2a9cc38d01dcb08314c7a4719c637aa370feb","test/history.js":"eac96d3c8b5ffb6bddff0ffb49d568968af2befa","test/history-ui.js":"3abe7e7b5559086f62cc6f2f301df730962b7537"};
+ for(const [name,sha] of Object.entries(expected))if(hash(path.join(ROOT,name))!==sha)throw Error('Blob mismatch '+name);
+ const meta={product:'795fb418d0a99fe3b3a4c6bf321202853b12e3e9',harness:'2d3938c33d6ff1e606eae7fb80e8ab57d6c73abc',chrome,os:os.version(),expected,results:[]};
+ const commands=[
+  ['model',process.execPath,['--test','--test-reporter=tap','test/history-reopen.js'],s=>s.includes('# pass 5')&&s.includes('# fail 0')],
+  ['native',process.execPath,['test/history-native.cjs'],s=>['PASS same-turn reopen refresh','PASS encrypted deletion persists across lock/unlock','PASS encrypted deletion and surviving entry persist across process restart','PASS disabled retention permits memory-only deletion','PASS disabling retention wipes persisted history','PASS all native history checks'].every(x=>s.includes(x))],
+  ['chrome-history',process.execPath,['test/history.js',chrome],s=>s.includes('PASS history boundaries')],
+  ['chrome-ui',process.execPath,['test/history-ui.js',chrome],s=>s.includes('PASS  local ranges')],
+  ['catalogue-build',process.execPath,['tools/i18n-build.js'],s=>s.split(/\r?\n/).filter(l=>/^[\w-]+: \d+ texts$/.test(l)).length===54],
+  ['catalogue-completeness',process.execPath,['test/i18n-completeness.js'],s=>s.split(/\r?\n/).filter(l=>/entries, 19 additions$/.test(l)).length===55],
+  ['catalogue-no-diff','git',['diff','--exit-code','--','i18n','i18n-src'],s=>!s.trim()]
+ ];
+ for(const [name,exe,args,verify] of commands){const start=Date.now(),r=spawnSync(exe,args,{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024});const stdout=r.stdout||'',stderr=r.stderr||'';const out={name,status:r.status,error:r.error?.message||null,pass:r.status===0&&!r.error&&verify(stdout),elapsedMs:Date.now()-start};meta.results.push(out);fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(meta,null,2));fs.writeFileSync(path.join(evidence,name+'.log'),stdout+'\n'+stderr+'\n'+JSON.stringify(out));console.log('HISTORY264_REPLAY',JSON.stringify(out));console.log(stdout);console.log(stderr);}
+ return meta.results.every(x=>x.pass);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!nativeHistoryReplay())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -96,3 +125,4 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
