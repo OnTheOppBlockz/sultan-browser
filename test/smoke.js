@@ -29,15 +29,54 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+// Verification only: exact #264 versus its predecessor, plus historical native fixture.
+function historyReplay(){
+ const {spawnSync}=require('child_process'),crypto=require('crypto');
+ const evidence=path.join(ROOT,'evidence','history-reopen');fs.mkdirSync(evidence,{recursive:true});
+ const chrome=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')).find(p=>fs.existsSync(p));if(!chrome)throw Error('Missing Chrome');
+ const hash=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+ const expected={"history-ui.js":"35cedc94f0e8b64ab60ee9c43018d05a908448be","renderer.js":"a96b20bbe8fc5baf673078bbc366d9228d49ad7e","test/history-reopen.js":"039acb75e306e28905fcd662e8c469dde385fc17","test/history-reopen-baseline.js":"fa9bde2368271a238a754336de3fc9c87f7547a2","test/history-native.cjs":"5c7195a9ad5c646f10a45779b74fa13589f1ba24","test/history.js":"eac96d3c8b5ffb6bddff0ffb49d568968af2befa","test/history-ui.js":"3abe7e7b5559086f62cc6f2f301df730962b7537"};
+ for(const [name,sha] of Object.entries(expected))if(hash(path.join(ROOT,name))!==sha)throw Error('Blob mismatch '+name);
+ // Git for Windows may checkout text as CRLF; i18n-build parses raw LF-only lines.
+ // Restore only the exact tracked translation input bytes, after checking the checkout is
+ // identical apart from CRLF conversion. Do not edit dictionaries or waive the build gate.
+ const git=(args)=>{const r=spawnSync('git',args,{cwd:ROOT,maxBuffer:32*1024*1024});if(r.status!==0||r.error)throw Error('Git input materialization: '+args.join(' ')+' '+r.stderr);return r.stdout};
+ const inputs=git(['ls-files','-z','--','i18n-src']).toString('utf8').split('\0').filter(n=>n.endsWith('.txt'));
+ if(inputs.length!==55||!inputs.includes('i18n-src/en.txt'))throw Error('Unexpected translation source count '+inputs.length);
+ const inputEvidence=[];
+ for(const name of inputs){
+  const raw=git(['cat-file','blob','HEAD:'+name]),current=fs.readFileSync(path.join(ROOT,name));
+  const sha=crypto.createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex');
+  if(sha!==git(['rev-parse','HEAD:'+name]).toString().trim())throw Error('Translation raw hash mismatch '+name);
+  if(!current.equals(raw)&&current.toString('utf8').replace(/\r\n/g,'\n')!==raw.toString('utf8'))throw Error('Unexpected translation content difference '+name);
+  fs.writeFileSync(path.join(ROOT,name),raw);
+  inputEvidence.push({name,sha,checkoutChanged:!current.equals(raw)});
+ }
+ fs.writeFileSync(path.join(evidence,'translation-inputs.json'),JSON.stringify(inputEvidence,null,2));
+ console.log('Exact raw translation inputs '+inputs.length+', normalized checkout conversion '+inputEvidence.filter(x=>x.checkoutChanged).length);
+
+ const baseline=path.join(ROOT,'.history-reopen-baseline');fs.mkdirSync(path.join(baseline,'test'),{recursive:true});fs.copyFileSync(path.join(ROOT,'test/history-reopen-baseline.js'),path.join(baseline,'history-ui.js'));fs.copyFileSync(path.join(ROOT,'renderer.js'),path.join(baseline,'renderer.js'));
+ const meta={baseline:'edf5d67213961e9c6f7b380b3b1fa8d4eb161feb',candidate:'795fb418d0a99fe3b3a4c6bf321202853b12e3e9',chrome,os:os.version(),expected,results:[]};
+ const cmds=[['baseline','model',['--test','--test-reporter=tap','test/history-reopen.js'],1,'# fail 2',{SULTAN_TEST_ROOT:baseline}],['patched','models',['--test','--test-reporter=tap','test/history-reopen.js'],0,'# pass 5',{}],['patched','i18n',['tools/i18n-build.js'],0,'',{}],['patched','native-history',['test/history-native.cjs'],0,'PASS all native history checks (real IPC and encrypted profile restart)',{}],['patched','history-browser',['test/history.js',chrome],0,'PASS history boundaries, duplicates, concurrent visit, failed write and memory-only deletion',{}],['patched','history-ui-browser',['test/history-ui.js',chrome],0,'PASS  local ranges, recent visit, 2,000-entry search, keyboard, confirmation scopes and immediate saves',{}]];
+ for(const [lane,name,args,code,needle,env] of cmds){const t=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:32*1024*1024,env:{...process.env,...env}});const pass=r.status===code&&!r.error&&(r.stdout||'').includes(needle);const out={lane,name,status:r.status,error:r.error?.message||null,pass,elapsedMs:Date.now()-t};meta.results.push(out);fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(meta,null,2));fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(out));console.log('HISTORY_REPLAY',JSON.stringify(out));console.log(r.stdout||'');console.log(r.stderr||'');}
+ return meta.results.every(x=>x.pass);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!historyReplay())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -96,3 +135,4 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
