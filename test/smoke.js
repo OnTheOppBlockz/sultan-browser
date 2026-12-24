@@ -37,6 +37,23 @@ function pointerReplay(){
  const hash=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
  const expected={"snapshot-ui.js":"9a982278d9cd3d6c8473e6672a21fad381b65294","styles.css":"9c36734ce21afde8bdc7f1ef6888ceae9bd877f8","test/snapshot-keyboard-crop.js":"7aa6fe61c2ff49df97d0abaf9104879897847906","test/snapshot-pointer-ownership.js":"678ecfb7bd68c46dfc3bd8b1569213559bbcd042","test/snapshot-capture-retry.js":"306f658aa1b1abc38375194ffb8c6c2f7dcd7586","test/snapshot-capture-order.js":"d46dc91d81566df05237230af0f4c2a31408531a","test/snapshot-export-guard.js":"7d956dd8db5a0ec9c91140bf62d7c9e5b7ddf5b9","snapshot.js":"ca753b00b9aaa284fbb96782e389031bc5060627","test/snapshot-save-contract.js":"05a8517f2ec10af08bb571682c4cafa49217f37e","test/snapshot-keyboard-baseline.js":"7e76cfb74201b709928a024581cf788791bb39a7"};
  for(const [name,sha] of Object.entries(expected))if(hash(path.join(ROOT,name))!==sha)throw Error('Blob mismatch '+name);
+ // Git for Windows may checkout text as CRLF; i18n-build parses raw LF-only lines.
+ // Restore only the exact tracked translation input bytes, after checking the checkout is
+ // identical apart from CRLF conversion. Do not edit dictionaries or waive the build gate.
+ const git=(args)=>{const r=spawnSync('git',args,{cwd:ROOT,maxBuffer:32*1024*1024});if(r.status!==0||r.error)throw Error('Git input materialization: '+args.join(' ')+' '+r.stderr);return r.stdout};
+ const inputs=git(['ls-files','-z','--','i18n-src']).toString('utf8').split('\0').filter(n=>n.endsWith('.txt'));
+ if(inputs.length!==55||!inputs.includes('i18n-src/en.txt'))throw Error('Unexpected translation source count '+inputs.length);
+ const inputEvidence=[];
+ for(const name of inputs){
+  const raw=git(['cat-file','blob','HEAD:'+name]),current=fs.readFileSync(path.join(ROOT,name));
+  const sha=crypto.createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex');
+  if(sha!==git(['rev-parse','HEAD:'+name]).toString().trim())throw Error('Translation raw hash mismatch '+name);
+  if(!current.equals(raw)&&current.toString('utf8').replace(/\r\n/g,'\n')!==raw.toString('utf8'))throw Error('Unexpected translation content difference '+name);
+  fs.writeFileSync(path.join(ROOT,name),raw);
+  inputEvidence.push({name,sha,checkoutChanged:!current.equals(raw)});
+ }
+ fs.writeFileSync(path.join(evidence,'translation-inputs.json'),JSON.stringify(inputEvidence,null,2));
+ console.log('Exact raw translation inputs '+inputs.length+', normalized checkout conversion '+inputEvidence.filter(x=>x.checkoutChanged).length);
  const baseline=path.join(ROOT,'.snapshot-keyboard-baseline');fs.mkdirSync(path.join(baseline,'test'),{recursive:true});fs.copyFileSync(path.join(ROOT,'test/snapshot-keyboard-baseline.js'),path.join(baseline,'snapshot-ui.js'));fs.copyFileSync(path.join(ROOT,'test/snapshot-keyboard-crop.js'),path.join(baseline,'test/snapshot-keyboard-crop.js'));
  const meta={baseline:'edfae57536cd478adfb2449d3b3784fcc908afea',candidate:'74e376161f1dddb2bcf5b91372899d5501515c3f',chrome,os:os.version(),expected,results:[]};
  const cmds=[['baseline','model',['--test','--test-reporter=tap',path.join(baseline,'test/snapshot-keyboard-crop.js')],1,'# fail 5'],['patched','models',['--test','--test-reporter=tap','test/snapshot-keyboard-crop.js','test/snapshot-pointer-ownership.js','test/snapshot-capture-retry.js','test/snapshot-capture-order.js','test/snapshot-export-guard.js','test/snapshot-save-contract.js'],0,'# pass 34'],['patched','i18n',['tools/i18n-build.js'],0,'']];
