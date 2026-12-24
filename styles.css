@@ -1053,6 +1053,8 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 }
 .snapshot::backdrop { background: #08081299; }
 .shot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
+.shot-coordinate { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.shot-coordinate .field { width: 5.5rem; min-width: 0; }
 .shot-actions [aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
 .shot-stage { max-height: 52vh; overflow: auto; margin-top: 12px; }
 .shot-stage canvas { display: block; max-width: 100%; margin: auto; touch-action: none; cursor: crosshair; }
