@@ -7,6 +7,9 @@ function findRanges({ query, matchCase, whole, all, step }) {
   globalThis.sultanObserver?.disconnect();
   delete globalThis.sultanObserver;
   const previous = globalThis.sultanMatch;
+  // A step can arrive before the debounced search for a new query runs.
+  // Never apply an ordinal from a different set of matching options.
+  const sameSearch = previous?.query === query && previous.matchCase === matchCase && previous.whole === whole;
   registry.delete('sultan-results');
   registry.delete('sultan-current');
   delete globalThis.sultanMatch;
@@ -62,9 +65,9 @@ function findRanges({ query, matchCase, whole, all, step }) {
   }
   flush();
   if (!results.length) return { matches: 0 };
-  const index = step && previous !== undefined
-    ? (previous + step + results.length) % results.length : step < 0 ? results.length - 1 : 0;
-  globalThis.sultanMatch = index;
+  const index = step && sameSearch
+    ? (previous.index + step + results.length) % results.length : step < 0 ? results.length - 1 : 0;
+  globalThis.sultanMatch = { query, matchCase, whole, index };
   if (all) {
     const highlights = new Highlight();
     for (const range of results) highlights.add(range);
@@ -97,6 +100,15 @@ function searchGuest(wc, options) {
   const run = async () => {
     if (wc.isDestroyed() || wc.mainFrame !== frame || wc.getURL() !== url) return null;
     if (args.query && (!state.key || state.frame !== frame || state.url !== url)) {
+      // Same-document URL changes may retain inserted styles. Replacing the
+      // tracked key without removing it would leave an orphan registration.
+      if (state.key) {
+        const oldKey = state.key;
+        state.key = null;
+        // A replaced document may already have discarded this registration.
+        try { await wc.removeInsertedCSS(oldKey); } catch { /* expired key */ }
+        if (wc.isDestroyed() || wc.mainFrame !== frame || wc.getURL() !== url) return null;
+      }
       state.key = await wc.insertCSS(css);
       state.frame = frame;
       state.url = url;

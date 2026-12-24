@@ -22,6 +22,13 @@ async function matching(browser) {
   assert.equal(await realm.evaluate(() => CSS.highlights.get('sultan-results').size),3);
   assert.equal((await search('cat',{step:-1})).activeMatchOrdinal,3);
   assert.equal((await search('cat',{step:1})).activeMatchOrdinal,1);
+  // A new query can be stepped before its debounced initial search.
+  assert.equal((await search('café',{step:1})).activeMatchOrdinal,1);
+  assert.equal((await search('café',{step:1})).activeMatchOrdinal,2);
+  assert.equal((await search('cat',{step:-1})).activeMatchOrdinal,3);
+  assert.equal((await search('café',{step:-1})).activeMatchOrdinal,2);
+  await search('cat');
+  assert.equal((await search('cat',{matchCase:true,step:1})).activeMatchOrdinal,1);
   assert.equal((await search('cat',{matchCase:true})).matches,2);
   assert.equal((await search('cat',{whole:false,all:false})).matches,4);
   assert.equal(await realm.evaluate(() => CSS.highlights.size),1);
@@ -35,6 +42,17 @@ async function matching(browser) {
       return [range.toString(), range.startOffset, range.startContainer.parentElement.dir];
     }),['أهلا',0,'rtl']);
   }
+  // Same-document navigation must not accumulate style registrations.
+  const highlightStyles = () => guest.evaluate(() => [...document.querySelectorAll('style')]
+    .filter(style => style.textContent.includes('::highlight(sultan-current)')).length);
+  for (const hash of ['find-one', 'find-two']) {
+    await guest.evaluate(hash => { location.hash = hash; }, hash);
+    await guest.waitForFunction(hash => location.hash === '#' + hash, {}, hash);
+    assert.equal((await search('cat')).matches,3);
+    assert.equal(await highlightStyles(),1);
+  }
+  await search('');
+  assert.equal(await highlightStyles(),0);
   const execute = wc.executeJavaScriptInIsolatedWorld;
   wc.executeJavaScriptInIsolatedWorld = async (...args) => {
     const data = await execute(...args);
