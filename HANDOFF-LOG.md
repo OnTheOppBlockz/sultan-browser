@@ -18,6 +18,7 @@ The accessibility tree, focus, close, restoring normal width, release coordinate
 
 ## C3 · Workspace tab cleanup
 
+Astra 3 · Discard a pending bulk close if the active tab changed while the menu was open. test/tab-cleanup.js exercises stale and fresh left, right and duplicate commands with pins and a second workspace. Chromium passed. Check native menu timing on Windows.
 
 **P3 item 22 · Astra 3.** Reopening a closed web tab now returns to its workspace. A shared pin uses the workspace where it was closed. Removing a workspace moves its closed entries to Main along with its live tabs, so a new workspace reusing the ID cannot inherit old tabs or groups. No workspace data is added to the start page or to disk.
 
