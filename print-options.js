@@ -11,7 +11,14 @@ const SultanPrint = (() => {
       result.margins = { marginType:'custom', top:px, bottom:px, left:px, right:px };
     }
     if (!pages.trim()) return result;
-    pages = pages.replace(/[٠-٩۰-۹０-９]/g, d => String(d.charCodeAt(0) & 15));
+    // Accept decimal digits used by the supported interface languages.
+    // Normalize only the decimal digit blocks, not signs, fractions, or
+    // other numeric characters. The same strict ASCII range grammar follows.
+    const zeros = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0ae6, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0e50, 0xff10];
+    pages = pages.replace(/[٠-٩۰-۹०-९০-৯૦-૯௦-௯౦-౯೦-೯൦-൯๐-๙０-９]/g, digit => {
+      const code = digit.charCodeAt(0);
+      return String(code - zeros.find(zero => code >= zero && code < zero + 10));
+    });
     const ranges = [];
     for (const token of pages.split(/[,،，]/)) {
       const match = /^([1-9]\d{0,3})(?:\s*[-–]\s*([1-9]\d{0,3}))?$/.exec(token.trim());
