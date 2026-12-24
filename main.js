@@ -138,6 +138,8 @@ let logins = [];              // saved logins: only ever stored encrypted, only 
 let syncData = null;          // sync between PCs: { folder, code, id, state }, kept in the vault; null = off
 let watchLater = [];          // videos saved to watch later (encrypted with the vault)
 let videoPrefs = {};          // remembered speed/volume per site (encrypted with the vault)
+let tabSaveTimer = null;
+const TAB_SAVE_MS = 30000;
 let openTabs = [];            // the tabs open right now (memory only), reported by the browser window
 let lastTabs = [];            // tabs to reopen after unlocking (encrypted with the vault, only if you switch it on)
 let siteCookies = [];         // sign-in cookies kept between unlocks (encrypted with the vault)
@@ -432,7 +434,7 @@ function saveVault() {
   const data = encryptVault(vaultKey);
   // written in full and flushed to the disk before it replaces the old one; the old one becomes the previous copy
   const fd = fs.openSync(tmp, 'w');
-  try { fs.writeSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  try { fs.writeFileSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   try { if (fs.existsSync(file)) fs.renameSync(file, userFile('vault.prev.bin')); } catch { /* keep going */ }
   fs.renameSync(tmp, file); // (a crash right between the two leaves the previous copy, which opens instead)
   syncSoon();
@@ -1147,9 +1149,21 @@ function forgetSite(host) {
   }
   return false;
 }
+// The engine's network part keeps the cookies in memory. If it crashes they are gone, so they are put back from
+// the vault first: an emptied jar must never be saved over the sign-ins you had. The address lookup setting is lost too.
+let netCrashes = 0;
+let signInsBack = Promise.resolve();
+app.on('child-process-gone', (_e, d) => {
+  if (d.serviceName !== 'network.mojom.NetworkService' || d.reason === 'clean-exit') return;
+  netCrashes++;
+  dnsInUse = ''; applyDns();
+  signInsBack = restoreSignIns().catch(() => {});
+});
 let lastKeep = 0;
 async function keepSignIns() {
+  await signInsBack;
   if (mode !== 'real' || !vaultKey) return;
+  const crashes = netCrashes;
   lastKeep = Date.now();
   if (!settings.keepSignedIn) { if (siteCookies.length || Object.keys(siteStorage).length) { siteCookies = []; siteStorage = {}; saveVault(); } return; }
   let list = [];
@@ -1158,7 +1172,7 @@ async function keepSignIns() {
     name: c.name, value: c.value, domain: c.domain, hostOnly: !!c.hostOnly, path: c.path || '/', secure: !!c.secure,
     httpOnly: !!c.httpOnly, sameSite: c.sameSite || 'unspecified', ...(c.session || !c.expirationDate ? {} : { expirationDate: c.expirationDate }),
   }));
-  if (!vaultKey || mode !== 'real') return; // locked meanwhile
+  if (!vaultKey || mode !== 'real' || crashes !== netCrashes) return; // locked or crashed meanwhile
   if (JSON.stringify(next) === JSON.stringify(siteCookies)) return;
   siteCookies = next;
   saveVault();
@@ -2226,6 +2240,7 @@ async function lockNow(opts = {}) {
   strictBypass.clear(); strictBlocked.clear(); asks.forget();
   httpAllowed.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
+  clearTimeout(tabSaveTimer); tabSaveTimer = null;
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
   rememberTabs(!!opts.panic);
   openTabs = [];
@@ -3173,6 +3188,8 @@ ipcMain.on('tabs:report', (e, list) => {
     url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active,
     pinned: false, group: savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0,
   }));
+  // Kept while you browse too, so a power cut or a crash can't lose them
+  if (settings.restoreTabs && !tabSaveTimer) tabSaveTimer = setTimeout(() => { tabSaveTimer = null; rememberTabs(false); }, TAB_SAVE_MS);
 });
 // Tab previews: a small picture of a tab's page, made in memory only (never saved)
 ipcMain.handle('tab:preview', async (e, wcId) => {
