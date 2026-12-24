@@ -6,6 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const i18n = require('../i18n-core');
 const toolbar = require('../toolbar');
+const dnsLookup = require('../dns-lookup');
 
 // Load the production declarations without starting Electron or touching a profile.
 const source = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
@@ -22,7 +23,7 @@ const code = [
   declaration('function sanitizeSettings(', '\n}'),
   '({ sanitizeSettings, BOOLEAN_SETTINGS })'
 ].join('\n');
-const { sanitizeSettings, BOOLEAN_SETTINGS } = vm.runInNewContext(code, { toolbar, i18n, SultanSearch: require('../search-engines') });
+const { sanitizeSettings, BOOLEAN_SETTINGS } = vm.runInNewContext(code, { toolbar, dnsLookup, i18n, SultanSearch: require('../search-engines') });
 const clean = patch => structuredClone(sanitizeSettings(patch));
 
 for (const key of BOOLEAN_SETTINGS) {
@@ -35,7 +36,7 @@ for (const key of BOOLEAN_SETTINGS) {
 const choices = {
   cornerStyle:['sharp','soft','round'], uiDensity:['compact','normal','roomy'],
   sidebarPosition:['left','right'], animations:['full','reduced','off'],
-  idleMinutes:[0,5,10,20,60], startPage:['google','sultan'],
+  idleMinutes:[0,5,10,20,60], startPage:['google','sultan'], dnsProvider:['cloudflare','quad9','system'],
   searchEngine:['google','duckduckgo','brave','bing','startpage','ecosia'],
   googleIdentity:['chrome','firefox'], videoSave:['ask','private','file'],
   netLimit:[0,1,5,10,25], autoSleepMinutes:[0,5,10,30],
@@ -107,7 +108,7 @@ test('appearance and restore choices survive a fresh settings load from disk', t
   // Each launch starts with fresh globals and only the temporary directory in common.
   function launch(patch) {
     const context = { fs, createPreferences: modular ? require('../main-preferences.js') : undefined,
-      userFile: name => path.join(dir, name), toolbar,
+      userFile: name => path.join(dir, name), toolbar, dnsLookup, dnsLookup,
       LOCK_KEY: '', BOSS_KEY: '', patch: patch && clean(patch) };
     return structuredClone(vm.runInNewContext(storage + `
       if (patch) { Object.assign(settings, patch); saveSettings(); }
