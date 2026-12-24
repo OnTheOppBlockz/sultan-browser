@@ -3040,8 +3040,15 @@ ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
 /* ---- open tabs (for "Reopen my tabs") ---- */
 ipcMain.on('tabs:report', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
-  openTabs = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 40)
-    .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active, pinned: !!t.pinned, group: t.pinned ? undefined : savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0 }));
+  // Pins reopen separately. Reserve the final slot for a later active tab.
+  const regular = list.filter(t => t && !t.pinned && isWebUrl(String(t.url)));
+  const selected = regular.findIndex(t => t.active);
+  const kept = regular.slice(0, 40);
+  if (selected >= kept.length) kept[kept.length - 1] = regular[selected];
+  openTabs = kept.map(t => ({
+    url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active,
+    pinned: false, group: savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0,
+  }));
 });
 // Tab previews: a small picture of a tab's page, made in memory only (never saved)
 ipcMain.handle('tab:preview', async (e, wcId) => {
