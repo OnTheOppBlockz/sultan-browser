@@ -29,15 +29,43 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+
+ // Verification-only focused #134 replay. Preserve all targets and flags separately, even on red.
+function raster134Replay(){
+ const {spawnSync}=require('child_process'),crypto=require('crypto');
+ const evidence=path.join(ROOT,'evidence','raster134');fs.mkdirSync(evidence,{recursive:true});
+ const chrome=[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe')).find(p=>fs.existsSync(p));if(!chrome)throw Error('Missing Chrome');
+ const hash=p=>{const b=Buffer.from(fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'));return crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
+ const expected={"test/site-raster-diagnostics.js":"4918db7dfe9563baff5735e11fa15a59c3aeaf65","test/site-raster-diagnostics-check.js":"a7a493310ea00f39c36cc0f16b9243dc74e33acb","test/visual-matrix.js":"772c3ed5dc8cc06bd78d3d6df2bad71fc2e51f2b","test/visual-regression.js":"a44f1719b58ff42af4510fe0532e23d70985294a","styles.css":"e138e69ee6d2b71562e3319a6f88ed37d8ce0f82","test/print-accessibility.js":"99d7924c297359dc9ac905d2fbca35701498f42d","test/feature-views.js":"5b76de2e0e92a729856235356cd35834cf37334d","renderer.js":"a7994c256ad4d1e897cb5c956dd1f202bb903e5d","page-export.js":"20bd8c79390b9e3f3f95eb56e2ec50ddf372272d"};
+ for(const [name,sha] of Object.entries(expected))if(hash(path.join(ROOT,name))!==sha)throw Error('Blob mismatch '+name);
+ const meta={product:'3ee30493b3ff77abeeb447686d656f85d4493ec1',port:'5de013ad3afb2200e5994018681743d4c9f73e3c',owner:'1aa1dfaddcbfd67c505ccae10620b829b0d9630f',chrome,os:os.version(),expected,results:[]};
+ const unit=spawnSync(process.execPath,['--test','--test-reporter=tap','test/site-raster-diagnostics-check.js'],{cwd:ROOT,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});console.log(unit.stdout||'');console.log(unit.stderr||'');meta.unit={status:unit.status,pass:unit.status===0&&!unit.error&&(unit.stdout||'').includes('# pass 8')};fs.writeFileSync(path.join(evidence,'unit.log'),(unit.stdout||'')+'\n'+(unit.stderr||''));
+ for(const config of ['default','partial-raster-disabled'])for(const target of ['he-site-dark','he-print-web-dark','de-print-web-dark']){
+  const name=config+'-'+target,output=path.join(evidence,name),args=['test/site-raster-diagnostics.js',chrome,output,'--target='+target];if(config!=='default')args.push('--disable-partial-raster');
+  const start=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024});
+  let diag=null;try{diag=JSON.parse(fs.readFileSync(path.join(output,'diagnostics.json'),'utf8'))}catch{}
+  const comparisons=diag?.comparisons||[],captures=diag?.captures||[],errors=diag?.errors||[];const pass=r.status===0&&!r.error&&diag?.ok===true&&captures.length===12&&comparisons.length===17&&comparisons.every(c=>c.status==='match')&&!errors.length;
+  const row={name,target,config,pass,status:r.status,error:r.error?.message||null,browser:diag?.browser,captures:captures.length,comparisons:comparisons.length,matches:comparisons.filter(c=>c.status==='match').length,nonmatches:comparisons.filter(c=>c.status!=='match'),errors,elapsedMs:Date.now()-start};
+  meta.results.push(row);fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(meta,null,2));fs.writeFileSync(path.join(evidence,name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(row));console.log('RASTER134_RESULT',JSON.stringify(row));console.log(r.stdout||'');console.log(r.stderr||'');
+ }
+ return meta.unit.pass&&meta.results.length===6&&meta.results.every(x=>x.pass);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!raster134Replay())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -96,3 +124,4 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
