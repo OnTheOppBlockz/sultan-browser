@@ -379,6 +379,7 @@ input.sw::after {
 }
 input.sw:checked { background: var(--accent); }
 input.sw:checked::after { transform: translateX(20px); background: var(--on-accent); }
+#modal-body.settings-layout .row:has(> .volume-value) { flex-wrap: nowrap; }
 .volume-value { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
 input[type=range] { accent-color: var(--accent); width: 140px; }
 
