@@ -1,19 +1,30 @@
 // Sultan start page: living wallpaper, clock, search and speed-dial cards (from your favorites).
 // The initial grid is local. Recent tabs arrive only through a live message from the shell.
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 let data = {};
-try { data = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { data = {}; }
+try {
+  const parsed = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}');
+  if (isRecord(parsed)) data = parsed;
+} catch { /* use the local defaults */ }
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const cssCache = {};
+const validHex = value => typeof value === 'string' && HEX.test(value);
+function textOnAccent(hex) {
+  // Same relative-luminance threshold as the shell theme helper.
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > .179 ? '#000000' : '#ffffff';
+}
 function applyAccent(colors) {
-  if (!Array.isArray(colors) || !HEX.test(colors[0]) || !HEX.test(colors[1])) return false;
+  if (!Array.isArray(colors) || !validHex(colors[0]) || !validHex(colors[1])) return false;
   const style = document.documentElement.style;
   const changed = cssCache['--accent'] !== colors[0] || cssCache['--accent-2'] !== colors[1];
   cssCache['--accent'] = colors[0];
   cssCache['--accent-2'] = colors[1];
   style.setProperty('--accent', colors[0]);
   style.setProperty('--accent-2', colors[1]);
-  if (HEX.test(colors[2] || '')) style.setProperty('--on-accent', colors[2]);
+  style.setProperty('--on-accent', validHex(colors[2]) ? colors[2] : textOnAccent(colors[0]));
   return changed;
 }
 applyAccent(data.a);
@@ -406,6 +417,7 @@ function frame(now) {
 }
 function kick() { if (!running && !paused && !document.hidden && !still && wallpaper !== 'none') { running = true; requestAnimationFrame(frame); } }
 window.addEventListener('sultan-appearance', ({ detail }) => {
+  if (!isRecord(detail)) return;
   data.motion = detail.motion;
   updateMotion();
   if (typeof detail.c === 'boolean') document.body.classList.toggle('no-clock', !detail.c);
