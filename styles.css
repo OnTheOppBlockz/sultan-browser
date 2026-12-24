@@ -151,7 +151,13 @@ body:not(.plain) .tabs::after { content: ""; flex: 0 0 6px; }
 .tab .close { width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--muted); }
 .tab .close svg { width: 12px; height: 12px; stroke-width: 2; }
 .tab .close:hover { color: var(--text); background: rgba(255,255,255,.08); }
-.tab.loading .title { animation: pulse .22s ease-out; }
+/* Keep tab titles readable while loading; pulse only the visible page icon. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @keyframes tab-load-cue { 50% { opacity: .75; } }
+  html[data-motion=full] .tab.loading:not(.departing) :is(.fav:not([hidden]), .ph) {
+    animation: tab-load-cue .22s ease-out;
+  }
+}
 @keyframes pulse { 50% { opacity: .45; } }
 .tab.sleeping { color: var(--muted); }
 .tab.sleeping .title::before { content: "z\00a0"; color: var(--accent-text); }
