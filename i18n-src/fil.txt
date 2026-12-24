@@ -853,3 +853,61 @@
 865|Paghahanap ng address (DNS)
 866|Ginagawang address ang mga pangalan ng site. Makikita ng provider na pipiliin mo kung aling mga site ang binibisita mo, pero hindi kung aling mga page. Naka-encrypt ang Cloudflare at Quad9. Ginagamit ng Windows ang setting ng PC na ito.
 867|Kulang ang libreng memory para suriin ang password. Magsara ng ilang app at subukan ulit.
+868|Pag-sync sa pagitan ng mga PC mo
+869|Sync code mula sa isa mo pang PC
+870|I-set up sa unang PC…
+871|Sumali gamit ang code…
+872|Pinananatiling pareho ang mga bookmark, login, at Panoorin mamaya sa mga PC mo. Pumili ng folder na kinokopya ng sarili mong cloud app, gaya ng OneDrive o Google Drive. Ine-encrypt ang mga file sa PC na ito bago i-save doon. Walang server ang Sultan.
+873|Ipakita ang sync code
+874|I-off ang sync
+875|Naka-on ang sync
+876|I-type ang code na ito sa Sultan sa isa mo pang PC. Mababasa ng sinumang may code at mga file ang mga login mo, kaya huwag itago ang code sa sync folder.
+877|Hindi maabot ang sync folder ngayon. Sumusubok ulit ang Sultan bawat minuto.
+878|Ang sync code ay may 32 titik at numero. Tingnan kung na-type mo ang lahat.
+879|Piliin ang sync folder mo
+880|May Sultan sync na sa folder na ito. Ilagay ang code mula sa isa mo pang PC.
+881|Walang nakitang sync na may ganitong code sa folder na iyon. Suriin ang code, o hintaying makopya ng cloud app mo ang mga file.
+882|Hindi mabuksan ang folder na iyon.
+883|Mga extension
+884|Mga extension ng Chrome
+885|Habang naka-on ito, nasa disk mo ang data ng mga website at hindi lang sa memory. Binubura ito kapag nag-lock ang Sultan, at ang mga huling bakas sa susunod na pagbukas. Ang sine-save ng extension para sa sarili nito ay nananatili sa PC na ito. Magkakabisa pagkatapos mag-restart.
+886|Kayang basahin at baguhin ang bawat website
+887|Mga opsyon
+888|I-off
+889|I-on
+890|Magdagdag ng extension…
+891|Piliin ang .zip o .crx file mula sa sariling download page ng gumawa ng extension. Ina-update ang extension kapag nagdagdag ng mas bagong file. Hindi lahat ng extension ng Chrome ay gumagana sa Sultan.
+892|Pumili ng extension file
+893|Extension
+894|Kaya nitong basahin at baguhin ang lahat sa bawat website, kasama ang tina-type mo at mga password mo.
+895|Kaya nitong basahin at baguhin ang data mo sa mga site na ito:
+896|Hindi ito humihingi ng access sa mga website.
+897|Magdagdag ng extension
+898|Magdagdag lang ng mga extension na pinagkakatiwalaan mo, na na-download mula sa sariling page ng gumawa. Hindi masusuri ng Sultan ang mga ito para sa iyo.
+899|Hindi maidagdag ang extension:
+900|Hindi iyon extension na nababasa ng Sultan.
+901|Gumagamit ang extension na ito ng lumang format na hindi na rin sinusuportahan ng Chrome. Maghanap ng mas bagong bersyon.
+902|I-block ang mga scam site at ad na pang-adult
+903|Pinipigilan nang may babala ang mga site ng scam, phishing, at malware, at laging pinipigilan ang mga ad, pop-up, at redirect papunta sa mga site na pang-adult, kahit saan naka-pause ang pag-block ng ad. Sinusuri ang mga listahan sa PC na ito, kaya walang makakaalam kung aling mga site ang binibisita mo.
+904|Nasa listahan ng scam ang site na ito
+905|Iniulat ito dahil sa scam, phishing, o malware. Huwag maglagay ng password o detalye ng card doon, at huwag mag-download ng kahit ano.
+906|Pinigilan ng Sultan ang ad para sa isang site na pang-adult
+907|Sinubukan ng isang page na ipadala ka sa isang site na pang-adult, kaya pinigilan ito.
+908|Pumili ng account
+909|Umalis sa page na ito?
+910|Maaaring mawala ang na-type mo rito.
+911|Manatili
+912|Umalis
+913|Magbukas ng ibang app?
+914|Gustong magbukas ng site na ito ng app sa PC mo.
+915|Username
+916|Hindi naka-encrypt ang koneksyong ito, kaya maaaring mabasa ng iba sa network ang password.
+917|Ibahagi ang screen mo
+918|Piliin kung ano ang makikita ng site na ito. Nananatiling itim ang Sultan mismo sa larawan habang naka-on ang “I-block ang mga screenshot at screen sharing”.
+919|Walang maibabahagi sa PC na ito ngayon.
+920|Puwede ka nang umalis sa page na ito. Pakisubukan ulit.
+921|Walang app sa PC na ito na makakapagbukas ng link na ito.
+922|Default na browser
+923|Pumili sa Windows…
+924|Gumagana ito sa naka-install na Sultan sa Windows.
+925|Binubuksan sa Sultan ang mga link mula sa email at iba pang program. Ipapakita ng Windows ang mga setting nito: piliin ang Sultan doon. Kung naka-lock ang Sultan, magbubukas ang link pagkatapos mong mag-unlock.

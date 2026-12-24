@@ -865,3 +865,61 @@
 865|Vyhledávání adres (DNS)
 866|Převádí názvy webů na adresy. Zvolený poskytovatel vidí, které weby navštěvujete, ale ne které stránky. Cloudflare a Quad9 jsou šifrované. Windows používá nastavení tohoto počítače.
 867|K ověření hesla není dost volné paměti. Zavřete některé aplikace a zkuste to znovu.
+868|Synchronizace mezi vašimi počítači
+869|Synchronizační kód z vašeho druhého počítače
+870|Nastavit na prvním počítači…
+871|Připojit pomocí kódu…
+872|Udržuje oblíbené, přihlašovací údaje a seznam „Na později“ na vašich počítačích stejné. Vyberte složku, kterou kopíruje vaše vlastní cloudová aplikace, například OneDrive nebo Google Drive. Soubory se zašifrují na tomto počítači, než se tam uloží. Sultan nemá žádný server.
+873|Zobrazit synchronizační kód
+874|Vypnout synchronizaci
+875|Synchronizace je zapnutá
+876|Zadejte tento kód do Sultanu na druhém počítači. Kdokoli má kód a soubory, může číst vaše přihlašovací údaje, proto kód neukládejte do synchronizační složky.
+877|Synchronizační složka teď není dostupná. Sultan to zkouší znovu každou minutu.
+878|Synchronizační kód má 32 písmen a číslic. Zkontrolujte, že jste zadali celý.
+879|Vyberte synchronizační složku
+880|V této složce už synchronizace Sultanu je. Zadejte kód z druhého počítače.
+881|V té složce nebyla nalezena synchronizace s tímto kódem. Zkontrolujte kód nebo počkejte, až cloudová aplikace soubory zkopíruje.
+882|Tuto složku nelze otevřít.
+883|Rozšíření
+884|Rozšíření Chrome
+885|Když je to zapnuté, jsou data webů na disku, a ne jen v paměti. Smažou se, když se Sultan zamkne, a poslední stopy při příštím spuštění. Co si rozšíření uloží pro sebe, zůstává v tomto počítači. Projeví se po restartu.
+886|Může číst a měnit všechny weby
+887|Možnosti
+888|Vypnout
+889|Zapnout
+890|Přidat rozšíření…
+891|Vyberte soubor .zip nebo .crx ze stránky pro stahování přímo od tvůrce rozšíření. Přidáním novějšího souboru se rozšíření aktualizuje. Ne každé rozšíření Chrome v Sultanu funguje.
+892|Vyberte soubor rozšíření
+893|Rozšíření
+894|Může číst a měnit vše na všech webech, včetně toho, co píšete, a vašich hesel.
+895|Může číst a měnit vaše data na těchto webech:
+896|Nežádá o přístup k webům.
+897|Přidat rozšíření
+898|Přidávejte jen rozšíření, kterým důvěřujete a která jsou stažená ze stránky jejich tvůrce. Sultan je za vás zkontrolovat nemůže.
+899|Rozšíření se nepodařilo přidat:
+900|Tohle není rozšíření, které Sultan umí přečíst.
+901|Toto rozšíření používá starý formát, který už nepodporuje ani Chrome. Najděte novější verzi.
+902|Blokovat podvodné weby a reklamy pro dospělé
+903|Zastaví s varováním podvodné, phishingové a škodlivé weby a vždy zastaví reklamy, vyskakovací okna a přesměrování na weby pro dospělé, i tam, kde je blokování reklam pozastavené. Seznamy se kontrolují na tomto počítači, takže se nikdo nedozví, které weby navštěvujete.
+904|Tento web je na seznamu podvodů
+905|Byl nahlášen kvůli podvodům, phishingu nebo malwaru. Nezadávejte tam hesla ani údaje o kartě a nic nestahujte.
+906|Sultan zastavil reklamu na web pro dospělé
+907|Stránka se vás pokusila poslat na web pro dospělé, proto byla zastavena.
+908|Vyberte účet
+909|Opustit tuto stránku?
+910|Co jste sem napsali, se může ztratit.
+911|Zůstat
+912|Opustit
+913|Otevřít jinou aplikaci?
+914|Tento web chce otevřít aplikaci ve vašem počítači.
+915|Uživatelské jméno
+916|Toto připojení není šifrované, takže ostatní v síti by mohli heslo přečíst.
+917|Sdílet obrazovku
+918|Vyberte, co může tento web vidět. Samotný Sultan zůstává v obraze černý, dokud je zapnuto „Blokovat snímky obrazovky a sdílení obrazovky“.
+919|Na tomto počítači teď není co sdílet.
+920|Teď můžete stránku opustit. Zkuste to prosím znovu.
+921|Tento odkaz neumí otevřít žádná aplikace v tomto počítači.
+922|Výchozí prohlížeč
+923|Vybrat ve Windows…
+924|Funguje to v nainstalovaném Sultanu ve Windows.
+925|Otevírá v Sultanu odkazy z e-mailu a dalších programů. Windows zobrazí svá nastavení: vyberte tam Sultan. Když je Sultan zamčený, odkaz se otevře po odemčení.

@@ -865,3 +865,61 @@
 865|Adressen opzoeken (DNS)
 866|Zet namen van sites om in adressen. De aanbieder die je kiest, kan zien welke sites je bezoekt, maar niet welke pagina's. Cloudflare en Quad9 zijn versleuteld. Windows gebruikt de instelling van deze pc.
 867|Er is niet genoeg vrij geheugen om het wachtwoord te controleren. Sluit enkele apps en probeer het opnieuw.
+868|Synchronisatie tussen je pc’s
+869|Synchronisatiecode van je andere pc
+870|Instellen op de eerste pc…
+871|Meedoen met een code…
+872|Houdt favorieten, logins en Later bekijken op je pc’s gelijk. Kies een map die je eigen cloud-app kopieert, zoals OneDrive of Google Drive. De bestanden worden op deze pc versleuteld voordat ze daar worden opgeslagen. Sultan heeft geen server.
+873|Synchronisatiecode tonen
+874|Synchronisatie uitschakelen
+875|Synchronisatie staat aan
+876|Typ deze code in Sultan op je andere pc. Iedereen die de code en de bestanden heeft, kan je logins lezen, dus bewaar de code niet in de synchronisatiemap.
+877|De synchronisatiemap is nu niet bereikbaar. Sultan probeert het elke minuut opnieuw.
+878|Een synchronisatiecode bestaat uit 32 letters en cijfers. Controleer of je alles hebt getypt.
+879|Kies je synchronisatiemap
+880|Deze map heeft al een Sultan-synchronisatie. Voer de code van je andere pc in.
+881|Er is in die map geen synchronisatie met deze code gevonden. Controleer de code of wacht tot je cloud-app de bestanden heeft gekopieerd.
+882|Die map kan niet worden geopend.
+883|Extensies
+884|Chrome-extensies
+885|Zolang dit aan staat, staan websitegegevens op je schijf in plaats van alleen in het geheugen. Ze worden gewist als Sultan vergrendelt, en de laatste sporen bij de volgende start. Wat een extensie voor zichzelf opslaat, blijft op deze pc. Werkt na een herstart.
+886|Kan elke website lezen en wijzigen
+887|Opties
+888|Uitschakelen
+889|Inschakelen
+890|Extensie toevoegen…
+891|Kies het .zip- of .crx-bestand van de eigen downloadpagina van de maker. Een nieuwer bestand toevoegen werkt de extensie bij. Niet elke Chrome-extensie werkt in Sultan.
+892|Kies een extensiebestand
+893|Extensie
+894|Deze kan alles op elke website lezen en wijzigen, ook wat je typt en je wachtwoorden.
+895|Deze kan je gegevens op deze sites lezen en wijzigen:
+896|Deze vraagt geen toegang tot websites.
+897|Extensie toevoegen
+898|Voeg alleen extensies toe die je vertrouwt en die je van de eigen pagina van de maker hebt gedownload. Sultan kan ze niet voor je controleren.
+899|De extensie kon niet worden toegevoegd:
+900|Dat is geen extensie die Sultan kan lezen.
+901|Deze extensie gebruikt een oude indeling die Chrome ook niet meer ondersteunt. Zoek een nieuwere versie.
+902|Oplichtingssites en advertenties voor volwassenen blokkeren
+903|Stopt oplichtings-, phishing- en malwaresites met een waarschuwing en stopt altijd advertenties, pop-ups en omleidingen naar sites voor volwassenen, ook waar het blokkeren van advertenties is gepauzeerd. De lijsten worden op deze pc gecontroleerd, dus niemand komt te weten welke sites je bezoekt.
+904|Deze site staat op een lijst met oplichtingssites
+905|De site is gemeld wegens oplichting, phishing of malware. Vul er geen wachtwoorden of kaartgegevens in en download niets.
+906|Sultan heeft een advertentie voor een site voor volwassenen gestopt
+907|Een pagina probeerde je naar een site voor volwassenen te sturen, dus dat is gestopt.
+908|Kies een account
+909|Deze pagina verlaten?
+910|Wat je hier hebt getypt, kan verloren gaan.
+911|Blijven
+912|Verlaten
+913|Een andere app openen?
+914|Deze site wil een app op je pc openen.
+915|Gebruikersnaam
+916|Deze verbinding is niet versleuteld, dus anderen op het netwerk zouden het wachtwoord kunnen lezen.
+917|Je scherm delen
+918|Kies wat deze site mag zien. Sultan zelf blijft zwart in beeld zolang ‘Schermafbeeldingen en scherm delen blokkeren’ aan staat.
+919|Er kan op deze pc nu niets worden gedeeld.
+920|Je kunt deze pagina nu verlaten. Probeer het opnieuw.
+921|Geen app op deze pc kan deze link openen.
+922|Standaardbrowser
+923|Kiezen in Windows…
+924|Dit werkt in de geïnstalleerde Sultan op Windows.
+925|Opent links uit e-mail en andere programma’s in Sultan. Windows toont zijn instellingen: kies daar Sultan. Als Sultan vergrendeld is, wordt de link geopend nadat je ontgrendelt.

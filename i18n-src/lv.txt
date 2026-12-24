@@ -865,3 +865,61 @@
 865|Adrešu meklēšana (DNS)
 866|Pārvērš vietņu nosaukumus adresēs. Izvēlētais pakalpojuma sniedzējs redz, kuras vietnes apmeklējat, bet ne kuras lapas. Cloudflare un Quad9 ir šifrēti. Windows izmanto šī datora iestatījumu.
 867|Nepietiek brīvas atmiņas, lai pārbaudītu paroli. Aizveriet dažas lietotnes un mēģiniet vēlreiz.
+868|Sinhronizācija starp jūsu datoriem
+869|Sinhronizācijas kods no jūsu otra datora
+870|Iestatīt pirmajā datorā…
+871|Pievienoties ar kodu…
+872|Uztur vienādu izlasi, pieteikšanās datus un sarakstu “Skatīties vēlāk” jūsu datoros. Izvēlieties mapi, ko kopē jūsu mākoņa lietotne, piemēram, OneDrive vai Google Drive. Faili tiek šifrēti šajā datorā, pirms tie tur tiek saglabāti. Sultan nav servera.
+873|Rādīt sinhronizācijas kodu
+874|Izslēgt sinhronizāciju
+875|Sinhronizācija ir ieslēgta
+876|Ievadiet šo kodu Sultan savā otrā datorā. Ikviens, kam ir kods un faili, var izlasīt jūsu pieteikšanās datus, tāpēc neglabājiet kodu sinhronizācijas mapē.
+877|Sinhronizācijas mape pašlaik nav sasniedzama. Sultan mēģina vēlreiz katru minūti.
+878|Sinhronizācijas kodā ir 32 burti un cipari. Pārbaudiet, vai ievadījāt to visu.
+879|Izvēlieties sinhronizācijas mapi
+880|Šajā mapē jau ir Sultan sinhronizācija. Ievadiet kodu no sava otra datora.
+881|Tajā mapē netika atrasta sinhronizācija ar šo kodu. Pārbaudiet kodu vai pagaidiet, līdz mākoņa lietotne nokopē failus.
+882|Šo mapi nevar atvērt.
+883|Paplašinājumi
+884|Chrome paplašinājumi
+885|Kamēr tas ir ieslēgts, vietņu dati atrodas diskā, nevis tikai atmiņā. Tie tiek dzēsti, kad Sultan tiek bloķēts, un pēdējās pēdas — nākamajā palaišanas reizē. Tas, ko paplašinājums saglabā sev, paliek šajā datorā. Stājas spēkā pēc restartēšanas.
+886|Var lasīt un mainīt visas vietnes
+887|Opcijas
+888|Izslēgt
+889|Ieslēgt
+890|Pievienot paplašinājumu…
+891|Izvēlieties .zip vai .crx failu no paša paplašinājuma veidotāja lejupielādes lapas. Pievienojot jaunāku failu, paplašinājums tiek atjaunināts. Ne visi Chrome paplašinājumi darbojas Sultan.
+892|Izvēlieties paplašinājuma failu
+893|Paplašinājums
+894|Tas var lasīt un mainīt visu visās vietnēs, arī to, ko rakstāt, un jūsu paroles.
+895|Tas var lasīt un mainīt jūsu datus šajās vietnēs:
+896|Tas nelūdz piekļuvi vietnēm.
+897|Pievienot paplašinājumu
+898|Pievienojiet tikai uzticamus paplašinājumus, kas lejupielādēti no paša veidotāja lapas. Sultan nevar tos pārbaudīt jūsu vietā.
+899|Paplašinājumu nevarēja pievienot:
+900|Šis nav paplašinājums, ko Sultan var nolasīt.
+901|Šis paplašinājums izmanto vecu formātu, ko vairs neatbalsta arī Chrome. Meklējiet jaunāku versiju.
+902|Bloķēt krāpnieciskas vietnes un pieaugušo reklāmas
+903|Ar brīdinājumu aptur krāpnieciskas, pikšķerēšanas un ļaunprogrammatūras vietnes un vienmēr aptur reklāmas, uznirstošos logus un novirzīšanu uz pieaugušo vietnēm, pat ja reklāmu bloķēšana ir pauzēta. Saraksti tiek pārbaudīti šajā datorā, tāpēc neviens neuzzina, kuras vietnes apmeklējat.
+904|Šī vietne ir krāpniecisko vietņu sarakstā
+905|Par to ir ziņots saistībā ar krāpšanu, pikšķerēšanu vai ļaunprogrammatūru. Neievadiet tur paroles vai karšu datus un neko nelejupielādējiet.
+906|Sultan apturēja pieaugušo vietnes reklāmu
+907|Lapa mēģināja jūs nosūtīt uz pieaugušo vietni, tāpēc tā tika apturēta.
+908|Izvēlieties kontu
+909|Pamest šo lapu?
+910|Šeit ievadītais var tikt zaudēts.
+911|Palikt
+912|Pamest
+913|Atvērt citu lietotni?
+914|Šī vietne vēlas atvērt lietotni jūsu datorā.
+915|Lietotājvārds
+916|Šis savienojums nav šifrēts, tāpēc citi tīklā varētu izlasīt paroli.
+917|Kopīgot ekrānu
+918|Izvēlieties, ko šī vietne var redzēt. Pats Sultan attēlā paliek melns, kamēr ir ieslēgts “Bloķēt ekrānuzņēmumus un ekrāna kopīgošanu”.
+919|Šajā datorā pašlaik nav nekā, ko kopīgot.
+920|Tagad varat pamest šo lapu. Mēģiniet vēlreiz.
+921|Neviena šī datora lietotne nevar atvērt šo saiti.
+922|Noklusējuma pārlūks
+923|Izvēlēties sistēmā Windows…
+924|Tas darbojas instalētajā Sultan sistēmā Windows.
+925|Atver Sultan saites no e-pasta un citām programmām. Windows parādīs savus iestatījumus: izvēlieties tur Sultan. Ja Sultan ir bloķēts, saite tiek atvērta pēc atbloķēšanas.

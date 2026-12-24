@@ -865,3 +865,61 @@
 865|Consulta de endereços (DNS)
 866|Converte nomes de sites em endereços. O provedor escolhido pode ver quais sites você visita, mas não quais páginas. Cloudflare e Quad9 são criptografados. Windows usa a configuração deste PC.
 867|Não há memória livre suficiente para verificar a senha. Feche alguns apps e tente novamente.
+868|Sincronização entre seus PCs
+869|Código de sincronização do seu outro PC
+870|Configurar no primeiro PC…
+871|Entrar com um código…
+872|Mantém favoritos, logins e Assistir mais tarde iguais nos seus PCs. Escolha uma pasta que o seu próprio app de nuvem copia, como OneDrive ou Google Drive. Os arquivos são criptografados neste PC antes de serem salvos lá. O Sultan não tem servidor.
+873|Mostrar código de sincronização
+874|Desativar sincronização
+875|A sincronização está ativada
+876|Digite este código no Sultan do seu outro PC. Quem tiver o código e os arquivos pode ler seus logins, então não guarde o código na pasta de sincronização.
+877|Não é possível acessar a pasta de sincronização agora. O Sultan tenta de novo a cada minuto.
+878|Um código de sincronização tem 32 letras e números. Confira se você digitou tudo.
+879|Escolha sua pasta de sincronização
+880|Esta pasta já tem uma sincronização do Sultan. Digite o código do seu outro PC.
+881|Nenhuma sincronização com este código foi encontrada nessa pasta. Confira o código ou espere o seu app de nuvem copiar os arquivos.
+882|Não é possível abrir essa pasta.
+883|Extensões
+884|Extensões do Chrome
+885|Enquanto isto estiver ativado, os dados dos sites ficam no seu disco, e não só na memória. Eles são apagados quando o Sultan bloqueia, e os últimos vestígios na próxima inicialização. O que uma extensão salva para si mesma fica neste PC. Vale depois de reiniciar.
+886|Pode ler e alterar todos os sites
+887|Opções
+888|Desativar
+889|Ativar
+890|Adicionar extensão…
+891|Escolha o arquivo .zip ou .crx da página de downloads do próprio criador da extensão. Adicionar um arquivo mais novo atualiza a extensão. Nem toda extensão do Chrome funciona no Sultan.
+892|Escolha um arquivo de extensão
+893|Extensão
+894|Ela pode ler e alterar tudo em todos os sites, incluindo o que você digita e suas senhas.
+895|Ela pode ler e alterar seus dados nestes sites:
+896|Ela não pede acesso a sites.
+897|Adicionar extensão
+898|Adicione apenas extensões em que você confia, baixadas da página do próprio criador. O Sultan não pode verificá-las por você.
+899|Não foi possível adicionar a extensão:
+900|Isso não é uma extensão que o Sultan consiga ler.
+901|Esta extensão usa um formato antigo que o Chrome também não aceita mais. Procure uma versão mais nova.
+902|Bloquear sites de golpes e anúncios adultos
+903|Bloqueia com um aviso sites de golpes, phishing e malware, e sempre bloqueia anúncios, pop-ups e redirecionamentos para sites adultos, mesmo onde o bloqueio de anúncios está pausado. As listas são verificadas neste PC, então ninguém fica sabendo quais sites você visita.
+904|Este site está em uma lista de golpes
+905|Ele foi denunciado por golpes, phishing ou malware. Não digite senhas nem dados de cartão nele e não baixe nada.
+906|O Sultan bloqueou um anúncio de um site adulto
+907|Uma página tentou enviar você para um site adulto, então isso foi bloqueado.
+908|Escolha uma conta
+909|Sair desta página?
+910|O que você digitou aqui pode se perder.
+911|Ficar
+912|Sair
+913|Abrir outro app?
+914|Este site quer abrir um app no seu PC.
+915|Nome de usuário
+916|Esta conexão não é criptografada, então outras pessoas na rede podem ler a senha.
+917|Compartilhar sua tela
+918|Escolha o que este site pode ver. O próprio Sultan fica preto na imagem enquanto “Bloquear capturas de tela e compartilhamento de tela” estiver ativado.
+919|Nada neste PC pode ser compartilhado agora.
+920|Você já pode sair desta página. Tente de novo.
+921|Nenhum app neste PC consegue abrir este link.
+922|Navegador padrão
+923|Escolher no Windows…
+924|Isto funciona no Sultan instalado no Windows.
+925|Abre no Sultan os links de e-mails e de outros programas. O Windows mostra as configurações dele: escolha o Sultan lá. Se o Sultan estiver bloqueado, o link abre depois que você desbloquear.

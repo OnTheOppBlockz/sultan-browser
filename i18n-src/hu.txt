@@ -865,3 +865,61 @@
 865|Címfeloldás (DNS)
 866|A webhelyek nevét címekké alakítja. A választott szolgáltató látja, mely webhelyeket keresi fel, de azt nem, hogy mely oldalakat. A Cloudflare és a Quad9 titkosított. A Windows ennek a gépnek a beállítását használja.
 867|Nincs elég szabad memória a jelszó ellenőrzéséhez. Zárjon be néhány alkalmazást, és próbálja újra.
+868|Szinkronizálás a számítógépei között
+869|Szinkronizálási kód a másik számítógépéről
+870|Beállítás az első számítógépen…
+871|Csatlakozás kóddal…
+872|Azonosan tartja a kedvenceket, a bejelentkezési adatokat és a(z) „Megnézem később” listát a számítógépein. Válasszon egy mappát, amelyet a saját felhőalkalmazása másol, például a OneDrive vagy a Google Drive. A fájlok ezen a számítógépen titkosítva lesznek, mielőtt oda kerülnek. A Sultannak nincs szervere.
+873|Szinkronizálási kód megjelenítése
+874|Szinkronizálás kikapcsolása
+875|A szinkronizálás be van kapcsolva
+876|Írja be ezt a kódot a másik számítógép Sultanjába. Bárki, akinél megvan a kód és a fájlok, elolvashatja a bejelentkezési adatait, ezért ne tartsa a kódot a szinkronizálási mappában.
+877|A szinkronizálási mappa most nem érhető el. A Sultan percenként újrapróbálja.
+878|A szinkronizálási kód 32 betűből és számból áll. Ellenőrizze, hogy az egészet beírta-e.
+879|Válassza ki a szinkronizálási mappát
+880|Ebben a mappában már van Sultan-szinkronizálás. Írja be a másik számítógép kódját.
+881|Ebben a mappában nem található szinkronizálás ezzel a kóddal. Ellenőrizze a kódot, vagy várjon, amíg a felhőalkalmazás átmásolja a fájlokat.
+882|Ez a mappa nem nyitható meg.
+883|Bővítmények
+884|Chrome-bővítmények
+885|Amíg ez be van kapcsolva, a webhelyek adatai a lemezen vannak, nem csak a memóriában. Törlődnek, amikor a Sultan zárol, az utolsó nyomok pedig a következő indításkor. Amit egy bővítmény magának ment, ezen a számítógépen marad. Újraindítás után lép életbe.
+886|Minden webhelyet olvashat és módosíthat
+887|Beállítások
+888|Kikapcsolás
+889|Bekapcsolás
+890|Bővítmény hozzáadása…
+891|Válassza ki a .zip vagy .crx fájlt a bővítmény készítőjének saját letöltési oldaláról. Egy újabb fájl hozzáadása frissíti a bővítményt. Nem minden Chrome-bővítmény működik a Sultanban.
+892|Válasszon bővítményfájlt
+893|Bővítmény
+894|Mindent olvashat és módosíthat minden webhelyen, azt is, amit beír, és a jelszavait is.
+895|Olvashatja és módosíthatja az adatait ezeken a webhelyeken:
+896|Nem kér hozzáférést webhelyekhez.
+897|Bővítmény hozzáadása
+898|Csak olyan bővítményt adjon hozzá, amelyben megbízik, és amelyet a készítője saját oldaláról töltött le. A Sultan nem tudja ellenőrizni Ön helyett.
+899|A bővítményt nem sikerült hozzáadni:
+900|Ez nem olyan bővítmény, amelyet a Sultan be tud olvasni.
+901|Ez a bővítmény régi formátumot használ, amelyet már a Chrome sem támogat. Keressen újabb verziót.
+902|Csaló webhelyek és felnőtt hirdetések tiltása
+903|Figyelmeztetéssel megállítja a csaló, adathalász és kártevőt terjesztő webhelyeket, és mindig megállítja a felnőtt webhelyekre vivő hirdetéseket, felugró ablakokat és átirányításokat, ott is, ahol a hirdetésblokkolás szünetel. A listák ellenőrzése ezen a számítógépen történik, így senki sem tudja meg, milyen webhelyeket látogat.
+904|Ez a webhely egy csalási listán szerepel
+905|Csalás, adathalászat vagy kártevő miatt jelentették. Ne adjon meg ott jelszót vagy kártyaadatot, és ne töltsön le semmit.
+906|A Sultan megállította egy felnőtt webhely hirdetését
+907|Egy oldal felnőtt webhelyre próbálta irányítani, ezért a Sultan megállította.
+908|Válasszon fiókot
+909|Elhagyja ezt az oldalt?
+910|Amit itt beírt, elveszhet.
+911|Maradok
+912|Elhagyom
+913|Megnyit egy másik alkalmazást?
+914|Ez a webhely egy alkalmazást szeretne megnyitni a számítógépén.
+915|Felhasználónév
+916|Ez a kapcsolat nincs titkosítva, így mások a hálózaton elolvashatják a jelszót.
+917|Képernyő megosztása
+918|Válassza ki, mit láthat ez a webhely. Maga a Sultan fekete marad a képen, amíg a(z) „Képernyőképek és képernyőmegosztás tiltása” be van kapcsolva.
+919|Ezen a számítógépen most nincs mit megosztani.
+920|Most már elhagyhatja ezt az oldalt. Próbálja újra.
+921|Ezen a számítógépen egyetlen alkalmazás sem tudja megnyitni ezt a hivatkozást.
+922|Alapértelmezett böngésző
+923|Kiválasztás a Windowsban…
+924|Ez a Windowsra telepített Sultanban működik.
+925|A Sultanban nyitja meg az e-mailekben és más programokban lévő hivatkozásokat. A Windows megjeleníti a beállításait: ott válassza a Sultant. Ha a Sultan zárolva van, a hivatkozás a feloldás után nyílik meg.

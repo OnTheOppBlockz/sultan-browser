@@ -865,3 +865,61 @@
 865|Aadresside otsing (DNS)
 866|Muudab saitide nimed aadressideks. Valitud teenusepakkuja näeb, milliseid saite külastad, kuid mitte milliseid lehti. Cloudflare ja Quad9 on krüptitud. Windows kasutab selle arvuti seadet.
 867|Parooli kontrollimiseks pole piisavalt vaba mälu. Sulge mõned rakendused ja proovi uuesti.
+868|Sünkroonimine sinu arvutite vahel
+869|Sünkroonimiskood sinu teisest arvutist
+870|Seadista esimeses arvutis…
+871|Liitu koodiga…
+872|Hoiab lemmikud, sisselogimised ja loendi „Vaata hiljem“ sinu arvutites samasugused. Vali kaust, mida kopeerib sinu enda pilverakendus, näiteks OneDrive või Google Drive. Failid krüpteeritakse selles arvutis enne sinna salvestamist. Sultanil ei ole serverit.
+873|Näita sünkroonimiskoodi
+874|Lülita sünkroonimine välja
+875|Sünkroonimine on sees
+876|Sisesta see kood oma teise arvuti Sultanisse. Igaüks, kellel on kood ja failid, saab sinu sisselogimisi lugeda, nii et ära hoia koodi sünkroonimiskaustas.
+877|Sünkroonimiskaust pole praegu kättesaadav. Sultan proovib uuesti iga minut.
+878|Sünkroonimiskoodis on 32 tähte ja numbrit. Kontrolli, et sisestasid selle täielikult.
+879|Vali sünkroonimiskaust
+880|Selles kaustas on Sultani sünkroonimine juba olemas. Sisesta kood oma teisest arvutist.
+881|Sellest kaustast ei leitud selle koodiga sünkroonimist. Kontrolli koodi või oota, kuni pilverakendus on failid kopeerinud.
+882|Seda kausta ei saa avada.
+883|Laiendused
+884|Chrome’i laiendused
+885|Kui see on sees, on saitide andmed kettal, mitte ainult mälus. Need kustutatakse, kui Sultan lukustub, ja viimased jäljed järgmisel käivitamisel. See, mida laiendus enda jaoks salvestab, jääb sellesse arvutisse. Jõustub pärast taaskäivitamist.
+886|Saab lugeda ja muuta kõiki saite
+887|Valikud
+888|Lülita välja
+889|Lülita sisse
+890|Lisa laiendus…
+891|Vali .zip- või .crx-fail laienduse tegija enda allalaadimislehelt. Uuema faili lisamine uuendab laiendust. Kõik Chrome’i laiendused Sultanis ei tööta.
+892|Vali laienduse fail
+893|Laiendus
+894|See saab lugeda ja muuta kõike kõigil saitidel, ka seda, mida sa sisestad, ja sinu paroole.
+895|See saab lugeda ja muuta sinu andmeid neil saitidel:
+896|See ei küsi juurdepääsu saitidele.
+897|Lisa laiendus
+898|Lisa ainult laiendusi, mida usaldad ja mis on alla laaditud tegija enda lehelt. Sultan ei saa neid sinu eest kontrollida.
+899|Laiendust ei saanud lisada:
+900|See ei ole laiendus, mida Sultan oskab lugeda.
+901|See laiendus kasutab vana vormingut, mida ka Chrome enam ei toeta. Otsi uuem versioon.
+902|Blokeeri petusaidid ja täiskasvanute reklaamid
+903|Peatab hoiatusega petu-, õngitsus- ja pahavarasaidid ning peatab alati reklaamid, hüpikaknad ja ümbersuunamised täiskasvanute saitidele, ka seal, kus reklaamide blokeerimine on peatatud. Loendeid kontrollitakse selles arvutis, nii et keegi ei saa teada, milliseid saite sa külastad.
+904|See sait on petusaitide loendis
+905|Sellest on teatatud pettuse, õngitsemise või pahavara tõttu. Ära sisesta seal paroole ega kaardiandmeid ja ära laadi midagi alla.
+906|Sultan peatas täiskasvanute saidi reklaami
+907|Leht püüdis sind saata täiskasvanute saidile, seega see peatati.
+908|Vali konto
+909|Kas lahkuda sellelt lehelt?
+910|Siia sisestatu võib kaduma minna.
+911|Jää
+912|Lahku
+913|Kas avada teine rakendus?
+914|See sait soovib avada rakenduse sinu arvutis.
+915|Kasutajanimi
+916|See ühendus pole krüpteeritud, nii et teised võrgus võivad parooli lugeda.
+917|Jaga oma ekraani
+918|Vali, mida see sait näha võib. Sultan ise jääb pildil mustaks, kui „Blokeeri ekraanipildid ja ekraani jagamine“ on sees.
+919|Selles arvutis pole praegu midagi jagada.
+920|Nüüd saad sellelt lehelt lahkuda. Proovi uuesti.
+921|Ükski selle arvuti rakendus ei saa seda linki avada.
+922|Vaikebrauser
+923|Vali Windowsis…
+924|See töötab installitud Sultanis Windowsis.
+925|Avab Sultanis e-kirjade ja teiste programmide lingid. Windows näitab oma seadeid: vali seal Sultan. Kui Sultan on lukus, avaneb link pärast avamist.

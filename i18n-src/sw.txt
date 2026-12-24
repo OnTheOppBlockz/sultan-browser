@@ -853,3 +853,61 @@
 865|Utafutaji wa anwani (DNS)
 866|Hubadilisha majina ya tovuti kuwa anwani. Mtoa huduma unayemchagua anaweza kuona tovuti unazotembelea, lakini si kurasa zipi. Cloudflare na Quad9 zimesimbwa. Windows hutumia mpangilio wa kompyuta hii.
 867|Hakuna kumbukumbu ya kutosha kukagua nenosiri. Funga baadhi ya programu kisha ujaribu tena.
+868|Usawazishaji kati ya Kompyuta zako
+869|Msimbo wa usawazishaji kutoka kwa Kompyuta yako nyingine
+870|Weka mipangilio kwenye Kompyuta ya kwanza…
+871|Jiunge kwa msimbo…
+872|Huweka alamisho, maelezo ya kuingia na Tazama baadaye sawa kwenye Kompyuta zako. Chagua folda ambayo programu yako mwenyewe ya wingu hunakili, kama vile OneDrive au Google Drive. Faili husimbwa kwa njia fiche kwenye Kompyuta hii kabla ya kuhifadhiwa hapo. Sultan haina seva.
+873|Onyesha msimbo wa usawazishaji
+874|Zima usawazishaji
+875|Usawazishaji umewashwa
+876|Andika msimbo huu katika Sultan kwenye Kompyuta yako nyingine. Yeyote aliye na msimbo na faili anaweza kusoma maelezo yako ya kuingia, kwa hivyo usiweke msimbo kwenye folda ya usawazishaji.
+877|Folda ya usawazishaji haiwezi kufikiwa kwa sasa. Sultan hujaribu tena kila dakika.
+878|Msimbo wa usawazishaji una herufi na nambari 32. Hakikisha umeandika zote.
+879|Chagua folda yako ya usawazishaji
+880|Folda hii tayari ina usawazishaji wa Sultan. Weka msimbo kutoka kwa Kompyuta yako nyingine.
+881|Hakuna usawazishaji wenye msimbo huu uliopatikana kwenye folda hiyo. Kagua msimbo, au subiri hadi programu yako ya wingu inakili faili.
+882|Folda hiyo haiwezi kufunguliwa.
+883|Viendelezi
+884|Viendelezi vya Chrome
+885|Hii ikiwa imewashwa, data ya tovuti huwa kwenye diski yako badala ya kwenye kumbukumbu pekee. Hufutwa Sultan inapojifunga, na mabaki ya mwisho inapoanza tena. Kinachohifadhiwa na kiendelezi kwa ajili yake chenyewe husalia kwenye Kompyuta hii. Hutekelezwa baada ya kuwasha upya.
+886|Kinaweza kusoma na kubadilisha kila tovuti
+887|Chaguo
+888|Zima
+889|Washa
+890|Ongeza kiendelezi…
+891|Chagua faili ya .zip au .crx kutoka ukurasa wa upakuaji wa mtengenezaji mwenyewe wa kiendelezi. Kuongeza faili mpya zaidi husasisha kiendelezi. Si kila kiendelezi cha Chrome hufanya kazi katika Sultan.
+892|Chagua faili ya kiendelezi
+893|Kiendelezi
+894|Kinaweza kusoma na kubadilisha kila kitu kwenye kila tovuti, ikiwa ni pamoja na unachoandika na manenosiri yako.
+895|Kinaweza kusoma na kubadilisha data yako kwenye tovuti hizi:
+896|Hakiombi ufikiaji wa tovuti.
+897|Ongeza kiendelezi
+898|Ongeza tu viendelezi unavyoviamini, vilivyopakuliwa kutoka ukurasa wa mtengenezaji mwenyewe. Sultan haiwezi kuvikagua kwa niaba yako.
+899|Kiendelezi hakikuweza kuongezwa:
+900|Hicho si kiendelezi ambacho Sultan inaweza kusoma.
+901|Kiendelezi hiki hutumia muundo wa zamani ambao Chrome pia haiutumii tena. Tafuta toleo jipya zaidi.
+902|Zuia tovuti za ulaghai na matangazo ya watu wazima
+903|Husimamisha tovuti za ulaghai, wizi wa data na programu hasidi kwa onyo, na daima husimamisha matangazo, madirisha ibukizi na uelekezaji kwenye tovuti za watu wazima, hata pale uzuiaji wa matangazo umesitishwa. Orodha hukaguliwa kwenye Kompyuta hii, kwa hivyo hakuna anayejua unatembelea tovuti gani.
+904|Tovuti hii iko kwenye orodha ya ulaghai
+905|Iliripotiwa kwa ulaghai, wizi wa data au programu hasidi. Usiweke manenosiri au maelezo ya kadi huko, na usipakue chochote.
+906|Sultan imesimamisha tangazo la tovuti ya watu wazima
+907|Ukurasa ulijaribu kukupeleka kwenye tovuti ya watu wazima, kwa hivyo umesimamishwa.
+908|Chagua akaunti
+909|Ungependa kuondoka kwenye ukurasa huu?
+910|Ulichoandika hapa kinaweza kupotea.
+911|Baki
+912|Ondoka
+913|Ungependa kufungua programu nyingine?
+914|Tovuti hii inataka kufungua programu kwenye Kompyuta yako.
+915|Jina la mtumiaji
+916|Muunganisho huu haujasimbwa kwa njia fiche, kwa hivyo wengine kwenye mtandao wanaweza kusoma nenosiri.
+917|Shiriki skrini yako
+918|Chagua kile ambacho tovuti hii inaweza kuona. Sultan yenyewe hubaki nyeusi kwenye picha wakati “Zuia picha za skrini na kushiriki skrini” imewashwa.
+919|Hakuna kitu kwenye Kompyuta hii kinachoweza kushirikiwa kwa sasa.
+920|Sasa unaweza kuondoka kwenye ukurasa huu. Tafadhali jaribu tena.
+921|Hakuna programu kwenye Kompyuta hii inayoweza kufungua kiungo hiki.
+922|Kivinjari chaguomsingi
+923|Chagua katika Windows…
+924|Hii hufanya kazi katika Sultan iliyosakinishwa kwenye Windows.
+925|Hufungua viungo kutoka kwa barua pepe na programu nyingine katika Sultan. Windows huonyesha mipangilio yake: chagua Sultan hapo. Ikiwa Sultan imefungwa, kiungo hufunguka baada ya kuifungua.

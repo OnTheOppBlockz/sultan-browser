@@ -101,3 +101,4 @@
 860|Open when finished
 861|Pages
 862|Margins
+872|Keeps favourites, logins and Watch later the same on your PCs. Choose a folder that your own cloud app copies, such as OneDrive or Google Drive. The files are encrypted on this PC before they are saved there. Sultan has no server.

@@ -865,3 +865,61 @@
 865|Pencarian alamat (DNS)
 866|Mengubah nama situs menjadi alamat. Penyedia yang Anda pilih dapat melihat situs yang Anda kunjungi, tetapi tidak halamannya. Cloudflare dan Quad9 terenkripsi. Windows memakai setelan PC ini.
 867|Memori kosong tidak cukup untuk memeriksa kata sandi. Tutup beberapa aplikasi lalu coba lagi.
+868|Sinkronisasi antar-PC Anda
+869|Kode sinkronisasi dari PC Anda yang lain
+870|Siapkan di PC pertama…
+871|Gabung dengan kode…
+872|Menjaga bookmark, info login, dan Tonton nanti tetap sama di PC Anda. Pilih folder yang disalin oleh aplikasi cloud Anda sendiri, seperti OneDrive atau Google Drive. File dienkripsi di PC ini sebelum disimpan di sana. Sultan tidak punya server.
+873|Tampilkan kode sinkronisasi
+874|Matikan sinkronisasi
+875|Sinkronisasi aktif
+876|Ketik kode ini di Sultan pada PC Anda yang lain. Siapa pun yang memiliki kode dan file tersebut dapat membaca info login Anda, jadi jangan simpan kode di folder sinkronisasi.
+877|Folder sinkronisasi tidak dapat dijangkau saat ini. Sultan mencoba lagi setiap menit.
+878|Kode sinkronisasi terdiri dari 32 huruf dan angka. Pastikan Anda mengetik semuanya.
+879|Pilih folder sinkronisasi Anda
+880|Folder ini sudah berisi sinkronisasi Sultan. Masukkan kode dari PC Anda yang lain.
+881|Tidak ada sinkronisasi dengan kode ini di folder tersebut. Periksa kodenya, atau tunggu hingga aplikasi cloud Anda selesai menyalin file.
+882|Folder itu tidak dapat dibuka.
+883|Ekstensi
+884|Ekstensi Chrome
+885|Selama ini aktif, data situs ada di disk Anda, bukan hanya di memori. Data dihapus saat Sultan terkunci, dan jejak terakhir pada mulai berikutnya. Yang disimpan ekstensi untuk dirinya sendiri tetap ada di PC ini. Berlaku setelah dimulai ulang.
+886|Dapat membaca dan mengubah setiap situs web
+887|Opsi
+888|Matikan
+889|Aktifkan
+890|Tambah ekstensi…
+891|Pilih file .zip atau .crx dari halaman unduhan milik pembuat ekstensi. Menambahkan file yang lebih baru akan memperbarui ekstensi. Tidak semua ekstensi Chrome berfungsi di Sultan.
+892|Pilih file ekstensi
+893|Ekstensi
+894|Ekstensi ini dapat membaca dan mengubah semuanya di setiap situs web, termasuk yang Anda ketik dan kata sandi Anda.
+895|Ekstensi ini dapat membaca dan mengubah data Anda di situs berikut:
+896|Ekstensi ini tidak meminta akses ke situs web.
+897|Tambah ekstensi
+898|Hanya tambahkan ekstensi yang Anda percayai, yang diunduh dari halaman pembuatnya sendiri. Sultan tidak dapat memeriksanya untuk Anda.
+899|Ekstensi tidak dapat ditambahkan:
+900|Itu bukan ekstensi yang dapat dibaca Sultan.
+901|Ekstensi ini memakai format lama yang juga tidak lagi didukung Chrome. Cari versi yang lebih baru.
+902|Blokir situs penipuan dan iklan dewasa
+903|Menghentikan situs penipuan, phishing, dan malware dengan peringatan, dan selalu menghentikan iklan, pop-up, serta pengalihan ke situs dewasa, bahkan saat pemblokiran iklan dijeda. Daftar diperiksa di PC ini, jadi tidak ada yang tahu situs mana yang Anda kunjungi.
+904|Situs ini ada di daftar penipuan
+905|Situs ini dilaporkan karena penipuan, phishing, atau malware. Jangan masukkan kata sandi atau detail kartu di sana, dan jangan unduh apa pun.
+906|Sultan menghentikan iklan situs dewasa
+907|Sebuah halaman mencoba mengirim Anda ke situs dewasa, jadi dihentikan.
+908|Pilih akun
+909|Tinggalkan halaman ini?
+910|Yang Anda ketik di sini mungkin hilang.
+911|Tetap di sini
+912|Tinggalkan
+913|Buka aplikasi lain?
+914|Situs ini ingin membuka aplikasi di PC Anda.
+915|Nama pengguna
+916|Koneksi ini tidak dienkripsi, jadi orang lain di jaringan bisa membaca kata sandinya.
+917|Bagikan layar Anda
+918|Pilih apa yang dapat dilihat situs ini. Sultan sendiri tetap hitam dalam gambar selama “Blokir tangkapan layar dan berbagi layar” aktif.
+919|Saat ini tidak ada yang dapat dibagikan di PC ini.
+920|Anda sekarang dapat meninggalkan halaman ini. Silakan coba lagi.
+921|Tidak ada aplikasi di PC ini yang dapat membuka tautan ini.
+922|Browser default
+923|Pilih di Windows…
+924|Ini berfungsi di Sultan yang terpasang di Windows.
+925|Membuka tautan dari email dan program lain di Sultan. Windows menampilkan setelannya: pilih Sultan di sana. Jika Sultan terkunci, tautan terbuka setelah Anda membuka kunci.

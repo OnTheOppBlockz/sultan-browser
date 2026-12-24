@@ -865,3 +865,61 @@
 865|Adresseoppslag (DNS)
 866|Gjør nettstedsnavn om til adresser. Leverandøren du velger, kan se hvilke nettsteder du besøker, men ikke hvilke sider. Cloudflare og Quad9 er kryptert. Windows bruker innstillingen på denne PC-en.
 867|Det er ikke nok ledig minne til å kontrollere passordet. Lukk noen apper og prøv igjen.
+868|Synkronisering mellom PC-ene dine
+869|Synkroniseringskode fra den andre PC-en din
+870|Konfigurer på den første PC-en…
+871|Koble til med en kode…
+872|Holder favoritter, pålogginger og Se senere like på PC-ene dine. Velg en mappe som din egen skyapp kopierer, for eksempel OneDrive eller Google Drive. Filene krypteres på denne PC-en før de lagres der. Sultan har ingen server.
+873|Vis synkroniseringskode
+874|Slå av synkronisering
+875|Synkronisering er på
+876|Skriv denne koden i Sultan på den andre PC-en din. Alle som har koden og filene, kan lese påloggingene dine, så ikke oppbevar koden i synkroniseringsmappen.
+877|Synkroniseringsmappen kan ikke nås akkurat nå. Sultan prøver igjen hvert minutt.
+878|En synkroniseringskode er 32 bokstaver og tall. Sjekk at du har skrevet alt.
+879|Velg synkroniseringsmappe
+880|Denne mappen har allerede en Sultan-synkronisering. Skriv inn koden fra den andre PC-en din.
+881|Fant ingen synkronisering med denne koden i mappen. Sjekk koden, eller vent til skyappen din har kopiert filene.
+882|Mappen kan ikke åpnes.
+883|Utvidelser
+884|Chrome-utvidelser
+885|Mens dette er på, ligger nettstedsdata på disken i stedet for bare i minnet. De slettes når Sultan låses, og de siste sporene ved neste start. Det en utvidelse lagrer for seg selv, blir på denne PC-en. Trer i kraft etter omstart.
+886|Kan lese og endre alle nettsteder
+887|Alternativer
+888|Slå av
+889|Slå på
+890|Legg til utvidelse…
+891|Velg .zip- eller .crx-filen fra utvidelsesutviklerens egen nedlastingsside. Hvis du legger til en nyere fil, oppdateres utvidelsen. Ikke alle Chrome-utvidelser fungerer i Sultan.
+892|Velg en utvidelsesfil
+893|Utvidelse
+894|Den kan lese og endre alt på alle nettsteder, også det du skriver og passordene dine.
+895|Den kan lese og endre dataene dine på disse nettstedene:
+896|Den ber ikke om tilgang til nettsteder.
+897|Legg til utvidelse
+898|Legg bare til utvidelser du stoler på, og som er lastet ned fra utviklerens egen side. Sultan kan ikke kontrollere dem for deg.
+899|Utvidelsen kunne ikke legges til:
+900|Dette er ikke en utvidelse Sultan kan lese.
+901|Denne utvidelsen bruker et gammelt format som heller ikke Chrome støtter lenger. Se etter en nyere versjon.
+902|Blokker svindelsider og voksenannonser
+903|Stopper svindel-, phishing- og skadevaresider med en advarsel, og stopper alltid annonser, popup-vinduer og omdirigeringer til voksensider, også der annonseblokkering er satt på pause. Listene sjekkes på denne PC-en, så ingen får vite hvilke nettsteder du besøker.
+904|Dette nettstedet står på en svindelliste
+905|Det er rapportert for svindel, phishing eller skadevare. Ikke skriv inn passord eller kortopplysninger der, og ikke last ned noe.
+906|Sultan stoppet en annonse for en voksenside
+907|En side prøvde å sende deg til en voksenside, så det ble stoppet.
+908|Velg en konto
+909|Vil du forlate siden?
+910|Det du har skrevet her, kan gå tapt.
+911|Bli
+912|Forlat
+913|Åpne en annen app?
+914|Dette nettstedet vil åpne en app på PC-en din.
+915|Brukernavn
+916|Denne tilkoblingen er ikke kryptert, så andre på nettverket kan lese passordet.
+917|Del skjermen
+918|Velg hva dette nettstedet kan se. Sultan selv forblir svart i bildet mens «Blokker skjermbilder og skjermdeling» er på.
+919|Ingenting på denne PC-en kan deles akkurat nå.
+920|Du kan forlate siden nå. Prøv igjen.
+921|Ingen app på denne PC-en kan åpne denne lenken.
+922|Standardnettleser
+923|Velg i Windows…
+924|Dette fungerer i den installerte Sultan på Windows.
+925|Åpner lenker fra e-post og andre programmer i Sultan. Windows viser innstillingene sine: velg Sultan der. Hvis Sultan er låst, åpnes lenken når du låser opp.

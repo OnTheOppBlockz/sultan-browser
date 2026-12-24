@@ -865,3 +865,61 @@
 865|Carian alamat (DNS)
 866|Menukar nama laman kepada alamat. Pembekal yang anda pilih boleh melihat laman yang anda lawati, tetapi bukan halamannya. Cloudflare dan Quad9 disulitkan. Windows menggunakan tetapan PC ini.
 867|Memori kosong tidak mencukupi untuk menyemak kata laluan. Tutup beberapa apl dan cuba lagi.
+868|Penyegerakan antara PC anda
+869|Kod penyegerakan daripada PC anda yang satu lagi
+870|Sediakan pada PC pertama…
+871|Sertai dengan kod…
+872|Mengekalkan penanda halaman, log masuk dan Tonton kemudian sama pada PC anda. Pilih folder yang disalin oleh apl awan anda sendiri, seperti OneDrive atau Google Drive. Fail disulitkan pada PC ini sebelum disimpan di sana. Sultan tiada pelayan.
+873|Tunjukkan kod penyegerakan
+874|Matikan penyegerakan
+875|Penyegerakan dihidupkan
+876|Taip kod ini dalam Sultan pada PC anda yang satu lagi. Sesiapa yang mempunyai kod dan fail itu boleh membaca log masuk anda, jadi jangan simpan kod dalam folder penyegerakan.
+877|Folder penyegerakan tidak dapat dicapai sekarang. Sultan mencuba lagi setiap minit.
+878|Kod penyegerakan ialah 32 huruf dan nombor. Pastikan anda menaip kesemuanya.
+879|Pilih folder penyegerakan anda
+880|Folder ini sudah mempunyai penyegerakan Sultan. Masukkan kod daripada PC anda yang satu lagi.
+881|Tiada penyegerakan dengan kod ini ditemui dalam folder itu. Semak kod, atau tunggu sehingga apl awan anda menyalin fail.
+882|Folder itu tidak dapat dibuka.
+883|Sambungan
+884|Sambungan Chrome
+885|Semasa ini dihidupkan, data laman web berada pada cakera anda dan bukan hanya dalam memori. Data dipadamkan apabila Sultan dikunci, dan kesan terakhir pada permulaan seterusnya. Apa yang disimpan oleh sambungan untuk dirinya sendiri kekal pada PC ini. Berkuat kuasa selepas dimulakan semula.
+886|Boleh membaca dan mengubah setiap laman web
+887|Pilihan
+888|Matikan
+889|Hidupkan
+890|Tambah sambungan…
+891|Pilih fail .zip atau .crx daripada halaman muat turun pembuat sambungan itu sendiri. Menambah fail yang lebih baharu akan mengemas kini sambungan. Bukan semua sambungan Chrome berfungsi dalam Sultan.
+892|Pilih fail sambungan
+893|Sambungan
+894|Ia boleh membaca dan mengubah semuanya pada setiap laman web, termasuk apa yang anda taip dan kata laluan anda.
+895|Ia boleh membaca dan mengubah data anda pada laman ini:
+896|Ia tidak meminta akses kepada laman web.
+897|Tambah sambungan
+898|Tambah hanya sambungan yang anda percayai, yang dimuat turun daripada halaman pembuatnya sendiri. Sultan tidak dapat memeriksanya untuk anda.
+899|Sambungan tidak dapat ditambah:
+900|Itu bukan sambungan yang boleh dibaca oleh Sultan.
+901|Sambungan ini menggunakan format lama yang juga tidak lagi disokong oleh Chrome. Cari versi yang lebih baharu.
+902|Sekat laman penipuan dan iklan dewasa
+903|Menghentikan laman penipuan, pancingan data dan perisian hasad dengan amaran, dan sentiasa menghentikan iklan, tetingkap timbul dan pengalihan ke laman dewasa, walaupun penyekatan iklan dijeda. Senarai disemak pada PC ini, jadi tiada sesiapa mengetahui laman yang anda lawati.
+904|Laman ini ada dalam senarai penipuan
+905|Laman ini dilaporkan kerana penipuan, pancingan data atau perisian hasad. Jangan masukkan kata laluan atau butiran kad di sana, dan jangan muat turun apa-apa.
+906|Sultan menghentikan iklan laman dewasa
+907|Satu halaman cuba menghantar anda ke laman dewasa, jadi ia dihentikan.
+908|Pilih akaun
+909|Tinggalkan halaman ini?
+910|Apa yang anda taip di sini mungkin hilang.
+911|Kekal
+912|Tinggalkan
+913|Buka apl lain?
+914|Laman ini mahu membuka apl pada PC anda.
+915|Nama pengguna
+916|Sambungan rangkaian ini tidak disulitkan, jadi orang lain dalam rangkaian boleh membaca kata laluan.
+917|Kongsi skrin anda
+918|Pilih apa yang boleh dilihat oleh laman ini. Sultan sendiri kekal hitam dalam gambar semasa “Sekat tangkapan skrin dan perkongsian skrin” dihidupkan.
+919|Tiada apa-apa pada PC ini yang boleh dikongsi sekarang.
+920|Anda boleh meninggalkan halaman ini sekarang. Sila cuba lagi.
+921|Tiada apl pada PC ini yang dapat membuka pautan ini.
+922|Pelayar lalai
+923|Pilih dalam Windows…
+924|Ini berfungsi dalam Sultan yang dipasang pada Windows.
+925|Membuka pautan daripada e-mel dan program lain dalam Sultan. Windows menunjukkan tetapannya: pilih Sultan di sana. Jika Sultan dikunci, pautan dibuka selepas anda membuka kunci.

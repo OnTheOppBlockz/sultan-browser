@@ -865,3 +865,61 @@
 865|Adres arama (DNS)
 866|Site adlarını adreslere çevirir. Seçtiğiniz sağlayıcı hangi siteleri ziyaret ettiğinizi görebilir, ama hangi sayfaları açtığınızı göremez. Cloudflare ve Quad9 şifrelidir. Windows bu bilgisayarın ayarını kullanır.
 867|Parolayı denetlemek için yeterli boş bellek yok. Bazı uygulamaları kapatıp yeniden deneyin.
+868|Bilgisayarlarınız arasında eşitleme
+869|Diğer bilgisayarınızdaki eşitleme kodu
+870|İlk bilgisayarda ayarla…
+871|Kodla katıl…
+872|Favorileri, girişleri ve Sonra izle listesini bilgisayarlarınızda aynı tutar. OneDrive veya Google Drive gibi kendi bulut uygulamanızın kopyaladığı bir klasör seçin. Dosyalar oraya kaydedilmeden önce bu bilgisayarda şifrelenir. Sultan’ın sunucusu yoktur.
+873|Eşitleme kodunu göster
+874|Eşitlemeyi kapat
+875|Eşitleme açık
+876|Bu kodu diğer bilgisayarınızdaki Sultan’a yazın. Koda ve dosyalara sahip olan herkes girişlerinizi okuyabilir, bu yüzden kodu eşitleme klasöründe saklamayın.
+877|Eşitleme klasörüne şu anda ulaşılamıyor. Sultan her dakika yeniden dener.
+878|Eşitleme kodu 32 harf ve rakamdan oluşur. Tamamını yazdığınızı kontrol edin.
+879|Eşitleme klasörünüzü seçin
+880|Bu klasörde zaten bir Sultan eşitlemesi var. Diğer bilgisayarınızdaki kodu girin.
+881|O klasörde bu koda ait bir eşitleme bulunamadı. Kodu kontrol edin veya bulut uygulamanızın dosyaları kopyalamasını bekleyin.
+882|Bu klasör açılamıyor.
+883|Uzantılar
+884|Chrome uzantıları
+885|Bu açıkken site verileri yalnızca bellekte değil, diskinizde de bulunur. Sultan kilitlendiğinde, son izler de bir sonraki açılışta silinir. Bir uzantının kendisi için kaydettikleri bu bilgisayarda kalır. Yeniden başlatınca geçerli olur.
+886|Her web sitesini okuyup değiştirebilir
+887|Seçenekler
+888|Kapat
+889|Aç
+890|Uzantı ekle…
+891|Uzantıyı yapanın kendi indirme sayfasındaki .zip veya .crx dosyasını seçin. Daha yeni bir dosya eklemek uzantıyı günceller. Her Chrome uzantısı Sultan’da çalışmaz.
+892|Bir uzantı dosyası seçin
+893|Uzantı
+894|Yazdıklarınız ve parolalarınız dahil, her web sitesindeki her şeyi okuyup değiştirebilir.
+895|Şu sitelerdeki verilerinizi okuyup değiştirebilir:
+896|Web sitelerine erişim istemiyor.
+897|Uzantı ekle
+898|Yalnızca güvendiğiniz ve yapanın kendi sayfasından indirilmiş uzantıları ekleyin. Sultan bunları sizin yerinize denetleyemez.
+899|Uzantı eklenemedi:
+900|Bu, Sultan’ın okuyabildiği bir uzantı değil.
+901|Bu uzantı, Chrome’un da artık desteklemediği eski bir biçim kullanıyor. Daha yeni bir sürüm arayın.
+902|Dolandırıcılık sitelerini ve yetişkin reklamlarını engelle
+903|Dolandırıcılık, kimlik avı ve kötü amaçlı yazılım sitelerini bir uyarıyla durdurur; yetişkin sitelerine giden reklamları, açılır pencereleri ve yönlendirmeleri ise reklam engellemenin duraklatıldığı yerlerde bile her zaman durdurur. Listeler bu bilgisayarda denetlenir, bu yüzden hangi siteleri ziyaret ettiğinizi kimse öğrenmez.
+904|Bu site bir dolandırıcılık listesinde
+905|Dolandırıcılık, kimlik avı veya kötü amaçlı yazılım nedeniyle bildirildi. Orada parola veya kart bilgisi girmeyin ve hiçbir şey indirmeyin.
+906|Sultan bir yetişkin sitesinin reklamını durdurdu
+907|Bir sayfa sizi bir yetişkin sitesine göndermeye çalıştı, bu yüzden durduruldu.
+908|Bir hesap seçin
+909|Bu sayfadan çıkılsın mı?
+910|Buraya yazdıklarınız kaybolabilir.
+911|Kal
+912|Çık
+913|Başka bir uygulama açılsın mı?
+914|Bu site bilgisayarınızda bir uygulama açmak istiyor.
+915|Kullanıcı adı
+916|Bu bağlantı şifreli değil, bu yüzden ağdaki diğer kişiler parolayı okuyabilir.
+917|Ekranınızı paylaşın
+918|Bu sitenin neyi görebileceğini seçin. “Ekran görüntüsünü ve ekran paylaşımını engelle” açıkken Sultan’ın kendisi görüntüde siyah kalır.
+919|Bu bilgisayarda şu anda paylaşılabilecek bir şey yok.
+920|Artık bu sayfadan çıkabilirsiniz. Lütfen yeniden deneyin.
+921|Bu bilgisayardaki hiçbir uygulama bu bağlantıyı açamıyor.
+922|Varsayılan tarayıcı
+923|Windows’ta seç…
+924|Bu, Windows’ta yüklü Sultan’da çalışır.
+925|E-posta ve diğer programlardaki bağlantıları Sultan’da açar. Windows kendi ayarlarını gösterir: orada Sultan’ı seçin. Sultan kilitliyse bağlantı, kilidi açtıktan sonra açılır.

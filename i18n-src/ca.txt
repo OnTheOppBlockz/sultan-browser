@@ -865,3 +865,61 @@
 865|Cerca d'adreces (DNS)
 866|Converteix els noms dels llocs en adreces. El proveïdor que triïs pot veure quins llocs visites, però no quines pàgines. Cloudflare i Quad9 estan xifrats. Windows fa servir la configuració d'aquest PC.
 867|No hi ha prou memòria lliure per comprovar la contrasenya. Tanca algunes aplicacions i torna-ho a provar.
+868|Sincronització entre els teus PC
+869|Codi de sincronització de l’altre PC
+870|Configura al primer PC…
+871|Uneix-t’hi amb un codi…
+872|Manté iguals als teus PC els preferits, els inicis de sessió i Per veure més tard. Tria una carpeta que copiï la teva pròpia aplicació de núvol, com ara OneDrive o Google Drive. Els fitxers es xifren en aquest PC abans de desar-s’hi. Sultan no té servidor.
+873|Mostra el codi de sincronització
+874|Desactiva la sincronització
+875|La sincronització està activada
+876|Escriu aquest codi a Sultan a l’altre PC. Qualsevol que tingui el codi i els fitxers pot llegir els teus inicis de sessió, així que no desis el codi a la carpeta de sincronització.
+877|Ara no es pot accedir a la carpeta de sincronització. Sultan ho torna a provar cada minut.
+878|Un codi de sincronització té 32 lletres i números. Comprova que l’has escrit sencer.
+879|Tria la carpeta de sincronització
+880|Aquesta carpeta ja té una sincronització de Sultan. Introdueix el codi de l’altre PC.
+881|No s’ha trobat cap sincronització amb aquest codi en aquesta carpeta. Comprova el codi o espera que l’aplicació de núvol hagi copiat els fitxers.
+882|Aquesta carpeta no es pot obrir.
+883|Extensions
+884|Extensions de Chrome
+885|Mentre estigui activat, les dades dels llocs web són al disc i no només a la memòria. S’esborren quan Sultan es bloqueja, i els últims rastres a l’inici següent. El que una extensió desa per a ella mateixa es queda en aquest PC. S’aplica després de reiniciar.
+886|Pot llegir i canviar tots els llocs web
+887|Opcions
+888|Desactiva
+889|Activa
+890|Afegeix una extensió…
+891|Tria el fitxer .zip o .crx de la pàgina de baixades del mateix creador de l’extensió. Afegir un fitxer més nou actualitza l’extensió. No totes les extensions de Chrome funcionen a Sultan.
+892|Tria un fitxer d’extensió
+893|Extensió
+894|Pot llegir i canviar-ho tot a tots els llocs web, inclòs el que escrius i les teves contrasenyes.
+895|Pot llegir i canviar les teves dades en aquests llocs:
+896|No demana accés a llocs web.
+897|Afegeix l’extensió
+898|Afegeix només extensions en què confiïs, baixades de la pàgina del mateix creador. Sultan no les pot comprovar per tu.
+899|No s’ha pogut afegir l’extensió:
+900|Això no és una extensió que Sultan pugui llegir.
+901|Aquesta extensió fa servir un format antic que Chrome tampoc no admet ja. Busca una versió més nova.
+902|Bloqueja els llocs d’estafes i els anuncis per a adults
+903|Atura amb un avís els llocs d’estafes, pesca i programari maliciós, i atura sempre els anuncis, les finestres emergents i les redireccions a llocs per a adults, fins i tot on el bloqueig d’anuncis està en pausa. Les llistes es comproven en aquest PC, així que ningú no sap quins llocs visites.
+904|Aquest lloc és en una llista d’estafes
+905|S’ha denunciat per estafes, pesca o programari maliciós. No hi introdueixis contrasenyes ni dades de targetes, i no hi baixis res.
+906|Sultan ha aturat un anunci d’un lloc per a adults
+907|Una pàgina ha intentat enviar-te a un lloc per a adults, així que s’ha aturat.
+908|Tria un compte
+909|Vols sortir d’aquesta pàgina?
+910|El que has escrit aquí es pot perdre.
+911|Queda-t’hi
+912|Surt
+913|Vols obrir una altra aplicació?
+914|Aquest lloc vol obrir una aplicació al teu PC.
+915|Nom d’usuari
+916|Aquesta connexió no està xifrada, així que altres persones de la xarxa podrien llegir la contrasenya.
+917|Comparteix la pantalla
+918|Tria què pot veure aquest lloc. Sultan es manté en negre a la imatge mentre «Bloqueja les captures i la compartició de pantalla» estigui activat.
+919|Ara mateix no es pot compartir res en aquest PC.
+920|Ja pots sortir d’aquesta pàgina. Torna-ho a provar.
+921|Cap aplicació d’aquest PC no pot obrir aquest enllaç.
+922|Navegador predeterminat
+923|Tria a Windows…
+924|Això funciona al Sultan instal·lat a Windows.
+925|Obre a Sultan els enllaços del correu i d’altres programes. Windows mostra la seva configuració: tria-hi Sultan. Si Sultan està bloquejat, l’enllaç s’obre quan el desbloquegis.

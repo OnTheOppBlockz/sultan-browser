@@ -865,3 +865,61 @@
 865|Osoitehaut (DNS)
 866|Muuttaa sivustojen nimet osoitteiksi. Valitsemasi palveluntarjoaja näkee, millä sivustoilla käyt, mutta ei mitä sivuja avaat. Cloudflare ja Quad9 ovat salattuja. Windows käyttää tämän tietokoneen asetusta.
 867|Vapaata muistia ei ole tarpeeksi salasanan tarkistamiseen. Sulje joitakin sovelluksia ja yritä uudelleen.
+868|Synkronointi tietokoneidesi välillä
+869|Toisen tietokoneesi synkronointikoodi
+870|Ota käyttöön ensimmäisellä tietokoneella…
+871|Liity koodilla…
+872|Pitää suosikit, kirjautumistiedot ja Katso myöhemmin-luettelon samoina tietokoneillasi. Valitse kansio, jonka oma pilvisovelluksesi kopioi, kuten OneDrive tai Google Drive. Tiedostot salataan tällä tietokoneella ennen kuin ne tallennetaan sinne. Sultanilla ei ole palvelinta.
+873|Näytä synkronointikoodi
+874|Poista synkronointi käytöstä
+875|Synkronointi on käytössä
+876|Kirjoita tämä koodi Sultaniin toisella tietokoneellasi. Kuka tahansa, jolla on koodi ja tiedostot, voi lukea kirjautumistietosi, joten älä säilytä koodia synkronointikansiossa.
+877|Synkronointikansioon ei juuri nyt saada yhteyttä. Sultan yrittää uudelleen joka minuutti.
+878|Synkronointikoodissa on 32 kirjainta ja numeroa. Tarkista, että kirjoitit sen kokonaan.
+879|Valitse synkronointikansio
+880|Tässä kansiossa on jo Sultan-synkronointi. Anna toisen tietokoneesi koodi.
+881|Kansiosta ei löytynyt synkronointia tällä koodilla. Tarkista koodi tai odota, että pilvisovelluksesi on kopioinut tiedostot.
+882|Kansiota ei voi avata.
+883|Laajennukset
+884|Chrome-laajennukset
+885|Kun tämä on käytössä, sivustojen tiedot ovat levyllä eivätkä vain muistissa. Ne poistetaan, kun Sultan lukittuu, ja viimeiset jäljet seuraavassa käynnistyksessä. Laajennuksen itselleen tallentamat tiedot jäävät tälle tietokoneelle. Tulee voimaan uudelleenkäynnistyksen jälkeen.
+886|Voi lukea ja muuttaa kaikkia sivustoja
+887|Asetukset
+888|Poista käytöstä
+889|Ota käyttöön
+890|Lisää laajennus…
+891|Valitse .zip- tai .crx-tiedosto laajennuksen tekijän omalta lataussivulta. Uudemman tiedoston lisääminen päivittää laajennuksen. Kaikki Chrome-laajennukset eivät toimi Sultanissa.
+892|Valitse laajennustiedosto
+893|Laajennus
+894|Se voi lukea ja muuttaa kaikkea kaikilla sivustoilla, myös kirjoittamaasi tekstiä ja salasanojasi.
+895|Se voi lukea ja muuttaa tietojasi näillä sivustoilla:
+896|Se ei pyydä pääsyä sivustoille.
+897|Lisää laajennus
+898|Lisää vain laajennuksia, joihin luotat ja jotka on ladattu tekijän omalta sivulta. Sultan ei voi tarkistaa niitä puolestasi.
+899|Laajennusta ei voitu lisätä:
+900|Tämä ei ole laajennus, jota Sultan osaa lukea.
+901|Tämä laajennus käyttää vanhaa muotoa, jota Chromekaan ei enää tue. Etsi uudempi versio.
+902|Estä huijaussivustot ja aikuismainokset
+903|Pysäyttää huijaus-, tietojenkalastelu- ja haittaohjelmasivustot varoituksella ja estää aina mainokset, ponnahdusikkunat ja uudelleenohjaukset aikuissivustoille, myös siellä, missä mainosten esto on keskeytetty. Luettelot tarkistetaan tällä tietokoneella, joten kukaan ei saa tietää, millä sivustoilla käyt.
+904|Tämä sivusto on huijausluettelossa
+905|Siitä on ilmoitettu huijauksen, tietojenkalastelun tai haittaohjelmien vuoksi. Älä anna siellä salasanoja tai korttitietoja äläkä lataa mitään.
+906|Sultan pysäytti aikuissivuston mainoksen
+907|Sivu yritti ohjata sinut aikuissivustolle, joten se pysäytettiin.
+908|Valitse tili
+909|Poistutaanko sivulta?
+910|Tänne kirjoittamasi teksti voi kadota.
+911|Pysy
+912|Poistu
+913|Avataanko toinen sovellus?
+914|Tämä sivusto haluaa avata sovelluksen tietokoneellasi.
+915|Käyttäjänimi
+916|Yhteyttä ei ole salattu, joten muut verkon käyttäjät voivat lukea salasanan.
+917|Jaa näyttösi
+918|Valitse, mitä tämä sivusto saa nähdä. Sultan itse näkyy kuvassa mustana, kun ”Estä kuvakaappaukset ja näytön jakaminen” on käytössä.
+919|Tällä tietokoneella ei ole juuri nyt mitään jaettavaa.
+920|Voit nyt poistua sivulta. Yritä uudelleen.
+921|Mikään tämän tietokoneen sovellus ei voi avata tätä linkkiä.
+922|Oletusselain
+923|Valitse Windowsissa…
+924|Tämä toimii asennetussa Sultanissa Windowsissa.
+925|Avaa sähköpostin ja muiden ohjelmien linkit Sultanissa. Windows näyttää asetuksensa: valitse siellä Sultan. Jos Sultan on lukittu, linkki avautuu, kun avaat lukituksen.

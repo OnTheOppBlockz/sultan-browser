@@ -865,3 +865,61 @@
 865|Adressuppslag (DNS)
 866|Omvandlar webbplatsnamn till adresser. Leverantören du väljer kan se vilka webbplatser du besöker, men inte vilka sidor. Cloudflare och Quad9 är krypterade. Windows använder den här datorns inställning.
 867|Det finns inte tillräckligt med ledigt minne för att kontrollera lösenordet. Stäng några appar och försök igen.
+868|Synkronisering mellan dina datorer
+869|Synkroniseringskod från din andra dator
+870|Ställ in på den första datorn…
+871|Anslut med en kod…
+872|Håller favoriter, inloggningar och Titta senare lika på dina datorer. Välj en mapp som din egen molnapp kopierar, till exempel OneDrive eller Google Drive. Filerna krypteras på den här datorn innan de sparas där. Sultan har ingen server.
+873|Visa synkroniseringskod
+874|Stäng av synkronisering
+875|Synkronisering är på
+876|Skriv den här koden i Sultan på din andra dator. Alla som har koden och filerna kan läsa dina inloggningar, så förvara inte koden i synkroniseringsmappen.
+877|Synkroniseringsmappen går inte att nå just nu. Sultan försöker igen varje minut.
+878|En synkroniseringskod består av 32 bokstäver och siffror. Kontrollera att du har skrivit allt.
+879|Välj synkroniseringsmapp
+880|Den här mappen har redan en Sultan-synkronisering. Ange koden från din andra dator.
+881|Ingen synkronisering med den här koden hittades i mappen. Kontrollera koden eller vänta tills din molnapp har kopierat filerna.
+882|Mappen går inte att öppna.
+883|Tillägg
+884|Chrome-tillägg
+885|När detta är på ligger webbplatsdata på disken i stället för bara i minnet. De raderas när Sultan låses, och de sista spåren vid nästa start. Det ett tillägg sparar åt sig självt stannar på den här datorn. Börjar gälla efter omstart.
+886|Kan läsa och ändra alla webbplatser
+887|Alternativ
+888|Stäng av
+889|Slå på
+890|Lägg till tillägg…
+891|Välj .zip- eller .crx-filen från tilläggsutvecklarens egen nedladdningssida. Om du lägger till en nyare fil uppdateras tillägget. Alla Chrome-tillägg fungerar inte i Sultan.
+892|Välj en tilläggsfil
+893|Tillägg
+894|Det kan läsa och ändra allt på alla webbplatser, även det du skriver och dina lösenord.
+895|Det kan läsa och ändra dina data på dessa webbplatser:
+896|Det ber inte om åtkomst till webbplatser.
+897|Lägg till tillägg
+898|Lägg bara till tillägg som du litar på och som hämtats från utvecklarens egen sida. Sultan kan inte kontrollera dem åt dig.
+899|Tillägget kunde inte läggas till:
+900|Det är inte ett tillägg som Sultan kan läsa.
+901|Det här tillägget använder ett gammalt format som inte heller Chrome stöder längre. Leta efter en nyare version.
+902|Blockera bluffsidor och vuxenannonser
+903|Stoppar bluff-, nätfiske- och skadeprogramssidor med en varning och stoppar alltid annonser, popup-fönster och omdirigeringar till vuxensidor, även där annonsblockering är pausad. Listorna kontrolleras på den här datorn, så ingen får veta vilka sidor du besöker.
+904|Den här webbplatsen finns på en blufflista
+905|Den har rapporterats för bluff, nätfiske eller skadeprogram. Ange inga lösenord eller kortuppgifter där och ladda inte ner något.
+906|Sultan stoppade en annons för en vuxensida
+907|En sida försökte skicka dig till en vuxensida, så det stoppades.
+908|Välj ett konto
+909|Vill du lämna sidan?
+910|Det du har skrivit här kan gå förlorat.
+911|Stanna
+912|Lämna
+913|Öppna en annan app?
+914|Den här webbplatsen vill öppna en app på din dator.
+915|Användarnamn
+916|Anslutningen är inte krypterad, så andra på nätverket kan läsa lösenordet.
+917|Dela skärmen
+918|Välj vad den här webbplatsen får se. Sultan självt förblir svart i bilden medan ”Blockera skärmbilder och skärmdelning” är på.
+919|Inget på den här datorn kan delas just nu.
+920|Du kan lämna sidan nu. Försök igen.
+921|Ingen app på den här datorn kan öppna länken.
+922|Standardwebbläsare
+923|Välj i Windows…
+924|Det här fungerar i den installerade Sultan på Windows.
+925|Öppnar länkar från e-post och andra program i Sultan. Windows visar sina inställningar: välj Sultan där. Om Sultan är låst öppnas länken när du har låst upp.

@@ -865,3 +865,61 @@
 865|Vyhľadávanie adries (DNS)
 866|Prevádza názvy webov na adresy. Zvolený poskytovateľ vidí, ktoré weby navštevujete, ale nie ktoré stránky. Cloudflare a Quad9 sú šifrované. Windows používa nastavenie tohto počítača.
 867|Na overenie hesla nie je dosť voľnej pamäte. Zatvorte niektoré aplikácie a skúste to znova.
+868|Synchronizácia medzi vašimi počítačmi
+869|Synchronizačný kód z vášho druhého počítača
+870|Nastaviť na prvom počítači…
+871|Pripojiť pomocou kódu…
+872|Udržiava obľúbené, prihlasovacie údaje a zoznam „Na neskôr“ na vašich počítačoch rovnaké. Vyberte priečinok, ktorý kopíruje vaša vlastná cloudová aplikácia, napríklad OneDrive alebo Google Drive. Súbory sa zašifrujú na tomto počítači skôr, než sa tam uložia. Sultan nemá žiadny server.
+873|Zobraziť synchronizačný kód
+874|Vypnúť synchronizáciu
+875|Synchronizácia je zapnutá
+876|Zadajte tento kód do Sultanu na druhom počítači. Ktokoľvek má kód a súbory, môže čítať vaše prihlasovacie údaje, preto kód neukladajte do synchronizačného priečinka.
+877|Synchronizačný priečinok teraz nie je dostupný. Sultan to skúša znova každú minútu.
+878|Synchronizačný kód má 32 písmen a číslic. Skontrolujte, či ste ho zadali celý.
+879|Vyberte synchronizačný priečinok
+880|V tomto priečinku už synchronizácia Sultanu je. Zadajte kód z druhého počítača.
+881|V tom priečinku sa nenašla synchronizácia s týmto kódom. Skontrolujte kód alebo počkajte, kým cloudová aplikácia súbory skopíruje.
+882|Tento priečinok sa nedá otvoriť.
+883|Rozšírenia
+884|Rozšírenia Chrome
+885|Keď je to zapnuté, údaje webov sú na disku, nie iba v pamäti. Vymažú sa, keď sa Sultan zamkne, a posledné stopy pri ďalšom spustení. Čo si rozšírenie uloží pre seba, zostáva v tomto počítači. Prejaví sa po reštarte.
+886|Môže čítať a meniť všetky weby
+887|Možnosti
+888|Vypnúť
+889|Zapnúť
+890|Pridať rozšírenie…
+891|Vyberte súbor .zip alebo .crx zo stránky na sťahovanie priamo od tvorcu rozšírenia. Pridaním novšieho súboru sa rozšírenie aktualizuje. Nie každé rozšírenie Chrome v Sultane funguje.
+892|Vyberte súbor rozšírenia
+893|Rozšírenie
+894|Môže čítať a meniť všetko na všetkých weboch vrátane toho, čo píšete, a vašich hesiel.
+895|Môže čítať a meniť vaše údaje na týchto weboch:
+896|Nežiada o prístup k webom.
+897|Pridať rozšírenie
+898|Pridávajte iba rozšírenia, ktorým dôverujete a ktoré sú stiahnuté zo stránky ich tvorcu. Sultan ich za vás skontrolovať nemôže.
+899|Rozšírenie sa nepodarilo pridať:
+900|Toto nie je rozšírenie, ktoré Sultan dokáže prečítať.
+901|Toto rozšírenie používa starý formát, ktorý už nepodporuje ani Chrome. Nájdite novšiu verziu.
+902|Blokovať podvodné weby a reklamy pre dospelých
+903|Zastaví s varovaním podvodné, phishingové a škodlivé weby a vždy zastaví reklamy, vyskakovacie okná a presmerovania na weby pre dospelých, aj tam, kde je blokovanie reklám pozastavené. Zoznamy sa kontrolujú na tomto počítači, takže sa nikto nedozvie, ktoré weby navštevujete.
+904|Tento web je na zozname podvodov
+905|Bol nahlásený pre podvody, phishing alebo malvér. Nezadávajte tam heslá ani údaje o karte a nič nesťahujte.
+906|Sultan zastavil reklamu na web pre dospelých
+907|Stránka sa vás pokúsila poslať na web pre dospelých, preto bola zastavená.
+908|Vyberte účet
+909|Opustiť túto stránku?
+910|Čo ste sem napísali, sa môže stratiť.
+911|Zostať
+912|Opustiť
+913|Otvoriť inú aplikáciu?
+914|Tento web chce otvoriť aplikáciu vo vašom počítači.
+915|Používateľské meno
+916|Toto pripojenie nie je šifrované, takže ostatní v sieti by mohli heslo prečítať.
+917|Zdieľať obrazovku
+918|Vyberte, čo môže tento web vidieť. Samotný Sultan zostáva v obraze čierny, kým je zapnuté „Blokovať snímky obrazovky a zdieľanie obrazovky“.
+919|Na tomto počítači teraz nie je čo zdieľať.
+920|Teraz môžete stránku opustiť. Skúste to znova.
+921|Tento odkaz nedokáže otvoriť žiadna aplikácia v tomto počítači.
+922|Predvolený prehliadač
+923|Vybrať vo Windows…
+924|Funguje to v nainštalovanom Sultane vo Windows.
+925|Otvára v Sultane odkazy z e-mailu a iných programov. Windows zobrazí svoje nastavenia: vyberte tam Sultan. Ak je Sultan zamknutý, odkaz sa otvorí po odomknutí.

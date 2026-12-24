@@ -24,12 +24,12 @@ const reg = () => { try { return execSync('reg query "HKCU\\Software\\Registered
   for (const v of versions) {
     let program = v;
     if (v.endsWith('.exe')) { execFileSync(v, ['/S', '/D=' + into], { timeout: 240000 }); program = path.join(into, 'Sultan.exe'); for (let i = 0; i < 60 && !fs.existsSync(program); i++) await sleep(1000); }
-    const open = () => start(ud, { program, env: { SULTAN_DIALOG_PATH: cloud, ...(process.env.SULTAN_TEST_EXTENSION ? { SULTAN_EXTENSION_PATH: process.env.SULTAN_TEST_EXTENSION } : {}) } });
+    const open = () => start(ud, { program, idleLock: true, env: { SULTAN_DIALOG_PATH: cloud, ...(process.env.SULTAN_TEST_EXTENSION ? { SULTAN_EXTENSION_PATH: process.env.SULTAN_TEST_EXTENSION } : {}) } });
     let s = await open(), m = await s.unlock(PW, first);
     console.log('--- ' + path.basename(v));
     if (first) {
       await m.evaluate(async (u) => {
-        await saveSetting({ restoreTabs: true, idleMinutes: 20, wallpaper: 'dunes' });
+        await saveSetting({ restoreTabs: true, idleMinutes: 60, wallpaper: 'dunes' });
         favorites = await window.sultan.vaultAdd({ title: 'Old favorite', url: 'https://old.test/' });
         await window.sultan.loginsSave({ origin: 'https://shop.test', username: 'jo', password: 'p\u00e4ss-1' });
         await window.sultan.laterAdd({ url: 'https://film.test/', title: 'Film' });
@@ -44,7 +44,7 @@ const reg = () => { try { return execSync('reg query "HKCU\\Software\\Registered
         await m.evaluate((x) => { newTab(x); }, SITE + '/me'); await sleep(2000);
         const inside = await m.evaluate(() => tabs.some((t) => t.title === 'signed in'));
         await m.evaluate(() => closeTab(tabs.at(-1).id));
-        return (have.fav && have.later && have.idle === 20 && have.wall === 'dunes' && have.pw === 'p\u00e4ss-1' && ['/a', '/b'].every((p) => u.some((x) => x.endsWith(p))) && inside) || { have, u, inside };
+        return (have.fav && have.later && have.idle === 60 && have.wall === 'dunes' && have.pw === 'p\u00e4ss-1' && ['/a', '/b'].every((p) => u.some((x) => x.endsWith(p))) && inside) || { have, u, inside };
       });
       if (synced) await step('sync is still on and working', async () => { await m.evaluate(async (t) => { favorites = await window.sultan.vaultAdd({ title: t, url: 'https://' + t + '.test/' }); }, 'sync' + versions.indexOf(v)); const before = fs.statSync(path.join(cloud, fs.readdirSync(cloud).find((f) => f.endsWith('.sultansync')))).mtimeMs; await sleep(6000); const st = await m.evaluate(() => window.sultan.syncStatus()); return (st.on && !st.error && fs.statSync(path.join(cloud, fs.readdirSync(cloud).find((f) => f.endsWith('.sultansync')))).mtimeMs > before) || st; });
       if (extension) await step('the extension is still there and on', async () => { const l = await m.evaluate(() => window.sultan.extList()); return (l.length === 1 && l[0].on && !l[0].error) || l; });

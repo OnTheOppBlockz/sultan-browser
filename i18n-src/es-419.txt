@@ -865,3 +865,61 @@
 865|Búsqueda de direcciones (DNS)
 866|Convierte los nombres de los sitios en direcciones. El proveedor que elijas puede ver qué sitios visitas, pero no qué páginas. Cloudflare y Quad9 están cifrados. Windows usa la configuración de esta PC.
 867|No hay suficiente memoria libre para comprobar la contraseña. Cierra algunas aplicaciones e inténtalo de nuevo.
+868|Sincronización entre tus computadoras
+869|Código de sincronización de tu otra computadora
+870|Configurar en la primera computadora…
+871|Unirse con un código…
+872|Mantiene iguales en tus computadoras los favoritos, los inicios de sesión y Ver más tarde. Elige una carpeta que copie tu propia aplicación de nube, como OneDrive o Google Drive. Los archivos se cifran en esta computadora antes de guardarse allí. Sultan no tiene servidor.
+873|Mostrar código de sincronización
+874|Desactivar la sincronización
+875|La sincronización está activada
+876|Escribe este código en Sultan en tu otra computadora. Quien tenga el código y los archivos puede leer tus inicios de sesión, así que no guardes el código en la carpeta de sincronización.
+877|En este momento no se puede acceder a la carpeta de sincronización. Sultan lo vuelve a intentar cada minuto.
+878|Un código de sincronización tiene 32 letras y números. Comprueba que lo escribiste completo.
+879|Elige tu carpeta de sincronización
+880|Esta carpeta ya tiene una sincronización de Sultan. Ingresa el código de tu otra computadora.
+881|No se encontró ninguna sincronización con este código en esa carpeta. Comprueba el código o espera a que tu aplicación de nube haya copiado los archivos.
+882|Esa carpeta no se puede abrir.
+883|Extensiones
+884|Extensiones de Chrome
+885|Mientras esté activado, los datos de los sitios están en tu disco y no solo en la memoria. Se borran cuando Sultan se bloquea, y los últimos rastros en el siguiente inicio. Lo que una extensión guarda para sí misma se queda en esta computadora. Se aplica después de reiniciar.
+886|Puede leer y cambiar todos los sitios web
+887|Opciones
+888|Desactivar
+889|Activar
+890|Agregar extensión…
+891|Elige el archivo .zip o .crx de la página de descargas del propio creador de la extensión. Agregar un archivo más reciente actualiza la extensión. No todas las extensiones de Chrome funcionan en Sultan.
+892|Elige un archivo de extensión
+893|Extensión
+894|Puede leer y cambiar todo en todos los sitios web, incluido lo que escribes y tus contraseñas.
+895|Puede leer y cambiar tus datos en estos sitios:
+896|No pide acceso a sitios web.
+897|Agregar extensión
+898|Agrega solo extensiones en las que confíes, descargadas de la página del propio creador. Sultan no puede comprobarlas por ti.
+899|No se pudo agregar la extensión:
+900|Esa no es una extensión que Sultan pueda leer.
+901|Esta extensión usa un formato antiguo que Chrome tampoco admite ya. Busca una versión más reciente.
+902|Bloquear sitios de estafas y anuncios para adultos
+903|Detiene con una advertencia los sitios de estafas, phishing y malware, y detiene siempre los anuncios, las ventanas emergentes y las redirecciones a sitios para adultos, incluso donde el bloqueo de anuncios está en pausa. Las listas se comprueban en esta computadora, así que nadie sabe qué sitios visitas.
+904|Este sitio está en una lista de estafas
+905|Se denunció por estafas, phishing o malware. No ingreses allí contraseñas ni datos de tarjetas, y no descargues nada.
+906|Sultan detuvo un anuncio de un sitio para adultos
+907|Una página intentó enviarte a un sitio para adultos, así que se detuvo.
+908|Elige una cuenta
+909|¿Salir de esta página?
+910|Lo que escribiste aquí podría perderse.
+911|Quedarse
+912|Salir
+913|¿Abrir otra aplicación?
+914|Este sitio quiere abrir una aplicación en tu computadora.
+915|Nombre de usuario
+916|Esta conexión no está cifrada, así que otras personas de la red podrían leer la contraseña.
+917|Compartir tu pantalla
+918|Elige qué puede ver este sitio. Sultan aparece en negro en la imagen mientras “Bloquear capturas y compartir pantalla” esté activado.
+919|En este momento no se puede compartir nada en esta computadora.
+920|Ya puedes salir de esta página. Inténtalo de nuevo.
+921|Ninguna aplicación de esta computadora puede abrir este enlace.
+922|Navegador predeterminado
+923|Elegir en Windows…
+924|Esto funciona en el Sultan instalado en Windows.
+925|Abre en Sultan los enlaces del correo y de otros programas. Windows muestra su configuración: elige Sultan allí. Si Sultan está bloqueado, el enlace se abre cuando lo desbloquees.

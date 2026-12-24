@@ -1,5 +1,6 @@
 // Shared by the longer tests: starts Sultan on a data folder, unlocks it, and can kill it like a power cut would.
 const { spawn, execFileSync } = require('child_process');
+const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
 
@@ -8,7 +9,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let port = 9360;
 
 // `program` is a Sultan source folder or an installed Sultan.exe
-async function start(ud, { env = {}, program = ROOT, args = [] } = {}) {
+async function start(ud, { env = {}, program = ROOT, args = [], idleLock = false } = {}) {
+  // Nobody moves the mouse on a test machine, so Sultan would lock itself in the middle of a test
+  if (!idleLock && !fs.existsSync(path.join(ud, 'settings.json'))) { fs.mkdirSync(ud, { recursive: true }); fs.writeFileSync(path.join(ud, 'settings.json'), '{"idleMinutes":0}'); }
   const debug = port++;
   const exe = program.endsWith('.exe') ? program : require(path.join(ROOT, 'node_modules', 'electron'));
   const app = spawn(exe, [...(exe === program ? [] : [program]), ...(process.env.TEST_SANDBOX ? [] : ['--no-sandbox']), '--disable-gpu', '--remote-debugging-port=' + debug, '--user-data-dir=' + ud, ...args], {
@@ -25,6 +28,7 @@ async function start(ud, { env = {}, program = ROOT, args = [] } = {}) {
     s.main = await s.find('index.html');
     s.main.on('pageerror', (e) => s.errors.push(e.message));
     await s.main.waitForFunction(() => typeof tabs !== 'undefined' && tabs.length > 0 && typeof settings !== 'undefined');
+    if (!idleLock) await s.main.evaluate(() => saveSetting({ idleMinutes: 0 }));
     await sleep(1500);
     return s.main;
   };

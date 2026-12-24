@@ -865,3 +865,61 @@
 865|Căutarea adreselor (DNS)
 866|Transformă numele site-urilor în adrese. Furnizorul ales poate vedea ce site-uri vizitezi, dar nu și ce pagini. Cloudflare și Quad9 sunt criptate. Windows folosește setarea acestui PC.
 867|Nu există suficientă memorie liberă pentru a verifica parola. Închide câteva aplicații și încearcă din nou.
+868|Sincronizare între PC-urile tale
+869|Codul de sincronizare de pe celălalt PC
+870|Configurează pe primul PC…
+871|Alătură-te cu un cod…
+872|Păstrează favoritele, datele de conectare și De văzut mai târziu la fel pe PC-urile tale. Alege un dosar pe care îl copiază propria ta aplicație cloud, precum OneDrive sau Google Drive. Fișierele sunt criptate pe acest PC înainte de a fi salvate acolo. Sultan nu are server.
+873|Afișează codul de sincronizare
+874|Dezactivează sincronizarea
+875|Sincronizarea este activată
+876|Introdu acest cod în Sultan pe celălalt PC. Oricine are codul și fișierele îți poate citi datele de conectare, așa că nu păstra codul în dosarul de sincronizare.
+877|Dosarul de sincronizare nu poate fi accesat acum. Sultan încearcă din nou în fiecare minut.
+878|Un cod de sincronizare are 32 de litere și cifre. Verifică dacă l-ai introdus în întregime.
+879|Alege dosarul de sincronizare
+880|Acest dosar are deja o sincronizare Sultan. Introdu codul de pe celălalt PC.
+881|În acel dosar nu s-a găsit nicio sincronizare cu acest cod. Verifică codul sau așteaptă până când aplicația cloud copiază fișierele.
+882|Acel dosar nu poate fi deschis.
+883|Extensii
+884|Extensii Chrome
+885|Cât timp este activat, datele site-urilor sunt pe disc, nu doar în memorie. Sunt șterse când Sultan se blochează, iar ultimele urme la următoarea pornire. Ce salvează o extensie pentru ea însăși rămâne pe acest PC. Se aplică după repornire.
+886|Poate citi și modifica orice site
+887|Opțiuni
+888|Dezactivează
+889|Activează
+890|Adaugă extensie…
+891|Alege fișierul .zip sau .crx de pe pagina de descărcare a creatorului extensiei. Adăugarea unui fișier mai nou actualizează extensia. Nu toate extensiile Chrome funcționează în Sultan.
+892|Alege un fișier de extensie
+893|Extensie
+894|Poate citi și modifica totul pe orice site, inclusiv ce tastezi și parolele tale.
+895|Poate citi și modifica datele tale pe aceste site-uri:
+896|Nu cere acces la site-uri.
+897|Adaugă extensia
+898|Adaugă doar extensii în care ai încredere, descărcate de pe pagina creatorului lor. Sultan nu le poate verifica pentru tine.
+899|Extensia nu a putut fi adăugată:
+900|Aceasta nu este o extensie pe care Sultan o poate citi.
+901|Această extensie folosește un format vechi pe care nici Chrome nu îl mai acceptă. Caută o versiune mai nouă.
+902|Blochează site-urile de înșelătorii și reclamele pentru adulți
+903|Oprește cu un avertisment site-urile de înșelătorii, phishing și malware și oprește întotdeauna reclamele, ferestrele pop-up și redirecționările către site-uri pentru adulți, chiar și acolo unde blocarea reclamelor este în pauză. Listele sunt verificate pe acest PC, așa că nimeni nu află ce site-uri vizitezi.
+904|Acest site este pe o listă de înșelătorii
+905|A fost raportat pentru înșelătorii, phishing sau malware. Nu introduce acolo parole sau date de card și nu descărca nimic.
+906|Sultan a oprit o reclamă pentru un site pentru adulți
+907|O pagină a încercat să te trimită la un site pentru adulți, așa că a fost oprită.
+908|Alege un cont
+909|Părăsești această pagină?
+910|Ce ai scris aici s-ar putea pierde.
+911|Rămâi
+912|Părăsește
+913|Deschizi altă aplicație?
+914|Acest site vrea să deschidă o aplicație pe PC-ul tău.
+915|Nume de utilizator
+916|Această conexiune nu este criptată, așa că alte persoane din rețea ar putea citi parola.
+917|Partajează ecranul
+918|Alege ce poate vedea acest site. Sultan rămâne negru în imagine cât timp „Blochează capturile de ecran și partajarea ecranului” este activat.
+919|Nimic de pe acest PC nu poate fi partajat acum.
+920|Poți părăsi pagina acum. Încearcă din nou.
+921|Nicio aplicație de pe acest PC nu poate deschide acest link.
+922|Browser implicit
+923|Alege în Windows…
+924|Funcționează în Sultan instalat pe Windows.
+925|Deschide în Sultan linkurile din e-mail și din alte programe. Windows își arată setările: alege Sultan acolo. Dacă Sultan este blocat, linkul se deschide după deblocare.

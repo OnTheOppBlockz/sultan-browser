@@ -853,3 +853,61 @@
 865|Adresopsoeke (DNS)
 866|Verander werfname in adresse. Die verskaffer wat jy kies, kan sien watter werwe jy besoek, maar nie watter bladsye nie. Cloudflare en Quad9 is geënkripteer. Windows gebruik hierdie rekenaar se instelling.
 867|Daar is nie genoeg vrye geheue om die wagwoord na te gaan nie. Maak 'n paar programme toe en probeer weer.
+868|Sinkroniseer tussen jou rekenaars
+869|Sinkroniseerkode van jou ander rekenaar
+870|Stel op die eerste rekenaar op…
+871|Sluit aan met 'n kode…
+872|Hou boekmerke, aanmeldings en Kyk later dieselfde op jou rekenaars. Kies 'n vouer wat jou eie wolkprogram kopieer, soos OneDrive of Google Drive. Die lêers word op hierdie rekenaar geënkripteer voordat dit daar gestoor word. Sultan het geen bediener nie.
+873|Wys sinkroniseerkode
+874|Skakel sinkronisering af
+875|Sinkronisering is aan
+876|Tik hierdie kode in Sultan op jou ander rekenaar. Enigiemand wat die kode en die lêers het, kan jou aanmeldings lees, so moenie die kode in die sinkroniseervouer hou nie.
+877|Die sinkroniseervouer kan nie nou bereik word nie. Sultan probeer elke minuut weer.
+878|'n Sinkroniseerkode is 32 letters en syfers. Kyk of jy alles ingetik het.
+879|Kies jou sinkroniseervouer
+880|Hierdie vouer het reeds 'n Sultan-sinkronisering. Voer die kode van jou ander rekenaar in.
+881|Geen sinkronisering met hierdie kode is in daardie vouer gevind nie. Gaan die kode na, of wag totdat jou wolkprogram die lêers gekopieer het.
+882|Daardie vouer kan nie oopgemaak word nie.
+883|Uitbreidings
+884|Chrome-uitbreidings
+885|Terwyl dit aan is, is webwerfdata op jou skyf in plaas van net in die geheue. Dit word uitgevee wanneer Sultan sluit, en die laaste spore met die volgende begin. Wat 'n uitbreiding vir homself stoor, bly op hierdie rekenaar. Tree in werking ná 'n herbegin.
+886|Kan elke webwerf lees en verander
+887|Opsies
+888|Skakel af
+889|Skakel aan
+890|Voeg uitbreiding by…
+891|Kies die .zip- of .crx-lêer van die uitbreidingmaker se eie aflaaibladsy. As jy 'n nuwer lêer byvoeg, word die uitbreiding bygewerk. Nie elke Chrome-uitbreiding werk in Sultan nie.
+892|Kies 'n uitbreidinglêer
+893|Uitbreiding
+894|Dit kan alles op elke webwerf lees en verander, insluitend wat jy tik en jou wagwoorde.
+895|Dit kan jou data op hierdie werwe lees en verander:
+896|Dit vra nie toegang tot webwerwe nie.
+897|Voeg uitbreiding by
+898|Voeg net uitbreidings by wat jy vertrou en wat van die maker se eie bladsy afgelaai is. Sultan kan dit nie vir jou nagaan nie.
+899|Die uitbreiding kon nie bygevoeg word nie:
+900|Dit is nie 'n uitbreiding wat Sultan kan lees nie.
+901|Hierdie uitbreiding gebruik 'n ou formaat wat Chrome ook nie meer ondersteun nie. Soek 'n nuwer weergawe.
+902|Blokkeer bedrogwerwe en advertensies vir volwassenes
+903|Stop bedrog-, uitvissing- en wanwarewerwe met 'n waarskuwing, en stop altyd advertensies, opspringers en herleidings na werwe vir volwassenes, selfs waar advertensieblokkering onderbreek is. Die lyste word op hierdie rekenaar nagegaan, so niemand kom te wete watter werwe jy besoek nie.
+904|Hierdie werf is op 'n bedroglys
+905|Dit is vir bedrog, uitvissing of wanware aangemeld. Moenie wagwoorde of kaartbesonderhede daar invoer nie, en moenie enigiets aflaai nie.
+906|Sultan het 'n advertensie vir 'n werf vir volwassenes gestop
+907|'n Bladsy het probeer om jou na 'n werf vir volwassenes te stuur, so dit is gestop.
+908|Kies 'n rekening
+909|Verlaat hierdie bladsy?
+910|Wat jy hier getik het, kan verlore gaan.
+911|Bly
+912|Verlaat
+913|Maak 'n ander program oop?
+914|Hierdie werf wil 'n program op jou rekenaar oopmaak.
+915|Gebruikernaam
+916|Hierdie verbinding is nie geënkripteer nie, so ander op die netwerk kan die wagwoord lees.
+917|Deel jou skerm
+918|Kies wat hierdie werf kan sien. Sultan self bly swart in die beeld terwyl “Blokkeer skermskote en skermdeling” aan is.
+919|Niks op hierdie rekenaar kan nou gedeel word nie.
+920|Jy kan nou hierdie bladsy verlaat. Probeer asseblief weer.
+921|Geen program op hierdie rekenaar kan hierdie skakel oopmaak nie.
+922|Verstekblaaier
+923|Kies in Windows…
+924|Dit werk in die geïnstalleerde Sultan op Windows.
+925|Maak skakels uit e-pos en ander programme in Sultan oop. Windows wys sy instellings: kies Sultan daar. As Sultan gesluit is, gaan die skakel oop nadat jy ontsluit het.

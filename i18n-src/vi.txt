@@ -865,3 +865,61 @@
 865|Tra cứu địa chỉ (DNS)
 866|Chuyển tên trang web thành địa chỉ. Nhà cung cấp bạn chọn có thể thấy bạn truy cập trang web nào, nhưng không thấy trang cụ thể nào. Cloudflare và Quad9 được mã hóa. Windows dùng cài đặt của máy tính này.
 867|Không đủ bộ nhớ trống để kiểm tra mật khẩu. Hãy đóng một số ứng dụng rồi thử lại.
+868|Đồng bộ giữa các máy tính của bạn
+869|Mã đồng bộ từ máy tính kia của bạn
+870|Thiết lập trên máy tính đầu tiên…
+871|Tham gia bằng mã…
+872|Giữ dấu trang, thông tin đăng nhập và danh sách Xem sau giống nhau trên các máy tính của bạn. Hãy chọn thư mục mà ứng dụng đám mây của riêng bạn sao chép, chẳng hạn OneDrive hoặc Google Drive. Các tệp được mã hóa trên máy tính này trước khi lưu vào đó. Sultan không có máy chủ.
+873|Hiện mã đồng bộ
+874|Tắt đồng bộ
+875|Đồng bộ đang bật
+876|Nhập mã này vào Sultan trên máy tính kia của bạn. Bất kỳ ai có mã và các tệp đều đọc được thông tin đăng nhập của bạn, vì vậy đừng để mã trong thư mục đồng bộ.
+877|Hiện không truy cập được thư mục đồng bộ. Sultan thử lại mỗi phút.
+878|Mã đồng bộ gồm 32 chữ cái và chữ số. Hãy kiểm tra xem bạn đã nhập đủ chưa.
+879|Chọn thư mục đồng bộ
+880|Thư mục này đã có đồng bộ của Sultan. Hãy nhập mã từ máy tính kia của bạn.
+881|Không tìm thấy đồng bộ nào với mã này trong thư mục đó. Hãy kiểm tra mã hoặc đợi ứng dụng đám mây sao chép xong các tệp.
+882|Không mở được thư mục đó.
+883|Tiện ích
+884|Tiện ích Chrome
+885|Khi mục này bật, dữ liệu trang web nằm trên ổ đĩa chứ không chỉ trong bộ nhớ. Dữ liệu bị xóa khi Sultan khóa, và những dấu vết cuối cùng ở lần khởi động kế tiếp. Những gì tiện ích tự lưu cho nó vẫn ở trên máy tính này. Có hiệu lực sau khi khởi động lại.
+886|Có thể đọc và thay đổi mọi trang web
+887|Tùy chọn
+888|Tắt
+889|Bật
+890|Thêm tiện ích…
+891|Chọn tệp .zip hoặc .crx từ trang tải xuống của chính nhà phát triển tiện ích. Thêm tệp mới hơn sẽ cập nhật tiện ích. Không phải tiện ích Chrome nào cũng chạy trong Sultan.
+892|Chọn tệp tiện ích
+893|Tiện ích
+894|Tiện ích này có thể đọc và thay đổi mọi thứ trên mọi trang web, kể cả những gì bạn gõ và mật khẩu của bạn.
+895|Tiện ích này có thể đọc và thay đổi dữ liệu của bạn trên các trang sau:
+896|Tiện ích này không yêu cầu quyền truy cập trang web.
+897|Thêm tiện ích
+898|Chỉ thêm tiện ích mà bạn tin cậy, tải từ trang của chính nhà phát triển. Sultan không thể kiểm tra chúng thay bạn.
+899|Không thêm được tiện ích:
+900|Đó không phải là tiện ích mà Sultan đọc được.
+901|Tiện ích này dùng định dạng cũ mà Chrome cũng không còn hỗ trợ. Hãy tìm phiên bản mới hơn.
+902|Chặn trang lừa đảo và quảng cáo người lớn
+903|Chặn kèm cảnh báo các trang lừa đảo, giả mạo và phần mềm độc hại, đồng thời luôn chặn quảng cáo, cửa sổ bật lên và chuyển hướng tới trang người lớn, kể cả khi tính năng chặn quảng cáo đang tạm dừng. Danh sách được kiểm tra ngay trên máy tính này nên không ai biết bạn truy cập trang nào.
+904|Trang này nằm trong danh sách lừa đảo
+905|Trang đã bị báo cáo vì lừa đảo, giả mạo hoặc phần mềm độc hại. Đừng nhập mật khẩu hay thông tin thẻ ở đó và đừng tải xuống bất cứ thứ gì.
+906|Sultan đã chặn quảng cáo của một trang người lớn
+907|Một trang đã cố chuyển bạn tới trang người lớn nên đã bị chặn.
+908|Chọn tài khoản
+909|Rời khỏi trang này?
+910|Những gì bạn đã nhập ở đây có thể bị mất.
+911|Ở lại
+912|Rời đi
+913|Mở ứng dụng khác?
+914|Trang này muốn mở một ứng dụng trên máy tính của bạn.
+915|Tên người dùng
+916|Kết nối này không được mã hóa nên người khác trên mạng có thể đọc được mật khẩu.
+917|Chia sẻ màn hình của bạn
+918|Chọn những gì trang này được xem. Bản thân Sultan vẫn hiện màu đen trong hình khi “Chặn chụp màn hình và chia sẻ màn hình” đang bật.
+919|Hiện không có gì trên máy tính này để chia sẻ.
+920|Bây giờ bạn có thể rời trang này. Vui lòng thử lại.
+921|Không ứng dụng nào trên máy tính này mở được liên kết này.
+922|Trình duyệt mặc định
+923|Chọn trong Windows…
+924|Tính năng này hoạt động trong bản Sultan đã cài đặt trên Windows.
+925|Mở liên kết từ email và các chương trình khác trong Sultan. Windows sẽ hiện phần cài đặt: hãy chọn Sultan ở đó. Nếu Sultan đang khóa, liên kết sẽ mở sau khi bạn mở khóa.

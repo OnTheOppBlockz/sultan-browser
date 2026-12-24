@@ -865,3 +865,61 @@
 865|Traženje adresa (DNS)
 866|Pretvara nazive web-lokacija u adrese. Odabrani pružatelj vidi koje web-lokacije posjećujete, ali ne i koje stranice. Cloudflare i Quad9 su šifrirani. Windows koristi postavku ovog računala.
 867|Nema dovoljno slobodne memorije za provjeru lozinke. Zatvorite neke aplikacije i pokušajte ponovno.
+868|Sinkronizacija između vaših računala
+869|Kôd za sinkronizaciju s drugog računala
+870|Postavi na prvom računalu…
+871|Pridruži se kodom…
+872|Održava favorite, prijave i popis „Gledaj kasnije“ jednakima na vašim računalima. Odaberite mapu koju kopira vaša vlastita aplikacija za oblak, primjerice OneDrive ili Google Drive. Datoteke se šifriraju na ovom računalu prije nego što se ondje spreme. Sultan nema poslužitelj.
+873|Prikaži kôd za sinkronizaciju
+874|Isključi sinkronizaciju
+875|Sinkronizacija je uključena
+876|Upišite ovaj kôd u Sultan na drugom računalu. Svatko tko ima kôd i datoteke može čitati vaše prijave, stoga kôd nemojte držati u mapi za sinkronizaciju.
+877|Mapa za sinkronizaciju trenutačno nije dostupna. Sultan pokušava ponovno svake minute.
+878|Kôd za sinkronizaciju ima 32 slova i broja. Provjerite jeste li ga upisali cijelog.
+879|Odaberite mapu za sinkronizaciju
+880|U ovoj mapi već postoji sinkronizacija Sultana. Unesite kôd s drugog računala.
+881|U toj mapi nije pronađena sinkronizacija s ovim kodom. Provjerite kôd ili pričekajte da aplikacija za oblak kopira datoteke.
+882|Tu mapu nije moguće otvoriti.
+883|Proširenja
+884|Proširenja za Chrome
+885|Dok je ovo uključeno, podaci web-mjesta nalaze se na disku, a ne samo u memoriji. Brišu se kad se Sultan zaključa, a posljednji tragovi pri sljedećem pokretanju. Ono što proširenje sprema za sebe ostaje na ovom računalu. Primjenjuje se nakon ponovnog pokretanja.
+886|Može čitati i mijenjati svako web-mjesto
+887|Opcije
+888|Isključi
+889|Uključi
+890|Dodaj proširenje…
+891|Odaberite .zip ili .crx datoteku sa stranice za preuzimanje autora proširenja. Dodavanje novije datoteke ažurira proširenje. Ne radi svako proširenje za Chrome u Sultanu.
+892|Odaberite datoteku proširenja
+893|Proširenje
+894|Može čitati i mijenjati sve na svakom web-mjestu, uključujući ono što upisujete i vaše lozinke.
+895|Može čitati i mijenjati vaše podatke na ovim web-mjestima:
+896|Ne traži pristup web-mjestima.
+897|Dodaj proširenje
+898|Dodajte samo proširenja kojima vjerujete i koja su preuzeta s autorove stranice. Sultan ih ne može provjeriti umjesto vas.
+899|Proširenje nije moguće dodati:
+900|To nije proširenje koje Sultan može pročitati.
+901|Ovo proširenje koristi stari format koji ni Chrome više ne podržava. Potražite noviju verziju.
+902|Blokiraj prijevarna mjesta i oglase za odrasle
+903|Uz upozorenje zaustavlja prijevarna, phishing i zlonamjerna mjesta te uvijek zaustavlja oglase, skočne prozore i preusmjeravanja na mjesta za odrasle, čak i gdje je blokiranje oglasa pauzirano. Popisi se provjeravaju na ovom računalu pa nitko ne saznaje koja mjesta posjećujete.
+904|Ovo je web-mjesto na popisu prijevara
+905|Prijavljeno je zbog prijevara, phishinga ili zlonamjernog softvera. Ondje ne unosite lozinke ni podatke o karticama i ništa ne preuzimajte.
+906|Sultan je zaustavio oglas za mjesto za odrasle
+907|Stranica vas je pokušala poslati na mjesto za odrasle pa je zaustavljena.
+908|Odaberite račun
+909|Napustiti ovu stranicu?
+910|Ono što ste ovdje upisali moglo bi se izgubiti.
+911|Ostani
+912|Napusti
+913|Otvoriti drugu aplikaciju?
+914|Ovo web-mjesto želi otvoriti aplikaciju na vašem računalu.
+915|Korisničko ime
+916|Ova veza nije šifrirana pa bi drugi na mreži mogli pročitati lozinku.
+917|Dijeli zaslon
+918|Odaberite što ovo web-mjesto može vidjeti. Sam Sultan ostaje crn na slici dok je uključeno „Blokiraj snimke zaslona i dijeljenje zaslona“.
+919|Na ovom računalu trenutačno nema ničega za dijeljenje.
+920|Sada možete napustiti ovu stranicu. Pokušajte ponovno.
+921|Nijedna aplikacija na ovom računalu ne može otvoriti ovu poveznicu.
+922|Zadani preglednik
+923|Odaberi u sustavu Windows…
+924|Ovo radi u instaliranom Sultanu u sustavu Windows.
+925|Otvara u Sultanu poveznice iz e-pošte i drugih programa. Windows prikazuje svoje postavke: ondje odaberite Sultan. Ako je Sultan zaključan, poveznica se otvara nakon otključavanja.
