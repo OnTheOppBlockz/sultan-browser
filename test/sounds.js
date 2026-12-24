@@ -170,7 +170,7 @@ const declarations = [['const BOOLEAN_SETTINGS =', '\n];'],
 const sanitize = vm.runInNewContext(declarations.map(([start, end]) => {
   const i = main.indexOf(start);
   return main.slice(i, main.indexOf(end, i) + end.length);
-}).join('\n') + '\nsanitizeSettings', { SultanSearch: require('../search-engines'), toolbar: require('../toolbar'), i18n: require('../i18n-core') });
+}).join('\n') + '\nsanitizeSettings', { SultanSearch: require('../search-engines'), dnsLookup: require('../dns-lookup'), toolbar: require('../toolbar'), i18n: require('../i18n-core') });
 for (const level of [0, 100, -1, 101, Infinity, NaN, '35', null]) {
   const patch = sanitize({ uiSoundVolume: level });
   const valid = level === 0 || level === 100;
