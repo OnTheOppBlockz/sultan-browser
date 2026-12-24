@@ -169,12 +169,15 @@ window.addEventListener('sultan-start-list', ({ detail }) => {
   if (detail.dials) drawDials(detail.dials);
   if (!detail.closed) return;
   const list = recent.querySelector('div');
+  const focused = document.activeElement;
+  const focusedIndex = [...list.children].indexOf(focused);
   list.replaceChildren();
   for (const entry of detail.closed) {
     const b = document.createElement('button');
     b.type = 'button';
     b.translate = false;
     b.title = entry.title;
+    b.dataset.entryId = String(entry.id);
     b.innerHTML = '<span></span><small></small>';
     b.firstChild.textContent = entry.title;
     b.lastChild.textContent = entry.host;
@@ -182,6 +185,14 @@ window.addEventListener('sultan-start-list', ({ detail }) => {
     list.append(b);
   }
   recent.hidden = !list.childElementCount;
+  // Background closes/reopens can replace the active button. Keep its stable
+  // entry ID when it survives; otherwise keep navigation inside the section.
+  if (focusedIndex >= 0) {
+    const buttons = [...list.children];
+    const next = buttons.find(button => button.dataset.entryId === focused.dataset.entryId) ||
+      buttons[Math.min(focusedIndex, buttons.length - 1)] || searchField;
+    next.focus();
+  }
 });
 
 /* ---------------- watch later ---------------- */
