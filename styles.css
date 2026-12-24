@@ -862,7 +862,8 @@ body.plain .workspaces { display: none !important; }
 .af-form .field { margin-bottom: 6px; }
 
 /* Motion is decorative. All commands take effect on the first frame. */
-@keyframes tab-in { from { transform: translateY(7px) scale(.96); opacity: 0; } }
+/* Keep a newly opened tab's target under the pointer for the entire entrance. */
+@keyframes tab-in { from { opacity: .65; } }
 @keyframes tab-out { to { transform: translateY(-7px) scale(.93); opacity: 0; } }
 @keyframes card-in { from { transform: translateY(9px) scale(.985); opacity: 0; } }
 @keyframes section-in { from { transform: translateX(-6px); opacity: .5; } }
