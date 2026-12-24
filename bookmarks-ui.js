@@ -3,6 +3,7 @@
 const SultanBookmarks = (() => {
   const bar = document.getElementById('bookmark-bar');
   let activeFolder = '', query = '', lastItems;
+  let stopWatchingPage = () => {}, syncCurrentPage = () => {};
   const isFolder = item => item.type === 'folder';
   const key = item => isFolder(item) ? item.id : item.url;
   const parent = item => item.folderId || '';
@@ -43,6 +44,7 @@ const SultanBookmarks = (() => {
   }
 
   function updateBar() {
+    syncCurrentPage();
     const visible = mode === 'real' && !!settings.bookmarksBar;
     if (visible === !bar.hidden && lastItems === favorites) return;
     bar.hidden = !visible;
@@ -69,6 +71,7 @@ const SultanBookmarks = (() => {
   }
 
   function manager(body) {
+    stopWatchingPage();
     const folders = new Map(favorites.filter(isFolder).map(f => [f.id, f]));
     if (!folders.has(activeFolder)) activeFolder = '';
     const root = el('div', { className: 'bm-manager' });
@@ -169,19 +172,52 @@ const SultanBookmarks = (() => {
       title.select();
     }
 
-    const t = current();
-    const pageUrl = t ? normalizeUrl(t.sleeping ? t.sleepUrl : safeUrl(t.view)) : '';
+    // The drawer can remain open while the active guest changes or navigates.
+    // Read the active page at click time and keep eligibility in sync without
+    // rebuilding the editor or stealing focus from its fields.
+    function currentPage() {
+      const tab = current();
+      const url = tab ? normalizeUrl(tab.sleeping ? tab.sleepUrl : safeUrl(tab.view)) : '';
+      return { tab, url };
+    }
+    const alreadySaved = url => favorites.some(f => normalizeUrl(f.url) === url);
+    let adding = false, watchedView = null;
+    const navigationEvents = ['did-navigate', 'did-navigate-in-page', 'did-stop-loading'];
+    function watchView(view) {
+      if (watchedView === view) return;
+      for (const event of navigationEvents) watchedView?.removeEventListener(event, syncAdd);
+      watchedView = view;
+      for (const event of navigationEvents) watchedView?.addEventListener(event, syncAdd);
+    }
+    function syncAdd() {
+      const { tab, url } = currentPage();
+      watchView(tab?.view || null);
+      add.disabled = adding || !url || alreadySaved(url);
+    }
     const add = button('Add this page', async () => {
-      add.disabled = true;
-      const result = await window.sultan.vaultAdd({ title: t.title, url: pageUrl, folderId: activeFolder }).catch(() => null);
-      add.disabled = false;
-      if (!result?.some(f => normalizeUrl(f.url) === pageUrl)) { toast(T('Could not save')); return; }
+      const { tab, url } = currentPage();
+      if (adding || !url || alreadySaved(url)) { syncAdd(); return; }
+      adding = true;
+      syncAdd();
+      const result = await window.sultan.vaultAdd({ title: tab.title, url, folderId: activeFolder }).catch(() => null);
+      adding = false;
+      if (root.isConnected) syncAdd();
+      if (!result?.some(f => normalizeUrl(f.url) === url)) { toast(T('Could not save')); return; }
       favorites = result;
       refreshStartPage();
-      query = '';
-      show(activeFolder, pageUrl);
+      if (root.isConnected) query = '';
+      show(activeFolder, url);
     }, 'btn small');
-    add.disabled = !pageUrl || favorites.some(f => normalizeUrl(f.url) === pageUrl);
+    const pageObserver = new MutationObserver(syncAdd);
+    pageObserver.observe(document.getElementById('tabs'), { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+    pageObserver.observe(document.getElementById('views'), { childList: true });
+    syncCurrentPage = syncAdd;
+    stopWatchingPage = panelCleanup = () => {
+      pageObserver.disconnect();
+      watchView(null);
+      syncCurrentPage = stopWatchingPage = () => {};
+    };
+    syncAdd();
     actions.append(add, button('New folder', e => edit(null, e.currentTarget)));
 
     function draw() {
