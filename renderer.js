@@ -298,8 +298,15 @@ let stripSearch = false;
 // Keyboard and pointer selection must refer to the same visible results.
 let tabSearchItems = [];
 function tabSearchMatches() {
-  const q = tabSearchInput.value.trim().toLowerCase();
-  const hit = (title, url) => !q || (title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q);
+  const fold = value => value.normalize('NFC').toLowerCase();
+  const q = fold(tabSearchInput.value.trim());
+  const hit = (title, url) => {
+    if (!q || fold(title || '').includes(q) || fold(url).includes(q)) return true;
+    // Search readable paths too. Always reopen the untouched address.
+    if (!url.includes('%')) return false;
+    try { return fold(decodeURI(url)).includes(q); }
+    catch { return false; } // malformed escape, already searched as written
+  };
   const open = (stripSearch ? tabs.filter(inWs) : tabs).map((t) => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }))
     .filter(({ t, url }) => hit(t.title, url));
   if (stripSearch) return open; // preserve the order of this workspace, including folded tabs
@@ -757,6 +764,9 @@ function newTab(url = START_PAGE, opts = {}) {
   tab.classList.toggle('ws-hidden', !inWs(t));
   if (interfaceReady) playEntrance(tab, 'arriving');
   tabObserver.observe(tab);
+  // Refresh open search results after a background or restored tab joins the strip.
+  // The queued refresh preserves the displayed selection by identity.
+  scheduleTabSearchRefresh();
   if (t.sleeping) return t;
   attachTabView(t, url);
   if (opts.background && current()) {
@@ -1121,6 +1131,8 @@ function addWorkspace(name) {
 function removeWorkspace(id) {
   // its tabs move to the main workspace, nothing is closed
   for (const t of tabs) if ((t.ws || 0) === id) t.ws = 0;
+  // Closed tabs and groups also move to Main before the ID can be reused.
+  for (const entry of closedTabs) if (entry.ws === id) entry.ws = 0;
   workspaces = workspaces.filter((w) => w.id !== id);
   if (currentWs === id) { currentWs = 0; applyWsVisibility(); const t = tabs.find((x) => inWs(x)); if (t) activate(t.id); }
   applyWsVisibility();
@@ -1225,7 +1237,7 @@ function closeTab(id, batch = null) {
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
   if (/^https?:/.test(lastUrl)) {
-    const entry = { id: t.id, url: lastUrl, title: t.title || lastUrl };
+    const entry = { id: t.id, url: lastUrl, title: t.title || lastUrl, ws: t.pinned ? currentWs : t.ws };
     if (batch) batch.push(entry);
     else rememberClosed([entry]);
   }
@@ -1263,10 +1275,10 @@ function reopenClosed(id) {
   if (index < 0) return;
   const [entry] = closedTabs.splice(index, 1);
   updateStartLists({ closed: recentList() });
-  if (!entry.members) return newTab(entry.url);
+  const ws = workspaces.some(w => w.id === entry.ws) ? entry.ws : 0;
+  if (!entry.members) return newTab(entry.url, { ws });
 
   // Allocate a fresh group identity in case its old id has since been reused.
-  const ws = workspaces.some(w => w.id === entry.ws) ? entry.ws : 0;
   const group = { id: 1 + Math.max(0, ...tabs.map(t => t.group?.id || 0)),
     name: entry.title, color: entry.color, folded: false };
   const restored = entry.members.map(m => {
@@ -1308,6 +1320,7 @@ function tabClosePlan(anchor) {
     if (!keep.has(url) || priority(t) > priority(keep.get(url))) keep.set(url, t);
   }
   return {
+    activeId,
     'close-group': restorable ? group : [],
     'close-left': local.slice(0, pivot).filter(loose),
     'close-right': local.slice(pivot + 1).filter(loose),
@@ -1318,6 +1331,8 @@ function tabClosePlan(anchor) {
 }
 
 function closeRelated(t, action, original) {
+  // A tab switch can leave the same rows but change which page the user is viewing.
+  if (original && original.activeId !== activeId) return;
   const rows = tabClosePlan(t)[action];
   const before = original?.[action];
   if (!rows.length || (before && (before.length !== rows.length ||
