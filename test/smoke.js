@@ -39,7 +39,9 @@ function localizedPrintVerification(){
   const expected={"print-options.js":"c578bd01ae219af8ef19eb498641f36a725f955d","test/print-localized-ranges.js":"7c5f0a5dcb351e81db8b936acf5bd60269502b02","test/print-options.js":"9b13abbe8e3744e9677c8494945127361be2535e","renderer.js":"a7994c256ad4d1e897cb5c956dd1f202bb903e5d","styles.css":"e138e69ee6d2b71562e3319a6f88ed37d8ce0f82","test/print-accessibility.js":"99d7924c297359dc9ac905d2fbca35701498f42d","test/visual-regression.js":"a44f1719b58ff42af4510fe0532e23d70985294a","page-export.js":"20bd8c79390b9e3f3f95eb56e2ec50ddf372272d","tools/i18n-build.js":"c91435d6c9196ae4da5d9a6486ffffa59090ff6b","test/i18n-completeness.js":"4058def5dddb6117ba72edfd3392a73208c211e5","test/i18n-line-endings.js":"1711fd91157d6ba689592f68d406225914f0b366"};
   const hash=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
   const git=(args)=>{const r=spawnSync('git',args,{cwd:ROOT,maxBuffer:16*1024*1024});if(r.status!==0)throw Error('Git object check '+args.join(' '));return r.stdout;};
-  if(git(['cat-file','-p','HEAD']).toString().split(/\r?\n/).find(l=>l.startsWith('parent '))?.slice(7)!=='f92fea06014901ecbe93cba0ba25297df8507a5f')throw Error('Wrong #334 candidate parent');
+  const parentOf=ref=>git(['cat-file','-p',ref]).toString().split(/\r?\n/).find(l=>l.startsWith('parent '))?.slice(7);
+  const wrapper='40c359b0b9bcec474316f06db4264742da887593';
+  if(parentOf('HEAD')!==wrapper||parentOf(wrapper)!=='f92fea06014901ecbe93cba0ba25297df8507a5f')throw Error('Wrong exact #336 -> #334 candidate ancestry');
   for(const [name,sha] of Object.entries(expected)){
     const raw=git(['show','HEAD:'+name]);
     const work=fs.readFileSync(path.join(ROOT,name));
