@@ -28,9 +28,10 @@ jobs:
       - name: Known security problems in what Sultan ships
         run: npm audit --omit=dev
       - name: Address lookups against the real providers
-        env:
-          LIVE_DNS: '1'
-        run: node --test test/dns-lookup.js
+        shell: bash
+        run: |
+          node --test test/dns-lookup.js
+          node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Smoke test
         if: always()
         shell: bash

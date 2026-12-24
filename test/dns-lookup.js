@@ -1,4 +1,4 @@
-// node --test test/dns-lookup.js          LIVE_DNS=1 also asks the real providers
+// node --test test/dns-lookup.js          (test/dns-live.cjs asks the real providers)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const dns = require('../dns-lookup');
@@ -38,11 +38,4 @@ test('the chosen provider, and only that one, is asked', async () => {
   }
   assert.deepEqual(dns.resolver('system'), { secureDnsMode: 'automatic', secureDnsServers: [] });
   for (const bad of ['', 'toString', undefined, 'https://evil.test']) assert.equal(dns.valid(bad), false);
-});
-
-test('the real providers answer', { skip: !process.env.LIVE_DNS }, async () => {
-  for (const id of ['cloudflare', 'quad9', 'system']) {
-    assert.ok((await dns.lookup(id, 'www.github.com', fetch)).includes('github.com'), id);
-    assert.deepEqual(await dns.lookup(id, 'github.com', fetch), [], id);
-  }
 });
