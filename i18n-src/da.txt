@@ -861,3 +861,4 @@
 861|Sider
 862|Margener
 863|Kopiér titel og URL
+864|QR-kode

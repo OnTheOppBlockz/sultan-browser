@@ -12,4 +12,10 @@ Press **Ctrl+K** and type part of a command, tab title, favorite or recent visit
 
 For example, type **Downloads** and press **Enter** to open the download list. To search only open tabs, use **Ctrl+Space**.
 
+## Share a page with a QR code
+
+On a regular HTTP or HTTPS page, open the Sultan menu or command palette (**Ctrl+K**) and choose **QR code**. The browser generates the image locally from the loaded page's address (including its query and fragment), never from unfinished address-bar text. The exact address appears below the image. Scan it only with a device you trust; a scan can reveal the full address.
+
+The QR image is temporary and uses no online service. Closing the dialog, switching tabs or navigating dismisses it. Local pages, embedded credentials and addresses above the QR byte limit are not supported.
+
 [Back to the guide](../README.md)

@@ -861,3 +861,4 @@
 861|Halaman
 862|Jidar
 863|Salin tajuk dan URL
+864|Kod QR

@@ -861,3 +861,4 @@
 861|Lappuses
 862|Piemales
 863|Kopēt nosaukumu un URL
+864|QR kods

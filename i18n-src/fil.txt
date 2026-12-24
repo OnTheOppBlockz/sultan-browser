@@ -849,3 +849,4 @@
 861|Mga pahina
 862|Mga margin
 863|Kopyahin ang pamagat at URL
+864|QR code

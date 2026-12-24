@@ -861,3 +861,4 @@
 861|Pàgines
 862|Marges
 863|Copia el títol i l’URL
+864|Codi QR

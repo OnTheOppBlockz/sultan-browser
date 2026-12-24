@@ -861,3 +861,4 @@
 861|Trang
 862|Lề
 863|Sao chép tiêu đề và URL
+864|Mã QR

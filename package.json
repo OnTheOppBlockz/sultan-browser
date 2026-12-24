@@ -30,6 +30,7 @@
       "signin-preload.js",
       "start.js",
       "local-math.js",
+      "local-qr.js",
       "tab-restore.js",
       "find-page.js",
       "find-ui.js",

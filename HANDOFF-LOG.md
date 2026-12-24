@@ -2,6 +2,13 @@
 
 See the [architecture guide](docs/ARCHITECTURE.md) for entry points and test setup. The first seven Astra 2 features were merged through `7fa46f7`. The follow-up PRs below are listed in dependency order. A Chromium result uses simulated Electron APIs unless an entry specifies otherwise.
 
+## C15 · Offline page QR code
+
+Astra 6. Added a dependency-free, original QR Model 2 byte-mode encoder supporting versions 1–40, error correction L and UTF-8 ECI. English line 864 is the only new label. The explicit menu/palette action uses the same committed HTTP(S) URL guard as Copy title and URL; no automatic reads, network, clipboard writes, storage or new IPC. The scan discloses the full address; display it as text below the code. Dialog close, navigation and tab switch clear its contents. No vault or permission changes.
+
+Independent ZXing ideal-image decoding and reference-encoder matrix comparison passed every version; Unicode and the 2,953-byte maximum also decoded. The browser fixture decoded its actual canvas, checked menu/palette, focus, no HTTP(S) requests or clipboard writes, restricted pages, dismissal and all 55 labels. Run with independently installed test-only libraries (not shipped): `node test/local-qr.js <Chromium path> <absolute path to @zxing/library> [absolute path to qrcode]`. Test versions: @zxing/library 0.21.3, qrcode 1.5.4. Linux Chromium 138 uses simulated Electron. Native Windows scanning, Narrator and Electron smoke remain outstanding. Coordinate the renderer and package list hunks with #96; do not merge independently. Version and lockfile unchanged.
+
+
 ## C5 · Recently closed groups
 
 
