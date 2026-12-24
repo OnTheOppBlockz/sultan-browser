@@ -5,6 +5,9 @@ const os=require('node:os');
 const path=require('node:path');
 const http=require('node:http');
 const {spawn}=require('node:child_process');
+const manualSave=process.env.SULTAN_MANUAL_SNAPSHOT_SAVE==='1';
+const {requireInteractiveWindows,runManualSave}=require('./native-snapshot-manual-save');
+if(manualSave)requireInteractiveWindows();
 const puppeteer=require('puppeteer-core');
 const root=path.resolve(__dirname,'..');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -21,7 +24,13 @@ async function waitFor(get,label,timeout=30000){const end=Date.now()+timeout;let
   if(packaged&&!fs.statSync(electron).isFile())throw Error('Missing unpacked packaged executable');
   console.log('NATIVE CROP TARGET '+(packaged?'packaged':'source'));
   // Dedicated test profile and loopback CDP; don't modify installed app or user data.
-  const debug=9341;
+  // Keep the existing CI port; use an ephemeral local port for the manual lane
+  // so an already-running unrelated debugger on 9341 cannot be mistaken for this fixture.
+  const debug=manualSave?await new Promise((resolve,reject)=>{
+    const listener=require('node:net').createServer();
+    listener.once('error',reject);
+    listener.listen(0,'127.0.0.1',()=>{const port=listener.address().port;listener.close(err=>err?reject(err):resolve(port));});
+  }):9341;
   app=spawn(electron,[...(packaged?[]:[root]),'--disable-gpu','--remote-debugging-port='+debug,'--user-data-dir='+ud],{env:{...process.env,SULTAN_SKIP_TOUR:'1',SULTAN_FAKE_UPDATE:'verification-only',SULTAN_FILTER_LISTS:`http://127.0.0.1:${server.address().port}/list.txt`},stdio:['ignore','pipe','pipe']});
   app.stdout.on('data',d=>logs+=d);app.stderr.on('data',d=>logs+=d);
   browser=await waitFor(()=>puppeteer.connect({browserURL:'http://127.0.0.1:'+debug,defaultViewport:null,protocolTimeout:15000}),'native Electron CDP',60000);
@@ -85,8 +94,13 @@ async function waitFor(get,label,timeout=30000){const end=Date.now()+timeout;let
   await main.keyboard.press('Enter');await waitFor(()=>main.evaluate(()=>!document.querySelector('.shot-coordinate')&&document.querySelector('.shot-stage canvas')?.width===16),'native crop committed');
   const crop=await main.evaluate(()=>{const c=document.querySelector('.shot-stage canvas');return {width:c.width,height:c.height,pixels:Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data),focus:document.activeElement.textContent===T('Pen')}});
   assert.equal(crop.width,16);assert.equal(crop.height,12);assert.equal(crop.focus,true);assert.deepEqual(crop.pixels,raw.data,'every RGBA component equals real captured native guest tile');
+  if(manualSave){
+    await runManualSave(main,crop,waitFor);assert.deepEqual(errors,[]);
+    console.log('PASS native snapshot keyboard capture 16x12 all 192 RGBA pixels, invalid field, focus and manual native Save');
+  }else{
   await main.keyboard.press('Escape');await waitFor(()=>main.evaluate(()=>!document.querySelector('.snapshot')),'native dialog closed');assert.deepEqual(errors,[]);
   console.log('PASS native snapshot keyboard capture 16x12 all 192 RGBA pixels, invalid field, focus and Escape');
+  }
  }catch(err){console.error(err.stack||err);console.error(logs.slice(-6000));process.exitCode=1;}
  finally{if(browser)browser.disconnect();if(app&&!app.killed){const done=new Promise(r=>app.once('exit',r));app.kill();await Promise.race([done,delay(5000)]);}server.close();try{fs.rmSync(ud,{recursive:true,force:true,maxRetries:5,retryDelay:500})}catch(err){console.error('test profile cleanup',err.message);process.exitCode=1;}}
 })().catch(err=>{console.error(err);process.exitCode=1;});
