@@ -65,6 +65,19 @@ function pointerReplay(){
  return meta.results.every(x=>x.pass);
 }
 if(!process.env.SULTAN_SMOKE_EXE&&!pointerReplay())process.exit(1);
+if(process.env.SULTAN_SMOKE_EXE){
+ const {spawnSync}=require('child_process');
+ const evidence=path.join(ROOT,'evidence','snapshot-keyboard-combined');
+ fs.mkdirSync(evidence,{recursive:true});
+ const started=Date.now();
+ const run=spawnSync(process.execPath,['test/native-snapshot-keyboard.js'],{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024});
+ const stdout=run.stdout||'',stderr=run.stderr||'';
+ const pass=run.status===0&&!run.error&&stdout.includes('NATIVE CROP TARGET packaged')&&stdout.includes('PASS native snapshot keyboard capture 16x12 all 192 RGBA pixels');
+ const result={target:'packaged',status:run.status,error:run.error?.message||null,pass,elapsedMs:Date.now()-started};
+ fs.writeFileSync(path.join(evidence,'packaged-native-crop.log'),stdout+'\n'+stderr+'\n'+JSON.stringify(result));
+ console.log(stdout);console.log(stderr);console.log('PACKAGED_NATIVE_CROP '+JSON.stringify(result));
+ if(!pass)process.exit(1);
+}
 
 (async () => {
   let browser = null;

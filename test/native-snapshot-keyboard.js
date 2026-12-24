@@ -16,10 +16,13 @@ async function waitFor(get,label,timeout=30000){const end=Date.now()+timeout;let
  try{
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
   const url=`http://127.0.0.1:${server.address().port}/snapshot.html`;
-  const electron=require('electron');
+  const packaged=process.env.SULTAN_SMOKE_EXE;
+  const electron=packaged?path.resolve(packaged):require('electron');
+  if(packaged&&!fs.statSync(electron).isFile())throw Error('Missing unpacked packaged executable');
+  console.log('NATIVE CROP TARGET '+(packaged?'packaged':'source'));
   // Dedicated test profile and loopback CDP; don't modify installed app or user data.
   const debug=9341;
-  app=spawn(electron,[root,'--disable-gpu','--remote-debugging-port='+debug,'--user-data-dir='+ud],{env:{...process.env,SULTAN_SKIP_TOUR:'1',SULTAN_FAKE_UPDATE:'verification-only',SULTAN_FILTER_LISTS:`http://127.0.0.1:${server.address().port}/list.txt`},stdio:['ignore','pipe','pipe']});
+  app=spawn(electron,[...(packaged?[]:[root]),'--disable-gpu','--remote-debugging-port='+debug,'--user-data-dir='+ud],{env:{...process.env,SULTAN_SKIP_TOUR:'1',SULTAN_FAKE_UPDATE:'verification-only',SULTAN_FILTER_LISTS:`http://127.0.0.1:${server.address().port}/list.txt`},stdio:['ignore','pipe','pipe']});
   app.stdout.on('data',d=>logs+=d);app.stderr.on('data',d=>logs+=d);
   browser=await waitFor(()=>puppeteer.connect({browserURL:'http://127.0.0.1:'+debug,defaultViewport:null,protocolTimeout:15000}),'native Electron CDP',60000);
   console.log('NATIVE ENGINE '+await browser.version());
