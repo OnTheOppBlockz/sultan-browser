@@ -14,6 +14,8 @@ const engine = () => SultanSearch.selected(settings);
 let mode = 'real';
 let settings = {};
 let favorites = [];
+let guestPartition = 'sultan-private';
+let extensionsOn = false;
 let duressSet = false;
 let recoverySet = false;
 let START_PAGE = '';
@@ -812,8 +814,8 @@ function bindSavedLink(node, url, foreground, enabled = () => true) {
 function attachTabView(t, url) {
   const { id, tab, setBadge } = t;
   const view = document.createElement('webview');
-  // Memory-only session (no "persist:" prefix): nothing is ever written to disk
-  view.setAttribute('partition', 'sultan-private');
+  // Memory-only session, unless extensions are on (see extensions.js)
+  view.setAttribute('partition', guestPartition);
   view.setAttribute('preload', new URL('guest-preload.js', location.href).href); // login autofill
   view.setAttribute('allowpopups', '');
   t.view = view;
@@ -881,6 +883,7 @@ function attachTabView(t, url) {
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
   view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
   view.addEventListener('dom-ready', () => {
+    if (activeId === id) reportActiveTab();
     if (isLocalStart(view)) sendStartList(view, { initial: true, closed: recentList(), dials: dialLinks() });
     // A replacement guest must receive its mute state even on a same-tab reload.
     t.appliedMute = undefined;
@@ -1015,6 +1018,62 @@ function activate(id) {
   current()?.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (typeof setTheaterChrome === 'function') setTheaterChrome(null);
   if (typeof updateHangBar === 'function') updateHangBar();
+  reportActiveTab();
+}
+
+/* ---------- Chrome extensions ---------- */
+const guestId = (t) => { try { return t.view.getWebContentsId(); } catch { return 0; } }; // 0 until its page exists
+function reportActiveTab() { const id = extensionsOn && current() ? guestId(current()) : 0; if (id) window.sultan.extActive(id); }
+// Called by the main process (extensions.js) when an extension asks about tabs
+function extensionTabs() {
+  return tabs.map((t, index) => ({ t, index, wc: guestId(t) })).filter((x) => x.wc).map(({ t, index, wc }) => ({
+    wc, index, active: t.id === activeId, pinned: !!t.pinned, audible: !!t.playing, muted: !!t.tabMuted, loading: t.tab.classList.contains('loading'), url: safeUrl(t.view), title: t.title }));
+}
+function extensionTab(wc, action) {
+  const t = tabs.find((x) => guestId(x) === wc);
+  if (t) { if (action === 'close') closeTab(t.id); else activate(t.id); }
+}
+function drawExtensionButtons(list) {
+  const box = document.getElementById('ext-buttons');
+  box.hidden = !list.length;
+  const focused = box.contains(document.activeElement) ? document.activeElement.dataset.ext : '';
+  box.replaceChildren(...list.map((x) => {
+    const b = el('button', { className: 'nav-btn', title: x.title, disabled: !x.enabled, translate: false });
+    b.dataset.ext = x.id;
+    b.append(x.icon ? el('img', { src: x.icon, alt: '' }) : el('span', { textContent: x.name.slice(0, 1) }));
+    if (x.badge) { const n = el('span', { className: 'badge', textContent: x.badge }); if (x.color) n.style.background = x.color; b.append(n); }
+    b.addEventListener('click', () => { const at = b.getBoundingClientRect(); window.sultan.extPress(x.id, { right: at.right, bottom: at.bottom }); });
+    return b;
+  }));
+  if (focused) box.querySelector('[data-ext="' + focused + '"]')?.focus();
+}
+window.sultan.onExtActions(drawExtensionButtons);
+function renderExtensions(body) {
+  body.append(el('div', { className: 'section-title', textContent: 'Extensions' }));
+  const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings.extensions });
+  wireSwitch(box, 'extensions', 'Chrome extensions');
+  const restart = el('button', { className: 'btn small', textContent: 'Restart now', hidden: !!settings.extensions === extensionsOn });
+  box.addEventListener('change', () => { restart.hidden = box.checked === extensionsOn; });
+  restart.addEventListener('click', () => window.sultan.restart());
+  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Chrome extensions', el('div', { className: 'hint', textContent: 'While this is on, website data is on your disk instead of only in memory. It is erased when Sultan locks, and the last traces at the next start. What an extension saves for itself stays on this PC. Takes effect after a restart.' })), restart, box));
+  if (!extensionsOn) return;
+  const rows = el('div'), note = el('div', { className: 'hint', role: 'status' });
+  const draw = (list) => rows.replaceChildren(...list.map((x) => {
+    const act = (text, action) => { const b = el('button', { className: 'btn ghost small', textContent: text }); b.addEventListener('click', async () => draw(await window.sultan.extSet(x.dir, action))); return b; };
+    const sites = x.reach === 'all' ? el('div', { className: 'hint', textContent: 'Can read and change every website' }) : el('div', { className: 'hint', translate: false, textContent: x.reach.slice(0, 6).join(', ') });
+    return el('div', { className: 'row ext-row' }, x.icon ? el('img', { src: x.icon, alt: '' }) : '', el('div', { className: 'label' }, el('span', { translate: false, textContent: x.name + ' ' + x.version }), sites),
+      ...(x.options ? [act('Options', 'options')] : []), act(x.on ? 'Turn off' : 'Turn on', x.on ? 'off' : 'on'), act('Remove', 'remove'));
+  }));
+  const add = el('button', { className: 'btn', textContent: 'Add extension\u2026' });
+  add.addEventListener('click', async () => {
+    add.disabled = true;
+    const res = await window.sultan.extInstall();
+    add.disabled = false;
+    note.textContent = res.ok || res.cancelled ? '' : res.error;
+    if (res.ok) draw(res.list);
+  });
+  window.sultan.extList().then(draw);
+  body.append(rows, el('div', { className: 'row' }, el('div', { className: 'label' }, el('div', { className: 'hint', textContent: 'Choose the .zip or .crx file from the extension maker\u2019s own download page. Adding a newer file updates an extension. Not every Chrome extension works in Sultan.' })), add), note);
 }
 
 function safeUrl(view) {
@@ -3179,6 +3238,7 @@ function renderSettings(root) {
   dns.addEventListener('change', () => saveSetting({ dnsProvider: dns.value }));
   pages.privacy.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Address lookups (DNS)', el('div', { className: 'hint', textContent: 'Turns site names into addresses. The provider you choose can see which sites you visit, but not which pages. Cloudflare and Quad9 are encrypted. Windows uses the setting of this PC.' })), dns));
 
+  if (mode === 'real') renderExtensions(pages.tabs);
   renderAutofillSection(pages.privacy);
   renderPermissionSection(pages.privacy);
 
@@ -3680,7 +3740,7 @@ function openWebPanel(url) {
   let v = panelViews.get(url);
   if (!v) {
     v = document.createElement('webview');
-    v.setAttribute('partition', 'sultan-private'); // same private session as your tabs: signed in once, signed in here too
+    v.setAttribute('partition', guestPartition); // same private session as your tabs: signed in once, signed in here too
     v.setAttribute('preload', new URL('guest-preload.js', location.href).href);
     v.setAttribute('allowpopups', '');
     v.src = url;
@@ -4409,7 +4469,8 @@ crestEl.addEventListener('click', (e) => { e.stopPropagation(); if (gxMenu.hidde
 document.addEventListener('mousedown', (e) => { if (!gxMenu.hidden && !gxMenu.contains(e.target) && !crestEl.contains(e.target)) closeGxMenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gxMenu.hidden) { e.preventDefault(); closeGxMenu(); } });
 window.addEventListener('blur', closeGxMenu);
-window.sultan.onOpenTab((url) => newTab(url, { opener: current() }));
+window.sultan.onOpenTab((url) => newTab(url || START_PAGE, { opener: current() }));
+window.sultan.onOpenTabBehind((url) => newTab(url || START_PAGE, { opener: current(), background: true }));
 window.sultan.onToast(toast);
 
 // Popups to other sites are blocked; Alt+O opens the most recent one if it was something you wanted
@@ -4482,6 +4543,9 @@ window.sultan.onRedirectBlocked((url) => {
 (async function boot() {
   const init = await window.sultan.init();
   mode = init.mode;
+  guestPartition = init.partition;
+  extensionsOn = init.extensionsOn;
+  if (extensionsOn) window.sultan.extButtons().then(drawExtensionButtons);
   settings = init.settings;
   favorites = init.favorites;
   window.sultan.laterList().then((l) => { watchLater = l; refreshStartPage(); });

@@ -1250,3 +1250,13 @@ body > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
   #print-error { color: CanvasText; }
 }
 .settings-results .row { flex-wrap: wrap; }
+
+/* Buttons of Chrome extensions */
+#ext-buttons { display: flex; align-items: center; }
+#ext-buttons[hidden] { display: none; }
+#ext-buttons .nav-btn { position: relative; }
+#ext-buttons img, .ext-row img { width: 18px; height: 18px; object-fit: contain; }
+#ext-buttons .nav-btn:disabled img { filter: grayscale(1); opacity: .5; }
+#ext-buttons .badge { position: absolute; inset-inline-end: 1px; bottom: 2px; padding: 0 3px; font: 600 9px/12px var(--font, sans-serif); color: #fff; background: #555; border-radius: 3px; pointer-events: none; }
+.ext-row { gap: 10px; }
+.ext-row img { width: 24px; height: 24px; }

@@ -880,3 +880,22 @@ Choose your sync folder
 This folder already has a Sultan sync. Enter the code from your other PC.
 No sync with this code was found in that folder. Check the code, or wait until your cloud app has copied the files.
 That folder can’t be opened.
+Extensions
+Chrome extensions
+While this is on, website data is on your disk instead of only in memory. It is erased when Sultan locks, and the last traces at the next start. What an extension saves for itself stays on this PC. Takes effect after a restart.
+Can read and change every website
+Options
+Turn off
+Turn on
+Add extension…
+Choose the .zip or .crx file from the extension maker’s own download page. Adding a newer file updates an extension. Not every Chrome extension works in Sultan.
+Choose an extension file
+Extension
+It can read and change everything on every website, including what you type and your passwords.
+It can read and change your data on these sites:
+It does not ask for access to websites.
+Add extension
+Only add extensions you trust, downloaded from the maker’s own page. Sultan can’t check them for you.
+The extension couldn’t be added:
+That isn’t an extension Sultan can read.
+This extension uses an old format that Chrome no longer supports either. Look for a newer version.

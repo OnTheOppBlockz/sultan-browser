@@ -20,7 +20,7 @@ try { ({ ElectronBlocker } = require('@ghostery/adblocker-electron')); } catch {
 
 // A partition name WITHOUT the "persist:" prefix lives in memory only:
 // no cookies, history, cache or logins are ever written to disk.
-const PARTITION = 'sultan-private';
+let PARTITION = 'sultan-private'; // with extensions on it is a folder that is emptied at every lock and start (extensions.js)
 const LOCK_KEY = 'CommandOrControl+Shift+X';
 const BOSS_KEY = 'CommandOrControl+Shift+B';
 
@@ -106,10 +106,11 @@ const DEFAULT_SETTINGS = {
   httpsOnly: true,        // http pages are opened over https (with a way out for sites that have none)
   fingerprintGuard: true, // canvas, WebGL and audio readouts are slightly randomised per site   // a translate button appears in the address bar on pages in another language
   spellcheck: true,       // red underlines and suggestions while you type (dictionaries come from Google, nothing you type is sent)
+  extensions: false,      // Chrome extensions; needs a restart, because they only work in a session kept on disk
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions',
 ];
 
 const DECOY_FAVORITES = [
@@ -408,6 +409,7 @@ function wipeEverything() {
   settings = { ...DEFAULT_SETTINGS };
   vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
+  if (extensions) extensions.erase(); else try { fs.rmSync(userFile('extensions'), { recursive: true, force: true }); } catch { /* none added */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
   applySettings();
   registerGlobalKeys(); // back to the default panic and boss keys
@@ -648,7 +650,7 @@ ipcMain.on('sultan:fp', (e) => {
 function isThirdParty(details) {
   if (details.resourceType === 'mainFrame') return false;
   const top = details.webContents && !details.webContents.isDestroyed() ? details.webContents.getURL() : '';
-  if (!top || top.startsWith('file:')) return false;
+  if (!top || /^(file|chrome-extension):/.test(top)) return false;
   return !sameSite(top, details.url);
 }
 
@@ -1026,7 +1028,7 @@ function setupSession() {
         if (details.resourceType === 'mainFrame') httpsUpgraded.set(details.webContentsId, { https: url.toString(), http: from });
         return cb({ redirectURL: url.toString() });
       }
-      return cb({});
+      return cb(extensions ? extensions.decide(details) : {});
     };
 
     if (adblockOn && blocker && strictAdPage(details)) {
@@ -1277,6 +1279,8 @@ ipcMain.handle('history:keep', (e, list) => {
 async function wipeSession() {
   const ses = session.fromPartition(PARTITION);
   try {
+    if (extensions) return await extensions.wipeSites(); // the extensions' own storage stays
+
     await ses.clearStorageData();
     await ses.clearCache();
     await ses.clearAuthCache();
@@ -2162,6 +2166,7 @@ async function openAfterAuth() {
     await Promise.race([blockerReady, new Promise((r) => setTimeout(r, 8000))]);
     await Promise.race([restoreSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); // you're still signed in to your sites
     await Promise.race([widevineReady, new Promise((r) => setTimeout(r, 3000))]); // Netflix & co. can play straight away
+    if (extensions && mode === 'real') await Promise.race([extensions.start(), new Promise((r) => setTimeout(r, 8000))]);
     startKeepTimer();
     exportSession = mode === 'real' && vaultKey ? Symbol() : null;
     createMainWindow();
@@ -2273,6 +2278,7 @@ async function lockNow(opts = {}) {
   siteStorage = {};
   privateVideos = []; autofillData = { addresses: [], cards: [] };
   trCache.clear();
+  if (extensions) extensions.stop();
   if (!lockWin) createLockWindow();
   if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
   faviconCache.clear();
@@ -2437,7 +2443,11 @@ function showPageMenu(contents, params) {
     items.push(sep, { label: 'Hide this element (an ad that got through)', click: () => { hideElementAt(contents, params.x, params.y); } });
   }
   while (items.length && items[items.length - 1].type === 'separator') items.pop();
-  buildMenu(items).popup({ window: mainWin });
+  const menu = buildMenu(items);
+  // Extensions name their own entries, so those are not translated
+  const more = extensions ? extensions.menuFor(contents, params) : [];
+  if (more.length) for (const item of Menu.buildFromTemplate([{ type: 'separator' }, ...more]).items) menu.append(item);
+  menu.popup({ window: mainWin });
 }
 
 /* ====================== per-page protections ====================== */
@@ -2731,7 +2741,7 @@ ipcMain.handle('init', (e) => {
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, version: app.getVersion(), settings, favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  return { mode, version: app.getVersion(), partition: PARTITION, extensionsOn: !!extensions && mode === 'real', settings, favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
@@ -3356,6 +3366,29 @@ ipcMain.handle('backup:import', async (e, password) => {
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('later-changed', watchLater);
   return { ok: true, added, favorites };
 });
+
+/* ---- Chrome extensions (off by default) ---- */
+let extensions = null;
+function startExtensions() {
+  const createExtensions = require('./extensions.js');
+  const partition = 'persist:sultan-extensions';
+  const host = createExtensions({ app, ipcMain, BrowserWindow, dialog, partition, session: () => session.fromPartition(PARTITION), win: () => mainWin, real: () => mode === 'real' && !!vaultKey, T, notify, icon: iconNow,
+    openTab: (url, focus) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(focus ? 'open-tab' : 'open-tab-behind', url); },
+    adopt: (w) => { signInWins.add(w); w.once('closed', () => signInWins.delete(w)); },
+    protect: (w) => { try { w.setContentProtection(!!settings.captureProtection); w.removeMenu(); w.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch { /* closing */ } },
+    sameSite, isInternal: (url) => !/^(https?|chrome-extension):/.test(url) });
+  host.cleanDisk(); // also after they were switched off
+  if (!settings.extensions) return;
+  PARTITION = partition;
+  extensions = host;
+}
+const extensionsOpen = (e) => !!extensions && fromUI(e) && mode === 'real' && !!vaultKey;
+ipcMain.handle('ext:list', (e) => (extensionsOpen(e) ? extensions.overview() : []));
+ipcMain.handle('ext:install', (e) => (extensionsOpen(e) ? extensions.install() : { ok: false, error: 'Not available.' }));
+ipcMain.handle('ext:set', (e, dir, action) => (extensionsOpen(e) ? extensions.set(String(dir), action) : []));
+ipcMain.handle('ext:buttons', (e) => (extensionsOpen(e) ? extensions.buttons() : []));
+ipcMain.on('ext:press', (e, id, at) => { if (extensionsOpen(e)) extensions.press(String(id), at && { right: Number(at.right) || 0, bottom: Number(at.bottom) || 0 }); });
+ipcMain.on('ext:active', (e, wcId) => { if (extensionsOpen(e) && Number.isInteger(wcId)) extensions.activated(wcId); });
 
 /* ---- sync between PCs, through a folder you choose ---- */
 const sync = require('./sync.js');
@@ -4002,7 +4035,8 @@ try {
 } catch { /* first start: Windows' language */ }
 
 // sultan-video://v/<id>/<name> plays a private video, decrypted on the fly (see "private videos")
-protocol.registerSchemesAsPrivileged([{ scheme: 'sultan-video', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: 'sultan-video', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } },
+  { scheme: require('./extensions.js').STAND_IN, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -4017,10 +4051,12 @@ if (!gotLock) {
     Menu.setApplicationMenu(null);
 
     loadSettings();
+    startExtensions();
     applyDns(); // before anything goes online
     refreshTranslator();
     loadBlocklist();
     setupSession();
+    if (extensions) extensions.attach();
     applySpellcheck();
     registerVideoProtocol();
     applyNetworkLimit();

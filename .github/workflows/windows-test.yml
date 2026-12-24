@@ -30,9 +30,13 @@ jobs:
       - name: Address lookups against the real providers
         shell: bash
         run: |
-          node --test test/dns-lookup.js test/sync.js
+          node --test test/dns-lookup.js test/sync.js test/extension-rules.js
           node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Smoke test
         if: always()
         shell: bash
         run: node test/smoke.js || (echo "retrying once"; node test/smoke.js)
+      - name: Chrome extensions
+        if: always()
+        shell: bash
+        run: node test/extensions.js || (echo "retrying once"; node test/extensions.js)

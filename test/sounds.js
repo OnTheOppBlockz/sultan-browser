@@ -92,7 +92,7 @@ async function silentLock(reason) {
   const noop = () => {};
   let lock, task, panic;
   const host = {
-    exportSession: Symbol(),
+    exportSession: Symbol(), extensions: null,
     settings: { idleMinutes: 1 }, webContents: { getAllWebContents: () => [] },
     powerMonitor: { getSystemIdleTime: () => 61 },
     globalShortcut: { unregisterAll: noop, register: (k, cb) => keys.set(k, cb) },
