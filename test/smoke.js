@@ -39,8 +39,8 @@ function dialFocusVerification(){
   const expected={"start.js":"e7ccf7cdc940e71fc6cbef04945d4cf69b1bfb16","test/start-dial-focus.js":"b967a5bf5a37780080193ca5c4365c90fda94e63","test/start-dial-focus-browser.js":"7384c8872341f584dcc22a21534021a092c840b2","start.html":"f4f4eb4bc52b1ae783af4306dc451303cedc1c81","i18n-core.js":"2d30c8020b13de71a35e1ee4f680d2defccaec30","i18n-dom.js":"4d802d19439ed6ad423d67ac03850b821b11dcad","ui-access.js":"5730dc1c34ebab310120ea60079e9ba737db7c4c","renderer.js":"a96b20bbe8fc5baf673078bbc366d9228d49ad7e","guest-preload.js":"1cfc20b21ba89a88fdb6f77c470f8f8bd44b5b81","tools/i18n-build.js":"c91435d6c9196ae4da5d9a6486ffffa59090ff6b","test/i18n-completeness.js":"4058def5dddb6117ba72edfd3392a73208c211e5","test/i18n-line-endings.js":"1711fd91157d6ba689592f68d406225914f0b366"};
   const hash=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
   const git=(args)=>{const r=spawnSync('git',args,{cwd:ROOT,maxBuffer:16*1024*1024});if(r.status!==0)throw Error('Git object check '+args.join(' '));return r.stdout;};
-  if(git(['cat-file','-p','HEAD']).toString().split(/\r?\n/).find(l=>l.startsWith('parent '))?.slice(7)!=='5bb66f70256d3c324ecc5627a16dfa3bffe4f7fb')throw Error('Wrong product parent');
-  if(git(['rev-parse','HEAD~2']).toString().trim()!=='edf5d67213961e9c6f7b380b3b1fa8d4eb161feb')throw Error('Wrong baseline');
+  if(git(['rev-parse','HEAD~2']).toString().trim()!=='5bb66f70256d3c324ecc5627a16dfa3bffe4f7fb')throw Error('Wrong product parent');
+  if(git(['rev-parse','HEAD~3']).toString().trim()!=='edf5d67213961e9c6f7b380b3b1fa8d4eb161feb')throw Error('Wrong baseline');
   for(const [name,sha] of Object.entries(expected)){
     const raw=git(['show','HEAD:'+name]);
     const work=fs.readFileSync(path.join(ROOT,name));
@@ -60,10 +60,10 @@ function dialFocusVerification(){
   run('chrome-version',['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],(c,s)=>c===0&&/^(Chrome|Chromium)\/\d+/m.test(s));
   const stage=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-dial-baseline-'));
   try{
-    const old=git(['show','HEAD~2:start.js']);
+    const old=git(['show','HEAD~3:start.js']);
     if(hash(old)!=='22d1814d3fd2d6ff1b2f9472f74a285069d427cf')throw Error('Wrong baseline start.js bytes');
     fs.writeFileSync(path.join(stage,'start.js'),old);
-    for(const f of ['start.html','i18n-core.js','i18n-dom.js','ui-access.js']){const raw=git(['show','HEAD~2:'+f]);if(hash(raw)!==expected[f])throw Error('Baseline UI input mismatch '+f);fs.writeFileSync(path.join(stage,f),raw);}
+    for(const f of ['start.html','i18n-core.js','i18n-dom.js','ui-access.js']){const raw=git(['show','HEAD~3:'+f]);if(hash(raw)!==expected[f])throw Error('Baseline UI input mismatch '+f);fs.writeFileSync(path.join(stage,f),raw);}
     run('baseline-model',['--test','--test-reporter=tap','test/start-dial-focus.js'],(c,s)=>c===1&&/^# pass 1$/m.test(s)&&/^# fail 3$/m.test(s),{...process.env,START_FIXTURE:path.join(stage,'start.js')});
     run('baseline-browser',['test/start-dial-focus-browser.js',chrome,'--baseline'],(c,s,e)=>c===1&&s.split(/\r?\n/).filter(l=>l.startsWith('PASS dial focus ')).length===1&&s.includes('PASS dial focus en-US unchanged-external')&&e.split(/\r?\n/).filter(l=>l.startsWith('FAIL dial focus ')).length===4&&names.filter(n=>n!=='unchanged-external').every(n=>e.includes('FAIL dial focus en-US '+n+':')),{...process.env,START_FIXTURE_ROOT:stage});
   }finally{fs.rmSync(stage,{recursive:true,force:true,maxRetries:5,retryDelay:500});}
@@ -147,14 +147,17 @@ if(!process.env.SULTAN_SMOKE_EXE&&!dialFocusVerification())process.exit(1);
     const entries=Array.from({length:12},(_,i)=>row(i));
     const key=i=>entries[i].url;
     const g=(fn,...args)=>view.executeJavaScript('('+fn.toString()+')(...'+JSON.stringify(args)+')');
-    const wait=async(fn)=>{for(let i=0;i<120;i++){try{if(await fn())return;}catch{}await new Promise(r=>setTimeout(r,50));}throw Error('Native start-page focus timed out');};
+    const wait=async(fn,label)=>{let last;for(let i=0;i<160;i++){try{if(await fn())return;}catch(e){last=e.message;}await new Promise(r=>setTimeout(r,50));}let state;try{state=await g(()=>({url:location.href.split('#')[0],ready:document.readyState,events:window.dialReplayEvents,keys:[...document.querySelectorAll('#dials a')].map(a=>a.dataset.key),active:document.activeElement?.outerHTML?.slice(0,250)}));}catch(e){state=e.message;}throw Error('Native start-page '+label+' timed out '+JSON.stringify({shellUrl:safeUrl(view).split('#')[0],localStartURL,isLocal:isLocalStart(view),last,state}));};
     await view.loadURL(localStartURL+'#'+encodeURIComponent(JSON.stringify({w:'none',motion:'off',d:entries.slice(0,3)})));
-    await wait(()=>g(()=>document.querySelectorAll('#dials a').length===3));
+    await wait(async()=>isLocalStart(view)&&await g(()=>document.readyState==='complete'&&!!document.querySelector('#dials button.add')),'guest ready');
+    // The real renderer sends its vault-backed dial list on dom-ready. It can replace the fragment's synthetic dials before this test reads them.
+    await new Promise(r=>setTimeout(r,350));
     view.focus();
     await g(()=>{window.dialReplayEvents=0;window.addEventListener('sultan-start-list',()=>window.dialReplayEvents++);});
     const focus=target=>g(target=>{const el=target==='add'?document.querySelector('#dials button.add'):target==='search'?document.querySelector('form input'):[...document.querySelectorAll('#dials a')].find(a=>a.dataset.key===target);if(!el)throw Error('No target '+target);el.focus();},target);
     const active=()=>g(()=>{const el=document.activeElement;return el?.dataset.key||(el?.matches('#dials button.add')?'add':el?.matches('form input')?'search':el?.tagName);});
-    const redraw=async dials=>{const prior=await g(()=>window.dialReplayEvents);sendStartList(view,{dials});await wait(()=>g((prior,keys)=>window.dialReplayEvents>prior&&JSON.stringify([...document.querySelectorAll('#dials a')].map(a=>a.dataset.key))===JSON.stringify(keys),prior,dials.map(d=>d.url)));};
+    const redraw=async dials=>{const prior=await g(()=>window.dialReplayEvents);sendStartList(view,{dials});await wait(()=>g((prior,keys)=>window.dialReplayEvents>prior&&JSON.stringify([...document.querySelectorAll('#dials a')].map(a=>a.dataset.key))===JSON.stringify(keys),prior,dials.map(d=>d.url)),'dial IPC '+dials.length);};
+    await redraw(entries.slice(0,3));
     await focus(key(1));await redraw([row(0,'Retitled'),row(2),row(1,'Moved')]);const retain=await active()===key(1);
     await redraw(entries.slice(0,3));await focus(key(1));await redraw([row(0),row(2)]);const neighbor=await active()===key(2);await redraw([]);const empty=await active()==='add';
     await redraw(entries.slice(0,11));await focus('add');await redraw(entries.slice(0,11).map(d=>({...d,title:'Renamed '+d.title})));const add=await active()==='add';await redraw(entries);const full=await active()===key(11);
