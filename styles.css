@@ -1078,6 +1078,8 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 #command-results [role=option] > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #command-results [role=option] > :is(small, kbd) { white-space: normal; overflow-wrap: anywhere; }
 #command-results [role=option] > :last-child { text-align: end; }
+#command-results kbd { justify-self: end; }
+#command-results kbd:empty { visibility: hidden; }
 #command-results [role=option]:hover { background: var(--tint); }
 #command-results [aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
 @media (forced-colors: active) {
