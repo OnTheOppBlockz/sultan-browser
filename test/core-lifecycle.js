@@ -62,7 +62,7 @@ function fixture(count) {
     viewsEl:{appendChild(v) { assert(!views.has(v)); views.add(v); }},
     permQueue:[], window:{sultan:{permAnswer(){}}},
     tabObserver:{unobserve(){}}, closeQuick(){}, closeWebPanel(){},
-    closeSiteInfo(){}, sound(){}, announceTab(){}, scheduleTabSearchRefresh(){}, refreshIslands(){},
+    closeSiteInfo(){}, sound(){}, announceTab(){}, scheduleTabSearchRefresh(){}, refreshIslands(){}, reportActiveTab(){},
     rememberClosed(){}, hidePreview(){}, fadeTab(){}, current(){return ctx.tabs.find(t=>t.id===ctx.activeId);},
     drawer:{hidden:true,contains:()=>false}, drawerTitle:{}, drawerBody:node(),
     panelCleanup:null, panelName:'', panelRedraw:null, el:() => node(),
