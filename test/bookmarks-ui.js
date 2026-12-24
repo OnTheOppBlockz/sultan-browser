@@ -67,6 +67,21 @@ async function run(browser, languages = ['en-US', 'de', 'ar']) {
     }
     await click('.bm-manager > .bm-actions button:nth-child(2)');
     assert.equal(await page.$eval('.bm-editor strong', e => e.textContent), t('New folder'));
+    // Escape in an active input-method composition must not discard the editor.
+    // Once composition ends, ordinary Escape should still restore the trigger.
+    await page.$eval('.bm-editor input', input => {
+      input.value = '研究';
+      input.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Escape', isComposing: true, bubbles: true, cancelable: true,
+      }));
+    });
+    assert(await page.$eval('.bm-editor input', input =>
+      !input.closest('.bm-editor').hidden && input.value === '研究' && input === document.activeElement));
+    await page.keyboard.press('Escape');
+    assert(await page.$eval('.bm-editor', editor => editor.hidden));
+    assert(await page.$eval('.bm-manager > .bm-actions button:nth-child(2)',
+      button => button === document.activeElement));
+    await click('.bm-manager > .bm-actions button:nth-child(2)');
     await page.type('.bm-editor input', 'Research');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => favorites.length === 3);
