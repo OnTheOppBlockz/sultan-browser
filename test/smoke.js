@@ -29,12 +29,51 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+function lifecycleVerification(){
+  const {spawnSync}=require('node:child_process'),crypto=require('node:crypto');
+  const output=path.join(ROOT,'evidence','lifecycle131');fs.mkdirSync(output,{recursive:true});
+  const expected={"renderer.js":"a96b20bbe8fc5baf673078bbc366d9228d49ad7e","test/core-lifecycle.js":"97ee5ebd2070f923b7bee5f07a5b43c5cd4d2ce7","i18n-core.js":"2d30c8020b13de71a35e1ee4f680d2defccaec30","tools/i18n-build.js":"c91435d6c9196ae4da5d9a6486ffffa59090ff6b","test/i18n-completeness.js":"4058def5dddb6117ba72edfd3392a73208c211e5","test/i18n-line-endings.js":"1711fd91157d6ba689592f68d406225914f0b366"};
+  const hash=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  const git=args=>{const r=spawnSync('git',args,{cwd:ROOT,maxBuffer:16*1024*1024});if(r.status!==0)throw Error('Git object check '+args.join(' '));return r.stdout;};
+  if(git(['rev-parse','HEAD~1']).toString().trim()!=='cb764b3d363d243c9e01f25edb6abcd180bb02e2'||git(['rev-parse','HEAD~2']).toString().trim()!=='edf5d67213961e9c6f7b380b3b1fa8d4eb161feb')throw Error('Wrong candidate or main parent');
+  for(const [name,blob] of Object.entries(expected)){
+    const raw=git(['show','HEAD:'+name]),work=fs.readFileSync(path.join(ROOT,name));
+    if(hash(raw)!==blob||hash(Buffer.from(work.toString('utf8').replace(/\r\n/g,'\n')))!==blob)throw Error('Blob mismatch '+name);
+  }
+  const renderer=git(['show','HEAD:renderer.js']).toString('utf8');
+  function stage(name,src){const dir=path.join(output,name);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'renderer.js'),src);return dir;}
+  function mutate(src,from,to){if(src.split(from).length!==2)throw Error('Mutation is not unique: '+from);return src.replace(from,to);}
+  const rows=[];
+  const run=(name,args,verify,env=process.env,expectStatus=0)=>{
+    const start=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024,windowsHide:true,env});
+    const stdout=r.stdout||'',stderr=r.stderr||'';
+    const row={name,status:r.status,error:r.error?.message||null,pass:r.status===expectStatus&&!r.error&&verify(stdout),elapsedMs:Date.now()-start};
+    rows.push(row);fs.writeFileSync(path.join(output,name+'.log'),stdout+'\n'+stderr);fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({expected,rows},null,2));console.log('LIFECYCLE131_REPLAY',JSON.stringify(row));console.log(stdout);console.log(stderr);
+  };
+  const args=['--test','--test-reporter=tap','test/core-lifecycle.js'];
+  const model=(name,dir,pass,fail,wanted=[])=>run(name,args,s=>new RegExp('^# pass '+pass+'$','m').test(s)&&new RegExp('^# fail '+fail+'$','m').test(s)&&s.split(/\r?\n/).filter(l=>l.startsWith('not ok ')).map(l=>Number(l.match(/^not ok (\d+)/)?.[1])).join(',')===wanted.join(','),{...process.env,SULTAN_TEST_ROOT:dir},fail?1:0);
+  model('exact-lf',stage('raw-lf',renderer),5,0);
+  model('exact-crlf',stage('raw-crlf',renderer.replace(/\n/g,'\r\n')),5,0);
+  model('mutant-detached',stage('no-detach',mutate(renderer,'  drawerBody.replaceWith(next);','  /* deliberate isolated test-only mutation */')),1,4,[1,2,3,4]);
+  model('mutant-duplicate',stage('duplicate-wake',mutate(renderer,'function wakeTab(t) {\n  if (!t.sleeping) return;','function wakeTab(t) {\n  if (!t.sleeping) { attachTabView(t, t.sleepUrl); return; }')),3,2,[2,3]);
+  model('mutant-lazy',stage('stale-lazy',mutate(renderer,'if (body === drawerBody && !drawer.hidden) draw(body);','draw(body);')),4,1,[4]);
+  run('line-endings',['--test','--test-reporter=tap','test/i18n-line-endings.js'],s=>/^# pass 4$/m.test(s)&&/^# fail 0$/m.test(s));
+  run('catalogue-build',['tools/i18n-build.js'],s=>s.split(/\r?\n/).filter(l=>/^[\w-]+: \d+ texts$/.test(l)).length===54);
+  run('catalogue-completeness',['test/i18n-completeness.js'],s=>s.split(/\r?\n/).filter(l=>/entries, 19 additions$/.test(l)).length===55);
+  const diff=spawnSync('git',['diff','--exit-code','--','renderer.js','test/core-lifecycle.js','i18n','i18n-src'],{cwd:ROOT,encoding:'utf8'});const row={name:'product-catalogue-no-diff',status:diff.status,pass:diff.status===0&&!diff.stdout?.trim()&&!diff.error};rows.push(row);fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({expected,rows},null,2));console.log('LIFECYCLE131_REPLAY',JSON.stringify(row));if(!row.pass)console.log(diff.stdout,diff.stderr);
+  return rows.length===9&&rows.every(r=>r.pass);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!lifecycleVerification())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  const packaged=process.env.SULTAN_SMOKE_EXE;
+  const electron=packaged?path.resolve(packaged):require(path.join(ROOT,'node_modules','electron'));
+  if(packaged&&!fs.statSync(electron).isFile())throw Error('Packaged executable missing');
+  console.log('Smoke target: '+(packaged?'packaged app':'source app')+' on '+process.platform);
+  const app = spawn(electron, [...(packaged?[]:[ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -83,6 +122,35 @@ const server = http.createServer((req, res) => {
   ok(/Google Chrome/.test(brands), 'pages see the plain-Chrome identity (' + brands + ')');
   await main.evaluate(() => HOTKEYS.faster()); await sleep(800);
   ok(await main.evaluate(() => tabs[0].view.executeJavaScript('document.getElementById("v").playbackRate')) > 1, 'the video tools reach a video');
+  // Real live guest and drawer lifecycle, not restore timing or heap measurement.
+  await main.click('#btn-history');
+  await main.waitForSelector('.history-controls',{visible:true,timeout:10000});
+  await main.evaluate(()=>closePanel());
+  const live=await main.evaluate(async()=>{
+    const active=current(),guest=active.view,id=guest.getWebContentsId(),oldMuted=muted;
+    const initial=document.querySelectorAll('webview').length;
+    let stable=0,detached=0,closed=0,audio=0;
+    try{
+      for(let i=0;i<50;i++){
+        document.getElementById('btn-history').click();
+        if(panelName!=='history'||drawer.hidden)throw Error('History did not open at cycle '+i);
+        const old=drawerBody;
+        closePanel();
+        if(!old.isConnected&&drawerBody!==old)detached++;
+        if(drawer.hidden&&panelName===''&&panelCleanup===null&&panelRedraw===null)closed++;
+        muted=i%2===0;applyAudio();
+        await new Promise(resolve=>setTimeout(resolve,0));
+        if(current()===active&&active.view===guest&&guest.isConnected&&guest.getWebContentsId()===id&&document.querySelectorAll('webview').length===initial)stable++;
+        if(guest.isAudioMuted()===tabSilent(active))audio++;
+      }
+    }finally{muted=oldMuted;applyAudio();closePanel();}
+    return {initial,stable,detached,closed,audio};
+  });
+  console.log('LIFECYCLE131_NATIVE',JSON.stringify(live));
+  ok(live.initial===1&&live.stable===50,'native active guest identity survives 50 real History cycles');
+  ok(live.detached===50,'native drawer bodies detached in 50/50 cycles');
+  ok(live.closed===50,'native drawer cleanup and redraw state clear in 50/50 cycles');
+  ok(live.audio===50,'native guest mute state agrees with production policy in 50/50 cycles');
   await main.evaluate(() => newTab()); await sleep(1500);
   ok(await main.evaluate(() => tabs.length) === 2, 'a new tab opens');
   await main.evaluate(async () => { favorites = await window.sultan.vaultAdd({ title: 'Smoke fav', url: 'https://example.com/' }); });
