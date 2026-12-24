@@ -1022,6 +1022,12 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 #bookmark-bar button span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #bookmark-bar .bm-home { max-width: 35%; color: var(--accent-text); overflow-wrap: anywhere; }
 #bookmark-bar button:hover, .bm-manager .nav-btn:hover { background: var(--tint); }
+/* Ease bookmark bar hover fill without moving the scroll strip or manager rows. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-motion=full] #bookmark-bar button[data-bookmark-key]:enabled {
+    transition: transform .11s ease-out, background-color .12s ease-out;
+  }
+}
 #bookmark-bar button:focus-visible { outline-offset: -2px; }
 #bookmark-bar .letter { width: 18px; height: 18px; font-size: 11px; }
 .bm-strip { display: flex; flex: 1; align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
