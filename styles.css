@@ -753,7 +753,11 @@ body.plain .tab.island { box-shadow: none; }
 
 /* ---------- 2.0: Sultan menu behind the logo (GX menu) ---------- */
 .crest .logo { -webkit-app-region: no-drag; cursor: pointer; transition: transform .15s ease; }
-.crest .logo:hover, .crest.open .logo { transform: scale(1.08); filter: drop-shadow(0 0 10px var(--accent)); }
+.crest .logo:hover, .crest.open .logo { filter: drop-shadow(0 0 10px var(--accent)); }
+/* Keep the glow in every mode; changing the logo's size is full-motion only. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion=full] :is(.crest .logo:hover, .crest.open .logo) { transform: scale(1.08); }
+}
 .gxmenu { position: fixed; left: 8px; top: calc(var(--top) + 2px); z-index: 80; width: 270px; padding: 6px 0;
   background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 0 0 0 1px rgba(var(--accent-rgb), .35) inset, 0 18px 50px rgba(0,0,0,.6);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); animation: slide-in .14s ease-out; }
