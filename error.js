@@ -20,6 +20,8 @@ const MESSAGES = {
   '-200': ['Connection isn’t private', 'The site’s security certificate doesn’t match its address, so it won’t be loaded.'],
   '-201': ['Connection isn’t private', 'Your device’s clock may be wrong, or the site’s certificate has a problem.'],
   '2001': ['Sultan stopped an ad page', 'Something tried to send this tab to an address on the ad and malware lists (the same lists Brave and uBlock Origin use), so it was stopped before it could take over the tab.'],
+  '2002': ['This site is on a scam list', 'It was reported for scams, phishing or malware. Don’t enter passwords or card details there, and don’t download anything.'],
+  '2003': ['Sultan stopped an ad for an adult site', 'A page tried to send you to an adult site, so it was stopped.'],
   '1001': ['This page crashed', 'The page stopped working, usually because it ran out of memory. Try again, or close some tabs first.'],
   '-501': ['Connection isn’t private', 'The site’s security certificate is invalid, so it won’t be loaded.'],
   '3001': ['This site has no secure connection', 'Sultan tried to open it securely (https), but the site doesn’t offer that. If you continue, what you see and type there can be read or changed by others on the network.'],
@@ -53,8 +55,8 @@ if (code === 3001) {
   back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
   go.before(back);
 }
-// A stopped ad page: "Go back" first, "Open anyway" if you really wanted it
-if (code === 2001) {
+// A stopped page: "Go back" first, "Open anyway" if you really wanted it
+if (code >= 2001 && code <= 2003) {
   retry.textContent = 'Open anyway';
   retry.classList.add('ghost');
   const back = document.createElement('button');

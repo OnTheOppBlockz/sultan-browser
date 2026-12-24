@@ -92,6 +92,7 @@ const DEFAULT_SETTINGS = {
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
   dnsProvider: 'cloudflare', // who turns site names into addresses: cloudflare or quad9 (encrypted), or system (this PC's setting)
+  blockHarmful: true,     // scam sites, and ads for adult sites
   cnameUncloak: true,     // look through a site's own addresses that really point to a tracker (Brave's "CNAME uncloaking")
   widevine: true,         // protected streaming (Netflix, Disney+, Prime Video): Google's Widevine module is fetched and kept up to date
   pageFilter: 'none',     // "shaders" like GX's: a look laid over web pages (none, night, mono, vivid, retro)
@@ -115,7 +116,7 @@ const DEFAULT_SETTINGS = {
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
 ];
 
 const DECOY_FAVORITES = [
@@ -857,19 +858,50 @@ ipcMain.on('sultan:scriptlets', (e, pageUrl) => {
 /* ---------- whole ad pages ("strict blocking", like uBlock and Brave) ---------- */
 // If a click, redirect or script sends the tab to an address that the lists block as a whole site
 // (e.g. ||popads.net^), the page doesn't load: Sultan shows "stopped an ad page" with Go back / Open anyway.
-const strictBlocked = new Map(); // webContents id -> address stopped there last
+const strictBlocked = new Map(); // webContents id -> { url, code } stopped there last (code: see error.js)
 const strictBypass = new Set();  // sites you chose "Open anyway" for (until Sultan locks)
+function openedAnyway(details, u) {
+  if (strictBypass.has(u.hostname)) return true;
+  // "Open anyway" / "Try again" on Sultan's own notice for this very address
+  try {
+    const from = details.resourceType === 'mainFrame' && details.webContents ? details.webContents.getURL() : '';
+    if (/^file:.*\/error\.html\?/.test(from) && new URL(from).searchParams.get('u') === details.url) { strictBypass.add(u.hostname); return true; }
+  } catch { /* closing */ }
+  return false;
+}
+// Shows the notice in the tab. Chromium stops the navigation silently, so the tab is told to do it itself.
+function stopPage(details, code) {
+  strictBlocked.set(details.webContentsId, { url: details.url, code });
+  countBlocked(details);
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('ad-page-blocked', details.webContentsId, details.url, code);
+}
+
+/* ---------- scam sites, and ads for adult sites ---------- */
+// Scam, phishing and malware sites are always stopped. Adult sites are stopped when a page brings you there (an ad,
+// a pop-up, a redirect) or loads something from them, but not when you type the address or pick a search result.
+const siteLists = require('./site-lists').create({ file: (kind) => userFile('sites-' + kind + '.bin'), save: writeFileSafe,
+  fetchText: async (url) => { const res = await fetch(url); if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); } });
+const siteKind = (address) => { try { const u = new URL(address); return /^https?:$/.test(u.protocol) && !isSignInHost(u.hostname) ? siteLists.kind(u.hostname.toLowerCase()) : ''; } catch { return ''; } };
+const isSearchPage = (address) => /^https:\/\/(www\.)?google\.[a-z.]+\//.test(address) || Object.values(SultanSearch.engines).concat(engine()).some((e) => e.home && sameSite(e.home, address));
+const adultAd = (from, to) => /^https?:/.test(from) && siteKind(to) === 'adult' && siteKind(from) !== 'adult' && !isSearchPage(from);
+const cameFrom = new Map(); // tab id -> the page that started the current page load ('' = you typed it)
+const tabOpeners = new Map(); // address of a new tab -> the page that opened it
+function harmful(details, u) {
+  if (settings.blockHarmful === false) return '';
+  const kind = siteKind(details.url);
+  if (!kind || openedAnyway(details, u)) return '';
+  if (kind === 'scam') return kind;
+  if (details.resourceType === 'mainFrame') return adultAd(cameFrom.get(details.webContentsId) || '', details.url) ? kind : '';
+  let page = '';
+  try { page = details.webContents ? details.webContents.getURL() : ''; } catch { /* closing */ }
+  return /^https?:/.test(page) && siteKind(page) !== 'adult' ? kind : '';
+}
+
 function strictAdPage(details) {
   if (!blocker || details.resourceType !== 'mainFrame') return false;
   let u;
   try { u = new URL(details.url); } catch { return false; }
-  if (!/^https?:$/.test(u.protocol) || strictBypass.has(u.hostname)) return false;
-  let from = '';
-  try { from = details.webContents ? details.webContents.getURL() : ''; } catch { /* closing */ }
-  // "Open anyway" / "Try again" on Sultan's own notice for this very address
-  if (/\/error\.html\?/.test(from)) {
-    try { if (new URL(from).searchParams.get('u') === details.url) { strictBypass.add(u.hostname); return false; } } catch { /* ignore */ }
-  }
+  if (!/^https?:$/.test(u.protocol) || openedAnyway(details, u)) return false;
   try {
     const { Request } = require('@ghostery/adblocker');
     // Judged as the site itself (first-party, like uBlock's strict blocking): rules meant only for a site
@@ -951,7 +983,7 @@ async function cloakedTracker(details, url) {
   return false;
 }
 
-ipcMain.handle('adblock:why', (e, wcId, url) => (fromUI(e) && strictBlocked.get(Number(wcId)) === url ? 'adpage' : ''));
+ipcMain.handle('adblock:why', (e, wcId, url) => (fromUI(e) && strictBlocked.get(Number(wcId))?.url === url ? strictBlocked.get(Number(wcId)).code : 0));
 
 // Blocking can be paused for single sites (kept encrypted with your other per-site settings)
 function blockingPausedFor(details) {
@@ -1015,6 +1047,11 @@ function setupSession() {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return cb({});
     if (/\.m3u8$/i.test(url.pathname)) noteStream(details.webContentsId, details.url);
 
+    const harm = harmful(details, url); // also where ad blocking is paused
+    if (harm) {
+      if (details.resourceType === 'mainFrame') stopPage(details, harm === 'scam' ? 2002 : 2003); else countBlocked(details);
+      return cb({ cancel: true });
+    }
     const adblockOn = settings.adblock && !blockingPausedFor(details);
     if (adblockOn && isBlockedHost(url.hostname)) { countBlocked(details); return cb({ cancel: true }); }
 
@@ -1037,10 +1074,7 @@ function setupSession() {
     };
 
     if (adblockOn && blocker && strictAdPage(details)) {
-      strictBlocked.set(details.webContentsId, details.url);
-      countBlocked(details);
-      // Chromium stops the navigation silently, so the tab is told to show the notice itself
-      if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('ad-page-blocked', details.webContentsId, details.url);
+      stopPage(details, 2001);
       return cb({ cancel: true });
     }
     if (adblockOn && blocker && maybeCloaked(details, url)) {
@@ -2490,12 +2524,18 @@ const SIGNIN_PATHS = [
   [/^github\.com$/, /^\/login(\/oauth)?/],
   [/(^|\.)paypal\.com$/, /^\/(checkoutnow|webapps\/hermes|signin|connect|agreements|pay)/], // PayPal checkout windows
 ];
+const isSignInHost = (host) => SIGNIN_HOSTS.includes(host.toLowerCase());
+// Any other sign-in: hosts that companies and email providers use for it, and the standard OAuth and SAML requests
+const SIGNIN_NAMES = /^(login|signin|sign-in|auth|sso|idp|account|accounts|passport|oauth|identity)\.|\.(okta|auth0|onelogin|b2clogin|amazoncognito)\.com$/;
 function isSignIn(u) {
   try {
-    const { protocol, hostname, pathname } = new URL(u);
+    const { protocol, hostname, pathname, searchParams } = new URL(u);
     if (protocol !== 'https:') return false;
     const host = hostname.toLowerCase();
     if (SIGNIN_HOSTS.includes(host)) return true;
+    if (siteKind(u) || isPopupAd(u, '')) return false; // an ad that only dresses up as one
+    if (SIGNIN_NAMES.test(host) || (searchParams.has('client_id') && (searchParams.has('redirect_uri') || searchParams.has('response_type'))) || searchParams.has('SAMLRequest')) return true;
+    if (/^(www\.)?amazon\./.test(host) && pathname.startsWith('/ap/')) return true;
     return SIGNIN_PATHS.some(([h, p]) => h.test(host) && p.test(pathname));
   } catch { return false; }
 }
@@ -2540,16 +2580,22 @@ const scriptTabs = new Map(); // address -> when
 
 app.on('web-contents-created', (_e, contents) => {
   if (contents.getType() !== 'webview') return;
-  contents.once('destroyed', () => { navIntents.delete(contents.id); gestures.delete(contents.id); });
+  contents.once('destroyed', () => { navIntents.delete(contents.id); gestures.delete(contents.id); cameFrom.delete(contents.id); });
   // Where the current page load began, when nobody asked for it to leave the site (null = you did)
   let guarded = null, opened = false;
+  contents.on('did-start-navigation', (e) => {
+    if (!e.isMainFrame || e.isSameDocument) return;
+    const opener = tabOpeners.get(e.url);
+    tabOpeners.delete(e.url);
+    cameFrom.set(contents.id, opener && Date.now() - opener.at < 15000 ? opener.from : ''); // will-navigate comes after this
+  });
   contents.on('did-start-navigation', (e) => {
     if (!e.isMainFrame || e.isSameDocument || !scriptTabs.has(e.url)) return;
     if (Date.now() - scriptTabs.get(e.url) < 15000) { guarded = e.url; opened = true; }
     scriptTabs.delete(e.url);
   });
   contents.on('did-navigate', () => { guarded = null; opened = false; });
-  contents.on('will-navigate', (e) => { if (e.isMainFrame !== false) { guarded = hasIntent(contents, e.url) || recentGesture(contents) ? null : e.url; opened = false; } });
+  contents.on('will-navigate', (e) => { if (e.isMainFrame !== false) { cameFrom.set(contents.id, contents.getURL()); guarded = hasIntent(contents, e.url) || recentGesture(contents) ? null : e.url; opened = false; } });
   contents.on('will-redirect', (e) => {
     if (!e.isMainFrame || !guarded || !redirectBlocked({ from: guarded, to: e.url, intended: hasIntent(contents, e.url), enabled: settings.redirectGuard })) return;
     e.preventDefault();
@@ -2568,6 +2614,11 @@ app.on('web-contents-created', (_e, contents) => {
 
   // Popups: new tabs are allowed on the same site, or to a site you just clicked a link to
   contents.setWindowOpenHandler(({ url }) => {
+    if (settings.blockHarmful !== false && (siteKind(url) === 'scam' || adultAd(contents.getURL(), url))) {
+      countBlocked({ webContentsId: contents.id, resourceType: 'popup', url });
+      if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('popup-blocked', url);
+      return { action: 'deny' };
+    }
     const link = hasIntent(contents, url);
     const allowed = takeGesture(contents) || link; // a clicked link uses up the click too
     if (isSignIn(url) && allowed && mainWin && !mainWin.isDestroyed()) {
@@ -2585,6 +2636,7 @@ app.on('web-contents-created', (_e, contents) => {
     if (isPopupAd(url, contents.getURL()) && !blockingPausedFor({ resourceType: 'popup', webContents: contents })) { countBlocked({ webContentsId: contents.id, resourceType: 'popup', url }); return { action: 'deny' }; }
     if (mainWin && !mainWin.isDestroyed()) {
       if (link || (allowed && sameSite(contents.getURL(), url))) {
+        tabOpeners.set(new URL(url).href, { from: contents.getURL(), at: Date.now() });
         if (!link && settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
         mainWin.webContents.send('open-tab', url);
       }
@@ -4103,6 +4155,8 @@ if (!gotLock) {
     registerVideoProtocol();
     applyNetworkLimit();
     blockerReady = initBlocker();
+    siteLists.refresh();
+    setInterval(() => siteLists.refresh(), 6 * 60 * 60 * 1000);
     startWidevine();
     createLockWindow();
     setupUpdater();

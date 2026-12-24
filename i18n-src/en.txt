@@ -899,3 +899,9 @@ Only add extensions you trust, downloaded from the maker’s own page. Sultan ca
 The extension couldn’t be added:
 That isn’t an extension Sultan can read.
 This extension uses an old format that Chrome no longer supports either. Look for a newer version.
+Block scam sites and adult ads
+Stops scam, phishing and malware sites with a warning, and always stops ads, pop-ups and redirects to adult sites, even where ad blocking is paused. The lists are checked on this PC, so nobody learns which sites you visit.
+This site is on a scam list
+It was reported for scams, phishing or malware. Don’t enter passwords or card details there, and don’t download anything.
+Sultan stopped an ad for an adult site
+A page tried to send you to an adult site, so it was stopped.

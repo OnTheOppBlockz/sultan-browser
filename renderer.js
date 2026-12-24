@@ -870,14 +870,14 @@ function attachTabView(t, url) {
     if (!e.isMainFrame || e.errorCode === -3) return; // -3 = cancelled (e.g. a download or a newer click)
     let code = e.errorCode;
     // -20 = blocked: was it a whole ad page that Sultan stopped?
-    if (code === -20) { try { if (await window.sultan.adblockWhy(view.getWebContentsId(), e.validatedURL) === 'adpage') code = 2001; } catch { /* keep -20 */ } }
+    if (code === -20) { try { code = await window.sultan.adblockWhy(view.getWebContentsId(), e.validatedURL) || code; } catch { /* keep -20 */ } }
     // A page opened over https because it was asked for with http: does the site have https at all?
     let http = '';
     if (code <= -100 && code > -600 && /^https:/i.test(e.validatedURL)) { try { http = await window.sultan.httpsFallback(view.getWebContentsId(), e.validatedURL); } catch { /* none */ } }
     if (http) code = 3001;
     if (activeId === id) sound('error');
     const page = new URL('error.html', location.href);
-    page.search = new URLSearchParams({ c: code, d: code === 2001 || code === 3001 ? '' : e.errorDescription, u: http || e.validatedURL, ...errorTheme() }).toString();
+    page.search = new URLSearchParams({ c: code, d: code > 2000 ? '' : e.errorDescription, u: http || e.validatedURL, ...errorTheme() }).toString();
     go(view, page.href);
   });
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
@@ -2972,6 +2972,7 @@ const TOGGLES = [
   ['httpsOnly', 'Always use secure connections', 'Opens every site over https. If a site has no secure version, Sultan asks before opening it unprotected. Your router and other devices at home are left as they are.'],
   ['fingerprintGuard', 'Block fingerprinting', 'Sites can recognise a PC without cookies by reading how it draws pictures and plays sound. Sultan changes these readouts slightly for every site, as Brave does.'],
   ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed weekly.'],
+  ['blockHarmful', 'Block scam sites and adult ads', 'Stops scam, phishing and malware sites with a warning, and always stops ads, pop-ups and redirects to adult sites, even where ad blocking is paused. The lists are checked on this PC, so nobody learns which sites you visit.'],
   ['cnameUncloak', 'Unmask disguised trackers', 'Some sites hide a tracker behind an address of their own. Sultan looks up where it really goes (over encrypted DNS) and blocks it, like Brave.'],
   ['widevine', 'Netflix, Disney+ and other protected streaming', 'Uses Google\u2019s Widevine module, which Sultan fetches once and keeps up to date. Takes effect after a restart.'],
   ['redirectGuard', 'Stop redirects to other sites', 'Pages can only send you to another site when you clicked a link there. Stops ads hijacking the tab. Alt+O opens a stopped address.'],
@@ -4515,11 +4516,11 @@ document.getElementById('hangbar-reload').addEventListener('click', async () => 
 });
 
 // A whole ad page was stopped: show "Sultan stopped an ad page" in that tab
-window.sultan.onAdPageBlocked((wcId, url) => {
+window.sultan.onAdPageBlocked((wcId, url, code) => {
   const t = tabs.find((x) => { try { return x.view.getWebContentsId() === wcId; } catch { return false; } });
   if (!t) return;
   const page = new URL('error.html', location.href);
-  page.search = new URLSearchParams({ c: 2001, d: '', u: url, ...errorTheme() }).toString();
+  page.search = new URLSearchParams({ c: code, d: '', u: url, ...errorTheme() }).toString();
   go(t.view, page.href);
 });
 
