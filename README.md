@@ -20,6 +20,8 @@ These guides describe this source tree, including tab groups, the eleven Setting
 | Mute one tab | Click the speaker on the tab playing audio |
 | Find a whole word on the current page | Press **Ctrl+F** and turn on **Whole words** |
 
+**Version 2.6** adds Chrome extensions (off by default), sync between your PCs, protection against scam sites and adult ads, and stricter pop-up blocking.
+
 **Version 2.5** adds tab groups, folders for favorites, searchable history and downloads, a command palette, page snapshots, QR codes, a customisable toolbar, a light theme and new Settings categories.
 
 **Version 2.4** added 55 interface languages, site permissions, fingerprint protection, HTTPS-first browsing, a PDF viewer, printing, spell check, page translation, reader mode, and saved addresses and cards.
