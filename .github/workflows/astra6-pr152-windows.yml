@@ -1,0 +1,120 @@
+name: Astra 6 exact four-patch tab integration verification
+on:
+  push:
+    branches:
+      - 'verify/windows/astra6-pr152-combined-raw'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      SULTAN_FAKE_UPDATE: verification-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify exact candidate and materialize raw Git bytes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @'
+          const fs=require('node:fs');
+          const {execFileSync}=require('node:child_process');
+          const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
+          const parent=git('rev-parse','HEAD^').toString().trim();
+          if(parent!=='6c248d2b56e19847cfcf7678e26b9b96c86db1c8')throw Error('wrong parent '+parent);
+          const tree=git('rev-parse','HEAD^'+'^{tree}').toString().trim();
+          if(tree!=='c47c122c6f4c33cff086c44606779fec422a6686')throw Error('wrong candidate tree '+tree);
+          const changed=git('diff','--name-only',parent,'HEAD').toString().trim();
+          if(changed.split(/\r?\n/).sort().join(',')!=='.github/workflows/astra6-pr152-windows.yml,test/smoke.js')throw Error('unexpected verification files '+changed);
+          let count=0;
+          for(const row of git('ls-tree','-r','-z','HEAD').toString().split('\0').filter(Boolean)){
+            const m=row.match(/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/s);
+            if(!m)throw Error('unexpected tree entry '+row);
+            fs.writeFileSync(m[3],git('cat-file','blob',m[2]));
+            if(git('hash-object','--no-filters',m[3]).toString().trim()!==m[2])throw Error('wrong blob '+m[3]);
+            count++;
+          }
+          console.log(JSON.stringify({parent,tree,head:git('rev-parse','HEAD').toString().trim(),count,node:process.version},null,2));
+          '@ | node - 2>&1 | Tee-Object evidence/exact-tree.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Windows Chrome exact four-patch PR 152 integration
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          if (!(Test-Path $chrome)) { throw "Hosted Chrome absent: $chrome" }
+          "Chrome: $((Get-Item $chrome).VersionInfo.ProductVersion); OS: $([System.Environment]::OSVersion.VersionString); Node: $(node --version)" | Tee-Object evidence/machine.txt
+          node --test test/recently-closed-contract.js 2>&1 | Tee-Object evidence/recently-closed-contract.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test/tab-reopen-integration.js "$chrome" (Get-Location).Path 2>&1 | Tee-Object evidence/tab-reopen-integration.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Adjacent tab search and overflow regressions
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          foreach ($case in @('workspace-40','tab-cleanup','tab-search-selection','reopen-group','tab-groups','tab-overflow')) {
+            node "test/$case.js" "$chrome" 2>&1 | Tee-Object "evidence/$case.log"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Isolate each missing owner patch and require its expected assertion
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          @'
+          const fs=require('node:fs');
+          const {execFileSync,spawnSync}=require('node:child_process');
+          const rows=[{"n":"88","label":"restore exact address, workspace and keyboard focus","hash":"1280abc284271bfe73cec1b3d70d2039272c8a1b","patch":"LS0tIGEvcmVuZGVyZXIuanMKKysrIGIvcmVuZGVyZXIuanMKQEAgLTExMjEsNiArMTEyMSw4IEBACiBmdW5jdGlvbiByZW1vdmVXb3Jrc3BhY2UoaWQpIHsKICAgLy8gaXRzIHRhYnMgbW92ZSB0byB0aGUgbWFpbiB3b3Jrc3BhY2UsIG5vdGhpbmcgaXMgY2xvc2VkCiAgIGZvciAoY29uc3QgdCBvZiB0YWJzKSBpZiAoKHQud3MgfHwgMCkgPT09IGlkKSB0LndzID0gMDsKKyAgLy8gQ2xvc2VkIHRhYnMgYW5kIGdyb3VwcyBhbHNvIG1vdmUgdG8gTWFpbiBiZWZvcmUgdGhlIElEIGNhbiBiZSByZXVzZWQuCisgIGZvciAoY29uc3QgZW50cnkgb2YgY2xvc2VkVGFicykgaWYgKGVudHJ5LndzID09PSBpZCkgZW50cnkud3MgPSAwOwogICB3b3Jrc3BhY2VzID0gd29ya3NwYWNlcy5maWx0ZXIoKHcpID0+IHcuaWQgIT09IGlkKTsKICAgaWYgKGN1cnJlbnRXcyA9PT0gaWQpIHsgY3VycmVudFdzID0gMDsgYXBwbHlXc1Zpc2liaWxpdHkoKTsgY29uc3QgdCA9IHRhYnMuZmluZCgoeCkgPT4gaW5Xcyh4KSk7IGlmICh0KSBhY3RpdmF0ZSh0LmlkKTsgfQogICBhcHBseVdzVmlzaWJpbGl0eSgpOwpAQCAtMTIyNSw3ICsxMjI3LDcgQEAKICAgaWYgKHNwbGl0UGFpciAmJiBzcGxpdFBhaXIuaW5jbHVkZXMoaWQpKSB7IGNvbnN0IG90aGVyID0gc3BsaXRQYWlyLmZpbmQoKHgpID0+IHggIT09IGlkKTsgc3BsaXRQYWlyID0gbnVsbDsgaWYgKGFjdGl2ZUlkID09PSBpZCkgeyBhY3RpdmVJZCA9IG90aGVyOyB9IHNldFRpbWVvdXQoKCkgPT4gYWN0aXZhdGUoYWN0aXZlSWQpLCAwKTsgfQogICBjb25zdCBsYXN0VXJsID0gdC5zbGVlcGluZyA/IHQuc2xlZXBVcmwgOiBzYWZlVXJsKHQudmlldyk7CiAgIGlmICgvXmh0dHBzPzovLnRlc3QobGFzdFVybCkpIHsKLSAgICBjb25zdCBlbnRyeSA9IHsgaWQ6IHQuaWQsIHVybDogbGFzdFVybCwgdGl0bGU6IHQudGl0bGUgfHwgbGFzdFVybCB9OworICAgIGNvbnN0IGVudHJ5ID0geyBpZDogdC5pZCwgdXJsOiBsYXN0VXJsLCB0aXRsZTogdC50aXRsZSB8fCBsYXN0VXJsLCB3czogdC5waW5uZWQgPyBjdXJyZW50V3MgOiB0LndzIH07CiAgICAgaWYgKGJhdGNoKSBiYXRjaC5wdXNoKGVudHJ5KTsKICAgICBlbHNlIHJlbWVtYmVyQ2xvc2VkKFtlbnRyeV0pOwogICB9CkBAIC0xMjYzLDEwICsxMjY1LDEwIEBACiAgIGlmIChpbmRleCA8IDApIHJldHVybjsKICAgY29uc3QgW2VudHJ5XSA9IGNsb3NlZFRhYnMuc3BsaWNlKGluZGV4LCAxKTsKICAgdXBkYXRlU3RhcnRMaXN0cyh7IGNsb3NlZDogcmVjZW50TGlzdCgpIH0pOwotICBpZiAoIWVudHJ5Lm1lbWJlcnMpIHJldHVybiBuZXdUYWIoZW50cnkudXJsKTsKKyAgY29uc3Qgd3MgPSB3b3Jrc3BhY2VzLnNvbWUodyA9PiB3LmlkID09PSBlbnRyeS53cykgPyBlbnRyeS53cyA6IDA7CisgIGlmICghZW50cnkubWVtYmVycykgcmV0dXJuIG5ld1RhYihlbnRyeS51cmwsIHsgd3MgfSk7CiAKICAgLy8gQWxsb2NhdGUgYSBmcmVzaCBncm91cCBpZGVudGl0eSBpbiBjYXNlIGl0cyBvbGQgaWQgaGFzIHNpbmNlIGJlZW4gcmV1c2VkLgotICBjb25zdCB3cyA9IHdvcmtzcGFjZXMuc29tZSh3ID0+IHcuaWQgPT09IGVudHJ5LndzKSA/IGVudHJ5LndzIDogMDsKICAgY29uc3QgZ3JvdXAgPSB7IGlkOiAxICsgTWF0aC5tYXgoMCwgLi4udGFicy5tYXAodCA9PiB0Lmdyb3VwPy5pZCB8fCAwKSksCiAgICAgbmFtZTogZW50cnkudGl0bGUsIGNvbG9yOiBlbnRyeS5jb2xvciwgZm9sZGVkOiBmYWxzZSB9OwogICBjb25zdCByZXN0b3JlZCA9IGVudHJ5Lm1lbWJlcnMubWFwKG0gPT4gewo="},{"n":"93","label":"keep the closed entry selected after insertion","hash":"d9274816ab00600b7de3306cbc6fdf768d85129b","patch":"LS0tIGEvcmVuZGVyZXIuanMKKysrIGIvcmVuZGVyZXIuanMKQEAgLTc1Nyw2ICs3NTcsOSBAQAogICB0YWIuY2xhc3NMaXN0LnRvZ2dsZSgnd3MtaGlkZGVuJywgIWluV3ModCkpOwogICBpZiAoaW50ZXJmYWNlUmVhZHkpIHBsYXlFbnRyYW5jZSh0YWIsICdhcnJpdmluZycpOwogICB0YWJPYnNlcnZlci5vYnNlcnZlKHRhYik7CisgIC8vIFJlZnJlc2ggb3BlbiBzZWFyY2ggcmVzdWx0cyBhZnRlciBhIGJhY2tncm91bmQgb3IgcmVzdG9yZWQgdGFiIGpvaW5zIHRoZSBzdHJpcC4KKyAgLy8gVGhlIHF1ZXVlZCByZWZyZXNoIHByZXNlcnZlcyB0aGUgZGlzcGxheWVkIHNlbGVjdGlvbiBieSBpZGVudGl0eS4KKyAgc2NoZWR1bGVUYWJTZWFyY2hSZWZyZXNoKCk7CiAgIGlmICh0LnNsZWVwaW5nKSByZXR1cm4gdDsKICAgYXR0YWNoVGFiVmlldyh0LCB1cmwpOwogICBpZiAob3B0cy5iYWNrZ3JvdW5kICYmIGN1cnJlbnQoKSkgewo="},{"n":"118","label":"closed Unicode match","hash":"659831046879ea5c6aec4e47147504ede7f73ad8","patch":"LS0tIGEvcmVuZGVyZXIuanMKKysrIGIvcmVuZGVyZXIuanMKQEAgLTI5OCw4ICsyOTgsMTUgQEAKIC8vIEtleWJvYXJkIGFuZCBwb2ludGVyIHNlbGVjdGlvbiBtdXN0IHJlZmVyIHRvIHRoZSBzYW1lIHZpc2libGUgcmVzdWx0cy4KIGxldCB0YWJTZWFyY2hJdGVtcyA9IFtdOwogZnVuY3Rpb24gdGFiU2VhcmNoTWF0Y2hlcygpIHsKLSAgY29uc3QgcSA9IHRhYlNlYXJjaElucHV0LnZhbHVlLnRyaW0oKS50b0xvd2VyQ2FzZSgpOwotICBjb25zdCBoaXQgPSAodGl0bGUsIHVybCkgPT4gIXEgfHwgKHRpdGxlIHx8ICcnKS50b0xvd2VyQ2FzZSgpLmluY2x1ZGVzKHEpIHx8IHVybC50b0xvd2VyQ2FzZSgpLmluY2x1ZGVzKHEpOworICBjb25zdCBmb2xkID0gdmFsdWUgPT4gdmFsdWUubm9ybWFsaXplKCdORkMnKS50b0xvd2VyQ2FzZSgpOworICBjb25zdCBxID0gZm9sZCh0YWJTZWFyY2hJbnB1dC52YWx1ZS50cmltKCkpOworICBjb25zdCBoaXQgPSAodGl0bGUsIHVybCkgPT4geworICAgIGlmICghcSB8fCBmb2xkKHRpdGxlIHx8ICcnKS5pbmNsdWRlcyhxKSB8fCBmb2xkKHVybCkuaW5jbHVkZXMocSkpIHJldHVybiB0cnVlOworICAgIC8vIFNlYXJjaCByZWFkYWJsZSBwYXRocyB0b28uIEFsd2F5cyByZW9wZW4gdGhlIHVudG91Y2hlZCBhZGRyZXNzLgorICAgIGlmICghdXJsLmluY2x1ZGVzKCclJykpIHJldHVybiBmYWxzZTsKKyAgICB0cnkgeyByZXR1cm4gZm9sZChkZWNvZGVVUkkodXJsKSkuaW5jbHVkZXMocSk7IH0KKyAgICBjYXRjaCB7IHJldHVybiBmYWxzZTsgfSAvLyBtYWxmb3JtZWQgZXNjYXBlLCBhbHJlYWR5IHNlYXJjaGVkIGFzIHdyaXR0ZW4KKyAgfTsKICAgY29uc3Qgb3BlbiA9IChzdHJpcFNlYXJjaCA/IHRhYnMuZmlsdGVyKGluV3MpIDogdGFicykubWFwKCh0KSA9PiAoeyB0LCB1cmw6IHQuc2xlZXBpbmcgPyB0LnNsZWVwVXJsIDogc2FmZVVybCh0LnZpZXcpIH0pKQogICAgIC5maWx0ZXIoKHsgdCwgdXJsIH0pID0+IGhpdCh0LnRpdGxlLCB1cmwpKTsKICAgaWYgKHN0cmlwU2VhcmNoKSByZXR1cm4gb3BlbjsgLy8gcHJlc2VydmUgdGhlIG9yZGVyIG9mIHRoaXMgd29ya3NwYWNlLCBpbmNsdWRpbmcgZm9sZGVkIHRhYnMK"},{"n":"119","label":"ignore stale close after switching tabs","hash":"1baff544b364526744f0e9cbdae0d556c0c360e1","patch":"LS0tIGEvcmVuZGVyZXIuanMKKysrIGIvcmVuZGVyZXIuanMKQEAgLTEzMDgsNiArMTMwOCw3IEBACiAgICAgaWYgKCFrZWVwLmhhcyh1cmwpIHx8IHByaW9yaXR5KHQpID4gcHJpb3JpdHkoa2VlcC5nZXQodXJsKSkpIGtlZXAuc2V0KHVybCwgdCk7CiAgIH0KICAgcmV0dXJuIHsKKyAgICBhY3RpdmVJZCwKICAgICAnY2xvc2UtZ3JvdXAnOiByZXN0b3JhYmxlID8gZ3JvdXAgOiBbXSwKICAgICAnY2xvc2UtbGVmdCc6IGxvY2FsLnNsaWNlKDAsIHBpdm90KS5maWx0ZXIobG9vc2UpLAogICAgICdjbG9zZS1yaWdodCc6IGxvY2FsLnNsaWNlKHBpdm90ICsgMSkuZmlsdGVyKGxvb3NlKSwKQEAgLTEzMTgsNiArMTMxOSw4IEBACiB9CiAKIGZ1bmN0aW9uIGNsb3NlUmVsYXRlZCh0LCBhY3Rpb24sIG9yaWdpbmFsKSB7CisgIC8vIEEgdGFiIHN3aXRjaCBjYW4gbGVhdmUgdGhlIHNhbWUgcm93cyBidXQgY2hhbmdlIHdoaWNoIHBhZ2UgdGhlIHVzZXIgaXMgdmlld2luZy4KKyAgaWYgKG9yaWdpbmFsICYmIG9yaWdpbmFsLmFjdGl2ZUlkICE9PSBhY3RpdmVJZCkgcmV0dXJuOwogICBjb25zdCByb3dzID0gdGFiQ2xvc2VQbGFuKHQpW2FjdGlvbl07CiAgIGNvbnN0IGJlZm9yZSA9IG9yaWdpbmFsPy5bYWN0aW9uXTsKICAgaWYgKCFyb3dzLmxlbmd0aCB8fCAoYmVmb3JlICYmIChiZWZvcmUubGVuZ3RoICE9PSByb3dzLmxlbmd0aCB8fAo="}];
+          const original=fs.readFileSync('renderer.js');
+          const hash=()=>execFileSync('git',['hash-object','--no-filters','renderer.js'],{encoding:'utf8'}).trim();
+          const expected='7f6a37ca2ee5fc6782acd0a40c6f68052f9cb94a';
+          if(hash()!==expected)throw Error('wrong initial renderer');
+          for (const row of rows) {
+            try {
+              execFileSync('git',['-c','core.autocrlf=false','-c','core.eol=lf','apply','--reverse','-'],{input:Buffer.from(row.patch,'base64')});
+              if(hash()!==row.hash)throw Error('wrong omission hash #'+row.n+' actual='+hash()+' expected='+row.hash);
+              const r=spawnSync(process.execPath,['test/tab-reopen-integration.js',process.argv[2],process.cwd()],{encoding:'utf8',timeout:120000});
+              const output=(r.stdout||'')+'\n'+(r.stderr||'');
+              fs.writeFileSync('evidence/omission-'+row.n+'.log',output);
+              if(r.error||r.status!==1||!output.includes(row.label))throw Error('Unexpected outcome for #'+row.n+'\n'+output);
+              console.log('EXPECTED RED #'+row.n+' '+row.label+' '+row.hash);
+            } finally { fs.writeFileSync('renderer.js',original); if(hash()!==expected)throw Error('restore failed'); }
+          }
+          console.log('PASS 4/4 isolated omission checks; exact combined bytes restored');
+          '@ | node - "$chrome" 2>&1 | Tee-Object evidence/omissions.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Fetch castLabs browser engine
+        run: node node_modules/electron/install.js
+      - name: Native source smoke
+        shell: pwsh
+        run: |
+          node test/smoke.js 2>&1 | Tee-Object evidence/source-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build unsigned unpacked candidate without publishing
+        shell: pwsh
+        run: |
+          npx electron-builder --win --x64 --dir --publish never 2>&1 | Tee-Object evidence/package.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native packaged startup and smoke
+        shell: pwsh
+        run: |
+          $env:SULTAN_SMOKE_EXE = (Resolve-Path dist/win-unpacked/Sultan.exe).Path
+          node test/smoke.js 2>&1 | Tee-Object evidence/packaged-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve all evidence including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra6-pr152-raw-exact-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
