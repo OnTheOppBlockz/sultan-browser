@@ -100,6 +100,15 @@ function searchGuest(wc, options) {
   const run = async () => {
     if (wc.isDestroyed() || wc.mainFrame !== frame || wc.getURL() !== url) return null;
     if (args.query && (!state.key || state.frame !== frame || state.url !== url)) {
+      // Same-document URL changes may retain inserted styles. Replacing the
+      // tracked key without removing it would leave an orphan registration.
+      if (state.key) {
+        const oldKey = state.key;
+        state.key = null;
+        // A replaced document may already have discarded this registration.
+        try { await wc.removeInsertedCSS(oldKey); } catch { /* expired key */ }
+        if (wc.isDestroyed() || wc.mainFrame !== frame || wc.getURL() !== url) return null;
+      }
       state.key = await wc.insertCSS(css);
       state.frame = frame;
       state.url = url;
