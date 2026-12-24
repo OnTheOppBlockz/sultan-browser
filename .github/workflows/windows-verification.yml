@@ -1,9 +1,9 @@
 # Explicit disposable candidate branches only. Never invoke release.yml.
-name: Astra 5 exact print stack Windows verification
+name: Astra 7 critical expanded print stack Windows verification
 on:
   push:
     branches:
-      - 'verify/windows/astra5-print334-default'
+      - 'verify/windows/astra7-print334-full-retry'
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       # No updater downloads while testing the packaged candidate.
@@ -49,10 +49,10 @@ jobs:
           const {execFileSync}=require('node:child_process');
           const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
           const parent=git('rev-parse','HEAD^').toString().trim();
-          assert.equal(parent,'f92fea06014901ecbe93cba0ba25297df8507a5f');
+          assert.equal(parent,'40c359b0b9bcec474316f06db4264742da887593');
           const tree=git('rev-parse','HEAD^'+'^{tree}').toString().trim();
-          assert.equal(tree,'61eb70a11f37f008db4ab678135cf159254f19a0');
-          const expected=['.github/workflows/windows-verification.yml','test/i18n-completeness.js','test/i18n-line-endings.js','test/smoke.js','tools/i18n-build.js'].sort();
+          assert.equal(tree,'58f1cc57b5b213bf3ed17f149f07d450fb78c476');
+          const expected=['.github/workflows/windows-verification.yml','test/snapshot.js','test/speed-feedback.js','test/appearance.js','test/menu-pointer.js','test/alert-contrast.js','test/critical-expanded-signoff.cjs','test/critical-expanded-signoff-check.cjs','test/smoke.js'].sort();
           assert.deepEqual(git('diff','--name-only',parent,'HEAD').toString().trim().split(/\r?\n/).sort(),expected);
           let count=0;
           for(const row of git('ls-tree','-r','-z','HEAD').toString().split('\0').filter(Boolean)){
@@ -121,11 +121,19 @@ jobs:
           '@ | node - 2>&1 | Tee-Object -FilePath evidence/strict-inventory.log
           $inventoryExit = $LASTEXITCODE
           if ($matrixExit -ne 0 -or $printExit -ne 0 -or $inventoryExit -ne 0) { exit 1 }
+      - name: Full expanded critical signoff on the exact localized product
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          node --test test/critical-expanded-signoff-check.cjs 2>&1 | Tee-Object -FilePath evidence/expanded-oracle.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test/critical-expanded-signoff.cjs "$chrome" 2>&1 | Tee-Object -FilePath evidence/expanded-signoff.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve verification logs, including failures
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: astra5-print334-default-${{ github.sha }}
+          name: astra7-print334-full-${{ github.sha }}
           path: evidence/
           if-no-files-found: warn
           retention-days: 7
