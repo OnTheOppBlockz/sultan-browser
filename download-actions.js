@@ -111,7 +111,7 @@ function locationController() {
 module.exports.locationController = locationController;
 
 // Opt-in applies to one live item. A retry gets a new identity.
-const openRequests = new WeakSet();
+const openRequests = new WeakMap();
 function eligibleImage(item) {
   if (cancelledItems.has(item)) return false;
   try {
@@ -129,13 +129,15 @@ function requestOpen(item, enabled) {
   if (item.getState() !== 'progressing') return false;
   if (!enabled) { openRequests.delete(item); return true; }
   if (!eligibleImage(item)) return false;
-  openRequests.add(item);
+  openRequests.set(item, item.getSavePath());
   return true;
 }
 
 async function openCompletedImage(item, state, current, open) {
+  const selected = openRequests.get(item);
   if (!openRequests.delete(item) || state !== 'completed' || !eligibleImage(item) || !current()) return;
   const file = item.getSavePath();
+  if (file !== selected) return;
   const png = item.getMimeType() === 'image/png';
   const fs = require('node:fs/promises');
   const stat = await fs.lstat(file);

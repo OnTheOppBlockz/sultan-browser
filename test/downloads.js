@@ -284,6 +284,14 @@ test('open on completion is opt-in, single-use, and limited to matching local im
   await done();
   assert.deepEqual(calls,[]);
   fs.writeFileSync(file, Buffer.from('89504e470d0a1a0a','hex'));
+  const alternate = path.join(dir,'other.png');
+  fs.copyFileSync(file, alternate);
+  assert(requestOpen(item,true));
+  item.getSavePath = () => alternate;
+  await done();
+  assert.deepEqual(calls,[]);
+  assert(!requested(item));
+  item.getSavePath = () => file;
   requestOpen(item,true);
   await done();
   await done();
