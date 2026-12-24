@@ -1,5 +1,5 @@
 // Runs inside every web page, in an isolated world: the page itself can't see or call anything here.
-// It only talks to the Sultan window (never to the page) through sendToHost.
+// The isolated preload communicates only with Sultan through Electron IPC.
 const { ipcRenderer, contextBridge } = require('electron');
 
 /* ---------- what pages are shown about the browser (same code as signin-preload.js) ---------- */
@@ -856,5 +856,23 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
     if (!e.isTrusted) return;
     const b = e.target && e.target.closest && e.target.closest('button, input[type=submit], [role=button]');
     if (b && (b.type === 'submit' || b.getAttribute('role') === 'button' || b.tagName === 'BUTTON')) captureForm(b.form || b.closest('form'));
+  }, true);
+}
+
+// Observe browser-confirmed video PiP in the isolated world, including Alt+P
+// and site controls. The page cannot supply a native window handle.
+if (process.platform === 'win32') {
+  window.addEventListener('enterpictureinpicture', event => {
+    const video = event.target;
+    if (!event.isTrusted || !(video instanceof HTMLVideoElement) ||
+        video !== document.pictureInPictureElement) return;
+    const pip = event.pictureInPictureWindow;
+    ipcRenderer.send('pip:entered', pip.width, pip.height);
+    const leave = event => {
+      if (!event.isTrusted) return;
+      video.removeEventListener('leavepictureinpicture', leave);
+      ipcRenderer.send('pip:left');
+    };
+    video.addEventListener('leavepictureinpicture', leave);
   }, true);
 }

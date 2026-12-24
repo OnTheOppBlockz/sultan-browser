@@ -119,3 +119,15 @@ contextBridge.exposeInMainWorld('sultan', {
   onRedirectBlocked: (fn) => on('redirect-blocked', fn),
   onDownload: (fn) => on('download', fn),
 });
+
+// Store dimensions only, with the shell preferences cleared by a full wipe.
+if (process.platform === 'win32' && location.protocol === 'file:' && location.pathname.endsWith('/index.html')) {
+  const key = 'sultan-pip-size';
+  try {
+    const size = JSON.parse(localStorage.getItem(key));
+    if (size) ipcRenderer.send('pip:preference', size.width, size.height);
+  } catch { /* Missing or disabled storage. */ }
+  ipcRenderer.on('pip:remember', (_event, width, height) => {
+    try { localStorage.setItem(key, JSON.stringify({ width, height })); } catch { /* Session only. */ }
+  });
+}
