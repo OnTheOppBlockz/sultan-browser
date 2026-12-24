@@ -113,11 +113,21 @@ async function checkDownloadFocus(page, translate) {
   await page.keyboard.press('Escape');
 }
 
+// Both motion sequences start with animations enabled, then change the OS
+// preference live. Headless Windows can inherit reduced motion at startup.
+async function startWithMotion(page) {
+  const reduced = () => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  console.log('Initial system reduced motion:', await reduced());
+  await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'no-preference' }]);
+  assert.equal(await reduced(), false, 'full-motion test precondition');
+}
+
 async function checkPolish(browser) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   try {
+    await startWithMotion(page);
     await page.setOfflineMode(true);
     await page.evaluateOnNewDocument(installUIStubs, 'en-US', {}, LANGUAGES);
     await page.evaluateOnNewDocument(() => {
@@ -302,6 +312,7 @@ async function checkUI(browser, lang) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  await startWithMotion(page);
   const dict = dictionary(lang), translate = makeTranslator(dict);
   const press = key => page.keyboard.press(key);
   const focused = selector => page.evaluate(s => document.activeElement.matches(s), selector);
