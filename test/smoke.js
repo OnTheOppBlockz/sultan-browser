@@ -19,6 +19,8 @@ const ok = (c, m) => { console.log((c ? 'PASS' : 'FAIL') + '  ' + m); if (!c) fa
 const PAGES = {
   '/page.html': '<!doctype html><title>Smoke page</title><p id="t">hello</p><video id="v" width="320" height="180"></video>'
     + '<script>window.result = "pending"; fetch("http://ads.smoke-blocked.localhost:' + PORT + '/ad.js", { mode: "no-cors" }).then(() => { result = "loaded"; }).catch(() => { result = "blocked"; });</script>',
+  '/bookmark-tab.html': '<!doctype html><title>Bookmark tab</title><p>Second bookmark page</p>',
+  '/bookmark-full.html': '<!doctype html><title>Bookmark full navigation</title><p>Third bookmark page</p>',
   '/list.txt': '! smoke test list\n||smoke-blocked.localhost^\n',
   '/ad.js': 'window.ad = 1;',
 };
@@ -29,15 +31,58 @@ const server = http.createServer((req, res) => {
   res.end(body);
 });
 
+
+
+
+ // Verification-only: exact #292 product and #280 developer tooling.
+function bookmarkVerification(){
+  const {spawnSync}=require('node:child_process'),crypto=require('node:crypto');
+  const output=path.join(ROOT,'evidence','bookmark292');fs.mkdirSync(output,{recursive:true});
+  const expected={"bookmarks-ui.js":"56a6ea2e9bda94bcd9bd921ac33f7fbba553a417","test/bookmark-current-page.js":"4515bf661d4effa112e891364ab6ebb8ca9b8227","test/bookmarks-ui.js":"4fc586434bd36bca6c56050d74562fcb44b9d734","test/bookmarks.js":"044bcafd9ed3bc15cee26aaec5677e5248575120","bookmarks.js":"e8ffe95965b120cb55d08da9143e53396cb6006b","test/appearance.js":"e16313748507724242499e3a342e7e43ba82448a","renderer.js":"a96b20bbe8fc5baf673078bbc366d9228d49ad7e","i18n-core.js":"2d30c8020b13de71a35e1ee4f680d2defccaec30","tools/i18n-build.js":"c91435d6c9196ae4da5d9a6486ffffa59090ff6b","test/i18n-completeness.js":"4058def5dddb6117ba72edfd3392a73208c211e5","test/i18n-line-endings.js":"1711fd91157d6ba689592f68d406225914f0b366"};
+  const hash=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  const git=(args)=>{const r=spawnSync('git',args,{cwd:ROOT,maxBuffer:16*1024*1024});if(r.status!==0)throw Error('Git object check '+args.join(' '));return r.stdout;};
+  if(git(['cat-file','-p','HEAD']).toString().split(/\r?\n/).find(l=>l.startsWith('parent '))?.slice(7)!=='b466a294a1982e09eef9f4e7072a13304534bc65')throw Error('Wrong product parent');
+  for(const [name,sha] of Object.entries(expected)){
+    const raw=git(['show','HEAD:'+name]);
+    const work=fs.readFileSync(path.join(ROOT,name));
+    if(hash(raw)!==sha||hash(Buffer.from(work.toString('utf8').replace(/\r\n/g,'\n')))!==sha)throw Error('Blob mismatch '+name);
+  }
+  const codes=require('../i18n-core').CODES;
+  if(codes.length!==55||new Set(codes).size!==55)throw Error('Unexpected locale inventory');
+  const chrome=[process.env.CHROME_PATH,...[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(p=>path.join(p,'Google','Chrome','Application','chrome.exe'))].filter(Boolean).find(p=>fs.existsSync(p));if(!chrome)throw Error('Missing Chrome');
+  const rows=[];
+  const run=(name,args,verify,timeout=240000)=>{
+    const start=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout,maxBuffer:16*1024*1024,windowsHide:true});
+    const stdout=r.stdout||'',stderr=r.stderr||'';
+    const row={name,status:r.status,error:r.error?.message||null,pass:r.status===0&&!r.error&&verify(stdout),elapsedMs:Date.now()-start};
+    rows.push(row);fs.writeFileSync(path.join(output,name+'.log'),stdout+'\n'+stderr);fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({expected,chrome,rows},null,2));console.log('BOOKMARK292_REPLAY',JSON.stringify(row));console.log(stdout);console.log(stderr);
+  };
+  run('chrome-version',['-e','const p=require("puppeteer-core");(async()=>{const b=await p.launch({executablePath:process.argv[1],pipe:true});try{console.log(await b.version())}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})',chrome],s=>/^(Chrome|Chromium)\/\d+/m.test(s));
+  run('current-page',['test/bookmark-current-page.js',chrome],s=>{const actual=s.split(/\r?\n/).filter(l=>l.startsWith('PASS  current bookmark page ')).map(l=>l.slice('PASS  current bookmark page '.length));const wanted=['en-US','de','ar'].flatMap(lang=>['switch','navigate','navigate-full','eligibility','pending'].map(s=>lang+' '+s));return actual.length===15&&new Set(actual).size===15&&wanted.every(x=>actual.includes(x));});
+  run('bookmark-ui-55',['test/bookmarks-ui.js',chrome,'--all-languages'],s=>{const actual=s.split(/\r?\n/).map(x=>x.match(/^PASS  bookmarks ([A-Za-z0-9-]+)$/)?.[1]).filter(Boolean);return actual.length===55&&new Set(actual).size===55&&codes.every(x=>actual.includes(x));},480000);
+  run('bookmark-model',['test/bookmarks.js'],s=>s.includes('PASS  bookmark model, 50,000 levels, file errors, 55 languages and simulated IPC'));
+  run('line-endings',['--test','--test-reporter=tap','test/i18n-line-endings.js'],s=>/^# pass 4$/m.test(s)&&/^# fail 0$/m.test(s));
+  run('catalogue-build',['tools/i18n-build.js'],s=>s.split(/\r?\n/).filter(l=>/^[\w-]+: \d+ texts$/.test(l)).length===54);
+  run('catalogue-completeness',['test/i18n-completeness.js'],s=>s.split(/\r?\n/).filter(l=>/entries, 19 additions$/.test(l)).length===55);
+  const diff=spawnSync('git',['diff','--exit-code','--','i18n','i18n-src'],{cwd:ROOT,encoding:'utf8'});const row={name:'catalogue-no-diff',status:diff.status,pass:diff.status===0&&!diff.stdout?.trim()&&!diff.error};rows.push(row);fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify({expected,chrome,rows},null,2));console.log('BOOKMARK292_REPLAY',JSON.stringify(row));if(!row.pass)console.log(diff.stdout,diff.stderr);
+  return rows.length===8&&rows.every(x=>x.pass);
+}
+if(!process.env.SULTAN_SMOKE_EXE&&!bookmarkVerification())process.exit(1);
+
 (async () => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -79,20 +124,56 @@ const server = http.createServer((req, res) => {
   const page = await main.evaluate(() => tabs[0].view.executeJavaScript('({ t: document.getElementById("t").textContent, title: document.title, result: window.result })'));
   ok(page.t === 'hello' && page.title === 'Smoke page', 'a web page loads in a tab');
   ok(page.result === 'blocked', 'the ad blocker blocks an address on the filter list (' + page.result + ')');
+
   const brands = await main.evaluate(() => tabs[0].view.executeJavaScript('navigator.userAgentData ? navigator.userAgentData.brands.map((b) => b.brand).join("|") : ""'));
   ok(/Google Chrome/.test(brands), 'pages see the plain-Chrome identity (' + brands + ')');
   await main.evaluate(() => HOTKEYS.faster()); await sleep(800);
   ok(await main.evaluate(() => tabs[0].view.executeJavaScript('document.getElementById("v").playbackRate')) > 1, 'the video tools reach a video');
   await main.evaluate(() => newTab()); await sleep(1500);
   ok(await main.evaluate(() => tabs.length) === 2, 'a new tab opens');
+
+  // Real app drawer, HTTP webviews and native encrypted vault IPC on both targets.
+  const originalBookmarkPage='http://localhost:'+PORT+'/page.html';
+  const hashBookmarkPage=originalBookmarkPage+'#bookmark-nav';
+  const tabBookmarkPage='http://localhost:'+PORT+'/bookmark-tab.html';
+  const fullBookmarkPage='http://localhost:'+PORT+'/bookmark-full.html';
+  const bmSelector='.bm-manager > .bm-actions button:first-child';
+  await main.evaluate(u=>current().view.loadURL(u).catch(()=>{}),tabBookmarkPage);
+  await main.waitForFunction(u=>safeUrl(current().view)===u&&current().title==='Bookmark tab',{timeout:15000},tabBookmarkPage);
+  await main.evaluate(()=>activate(tabs[0].id));
+  await main.click('#btn-favs');
+  await main.waitForSelector(bmSelector,{visible:true,timeout:10000});
+  await main.evaluate(()=>current().view.executeJavaScript("location.hash='bookmark-nav'; true"));
+  await main.waitForFunction((u,s)=>safeUrl(current().view)===u&&!document.querySelector(s)?.disabled,{timeout:10000},hashBookmarkPage,bmSelector);
+  await main.click(bmSelector);
+  await main.waitForFunction(()=>favorites.length>0,{timeout:10000});
+  await main.waitForFunction((u)=>favorites.some(f=>f.url===u),{timeout:10000},hashBookmarkPage);
+  ok(await main.evaluate((good,bad)=>favorites.some(f=>f.url===good)&&!favorites.some(f=>f.url===bad),hashBookmarkPage,originalBookmarkPage),'native bookmark uses navigated hash, not stale URL');
+  await main.waitForFunction(s=>document.querySelector(s)?.disabled===true,{timeout:10000},bmSelector);
+  ok(true,'native bookmark duplicate page disabled');
+  await main.evaluate(()=>activate(tabs[1].id));
+  await main.waitForFunction((u,s)=>safeUrl(current().view)===u&&document.querySelector(s)?.disabled===false,{timeout:10000},tabBookmarkPage,bmSelector);
+  await main.click(bmSelector);
+  await main.waitForFunction(u=>favorites.some(f=>f.url===u&&f.title==='Bookmark tab'),{timeout:10000},tabBookmarkPage);
+  ok(true,'native bookmark follows active tab and title');
+  await main.evaluate(u=>current().view.loadURL(u).catch(()=>{}),fullBookmarkPage);
+  await main.waitForFunction((u,s)=>safeUrl(current().view)===u&&current().title==='Bookmark full navigation'&&document.querySelector(s)?.disabled===false,{timeout:15000},fullBookmarkPage,bmSelector);
+  await main.click(bmSelector);
+  await main.waitForFunction(u=>favorites.some(f=>f.url===u&&f.title==='Bookmark full navigation'),{timeout:10000},fullBookmarkPage);
+  ok(true,'native bookmark follows full navigation and refreshed eligibility');
+  await main.evaluate(()=>closePanel());
+
   await main.evaluate(async () => { favorites = await window.sultan.vaultAdd({ title: 'Smoke fav', url: 'https://example.com/' }); });
 
   await main.evaluate(() => window.sultan.lock()); await sleep(2500);
   ok(!!(await getPage('lock.html')) && !(await getPage('index.html')), 'locking closes the browser and shows the lock screen');
   main = await unlock(false);
   ok(!!main && await main.evaluate(() => favorites.some((f) => f.title === 'Smoke fav')), 'unlocking again works, and the encrypted favorites are still there');
+  ok(!!main && await main.evaluate(urls=>urls.every(u=>favorites.some(f=>f.url===u)),[hashBookmarkPage,tabBookmarkPage,fullBookmarkPage]),'native bookmark correct-page saves persist across lock/unlock');
   ok(errors.length === 0, 'no script errors in the browser window' + (errors.length ? ': ' + errors.join(' / ') : ''));
 
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
+
