@@ -123,7 +123,7 @@ const server = http.createServer((req, res) => {
   main = await unlock(false, 'wrong-pass-1').catch(() => null);
   ok(!main && !!(await getPage('lock.html')), 'a wrong password stays locked');
   // A cost this PC can't pay stands in for full memory. It must not count towards "erase everything after 5 tries"
-  const tries = () => { try { return JSON.parse(fs.readFileSync(path.join(ud, 'lockout.json'), 'utf8')).count; } catch { return 0; } };
+  const tries = () => { try { return JSON.parse(fs.readFileSync(path.join(ud, 'lockout.json'), 'utf8')).failures; } catch { return 0; } };
   const triesBefore = tries();
   fs.writeFileSync(authFile, JSON.stringify({ ...upgraded, n: 1 << 25 }));
   main = await unlock(false, short).catch(() => null);
