@@ -1196,6 +1196,7 @@ html[data-shell-theme=light] #nagbar.alert .savebar-icon { color: #774500; }
 html[data-shell-theme=light] .nav-btn.armed { color: var(--danger); }
 html[data-shell-theme=light] .gm-item.danger:hover { color: var(--danger); }
 html[data-shell-theme=light] body:not(.plain) .toolbar .nav-btn:hover { color: var(--text); }
+html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hover) { color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html[data-motion=full][data-shell-theme] :is(#modal .card, .drawer, .quick, .gxmenu, .webpanel, .toolbar, .sidebar, .top) {
     transition-property: background-color, color;
