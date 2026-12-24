@@ -1,0 +1,130 @@
+name: Astra 6 exact start tile reflow paired replay
+on:
+  push:
+    branches:
+      - 'verify/windows/astra6-pr331-start-tile-width'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      SULTAN_FAKE_UPDATE: verification-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify exact candidate and materialize raw Git bytes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          @'
+          const fs=require('node:fs');
+          const {execFileSync}=require('node:child_process');
+          const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
+          const parent=git('rev-parse','HEAD^').toString().trim();
+          if(parent!=='ed049d8cb797bb3c105bb184899e0fa091cdc833')throw Error('wrong parent '+parent);
+          const tree=git('rev-parse','HEAD^'+'^{tree}').toString().trim();
+          if(tree!=='b8dae093eaa793c9f7dd809d032870b58955f8d2')throw Error('wrong candidate tree '+tree);
+          const changed=git('diff','--name-only',parent,'HEAD').toString().trim();
+          if(changed.split(/\r?\n/).sort().join(',')!=='.github/workflows/astra6-pr331-start-tile-width.yml,test/smoke.js')throw Error('unexpected verification files '+changed);
+          let count=0;
+          for(const row of git('ls-tree','-r','-z','HEAD').toString().split('\0').filter(Boolean)){
+            const m=row.match(/^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/s);
+            if(!m)throw Error('unexpected tree entry '+row);
+            fs.writeFileSync(m[3],git('cat-file','blob',m[2]));
+            if(git('hash-object','--no-filters',m[3]).toString().trim()!==m[2])throw Error('wrong blob '+m[3]);
+            count++;
+          }
+          console.log(JSON.stringify({parent,tree,head:git('rev-parse','HEAD').toString().trim(),count,node:process.version},null,2));
+          '@ | node - 2>&1 | Tee-Object evidence/exact-tree.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Catalogue rebuild and completeness on exact raw Git bytes
+        shell: pwsh
+        run: |
+          node tools/i18n-build.js 2>&1 | Tee-Object evidence/i18n-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test/i18n-completeness.js 2>&1 | Tee-Object evidence/i18n-completeness.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code -- i18n i18n-src
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Paired exact baseline and candidate actual Chrome and predecessor models
+        shell: pwsh
+        run: |
+          $chrome = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          if (!(Test-Path $chrome)) { throw "Hosted Chrome absent: $chrome" }
+          @'
+          const fs=require('node:fs');
+          const {execFileSync,spawnSync}=require('node:child_process');
+          const git=(...args)=>execFileSync('git',args,{maxBuffer:32*1024*1024});
+          const path='start.html';
+          const hash=()=>git('hash-object','--no-filters',path).toString().trim();
+          const candidate=fs.readFileSync(path);
+          const base=git('rev-parse','HEAD^^').toString().trim();
+          if(base!=='d3fd135116a24ddf630d36c5b8bf15d55fa073d6') throw Error('wrong baseline '+base);
+          if(hash()!=='6ce9ca8ac3696486765fd7f7bde1110638ef76fa') throw Error('wrong candidate source');
+          const raw=git('show',base+':'+path);
+          function run(label,args,expected) {
+            const r=spawnSync(process.execPath,args,{encoding:'utf8',timeout:120000});
+            const out=(r.stdout||'')+'\n'+(r.stderr||'');
+            fs.writeFileSync('evidence/'+label+'.log',out);
+            if(r.error) throw r.error;
+            if(expected) {
+              if(r.status!==1||!expected.every(x=>x.test(out)))throw Error('wrong expected failure '+label+'\n'+out);
+              console.log('EXPECTED RED '+label);
+            } else {
+              if(r.status!==0) throw Error('unexpected failure '+label+'\n'+out);
+              console.log('PASS '+label+'\n'+out);
+            }
+          }
+          try {
+            fs.writeFileSync(path,raw);
+            if(hash()!=='f4f4eb4bc52b1ae783af4306dc451303cedc1c81')throw Error('wrong baseline source hash');
+            for(let i=1;i<=3;i++)run('baseline-chrome-'+i,['test/start-tile-zoom.js',process.argv[2]],[/AssertionError/,/"width":200/,/"failures":\[\[/]);
+          } finally {
+            fs.writeFileSync(path,candidate);
+            if(hash()!=='6ce9ca8ac3696486765fd7f7bde1110638ef76fa')throw Error('candidate restore hash mismatch');
+          }
+          for(let i=1;i<=3;i++)run('candidate-chrome-'+i,['test/start-tile-zoom.js',process.argv[2]]);
+          for(const name of ['start-dial-focus','start-recent-focus','start-payload']){
+            run(name+'-model',['test/'+name+'.js']);
+            run(name+'-chrome',['test/'+name+'-browser.js',process.argv[2]]);
+          }
+          console.log('PASS all 12 paired and predecessor outcomes; exact candidate bytes restored');
+          '@ | node - "$chrome" 2>&1 | Tee-Object evidence/paired-results.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Fetch castLabs browser engine
+        run: node node_modules/electron/install.js
+      - name: Native source smoke
+        shell: pwsh
+        run: |
+          node test/smoke.js 2>&1 | Tee-Object evidence/source-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build unsigned unpacked candidate without publishing
+        shell: pwsh
+        run: |
+          npx electron-builder --win --x64 --dir --publish never 2>&1 | Tee-Object evidence/package.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native packaged startup and smoke
+        shell: pwsh
+        run: |
+          $env:SULTAN_SMOKE_EXE = (Resolve-Path dist/win-unpacked/Sultan.exe).Path
+          node test/smoke.js 2>&1 | Tee-Object evidence/packaged-smoke.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve all evidence including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra6-pr331-start-tile-width-exact-${{ github.sha }}
+          path: evidence/
+          retention-days: 7
+          if-no-files-found: warn
