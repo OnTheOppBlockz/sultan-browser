@@ -4103,26 +4103,48 @@ const MEDIA_TOGGLE = `(async () => {
 })()`;
 
 function drawMini() {
-  const nextFocused = document.activeElement === miniNext;
-  miniEl.hidden = !miniSrc || bossOn;
-  miniNext.hidden = miniEl.hidden || miniSources.length < 2;
+  const focused = document.activeElement;
+  const title = document.getElementById('mp-title');
+  const hidePlayer = !miniSrc || bossOn;
+  const hideNext = hidePlayer || miniSources.length < 2;
+  const canMoveFocus = !bossOn && document.hasFocus() &&
+    !document.body.matches('.boss, .covered, .modal, .plain');
+  function moveFocus(targets) {
+    for (const target of targets) {
+      if (!target || target.disabled || target.hidden || !target.getClientRects().length) continue;
+      target.focus({ preventScroll:true });
+      if (document.activeElement === target) break;
+    }
+  }
+  // Focus the surviving control before a visibility change can defer blur.
+  // Never bring the ordinary shell address into focus during boss/lock.
+  if (canMoveFocus) {
+    if (hidePlayer && [miniPlay, title, miniNext].includes(focused)) moveFocus([urlEl]);
+    else if (hideNext && focused === miniNext) {
+      if (!miniBusy) miniPlay.disabled = false;
+      moveFocus(miniBusy ? [title, urlEl] : [miniPlay, title, urlEl]);
+    }
+  }
+  miniEl.hidden = hidePlayer;
+  miniNext.hidden = hideNext;
   if (miniEl.hidden) return;
   miniEl.classList.toggle('paused', miniSrc.paused);
+  // Move focus before disabling Play. Native blur/focusout from a disabled
+  // button can be deferred until a later rendering update; do not make
+  // keyboard continuity depend on that event or its recovery microtask.
+  if (miniBusy && document.activeElement === miniPlay && canMoveFocus) {
+    moveFocus([title, miniNext, urlEl]);
+  }
   miniPlay.disabled = miniBusy;
   miniPlay.title = T(miniSrc.paused ? 'Play' : 'Pause');
   miniPlay.setAttribute('aria-label', miniPlay.title + ' · ' + miniSrc.title);
-  const title = document.getElementById('mp-title');
   title.title = T('Go to it');
   title.setAttribute('aria-label', title.title + ' · ' + miniSrc.title);
   document.querySelector('#mp-title span').textContent = miniSrc.title;
-  // A background source can disappear while Next has keyboard focus.
-  if (nextFocused && miniNext.hidden) {
-    const target = miniPlay.disabled ? document.getElementById('mp-title') : miniPlay;
-    target.focus({ preventScroll:true });
-  }
   if (!miniNext.hidden) {
     const next = miniSources[(miniSources.indexOf(miniSrc) + 1) % miniSources.length];
-    miniNext.translate = false; // the name ends in site text
+    // The title contains site text; translate only the action fragments.
+    miniNext.translate = false;
     miniNext.title = T('Mini player') + ' · ' + T('Next (Enter)') + ' · ' + next.title;
     miniNext.setAttribute('aria-label', miniNext.title);
     if (miniPlay.nextSibling !== miniNext) miniPlay.after(miniNext);

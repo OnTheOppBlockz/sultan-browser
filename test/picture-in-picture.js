@@ -67,6 +67,8 @@ async function run(browser, lang) {
     return {found:true,result:await guest.evaluate(code)};
   });
   await page.evaluate(() => { window.sultan.videoRun = (_,score,code) => runFixture(score,code); });
+  // The guest fixture opened last. A background page never settles real clicks.
+  await page.bringToFront();
   const click = async label => {
     await page.evaluate(() => { toastEl.textContent = ''; });
     await page.click('#btn-pip');
