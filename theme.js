@@ -58,7 +58,9 @@
     { name: 'Coral', color: '#ff806b', color2: '#ffb686' },
     { name: 'Jade', color: '#22c997', color2: '#95ebbe' },
     { name: 'Iris', color: '#938cff', color2: '#cda3ff' },
-    { name: 'Honey', color: '#ffd45c', color2: '#ffae4f' });
+    { name: 'Honey', color: '#ffd45c', color2: '#ffae4f' },
+    { name: 'Trace', color: '#8b5cf6', color2: '#c4b5fd' });
+  const TRACE_INDEX = ACCENTS.length - 1;
   for (const accent of ACCENTS) accent.on = textOn(accent.color);
   function setCustom(hex) {
     if (typeof hex !== 'string' || !HEX.test(hex)) return false;
@@ -84,8 +86,21 @@
     if (!Number.isSafeInteger(index)) return 0;
     return (index % ACCENTS.length + ACCENTS.length) % ACCENTS.length;
   }
-  function saved() { try { return clamp(localStorage.getItem('sultan-theme')); } catch { return 0; } }
+  function saved() { try { return clamp(localStorage.getItem('sultan-theme') ?? TRACE_INDEX); } catch { return TRACE_INDEX; } }
   function save(i) { try { localStorage.setItem('sultan-theme', String(clamp(i))); } catch { /* ignore */ } }
+
+  // Once: everyone gets the Trace look. The earlier colours stay in Settings, and people who chose Light keep it.
+  function moveToTrace() {
+    try {
+      if (localStorage.getItem('sultan-trace')) return;
+      localStorage.setItem('sultan-trace', 'new');
+      if (localStorage.getItem('sultan-shellTheme') === 'light') return;
+      localStorage.removeItem('sultan-shellTheme');
+      save(TRACE_INDEX);
+    } catch { /* the defaults are Trace anyway */ }
+  }
+
+  function traceLook() { try { return !['dark', 'light'].includes(localStorage.getItem('sultan-shellTheme')); } catch { return true; } }
 
   function appearance(settings) {
     const root = document.documentElement;
@@ -95,6 +110,7 @@
     root.dataset.motion = ['reduced', 'off'].includes(settings.animations) ? settings.animations : 'full';
   }
 
-  window.SultanTheme = { appearance, ACCENTS, PLAIN, apply, saved, save, clamp, setCustom, CUSTOM_INDEX };
+  window.SultanTheme = { appearance, ACCENTS, PLAIN, apply, saved, save, clamp, setCustom, CUSTOM_INDEX, traceLook };
+  moveToTrace();
   apply(ACCENTS[saved()]);
 })();

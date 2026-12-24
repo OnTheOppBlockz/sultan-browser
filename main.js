@@ -2037,7 +2037,7 @@ function createLockWindow() {
     maximizable: false,
     title: titleNow(),
     icon: iconNow(),
-    backgroundColor: '#0b0a0f',
+    backgroundColor: '#000000',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -2079,9 +2079,9 @@ function createMainWindow() {
     minHeight: 520,
     title: titleNow(),
     icon: iconNow(),
-    backgroundColor: '#0b0a0f',
+    backgroundColor: '#000000',
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0b0a0f', symbolColor: '#d9d4e4', height: 40 },
+    titleBarOverlay: { color: '#000000', symbolColor: '#d9d4e4', height: 40 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -2287,7 +2287,7 @@ function toggleBoss() {
   if (bossActive && exportSession) exportSession = Symbol();
   applyIdentity(mainWin);
   try {
-    mainWin.setTitleBarOverlay({ color: bossActive ? '#185abd' : '#0b0a0f', symbolColor: bossActive ? '#ffffff' : '#d9d4e4', height: 40 });
+    mainWin.setTitleBarOverlay({ color: bossActive ? '#185abd' : '#000000', symbolColor: bossActive ? '#ffffff' : '#d9d4e4', height: 40 });
   } catch { /* not supported */ }
   mainWin.webContents.send('boss', bossActive);
   // An open sign-in window would give the game away: hide it with the boss page, bring it back after

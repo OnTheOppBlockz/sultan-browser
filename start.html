@@ -154,6 +154,37 @@
   }
   :root:not([data-tile-size=auto]) #dials .tile .card { height: var(--tile-height); }
   #dials .tile { min-width: 0; }
+  /* Trace: all black, the accent only on edges and corners */
+  :root[data-look=trace] { --lit: linear-gradient(var(--accent-2), var(--accent-2)); }
+  :root[data-look=trace] body { color: #f5f5f5; background-color: #000; }
+  :root[data-look=trace] :is(.frame, input, .card, .empty) { clip-path: none; }
+  :root[data-look=trace] :is(#clock, #date, #later h2, .hint, #recent h2) { background: none; text-shadow: none; }
+  :root[data-look=trace] body.my-wallpaper :is(#clock, #date, #later h2, .hint, #recent h2) { background: rgba(0,0,0,.72); }
+  :root[data-look=trace] :is(#date, .bar small, .hint, input::placeholder, #later a small) { color: #b4b4b4; }
+  :root[data-look=trace] form, :root[data-look=trace] body.no-clock form { filter: none; }
+  :root[data-look=trace] .frame, :root[data-look=trace] body.no-clock .frame { background: #3a3a3a; }
+  :root[data-look=trace] form:is(:hover, :focus-within, .typing) .frame { background: var(--accent); }
+  :root[data-look=trace] form::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: var(--lit) 0 0 / 22px 1px, var(--lit) 0 0 / 1px 22px, var(--lit) 100% 100% / 22px 1px, var(--lit) 100% 100% / 1px 22px; background-repeat: no-repeat; }
+  :root[data-look=trace] form:focus-within { outline: 1px solid var(--accent-2); outline-offset: 0; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+  :root[data-look=trace] input { background: #000; }
+  :root[data-look=trace] .tile { box-shadow: 0 0 0 1px #202020; }
+  :root[data-look=trace] .tile:not(.pic) .card { background: #000; outline: 0; }
+  :root[data-look=trace] .card::after { background: none; }
+  :root[data-look=trace] .card b { color: #f5f5f5; text-shadow: none; font-weight: 600; }
+  :root[data-look=trace] .tile.add .card b { color: var(--accent-2); text-shadow: none; font-weight: 400; }
+  :root[data-look=trace] .bar { background: #080808; border-bottom: 0; }
+  :root[data-look=trace] :is(.tile:hover, .tile:focus-visible) .card { transform: none; }
+  :root[data-look=trace] .tile::before { content: ""; position: absolute; inset: -1px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .14s;
+    background: var(--lit) 0 0 / 18px 1px, var(--lit) 0 0 / 1px 18px, var(--lit) 100% 100% / 18px 1px, var(--lit) 100% 100% / 1px 18px; background-repeat: no-repeat; }
+  :root[data-look=trace] :is(.tile:hover, .tile:focus-visible)::before { opacity: 1; }
+  :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) .tile { border-radius: var(--radius); overflow: hidden; }
+  :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) :is(.tile, form)::before { content: none; }
+  :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) .tile:hover { box-shadow: 0 0 0 1px var(--accent); }
+  :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) form:focus-within { border-radius: var(--radius); }
+  :root[data-look=trace] .tile:focus-visible, :root[data-look=trace] #later a:focus-visible { outline-color: var(--accent-2); }
+  :root[data-look=trace] :is(#later a, .empty) { background: #080808; }
+  :root[data-look=trace] :is(#recent button, #dial-actions, #dial-actions button) { background: #080808; border-color: #202020; }
 </style>
 </head>
 <body>

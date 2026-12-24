@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
     const page=await browser.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     const boot=async(index,custom)=>{
-      await page.goto(root+'/seed');await page.evaluate((index,custom)=>{localStorage.clear();localStorage.setItem('sultan-theme',index);if(custom)localStorage.setItem('sultan-theme-custom',custom);},index,custom);
+      await page.goto(root+'/seed');await page.evaluate((index,custom)=>{localStorage.clear();localStorage.setItem('sultan-trace','done');localStorage.setItem('sultan-theme',index);if(custom)localStorage.setItem('sultan-theme-custom',custom);},index,custom);
       await page.goto(root+'/theme');
     };
     const state=()=>page.evaluate(()=>{const t=window.SultanTheme,style=getComputedStyle(document.documentElement);return {saved:t.saved(),custom:t.ACCENTS[8].color,accent:style.getPropertyValue('--accent').trim(),on:style.getPropertyValue('--on-accent').trim(),count:t.ACCENTS.length};});
@@ -31,9 +31,9 @@ const server=http.createServer((req,res)=>{
         }
       }],
       ['valid-persistence',async()=>{
-        await boot('8','#ABCDEF');let x=await state();assert.deepEqual([x.saved,x.accent,x.custom,x.count],[8,'#abcdef','#abcdef',13]);
-        const actual=await page.evaluate(()=>{const t=SultanTheme,seen=[];for(let i=0;i<t.ACCENTS.length;i++){t.save(i);t.apply(t.ACCENTS[t.saved()]);seen.push([t.saved(),getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()===t.ACCENTS[i].color]);}t.setCustom('#123456');t.save(8);return {seen,wrap:[t.clamp(-1),t.clamp(13)]};});
-        assert.deepEqual(actual.seen,Array.from({length:13},(_,i)=>[i,true]));assert.deepEqual(actual.wrap,[12,0]);
+        await boot('8','#ABCDEF');let x=await state();assert.deepEqual([x.saved,x.accent,x.custom,x.count],[8,'#abcdef','#abcdef',14]);
+        const actual=await page.evaluate(()=>{const t=SultanTheme,seen=[];for(let i=0;i<t.ACCENTS.length;i++){t.save(i);t.apply(t.ACCENTS[t.saved()]);seen.push([t.saved(),getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()===t.ACCENTS[i].color]);}t.setCustom('#123456');t.save(8);return {seen,wrap:[t.clamp(-1),t.clamp(14)]};});
+        assert.deepEqual(actual.seen,Array.from({length:14},(_,i)=>[i,true]));assert.deepEqual(actual.wrap,[13,0]);
         await page.reload();x=await state();assert.deepEqual([x.saved,x.accent,x.custom],[8,'#123456','#123456']);
       }],
       ['invalid-arguments',async()=>{

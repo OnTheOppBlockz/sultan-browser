@@ -72,6 +72,7 @@
       "i18n/**/*",
       "*.html",
       "styles.css",
+      "trace.css",
       "blocklist.txt",
       "assets/**/*",
       "package.json"

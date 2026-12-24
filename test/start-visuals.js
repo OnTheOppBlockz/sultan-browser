@@ -34,7 +34,7 @@ async function run(browser) {
     assert.deepEqual(view.slice(2), ['none', true, true]);
   }
   assert.equal(patterns.size, 3);
-  await page.evaluate(() => localStorage.setItem('sultan-theme', '8'));
+  await page.evaluate(() => { localStorage.setItem('sultan-trace', 'done'); localStorage.setItem('sultan-theme', '8'); });
   await page.addScriptTag({ url: new URL('theme.js', start).href });
   const result = await page.evaluate(() => {
     const theme = window.SultanTheme;
@@ -46,8 +46,8 @@ async function run(browser) {
     return { presets: theme.ACCENTS.filter(a => !a.custom), samples, index: theme.CUSTOM_INDEX,
       savedCustom: custom.custom, invalid: theme.setCustom('invalid') };
   });
-  assert.equal(result.presets.length, 12);
-  assert.equal(new Set(result.presets.map(a => a.color)).size, 12);
+  assert.equal(result.presets.length, 13);
+  assert.equal(new Set(result.presets.map(a => a.color)).size, 13);
   assert.equal(result.index, 8);
   assert(result.savedCustom && !result.invalid);
   for (const a of [...result.presets, ...result.samples]) {

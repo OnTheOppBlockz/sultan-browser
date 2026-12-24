@@ -26,7 +26,7 @@ const visualOptions = {
   clockLayout: [['classic', 'Normal'], ['inline', 'Roomy'], ['compact', 'Compact']],
   tileSize: [['auto', 'Default'], ['small', 'Compact'], ['medium', 'Normal'], ['large', 'Roomy']],
   shellScale: [100, 90, 110, 125, 150].map(n => [String(n), n + '%']),
-  shellTheme: [['dark', 'Dark'], ['light', 'Light']],
+  shellTheme: [['trace', 'Trace'], ['dark', 'Dark'], ['light', 'Light']],
 };
 const visual = {};
 for (const [key, choices] of Object.entries(visualOptions)) {
@@ -38,7 +38,7 @@ function startAppearance() {
   const { clockLayout, tileSize } = visual;
   const a = SultanTheme.ACCENTS[accentIndex];
   return {
-    clockLayout, tileSize,
+    clockLayout, tileSize, look: visual.shellTheme,
     w: settings.wallpaper || 'grid', motion: settings.animations, corners: settings.cornerStyle, density: settings.uiDensity,
     a: [a.color, a.color2, a.on], c: !!settings.startClock,
   };
@@ -62,7 +62,7 @@ function computeStartPage() {
 // The error page follows your theme colour (plain blue in the decoy browser)
 function errorTheme() {
   const a = mode === 'decoy' ? SultanTheme.PLAIN : SultanTheme.ACCENTS[accentIndex];
-  return { a: a.color, o: a.on };
+  return { a: a.color, o: a.on, look: mode === 'decoy' ? '' : visual.shellTheme };
 }
 // call whenever favorites, theme or settings change, so new tabs show the current speed dial
 let lastDialItems;
@@ -3011,6 +3011,14 @@ function appearanceChoice(body, key, label, options) {
     el('label', { className: 'label', htmlFor: select.id, textContent: T(label) }), select));
 }
 
+// The Trace look comes with an all-black start page. Only the old default pattern is replaced, and only once.
+function blackStartPageOnce() {
+  try {
+    if (localStorage.getItem('sultan-trace') !== 'new') return;
+    localStorage.setItem('sultan-trace', 'done');
+  } catch { return; }
+  if (visual.shellTheme === 'trace' && settings.wallpaper === 'grid') saveSetting({ wallpaper: 'none' });
+}
 function applyShellScale() {
   const scale = mode === 'real' ? Number(visual.shellScale) / 100 : 1;
   document.documentElement.style.setProperty('--shell-scale', String(scale));
@@ -4565,6 +4573,7 @@ window.sultan.onRedirectBlocked((url) => {
   recoverySet = !!init.recoverySet;
 
   START_PAGE = computeStartPage();
+  if (mode === 'real') blackStartPageOnce();
 
   if (mode === 'decoy') {
     // Plain-browser look: no Sultan branding, no settings

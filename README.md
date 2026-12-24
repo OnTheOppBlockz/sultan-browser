@@ -152,6 +152,8 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 
 Open **Settings** with the sliders in the sidebar. Click **Look and feel** under the search box, or type the name of a setting. Changes are saved automatically.
 
+Sultan's own look is called **Trace**: everything is black, and a thin violet line lights up corners and edges. A light runs round the address bar while a page loads. Under **Colours** you can switch back to **Dark** or **Light**, and Quick setup changes the violet to any colour you like.
+
 | Setting | What it changes |
 | --- | --- |
 | **Interface sounds** | **Off** by default. Enable quiet cues for tabs, controls, completed downloads, loading errors, blocked popups and manual locking from the button or menu. |
@@ -332,7 +334,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - Right-click the toolbar outside the address field. Drag buttons or use the arrows, then choose **Save**. **Cancel** discards your edits. To restore the original positions, choose **Reset to default** and save. You can hide every optional button and still use the address field and keyboard shortcuts.
 
 - Your own blocked domains: create `blocklist.txt` in `%APPDATA%\Sultan` (one domain per line).
-- Edit colours in `theme.js`, sound cues in `sounds.js`, living wallpapers in `start.js` and static patterns in `start.html`.
+- Edit colours in `theme.js`, the Trace look in `trace.css`, sound cues in `sounds.js`, living wallpapers in `start.js` and static patterns in `start.html`.
 - Search engines: `ENGINES` in `renderer.js` and `main.js`.
 - Filter lists: `FILTER_LISTS` in `main.js`.
 - Fake boss-key page: the `#boss` block in `index.html`.

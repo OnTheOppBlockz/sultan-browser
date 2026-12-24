@@ -23,7 +23,7 @@ async function run(browser, languages = ['en-US', 'ar', 'he']) {
     await page.waitForSelector('.tab-select');
     await page.click('#btn-settings');
     await page.waitForSelector('#look-shellTheme');
-    assert.equal(await page.$eval('#look-shellTheme', e => e.value), 'dark');
+    assert.equal(await page.$eval('#look-shellTheme', e => e.value), 'trace');
     await page.select('#look-shellTheme', 'light');
     await page.waitForFunction(() => getComputedStyle(document.querySelector('#modal .card')).backgroundColor === 'rgb(255, 255, 255)');
     for (const motion of ['reduced', 'off', 'full']) {

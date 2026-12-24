@@ -7,7 +7,7 @@ const views = require('./feature-views');
   const failed = new Set();
   const url = 'https://example.org/' + 'long-path/'.repeat(24) + 'العربية/עברית?q=123';
   try {
-    for (const lang of ['ar','he']) for (const theme of ['dark','light']) {
+    for (const lang of ['ar','he']) for (const theme of ['trace','dark','light']) {
       await views(browser, lang, { width:860, height:520, deviceScaleFactor:1.5 }, async (page,name) => {
         await page.evaluate((expected, url) => {
           if (document.documentElement.dataset.shellTheme !== expected) throw Error('Expected ' + expected);
@@ -47,7 +47,7 @@ const views = require('./feature-views');
         }
       }, async page => {
         await page.setOfflineMode(true);
-        await page.evaluateOnNewDocument(value => localStorage.setItem('sultan-shellTheme', value), theme);
+        await page.evaluateOnNewDocument(value => { localStorage.setItem('sultan-trace', 'done'); localStorage.setItem('sultan-shellTheme', value); }, theme);
       });
     }
   } finally { await browser.close(); }

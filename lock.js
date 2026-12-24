@@ -1,3 +1,4 @@
+document.documentElement.dataset.look = SultanTheme.traceLook() ? 'trace' : '';
 const pw = document.getElementById('pw');
 const pw2 = document.getElementById('pw2');
 const go = document.getElementById('go');

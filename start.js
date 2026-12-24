@@ -38,6 +38,7 @@ function applyLook(look) {
   root.dataset.density = ['compact', 'roomy'].includes(look.density) ? look.density : 'normal';
   root.dataset.clockLayout = ['inline', 'compact'].includes(look.clockLayout) ? look.clockLayout : 'classic';
   root.dataset.tileSize = ['small', 'medium', 'large'].includes(look.tileSize) ? look.tileSize : 'auto';
+  root.dataset.look = look.look === 'trace' ? 'trace' : '';
   root.dataset.pattern = ['orbit', 'weave', 'dunes'].includes(look.w) ? look.w : '';
   if (root.dataset.pattern || look.w === 'mine') return 'none';
   return ['grid', 'particles', 'aurora', 'rain', 'none'].includes(look.w) ? look.w : 'grid';
@@ -416,7 +417,7 @@ const PAINT = {
       ctx.drawImage(cache, i * 18 + 8, d.y - d.len, 1.5, d.len);
     });
   },
-  none() { ctx.fillStyle = '#0b0a0f'; ctx.fillRect(0, 0, w, h); },
+  none() { ctx.fillStyle = document.documentElement.dataset.look === 'trace' ? '#000' : '#0b0a0f'; ctx.fillRect(0, 0, w, h); },
 };
 
 // 30 frames a second is smooth for a background and halves the work; paused while Sultan isn't in front
