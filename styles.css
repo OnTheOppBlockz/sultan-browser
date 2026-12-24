@@ -1040,6 +1040,11 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 .download-page .name[draggable=true] { cursor: grab; }
 .download-page .dl .meta { margin-block: 5px 10px; }
 .download-page .dl .prog { margin-bottom: 10px; }
+@media (forced-colors: active) {
+  /* Keep the track and fill visible when backgrounds and shadows are suppressed. */
+  .download-page .dl .prog { outline: 1px solid CanvasText; outline-offset: 1px; background: Canvas; }
+  .download-page .dl .prog i { border-block: 2px solid CanvasText; box-shadow: none; }
+}
 
 .snapshot {
   background: var(--panel); color: var(--text); border: 1px solid var(--accent);

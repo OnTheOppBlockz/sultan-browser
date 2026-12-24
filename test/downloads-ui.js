@@ -45,6 +45,31 @@ async function run(browser) {
     const dates = [['Monday, March 30, 2026',6],['Sunday, March 29, 2026',5,4,3,2],['Saturday, March 28, 2026',1]];
     assert.deepEqual(await layout(), dates);
     assert.deepEqual(await page.$$eval('[data-action=retry]', rows => rows.map(e => Number(e.closest('.dl').dataset.download))), [3,2]);
+    // A terminal report may refine its byte totals without changing layout.
+    // The existing row and its focused control must survive that update.
+    const completed = '.dl[data-download="1"]';
+    await page.focus(completed + ' [data-action=forget]');
+    await page.evaluate(() => { window.completeControl = document.activeElement; });
+    assert(await page.evaluate(()=>completeControl.matches('.dl[data-download="1"] [data-action=forget]')));
+    // Preserve the initial retryable layout flag; only byte totals are corrected.
+    await page.evaluate(async () => {
+      testEvents.onDownload({id:1,state:'completed',name:'file-0',retryable:true,received:80,total:80});
+      await new Promise(requestAnimationFrame);
+    });
+    assert.equal(await page.$eval(completed+' .meta',n=>n.textContent),
+      await page.evaluate(()=>T('Done · ')+downloadSize(80)));
+    assert(await page.evaluate(()=>document.activeElement===completeControl && completeControl.isConnected));
+    // Structural redraws also reuse the unchanged completed row.
+    await page.evaluate(() => {
+      testEvents.onDownload({id:1,state:'completed',name:'file-0',retryable:true,received:90,total:90});
+      testEvents.onDownload({id:7,state:'cancelled',name:'temporary.bin',received:0,total:1});
+      panelRedraw();
+    });
+    assert.equal(await page.$eval(completed+' .meta',n=>n.textContent),
+      await page.evaluate(()=>T('Done · ')+downloadSize(90)));
+    assert(await page.evaluate(()=>document.activeElement===completeControl && completeControl.isConnected));
+    await page.evaluate(()=>{downloadsList.delete(7);panelRedraw();});
+    assert.deepEqual(await layout(),dates);
     const search = async text => page.$eval('.download-page input', (input, value) => {
       input.value = value;
       input.dispatchEvent(new Event('input'));
