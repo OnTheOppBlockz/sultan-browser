@@ -122,6 +122,7 @@ let mainWin = null;
 let settings = { ...DEFAULT_SETTINGS };
 let mode = 'real';            // 'real' or 'decoy' (duress password)
 let bossActive = false;
+let exportSession = null; // Opaque identity only, never hold a vault key across a picker.
 let vaultKey = null;          // only in memory, only while unlocked
 let favorites = [];
 let logins = [];              // saved logins: only ever stored encrypted, only in memory while unlocked
@@ -381,6 +382,7 @@ function noteIntrusion() {
 const attemptsLeft = () => (settings.wipeOnFailures ? Math.max(0, WIPE_AFTER - readFailures()) : null);
 
 function wipeEverything() {
+  exportSession = null;
   for (const f of ['auth.json', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
@@ -2136,6 +2138,7 @@ async function openAfterAuth() {
     await Promise.race([restoreSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); // you're still signed in to your sites
     await Promise.race([widevineReady, new Promise((r) => setTimeout(r, 3000))]); // Netflix & co. can play straight away
     startKeepTimer();
+    exportSession = mode === 'real' && vaultKey ? Symbol() : null;
     createMainWindow();
     remindIfEngineOld();
     tellUpdateReady();
@@ -2208,6 +2211,7 @@ function rememberTabs(panic) {
 }
 
 async function lockNow(opts = {}) {
+  exportSession = null; // Stop exports before the first await, including during sign-in persistence.
   // the panic key hides Sultan at once, before anything else happens
   if (opts.panic && mainWin && !mainWin.isDestroyed()) { try { mainWin.hide(); } catch { /* closing */ } }
   closeSignInWindows();
@@ -2254,6 +2258,7 @@ async function lockNow(opts = {}) {
 function toggleBoss() {
   if (!mainWin || mainWin.isDestroyed()) return;
   bossActive = !bossActive;
+  if (bossActive && exportSession) exportSession = Symbol();
   applyIdentity(mainWin);
   try {
     mainWin.setTitleBarOverlay({ color: bossActive ? '#185abd' : '#0b0a0f', symbolColor: bossActive ? '#ffffff' : '#d9d4e4', height: 40 });
@@ -3671,6 +3676,7 @@ ipcMain.handle('page:print', (e, wcId, request = {}) => {
 });
 
 require('./page-export').install({
+  session:() => exportSession,
   ipcMain, dialog, owner:() => mainWin, tabContents,
   allowed:e => fromUI(e) && e.senderFrame === e.sender.mainFrame &&
     mode === 'real' && !!vaultKey && !bossActive,
