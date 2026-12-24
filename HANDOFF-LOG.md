@@ -532,3 +532,8 @@ Astra 6 isolated #152 integration: four verified owner renderer hunks reconciled
 In the regular browser, press Ctrl+K, search for the translated Customise toolbar command and press Enter. From Close, press Shift+Tab three times to reach Reset to default. Press Enter, Tab twice and Enter to save. The command uses the existing editor and is omitted from the decoy palette.
 
 Run `node test/palette.js <Chromium path> --all-languages`. The fixture starts recovery with every optional toolbar button hidden. It dispatches the mapped hotkey through the simulated bridge, checks that the command occurs once and verifies keyboard navigation, the restored layout and return of address field focus. On Windows, repeat with the physical shortcut and Narrator.
+## Astra 3 · Toolbar reorder boundaries
+
+The first Up and last Down buttons expose their unavailable state and drop out of the Tab sequence. A move to either end retains focus on the activating button. Dragging, rebuilding and resetting the list also refresh the boundaries. This change is independent of #147, which handles Save.
+
+Run `node test/toolbar-order.js <Chromium path>` and `node test/toolbar.js <Chromium path>`. On Windows, check that Narrator announces the new position and unavailable direction after moving a row to each end.
