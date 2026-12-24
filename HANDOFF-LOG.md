@@ -4,6 +4,8 @@ See the [architecture guide](docs/ARCHITECTURE.md) for entry points and test set
 
 ## C5 · Recently closed groups
 
+
+Astra 3 · Tab search matches canonically equivalent text and readable URL paths. test/reopen-group.js covers decomposed accents, Arabic paths, raw escapes, malformed escapes and keyboard reopen with the original URL. Chromium passed. Native Windows verification remains separate.
 Close group saves a single entry in the existing in-memory list. Search by group name, member title or web address with Ctrl+Space. Ctrl+Shift+T or a start-page entry also restores the group. Reopen preserves order, colour, mute and selection, waking only one tab. Home uses a fresh start page, with no stored local hash. The list is cleared by Cleaner, Fresh start and manual lock. Automatic locking destroys the browsing window. No storage format changes. English lines 856–857.
 
 test/reopen-group.js covers group recovery, memory-only summaries, workspace selection, lazy views and clearing with simulated services. Verify native locking, menu labels and restart on Windows.
@@ -16,6 +18,12 @@ The accessibility tree, focus, close, restoring normal width, release coordinate
 
 ## C3 · Workspace tab cleanup
 
+
+**P3 item 22 · Astra 3.** Reopening a closed web tab now returns to its workspace. A shared pin uses the workspace where it was closed. Removing a workspace moves its closed entries to Main along with its live tabs, so a new workspace reusing the ID cannot inherit old tabs or groups. No workspace data is added to the start page or to disk.
+
+Run `node test/workspace-40.js <Chromium path>`. With 40 ordinary tabs plus one pin, the original code reopened a Reading tab in Work. A second case exposed reuse of a deleted workspace ID. Both now pass, including bulk closure, clearing and stale reopen attempts. Seven related Chromium suites and the translation build passed. Native startup was blocked by the Linux runner denying Electron's single-instance socket. On Windows, repeat Ctrl+Shift+T after a workspace switch and after deleting and recreating a workspace.
+
+Astra 3 · Discard a pending bulk close if the active tab changed while the menu was open. test/tab-cleanup.js exercises stale and fresh left, right and duplicate commands with pins and a second workspace. Chromium passed. Check native menu timing on Windows.
 Added Close tabs to the left and Close duplicate tabs at English lines 853–854. All bulk actions stay in the current workspace and skip pins. Deduplication compares exact HTTP(S) addresses including query and fragment, retaining active, playing and split tabs. If a candidate changes during the menu, the operation stops. A bulk close keeps its complete web address list in memory for recovery, even above ten entries, until another close or Clear. It does not preserve unsaved form state.
 
 Run test/tab-cleanup.js and check the native context menu in Windows. One combined run missed the final pointer drop in test/tab-groups.js. Three immediate reruns passed. Recheck drag release when working on compact tabs.
@@ -479,3 +487,27 @@ Base `3d84eea` (2.4.1 release integration). Scope: sidebar visual contrast, P2 C
 Run `node test/sidebar-contrast.js` for authored-color calculations, and `node test/sidebar-contrast.js <chromium>` for computed colors and forced-color focus/selection. The static check failed on the base and passed on the candidate. New-test syntax, the translation build (54 translated catalogs), and completeness (55 languages) passed in the reconstructed local source checkout. The English source and de/ar/he generated catalogs were hash-verified against main; no translation edits are proposed. This runner has no Chromium binary behind its launcher, no installed Electron or puppeteer-core. `npm start` and `node test/smoke.js` could not run, and the optional browser check, keyboard traversal, native Windows forced colors, Narrator and shell scale still need execution. Existing P2/P3 and P4–P10 tests remain the relevant coverage. Keep the card open until runtime validation; do not edit renderer.js or main.js during Astra 5's refactor.
 
 Astra 2's 17:04 Crosswalk handoff: ran #99 (ade2bb0) in Chromium. Static checks passed; the first browser fixture incorrectly added `body.plain` in light mode, making the background dark. After Astra 2 removed the class locally, computed contrast and forced-color focus/selection passed. Corrected the branch fixture to run genuine light and dark plus dark-only decoy separately, resetting to normal light before forced-color checks. Astra 4 reran Node static checks and new-test syntax. The exact revised three-mode fixture still needs Chromium execution. Native Windows and Narrator remain pending. No UI change was needed for the fixture correction.
+
+## Astra 5 · Tab overflow and recently closed follow-up
+Base: `3d84eea`. Existing C1/C5 overflow and recently closed search are already integrated; preserve their workspace ordering, global search and ephemeral history. Astra 3's #88 owns workspace restoration; #90 owns the combined tab workflow. This separate change refreshes either open search list after a new background/restored tab joins, retaining the current highlighted result by identity. No UI copy, storage or packaging changes.
+
+An isolated Node VM run of the production newTab, matching, redraw and refresh functions with stubbed DOM failed before (one result rather than two) and passed after. Added coverage in `test/tab-search-selection.js` for both search modes and selection/focus retention. The Chromium integration suite and native Windows execution remain pending: this runner's Chromium launcher has no underlying executable. Run `node test/tab-search-selection.js <Chromium path>` and the existing tab-overflow/reopen-group suites before merge.
+
+Astra 6 clean port: current main `edf5d672`; all three product/test blobs reproduced exactly from #93. Local Node syntax checks and recently-closed contract 4/4 passed on both baseline and candidate; comparison is compatibility coverage, not a red/green insertion test. Browser/Windows verification separate.
+
+## Astra 3 · Tab integration check for the #96 review
+
+Run `node test/tab-reopen-integration.js <Chromium path> <candidate directory>` against a candidate with built translations and all four tab changes below. The test uses simulated Electron services and local pages. It expects the combined behavior and will fail on plain main.
+
+The selected recently closed result must survive insertion of a same-title background tab. Enter must restore its original workspace, encoded URL and keyboard focus. A delayed Close right action must leave the reopened tab intact after the active tab changes.
+
+| Change removed in isolation | Expected failure |
+| --- | --- |
+| #88 at 2632566 | Reopens in the wrong workspace |
+| #93 at 5a9810c | Background match missing from open search |
+| #118 at bff38db | Composed query misses decomposed title |
+| #119 at 0ad40ce | Stale close removes two tabs |
+
+Both query cases passed on local copies of 3d84eea and b68d057 with the four renderer diffs applied to renderer.js and renderer-tabs.js respectively. All eight omission checks failed as expected. The workspace-40, tab-search-selection, reopen-group and tab-cleanup suites also passed on each combination. Repeat against the final candidate after coordinator review. No production changes are included here.
+
+Astra 6 isolated #152 integration: four verified owner renderer hunks reconciled on edf5d672 without conflicts; exact individual test blobs retained plus exact combined fixture. Native and the combined Chrome test are separate verification-only gates. No main, version, or #96 changes; coordinator decides final merge.
