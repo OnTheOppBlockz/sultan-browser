@@ -48,7 +48,15 @@ function bindDownloadAction(button, key, run) {
     const busy = pendingDownloadControls.has(key);
     // Pause and Resume share a focusable control even while awaiting a reply.
     if (node.dataset.action === 'pause') node.setAttribute('aria-disabled', String(busy));
-    else node.disabled = busy;
+    else {
+      // Native disabling a focused button drops focus out of the panel.
+      // Keep focus on the named row (or search for the list-wide action).
+      if (busy && document.activeElement === node) {
+        const target = node.closest('.dl') || drawerBody.querySelector('input[type=search]');
+        target?.focus({ preventScroll: true });
+      }
+      node.disabled = busy;
+    }
     node.setAttribute('aria-busy', String(busy));
     node.textContent = busy ? T('Loading…') : node.dataset.label;
   }
