@@ -4523,7 +4523,10 @@ window.sultan.onAdPageBlocked((wcId, url) => {
   go(t.view, page.href);
 });
 
-window.sultan.onPopupBlocked((url) => {
+window.sultan.onPopupBlocked((url, wcId) => {
+  // A pop-up that turned into another site on the way: its empty tab goes too
+  const empty = wcId && tabs.find((t) => guestId(t) === wcId);
+  if (empty && tabs.length > 1) closeTab(empty.id);
   sound('blocked');
   lastBlockedPopup = url;
   let host = url;

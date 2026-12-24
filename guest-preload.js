@@ -497,6 +497,9 @@ function intent(url) {
     if (u.protocol === 'http:' || u.protocol === 'https:') ipcRenderer.sendSync('nav-intent', u.href);
   } catch { /* not a link */ }
 }
+// Any real click, tap or key press, in any frame: without one, a page can't open a pop-up
+const gesture = (e) => { if (e.isTrusted && (e.type !== 'keydown' || (!e.repeat && ['Enter', ' '].includes(e.key)))) { try { ipcRenderer.sendSync('nav-gesture'); } catch { /* closing */ } } };
+for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, gesture, true);
 const linkOf = (target) => target && target.closest && target.closest('a[href], area[href]');
 const onPointer = (e) => {
   if (!e.isTrusted) return;               // only real clicks by you, never clicks faked by the page

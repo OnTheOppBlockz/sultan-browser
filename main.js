@@ -34,6 +34,11 @@ const FILTER_LISTS = [
   'https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt',
   'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=1&mimetype=plaintext',
   'https://secure.fanboy.co.nz/fanboy-cookiemonster.txt', // EasyList Cookie: hides cookie banners (Brave does this by default too)
+  // Boxes over the page: newsletter sign-ups, "turn off your ad blocker", app adverts and more cookie banners
+  'https://ublockorigin.github.io/uAssets/filters/annoyances-cookies.txt',
+  'https://ublockorigin.github.io/uAssets/filters/annoyances-others.txt',
+  'https://ublockorigin.github.io/uAssets/thirdparties/easylist-newsletters.txt',
+  'https://ublockorigin.github.io/uAssets/thirdparties/easylist-annoyances.txt',
 ];
 
 const RISKY_EXT = new Set([
@@ -685,7 +690,7 @@ async function initBlocker() {
         : fetch;
       // The lists' pop-up rules ($popup) are read here too: the blocking engine leaves them out
       const listTexts = [];
-      const OPTIONAL_LIST = /fanboy-cookiemonster/; // if only the cookie-banner list can't be fetched, the rest still loads
+      const OPTIONAL_LIST = /fanboy-cookiemonster|annoyances|newsletters/; // if one of these can't be fetched, the rest still loads
       const fetchFn = async (u, o) => {
         let res;
         try { res = await baseFetch(u, o); } catch (err) { if (OPTIONAL_LIST.test(String(u))) return new Response(''); throw err; }
@@ -2516,9 +2521,41 @@ ipcMain.on('nav-intent', (e, url) => {
   e.returnValue = true;
 });
 
+// One click or key press lets a page open one pop-up, for a few seconds (as in Chrome). Sultan's page script
+// reports it from every frame, so a site can't open windows by itself or several at once.
+const GESTURE_MS = 5000;
+const gestures = new Map(); // tab id -> { at, used }
+ipcMain.on('nav-gesture', (e) => {
+  try { if (e.sender.getType() === 'webview') gestures.set(e.sender.id, { at: Date.now(), used: false }); } catch { /* closing */ }
+  e.returnValue = true;
+});
+const recentGesture = (wc) => { const g = gestures.get(wc.id); return !!g && Date.now() - g.at < GESTURE_MS; };
+function takeGesture(wc) {
+  if (!recentGesture(wc) || gestures.get(wc.id).used) return false;
+  gestures.get(wc.id).used = true;
+  return true;
+}
+// Addresses pages opened in a new tab without a link you clicked: these tabs may not be passed on to another site
+const scriptTabs = new Map(); // address -> when
+
 app.on('web-contents-created', (_e, contents) => {
   if (contents.getType() !== 'webview') return;
-  contents.once('destroyed', () => navIntents.delete(contents.id));
+  contents.once('destroyed', () => { navIntents.delete(contents.id); gestures.delete(contents.id); });
+  // Where the current page load began, when nobody asked for it to leave the site (null = you did)
+  let guarded = null, opened = false;
+  contents.on('did-start-navigation', (e) => {
+    if (!e.isMainFrame || e.isSameDocument || !scriptTabs.has(e.url)) return;
+    if (Date.now() - scriptTabs.get(e.url) < 15000) { guarded = e.url; opened = true; }
+    scriptTabs.delete(e.url);
+  });
+  contents.on('did-navigate', () => { guarded = null; opened = false; });
+  contents.on('will-navigate', (e) => { if (e.isMainFrame !== false) { guarded = hasIntent(contents, e.url) || recentGesture(contents) ? null : e.url; opened = false; } });
+  contents.on('will-redirect', (e) => {
+    if (!e.isMainFrame || !guarded || !redirectBlocked({ from: guarded, to: e.url, intended: hasIntent(contents, e.url), enabled: settings.redirectGuard })) return;
+    e.preventDefault();
+    if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(opened ? 'popup-blocked' : 'redirect-blocked', e.url, opened ? contents.id : 0);
+    guarded = null; opened = false;
+  });
 
   // Stop sites from discovering your real IP through WebRTC
   contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
@@ -2531,7 +2568,9 @@ app.on('web-contents-created', (_e, contents) => {
 
   // Popups: new tabs are allowed on the same site, or to a site you just clicked a link to
   contents.setWindowOpenHandler(({ url }) => {
-    if (isSignIn(url) && mainWin && !mainWin.isDestroyed()) {
+    const link = hasIntent(contents, url);
+    const allowed = takeGesture(contents) || link; // a clicked link uses up the click too
+    if (isSignIn(url) && allowed && mainWin && !mainWin.isDestroyed()) {
       return {
         action: 'allow',
         overrideBrowserWindowOptions: {
@@ -2545,7 +2584,10 @@ app.on('web-contents-created', (_e, contents) => {
     // A pop-up ad on the lists stays shut, even after a real click (Brave and uBlock do the same)
     if (isPopupAd(url, contents.getURL()) && !blockingPausedFor({ resourceType: 'popup', webContents: contents })) { countBlocked({ webContentsId: contents.id, resourceType: 'popup', url }); return { action: 'deny' }; }
     if (mainWin && !mainWin.isDestroyed()) {
-      if (sameSite(contents.getURL(), url) || hasIntent(contents, url)) mainWin.webContents.send('open-tab', url);
+      if (link || (allowed && sameSite(contents.getURL(), url))) {
+        if (!link && settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
+        mainWin.webContents.send('open-tab', url);
+      }
       else mainWin.webContents.send('popup-blocked', url);
     }
     return { action: 'deny' };

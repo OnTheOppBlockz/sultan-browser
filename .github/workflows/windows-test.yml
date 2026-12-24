@@ -40,3 +40,11 @@ jobs:
         if: always()
         shell: bash
         run: node test/extensions.js || (echo "retrying once"; node test/extensions.js)
+      - name: Pop-ups and redirects
+        if: always()
+        shell: bash
+        run: node test/popups.js || (echo "retrying once"; node test/popups.js)
+      - name: Filter lists
+        if: always()
+        shell: bash
+        run: node test/lists-live.js || (echo "retrying once"; node test/lists-live.js)
