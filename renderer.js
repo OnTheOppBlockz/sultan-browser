@@ -4167,7 +4167,7 @@ function scanMini() {
     } catch { /* detached or loading */ }
   }
   for (const [panel, view] of panelViews) {
-    if (panelOpen !== panel) add(view, { panel, title: panelHost(panel) });
+    if (panelOpen !== panel) add(view, { panel, title: view.getTitle() || panelHost(panel) });
   }
   for (const t of tabs) {
     if (!t.sleeping && t.id !== activeId) add(t.view, { id:t.id, title:t.title || T('Playing') }, t);
