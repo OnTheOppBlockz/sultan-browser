@@ -1,19 +1,30 @@
 // Sultan start page: living wallpaper, clock, search and speed-dial cards (from your favorites).
 // The initial grid is local. Recent tabs arrive only through a live message from the shell.
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 let data = {};
-try { data = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}'); } catch { data = {}; }
+try {
+  const parsed = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '{}');
+  if (isRecord(parsed)) data = parsed;
+} catch { /* use the local defaults */ }
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const cssCache = {};
+const validHex = value => typeof value === 'string' && HEX.test(value);
+function textOnAccent(hex) {
+  // Same relative-luminance threshold as the shell theme helper.
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > .179 ? '#000000' : '#ffffff';
+}
 function applyAccent(colors) {
-  if (!Array.isArray(colors) || !HEX.test(colors[0]) || !HEX.test(colors[1])) return false;
+  if (!Array.isArray(colors) || !validHex(colors[0]) || !validHex(colors[1])) return false;
   const style = document.documentElement.style;
   const changed = cssCache['--accent'] !== colors[0] || cssCache['--accent-2'] !== colors[1];
   cssCache['--accent'] = colors[0];
   cssCache['--accent-2'] = colors[1];
   style.setProperty('--accent', colors[0]);
   style.setProperty('--accent-2', colors[1]);
-  if (HEX.test(colors[2] || '')) style.setProperty('--on-accent', colors[2]);
+  style.setProperty('--on-accent', validHex(colors[2]) ? colors[2] : textOnAccent(colors[0]));
   return changed;
 }
 applyAccent(data.a);
@@ -144,11 +155,23 @@ function drawDials(items) {
   // Keep the focus, thumbnails and in-flight animation on a successful reorder.
   if (dials.children.length && links.length === old.length &&
       links.every((link, i) => link.dataset.key === old[i].dataset.key && link.textContent === old[i].textContent)) return;
+  const focused = document.activeElement;
+  const focusedIndex = old.indexOf(focused);
   menu.hidePopover();
   dragged = null;
   dials.replaceChildren(...links);
   if (links.length < 12) dials.append(add);
   empty.hidden = !!links.length;
+  // A live update can replace the focused anchor (or detach the Add button).
+  // Restore the same URL when possible, otherwise the nearest remaining tile.
+  // Never move focus away from the search field or another part of the page.
+  if (focusedIndex >= 0) {
+    const next = links.find(link => link.dataset.key === focused.dataset.key) ||
+      links[Math.min(focusedIndex, links.length - 1)] || add;
+    next.focus();
+  } else if (focused === add) {
+    (links.length < 12 ? add : links[links.length - 1]).focus();
+  }
 }
 drawDials(Array.isArray(data.d) ? data.d : []);
 
@@ -157,12 +180,15 @@ window.addEventListener('sultan-start-list', ({ detail }) => {
   if (detail.dials) drawDials(detail.dials);
   if (!detail.closed) return;
   const list = recent.querySelector('div');
+  const focused = document.activeElement;
+  const focusedIndex = [...list.children].indexOf(focused);
   list.replaceChildren();
   for (const entry of detail.closed) {
     const b = document.createElement('button');
     b.type = 'button';
     b.translate = false;
     b.title = entry.title;
+    b.dataset.entryId = String(entry.id);
     b.innerHTML = '<span></span><small></small>';
     b.firstChild.textContent = entry.title;
     b.lastChild.textContent = entry.host;
@@ -170,6 +196,14 @@ window.addEventListener('sultan-start-list', ({ detail }) => {
     list.append(b);
   }
   recent.hidden = !list.childElementCount;
+  // Background closes/reopens can replace the active button. Keep its stable
+  // entry ID when it survives; otherwise keep navigation inside the section.
+  if (focusedIndex >= 0) {
+    const buttons = [...list.children];
+    const next = buttons.find(button => button.dataset.entryId === focused.dataset.entryId) ||
+      buttons[Math.min(focusedIndex, buttons.length - 1)] || searchField;
+    next.focus();
+  }
 });
 
 /* ---------------- watch later ---------------- */
@@ -383,6 +417,7 @@ function frame(now) {
 }
 function kick() { if (!running && !paused && !document.hidden && !still && wallpaper !== 'none') { running = true; requestAnimationFrame(frame); } }
 window.addEventListener('sultan-appearance', ({ detail }) => {
+  if (!isRecord(detail)) return;
   data.motion = detail.motion;
   updateMotion();
   if (typeof detail.c === 'boolean') document.body.classList.toggle('no-clock', !detail.c);
