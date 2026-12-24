@@ -140,6 +140,7 @@ let watchLater = [];          // videos saved to watch later (encrypted with the
 let videoPrefs = {};          // remembered speed/volume per site (encrypted with the vault)
 let tabSaveTimer = null;
 const TAB_SAVE_MS = 30000;
+const TABS_KEPT = 500; // restored tabs sleep until you open them, so many cost little
 let openTabs = [];            // the tabs open right now (memory only), reported by the browser window
 let lastTabs = [];            // tabs to reopen after unlocking (encrypted with the vault, only if you switch it on)
 let siteCookies = [];         // sign-in cookies kept between unlocks (encrypted with the vault)
@@ -2223,7 +2224,7 @@ function flushVideoPrefs() {
 // Remembers your tabs for next time (only with the switch on; the panic key never does)
 function rememberTabs(panic) {
   if (mode !== 'real' || !vaultKey) return;
-  const next = !panic && settings.restoreTabs ? openTabs.slice(0, 40) : [];
+  const next = !panic && settings.restoreTabs ? openTabs.slice(0, TABS_KEPT) : [];
   if (JSON.stringify(next) === JSON.stringify(lastTabs)) return;
   lastTabs = next;
   saveVault();
@@ -3182,7 +3183,7 @@ ipcMain.on('tabs:report', (e, list) => {
   // Pins reopen separately. Reserve the final slot for a later active tab.
   const regular = list.filter(t => t && !t.pinned && isWebUrl(String(t.url)));
   const selected = regular.findIndex(t => t.active);
-  const kept = regular.slice(0, 40);
+  const kept = regular.slice(0, TABS_KEPT);
   if (selected >= kept.length) kept[kept.length - 1] = regular[selected];
   openTabs = kept.map(t => ({
     url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active,

@@ -320,7 +320,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - Drag tabs to reorder them. The mouse wheel scrolls a crowded strip.
 - Right-click an unpinned tab to group it. Name, colour, fold or reopen the group. Use **Compact tabs** in Settings for a narrower strip. Right-click a tab to close duplicates or tabs to its left or right in the current workspace.
 - **Ctrl+F** offers case matching, whole words and highlighting. The icon beside the address opens site information, permissions and zoom.
-- **Reopen my tabs after unlocking** is off by default under **Settings > Tabs and interface**. When enabled, Sultan saves a list of up to 40 web tabs on normal close or lock. The selected tab loads and the rest wait until needed. Pinned tabs are stored separately. Panic skips regular session recovery.
+- **Reopen my tabs after unlocking** is off by default under **Settings > Tabs and interface**. When enabled, Sultan saves a list of up to 500 web tabs while you browse and on lock, so a crash or power cut doesn't lose them. The selected tab loads and the rest wait until needed. Pinned tabs are stored separately. Panic skips regular session recovery.
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
 - Find in page, zoom, tab icons, right-click menus for pages and tabs, reopen closed tab, and Sultan remembers its window size.
 - Settings remembers the last of eleven categories you opened. Search for a word such as “clipboard” or “backup” across categories and press Enter to reach the first match.

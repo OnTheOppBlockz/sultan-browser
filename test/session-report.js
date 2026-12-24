@@ -19,6 +19,7 @@ function snapshot(list, { enabled = true, panic = false } = {}) {
     ipcMain: { on(name, fn) { assert.equal(name, 'tabs:report'); context.report = fn; } },
     fromUI: () => true, mode: 'real', settings: { restoreTabs: enabled },
     vaultKey: true, saveVault() {}, openTabs: [], lastTabs: [],
+    TABS_KEPT: 40, TAB_SAVE_MS: 0, tabSaveTimer: null, setTimeout() { return 1; }, // a small limit keeps the lists short
     savedGroup: require('../tab-restore').savedGroup,
   };
   vm.runInNewContext([

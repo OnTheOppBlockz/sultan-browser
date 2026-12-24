@@ -56,3 +56,39 @@ jobs:
         if: always()
         shell: bash
         run: node test/everyday.js || (echo "retrying once"; node test/everyday.js)
+      - name: Crashes and power cuts
+        if: always()
+        shell: bash
+        run: node test/recovery.js || (echo "retrying once"; node test/recovery.js)
+
+  # Installs the last releases and then this version over the same data, with the real installers. Publishes nothing.
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - name: Build this version's installer
+        run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=99.0.0
+      - name: Update from older versions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for v in 2.5.0 2.6.0; do gh release download "v$v" --pattern "Sultan-Setup-$v.exe" --dir old; done
+          mkdir ext && echo '{"manifest_version":3,"name":"Test","version":"1.0"}' > ext/manifest.json
+          powershell -Command "Compress-Archive ext/manifest.json ext.zip"
+          SULTAN_TEST_EXTENSION="$PWD/ext.zip" TEST_SANDBOX=1 node test/upgrade.js old/Sultan-Setup-2.5.0.exe old/Sultan-Setup-2.6.0.exe dist/Sultan-Setup-99.0.0.exe
+      - name: Two PCs that sync
+        if: always()
+        shell: bash
+        run: node test/two-pcs.js || (echo "retrying once"; node test/two-pcs.js)
+      - name: Many tabs and big downloads
+        if: always()
+        shell: bash
+        run: TABS=60 MB=150 node test/heavy.js
