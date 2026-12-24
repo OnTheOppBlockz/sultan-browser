@@ -47,12 +47,15 @@ const SultanBookmarks = (() => {
     syncCurrentPage();
     const visible = mode === 'real' && !!settings.bookmarksBar;
     if (visible === !bar.hidden && lastItems === favorites) return;
+    const focused = document.activeElement;
+    const focusedIndex = [...bar.querySelectorAll('button')].indexOf(focused);
     bar.hidden = !visible;
     bar.replaceChildren();
     lastItems = favorites;
     if (!visible) return;
     bar.setAttribute('aria-label', T('Bookmarks bar'));
     const home = button('', () => visit({ type: 'folder', id: '' }), 'bm-home');
+    home.dataset.bookmarkKey = 'home';
     home.append(icon('M6 4h12v17l-6-4-6 4z'), el('span', { textContent: T('Bookmarks') }));
     bar.append(home);
     const strip = el('div', { className: 'bm-strip' });
@@ -64,10 +67,19 @@ const SultanBookmarks = (() => {
       if (parent(item)) continue;
       const b = el('button', { translate: false, title: item.url || item.title },
         isFolder(item) ? folderIcon() : letterTile(item.title, item.url), el('span', { textContent: item.title }));
+      b.dataset.bookmarkKey = (isFolder(item) ? 'folder:' : 'url:') + key(item);
       bindSavedLink(b, !isFolder(item) && item.url, () => visit(item));
       strip.append(b);
     }
     bar.append(strip);
+    // Adding or renaming a saved item rebuilds the bar. Restore keyboard
+    // focus by identity, not title or position, with a nearby fallback.
+    if (focusedIndex >= 0) {
+      const buttons = [...bar.querySelectorAll('button')];
+      const next = buttons.find(button => button.dataset.bookmarkKey === focused.dataset.bookmarkKey) ||
+        buttons[Math.min(focusedIndex, buttons.length - 1)];
+      next.focus();
+    }
   }
 
   function manager(body) {
