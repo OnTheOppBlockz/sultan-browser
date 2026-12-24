@@ -4917,7 +4917,7 @@ const ASKS = {
     setTimeout(() => user.focus(), 0);
     return ['Sign in', [el('div', { translate: false, textContent: q.host }), ...(q.plain ? [el('div', { className: 'hint', textContent: 'This connection isn\u2019t encrypted, so others on the network could read the password.' })] : []), form]];
   },
-  share: (q, answer) => ['Share your screen', [el('div', { translate: false, textContent: q.site }), el('div', { className: 'hint', textContent: 'Choose what this site can see. Sultan itself stays black in the picture while \u201cHide from screen capture\u201d is on.' }),
+  share: (q, answer) => ['Share your screen', [el('div', { translate: false, textContent: q.site }), el('div', { className: 'hint', textContent: 'Choose what this site can see. Sultan itself stays black in the picture while \u201cBlock screenshots and screen sharing\u201d is on.' }),
     el('div', { className: 'share-grid' }, ...q.sources.map((s) => { const b = askButton('btn ghost share-source', '', () => answer(s.id)); b.append(s.picture ? el('img', { src: s.picture, alt: '' }) : '', el('span', { translate: false, textContent: s.name })); return b; })),
     ...(q.sources.length ? [] : [el('div', { textContent: 'Nothing on this PC can be shared right now.' })])]],
   passkey: (q, answer) => ['Choose an account', [el('div', { className: 'hint', translate: false, textContent: q.site }), ...q.accounts.map((a) => askButton('btn ghost passkey-choice', a.name, () => answer(a.id), { translate: false }))]],

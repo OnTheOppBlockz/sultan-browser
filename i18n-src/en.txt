@@ -915,7 +915,7 @@ This site wants to open an app on your PC.
 Username
 This connection isn’t encrypted, so others on the network could read the password.
 Share your screen
-Choose what this site can see. Sultan itself stays black in the picture while “Hide from screen capture” is on.
+Choose what this site can see. Sultan itself stays black in the picture while “Block screenshots and screen sharing” is on.
 Nothing on this PC can be shared right now.
 You can leave this page now. Please try again.
 No app on this PC can open this link.

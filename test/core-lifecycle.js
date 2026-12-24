@@ -58,7 +58,7 @@ function fixture(count) {
       id:i+1, ws:0, sleeping:true, sleepUrl:'https://fixture.test/'+i,
       tab:node(), setBadge(){}, title:'Fixture '+i,
     })),
-    activeId:1, currentWs:0, splitPair:null, previewFor:null,
+    guestPartition:'sultan-private', activeId:1, currentWs:0, splitPair:null, previewFor:null,
     viewsEl:{appendChild(v) { assert(!views.has(v)); views.add(v); }},
     permQueue:[], window:{sultan:{permAnswer(){}}},
     tabObserver:{unobserve(){}}, closeQuick(){}, closeWebPanel(){},
