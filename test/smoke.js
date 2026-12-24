@@ -37,9 +37,11 @@ const server = http.createServer((req, res) => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
   const downloads = path.join(ud, 'smoke-downloads');
   fs.mkdirSync(downloads);
+  const syncFolder = path.join(ud, 'smoke-sync');
+  fs.mkdirSync(syncFolder);
   const electron = require(path.join(ROOT, 'node_modules', 'electron'));
   const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
-    env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_DOWNLOAD_DIR: downloads, SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
+    env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_DOWNLOAD_DIR: downloads, SULTAN_DIALOG_PATH: syncFolder, SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
@@ -132,6 +134,29 @@ const server = http.createServer((req, res) => {
   fs.writeFileSync(authFile, JSON.stringify(upgraded));
   main = await unlock(false, short);
   ok(!!main, 'the right password opens it again');
+
+  // Sync: this test plays the second PC, using the same folder and code
+  const sync = require('../sync');
+  const started = await main.evaluate(() => window.sultan.syncStart());
+  const code = (await main.evaluate(() => window.sultan.syncCode())).replace(/-/g, '');
+  const ours = fs.readdirSync(syncFolder).find((n) => n.endsWith('.sultansync'));
+  const file = fs.readFileSync(path.join(syncFolder, ours));
+  let other = sync.open(code, file);
+  ok(started.ok && code.length === 32 && !!other['b:https://example.com/'] && !file.includes('example.com'), 'sync writes an encrypted file that the code opens');
+  const later = Date.now() + 1;
+  other = { ...other, 'b:https://example.com/': [later, null], 'b:https://second-pc.test/': [later, { url: 'https://second-pc.test/', title: 'Second PC', folderId: '' }], 'l:["https://a.test","jo"]': [later, { origin: 'https://a.test', username: 'jo', password: 'pw', updated: later }] };
+  fs.writeFileSync(path.join(syncFolder, 'sultan-other.sultansync'), sync.seal(code, other));
+  await main.evaluate(() => window.sultan.vaultAdd({ title: 'This PC', url: 'https://this-pc.test/' }));
+  await sleep(6000);
+  const names = await main.evaluate(() => favorites.map((f) => f.title).sort().join());
+  const back = sync.open(code, fs.readFileSync(path.join(syncFolder, ours)));
+  ok(names === 'Second PC,This PC' && !!back['b:https://this-pc.test/'][1] && (await main.evaluate(() => window.sultan.loginsList())).length === 1, 'additions and deletions travel between two PCs (' + names + ')');
+  await main.evaluate(() => window.sultan.lock()); await sleep(2500);
+  main = await unlock(false, short);
+  const again = await main.evaluate(async () => ({ on: (await window.sultan.syncStatus()).on, names: favorites.map((f) => f.title).sort().join() }));
+  ok(again.on && again.names === names, 'sync and its changes are still there after a lock');
+  const wrong = await main.evaluate(async () => { await window.sultan.syncStop(); return [(await window.sultan.syncStart()).ok, (await window.sultan.syncStart('A'.repeat(32))).ok, favorites.length]; });
+  ok(wrong.join() === 'false,false,2' && !fs.existsSync(path.join(syncFolder, ours)), 'turning sync off removes this PC\'s file, and a wrong code is refused');
   ok(errors.length === 0, 'no script errors in the browser window' + (errors.length ? ': ' + errors.join(' / ') : ''));
 
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');

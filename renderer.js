@@ -2671,6 +2671,7 @@ function renderLater(body) {
   body.append(el('div', { className: 'row end' }, clear));
 }
 document.getElementById('btn-later').addEventListener('click', () => togglePanel('later', 'Watch later', renderLater));
+window.sultan.onFavoritesChanged((list) => { favorites = list; refreshStartPage(); if (panelName === 'favs' && panelRedraw) panelRedraw(); });
 window.sultan.onLaterChanged((list) => { watchLater = list; refreshStartPage(); if (panelName === 'later' && panelRedraw) panelRedraw(); });
 async function saveToLater() {
   const t = current();
@@ -3252,6 +3253,42 @@ function renderSettings(root) {
   };
   drawRecovery();
   pages.lock.append(recBox);
+
+  // Sync between PCs through the user's own cloud folder
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Sync between your PCs' }));
+  const syncBox = el('div');
+  const drawSync = async (code = '') => {
+    const st = await window.sultan.syncStatus();
+    const note = el('div', { className: 'hint', role: 'status' });
+    if (!st.on) {
+      const field = el('input', { className: 'field', placeholder: 'Sync code from your other PC', autocomplete: 'off', spellcheck: false });
+      const first = el('button', { className: 'btn', textContent: 'Set up on the first PC\u2026' });
+      const join = el('button', { className: 'btn ghost', textContent: 'Join with a code\u2026' });
+      const start = async (typed) => {
+        first.disabled = join.disabled = true;
+        const res = await window.sultan.syncStart(typed);
+        first.disabled = join.disabled = false;
+        if (res.cancelled) return;
+        if (!res.ok) { note.textContent = res.error; return; }
+        drawSync(typed === undefined ? await window.sultan.syncCode() : '');
+      };
+      first.addEventListener('click', () => start());
+      join.addEventListener('click', () => start(field.value));
+      syncBox.replaceChildren(el('div', { className: 'hint', textContent: 'Keeps favorites, logins and Watch later the same on your PCs. Choose a folder that your own cloud app copies, such as OneDrive or Google Drive. The files are encrypted on this PC before they are saved there. Sultan has no server.' }),
+        el('div', { className: 'add-login' }, field, el('div', {}, first, ' ', join)), note);
+      return;
+    }
+    note.textContent = st.error;
+    const show = el('button', { className: 'btn ghost', textContent: 'Show sync code' });
+    show.addEventListener('click', async () => drawSync(await window.sultan.syncCode()));
+    const stop = el('button', { className: 'btn ghost', textContent: 'Turn off sync' });
+    stop.addEventListener('click', async () => { await window.sultan.syncStop(); drawSync(); });
+    syncBox.replaceChildren(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Sync is on', el('div', { className: 'hint', translate: false, textContent: st.folder })), show, stop), note);
+    if (code) syncBox.append(el('div', { className: 'recovery-key', translate: false, textContent: code }),
+      el('div', { className: 'hint', textContent: 'Type this code into Sultan on your other PC. Anyone who has the code and the files can read your logins, so don\u2019t keep the code in the sync folder.' }));
+  };
+  drawSync();
+  pages.lock.append(syncBox);
 
   // Encrypted backup of favorites, logins, Watch later and video settings
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Backup' }));

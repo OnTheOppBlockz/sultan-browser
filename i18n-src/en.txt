@@ -865,3 +865,18 @@ QR code
 Address lookups (DNS)
 Turns site names into addresses. The provider you choose can see which sites you visit, but not which pages. Cloudflare and Quad9 are encrypted. Windows uses the setting of this PC.
 There isn't enough free memory to check the password. Close some apps and try again.
+Sync between your PCs
+Sync code from your other PC
+Set up on the first PC…
+Join with a code…
+Keeps favorites, logins and Watch later the same on your PCs. Choose a folder that your own cloud app copies, such as OneDrive or Google Drive. The files are encrypted on this PC before they are saved there. Sultan has no server.
+Show sync code
+Turn off sync
+Sync is on
+Type this code into Sultan on your other PC. Anyone who has the code and the files can read your logins, so don’t keep the code in the sync folder.
+The sync folder can’t be reached right now. Sultan tries again every minute.
+A sync code is 32 letters and numbers. Check you typed all of it.
+Choose your sync folder
+This folder already has a Sultan sync. Enter the code from your other PC.
+No sync with this code was found in that folder. Check the code, or wait until your cloud app has copied the files.
+That folder can’t be opened.

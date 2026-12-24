@@ -127,6 +127,7 @@ let exportSession = null; // Opaque identity only, never hold a vault key across
 let vaultKey = null;          // only in memory, only while unlocked
 let favorites = [];
 let logins = [];              // saved logins: only ever stored encrypted, only in memory while unlocked
+let syncData = null;          // sync between PCs: { folder, code, id, state }, kept in the vault; null = off
 let watchLater = [];          // videos saved to watch later (encrypted with the vault)
 let videoPrefs = {};          // remembered speed/volume per site (encrypted with the vault)
 let openTabs = [];            // the tabs open right now (memory only), reported by the browser window
@@ -405,7 +406,7 @@ function wipeEverything() {
   try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
+  vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
   applySettings();
@@ -436,6 +437,7 @@ function readVaultFile(name) {
   return JSON.parse(plain.toString('utf8'));
 }
 function loadVault() {
+  syncData = null;
   favorites = [];
   logins = [];
   watchLater = [];
@@ -470,6 +472,7 @@ function loadVault() {
   keptHistory = Array.isArray(data.history) ? data.history : [];
   siteStorage = data.siteStorage && typeof data.siteStorage === 'object' && !Array.isArray(data.siteStorage) ? data.siteStorage : {};
   privateVideos = Array.isArray(data.privateVideos) ? data.privateVideos : [];
+  syncData = data.sync && typeof data.sync.folder === 'string' && typeof data.sync.code === 'string' && data.sync.state ? data.sync : null;
   const af = data.autofill && typeof data.autofill === 'object' ? data.autofill : {};
   autofillData = { addresses: Array.isArray(af.addresses) ? af.addresses : [], cards: Array.isArray(af.cards) ? af.cards : [] };
 }
@@ -477,7 +480,7 @@ function loadVault() {
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, privateVideos, autofill: autofillData }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, privateVideos, autofill: autofillData, sync: syncData }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -492,6 +495,7 @@ function saveVault() {
   try { fs.writeSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   try { if (fs.existsSync(file)) fs.renameSync(file, userFile('vault.prev.bin')); } catch { /* keep going */ }
   fs.renameSync(tmp, file); // (a crash right between the two leaves the previous copy, which opens instead)
+  syncSoon();
 }
 
 /* ====================== blocking ====================== */
@@ -2150,6 +2154,7 @@ function createMainWindow() {
 }
 
 async function openAfterAuth() {
+  syncSoon();
   if (opening || (mainWin && !mainWin.isDestroyed())) return;
   opening = true;
   try {
@@ -2252,6 +2257,7 @@ async function lockNow(opts = {}) {
   bossActive = false;
   mode = 'real';
   vaultKey = null;
+  syncData = null;
   dialPicTaken.clear();
   favorites = [];
   logins = [];
@@ -2267,6 +2273,8 @@ async function lockNow(opts = {}) {
   siteStorage = {};
   privateVideos = []; autofillData = { addresses: [], cards: [] };
   trCache.clear();
+  clearTimeout(syncTimer); syncTimer = null;
+  syncSeen = new Map(); syncWritten = '';
   if (!lockWin) createLockWindow();
   if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
   faviconCache.clear();
@@ -3349,6 +3357,104 @@ ipcMain.handle('backup:import', async (e, password) => {
   saveVault();
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('later-changed', watchLater);
   return { ok: true, added, favorites };
+});
+
+/* ---- sync between PCs, through a folder you choose ---- */
+const sync = require('./sync.js');
+const SYNC_FILE = /\.sultansync$/;
+let syncTimer = null;
+let syncRunning = false;
+let syncNote = { at: 0, error: '' };
+let syncSeen = new Map(); // file name -> size and time when last read
+let syncWritten = '';
+const syncReady = () => mode === 'real' && !!vaultKey && !vaultBroken && !!syncData;
+const syncStatus = () => (syncReady() ? { on: true, folder: syncData.folder, ...syncNote } : { on: false });
+const syncOwnFile = (s) => path.join(s.folder, 'sultan-' + s.id + '.sultansync');
+function syncSoon(ms = 3000) {
+  if (syncTimer || !syncReady()) return;
+  syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, ms);
+}
+setInterval(() => syncSoon(0), 60 * 1000);
+async function syncRead(folder, code, own, seen) {
+  const peers = [];
+  let refused = 0;
+  for (const name of (await fs.promises.readdir(folder)).filter((n) => SYNC_FILE.test(n) && n !== own)) {
+    const file = path.join(folder, name);
+    try {
+      const st = await fs.promises.stat(file);
+      const mark = st.size + ':' + st.mtimeMs;
+      if (seen.get(name) === mark || st.size > 50 * 1024 * 1024) continue;
+      peers.push(sync.open(code, await fs.promises.readFile(file)));
+      seen.set(name, mark);
+    } catch { refused++; } // still being copied by the cloud app, or from another sync: tried again next time
+  }
+  return { peers, refused };
+}
+async function syncNow() {
+  if (syncRunning || !syncReady()) return;
+  syncRunning = true;
+  const s = syncData;
+  try {
+    const seen = new Map(syncSeen);
+    const { peers } = await syncRead(s.folder, s.code, path.basename(syncOwnFile(s)), seen);
+    if (syncData !== s || !syncReady()) return; // locked or switched off meanwhile
+    const joining = !Object.keys(s.state).length;
+    const before = JSON.stringify(s.state);
+    s.state = sync.stamp(s.state, { favorites, logins, watchLater }, Date.now());
+    const mine = JSON.stringify(s.state);
+    for (const peer of peers) s.state = sync.merge(s.state, peer, joining);
+    const after = JSON.stringify(s.state);
+    if (after !== mine) {
+      ({ favorites, logins, watchLater } = sync.apply(s.state, { favorites, logins, watchLater }));
+      if (mainWin && !mainWin.isDestroyed()) {
+        mainWin.webContents.send('favorites-changed', favorites);
+        mainWin.webContents.send('later-changed', watchLater);
+      }
+    }
+    if (after !== before) saveVault();
+    syncSeen = seen;
+    const file = syncOwnFile(s);
+    if (after !== syncWritten || !fs.existsSync(file)) {
+      await fs.promises.writeFile(file + '.tmp', sync.seal(s.code, s.state));
+      if (syncData !== s) { await fs.promises.rm(file + '.tmp', { force: true }); return; }
+      await fs.promises.rename(file + '.tmp', file);
+      syncWritten = after;
+    }
+    syncNote = { at: Date.now(), error: '' };
+  } catch {
+    syncNote = { ...syncNote, error: 'The sync folder can\u2019t be reached right now. Sultan tries again every minute.' };
+  } finally { syncRunning = false; }
+}
+ipcMain.handle('sync:start', async (e, code) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey || vaultBroken || syncData) return { ok: false, error: 'Not available.' };
+  const typed = normalizeRecoveryKey(code);
+  if (code !== undefined && typed.length !== 32) return { ok: false, error: 'A sync code is 32 letters and numbers. Check you typed all of it.' };
+  const key = vaultKey;
+  let folder = process.env.SULTAN_DIALOG_PATH;
+  if (!folder) {
+    const r = await dialog.showOpenDialog(mainWin, { title: T('Choose your sync folder'), properties: ['openDirectory', 'createDirectory'] });
+    if (r.canceled) return { ok: false, cancelled: true };
+    folder = r.filePaths[0];
+  }
+  try {
+    const { peers, refused } = await syncRead(folder, typed, '', new Map());
+    if (!typed && refused) return { ok: false, error: 'This folder already has a Sultan sync. Enter the code from your other PC.' };
+    if (typed && !peers.length) return { ok: false, error: 'No sync with this code was found in that folder. Check the code, or wait until your cloud app has copied the files.' };
+  } catch { return { ok: false, error: 'That folder can\u2019t be opened.' }; }
+  if (vaultKey !== key || syncData) return { ok: false, error: 'Not available.' };
+  syncData = { folder, code: typed || base32Encode(crypto.randomBytes(20)), id: crypto.randomBytes(8).toString('hex'), state: {} };
+  syncSeen = new Map(); syncWritten = ''; syncNote = { at: 0, error: '' };
+  await syncNow();
+  return { ok: true, status: syncStatus() };
+});
+ipcMain.handle('sync:status', (e) => (fromUI(e) ? syncStatus() : { on: false }));
+ipcMain.handle('sync:code', (e) => (fromUI(e) && syncReady() ? syncData.code.match(/.{4}/g).join('-') : ''));
+ipcMain.handle('sync:stop', async (e) => {
+  if (!fromUI(e) || !syncReady()) return;
+  const file = syncOwnFile(syncData);
+  syncData = null;
+  saveVault();
+  await fs.promises.rm(file, { force: true }).catch(() => {});
 });
 
 /* ---- remembered video speed / volume per site ---- */

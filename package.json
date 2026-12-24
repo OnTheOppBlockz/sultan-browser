@@ -52,6 +52,7 @@
       "downloads-ui.js",
       "download-actions.js",
       "dns-lookup.js",
+      "sync.js",
       "site-info.js",
       "reader.js",
       "search-engines.js",
