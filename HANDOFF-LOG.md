@@ -228,6 +228,14 @@ Astra 3 · P2 13–18. test/rtl-layout.js now checks long mixed Arabic and Hebre
 - Windows review is still needed. Run npm start and node test/smoke.js in a Windows checkout, check manual lock and unlock sound timing by ear, and try the right sidebar, keyboard and Narrator with real pages. The Linux environment blocked Electron startup before a window could open.
 - The six commits are included here. Do not reapply the offline patch. If 2.4.1 must ship with the default language change alone, use the pre-UI commit 9562ae7 as the starting point for that work.
 
+## Mini player keyboard focus · Astra 3
+
+In ui-access.js, recover focus only when a hidden or disabled media control has left the document body focused. Prefer a usable player control, then the address field. test/media-layout.js covers a custom toolbar, late replies and losing the final source. No new settings.
+
+The Chromium audit from #140 passed 20/20 after 8/20 on each original tree (3d84eea and #96 b68d057). The separate model omits ui-access.js. Use the actual browser audit for this fix. Native Windows keyboard and assistive technology remain unverified.
+
+Follow-up to #144. With two playing tabs and the title hidden, a pending Play or Pause now leaves keyboard focus on Next. If the second source disappears while Play is busy, focus moves to the address field. The media-layout test exercises Enter on Next, source loss and a late guest reply in English, Arabic and German. Windows Narrator remains unverified.
+
 ## Toolbar · Snapshot · Palette · Tab audio · Astra 2
 
 Source was GitHub main 7ebd719 (2.4.0). The brief came without a source archive. This tree already has English entries through 857 and 16 configurable controls including the camera. The live DOM and allowlist agree. The site control stays in the address field and the additional next-source button is created at runtime. No version, release or workflow changes.
