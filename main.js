@@ -47,6 +47,7 @@ const RISKY_EXT = new Set([
 ]);
 
 const toolbar = require('./toolbar');
+const { KDF_N, MIN_PASSWORD, stretchAhead, makeRecord, matches, deriveVaultKey, unwrapKey, passwordRecord, base32Encode, normalizeRecoveryKey, recoveryKek, newRecovery, sealBackup, openBackup } = require('./password');
 const DEFAULT_SETTINGS = {
   toolbarButtons: toolbar.ids,
   blurOnFocusLoss: true,
@@ -307,79 +308,10 @@ function applySettings() {
 
 /* ====================== password + vault ====================== */
 
-// Cost of one password guess. Records without "n" are from Sultan 2.5.0 or older and are
-// upgraded at the next unlock. Raising KDF_N upgrades everyone the same way.
-const KDF_N = 1 << 17;
-const MIN_PASSWORD = 10; // for new passwords only: older, shorter ones keep opening Sultan
-function stretch(password, saltHex, size, n = 1 << 14) {
-  const salt = Buffer.from(saltHex, 'hex');
-  try { return crypto.scryptSync(password, salt, size, { N: n, r: 8, p: 1, maxmem: 256 * 1024 * 1024 }); }
-  catch (e) { e.noMemory = true; throw e; } // each guess needs 128 MB
-}
-
 function readAuth() {
   try { return JSON.parse(fs.readFileSync(userFile('auth.json'), 'utf8')); } catch { return null; }
 }
 function writeAuth(auth) { writeFileSafe(userFile('auth.json'), JSON.stringify(auth)); }
-
-function makeRecord(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  return { salt, n: KDF_N, hash: stretch(password, salt, 64, KDF_N).toString('hex') };
-}
-
-function matches(record, password) {
-  try {
-    const attempt = stretch(password, record.salt, 64, record.n);
-    return crypto.timingSafeEqual(attempt, Buffer.from(record.hash, 'hex'));
-  } catch (e) {
-    if (e.noMemory) throw e; // a full PC must never count as a wrong password (five of those erase everything)
-    return false;
-  }
-}
-
-function deriveVaultKey(password, auth) {
-  return stretch(password, auth.vaultSalt, 32, auth.n);
-}
-
-// Favorites and logins are encrypted with their own random key. That key is stored twice, each copy
-// locked (AES-256-GCM): once with your password and, if you create one, once with your recovery key.
-function wrapKey(key, kek) {
-  const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', kek, iv);
-  const enc = Buffer.concat([c.update(key), c.final()]);
-  return Buffer.concat([iv, c.getAuthTag(), enc]).toString('hex');
-}
-function unwrapKey(hex, kek) {
-  try {
-    const buf = Buffer.from(String(hex), 'hex');
-    const d = crypto.createDecipheriv('aes-256-gcm', kek, buf.subarray(0, 12));
-    d.setAuthTag(buf.subarray(12, 28));
-    return Buffer.concat([d.update(buf.subarray(28)), d.final()]);
-  } catch { return null; }
-}
-// Password record + the vault key locked with that password
-function passwordRecord(password, key) {
-  const rec = { ...makeRecord(password), vaultSalt: crypto.randomBytes(16).toString('hex') };
-  rec.wrap = wrapKey(key, deriveVaultKey(password, rec));
-  return rec;
-}
-
-/* ---- recovery key: 32 random characters, shown once, never stored by Sultan ---- */
-const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-function base32Encode(buf) {
-  let bits = 0; let value = 0; let out = '';
-  for (const byte of buf) { value = (value << 8) | byte; bits += 8; while (bits >= 5) { out += B32[(value >>> (bits - 5)) & 31]; bits -= 5; } }
-  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
-  return out;
-}
-// Forgiving input: any case, any spaces or dashes, and 0/1/8 read as O/I/B (they never appear in a key)
-const normalizeRecoveryKey = (text) => String(text || '').toUpperCase().replace(/0/g, 'O').replace(/1/g, 'I').replace(/8/g, 'B').replace(/[^A-Z2-7]/g, '');
-const recoveryKek = (key, salt) => crypto.scryptSync(normalizeRecoveryKey(key), Buffer.from(salt, 'hex'), 32);
-function newRecovery(vaultKeyToLock) {
-  const key = base32Encode(crypto.randomBytes(20)); // 160 bits
-  const salt = crypto.randomBytes(16).toString('hex');
-  return { key, record: { salt, wrap: wrapKey(vaultKeyToLock, recoveryKek(key, salt)) } };
-}
 
 /* ---- wrong attempts and the wipe ---- */
 const WIPE_AFTER = 5;
@@ -564,6 +496,23 @@ ipcMain.on('sultan:allow-http', (e, httpUrl) => {
 
 /* ---------- site permissions: camera, microphone, location, notifications ---------- */
 // Asked once per site in a bar above the page; the answer is kept with the site's other settings (encrypted).
+// Passkeys: Windows shows its own window, but when a security key holds several accounts for a site, Sultan has to
+// ask which one. Without an answer the engine cancels the sign-in.
+const passkeyAsks = new Map(); // id -> callback
+function choosePasskey(e, details, cb) {
+  e.preventDefault();
+  if (details.accounts.length === 1) return cb(details.accounts[0].credentialId);
+  if (!mainWin || mainWin.isDestroyed()) return cb();
+  const id = crypto.randomUUID();
+  passkeyAsks.set(id, cb);
+  mainWin.webContents.send('passkey-ask', { id, site: details.relyingPartyId, accounts: details.accounts.map((a) => ({ id: a.credentialId, name: String(a.name || a.displayName || '').slice(0, 120) })) });
+}
+ipcMain.on('passkey-answer', (e, id, credentialId) => {
+  const cb = fromUI(e) && passkeyAsks.get(id);
+  if (!cb) return;
+  passkeyAsks.delete(id);
+  if (credentialId) cb(String(credentialId)); else cb();
+});
 const ASKABLE = { media: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
 const ALWAYS = { fullscreen: 1, 'clipboard-sanitized-write': 1, pointerLock: 1 };
 const pendingPerms = new Map(); // id -> { cb, timer }
@@ -1040,6 +989,7 @@ function setupSession() {
   ses.setPermissionRequestHandler(permissionRequest);
   ses.setPermissionCheckHandler(permissionCheck);
   ses.setDevicePermissionHandler(() => false);
+  ses.on('select-webauthn-account', choosePasskey);
 
   ses.webRequest.onBeforeRequest((details, cb) => {
     let url;
@@ -2748,10 +2698,12 @@ async function verifyLock(e, password) {
   const auth = readAuth();
   if (!auth) return { ok: false, error: 'No password set.' };
 
-  if (matches(auth, pw)) {
+  let ahead = {};
+  try { ahead = await stretchAhead(pw, auth); } catch { /* damaged record: judged below */ }
+  if (matches(auth, pw, ahead.hash)) {
     let key;
     if (auth.wrap) {
-      key = unwrapKey(auth.wrap, deriveVaultKey(pw, auth));
+      key = unwrapKey(auth.wrap, ahead.key || deriveVaultKey(pw, auth));
       if (!key) return { ok: false, error: 'Sultan\'s key file is damaged, so your favorites and logins can\'t be opened.' };
       // Same vault key, locked again with the current cost. If this can't be saved, the old record still works.
       if (auth.n !== KDF_N) { try { writeAuth({ ...auth, ...passwordRecord(pw, key) }); } catch { /* next unlock */ } }
@@ -2770,7 +2722,7 @@ async function verifyLock(e, password) {
     return { ok: true };
   }
 
-  if (auth.duress && matches(auth.duress, pw)) {
+  if (auth.duress && matches(auth.duress, pw, ahead.duress)) {
     if (auth.duress.n !== KDF_N) { try { writeAuth({ ...auth, duress: makeRecord(pw) }); } catch { /* next unlock */ } }
     writeFailures(0); // looks exactly like a normal unlock
     mode = 'decoy';
@@ -3373,30 +3325,6 @@ ipcMain.handle('wipe:now', (e, password) => {
 /* ---- encrypted backup ---- */
 // One file holding favorites, logins, Watch later and remembered video settings, encrypted
 // with your Sultan password (AES-256-GCM, key from scrypt). Nothing else (no history, no settings).
-const BACKUP_MAGIC = Buffer.from('SULTANBK1');
-const BACKUP_KDF = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-function sealBackup(password, payload) {
-  const salt = crypto.randomBytes(16);
-  const iv = crypto.randomBytes(12);
-  const key = crypto.scryptSync(password, salt, 32, BACKUP_KDF);
-  const c = crypto.createCipheriv('aes-256-gcm', key, iv);
-  c.setAAD(BACKUP_MAGIC);
-  const body = Buffer.concat([c.update(JSON.stringify(payload), 'utf8'), c.final()]);
-  return Buffer.concat([BACKUP_MAGIC, salt, iv, c.getAuthTag(), body]);
-}
-function openBackup(password, file) {
-  const m = BACKUP_MAGIC.length;
-  if (file.length < m + 44 || !file.subarray(0, m).equals(BACKUP_MAGIC)) throw new Error('format');
-  const salt = file.subarray(m, m + 16);
-  const iv = file.subarray(m + 16, m + 28);
-  const tag = file.subarray(m + 28, m + 44);
-  const key = crypto.scryptSync(password, salt, 32, BACKUP_KDF);
-  const d = crypto.createDecipheriv('aes-256-gcm', key, iv);
-  d.setAAD(BACKUP_MAGIC);
-  d.setAuthTag(tag);
-  const text = Buffer.concat([d.update(file.subarray(m + 44)), d.final()]).toString('utf8'); // throws on a wrong password
-  return JSON.parse(text);
-}
 // Merges a backup into what you have: nothing you already saved is overwritten
 function mergeBackup(data) {
   const n = { favorites: 0, logins: 0, watchLater: 0 };

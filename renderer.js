@@ -4891,6 +4891,17 @@ function answerPerm(allow) {
 }
 document.getElementById('permbar-allow').addEventListener('click', () => answerPerm(true));
 document.getElementById('permbar-block').addEventListener('click', () => answerPerm(false));
+window.sultan.onPasskeyAsk(({ id, site, accounts }) => {
+  openModal(T('Choose an account'), (body) => {
+    body.append(el('div', { className: 'hint', textContent: site, translate: false }));
+    for (const a of accounts) {
+      const b = el('button', { className: 'btn ghost passkey-choice', textContent: a.name, translate: false });
+      b.addEventListener('click', () => { window.sultan.passkeyAnswer(id, a.id); closeModal(); });
+      body.append(b);
+    }
+    modalCleanup = () => window.sultan.passkeyAnswer(id, ''); // closed without choosing; after a choice this does nothing
+  });
+});
 window.sultan.onPermAsk((req) => { permQueue.push(req); showPermbar(); });
 
 function renderPermissionSection(body) {

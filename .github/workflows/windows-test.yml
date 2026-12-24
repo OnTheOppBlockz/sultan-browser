@@ -30,7 +30,7 @@ jobs:
       - name: Address lookups against the real providers
         shell: bash
         run: |
-          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js
+          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js
           node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Smoke test
         if: always()
@@ -48,3 +48,7 @@ jobs:
         if: always()
         shell: bash
         run: node test/lists-live.js || (echo "retrying once"; node test/lists-live.js)
+      - name: Passkeys
+        if: always()
+        shell: bash
+        run: node test/passkeys.js || (echo "retrying once"; node test/passkeys.js)

@@ -77,6 +77,8 @@ contextBridge.exposeInMainWorld('sultan', {
   extActive: (wcId) => ipcRenderer.send('ext:active', wcId),
   onExtActions: (fn) => on('ext-actions', fn),
   onOpenTabBehind: (fn) => on('open-tab-behind', fn),
+  onPasskeyAsk: (fn) => on('passkey-ask', fn),
+  passkeyAnswer: (id, credentialId) => ipcRenderer.send('passkey-answer', id, credentialId),
   onOpenTab: (fn) => on('open-tab', fn),
   onHotkey: (fn) => on('hotkey', fn),
   onBoss: (fn) => on('boss', fn),
