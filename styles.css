@@ -1071,6 +1071,9 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 #command-results [role=option] > :last-child { text-align: end; }
 #command-results [role=option]:hover { background: var(--tint); }
 #command-results [aria-selected=true] { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
+@media (forced-colors: active) {
+  #command-results [aria-selected=true] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 
 #findbar [aria-pressed] { font: 600 12px var(--ui); min-width: 34px; }
 #findbar [aria-pressed=true] { color: var(--on-accent); background: var(--accent); }
