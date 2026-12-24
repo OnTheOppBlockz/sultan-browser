@@ -942,7 +942,10 @@ function wakeTab(t) {
 function updateTabAudio(t) {
   const btn = t.tab.querySelector('.audio');
   if (!btn) return;
-  btn.hidden = !t.playing && !t.tabMuted;
+  const hide = !t.playing && !t.tabMuted;
+  // Keep keyboard focus on this tab without activating a background page.
+  if (hide && document.activeElement === btn) t.tab.querySelector('.tab-select').focus();
+  btn.hidden = hide;
   const silent = tabSilent(t);
   const label = T(t.tabMuted ? 'Unmute tab' : 'Mute tab');
   btn.classList.toggle('silent', silent);
