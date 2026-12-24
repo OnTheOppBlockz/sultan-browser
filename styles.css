@@ -1050,6 +1050,12 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
   border: 1px solid var(--accent); clip-path: polygon(0 0, 60% 0, 100% 32%, 100% 100%, 0 100%);
 }
 .download-page .dl .acts { flex-wrap: wrap; }
+/* Ease available secondary actions only; busy/disabled feedback stays immediate. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-motion=full] .download-page .dl .acts .btn.ghost:enabled:not([aria-disabled=true], [aria-busy=true]) {
+    transition: transform .11s ease-out, background-color .12s ease-out;
+  }
+}
 .download-page .dl .name { white-space: normal; overflow-wrap: anywhere; font-weight: 600; }
 .download-page .name[draggable=true] { cursor: grab; }
 .download-page .dl .meta { margin-block: 5px 10px; }
