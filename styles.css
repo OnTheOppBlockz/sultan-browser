@@ -653,6 +653,11 @@ body:not(.plain) .drawer, body:not(.plain) .quick {
   background: rgba(20, 17, 26, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border: 1px solid rgba(var(--accent-rgb), .4); box-shadow: 0 14px 34px rgba(0,0,0,.55), 0 0 16px rgba(var(--accent-rgb), .18);
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+/* Ease a preview's arrival without moving its measured viewport anchor. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @keyframes tab-preview-in { from { opacity: .85; } }
+  html[data-motion=full] #tabpreview:not([hidden]) { animation: tab-preview-in .12s ease-out; }
+}
 #tabpreview .tp-img { margin-bottom: 8px; background: #000; line-height: 0; }
 #tabpreview .tp-img img { width: 100%; max-height: min(180px, 30vh); object-fit: cover; object-position: top; display: block; }
 #tabpreview .tp-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
