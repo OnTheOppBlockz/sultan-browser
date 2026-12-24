@@ -6,10 +6,11 @@ const path=require('node:path');
 const http=require('node:http');
 const {spawn}=require('node:child_process');
 const puppeteer=require('puppeteer-core');
+const {fullPageHtml,runNativeFullPage}=require('./native-snapshot-fullpage');
 const root=path.resolve(__dirname,'..');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const ud=fs.mkdtempSync(path.join(os.tmpdir(),'astra4-snapshot-'));
-const server=http.createServer((req,res)=>{if(req.url==='/list.txt'){res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'});return res.end('! Controlled local smoke filter list\n||ads.native-snapshot.localhost^\n')}res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});res.end('<!doctype html><meta charset=utf-8><title>Astra4 controlled snapshot</title><style>html,body{margin:0;width:100%;height:100%;background:repeating-linear-gradient(90deg,#d02030 0px 8px,#1657ac 8px 16px,#219750 16px 24px)}</style>');});
+const server=http.createServer((req,res)=>{if(req.url==='/list.txt'){res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'});return res.end('! Controlled local smoke filter list\n||ads.native-snapshot.localhost^\n')}res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'});if(req.url==='/long.html')return res.end(fullPageHtml());res.end('<!doctype html><meta charset=utf-8><title>Astra4 controlled snapshot</title><style>html,body{margin:0;width:100%;height:100%;background:repeating-linear-gradient(90deg,#d02030 0px 8px,#1657ac 8px 16px,#219750 16px 24px)}</style>');});
 async function waitFor(get,label,timeout=30000){const end=Date.now()+timeout;let lastError;while(Date.now()<end){try{const result=await get();if(result)return result}catch(err){lastError=String(err.message||err)}await delay(200)}throw Error('Timed out: '+label+(lastError?' (last error: '+lastError+')':''))}
 (async()=>{
  let app,browser,logs='';
@@ -87,6 +88,7 @@ async function waitFor(get,label,timeout=30000){const end=Date.now()+timeout;let
   assert.equal(crop.width,16);assert.equal(crop.height,12);assert.equal(crop.focus,true);assert.deepEqual(crop.pixels,raw.data,'every RGBA component equals real captured native guest tile');
   await main.keyboard.press('Escape');await waitFor(()=>main.evaluate(()=>!document.querySelector('.snapshot')),'native dialog closed');assert.deepEqual(errors,[]);
   console.log('PASS native snapshot keyboard capture 16x12 all 192 RGBA pixels, invalid field, focus and Escape');
+  await runNativeFullPage(main,`http://127.0.0.1:${server.address().port}/long.html`,waitFor);assert.deepEqual(errors,[]);
  }catch(err){console.error(err.stack||err);console.error(logs.slice(-6000));process.exitCode=1;}
  finally{if(browser)browser.disconnect();if(app&&!app.killed){const done=new Promise(r=>app.once('exit',r));app.kill();await Promise.race([done,delay(5000)]);}server.close();try{fs.rmSync(ud,{recursive:true,force:true,maxRetries:5,retryDelay:500})}catch(err){console.error('test profile cleanup',err.message);process.exitCode=1;}}
 })().catch(err=>{console.error(err);process.exitCode=1;});
