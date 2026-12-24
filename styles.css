@@ -125,6 +125,12 @@ body:not(.plain) .tabs::after { content: ""; flex: 0 0 6px; }
 }
 .tab:hover { background-color: #17141d; color: var(--text); }
 .tab.active { background-color: var(--chrome); color: var(--text); z-index: 1; }
+/* Ease only the tab fill when selection changes; the active marker and focus stay immediate. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-motion=full] .tab:not(.arriving, .departing, .dragging) {
+    transition: opacity .12s, background-color .12s ease-out;
+  }
+}
 .tab.active::before { display: none; }
 .tab.active::after { /* glowing accent line */
   content: ""; position: absolute; left: 0; right: 10px; top: 0; height: 2px; background: var(--accent);
