@@ -48,6 +48,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/lists-live.js || (echo "retrying once"; node test/lists-live.js)
+      - name: First start with the real lists
+        if: always()
+        shell: bash
+        run: node test/first-start.js || (echo "retrying once"; node test/first-start.js)
       - name: Passkeys
         if: always()
         shell: bash
