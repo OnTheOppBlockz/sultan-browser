@@ -44,7 +44,8 @@ function staticChecks(){
 async function browserChecks(browser){
   const page=await browser.newPage();
   try{
-    await page.setContent('<main><div id="nagbar" class="alert"><span class="savebar-icon">!</span>Warning</div><div class="drawer"><button class="nav-btn armed">!</button></div><div class="gxmenu"><button class="gm-item danger">Close Sultan</button></div></main>');
+    await page.setContent('<!doctype html><main><div id="nagbar" class="alert"><span class="savebar-icon">!</span>Warning</div><div class="drawer"><button class="nav-btn armed">!</button></div><div class="gxmenu"><button class="gm-item danger">Close Sultan</button></div></main>');
+    assert.equal(await page.evaluate(() => document.compatMode), 'CSS1Compat', 'Match the Sultan shell document mode');
     await page.addStyleTag({path:cssPath});
     await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}'});
     for(const theme of ['dark','light']){

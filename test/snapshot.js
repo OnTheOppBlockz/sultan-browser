@@ -83,6 +83,7 @@ async function run(browser) {
     testEvents.onHotkey('snapshot');
   });
   await page.waitForSelector('.shot-actions button', { visible:true });
+  console.log('snapshot stage: full-page tile and annotations');
   const click = n => page.click('.shot-actions button:nth-child(' + n + ')');
   const area = '.shot-stage canvas';
   const info = () => page.$eval(area, c => [c.width,c.height,offset,c.getContext('2d').getImageData(0,c.height-1,1,1).data[0]]);
@@ -110,12 +111,14 @@ async function run(browser) {
   await click(3); assert.equal(await pixels(),pen);
   await click(3); assert.equal(await pixels(),before);
   assert.equal(await page.evaluate(() => exportsCount),0);
+  console.log('snapshot stage: clipboard and save');
   await click(4);
   await page.waitForFunction(() => window.copied > 0);
   assert.equal(await page.evaluate(() => window.saved), undefined);
   await click(5);
   await page.waitForSelector(area, { hidden:true });
   assert.deepEqual(await page.evaluate(() => saved), [137,80,78,71]);
+  console.log('snapshot stage: crop, visible area and height caps');
   await page.click('#btn-snapshot'); await click(2);
   await page.waitForSelector(area); await drag();
   assert.deepEqual((await info()).slice(0,2), [70,40]);
@@ -143,55 +146,62 @@ async function run(browser) {
   await start(3); await page.waitForSelector(area);
   assert.equal((await info())[0],2000);
 
-  const guest = await browser.newPage();
-  await guest.setViewport({ width:200,height:100 });
-  await guest.setContent('<style>body{margin:0;height:300px}header{position:sticky;top:0;background:red;height:10px}</style><header></header>');
-  await page.exposeFunction('guestCapture', async (op,value) => {
-    if (op === 'measure') return guest.evaluate(() => ({ y:scrollY,height:innerHeight,total:document.scrollingElement.scrollHeight }));
-    if (op === 'scroll') return guest.evaluate(y => { scrollTo(0,y); return scrollY; },value);
-    assert.equal(op,'tile');
-    return 'data:image/png;base64,' + await guest.screenshot({encoding:'base64'});
-  });
-  await page.evaluate(() => { sultan.snapshot = (_,op,value) => guestCapture(op,value); });
-  for (const y of [0,135]) {
-    await guest.evaluate(y => scrollTo(0,y),y);
-    await start(3); await page.waitForSelector(area);
-    assert.equal(await guest.evaluate(() => scrollY),y);
-    assert.deepEqual(await page.$eval(area,c => {
-      const data = c.getContext('2d').getImageData(0,0,1,c.height).data;
-      const starts = [];
-      for (let i=0; i<data.length; i+=4) {
-        if (data[i] === 255 && !data[i+1] && (!i || data[i-3])) starts.push(i/4);
-      }
-      return starts;
-    }),[0,100,200]);
-  }
-  await page.evaluate(() => {
-    window.oldId = activeId;
-    sultan.snapshot = async (_,op,value) => {
-      if (op === 'tile') await new Promise(resolve => { window.resumeTile = resolve; });
-      return guestCapture(op,value);
-    };
-  });
-  await start(3);
-  await page.waitForFunction(() => !!window.resumeTile);
-  await page.evaluate(() => { newTab(); resumeTile(); });
-  await guest.waitForFunction(() => scrollY === 135);
-  await page.evaluate(() => activate(oldId));
-  await page.evaluate(() => { window.resumeTile = null; });
-  await start(1);
-  await page.waitForFunction(() => !!window.resumeTile);
-  await page.evaluate(() => resumeTile());
-  await page.waitForSelector(area);
-  await page.evaluate(() => pageSnapshot.cancel());
-  assert.equal(await page.evaluate(() => exportsCount),2);
-  assert.deepEqual(uploads,[]);
-  await guest.close();
+  // Use an independent Chrome/CDP connection for the guest fixture. Exposed
+  // functions can otherwise re-enter a busy shell browser's CDP connection.
+  console.log('snapshot stage: separate guest browser');
+  const guestBrowser = await puppeteer.launch({ executablePath: process.argv[2], pipe:true, protocolTimeout:60000 });
+  try {
+    const guest = await guestBrowser.newPage();
+    await guest.setViewport({ width:200,height:100 });
+    await guest.setContent('<style>body{margin:0;height:300px}header{position:sticky;top:0;background:red;height:10px}</style><header></header>');
+    await page.exposeFunction('guestCapture', async (op,value) => {
+      if (op === 'measure') return guest.evaluate(() => ({ y:scrollY,height:innerHeight,total:document.scrollingElement.scrollHeight }));
+      if (op === 'scroll') return guest.evaluate(y => { scrollTo(0,y); return scrollY; },value);
+      assert.equal(op,'tile');
+      return 'data:image/png;base64,' + await guest.screenshot({encoding:'base64'});
+    });
+    await page.evaluate(() => { sultan.snapshot = (_,op,value) => guestCapture(op,value); });
+    console.log('snapshot stage: real sticky header capture');
+    for (const y of [0,135]) {
+      await guest.evaluate(y => scrollTo(0,y),y);
+      await start(3); await page.waitForSelector(area);
+      assert.equal(await guest.evaluate(() => scrollY),y);
+      assert.deepEqual(await page.$eval(area,c => {
+        const data = c.getContext('2d').getImageData(0,0,1,c.height).data;
+        const starts = [];
+        for (let i=0; i<data.length; i+=4) {
+          if (data[i] === 255 && !data[i+1] && (!i || data[i-3])) starts.push(i/4);
+        }
+        return starts;
+      }),[0,100,200]);
+    }
+    console.log('snapshot stage: cancellation and late guest tile');
+    await page.evaluate(() => {
+      window.oldId = activeId;
+      sultan.snapshot = async (_,op,value) => {
+        if (op === 'tile') await new Promise(resolve => { window.resumeTile = resolve; });
+        return guestCapture(op,value);
+      };
+    });
+    await start(3);
+    await page.waitForFunction(() => !!window.resumeTile);
+    await page.evaluate(() => { newTab(); resumeTile(); });
+    await guest.waitForFunction(() => scrollY === 135);
+    await page.evaluate(() => activate(oldId));
+    await page.evaluate(() => { window.resumeTile = null; });
+    await start(1);
+    await page.waitForFunction(() => !!window.resumeTile);
+    await page.evaluate(() => resumeTile());
+    await page.waitForSelector(area);
+    await page.evaluate(() => pageSnapshot.cancel());
+    assert.equal(await page.evaluate(() => exportsCount),2);
+    assert.deepEqual(uploads,[]);
+  } finally { await guestBrowser.close(); }
   assert.equal(await page.$('.snapshot'), null);
   assert.deepEqual(errors, []);
 }
 (async () => {
   await guards();
-  const browser = await puppeteer.launch({ executablePath: process.argv[2], pipe:true });
+  const browser = await puppeteer.launch({ executablePath: process.argv[2], pipe:true, protocolTimeout:60000 });
   try { await run(browser); console.log('PASS snapshot'); } finally { await browser.close(); }
 })().catch(err => { console.error(err); process.exitCode = 1; });
