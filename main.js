@@ -2273,8 +2273,6 @@ async function lockNow(opts = {}) {
   siteStorage = {};
   privateVideos = []; autofillData = { addresses: [], cards: [] };
   trCache.clear();
-  clearTimeout(syncTimer); syncTimer = null;
-  syncSeen = new Map(); syncWritten = '';
   if (!lockWin) createLockWindow();
   if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
   faviconCache.clear();
