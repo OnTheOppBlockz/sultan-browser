@@ -1066,6 +1066,13 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 
 /* Downloads fill the browsing area and leave the browser controls available. */
 body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-path: none; }
+/* The full-width Downloads page should not slide or scale its controls on entry. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @keyframes download-page-in { from { opacity: .85; } }
+  html[data-motion=full] body .stage #drawer.download-page:not([hidden]) {
+    animation: download-page-in .16s ease-out;
+  }
+}
 .download-page .drawer-body, .download-page .drawer-head { width: min(100%, 940px); margin-inline: auto; }
 .download-page .dl { padding-inline-start: 44px; position: relative; }
 .download-page .dl::before {
