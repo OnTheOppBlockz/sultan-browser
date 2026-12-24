@@ -63,7 +63,7 @@ async function bitmapHash(main){
     return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
   });
 }
-async function runNativeFullPage(main,url,waitFor){
+async function runNativeFullPage(main,url,waitFor,windowsCopy){
   await main.evaluate(u=>current().view.loadURL(u).catch(()=>{}),url);
   await waitFor(async()=>await main.evaluate(()=>current().view.executeJavaScript('document.title'))===TITLE,'long-page guest load');
   // The actual starting scroll is deliberately nonzero; restoring to top must fail.
@@ -110,6 +110,8 @@ async function runNativeFullPage(main,url,waitFor){
   try { await main.mouse.move(x+55,y+30,{steps:5}); } finally { await main.mouse.up(); }
   const after=await bitmapHash(main);
   assert.notEqual(after,before,'actual pointer must paint pixels');
+  const annotated=await windowsCopy(main,waitFor,'annotated long page');
+  assert.equal(annotated.hash,after,'clipboard carries the annotation');
   await main.evaluate(()=>{
     const undo=[...document.querySelectorAll('.snapshot[open] .shot-actions button')].find(b=>b.textContent===T('Undo'));
     if(!undo||undo.disabled)throw Error('Undo not enabled after annotation');undo.focus();
@@ -119,6 +121,9 @@ async function runNativeFullPage(main,url,waitFor){
   assert.equal(await bitmapHash(main),before,'Undo restores every original actual RGBA byte');
   assert.equal(await main.evaluate(()=>[...document.querySelectorAll('.snapshot[open] .shot-actions button')].find(b=>b.textContent===T('Undo')).disabled),true);
   console.log('PASS native long-page pointer annotation and exact RGBA SHA-256 Undo '+before);
+  const restored=await windowsCopy(main,waitFor,'long page after Undo');
+  assert.equal(restored.hash,before,'clipboard carries fully restored original pixels');
+  assert.notEqual(restored.hash,annotated.hash,'clipboard must not retain old annotation');
   await main.keyboard.press('Escape');
   await waitFor(()=>main.evaluate(()=>!document.querySelector('.snapshot[open]')),'long-page editor closed');
 
