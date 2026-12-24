@@ -62,6 +62,18 @@ function historyReplay(){
  return meta.results.every(x=>x.pass);
 }
 if(!process.env.SULTAN_SMOKE_EXE&&!historyReplay())process.exit(1);
+// Hosted packaged-only persistence gate. Source/history replay above remains unchanged.
+if(process.env.SULTAN_SMOKE_EXE){
+ const {spawnSync}=require('child_process');
+ const results=path.join(ROOT,'evidence','history-packaged-check.log');
+ const checks=spawnSync(process.execPath,['--test','test/history-packaged-native-check.cjs'],{cwd:ROOT,encoding:'utf8',timeout:30000});
+ fs.writeFileSync(results,(checks.stdout||'')+'\n'+(checks.stderr||''));
+ console.log(checks.stdout||'');console.log(checks.stderr||'');
+ if(checks.status!==0||checks.error)process.exit(1);
+ const r=spawnSync(process.execPath,['test/history-packaged-native.cjs'],{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:8*1024*1024});
+ console.log(r.stdout||'');console.log(r.stderr||'');if(r.error)console.error(r.error.message);
+ if(r.status!==0||r.error||!(r.stdout||'').includes('PACKAGED_HISTORY_COMPLETE '))process.exit(1);
+}
 
 (async () => {
   let browser = null;
