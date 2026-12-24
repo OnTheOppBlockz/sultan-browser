@@ -31,6 +31,7 @@ function downloadLocationControls() {
 
 const downloadDate = new Intl.DateTimeFormat(SULTAN_LANG, { dateStyle: 'full' });
 const downloadETA = new Intl.RelativeTimeFormat(SULTAN_LANG, { style: 'short' });
+const downloadPercent = new Intl.NumberFormat(SULTAN_LANG, { style: 'percent', maximumFractionDigits: 0 });
 function downloadSize(bytes, rate = false) {
   const scale = bytes >= 1e9 ? 3 : bytes >= 1e6 ? 2 : bytes >= 1000 ? 1 : 0;
   const unit = ['byte', 'kilobyte', 'megabyte', 'gigabyte'][scale] + (rate ? '-per-second' : '');
@@ -85,7 +86,7 @@ function updateDownloadProgress(row, d) {
   bar.firstElementChild.style.width = pct + '%';
   if (known) bar.setAttribute('aria-valuenow', String(pct));
   else bar.removeAttribute('aria-valuenow');
-  const details = [downloadSize(d.received) + (known ? ' / ' + downloadSize(d.total) + ' · ' + pct + '%' : '')];
+  const details = [downloadSize(d.received) + (known ? ' / ' + downloadSize(d.total) + ' · ' + downloadPercent.format(pct / 100) : '')];
   if (d.paused) details.push(downloadSize(0, true));
   else if (d.speed > 0) {
     details.push(downloadSize(d.speed, true));
@@ -119,6 +120,7 @@ function drawDownloads(container) {
     drawer.classList.add('download-page');
     panelCleanup = () => drawer.classList.remove('download-page');
     const search = el('input', { type: 'search', className: 'field', placeholder: T('Search ').trim() });
+    search.setAttribute('aria-label', T('Search ').trim());
     let unfilteredTop;
     search.addEventListener('input', () => {
       const filtering = !!search.value.trim();
@@ -217,7 +219,7 @@ function drawDownloads(container) {
     if (d.retryable && !d.private && !d.stream && ['cancelled', 'failed', 'interrupted'].includes(d.state))
       act('Try again', 'retry', false);
     if (d.state !== 'progressing') act('Remove from list', 'forget');
-    const name = el('div', { className: 'name', id: 'download-name-' + d.id, textContent: d.name, translate: false });
+    const name = el('div', { className: 'name', id: 'download-name-' + d.id, textContent: d.name, dir: 'auto', translate: false });
     const row = el('div', { className: 'dl', role: 'group', tabIndex: -1 },
       name,
       el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' ? ' bad' : ''), textContent: meta }),
