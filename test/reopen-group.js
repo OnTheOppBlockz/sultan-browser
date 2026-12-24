@@ -11,6 +11,27 @@ async function run(browser) {
     const translate = makeTranslator(require('../i18n/' + locale + '.json'));
     for (const k of ['Close group', 'Reopen group']) assert.notEqual(translate(k), k, locale);
   }
+  const single = session(3);
+  const original = 'https://example.test/%D8%A8%D8%AD%D8%AB?q=%2F#part';
+  Object.assign(single.saved[1], { title: 'Cafe\u0301 notes', url: original });
+  single.saved[2].url = 'https://example.test/bad%zz';
+  await sample(browser, root, single, async page => {
+    await page.evaluate(() => {
+      closeTab(tabs[1].id);
+      closeTab(tabs[1].id);
+    });
+    for (const query of ['CAFÉ', '%D8%A8', 'بحث']) {
+      await page.click('#btn-tabsearch');
+      await page.keyboard.sendCharacter(query);
+      assert.deepEqual(await page.$$eval('.ts-row.closed .ts-title', rows => rows.map(r => r.textContent)),
+        ['Cafe\u0301 notes'], query);
+      await page.keyboard.press(query === 'بحث' ? 'Enter' : 'Escape');
+    }
+    assert.deepEqual(await page.evaluate(() => [
+      current().view.getURL(), closedTabs.length, closedTabs[0].url,
+      current().tab.querySelector('.tab-select') === document.activeElement,
+    ]), [original, 1, 'https://example.test/bad%zz', true]);
+  });
   const data = session(6);
   data.spaces = [{ id: 2, name: 'Work' }];
   const group = { id: 9, name: 'Papers', color: 3 };
