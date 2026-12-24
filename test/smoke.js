@@ -33,11 +33,16 @@ const server = http.createServer((req, res) => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
-  const electron = require(path.join(ROOT, 'node_modules', 'electron'));
-  const app = spawn(electron, [ROOT, '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
+  // Default release smoke is unchanged. The verification lane can also
+  // launch the unpacked Windows build instead of Electron with a source path.
+  const packaged = process.env.SULTAN_SMOKE_EXE;
+  const electron = packaged ? path.resolve(packaged) : require(path.join(ROOT, 'node_modules', 'electron'));
+  if (packaged && !fs.statSync(electron).isFile()) throw new Error('Packaged smoke executable must be a file');
+  const app = spawn(electron, [...(packaged ? [] : [ROOT]), '--no-sandbox', '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_FILTER_LISTS: 'http://localhost:' + PORT + '/list.txt' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  console.log('Smoke target: ' + (packaged ? 'packaged app' : 'source app') + ' on ' + process.platform);
   let log = '';
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
@@ -96,3 +101,4 @@ const server = http.createServer((req, res) => {
   console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed');
   finish(failures ? 1 : 0);
 })().catch((e) => { console.error('ERR', e && e.message); process.exit(1); });
+
