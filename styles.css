@@ -630,6 +630,11 @@ body.boss::after, body.covered::after { display: none; }
   background: var(--panel); border: 1px solid rgba(var(--accent-rgb), .35); box-shadow: 0 14px 34px rgba(0,0,0,.55), 0 0 18px rgba(var(--accent-rgb), .18);
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
+/* The setup popover is already anchored and focused; fade it without moving it. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @keyframes sidebar-setup-in { from { opacity: .8; } }
+  html[data-motion=full] #sidesetup:not([hidden]) { animation: sidebar-setup-in .12s ease-out; }
+}
 .sidesetup .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; cursor: pointer; }
 .sidesetup .row .label { flex: 1; }
 .sidesetup .ss-icon svg { width: 18px; height: 18px; color: var(--accent-text); }
