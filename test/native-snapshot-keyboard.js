@@ -7,6 +7,7 @@ const http=require('node:http');
 const {spawn}=require('node:child_process');
 const puppeteer=require('puppeteer-core');
 const {fullPageHtml,runNativeFullPage}=require('./native-snapshot-fullpage');
+const {assertDisposableRunner,windowsCopy}=require('./native-snapshot-clipboard');
 const root=path.resolve(__dirname,'..');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const ud=fs.mkdtempSync(path.join(os.tmpdir(),'astra4-snapshot-'));
@@ -15,6 +16,7 @@ async function waitFor(get,label,timeout=30000){const end=Date.now()+timeout;let
 (async()=>{
  let app,browser,logs='';
  try{
+  assertDisposableRunner();
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
   const url=`http://127.0.0.1:${server.address().port}/snapshot.html`;
   const packaged=process.env.SULTAN_SMOKE_EXE;
@@ -86,9 +88,12 @@ async function waitFor(get,label,timeout=30000){const end=Date.now()+timeout;let
   await main.keyboard.press('Enter');await waitFor(()=>main.evaluate(()=>!document.querySelector('.shot-coordinate')&&document.querySelector('.shot-stage canvas')?.width===16),'native crop committed');
   const crop=await main.evaluate(()=>{const c=document.querySelector('.shot-stage canvas');return {width:c.width,height:c.height,pixels:Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data),focus:document.activeElement.textContent===T('Pen')}});
   assert.equal(crop.width,16);assert.equal(crop.height,12);assert.equal(crop.focus,true);assert.deepEqual(crop.pixels,raw.data,'every RGBA component equals real captured native guest tile');
+  const cropClipboard=await windowsCopy(main,waitFor,'keyboard crop');
+  assert.equal(cropClipboard.width,16);assert.equal(cropClipboard.height,12);
   await main.keyboard.press('Escape');await waitFor(()=>main.evaluate(()=>!document.querySelector('.snapshot')),'native dialog closed');assert.deepEqual(errors,[]);
   console.log('PASS native snapshot keyboard capture 16x12 all 192 RGBA pixels, invalid field, focus and Escape');
-  await runNativeFullPage(main,`http://127.0.0.1:${server.address().port}/long.html`,waitFor);assert.deepEqual(errors,[]);
+  await runNativeFullPage(main,`http://127.0.0.1:${server.address().port}/long.html`,waitFor,windowsCopy);assert.deepEqual(errors,[]);
+  console.log('NATIVE_CLIPBOARD_PASS 3/3');
  }catch(err){console.error(err.stack||err);console.error(logs.slice(-6000));process.exitCode=1;}
  finally{if(browser)browser.disconnect();if(app&&!app.killed){const done=new Promise(r=>app.once('exit',r));app.kill();await Promise.race([done,delay(5000)]);}server.close();try{fs.rmSync(ud,{recursive:true,force:true,maxRetries:5,retryDelay:500})}catch(err){console.error('test profile cleanup',err.message);process.exitCode=1;}}
 })().catch(err=>{console.error(err);process.exitCode=1;});

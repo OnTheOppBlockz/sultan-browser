@@ -60,9 +60,10 @@ function pointerReplay(){
  for(let i=1;i<=3;i++)cmds.push(['patched','pointer-dom-'+i,['test/snapshot-pointer-browser.js',chrome,ROOT],0,'SNAPSHOT_POINTER_DOM_PASS 4/4']);
  cmds.push(['patched','keyboard-locales',['test/snapshot-region-browser.js',chrome,ROOT],0,'55 locales passed keyboard crop, layout, pixels and focus']);
  cmds.push(['patched','native-long-model',['--test','--test-reporter=tap','test/native-snapshot-fullpage-check.js'],0,'# pass 3']);
+ cmds.push(['patched','native-clipboard-model',['--test','--test-reporter=tap','test/native-snapshot-clipboard-check.js'],0,'# pass 3']);
  cmds.push(['patched','native-crop-and-long-page',['test/native-snapshot-keyboard.js'],0,'NATIVE_LONG_PAGE_PASS 3/3']);
  cmds.push(['patched','prior-order-dom',['test/snapshot-order-browser.js',chrome,ROOT],0,'SNAPSHOT_ORDER_DOM_PASS 3/3'],['patched','prior-export-dom',['test/snapshot-export-browser.js',chrome,ROOT],0,'SNAPSHOT_EXPORT_DOM_PASS 4/4'],['patched','prior-retry-dom',['test/snapshot-retry-browser.js',chrome,ROOT],0,'SNAPSHOT_RETRY_DOM_PASS 4/4']);
- for(const [lane,name,args,code,needle] of cmds){const t=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024});const pass=r.status===code&&!r.error&&(r.stdout||'').includes(needle);const out={lane,name,status:r.status,error:r.error?.message||null,pass,elapsedMs:Date.now()-t};meta.results.push(out);fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(meta,null,2));fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(out));console.log('SNAPSHOT_POINTER_REPLAY',JSON.stringify(out));console.log(r.stdout||'');console.log(r.stderr||'');}
+ for(const [lane,name,args,code,needle] of cmds){const t=Date.now(),r=spawnSync(process.execPath,args,{cwd:ROOT,env:{...process.env,SULTAN_TEST_NATIVE_CLIPBOARD:'1'},encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024});const pass=r.status===code&&!r.error&&(r.stdout||'').includes(needle)&&(name!=='native-crop-and-long-page'||(r.stdout||'').includes('NATIVE_CLIPBOARD_PASS 3/3'));const out={lane,name,status:r.status,error:r.error?.message||null,pass,elapsedMs:Date.now()-t};meta.results.push(out);fs.writeFileSync(path.join(evidence,'summary.json'),JSON.stringify(meta,null,2));fs.writeFileSync(path.join(evidence,lane+'-'+name+'.log'),(r.stdout||'')+'\n'+(r.stderr||'')+'\n'+JSON.stringify(out));console.log('SNAPSHOT_POINTER_REPLAY',JSON.stringify(out));console.log(r.stdout||'');console.log(r.stderr||'');}
  return meta.results.every(x=>x.pass);
 }
 if(!process.env.SULTAN_SMOKE_EXE&&!pointerReplay())process.exit(1);
@@ -71,9 +72,9 @@ if(process.env.SULTAN_SMOKE_EXE){
  const evidence=path.join(ROOT,'evidence','snapshot-keyboard-combined');
  fs.mkdirSync(evidence,{recursive:true});
  const started=Date.now();
- const run=spawnSync(process.execPath,['test/native-snapshot-keyboard.js'],{cwd:ROOT,encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024});
+ const run=spawnSync(process.execPath,['test/native-snapshot-keyboard.js'],{cwd:ROOT,env:{...process.env,SULTAN_TEST_NATIVE_CLIPBOARD:'1'},encoding:'utf8',timeout:240000,maxBuffer:16*1024*1024});
  const stdout=run.stdout||'',stderr=run.stderr||'';
- const pass=run.status===0&&!run.error&&stdout.includes('NATIVE CROP TARGET packaged')&&stdout.includes('PASS native snapshot keyboard capture 16x12 all 192 RGBA pixels')&&stdout.includes('NATIVE_LONG_PAGE_PASS 3/3');
+ const pass=run.status===0&&!run.error&&stdout.includes('NATIVE CROP TARGET packaged')&&stdout.includes('PASS native snapshot keyboard capture 16x12 all 192 RGBA pixels')&&stdout.includes('NATIVE_LONG_PAGE_PASS 3/3')&&stdout.includes('NATIVE_CLIPBOARD_PASS 3/3');
  const result={target:'packaged',status:run.status,error:run.error?.message||null,pass,elapsedMs:Date.now()-started};
  fs.writeFileSync(path.join(evidence,'packaged-native-crop.log'),stdout+'\n'+stderr+'\n'+JSON.stringify(result));
  console.log(stdout);console.log(stderr);console.log('PACKAGED_NATIVE_CROP '+JSON.stringify(result));
