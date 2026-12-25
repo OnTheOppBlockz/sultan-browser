@@ -934,14 +934,14 @@
 934|Conserva
 935|Salva immagine…
 936|Salva link…
-937|Incolla come testo normale
+937|Incolla come testo semplice
 938|Un download è ancora in corso
-939|Se chiudi Sultan ora, si interrompe.
+939|Se chiudi Sultan ora, il download verrà interrotto.
 940|Non mostrare altri messaggi di questa pagina
 941|Chiedi prima dei download rischiosi
 942|Chiede prima di salvare file .exe, .msi, .bat, .scr e altri programmi.
 943|Inviare di nuovo il modulo?
-944|Questa pagina è la risposta a un modulo. Ricaricandola viene inviato di nuovo e un ordine o un pagamento può ripetersi.
+944|Questa pagina è il risultato dell’invio di un modulo. Se la ricarichi, il modulo verrà inviato di nuovo e potresti ripetere un ordine o un pagamento.
 945|Invia di nuovo
 946|Animazione di avvio
 947|Due spade si scontrano, con un suono, all’avvio di Sultan.

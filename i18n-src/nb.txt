@@ -941,7 +941,7 @@
 941|Spør før risikable nedlastinger
 942|Spør før .exe, .msi, .bat, .scr og andre programfiler lagres.
 943|Sende skjemaet på nytt?
-944|Denne siden er svaret på et skjema. Laster du den på nytt, sendes det igjen, noe som kan gjenta en bestilling eller betaling.
+944|Denne siden ble vist som svar på et skjema. Hvis du laster siden på nytt, sendes skjemaet en gang til. Det kan føre til at en bestilling eller betaling gjentas.
 945|Send på nytt
 946|Oppstartsanimasjon
 947|To sverd slår mot hverandre med lyd når Sultan starter.

@@ -936,12 +936,12 @@
 936|Link opslaan…
 937|Plakken als platte tekst
 938|Er is nog een download bezig
-939|Als je Sultan nu sluit, stopt die.
+939|Als je Sultan nu sluit, wordt de download afgebroken.
 940|Geen berichten meer van deze pagina
 941|Vragen vóór riskante downloads
 942|Vraagt voordat .exe, .msi, .bat, .scr en andere programmabestanden worden opgeslagen.
 943|Formulier opnieuw verzenden?
-944|Deze pagina is het antwoord op een formulier. Opnieuw laden verstuurt het nog een keer, wat een bestelling of betaling kan herhalen.
+944|Deze pagina is het resultaat van een verzonden formulier. Als je de pagina vernieuwt, wordt het formulier opnieuw verzonden. Daardoor kan een bestelling of betaling dubbel worden uitgevoerd.
 945|Opnieuw verzenden
 946|Opstartanimatie
 947|Twee zwaarden slaan met geluid tegen elkaar wanneer Sultan start.

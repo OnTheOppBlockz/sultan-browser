@@ -941,7 +941,7 @@
 941|Întreabă înaintea descărcărilor riscante
 942|Întreabă înainte de a salva fișiere .exe, .msi, .bat, .scr și alte programe.
 943|Trimiți formularul din nou?
-944|Această pagină este răspunsul la un formular. Reîncărcarea îl trimite din nou, ceea ce poate repeta o comandă sau o plată.
+944|Această pagină este rezultatul trimiterii unui formular. Dacă o reîncarci, formularul va fi trimis din nou, ceea ce poate duce la repetarea unei comenzi sau a unei plăți.
 945|Trimite din nou
 946|Animație la pornire
 947|Două săbii se ciocnesc, cu sunet, când pornește Sultan.

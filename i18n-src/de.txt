@@ -924,7 +924,7 @@
 924|Das funktioniert im installierten Sultan unter Windows.
 925|Öffnet Links aus E-Mails und anderen Programmen in Sultan. Windows zeigt seine Einstellungen: Wähle dort Sultan. Ist Sultan gesperrt, öffnet sich der Link nach dem Entsperren.
 926|Größe von Schaltflächen und Menüs
-927|Größe der Schnellwahl-Kacheln
+927|Größe der Schnellwahlkacheln
 928|Einfügen und öffnen
 929|Meine Suchkürzel
 930|Kerne
@@ -936,12 +936,12 @@
 936|Link speichern…
 937|Als reinen Text einfügen
 938|Ein Download läuft noch
-939|Wenn du Sultan jetzt schließt, bricht er ab.
+939|Wenn du Sultan jetzt schließt, wird der Download abgebrochen.
 940|Keine weiteren Meldungen von dieser Seite
 941|Vor riskanten Downloads fragen
 942|Fragt, bevor .exe, .msi, .bat, .scr und andere Programmdateien gespeichert werden.
 943|Formular noch einmal senden?
-944|Diese Seite ist die Antwort auf ein Formular. Beim Neuladen wird es noch einmal gesendet, was eine Bestellung oder Zahlung wiederholen kann.
+944|Diese Seite wurde als Antwort auf ein Formular geladen. Beim Neuladen wird das Formular erneut gesendet. Dadurch kann eine Bestellung oder Zahlung erneut ausgelöst werden.
 945|Noch einmal senden
 946|Startanimation
 947|Beim Start von Sultan schlagen zwei Schwerter mit Klang aufeinander.

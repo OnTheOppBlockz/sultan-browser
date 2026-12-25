@@ -936,12 +936,12 @@
 936|Guardar vínculo…
 937|Pegar como texto sin formato
 938|Todavía hay una descarga en curso
-939|Si cierras Sultan ahora, se detendrá.
+939|Si cierras Sultan ahora, se interrumpirá la descarga.
 940|No mostrar más mensajes de esta página
 941|Preguntar antes de descargas riesgosas
 942|Pregunta antes de guardar .exe, .msi, .bat, .scr y otros archivos de programa.
 943|¿Enviar el formulario otra vez?
-944|Esta página es la respuesta a un formulario. Al volver a cargarla se envía otra vez, lo que puede repetir un pedido o un pago.
+944|Esta página es el resultado de enviar un formulario. Si la vuelves a cargar, se enviará el formulario otra vez, lo que podría duplicar un pedido o un pago.
 945|Enviar otra vez
 946|Animación de inicio
 947|Dos espadas chocan, con sonido, cuando se inicia Sultan.
