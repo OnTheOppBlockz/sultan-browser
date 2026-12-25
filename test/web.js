@@ -83,6 +83,7 @@ server.on('upgrade', (req, socket) => {
     await page.evaluate(() => { document.getElementById('copy').onclick = async () => { try { const w = await window.handle.createWritable(); await w.write('after'); await w.close(); window.saved = 'yes'; } catch (x) { window.saved = String(x); } }; });
     await page.click('#copy'); const r = await asked(path.basename(file), 'allow'); await sleep(1000); const [saved, now] = [await page.evaluate(() => window.saved), fs.readFileSync(file, 'utf8')]; fs.rmSync(file, { force: true }); return (r === true && saved === 'yes' && now === 'after') || [r, saved, now];
   });
+  await run('... and are ordinary messages', () => { const n = new Notification('Hello', { body: 'x' }); const good = n instanceof Notification && n.title === 'Hello' && Notification.permission === 'granted'; n.close(); return good; });
   await step('location: an answer either way, never silence', async () => { await page.evaluate(() => { navigator.geolocation.getCurrentPosition(() => { window.geo = 'place'; }, (e) => { window.geo = 'no: ' + e.code; }, { timeout: 6000 }); }); await asked('', 'allow'); for (let i = 0; i < 40; i++) { const v = await page.evaluate(() => window.geo); if (v) return true; await sleep(250); } return 'silence'; });
   // two ends of a call find each other the way they do on the internet: they ask a helper (STUN) how they look from outside
   const seen = []; const stun = require('dgram').createSocket('udp4');

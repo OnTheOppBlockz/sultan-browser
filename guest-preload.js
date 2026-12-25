@@ -95,7 +95,7 @@ const { ipcRenderer, contextBridge } = require('electron');
 /* ---------- camera, messages, location ...: "not asked yet" instead of "blocked" (main.js, sultan:perm-blocked) ---------- */
 (function sultanPermissions() {
   if (!/^https?:$/.test(location.protocol)) return;
-  const patch = (blocked, askFile) => {
+  const patch = (blocked, askFile, comeForward) => {
     if (!window.isSecureContext || !window.PermissionStatus) return;
     const KINDS = { camera: 'camera', video_capture: 'camera', microphone: 'microphone', audio_capture: 'microphone', geolocation: 'geolocation', notifications: 'notifications', 'clipboard-read': 'clipboard-read', clipboard_read: 'clipboard-read', midi: 'midi' };
     // a frame from another site may only ask when the page around it allows it
@@ -109,6 +109,8 @@ const { ipcRenderer, contextBridge } = require('electron');
     };
     change(PermissionStatus.prototype, 'state', (s) => KINDS[s.name], 'prompt');
     if (window.Notification) change(Notification, 'permission', () => 'notifications', 'default');
+    // clicking a site's message brings its tab to the front
+    if (window.Notification) window.Notification = new Proxy(Notification, { construct(fn, args, target) { const n = Reflect.construct(fn, args, target); n.addEventListener('click', (e) => { if (e.isTrusted) comeForward(); }); return n; } });
     // a page that wants to change a file you gave it: Sultan asks you, then the page's own call goes ahead
     const H = window.FileSystemHandle && FileSystemHandle.prototype, F = window.FileSystemFileHandle && FileSystemFileHandle.prototype;
     if (!H || !H.queryPermission) return;
@@ -118,7 +120,7 @@ const { ipcRenderer, contextBridge } = require('electron');
     wrap(H, 'requestPermission', async (fn, self, args) => { if (args[0] && args[0].mode === 'readwrite') await ready(self); return Reflect.apply(fn, self, args); });
     wrap(F, 'createWritable', async (fn, self, args) => { await ready(self); return Reflect.apply(fn, self, args); });
   };
-  try { contextBridge.executeInMainWorld({ func: patch, args: [() => ipcRenderer.sendSync('sultan:perm-blocked'), () => ipcRenderer.invoke('sultan:file-ask')] }); } catch { /* the page reads "blocked" */ }
+  try { contextBridge.executeInMainWorld({ func: patch, args: [() => ipcRenderer.sendSync('sultan:perm-blocked'), () => ipcRenderer.invoke('sultan:file-ask'), () => ipcRenderer.sendToHost('come-forward')] }); } catch { /* the page reads "blocked" */ }
 })();
 
 /* ---------- staying signed in on sites that keep it in their own storage (e.g. Discord) ---------- */

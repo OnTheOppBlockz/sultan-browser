@@ -2189,6 +2189,7 @@ function openAddSite() {
 
 async function handleGuestMessage(view, e) {
   if (e.channel === 'video-pref') { rememberVideoPref(view, e.args[0]); return; }
+  if (e.channel === 'come-forward') { const t = tabs.find((x) => x.view === view); if (t && !bossOn) { window.sultan.comeForward(); activate(t.id); } return; }
   if (e.channel === 'pinch') { const t = tabs.find((x) => x.view === view); if (t && !bossOn) zoom(e.args[0] > 0 ? 1 : -1, t); return; }
   if (e.channel === 'start-action') {
     if (!isLocalStart(view) || current()?.view !== view) return;
@@ -4435,11 +4436,11 @@ function scanMini() {
       if (!audible && !paused) return;
       // Chromium can report residual audio briefly after pause.
       if (audible && paused && Date.now() - saved.at > 1500) miniPaused.delete(view);
-      sources.push({ ...source, view, url, paused: !!paused && miniPaused.has(view) });
+      sources.push({ ...source, title: source.title || view.getTitle() || panelHost(source.panel), view, url, paused: !!paused && miniPaused.has(view) });
     } catch { /* detached or loading */ }
   }
   for (const [panel, view] of panelViews) {
-    if (panelOpen !== panel) add(view, { panel, title: view.getTitle() || panelHost(panel) });
+    if (panelOpen !== panel) add(view, { panel });
   }
   for (const t of tabs) {
     if (!t.sleeping && t.id !== activeId) add(t.view, { id:t.id, title:t.title || T('Playing') }, t);

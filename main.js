@@ -3852,6 +3852,7 @@ ipcMain.handle('wallpaper:set', (e, pic) => {
   saveVault();
   return true;
 });
+ipcMain.on('app:front', (e) => { if (!fromUI(e)) return; if (mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.focus(); });
 ipcMain.handle('app:quit', (e) => { if (fromUI(e)) setTimeout(() => app.quit(), 50); return true; });
 ipcMain.handle('site:forget', (e, host, on) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey) return false;

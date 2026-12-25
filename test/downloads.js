@@ -160,7 +160,7 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
     session:{fromPartition: () => ses}, bossActive:false, fromUI:e => e === sender,
     ipcMain:{handle: (key, fn) => { invoke = fn; }}, settings:{downloadGuard:true},
     RISKY_EXT:new Set(['.exe']), notify() {}, mainWin:null, process:{env:{}},
-    videoNames:new Map(), downloadSeq:20 };
+    videoNames:new Map(), downloadSeq:20, keptPrograms:new Set(), refusedPrograms:new Set() };
   vm.runInNewContext(source.slice(listener, source.indexOf('\n}', listener)), sandbox);
   vm.runInNewContext(source.slice(ipc, source.indexOf('\n});',ipc) + 4), sandbox);
   ses.downloadURL = url => {
@@ -178,7 +178,7 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
   assert.deepEqual(await Promise.all([first, invoke(sender,opts)]), [true,false]);
   assert.deepEqual(urls, [original]);
   assert.equal(downloads.get(21).getURL(), original);
-  ses.emit('will-download', {}, { getFilename:() => 'blocked.exe', cancel:() => { blocked++; } });
+  ses.emit('will-download', {}, { getFilename:() => 'blocked.exe', getURL:() => 'https://files.test/blocked.exe', cancel:() => { blocked++; } });
   assert.equal(blocked, 1);
   assert.equal(downloads.size, 2);
   downloads.delete(1);
