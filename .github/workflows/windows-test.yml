@@ -178,6 +178,14 @@ jobs:
         if: always()
         shell: bash
         run: node test/two-pcs.js || (echo "retrying once"; node test/two-pcs.js)
+      - name: Theater mode
+        if: always()
+        shell: bash
+        run: node test/theater.js || (echo "retrying once"; node test/theater.js)
+      - name: Every command, panel and switch
+        if: always()
+        shell: bash
+        run: node test/every-command.js || (echo "retrying once"; node test/every-command.js)
       - name: Pages that never finish loading
         if: always()
         shell: bash

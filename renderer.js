@@ -264,7 +264,6 @@ function setPinned(t, on) {
   refreshIslands();
   t.tab.title = t.pinned ? t.title : '';
   savePins();
-  if (typeof updateTabWidths === 'function') updateTabWidths();
 }
 function savePins() {
   if (mode !== 'real') return;
@@ -1886,6 +1885,7 @@ const THEATER_JS = () => `(() => {
     (window.__sultanTS || []).forEach((n) => { n.classList.remove('__sultan_ts'); if (n.__sultanOldStyle == null) n.removeAttribute('style'); else n.setAttribute('style', n.__sultanOldStyle); });
     window.__sultanTS = [];
     if (window.__sultanTheaterEsc) { removeEventListener('keydown', window.__sultanTheaterEsc, true); window.__sultanTheaterEsc = null; }
+    window.__sultanTheaterOff?.(); window.__sultanTheaterOff = null; // tells Sultan, see theaterEnds
     return 'Theater mode off';
   };
   if (document.getElementById('__sultan_theater')) return off();
@@ -1957,17 +1957,31 @@ function setTheaterChrome(t, on) {
   const cur = current();
   document.getElementById('btn-theater').classList.toggle('active', !!(cur && cur.theater));
 }
+const THEATER_END = `new Promise((done) => { if (document.getElementById('__sultan_theater')) window.__sultanTheaterOff = () => done('ended'); else done(''); })`;
+function leaveTheater(t) {
+  setTheaterChrome(t, false);
+  const off = `if (document.getElementById('__sultan_theater')) { ${THEATER_JS()} }`;
+  t.view.executeJavaScript(off).catch(() => {});
+  window.sultan.videoAllFrames(t.view.getWebContentsId(), off).catch(() => {});
+}
 async function toggleTheater() {
   const t = current();
   if (!t || t.sleeping) return;
+  if (t.theater) { leaveTheater(t); toast('Theater mode off'); return; }
   // the page makes the player (or the frame it sits in) fill the view; inside an embedded player's frame,
   // its own video fills that frame too
   let msg = null;
   try { msg = await t.view.executeJavaScript(THEATER_JS(), true); } catch { msg = null; }
   const inner = await runInVideoFrame(THEATER_JS(), { skipMain: true });
   if (inner && inner.found && inner.frame !== 'main' && msg === 'No video found') msg = inner.result;
-  setTheaterChrome(t, /Theater mode on/.test(String(msg)));
+  const on = /Theater mode on/.test(String(msg));
+  setTheaterChrome(t, on);
   toast(msg || 'No video found');
+  if (!on) return;
+  // Esc ends it inside the page or inside the embedded player: then the other half ends too and the button goes out
+  const ended = () => { if (t.theater) leaveTheater(t); };
+  t.view.executeJavaScript(THEATER_END).then((r) => r && ended(), () => {});
+  if (inner?.found && inner.frame !== 'main') runInVideoFrame(THEATER_END, { skipMain: true }).then((r) => r?.result && ended());
 }
 
 const fmtTime = `const fmt = (t) => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s; };`;
@@ -4784,8 +4798,8 @@ async function savePage() {
   if (bossOn || mode !== 'real' || !t?.view || t.sleeping || !/^https?:/.test(safeUrl(t.view))) return;
   try {
     const result = await window.sultan.exportPage(t.view.getWebContentsId(), 'html', {});
-    if (result !== null && feedbackAllowed()) toast(result ? T('Saved: ') + 'HTML' : 'Could not save');
-  } catch { if (feedbackAllowed()) toast('Not available.'); }
+    if (result !== null && !bossOn && mode === 'real') toast(result ? T('Saved: ') + 'HTML' : 'Could not save');
+  } catch { if (!bossOn && mode === 'real') toast('Not available.'); }
 }
 function printPage() {
   const t = current();

@@ -42,7 +42,8 @@ function install({ ipcMain, dialog, owner, allowed, session, tabContents }) {
     busySession = token;
     try {
       const host = new URL(url).hostname.replace(/[^a-z0-9.-]/gi, '_').slice(0,100);
-      const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      // Tests set SULTAN_DIALOG_PATH, because nobody can press Save there
+      const { canceled, filePath } = process.env.SULTAN_DIALOG_PATH ? { filePath: process.env.SULTAN_DIALOG_PATH } : await dialog.showSaveDialog(win, {
         defaultPath: host + '-page.' + format,
         filters:[{ name:format.toUpperCase(), extensions:[format] }],
       });
