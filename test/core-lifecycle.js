@@ -60,7 +60,7 @@ function fixture(count) {
     })),
     guestPartition:'sultan-private', activeId:1, currentWs:0, splitPair:null, previewFor:null,
     viewsEl:{appendChild(v) { assert(!views.has(v)); views.add(v); }},
-    permQueue:[], window:{sultan:{permAnswer(){}}},
+    permQueue:[], askQueue:[], window:{sultan:{permAnswer(){}}},
     tabObserver:{unobserve(){}}, closeQuick(){}, closeWebPanel(){},
     closeSiteInfo(){}, sound(){}, announceTab(){}, scheduleTabSearchRefresh(){}, refreshIslands(){}, reportActiveTab(){},
     rememberClosed(){}, hidePreview(){}, fadeTab(){}, current(){return ctx.tabs.find(t=>t.id===ctx.activeId);},
