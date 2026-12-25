@@ -221,7 +221,7 @@ body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !im
 .toolbar-options button[aria-disabled="true"] { cursor: default; opacity: .65; }
 .toolbar-options li[data-drop=before] { border-top-color: var(--accent); }
 .toolbar-options li[data-drop=after] { border-bottom-color: var(--accent); }
-.toolbar-actions { position: sticky; bottom: 0; background: var(--panel); z-index: 1; }
+.toolbar-actions { position: sticky; bottom: -24px; padding-bottom: 24px !important; background: var(--panel); z-index: 1; } /* reaches the card's edge, so no row peeks out below */
 .toolbar-actions button:first-child { margin-inline-end: auto; }
 .toolbar-actions button[aria-disabled="true"] { cursor: default; opacity: .65; }
 .tools { display: flex; align-items: center; gap: 1px; margin-left: 6px; }
@@ -387,7 +387,7 @@ input.sw:checked::after { transform: translateX(20px); background: var(--on-acce
 input[type=range] { accent-color: var(--accent); width: 140px; }
 
 /* ------------------------------------------------------------------ dialog (settings) */
-body.modal webview, body.boss webview, body.covered webview { visibility: hidden; }
+body.boss webview, body.covered webview { visibility: hidden; }
 #modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(5, 4, 8, .74); }
 #modal .card {
   --c: 16px; width: min(600px, 92vw); max-height: 86vh; overflow: auto; padding: 18px 24px 24px;

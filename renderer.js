@@ -803,6 +803,7 @@ function newTab(url = START_PAGE, opts = {}) {
   if (!opts.quiet) announceTab('New tab');
   activate(id);
   if (url === START_PAGE) { urlEl.dataset.fresh = '1'; urlEl.focus(); urlEl.select(); }
+  else if (!opts.quiet) focusPage(); // a page you opened: arrows and typing go there
   return t;
 }
 

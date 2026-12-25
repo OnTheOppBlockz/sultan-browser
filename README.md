@@ -20,6 +20,8 @@ These guides describe this source tree, including tab groups, the eleven Setting
 | Mute one tab | Click the speaker on the tab playing audio |
 | Find a whole word on the current page | Press **Ctrl+F** and turn on **Whole words** |
 
+**Version 2.8** makes the look come alive with light that follows your mouse, shows sites in the sidebar properly, and frees you from error pages.
+
 **Version 2.7** adds the black and violet Trace look, opens links behind the page you're reading, keeps tabs in the order you clicked and never mutes by itself.
 
 **Version 2.6** adds Chrome extensions (off by default), sync between your PCs, protection against scam sites and adult ads, and stricter pop-up blocking.
@@ -120,6 +122,12 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | Alt+T / Alt+P | Theater mode (Esc leaves it) / picture-in-picture |
 | Alt+J / Alt+L | Video back / forward 10 seconds |
 | Alt+M | Sound on / off |
+| Ctrl+Shift+R / Ctrl+F5 | Reload everything, ignoring stored files |
+| F3 / Shift+F3 | Next / previous match on the page |
+| F6 | Address bar |
+| Ctrl+S | Save the page |
+| Alt+Home | Start page |
+| F11 | Full screen; touch the top edge for the bars |
 | Alt+O | Open the popup or redirect Sultan just blocked (if you wanted it) |
 
 The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll also find the full list.
@@ -154,7 +162,7 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 
 Open **Settings** with the sliders in the sidebar. Click **Look and feel** under the search box, or type the name of a setting. Changes are saved automatically.
 
-Sultan's own look is called **Trace**: everything is black, and a thin violet line lights up corners and edges. A light runs round the address bar while a page loads. Under **Colours** you can switch back to **Dark** or **Light**, and Quick setup changes the violet to any colour you like.
+Sultan's own look is called **Trace**: everything is black, and a thin violet line lights up corners and edges. A light runs round the address bar while a page loads, and the glow behind the sidebar and the top bar follows your mouse. It rests when nothing happens, and **Animations** switches the movement off. Under **Colours** you can switch back to **Dark** or **Light**, and Quick setup changes the violet to any colour you like.
 
 | Setting | What it changes |
 | --- | --- |

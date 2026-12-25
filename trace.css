@@ -249,3 +249,5 @@ html[data-shell-theme=trace] body:not(.plain) :is(.settings-results, .drawer-bod
   html[data-shell-theme=trace][data-motion=full] body:not(.plain) .side-btn.arrived { animation: arrived .7s ease-in-out; }
   html[data-shell-theme=trace][data-motion=full]:not(.calm) body:not(.plain) .tab .audio:not(.silent) .wave { animation: sound-wave .55s steps(4) infinite alternate; }
 }
+html[data-shell-theme=trace] body:not(.plain) #site-info .btn.small { font-size: 14px; line-height: 1; }
+html[data-shell-theme=trace] #modal { background: rgba(0, 0, 0, .72); }
