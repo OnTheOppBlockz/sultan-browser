@@ -55,7 +55,7 @@ test('download folder accepts only a native-selected directory and safe normal f
   assert.deepEqual(await controller.change(owner, 'automatic', chooser, () => true), { folder: root, ask: false });
   const calls = [];
   const item = { setSaveDialogOptions: v => calls.push(v), setSavePath: v => calls.push(v), once() {} };
-  for (const name of ['', '../outside.txt', 'folder/file.txt', 'folder\\file.txt', 'CON.txt', 'trailing.txt ', 'bad\u0001.txt', '.hidden.txt']) {
+  for (const name of ['', '../outside.txt', 'folder/file.txt', 'folder\\file.txt', 'CON.txt', 'trailing.txt ', 'bad\u0001.txt', 'hidden\u202emark.txt', '.hidden.txt']) {
     controller.apply(owner, item, name);
   }
   assert.deepEqual(calls, []);
