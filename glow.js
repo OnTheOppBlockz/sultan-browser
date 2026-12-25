@@ -30,6 +30,7 @@
   function aim(point) {
     if (!lively()) return;
     if (!point) { spot.classList.remove('on'); return; }
+    if (root.dataset.sidebar === 'right') point = { x: innerWidth - point.x, y: point.y }; // the whole layer is mirrored then
     wake();
     if (!spot.classList.contains('on')) { x = point.x; y = point.y; spot.classList.add('on'); }
     toX = point.x; toY = point.y;

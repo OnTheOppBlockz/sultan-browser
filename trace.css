@@ -251,3 +251,6 @@ html[data-shell-theme=trace] body:not(.plain) :is(.settings-results, .drawer-bod
 }
 html[data-shell-theme=trace] body:not(.plain) #site-info .btn.small { font-size: 14px; line-height: 1; }
 html[data-shell-theme=trace] #modal { background: rgba(0, 0, 0, .72); }
+
+/* The sidebar on the right: the light moves over with it */
+:root[data-sidebar=right] body #aura { scale: -1 1; }
