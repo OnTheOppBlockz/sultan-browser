@@ -4,8 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const cssPath = path.resolve(__dirname, '../styles.css');
-const css = fs.readFileSync(cssPath, 'utf8');
+const css = require('./source')('styles.css');
 const palette = fs.readFileSync(path.resolve(__dirname, '../tab-groups.js'), 'utf8')
   .match(/const GROUP_COLORS = \[([^\]]+)\]/)[1].match(/#[\da-f]{6}/gi);
 assert.equal(palette.length, 8);
@@ -72,7 +71,7 @@ async function browserChecks(browser) {
   const page=await browser.newPage();
   try {
     await page.setContent('<main><div class="groups">'+palette.map((color,i)=>`<button class="group-label" aria-expanded="true" style="--gc:${color}">Group ${i+1}</button><button class="group-label selected" aria-expanded="false" style="--gc:${color}">Selected ${i+1}</button>`).join('')+'</div><form class="group-editor">'+palette.map((color,i)=>`<input type="radio" name="color" aria-label="Colour ${i+1}" style="--gc:${color}"${i===0?' checked':''}>`).join('')+'</form></main>');
-    await page.addStyleTag({path:cssPath});
+    await page.addStyleTag({ content: require('./source')('styles.css') });
     for(const theme of ['dark','light']) {
       await page.evaluate(theme=>document.documentElement.dataset.shellTheme=theme,theme);
       const measured=await page.$$eval('.group-label',buttons=>buttons.map(b=>{

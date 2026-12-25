@@ -3,8 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const cssPath = path.join(__dirname, '..', 'styles.css');
-const source = fs.readFileSync(cssPath, 'utf8');
+const source = require('./source')('styles.css');
 assert(source.includes('@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  html[data-motion=full] #bookmark-bar button[data-bookmark-key]:enabled {\n    transition: transform .11s ease-out, background-color .12s ease-out;\n  }\n}'));
 assert(source.includes('#bookmark-bar button:focus-visible { outline-offset: -2px; }'));
 assert.match(source,/html:is\(\[data-motion=reduced\], \[data-motion=off\]\)[\s\S]*?transition: none !important; animation: none !important;/);
@@ -35,7 +34,7 @@ const puppeteer = require('puppeteer-core');
         Array.from({length:8},(_,i)=>'<button data-bookmark-key="folder:'+i+'" id="b'+i+'"><span>Folder '+i+' with a long title</span></button>').join('') +
         '<button disabled data-bookmark-key="folder:disabled" id="disabled">Disabled</button></div></nav>' +
         '<div class="bm-manager"><div class="bm-items"><div class="fav" draggable="true"><button class="open" id="manager">Manager row</button></div></div></div></main></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       await page.mouse.move(2,450);
       for(const id of ['home','b0','b3']) assert.equal(await property(id),'transform, background-color');
       assert.equal(await property('disabled'),'transform'); // rows in the manager have their own effect: bookmark-row-motion.js

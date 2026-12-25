@@ -133,7 +133,7 @@ async function silentLock(reason) {
 }
 
 // Evaluate the shipping notification gate in a controlled renderer state.
-const renderer = fs.readFileSync(path.resolve(__dirname, '../renderer.js'), 'utf8');
+const renderer = require('./source')('renderer.js');
 const state = {
   settings: { uiSounds: true, uiSoundVolume: 73 }, mode: 'real', bossOn: false,
   covered: false, focusLost: false, events: [],

@@ -3,8 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const cssPath=path.join(__dirname,'..','styles.css');
-const source=fs.readFileSync(cssPath,'utf8');
+const source=require('./source')('styles.css');
 assert(source.includes('.crest .logo:hover, .crest.open .logo { filter: drop-shadow(0 0 10px var(--accent)); }'));
 assert(source.includes('@media (prefers-reduced-motion: no-preference) {\n  html[data-motion=full] :is(.crest .logo:hover, .crest.open .logo) { transform: scale(1.08); }\n}'));
 assert(!source.includes('.crest .logo:hover, .crest.open .logo { transform:'),'no unconditional scale');
@@ -19,7 +18,7 @@ const puppeteer=require('puppeteer-core');
     const page=await browser.newPage();
     await page.setContent('<!doctype html><html data-motion="full"><body><aside class="sidebar"><div class="crest">'+
       '<button class="logo" aria-label="Menu" aria-expanded="false"></button></div></aside><main class="main"></main></body></html>');
-    await page.addStyleTag({path:cssPath});
+    await page.addStyleTag({ content: require('./source')('styles.css') });
     const client=await page.target().createCDPSession();
     const media=motion=>client.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:motion}]});
     const setMode=mode=>page.evaluate(m=>document.documentElement.dataset.motion=m,mode);

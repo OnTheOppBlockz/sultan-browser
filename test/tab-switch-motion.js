@@ -4,8 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const cssPath = path.join(__dirname, '..', 'styles.css');
-const css = fs.readFileSync(cssPath, 'utf8');
+const css = require('./source')('styles.css');
 
 function staticContract(source) {
   const match = source.match(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s+and\s+\(forced-colors:\s*none\)\s*\{\s*html\[data-motion=full\] \.tab:not\(\.arriving,\s*\.departing,\s*\.dragging\)\s*\{([^}]+)\}/);
@@ -29,7 +28,7 @@ const puppeteer = require('puppeteer-core');
       await page.setContent('<!doctype html><html data-motion="full" data-shell-theme="' + theme +
         '"><body><div class="top"><div class="tabs"><div class="tab active" id="a" role="tab" aria-selected="true"><button class="tab-select">First</button></div>' +
         '<div class="tab" id="b" role="tab" aria-selected="false"><button class="tab-select">Second</button></div></div></div></body></html>');
-      await page.addStyleTag({ path: cssPath });
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       const result = await page.evaluate(async () => {
         const root = document.documentElement;
         const [a,b] = [document.querySelector('#a'), document.querySelector('#b')];

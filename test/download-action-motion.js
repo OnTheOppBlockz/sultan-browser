@@ -3,8 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const cssPath = path.join(__dirname, '..', 'styles.css');
-const source = fs.readFileSync(cssPath, 'utf8');
+const source = require('./source')('styles.css');
 assert(source.includes('@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  html[data-motion=full] .download-page .dl .acts .btn.ghost:enabled:not([aria-disabled=true], [aria-busy=true]) {\n    transition: transform .11s ease-out, background-color .12s ease-out;\n  }\n}'));
 assert.match(source, /html:is\(\[data-motion=reduced\], \[data-motion=off\]\)[\s\S]*?transition: none !important; animation: none !important;/);
 assert.match(source, /\.prog i \{[^}]*width: 0;[^}]*\}/);
@@ -30,7 +29,7 @@ const puppeteer = require('puppeteer-core');
         '<div class="acts"><button class="btn small ghost" id="pause" aria-disabled="false" aria-busy="false">Pause</button>' +
         '<button class="btn small ghost" id="disabled" disabled>Disabled</button><button class="btn small ghost" id="waiting" aria-disabled="true" aria-busy="true">Loading…</button>' +
         '<button class="btn small ghost" id="busy" aria-busy="true">Busy</button><button class="btn small" id="primary">Open</button></div></div></div></div></section></div></main></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       // Let the pre-existing drawer entrance finish before checking geometry.
       await page.evaluate(async () => {
         await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));

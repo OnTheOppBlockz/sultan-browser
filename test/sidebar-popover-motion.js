@@ -3,8 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const cssPath=path.join(__dirname,'..','styles.css');
-const source=fs.readFileSync(cssPath,'utf8');
+const source=require('./source')('styles.css');
 assert(source.includes('@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  @keyframes sidebar-setup-in { from { opacity: .8; } }\n  html[data-motion=full] #sidesetup:not([hidden]) { animation: sidebar-setup-in .12s ease-out; }\n}'));
 assert(source.includes('[hidden] { display: none !important; }'));
 assert.match(source,/html:is\(\[data-motion=reduced\], \[data-motion=off\]\)[\s\S]*?transition: none !important; animation: none !important;/);
@@ -27,7 +26,7 @@ const puppeteer=require('puppeteer-core');
       await page.setContent('<!doctype html><html data-motion="full" data-shell-theme="'+theme+'" data-sidebar="'+side+'"><body>' +
         '<aside class="sidebar"><button class="side-btn side-more" aria-expanded="false" id="toggle">Setup</button></aside><main class="main"></main>' +
         '<div id="sidesetup" class="sidesetup" hidden><label class="row"><input type="checkbox" id="option">Bookmarks</label></div></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       const result=await page.$eval('#sidesetup',async panel=>{
         const option=panel.querySelector('#option');
         const rect=el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];};

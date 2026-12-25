@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+const css=require('./source')('styles.css');
 const sizes={'#tabpreview':13,'#tabpreview .tp-host':12,'#tabpreview .tp-memory':12,'#tabpreview .tp-sleep':11};
 function rule(selector){
   const escaped=selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');

@@ -3,8 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const cssPath = path.join(__dirname, '..', 'styles.css');
-const source = fs.readFileSync(cssPath, 'utf8');
+const source = require('./source')('styles.css');
 const selector = 'html[data-motion=full] .sidebar .side-btn:is([data-panel=favs], [data-panel=later], [data-panel=downloads], [data-panel=history]):enabled';
 const rule = '@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  ' + selector + ' {\n    transition: transform .12s, background-color .12s ease-out;\n  }\n}';
 assert(source.includes(rule), 'only enabled ordinary browsing drawers should receive the new transition');
@@ -34,7 +33,7 @@ const puppeteer = require('puppeteer-core');
         '<aside class="sidebar">' + panels.map(p => '<button class="side-btn" data-panel="'+p+'" id="'+p+'">'+p+'</button>').join('') +
         '<button class="side-btn" data-panel="history" id="disabled" disabled>Disabled</button><button class="side-btn" id="settings">Settings</button>' +
         '<button class="side-btn on" id="shield">Shield</button></aside><main class="main"></main></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       await page.mouse.move(400,400);
       for (const p of panels.slice(0,4)) assert.equal(await property(p),'transform, background-color');
       for (const p of [...panels.slice(4),'disabled','settings','shield']) assert.equal(await property(p),'transform');

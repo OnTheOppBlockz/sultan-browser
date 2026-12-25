@@ -39,7 +39,8 @@ for (const f of ['index.html', 'lock.html', 'start.html', 'error.html', 'start-d
   const t = s.match(/<title>([^<]*)<\/title>/); if (t) add(t[1]);
 }
 // JS: plain string literals (and the prose pieces of template literals)
-const JS = { 'renderer.js': 'all', 'lock.js': 'all', 'start.js': 'all', 'error.js': 'all', 'main.js': 'ui' };
+const WINDOW = require('../test/source').parts('renderer.js', ROOT);
+const JS = { ...Object.fromEntries(WINDOW.map((f) => [f, 'all'])), 'lock.js': 'all', 'start.js': 'all', 'error.js': 'all', 'main.js': 'ui' };
 for (const [f, how] of Object.entries(JS)) {
   let s = fs.readFileSync(path.join(ROOT, f), 'utf8');
   s = s.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');

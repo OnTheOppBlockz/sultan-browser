@@ -3,8 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const cssPath=path.join(__dirname,'..','styles.css');
-const source=fs.readFileSync(cssPath,'utf8');
+const source=require('./source')('styles.css');
 assert(!source.includes('.tab.loading .title { animation:'),'loading must not dim tab text');
 assert(source.includes('@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  @keyframes tab-load-cue { 50% { opacity: .75; } }\n  html[data-motion=full] .tab.loading:not(.departing) :is(.fav:not([hidden]), .ph) {\n    animation: tab-load-cue .22s ease-out;\n  }\n}'));
 assert(source.includes('@keyframes pulse { 50% { opacity: .45; } }'),'shared pulse unaffected');
@@ -29,7 +28,7 @@ const puppeteer=require('puppeteer-core');
         '<div class="tab" id="b"><img class="fav" hidden><span class="ph">B</span><span class="title">Placeholder title</span></div>'+
         '<div class="tab pinned" id="p"><img class="fav" hidden><span class="ph">P</span><span class="title">Pinned</span></div>'+
         '<div class="tab" id="idle"><img class="fav" alt=""><span class="title">Idle</span></div></div></div></main></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       for(const id of ['a','b','p']){
         const result=await page.$eval('#'+id,async tab=>{
           const title=tab.querySelector('.title');

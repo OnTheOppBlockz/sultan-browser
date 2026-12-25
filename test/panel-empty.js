@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = process.argv[2] || path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const renderer = read('renderer.js');
+const renderer = require('./source')('renderer.js');
 const a = renderer.indexOf('function panelEmpty('), b = renderer.indexOf('/* ---------- drag rows', a);
 assert(a >= 0 && b > a, 'shared empty state helper');
 function node(tag, props = {}, ...children) {
@@ -40,6 +40,6 @@ assert(renderer.includes("mode === 'real' && !privateVideos.length"));
 assert(read('bookmarks-ui.js').includes("!q && !favorites.length\n        ? panelEmpty('favorites'"));
 assert(read('downloads-ui.js').includes("!query && mode === 'real'\n    ? panelEmpty('downloads'"));
 assert(read('history-ui.js').includes("mode === 'real' && !history.length && !query && ranges.value === 'all'"));
-assert(read('styles.css').includes('body:not(.plain) .panel-empty'));
-assert(read('styles.css').includes('.panel-empty-copy { margin: 0; max-width: 32ch; overflow-wrap: anywhere; }'));
+assert(require('./source')('styles.css').includes('body:not(.plain) .panel-empty'));
+assert(require('./source')('styles.css').includes('.panel-empty-copy { margin: 0; max-width: 32ch; overflow-wrap: anywhere; }'));
 console.log('PASS: six unique decorative icons; safe text, reused action, status semantics, true empty-state guards, decoy and wrapping scopes');

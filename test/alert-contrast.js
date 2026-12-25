@@ -3,8 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const cssPath=path.resolve(__dirname,'../styles.css');
-const css=fs.readFileSync(cssPath,'utf8');
+const css=require('./source')('styles.css');
 function rule(selector) {
   const escaped=selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const m=css.match(new RegExp('(?:^|[}\\n])\\s*'+escaped+'\\s*\\{([^}]*)\\}','m'));
@@ -46,7 +45,7 @@ async function browserChecks(browser){
   try{
     await page.setContent('<!doctype html><main><div id="nagbar" class="alert"><span class="savebar-icon">!</span>Warning</div><div class="drawer"><button class="nav-btn armed">!</button></div><div class="gxmenu"><button class="gm-item danger">Close Sultan</button></div></main>');
     assert.equal(await page.evaluate(() => document.compatMode), 'CSS1Compat', 'Match the Sultan shell document mode');
-    await page.addStyleTag({path:cssPath});
+    await page.addStyleTag({ content: require('./source')('styles.css') });
     await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}'});
     for(const theme of ['dark','light']){
       await page.evaluate(theme=>document.documentElement.dataset.shellTheme=theme,theme);

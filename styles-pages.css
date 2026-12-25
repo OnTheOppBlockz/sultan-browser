@@ -1,0 +1,135 @@
+/* Print/export: preserve label order and reflow at large text or narrow
+   viewports. The card can scroll vertically; controls must not clip inline. */
+#print-form { min-width: 0; }
+#modal-body #print-form .row:not(.print-actions) {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px;
+  padding-block: 8px; border-bottom: 0;
+}
+#modal-body #print-form .row .label { min-width: 0; overflow-wrap: anywhere; }
+#print-form .field {
+  width: 100%; min-width: 0; max-width: 100%; height: auto;
+  min-height: 34px; padding-block: 7px;
+}
+#print-form .print-actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 8px; align-items: stretch;
+}
+#print-form .print-actions .btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+#print-error { color: var(--danger); overflow-wrap: anywhere; }
+#print-error:not(:empty) { margin-block: 6px; }
+#print-pages[aria-invalid=true] { border: 2px solid var(--danger); }
+@media (forced-colors: active) {
+  #print-form .btn:disabled {
+    opacity: 1; background: Canvas; color: GrayText; border: 1px solid GrayText;
+  }
+  #print-pages[aria-invalid=true] { border: 2px dashed CanvasText; }
+  #print-error { color: CanvasText; }
+}
+.settings-results .row { flex-wrap: wrap; }
+
+/* Buttons of Chrome extensions */
+#ext-buttons { display: flex; align-items: center; }
+#ext-buttons[hidden] { display: none; }
+#ext-buttons .nav-btn { position: relative; }
+#ext-buttons img, .ext-row img { width: 18px; height: 18px; object-fit: contain; }
+#ext-buttons .nav-btn:disabled img { filter: grayscale(1); opacity: .5; }
+#ext-buttons .badge { position: absolute; inset-inline-end: 1px; bottom: 2px; padding: 0 3px; font: 600 9px/12px var(--font, sans-serif); color: #fff; background: #555; border-radius: 3px; pointer-events: none; }
+.ext-row { gap: 10px; }
+.ext-row img { width: 24px; height: 24px; }
+.passkey-choice { display: block; width: 100%; margin-top: 8px; text-align: start; }
+.ask-buttons { display: flex; gap: 10px; margin-top: 14px; }
+/* Page alert/confirm/prompt and the three download/form questions. Keep other
+   security and account dialogs untouched; wrap long localized actions and names. */
+.page-dialog-actions { flex-wrap: wrap; }
+.page-dialog-actions > button { min-width: 0; max-width: 100%; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+#modal:has(.page-dialog-actions) #modal-title { min-width: 0; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+#modal:has(.page-dialog-actions) #modal-close { flex: none; }
+.page-ask-source { overflow-wrap: anywhere; unicode-bidi: plaintext; }
+
+.share-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+.share-source { display: flex; flex-direction: column; align-items: center; gap: 6px; height: auto; padding: 8px; }
+.share-source img { max-width: 100%; max-height: 110px; }
+.share-source span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; }
+
+/* Full screen (F11): the page gets the whole screen; the bars lie over it while the mouse is at the edge or you type an address */
+body.full :is(.sidebar, .top, .toolbar) { position: fixed; z-index: 45; background: var(--ink) !important; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+body.full .sidebar { top: 0; bottom: 0; left: 0; }
+:root[data-sidebar=right] body.full .sidebar { left: auto; right: 0; }
+body.full :is(.top, .toolbar) { left: var(--sidebar); right: 0; }
+:root[data-sidebar=right] body.full :is(.top, .toolbar) { left: 0; right: var(--sidebar); }
+body.full .top { top: 0; padding-right: 8px; -webkit-app-region: no-drag; }
+body.full .toolbar { top: var(--top); box-shadow: 0 14px 34px rgba(0, 0, 0, .6); }
+body.full :is(#bookmark-bar, #nagbar, #updatebar) { display: none; } /* also above a video in full screen */
+body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) :is(.top, .toolbar) { transform: translateY(calc(-1 * var(--top) - 130px)); }
+body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) .sidebar { transform: translateX(calc(-1 * var(--sidebar) - 12px)); }
+:root[data-sidebar=right] body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) .sidebar { transform: translateX(calc(var(--sidebar) + 12px)); }
+
+/* The reload button stops a page while it loads */
+#btn-reload .ic-stop, body:has(.tab.active.loading) #btn-reload .ic-reload { display: none; }
+body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }
+
+.toolbar .nav-btn.nowhere { opacity: .38; }
+
+/* ---------- where a link leads ---------- */
+#link-hint {
+  position: absolute; left: 0; bottom: 0; z-index: 6; max-width: min(62%, 900px); padding: 4px 12px 4px 9px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; direction: ltr; pointer-events: none;
+  color: var(--muted); background: var(--panel); border: 1px solid var(--edge); border-width: 1px 1px 0 0; border-top-right-radius: 7px;
+  font-size: 12px; opacity: 0; transform: translateY(100%); transition: opacity .14s, transform .14s ease-out; visibility: hidden;
+}
+#link-hint.on { opacity: 1; transform: none; visibility: visible; }
+#link-hint.aside { left: auto !important; right: 0; border-width: 1px 0 0 1px; border-radius: 7px 0 0 0; }
+.stage.wp-pinned #link-hint { left: min(var(--wpw, 420px), 100% - 120px); }
+html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
+@media (prefers-reduced-motion: reduce) { #link-hint { transition: none; } }
+
+/* ---------- alert, confirm, prompt of a page ---------- */
+.talk-text { max-height: 46vh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; user-select: text; }
+#talk-field { width: 100%; margin-top: 12px; }
+.talk-quiet { display: flex; gap: 8px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 13px; }
+
+/* Settings > Privacy and blocking: your own ad-block lists and rules */
+.filter-field { padding: 8px 0; }
+.filter-field textarea { width: 100%; height: auto; min-height: 5em; line-height: 1.5; box-sizing: border-box; margin-top: 6px; resize: vertical; font-family: Consolas, monospace; }
+#my-filters [role="status"] { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ tabs in a column beside the page */
+html[data-rail] { --rail: min(var(--tab-column, 220px), 40vw); }
+html[data-rail=slim] { --rail: 58px; }
+html[data-rail] .main { position: relative; }
+html[data-rail] .main > :not(.top) { margin-left: var(--rail); }
+html[data-rail] .main > .stage { margin-left: calc(var(--rail) * var(--shell-scale)); } /* the page isn't scaled */
+#tab-grip { display: none; }
+html[data-rail=wide] #tab-grip { display: block; position: absolute; z-index: 2; top: var(--top); bottom: 0; left: calc(var(--rail) - 3px); width: 6px; cursor: ew-resize; -webkit-app-region: no-drag; }
+#tab-grip:hover { background: linear-gradient(90deg, transparent 2px, var(--accent) 2px 4px, transparent 4px); }
+:root[data-sidebar=right][data-rail=wide] #tab-grip { left: auto; right: calc(var(--rail) - 3px); }
+html[data-rail] .top { align-items: center; padding-left: 6px; }
+html[data-rail] .top .tab-plus { margin-bottom: 0; }
+html[data-rail] .tabs {
+  position: absolute; z-index: 1; top: var(--top); bottom: 0; left: 0; width: var(--rail); height: auto; padding: 6px 0 6px 6px;
+  flex-flow: row wrap; align-content: flex-start; gap: 2px; overflow: hidden auto; scrollbar-width: auto; scrollbar-gutter: stable;
+  -webkit-app-region: no-drag; background: var(--ink); border-right: 1px solid var(--edge);
+}
+html[data-rail] .tabs::-webkit-scrollbar { display: block; width: 6px; }
+html[data-rail] .tabs::-webkit-scrollbar-button { display: none; }
+html[data-rail] .tabs::-webkit-scrollbar-track { background: transparent; }
+html[data-rail] .tabs::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; background: color-mix(in srgb, var(--text) 24%, transparent); }
+html[data-rail] .tabs::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+html[data-shell-theme=trace][data-rail] body:not(.plain) .tabs { background: transparent; border-color: rgba(var(--accent-rgb), .22); }
+html[data-rail] body:not(.plain) .tabs::after { content: none; }
+html[data-rail] body:not(.plain) .tabs .tab { flex: none; width: 100%; min-width: 0; margin: 0; padding: 0 6px 0 11px; clip-path: none; border-radius: min(var(--radius, 0px), 6px); }
+html[data-rail] body:not(.plain) .tabs .tab.grouped { border-start-end-radius: 0; border-end-end-radius: 0; }
+html[data-rail] body:not(.plain) .tabs .tab.pinned { width: 38px; padding: 0; }
+html[data-rail=slim] body:not(.plain) .tabs .tab { width: 100% !important; padding: 0; gap: 2px; justify-content: center; }
+html[data-rail=slim] .tabs .tab:not(:hover, :focus-within) .close, html[data-rail=slim] .tabs .tab:is(:hover, :focus-within):not(.pinned) :is(.fav, .ph) { display: none; }
+html[data-rail] .tabs .tab::before { display: none; }
+html[data-rail] body:not(.plain) .tabs .tab.active::after { top: 5px; bottom: 5px; left: 0; right: auto; width: 2px; height: auto; }
+html[data-rail] .tab.grouped { box-shadow: inset -3px 0 var(--group-color); }
+html[data-rail] .group-label { width: 100%; max-width: none; margin: 4px 0 0; text-align: start; }
+html[data-rail] .tabs .tab:not(.pinned):is(.drop-before, .drop-after) { border-inline: 0; }
+html[data-rail] .tabs .tab:not(.pinned).drop-before { border-top: 3px solid var(--accent-text); }
+html[data-rail] .tabs .tab:not(.pinned).drop-after { border-bottom: 3px solid var(--accent-text); }
+html[data-rail] .tab.arriving { transform-origin: left; }
+:root[data-sidebar=right][data-rail] .main > :not(.top) { margin-left: 0; margin-right: var(--rail); }
+:root[data-sidebar=right][data-rail] .main > .stage { margin-right: calc(var(--rail) * var(--shell-scale)); }
+:root[data-sidebar=right][data-rail] .tabs { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--edge); }

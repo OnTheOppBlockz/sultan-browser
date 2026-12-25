@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = process.argv[2] || path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const css = read('styles.css');
+const css = require('./source')('styles.css');
 const start = css.indexOf('/* Dark shares the surface hierarchy');
 const finish = css.indexOf('/* Shell only.', start);
 assert(start >= 0 && finish > start, 'Dark has its own surface rules');

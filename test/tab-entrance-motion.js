@@ -3,8 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const cssPath = path.join(__dirname, '..', 'styles.css');
-const source = fs.readFileSync(cssPath, 'utf8');
+const source = require('./source')('styles.css');
 assert.match(source, /@keyframes tab-in\s*\{\s*from\s*\{\s*opacity:\s*\.65;\s*\}\s*\}/,
   'opening tabs should fade in place, starting visibly');
 assert.match(source, /\.tab\.arriving\s*\{[^}]*animation: tab-in \.16s ease-out;/);
@@ -28,7 +27,7 @@ const puppeteer = require('puppeteer-core');
       await page.setContent('<!doctype html><html data-motion="full" data-shell-theme="'+theme+'" data-density="'+density+'"><body>' +
         '<main class="main"><div class="top"><div class="tabs"><div class="tab"><span class="title">Existing</span></div>' +
         '<div class="tab active" id="new"><button class="tab-select" aria-label="New tab" aria-pressed="true"></button><span class="title">New tab</span></div></div></div></main></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       const result=await page.$eval('#new', async tab=>{
         const target=tab.querySelector('.tab-select');
         const rect=el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];};

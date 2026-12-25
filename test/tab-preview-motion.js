@@ -3,8 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const cssPath=path.join(__dirname,'..','styles.css');
-const source=fs.readFileSync(cssPath,'utf8');
+const source=require('./source')('styles.css');
 assert(source.includes('@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  @keyframes tab-preview-in { from { opacity: .85; } }\n  html[data-motion=full] #tabpreview:not([hidden]) { animation: tab-preview-in .12s ease-out; }\n}'));
 assert(source.includes('[hidden] { display: none !important; }'));
 assert(source.includes('body.boss #tabpreview, body.covered #tabpreview, body.modal #tabpreview { display: none !important; }'));
@@ -27,7 +26,7 @@ const puppeteer=require('puppeteer-core');
       await page.setContent('<!doctype html><html data-motion="full" data-shell-theme="'+theme+'" style="--shell-scale:'+scale+'"><body><main class="main"></main>'+
         '<section id="tabpreview" hidden tabindex="-1" style="left:80px;top:50px"><div class="tp-img"></div><div class="tp-title">Example tab</div>'+
         '<div class="tp-host">example.test</div><div class="tp-row"><span class="tp-memory">Memory</span><button class="btn small tp-sleep">Sleep</button></div></section></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       const result=await page.$eval('#tabpreview',async el=>{
         const target=el.querySelector('button');
         const rect=n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height];};

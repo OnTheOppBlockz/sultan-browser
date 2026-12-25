@@ -3,8 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const cssPath=path.join(__dirname,'..','styles.css');
-const source=fs.readFileSync(cssPath,'utf8');
+const source=require('./source')('styles.css');
 assert(source.includes('@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  @keyframes download-page-in { from { opacity: .85; } }\n  html[data-motion=full] body .stage #drawer.download-page:not([hidden]) {\n    animation: download-page-in .16s ease-out;\n  }\n}'));
 assert(source.includes('body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-path: none; }'));
 assert.match(source,/@keyframes slide-in \{ from \{ transform: translateX\(-18px\) scale\(\.99\); opacity: 0; \} \}/);
@@ -29,7 +28,7 @@ const puppeteer=require('puppeteer-core');
         '<header class="drawer-head"><h2>Downloads</h2><button class="nav-btn" id="close">Close</button></header>'+
         '<div class="drawer-body"><input type="search" class="field" placeholder="Search downloads"><div class="dl"><div class="name">Sample</div><div class="prog" role="progressbar" aria-valuenow="50"><i style="width:50%"></i></div><div class="acts"><button class="btn ghost small">Pause</button></div></div></div>'+
         '</section></div></main></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       const result=await page.$eval('#drawer',async drawer=>{
         const search=drawer.querySelector('input');
         const rect=el=>{const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];};

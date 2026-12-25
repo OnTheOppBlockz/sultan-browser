@@ -12,7 +12,7 @@ const names = ['attachTabView','wakeTab','closeTab','safeUrl','failedPage','tabU
   'openPanel','closePanel','releaseDrawerBody','lazyPanel','lazyDrawer'];
 function code() {
   if (modules.every(name => fs.existsSync(path.join(root, name)))) return modules.map(read).join('\n');
-  const source = read('renderer.js');
+  const source = require('./source')('renderer.js');
   return names.map(name => {
     const start = source.indexOf('\nfunction ' + name + '(');
     const end = source.indexOf('\n}', start);

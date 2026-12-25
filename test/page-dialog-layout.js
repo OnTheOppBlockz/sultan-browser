@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = process.argv[2] || path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f),'utf8');
-const renderer = read('renderer.js');
+const renderer = require('./source')('renderer.js');
 const start = renderer.indexOf('const askButton ='), end = renderer.indexOf('let askTimer',start);
 assert(start >= 0 && end > start);
 const el = (tag, props = {}, ...children) => ({
@@ -52,7 +52,7 @@ for(const kind of ['program','again','close']) {
 }
 assert(renderer.includes("dialog.setAttribute('aria-describedby', q.kind === 'program'"));
 assert(renderer.includes("if (described) dialog.removeAttribute('aria-describedby')"));
-const css=read('styles.css');
+const css=require('./source')('styles.css');
 assert(css.includes('.page-dialog-actions { flex-wrap: wrap; }'));
 assert(css.includes('#modal:has(.page-dialog-actions) #modal-title'));
 assert(css.includes('white-space: normal; text-align: center; overflow-wrap: anywhere;'));

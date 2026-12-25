@@ -1,0 +1,699 @@
+/* ====================== settings ====================== */
+
+const TOGGLES = [
+  'look',
+  ['bookmarksBar', T('Bookmarks bar'), T('Encrypted with your password. Your first 12 also appear as speed dials on the Sultan start page.')],
+  ['startupSwords', 'Startup animation', 'Two swords clash, with sound, when Sultan starts.'],
+  ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
+  'lock',
+  ['wipeOnFailures', 'Erase everything after 5 wrong passwords', 'Wrong recovery keys count too. The lock screen warns you from the third wrong attempt. Your decoy password never counts as wrong.'],
+  ['lockOnSleep', 'Lock when the PC sleeps or Windows locks', 'Closing the lid, sleep, or Win+L locks Sultan straight away.'],
+  ['lockOnMinimize', 'Lock when minimised', 'Minimising the window locks Sultan.'],
+  ['clearClipboard', 'Clear the clipboard when locking', 'Removes a copied link or text so it can\u2019t be pasted somewhere else later.'],
+  'hiding',
+  ['blurOnFocusLoss', 'Blur when Sultan loses focus', 'Hides the page behind a blurred cover as soon as you switch away.'],
+  ['captureProtection', 'Block screenshots and screen sharing', 'Sultan shows up black in screen captures and recordings.'],
+  ['disguise', 'Show as \u201cDocuments\u201d in the taskbar', 'Changes the window title and icon.'],
+  'privacy',
+  ['httpsOnly', 'Always use secure connections', 'Opens every site over https. If a site has no secure version, Sultan asks before opening it unprotected. Your router and other devices at home are left as they are.'],
+  ['fingerprintGuard', 'Block fingerprinting', 'Sites can recognise a PC without cookies by reading how it draws pictures and plays sound. Sultan changes these readouts slightly for every site, as Brave does.'],
+  ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed weekly.'],
+  ['blockHarmful', 'Block scam sites and adult ads', 'Stops scam, phishing and malware sites with a warning, and always stops ads, pop-ups and redirects to adult sites, even where ad blocking is paused. The lists are checked on this PC, so nobody learns which sites you visit.'],
+  ['cnameUncloak', 'Unmask disguised trackers', 'Some sites hide a tracker behind an address of their own. Sultan looks up where it really goes (over encrypted DNS) and blocks it, like Brave.'],
+  ['widevine', 'Netflix, Disney+ and other protected streaming', 'Uses Google\u2019s Widevine module, which Sultan fetches once and keeps up to date. Takes effect after a restart.'],
+  ['redirectGuard', 'Stop redirects to other sites', 'Pages can only send you to another site when you clicked a link there. Stops ads hijacking the tab. Alt+O opens a stopped address.'],
+  ['downloadGuard', 'Ask before risky downloads', 'Asks before .exe, .msi, .bat, .scr and other program files are saved.'],
+  ['blockThirdPartyCookies', 'Block third-party cookies', 'Some players need these; turn off if a video won\u2019t load.'],
+  'language',
+  ['spellcheck', 'Check spelling while I type', 'Red underlines and suggestions (right-click the word) in your language and English. The dictionaries are downloaded once from Google; what you type never leaves your PC.'],
+  ['translateOffer', 'Offer to translate pages', 'A translate button appears in the address bar on pages in another language. Only when you click it, the page\u2019s text is sent to Google Translate.'],
+  ['autofill', 'Fill in addresses and cards', 'Offers your saved addresses and cards on order forms. They are encrypted with your password; card security codes are never saved.'],
+  'tabs',
+  ['compactTabs', T('Compact tabs'), ''],
+  ['restoreTabs', 'Reopen my tabs after unlocking', 'Remembers your open tabs, encrypted with your password, and reopens them next time. The panic key never saves them.'],
+  ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
+  ['keepHistory', 'Keep history', 'History is kept encrypted with your password. Off: it\u2019s forgotten every time you lock.'],
+  ['saveLogins', 'Offer to save and fill logins', 'Saved logins are encrypted with your password and wiped from memory when you lock.'],
+  ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
+  'video',
+  ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
+  ['rememberVideo', 'Remember video, zoom and reader settings per site', 'Each site opens at the zoom, and its videos at the speed and volume, you last used there. Stored encrypted.'],
+];
+
+async function saveSetting(patch) {
+  settings = await window.sultan.setSettings(patch);
+  onSettings();
+}
+
+function appearanceChoice(body, key, label, options) {
+  const select = el('select', { id: 'look-' + key });
+  for (const [value, name] of options) {
+    select.append(el('option', { value, textContent: T(name), selected: settings[key] === value }));
+  }
+  select.addEventListener('change', () => saveSetting({ [key]: select.value }));
+  body.append(el('div', { className: 'row appearance-choice' },
+    el('label', { className: 'label', htmlFor: select.id, textContent: T(label) }), select));
+}
+
+// The Trace look comes with an all-black start page. Only the old default pattern is replaced, and only once.
+function blackStartPageOnce() {
+  try {
+    if (localStorage.getItem('sultan-trace') !== 'new') return;
+    localStorage.setItem('sultan-trace', 'done');
+  } catch { return; }
+  if (shellLook() === 'trace' && settings.wallpaper === 'grid') saveSetting({ wallpaper: 'none' });
+}
+// The window buttons and the light that follows the mouse need to know the look
+function reportLook() {
+  if (!SultanGlow.lively()) SultanGlow.aim(null);
+  window.sultan.shellLook(document.documentElement.dataset.shellTheme, SultanGlow.lively());
+  try { localStorage.setItem('sultan-motion', document.documentElement.dataset.motion); } catch { /* the lock screen follows Windows */ }
+}
+function applyShellScale() {
+  const own = mode === 'real';
+  const root = document.documentElement;
+  root.style.setProperty('--shell-scale', String(own ? Number(visual.shellScale) / 100 : 1));
+  root.dataset.light = own ? visual.lightLevel : '100';
+  root.style.setProperty('--light', String(own ? Number(visual.lightLevel) / 100 : 1));
+  for (const name of ['--ui', '--hud']) {
+    if (own && visual.shellFont) root.style.setProperty(name, JSON.stringify(visual.shellFont) + ', "Segoe UI", system-ui, sans-serif');
+    else root.style.removeProperty(name);
+  }
+}
+windowsLight.addEventListener('change', () => { if (mode === 'real' && visual.shellTheme === 'auto') onSettings(); });
+function visualChoice(body, key, label) {
+  const select = el('select', { id: 'look-' + key });
+  const isClock = key === 'clockLayout';
+  const options = isClock ? [['off', 'Off'], ...visualOptions[key]] : visualOptions[key];
+  const selected = isClock && !settings.startClock ? 'off' : visual[key];
+  for (const [value, name] of options) {
+    select.append(el('option', { value, textContent: T(name), selected: selected === value }));
+  }
+  select.onchange = () => {
+    if (select.value !== 'off') {
+      visual[key] = select.value;
+      try { localStorage.setItem('sultan-' + key, visual[key]); } catch { /* session only */ }
+    }
+    if (isClock && !!settings.startClock !== (select.value !== 'off')) {
+      return saveSetting({ startClock: select.value !== 'off' });
+    }
+    if (['shellScale', 'lightLevel', 'shellFont'].includes(key)) {
+      applyShellScale();
+      if (key === 'lightLevel') { reportLook(); SultanGlow.sweep(); }
+      select.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (key === 'shellTheme') { document.documentElement.dataset.shellTheme = shellLook(); reportLook(); SultanGlow.sweep(); }
+    else { refreshStartPage(); refreshOpenStartPages(); }
+  };
+  body.append(el('div', { className: 'row appearance-choice' },
+    el('label', { className: 'label', htmlFor: select.id, textContent: label }), select));
+}
+
+function addSoundVolume(body) {
+  const volume = el('input', { id: 'ui-volume', type: 'range', min: 0, max: 100, value: settings.uiSoundVolume ?? 35 });
+  const value = el('span', { className: 'volume-value' });
+  const sync = () => {
+    value.textContent = volume.value + '%';
+    volume.setAttribute('aria-valuetext', value.textContent);
+  };
+  sync();
+  volume.addEventListener('input', sync);
+  volume.addEventListener('change', async () => {
+    await saveSetting({ uiSoundVolume: Number(volume.value) });
+    sound('toggle');
+  });
+  const label = el('label', { className: 'label', htmlFor: volume.id, textContent: T('Sound volume') });
+  body.append(el('div', { className: 'row' }, label, volume, value));
+}
+
+function wireSwitch(box, key, label) {
+  box.dataset.setting = key;
+  box.setAttribute('aria-label', T(label));
+  box.addEventListener('change', async () => {
+    await saveSetting({ [key]: box.checked });
+    if (key === 'uiSounds') sound('toggle');
+  });
+}
+
+function renderSearchEngine(body, start) {
+  const eng = el('select', { id: 'search-engine', ariaLabel: T('Search engine') });
+  for (const [value, provider] of Object.entries(SultanSearch.engines)) {
+    eng.append(el('option', { value, textContent: provider.name, selected: settings.searchEngine === value }));
+  }
+  const custom = SultanSearch.custom(settings.searchTemplate);
+  const choice = el('option', { value: 'custom', textContent: custom?.name || T('Add') + '…',
+    selected: settings.searchEngine === 'custom' && !!custom });
+  eng.append(choice);
+  const input = el('input', { id: 'search-template', type: 'text', className: 'field', dir: 'ltr',
+    autocomplete: 'off', spellcheck: false, maxLength: 2048, value: custom ? settings.searchTemplate : '',
+    ariaLabel: T('Site address (https://...)') + ' · %s' });
+  const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
+  const hint = el('div', { className: 'hint', role: 'status' });
+  const editor = el('div', { hidden: eng.value !== 'custom' },
+    el('div', { className: 'hint', dir: 'ltr', translate: false, textContent: 'https://example.com/search?q=%s' }),
+    el('div', { className: 'row' }, el('div', { className: 'label' }, input), save), hint);
+  function validateTemplate() {
+    const valid = !!SultanSearch.custom(input.value.trim());
+    save.disabled = !valid;
+    input.setAttribute('aria-invalid', String(!valid && !!input.value));
+    hint.textContent = !valid && input.value ? T('That doesn’t look like a web address.') : '';
+  }
+  input.oninput = validateTemplate;
+  validateTemplate();
+  eng.onchange = async () => {
+    editor.hidden = eng.value !== 'custom';
+    if (!editor.hidden) { input.focus(); return; }
+    await saveSetting({ searchEngine: eng.value });
+    start.options[0].textContent = engine().name;
+  };
+  save.onclick = async () => {
+    const value = input.value.trim();
+    if (eng.value !== 'custom' || !SultanSearch.custom(value)) return;
+    await saveSetting({ searchEngine: 'custom', searchTemplate: value });
+    choice.textContent = start.options[0].textContent = engine().name;
+    toast('Address saved');
+  };
+  input.onkeydown = e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save.click(); }
+  };
+  body.append(el('div', {}, el('div', { className: 'row' }, el('label', { className: 'label', htmlFor: eng.id, textContent: T('Search engine') }), eng), editor));
+}
+
+function renderSiteSearch(body) {
+  const box = el('div', { id: 'site-search' });
+  const list = el('div');
+  const add = el('button', { type: 'button', className: 'btn ghost', textContent: T('Add') });
+  const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
+  const status = el('div', { className: 'hint', role: 'status' });
+  const entries = () => [...list.children].map(row => ({
+    key: row.querySelector('.site-key').value.trim(), template: row.querySelector('.site-url').value.trim(),
+  }));
+  function validate() {
+    add.disabled = list.children.length >= SultanSearch.limit;
+    const rows = entries();
+    const keys = rows.map(row => SultanSearch.keyOf(row.key));
+    for (const [i, row] of [...list.children].entries()) {
+      const key = keys[i];
+      const unique = keys.indexOf(key) === keys.lastIndexOf(key);
+      const valid = SultanSearch.validKey(key);
+      row.querySelector('.site-key').setAttribute('aria-invalid', String(!valid || !unique));
+      row.querySelector('.site-url').setAttribute('aria-invalid', String(!SultanSearch.custom(rows[i].template)));
+    }
+    save.disabled = !SultanSearch.shortcuts(rows);
+    status.textContent = save.disabled ? T('Could not save') : '';
+  }
+  function append(item = {}) {
+    const key = el('input', { className: 'field site-key', value: item.key || '', maxLength: 32, ariaLabel: T('Name'),
+      placeholder: 'wiki', spellcheck: false, autocomplete: 'off', dir: 'auto' });
+    const url = el('input', { className: 'field site-url', value: item.template || '', maxLength: 2048,
+      ariaLabel: T('Site address (https://...)') + ' · %s', placeholder: 'https://example.com/search?q=%s',
+      spellcheck: false, autocomplete: 'off', dir: 'ltr' });
+    key.setAttribute('aria-label', T('Name'));
+    url.setAttribute('aria-label', T('Address') + ' · %s');
+    const remove = el('button', { type: 'button', className: 'btn ghost', textContent: T('Remove') });
+    const row = el('div', {}, el('div', { className: 'row' }, '@', el('div', { className: 'label' }, key), remove), url);
+    remove.onclick = () => { row.remove(); validate(); add.focus(); };
+    list.append(row);
+    return key;
+  }
+  for (const item of SultanSearch.shortcuts(settings.siteSearch) || []) append(item);
+  add.onclick = () => { if (!add.disabled) { append().focus(); validate(); } };
+  list.oninput = validate;
+  save.onclick = async () => {
+    const siteSearch = SultanSearch.shortcuts(entries());
+    if (!siteSearch) return;
+    await saveSetting({ siteSearch });
+    status.textContent = T('Address saved');
+    hideSuggest();
+  };
+  box.append(el('div', { className: 'row' }, el('div', { className: 'label' },
+    T('My search shortcuts'),
+    el('div', { className: 'hint' }, '@wiki ' + T('Search the web'))), add),
+    list, el('div', { className: 'row' }, el('div', { className: 'label' }, status), save));
+  validate();
+  body.append(box);
+}
+
+// Your own ad-block lists and rules
+async function renderFilters(body) {
+  const box = el('div', { id: 'my-filters' });
+  body.append(box); // its place is taken before anything is waited for
+  const have = await window.sultan.filters();
+  if (!have) return;
+  const area = (id, title, hint, lines, placeholder) => {
+    const field = el('textarea', { id, className: 'field', rows: 3, dir: 'ltr', spellcheck: false, value: lines.join('\n'), placeholder });
+    box.append(el('div', { className: 'filter-field' }, el('label', { htmlFor: id, textContent: T(title) }), el('div', { className: 'hint', textContent: T(hint) }), field));
+    return field;
+  };
+  const lists = area('filter-lists', 'My filter lists', 'Addresses of extra ad-block lists, one per line. Lists for your languages load by themselves.', have.lists, 'https://example.com/list.txt');
+  const rules = area('filter-rules', 'My filter rules', 'One per line, written as for uBlock Origin. They are kept encrypted.', have.rules, '||ads.example.com^\nexample.com##.banner');
+  const status = el('div', { className: 'hint', role: 'status' });
+  const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
+  save.onclick = async () => {
+    save.disabled = true;
+    const res = await window.sultan.saveFilters({ lists: lists.value, rules: rules.value });
+    save.disabled = false;
+    if (!res) return;
+    rules.value = res.rules.join('\n');
+    // what didn't work stays in the box, so a typing mistake can be put right
+    lists.value = [...res.lists, ...res.bad].join('\n');
+    status.textContent = res.bad.length ? T('These addresses don\u2019t lead to a list:') + ' ' + res.bad.join(', ') : T('Filters saved');
+  };
+  box.append(el('div', { className: 'row' }, el('div', { className: 'label' }, status), save));
+}
+
+function renderSettings(root) {
+  const layout = settingsLayout(root);
+  const pages = layout.pages;
+  renderLanguageRows(pages.language);
+  const category = { bookmarksBar: 'bookmarks', widevine: 'video', downloadGuard: 'downloads',
+    keepSignedIn: 'privacy', keepHistory: 'privacy', saveLogins: 'privacy', autoUpdate: 'about' };
+  let section = 'look';
+  for (const entry of TOGGLES) {
+    if (typeof entry === 'string') { section = entry; continue; }
+    const [key, label, hint] = entry;
+    const body = pages[category[key] || section];
+    const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
+    wireSwitch(box, key, label);
+    body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, el('div', { className: 'hint', textContent: hint })), box));
+    if (key === 'adblock' && mode === 'real') renderFilters(body);
+    if (key === 'uiSounds') {
+      addSoundVolume(body);
+      if (mode === 'real') {
+        visualChoice(body, 'shellScale', T('Size of buttons and menus'));
+        visualChoice(body, 'shellTheme', T('Colours'));
+        visualChoice(body, 'lightLevel', T('Strength of the light'));
+        visualChoice(body, 'shellFont', T('Font'));
+        visualChoice(body, 'clockLayout', T('Clock on the Sultan page'));
+        visualChoice(body, 'tileSize', T('Size of the speed dial tiles'));
+      }
+      appearanceChoice(body, 'animations', 'Animations', [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]);
+      appearanceChoice(body, 'cornerStyle', 'Corner roundness', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]);
+      appearanceChoice(body, 'uiDensity', 'UI density', [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']]);
+      appearanceChoice(body, 'sidebarPosition', 'Sidebar position', [['left', 'Left'], ['right', 'Right']]);
+      if (mode === 'real') appearanceChoice(body, 'tabPosition', 'Tab position', [['top', 'At the top'], ['side', 'On the side']]);
+      const wall = el('div', { className: 'row appearance-wall' });
+      wall.append(el('div', { className: 'label' }, T('Start page wallpaper'),
+        el('div', { className: 'hint', textContent: T('The wallpaper shows on the Sultan page.') })), wallpaperPicker());
+      const customise = el('button', { id: 'customise-toolbar', className: 'btn ghost', textContent: T('Customise toolbar') });
+      customise.onclick = toolbarEditor.open;
+      body.append(el('div', { className: 'row' }, customise), wall);
+    }
+  }
+
+  const range = el('input', { ariaLabel: T('Volume limit'), type: 'range', min: 10, max: 100, step: 5, value: settings.volumeCap });
+  const rangeLabel = el('span', { textContent: settings.volumeCap + '%' });
+  range.addEventListener('input', () => { rangeLabel.textContent = range.value + '%'; });
+  range.addEventListener('change', () => saveSetting({ volumeCap: Number(range.value) }));
+  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Volume limit', el('div', { className: 'hint', textContent: 'Videos can never play louder than this.' })), range, rangeLabel));
+  const forget = el('button', { className: 'btn ghost small', textContent: 'Forget' });
+  forget.addEventListener('click', async () => { await window.sultan.videoPrefClear(); forget.textContent = 'Forgotten'; forget.disabled = true; });
+  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clear saved video, zoom and reader settings for all sites.' })), forget));
+
+  const idle = el('select', { ariaLabel: T('Auto-lock after') });
+  for (const [value, text] of [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [20, '20 minutes'], [60, '1 hour']]) {
+    idle.append(el('option', { value, textContent: text, selected: settings.idleMinutes === value }));
+  }
+  idle.addEventListener('change', () => saveSetting({ idleMinutes: Number(idle.value) }));
+  pages.lock.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Auto-lock after', el('div', { className: 'hint', textContent: 'Counts time without mouse or keyboard use on this PC. Never locks in fullscreen or while sound is playing.' })), idle));
+
+  const start = el('select', { ariaLabel: T('Start page') });
+  for (const [value, text] of [['google', engine().name], ['sultan', 'Sultan page']]) {
+    start.append(el('option', { value, textContent: text, selected: settings.startPage === value }));
+  }
+  start.addEventListener('change', () => saveSetting({ startPage: start.value }));
+  pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Start page', el('div', { className: 'hint', textContent: 'What new tabs and the Home button open: your search engine\u2019s home page, or the Sultan page.' })), start));
+  renderSearchEngine(pages.tabs, start);
+  renderSiteSearch(pages.tabs);
+  const gid = el('select', { ariaLabel: T('Google sign-in shows Sultan as') });
+  for (const [value, text] of [['chrome', 'Google Chrome (default)'], ['firefox', 'Firefox']]) gid.append(el('option', { value, textContent: text, selected: (settings.googleIdentity || 'chrome') === value }));
+  gid.addEventListener('change', () => saveSetting({ googleIdentity: gid.value }));
+  pages.privacy.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Google sign-in shows Sultan as', el('div', { className: 'hint', textContent: 'If Google says \u201cThis browser or app may not be secure\u201d, switch this, close the sign-in window and try again.' })), gid));
+
+  const dns = el('select', { ariaLabel: T('Address lookups (DNS)') });
+  for (const [value, text] of [['cloudflare', 'Cloudflare'], ['quad9', 'Quad9'], ['system', 'Windows']]) dns.append(el('option', { value, textContent: text, translate: false, selected: settings.dnsProvider === value }));
+  dns.addEventListener('change', () => saveSetting({ dnsProvider: dns.value }));
+  pages.privacy.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Address lookups (DNS)', el('div', { className: 'hint', textContent: 'Turns site names into addresses. The provider you choose can see which sites you visit, but not which pages. Cloudflare and Quad9 are encrypted. Windows uses the setting of this PC.' })), dns));
+
+  if (mode === 'real') {
+    const make = el('button', { className: 'btn ghost', textContent: 'Choose in Windows\u2026' });
+    make.addEventListener('click', async () => { if (!(await window.sultan.defaultSet())) toast('This works in the installed Sultan on Windows.'); });
+    pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Default browser', el('div', { className: 'hint', textContent: 'Opens links from email and other programs in Sultan. Windows shows its settings: pick Sultan there. If Sultan is locked, the link opens after you unlock.' })), make));
+  }
+  if (mode === 'real') renderExtensions(pages.tabs);
+  renderAutofillSection(pages.privacy);
+  renderPermissionSection(pages.privacy);
+
+  // Duress password
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));
+  const input = el('input', { type: 'password', className: 'field', placeholder: duressSet ? 'Change decoy password' : 'Set a decoy password', autocomplete: 'off' });
+  const status = el('div', { className: 'hint', textContent: duressSet ? 'A decoy password is set.' : 'Entering this on the lock screen opens a plain browser with none of your favorites or settings.' });
+  const save = el('button', { className: 'btn', textContent: 'Save' });
+  save.addEventListener('click', async () => {
+    const res = await window.sultan.setDuress(input.value);
+    if (res.ok) { duressSet = true; input.value = ''; status.textContent = 'Decoy password saved.'; }
+    else status.textContent = res.error;
+  });
+  const clear = el('button', { className: 'btn ghost', textContent: 'Remove' });
+  clear.addEventListener('click', async () => {
+    const res = await window.sultan.setDuress('');
+    if (res.ok) { duressSet = false; status.textContent = 'Decoy password removed.'; }
+  });
+  pages.lock.append(el('div', { className: 'row' }, input, save, clear), status);
+
+  // Change the main password (favorites and logins are re-encrypted with it)
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Change password' }));
+  const oldPw = el('input', { type: 'password', className: 'field', placeholder: 'Current password', autocomplete: 'off' });
+  const newPw = el('input', { type: 'password', className: 'field', placeholder: 'New password (at least 10 characters)', autocomplete: 'off' });
+  const newPw2 = el('input', { type: 'password', className: 'field', placeholder: 'Repeat new password', autocomplete: 'off' });
+  const changeBtn = el('button', { className: 'btn', textContent: 'Change password' });
+  const changeNote = el('div', { className: 'hint', textContent: 'Your recovery key keeps working after a change.' });
+  changeBtn.addEventListener('click', async () => {
+    if (newPw.value !== newPw2.value) { changeNote.textContent = 'The new passwords don\u2019t match.'; return; }
+    changeBtn.disabled = true;
+    const res = await window.sultan.changePassword(oldPw.value, newPw.value);
+    changeBtn.disabled = false;
+    if (res.ok) { oldPw.value = newPw.value = newPw2.value = ''; changeNote.textContent = 'Password changed. Use the new one next time you unlock.'; }
+    else changeNote.textContent = res.error;
+  });
+  pages.lock.append(el('div', { className: 'add-login' }, oldPw, newPw, newPw2, el('div', {}, changeBtn)), changeNote);
+
+  // Recovery key: the only way back in if you forget your password
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Recovery key' }));
+  const recBox = el('div');
+  const drawRecovery = (shownKey) => {
+    recBox.replaceChildren();
+    if (shownKey) {
+      const keyEl = el('div', { className: 'recovery-key', textContent: shownKey });
+      const copy = el('button', { className: 'btn ghost small', textContent: 'Copy' });
+      copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(shownKey); toast('Recovery key copied. Paste it somewhere safe, then clear your clipboard.'); } catch { toast('Copy failed. Write the key down instead.'); }
+      });
+      const done = el('button', { className: 'btn small', textContent: 'I\u2019ve saved it' });
+      done.addEventListener('click', () => drawRecovery());
+      recBox.append(
+        el('div', { className: 'hint', textContent: 'Write this down or keep it somewhere safe outside this PC. It is shown only once, and anyone who has it can reset your password.' }),
+        keyEl, el('div', { className: 'row' }, el('div', { className: 'label' }), copy, done));
+      return;
+    }
+    const status = el('div', { className: 'label' }, recoverySet ? 'Recovery key created' : 'No recovery key yet',
+      el('div', { className: 'hint', textContent: recoverySet
+        ? 'If you forget your password, use \u201cForgot password?\u201d on the lock screen. Making a new key stops the old one working.'
+        : 'Without one, a forgotten password means your favorites and logins are lost for good.' }));
+    const make = el('button', { className: 'btn' + (recoverySet ? ' ghost' : ''), textContent: recoverySet ? 'Make a new key' : 'Create recovery key' });
+    make.addEventListener('click', async () => {
+      const res = await window.sultan.recoveryCreate();
+      if (res.ok) { recoverySet = true; document.getElementById('nagbar').hidden = true; drawRecovery(res.key); } else toast(res.error || 'Could not create a recovery key');
+    });
+    const row = el('div', { className: 'row' }, status, make);
+    if (recoverySet) {
+      const remove = el('button', { className: 'btn ghost', textContent: 'Remove' });
+      remove.addEventListener('click', async () => { await window.sultan.recoveryRemove(); recoverySet = false; drawRecovery(); });
+      row.append(remove);
+    }
+    recBox.append(row);
+  };
+  drawRecovery();
+  pages.lock.append(recBox);
+
+  // Sync between PCs through the user's own cloud folder
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Sync between your PCs' }));
+  const syncBox = el('div');
+  const drawSync = async (code = '') => {
+    const st = await window.sultan.syncStatus();
+    const note = el('div', { className: 'hint', role: 'status' });
+    if (!st.on) {
+      const field = el('input', { className: 'field', placeholder: 'Sync code from your other PC', autocomplete: 'off', spellcheck: false });
+      const first = el('button', { className: 'btn', textContent: 'Set up on the first PC\u2026' });
+      const join = el('button', { className: 'btn ghost', textContent: 'Join with a code\u2026' });
+      const start = async (typed) => {
+        first.disabled = join.disabled = true;
+        const res = await window.sultan.syncStart(typed);
+        first.disabled = join.disabled = false;
+        if (res.cancelled) return;
+        if (!res.ok) { note.textContent = res.error; return; }
+        drawSync(typed === undefined ? await window.sultan.syncCode() : '');
+      };
+      first.addEventListener('click', () => start());
+      join.addEventListener('click', () => start(field.value));
+      syncBox.replaceChildren(el('div', { className: 'hint', textContent: 'Keeps favorites, logins and Watch later the same on your PCs. Choose a folder that your own cloud app copies, such as OneDrive or Google Drive. The files are encrypted on this PC before they are saved there. Sultan has no server.' }),
+        el('div', { className: 'add-login' }, field, el('div', {}, first, ' ', join)), note);
+      return;
+    }
+    note.textContent = st.error;
+    const show = el('button', { className: 'btn ghost', textContent: 'Show sync code' });
+    show.addEventListener('click', async () => drawSync(await window.sultan.syncCode()));
+    const stop = el('button', { className: 'btn ghost', textContent: 'Turn off sync' });
+    stop.addEventListener('click', async () => { await window.sultan.syncStop(); drawSync(); });
+    syncBox.replaceChildren(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Sync is on', el('div', { className: 'hint', translate: false, textContent: st.folder })), show, stop), note);
+    if (code) syncBox.append(el('div', { className: 'recovery-key', translate: false, textContent: code }),
+      el('div', { className: 'hint', textContent: 'Type this code into Sultan on your other PC. Anyone who has the code and the files can read your logins, so don\u2019t keep the code in the sync folder.' }));
+  };
+  drawSync();
+  pages.lock.append(syncBox);
+
+  // Encrypted backup of favorites, logins, Watch later and video settings
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Backup' }));
+  const bkPw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
+  const bkSave = el('button', { className: 'btn', textContent: 'Export backup\u2026' });
+  const bkLoad = el('button', { className: 'btn ghost', textContent: 'Restore from backup\u2026' });
+  const bkNote = el('div', { className: 'hint', textContent: 'Saves your favorites, logins, Watch later list and video settings to one file, encrypted with your Sultan password. To restore, enter the password the backup was made with. Restoring adds to what you have and never overwrites it.' });
+  const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+  const runBackup = async (restore) => {
+    if (!bkPw.value) { bkNote.textContent = 'Enter your password first.'; bkPw.focus(); return; }
+    bkSave.disabled = bkLoad.disabled = true;
+    const res = restore ? await window.sultan.backupImport(bkPw.value) : await window.sultan.backupExport(bkPw.value);
+    bkSave.disabled = bkLoad.disabled = false;
+    if (res.cancelled) return;
+    if (!res.ok) { bkNote.textContent = res.error; return; }
+    bkPw.value = '';
+    if (restore) {
+      favorites = res.favorites; refreshStartPage();
+      panelSites = res.panels; drawPanelButtons();
+      workspaces = res.workspaces; drawWorkspaces();
+      // they load when you open them
+      for (const p of res.pinned) if (!tabs.some((t) => t.pinned && tabUrl(t) === p.url)) setPinned(newTab(p.url, { quiet: true, ws: 0, restored: { title: p.title } }), true);
+      const a = res.added;
+      bkNote.textContent = a.rules && !(a.favorites + a.logins + a.watchLater) ? 'Your filter lists and rules were restored.'
+        : a.favorites + a.logins + a.watchLater ? 'Restored ' + plural(a.favorites, 'favorite') + ', ' + plural(a.logins, 'login') + ' and ' + plural(a.watchLater, 'Watch later item') + '.'
+        : a.more || a.rules ? 'Your backup was restored.'
+        : 'Nothing new to restore: you already have everything in that backup.';
+    } else {
+      const c = res.counts;
+      bkNote.textContent = 'Backup saved: ' + plural(c.favorites, 'favorite') + ', ' + plural(c.logins, 'login') + ', ' + plural(c.watchLater, 'Watch later item') + '. Keep the file somewhere safe, like a USB stick.';
+    }
+  };
+  bkSave.addEventListener('click', () => runBackup(false));
+  bkLoad.addEventListener('click', () => runBackup(true));
+  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote, el('div', { className: 'hint', textContent: 'Backups and sync include your filter lists and rules too.' }),
+    el('div', { className: 'hint', textContent: 'Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.' }));
+
+  // Help: the welcome guide again
+  pages.about.append(el('div', { className: 'section-title', textContent: 'Help' }));
+  const tourBtn = el('button', { className: 'btn ghost', textContent: 'Show the welcome guide' });
+  tourBtn.addEventListener('click', () => { closeModal(); openTour(); });
+  pages.about.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Welcome guide', el('div', { className: 'hint', textContent: 'The panic and boss keys, sound, the recovery key and updates, in one page.' })), tourBtn));
+
+  // Shortcut reference, with the two keys that work from any app made changeable
+  const editableKeys = [];
+  for (const [which, label, hint] of [
+    ['panicKey', 'Panic key', 'Locks and wipes from any app.'],
+    ['bossKey', 'Boss key', T('Swaps to a harmless-looking document and mutes sound. Press it again to come back.')],
+  ]) {
+    const btn = el('button', { className: 'btn ghost small keycap', textContent: prettyKey(settings[which]), title: 'Click, then press the new key combination' });
+    const reset = el('button', { className: 'btn ghost small', textContent: 'Default' });
+    const note = el('div', { className: 'hint', textContent: hint });
+    let capturing = false;
+    const stop = async () => { capturing = false; window.removeEventListener('keydown', onKey, true); await window.sultan.pauseKeys(false); };
+    const onKey = async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === 'Escape') { await stop(); btn.textContent = prettyKey(settings[which]); return; }
+      if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return; // wait for the actual key
+      const named = { ' ': 'Space', ArrowUp: null, ArrowDown: null, ArrowLeft: null, ArrowRight: null };
+      // Use the physical key for letters, digits and F-keys (Alt/Shift can change e.key)
+      let k = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : /^Digit[0-9]$/.test(e.code) ? e.code.slice(5) : /^F\d{1,2}$/.test(e.code) ? e.code
+        : e.key in named ? named[e.key] : (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+      if (!k) return;
+      const combo = [e.ctrlKey && 'CommandOrControl', e.altKey && 'Alt', e.shiftKey && 'Shift', k].filter(Boolean).join('+');
+      await stop();
+      const res = await window.sultan.setKey(which, combo);
+      if (res.ok) { settings[which] = res.key; note.textContent = hint; toast(label + ': ' + prettyKey(res.key)); refreshKeyHints(); }
+      else note.textContent = res.error;
+      btn.textContent = prettyKey(settings[which]);
+    };
+    btn.addEventListener('click', async () => {
+      if (capturing) return;
+      capturing = true;
+      btn.textContent = 'Press keys\u2026';
+      note.textContent = 'Hold Ctrl or Alt and press a key. Esc cancels.';
+      await window.sultan.pauseKeys(true);
+      window.addEventListener('keydown', onKey, true);
+    });
+    reset.addEventListener('click', async () => {
+      const res = await window.sultan.setKey(which, 'default');
+      if (res.ok) { settings[which] = res.key; btn.textContent = prettyKey(res.key); note.textContent = hint; refreshKeyHints(); } else note.textContent = res.error;
+    });
+    const keyLabel = T(label);
+    btn.id = 'key-' + which;
+    const name = el('span', { id: 'key-name-' + which, textContent: keyLabel });
+    btn.setAttribute('aria-labelledby', name.id + ' ' + btn.id);
+    reset.setAttribute('aria-label', keyLabel + ' · ' + T('Default'));
+    editableKeys.push(el('div', { className: 'row' }, el('div', { className: 'label' }, name, note), btn, reset));
+  }
+  pages.shortcuts.filterShortcuts = buildShortcuts(pages.shortcuts, editableKeys);
+
+  // Erase everything now: same as the 5-wrong-passwords wipe, on purpose
+  pages.lock.append(el('div', { className: 'section-title', textContent: 'Erase Sultan' }));
+  const wipePw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
+  const wipeBtn = el('button', { className: 'btn danger', textContent: 'Erase everything' });
+  const wipeNote = el('div', { className: 'hint', textContent: 'Deletes your password, favorites, logins, Watch later list, private videos, saved tabs, settings and recovery key from this PC, then starts fresh. Make a backup first if you want to keep anything. This can\u2019t be undone.' });
+  let wipeArmed = false;
+  wipeBtn.addEventListener('click', async () => {
+    if (!wipePw.value) { wipeNote.textContent = 'Enter your password first.'; wipePw.focus(); return; }
+    if (!wipeArmed) {
+      wipeArmed = true; wipeBtn.textContent = 'Click again to erase';
+      setTimeout(() => { wipeArmed = false; wipeBtn.textContent = 'Erase everything'; }, 4000);
+      return;
+    }
+    wipeBtn.disabled = true;
+    const res = await window.sultan.wipeNow(wipePw.value);
+    if (!res.ok) { wipeBtn.disabled = false; wipeArmed = false; wipeBtn.textContent = 'Erase everything'; wipeNote.textContent = res.error; }
+  });
+  pages.lock.append(el('div', { className: 'add-login' }, wipePw, el('div', {}, wipeBtn)), wipeNote);
+
+  // About: which engine Sultan runs on (security fixes arrive with newer versions)
+  const about = el('div', { className: 'hint about', textContent: 'Sultan' });
+  pages.about.append(about);
+  window.sultan.about().then((a) => {
+    if (!a) return;
+    const age = a.ageDays < 45 ? 'up to date' : 'about ' + Math.round(a.ageDays / 30) + ' months old';
+    about.textContent = 'Sultan ' + a.version + '  \u00b7  Chromium ' + a.chrome + '  \u00b7  Electron ' + a.electron + ' (' + age + '). ' +
+      (a.old ? 'This engine no longer gets security fixes. A Sultan update with a newer engine fixes this, and installs by itself once it is published.'
+             : 'Security fixes arrive with Sultan updates, which install by themselves.');
+    about.classList.toggle('warn', !!a.old);
+  });
+  // whether Netflix & co. can play here
+  const drm = el('div', { className: 'hint about' });
+  pages.about.append(drm);
+  window.sultan.widevineStatus().then((w) => {
+    if (!w) return;
+    drm.textContent = 'Protected streaming (Widevine): ' + ({ ready: 'ready' + (w.version ? ', version ' + w.version : ''), installing: 'being set up\u2026', failed: 'could not be set up (check the internet connection, then restart Sultan)', off: 'switched off', unsupported: 'not available in this build' }[w.state] || w.state) + '.';
+  }).catch(() => {});
+
+  layout.finish();
+
+}
+
+document.getElementById('btn-settings').addEventListener('click', () => { closePanel(); closeQuick(); openModal('Settings', renderSettings); });
+
+// "CommandOrControl+Shift+X" -> "Ctrl+Shift+X"
+/* ====================== welcome guide ====================== */
+// Shown once after the first unlock, and again from Settings > Help. The essentials, nothing else.
+const WHATS_NEW = {
+  2: [
+    ['Workspaces', 'Separate sets of tabs, switched at the top of the sidebar. Add one in the sidebar\u2019s \u2026 menu.'],
+    ['Sultan menu', 'Click the sidebar logo to see everything in one place.'],
+    ['Sultan Control', 'Live graphs, and a switch on every limiter.'],
+    ['Mini player', 'Music from a sidebar site gets play/pause in the toolbar.'],
+    ['Your own wallpaper', 'Quick setup > Your picture\u2026 (kept encrypted).'],
+    ['Page shaders', 'Quick setup > Page shader: Night, Mono, Vivid or Retro over web pages.'],
+    ['New look', 'Sharper edges on panels, menus and cards.'],
+  ],
+};
+function openWhatsNew(version) {
+  openModal('Sultan ' + version.split('.').slice(0, 2).join('.'), (body) => {
+    body.append(el('div', { className: 'hint', textContent: 'What\u2019s new in this update. Everything you had is still here.' }));
+    const grid = el('div', { className: 'whatsnew' });
+    for (const [title, text] of WHATS_NEW[version.split('.')[0]] || []) grid.append(el('div', { className: 'wn-card' }, el('b', { textContent: title }), el('span', { textContent: text })));
+    const go = el('button', { className: 'btn', textContent: 'Let\u2019s go' });
+    go.addEventListener('click', closeModal);
+    body.append(grid, el('div', { className: 'wn-foot' }, go));
+  });
+}
+function openTour() {
+  saveSetting({ tourDone: true });
+  openModal('Welcome to Sultan', (body) => {
+    body.classList.add('tour');
+    const card = (icon, title, text, extra) => {
+      const c = el('div', { className: 'tour-card' },
+        el('div', { className: 'tour-icon', innerHTML: icon }),
+        el('div', { className: 'tour-text' }, el('div', { className: 'tour-title' }, title), el('div', { className: 'hint', textContent: text })));
+      if (extra) c.querySelector('.tour-text').append(extra);
+      return c;
+    };
+    const kbd = (k) => el('kbd', { className: 'tour-key', textContent: prettyKey(k) });
+    const I = (d) => '<svg viewBox="0 0 24 24">' + d + '</svg>';
+    body.append(el('div', { className: 'hint tour-intro', textContent: 'Five things worth knowing. You can open this again any time from Settings > Help.' }));
+    body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),
+      el('span', {}, 'Panic key: ', kbd(settings.panicKey || 'CommandOrControl+Shift+X')),
+      'Locks Sultan instantly and wipes the session, from any app, even when Sultan is in the background.'));
+    body.append(card(I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+      el('span', {}, 'Boss key: ', kbd(settings.bossKey || 'CommandOrControl+Shift+B')),
+      'Swaps to a harmless-looking document and mutes sound. Press it again to come back.'));
+    body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8 12h8"/>'),
+      'Private by default',
+      'Ads, trackers, disguised trackers and fingerprinting are blocked from the start, and every connection uses HTTPS when the site offers it.'));
+    const rec = el('button', { className: 'btn', textContent: recoverySet ? 'Recovery key: done' : 'Create recovery key' });
+    rec.disabled = !!recoverySet;
+    rec.addEventListener('click', () => {
+      closeModal(); openModal('Settings', renderSettings);
+      const title = [...document.querySelectorAll('#modal-body .section-title')].find((e) => e.textContent === 'Recovery key' || e.textContent === T('Recovery key'));
+      revealSetting(title);
+    });
+    body.append(card(I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>'),
+      'Make a recovery key',
+      'It is the only way back in if you forget your password. Write it on paper and keep it away from this PC.', el('div', { className: 'tour-action' }, rec)));
+    body.append(card(I('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
+      'Updates install themselves',
+      'When a new version is ready you\u2019ll see \u201cSultan x.y.z is ready\u201d. Click Restart now, or it installs next time you close Sultan.'));
+    const go = el('button', { className: 'btn', textContent: 'Got it' });
+    go.addEventListener('click', closeModal);
+    body.append(el('div', { className: 'row tour-end' }, el('div', { className: 'label' }), go));
+  });
+  modalCleanup = () => modalBody.classList.remove('tour');
+}
+
+function prettyKey(k) { return String(k || '').replace(/CommandOrControl|Control/g, 'Ctrl'); }
+function refreshKeyHints() {
+  document.getElementById('btn-lock').title = 'Lock now (' + prettyKey(settings.panicKey || 'CommandOrControl+Shift+X') + ' from anywhere)';
+}
+
+let lastLook = '';
+function refreshOpenStartPages() {
+  if (mode !== 'real') return;
+  const look = JSON.stringify(startAppearance());
+  if (lastLook === look) return;
+  lastLook = look;
+  const localStart = new URL('start.html', location.href).href;
+  for (const { view } of tabs) {
+    // Limit live previews to the app's local start page. No titles or addresses in this event.
+    if (safeUrl(view).split('#')[0] !== localStart) continue;
+    try {
+      view.executeJavaScript(`if (location.href.split('#')[0] === ${JSON.stringify(localStart)}) {
+        dispatchEvent(new CustomEvent('sultan-appearance', { detail: ${look} }));
+      }`).catch(() => {});
+    } catch { /* navigating away */ }
+  }
+}
+
+function onSettings() {
+  applyTabPosition();
+  applyShellScale();
+  document.documentElement.dataset.shellTheme = mode === 'real' ? shellLook() : 'dark';
+  SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
+  reportLook();
+  refreshOpenStartPages();
+  applySidebarSetup();
+  toolbarEditor.apply(mode === 'real' ? settings.toolbarButtons : undefined);
+  updateTranslateBtn();
+  refreshStartPage();
+  updateStartLists({ provider: engine().name });
+  refreshKeyHints();
+  urlEl.placeholder = 'Search ' + engine().name + ' or enter address';
+  if (!quickEl.hidden) drawQuick();
+  updateShield();
+  applyAudio();
+  for (const t of tabs) if (t.view) injectCap(t.view);
+}
+

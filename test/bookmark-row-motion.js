@@ -3,8 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const cssPath=path.join(__dirname,'..','styles.css');
-const source=fs.readFileSync(cssPath,'utf8');
+const source=require('./source')('styles.css');
 assert(source.includes('@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  html[data-motion=full] .bm-manager .bm-items:not(:has(.fav.dragging)) .fav .open:enabled {\n    transition: transform .11s ease-out, background-color .12s ease-out;\n  }\n}'));
 assert.match(source,/\.bm-items \.fav\.dragging\s*\{[^}]*outline: 2px dashed var\(--accent-text\);/);
 console.log('PASS: manager-only hover transition excludes all rows during native drag');
@@ -29,7 +28,7 @@ const puppeteer=require('puppeteer-core');
         '<div class="fav" id="row-b" draggable="true"><button class="open" id="b">Second bookmark</button></div>'+
         '<div class="fav"><button class="open" id="disabled" disabled>Disabled</button></div></div></div>'+
         '<div class="hist"><button class="open" id="history">History</button></div><div class="fav"><button class="open" id="outside">Outside manager</button></div></main></body></html>');
-      await page.addStyleTag({path:cssPath});
+      await page.addStyleTag({ content: require('./source')('styles.css') });
       for(const id of ['a','b']) assert.equal(await property(id),'transform, background-color');
       for(const id of ['disabled','edit','history','outside']) assert.equal(await property(id),'transform');
       await page.mouse.move(2,450);

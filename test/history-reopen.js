@@ -8,7 +8,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(process.env.SULTAN_TEST_ROOT || path.join(__dirname,'..'));
 const source = fs.readFileSync(path.join(root,'history-ui.js'),'utf8');
-const renderer = fs.readFileSync(path.join(root,'renderer.js'),'utf8');
+const renderer = require('./source')('renderer.js');
 function declaration(name) {
   const start = renderer.indexOf('\nfunction '+name+'(');
   const end = renderer.indexOf('\n}',start);

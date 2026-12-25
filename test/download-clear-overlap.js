@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const src=fs.readFileSync(process.argv[2]||path.join(__dirname,'../renderer.js'),'utf8');
+const src=process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):require('./source')('renderer.js');
 const start=src.indexOf('const pendingDownloadForgets =');
 const code=src.slice(start<0?src.indexOf('async function clearFinishedDownloads'):start,src.indexOf('window.sultan.onDownload('));
 async function main(){

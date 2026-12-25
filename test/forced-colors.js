@@ -14,7 +14,7 @@ async function run(browser) {
     <button class="shader" aria-pressed="true">Filter</button>
     <nav class="settings-nav"><button aria-current="page">Settings</button></nav>
     <input class="sw" type="checkbox" checked>`);
-  await page.addStyleTag({ path: path.resolve(__dirname, '../styles.css') });
+  await page.addStyleTag({ content: require('./source')('styles.css') });
   assert(await page.evaluate(() => matchMedia('(forced-colors: active)').matches));
   await page.keyboard.press('Tab');
   const actual = await page.evaluate(() => {

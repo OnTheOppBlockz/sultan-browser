@@ -3,8 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const stylesheet = path.join(__dirname, '../styles.css');
-const css = fs.readFileSync(stylesheet, 'utf8');
+const css = require('./source')('styles.css');
 
 // Read the explicitly authored base rules, without pretending to evaluate a browser cascade.
 function declarations(selector) {
@@ -48,7 +47,7 @@ async function browserChecks(browser) {
   const page = await browser.newPage();
   try {
     await page.setContent('<aside class="sidebar"><button class="side-btn">A</button><button class="side-btn paused">B</button><button class="side-btn active">C</button></aside>');
-    await page.addStyleTag({ path: stylesheet });
+    await page.addStyleTag({ content: require('./source')('styles.css') });
     // The decoy is always dark in the app. Never combine its plain class with light theme tokens.
     for (const [theme, plain] of [['dark', false], ['light', false], ['dark', true]]) {
       await page.evaluate(({ theme, plain }) => {

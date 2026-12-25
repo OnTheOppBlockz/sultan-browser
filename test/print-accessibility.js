@@ -10,7 +10,7 @@ const { pathToFileURL } = require('node:url');
 const { options, margins } = require('../print-options');
 const { makeTranslator, LANGUAGES, CODES } = require('../i18n-core');
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'renderer.js'), 'utf8');
+const source = require('./source')('renderer.js');
 const dict = lang => lang === 'en-US' ? {} : require('../i18n/' + lang + '.json');
 
 // This intentionally executes the real renderer function, not a copy of

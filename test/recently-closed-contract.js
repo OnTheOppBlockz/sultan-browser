@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
-const source = fs.readFileSync(process.env.TABS_FIXTURE || path.join(root, fs.existsSync(path.join(root,'renderer-tabs.js'))?'renderer-tabs.js':'renderer.js'),'utf8');
+const source = process.env.TABS_FIXTURE ? fs.readFileSync(process.env.TABS_FIXTURE,'utf8') : require('./source')('renderer.js');
 function section(name) {
   const from = source.indexOf('function '+name+'('), to = source.indexOf('\n}', from);
   assert(from >= 0 && to > from, name);

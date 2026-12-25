@@ -16,7 +16,7 @@ function run(languages = CODES) {
   assert.equal(new Set(CODES).size, 55);
   assert.equal(new Set(additions).size, 19);
   const root = path.resolve(__dirname, '..');
-  const renderer = fs.readFileSync(path.join(root, 'renderer.js'), 'utf8');
+  const renderer = require('./source')('renderer.js');
   for (const old of removed) {
     assert(!english.includes(old), old);
     for (const name of fs.readdirSync(root).filter(name => /\.(js|html)$/.test(name))) {

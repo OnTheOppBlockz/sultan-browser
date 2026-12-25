@@ -33,6 +33,6 @@ for (const name of ['text', 'muted', 'faint', 'sidebar-icon']) {
   assert(ratio >= 4.5, name + ' is only ' + ratio.toFixed(2) + ':1');
 }
 assert.equal(token('ink'), '#000');
-assert(read('index.html').indexOf('trace.css') > read('index.html').indexOf('styles.css'));
+assert(read('index.html').indexOf('trace.css') > read('index.html').lastIndexOf('href="styles'));
 assert(JSON.parse(read('package.json')).build.files.includes('trace.css'), 'trace.css is in the installer');
 console.log('Trace look: all checks passed');
