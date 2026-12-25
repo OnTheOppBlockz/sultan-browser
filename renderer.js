@@ -1135,7 +1135,7 @@ function reloadView(view) {
 }
 // Back online: pages that failed for want of a connection try again by themselves
 window.addEventListener('online', () => {
-  for (const t of tabs) if (!t.sleeping && [-7, -21, -101, -105, -106, -109, -118, -137].includes(failedPage(safeUrl(t.view))?.code)) reloadView(t.view);
+  for (const view of [...tabs.filter((t) => !t.sleeping).map((t) => t.view), ...panelViews.values()]) if ([-7, -21, -101, -105, -106, -109, -118, -137].includes(failedPage(safeUrl(view))?.code)) reloadView(view);
 });
 
 // Writes the page address into the address bar, without trampling on what you're typing
@@ -3851,6 +3851,12 @@ function openWebPanel(url) {
     v.setAttribute('allowpopups', '');
     v.src = url;
     v.addEventListener('dom-ready', () => { try { v.setAudioMuted(shouldMute()); } catch { /* gone */ } });
+    v.addEventListener('did-fail-load', (e) => {
+      if (!e.isMainFrame || e.errorCode === -3) return;
+      const page = new URL('error.html', location.href);
+      page.search = new URLSearchParams({ c: e.errorCode, d: e.errorDescription, u: e.validatedURL, ...errorTheme() }).toString();
+      go(v, page.href);
+    });
     v.addEventListener('page-title-updated', (e) => {
       if (panelOpen === url) document.getElementById('webpanel-title').textContent = e.title || site.title;
       // messengers put the number of unread messages in their title, e.g. "(3) Discord": shown on the sidebar button, like GX
