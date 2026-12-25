@@ -1179,12 +1179,13 @@ function setupSession() {
       });
     };
     report('progressing');
-    item.on('updated', (_e, state) => report(state));
+    item.on('updated', (_e, state) => { report(state); taskbarProgress(); });
     item.once('done', (_e, state) => {
       if (downloads.get(id) !== item) return;
       const result = downloadActions.finished(item, state);
       downloads.set(id, result);
       report(state, result);
+      taskbarProgress();
       const owner = mainWin;
       const current = () => !!owner && owner === mainWin && !owner.isDestroyed() &&
         mode === 'real' && !bossActive && downloads.get(id) === result;
@@ -1194,6 +1195,14 @@ function setupSession() {
       else if (state === 'interrupted') notify('Download failed: ' + name);
     });
   });
+}
+
+// Sultan's button in the taskbar fills up while something downloads
+function taskbarProgress() {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  let got = 0, all = 0;
+  for (const d of downloads.values()) if (typeof d.getState === 'function' && d.getState() === 'progressing' && d.getTotalBytes() > 0) { got += d.getReceivedBytes(); all += d.getTotalBytes(); }
+  mainWin.setProgressBar(all ? Math.min(1, got / all) : -1);
 }
 
 /* ---------- staying signed in (all sites), kept encrypted in your vault ---------- */

@@ -160,7 +160,7 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
     session:{fromPartition: () => ses}, bossActive:false, fromUI:e => e === sender,
     ipcMain:{handle: (key, fn) => { invoke = fn; }}, settings:{downloadGuard:true},
     RISKY_EXT:new Set(['.exe']), notify() {}, mainWin:null, process:{env:{}},
-    videoNames:new Map(), downloadSeq:20, keptPrograms:new Set(), refusedPrograms:new Set() };
+    videoNames:new Map(), downloadSeq:20, keptPrograms:new Set(), refusedPrograms:new Set(), taskbarProgress() {} };
   vm.runInNewContext(source.slice(listener, source.indexOf('\n}', listener)), sandbox);
   vm.runInNewContext(source.slice(ipc, source.indexOf('\n});',ipc) + 4), sandbox);
   ses.downloadURL = url => {
