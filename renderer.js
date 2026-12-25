@@ -3091,6 +3091,7 @@ setInterval(() => { cpuCheck().catch(() => {}); }, 10000);
 const TOGGLES = [
   'look',
   ['bookmarksBar', T('Bookmarks bar'), T('Encrypted with your password. Your first 12 also appear as speed dials on the Sultan start page.')],
+  ['startupSwords', 'Startup animation', 'Two swords clash, with sound, when Sultan starts.'],
   ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
   'lock',
   ['wipeOnFailures', 'Erase everything after 5 wrong passwords', 'Wrong recovery keys count too. The lock screen warns you from the third wrong attempt. Your decoy password never counts as wrong.'],

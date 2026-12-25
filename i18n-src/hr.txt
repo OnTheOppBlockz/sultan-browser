@@ -943,3 +943,5 @@
 943|Poslati obrazac ponovno?
 944|Ova je stranica odgovor na obrazac. Ponovnim učitavanjem šalje se opet, što može ponoviti narudžbu ili plaćanje.
 945|Pošalji ponovno
+946|Animacija pri pokretanju
+947|Dva se mača sudaraju uz zvuk kad se Sultan pokrene.

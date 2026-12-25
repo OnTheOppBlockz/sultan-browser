@@ -943,3 +943,5 @@
 943|Vil du sende formularen igen?
 944|Denne side er svaret på en formular. Genindlæsning sender den igen, hvilket kan gentage en ordre eller betaling.
 945|Send igen
+946|Startanimation
+947|To sværd slår mod hinanden med lyd, når Sultan starter.

@@ -943,3 +943,5 @@
 943|Trimiți formularul din nou?
 944|Această pagină este răspunsul la un formular. Reîncărcarea îl trimite din nou, ceea ce poate repeta o comandă sau o plată.
 945|Trimite din nou
+946|Animație la pornire
+947|Două săbii se ciocnesc, cu sunet, când pornește Sultan.

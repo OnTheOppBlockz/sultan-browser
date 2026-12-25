@@ -943,3 +943,5 @@
 943|Formular noch einmal senden?
 944|Diese Seite ist die Antwort auf ein Formular. Beim Neuladen wird es noch einmal gesendet, was eine Bestellung oder Zahlung wiederholen kann.
 945|Noch einmal senden
+946|Startanimation
+947|Beim Start von Sultan schlagen zwei Schwerter mit Klang aufeinander.

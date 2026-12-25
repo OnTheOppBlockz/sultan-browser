@@ -931,3 +931,5 @@
 943|Stuur die vorm weer?
 944|Hierdie bladsy is die antwoord op ’n vorm. As jy dit herlaai, word dit weer gestuur, wat ’n bestelling of betaling kan herhaal.
 945|Stuur weer
+946|Beginanimasie
+947|Twee swaarde bots met klank wanneer Sultan begin.

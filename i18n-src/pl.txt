@@ -943,3 +943,5 @@
 943|Wysłać formularz ponownie?
 944|Ta strona jest odpowiedzią na formularz. Odświeżenie wyśle go ponownie, co może powtórzyć zamówienie lub płatność.
 945|Wyślij ponownie
+946|Animacja startowa
+947|Po uruchomieniu Sultana dwa miecze zderzają się z dźwiękiem.

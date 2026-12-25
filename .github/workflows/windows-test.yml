@@ -72,6 +72,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/glow.js || (echo "retrying once"; node test/glow.js)
+      - name: Swords at startup
+        if: always()
+        shell: bash
+        run: node test/startup-swords.js || (echo "retrying once"; node test/startup-swords.js)
       - name: Sign-ins survive locking and closing
         if: always()
         shell: bash

@@ -943,3 +943,5 @@
 943|Skicka formuläret igen?
 944|Den här sidan är svaret på ett formulär. Om du laddar om skickas det igen, vilket kan upprepa en beställning eller betalning.
 945|Skicka igen
+946|Startanimering
+947|Två svärd slår ihop med ljud när Sultan startar.

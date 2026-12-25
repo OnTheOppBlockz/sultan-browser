@@ -943,3 +943,5 @@
 943|Siųsti formą dar kartą?
 944|Šis puslapis yra atsakymas į formą. Įkėlus iš naujo ji bus išsiųsta dar kartą, tad užsakymas ar mokėjimas gali pasikartoti.
 945|Siųsti dar kartą
+946|Paleidimo animacija
+947|Paleidžiant „Sultan“ du kardai susikerta su garsu.

@@ -943,3 +943,5 @@
 943|Vai nosūtīt veidlapu vēlreiz?
 944|Šī lapa ir atbilde uz veidlapu. Pārlādējot tā tiks nosūtīta vēlreiz, un pasūtījums vai maksājums var atkārtoties.
 945|Sūtīt vēlreiz
+946|Startēšanas animācija
+947|Kad Sultan tiek startēts, divi zobeni ar skaņu saduras.

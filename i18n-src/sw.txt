@@ -931,3 +931,5 @@
 943|Utume fomu tena?
 944|Ukurasa huu ni jibu la fomu. Kuupakia upya huituma tena, jambo linaloweza kurudia agizo au malipo.
 945|Tuma tena
+946|Uhuishaji wa kuanza
+947|Panga mbili hugongana, kwa sauti, Sultan inapoanza.

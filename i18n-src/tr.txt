@@ -943,3 +943,5 @@
 943|Form yeniden gönderilsin mi?
 944|Bu sayfa bir formun yanıtı. Yeniden yüklemek formu tekrar gönderir; bu da bir siparişi veya ödemeyi tekrarlayabilir.
 945|Yeniden gönder
+946|Başlangıç animasyonu
+947|Sultan başlarken iki kılıç sesli olarak çarpışır.

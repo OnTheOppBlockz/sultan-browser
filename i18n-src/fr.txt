@@ -943,3 +943,5 @@
 943|Renvoyer le formulaire ?
 944|Cette page est la réponse à un formulaire. La recharger le renvoie, ce qui peut répéter une commande ou un paiement.
 945|Renvoyer
+946|Animation de démarrage
+947|Deux épées s’entrechoquent, avec du son, au démarrage de Sultan.

@@ -943,3 +943,5 @@
 943|Lähetetäänkö lomake uudelleen?
 944|Tämä sivu on vastaus lomakkeeseen. Uudelleenlataus lähettää sen uudelleen, mikä voi toistaa tilauksen tai maksun.
 945|Lähetä uudelleen
+946|Käynnistysanimaatio
+947|Kaksi miekkaa iskee äänen kera yhteen, kun Sultan käynnistyy.

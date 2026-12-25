@@ -931,3 +931,5 @@
 943|Ipadala muli ang form?
 944|Sagot sa isang form ang page na ito. Kapag ni-reload, ipapadala ito muli, na puwedeng umulit ng order o bayad.
 945|Ipadala muli
+946|Animation sa pagsisimula
+947|Nagbabanggaan ang dalawang espada, na may tunog, kapag nagsimula ang Sultan.

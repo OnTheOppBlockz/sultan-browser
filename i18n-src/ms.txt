@@ -943,3 +943,5 @@
 943|Hantar borang sekali lagi?
 944|Halaman ini ialah jawapan kepada borang. Memuat semula akan menghantarnya lagi, dan boleh mengulang pesanan atau bayaran.
 945|Hantar lagi
+946|Animasi permulaan
+947|Dua pedang berlaga, dengan bunyi, apabila Sultan bermula.

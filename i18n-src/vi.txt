@@ -943,3 +943,5 @@
 943|Gửi lại biểu mẫu?
 944|Trang này là phản hồi cho một biểu mẫu. Tải lại sẽ gửi biểu mẫu lần nữa, có thể lặp lại đơn hàng hoặc khoản thanh toán.
 945|Gửi lại
+946|Hoạt ảnh khởi động
+947|Hai thanh kiếm va vào nhau, kèm âm thanh, khi Sultan khởi động.

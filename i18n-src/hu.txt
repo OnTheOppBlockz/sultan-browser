@@ -943,3 +943,5 @@
 943|Elküldöd újra az űrlapot?
 944|Ez az oldal egy űrlapra adott válasz. Az újratöltés ismét elküldi, ami megismételhet egy rendelést vagy fizetést.
 945|Küldés újra
+946|Indítási animáció
+947|A Sultan indításakor két kard hanggal összecsap.

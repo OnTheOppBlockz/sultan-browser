@@ -943,3 +943,5 @@
 943|Kas saata vorm uuesti?
 944|See leht on vastus vormile. Uuesti laadimine saadab selle veel kord, mis võib tellimust või makset korrata.
 945|Saada uuesti
+946|Käivitusanimatsioon
+947|Sultani käivitumisel löövad kaks mõõka heliga kokku.

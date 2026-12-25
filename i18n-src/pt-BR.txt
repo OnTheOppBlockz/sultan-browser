@@ -943,3 +943,5 @@
 943|Enviar o formulário de novo?
 944|Esta página é a resposta a um formulário. Recarregar envia tudo de novo, o que pode repetir um pedido ou pagamento.
 945|Enviar de novo
+946|Animação de inicialização
+947|Duas espadas se chocam, com som, quando o Sultan inicia.

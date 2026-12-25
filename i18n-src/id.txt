@@ -943,3 +943,5 @@
 943|Kirim formulir lagi?
 944|Halaman ini adalah jawaban atas sebuah formulir. Memuat ulang akan mengirimnya lagi, yang bisa mengulang pesanan atau pembayaran.
 945|Kirim lagi
+946|Animasi saat mulai
+947|Dua pedang beradu, disertai suara, saat Sultan dimulai.

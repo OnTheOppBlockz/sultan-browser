@@ -186,3 +186,40 @@ pw.addEventListener('input', rateStrength);
 window.sultan.authState().then((st) => {
   if (st && st.panicKey) document.getElementById('foot').textContent = st.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
 }).catch(() => {});
+
+/* ---------- the swords when Sultan starts ---------- */
+// main.js asks for them once per start, with the sound volume. Any key or click ends them at once.
+(() => {
+  const level = new URLSearchParams(location.search).get('swords');
+  if (level === null || document.documentElement.dataset.motion !== 'full' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cover = document.createElement('div');
+  cover.id = 'swords';
+  cover.setAttribute('aria-hidden', 'true');
+  // One sword pointing up, its blade crossing the middle of the picture
+  const sword = '<path class="steel" d="M0-150 7-134V56H-7V-134Z"/><path class="shade" d="M0-150 7-134V56H0Z"/><path class="hilt" d="M-30 56H30L24 66H-24ZM-4 66H4V100H-4ZM0 98 8 106 0 114-8 106Z"/>';
+  const rays = Array.from({ length: 12 }, (_, i) => '<path d="M0-' + (i % 2 ? 16 : 22) + 'V-' + (i % 2 ? 44 : 70) + '" transform="rotate(' + (i * 30 + 15) + ')"/>').join('');
+  cover.innerHTML = '<svg viewBox="-170 -170 340 340"><g class="blade">' + sword + '</g><g class="blade">' + sword + '</g><g class="burst">' + rays + '</g></svg>';
+  document.body.append(cover);
+  const end = () => { for (const type of ['keydown', 'pointerdown']) removeEventListener(type, end, true); cover.remove(); };
+  for (const type of ['keydown', 'pointerdown']) addEventListener(type, end, true);
+
+  const swings = [...cover.querySelectorAll('.blade')].map((blade, i) => {
+    const side = i ? 1 : -1;
+    const pose = (x, turn) => 'translate(' + side * x + 'px, 0) rotate(' + side * turn + 'deg)';
+    // swing in, hit, spring back a little, rest crossed
+    return blade.animate([
+      { transform: pose(230, 120), easing: 'cubic-bezier(.6, 0, .9, .5)' },
+      { transform: pose(0, -38), offset: .5, easing: 'ease-out' },
+      { transform: pose(14, -26), offset: .68, easing: 'ease-in-out' },
+      { transform: pose(0, -38) },
+    ], { duration: 760, fill: 'both' });
+  });
+  setTimeout(() => {
+    if (!cover.isConnected) return; // ended early: no sound either
+    SultanSounds.play('swords', Number(level));
+    cover.querySelector('.burst').animate([{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(1.7)' }], { duration: 380, easing: 'ease-out' });
+  }, 380);
+  Promise.all(swings.map((swing) => swing.finished))
+    .then(() => cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 120, fill: 'forwards' }).finished)
+    .then(end, end);
+})();

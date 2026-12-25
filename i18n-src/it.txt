@@ -943,3 +943,5 @@
 943|Inviare di nuovo il modulo?
 944|Questa pagina è la risposta a un modulo. Ricaricandola viene inviato di nuovo e un ordine o un pagamento può ripetersi.
 945|Invia di nuovo
+946|Animazione di avvio
+947|Due spade si scontrano, con un suono, all’avvio di Sultan.

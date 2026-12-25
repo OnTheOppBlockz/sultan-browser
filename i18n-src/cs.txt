@@ -943,3 +943,5 @@
 943|Odeslat formulář znovu?
 944|Tato stránka je odpovědí na formulář. Opětovným načtením se odešle znovu, což může zopakovat objednávku nebo platbu.
 945|Odeslat znovu
+946|Animace při spuštění
+947|Při spuštění Sultanu se se zvukem střetnou dva meče.

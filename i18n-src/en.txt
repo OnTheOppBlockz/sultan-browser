@@ -943,3 +943,5 @@ Asks before .exe, .msi, .bat, .scr and other program files are saved.
 Send the form again?
 This page is the answer to a form. Reloading sends it again, which can repeat an order or a payment.
 Send again
+Startup animation
+Two swords clash, with sound, when Sultan starts.

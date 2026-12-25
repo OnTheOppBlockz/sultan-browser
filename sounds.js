@@ -15,6 +15,8 @@
     open: [[415, 554, 86, .054]],
     close: [[554, 415, 69, .044]],
     key: [[1300, 970, 23, .019]],
+    // Two blades: a hard knock, then uneven overtones that ring out
+    swords: [[1900, 240, 45, .22], [2140, 2120, 620, .10], [2171, 2155, 560, .08], [3390, 3370, 460, .07], [4830, 4800, 320, .05], [6470, 6440, 190, .035]],
   };
   let context, output;
   const last = new Map();
@@ -79,6 +81,7 @@
         }
       }
     } catch { /* no pending cue */ }
+    window.SultanSounds = { play }; // the swords at startup
     return;
   }
   window.SultanSounds = { play, queueLock, silence() { if (output) output.gain.value = 0; } };

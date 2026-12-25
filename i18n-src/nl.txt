@@ -943,3 +943,5 @@
 943|Formulier opnieuw verzenden?
 944|Deze pagina is het antwoord op een formulier. Opnieuw laden verstuurt het nog een keer, wat een bestelling of betaling kan herhalen.
 945|Opnieuw verzenden
+946|Opstartanimatie
+947|Twee zwaarden slaan met geluid tegen elkaar wanneer Sultan start.

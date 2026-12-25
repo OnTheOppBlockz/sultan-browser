@@ -72,6 +72,7 @@ const DEFAULT_SETTINGS = {
   lockOnSleep: true,      // lock when the PC sleeps or Windows locks
   wallpaper: 'grid',      // start page background
   uiSounds: false,
+  startupSwords: true,    // two swords clash on the lock screen when Sultan starts
   bookmarksBar: false,
   cornerStyle: 'sharp',
   uiDensity: 'normal',
@@ -117,7 +118,7 @@ const DEFAULT_SETTINGS = {
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'startupSwords', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
 ];
 
 const DECOY_FAVORITES = [
@@ -2172,7 +2173,7 @@ ipcMain.on('page-key', (e, code, used) => { const entry = keysAtPage.find((x) =>
 
 /* ====================== windows ====================== */
 
-function createLockWindow() {
+function createLockWindow(starting = false) {
   lockWin = new BrowserWindow({
     width: 420,
     height: 540,
@@ -2192,7 +2193,9 @@ function createLockWindow() {
   applyIdentity(lockWin);
   lockWin.setContentProtection(!!settings.captureProtection);
   lockWin.on('page-title-updated', (e) => e.preventDefault());
-  lockWin.loadFile(path.join(__dirname, 'lock.html'));
+  // The swords greet you once per start, never after locking, and never when Sultan passes for something else
+  const swords = starting && settings.startupSwords && !settings.disguise;
+  lockWin.loadFile(path.join(__dirname, 'lock.html'), swords ? { query: { swords: String(settings.uiSoundVolume) } } : {});
   lockWin.on('closed', () => { lockWin = null; });
 }
 
@@ -4472,7 +4475,7 @@ if (!gotLock) {
     blockerReady = refreshLists();
     setInterval(refreshLists, 6 * 60 * 60 * 1000);
     startWidevine();
-    createLockWindow();
+    createLockWindow(true);
     setupUpdater();
 
     setInterval(idleCheck, 10000);
