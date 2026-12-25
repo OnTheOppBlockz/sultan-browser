@@ -254,7 +254,10 @@ function applyIdentity(win) {
   if (!win || win.isDestroyed()) return;
   win.setTitle(titleNow());
   win.setIcon(iconNow());
+  // The taskbar groups by this name: a pinned Sultan icon belongs to Sultan's window, a disguised window to nothing
+  if (process.platform === 'win32' && app.isPackaged) try { win.setAppDetails({ appId: titleNow() === 'Sultan' ? APP_ID : 'Documents.Window' }); } catch { /* closing */ }
 }
+const APP_ID = 'com.sultan.browser'; // the installer's shortcuts carry the same one
 
 // Network limiter: caps download/upload speed for every open tab (via the browser's own throttling)
 function throttleContents(wc) {
@@ -2150,6 +2153,7 @@ function createLockWindow() {
       spellcheck: false,
     },
   });
+  applyIdentity(lockWin);
   lockWin.setContentProtection(!!settings.captureProtection);
   lockWin.on('page-title-updated', (e) => e.preventDefault());
   lockWin.loadFile(path.join(__dirname, 'lock.html'));
@@ -2229,6 +2233,7 @@ function createMainWindow() {
     },
   });
   if (bounds && bounds.maximized) mainWin.maximize();
+  applyIdentity(mainWin);
   mainWin.setContentProtection(!!settings.captureProtection);
   mainWin.on('page-title-updated', (e) => e.preventDefault());
   mainWin.on('close', saveBounds);
@@ -4355,6 +4360,8 @@ if (!gotLock) {
     Menu.setApplicationMenu(null);
 
     loadSettings();
+    // Windows only shows messages from sites if it knows whose they are. They carry the name Sultan, so not when disguised.
+    if (process.platform === 'win32' && app.isPackaged && !settings.disguise) app.setAppUserModelId(APP_ID);
     startExtensions();
     applyDns(); // before anything goes online
     refreshTranslator();

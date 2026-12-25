@@ -66,6 +66,11 @@ const reg = () => { try { return execSync('reg query "HKCU\\Software\\Registered
       }
       return true;
     }, 180000);
+    if (v === versions.at(-1)) { // for information only: a test machine may have messages switched off
+      s = await open(); m = await s.unlock(PW); await m.evaluate(async (x) => { await window.sultan.permSet('localhost', 'notifications', 'allow'); newTab(x); }, SITE + '/note'); await sleep(2500);
+      console.log('NOTE  a message from a site: ' + await m.evaluate(() => Promise.race([current().view.executeJavaScript('new Promise((r) => { const n = new Notification("Hello"); n.onshow = () => r("shown"); n.onerror = () => r("refused by Windows"); })'), new Promise((r) => setTimeout(() => r('no answer'), 8000))])).catch((e) => e.message));
+      await s.quit();
+    }
     first = false;
   }
   if (process.platform === 'win32' && fs.existsSync(into)) {
