@@ -98,6 +98,47 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
       assert((await toggle()).closed);
       delete sandbox.videoPrefs['first.test'].reader;
     }
+    // Trace is an additional choice, not a change to the defaults or text sizes.
+    sandbox.tLang = 'en-US';
+    sandbox.T = makeTranslator({});
+    await visit('trace.test');
+    sandbox.settings.animations = 'off';
+    assert((await toggle()).opened);
+    assert.deepEqual(await state(), defaults);
+    const trace = await realm().evaluate(() => {
+      const field = testRoot.querySelector('[data-a=theme]');
+      const choices = [...field.options].map(o => o.value);
+      field.value = 'trace'; field.dispatchEvent(new Event('change'));
+      const wrap = testRoot.querySelector('.wrap');
+      return { choices, color: getComputedStyle(wrap).color, background: getComputedStyle(wrap).backgroundColor,
+        scheme: wrap.style.colorScheme, animations: wrap.getAnimations().length };
+    });
+    assert.deepEqual(trace, { choices: ['light','sepia','dark','trace'], color: 'rgb(245, 245, 245)',
+      background: 'rgb(0, 0, 0)', scheme: 'dark', animations: 0 });
+    assert.deepEqual(await state(), { ...defaults, theme:'trace' });
+    assert((await toggle()).closed);
+    sandbox.settings.animations = 'full';
+    await page.emulateMediaFeatures([{ name:'prefers-reduced-motion', value:'no-preference' }]);
+    await realm().evaluate(() => {
+      const animate = Element.prototype.animate;
+      window.readerEffects = [];
+      Element.prototype.animate = function (frames, options) {
+        if (this.classList.contains('wrap')) window.readerEffects.push([frames.at(-1).opacity, options.duration]);
+        return animate.call(this, frames, options);
+      };
+    });
+    assert((await toggle()).opened);
+    // A shell toggle resolves when the exit fade has cleaned up the host.
+    assert((await toggle()).closed);
+    assert.deepEqual(await realm().evaluate(() => window.readerEffects), [[1,140],[0,140]]);
+    assert(await page.evaluate(() => !document.getElementById('__sultan_reader') && !document.documentElement.style.overflow));
+    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+    assert((await toggle()).opened);
+    assert.equal(await realm().evaluate(() => testRoot.querySelector('.wrap').getAnimations().length),0);
+    assert((await toggle()).closed);
+    assert.deepEqual(await realm().evaluate(() => window.readerEffects), [[1,140],[0,140]]);
+    sandbox.settings.animations = 'off';
+    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
     await visit('second.test');
     assert((await toggle()).opened);
     assert.deepEqual(await state(), defaults);

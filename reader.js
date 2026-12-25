@@ -5,6 +5,7 @@ const widths = [540, 640, 720, 840, 960];
 const spacing = [1.35, 1.5, 1.65, 1.8, 2];
 const themes = {
   dark: ['#16141c', '#e6e1ee', '#aaa4b9'],
+  trace: ['#000000', '#f5f5f5', '#c4b5fd'],
   light: ['#fbfaf7', '#1d1b22', '#5b5763'],
   sepia: ['#f4ecd8', '#3b3024', '#6d5c48'],
 };
@@ -18,10 +19,10 @@ function preferences(value) {
   };
 }
 
-function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, themes }) {
+async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, themes, motion }) {
   if (location.href !== url) return { none: true };
   if (window.__sultanReader) {
-    window.__sultanReader.close();
+    await window.__sultanReader.close(motion);
     return { closed: true };
   }
   const art = new Readability(document.cloneNode(true), { charThreshold: 300, serializer: (el) => el }).parse();
@@ -54,7 +55,11 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
     h1 { font-size:1.9em; line-height:1.25; margin:.2em 0 .3em }
     .by { font:14px system-ui,sans-serif; margin-bottom:2em }
     img,video,figure { max-width:100%; height:auto } a { color:inherit }
-    pre { white-space:pre-wrap } table { max-width:100%; overflow:auto; display:block }`);
+    pre { white-space:pre-wrap } table { max-width:100%; overflow:auto; display:block }
+    .wrap[data-theme=trace] .bar { border-bottom-color:#8b5cf6 }
+    .wrap[data-theme=trace] :is(button,select,a) { color:#c4b5fd }
+    .wrap[data-theme=trace] :focus-visible { outline-color:#c4b5fd }
+    @media (forced-colors: active) { .wrap[data-theme=trace] :focus-visible { outline-color:Highlight } }`);
   root.adoptedStyleSheets = [sheet];
   const sizer = (a, text) => { const b = make('button', { textContent: text }); b.dataset.a = a; return b; };
   root.append(make('div', { className: 'wrap', role: 'dialog', ariaModal: 'true' },
@@ -85,7 +90,8 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
 
   const paint = () => {
     const [bg, text, secondary] = themes[prefs.theme];
-    wrap.style.colorScheme = prefs.theme === 'dark' ? 'dark' : 'light';
+    wrap.dataset.theme = prefs.theme;
+    wrap.style.colorScheme = ['dark', 'trace'].includes(prefs.theme) ? 'dark' : 'light';
     wrap.style.background = bg;
     wrap.style.color = text;
     root.querySelector('.by').style.color = secondary;
@@ -122,23 +128,53 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
   select('font', labels.font, fonts, name => name);
   select('width', labels.width, widths, value => number.format(value) + ' px');
   select('spacing', labels.spacing, spacing, value => number.format(value));
-  select('theme', labels.theme, ['light', 'sepia', 'dark'], name => labels[name]);
+  select('theme', labels.theme, ['light', 'sepia', 'dark', 'trace'], name => labels[name]);
   smaller.onclick = () => { prefs.size = Math.max(14, prefs.size - 2); changedStyle(); };
   bigger.onclick = () => { prefs.size = Math.min(34, prefs.size + 2); changedStyle(); };
   const previous = document.activeElement;
   const overflow = document.documentElement.style.overflow;
-  const close = () => {
+  // A finite opacity-only fade. The host still covers the page until teardown;
+  // no timer, layout animation or animation that can keep running in the background.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const forced = matchMedia('(forced-colors: active)');
+  const mayFade = () => motion === 'full' && !reduced.matches && !forced.matches && !document.hidden;
+  let fade = null, closing = null, closed = false;
+  const cancelFade = () => { if (fade) { fade.cancel(); fade = null; } };
+  const finishClose = () => {
+    if (closed) return;
+    closed = true;
+    cancelFade();
     host.remove();
     document.documentElement.style.overflow = overflow;
     removeEventListener('keydown', onKey, true);
-    removeEventListener('pagehide', close);
+    removeEventListener('pagehide', finishClose);
+    document.removeEventListener('visibilitychange', refreshMotion);
+    reduced.removeEventListener('change', refreshMotion);
+    forced.removeEventListener('change', refreshMotion);
     observer.disconnect();
     delete window.__sultanReader;
-    if (pending) pending(null);
-    if (previous?.isConnected) previous.focus({ preventScroll: true });
+    if (pending) { pending(null); pending = null; }
+    if (previous?.isConnected && !document.hidden) previous.focus({ preventScroll: true });
+  };
+  function refreshMotion() {
+    if (mayFade()) return;
+    if (closing) finishClose(); else cancelFade();
+  }
+  function setMotion(value) { motion = value; refreshMotion(); }
+  const close = (nextMotion) => {
+    if (typeof nextMotion === 'string') setMotion(nextMotion);
+    if (closed) return Promise.resolve();
+    if (closing) return closing;
+    if (!mayFade() || !host.isConnected) { finishClose(); return Promise.resolve(); }
+    const opacity = getComputedStyle(wrap).opacity;
+    cancelFade();
+    fade = wrap.animate([{ opacity }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' });
+    closing = fade.finished.catch(() => {}).then(finishClose);
+    return closing;
   };
   const onKey = e => {
     if (e.isComposing || e.defaultPrevented) return;
+    if (closing) { e.preventDefault(); e.stopPropagation(); return; }
     if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
     if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
     const stops = [...root.querySelectorAll('button, select, a[href], [tabindex], summary, audio[controls], video[controls]')]
@@ -151,35 +187,42 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
       (e.shiftKey ? last : first).focus();
     }
   };
-  const observer = new MutationObserver(() => { if (!host.isConnected) close(); });
+  const observer = new MutationObserver(() => { if (!host.isConnected) finishClose(); });
   const button = document.createElement('button');
   button.textContent = labels.close;
   button.dataset.a = 'close';
   button.onclick = close;
   bar.append(button);
   window.__sultanReader = {
-    id, close, next: () => {
+    id, close, setMotion, next: () => {
       if (changed) { changed = false; return { ...prefs }; }
       return new Promise(resolve => { pending = resolve; });
     },
   };
-  addEventListener('pagehide', close, { once: true });
+  addEventListener('pagehide', finishClose, { once: true });
+  document.addEventListener('visibilitychange', refreshMotion);
+  reduced.addEventListener('change', refreshMotion);
+  forced.addEventListener('change', refreshMotion);
   addEventListener('keydown', onKey, true);
   document.documentElement.style.overflow = 'hidden';
   paint();
   document.documentElement.appendChild(host);
   observer.observe(document.documentElement, { childList: true });
   root.querySelector('main').focus();
+  if (mayFade()) {
+    fade = wrap.animate([{ opacity: .8 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
+    fade.finished.catch(() => {});
+  }
   return { opened: true };
 }
 
-function script(id, url, lang, T, stored) {
+function script(id, url, lang, T, stored, motion = 'off') {
   const labels = {
     smaller: T('Smaller text'), bigger: T('Larger text'), theme: T('Colours'), close: T('Close reader'),
     min: T('min read'), font: T('Font'), width: T('Text width'), spacing: T('Line spacing'),
-    dark: T('Dark'), light: T('Light'), sepia: T('Sepia'),
+    dark: T('Dark'), light: T('Light'), sepia: T('Sepia'), trace: T('Trace'),
   };
-  const args = { id, url, lang, labels, prefs: preferences(stored), fonts, widths, spacing, themes };
+  const args = { id, url, lang, labels, prefs: preferences(stored), fonts, widths, spacing, themes, motion: motion === 'full' ? 'full' : 'off' };
   return '(' + showReader.toString() + ')(' + JSON.stringify(args) + ')';
 }
 async function follow(id, execute, save) {
