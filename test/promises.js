@@ -42,11 +42,18 @@ const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2
   await step('a PDF opens in the tab', async () => { await visit('/a.pdf', 2500); return is(await V('document.contentType'), 'application/pdf'); });
   await step('tab preview has a picture', async () => { await E((u) => activate(tabs.find((t) => tabUrl(t) === u + '/tabs').id), site); await sleep(1200); return E(async () => { const p = await window.sultan.tabPreview(current().view.getWebContentsId()); const u = typeof p === 'string' ? p : p?.image || p?.data || ''; return /^data:image/.test(u) || JSON.stringify(p).slice(0, 80); }); });
   await step('snapshot of the visible area', () => E(async () => { const id = current().view.getWebContentsId(); const x = await window.sultan.snapshot(id, 'tile'); return /^data:image\/png/.test(x) || String(x).slice(0, 60); }));
+  await step('snapshot: drag over the page and it is on the clipboard, ready to paste', async () => {
+    await E(() => { HOTKEYS.snapshot(); }); await m.waitForSelector('.snip .shot-stage canvas');
+    const r = await E(() => { const c = document.querySelector('.snip canvas').getBoundingClientRect(), v = current().view.getBoundingClientRect(); return { x: c.x, y: c.y, off: Math.abs(c.x - v.x) + Math.abs(c.y - v.y) + Math.abs(c.width - v.width) + Math.abs(c.height - v.height) }; });
+    await m.mouse.move(r.x + 40, r.y + 80); await m.mouse.down(); await m.mouse.move(r.x + 240, r.y + 200, { steps: 4 }); await m.mouse.up();
+    await m.waitForSelector('.shot-card');
+    const size = await E(async () => { const [item] = await navigator.clipboard.read(), b = await createImageBitmap(await item.getType('image/png')); return [b.width / devicePixelRatio, b.height / devicePixelRatio].map(Math.round); });
+    const left = await E(() => { const open = !!document.querySelector('.snapshot'); pageSnapshot.cancel(); return open || !!document.querySelector('.shot-card'); });
+    return is([size, r.off < 2, left], [[200, 120], true, false]); });
   await step('remembers speed per site, and keeps the volume limit', async () => {
-    await visit('/video', 2500); await E(() => HOTKEYS.faster()); await sleep(900); const a = await V('v.playbackRate'); await V('v.muted=false;v.volume=1'); await sleep(400); const vol = await V('v.volume');
+    await visit('/video', 2500); await V('v.playbackRate=1.25'); await sleep(900); const a = await V('v.playbackRate'); await V('v.muted=false;v.volume=1'); await sleep(400); const vol = await V('v.volume');
     await visit('/video', 2500); const b = await V('v.playbackRate'); return is([a, b, vol <= 0.6], [1.25, 1.25, true]);
   }, 60000);
-  await step('loop a section', async () => { await E(() => HOTKEYS['ab-loop']()); await sleep(1500); await E(() => HOTKEYS['ab-loop']()); await sleep(1500); const t = []; for (let i = 0; i < 30; i++) { t.push(await V('v.currentTime')); await sleep(120); } await E(() => HOTKEYS['ab-loop']()); return Math.max(...t) - Math.min(...t) < 2 && Math.max(...t) < 12 || t; });
   await step('the video on the page is saved to Private videos and plays from there', async () => {
     await E(() => saveSetting({ videoSave: 'private' })); await E(() => HOTKEYS['save-video']()); await sleep(3500);
     const n = await E(async () => { privateVideos = await window.sultan.videosList(); return privateVideos.length; }); if (n !== 1) return n;

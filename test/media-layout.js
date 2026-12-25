@@ -48,8 +48,7 @@ async function run(browser, output) {
           return r.width > 0 && r.left >= 0 && r.right <= innerWidth &&
             (r.top >= box.bottom || r.bottom <= box.top || r.left >= box.right || r.right <= box.left);
         });
-        window.sultan.videoRun = async () => ({found:true, result:'4'});
-        await changeSpeed(.25);
+        toast('Private videos can’t be shown right now. Try again.'.repeat(2) + ' ×');
         const r = toastEl.getBoundingClientRect();
         const toastFits = toastEl.textContent.includes('×') && r.left >= 0 && r.right <= innerWidth &&
           r.bottom <= innerHeight && toastEl.scrollWidth <= toastEl.clientWidth + 1;

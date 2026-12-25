@@ -1,7 +1,6 @@
 const tabsEl = document.getElementById('tabs');
 const viewsEl = document.getElementById('views');
 const urlEl = document.getElementById('url');
-const muteBtn = document.getElementById('btn-mute');
 const shield = document.getElementById('btn-shield');
 const toastEl = document.getElementById('toast');
 const modalEl = document.getElementById('modal');
@@ -90,7 +89,6 @@ function keepHistorySoon() {
 }
 let nextId = 1;
 
-let muted = false;     // the speaker button
 let bossOn = false;
 let focusLost = false;
 
@@ -105,8 +103,8 @@ function toast(message) {
 
 /* ====================== audio (mute, boss, focus loss, volume cap) ====================== */
 
-// Only you mute: with the speaker button, a tab's speaker, a site's menu or the boss key.
-const shouldMute = () => muted || bossOn;
+// Only you mute: with a tab's speaker, a site's menu or the boss key.
+const shouldMute = () => bossOn;
 
 // A site mute belongs to this window session, keyed by exact web hostname.
 const mutedSites = new Set();
@@ -146,12 +144,9 @@ function applyAudio() {
       t.appliedMute = value;
     } catch { /* retry when the guest is ready */ }
   }
-  // sidebar sites (messengers) may make sound too, but follow the speaker button and the boss key like tabs
+  // sidebar sites (messengers) may make sound too, but follow the boss key like tabs
   try { for (const v of panelViews.values()) { try { v.setAudioMuted(mute); } catch { /* not ready yet */ } } } catch { /* not set up yet */ }
-  muteBtn.classList.toggle('is-muted', muted);
   for (const t of tabs) updateTabAudio(t);
-  updateSoundHint();
-  muteBtn.title = (muted ? 'Sound off' : 'Sound on') + ' (Alt+M)';
 }
 
 /* ---------- headphones unplugged: pause and mute before the sound reaches the speakers ---------- */
@@ -209,40 +204,6 @@ const capScript = (percent) => `(() => {
 function injectCap(view) {
   try { view.executeJavaScript(capScript(settings.volumeCap || 60)).catch(() => {}); } catch { /* not ready */ }
 }
-
-document.getElementById('btn-mute').addEventListener('click', toggleMute);
-function toggleMute() { muted = !muted; applyAudio(); toast(muted ? 'Sound off' : 'Sound on'); }
-
-/* ---------- "sound is off" notice: a video plays in the tab you're watching while Sultan is muted ---------- */
-// The mute button glows while that's the case, and a clickable notice appears under it the first few times.
-const soundHint = document.getElementById('soundhint');
-let soundHintShown = 0;
-let soundHintTimer = null;
-function activePlaying() { const t = tabs.find((x) => x.id === activeId); return !!(t && t.playing && !t.sleeping); }
-function updateSoundHint(justStarted) {
-  const silent = muted && !bossOn && activePlaying();
-  muteBtn.classList.toggle('attention', silent);
-  if (!silent || muteBtn.classList.contains('toolbar-off')) { soundHint.hidden = true; return; }
-  const title = current()?.title || '';
-  const label = soundHint.querySelector('span');
-  let track = label.querySelector('bdi');
-  if (!track) {
-    track = document.createElement('bdi');
-    track.setAttribute('translate', 'no');
-    label.append(track);
-  }
-  track.textContent = soundHint.title = title;
-  if (justStarted && soundHintShown < 3 && !document.body.classList.contains('boss')) {
-    soundHintShown++;
-    const r = muteBtn.getBoundingClientRect();
-    soundHint.style.left = Math.max(8, Math.round(r.left + r.width / 2 - 130)) + 'px';
-    soundHint.style.top = Math.round(r.bottom + 8) + 'px';
-    soundHint.hidden = false;
-    clearTimeout(soundHintTimer);
-    soundHintTimer = setTimeout(() => { soundHint.hidden = true; }, 9000);
-  }
-}
-soundHint.addEventListener('click', () => { soundHint.hidden = true; if (muted) toggleMute(); });
 
 /* ====================== tabs ====================== */
 
@@ -849,11 +810,11 @@ function attachTabView(t, url) {
   if (extra?.form) view.addEventListener('dom-ready', () => window.sultan.sendForm(extra.form, view.getWebContentsId()), { once: true });
   view.src = extra?.form ? 'about:blank' : url;
 
-  view.addEventListener('media-started-playing', () => { watchAudioOutputs(); holdUnseen(t); t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
+  view.addEventListener('media-started-playing', () => { watchAudioOutputs(); holdUnseen(t); t.playing = true; updateTabAudio(t); });
   view.addEventListener('media-paused', async () => {
     let still = false;
     try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }
-    t.playing = !!still; updateTabAudio(t); updateSoundHint();
+    t.playing = !!still; updateTabAudio(t);
   });
   view.addEventListener('did-start-navigation', (e) => { if (e.isMainFrame && !e.isInPlace) { if (activeId === id) closeSiteInfo(); t.playing = false; updateTabAudio(t); } });
 
@@ -886,7 +847,6 @@ function attachTabView(t, url) {
     if (t.sleeping) return;
     t.title = e.title || T('New tab');
     titleEl.textContent = t.title;
-    if (t.id === activeId) updateSoundHint();
     const source = miniSources.find(item => item.view === view);
     if (source) { source.title = t.title; drawMini(); }
     setBadge();
@@ -1917,25 +1877,6 @@ async function runInPage(code) {
   toast('No video found');
 }
 
-let speedRequest = 0;
-async function changeSpeed(delta) {
-  const request = ++speedRequest;
-  const tab = current();
-  const view = tab?.view;
-  if (!view || bossOn || tab.sleeping) return;
-  const response = await runInVideoFrame(`(() => {
-    const v = ${FIND_VIDEO};
-    if (!v) return null;
-    v.playbackRate = Math.min(4, Math.max(0.25, +(v.playbackRate + (${delta < 0 ? -0.25 : 0.25})).toFixed(2)));
-    return v.playbackRate;
-  })()`);
-  if (request !== speedRequest || bossOn || current() !== tab || tab.view !== view || tab.sleeping) return;
-  const rate = Number(response?.result);
-  if (!response?.found || !Number.isFinite(rate) || rate <= 0) return toast('No video found');
-  const label = new Intl.NumberFormat(SULTAN_LANG, { maximumFractionDigits: 2 }).format(rate);
-  toast(T('Speed ') + '\u2066' + label + '×\u2069 · ' + T('Slower (Alt+[)') + ' · ' + T('Faster (Alt+])'));
-}
-
 const pendingPip = new WeakSet();
 async function togglePip() {
   const tab = current(), view = tab?.view;
@@ -2076,24 +2017,6 @@ const playPause = () => runInPage(`(() => {
   return 'Paused';
 })()`);
 
-// A-B loop: first press marks the start, second marks the end and loops, third stops
-const abLoop = () => runInPage(`(() => {
-  const v = ${FIND_VIDEO};
-  if (!v) return 'No video found';
-  ${fmtTime}
-  const s = window.__sultanAB;
-  if (s && s.h) { s.v.removeEventListener('timeupdate', s.h); window.__sultanAB = null; return 'Loop off'; }
-  if (!s || s.v !== v) { window.__sultanAB = { v, a: v.currentTime }; return 'Loop start ' + fmt(v.currentTime) + ': press Alt+R again at the end'; }
-  const b = v.currentTime;
-  if (b - s.a < 1) { window.__sultanAB = null; return 'Loop cancelled: the end must come after the start'; }
-  s.b = b;
-  s.h = () => { if (v.currentTime >= s.b) v.currentTime = s.a; };
-  v.addEventListener('timeupdate', s.h);
-  v.currentTime = s.a;
-  if (v.paused) v.play().catch(() => {});
-  return 'Looping ' + fmt(s.a) + ' \u2013 ' + fmt(b) + ' (Alt+R stops)';
-})()`);
-
 // Puts your remembered speed/volume for this site on each new video (volume never above the cap)
 async function applyVideoPref(view) {
   if (settings.rememberVideo === false) return;
@@ -2140,9 +2063,6 @@ function rememberVideoPref(view, pref) {
   try { view.executeJavaScript(`window.__sultanPref = Object.assign(window.__sultanPref || {}, ${JSON.stringify(pref)})`).catch(() => {}); } catch { /* gone */ }
 }
 
-document.getElementById('btn-loop').addEventListener('click', abLoop);
-document.getElementById('btn-slower').addEventListener('click', () => changeSpeed(-0.25));
-document.getElementById('btn-faster').addEventListener('click', () => changeSpeed(0.25));
 document.getElementById('btn-pip').addEventListener('click', togglePip);
 document.getElementById('btn-theater').addEventListener('click', toggleTheater);
 
@@ -2412,7 +2332,7 @@ function cycleFocus(event, container) {
 }
 modalEl.addEventListener('keydown', e => { if (e.key === 'Tab') cycleFocus(e, modalEl); });
 function modalBackground(inert) {
-  for (const part of document.querySelectorAll('body > :is(.sidebar, .main, #gxmenu, #tabsearch, #soundhint)')) part.inert = inert;
+  for (const part of document.querySelectorAll('body > :is(.sidebar, .main, #gxmenu, #tabsearch)')) part.inert = inert;
 }
 function openModal(title, build) {
   if (modalEl.hidden) modalOpener = document.activeElement;
@@ -4262,7 +4182,7 @@ document.getElementById('quick-close').addEventListener('click', closeQuick);
 
 let interfaceReady = false;
 function soundLevel() {
-  return settings.uiSounds && mode === 'real' && !muted && !bossOn && !focusLost &&
+  return settings.uiSounds && mode === 'real' && !bossOn && !focusLost &&
     !document.body.classList.contains('covered')
     ? (settings.uiSoundVolume ?? 35) : 0;
 }
@@ -4394,9 +4314,6 @@ const HOTKEYS = {
   'prev-tab': () => cycleTab(-1),
   pip: togglePip,
   theater: toggleTheater,
-  slower: () => changeSpeed(-0.25),
-  faster: () => changeSpeed(0.25),
-  mute: toggleMute,
   reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else move(t, () => reloadView(t.view)); } },
   'hard-reload': () => { const t = current(); if (!t) return; if (t.sleeping || failedPage(safeUrl(t.view))) HOTKEYS.reload(); else move(t, async () => { if (!(await window.sultan.formReload(guestId(t)))) t.view.reloadIgnoringCache(); }); },
   home: () => document.getElementById('btn-home').click(),
@@ -4416,7 +4333,6 @@ const HOTKEYS = {
   'skip-back': () => skip(-10),
   'skip-forward': () => skip(10),
   'play-pause': playPause,
-  'ab-loop': abLoop,
   'fresh-start': freshStart,
   back: () => { const t = current(); if (t && t.view.canGoBack()) move(t, () => t.view.goBack()); },
   forward: () => { const t = current(); if (t && t.view.canGoForward()) move(t, () => t.view.goForward()); },
@@ -4701,9 +4617,7 @@ function menuEntries(collect) {
     el('div', { className: 'gm-video', id: 'gm-video', hidden: true },
       el('div', { className: 'gm-label', textContent: 'Video on this page' }),
       el('div', { className: 'gm-vrow' },
-        vbtn('Theater', 'Alt+T', () => toggleTheater()), vbtn('Pop-out', 'Alt+P', () => togglePip()), vbtn('Loop', 'Alt+R', () => abLoop())),
-      el('div', { className: 'gm-vrow' },
-        vbtn('\u2212 Speed', 'Alt+[', () => changeSpeed(-0.25)), vbtn('Speed +', 'Alt+]', () => changeSpeed(0.25)), vbtn('Save', 'Alt+D', () => saveVideo())),
+        vbtn('Theater', 'Alt+T', () => toggleTheater()), vbtn('Pop-out', 'Alt+P', () => togglePip()), vbtn('Save', 'Alt+D', () => saveVideo())),
       sep()),
     item('Favorites', '', () => document.getElementById('btn-favs').click()),
     item('History', 'Ctrl+H', () => document.getElementById('btn-history').click()),

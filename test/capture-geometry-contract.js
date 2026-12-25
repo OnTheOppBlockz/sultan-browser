@@ -14,12 +14,12 @@ function fixture(scale, lang='en-US') {
   const T = makeTranslator(lang==='en-US' ? {} : require('../i18n/'+lang+'.json'));
   let active, dialog, copied=0, captureId=0;
   const calls = [], viewListeners = new Map();
-  const view = {isConnected:true, getWebContentsId:()=>7,
+  const view = {isConnected:true, getBoundingClientRect:()=>({left:0,top:0,width,height}), getWebContentsId:()=>7,
     addEventListener:(name,fn)=>viewListeners.set(name,fn),
     removeEventListener:(name,fn)=>{if(viewListeners.get(name)===fn)viewListeners.delete(name);}};
-  function el(tag,props={}) {
+  function el(tag,props={},...children) {
     const attrs=new Map(), operations=[];
-    const n={tag,...props,children:[],disabled:false,operations,
+    const n={tag,...props,children,disabled:false,operations,
       append(...nodes){this.children.push(...nodes);}, replaceChildren(...nodes){this.children=nodes;},
       setAttribute(k,v){attrs.set(k,String(v));},getAttribute:k=>attrs.get(k),
       focus(){active=this;}, showModal(){dialog=this;this.open=true;}, close(){this.open=false;}, remove(){this.removed=true;},
@@ -27,13 +27,13 @@ function fixture(scale, lang='en-US') {
       getBoundingClientRect(){return {left:13.375,top:21.625,width:this.width*0.63*scale,height:this.height*0.63*scale};},
       toBlob(fn){fn({synthetic:true});}};
     const ctx={};
-    for(const method of ['clearRect','drawImage','strokeRect','beginPath','moveTo','lineTo','stroke'])
+    for(const method of ['clearRect','fillRect','drawImage','strokeRect','beginPath','moveTo','lineTo','stroke'])
       ctx[method]=(...args)=>operations.push([method,...args]);
     n.getContext=()=>ctx;
     return n;
   }
   const document={body:el('body'),get activeElement(){return active;}};
-  const sandbox={el,document,T,current:()=>({view}),safeUrl:()=> 'https://example.test/fixture',mode:'real',bossOn:false,
+  const sandbox={el,document,T,current:()=>({view}),safeUrl:()=> 'https://example.test/fixture',clearTimeout(){},mode:'real',bossOn:false,
     closePanel(){},closeQuick(){},closeModal(){},closeGxMenu(){},toast(msg){throw Error(msg);},
     getComputedStyle:()=>({getPropertyValue:()=> '#7867ab'}),setTimeout:fn=>fn(),
     Image:class {constructor(){this.width=width;this.height=height;}async decode(){}},
@@ -43,9 +43,8 @@ function fixture(scale, lang='en-US') {
       if(op==='measure')return {height,total:3200,y:37}; if(op==='scroll')return value; if(op==='tile')return 'data:image/png;base64,fixture';
       throw Error('Unexpected snapshot action '+op);}}}};
   const implementation=vm.runInNewContext(source+'\npageSnapshotImpl',sandbox);
-  implementation.open();
-  const status=()=>dialog.children[0], stage=()=>dialog.children[1], actions=()=>dialog.children[2].children;
-  async function choose(label){const button=actions().find(n=>n.textContent===T(label)); assert(button,label); assert.equal(button.disabled,false); await button.onclick();}
+  const status=()=>dialog.children[1].children[0], stage=()=>dialog.children[0], actions=()=>dialog.children[1].children[1].children;
+  async function choose(label){ if(!dialog) return implementation.open(label);const button=actions().find(n=>n.textContent===T(label)); assert(button,label); assert.equal(button.disabled,false); await button.onclick();}
   const surface=()=>stage().children[0];
   function event(canvas,x,y,extra={}){const r=canvas.getBoundingClientRect();return {clientX:r.left+x/canvas.width*r.width,clientY:r.top+y/canvas.height*r.height,pointerId:6,isPrimary:true,button:0,...extra};}
   function drag(from,to,extra={}){const canvas=surface();canvas.onpointerdown(event(canvas,...from,extra));canvas.onpointermove(event(canvas,...to,extra));canvas.onpointerup(event(canvas,...to,extra));return canvas;}
@@ -84,7 +83,7 @@ for(const scale of [.9,1,1.1,1.25,1.5]) {
   });
 }
 for(const lang of ['en-US','de','ar','he']) test(`P8 undo focus and clipboard denial ${lang}`,async()=>{
-  const f=fixture(1.25,lang);await f.choose('Visible area');const undo=f.actions().find(n=>n.textContent===f.T('Undo'));
+  const f=fixture(1.25,lang);f.implementation.open('',{width,height});const undo=f.actions().find(n=>n.textContent===f.T('Undo'));
   assert(undo.disabled);await f.choose('Arrow');f.drag([12,23],[70,80]);assert.equal(undo.disabled,false);
   undo.focus();await f.choose('Undo');assert(undo.disabled);assert.equal(f.active.textContent,f.T('Arrow'));assert.equal(f.active.getAttribute('aria-pressed'),'true');
   await f.choose('Copy');assert.equal(f.copied,1);assert.equal(f.status().getAttribute('role'),'status');assert.equal(f.status().textContent,f.T('Snapshot failed'));

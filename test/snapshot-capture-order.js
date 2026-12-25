@@ -18,15 +18,15 @@ function fixture() {
   const calls = [];
   const tile = deferred(), restore = deferred();
   const listeners = new Set();
-  const view = { isConnected: true, getWebContentsId: () => 1,
+  const view = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 200 }), isConnected: true, getWebContentsId: () => 1,
     addEventListener(name, fn) { if (name === 'did-start-navigation') listeners.add(fn); },
     removeEventListener(name, fn) { if (name === 'did-start-navigation') listeners.delete(fn); } };
   let activeView = view;
   const alternateView = { ...view, getWebContentsId: () => 2 };
-  function el(tag, props = {}) {
-    const ctx = { clearRect() {}, drawImage() {} };
+  function el(tag, props = {}, ...children) {
+    const ctx = { clearRect() {}, drawImage() {}, fillRect() {} };
     return {
-      tag, ...props, children: [],
+      tag, ...props, children,
       append(...nodes) { this.children.push(...nodes); },
       replaceChildren(...nodes) { this.children = nodes; },
       setAttribute() {}, focus() {}, showModal() { dialog = this; }, close() {}, remove() {},
@@ -36,7 +36,7 @@ function fixture() {
   const document = { body: el('body') };
   const ctx = {
     el, document, T: s => s, current: () => ({ view: activeView }), safeUrl: () => 'https://example.test/',
-    mode: 'real', bossOn: false, closePanel() {}, closeQuick() {}, closeModal() {}, closeGxMenu() {},
+    clearTimeout() {}, mode: 'real', bossOn: false, closePanel() {}, closeQuick() {}, closeModal() {}, closeGxMenu() {},
     getComputedStyle: () => ({ getPropertyValue: () => '#123456' }),
     setTimeout: fn => fn(),
     Image: class { width = 300; height = 200; async decode() {} },
@@ -53,10 +53,8 @@ function fixture() {
   };
   const implementation = vm.runInNewContext(source + '\npageSnapshotImpl', ctx);
   function open(label) {
-    implementation.open();
-    const d = dialog;
-    const completion = d.children[2].children.find(b => b.textContent === label).onclick();
-    return { completion, dialog: d };
+    const completion = implementation.open(label);
+    return { completion, dialog };
   }
   return { calls, tile, restore, open, cancel: () => implementation.cancel(), switchView: () => { activeView = alternateView; }, navigate: () => { for (const fn of [...listeners]) fn({isMainFrame:true}); }, listenerCount: () => listeners.size };
 }
@@ -78,7 +76,7 @@ test('reopened visible capture waits for cancelled full-page scroll restoration'
   assert.deepEqual(beforeTileCompletes, ['measure','scroll:0','tile']);
   assert.deepEqual(whileRestoring, ['measure','scroll:0','tile','scroll:37']);
   assert.deepEqual(f.calls, ['measure','scroll:0','tile','scroll:37','tile']);
-  assert.equal(next.dialog.children[1].children[0].height, 200);
+  assert.equal(next.dialog.children[0].children[0].height, 200);
 });
 
 test('a queued and cancelled capture never acquires an IPC tile', async () => {
@@ -95,8 +93,8 @@ test('a queued and cancelled capture never acquires an IPC tile', async () => {
   f.restore.resolve(37);
   await Promise.all([old.completion, skipped.completion, next.completion]);
   assert.deepEqual(f.calls, ['measure','scroll:0','tile','scroll:37','tile']);
-  assert.equal(skipped.dialog.children[1].children.length, 0);
-  assert.equal(next.dialog.children[1].children[0].height, 200);
+  assert.equal(skipped.dialog.children[0].children.length, 0);
+  assert.equal(next.dialog.children[0].children[0].height, 200);
 });
 
 test('failed restoration releases the queued capture rather than deadlocking it', async () => {
@@ -110,7 +108,7 @@ test('failed restoration releases the queued capture rather than deadlocking it'
   f.restore.reject(Error('synthetic scroll failure'));
   await Promise.all([old.completion, next.completion]);
   assert.deepEqual(f.calls, ['measure','scroll:0','tile','scroll:37','tile']);
-  assert.equal(next.dialog.children[1].children[0].height, 200);
+  assert.equal(next.dialog.children[0].children[0].height, 200);
 });
 
 test('a different guest is not blocked by an abandoned capture', async () => {
@@ -121,7 +119,7 @@ test('a different guest is not blocked by an abandoned capture', async () => {
   f.switchView();
   const next = f.open('Visible area');
   await tick();
-  const completedIndependently = next.dialog.children[1].children[0]?.height;
+  const completedIndependently = next.dialog.children[0].children[0]?.height;
   f.tile.resolve('fixture');
   await tick();
   f.restore.resolve(37);

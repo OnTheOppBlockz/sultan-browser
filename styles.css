@@ -227,17 +227,6 @@ body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !im
 .toolbar-actions button[aria-disabled="true"] { cursor: default; opacity: .65; }
 .tools { display: flex; align-items: center; gap: 1px; margin-left: 6px; }
 .tool-sep { width: 1px; height: 20px; margin: 0 6px; background: var(--edge); }
-#btn-mute .x { display: none; }
-#btn-mute.is-muted .waves { display: none; }
-#btn-mute.is-muted .x { display: inline; }
-/* A video is playing in this tab but Sultan is muted: the button glows so it's easy to find */
-#btn-mute.attention { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); animation: pulse .22s ease-out; }
-#soundhint { position: fixed; z-index: 60; width: 260px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel, #17131c); color: var(--text, #eee); font: inherit; font-size: 13px; text-align: left; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 16px color-mix(in srgb, var(--accent) 35%, transparent); }
-#soundhint span { min-width: 0; }
-#soundhint bdi { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#soundhint svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#soundhint:hover { background: color-mix(in srgb, var(--accent) 14%, var(--panel, #17131c)); }
-@media (prefers-reduced-motion: reduce) { #btn-mute.attention { animation: none; } }
 #btn-quick.active { color: var(--accent-text); background: var(--tint); }
 
 /* address bar: chamfered frame with a real border (frame colour shows through a 1px gap) */
@@ -1147,6 +1136,20 @@ body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-
 .shot-stage { max-height: 52vh; overflow: auto; margin-top: 12px; }
 .shot-stage canvas { display: block; max-width: 100%; margin: auto; touch-action: none; cursor: crosshair; }
 .shot-stage:empty { display: none; }
+
+/* taking a snapshot: the page stands still, everything but your selection is dimmed */
+.snapshot.snip { position: fixed; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; max-width: none; max-height: none; overflow: hidden; }
+.snapshot.sending { opacity: 0; }
+.snip .shot-stage { position: absolute; inset: 0; margin: 0; max-height: none; overflow: hidden; }
+.snip .shot-stage canvas { width: 100%; height: 100%; outline: none; }
+.snip .shot-bar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 7px 7px 7px 14px;
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 8px 30px #0008; }
+.snip .shot-bar, .snip .shot-actions { display: flex; align-items: center; gap: 8px; margin-block: 0; }
+.shot-card { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: grid; gap: 6px; padding: 8px; font: inherit; color: var(--text); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 10px 34px #0009; animation: toast-in .17s ease-out; }
+.shot-card:hover, .shot-card:focus-visible { background: var(--panel-3); }
+.shot-card canvas { display: block; border-radius: 5px; }
+html:is([data-motion=reduced], [data-motion=off]) .shot-card { animation: none; }
 
 .palette {
   width: min(670px, 90vw); margin: 12vh auto auto; padding: 14px; border-radius: 16px;

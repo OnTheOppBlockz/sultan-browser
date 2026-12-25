@@ -1,9 +1,26 @@
 const pageSnapshotImpl = (() => {
-  let session;
+  let session, card, cardTimer;
   // Wait for cancelled captures to finish restoring scroll before a new one starts.
   const captureTails = new WeakMap();
   const canvas = (width, height) => el('canvas', { width, height });
+  function dropCard() {
+    clearTimeout(cardTimer);
+    card?.remove();
+    card = null;
+  }
+  // The copy is on the clipboard already. For a few seconds this small picture opens it for drawing or saving.
+  function offerEdit(image) {
+    const small = canvas(180, Math.max(1, Math.min(120, Math.round(image.height / image.width * 180))));
+    const ctx = small.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, 0, 0, 180, image.height / image.width * 180);
+    card = el('button', { type: 'button', className: 'shot-card' }, small, T('Edit'));
+    card.onclick = () => open('', image);
+    document.body.append(card);
+    cardTimer = setTimeout(dropCard, 8000);
+  }
   function cancel() {
+    dropCard();
     if (!session) return;
     const { dialog, view, navigate, capturing } = session;
     session = null;
@@ -11,10 +28,12 @@ const pageSnapshotImpl = (() => {
     dialog.close();
     dialog.remove();
   }
-  function open() {
+  // Starts with the page standing still, ready for a selection. With `picture`, opens that one for drawing.
+  function open(start = 'Select region', picture) {
     const view = current()?.view;
     if (session || mode !== 'real' || bossOn || !view) return;
     if (!/^https?:\/\//i.test(safeUrl(view))) return toast(T('Snapshot failed'));
+    dropCard();
     closePanel(); closeQuick(); closeModal(); closeGxMenu();
     const dialog = el('dialog', { className: 'snapshot' });
     dialog.setAttribute('aria-label', T('Page snapshot'));
@@ -41,21 +60,47 @@ const pageSnapshotImpl = (() => {
       return b;
     }
     const close = action('Close', cancel);
-    dialog.append(status, stage, actions, close);
+    const bar = el('div', { className: 'shot-bar' }, status, actions, close);
+    dialog.append(stage, bar);
     document.body.append(dialog);
+    const id = view.getWebContentsId();
+    const call = async (op, data) => {
+      if (!valid()) throw Error();
+      const result = await window.sultan.snapshot(id, op, data);
+      if (!valid() || result == null) throw Error();
+      return result;
+    };
+    const png = surface => new Promise(resolve => surface.toBlob(resolve, 'image/png'));
+    async function copy(surface) {
+      const blob = await png(surface);
+      if (!valid()) return false;
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      return valid();
+    }
+    // Like the Snipping Tool: what you picked is copied at once. If Windows refuses, the picture stays open instead.
+    async function deliver(image, note) {
+      dialog.className = 'snapshot sending';
+      edit(image, false);
+      try {
+        if (!(await copy(image))) return;
+        cancel();
+        toast(note || 'Copied');
+        offerEdit(image);
+      } catch {
+        if (!valid()) return;
+        dialog.className = 'snapshot';
+        status.textContent = T('Copy failed');
+      }
+    }
     const captureChoices = [];
+    const captures = {};
     let choosing = true;
     for (const label of ['Visible area', 'Select region', 'Full page']) {
-      const button = action(label, async () => {
+      const button = action(label, captures[label] = async () => {
         if (!choosing) return;
         choosing = false;
-        const id = view.getWebContentsId();
-        const call = async (op, data) => {
-          if (!valid()) throw Error();
-          const result = await window.sultan.snapshot(id, op, data);
-          if (!valid() || result == null) throw Error();
-          return result;
-        };
+        place(label === 'Select region');
+        stage.replaceChildren();
         actions.replaceChildren();
         status.textContent = T(label) + '…';
         close.focus();
@@ -103,10 +148,11 @@ const pageSnapshotImpl = (() => {
             }
           }
           if (!valid()) return;
-          status.textContent = capped ? T('Height limit reached') + ' · ' + image.height + ' px' : T(label);
-          edit(image, label === 'Select region', call);
+          if (label === 'Select region') { status.textContent = T(label); edit(image, true); }
+          else await deliver(image, capped && T('Height limit reached') + ' · ' + image.height + ' px');
         } catch {
           if (valid()) {
+            place(false);
             stage.replaceChildren();
             actions.replaceChildren(...captureChoices);
             status.textContent = T('Snapshot failed');
@@ -122,10 +168,20 @@ const pageSnapshotImpl = (() => {
       });
       captureChoices.push(button);
     }
+    // Selecting happens right on top of the page, everything else in a normal dialog
+    function place(onPage) {
+      const box = onPage && view.getBoundingClientRect();
+      dialog.className = onPage ? 'snapshot snip' : 'snapshot';
+      dialog.style = onPage ? `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px` : '';
+    }
+    actions.replaceChildren();
     state.url = safeUrl(view);
+    place(!picture && start === 'Select region');
     dialog.showModal();
+    if (picture) return edit(picture, false);
+    return captures[start]();
 
-    function edit(base, crop, call) {
+    function edit(base, crop) {
       const surface = canvas(base.width, base.height);
       const ctx = surface.getContext('2d');
       stage.replaceChildren(surface);
@@ -137,6 +193,16 @@ const pageSnapshotImpl = (() => {
         // Replace transparent pixels too, so undo cannot leave ink behind.
         ctx.clearRect(0, 0, surface.width, surface.height);
         ctx.drawImage(base, 0, 0);
+        if (crop) {
+          const picked = stroke ? [...stroke.points[0], ...stroke.points.at(-1)] : region;
+          ctx.fillStyle = 'rgba(8, 8, 18, .5)';
+          ctx.fillRect(0, 0, surface.width, surface.height);
+          if (picked) {
+            const [x, y] = [Math.min(picked[0], picked[2]), Math.min(picked[1], picked[3])];
+            const [w, h] = [Math.abs(picked[2] - picked[0]), Math.abs(picked[3] - picked[1])];
+            if (w && h) ctx.drawImage(base, x, y, w, h, x, y, w, h);
+          }
+        }
         ctx.strokeStyle = colour;
         ctx.lineWidth = Math.max(3, surface.width / 450);
         ctx.lineCap = ctx.lineJoin = 'round';
@@ -204,34 +270,30 @@ const pageSnapshotImpl = (() => {
         regionCommitted = true;
         const part = canvas(Math.abs(a-x), Math.abs(b-y));
         part.getContext('2d').drawImage(base, -Math.min(x,a), -Math.min(y,b));
-        status.textContent = T('Page snapshot');
         actions.replaceChildren();
-        edit(part, false, call);
+        return deliver(part);
       }
       if (crop) {
-        // Pixel coordinates provide a keyboard alternative to dragging the canvas.
-        const limits = [base.width, base.height, base.width, base.height];
-        const initial = limits.map((n,i) => i < 2 ? Math.floor(n / 4) : Math.ceil(n * 3 / 4));
-        const fields = ['X1', 'Y1', 'X2', 'Y2'].map((name,i) => {
-          const label = el('label', { className: 'shot-coordinate', textContent: name + ' (px)' });
-          const field = el('input', { type: 'number', className: 'field', min: '0', max: String(limits[i]), step: '1', required: true, value: String(initial[i]) });
-          label.append(field);
-          actions.append(label);
-          return field;
-        });
-        const ok = action('OK', () => { if (region) commitRegion(...region); });
-        function preview() {
-          if (!valid() || regionCommitted) return;
-          const values = fields.map(field => field.value === '' ? NaN : Number(field.value));
-          const validValues = values.map((n,i) => Number.isInteger(n) && n >= 0 && n <= limits[i]);
-          fields.forEach((field,i) => field.setAttribute('aria-invalid', String(!validValues[i])));
-          region = validValues.every(Boolean) && values[0] !== values[2] && values[1] !== values[3] ? values : null;
-          ok.disabled = !region;
+        action('Visible area', () => commitRegion(0, 0, base.width, base.height));
+        action('Full page', () => { if (!regionCommitted && !stroke) { choosing = true; return captures['Full page'](); } });
+        // Without a mouse: the arrow keys move a selection, with Shift they resize it, with Ctrl in single pixels. Enter copies it.
+        surface.tabIndex = 0;
+        surface.onkeydown = e => {
+          if (stroke || e.altKey) return;
+          if (e.key === 'Enter') { e.preventDefault(); return commitRegion(...region ?? [0, 0, base.width, base.height]); }
+          const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+          if (!way) return;
+          e.preventDefault();
+          if (!region) region = [base.width, base.height, base.width, base.height].map((n, i) => Math.floor(n * (i < 2 ? 1 : 3) / 4));
+          else {
+            const [x, y, a, b] = region, [dx, dy] = way.map(n => n * (e.ctrlKey ? 1 : 10));
+            const within = (n, low, high) => Math.max(low, Math.min(high, n));
+            if (e.shiftKey) region = [x, y, within(a + dx, x + 1, base.width), within(b + dy, y + 1, base.height)];
+            else { const left = within(x + dx, 0, base.width - a + x), top = within(y + dy, 0, base.height - b + y); region = [left, top, left + a - x, top + b - y]; }
+          }
           paint();
-        }
-        fields.forEach(field => { field.oninput = preview; });
-        preview();
-        fields[0].focus();
+        };
+        surface.focus();
         return;
       }
       const tools = ['Pen','Arrow'].map(name => action(name, () => { tool = name; highlight(); }));
@@ -247,7 +309,6 @@ const pageSnapshotImpl = (() => {
         }
       });
       undo.disabled = true;
-      const png = () => new Promise(resolve => surface.toBlob(resolve, 'image/png'));
       // A pending encode/clipboard/native Save must not accept another export.
       const exportButtons = [];
       let exporting = false;
@@ -270,13 +331,10 @@ const pageSnapshotImpl = (() => {
         return button;
       }
       exportAction('Copy', async () => {
-        const blob = await png();
-        if (!valid()) return;
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        if (valid()) status.textContent = T('Copied');
+        if (await copy(surface)) status.textContent = T('Copied');
       });
       exportAction('Save', async () => {
-        const bytes = new Uint8Array(await (await png()).arrayBuffer());
+        const bytes = new Uint8Array(await (await png(surface)).arrayBuffer());
         if (await call('save', bytes)) cancel();
       });
       tools[0].focus();

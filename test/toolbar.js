@@ -40,6 +40,16 @@ test('sanitizeSettings rejects the entire layout, including valid prefixes', () 
   for (const layout of [[],[ids[2],ids[0]]]) assert.deepEqual([...clean({ toolbarButtons:layout }).toolbarButtons],layout);
 });
 
+test('a layout saved before 2.8.1 stays, without the removed buttons', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
+  const start = src.indexOf('function loadSettings('), code = src.slice(start, src.indexOf('\n}', start) + 2);
+  const load = saved => JSON.parse(require('node:vm').runInNewContext('let settings;' + code + 'loadSettings(); JSON.stringify(settings.toolbarButtons)', {
+    fs: { readFileSync: () => JSON.stringify({ toolbarButtons: saved, langV: 1 }) }, userFile: n => n, DEFAULT_SETTINGS: { toolbarButtons: ids },
+    toolbar: require('../toolbar'), dnsLookup: { valid: () => true }, saveSettings() {} }));
+  assert.deepEqual(load(['btn-home', 'btn-mute', 'btn-loop', 'btn-back']), ['btn-home', 'btn-back']);
+  assert.deepEqual(load(['btn-home', 'unknown']), [...ids]);
+});
+
 test('live toolbar, saved layouts, conditional controls and editor', { skip:!process.argv[2] }, async () => {
   const browser = await require('puppeteer-core').launch({ executablePath:process.argv[2], pipe:true });
   try {
@@ -67,7 +77,7 @@ test('live toolbar, saved layouts, conditional controls and editor', { skip:!pro
     await ready();
     const order = () => page.$$eval('.toolbar button:not(#url-lock):not(.toolbar-off)', nodes => nodes.map(n => n.id));
     assert.deepEqual(await order(),ids);
-    const custom = ['mp-title','btn-back','btn-translate','mp-play','btn-mute','btn-home'];
+    const custom = ['mp-title','btn-back','btn-translate','mp-play','btn-pip','btn-home'];
     for (const layout of [['btn-home','unknown'],['btn-home',1],['btn-home','btn-home'],[],custom]) {
       await page.evaluate(value => { sessionStorage.layout = JSON.stringify(value); },layout);
       await page.reload(); await ready();
@@ -99,12 +109,6 @@ test('live toolbar, saved layouts, conditional controls and editor', { skip:!pro
           getComputedStyle(span).textOverflow !== 'ellipsis' || size() !== width) throw Error('title shift');
       source.playing = false; scanMini();
       if (visible('mp-play') || visible('mp-title')) throw Error('stale media');
-      muted = true;
-      current().view.dispatchEvent(new Event('media-started-playing'));
-      current().view.dispatchEvent(Object.assign(new Event('page-title-updated'), { title }));
-      const hint = soundHint.querySelector('bdi');
-      if (soundHint.hidden || soundHint.title !== title || hint.textContent !== title ||
-          hint.scrollWidth <= hint.clientWidth || getComputedStyle(hint).textOverflow !== 'ellipsis') throw Error('mute hint');
     });
     assert.deepEqual(await order(),custom);
     const open = () => page.evaluate(() => toolbarEditor.open());

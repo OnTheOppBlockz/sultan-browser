@@ -115,13 +115,12 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | Ctrl+F | Find in the current page |
 | Ctrl+K | Open the command palette if the focused web page does not use this key |
 | Ctrl+H / Ctrl+J | History / Downloads |
-| Ctrl+Shift+S | Take a page snapshot |
+| Ctrl+Shift+S | Copy part of the page as a picture |
 | Ctrl+Space | Search in your open tabs (or the magnifier in the tab bar) |
 | Alt+W | Save the page to Watch later |
 | Alt+D | Save the video on the page |
 | Alt+T / Alt+P | Theater mode (Esc leaves it) / picture-in-picture |
 | Alt+J / Alt+L | Video back / forward 10 seconds |
-| Alt+M | Sound on / off |
 | Ctrl+Shift+R / Ctrl+F5 | Reload everything, ignoring stored files |
 | F3 or Ctrl+G / Shift+F3 or Ctrl+Shift+G | Next / previous match on the page |
 | F6 | Address bar |
@@ -143,7 +142,7 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 - **The update bar never appears:** check that **Settings > About > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
 - **Netflix, Disney+ or other DRM-protected video won't play:** check Settings > About says *Protected streaming (Widevine): ready*. If it says it couldn't be set up, check the internet connection and restart Sultan (it downloads the module once).
 - **Forgot your password:** click **Forgot password?** on the lock screen and enter your recovery key.
-- If **sound is missing**, check the speaker button (**Alt+M**). For videos, check **Volume limit**. For browser controls, check **Settings > Look and feel > Interface sounds** and **Sound volume**.
+- If **sound is missing**, check the speaker on the tab. For videos, check **Volume limit**. For browser controls, check **Settings > Look and feel > Interface sounds** and **Sound volume**.
 - **A site says it has no secure connection:** the site only works over plain http. Click **Continue to the insecure site** if you trust it; Sultan remembers that until it locks. Your router and other devices at home always open normally.
 - **A site can't use your camera or microphone:** you may have clicked Block. Reset it in **Settings > Privacy and blocking > Site permissions**.
 - **A site looks wrong or a captcha keeps failing:** fingerprinting protection very rarely confuses a site. Pause blocking for that site with the shield, or switch off **Settings > Privacy and blocking > Block fingerprinting**.
@@ -178,7 +177,7 @@ Sultan's own look is called **Trace**: everything is black, and a thin violet li
 | **Sidebar position** | **Left** by default. Choose **Right** to move the menu, drawers and pinned sites to the opposite edge. |
 | **Start page wallpaper** | **Neon grid** by default on the Sultan page. Choose a design or a personal picture in **Quick setup**. The picture stays in your encrypted vault. |
 
-Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, the privacy cover, boss mode and decoy mode suppress them. Automatic locks, the panic key and unlocking into a fresh window stay silent.
+Sultan generates these cues locally with Web Audio. Loss of focus, the privacy cover, boss mode and decoy mode suppress them. Automatic locks, the panic key and unlocking into a fresh window stay silent.
 
 ### Set up your start page
 
@@ -201,7 +200,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 
 ## Features
 
-- The camera button or **Ctrl+Shift+S** captures the visible page, a dragged region or a scrolling page. Draw with the pen or arrow and undo marks. Only **Copy** or **Save** exports the result. Sultan never uploads snapshots.
+- The snapshot button or **Ctrl+Shift+S** works like the Snipping Tool: the page stands still, you drag over what you want, and it's copied, ready to paste. **Visible area** and **Full page** are one click away. Click the small picture afterwards to draw on it or save it. Sultan never uploads snapshots.
 - Open the command palette with **Ctrl+K** (if the page does not use it) or the Sultan menu. Search commands, settings, tabs, web favorites and the 100 most recent visits. Toggles keep focus in the search box. Selecting a tab closes the palette and focuses its tab button.
 - Click a tab’s speaker to mute it without pausing playback. Right-click a tab to mute its exact hostname across tabs and later visits until Fresh start or lock. Sibling hosts keep their own sound settings.
 
@@ -284,9 +283,8 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - Download guard asks before .exe, .msi, .bat, .scr and other program files are kept.
 
 **Video tools**
-- Picture-in-picture (Alt+P; the boss key and locking close it, since it floats above other apps), theater mode (Alt+T: the site's whole player fills the window with its own buttons, including players embedded from another site; Esc leaves it), speed down/up (Alt+[ and Alt+]), sound (Alt+M).
-- On supported players, use **Alt+J** and **Alt+L** to skip 10 seconds, **Alt+K** to play or pause and **Alt+[** or **Alt+]** to change speed. A short message shows the speed and both shortcut hints.
-- **Loop a section** (loop button or Alt+R): press at the start, again at the end, and the video repeats that part; press a third time to stop.
+- Picture-in-picture (Alt+P; the boss key and locking close it, since it floats above other apps), theater mode (Alt+T: the site's whole player fills the window with its own buttons, including players embedded from another site; Esc leaves it).
+- On supported players, use **Alt+J** and **Alt+L** to skip 10 seconds, **Alt+K** to play or pause.
 - **Remembers your speed, volume and zoom per site**: each site opens at the zoom, and its videos at the speed and volume, you last used there (never above the volume limit). Stored encrypted; "Forget" in Settings clears them, and there's a switch to turn it off.
 - A volume limit (default 60%). Sultan never mutes by itself: music keeps playing when you switch tabs or programs. A video in a tab you opened behind waits until you first look at it.
 

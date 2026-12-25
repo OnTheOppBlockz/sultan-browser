@@ -201,10 +201,10 @@ function buildShortcuts(page, editable) {
   group('Browser', browser);
   group('Find in page', [['Next (Enter)', 'Enter', 'F3', 'Ctrl+G'], ['Previous (Shift+Enter)', 'Shift+Enter', 'Shift+F3'], ['Close (Esc)', 'Esc']]);
   group('Video and sound', [
-    ['Picture-in-picture / theater mode', 'Alt+P', 'Alt+T'], ['Video slower / faster', 'Alt+[', 'Alt+]'],
-    ['Sound on / off', 'Alt+M'], ['Save the video on the page', 'Alt+D'],
+    ['Picture-in-picture / theater mode', 'Alt+P', 'Alt+T'],
+    ['Save the video on the page', 'Alt+D'],
     ['Save the page to Watch later', 'Alt+W'], ['Video: back / forward 10 seconds', 'Alt+J', 'Alt+L'],
-    ['Video: play / pause', 'Alt+K'], ['Video: loop a section (start, end, stop)', 'Alt+R'],
+    ['Video: play / pause', 'Alt+K'],
   ]);
   group('Lock and wipe', [...editable, ['Fresh start: close all tabs, clear cookies and history (stays unlocked)', 'Ctrl+Shift+Delete']]);
   page.append(status);

@@ -45,10 +45,7 @@ async function run(browser, lang) {
     splitPair = [first.id, second.id]; applyAudio();
     check(first.silent && !second.silent, 'split');
     check(icon(first).ariaLabel === T('Unmute tab'), 'accessible action');
-    testEvents.onHotkey('mute');
     icon(first).click();
-    check(first.silent && second.silent, 'global mute wins');
-    testEvents.onHotkey('mute');
     check(!first.silent && !second.silent, 'reset');
     const menu = async () => {
       window.sultan.tabMenu = async info => info.siteMuted ? 'unmute-site' : 'mute-site';
@@ -71,17 +68,16 @@ async function run(browser, lang) {
     check(first.silent && second.silent, 'boss mode');
     testEvents.onBoss(false);
     settings.blurOnFocusLoss = true;
-    for (let mask = 0; mask < 32; mask++) {
-      muted = !!(mask & 1);
+    for (let mask = 0; mask < 32; mask += 2) {
       focusLost = !!(mask & 2);
       bossOn = !!(mask & 4);
       splitPair = mask & 8 ? null : [first.id,second.id];
       if (mask & 16) mutedSites.add('media.example'); else mutedSites.clear();
       applyAudio();
-      const byYou = Boolean(mask & (1 | 4 | 16)); // 2: another program in front, 8: another tab in front
+      const byYou = Boolean(mask & (4 | 16)); // 2: another program in front, 8: another tab in front
       check(first.silent === byYou && second.silent === byYou, 'only you mute ' + mask);
     }
-    muted = focusLost = bossOn = false;
+    focusLost = bossOn = false;
     let pauses = 0;
     for (const t of [first, second]) t.view.executeJavaScript = async code => {
       if (code.includes('m.pause()')) pauses++;

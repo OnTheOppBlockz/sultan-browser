@@ -13,7 +13,7 @@ const server = http.createServer((req, res) => {
 // never pressed: they end the run or open Windows dialogs the robot can't close
 const AVOID = /btn-lock|btn-shield|lock|import|export|folder|choose|picture|restart|delete|wipe|erase|reset|backup|snapshot-save|install|quit|close sultan|default browser|sync/i;
 const KEYS = ['Escape', 'Escape', 'Enter', 'Tab', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Backspace', 'a', '1', ' '];
-const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find', 'palette', 'history', 'downloads', 'add-fav', 'favs', 'zoom-in', 'zoom-out', 'zoom-reset', 'reader', 'mute', 'tab-search', 'focus-url', 'back', 'forward', 'reload', 'home', 'snapshot', 'theater', 'bookmark-bar'];
+const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find', 'palette', 'history', 'downloads', 'add-fav', 'favs', 'zoom-in', 'zoom-out', 'zoom-reset', 'reader', 'tab-search', 'focus-url', 'back', 'forward', 'reload', 'home', 'snapshot', 'theater', 'bookmark-bar'];
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const site = 'http://localhost:' + server.address().port;

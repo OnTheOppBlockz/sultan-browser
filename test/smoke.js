@@ -88,8 +88,9 @@ const server = http.createServer((req, res) => {
   ok(page.result === 'blocked', 'the ad blocker blocks an address on the filter list (' + page.result + ')');
   const brands = await main.evaluate(() => tabs[0].view.executeJavaScript('navigator.userAgentData ? navigator.userAgentData.brands.map((b) => b.brand).join("|") : ""'));
   ok(/Google Chrome/.test(brands), 'pages see the plain-Chrome identity (' + brands + ')');
-  await main.evaluate(() => HOTKEYS.faster()); await sleep(800);
-  ok(await main.evaluate(() => tabs[0].view.executeJavaScript('document.getElementById("v").playbackRate')) > 1, 'the video tools reach a video');
+  const paused = () => main.evaluate(() => tabs[0].view.executeJavaScript('document.getElementById("v").paused'));
+  const before = await paused(); await main.evaluate(() => HOTKEYS['play-pause']()); await sleep(800);
+  ok(await paused() !== before, 'the video tools reach a video');
   await main.evaluate(() => newTab()); await sleep(1500);
   ok(await main.evaluate(() => tabs.length) === 2, 'a new tab opens');
   await main.evaluate(async () => { favorites = await window.sultan.vaultAdd({ title: 'Smoke fav', url: 'https://example.com/' }); });

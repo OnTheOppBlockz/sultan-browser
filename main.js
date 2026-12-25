@@ -166,6 +166,8 @@ function loadSettings() {
   try {
     const saved = JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')) || {};
     settings = { ...DEFAULT_SETTINGS, ...saved };
+    // Buttons removed in 2.8.1 must not reset a toolbar you arranged yourself
+    if (Array.isArray(settings.toolbarButtons)) settings.toolbarButtons = settings.toolbarButtons.filter((id) => !['btn-mute', 'btn-slower', 'btn-faster', 'btn-loop'].includes(id));
     if (!toolbar.valid(settings.toolbarButtons)) settings.toolbarButtons = toolbar.ids;
     if (!dnsLookup.valid(settings.dnsProvider)) settings.dnsProvider = DEFAULT_SETTINGS.dnsProvider;
     // The face scan was removed: forget any AWS keys an earlier version stored, and rewrite the file without them
@@ -2109,8 +2111,6 @@ function hotkeyFor(input) {
   const code = input.code || '';
   if (/^Key[A-Z]$/.test(code) && !/^[a-z]$/.test(k)) k = code.slice(3).toLowerCase();
   else if (/^Digit\d$/.test(code) && input.control && !input.shift && !/^[\d=+-]$/.test(k)) k = code.slice(5);
-  else if (input.alt && code === 'BracketLeft') k = '[';
-  else if (input.alt && code === 'BracketRight') k = ']';
   if (k === 'f5' && !input.alt) return input.control || input.shift ? 'hard-reload' : 'reload';
   if (k === 'f6' && !input.control && !input.alt) return 'focus-url';
   if (k === 'f3' && !input.control && !input.alt) return input.shift ? 'find-prev' : 'find-next';
@@ -2150,15 +2150,11 @@ function hotkeyFor(input) {
   if (input.alt && !input.control && !input.shift) {
     if (k === 'p') return 'pip';
     if (k === 't') return 'theater';
-    if (k === '[') return 'slower';
-    if (k === ']') return 'faster';
-    if (k === 'm') return 'mute';
     if (k === 'o') return 'open-blocked';
     if (k === 'w') return 'watch-later';
     if (k === 'j') return 'skip-back';
     if (k === 'l') return 'skip-forward';
     if (k === 'k') return 'play-pause';
-    if (k === 'r') return 'ab-loop';
     if (k === 'd') return 'save-video';
     if (k === 'home') return 'home';
     if (k === 'arrowleft') return 'back';

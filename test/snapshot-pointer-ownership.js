@@ -11,13 +11,13 @@ const source = fs.readFileSync(path.resolve(__dirname, '../snapshot-ui.js'), 'ut
 function fixture() {
   let dialog, active;
   const captures = [];
-  const view = { getWebContentsId: () => 1, addEventListener() {}, removeEventListener() {} };
-  function el(tag, props = {}) {
+  const view = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 200 }), getWebContentsId: () => 1, addEventListener() {}, removeEventListener() {} };
+  function el(tag, props = {}, ...children) {
     const ops = [];
-    const ctx = Object.fromEntries(['clearRect','drawImage','strokeRect','beginPath','moveTo','lineTo','stroke']
+    const ctx = Object.fromEntries(['clearRect','fillRect','drawImage','strokeRect','beginPath','moveTo','lineTo','stroke']
       .map(name => [name, (...args) => ops.push([name, ...args])]));
     return {
-      tag, ...props, ops, children: [], disabled: false,
+      tag, ...props, ops, children, disabled: false,
       append(...nodes) { this.children.push(...nodes); },
       replaceChildren(...nodes) { this.children = nodes; },
       setAttribute() {}, focus() { active = this; },
@@ -30,16 +30,16 @@ function fixture() {
   const document = { body: el('body'), get activeElement() { return active; } };
   const ctx = {
     el, document, T: s => s, current: () => ({ view }), safeUrl: () => 'https://example.test/',
-    mode: 'real', bossOn: false, closePanel() {}, closeQuick() {}, closeModal() {}, closeGxMenu() {},
+    clearTimeout() {}, mode: 'real', bossOn: false, closePanel() {}, closeQuick() {}, closeModal() {}, closeGxMenu() {},
     getComputedStyle: () => ({ getPropertyValue: () => '#123456' }),
     Image: class { width = 300; height = 200; async decode() {} },
     window: { sultan: { snapshot: async () => 'fixture' } }
   };
-  vm.runInNewContext(source + '\npageSnapshotImpl.open()', ctx);
-  const buttons = () => dialog.children[2].children;
+  const implementation = vm.runInNewContext(source + '\npageSnapshotImpl', ctx);
+  const buttons = () => dialog.children[1].children[1].children;
   const button = name => buttons().find(b => b.textContent === name);
-  const choose = name => button(name).onclick();
-  const surface = () => dialog.children[1].children[0];
+  const choose = name => implementation.open(name);
+  const surface = () => dialog.children[0].children[0];
   const event = (id, x, y, isPrimary = true) => ({ pointerId: id, clientX: x, clientY: y, isPrimary, button: 0 });
   return { choose, surface, button, event, captures };
 }

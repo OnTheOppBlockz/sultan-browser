@@ -60,10 +60,10 @@ async function run(browser) {
         if (sleepTab(first)) throw new Error('sleeping a visible split tab');
         endSplit();
         record();
-        muted = true;
+        bossOn = true;
         applyAudio();
         record();
-        muted = false;
+        bossOn = false;
         applyAudio();
         record();
         // A newly ready guest must always receive the current mute state.

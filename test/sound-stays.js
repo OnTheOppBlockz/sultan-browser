@@ -25,7 +25,6 @@ const server = http.createServer((req, res) => {
   await step('and after coming back', async () => { await m.evaluate(() => { focusLost = false; document.body.classList.remove('covered'); applyAudio(); activate(tabs[1].id); }); await sleep(500); return plays(1); });
   await step('music in a tab opened behind waits', async () => { await m.evaluate((u) => { newTab(u, { opener: current(), background: true }); }, site + 'two'); await sleep(2500); const x = await state(2); return (x.muted && !x.playing) || x; });
   await step('and starts when you open that tab', async () => { await m.evaluate(() => activate(tabs[2].id)); await sleep(900); return plays(2); });
-  await step('Alt+M still turns everything off and on', async () => { const both = () => m.evaluate(() => [1, 2].map((i) => tabs[i].view.isAudioMuted()).join()); await m.evaluate(() => toggleMute()); await sleep(300); const off = await both(); await m.evaluate(() => toggleMute()); await sleep(300); return [off, await both()].join('|') === 'true,true|false,false'; });
   await step('headphones unplugged: the music pauses', async () => {
     const watched = await m.evaluate(() => { const w = outputsWatched; audioOutputs = 99; navigator.mediaDevices.dispatchEvent(new Event('devicechange')); return w; });
     await sleep(1500); const x = await state(2); return (watched && !x.playing) || { watched, ...x }; });

@@ -46,7 +46,7 @@ async function views(browser, lang, viewport, inspect, setup = () => {}) {
     await page.keyboard.press('Escape');
     await page.click('#btn-snapshot');
     await check('snapshot','.snapshot');
-    await page.click('.shot-actions button');
+    await page.evaluate(() => { pageSnapshot.cancel(); pageSnapshot.open('', el('canvas')); });
     await check('annotation','.shot-stage canvas');
     if (errors.length) throw errors[0];
   } finally { await page.close(); }

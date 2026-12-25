@@ -118,7 +118,7 @@ async function measure() {
     result.totalKiB = memory(metrics);
     assert.ok(result.rendererKiB > 0 && result.totalKiB > result.rendererKiB);
     assert.equal(await js('tabs.filter(t => !t.sleeping).length'), 1);
-    await js('closeModal(); closeQuick(); closePanel(); if (!muted) toggleMute(); pageFind.open()');
+    await js('closeModal(); closeQuick(); closePanel(); current().tabMuted = true; applyAudio(); pageFind.open()');
     await until(() => js("!document.getElementById('findbar').hidden"), 'Find open');
     await js("const field = document.getElementById('find-input'); field.value='needle'; field.dispatchEvent(new Event('input'))");
     await until(() => js("document.getElementById('find-count').textContent === '1 / 1'"), 'Find result');
@@ -150,7 +150,7 @@ async function measure() {
       result.panels.push({ cycles, guests: guests.length, heapBytes: usedSize });
     }
     ui.debugger.detach();
-    await js('toggleMute()');
+    await js('current().tabMuted = false; applyAudio()');
     await until(() => !webContents.getAllWebContents().find(w => w.getType() === 'webview').isAudioMuted(), 'unmute');
   }
   fs.writeFileSync(path.join(profile, phase + '.json'), JSON.stringify(result));

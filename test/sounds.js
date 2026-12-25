@@ -101,7 +101,7 @@ async function silentLock(reason) {
     lockWin: null, createLockWindow() { lock = f.load('lock.html', false); },
     closeSignInWindows: noop, setTimeout: noop, clearTimeout: noop, keepSoonTimer: null,
     storageSaveTimer: null, keepSignIns: async () => {}, crypto: { randomBytes: noop },
-    app: { clearRecentDocuments: noop }, clearSultanClipboard: noop, flushVideoPrefs: noop, mediaKeys: noop,
+    app: { clearRecentDocuments: noop }, clearSultanClipboard: noop, applyOwnRules: noop, flushVideoPrefs: noop, mediaKeys: noop,
     rememberTabs(value) { panic = value; }, saveBounds: noop, applyIdentity: noop, wipeSession: noop,
     SultanSounds: ui.sounds, pendingPerms: new Map(), downloads: new Map(),
   };
@@ -135,13 +135,13 @@ async function silentLock(reason) {
 // Evaluate the shipping notification gate in a controlled renderer state.
 const renderer = fs.readFileSync(path.resolve(__dirname, '../renderer.js'), 'utf8');
 const state = {
-  settings: { uiSounds: true, uiSoundVolume: 73 }, mode: 'real', muted: false, bossOn: false,
+  settings: { uiSounds: true, uiSoundVolume: 73 }, mode: 'real', bossOn: false,
   covered: false, focusLost: false, events: [],
   document: { body: { classList: { contains: name => name === 'covered' && state.covered } } },
   SultanSounds: { play: (kind, level) => state.events.push([kind, level]) },
 };
 vm.runInNewContext(renderer.slice(renderer.indexOf('function soundLevel()'), renderer.indexOf('function manualLock()')), state);
-for (const [key, disabled, enabled] of [['muted', true, false], ['focusLost', true, false],
+for (const [key, disabled, enabled] of [['focusLost', true, false],
   ['covered', true, false], ['bossOn', true, false], ['mode', 'decoy', 'real']]) {
   state.events.length = 0;
   state.sound('click');
@@ -155,7 +155,7 @@ for (const [key, disabled, enabled] of [['muted', true, false], ['focusLost', tr
   assert.deepEqual(state.events, [['click', 73], ['click', 73]], key);
 }
 state.events.length = 0;
-for (const patch of [{ muted:true }, { covered:true, focusLost:true }, { muted:false }, { covered:false },
+for (const patch of [{ covered:true, focusLost:true }, { covered:false },
   { mode:'decoy', focusLost:false }, { bossOn:true, mode:'real' }, { bossOn:false }]) {
   Object.assign(state, patch);
   state.sound('click');

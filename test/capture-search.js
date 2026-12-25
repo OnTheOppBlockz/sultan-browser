@@ -50,7 +50,6 @@ async function run(browser, output) {
         testEvents.onHotkey('snapshot');
       },scale);
       const area = '.shot-stage canvas';
-      await page.waitForSelector('.shot-actions button:nth-child(2)');
       const action = n => page.click('.shot-actions button:nth-child(' + n + ')');
       const drag = async (x,y,dx,dy) => {
         await page.mouse.move(x,y);
@@ -58,14 +57,13 @@ async function run(browser, output) {
         await page.mouse.move(x+dx,y+dy,{steps:3});
         await page.mouse.up();
       };
-      await action(2);
       await page.waitForSelector(area);
       const r = await (await page.$(area)).boundingBox();
       const x = Math.ceil(r.x)+90, y = Math.ceil(r.y)+70;
       await drag(x,y,0,0);
       const tiny = await page.$eval(area,c => c.width === 1000 && c.height === 800);
       await drag(x,y,-65,-46);
-      await page.waitForSelector('.shot-actions button:nth-child(5)',{timeout:5000});
+      await page.waitForSelector('.snapshot:not(.sending) .shot-actions button:nth-child(5)',{timeout:5000});
       const [w,h] = await page.$eval(area,c => [c.width,c.height]);
       const crop = Math.abs(w - 65000/r.width) <= 1 && Math.abs(h - 36800/r.height) <= 1;
       const toolFocus = await page.evaluate(() => document.activeElement.matches('.shot-actions [aria-pressed=true]'));
@@ -84,8 +82,9 @@ async function run(browser, output) {
       await shot('undo');
       await page.keyboard.press('Escape');
       await page.evaluate(() => testEvents.onHotkey('snapshot'));
-      await action(3);
       await page.waitForSelector(area);
+      await action(2);
+      await page.waitForFunction(() => document.querySelector('.shot-stage canvas')?.height === 3200 && document.querySelector('dialog').className === 'snapshot');
       const scroll = await page.$eval('.shot-stage', s => {
         s.scrollTop = s.scrollHeight;
         return s.scrollTop > 0 && s.querySelector('canvas').height === 3200;

@@ -67,7 +67,7 @@ function fixture(count) {
     drawer:{hidden:true,contains:()=>false}, drawerTitle:{}, drawerBody:node(),
     panelCleanup:null, panelName:'', panelRedraw:null, el:() => node(),
     shouldMute:()=>ctx.muted, soundLevel:()=>1, SultanSounds:{silence(){}},
-    muted:false, mutedSites:new Set(), panelViews:new Map(), muteBtn:node(),
+    muted:false, mutedSites:new Set(), panelViews:new Map(),
     updateTabAudio(){}, updateSoundHint(){}, isLocalStart:()=>false, injectCap(){}, applyVideoPref(){},
     go(view,url){view.src=url;}, toast(){}, T:v=>v, setTimeout(){},
   };
