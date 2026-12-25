@@ -951,3 +951,5 @@
 951|Eén per regel, geschreven zoals voor uBlock Origin. Ze worden versleuteld bewaard.
 952|Deze adressen leiden niet naar een lijst:
 953|Filters opgeslagen
+954|Back-up en synchronisatie bevatten ook je filterlijsten en filterregels.
+955|Je filterlijsten en filterregels zijn hersteld.

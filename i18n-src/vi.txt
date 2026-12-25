@@ -951,3 +951,5 @@
 951|Mỗi dòng một quy tắc, viết như cho uBlock Origin. Chúng được lưu dưới dạng mã hóa.
 952|Các địa chỉ này không dẫn đến danh sách:
 953|Đã lưu bộ lọc
+954|Bản sao lưu và đồng bộ cũng bao gồm danh sách và quy tắc lọc của bạn.
+955|Đã khôi phục danh sách và quy tắc lọc của bạn.

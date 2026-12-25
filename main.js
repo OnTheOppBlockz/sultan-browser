@@ -688,14 +688,18 @@ ipcMain.handle('filters:save', async (e, data) => {
     try { const res = await net.fetch(l, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20000) }); if (!res.ok || !filterLists.looksLikeList(await res.text())) bad.push(l); } catch { bad.push(l); }
   }));
   if (mode !== 'real' || !vaultKey) return null; // locked meanwhile
-  settings.filterLists = lists.filter((l) => !bad.includes(l));
-  saveSettings();
-  ownRules = filterLists.rules(data.rules);
+  takeFilters(data.rules, lists.filter((l) => !bad.includes(l)));
   saveVault();
-  applyOwnRules();
-  initBlocker();
   return { lists: settings.filterLists, rules: ownRules, bad };
 });
+// Your own rules and lists from Settings, a backup or another PC. The caller saves the vault.
+function takeFilters(rules, lists) {
+  ownRules = filterLists.rules(rules);
+  settings.filterLists = filterLists.addresses(lists);
+  saveSettings();
+  applyOwnRules();
+  initBlocker(); // fetches lists that are new
+}
 async function initBlocker() {
   if (!ElectronBlocker) return;
   const cache = userFile('adblock-engine-3.bin'); // -3: more lists, anti-ad scripts and extended hiding rules (refetched once)
@@ -3685,7 +3689,7 @@ ipcMain.handle('wipe:now', (e, password) => {
 });
 
 /* ---- encrypted backup ---- */
-// One file holding favorites, logins, Watch later and remembered video settings, encrypted
+// One file holding favorites, logins, Watch later, remembered video settings and your own ad-block rules and lists, encrypted
 // with your Sultan password (AES-256-GCM, key from scrypt). Nothing else (no history, no settings).
 // Merges a backup into what you have: nothing you already saved is overwritten
 function mergeBackup(data) {
@@ -3710,6 +3714,9 @@ function mergeBackup(data) {
   if (data.videoPrefs && typeof data.videoPrefs === 'object') {
     for (const [k, v] of Object.entries(data.videoPrefs)) if (!videoPrefs[k] && v && typeof v === 'object') videoPrefs[k] = v;
   }
+  const lists = filterLists.addresses(settings.filterLists), had = ownRules.length + lists.length;
+  takeFilters([...ownRules, ...(Array.isArray(data.ownRules) ? data.ownRules : [])], [...lists, ...(Array.isArray(data.ownLists) ? data.ownLists : [])]);
+  n.rules = ownRules.length + settings.filterLists.length - had;
   return n;
 }
 // Tests can set SULTAN_DIALOG_PATH to skip the file picker (the picker can't be driven automatically)
@@ -3730,7 +3737,7 @@ ipcMain.handle('backup:export', async (e, password) => {
   const file = await pickFile(true);
   if (!file) return { ok: false, cancelled: true };
   try {
-    writeFileSafe(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites, logins, watchLater, videoPrefs }));
+    writeFileSafe(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites, logins, watchLater, videoPrefs, ownRules, ownLists: filterLists.addresses(settings.filterLists) }));
   } catch { return { ok: false, error: 'The backup couldn\u2019t be saved there. Try another folder.' }; }
   return { ok: true, counts: { favorites: favorites.filter(f => f.url).length, logins: logins.length, watchLater: watchLater.length } };
 });
@@ -3815,12 +3822,15 @@ async function syncNow() {
     if (syncData !== s || !syncReady()) return; // locked or switched off meanwhile
     const joining = !Object.keys(s.state).length;
     const before = JSON.stringify(s.state);
-    s.state = sync.stamp(s.state, { favorites, logins, watchLater }, Date.now());
+    const ownLists = filterLists.addresses(settings.filterLists);
+    s.state = sync.stamp(s.state, { favorites, logins, watchLater, ownRules, ownLists }, Date.now());
     const mine = JSON.stringify(s.state);
     for (const peer of peers) s.state = sync.merge(s.state, peer, joining);
     const after = JSON.stringify(s.state);
     if (after !== mine) {
-      ({ favorites, logins, watchLater } = sync.apply(s.state, { favorites, logins, watchLater }));
+      const got = sync.apply(s.state, { favorites, logins, watchLater, ownRules, ownLists });
+      ({ favorites, logins, watchLater } = got);
+      if (JSON.stringify([got.ownRules, got.ownLists]) !== JSON.stringify([ownRules, ownLists])) takeFilters(got.ownRules, got.ownLists);
       if (mainWin && !mainWin.isDestroyed()) {
         mainWin.webContents.send('favorites-changed', favorites);
         mainWin.webContents.send('later-changed', watchLater);

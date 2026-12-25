@@ -951,3 +951,5 @@
 951|Jedno na riadok, zapísané ako pre uBlock Origin. Ukladajú sa šifrovane.
 952|Tieto adresy nevedú na zoznam:
 953|Filtre uložené
+954|Záloha aj synchronizácia zahŕňajú aj vaše zoznamy a pravidlá filtrov.
+955|Vaše zoznamy a pravidlá filtrov boli obnovené.

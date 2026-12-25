@@ -951,3 +951,5 @@
 951|Po vieną eilutėje, rašoma kaip „uBlock Origin“. Jos saugomos užšifruotos.
 952|Šie adresai neveda į sąrašą:
 953|Filtrai išsaugoti
+954|Atsarginė kopija ir sinchronizavimas apima ir jūsų filtrų sąrašus bei taisykles.
+955|Jūsų filtrų sąrašai ir taisyklės atkurti.

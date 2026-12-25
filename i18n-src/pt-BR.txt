@@ -951,3 +951,5 @@
 951|Uma por linha, escritas como no uBlock Origin. Elas são guardadas criptografadas.
 952|Estes endereços não levam a uma lista:
 953|Filtros salvos
+954|O backup e a sincronização também incluem suas listas e regras de filtro.
+955|Suas listas e regras de filtro foram restauradas.

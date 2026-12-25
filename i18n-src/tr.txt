@@ -951,3 +951,5 @@
 951|Her satıra bir tane, uBlock Origin’deki gibi yazılır. Şifrelenmiş olarak saklanır.
 952|Bu adresler bir listeye gitmiyor:
 953|Filtreler kaydedildi
+954|Yedekleme ve eşitleme, filtre listelerinizi ve kurallarınızı da içerir.
+955|Filtre listeleriniz ve kurallarınız geri yüklendi.

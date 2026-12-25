@@ -25,7 +25,7 @@ const { sleep, start, step, done } = require('./app'), F = require('../filter-li
     r.end('<title>News</title><script src="/base-ad.js"></script><script src="/list-ad.js"></script><script src="/rule-ad.js"></script><script src="/good.js"></script><p class="promo">promo</p>');
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r)); const site = 'https://localhost:' + server.address().port;
-  const opts = { args: ['--ignore-certificate-errors'], env: { SULTAN_FILTER_LISTS: site + '/base.txt', SULTAN_RESOURCES: res } }, PW = 'filters-test-12';
+  const opts = { args: ['--ignore-certificate-errors'], env: { SULTAN_FILTER_LISTS: site + '/base.txt', SULTAN_RESOURCES: res, SULTAN_DIALOG_PATH: path.join(ud, 'x.sultanbackup') } }, PW = 'filters-test-12';
   let s = await start(ud, opts), m = await s.unlock(PW, true);
   const visit = async () => { hits = []; await m.evaluate((u) => { newTab(u); }, site + '/?' + Date.now()); await sleep(2000); return [hits.sort().join(), await m.evaluate(() => current().view.executeJavaScript('getComputedStyle(document.querySelector(".promo")).display'))].join(' '); };
   await step('before: only Sultan\u2019s own list blocks', async () => { const v = await visit(); return v === 'good.js,list-ad.js,rule-ad.js block' || v; });
@@ -43,6 +43,10 @@ const { sleep, start, step, done } = require('./app'), F = require('../filter-li
     m.evaluate(() => window.sultan.lock()).catch(() => {}); m = await s.unlock(PW); const v = await visit(); return v === 'good.js none' || v; });
   await s.quit(); s = await start(ud, opts); m = await s.unlock(PW);
   await step('after a restart too', async () => { const v = await visit(); return v === 'good.js none' || v; });
+  await step('a backup brings them back after they are gone', async () => {
+    const saved = await m.evaluate((pw) => window.sultan.backupExport(pw), PW); await m.evaluate(() => window.sultan.saveFilters({ lists: '', rules: '' }));
+    const back = await m.evaluate((pw) => window.sultan.backupImport(pw), PW); await sleep(3000); const v = await visit();
+    return (saved.ok && back.added.rules === 3 && v === 'good.js none') || JSON.stringify([saved, back.added, v]); });
   await step('taking them out ends it', async () => { await m.evaluate(() => window.sultan.saveFilters({ lists: '', rules: '' })); await sleep(3000); const v = await visit(); return v === 'good.js,list-ad.js,rule-ad.js block' || v; });
   await step('the lists were prepared in the helper process, not in the browser itself', async () => !s.log.includes('List helper') || s.log);
   await step('no errors', async () => s.errors.length === 0 || s.errors);

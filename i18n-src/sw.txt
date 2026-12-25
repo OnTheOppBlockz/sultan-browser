@@ -939,3 +939,5 @@
 951|Moja kwa kila mstari, iandikwe kama kwa uBlock Origin. Huhifadhiwa kwa usimbaji fiche.
 952|Anwani hizi hazielekezi kwenye orodha:
 953|Vichujio vimehifadhiwa
+954|Nakala rudufu na usawazishaji hujumuisha pia orodha na kanuni zako za vichujio.
+955|Orodha na kanuni zako za vichujio zimerejeshwa.

@@ -178,6 +178,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/two-pcs.js || (echo "retrying once"; node test/two-pcs.js)
+      - name: A long session with many tabs
+        if: always()
+        shell: bash
+        run: node test/long-session.js 3 60 || (echo "retrying once"; node test/long-session.js 3 60)
       - name: Many tabs and big downloads
         if: always()
         shell: bash

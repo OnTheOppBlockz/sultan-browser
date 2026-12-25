@@ -5,6 +5,7 @@
 // shortcut: deletions are remembered for good, prune them if sync files ever get large.
 const crypto = require('node:crypto');
 const { address } = require('./bookmarks.js');
+const filterLists = require('./filter-lists');
 
 const MAGIC = Buffer.from('SULTANSYNC1');
 const text = (value, max) => String(value ?? '').slice(0, max);
@@ -16,16 +17,21 @@ const shape = {
   d: x => typeof x.id === 'string' && /^[\w-]{1,64}$/.test(x.id) && { type: 'folder', id: x.id, title: text(x.title, 200), folderId: text(x.folderId, 64) },
   l: x => /^https?:\/\//.test(x.origin) && typeof x.password === 'string' && { origin: text(x.origin, 300), username: text(x.username, 200), password: x.password.slice(0, 500), updated: Number(x.updated) || 1 },
   w: x => address(x.url) && { title: text(x.title, 140), url: x.url, added: Number(x.added) || 1 },
+  // your own ad-block rules and list addresses
+  r: x => filterLists.rules([x.line])[0] === x.line && { line: x.line },
+  f: x => filterLists.addresses([x.url])[0] === x.url && { url: x.url },
 };
-const id = { b: x => x.url, d: x => x.id, l: x => JSON.stringify([x.origin, x.username]), w: x => x.url };
+const id = { b: x => x.url, d: x => x.id, l: x => JSON.stringify([x.origin, x.username]), w: x => x.url, r: x => x.line, f: x => x.url };
 const keyOf = (kind, x) => kind + ':' + id[kind](x);
 
-function collect({ favorites, logins, watchLater }) {
+function collect({ favorites, logins, watchLater, ownRules = [], ownLists = [] }) {
   const out = new Map();
   const add = (kind, x) => { const v = shape[kind](x); if (v) out.set(keyOf(kind, v), v); };
   for (const f of favorites) add(f.type === 'folder' ? 'd' : 'b', f);
   for (const l of logins) add('l', l);
   for (const w of watchLater) add('w', w);
+  for (const line of ownRules) add('r', { line });
+  for (const url of ownLists) add('f', { url });
   return out;
 }
 
@@ -48,7 +54,7 @@ function stamp(state, lists, now) {
 function merge(state, peer, joining) {
   const next = { ...state };
   for (const [key, entry] of Object.entries(peer && typeof peer === 'object' ? peer : {})) {
-    if (!/^[bdlw]:/.test(key) || !Array.isArray(entry) || !Number.isSafeInteger(entry[0])) continue;
+    if (!/^[bdlwrf]:/.test(key) || !Array.isArray(entry) || !Number.isSafeInteger(entry[0])) continue;
     const time = entry[0];
     const value = entry[1] && typeof entry[1] === 'object' ? shape[key[0]](entry[1]) : null;
     if (entry[1] !== null && (!value || keyOf(key[0], value) !== key)) continue;
@@ -60,7 +66,7 @@ function merge(state, peer, joining) {
 }
 
 // Turns the state back into lists. Local extras (thumbnails, order) stay as they are.
-function apply(state, { favorites, logins, watchLater }) {
+function apply(state, { favorites, logins, watchLater, ownRules = [], ownLists = [] }) {
   const update = (list, kinds, kindOf, newFirst) => {
     const left = new Map(Object.entries(state).filter(([key, entry]) => kinds.includes(key[0]) && entry[1]));
     const kept = [];
@@ -82,7 +88,8 @@ function apply(state, { favorites, logins, watchLater }) {
       seen.add(at);
     }
   }
-  return { favorites: next, logins: update(logins, 'l', () => 'l'), watchLater: update(watchLater, 'w', () => 'w', true).slice(0, 500) };
+  return { favorites: next, logins: update(logins, 'l', () => 'l'), watchLater: update(watchLater, 'w', () => 'w', true).slice(0, 500),
+    ownRules: update(ownRules.map(line => ({ line })), 'r', () => 'r').map(x => x.line), ownLists: update(ownLists.map(url => ({ url })), 'f', () => 'f').map(x => x.url) };
 }
 
 // The code has 160 random bits, so it needs no slow password hashing.

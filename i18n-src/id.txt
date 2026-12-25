@@ -951,3 +951,5 @@
 951|Satu per baris, ditulis seperti untuk uBlock Origin. Disimpan terenkripsi.
 952|Alamat ini tidak mengarah ke daftar:
 953|Filter disimpan
+954|Cadangan dan sinkronisasi juga mencakup daftar dan aturan filter Anda.
+955|Daftar dan aturan filter Anda telah dipulihkan.

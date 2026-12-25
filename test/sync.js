@@ -70,3 +70,14 @@ test('thumbnails stay local, bad entries are ignored, wrong codes and changed fi
   a.file[a.file.length - 1] ^= 1;
   assert.throws(() => sync.open('code', a.file));
 });
+
+test('own ad-block rules and lists follow, also when one is taken out, and bad ones from a file do not', () => {
+  const a = pc(), b = pc(); a.lists.ownRules = ['||ad.test^', 'x.test##.promo']; a.lists.ownLists = ['https://l.test/a.txt']; b.lists.ownRules = ['||b.test^'];
+  round(a); round(b, a); round(a, b);
+  assert.deepEqual([...a.lists.ownRules].sort(), ['x.test##.promo', '||ad.test^', '||b.test^']); assert.deepEqual([...b.lists.ownRules].sort(), [...a.lists.ownRules].sort());
+  assert.deepEqual(b.lists.ownLists, ['https://l.test/a.txt']);
+  b.lists.ownRules = b.lists.ownRules.filter((r) => r !== '||ad.test^'); round(b, a); round(a, b);
+  assert.ok(!a.lists.ownRules.includes('||ad.test^'));
+  const state = sync.merge({}, { 'f:http://l.test/a.txt': [9, { url: 'http://l.test/a.txt' }], 'r:x##+js(rpnt, a)': [9, { line: 'x##+js(rpnt, a)' }] }, false);
+  assert.deepEqual(state, {});
+});

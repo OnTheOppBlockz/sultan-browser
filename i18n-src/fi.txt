@@ -951,3 +951,5 @@
 951|Yksi riviä kohti, kirjoitettuna kuten uBlock Originissa. Ne säilytetään salattuina.
 952|Nämä osoitteet eivät johda listaan:
 953|Suodattimet tallennettu
+954|Varmuuskopio ja synkronointi sisältävät myös suodatinlistasi ja -sääntösi.
+955|Suodatinlistasi ja -sääntösi palautettiin.

@@ -3588,8 +3588,8 @@ function renderSettings(root) {
     if (restore) {
       favorites = res.favorites; refreshStartPage();
       const a = res.added;
-      bkNote.textContent = a.favorites + a.logins + a.watchLater
-        ? 'Restored ' + plural(a.favorites, 'favorite') + ', ' + plural(a.logins, 'login') + ' and ' + plural(a.watchLater, 'Watch later item') + '.'
+      bkNote.textContent = a.rules && !(a.favorites + a.logins + a.watchLater) ? 'Your filter lists and rules were restored.'
+        : a.favorites + a.logins + a.watchLater ? 'Restored ' + plural(a.favorites, 'favorite') + ', ' + plural(a.logins, 'login') + ' and ' + plural(a.watchLater, 'Watch later item') + '.'
         : 'Nothing new to restore: you already have everything in that backup.';
     } else {
       const c = res.counts;
@@ -3598,7 +3598,7 @@ function renderSettings(root) {
   };
   bkSave.addEventListener('click', () => runBackup(false));
   bkLoad.addEventListener('click', () => runBackup(true));
-  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote);
+  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote, el('div', { className: 'hint', textContent: 'Backups and sync include your filter lists and rules too.' }));
 
   // Help: the welcome guide again
   pages.about.append(el('div', { className: 'section-title', textContent: 'Help' }));

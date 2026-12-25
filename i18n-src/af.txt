@@ -939,3 +939,5 @@
 951|Een per reël, geskryf soos vir uBlock Origin. Hulle word geënkripteer gebêre.
 952|Hierdie adresse lei nie na ’n lys nie:
 953|Filters gestoor
+954|Rugsteun en sinkronisering sluit ook jou filterlyste en -reëls in.
+955|Jou filterlyste en -reëls is herstel.

@@ -951,3 +951,5 @@
 951|Üks rea kohta, kirjutatud nagu uBlock Origini jaoks. Neid hoitakse krüpteeritult.
 952|Need aadressid ei vii loendini:
 953|Filtrid salvestatud
+954|Varukoopia ja sünkroonimine hõlmavad ka sinu filtriloendeid ja -reegleid.
+955|Sinu filtriloendid ja -reeglid on taastatud.

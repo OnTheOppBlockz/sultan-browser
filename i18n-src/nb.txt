@@ -951,3 +951,5 @@
 951|Én per linje, skrevet som for uBlock Origin. De lagres kryptert.
 952|Disse adressene fører ikke til en liste:
 953|Filtre lagret
+954|Sikkerhetskopi og synkronisering omfatter også filterlistene og filterreglene dine.
+955|Filterlistene og filterreglene dine er gjenopprettet.

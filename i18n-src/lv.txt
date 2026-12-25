@@ -951,3 +951,5 @@
 951|Pa vienam rindā, rakstīti kā uBlock Origin. Tie tiek glabāti šifrēti.
 952|Šīs adreses neved uz sarakstu:
 953|Filtri saglabāti
+954|Dublējums un sinhronizācija ietver arī jūsu filtru sarakstus un noteikumus.
+955|Jūsu filtru saraksti un noteikumi ir atjaunoti.

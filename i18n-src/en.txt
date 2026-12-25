@@ -951,3 +951,5 @@ My filter rules
 One per line, written as for uBlock Origin. They are kept encrypted.
 These addresses don’t lead to a list:
 Filters saved
+Backups and sync include your filter lists and rules too.
+Your filter lists and rules were restored.

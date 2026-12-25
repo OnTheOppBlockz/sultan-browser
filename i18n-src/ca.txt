@@ -951,3 +951,5 @@
 951|Una per línia, escrites com per a uBlock Origin. Es desen xifrades.
 952|Aquestes adreces no porten a cap llista:
 953|Filtres desats
+954|La còpia de seguretat i la sincronització també inclouen les teves llistes i regles de filtre.
+955|S’han restaurat les teves llistes i regles de filtre.

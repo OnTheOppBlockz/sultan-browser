@@ -951,3 +951,5 @@
 951|Eno na vrstico, zapisano kot za uBlock Origin. Shranjena so šifrirano.
 952|Ti naslovi ne vodijo do seznama:
 953|Filtri shranjeni
+954|Varnostna kopija in sinhronizacija vključujeta tudi vaše sezname in pravila filtrov.
+955|Vaši seznami in pravila filtrov so obnovljeni.

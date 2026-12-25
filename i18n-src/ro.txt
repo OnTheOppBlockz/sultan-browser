@@ -951,3 +951,5 @@
 951|Câte una pe rând, scrise ca pentru uBlock Origin. Sunt păstrate criptat.
 952|Aceste adrese nu duc la o listă:
 953|Filtre salvate
+954|Copia de rezervă și sincronizarea includ și listele și regulile tale de filtrare.
+955|Listele și regulile tale de filtrare au fost restaurate.

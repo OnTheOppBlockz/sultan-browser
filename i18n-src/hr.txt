@@ -951,3 +951,5 @@
 951|Jedno po retku, napisano kao za uBlock Origin. Čuvaju se šifrirana.
 952|Ove adrese ne vode do popisa:
 953|Filtri spremljeni
+954|Sigurnosna kopija i sinkronizacija uključuju i vaše popise i pravila filtriranja.
+955|Vaši popisi i pravila filtriranja vraćeni su.

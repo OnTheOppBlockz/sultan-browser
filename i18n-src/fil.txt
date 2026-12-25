@@ -939,3 +939,5 @@
 951|Isa bawat linya, isinulat gaya ng sa uBlock Origin. Naka-encrypt ang mga ito.
 952|Hindi papunta sa listahan ang mga address na ito:
 953|Na-save ang mga filter
+954|Kasama rin sa backup at sync ang iyong mga listahan at panuntunan sa filter.
+955|Naibalik ang iyong mga listahan at panuntunan sa filter.
