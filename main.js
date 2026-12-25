@@ -2392,7 +2392,7 @@ function showPageMenu(contents, params) {
     items.push(sep);
   }
   if (isWebUrl(params.linkURL)) {
-    items.push({ label: 'Open link in new tab', click: () => send('open-tab', params.linkURL) });
+    items.push({ label: 'Open link in new tab', click: () => send('open-tab-behind', params.linkURL, contents.id) });
     items.push({ label: 'Save link to Watch later', click: () => addWatchLater(params.linkURL, params.linkText || params.titleText) });
     items.push({ label: 'Copy link address', click: () => clipboard.writeText(params.linkURL) });
     items.push(sep);
@@ -2401,7 +2401,7 @@ function showPageMenu(contents, params) {
     items.push({ label: 'Copy image', click: () => contents.copyImageAt(params.x, params.y) });
     if (isWebUrl(params.srcURL)) items.push({ label: 'Copy image address', click: () => clipboard.writeText(params.srcURL) });
     // Google Lens: sends the image's address to Google (only when you choose this)
-    if (isWebUrl(params.srcURL)) items.push({ label: 'Search image with Google Lens', click: () => send('open-tab', 'https://lens.google.com/uploadbyurl?url=' + encodeURIComponent(params.srcURL)) });
+    if (isWebUrl(params.srcURL)) items.push({ label: 'Search image with Google Lens', click: () => send('open-tab-behind', 'https://lens.google.com/uploadbyurl?url=' + encodeURIComponent(params.srcURL), contents.id) });
     items.push(sep);
   }
   if (params.mediaType === 'video' || params.mediaType === 'audio') {
@@ -2416,7 +2416,7 @@ function showPageMenu(contents, params) {
     items.push({ role: 'copy' });
     items.push({
       label: 'Search ' + engine().name + ' for \u201c' + (text.length > 30 ? text.slice(0, 30) + '\u2026' : text) + '\u201d',
-      click: () => send('open-tab', SultanSearch.url(engine(), text)),
+      click: () => send('open-tab-behind', SultanSearch.url(engine(), text), contents.id),
     });
   } else {
     items.push({ label: 'Save page to Watch later', enabled: isWebUrl(contents.getURL()), click: () => addWatchLater(contents.getURL(), contents.getTitle()) });
@@ -2636,7 +2636,7 @@ app.on('web-contents-created', (_e, contents) => {
       if (link || (allowed && sameSite(contents.getURL(), url))) {
         tabOpeners.set(new URL(url).href, { from: contents.getURL(), at: Date.now() });
         if (!link && settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
-        mainWin.webContents.send('open-tab', url);
+        mainWin.webContents.send('open-tab-behind', url, contents.id); // you stay on the page you were reading
       }
       else mainWin.webContents.send('popup-blocked', url);
     }

@@ -698,7 +698,7 @@ function newTab(url = START_PAGE, opts = {}) {
     tab.title = t.title;
   }
   tab.querySelector('.title').textContent = t.title;
-  t.ws = Number.isInteger(opts.ws) ? opts.ws : currentWs;
+  t.ws = Number.isInteger(opts.ws) ? opts.ws : opts.opener && !opts.opener.pinned ? opts.opener.ws : currentWs;
   tabs.push(t);
 
   tab.addEventListener('click', () => { if (activeId !== id) sound('tab'); activate(id); });
@@ -764,7 +764,9 @@ function newTab(url = START_PAGE, opts = {}) {
     t.openedBy = opener.id;
     if (opener.group && opener.ws === t.ws) t.group = opener.group;
     let after = opener.pinned ? [...tabsEl.children].filter((x) => x.classList.contains('pinned')).pop() : opener.tab;
-    if (!opener.pinned) for (let n = tabs.find((x) => x.tab === after.nextElementSibling); n && n.openedBy === opener.id && (n.group || null) === (t.group || null); n = tabs.find((x) => x.tab === after.nextElementSibling)) after = n.tab;
+    // Skip everything already opened from this page, also what those tabs opened themselves, so the order stays the order of your clicks
+    const fromOpener = (x) => { for (let n = 0; x && x.openedBy && n < 50; n++) { if (x.openedBy === opener.id) return true; x = tabs.find((y) => y.id === x.openedBy); } return false; };
+    for (let n; (n = tabs.find((x) => x.tab === after?.nextElementSibling)) && fromOpener(n) && (n.group || null) === (t.group || null);) after = n.tab;
     tabsEl.insertBefore(tab, after ? after.nextElementSibling : tabsEl.firstElementChild);
     const order = [...tabsEl.children];
     tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
@@ -1300,6 +1302,7 @@ function closeTab(id, batch = null) {
   announceTab('Close tab');
   if (!batch) sound('closeTab');
   const [t] = tabs.splice(i, 1);
+  for (const x of tabs) if (x.openedBy === t.id) x.openedBy = t.openedBy; // its link tabs now belong to the page it came from
   scheduleTabSearchRefresh();
   if (previewFor === t) hidePreview();
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
@@ -4486,7 +4489,9 @@ document.addEventListener('mousedown', (e) => { if (!gxMenu.hidden && !gxMenu.co
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gxMenu.hidden) { e.preventDefault(); closeGxMenu(); } });
 window.addEventListener('blur', closeGxMenu);
 window.sultan.onOpenTab((url) => newTab(url || START_PAGE, { opener: current() }));
-window.sultan.onOpenTabBehind((url) => newTab(url || START_PAGE, { opener: current(), background: true }));
+// `from` is the page the link was on: you may have switched tabs since the click
+window.sultan.onOpenTabBehind((url, from) => newTab(url || START_PAGE, {
+  opener: tabs.find((x) => { try { return x.view.getWebContentsId() === from; } catch { return false; } }) || current(), background: true }));
 window.sultan.onToast(toast);
 
 // Popups to other sites are blocked; Alt+O opens the most recent one if it was something you wanted

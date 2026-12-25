@@ -60,6 +60,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/everyday.js || (echo "retrying once"; node test/everyday.js)
+      - name: Link tabs
+        if: always()
+        shell: bash
+        run: node test/link-tabs.js || (echo "retrying once"; node test/link-tabs.js)
       - name: Crashes and power cuts
         if: always()
         shell: bash
