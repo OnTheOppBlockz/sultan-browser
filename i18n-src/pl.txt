@@ -953,3 +953,8 @@
 953|Filtry zapisane
 954|Kopia zapasowa i synchronizacja obejmują też Twoje listy i reguły filtrów.
 955|Twoje listy i reguły filtrów zostały przywrócone.
+956|Położenie kart
+957|U góry
+958|Z boku
+959|Siła światła
+960|Tak jak w Windows

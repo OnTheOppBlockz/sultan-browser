@@ -953,3 +953,8 @@
 953|Filters opgeslagen
 954|Back-up en synchronisatie bevatten ook je filterlijsten en filterregels.
 955|Je filterlijsten en filterregels zijn hersteld.
+956|Positie van tabbladen
+957|Bovenaan
+958|Aan de zijkant
+959|Sterkte van het licht
+960|Hetzelfde als Windows

@@ -941,3 +941,8 @@
 953|Na-save ang mga filter
 954|Kasama rin sa backup at sync ang iyong mga listahan at panuntunan sa filter.
 955|Naibalik ang iyong mga listahan at panuntunan sa filter.
+956|Posisyon ng mga tab
+957|Sa itaas
+958|Sa gilid
+959|Lakas ng ilaw
+960|Kapareho ng Windows

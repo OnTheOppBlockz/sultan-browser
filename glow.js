@@ -12,7 +12,7 @@
   const CALM_AFTER = 20000;
   let x = 0, y = 0, tailX = 0, tailY = 0, toX = 0, toY = 0, frame = 0, timer = 0;
 
-  const lively = () => root.dataset.motion === 'full' && !reduced.matches && !document.body.classList.contains('plain') &&
+  const lively = () => root.dataset.motion === 'full' && root.dataset.light !== '0' && !reduced.matches && !document.body.classList.contains('plain') &&
     (root.dataset.shellTheme === 'trace' || root.dataset.look === 'trace');
   function calm() { clearTimeout(timer); timer = 0; root.classList.add('calm'); }
   function wake() {

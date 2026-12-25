@@ -953,3 +953,8 @@
 953|Đã lưu bộ lọc
 954|Bản sao lưu và đồng bộ cũng bao gồm danh sách và quy tắc lọc của bạn.
 955|Đã khôi phục danh sách và quy tắc lọc của bạn.
+956|Vị trí thẻ
+957|Ở trên cùng
+958|Ở bên cạnh
+959|Độ mạnh của ánh sáng
+960|Giống Windows

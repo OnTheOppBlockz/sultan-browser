@@ -173,6 +173,10 @@ Sultan's own look is called **Trace**: everything is black, and a thin violet li
 | **Corner roundness** | **Sharp** by default. **Soft** and **Round** smooth the corners of tabs, controls and cards. |
 | **UI density** | **Normal** by default. **Compact** fits more controls and **Roomy** gives you larger targets. The optional bookmarks bar follows this choice. |
 | **Sidebar position** | **Left** by default. Choose **Right** to move the menu, drawers and pinned sites to the opposite edge. |
+| **Tab position** | **At the top** by default. **On the side** puts the tabs in a column beside the page, so titles stay readable with many tabs open. With **Compact tabs** it becomes a slim column of icons. |
+| **Colours** | **Trace**, **Dark** or **Light**. **Same as Windows** switches between Light and Trace together with Windows. |
+| **Strength of the light** | How bright the moving light in the Trace look is, from 100% down to off. |
+| **Font** | The font of Sultan's own menus and panels. Web pages keep theirs. |
 | **Start page wallpaper** | **Neon grid** by default on the Sultan page. Choose a design or a personal picture in **Quick setup**. The picture stays in your encrypted vault. |
 
 Sultan generates these cues locally with Web Audio. Loss of focus, the privacy cover, boss mode and decoy mode suppress them. Automatic locks, the panic key and unlocking into a fresh window stay silent.

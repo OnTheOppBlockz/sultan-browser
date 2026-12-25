@@ -1,6 +1,7 @@
 /* The moving parts of the violet light (glow.js), shared by the browser window, the start page and the lock screen.
    Everything here only moves or fades, which the graphics card does by itself: the page is never laid out or painted again. */
-#aura { --warm: oklch(from var(--accent) l c calc(h + 28)); }
+html[data-light="0"] #aura { visibility: hidden; }
+#aura { opacity: var(--light, 1); --warm: oklch(from var(--accent) l c calc(h + 28)); }
 /* The slower, warmer light that the mouse light pulls behind it */
 #aura .tail { left: 0; top: 0; width: 440px; height: 440px; margin: -220px 0 0 -220px; opacity: 0; transition: opacity .6s;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--warm) 46%, transparent), color-mix(in srgb, var(--warm) 16%, transparent) 50%, transparent); }

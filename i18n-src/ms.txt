@@ -953,3 +953,8 @@
 953|Penapis disimpan
 954|Sandaran dan penyegerakan turut merangkumi senarai dan peraturan penapis anda.
 955|Senarai dan peraturan penapis anda telah dipulihkan.
+956|Kedudukan tab
+957|Di atas
+958|Di sisi
+959|Kekuatan cahaya
+960|Sama seperti Windows

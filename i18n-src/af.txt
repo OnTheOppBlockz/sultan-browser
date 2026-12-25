@@ -941,3 +941,8 @@
 953|Filters gestoor
 954|Rugsteun en sinkronisering sluit ook jou filterlyste en -reëls in.
 955|Jou filterlyste en -reëls is herstel.
+956|Oortjieposisie
+957|Bo
+958|Aan die kant
+959|Sterkte van die lig
+960|Dieselfde as Windows

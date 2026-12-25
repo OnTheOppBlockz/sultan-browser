@@ -953,3 +953,8 @@
 953|Filtri spremljeni
 954|Sigurnosna kopija i sinkronizacija uključuju i vaše popise i pravila filtriranja.
 955|Vaši popisi i pravila filtriranja vraćeni su.
+956|Položaj kartica
+957|Na vrhu
+958|Sa strane
+959|Jačina svjetla
+960|Isto kao Windows

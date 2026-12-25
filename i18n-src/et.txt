@@ -953,3 +953,8 @@
 953|Filtrid salvestatud
 954|Varukoopia ja sünkroonimine hõlmavad ka sinu filtriloendeid ja -reegleid.
 955|Sinu filtriloendid ja -reeglid on taastatud.
+956|Vahelehtede asukoht
+957|Üleval
+958|Küljel
+959|Valguse tugevus
+960|Sama mis Windowsis

@@ -953,3 +953,8 @@
 953|Filter gespeichert
 954|Sicherung und Synchronisierung enthalten auch deine Filterlisten und Filterregeln.
 955|Deine Filterlisten und Filterregeln wurden wiederhergestellt.
+956|Position der Tabs
+957|Oben
+958|An der Seite
+959|Stärke des Lichts
+960|Wie Windows

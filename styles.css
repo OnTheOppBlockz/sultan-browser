@@ -1449,3 +1449,39 @@ html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
 .filter-field { padding: 8px 0; }
 .filter-field textarea { width: 100%; height: auto; min-height: 5em; line-height: 1.5; box-sizing: border-box; margin-top: 6px; resize: vertical; font-family: Consolas, monospace; }
 #my-filters [role="status"] { overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ tabs in a column beside the page */
+html[data-rail] { --rail: 220px; }
+html[data-rail=slim] { --rail: 58px; }
+html[data-rail] .main { position: relative; }
+html[data-rail] .main > :not(.top) { margin-left: var(--rail); }
+html[data-rail] .main > .stage { margin-left: calc(var(--rail) * var(--shell-scale)); } /* the page isn't scaled */
+html[data-rail] .top { align-items: center; padding-left: 6px; }
+html[data-rail] .top .tab-plus { margin-bottom: 0; }
+html[data-rail] .tabs {
+  position: absolute; z-index: 1; top: var(--top); bottom: 0; left: 0; width: var(--rail); height: auto; padding: 6px 0 6px 6px;
+  flex-flow: row wrap; align-content: flex-start; gap: 2px; overflow: hidden auto; scrollbar-width: auto; scrollbar-gutter: stable;
+  -webkit-app-region: no-drag; background: var(--ink); border-right: 1px solid var(--edge);
+}
+html[data-rail] .tabs::-webkit-scrollbar { display: block; width: 6px; }
+html[data-rail] .tabs::-webkit-scrollbar-button { display: none; }
+html[data-rail] .tabs::-webkit-scrollbar-track { background: transparent; }
+html[data-rail] .tabs::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; background: color-mix(in srgb, var(--text) 24%, transparent); }
+html[data-rail] .tabs::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+html[data-shell-theme=trace][data-rail] body:not(.plain) .tabs { background: transparent; border-color: rgba(var(--accent-rgb), .22); }
+html[data-rail] body:not(.plain) .tabs::after { content: none; }
+html[data-rail] body:not(.plain) .tabs .tab { flex: none; width: 100%; min-width: 0; margin: 0; padding: 0 6px 0 11px; clip-path: none; border-radius: var(--radius, 0); }
+html[data-rail] body:not(.plain) .tabs .tab.pinned { width: 38px; padding: 0; }
+html[data-rail=slim] body:not(.plain) .tabs .tab { width: 100% !important; padding: 0; gap: 2px; justify-content: center; }
+html[data-rail=slim] .tabs .tab:not(:hover, :focus-within) .close, html[data-rail=slim] .tabs .tab:is(:hover, :focus-within):not(.pinned) :is(.fav, .ph) { display: none; }
+html[data-rail] .tabs .tab::before { display: none; }
+html[data-rail] body:not(.plain) .tabs .tab.active::after { top: 5px; bottom: 5px; left: 0; right: auto; width: 2px; height: auto; }
+html[data-rail] .tab.grouped { box-shadow: inset -3px 0 var(--group-color); }
+html[data-rail] .group-label { width: 100%; max-width: none; margin: 4px 0 0; text-align: start; }
+html[data-rail] .tabs .tab:not(.pinned):is(.drop-before, .drop-after) { border-inline: 0; }
+html[data-rail] .tabs .tab:not(.pinned).drop-before { border-top: 3px solid var(--accent-text); }
+html[data-rail] .tabs .tab:not(.pinned).drop-after { border-bottom: 3px solid var(--accent-text); }
+html[data-rail] .tab.arriving { transform-origin: left; }
+:root[data-sidebar=right][data-rail] .main > :not(.top) { margin-left: 0; margin-right: var(--rail); }
+:root[data-sidebar=right][data-rail] .main > .stage { margin-right: calc(var(--rail) * var(--shell-scale)); }
+:root[data-sidebar=right][data-rail] .tabs { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--edge); }

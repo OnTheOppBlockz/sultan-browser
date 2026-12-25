@@ -953,3 +953,8 @@
 953|Filtreler kaydedildi
 954|Yedekleme ve eşitleme, filtre listelerinizi ve kurallarınızı da içerir.
 955|Filtre listeleriniz ve kurallarınız geri yüklendi.
+956|Sekmelerin konumu
+957|Üstte
+958|Yanda
+959|Işığın gücü
+960|Windows ile aynı

@@ -941,3 +941,8 @@
 953|Vichujio vimehifadhiwa
 954|Nakala rudufu na usawazishaji hujumuisha pia orodha na kanuni zako za vichujio.
 955|Orodha na kanuni zako za vichujio zimerejeshwa.
+956|Mahali pa vichupo
+957|Juu
+958|Kando
+959|Nguvu ya mwanga
+960|Sawa na Windows

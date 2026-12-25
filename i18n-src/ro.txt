@@ -953,3 +953,8 @@
 953|Filtre salvate
 954|Copia de rezervă și sincronizarea includ și listele și regulile tale de filtrare.
 955|Listele și regulile tale de filtrare au fost restaurate.
+956|Poziția filelor
+957|Sus
+958|În lateral
+959|Intensitatea luminii
+960|La fel ca Windows

@@ -953,3 +953,8 @@ These addresses don’t lead to a list:
 Filters saved
 Backups and sync include your filter lists and rules too.
 Your filter lists and rules were restored.
+Tab position
+At the top
+On the side
+Strength of the light
+Same as Windows

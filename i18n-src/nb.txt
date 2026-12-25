@@ -953,3 +953,8 @@
 953|Filtre lagret
 954|Sikkerhetskopi og synkronisering omfatter også filterlistene og filterreglene dine.
 955|Filterlistene og filterreglene dine er gjenopprettet.
+956|Fanenes plassering
+957|Øverst
+958|På siden
+959|Lysets styrke
+960|Samme som Windows

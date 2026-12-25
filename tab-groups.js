@@ -108,10 +108,11 @@ function refreshGroups() {
 
 // Record a drop target while the tab owns pointer capture. Move it only on
 // release, so a cancelled drag or a split-screen gesture leaves the strip alone.
-function groupDrop(t, x) {
+function groupDrop(t, x, y) {
+  const side = tabRail();
   const hit = node => {
     const r = node.getBoundingClientRect();
-    return r.width && x >= r.left && x < r.right;
+    return r.width && x >= r.left && x < r.right && (!side || (y >= r.top && y < r.bottom));
   };
   if (!t.pinned) {
     for (const [group, label] of groupLabels) if (hit(label)) {
@@ -124,7 +125,8 @@ function groupDrop(t, x) {
     return null;
   }
   const r = other.tab.getBoundingClientRect();
-  const before = (x < r.left + r.width / 2) !== (getComputedStyle(tabsEl).direction === 'rtl');
+  // in a column only the pinned icons still stand side by side
+  const before = side && !t.pinned ? y < r.top + r.height / 2 : (x < r.left + r.width / 2) !== (getComputedStyle(tabsEl).direction === 'rtl');
   return { node: other.tab, before, apply: () => placeTab(t, other, before) };
 }
 

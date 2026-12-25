@@ -100,7 +100,12 @@
     } catch { /* the defaults are Trace anyway */ }
   }
 
-  function traceLook() { try { return !['dark', 'light'].includes(localStorage.getItem('sultan-shellTheme')); } catch { return true; } }
+  function traceLook() {
+    try {
+      const look = localStorage.getItem('sultan-shellTheme');
+      return look === 'auto' ? !matchMedia('(prefers-color-scheme: light)').matches : !['dark', 'light'].includes(look);
+    } catch { return true; }
+  }
 
   function appearance(settings) {
     const root = document.documentElement;

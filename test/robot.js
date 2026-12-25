@@ -19,6 +19,7 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
   const site = 'http://localhost:' + server.address().port;
   const s = await start(fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-robot-')));
   const m = await s.unlock('robot-test-12', true);
+  if (process.env.SIDE) await m.evaluate(() => saveSetting({ tabPosition: 'side' }));
   await m.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
   const errors = new Map(); let last = '';
   const note = (kind, text) => { const k = kind + ': ' + String(text).split('\n').slice(0, 3).join(' | ').slice(0, 400); if (!errors.has(k)) errors.set(k, last); };

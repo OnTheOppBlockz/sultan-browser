@@ -75,6 +75,7 @@ const DEFAULT_SETTINGS = {
   darkSites: false,       // ask websites for their dark design (Opera GX's "force dark pages")
   sidebarHide: [],        // sidebar buttons switched off in sidebar setup
   compactTabs: false,
+  tabPosition: 'top',     // 'side': the tabs stand in a column beside the page
   tabPreviews: true,      // a small picture of the page when you hover over a tab (like Opera GX)
   keepSignedIn: true,     // stay signed in to sites: their sign-in cookies are kept in your encrypted vault between unlocks
   keepHistory: true,      // history is kept in your encrypted vault (off: it's forgotten at every lock)
@@ -193,6 +194,7 @@ function sanitizeSettings(patch) {
   if (['compact', 'normal', 'roomy'].includes(patch.uiDensity)) out.uiDensity = patch.uiDensity;
   if (['look', 'privacy', 'lock', 'hiding', 'tabs', 'shortcuts', 'language', 'video', 'downloads', 'bookmarks', 'about'].includes(patch.settingsCategory)) out.settingsCategory = patch.settingsCategory;
   if (['left', 'right'].includes(patch.sidebarPosition)) out.sidebarPosition = patch.sidebarPosition;
+  if (['top', 'side'].includes(patch.tabPosition)) out.tabPosition = patch.tabPosition;
   if (['full', 'reduced', 'off'].includes(patch.animations)) out.animations = patch.animations;
   // Invalid updates leave the last saved sound level untouched.
   if (Number.isFinite(patch.uiSoundVolume) && patch.uiSoundVolume >= 0 && patch.uiSoundVolume <= 100) {

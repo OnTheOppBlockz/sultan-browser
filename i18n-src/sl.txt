@@ -953,3 +953,8 @@
 953|Filtri shranjeni
 954|Varnostna kopija in sinhronizacija vključujeta tudi vaše sezname in pravila filtrov.
 955|Vaši seznami in pravila filtrov so obnovljeni.
+956|Položaj zavihkov
+957|Zgoraj
+958|Ob strani
+959|Moč svetlobe
+960|Enako kot Windows

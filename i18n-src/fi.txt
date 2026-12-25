@@ -953,3 +953,8 @@
 953|Suodattimet tallennettu
 954|Varmuuskopio ja synkronointi sisältävät myös suodatinlistasi ja -sääntösi.
 955|Suodatinlistasi ja -sääntösi palautettiin.
+956|Välilehtien sijainti
+957|Ylhäällä
+958|Sivulla
+959|Valon voimakkuus
+960|Sama kuin Windowsissa

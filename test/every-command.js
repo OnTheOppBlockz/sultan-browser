@@ -12,6 +12,7 @@ const PAGE = '<!doctype html><title>Harbour news</title><body style="font:18px s
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-commands-'));
   const s = await start(path.join(dir, 'data'), { env: { SULTAN_DIALOG_PATH: path.join(dir, 'page.html'), SULTAN_DOWNLOAD_DIR: dir } });
   const m = await s.unlock('command-test-12', true), E = (f, ...a) => m.evaluate(f, ...a);
+  if (process.env.SIDE) await E(() => saveSetting({ tabPosition: 'side' }));
   const problems = [];
   m.on('pageerror', (e) => problems.push(e.message));
   m.on('console', (c) => { if (c.type() === 'error' && !/ERR_|Failed to load resource/.test(c.text())) problems.push(c.text()); });

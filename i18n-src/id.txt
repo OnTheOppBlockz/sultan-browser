@@ -953,3 +953,8 @@
 953|Filter disimpan
 954|Cadangan dan sinkronisasi juga mencakup daftar dan aturan filter Anda.
 955|Daftar dan aturan filter Anda telah dipulihkan.
+956|Posisi tab
+957|Di atas
+958|Di samping
+959|Kekuatan cahaya
+960|Sama seperti Windows

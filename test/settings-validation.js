@@ -35,10 +35,10 @@ for (const key of BOOLEAN_SETTINGS) {
 
 const choices = {
   cornerStyle:['sharp','soft','round'], uiDensity:['compact','normal','roomy'],
-  sidebarPosition:['left','right'], animations:['full','reduced','off'],
+  sidebarPosition:['left','right'], tabPosition:['top','side'], animations:['full','reduced','off'],
   idleMinutes:[0,5,10,20,60], startPage:['google','sultan'], dnsProvider:['cloudflare','quad9','system'],
   searchEngine:['google','duckduckgo','brave','bing','startpage','ecosia'],
-  googleIdentity:['chrome','firefox'], videoSave:['ask','private','file'],
+  googleIdentity:['chrome','firefox'],
   netLimit:[0,1,5,10,25], autoSleepMinutes:[0,5,10,30],
   ramLimitMB:[0,1024,2048,3072,4096,6144], cpuLimit:[0,25,50,75],
   pageFilter:['none','night','mono','vivid','retro'],

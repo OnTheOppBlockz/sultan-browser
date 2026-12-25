@@ -25,7 +25,10 @@ const visualOptions = {
   clockLayout: [['classic', 'Normal'], ['inline', 'Roomy'], ['compact', 'Compact']],
   tileSize: [['auto', 'Default'], ['small', 'Compact'], ['medium', 'Normal'], ['large', 'Roomy']],
   shellScale: [100, 90, 110, 125, 150].map(n => [String(n), n + '%']),
-  shellTheme: [['trace', 'Trace'], ['dark', 'Dark'], ['light', 'Light']],
+  shellTheme: [['trace', 'Trace'], ['dark', 'Dark'], ['light', 'Light'], ['auto', 'Same as Windows']],
+  lightLevel: [['100', '100%'], ['75', '75%'], ['50', '50%'], ['25', '25%'], ['0', 'Off']],
+  // fonts that come with Windows; a missing one falls back to Sultan's own
+  shellFont: [['', 'Default'], ...['Segoe UI', 'Bahnschrift', 'Calibri', 'Cascadia Code', 'Comic Sans MS', 'Consolas', 'Georgia', 'Trebuchet MS', 'Verdana'].map(n => [n, n])],
 };
 const visual = {};
 for (const [key, choices] of Object.entries(visualOptions)) {
@@ -33,11 +36,14 @@ for (const [key, choices] of Object.entries(visualOptions)) {
   try { saved = localStorage.getItem('sultan-' + key); } catch { /* use default */ }
   visual[key] = (choices.find(([value]) => value === saved) || choices[0])[0];
 }
+// 'Same as Windows' is Light or Trace, whichever Windows uses for apps
+const windowsLight = matchMedia('(prefers-color-scheme: light)');
+const shellLook = () => (visual.shellTheme === 'auto' ? (windowsLight.matches ? 'light' : 'trace') : visual.shellTheme);
 function startAppearance() {
   const { clockLayout, tileSize } = visual;
   const a = SultanTheme.ACCENTS[accentIndex];
   return {
-    clockLayout, tileSize, look: visual.shellTheme,
+    clockLayout, tileSize, look: shellLook(),
     w: settings.wallpaper || 'grid', motion: settings.animations, corners: settings.cornerStyle, density: settings.uiDensity,
     a: [a.color, a.color2, a.on], c: !!settings.startClock,
   };
@@ -61,7 +67,7 @@ function computeStartPage() {
 // The error page follows your theme colour (plain blue in the decoy browser)
 function errorTheme() {
   const a = mode === 'decoy' ? SultanTheme.PLAIN : SultanTheme.ACCENTS[accentIndex];
-  return { a: a.color, o: a.on, look: mode === 'decoy' ? '' : visual.shellTheme, ...(document.documentElement.dataset.motion === 'full' ? {} : { calm: 1 }) };
+  return { a: a.color, o: a.on, look: mode === 'decoy' ? '' : shellLook(), ...(document.documentElement.dataset.motion === 'full' ? {} : { calm: 1 }) };
 }
 // call whenever favorites, theme or settings change, so new tabs show the current speed dial
 let lastDialItems;
@@ -223,12 +229,22 @@ const tabObserver = new ResizeObserver((entries) => {
 // Include the button's own width in the available space so it disappears
 // at the same threshold in both directions. Keep a single update per frame.
 const overflowBtn = document.getElementById('btn-overflow');
+// Tabs in a column beside the page. Full screen keeps the strip that slides down from the top.
+const tabRail = () => !!document.documentElement.dataset.rail;
+function applyTabPosition() {
+  const compact = mode === 'real' && settings.compactTabs === true;
+  const side = mode === 'real' && settings.tabPosition === 'side' && !document.body.classList.contains('full');
+  tabsEl.classList.toggle('compact', compact);
+  if (side) document.documentElement.dataset.rail = compact ? 'slim' : 'wide';
+  else delete document.documentElement.dataset.rail;
+  updateStrip();
+}
 let stripFrame = 0;
 function updateStrip() {
   if (stripFrame) return;
   stripFrame = requestAnimationFrame(() => {
     stripFrame = 0;
-    const hidden = tabsEl.scrollWidth <= tabsEl.clientWidth + overflowBtn.offsetWidth;
+    const hidden = tabRail() || tabsEl.scrollWidth <= tabsEl.clientWidth + overflowBtn.offsetWidth;
     if (overflowBtn.hidden !== hidden) {
       if (hidden && document.activeElement === overflowBtn) document.getElementById('btn-tabsearch').focus();
       overflowBtn.hidden = hidden;
@@ -237,7 +253,7 @@ function updateStrip() {
     if (!selected || !selected.offsetWidth) return;
     const bounds = tabsEl.getBoundingClientRect();
     const box = selected.getBoundingClientRect();
-    if (box.left < bounds.left - 1 || box.right > bounds.right + 1)
+    if (box.left < bounds.left - 1 || box.right > bounds.right + 1 || (tabRail() && (box.top < bounds.top || box.bottom > bounds.bottom)))
       selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 }
@@ -245,7 +261,7 @@ new ResizeObserver(updateStrip).observe(tabsEl);
 
 // With lots of tabs the strip scrolls: mouse wheel moves it sideways
 tabsEl.addEventListener('wheel', (e) => {
-  if (tabsEl.scrollWidth <= tabsEl.clientWidth) return;
+  if (tabRail() || tabsEl.scrollWidth <= tabsEl.clientWidth) return;
   tabsEl.scrollLeft += e.deltaY || e.deltaX;
   e.preventDefault();
 }, { passive: false });
@@ -488,6 +504,11 @@ async function showPreview(t, keyboard) {
   const r = t.tab.getBoundingClientRect();
   tabPreview.style.left = Math.max(8, Math.min(innerWidth - 312, r.left)) + 'px';
   tabPreview.style.top = Math.round(r.bottom + 3) + 'px';
+  if (tabRail()) { // beside the column, on the page's side
+    const strip = tabsEl.getBoundingClientRect();
+    tabPreview.style.left = (strip.left > innerWidth / 2 ? Math.max(8, strip.left - 312) : strip.right + 8) + 'px';
+    tabPreview.style.top = Math.round(Math.max(8, Math.min(innerHeight - 280, r.top))) + 'px';
+  }
   const wasSleeping = t.sleeping;
   const address = tabUrl(t);
   const host = /^https?:/.test(address) ? hostOf(address).replace(/^www\./, '') : T('Local page');
@@ -559,7 +580,7 @@ function enableTabPreview(tab, t) {
   tab.addEventListener('mouseleave', leavePreview);
   tab.addEventListener('mousedown', hidePreview);
   tab.querySelector('.tab-select').addEventListener('keydown', e => {
-    if (e.key !== 'ArrowDown' || e.ctrlKey || e.altKey || e.shiftKey || !previewAllowed(t)) return;
+    if (e.key !== (tabRail() ? 'ArrowRight' : 'ArrowDown') || e.ctrlKey || e.altKey || e.shiftKey || !previewAllowed(t)) return;
     e.preventDefault();
     showPreview(t, true);
   });
@@ -567,6 +588,7 @@ function enableTabPreview(tab, t) {
 
 function enableTabDrag(tab, t) {
   let startX = 0;
+  let startY = 0;
   let moved = false;
   let cover = null;
   let splitDrop = false;
@@ -578,7 +600,7 @@ function enableTabDrag(tab, t) {
     if (drop) drop.node.classList.add(drop.before == null ? 'drop-out' : drop.before ? 'drop-before' : 'drop-after');
   };
   const move = (e) => {
-    if (!moved && Math.abs(e.clientX - startX) < 6) return;
+    if (!moved && Math.abs(e.clientX - startX) < 6 && !(tabRail() && Math.abs(e.clientY - startY) >= 6)) return;
     if (!moved) {
       moved = true; tab.classList.add('dragging');
       // a see-through cover takes the mouse, so dragging over a web page keeps working
@@ -592,7 +614,9 @@ function enableTabDrag(tab, t) {
     const views = document.getElementById('views').getBoundingClientRect();
     splitDrop = tabs.length > 1 && e.clientY > views.top + 30 && e.clientX > views.left + views.width / 2 && e.clientX < views.right;
     hint().hidden = !splitDrop;
-    mark(!splitDrop && e.clientY < views.top ? groupDrop(t, e.clientX) : null);
+    const strip = tabsEl.getBoundingClientRect();
+    const over = tabRail() ? e.clientX >= strip.left && e.clientX < strip.right : e.clientY < views.top;
+    mark(!splitDrop && over ? groupDrop(t, e.clientX, e.clientY) : null);
   };
   const end = e => {
     // The last pointermove may have been coalesced. Resolve the actual
@@ -616,6 +640,7 @@ function enableTabDrag(tab, t) {
   tab.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || e.target.closest('.close, .audio, .isl-count')) return;
     startX = e.clientX;
+    startY = e.clientY;
     moved = false;
     tab.setPointerCapture(e.pointerId);
   });
@@ -647,14 +672,15 @@ function newTab(url = START_PAGE, opts = {}) {
   const selector = el('button', { type: 'button', className: 'tab-select' });
   tab.querySelector('.title').id = 'tab-title-' + id;
   selector.setAttribute('aria-labelledby', 'tab-title-' + id);
-  selector.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowLeft Control+Shift+ArrowRight ArrowDown');
+  selector.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowLeft Control+Shift+ArrowRight Control+Shift+ArrowUp Control+Shift+ArrowDown ArrowDown ArrowRight');
   tab.prepend(selector);
   selector.addEventListener('keydown', (event) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const [back, ahead] = tabRail() ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+    if (![back, ahead, 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     const available = tabs.filter(x => x.tab.offsetWidth && (!event.shiftKey || !!x.pinned === !!t.pinned));
     const at = available.indexOf(t);
-    const step = event.key === 'ArrowLeft' ? -1 : 1;
+    const step = event.key === back ? -1 : 1;
     const dest = event.key === 'Home' ? 0 : event.key === 'End' ? available.length - 1 : at + step;
     const next = available[dest];
     if (!next || next === t) return;
@@ -3052,7 +3078,7 @@ function blackStartPageOnce() {
     if (localStorage.getItem('sultan-trace') !== 'new') return;
     localStorage.setItem('sultan-trace', 'done');
   } catch { return; }
-  if (visual.shellTheme === 'trace' && settings.wallpaper === 'grid') saveSetting({ wallpaper: 'none' });
+  if (shellLook() === 'trace' && settings.wallpaper === 'grid') saveSetting({ wallpaper: 'none' });
 }
 // The window buttons and the light that follows the mouse need to know the look
 function reportLook() {
@@ -3061,9 +3087,17 @@ function reportLook() {
   try { localStorage.setItem('sultan-motion', document.documentElement.dataset.motion); } catch { /* the lock screen follows Windows */ }
 }
 function applyShellScale() {
-  const scale = mode === 'real' ? Number(visual.shellScale) / 100 : 1;
-  document.documentElement.style.setProperty('--shell-scale', String(scale));
+  const own = mode === 'real';
+  const root = document.documentElement;
+  root.style.setProperty('--shell-scale', String(own ? Number(visual.shellScale) / 100 : 1));
+  root.dataset.light = own ? visual.lightLevel : '100';
+  root.style.setProperty('--light', String(own ? Number(visual.lightLevel) / 100 : 1));
+  for (const name of ['--ui', '--hud']) {
+    if (own && visual.shellFont) root.style.setProperty(name, JSON.stringify(visual.shellFont) + ', "Segoe UI", system-ui, sans-serif');
+    else root.style.removeProperty(name);
+  }
 }
+windowsLight.addEventListener('change', () => { if (mode === 'real' && visual.shellTheme === 'auto') onSettings(); });
 function visualChoice(body, key, label) {
   const select = el('select', { id: 'look-' + key });
   const isClock = key === 'clockLayout';
@@ -3080,12 +3114,13 @@ function visualChoice(body, key, label) {
     if (isClock && !!settings.startClock !== (select.value !== 'off')) {
       return saveSetting({ startClock: select.value !== 'off' });
     }
-    if (key === 'shellScale') {
+    if (['shellScale', 'lightLevel', 'shellFont'].includes(key)) {
       applyShellScale();
+      if (key === 'lightLevel') { reportLook(); SultanGlow.sweep(); }
       select.scrollIntoView({ block: 'nearest' });
       return;
     }
-    if (key === 'shellTheme') { document.documentElement.dataset.shellTheme = visual.shellTheme; reportLook(); SultanGlow.sweep(); }
+    if (key === 'shellTheme') { document.documentElement.dataset.shellTheme = shellLook(); reportLook(); SultanGlow.sweep(); }
     else { refreshStartPage(); refreshOpenStartPages(); }
   };
   body.append(el('div', { className: 'row appearance-choice' },
@@ -3265,6 +3300,8 @@ function renderSettings(root) {
       if (mode === 'real') {
         visualChoice(body, 'shellScale', T('Size of buttons and menus'));
         visualChoice(body, 'shellTheme', T('Colours'));
+        visualChoice(body, 'lightLevel', T('Strength of the light'));
+        visualChoice(body, 'shellFont', T('Font'));
         visualChoice(body, 'clockLayout', T('Clock on the Sultan page'));
         visualChoice(body, 'tileSize', T('Size of the speed dial tiles'));
       }
@@ -3272,6 +3309,7 @@ function renderSettings(root) {
       appearanceChoice(body, 'cornerStyle', 'Corner roundness', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]);
       appearanceChoice(body, 'uiDensity', 'UI density', [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']]);
       appearanceChoice(body, 'sidebarPosition', 'Sidebar position', [['left', 'Left'], ['right', 'Right']]);
+      if (mode === 'real') appearanceChoice(body, 'tabPosition', 'Tab position', [['top', 'At the top'], ['side', 'On the side']]);
       const wall = el('div', { className: 'row appearance-wall' });
       wall.append(el('div', { className: 'label' }, T('Start page wallpaper'),
         el('div', { className: 'hint', textContent: T('The wallpaper shows on the Sultan page.') })), wallpaperPicker());
@@ -3651,13 +3689,9 @@ function refreshOpenStartPages() {
 }
 
 function onSettings() {
-  const compact = mode === 'real' && settings.compactTabs === true;
-  if (tabsEl.classList.contains('compact') !== compact) {
-    tabsEl.classList.toggle('compact', compact);
-    updateStrip();
-  }
+  applyTabPosition();
   applyShellScale();
-  document.documentElement.dataset.shellTheme = mode === 'real' ? visual.shellTheme : 'dark';
+  document.documentElement.dataset.shellTheme = mode === 'real' ? shellLook() : 'dark';
   SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
   reportLook();
   refreshOpenStartPages();
@@ -4190,6 +4224,7 @@ function peekBars(point) {
 function setFullScreen(full) {
   document.body.classList.toggle('full', full);
   document.body.classList.remove('peek');
+  applyTabPosition();
   if (full && document.activeElement === urlEl) urlEl.blur(); // or the bars would stay for typing
 }
 window.sultan.onFullScreen(setFullScreen);

@@ -953,3 +953,8 @@
 953|Filter sparade
 954|Säkerhetskopian och synkroniseringen omfattar även dina filterlistor och filterregler.
 955|Dina filterlistor och filterregler har återställts.
+956|Flikarnas placering
+957|Högst upp
+958|På sidan
+959|Ljusets styrka
+960|Samma som Windows

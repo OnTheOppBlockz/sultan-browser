@@ -953,3 +953,8 @@
 953|Filtry uloženy
 954|Záloha i synchronizace zahrnují také vaše seznamy a pravidla filtrů.
 955|Vaše seznamy a pravidla filtrů byly obnoveny.
+956|Umístění karet
+957|Nahoře
+958|Na straně
+959|Síla světla
+960|Stejně jako Windows

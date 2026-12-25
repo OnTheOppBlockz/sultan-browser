@@ -953,3 +953,8 @@
 953|Filtres desats
 954|La còpia de seguretat i la sincronització també inclouen les teves llistes i regles de filtre.
 955|S’han restaurat les teves llistes i regles de filtre.
+956|Posició de les pestanyes
+957|A dalt
+958|Al costat
+959|Intensitat de la llum
+960|Igual que el Windows

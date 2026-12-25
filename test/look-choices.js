@@ -1,0 +1,62 @@
+// Tabs on the side, strength of the light, font, and colours that follow Windows. Run: node test/look-choices.js [folder for pictures]
+const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
+const { sleep, start, step, done } = require('./app');
+const pics = process.argv[2];
+(async () => {
+  const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end('<title>Page ' + q.url.slice(1) + '</title><body style="font:20px sans-serif;padding:40px"><h1>Page ' + q.url.slice(1) + '</h1>'); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const at = 'http://localhost:' + srv.address().port + '/';
+  const s = await start(fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-look-')));
+  const m = await s.unlock('look-test-1234', true);
+  const pic = async (n) => { if (pics) { await sleep(400); await m.screenshot({ path: path.join(pics, n + '.png') }); } };
+  const box = (q) => m.evaluate((c) => { const r = document.querySelector(c).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width }; }, q);
+  const set = (p) => m.evaluate(async (x) => { await saveSetting(x); await new Promise((r) => setTimeout(r, 250)); }, p);
+  const order = () => m.evaluate(() => tabs.map((t) => tabUrl(t).split('/').pop().slice(0, 3)).join(' '));
+  await m.evaluate(async (a) => { for (let i = 1; i <= 30; i++) newTab(a + i, { quiet: true }); const old = tabs[0]; activate(tabs[3].id); closeTab(old.id); setPinned(tabs[0], true); setPinned(tabs[1], true); await new Promise((r) => setTimeout(r, 2500)); }, at);
+
+  await set({ tabPosition: 'side' });
+  await step('tabs stand in a column beside the page', async () => { const t = await box('#tabs'), v = await box('#views'), b = await box('.toolbar'); return (Math.abs(t.r - v.l) <= 1 && Math.abs(t.r - b.l) <= 1 && t.w === 220 && t.b > v.b - 2) || { t, v, b }; });
+  await step('every tab shows its title and close button', () => m.evaluate(() => { const l = tabs.filter((t) => !t.pinned); return l.every((t) => t.tab.querySelector('.title').offsetWidth > 90 && t.tab.querySelector('.close').offsetWidth); }));
+  await step('pinned tabs share the first row', () => m.evaluate(() => tabs[0].tab.offsetTop === tabs[1].tab.offsetTop && tabs[2].tab.offsetTop > tabs[1].tab.offsetTop));
+  await step('the column scrolls to the tab in front', () => m.evaluate(async () => { activate(tabs[tabs.length - 1].id); await new Promise((r) => setTimeout(r, 300)); const a = tabs[tabs.length - 1].tab.getBoundingClientRect(), b = tabsEl.getBoundingClientRect(); return a.bottom <= b.bottom + 1 && a.top >= b.top && document.getElementById('btn-overflow').hidden; }));
+  await m.evaluate(() => activate(tabs[3].id)); await sleep(300);
+  await pic('side-trace');
+  await step('dragging a tab down moves it down', async () => {
+    const before = (await order()).split(' ');
+    const p = await m.evaluate(() => [3, 6].map((i) => { const r = tabs[i].tab.getBoundingClientRect(); return [r.left + 60, r.bottom - 6]; }));
+    await m.mouse.move(...p[0]); await m.mouse.down(); await m.mouse.move(p[0][0], p[0][1] + 20, { steps: 3 }); await m.mouse.move(...p[1], { steps: 5 }); await pic('side-drag'); await m.mouse.up(); await sleep(200);
+    const now = (await order()).split(' ');
+    return (now[6] === before[3] && now[3] === before[4]) || { before, now };
+  });
+  await step('the up and down keys walk through the tabs', () => m.evaluate(() => { const sel = (i) => tabs[i].tab.querySelector('.tab-select'); sel(4).focus(); sel(4).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); return document.activeElement === sel(5); }));
+  await step('Ctrl+Shift+Up moves a tab', async () => { const b = (await order()).split(' '); await m.evaluate(() => tabs[5].tab.querySelector('.tab-select').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }))); return (await order()).split(' ')[4] === b[5]; });
+  await step('the preview opens beside the column', async () => { await m.evaluate(() => showPreview(tabs[7], true)); const p = await box('#tabpreview'), t = await box('#tabs'); await pic('side-preview'); await m.evaluate(() => hidePreview()); return p.l >= t.r && p.b <= await m.evaluate(() => innerHeight) || p; });
+  await step('a page is still side by side in split screen', () => m.evaluate(async () => { startSplit(tabs[8]); await new Promise((r) => setTimeout(r, 300)); const ok = document.getElementById('views').classList.contains('split'); endSplit(); return ok; }));
+  await step('full screen gives the page the whole window', async () => { await m.evaluate(() => setFullScreen(true)); await sleep(300); const v = await box('#views'), w = await m.evaluate(() => innerWidth); await m.evaluate(() => setFullScreen(false)); await sleep(300); return (v.l === 0 && v.r === w && (await box('#tabs')).w === 220) || v; });
+  await set({ compactTabs: true });
+  await step('compact tabs make it a slim column of icons', async () => { await pic('side-slim'); const t = await box('#tabs'), v = await box('#views'); return (t.w === 58 && Math.abs(t.r - v.l) <= 1) || t; });
+  await set({ compactTabs: false, sidebarPosition: 'right' });
+  await step('with the sidebar on the right the tabs are there too', async () => { await pic('side-right'); const t = await box('#tabs'), v = await box('#views'), sb = await box('.sidebar'); return (Math.abs(t.l - v.r) <= 1 && Math.abs(t.r - sb.l) <= 1) || { t, v, sb }; });
+  await set({ sidebarPosition: 'left' });
+  const visualSet = (k, v) => m.evaluate(async (key, val) => { visual[key] = val; localStorage.setItem('sultan-' + key, val); onSettings(); await new Promise((r) => setTimeout(r, 250)); }, k, v);
+  await visualSet('shellScale', '125');
+  await step('at 125% nothing overlaps', async () => { await pic('side-125'); const t = await box('#tabs'), v = await box('#views'), b = await box('.toolbar'), top = await box('.top'); return (Math.abs(t.r - v.l) <= 1.5 && Math.abs(t.r - b.l) <= 1.5 && Math.abs(t.t - top.b) <= 1.5) || { t, v, b, top }; });
+  await visualSet('shellScale', '100');
+  for (const look of ['light', 'dark']) { await visualSet('shellTheme', look); await pic('side-' + look); }
+  await step('"Same as Windows" follows a switch to light and back', async () => {
+    await visualSet('shellTheme', 'auto'); const out = [];
+    for (const value of ['light', 'dark']) { await m.emulateMediaFeatures([{ name: 'prefers-color-scheme', value }, { name: 'prefers-reduced-motion', value: 'no-preference' }]); await sleep(300); out.push(await m.evaluate(() => document.documentElement.dataset.shellTheme)); }
+    return out.join() === 'light,trace' || out;
+  });
+  await set({ tabPosition: 'top' });
+  await step('back at the top', async () => { const t = await box('#tabs'), v = await box('#views'); return (t.b <= v.t && v.l <= 57) || { t, v }; });
+  await m.evaluate(() => openModal('Settings', renderSettings)); await sleep(400);
+  const choose = async (id, v) => { await m.select('#look-' + id, v); await sleep(200); };
+  await step('the light can be softer', async () => { await choose('lightLevel', '50'); return (await m.evaluate(() => getComputedStyle(document.getElementById('aura')).opacity)) === '0.5'; });
+  await step('and off, without working in the background', async () => { await choose('lightLevel', '0'); return m.evaluate(() => getComputedStyle(document.getElementById('aura')).visibility === 'hidden' && !SultanGlow.lively()); });
+  await step('and back', async () => { await choose('lightLevel', '100'); return m.evaluate(() => SultanGlow.lively()); });
+  await step('the font changes everywhere', async () => { await choose('shellFont', 'Georgia'); await pic('font'); return m.evaluate(() => [document.body, document.querySelector('#modal .card')].every((n) => getComputedStyle(n).fontFamily.startsWith('Georgia'))); });
+  await step('and back to Sultan\'s own', async () => { await choose('shellFont', ''); return m.evaluate(() => getComputedStyle(document.body).fontFamily.includes('Segoe UI Variable')); });
+  await step('no errors in the window', async () => s.errors.length === 0 || s.errors);
+  await s.kill(); srv.close(); done();
+})().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });

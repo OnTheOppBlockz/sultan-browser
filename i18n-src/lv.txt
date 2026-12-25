@@ -953,3 +953,8 @@
 953|Filtri saglabāti
 954|Dublējums un sinhronizācija ietver arī jūsu filtru sarakstus un noteikumus.
 955|Jūsu filtru saraksti un noteikumi ir atjaunoti.
+956|Ciļņu novietojums
+957|Augšā
+958|Sānos
+959|Gaismas stiprums
+960|Tāpat kā sistēmā Windows

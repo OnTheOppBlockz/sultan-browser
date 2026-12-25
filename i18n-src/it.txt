@@ -953,3 +953,8 @@
 953|Filtri salvati
 954|Il backup e la sincronizzazione includono anche le tue liste e regole di filtro.
 955|Le tue liste e regole di filtro sono state ripristinate.
+956|Posizione delle schede
+957|In alto
+958|Di lato
+959|Intensità della luce
+960|Come Windows

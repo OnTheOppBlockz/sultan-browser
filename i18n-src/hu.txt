@@ -953,3 +953,8 @@
 953|Szűrők mentve
 954|A biztonsági mentés és a szinkronizálás a szűrőlistáidat és szűrőszabályaidat is tartalmazza.
 955|A szűrőlistáid és szűrőszabályaid visszaállítva.
+956|Lapok helye
+957|Felül
+958|Oldalt
+959|A fény erőssége
+960|Ugyanaz, mint a Windowsban

@@ -953,3 +953,8 @@
 953|Filtrai išsaugoti
 954|Atsarginė kopija ir sinchronizavimas apima ir jūsų filtrų sąrašus bei taisykles.
 955|Jūsų filtrų sąrašai ir taisyklės atkurti.
+956|Kortelių vieta
+957|Viršuje
+958|Šone
+959|Šviesos stiprumas
+960|Kaip „Windows“

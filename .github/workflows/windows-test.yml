@@ -186,6 +186,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/every-command.js || (echo "retrying once"; node test/every-command.js)
+      - name: Tabs on the side, light, font and Windows colours
+        if: always()
+        shell: bash
+        run: node test/look-choices.js || (echo "retrying once"; node test/look-choices.js)
       - name: Pages that never finish loading
         if: always()
         shell: bash

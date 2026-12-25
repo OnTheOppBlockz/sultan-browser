@@ -953,3 +953,8 @@
 953|Filtres enregistrés
 954|La sauvegarde et la synchronisation incluent aussi vos listes et règles de filtrage.
 955|Vos listes et règles de filtrage ont été restaurées.
+956|Position des onglets
+957|En haut
+958|Sur le côté
+959|Intensité de la lumière
+960|Comme Windows
