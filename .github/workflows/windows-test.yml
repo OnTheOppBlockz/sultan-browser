@@ -194,6 +194,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/backup.js || (echo "retrying once"; node test/backup.js)
+      - name: Dragging, wheel, hover, right and middle clicks with a real mouse
+        if: always()
+        shell: bash
+        run: node test/gestures.js || (echo "retrying once"; node test/gestures.js)
       - name: Pages that never finish loading
         if: always()
         shell: bash
