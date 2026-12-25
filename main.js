@@ -553,6 +553,13 @@ function setSitePerm(host, kind, value) {
   if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
   saveVault();
 }
+// Many sites only hand a file out if the request says which of their pages it was on. Other sites learn the address of the
+// site only, as with any link.
+function downloadFrom(contents, url) {
+  let referer = '';
+  try { const page = new URL(contents.getURL()), to = new URL(url); if (isWebUrl(page.href) && isWebUrl(url) && !(page.protocol === 'https:' && to.protocol === 'http:')) referer = page.origin === to.origin ? page.href.split('#')[0] : page.origin + '/'; } catch { /* a page of its own */ }
+  contents.downloadURL(url, referer ? { headers: { Referer: referer } } : undefined);
+}
 const keptPrograms = new Set(), refusedPrograms = new Set(); // addresses of programs you chose to keep; tabs you said no to
 function permissionRequest(wc, permission, cb, details = {}) {
   // An email address or a link for another app: Sultan asks and opens it itself
@@ -1148,7 +1155,7 @@ function setupSession() {
       // You decide. After a no, the same tab only gets to ask again when you click something.
       if (from && !from.isDestroyed() && mode === 'real' && (recentGesture(from) || !refusedPrograms.has(from.id))) {
         refusedPrograms.add(from.id);
-        asks.keepProgram(from, name).then((yes) => { if (!yes || from.isDestroyed()) return; refusedPrograms.delete(from.id); keptPrograms.add(url); from.downloadURL(url); });
+        asks.keepProgram(from, name).then((yes) => { if (!yes || from.isDestroyed()) return; refusedPrograms.delete(from.id); keptPrograms.add(url); downloadFrom(from, url); });
       } else notify('Blocked risky download: ' + name);
       return;
     }
@@ -2582,12 +2589,12 @@ function showPageMenu(contents, params) {
   if (isWebUrl(params.linkURL)) {
     items.push({ label: 'Open link in new tab', click: () => send('open-tab-behind', params.linkURL, contents.id) });
     items.push({ label: 'Save link to Watch later', click: () => addWatchLater(params.linkURL, params.linkText || params.titleText) });
-    items.push({ label: 'Save link\u2026', click: () => contents.downloadURL(params.linkURL) });
+    items.push({ label: 'Save link\u2026', click: () => downloadFrom(contents, params.linkURL) });
     items.push({ label: 'Copy link address', click: () => clipboard.writeText(params.linkURL) });
     items.push(sep);
   }
   if (params.mediaType === 'image') {
-    if (/^(https?|data|blob):/i.test(params.srcURL)) items.push({ label: 'Save image\u2026', click: () => contents.downloadURL(params.srcURL) });
+    if (/^(https?|data|blob):/i.test(params.srcURL)) items.push({ label: 'Save image\u2026', click: () => downloadFrom(contents, params.srcURL) });
     items.push({ label: 'Copy image', click: () => contents.copyImageAt(params.x, params.y) });
     if (isWebUrl(params.srcURL)) items.push({ label: 'Copy image address', click: () => clipboard.writeText(params.srcURL) });
     // Google Lens: sends the image's address to Google (only when you choose this)

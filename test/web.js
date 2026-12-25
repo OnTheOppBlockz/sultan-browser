@@ -13,7 +13,7 @@ const server = http.createServer((req, res) => {
   if (url === '/events') { res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.write('data: one\n\n'); return setTimeout(() => res.end('data: two\n\n'), 200); }
   if (url === '/cookie') { res.writeHead(200, { 'Set-Cookie': 'seen=yes; Path=/; HttpOnly' }); return res.end('<title>Cookie</title>'); }
   if (url === '/cookies') return res.end(req.headers.cookie || '');
-  if (url === '/setup.exe') { res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); return res.end('program'); }
+  if (url === '/setup.exe') { visited.add('exe from ' + (req.headers.referer || 'nowhere')); res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); return res.end('program'); }
   if (url === '/slow') return setTimeout(() => res.end('late'), 1500);
   if (url === '/upload') { let n = 0; req.on('data', (d) => { n += d.length; }); return req.on('end', () => res.end(String(n))); }
   if (url === '/moved') { res.writeHead(302, { Location: '/frame' }); return res.end(); }
@@ -101,7 +101,7 @@ server.on('upgrade', (req, socket) => {
     await page.evaluate(() => { const a = document.createElement('a'); a.href = '/setup.exe'; a.id = 'exe'; a.textContent = 'program'; document.body.prepend(a); scrollTo(0, 0); });
     const answer = async (button) => { await page.click('#exe'); for (let i = 0; i < 25; i++) { await sleep(200); const t = await m.evaluate((b) => { const x = [...document.querySelectorAll('#modal .ask-buttons button')].find((e) => e.textContent === b), t = document.getElementById('modal').innerText; if (x) x.click(); return x ? t : ''; }, button); if (t) { await sleep(900); return t; } } return ''; };
     const there = () => fs.existsSync(path.join(downloads, 'setup.exe')); const first = await answer('Cancel'), no = there(), second = await answer('Keep'); await sleep(800);
-    return (first.includes('setup.exe') && !no && !!second && there()) || [first, no, second, there()];
+    const from = [...visited].filter((x) => x.startsWith('exe from')); return (first.includes('setup.exe') && !no && !!second && there() && from.length === 1 && from[0].includes(site)) || [first, no, second, there(), from];
   });
   await step('Back returns to where you were reading', async () => {
     await page.evaluate(() => scrollTo(0, 2500)); await sleep(500); await page.evaluate(() => document.getElementById('next').click()); await sleep(1200);
