@@ -1963,6 +1963,7 @@ async function togglePip() {
 const THEATER_JS = () => `(() => {
   const off = () => {
     document.getElementById('__sultan_theater')?.remove();
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== window.__sultanSheet);
     document.querySelectorAll('.__sultan_t, .__sultan_ta').forEach((e) => e.classList.remove('__sultan_t', '__sultan_ta'));
     document.querySelectorAll('video.__sultan_tv').forEach((v) => { v.classList.remove('__sultan_tv'); if ('__sc0' in v) v.controls = v.__sc0; });
     (window.__sultanTS || []).forEach((n) => { n.classList.remove('__sultan_ts'); if (n.__sultanOldStyle == null) n.removeAttribute('style'); else n.setAttribute('style', n.__sultanOldStyle); });
@@ -2015,12 +2016,15 @@ const THEATER_JS = () => `(() => {
 
   const st = document.createElement('style');
   st.id = '__sultan_theater';
-  st.textContent =
+  // as an adopted sheet: strict pages refuse a <style> of ours; the empty tag only marks that theater mode is on
+  window.__sultanSheet = new CSSStyleSheet();
+  window.__sultanSheet.replaceSync(
     '.__sultan_t{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;border-radius:0!important;z-index:2147483646!important;background:#000!important}' +
     '.__sultan_t video,.__sultan_tv{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;background:#000!important}' +
     // Ancestors that would trap or hide a full-window element (transforms, filters, stacking) are neutralised
     '.__sultan_ta{transform:none!important;filter:none!important;contain:none!important;perspective:none!important;will-change:auto!important;backdrop-filter:none!important;z-index:2147483646!important;clip-path:none!important;mask:none!important}' +
-    'html,body{overflow:hidden!important}';
+    'html,body{overflow:hidden!important}');
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, window.__sultanSheet];
   document.documentElement.appendChild(st);
   box.classList.add('__sultan_t');
   for (let up = box.parentElement; up && up !== document.documentElement; up = up.parentElement) up.classList.add('__sultan_ta');

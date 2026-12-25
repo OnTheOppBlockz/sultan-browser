@@ -24,40 +24,43 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
     window.__sultanReader.close();
     return { closed: true };
   }
-  const art = new Readability(document.cloneNode(true), { charThreshold: 300 }).parse();
+  const art = new Readability(document.cloneNode(true), { charThreshold: 300, serializer: (el) => el }).parse();
   if (!art?.content || (art.textContent || '').trim().length < 200) return { none: true };
   const host = document.createElement('div');
   host.id = '__sultan_reader';
   host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;';
   const root = host.attachShadow({ mode: 'closed' });
-  root.innerHTML = `
-    <style>
-      :host { all:initial }
-      * { box-sizing:border-box }
-      .wrap { position:absolute; inset:0; display:flex; flex-direction:column; font:14px system-ui,sans-serif }
-      .bar { flex:none; display:flex; flex-wrap:wrap; justify-content:center; align-items:end;
-        gap:10px; padding:12px; max-height:40vh; overflow:auto; border-bottom:1px solid currentColor }
-      label { display:grid; gap:4px; font-size:12px; font-weight:600; min-width:0; max-width:100%; overflow-wrap:anywhere }
-      button, select { font:600 14px system-ui,sans-serif; background:inherit; border:1px solid currentColor;
-        color:inherit; border-radius:7px; padding:6px 9px; cursor:pointer; min-height:36px; max-width:100% }
-      button { overflow-wrap:anywhere }
-      :is(button,select):hover { background:color-mix(in srgb,currentColor 10%,transparent) }
-      :focus-visible { outline:2px solid currentColor; outline-offset:2px }
-      button:disabled { opacity:.45; cursor:default }
-      .size { display:flex; align-items:center; gap:7px }
-      output { min-width:4ch; text-align:center; font-variant-numeric:tabular-nums }
-      main { min-height:0; flex:auto; overflow:auto; overscroll-behavior:contain }
-      main:focus-visible { outline-offset:-3px }
-      article { box-sizing:content-box; margin:auto; padding:24px clamp(14px,4vw,36px) 80px; overflow-wrap:anywhere }
-      h1 { font-size:1.9em; line-height:1.25; margin:.2em 0 .3em }
-      .by { font:14px system-ui,sans-serif; margin-bottom:2em }
-      img,video,figure { max-width:100%; height:auto } a { color:inherit }
-      pre { white-space:pre-wrap } table { max-width:100%; overflow:auto; display:block }
-    </style>
-    <div class="wrap" role="dialog" aria-modal="true" aria-labelledby="reader-title">
-      <div class="bar"><div class="size"><button data-a="smaller">A−</button><output></output><button data-a="bigger">A+</button></div></div>
-      <main tabindex="0"><article><h1 id="reader-title"></h1><div class="by"></div><div class="body"></div></article></main>
-    </div>`;
+  // Built piece by piece, with an adopted sheet: strict pages (YouTube, Google) refuse markup and styles given as text
+  const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(`
+    :host { all:initial }
+    * { box-sizing:border-box }
+    .wrap { position:absolute; inset:0; display:flex; flex-direction:column; font:14px system-ui,sans-serif }
+    .bar { flex:none; display:flex; flex-wrap:wrap; justify-content:center; align-items:end;
+      gap:10px; padding:12px; max-height:40vh; overflow:auto; border-bottom:1px solid currentColor }
+    label { display:grid; gap:4px; font-size:12px; font-weight:600; min-width:0; max-width:100%; overflow-wrap:anywhere }
+    button, select { font:600 14px system-ui,sans-serif; background:inherit; border:1px solid currentColor;
+      color:inherit; border-radius:7px; padding:6px 9px; cursor:pointer; min-height:36px; max-width:100% }
+    button { overflow-wrap:anywhere }
+    :is(button,select):hover { background:color-mix(in srgb,currentColor 10%,transparent) }
+    :focus-visible { outline:2px solid currentColor; outline-offset:2px }
+    button:disabled { opacity:.45; cursor:default }
+    .size { display:flex; align-items:center; gap:7px }
+    output { min-width:4ch; text-align:center; font-variant-numeric:tabular-nums }
+    main { min-height:0; flex:auto; overflow:auto; overscroll-behavior:contain }
+    main:focus-visible { outline-offset:-3px }
+    article { box-sizing:content-box; margin:auto; padding:24px clamp(14px,4vw,36px) 80px; overflow-wrap:anywhere }
+    h1 { font-size:1.9em; line-height:1.25; margin:.2em 0 .3em }
+    .by { font:14px system-ui,sans-serif; margin-bottom:2em }
+    img,video,figure { max-width:100%; height:auto } a { color:inherit }
+    pre { white-space:pre-wrap } table { max-width:100%; overflow:auto; display:block }`);
+  root.adoptedStyleSheets = [sheet];
+  const sizer = (a, text) => { const b = make('button', { textContent: text }); b.dataset.a = a; return b; };
+  root.append(make('div', { className: 'wrap', role: 'dialog', ariaModal: 'true' },
+    make('div', { className: 'bar' }, make('div', { className: 'size' }, sizer('smaller', 'A\u2212'), make('output'), sizer('bigger', 'A+'))),
+    make('main', { tabIndex: 0 }, make('article', {}, make('h1', { id: 'reader-title' }), make('div', { className: 'by' }), make('div', { className: 'body' })))));
+  root.querySelector('.wrap').setAttribute('aria-labelledby', 'reader-title');
   const wrap = root.querySelector('.wrap');
   const bar = root.querySelector('.bar');
   const article = root.querySelector('article');
@@ -74,11 +77,11 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
   root.querySelector('.by').textContent = [art.byline, art.siteName,
     number.format(Math.max(1, Math.round((art.length || 0) / 1100))) + ' ' + labels.min].filter(Boolean).join(' · ');
   const body = root.querySelector('.body');
-  body.innerHTML = art.content;
-  body.querySelectorAll('script,style,iframe,object,embed,form').forEach(node => node.remove());
-  for (const node of body.querySelectorAll('*')) {
+  art.content.querySelectorAll('script,style,iframe,object,embed,form').forEach(node => node.remove());
+  for (const node of [art.content, ...art.content.querySelectorAll('*')]) {
     for (const attr of node.getAttributeNames()) if (attr.startsWith('on')) node.removeAttribute(attr);
   }
+  body.append(document.adoptNode(art.content)); // cleaned before it reaches this page
 
   const paint = () => {
     const [bg, text, secondary] = themes[prefs.theme];

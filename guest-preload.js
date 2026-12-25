@@ -2,6 +2,10 @@
 // It only talks to the Sultan window (never to the page) through sendToHost.
 const { ipcRenderer, contextBridge } = require('electron');
 
+// What Sultan adds (the pop-out button, the autofill list) is built piece by piece with a style sheet of its own: strict
+// pages such as YouTube refuse markup and styles given as text.
+const dress = (root, css) => { const sheet = new CSSStyleSheet(); sheet.replaceSync(css); root.adoptedStyleSheets = [sheet]; };
+
 /* ---------- what pages are shown about the browser (same code as signin-preload.js) ---------- */
 /* IDENTITY-START */
 (function sultanIdentity() {
@@ -246,12 +250,17 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
     host = document.createElement('div');
     host.style.cssText = 'position:fixed;z-index:2147483647;left:0;top:0;width:0;height:0;pointer-events:none;';
     const root = host.attachShadow({ mode: 'closed' });
-    root.innerHTML = '<style>button{pointer-events:auto;position:fixed;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border:0;border-radius:3px;'
+    dress(root, 'button{pointer-events:auto;position:fixed;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border:0;border-radius:3px;'
       + 'background:rgba(12,10,16,.86);color:#fff;font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.5);'
-      + 'opacity:0;transition:opacity .15s;transform:translateX(-50%)}button.on{opacity:1}button:hover{background:rgba(250,30,78,.92)}'
-      + 'svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>'
-      + '<button type="button" title="Pop out: watch in a small window that stays on top"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg>Pop out</button>';
-    btn = root.querySelector('button');
+      + 'opacity:0;transition:opacity .15s;transform:translateX(-50%)}button.on{opacity:1}button:hover{background:#6d4bd1}'
+      + 'svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}');
+    btn = document.createElement('button');
+    btn.type = 'button'; btn.title = 'Pop out: watch in a small window that stays on top';
+    const part = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+    const picture = part('svg', { viewBox: '0 0 24 24' });
+    picture.append(part('rect', { x: 3, y: 5, width: 18, height: 14, rx: 2 }), part('rect', { x: 12, y: 11, width: 7, height: 6, rx: 1 }));
+    btn.append(picture, 'Pop out');
+    root.append(btn);
     btn.addEventListener('click', async (e) => {
       e.preventDefault(); e.stopPropagation();
       const v = target;
@@ -859,9 +868,11 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
       host = document.createElement('div');
       host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;left:0;top:0;';
       const root = host.attachShadow({ mode: 'closed' });
-      root.innerHTML = '<style>.b{min-width:240px;max-width:360px;background:#0a0a0a;color:#f5f5f5;border:1px solid #6d4bd1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.45);font:13px system-ui,"Segoe UI",sans-serif;padding:4px;overflow:hidden}'
+      dress(root, '.b{min-width:240px;max-width:360px;background:#0a0a0a;color:#f5f5f5;border:1px solid #6d4bd1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.45);font:13px system-ui,"Segoe UI",sans-serif;padding:4px;overflow:hidden}'
         + '.i{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 10px;border-radius:5px;cursor:pointer;font:inherit}.i:hover,.i:focus,.i.sel{background:linear-gradient(90deg,#3b2a6e,#17112b);outline:none}'
-        + '.s{display:block;opacity:.65;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f{border-top:1px solid #2a2a2a;margin-top:4px;padding-top:4px}.m{opacity:.8;font-size:12px}</style><div class="b"></div>';
+        + '.s{display:block;opacity:.65;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f{border-top:1px solid #2a2a2a;margin-top:4px;padding-top:4px}.m{opacity:.8;font-size:12px}');
+      root.append(document.createElement('div'));
+      root.lastChild.className = 'b';
       box = root.querySelector('.b');
       box.addEventListener('mousedown', (e) => e.preventDefault()); // keep the focus in the field
       document.documentElement.appendChild(host);

@@ -116,6 +116,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/media-keys.js || (echo "retrying once"; node test/media-keys.js)
+      - name: Strict pages such as YouTube
+        if: always()
+        shell: bash
+        run: node test/strict-pages.js || (echo "retrying once"; node test/strict-pages.js)
       - name: The promises in the README
         if: always()
         shell: bash
