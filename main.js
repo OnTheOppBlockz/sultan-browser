@@ -1501,6 +1501,22 @@ function noteStream(wcId, url) {
   list.push({ url, at: Date.now() });
   streamsSeen.set(wcId, list.slice(-12));
 }
+// The engine holds back every script Sultan runs in a page until the whole page has loaded, and one picture that never
+// arrives makes that forever. Sultan's scripts only need the page's content, so from then on they run at once.
+app.on('web-contents-created', (_e, wc) => {
+  if (wc.getType() !== 'webview') return;
+  let ready = false;
+  wc.on('did-start-navigation', (e) => { if (e.isMainFrame && !e.isSameDocument) ready = false; });
+  wc.on('dom-ready', () => { ready = true; });
+  for (const name of ['executeJavaScript', 'executeJavaScriptInIsolatedWorld']) {
+    const run = wc[name];
+    wc[name] = function (...args) {
+      if (!ready) return run.apply(wc, args);
+      wc.isLoadingMainFrame = () => false; // what the engine asks, right at the start of the call
+      try { return run.apply(wc, args); } finally { delete wc.isLoadingMainFrame; }
+    };
+  }
+});
 app.on('web-contents-created', (_e, wc) => {
   wc.once('destroyed', () => { streamsSeen.delete(wc.id); cosmeticsKey.delete(wc.id); blockedCount.delete(wc.id); });
   if (wc.getType() === 'webview') {
@@ -4011,7 +4027,7 @@ ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
   if (opts?.pip && bossActive) return null;
   if (opts && opts.skipMain && frame === wc.mainFrame) return { found: true, result: null, frame: 'main' };
   try {
-    const result = await frame.executeJavaScript(code, true);
+    const result = await unlessPageLeaves(wc, frame.executeJavaScript(code, true));
     // The boss key may have hidden the window while Chromium was opening PiP.
     if (opts?.pip && bossActive && result === 'on') {
       await frame.executeJavaScript('document.pictureInPictureElement && document.exitPictureInPicture()', false);
@@ -4233,6 +4249,14 @@ const tabContents = (e, wcId) => {
   const wc = webContents.fromId(Number(wcId));
   return wc && !wc.isDestroyed() && wc.hostWebContents === mainWin.webContents ? wc : null;
 };
+// A page that is replaced never answers a script Sultan ran in it. Then this gives up instead of waiting for good.
+function unlessPageLeaves(wc, answer) {
+  let leave;
+  const gone = new Promise((_, reject) => { leave = () => reject(new Error('page left')); });
+  const events = ['did-navigate', 'render-process-gone', 'destroyed'];
+  for (const name of events) wc.once(name, leave);
+  return Promise.race([answer, gone]).finally(() => { for (const name of events) wc.removeListener(name, leave); });
+}
 require('./snapshot').install({
   ipcMain, dialog, nativeImage,
   window: () => mainWin,
@@ -4350,7 +4374,7 @@ ipcMain.handle('reader:toggle', async (e, wcId) => {
   const saved = remember() ? videoPrefs[key]?.reader : null;
   const execute = code => wc.executeJavaScriptInIsolatedWorld(1997, [{ code }]);
   try {
-    const result = await execute(readabilitySrc + '\n;' + reader.script(id, url, tLang, T, saved, mode === 'real' ? settings.animations : 'off'));
+    const result = await unlessPageLeaves(wc, execute(readabilitySrc + '\n;' + reader.script(id, url, tLang, T, saved, mode === 'real' ? settings.animations : 'off')));
     if (result?.opened && remember()) {
       reader.follow(id, execute, prefs => {
         if (!remember() || wc.isDestroyed() || tabContents(e, wcId) !== wc ||
@@ -4360,7 +4384,7 @@ ipcMain.handle('reader:toggle', async (e, wcId) => {
       }).catch(() => { /* the document or tab is gone */ });
     }
     return result || { none: true };
-  } catch { return { none: true }; }
+  } catch { return { none: !wc.isDestroyed() && wc.getURL() === url }; } // no message about a page you already left
 });
 
 /* ====================== autofill: addresses and cards ====================== */
