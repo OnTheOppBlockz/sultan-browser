@@ -1,0 +1,298 @@
+// Importing bookmarks, and the saved logins.
+// main.js shares its state and helpers through ctx.
+const { app, ipcMain, session, webContents, dialog } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const { MIN_PASSWORD, matches, passwordRecord } = require('./password');
+
+module.exports = (ctx) => {
+/* ---- import bookmarks from another browser ---- */
+// Reads Chrome / Edge / Brave / Opera GX bookmark files (JSON) and exported bookmark pages (HTML)
+function bookmarkSources() {
+  const roam = process.env.APPDATA || app.getPath('appData');
+  const local = process.env.LOCALAPPDATA || path.join(path.dirname(roam), 'Local');
+  return [
+    ['Opera GX', path.join(roam, 'Opera Software', 'Opera GX Stable', 'Bookmarks')],
+    ['Opera', path.join(roam, 'Opera Software', 'Opera Stable', 'Bookmarks')],
+    ['Chrome', path.join(local, 'Google', 'Chrome', 'User Data', 'Default', 'Bookmarks')],
+    ['Edge', path.join(local, 'Microsoft', 'Edge', 'User Data', 'Default', 'Bookmarks')],
+    ['Brave', path.join(local, 'BraveSoftware', 'Brave-Browser', 'User Data', 'Default', 'Bookmarks')],
+  ].filter(([, f]) => { try { return fs.statSync(f).isFile(); } catch { return false; } });
+}
+const bookmarks = require('./bookmarks.js');
+const canManageBookmarks = e => ctx.fromUI(e) && ctx.mode === 'real' && !!ctx.vaultKey && !ctx.vaultBroken;
+function storeBookmarks(next) {
+  const previous = ctx.favorites;
+  ctx.favorites = next;
+  try { ctx.saveVault(); }
+  catch { ctx.favorites = previous; return { error: ctx.T('Could not save') }; }
+  return { ok: true, favorites: ctx.favorites };
+}
+ipcMain.handle('bookmarks:change', (e, action) => {
+  if (!canManageBookmarks(e) || !action) return { error: ctx.T('Not available.') };
+  const next = bookmarks.change(ctx.favorites, action);
+  return next ? storeBookmarks(next) : { error: ctx.T('Could not save') };
+});
+ipcMain.handle('bookmarks:export', async (e) => {
+  if (!canManageBookmarks(e)) return { error: ctx.T('Not available.') };
+  try {
+    const result = await dialog.showSaveDialog(ctx.mainWin, {
+      title: ctx.T('Export bookmarks'), defaultPath: 'bookmarks.html',
+      filters: [{ name: ctx.T('Bookmarks'), extensions: ['html', 'htm'] }],
+    });
+    if (result.canceled || !result.filePath || !canManageBookmarks(e)) return { cancelled: true };
+    if (!/\.html?$/i.test(result.filePath)) return { error: ctx.T('Could not save') };
+    await fs.promises.writeFile(result.filePath, bookmarks.html(ctx.favorites, ctx.T('Bookmarks')), 'utf8');
+    return { ok: true };
+  } catch { return { error: ctx.T('Could not save') }; }
+});
+ipcMain.handle('bookmarks:sources', (e) => (ctx.fromUI(e) && ctx.mode === 'real' ? bookmarkSources().map(([name]) => name) : []));
+ipcMain.handle('bookmarks:import', async (e, from) => {
+  if (!canManageBookmarks(e)) return { error: ctx.T('Not available.') };
+  let file;
+  if (from === 'file') {
+    if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
+    else {
+      const r = await dialog.showOpenDialog(ctx.mainWin, { title: ctx.T('Import bookmarks'), properties: ['openFile'], filters: [{ name: ctx.T('Bookmarks'), extensions: ['html', 'htm', 'json', '*'] }] });
+      if (r.canceled || !r.filePaths.length) return { cancelled: true };
+      file = r.filePaths[0];
+    }
+  } else {
+    const src = bookmarkSources().find(([name]) => name === from);
+    if (!src) return { error: ctx.T('That file couldn’t be read.') };
+    file = src[1];
+  }
+  try {
+    if (!canManageBookmarks(e)) return { cancelled: true };
+    const stat = await fs.promises.stat(file);
+    if (!stat.isFile() || stat.size > 64 * 1024 * 1024) return { error: ctx.T('That file couldn’t be read.') };
+    const text = await fs.promises.readFile(file, 'utf8');
+    if (!canManageBookmarks(e)) return { cancelled: true };
+    const result = bookmarks.merge(ctx.favorites, bookmarks.read(text), ctx.T('Imported'));
+    if (!result.added) return { ok: true, added: 0, favorites: ctx.favorites };
+    return { ...storeBookmarks(result.items), added: result.added, root: result.root };
+  } catch (error) {
+    if (error instanceof bookmarks.ImportError) {
+      return { error: error.code === 'format' ? ctx.T("That isn't a bookmarks file.") : ctx.T('That file is damaged.') };
+    }
+    return { error: ctx.T('That file couldn’t be read.') };
+  }
+});
+
+ipcMain.handle('vault:rename', (e, url, title) => {
+  if (!ctx.fromUI(e)) return ctx.favorites;
+  const clean = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const fav = ctx.favorites.find((f) => f.url && f.url === url);
+  if (fav && clean) { fav.title = clean; ctx.saveVault(); }
+  return ctx.favorites;
+});
+// New order from dragging in the Favorites panel (the first 10 are the start page speed dials)
+ipcMain.handle('vault:order', (e, urls) => {
+  if (!ctx.fromUI(e) || !Array.isArray(urls)) return ctx.favorites;
+  const rank = new Map(urls.map((u, i) => [u, i]));
+  ctx.favorites = [...ctx.favorites].sort((a, b) => (rank.has(a.url) ? rank.get(a.url) : 1e6) - (rank.has(b.url) ? rank.get(b.url) : 1e6));
+  ctx.saveVault();
+  return ctx.favorites;
+});
+
+// Snapshot of a tab, used for the blurred "window lost focus" cover
+ipcMain.handle('capture', async (e, id) => {
+  if (!ctx.fromUI(e)) return null;
+  try {
+    const wc = webContents.fromId(id);
+    if (!wc || wc.getType() !== 'webview') return null;
+    const img = await wc.capturePage();
+    return img.resize({ width: 480 }).toDataURL();
+  } catch {
+    return null;
+  }
+});
+
+/* ---- saved logins (encrypted vault; only the browser window can ask for them) ---- */
+
+// Sultan Control: live CPU / memory for the whole app and for each tab
+ipcMain.handle('control:stats', (e) => {
+  if (!ctx.fromUI(e)) return null;
+  const metrics = app.getAppMetrics();
+  const byPid = new Map(metrics.map((m) => [m.pid, m]));
+  let cpu = 0;
+  let memKB = 0;
+  for (const m of metrics) { cpu += m.cpu.percentCPUUsage || 0; memKB += (m.memory && m.memory.workingSetSize) || 0; }
+  const tabs = [];
+  for (const wc of webContents.getAllWebContents()) {
+    if (wc.isDestroyed() || wc.getType() !== 'webview') continue;
+    const m = byPid.get(wc.getOSProcessId());
+    tabs.push({ id: wc.id, memMB: m ? Math.round(m.memory.workingSetSize / 1024) : 0, cpu: m ? Math.round(m.cpu.percentCPUUsage * 10) / 10 : 0 });
+  }
+  return { cpu: Math.round(cpu * 10) / 10, memMB: Math.round(memKB / 1024), totalMemMB: Math.round(os.totalmem() / 1048576), cores: os.cpus().length, tabs };
+});
+// Right-click menu for a tab; resolves with the chosen action (or null)
+const { savedGroup } = require('./tab-restore');
+ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
+  if (!ctx.fromUI(e) || !info) { resolve(null); return; }
+  const pick = (action) => () => resolve(action);
+  const groups = Array.isArray(info.groups) ? info.groups.filter(g => g && Number.isInteger(g.id) && typeof g.name === 'string') : [];
+  ctx.buildMenu([
+    { label: 'Reload', click: pick('reload') },
+    { label: 'Duplicate tab', click: pick('duplicate') },
+    { label: info.siteMuted ? 'Unmute site' : 'Mute site', enabled: !!info.isWeb,
+      click: pick(info.siteMuted ? 'unmute-site' : 'mute-site') },
+    { label: info.pinned ? 'Unpin tab' : 'Pin tab', enabled: !!(info.isWeb || info.pinned), click: pick('pin') },
+    ...(!info.pinned ? [
+      { label: 'Add to new group', click: pick('group-new') },
+      ...(groups.length ? [{ label: 'Add to existing group', submenu: groups.map((g, i) => ({
+        label: (i + 1) + '. ' + g.name.slice(0, 40).replace(/&/g, '&&'), click: pick('group-' + g.id),
+      })) }] : []),
+      ...(info.grouped ? [
+        { label: 'Remove from group', click: pick('group-remove') },
+        { label: 'Close group', enabled: !!info.canCloseGroup, click: pick('close-group') },
+      ] : []),
+    ] : []),
+    info.split === 'in' ? { label: 'Exit split screen', click: pick('unsplit') } : { label: 'Split screen with this tab', enabled: !!info.canSplit, click: pick('split') },
+    ...(info.island ? [info.island === 'collapsed' ? { label: 'Unfold tab island', click: pick('island-unfold') } : { label: 'Fold tab island into one tab', click: pick('island-fold') }] : []),
+    { label: 'Put tab to sleep', enabled: !!info.canSleep, click: pick('sleep') },
+    { label: 'Save to Watch later', enabled: !!info.isWeb, click: pick('later') },
+    { label: 'Add to favorites', enabled: !!info.isWeb, click: pick('favorite') },
+    { type: 'separator' },
+    { label: 'Close tab', click: pick('close') },
+    { label: 'Close other tabs', enabled: !!info.hasOthers, click: pick('close-others') },
+    { label: 'Close duplicate tabs', enabled: !!info.hasDuplicates, click: pick('close-duplicates') },
+    { label: 'Close tabs to the left', enabled: !!info.hasLeft, click: pick('close-left') },
+    { label: 'Close tabs to the right', enabled: !!info.hasRight, click: pick('close-right') },
+  ]).popup({ window: ctx.mainWin, callback: () => resolve(null) });
+}));
+
+// Tab icons are fetched here, through the private session (never from the window itself)
+const faviconCache = new Map();
+ipcMain.handle('favicon', async (e, url) => {
+  if (!ctx.fromUI(e) || !ctx.isWebUrl(url)) return null;
+  if (faviconCache.has(url)) return faviconCache.get(url);
+  try {
+    const res = await session.fromPartition(ctx.PARTITION).fetch(url, { credentials: 'omit' });
+    if (!res.ok) return null;
+    let type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!/^image\//.test(type)) { if (/\.ico(\?|$)/i.test(url)) type = 'image/x-icon'; else return null; }
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (!buf.length || buf.length > 200 * 1024) return null;
+    const data = 'data:' + type + ';base64,' + buf.toString('base64');
+    if (faviconCache.size > 300) faviconCache.clear();
+    faviconCache.set(url, data);
+    return data;
+  } catch { return null; }
+});
+
+
+function originOf(value) {
+  try {
+    const url = new URL(String(value));
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin : null;
+  } catch { return null; }
+}
+
+const loginSummary = () => ctx.logins
+  .map(({ origin, username, updated }) => ({ origin, username, updated }))
+  .sort((a, b) => a.origin.localeCompare(b.origin) || a.username.localeCompare(b.username));
+
+ipcMain.handle('logins:for', (e, origin) => {
+  if (!ctx.loginsAllowed(e)) return [];
+  return ctx.logins
+    .filter((l) => l.origin === origin)
+    .sort((a, b) => b.updated - a.updated)
+    .map(({ username, password }) => ({ username, password }));
+});
+
+ipcMain.handle('logins:list', (e) => (ctx.loginsAllowed(e) ? loginSummary() : []));
+
+ipcMain.handle('logins:save', (e, login) => {
+  if (!ctx.loginsAllowed(e) || !login) return [];
+  const origin = originOf(login.origin || login.url);
+  const username = String(login.username || '').slice(0, 200);
+  const password = String(login.password || '').slice(0, 500);
+  if (!origin || !username || !password) return loginSummary();
+  ctx.logins = ctx.logins.filter((l) => !(l.origin === origin && l.username === username));
+  ctx.logins.push({ origin, username, password, updated: Date.now() });
+  ctx.saveVault();
+  return loginSummary();
+});
+
+// Import logins exported from Chrome, Edge, Opera GX, Brave or Firefox as a CSV file
+function parseCsv(text) {
+  const rows = []; let row = []; let cell = ''; let q = false;
+  text = String(text).replace(/^﻿/, '');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim()));
+}
+let lastImportedCsv = null;
+ipcMain.handle('logins:import', async (e) => {
+  if (!ctx.loginsAllowed(e)) return { error: 'Not available.' };
+  let file;
+  if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
+  else {
+    const r = await dialog.showOpenDialog(ctx.mainWin, { title: ctx.T('Import logins (CSV)'), properties: ['openFile'], filters: [{ name: ctx.T('Exported passwords'), extensions: ['csv'] }] });
+    if (r.canceled || !r.filePaths.length) return { cancelled: true };
+    file = r.filePaths[0];
+  }
+  let rows;
+  try { rows = parseCsv(await fs.promises.readFile(file, 'utf8')); } catch { return { error: 'That file couldn’t be read.' }; }
+  const head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+  const col = (...names) => head.findIndex((h) => names.includes(h));
+  const iUrl = col('url', 'login_uri', 'website', 'origin');
+  const iUser = col('username', 'login_username', 'user', 'email');
+  const iPass = col('password', 'login_password');
+  if (iUrl < 0 || iUser < 0 || iPass < 0) return { error: 'That doesn’t look like a passwords file (it needs url, username and password columns).' };
+  let added = 0;
+  for (const r of rows) {
+    const origin = originOf(r[iUrl]);
+    const username = String(r[iUser] || '').slice(0, 200);
+    const password = String(r[iPass] || '').slice(0, 500);
+    if (!origin || !username || !password) continue;
+    if (ctx.logins.some((l) => l.origin === origin && l.username === username)) continue;
+    ctx.logins.push({ origin, username, password, updated: Date.now() });
+    added++;
+  }
+  if (added) ctx.saveVault();
+  lastImportedCsv = file;
+  return { ok: true, added, list: loginSummary() };
+});
+// The exported file holds your passwords in plain text: offer to delete it
+ipcMain.handle('logins:delete-csv', (e) => {
+  if (!ctx.loginsAllowed(e) || !lastImportedCsv) return false;
+  try { fs.unlinkSync(lastImportedCsv); lastImportedCsv = null; return true; } catch { return false; }
+});
+
+ipcMain.handle('logins:reveal', (e, { origin, username }) => {
+  if (!ctx.loginsAllowed(e)) return '';
+  const found = ctx.logins.find((l) => l.origin === origin && l.username === username);
+  return found ? found.password : '';
+});
+
+ipcMain.handle('logins:remove', (e, { origin, username }) => {
+  if (!ctx.loginsAllowed(e)) return [];
+  ctx.logins = ctx.logins.filter((l) => !(l.origin === origin && l.username === username));
+  ctx.saveVault();
+  return loginSummary();
+});
+
+ipcMain.handle('auth:change', (e, { current: oldPw, next: newPw } = {}) => {
+  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return { ok: false, error: 'Not available.' };
+  const auth = ctx.readAuth();
+  if (!auth || !matches(auth, String(oldPw || ''))) return { ok: false, error: 'Your current password is wrong.' };
+  if (typeof newPw !== 'string' || newPw.length < MIN_PASSWORD) return { ok: false, error: 'Use at least 10 characters.' };
+  if (auth.duress && matches(auth.duress, newPw)) return { ok: false, error: 'That is your decoy password. Choose a different one.' };
+  // Favorites and logins keep their key; only the copy locked with your password changes (one crash-safe write)
+  try { ctx.writeAuth({ ...auth, ...passwordRecord(newPw, ctx.vaultKey) }); } catch { return { ok: false, error: 'The password could not be changed. Your old password still works.' }; }
+  return { ok: true };
+});
+
+return { bookmarks, storeBookmarks, savedGroup, faviconCache, originOf };
+};

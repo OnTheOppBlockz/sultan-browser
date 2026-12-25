@@ -60,7 +60,7 @@ function lifecycle(initial, hidden=false, reduce=false, force=false) {
   await t.context.close(); assert.equal(t.stats().removals,1);
   const u=lifecycle('full'); const exit=u.context.close(); u.context.setMotion('off'); await exit;
   assert.equal(u.stats().removals,1);
-  const main=read('main.js');
+  const main=require('./source')('main.js');
   assert(main.includes("if (settings.animations !== beforeMotion) updateReaderMotion()"));
   assert(main.includes("reader.script(id, url, tLang, T, saved, mode === 'real' ? settings.animations : 'off')"));
   const fn=main.slice(main.indexOf('function updateReaderMotion()'),main.indexOf("ipcMain.handle('reader:toggle'"));

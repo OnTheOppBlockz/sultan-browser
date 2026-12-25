@@ -164,7 +164,7 @@ assert.deepEqual(state.events, [['click', 73]], 'all suppression reasons must cl
 assert.doesNotMatch(renderer, /sound\(['"]unlock['"]\)/);
 
 // Load just the same validation declarations as the settings test.
-const main = fs.readFileSync(path.resolve(__dirname, '../main.js'), 'utf8');
+const main = require('./source')('main.js');
 const declarations = [['const BOOLEAN_SETTINGS =', '\n];'],
   ['const PAGE_FILTERS =', '\n};'], ['const SIDEBAR_ITEMS =', '];'], ['function sanitizeSettings(', '\n}']];
 const sanitize = vm.runInNewContext(declarations.map(([start, end]) => {

@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url');
 const { installUIStubs } = require('./appearance');
 const { CODES, LANGUAGES, makeTranslator } = require('../i18n-core');
 
-const main = require('node:fs').readFileSync(path.resolve(__dirname,'../main.js'),'utf8');
+const main = require('./source')('main.js');
 const hotkeyFor = require('node:vm').runInNewContext(main.slice(main.indexOf('function hotkeyFor('),
   main.indexOf('function hotkeyHandler(')) + '\nhotkeyFor');
 const shortcut = hotkeyFor({ type:'keyDown', key:'K', control:true });

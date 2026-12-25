@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 
 function checkBindings(badges) {
   // Exercise Sultan's actual key mapping without loading the Electron main process.
-  const source = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+  const source = require('./source')('main.js');
   const body = source.slice(source.indexOf('function hotkeyFor('), source.indexOf('function hotkeyHandler('));
   const map = vm.runInNewContext('(' + body + ')');
   const keys = new Map([

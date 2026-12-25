@@ -365,8 +365,8 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - How Sultan compares with the other browsers on your PC, in start, memory, page speed and blocking: `node test/scoreboard.js`.
 - Your own blocked domains: create `blocklist.txt` in `%APPDATA%\Sultan` (one domain per line).
 - Edit colours in `theme.js`, the Trace look in `trace.css`, sound cues in `sounds.js`, living wallpapers in `start.js` and static patterns in `start.html`.
-- Search engines: `ENGINES` in `renderer.js` and `main.js`.
-- Filter lists: `FILTER_LISTS` in `main.js`.
+- Search engines: `search-engines.js`.
+- Filter lists: `filter-lists.js`.
 - Fake boss-key page: the `#boss` block in `index.html`.
 
 ## Honest limits

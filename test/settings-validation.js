@@ -9,7 +9,7 @@ const toolbar = require('../toolbar');
 const dnsLookup = require('../dns-lookup');
 
 // Load the production declarations without starting Electron or touching a profile.
-const source = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
+const source = require('./source')('main.js');
 function declaration(start, end) {
   const offset = source.indexOf('\n' + start);
   const limit = source.indexOf(end, offset);

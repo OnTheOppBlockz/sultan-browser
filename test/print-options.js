@@ -9,7 +9,7 @@ const { options } = require('../print-options');
 const { CODES, LANGUAGES, makeTranslator } = require('../i18n-core');
 const { installUIStubs } = require('./appearance');
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root,'main.js'),'utf8');
+const source = require('./source')('main.js');
 assert(require('../package.json').build.files.includes('print-options.js'));
 assert.deepEqual(options({ pages:' ', silent:true, deviceName:'test' }),{ silent:false, printBackground:true });
 for (const pages of ['0','2-1','1,','-2','1.2','2--3','10000','1-3-7','1,,2',1,null,'1'.repeat(257)]) {

@@ -14,7 +14,7 @@ async function guards() {
   const guest = { getURL: () => 'https://example.org/', getType: () => 'webview',
     isDestroyed: () => false, capturePage: async () => ({ isEmpty: () => false, toDataURL: () => 'tile' }) };
   // Exercise the real registration and host lookup with in-memory Electron objects.
-  const source = require('node:fs').readFileSync(path.resolve(__dirname,'../main.js'),'utf8');
+  const source = require('./source')('main.js');
   const context = require('node:vm').createContext({
     require: name => { assert.equal(name,'./snapshot'); return { install }; },
     ipcMain:{ handle: (_, fn) => { handle = fn; } }, dialog:{}, nativeImage:{},

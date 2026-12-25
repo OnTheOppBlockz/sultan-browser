@@ -1,0 +1,322 @@
+// What a page may do with its tab: the redirect guard, pop-ups and sign-in windows.
+// main.js shares its state and helpers through ctx.
+const { app, ipcMain, session, webContents } = require('electron');
+const path = require('path');
+const crypto = require('crypto');
+
+module.exports = (ctx) => {
+/* ====================== per-page protections ====================== */
+
+/* ====================== redirect guard ====================== */
+
+// What you just clicked (links) or submitted (forms), per tab, for a few seconds.
+// A page may only take you to another site, or open one in a new tab, if it matches one of these.
+const navIntents = new Map(); // webContents id -> [{ site, at }]
+const INTENT_MS = 4000;
+
+function addIntent(wc, url) {
+  try {
+    const site = ctx.siteOf(url);
+    const list = (navIntents.get(wc.id) || []).filter((x) => Date.now() - x.at < INTENT_MS);
+    list.push({ site, at: Date.now() });
+    navIntents.set(wc.id, list.slice(-8));
+  } catch { /* not a URL */ }
+}
+function hasIntent(wc, url) {
+  try {
+    const site = ctx.siteOf(url);
+    return (navIntents.get(wc.id) || []).some((x) => x.site === site && Date.now() - x.at < INTENT_MS);
+  } catch { return false; }
+}
+
+/* ---------- "Sign in with Google" and similar: sign-in windows are allowed ---------- */
+// These pages only ever ask you to log in. They open as a small popup window that must stay
+// linked to the site that opened it, or the site never learns that you signed in.
+const SIGNIN_HOSTS = ['accounts.google.com', 'appleid.apple.com', 'login.microsoftonline.com', 'login.live.com', 'account.live.com'];
+const SIGNIN_PATHS = [
+  [/(^|\.)facebook\.com$/, /\/dialog\/oauth/],
+  [/^(www\.)?discord\.com$/, /^\/(api\/)?oauth2\//],
+  [/^(www\.|api\.)?(x|twitter)\.com$/, /^\/(i\/)?oauth/],
+  [/^github\.com$/, /^\/login(\/oauth)?/],
+  // Paying: these open a small window from a shop and report back to it
+  [/(^|\.)(paypal\.com|klarna\.com|klarna\.net|sofort\.com|giropay\.de|paydirekt\.de|wero-wallet\.eu|twint\.ch|mollie\.com|adyen\.com|stripe\.com|stripe\.network|afterpay\.com|clearpay\.co\.uk|affirm\.com|trustly\.com|trustly\.one|shop\.app|squareup\.com|braintreegateway\.com|cardinalcommerce\.com|sumup\.com|revolut\.com)$/, /^\//],
+  [/^(pay|payments|wallet)\.(google|amazon|apple)\.(com|[a-z]{2}|com?\.[a-z]{2})$/, /^\//],
+];
+const isSignInHost = (host) => SIGNIN_HOSTS.includes(host.toLowerCase());
+// Any other sign-in: hosts that companies and email providers use for it, and the standard OAuth and SAML requests
+const SIGNIN_NAMES = /^(login|signin|sign-in|auth|sso|idp|account|accounts|passport|oauth|identity)\.|\.(okta|auth0|onelogin|b2clogin|amazoncognito)\.com$/;
+function isSignIn(u) {
+  try {
+    const { protocol, hostname, pathname, searchParams } = new URL(u);
+    if (protocol !== 'https:') return false;
+    const host = hostname.toLowerCase();
+    if (SIGNIN_HOSTS.includes(host)) return true;
+    if (ctx.siteKind(u) || ctx.isPopupAd(u, '')) return false; // an ad that only dresses up as one
+    if (SIGNIN_NAMES.test(host) || (searchParams.has('client_id') && (searchParams.has('redirect_uri') || searchParams.has('response_type'))) || searchParams.has('SAMLRequest')) return true;
+    if (/^(www\.)?amazon\./.test(host) && pathname.startsWith('/ap/')) return true;
+    return SIGNIN_PATHS.some(([h, p]) => h.test(host) && p.test(pathname));
+  } catch { return false; }
+}
+const signInWins = new Set();
+function closeSignInWindows() {
+  for (const w of signInWins) { try { if (!w.isDestroyed()) w.destroy(); } catch { /* gone */ } }
+  signInWins.clear();
+}
+
+// Pure decision (easy to test): should a page-made navigation from `from` to `to` be stopped?
+function redirectBlocked({ from, to, intended, enabled }) {
+  if (!enabled || intended) return false;
+  // Going to a sign-in page, and the sign-in page sending you back to the site, are never hijacks
+  if (isSignIn(to) || isSignIn(from)) return false;
+  if (!/^https?:/i.test(String(from)) || !/^https?:/i.test(String(to))) return false; // our own pages, about:blank etc.
+  return !ctx.sameSite(from, to);
+}
+
+// The page script reports clicks and form submits synchronously, so they always arrive before the navigation
+ipcMain.on('nav-intent', (e, url, link) => {
+  // The page waits for this answer, so it must always be sent, whatever happens
+  try { if (e.sender.getType() === 'webview' && typeof url === 'string') { addIntent(e.sender, url); if (link) lastLinks.set(e.sender.id, { url, at: Date.now() }); } } catch { /* ignore */ }
+  e.returnValue = true;
+});
+
+// One click or key press lets a page open one pop-up, for a few seconds (as in Chrome). Sultan's page script
+// reports it from every frame, so a site can't open windows by itself or several at once.
+const GESTURE_MS = 5000;
+const gestures = new Map(); // tab id -> { at, used }
+ipcMain.on('nav-gesture', (e) => {
+  try { if (!e.sender.isDestroyed()) gestures.set(e.sender.id, { at: Date.now(), used: false }); } catch { /* closing */ }
+  e.returnValue = true;
+});
+const lastLink = (wc) => { const l = lastLinks.get(wc.id); return l && Date.now() - l.at < 2000 ? l.url : ''; };
+const lastLinks = new Map(); // tab id -> the link you clicked last
+const recentGesture = (wc) => { const g = gestures.get(wc.id); return !!g && Date.now() - g.at < GESTURE_MS; };
+function takeGesture(wc) {
+  if (!recentGesture(wc) || gestures.get(wc.id).used) return false;
+  gestures.get(wc.id).used = true;
+  return true;
+}
+// Reloading a page that answers a form means sending the form again. The engine would want to ask, has no way to, and
+// does nothing at all. So the last form of each tab is remembered, in memory, as long as its answer is on screen.
+const sentForms = new Map(), shownForms = new Map(); // tab id -> { url, data, type }
+function noteForm({ webContentsId: id, method, url, uploadData }) {
+  if (method !== 'POST') return sentForms.delete(id);
+  const data = (uploadData || []).map((d) => (d.file ? { type: 'file', filePath: d.file, offset: 0, length: -1, modificationTime: 0 } : { type: 'rawData', bytes: d.bytes }));
+  sentForms.set(id, { url, data, type: '' });
+}
+ipcMain.handle('tab:form-reload', async (e, wcId) => { // true: this page came from a form, and the question has been put
+  const wc = ctx.fromUI(e) && webContents.fromId(Number(wcId)), form = wc && shownForms.get(wc.id);
+  if (!form) return false;
+  if (await asks.sendAgain() && !wc.isDestroyed() && shownForms.get(wc.id) === form) wc.loadURL(form.url, { postData: form.data, extraHeaders: form.type ? 'Content-Type: ' + form.type : '' }).catch(() => {});
+  return true;
+});
+// A form that answers in a new tab (invoices, tickets): what was filled in is sent once that tab exists
+const formPosts = new Map();
+ipcMain.on('tab:send-form', (e, form, wcId) => {
+  const wc = ctx.fromUI(e) && webContents.fromId(Number(wcId)), post = formPosts.get(form);
+  if (!wc || !post || wc.getType() !== 'webview') return;
+  formPosts.delete(form);
+  const { contentType, boundary, data } = post.postBody;
+  wc.once('did-navigate', () => { const nav = wc.navigationHistory; if (nav.length() > 1 && nav.getEntryAtIndex(0).url === 'about:blank') nav.removeEntryAtIndex(0); });
+  wc.loadURL(post.url, { postData: data, httpReferrer: post.referrer, extraHeaders: 'Content-Type: ' + contentType + (boundary ? '; boundary=' + boundary : '') }).catch(() => {});
+});
+// Addresses pages opened in a new tab without a link you clicked: these tabs may not be passed on to another site
+const scriptTabs = new Map(); // address -> when
+
+// Calls (Meet, Discord, WhatsApp) need direct connections. They may use the way every site already sees you, but learn
+// no address of your home network; where Windows goes through a proxy, nothing goes past it.
+function callConnections(wc) {
+  const strict = 'disable_non_proxied_udp';
+  const set = async () => {
+    let direct = false;
+    try { direct = (await wc.session.resolveProxy(/^https?:/.test(wc.getURL()) ? wc.getURL() : 'https://example.com')).trim() === 'DIRECT'; } catch { /* unknown: stay strict */ }
+    if (!wc.isDestroyed()) wc.setWebRTCIPHandlingPolicy(direct ? 'default_public_interface_only' : strict);
+  };
+  wc.setWebRTCIPHandlingPolicy(strict);
+  set();
+  wc.on('did-navigate', set);
+}
+
+const asks = require('./page-asks.js')({ app, win: () => ctx.mainWin, fromUI: (e) => ctx.fromUI(e), recentGesture, lastLink, sameSite: ctx.sameSite, isLocal: ctx.localAddress, T: (text) => ctx.T(text), notify: ctx.notify });
+let plainWindow = false; // the window being created now is an ordinary one, not a sign-in
+function watchPlainWindow(win, opener) {
+  signInWins.add(win);
+  win.once('closed', () => signInWins.delete(win));
+  try { win.setContentProtection(!!ctx.settings.captureProtection); win.removeMenu(); } catch { /* closing */ }
+  const wc = win.webContents;
+  callConnections(wc);
+  asks.watchTab(wc);
+  // There is no address bar here, so the title says which site it is
+  const name = () => { let host = ''; try { host = new URL(wc.getURL()).hostname; } catch { /* a page written by its opener */ } win.setTitle([host || (() => { try { return new URL(opener).hostname; } catch { return ''; } })(), wc.getTitle()].filter(Boolean).join(' \u2013 ')); };
+  win.on('page-title-updated', (e) => { e.preventDefault(); name(); });
+  wc.on('did-navigate', name);
+  wc.on('context-menu', (_e, params) => ctx.showPageMenu(wc, params));
+  wc.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && (input.control || input.meta) && input.key.toLowerCase() === 'w') { e.preventDefault(); win.close(); } });
+  // The usual trick is to open an empty window and send it to an ad: such a window may not leave the site by itself
+  const guard = (e) => {
+    if (e.isMainFrame === false) return;
+    const at = /^https?:/.test(wc.getURL()) ? wc.getURL() : opener;
+    if (e.url.startsWith('file:')) return e.preventDefault();
+    if ((ctx.settings.blockHarmful === false || !(ctx.siteKind(e.url) === 'scam' || ctx.adultAd(at, e.url))) && !ctx.isPopupAd(e.url, at)
+      && (recentGesture(wc) || !redirectBlocked({ from: at, to: e.url, intended: false, enabled: ctx.settings.redirectGuard }))) return;
+    e.preventDefault();
+    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('popup-blocked', e.url);
+    if (!/^https?:/.test(wc.getURL())) setImmediate(() => { if (!win.isDestroyed()) win.destroy(); });
+  };
+  wc.on('will-navigate', guard);
+  wc.on('will-redirect', guard);
+  wc.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url) && takeGesture(wc) && !ctx.isPopupAd(url, wc.getURL()) && ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('open-tab', url); return { action: 'deny' }; });
+}
+
+app.on('web-contents-created', (_e, contents) => {
+  if (contents.getType() !== 'webview') return;
+  contents.once('destroyed', () => { navIntents.delete(contents.id); gestures.delete(contents.id); ctx.cameFrom.delete(contents.id); lastLinks.delete(contents.id); });
+  asks.watchTab(contents);
+  // Where the current page load began, when nobody asked for it to leave the site (null = you did)
+  let guarded = null, opened = false;
+  contents.on('did-start-navigation', (e) => {
+    if (!e.isMainFrame || e.isSameDocument) return;
+    const opener = ctx.tabOpeners.get(e.url);
+    ctx.tabOpeners.delete(e.url);
+    ctx.cameFrom.set(contents.id, opener && Date.now() - opener.at < 15000 ? opener.from : ''); // will-navigate comes after this
+  });
+  contents.on('did-start-navigation', (e) => {
+    if (!e.isMainFrame || e.isSameDocument || !scriptTabs.has(e.url)) return;
+    if (Date.now() - scriptTabs.get(e.url) < 15000) { guarded = e.url; opened = true; }
+    scriptTabs.delete(e.url);
+  });
+  contents.on('did-navigate', () => { guarded = null; opened = false; });
+  contents.on('will-navigate', (e) => { if (e.isMainFrame !== false) { ctx.cameFrom.set(contents.id, contents.getURL()); guarded = hasIntent(contents, e.url) || recentGesture(contents) ? null : e.url; opened = false; } });
+  contents.on('will-redirect', (e) => {
+    if (!e.isMainFrame || !guarded || !redirectBlocked({ from: guarded, to: e.url, intended: hasIntent(contents, e.url), enabled: ctx.settings.redirectGuard })) return;
+    e.preventDefault();
+    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send(opened ? 'popup-blocked' : 'redirect-blocked', e.url, opened ? contents.id : 0);
+    guarded = null; opened = false;
+  });
+
+  callConnections(contents);
+  ctx.watchMedia(contents);
+
+  contents.once('dom-ready', () => ctx.throttleContents(contents));
+  contents.on('dom-ready', () => { if (ctx.mode === 'real') ctx.applyUserHides(contents); ctx.filterKeys.delete(contents.id); ctx.applyPageFilter(contents); });
+  contents.once('destroyed', () => ctx.filterKeys.delete(contents.id));
+  contents.on('context-menu', (_e, params) => ctx.showPageMenu(contents, params));
+  contents.on('before-input-event', (e, input) => ctx.pageKeyHandler(contents, e, input));
+  contents.on('zoom-changed', (_e, way) => { if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('wheel-zoom', contents.id, way === 'in' ? 1 : -1); }); // Ctrl and the mouse wheel
+  // Esc stops a page that is still loading; the page gets the key as well
+  contents.on('before-input-event', (_e, input) => { if (input.type === 'keyDown' && input.key === 'Escape' && contents.isLoadingMainFrame()) contents.stop(); });
+
+  // Popups: new tabs are allowed on the same site, or to a site you just clicked a link to
+  contents.setWindowOpenHandler(({ url, disposition, features, referrer, postBody }) => {
+    if (ctx.settings.blockHarmful !== false && (ctx.siteKind(url) === 'scam' || ctx.adultAd(contents.getURL(), url))) {
+      ctx.countBlocked({ webContentsId: contents.id, resourceType: 'popup', url });
+      if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('popup-blocked', url);
+      return { action: 'deny' };
+    }
+    const link = hasIntent(contents, url);
+    const allowed = takeGesture(contents) || link; // a clicked link uses up the click too
+    if (isSignIn(url) && allowed && ctx.mainWin && !ctx.mainWin.isDestroyed()) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 520, height: 680, parent: ctx.mainWin, modal: false, show: true,
+          autoHideMenuBar: true, backgroundColor: '#ffffff', icon: ctx.iconNow(),
+          title: 'Sign in',
+          webPreferences: { session: session.fromPartition(ctx.PARTITION), preload: path.join(__dirname, 'signin-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+        },
+      };
+    }
+    // A pop-up ad on the lists stays shut, even after a real click (Brave and uBlock do the same)
+    if (ctx.isPopupAd(url, contents.getURL()) && !ctx.blockingPausedFor({ resourceType: 'popup', webContents: contents })) { ctx.countBlocked({ webContentsId: contents.id, resourceType: 'popup', url }); return { action: 'deny' }; }
+    // Pages that keep working with the window they opened (an invoice written into it, a chat, a payment step) get a
+    // real one. Everything else opens as a tab.
+    const own = /^(about:blank|blob:|$)/.test(url);
+    if (allowed && !link && ctx.mainWin && !ctx.mainWin.isDestroyed() && (own || (disposition === 'new-window' && ctx.sameSite(contents.getURL(), url)))) {
+      const size = (name, d, min, max) => Math.min(max, Math.max(min, Number((new RegExp('(?:^|,)\\s*' + name + '\\s*=\\s*(\\d+)').exec(features || '') || [])[1]) || d));
+      plainWindow = true;
+      return { action: 'allow', overrideBrowserWindowOptions: { width: size('width', 1000, 320, 1600), height: size('height', 720, 240, 1100), parent: ctx.mainWin, modal: false, show: true, autoHideMenuBar: true, backgroundColor: '#ffffff', icon: ctx.iconNow(),
+        webPreferences: { session: session.fromPartition(ctx.PARTITION), preload: path.join(__dirname, 'guest-preload.js'), nodeIntegrationInSubFrames: true, sandbox: true, contextIsolation: true, nodeIntegration: false, plugins: true, spellcheck: false } } };
+    }
+    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) {
+      if (link || (allowed && ctx.sameSite(contents.getURL(), url))) {
+        ctx.tabOpeners.set(new URL(url).href, { from: contents.getURL(), at: Date.now() });
+        if (!link && ctx.settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
+        const form = postBody ? crypto.randomUUID() : '';
+        if (form) { formPosts.set(form, { url, postBody, referrer }); setTimeout(() => formPosts.delete(form), 30000); }
+        ctx.mainWin.webContents.send('open-tab-behind', url, contents.id, { form, referrer: (referrer && referrer.url) || '' }); // you stay on the page you were reading
+      }
+      else ctx.mainWin.webContents.send('popup-blocked', url);
+    }
+    return { action: 'deny' };
+  });
+
+  contents.on('did-navigate', () => ctx.tidyHistory(contents));
+  contents.on('did-navigate', () => { const f = sentForms.get(contents.id); sentForms.delete(contents.id); if (f) shownForms.set(contents.id, f); else shownForms.delete(contents.id); });
+  contents.once('destroyed', () => { sentForms.delete(contents.id); shownForms.delete(contents.id); });
+  contents.on('did-start-navigation', (ev, legacyUrl, _inPage, isMain) => {
+    const main = ev && typeof ev.isMainFrame === 'boolean' ? ev.isMainFrame : isMain;
+    if (main) ctx.matchUserAgent(contents, (ev && ev.url) || legacyUrl);
+  });
+  contents.on('will-redirect', (ev, legacyUrl, _inPage, isMain) => {
+    const main = ev && typeof ev.isMainFrame === 'boolean' ? ev.isMainFrame : isMain;
+    if (main) ctx.matchUserAgent(contents, (ev && ev.url) || legacyUrl);
+  });
+
+  // A page whose script is stuck: tell the window so it can offer "Wait" or "Reload page"
+  contents.on('unresponsive', () => { if (!asks.talking(contents) && ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('tab-hung', contents.id, true); });
+  contents.on('responsive', () => { if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('tab-hung', contents.id, false); });
+
+  contents.on('did-create-window', (win) => {
+    if (plainWindow) { plainWindow = false; watchPlainWindow(win, contents.getURL()); return; }
+    signInWins.add(win);
+    win.once('closed', () => signInWins.delete(win));
+    try { win.setContentProtection(!!ctx.settings.captureProtection); } catch { /* ignore */ }
+    try { win.removeMenu(); } catch { /* ignore */ }
+    const wc = win.webContents;
+    callConnections(wc);
+    ctx.matchUserAgent(wc, wc.getURL());
+    wc.on('did-start-navigation', (ev) => { if (ev && ev.isMainFrame) ctx.matchUserAgent(wc, ev.url); });
+    wc.on('will-redirect', (ev) => { if (ev && ev.isMainFrame) ctx.matchUserAgent(wc, ev.url); });
+    // The sign-in window can't open more windows or wander off to unrelated sites
+    wc.setWindowOpenHandler(({ url }) => {
+      if (isSignIn(url)) { setImmediate(() => { try { wc.loadURL(url); } catch { /* closed */ } }); }
+      return { action: 'deny' };
+    });
+    wc.on('will-navigate', (ev) => { if (ev.url && !/^https:/i.test(ev.url) && !/^about:blank/.test(ev.url)) ev.preventDefault(); });
+    // Leaving the sign-in pages: a site's own sign-in finish page closes itself within moments. If the
+    // window instead stays on an ordinary page (e.g. Gmail after signing in to Google), that page
+    // moves into a normal Sultan tab and the small window closes.
+    let moveTimer = null;
+    const checkMove = () => {
+      clearTimeout(moveTimer);
+      let url = '';
+      try { url = wc.getURL(); } catch { return; }
+      if (!/^https?:/i.test(url) || isSignIn(url)) return;
+      moveTimer = setTimeout(() => {
+        if (win.isDestroyed()) return;
+        let now = '';
+        try { now = wc.getURL(); } catch { return; }
+        if (!/^https?:/i.test(now) || isSignIn(now)) return;
+        if (ctx.mainWin && !ctx.mainWin.isDestroyed()) { ctx.mainWin.webContents.send('open-tab', now); ctx.mainWin.focus(); }
+        win.destroy();
+      }, 2500);
+    };
+    wc.on('did-navigate', checkMove);
+    wc.on('did-navigate-in-page', checkMove);
+    win.once('closed', () => clearTimeout(moveTimer));
+  });
+
+  contents.on('will-navigate', (e, legacyUrl) => {
+    const url = (e && e.url) || legacyUrl;
+    if (e && e.isMainFrame === false) return;
+    // Pages can't send you to local files (except our own start pages)
+    if (url.startsWith('file:') && !/\/start(-decoy)?\.html(#.*)?$/.test(url)) { e.preventDefault(); return; }
+    // Redirect guard: stop scripts and ads hijacking the tab to another site
+    if (redirectBlocked({ from: contents.getURL(), to: url, intended: hasIntent(contents, url), enabled: ctx.settings.redirectGuard })) {
+      e.preventDefault();
+      if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('redirect-blocked', url);
+    }
+  });
+});
+
+return { navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks };
+};

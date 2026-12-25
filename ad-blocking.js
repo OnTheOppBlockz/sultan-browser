@@ -1,0 +1,333 @@
+// Ad and tracker blocking: the filter lists, fingerprint protection, pop-up rules, ad pages and scam sites.
+// main.js shares its state and helpers through ctx.
+const { app, ipcMain, webContents, net } = require('electron');
+const fs = require('fs');
+const crypto = require('crypto');
+const os = require('os');
+const filterLists = require('./filter-lists');
+const listWork = require('./list-work');
+const SultanSearch = require('./search-engines');
+
+module.exports = (ctx) => {
+/* ---------- fingerprinting protection (like Brave): each site sees slightly different, made-up details ---------- */
+// Canvas, WebGL and audio readouts get a tiny random change that stays the same for one site until Sultan
+// locks, and is different on every other site, so sites can't follow you by the "shape" of your PC.
+ipcMain.on('sultan:fp', (e) => {
+  let out = null;
+  try {
+    if (e.sender.getType() === 'webview' && ctx.settings.fingerprintGuard !== false) {
+      let top = '';
+      try { top = e.senderFrame && e.senderFrame.top ? e.senderFrame.top.url : e.sender.getURL(); } catch { top = e.sender.getURL(); }
+      const u = new URL(top);
+      if (/^https?:$/.test(u.protocol) && !ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) {
+        const seed = crypto.createHmac('sha256', ctx.fpSecret).update(ctx.siteOf(u.href)).digest().readUInt32LE(0);
+        out = { seed, cores: Math.min(os.cpus().length || 4, 8) };
+      }
+    }
+  } catch { out = null; }
+  e.returnValue = out;
+});
+
+function isThirdParty(details) {
+  if (details.resourceType === 'mainFrame') return false;
+  const top = details.webContents && !details.webContents.isDestroyed() ? details.webContents.getURL() : '';
+  if (!top || /^(file|chrome-extension):/.test(top)) return false;
+  return !ctx.sameSite(top, details.url);
+}
+
+const LIST_MAX_AGE = 7 * 24 * 3600 * 1000;
+// The tracking tags Brave takes off links (its "query filter" list)
+const TRACKING_PARAMS = new Set(['__hsfp', '__hssc', '__hstc', '__s', '_hsenc', '_openstat', 'dclid', 'fbclid', 'gbraid', 'gclid', 'hsCtaTracking',
+  'igshid', 'mc_eid', 'ml_subscriber', 'ml_subscriber_hash', 'msclkid', 'oft_c', 'oft_ck', 'oft_d', 'oft_id', 'oft_ids', 'oft_k', 'oft_lk', 'oft_sk',
+  'oly_anon_id', 'oly_enc_id', 'rb_clickid', 's_cid', 'ss_email_id', 'twclid', 'vero_conv', 'vero_id', 'wbraid', 'wickedid', 'yclid']);
+
+// Unlock never waits for the weekly list refresh: last week's lists are used straight away
+// and fresh ones are downloaded in the background. Only the very first run waits for a download.
+// Checked at the start and every six hours; after a failure again in 1, 5, 15 and then every 60 minutes
+let listTry = 0, listTimer = null;
+function refreshLists() {
+  siteLists.refresh().then((ok) => { if (!ok) retryLists(); });
+  return initBlocker();
+}
+function retryLists() {
+  if (listTimer) return;
+  listTimer = setTimeout(() => { listTimer = null; refreshLists(); }, Number(process.env.SULTAN_LIST_RETRY) || [1, 5, 15, 60][Math.min(listTry++, 3)] * 60000);
+  listTimer.unref?.();
+}
+// Sultan's lists, those for the languages of this PC and of Sultan, and your own
+function wantedLists() {
+  const own = filterLists.addresses(ctx.settings.filterLists);
+  if (process.env.SULTAN_FILTER_LISTS) return [...process.env.SULTAN_FILTER_LISTS.split(','), ...own];
+  return [...new Set([...filterLists.CORE, ...filterLists.EXTRA, ...filterLists.regional([...app.getPreferredSystemLanguages(), ctx.settings.language]), ...own])];
+}
+// Your own rules can name sites you visit, so they live in the vault and only work while it is open
+let ownOn = [];
+function useBlocker(fresh) { ctx.blocker = fresh; ownOn = []; applyOwnRules(); }
+function applyOwnRules() {
+  if (!ctx.blocker) return;
+  const want = ctx.mode === 'real' && ctx.vaultKey ? ctx.ownRules : [];
+  const added = want.filter((l) => !ownOn.includes(l)), removed = ownOn.filter((l) => !want.includes(l));
+  // shortcut: taking out a rule that a downloaded list has too takes out both until the next start, keep a second engine if that ever matters
+  if (added.length || removed.length) ctx.blocker.updateFromDiff({ added, removed });
+  ownOn = want;
+}
+ipcMain.handle('filters:get', (e) => (ctx.fromUI(e) && ctx.mode === 'real' && ctx.vaultKey ? { lists: filterLists.addresses(ctx.settings.filterLists), rules: ctx.ownRules } : null));
+ipcMain.handle('filters:save', async (e, data) => {
+  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey || !data) return null;
+  const before = filterLists.addresses(ctx.settings.filterLists), typed = String(data.lists || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lists = filterLists.addresses(data.lists), bad = typed.filter((l) => !lists.includes(l));
+  await Promise.all(lists.filter((l) => !before.includes(l)).map(async (l) => {
+    try { const res = await net.fetch(l, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20000) }); if (!res.ok || !filterLists.looksLikeList(await res.text())) bad.push(l); } catch { bad.push(l); }
+  }));
+  if (ctx.mode !== 'real' || !ctx.vaultKey) return null; // locked meanwhile
+  takeFilters(data.rules, lists.filter((l) => !bad.includes(l)));
+  ctx.saveVault();
+  return { lists: ctx.settings.filterLists, rules: ctx.ownRules, bad };
+});
+// Your own rules and lists from Settings, a backup or another PC. The caller saves the vault.
+function takeFilters(rules, lists) {
+  ctx.ownRules = filterLists.rules(rules);
+  ctx.settings.filterLists = filterLists.addresses(lists);
+  ctx.saveSettings();
+  applyOwnRules();
+  initBlocker(); // fetches lists that are new
+}
+async function initBlocker() {
+  if (!ctx.ElectronBlocker) return;
+  const cache = ctx.userFile('adblock-engine-3.bin'); // -3: more lists, anti-ad scripts and extended hiding rules (refetched once)
+  let age = Infinity;
+  try { age = Date.now() - fs.statSync(cache).mtimeMs; } catch { /* no saved lists yet */ }
+  if (age !== Infinity && !ctx.blocker) {
+    try { useBlocker(ctx.ElectronBlocker.deserialize(await fs.promises.readFile(cache))); } catch { ctx.blocker = null; }
+  }
+  loadPopupRules();
+  // a new Sultan that uses more (or other) lists fetches them once, in the background
+  const lists = wantedLists();
+  const listKey = JSON.stringify(lists);
+  let sameLists = false;
+  try { sameLists = fs.readFileSync(ctx.userFile('adblock-lists.json'), 'utf8') === listKey; } catch { /* not noted yet */ }
+  if (ctx.blocker && age <= LIST_MAX_AGE && popupRulesLoaded && sameLists) return;
+  const refresh = (async () => {
+    try {
+      // (tests point SULTAN_FILTER_LISTS at local lists: this workspace can't reach the real ones)
+      // uBlock Origin's script library comes with the lists; tests use a local copy
+      const baseFetch = process.env.SULTAN_RESOURCES
+        ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : ctx.download(u))
+        : ctx.download;
+      const texts = []; let resources = '';
+      const must = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : filterLists.CORE;
+      let missed = false;
+      const fetchFn = async (u, o) => {
+        const url = String(u), isList = lists.includes(url);
+        try {
+          const res = await baseFetch(u, o);
+          if (!res.ok) throw new Error('HTTP ' + res.status); // an error page is not a list
+          const text = await res.text();
+          if (!isList) resources = text;
+          else if (!must.includes(url) && !filterLists.looksLikeList(text)) throw new Error('not a list');
+          else texts.push([url, text]);
+          return new Response(isList ? '' : text); // the lists themselves are read in list-work.js
+        } catch (err) {
+          if (!isList || must.includes(url)) throw err;
+          missed = true; return new Response(''); // the rest still loads
+        }
+      };
+      await ctx.ElectronBlocker.fromLists(fetchFn, lists); // fetches everything, trying each address a few times
+      const { engine: made, popups } = await listWork.run('ads', { texts, resources });
+      if (JSON.stringify(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
+      const fresh = ctx.ElectronBlocker.deserialize(made);
+      ctx.writeFileSafe(cache, made); // before your own rules go in: those stay in the vault
+      if (missed) { const t = (Date.now() - LIST_MAX_AGE) / 1000 + 86400; fs.utimesSync(cache, t, t); } // tried again tomorrow instead of next week
+      useBlocker(fresh);
+      ctx.writeFileSafe(ctx.userFile('adblock-lists.json'), listKey);
+      listTry = 0;
+      popupBlock = new Set(popups.block); popupAllow = new Set(popups.allow); popupThird = new Set(popups.third); popupRulesLoaded = true;
+      ctx.writeFileSafe(ctx.userFile('adblock-popups-1.json'), JSON.stringify(popups));
+    } catch (err) {
+      console.error('Ad-block lists could not be refreshed' + (ctx.blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
+      retryLists();
+    }
+  })();
+  if (!ctx.blocker) await refresh;
+}
+
+/* ---------- pop-up ad rules, as uBlock Origin and Brave use them ---------- */
+// (read from the lists in list-work.js)
+let popupBlock = new Set();
+let popupAllow = new Set();
+let popupThird = new Set(); // rules marked third-party: the ad site's own pages may still open its pop-ups
+let popupRulesLoaded = false;
+function loadPopupRules() {
+  if (popupRulesLoaded) return;
+  try {
+    const d = JSON.parse(fs.readFileSync(ctx.userFile('adblock-popups-1.json'), 'utf8'));
+    popupBlock = new Set(d.block || []); popupAllow = new Set(d.allow || []); popupThird = new Set(d.third || []); popupRulesLoaded = true;
+  } catch { /* fetched with the next list refresh */ }
+}
+function hostRuleMatch(set, host) {
+  for (let h = host; h; h = h.slice(h.indexOf('.') + 1)) { if (set.has(h)) return true; if (!h.includes('.')) break; }
+  return false;
+}
+function isPopupAd(url, opener) {
+  if (!ctx.settings.adblock || (!popupBlock.size && !popupThird.size)) return false;
+  let host;
+  try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return false; host = u.hostname.toLowerCase().replace(/\.$/, ''); } catch { return false; }
+  if (hostRuleMatch(popupAllow, host)) return false;
+  if (hostRuleMatch(popupBlock, host)) return true;
+  return hostRuleMatch(popupThird, host) && !ctx.sameSite(opener || '', url);
+}
+
+function notify(message) {
+  if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('toast', message);
+}
+
+// How many ads and trackers were stopped on each tab's current page (shown on the shield)
+const blockedCount = new Map(); // tab id -> count
+let blockedTimer = null;
+// When an ad frame, picture or player is blocked, the empty space it would have filled is folded away too
+// (the element, and wrappers around it that held nothing else). Runs in an isolated world the page can't see.
+const COLLAPSE_TYPES = new Set(['subFrame', 'image', 'media', 'object']);
+const collapseQueue = new Map(); // webContents id -> Set of blocked addresses
+let collapseTimer = null;
+const COLLAPSE_JS = (urls) => `(() => {
+  const urls = new Set(${JSON.stringify(urls)});
+  const fold = (el) => { el.style.setProperty('display', 'none', 'important'); el.setAttribute('data-sultan-blocked', ''); };
+  const shown = (el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed';
+  for (const el of document.querySelectorAll('iframe, frame, img, embed, object, video, source')) {
+    let src = '';
+    try { src = el.currentSrc || el.src || el.data || ''; } catch (e) { continue; }
+    if (!src || !urls.has(src)) continue;
+    let box = el.tagName === 'SOURCE' ? el.parentElement : el;
+    if (!box) continue;
+    const r = box.getBoundingClientRect();
+    fold(box);
+    // Climb through wrappers that only held this ad (no visible text, nothing else shown, not much bigger)
+    for (let up = box.parentElement, i = 0; up && i < 4 && up !== document.body && up !== document.documentElement; up = up.parentElement, i++) {
+      if ((up.innerText || '').trim().length > 0) break;
+      const others = [...up.children].filter((c) => !c.hasAttribute('data-sultan-blocked') && shown(c));
+      if (others.length) break;
+      const ur = up.getBoundingClientRect();
+      if (r.width && r.height && (ur.width > r.width * 1.6 + 40 || ur.height > r.height * 1.6 + 40)) break;
+      fold(up);
+    }
+  }
+})();`;
+function queueCollapse(details) {
+  if (!COLLAPSE_TYPES.has(details.resourceType) || !details.webContentsId) return;
+  let set = collapseQueue.get(details.webContentsId);
+  if (!set) collapseQueue.set(details.webContentsId, set = new Set());
+  set.add(details.url);
+  if (!collapseTimer) collapseTimer = setTimeout(runCollapse, 250);
+}
+function runCollapse() {
+  collapseTimer = null;
+  for (const [id, set] of collapseQueue) {
+    const wc = webContents.fromId(id);
+    if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') continue;
+    const js = COLLAPSE_JS([...set].slice(-200));
+    const run = () => { try { if (!wc.isDestroyed()) wc.executeJavaScriptInIsolatedWorld(1999, [{ code: js }]).catch(() => {}); } catch { /* gone */ } };
+    run();
+    setTimeout(run, 1200); // again once late layouts have settled
+  }
+  collapseQueue.clear();
+}
+
+function countBlocked(details) {
+  queueCollapse(details);
+  const id = details.webContentsId;
+  if (!id) return;
+  blockedCount.set(id, (blockedCount.get(id) || 0) + 1);
+  if (!blockedTimer) blockedTimer = setTimeout(sendBlocked, 400); // a few updates a second at most
+}
+function sendBlocked() {
+  blockedTimer = null;
+  if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('blocked-counts', Object.fromEntries(blockedCount));
+}
+
+/* ---------- uBlock Origin's anti-ad scripts ("scriptlets"), as Brave and uBlock use them ---------- */
+// The filter lists name small scripts from uBlock's own library for particular sites: they switch off
+// pop-under and redirect scripts, ad loaders and anti-adblock checks before the page's own code runs.
+// The page preload asks for them synchronously at the very start of every page.
+ipcMain.on('sultan:scriptlets', (e, pageUrl) => {
+  // A synchronous answer is sent the moment it is first assigned, so it is assigned exactly once, at the end
+  let code = '';
+  try {
+    if (e.sender.getType() === 'webview' && ctx.settings.adblock && ctx.blocker) {
+      const u = new URL(String(pageUrl));
+      if (/^https?:$/.test(u.protocol) && !ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) {
+        let domain = u.hostname;
+        try { domain = ctx.siteOf(u.href); } catch { /* keep host */ }
+        const { scripts } = ctx.blocker.getCosmeticsFilters({
+          url: u.href, hostname: u.hostname, domain,
+          getBaseRules: false, getRulesFromDOM: false, getRulesFromHostname: true,
+          getInjectionRules: true, getExtendedRules: false,
+        });
+        if (scripts && scripts.length) code = scripts.join('\n;\n');
+      }
+    }
+  } catch { /* no scripts for this page */ }
+  e.returnValue = code;
+});
+
+/* ---------- whole ad pages ("strict blocking", like uBlock and Brave) ---------- */
+// If a click, redirect or script sends the tab to an address that the lists block as a whole site
+// (e.g. ||popads.net^), the page doesn't load: Sultan shows "stopped an ad page" with Go back / Open anyway.
+const strictBlocked = new Map(); // webContents id -> { url, code } stopped there last (code: see error.js)
+const strictBypass = new Set();  // sites you chose "Open anyway" for (until Sultan locks)
+function openedAnyway(details, u) {
+  if (strictBypass.has(u.hostname)) return true;
+  // "Open anyway" / "Try again" on Sultan's own notice for this very address
+  try {
+    const from = details.resourceType === 'mainFrame' && details.webContents ? details.webContents.getURL() : '';
+    if (/^file:.*\/error\.html\?/.test(from) && new URL(from).searchParams.get('u') === details.url) { strictBypass.add(u.hostname); return true; }
+  } catch { /* closing */ }
+  return false;
+}
+// Shows the notice in the tab. Chromium stops the navigation silently, so the tab is told to do it itself.
+function stopPage(details, code) {
+  strictBlocked.set(details.webContentsId, { url: details.url, code });
+  countBlocked(details);
+  if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('ad-page-blocked', details.webContentsId, details.url, code);
+}
+
+/* ---------- scam sites, and ads for adult sites ---------- */
+// Scam, phishing and malware sites are always stopped. Adult sites are stopped when a page brings you there (an ad,
+// a pop-up, a redirect) or loads something from them, but not when you type the address or pick a search result.
+const siteLists = require('./site-lists').create({ file: (kind) => ctx.userFile('sites-' + kind + '.bin'), save: ctx.writeFileSafe, make: (texts) => listWork.run('sites', texts),
+  fetchText: async (url) => { const res = await ctx.download(url); if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); } });
+const siteKind = (address) => { try { const u = new URL(address); return /^https?:$/.test(u.protocol) && !ctx.isSignInHost(u.hostname) ? siteLists.kind(u.hostname.toLowerCase()) : ''; } catch { return ''; } };
+const isSearchPage = (address) => /^https:\/\/(www\.)?google\.[a-z.]+\//.test(address) || Object.values(SultanSearch.engines).concat(ctx.engine()).some((e) => e.home && ctx.sameSite(e.home, address));
+const adultAd = (from, to) => /^https?:/.test(from) && siteKind(to) === 'adult' && siteKind(from) !== 'adult' && !isSearchPage(from);
+const cameFrom = new Map(); // tab id -> the page that started the current page load ('' = you typed it)
+const tabOpeners = new Map(); // address of a new tab -> the page that opened it
+function harmful(details, u) {
+  if (ctx.settings.blockHarmful === false) return '';
+  const kind = siteKind(details.url);
+  if (!kind || openedAnyway(details, u)) return '';
+  if (kind === 'scam') return kind;
+  if (details.resourceType === 'mainFrame') return adultAd(cameFrom.get(details.webContentsId) || '', details.url) ? kind : '';
+  let page = '';
+  try { page = details.webContents ? details.webContents.getURL() : ''; } catch { /* closing */ }
+  return /^https?:/.test(page) && siteKind(page) !== 'adult' ? kind : '';
+}
+
+function strictAdPage(details) {
+  if (!ctx.blocker || details.resourceType !== 'mainFrame') return false;
+  let u;
+  try { u = new URL(details.url); } catch { return false; }
+  if (!/^https?:$/.test(u.protocol) || openedAnyway(details, u)) return false;
+  try {
+    const { Request } = require('@ghostery/adblocker');
+    // Judged as the site itself (first-party, like uBlock's strict blocking): rules meant only for a site
+    // when it's embedded elsewhere ($third-party) or only for certain kinds of files never block the page.
+    const hit = (type) => {
+      const r = ctx.blocker.match(Request.fromRawDetails({ url: details.url, sourceUrl: details.url, type }));
+      const f = r && r.match && r.filter;
+      return !!(f && f.isHostnameAnchor() && !f.hasFilter() && !f.isRedirect() && !f.isException());
+    };
+    return hit('sub_frame') && hit('image') && hit('script');
+  } catch { return false; }
+}
+
+return { isThirdParty, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
+};

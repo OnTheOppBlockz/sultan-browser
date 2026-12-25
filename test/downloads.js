@@ -149,7 +149,7 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
   const fs = require('node:fs');
   const path = require('node:path');
   const { EventEmitter } = require('node:events');
-  const source = fs.readFileSync(path.resolve(__dirname, '../main.js'), 'utf8');
+  const source = require('./source')('main.js');
   const listener = source.indexOf("ses.on('will-download'");
   const ipc = source.indexOf("ipcMain.handle('download:action'");
   const ses = new EventEmitter(), frame = {}, sender = { senderFrame: frame, sender:{ mainFrame:frame } };

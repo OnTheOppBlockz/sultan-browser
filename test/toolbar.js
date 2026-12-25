@@ -23,7 +23,7 @@ test('default order matches all toolbar buttons and packaging', () => {
 });
 
 test('sanitizeSettings rejects the entire layout, including valid prefixes', () => {
-  const src = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
+  const src = require('./source')('main.js');
   function block(name, end) {
     const start = src.indexOf('\n' + name);
     assert(start >= 0);
@@ -41,7 +41,7 @@ test('sanitizeSettings rejects the entire layout, including valid prefixes', () 
 });
 
 test('a layout saved by an older version stays, without the removed buttons', () => {
-  const src = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
+  const src = require('./source')('main.js');
   const start = src.indexOf('function loadSettings('), code = src.slice(start, src.indexOf('\n}', start) + 2);
   const load = saved => JSON.parse(require('node:vm').runInNewContext('let settings;' + code + 'loadSettings(); JSON.stringify(settings.toolbarButtons)', {
     fs: { readFileSync: () => JSON.stringify({ toolbarButtons: saved, langV: 1 }) }, userFile: n => n, DEFAULT_SETTINGS: { toolbarButtons: ids },

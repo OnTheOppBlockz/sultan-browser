@@ -4,17 +4,37 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 
 ## From launch to a visible tab
 
-1. Electron starts [main.js](../main.js). It owns windows, sessions, settings, storage, downloads, native dialogs and IPC handlers.
+1. Electron starts [main.js](../main.js). It owns the lock, the vault, settings and windows, and loads the other parts of the main process (table below). They share its state through `ctx`: read `ctx.name` each time you need it, never a copy, because the value changes.
 2. [preload.js](../preload.js) exposes named methods and event subscriptions on `window.sultan`. Follow each channel string to the corresponding handler in main.
-3. [index.html](../index.html) defines the shell and loads classic scripts. They share a global scope. Check script order before adding top-level initializers. The renderer loads History, Downloads, Find, Palette and Snapshot scripts on first use. Download tracking and the badge start immediately. Toolbar and bookmark modules still initialize with the window to render the configured bars.
-4. The boot function in [renderer.js](../renderer.js) requests initial state through `init`. [tab-restore.js](../tab-restore.js) helps restore the strip. Follow `newTab`, `activate`, `sleepTab`, `wakeTab` and `closeTab` for the lifetime of a tab and its webview. A sleeping tab can still have a strip entry.
+3. [index.html](../index.html) defines the shell and loads classic scripts. They share a global scope, and `defer` runs them in the order listed. A function may call into any file, but code that runs while a file loads may only use files above it. `ui-start.js` stays last because it starts the window. The renderer loads History, Downloads, Find, Palette and Snapshot scripts on first use. Download tracking and the badge start immediately. Toolbar and bookmark modules still initialize with the window to render the configured bars.
+4. The boot function in [ui-start.js](../ui-start.js) requests initial state through `init`. [tab-restore.js](../tab-restore.js) helps restore the strip. Follow `newTab`, `activate`, `sleepTab`, `wakeTab` and `closeTab` for the lifetime of a tab and its webview. A sleeping tab can still have a strip entry.
 5. [start.html](../start.html) and [start.js](../start.js) implement the start page. The shell's own controls live outside guest content.
+
+## Which file
+
+| Window | What it holds |
+| --- | --- |
+| [renderer.js](../renderer.js) | Shared state, toasts, sound and mute |
+| [ui-tabs.js](../ui-tabs.js), [ui-tab-tools.js](../ui-tab-tools.js) | Tabs, previews, search in tabs; extension buttons, islands, workspaces, split screen |
+| [ui-address-bar.js](../ui-address-bar.js), [ui-video-tools.js](../ui-video-tools.js), [ui-logins.js](../ui-logins.js) | Address bar and suggestions; video tools; saved logins |
+| [ui-panels.js](../ui-panels.js), [ui-control.js](../ui-control.js), [ui-sidebar.js](../ui-sidebar.js) | Dialogs and drawers; Sultan Control; sidebar and its sites |
+| [ui-settings.js](../ui-settings.js), [ui-look.js](../ui-look.js), [ui-menu.js](../ui-menu.js) | Settings and welcome guide; theme, cover, shortcuts; Sultan menu and media |
+| [ui-page-tools.js](../ui-page-tools.js), [ui-start.js](../ui-start.js) | Printing, reader, translation, permissions and page questions; starting the window |
+
+| Main process | What it holds |
+| --- | --- |
+| [ad-blocking.js](../ad-blocking.js), [ad-hiding.js](../ad-hiding.js) | Lists, fingerprint protection, pop-up rules, scam sites; hiding leftover ad boxes |
+| [web-session.js](../web-session.js), [page-guard.js](../page-guard.js) | What each request may do, downloads; redirects, pop-ups and sign-in windows |
+| [page-menu.js](../page-menu.js), [page-services.js](../page-services.js) | Right-click menu; spell check, printing, translation, reader, autofill |
+| [saved-logins.js](../saved-logins.js), [backup-sync.js](../backup-sync.js), [private-videos.js](../private-videos.js) | Logins and bookmark import; backup, extensions and sync; encrypted videos |
+
+The styles load in order from [styles.css](../styles.css) to [styles-pages.css](../styles-pages.css), then trace.css and glow.css. A new file goes into index.html (or a `require`) and into `build.files` in package.json. `node test/file-layout.js` fails if one is missing or a file grows too big. Tests that read source use `require('./source')('main.js')`, which joins the parts.
 
 ## Where to make changes
 
 | Feature | Entry points | What to preserve |
 | --- | --- | --- |
-| Drawers | `togglePanel`, `openPanel`, `closePanel` in renderer | Register cleanup in `panelCleanup`. Guard late results when a user changes panels. Restore keyboard focus. |
+| Drawers | `togglePanel`, `openPanel`, `closePanel` in ui-panels.js | Register cleanup in `panelCleanup`. Guard late results when a user changes panels. Restore keyboard focus. |
 | Bookmarks | [bookmarks-ui.js](../bookmarks-ui.js), [bookmarks.js](../bookmarks.js) | Route changes through `changeBookmark`. Handle cancellation in import and export. |
 | History | [history-ui.js](../history-ui.js) | Use local calendar boundaries. Confirm the selected visits and preserve visits arriving later. |
 | Downloads | [downloads-ui.js](../downloads-ui.js), [download-actions.js](../download-actions.js) | Use a tracked ID for `download:action`. Removing a row leaves the saved file intact. Preserve focus during progress updates. |
@@ -24,7 +44,7 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 
 ## Trace a setting
 
-For toolbar customization, follow the save handler in toolbar-ui.js into `saveSetting` in renderer.js. It awaits `window.sultan.setSettings(patch)`. The `settings:set` handler checks the caller and mode, applies `sanitizeSettings`, saves and applies the accepted values. The renderer uses the returned state in `onSettings`. When adding a preference, check defaults, validation, restoration and reset behavior together.
+For toolbar customization, follow the save handler in toolbar-ui.js into `saveSetting` in ui-settings.js. It awaits `window.sultan.setSettings(patch)`. The `settings:set` handler checks the caller and mode, applies `sanitizeSettings`, saves and applies the accepted values. The renderer uses the returned state in `onSettings`. When adding a preference, check defaults, validation, restoration and reset behavior together.
 
 Keep native operations behind narrow preload methods. Validate the sender, input and current target in main. Treat guest text as data. Use textContent for titles and names. Keep credentials, private URLs and history out of test fixtures and logs.
 

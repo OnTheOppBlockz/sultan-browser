@@ -8,7 +8,7 @@ const path = require('node:path');
 
 test('Sultan itself never downloads with Node\u2019s fetch', () => {
   const root = path.join(__dirname, '..');
-  for (const file of ['main.js', 'site-lists.js', 'sync.js', 'extensions.js', 'extension-files.js', 'download-actions.js', 'page-asks.js']) {
+  for (const file of [...require('./source').mainFiles(), 'site-lists.js', 'sync.js', 'extensions.js', 'extension-files.js', 'download-actions.js', 'page-asks.js']) {
     const code = fs.readFileSync(path.join(root, file), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(code, /(?<![.\w$])fetch\s*\(|globalThis\.fetch|[:=]\s*fetch\s*[;,)]/, file);
   }

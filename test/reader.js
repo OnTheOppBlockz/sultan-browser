@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { CODES, makeTranslator } = require('../i18n-core');
 const reader = require('../reader');
-const source = fs.readFileSync(require.resolve('../main.js'), 'utf8');
+const source = require('./source')('main.js');
 const article = '<!doctype html><html><title>A day of reading</title><body><article><h1>A day of reading</h1>' +
   '<p>We spent a whole day at the library, sharing stories and exploring books. Here is what we learned during the first hour of our visit.</p>'.repeat(14) +
   '</article></body></html>';

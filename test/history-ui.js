@@ -27,7 +27,7 @@ async function run(browser) {
       historyBounds(range, new Date(at + 2000))), midnight),
     [[midnight - day, midnight], [midnight, midnight + day], [midnight - 6 * day, midnight + day]]);
 
-    const main = fs.readFileSync(path.resolve(__dirname, '../main.js'), 'utf8');
+    const main = require('./source')('main.js');
     const map = vm.runInNewContext('(' + main.slice(main.indexOf('function hotkeyFor('), main.indexOf('function hotkeyHandler(')) + ')');
     const shortcut = map({ type:'keyDown', key:'H', control:true });
     assert.equal(shortcut, 'history');

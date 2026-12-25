@@ -171,7 +171,7 @@ for (const lang of CODES.filter(code => code !== 'en-US')) {
 // Exercise the actual bookmark IPC handlers with stand-ins for native dialogs
 // and the existing save call. No vault, passwords or browser profile needed.
 async function handlers() {
-  const source = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
+  const source = require('./source')('main.js');
   const code = source.slice(source.indexOf("ipcMain.handle('vault:add'"), source.indexOf("ipcMain.handle('vault:rename'"));
   const actions = {};
   let bytes = Buffer.byteLength(json), reads = 0, content = json;
