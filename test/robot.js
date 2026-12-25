@@ -43,7 +43,7 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
         last = 'click ' + what.t + ' ' + what.name;
         if (what.t === 'SELECT') await m.evaluate((p, x) => { const e = document.elementFromPoint(p.x, p.y)?.closest('select'); if (e && !/language|dns/i.test(e.id)) { e.selectedIndex = Math.floor(x * e.options.length); e.dispatchEvent(new Event('change', { bubbles: true })); } }, what, rnd());
         else await m.mouse.click(what.x, what.y, { button: rnd() < .04 && !/tab/i.test(what.name) ? 'middle' : 'left' });
-      } else if (r < .7) { const k = pick(known); last = 'shortcut ' + k; await m.evaluate((k) => HOTKEYS[k](), k); }
+      } else if (r < .7) { const k = pick(known); last = 'shortcut ' + k; await m.evaluate((k) => { HOTKEYS[k](); }, k); }
       else if (r < .85) { const k = pick(KEYS); last = 'key ' + k; await m.keyboard.press(k); }
       else if (r < .93) { last = 'typing'; await m.keyboard.type(pick(['hello', '12*3', site + '/x', 'пример', '%%<b>', '日本']), { delay: 5 }); }
       else { last = 'drag '; const w = await m.evaluate(() => [innerWidth, innerHeight]); const at = [rnd() * w[0], rnd() * 90]; if (await m.evaluate((x, y) => { getSelection().removeAllRanges(); return !!document.elementFromPoint(x, y)?.closest('[draggable=true], a, input, textarea') || document.elementFromPoint(x, y)?.matches('.top, .tabs'); }, ...at)) continue; last += await m.evaluate((x, y) => { const e = document.elementFromPoint(x, y); return e.tagName + ' ' + (e.id || e.className); }, ...at); const to = [rnd() * w[0], rnd() * w[1]];
@@ -52,7 +52,7 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
           const alive = await Promise.race([m.evaluate(() => [getSelection().type, document.activeElement.tagName + '#' + document.activeElement.id, document.elementsFromPoint(innerWidth / 2, innerHeight / 2).slice(0, 2).map((e) => e.tagName + '#' + e.id).join(), current().view && safeUrl(current().view).slice(0, 60)].join(' ')), sleep(4000).then(() => 'the window does not answer')]).catch((e) => e.message);
           // The test tool can lose the answer to a mouse event when the page under it is replaced at that moment. That is only
           // a fault of Sultan if the page or the window no longer reacts.
-          const page = await Promise.race([m.evaluate(() => current().view.executeJavaScript('document.readyState')), sleep(4000).then(() => '')]).catch(() => '');
+          const page = await Promise.race([m.evaluate(() => (safeUrl(current().view) ? current().view.executeJavaScript('document.readyState') : 'stopped before it loaded')), sleep(4000).then(() => '')]).catch(() => '');
           if (page && /^None|^Range|^Caret/.test(alive)) { console.log('  (lost a mouse answer over a page that is still fine: ' + page + ')'); break; }
           note('stuck', stage + ' from ' + at.map(Math.round) + ' to ' + to.map(Math.round) + ': ' + alive); dragging.catch(() => {}); break;
         } }
