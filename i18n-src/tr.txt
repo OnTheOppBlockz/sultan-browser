@@ -936,7 +936,7 @@
 936|Bağlantıyı kaydet…
 937|Düz metin olarak yapıştır
 938|Bir indirme hâlâ sürüyor
-939|Sultan’ı şimdi kapatırsanız durur.
+939|Sultan’ı şimdi kapatırsanız indirme yarıda kesilir.
 940|Bu sayfadan başka mesaj gösterme
 941|Riskli indirmelerden önce sor
 942|.exe, .msi, .bat, .scr ve diğer program dosyaları kaydedilmeden önce sorar.

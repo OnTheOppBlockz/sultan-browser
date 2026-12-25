@@ -924,7 +924,7 @@
 924|Dette virker i den installerede Sultan på Windows.
 925|Åbner links fra e-mail og andre programmer i Sultan. Windows viser sine indstillinger: vælg Sultan der. Hvis Sultan er låst, åbnes linket, når du låser op.
 926|Størrelse på knapper og menuer
-927|Størrelse på hurtigopkaldsfelter
+927|Størrelse på hurtigvalgsfelter
 928|Indsæt og åbn
 929|Mine søgegenveje
 930|kerner
@@ -936,10 +936,10 @@
 936|Gem link…
 937|Indsæt som almindelig tekst
 938|En download er stadig i gang
-939|Hvis du lukker Sultan nu, stopper den.
+939|Hvis du lukker Sultan nu, afbrydes downloadet.
 940|Ikke flere beskeder fra denne side
 941|Spørg før risikable downloads
 942|Spørger, før .exe, .msi, .bat, .scr og andre programfiler gemmes.
 943|Vil du sende formularen igen?
-944|Denne side er svaret på en formular. Genindlæsning sender den igen, hvilket kan gentage en ordre eller betaling.
+944|Denne side vises som svar på en indsendt formular. Hvis du genindlæser siden, sendes formularen igen. Det kan betyde, at en ordre eller betaling gentages.
 945|Send igen

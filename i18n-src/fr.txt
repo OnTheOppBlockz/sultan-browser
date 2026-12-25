@@ -936,10 +936,10 @@
 936|Enregistrer le lien…
 937|Coller en texte brut
 938|Un téléchargement est encore en cours
-939|Si vous fermez Sultan maintenant, il s’arrêtera.
+939|Si vous fermez Sultan maintenant, le téléchargement sera interrompu.
 940|Ne plus afficher de messages de cette page
 941|Demander avant les téléchargements à risque
 942|Demande avant d’enregistrer des fichiers .exe, .msi, .bat, .scr et d’autres programmes.
 943|Renvoyer le formulaire ?
-944|Cette page est la réponse à un formulaire. La recharger le renvoie, ce qui peut répéter une commande ou un paiement.
+944|Cette page est le résultat de l’envoi d’un formulaire. Si vous la rechargez, le formulaire sera envoyé de nouveau, ce qui pourrait déclencher une nouvelle commande ou un nouveau paiement.
 945|Renvoyer

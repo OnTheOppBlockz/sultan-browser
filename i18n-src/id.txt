@@ -924,7 +924,7 @@
 924|Ini berfungsi di Sultan yang terpasang di Windows.
 925|Membuka tautan dari email dan program lain di Sultan. Windows menampilkan setelannya: pilih Sultan di sana. Jika Sultan terkunci, tautan terbuka setelah Anda membuka kunci.
 926|Ukuran tombol dan menu
-927|Ukuran ubin panggilan cepat
+927|Ukuran ubin akses cepat
 928|Tempel dan buka
 929|Pintasan pencarian saya
 930|inti
@@ -941,5 +941,5 @@
 941|Tanya sebelum unduhan berisiko
 942|Bertanya sebelum file .exe, .msi, .bat, .scr, dan program lain disimpan.
 943|Kirim formulir lagi?
-944|Halaman ini adalah jawaban atas sebuah formulir. Memuat ulang akan mengirimnya lagi, yang bisa mengulang pesanan atau pembayaran.
+944|Halaman ini ditampilkan sebagai hasil pengiriman formulir. Jika dimuat ulang, formulir akan dikirim lagi sehingga pesanan atau pembayaran dapat terulang.
 945|Kirim lagi

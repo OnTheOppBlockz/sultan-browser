@@ -941,5 +941,5 @@
 941|Ptát se před rizikovým stažením
 942|Zeptá se, než se uloží .exe, .msi, .bat, .scr a další programové soubory.
 943|Odeslat formulář znovu?
-944|Tato stránka je odpovědí na formulář. Opětovným načtením se odešle znovu, což může zopakovat objednávku nebo platbu.
+944|Tato stránka se zobrazila po odeslání formuláře. Pokud ji znovu načtete, formulář se odešle znovu, což může vést k opakování objednávky nebo platby.
 945|Odeslat znovu

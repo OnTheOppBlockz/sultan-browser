@@ -936,10 +936,10 @@
 936|Zapisz link…
 937|Wklej jako zwykły tekst
 938|Pobieranie jeszcze trwa
-939|Jeśli teraz zamkniesz Sultana, zostanie przerwane.
+939|Jeśli teraz zamkniesz Sultana, pobieranie zostanie przerwane.
 940|Nie pokazuj więcej komunikatów z tej strony
 941|Pytaj przed ryzykownym pobieraniem
 942|Pyta, zanim zapisze pliki .exe, .msi, .bat, .scr i inne pliki programów.
 943|Wysłać formularz ponownie?
-944|Ta strona jest odpowiedzią na formularz. Odświeżenie wyśle go ponownie, co może powtórzyć zamówienie lub płatność.
+944|Ta strona jest wynikiem przesłania formularza. Jej odświeżenie spowoduje ponowne wysłanie formularza, co może skutkować powtórzeniem zamówienia lub płatności.
 945|Wyślij ponownie

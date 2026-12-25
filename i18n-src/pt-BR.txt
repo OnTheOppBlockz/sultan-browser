@@ -930,16 +930,16 @@
 930|núcleos
 931|quer alterar o arquivo
 932|Manter este programa?
-933|Programas podem alterar seu PC. Mantenha-o somente se você confia neste site.
+933|Programas podem alterar seu PC. Mantenha este programa somente se confiar neste site.
 934|Manter
 935|Salvar imagem…
 936|Salvar link…
 937|Colar como texto sem formatação
 938|Um download ainda está em andamento
-939|Se você fechar o Sultan agora, ele será interrompido.
+939|Se você fechar o Sultan agora, o download será interrompido.
 940|Não mostrar mais mensagens desta página
 941|Perguntar antes de downloads arriscados
 942|Pergunta antes de salvar .exe, .msi, .bat, .scr e outros arquivos de programa.
 943|Enviar o formulário de novo?
-944|Esta página é a resposta a um formulário. Recarregar envia tudo de novo, o que pode repetir um pedido ou pagamento.
+944|Esta página foi exibida em resposta ao envio de um formulário. Recarregá-la enviará o formulário novamente, o que pode repetir um pedido ou um pagamento.
 945|Enviar de novo
