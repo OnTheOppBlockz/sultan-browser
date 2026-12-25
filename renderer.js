@@ -2287,7 +2287,10 @@ async function renderLogins(body) {
     rows.replaceChildren();
     const q = filter.value.trim().toLowerCase();
     const shown = list.filter((l) => !q || (l.origin + ' ' + l.username).toLowerCase().includes(q));
-    if (!shown.length) rows.append(el('div', { className: 'empty', textContent: list.length ? 'No matches.' : 'No saved logins yet. Sign in to a site and Sultan will offer to save it.' }));
+    if (!shown.length) rows.append(list.length
+      ? el('div', { className: 'empty', textContent: 'No matches.' })
+      : mode === 'real' ? panelEmpty('logins', T('No saved logins yet. Sign in to a site and Sultan will offer to save it.'))
+        : el('div', { className: 'empty', textContent: 'No saved logins yet. Sign in to a site and Sultan will offer to save it.' }));
     for (const l of shown) {
       const secret = el('code', { hidden: true });
       const who = el('div', { className: 'who' }, el('b', { textContent: hostOf(l.origin) }), el('small', { textContent: l.username }), secret);
@@ -2636,6 +2639,30 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+// Empty-state decoration is presentation only. The six paths are local drawings,
+// and translated text is a separate DOM node; icons never become accessible names.
+function panelEmpty(kind, message, action, status = false) {
+  const paths = {
+    favorites: 'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.9z',
+    later: 'M5 3h12l2 2v16l-7-4-7 4z M9 9l5 3-5 3z',
+    downloads: 'M12 3v11m-4-4 4 4 4-4 M4 15v5h16v-5',
+    history: 'M4 10a8 8 0 1 1 2 8 M4 4v6h6 M12 7v5l4 2',
+    videos: 'M3 5h18v14H3z M9 8l6 4-6 4z',
+    logins: 'M10 15a5 5 0 1 1 4-4l7 7-3 3-2-2-2 2-3-3z',
+  };
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', paths[kind]);
+  svg.append(path);
+  const card = el('div', { className: 'empty panel-empty' }, svg, el('p', { className: 'panel-empty-copy', textContent: message }));
+  if (status) card.setAttribute('role', 'status');
+  if (action) card.append(action);
+  return card;
+}
+
 /* ---------- drag rows of a panel list into a new order ---------- */
 function enableListDrag(list, onDone) {
   let dragging = null;
@@ -2760,6 +2787,7 @@ function renderVideos(body) {
     if (r.ok) { privateVideos = await window.sultan.videosList(); renderVideos(body); toast('Added ' + r.added + (r.added === 1 ? ' video' : ' videos') + '. The original files are still where they were: delete them if you only want the private copy.'); }
     else if (r.error) toast(r.error);
   });
+  if (mode === 'real' && !privateVideos.length) { body.append(panelEmpty('videos', T('No private videos yet.'), add)); return; }
   body.append(el('div', { className: 'row end' }, add));
   if (!privateVideos.length) { body.append(el('div', { className: 'empty', textContent: 'No private videos yet.' })); return; }
   const total = privateVideos.reduce((a, v) => a + (v.size || 0), 0);
@@ -2825,9 +2853,14 @@ function renderLater(body) {
   const addBtn = el('button', { className: 'btn', textContent: 'Add this page' });
   addBtn.disabled = !/^https?:/.test(pageUrl) || watchLater.some((w) => w.url === pageUrl);
   addBtn.addEventListener('click', async () => { watchLater = await window.sultan.laterAdd({ title: t.title, url: pageUrl }); refreshStartPage(); renderLater(body); });
+  const showEmpty = mode === 'real' && !watchLater.length;
   body.append(el('div', { className: 'row' },
-    el('div', { className: 'label hint', textContent: mode === 'decoy' ? 'Saved for later' : 'Encrypted with your password. Right-click any link and choose “Save link to Watch later”.' }), addBtn));
-  if (!watchLater.length) { body.append(el('div', { className: 'empty', textContent: 'Nothing saved yet. Press Alt+W on a video, or right-click a link.' })); return; }
+    el('div', { className: 'label hint', textContent: mode === 'decoy' ? 'Saved for later' : 'Encrypted with your password. Right-click any link and choose “Save link to Watch later”.' }), ...(showEmpty ? [] : [addBtn])));
+  if (!watchLater.length) {
+    body.append(showEmpty ? panelEmpty('later', T('Nothing saved yet. Press Alt+W on a video, or right-click a link.'), addBtn)
+      : el('div', { className: 'empty', textContent: 'Nothing saved yet. Press Alt+W on a video, or right-click a link.' }));
+    return;
+  }
   const list = el('div');
   const search = listSearch('later', watchLater.length, 'Search Watch later', () => drawLater());
   if (search) body.append(search);
