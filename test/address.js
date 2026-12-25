@@ -15,6 +15,11 @@ const SEARCHES = ['what is 3.5 / 2', '1.5', 'and/or', 'c++', 'node.js', 'report.
   const page = () => m.evaluate(() => current().view.executeJavaScript('({ url: location.href, title: document.title, buttons: [...document.querySelectorAll("button")].filter((b) => !b.hidden).map((b) => b.textContent) })'));
   await step('a router with its own certificate is not opened just like that', async () => { await m.evaluate((u) => { newTab(u); }, site); await sleep(2000); const p = await page(); return (p.url.includes('error.html') && p.buttons.join() === 'Go back,Continue to the insecure site') || p; });
   await step('... but you may go on', async () => { await m.evaluate(() => { current().view.executeJavaScript('document.getElementById("retry").click()'); }); await sleep(2000); const p = await page(); return p.title === 'Router' || p; });
+  await step('addresses with other letters are readable, and copied exactly', async () => {
+    await m.evaluate((u) => { go(current().view, u); }, site + 'wiki/K%C3%B6ln%20Stadt'); await sleep(1500);
+    const r = await m.evaluate(async () => { const shown = urlEl.value; urlEl.focus(); urlEl.select(); let copied = ''; const d = new DataTransfer(); urlEl.dispatchEvent(new ClipboardEvent('copy', { clipboardData: d, cancelable: true, bubbles: true })); copied = d.getData('text/plain'); return [shown, copied]; });
+    return (r[0] === site + 'wiki/K\u00f6ln%20Stadt' && r[1] === site + 'wiki/K%C3%B6ln%20Stadt') || r;
+  });
   await step('no errors', async () => s.errors.length === 0 || s.errors);
   await s.kill(); server.close(); done();
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });

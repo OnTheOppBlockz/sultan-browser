@@ -1029,7 +1029,7 @@ const linkHint = document.getElementById('link-hint');
 let linkHintTimer = null;
 function showLinkHint(url) {
   clearTimeout(linkHintTimer);
-  const text = /^(javascript|file):/i.test(url) ? '' : url;
+  const text = /^(javascript|file):/i.test(url) ? '' : readable(url);
   if (text) { linkHint.textContent = text.length > 300 ? text.slice(0, 300) + '\u2026' : text; linkHint.classList.add('on'); }
   else linkHintTimer = setTimeout(() => linkHint.classList.remove('on'), 140);
 }
@@ -1156,6 +1156,14 @@ window.addEventListener('online', () => {
   for (const view of [...tabs.filter((t) => !t.sleeping).map((t) => t.view), ...panelViews.values()]) if ([-7, -21, -101, -105, -106, -109, -118, -137].includes(failedPage(safeUrl(view))?.code)) reloadView(view);
 });
 
+// Addresses with letters outside English are readable: /wiki/Köln, not /wiki/K%C3%B6ln. Letters only, so nothing invisible
+// or misleading appears; copying the whole address gives the exact one, which works everywhere.
+const readable = (url) => url.replace(/(?:%[89a-f][0-9a-f])+/gi, (m) => { try { const s = decodeURIComponent(m); return /^[\p{L}\p{M}\p{N}]+$/u.test(s) ? s : m; } catch { return m; } });
+urlEl.addEventListener('copy', (e) => {
+  const exact = urlEl.dataset.exact || '';
+  if (urlEl.dataset.edited === '1' || !exact || urlEl.selectionStart !== 0 || urlEl.selectionEnd !== urlEl.value.length || urlEl.value !== readable(exact)) return;
+  e.preventDefault(); e.clipboardData.setData('text/plain', exact);
+});
 // Writes the page address into the address bar, without trampling on what you're typing
 function showUrl(url) {
   let text = url;
@@ -1165,6 +1173,8 @@ function showUrl(url) {
   }
   const focused = document.activeElement === urlEl;
   if (focused && urlEl.dataset.edited === '1') return; // you're typing: leave it alone
+  urlEl.dataset.exact = text;
+  text = readable(text);
   const allSelected = focused && urlEl.value.length > 0 && urlEl.selectionStart === 0 && urlEl.selectionEnd === urlEl.value.length;
   if (urlEl.value !== text) urlEl.value = text;
   updateTranslateBtn();
