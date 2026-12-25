@@ -638,6 +638,8 @@ function enableTabDrag(tab, t) {
   let moved = false;
   let cover = null;
   let splitDrop = false;
+  let last = null;
+  let over = false;
   const hint = () => document.getElementById('split-hint');
   let drop;
   const mark = target => {
@@ -645,10 +647,21 @@ function enableTabDrag(tab, t) {
     drop = target;
     if (drop) drop.node.classList.add(drop.before == null ? 'drop-out' : drop.before ? 'drop-before' : 'drop-after');
   };
+  // Held at either end of the strip, a dragged tab scrolls it, so hidden places can be reached too
+  const edgeScroll = () => {
+    if (!moved) return;
+    const r = tabsEl.getBoundingClientRect();
+    const [pos, began, from, to, side] = tabRail() ? [last.clientY, startY, r.top, r.bottom, 'scrollTop'] : [last.clientX, startX, r.left, r.right, 'scrollLeft'];
+    const by = !over ? 0 : pos < Math.min(from + 36, began) ? -16 : pos > Math.max(to - 36, began) ? 16 : 0; // only towards the edge
+    if (by) { const was = tabsEl[side]; tabsEl[side] += by; if (tabsEl[side] !== was) move(last); }
+    requestAnimationFrame(edgeScroll);
+  };
   const move = (e) => {
+    last = e;
     if (!moved && Math.abs(e.clientX - startX) < 6 && !(tabRail() && Math.abs(e.clientY - startY) >= 6)) return;
     if (!moved) {
       moved = true; tab.classList.add('dragging');
+      requestAnimationFrame(edgeScroll);
       // a see-through cover takes the mouse, so dragging over a web page keeps working
       cover = el('div', { className: 'drag-cover tab-drag' });
       document.body.append(cover);
@@ -661,8 +674,8 @@ function enableTabDrag(tab, t) {
     splitDrop = tabs.length > 1 && e.clientY > views.top + 30 && e.clientX > views.left + views.width / 2 && e.clientX < views.right;
     hint().hidden = !splitDrop;
     const strip = tabsEl.getBoundingClientRect();
-    const over = tabRail() ? e.clientX >= strip.left && e.clientX < strip.right : e.clientY < views.top;
-    mark(!splitDrop && over ? groupDrop(t, e.clientX, e.clientY) : null);
+    over = !splitDrop && (tabRail() ? e.clientX >= strip.left && e.clientX < strip.right : e.clientY < views.top);
+    mark(over ? groupDrop(t, e.clientX, e.clientY) : null);
   };
   const end = e => {
     // The last pointermove may have been coalesced. Resolve the actual
