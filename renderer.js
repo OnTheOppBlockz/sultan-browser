@@ -170,8 +170,11 @@ async function pauseAllMedia() {
   }
   return paused;
 }
-if (navigator.mediaDevices) {
-  countAudioOutputs().then((n) => { audioOutputs = n; });
+// Only from the first sound on: asking for the devices starts the engine's sound and camera processes
+let outputsWatched = false;
+async function watchAudioOutputs() {
+  if (outputsWatched || settings.pauseOnUnplug === false || !navigator.mediaDevices) return;
+  outputsWatched = true;
   navigator.mediaDevices.addEventListener('devicechange', async () => {
     const before = audioOutputs;
     const now = await countAudioOutputs();
@@ -181,6 +184,7 @@ if (navigator.mediaDevices) {
     if (!paused) return; // nothing was playing: stay quiet
     toast('Headphones disconnected: paused.');
   });
+  audioOutputs = await countAudioOutputs();
 }
 
 // Keeps every video/audio element at or below the volume limit
@@ -845,7 +849,7 @@ function attachTabView(t, url) {
   if (extra?.form) view.addEventListener('dom-ready', () => window.sultan.sendForm(extra.form, view.getWebContentsId()), { once: true });
   view.src = extra?.form ? 'about:blank' : url;
 
-  view.addEventListener('media-started-playing', () => { holdUnseen(t); t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
+  view.addEventListener('media-started-playing', () => { watchAudioOutputs(); holdUnseen(t); t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
   view.addEventListener('media-paused', async () => {
     let still = false;
     try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }

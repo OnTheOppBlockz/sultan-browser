@@ -17,6 +17,7 @@ const server = http.createServer((req, res) => {
   const m = await s.unlock('sound-stays-12', true);
   const state = (i) => m.evaluate(async (i) => { const v = tabs[i].view; return { muted: v.isAudioMuted(), playing: await v.executeJavaScript('!document.querySelector("audio").paused') }; }, i);
   const plays = async (i) => { const x = await state(i); return (!x.muted && x.playing) || x; };
+  await step('without sound the sound devices are left alone (that costs two processes)', () => m.evaluate(() => outputsWatched === false));
   await m.evaluate((u) => { newTab(u); newTab('about:blank'); activate(tabs[1].id); }, site + 'one'); await sleep(2500);
   await step('music plays', () => plays(1));
   await step('it goes on in another tab', async () => { await m.evaluate(() => activate(tabs[2].id)); await sleep(700); return plays(1); });
@@ -25,6 +26,9 @@ const server = http.createServer((req, res) => {
   await step('music in a tab opened behind waits', async () => { await m.evaluate((u) => { newTab(u, { opener: current(), background: true }); }, site + 'two'); await sleep(2500); const x = await state(2); return (x.muted && !x.playing) || x; });
   await step('and starts when you open that tab', async () => { await m.evaluate(() => activate(tabs[2].id)); await sleep(900); return plays(2); });
   await step('Alt+M still turns everything off and on', async () => { const both = () => m.evaluate(() => [1, 2].map((i) => tabs[i].view.isAudioMuted()).join()); await m.evaluate(() => toggleMute()); await sleep(300); const off = await both(); await m.evaluate(() => toggleMute()); await sleep(300); return [off, await both()].join('|') === 'true,true|false,false'; });
+  await step('headphones unplugged: the music pauses', async () => {
+    const watched = await m.evaluate(() => { const w = outputsWatched; audioOutputs = 99; navigator.mediaDevices.dispatchEvent(new Event('devicechange')); return w; });
+    await sleep(1500); const x = await state(2); return (watched && !x.playing) || { watched, ...x }; });
   await step('no errors in the window', async () => s.errors.length === 0 || s.errors);
   await s.kill(); server.close(); done();
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });
