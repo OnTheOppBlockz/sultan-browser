@@ -38,6 +38,10 @@ const { ipcRenderer, contextBridge } = require('electron');
     disguised.set(fakeToString, 'toString');
     try { Object.defineProperty(Function.prototype, 'toString', { value: fakeToString, configurable: true, writable: true }); } catch (e) { /* ignore */ }
     const nat = (fn, name) => { disguised.set(fn, name || fn.name); return fn; };
+    // The same for everything Sultan wraps below, until the page itself starts (see the last lines of this file)
+    const RealProxy = Proxy;
+    window.Proxy = function (target, handler) { const p = new RealProxy(target, handler); if (typeof target === 'function') disguised.set(p, disguised.get(target) || target.name); return p; };
+    window.Proxy.real = RealProxy;
 
     // navigator.userAgentData: the brand list of Google Chrome
     const major = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || '0';
@@ -959,3 +963,6 @@ window.addEventListener('wheel', (e) => {
   ipcRenderer.sendToHost('pinch', pinched < 0 ? 1 : -1);
   pinched = 0;
 }, { passive: true });
+
+// Last: pages get the engine's own Proxy (see the identity block)
+try { contextBridge.executeInMainWorld({ func: () => { if (window.Proxy.real) window.Proxy = window.Proxy.real; } }); } catch { /* none was put there */ }
