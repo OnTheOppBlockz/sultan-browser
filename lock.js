@@ -81,6 +81,7 @@ async function submit() {
   if (busy) return; // a second Enter while unlocking must not start another unlock
   busy = true;
   error.textContent = '';
+  document.body.classList.add('opening');
   go.disabled = true;
   try {
     if (setupMode) {
@@ -96,6 +97,7 @@ async function submit() {
   } finally {
     busy = false;
     go.disabled = false;
+    if (subtitle.textContent !== T('Opening…') && subtitle.textContent !== 'Opening…') document.body.classList.remove('opening');
   }
 }
 

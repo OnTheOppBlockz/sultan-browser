@@ -94,7 +94,14 @@
   .spark { position: fixed; z-index: 9; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
     border: 1px solid var(--accent-2); box-shadow: 0 0 14px var(--accent); animation: spark .42s ease-out both; }
   @keyframes spark { from { transform: scale(.15); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+  @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
   @media (prefers-reduced-motion: no-preference) {
+    /* While the password is checked: a light runs round the button and the sword glows */
+    @keyframes turn { to { --turn: 360deg; } }
+    @keyframes charge { from { filter: drop-shadow(0 0 4px var(--accent)); } to { filter: drop-shadow(0 0 26px var(--accent)); transform: scale(1.05); } }
+    :root[data-look=trace][data-motion=full] .opening #go { border: 1px solid transparent; box-shadow: 0 0 18px rgba(var(--accent-rgb), .35); filter: none;
+      background: linear-gradient(#000, #000) padding-box, conic-gradient(from var(--turn), #202020 0 60%, var(--accent) 85%, var(--accent-2) 97%, #202020) border-box; animation: turn .9s linear infinite; }
+    :root[data-look=trace][data-motion=full] .opening .crest { animation: charge .45s ease-in-out infinite alternate; }
     @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
     @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
     :root[data-look=trace][data-motion=full] :is(#aura .wash, body::before) { animation: breathe 4s steps(40) infinite alternate; }
