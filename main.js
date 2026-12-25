@@ -2123,8 +2123,8 @@ const ALWAYS_YOURS = /^(fullscreen|new-tab|close-tab|next-tab|prev-tab|tab-\d|re
 const keysAtPage = []; // { id, code, act, timer }
 function pageKeyHandler(contents, event, input) {
   const name = hotkeyFor(input);
-  if (!name || ALWAYS_YOURS.test(name) || !input.code) return hotkeyHandler(event, input);
-  const entry = { id: contents.id, code: input.code };
+  if (!name || ALWAYS_YOURS.test(name)) return hotkeyHandler(event, input);
+  const entry = { id: contents.id, code: input.code || input.key.toLowerCase() }; // keys typed by other programs have no position
   const settle = (used) => {
     const i = keysAtPage.indexOf(entry);
     if (i < 0) return;

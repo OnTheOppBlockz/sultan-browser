@@ -552,7 +552,7 @@ const gesture = (e) => { if (e.isTrusted && (e.type !== 'keydown' || (!e.repeat 
 for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, gesture, true);
 // Did the page use this key itself? Asked once all its own handlers have run (main.js, pageKeyHandler)
 window.addEventListener('keydown', (e) => {
-  if (e.isTrusted && e.code && (e.ctrlKey || e.altKey || /^F\d/.test(e.code))) setTimeout(() => ipcRenderer.send('page-key', e.code, e.defaultPrevented), 0);
+  if (e.isTrusted && (e.ctrlKey || e.altKey || /^F\d/.test(e.key))) setTimeout(() => ipcRenderer.send('page-key', e.code || e.key.toLowerCase(), e.defaultPrevented), 0);
 }, true);
 const linkOf = (target) => target && target.closest && target.closest('a[href], area[href]');
 const onPointer = (e) => {
