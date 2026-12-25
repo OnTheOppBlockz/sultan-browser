@@ -199,7 +199,7 @@
 199|Rien de nouveau à importer
 200|Depuis un fichier…
 201|Favoris
-202|Enregistrées chiffrées avec votre mot de passe, dans le dossier de Sultan. Elles ne se lisent qu’ici, et seulement quand Sultan est déverrouillé. Utilisez « Enregistrer dans Vidéos privées » du bouton vidéo pour en ajouter une.
+202|Enregistrées chiffrées avec votre mot de passe, dans le dossier de Sultan. Elles ne se lisent qu’ici, et seulement quand Sultan est déverrouillé.
 203|Ajouter depuis votre PC…
 204|Ajout…
 205|Ajouté :
@@ -267,7 +267,7 @@
 267| » en veille
 268|Le limiteur de processeur a mis «
 269|Téléchargements de cette session. La liste est oubliée au verrouillage ; les fichiers restent là où vous les avez enregistrés (les vidéos privées restent dans Vidéos privées).
-270|Pas encore de téléchargements. Utilisez le bouton d’enregistrement vidéo (Alt+D) sur une page avec une vidéo.
+270|Pas encore de téléchargements.
 271|Effacer les terminés
 272|En pause ·
 273|Terminé ·
@@ -411,7 +411,7 @@
 411|Zoom avant / arrière / réinitialiser
 412|Recharger, précédent / suivant
 413|Plein écran
-414|Image dans l’image / mode cinéma
+414|mode cinéma
 415|Vidéo plus lente / plus rapide
 416|Son activé / coupé
 417|Enregistrer la vidéo de la page

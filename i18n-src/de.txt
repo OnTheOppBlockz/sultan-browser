@@ -199,7 +199,7 @@
 199|Nichts Neues zu importieren
 200|Aus einer Datei…
 201|Favoriten
-202|Verschlüsselt mit deinem Passwort gespeichert, in Sultans eigenem Ordner. Sie spielen nur hier und nur, solange Sultan entsperrt ist. Nutze „In Private Videos speichern“ der Video-Schaltfläche, um eines hinzuzufügen.
+202|Verschlüsselt mit deinem Passwort gespeichert, in Sultans eigenem Ordner. Sie spielen nur hier und nur, solange Sultan entsperrt ist.
 203|Von deinem PC hinzufügen…
 204|Wird hinzugefügt…
 205|Hinzugefügt:
@@ -267,7 +267,7 @@
 267|“ schlafen gelegt
 268|CPU-Begrenzer hat „
 269|Die Downloads dieser Sitzung. Die Liste wird beim Sperren vergessen; die Dateien bleiben, wo du sie gespeichert hast (private Videos bleiben in Private Videos).
-270|Noch keine Downloads. Nutze die Video-speichern-Schaltfläche (Alt+D) auf einer Seite mit Video.
+270|Noch keine Downloads.
 271|Fertige entfernen
 272|Pausiert ·
 273|Fertig ·
@@ -411,7 +411,7 @@
 411|Vergrößern / Verkleinern / Zurücksetzen
 412|Neu laden, zurück / vorwärts
 413|Vollbild
-414|Bild-im-Bild / Kinomodus
+414|Kinomodus
 415|Video langsamer / schneller
 416|Ton an / aus
 417|Das Video auf der Seite speichern

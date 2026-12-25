@@ -1867,40 +1867,12 @@ async function runInVideoFrame(code, opts) {
   const t = current();
   if (!t || t.sleeping) return null;
   const score = VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO);
-  // Exit the existing floating player even when another frame is playing.
-  const rank = opts?.pip ? 'document.pictureInPictureElement ? Number.MAX_SAFE_INTEGER : ' + score : score;
-  try { return await window.sultan.videoRun(t.view.getWebContentsId(), rank, code, opts); } catch { return null; }
+  try { return await window.sultan.videoRun(t.view.getWebContentsId(), score, code, opts); } catch { return null; }
 }
 async function runInPage(code) {
   const r = await runInVideoFrame(code);
   if (r && r.found) { if (r.result) toast(r.result); return; }
   toast('No video found');
-}
-
-const pendingPip = new WeakSet();
-async function togglePip() {
-  const tab = current(), view = tab?.view;
-  if (!view || tab.sleeping || bossOn || pendingPip.has(view)) return;
-  pendingPip.add(view);
-  try {
-    const response = await runInVideoFrame(`(async () => {
-      try {
-        if (document.pictureInPictureElement) {
-          await document.exitPictureInPicture();
-          return document.pictureInPictureElement ? 'failed' : 'off';
-        }
-        const v = ${FIND_VIDEO};
-        if (!v) return 'missing';
-        await v.requestPictureInPicture();
-        return document.pictureInPictureElement ? 'on' : 'failed';
-      } catch { return 'failed'; }
-    })()`, { pip:true });
-    if (bossOn || current() !== tab || tab.view !== view || tab.sleeping) return;
-    if (response?.found === false || response?.result === 'missing') toast('No video found');
-    else if (response?.result === 'on') toast('Picture-in-picture on');
-    else if (response?.result === 'off') toast('Picture-in-picture off');
-    else toast('Not available.');
-  } finally { pendingPip.delete(view); }
 }
 
 // Theater mode: the site's whole player (with its own buttons) fills the window. Works for a plain
@@ -2063,7 +2035,6 @@ function rememberVideoPref(view, pref) {
   try { view.executeJavaScript(`window.__sultanPref = Object.assign(window.__sultanPref || {}, ${JSON.stringify(pref)})`).catch(() => {}); } catch { /* gone */ }
 }
 
-document.getElementById('btn-pip').addEventListener('click', togglePip);
 document.getElementById('btn-theater').addEventListener('click', toggleTheater);
 
 
@@ -2276,45 +2247,6 @@ async function renderLogins(body) {
 }
 
 document.getElementById('btn-logins').addEventListener('click', () => togglePanel('logins', 'Saved logins', renderLogins));
-
-/* ====================== save video ====================== */
-
-async function saveVideo() {
-  const t = current();
-  if (!t) return;
-  let src = null;
-  try {
-    const r = await runInVideoFrame(`(() => { const v = ${FIND_VIDEO}; return v ? (v.currentSrc || v.src || '') : null; })()`);
-    src = r && r.found ? r.result : null;
-  } catch { src = null; }
-  if (src === null) { toast('No video found'); return; }
-  // Private (encrypted, plays only in Sultan) or a normal file?
-  if (mode === 'real') {
-    const choice = settings.videoSave === 'private' || settings.videoSave === 'file' ? settings.videoSave : await window.sultan.saveMenu();
-    if (!choice) return;
-    if (choice === 'private') {
-      if (/\.mpd(\?|$)/i.test(src)) { toast('This site uses a streaming format Sultan can\u2019t save yet'); return; }
-      const direct = /^https?:/i.test(src) && !/\.m3u8(\?|$)/i.test(src) ? src : null;
-      if (!direct) toast('Looking for the video stream\u2026');
-      const res = await window.sultan.savePrivate(t.view.getWebContentsId(), direct, []);
-      if (res.error) toast(res.error); else toast('Saving to Private videos: see Downloads');
-      return;
-    }
-  }
-  // Streamed in pieces (blob: player or a playlist): Sultan joins the pieces itself
-  if (!/^https?:/i.test(src) || /\.(m3u8|mpd)(\?|$)/i.test(src)) {
-    if (/\.mpd(\?|$)/i.test(src)) { toast('This site uses a streaming format Sultan can\u2019t save yet'); return; }
-    toast('Looking for the video stream\u2026');
-    const res = await window.sultan.saveStream(t.view.getWebContentsId());
-    if (res.cancelled) return;
-    if (res.error) { toast(res.error); return; }
-    toast('Saving ' + (res.height ? res.height + 'p ' : '') + 'video: see Downloads');
-    return;
-  }
-  const started = await window.sultan.downloadVideo(t.view.getWebContentsId(), src);
-  toast(started ? 'Choose where to save the video' : 'This video can\u2019t be saved');
-}
-document.getElementById('btn-savevideo').addEventListener('click', saveVideo);
 
 /* ====================== dialogs ====================== */
 
@@ -2702,7 +2634,7 @@ let privateVideos = [];
 const clock = (t) => { t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s; };
 const videoUrl = (v) => 'sultan-video://v/' + v.id + '/play';
 function renderVideos(body) {
-  body.replaceChildren(el('div', { className: 'hint', textContent: 'Saved encrypted with your password, in Sultan’s own folder. They only play here, and only while Sultan is unlocked. Use the video button’s “Save to Private videos” to add one.' }));
+  body.replaceChildren(el('div', { className: 'hint', textContent: 'Saved encrypted with your password, in Sultan’s own folder. They only play here, and only while Sultan is unlocked.' }));
   const add = el('button', { className: 'btn ghost small', textContent: 'Add from your PC\u2026' });
   add.addEventListener('click', async () => {
     add.disabled = true; add.textContent = 'Adding\u2026';
@@ -3357,10 +3289,6 @@ function renderSettings(root) {
   }
   start.addEventListener('change', () => saveSetting({ startPage: start.value }));
   pages.tabs.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Start page', el('div', { className: 'hint', textContent: 'What new tabs and the Home button open: your search engine\u2019s home page, or the Sultan page.' })), start));
-  const vs = el('select', { ariaLabel: T('Video button saves to') });
-  for (const [value, text] of [['ask', 'Ask each time'], ['private', 'Private videos'], ['file', 'A normal file']]) vs.append(el('option', { value, textContent: text, selected: (settings.videoSave || 'ask') === value }));
-  vs.addEventListener('change', () => saveSetting({ videoSave: vs.value }));
-  pages.downloads.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Video button saves to', el('div', { className: 'hint', textContent: 'Private videos are encrypted and only play in Sultan. A normal file goes to a folder you choose.' })), vs));
   renderSearchEngine(pages.tabs, start);
   renderSiteSearch(pages.tabs);
   const gid = el('select', { ariaLabel: T('Google sign-in shows Sultan as') });
@@ -4111,7 +4039,7 @@ function wallpaperPicker() {
   return wp;
 }
 
-const QUICK_SWITCHES = [['videoPopout', 'Pop-out button on videos'], ['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus']];
+const QUICK_SWITCHES = [['tabPreviews', 'Tab previews when you hover'], ['dialPictures', 'Pictures of the sites on speed dials'], ['darkSites', 'Dark pages (sites that have a dark design)'], ['startClock', 'Clock on the Sultan page'], ['uiSounds', 'Interface sounds'], ['adblock', 'Block ads and trackers'], ['blurOnFocusLoss', 'Blur when Sultan loses focus']];
 function drawQuick() {
   if (quickEl.hidden) return;
   const focusIndex = [...quickBody.querySelectorAll(interactive)].indexOf(document.activeElement);
@@ -4312,7 +4240,6 @@ const HOTKEYS = {
   'focus-url': () => { urlEl.focus(); urlEl.select(); },
   'next-tab': () => cycleTab(1),
   'prev-tab': () => cycleTab(-1),
-  pip: togglePip,
   theater: toggleTheater,
   reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else move(t, () => reloadView(t.view)); } },
   'hard-reload': () => { const t = current(); if (!t) return; if (t.sleeping || failedPage(safeUrl(t.view))) HOTKEYS.reload(); else move(t, async () => { if (!(await window.sultan.formReload(guestId(t)))) t.view.reloadIgnoringCache(); }); },
@@ -4337,7 +4264,6 @@ const HOTKEYS = {
   back: () => { const t = current(); if (t && t.view.canGoBack()) move(t, () => t.view.goBack()); },
   forward: () => { const t = current(); if (t && t.view.canGoForward()) move(t, () => t.view.goForward()); },
   'reopen-tab': () => { const c = closedTabs.at(-1); if (c) reopenClosed(c.id); else toast('No closed tab to reopen'); },
-  'save-video': () => saveVideo(),
   print: () => printPage(),
   translate: () => toggleTranslate(),
   reader: () => toggleReader(),
@@ -4617,7 +4543,7 @@ function menuEntries(collect) {
     el('div', { className: 'gm-video', id: 'gm-video', hidden: true },
       el('div', { className: 'gm-label', textContent: 'Video on this page' }),
       el('div', { className: 'gm-vrow' },
-        vbtn('Theater', 'Alt+T', () => toggleTheater()), vbtn('Pop-out', 'Alt+P', () => togglePip()), vbtn('Save', 'Alt+D', () => saveVideo())),
+        vbtn('Theater', 'Alt+T', () => toggleTheater())),
       sep()),
     item('Favorites', '', () => document.getElementById('btn-favs').click()),
     item('History', 'Ctrl+H', () => document.getElementById('btn-history').click()),

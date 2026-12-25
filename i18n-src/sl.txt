@@ -199,7 +199,7 @@
 199|Ničesar novega za uvoz
 200|Iz datoteke …
 201|Priljubljene
-202|Shranjeni šifrirano z vašim geslom v Sultanovi mapi. Predvajajo se le tukaj in le, ko je Sultan odklenjen. Za dodajanje uporabite možnost »Shrani v Zasebne videoposnetke« pri gumbu za video.
+202|Shranjeni šifrirano z vašim geslom v Sultanovi mapi. Predvajajo se le tukaj in le, ko je Sultan odklenjen.
 203|Dodaj iz računalnika …
 204|Dodajanje …
 205|Dodano:
@@ -267,7 +267,7 @@
 267|«
 268|Omejevalnik procesorja je uspaval »
 269|Prenosi te seje. Seznam se ob zaklepu pozabi; datoteke ostanejo tam, kamor ste jih shranili (zasebni videoposnetki ostanejo v Zasebnih videoposnetkih).
-270|Prenosov še ni. Na strani z videoposnetkom uporabite gumb za shranjevanje videa (Alt+D).
+270|Prenosov še ni.
 271|Počisti dokončane
 272|Zaustavljeno ·
 273|Končano ·
@@ -411,7 +411,7 @@
 411|Povečaj / pomanjšaj / ponastavi
 412|Znova naloži, nazaj / naprej
 413|Celozaslonski način
-414|Slika v sliki / kino način
+414|kino način
 415|Video počasneje / hitreje
 416|Zvok vkl. / izkl.
 417|Shrani videoposnetek na strani

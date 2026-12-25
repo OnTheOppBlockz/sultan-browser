@@ -199,7 +199,7 @@
 199|Nav nekā jauna, ko importēt
 200|No faila…
 201|Izlase
-202|Saglabāti šifrēti ar jūsu paroli Sultan mapē. Tie atskaņojas tikai šeit un tikai tad, kad Sultan ir atbloķēts. Lai pievienotu, izmantojiet video pogas opciju “Saglabāt privātajos video”.
+202|Saglabāti šifrēti ar jūsu paroli Sultan mapē. Tie atskaņojas tikai šeit un tikai tad, kad Sultan ir atbloķēts.
 203|Pievienot no datora…
 204|Pievieno…
 205|Pievienoti:
@@ -267,7 +267,7 @@
 267|”
 268|Procesora ierobežotājs iemidzināja “
 269|Šīs sesijas lejupielādes. Saraksts tiek aizmirsts bloķējot; faili paliek tur, kur tos saglabājāt (privātie video paliek privātajos video).
-270|Lejupielāžu vēl nav. Lapā ar video izmantojiet video saglabāšanas pogu (Alt+D).
+270|Lejupielāžu vēl nav.
 271|Notīrīt pabeigtās
 272|Apturēts ·
 273|Gatavs ·
@@ -411,7 +411,7 @@
 411|Tuvināt / tālināt / atiestatīt
 412|Pārlādēt, atpakaļ / uz priekšu
 413|Pilnekrāns
-414|Attēls attēlā / kinoteātra režīms
+414|kinoteātra režīms
 415|Video lēnāk / ātrāk
 416|Skaņa iesl. / izsl.
 417|Saglabāt lapas video

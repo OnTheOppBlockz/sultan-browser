@@ -68,7 +68,6 @@ const DEFAULT_SETTINGS = {
   uiSoundVolume: 35,     // percent, separate from the video volume limit
   rememberVideo: true,    // remember video speed and volume per site
   pauseOnUnplug: true,    // pause when headphones disconnect
-  videoSave: 'ask',       // the video button: ask, or always 'private' / 'file'
   restoreTabs: false,     // reopen your tabs after unlocking (saved encrypted)
   recoveryNagOff: false,  // stop reminding me to create a recovery key
   tourDone: false,        // the welcome guide has been shown once
@@ -86,7 +85,6 @@ const DEFAULT_SETTINGS = {
   pageFilter: 'none',     // "shaders" like GX's: a look laid over web pages (none, night, mono, vivid, retro)
   seenVersion: '',        // the last Sultan version whose "What's new" you saw
   dialPictures: true,     // speed dials show a picture of the site (taken while you're on it, kept in your encrypted vault)
-  videoPopout: true,      // "Pop out" button on videos you point at (like Opera GX's video pop-out)
   panicKey: LOCK_KEY,     // lock and wipe, from any app
   bossKey: BOSS_KEY,      // boss key, from any app
   clearClipboard: true,   // empty the clipboard when Sultan locks
@@ -104,7 +102,7 @@ const DEFAULT_SETTINGS = {
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'startupSwords', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'videoPopout', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'startupSwords', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
 ];
 
 const DECOY_FAVORITES = [
@@ -146,7 +144,6 @@ let opening = false;           // an unlock is in progress (stops a double Enter
 const downloadActions = require('./download-actions');
 const downloadLocations = downloadActions.locationController();
 const downloads = new Map();   // this session's downloads (memory only)
-const videoNames = new Map();  // video address -> page title, for naming saved videos
 let downloadSeq = 0;
 
 const userFile = (name) => path.join(app.getPath('userData'), name);
@@ -166,8 +163,8 @@ function loadSettings() {
   try {
     const saved = JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')) || {};
     settings = { ...DEFAULT_SETTINGS, ...saved };
-    // Buttons removed in 2.8.1 must not reset a toolbar you arranged yourself
-    if (Array.isArray(settings.toolbarButtons)) settings.toolbarButtons = settings.toolbarButtons.filter((id) => !['btn-mute', 'btn-slower', 'btn-faster', 'btn-loop'].includes(id));
+    // Buttons that were removed must not reset a toolbar you arranged yourself
+    if (Array.isArray(settings.toolbarButtons)) settings.toolbarButtons = settings.toolbarButtons.filter((id) => !['btn-mute', 'btn-slower', 'btn-faster', 'btn-loop', 'btn-pip', 'btn-savevideo'].includes(id));
     if (!toolbar.valid(settings.toolbarButtons)) settings.toolbarButtons = toolbar.ids;
     if (!dnsLookup.valid(settings.dnsProvider)) settings.dnsProvider = DEFAULT_SETTINGS.dnsProvider;
     // The face scan was removed: forget any AWS keys an earlier version stored, and rewrite the file without them
@@ -209,7 +206,6 @@ function sanitizeSettings(patch) {
   const siteSearch = SultanSearch.shortcuts(patch.siteSearch);
   if (siteSearch) out.siteSearch = siteSearch;
   if (['chrome', 'firefox'].includes(patch.googleIdentity)) out.googleIdentity = patch.googleIdentity;
-  if (['ask', 'private', 'file'].includes(patch.videoSave)) out.videoSave = patch.videoSave;
   if ([0, 1, 5, 10, 25].includes(patch.netLimit)) out.netLimit = patch.netLimit;
   if ([0, 5, 10, 30].includes(patch.autoSleepMinutes)) out.autoSleepMinutes = patch.autoSleepMinutes;
   if ([0, 1024, 2048, 3072, 4096, 6144].includes(patch.ramLimitMB)) out.ramLimitMB = patch.ramLimitMB;
@@ -1045,7 +1041,7 @@ function chromeBrandHeader(full) {
   return `"Chromium";v="${v(CHROME_MAJOR)}", "Google Chrome";v="${v(CHROME_MAJOR)}", "Not_A Brand";v="${v('24')}"`;
 }
 // The page preloads ask which identity to show (answered synchronously, before the page's own scripts run)
-ipcMain.on('sultan:identity', (e) => { e.returnValue = { google: settings.googleIdentity === 'firefox' ? 'firefox' : 'chrome', popout: settings.videoPopout !== false }; });
+ipcMain.on('sultan:identity', (e) => { e.returnValue = { google: settings.googleIdentity === 'firefox' ? 'firefox' : 'chrome' }; });
 function isGoogleSignIn(u) {
   try { const x = new URL(u); return x.protocol === 'https:' && GOOGLE_SIGNIN_HOSTS.has(x.hostname.toLowerCase()); } catch { return false; }
 }
@@ -1074,7 +1070,6 @@ function setupSession() {
     let url;
     try { url = new URL(details.url); } catch { return cb({}); }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return cb({});
-    if (/\.m3u8$/i.test(url.pathname)) noteStream(details.webContentsId, details.url);
 
     const harm = harmful(details, url); // also where ad blocking is paused
     if (harm) {
@@ -1165,9 +1160,6 @@ function setupSession() {
   });
 
   ses.webRequest.onHeadersReceived((details, cb) => {
-    // Playlists that don't end in .m3u8 still say what they are in their content type
-    const type = Object.entries(details.responseHeaders || {}).find(([k]) => k.toLowerCase() === 'content-type');
-    if (type && /mpegurl/i.test(String(type[1]))) noteStream(details.webContentsId, details.url);
     if (settings.blockThirdPartyCookies && isThirdParty(details)) {
       const headers = { ...details.responseHeaders };
       for (const k of Object.keys(headers)) if (k.toLowerCase() === 'set-cookie') delete headers[k];
@@ -1193,19 +1185,9 @@ function setupSession() {
       } else notify('Blocked risky download: ' + name);
       return;
     }
-    // Saved with the video button: suggest the page's title as the file name
-    let saveName = name;
-    const title = videoNames.get(item.getURL());
-    if (title !== undefined) {
-      videoNames.delete(item.getURL());
-      const ext = path.extname(name).toLowerCase() || '.mp4';
-      const clean = String(title).replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-      if (clean) saveName = clean + ext;
-      item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), saveName) });
-    }
     // Tests set SULTAN_DOWNLOAD_DIR to skip the Save dialog (it can't be driven automatically)
-    if (process.env.SULTAN_DOWNLOAD_DIR) item.setSavePath(path.join(process.env.SULTAN_DOWNLOAD_DIR, saveName));
-    else if (mode === 'real' && mainWin && !bossActive) downloadLocations.apply(mainWin, item, saveName);
+    if (process.env.SULTAN_DOWNLOAD_DIR) item.setSavePath(path.join(process.env.SULTAN_DOWNLOAD_DIR, name));
+    else if (mode === 'real' && mainWin && !bossActive) downloadLocations.apply(mainWin, item, name);
     const id = ++downloadSeq;
     downloads.set(id, item);
     const started = Date.now();
@@ -1492,17 +1474,6 @@ function applyExtended(wc, rules) {
   try { wc.executeJavaScriptInIsolatedWorld(1999, [{ code }]).catch(() => {}); } catch { /* page gone */ }
 }
 
-/* ====================== saving streamed videos (HLS) ====================== */
-// Many sites send video as a playlist of small pieces. Sultan notes the playlists each tab loads,
-// then fetches the pieces in order and joins them into one file. Encrypted streams, live streams
-// and streams with separate sound are left alone.
-const streamsSeen = new Map(); // tab id -> [{ url, at }] (memory only)
-function noteStream(wcId, url) {
-  if (!wcId) return;
-  const list = (streamsSeen.get(wcId) || []).filter((s) => s.url !== url);
-  list.push({ url, at: Date.now() });
-  streamsSeen.set(wcId, list.slice(-12));
-}
 // The engine holds back every script Sultan runs in a page until the whole page has loaded, and one picture that never
 // arrives makes that forever. Sultan's scripts only need the page's content, so from then on they run at once.
 app.on('web-contents-created', (_e, wc) => {
@@ -1520,225 +1491,15 @@ app.on('web-contents-created', (_e, wc) => {
   }
 });
 app.on('web-contents-created', (_e, wc) => {
-  wc.once('destroyed', () => { streamsSeen.delete(wc.id); cosmeticsKey.delete(wc.id); blockedCount.delete(wc.id); });
+  wc.once('destroyed', () => { cosmeticsKey.delete(wc.id); blockedCount.delete(wc.id); });
   if (wc.getType() === 'webview') {
     wc.on('dom-ready', () => applyCosmetics(wc));
     wc.on('did-finish-load', () => applyCosmetics(wc)); // again once ads that load late are in
   }
-  // A new page forgets the old page's streams
   wc.on('did-start-navigation', (e) => {
     if (!e.isMainFrame || e.isSameDocument) return;
-    streamsSeen.delete(wc.id);
     if (blockedCount.has(wc.id)) { blockedCount.delete(wc.id); sendBlocked(); } // a new page starts at 0
   });
-});
-
-function parsePlaylist(text, base) {
-  const lines = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (lines[0] !== '#EXTM3U') return null;
-  const abs = (u) => new URL(u, base).href;
-  const attrs = (line) => {
-    const out = {};
-    for (const m of line.replace(/^#[^:]*:/, '').matchAll(/([A-Z0-9-]+)=("[^"]*"|[^,]*)/g)) out[m[1]] = m[2].replace(/^"|"$/g, '');
-    return out;
-  };
-  const pl = { variants: [], audio: [], segments: [], keyed: false, ended: false, map: null, byteRange: false, duration: 0 };
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i];
-    if (l.startsWith('#EXT-X-STREAM-INF')) {
-      const a = attrs(l);
-      const uri = lines[i + 1] && !lines[i + 1].startsWith('#') ? lines[++i] : null;
-      if (uri) pl.variants.push({ url: abs(uri), bandwidth: Number(a.BANDWIDTH) || 0, height: Number((a.RESOLUTION || '').split('x')[1]) || 0, audio: a.AUDIO || '' });
-    } else if (l.startsWith('#EXT-X-MEDIA') && /TYPE=AUDIO/.test(l)) {
-      const a = attrs(l);
-      if (a.URI) pl.audio.push({ group: a['GROUP-ID'] || '', url: abs(a.URI), def: a.DEFAULT === 'YES' });
-    } else if (l.startsWith('#EXT-X-KEY') || l.startsWith('#EXT-X-SESSION-KEY')) {
-      if (!/METHOD=NONE/.test(l)) pl.keyed = true;
-    } else if (l.startsWith('#EXT-X-MAP')) {
-      const a = attrs(l);
-      if (a.URI) pl.map = abs(a.URI);
-    } else if (l.startsWith('#EXT-X-BYTERANGE')) {
-      pl.byteRange = true;
-    } else if (l.startsWith('#EXTINF:')) {
-      const d = parseFloat(l.slice(8)) || 0;
-      pl.duration += d;
-      (pl.durations = pl.durations || []).push(d);
-    } else if (l === '#EXT-X-ENDLIST') {
-      pl.ended = true;
-    } else if (!l.startsWith('#')) {
-      pl.segments.push(abs(l));
-    }
-  }
-  return pl;
-}
-
-async function fetchStreamPart(ses, url, referrer, asText, signal) {
-  let lastErr;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (signal && signal.aborted) throw new Error('cancelled');
-    try {
-      // Sent like the page's own player would: with the page as referrer and origin
-      let origin = '';
-      try { origin = new URL(referrer).origin; } catch { /* no page */ }
-      const headers = referrer ? { Referer: referrer, ...(origin && origin !== new URL(url).origin ? { Origin: origin } : {}) } : {};
-      const r = await ses.fetch(url, { credentials: 'include', headers, referrer: referrer || undefined, signal });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return asText ? await r.text() : Buffer.from(await r.arrayBuffer());
-    } catch (err) {
-      if (signal && signal.aborted) throw new Error('cancelled');
-      lastErr = err; await new Promise((res) => setTimeout(res, 400 * (attempt + 1)));
-    }
-  }
-  throw lastErr;
-}
-
-// Works out which stream the tab is playing and checks it can be saved. A page can load several
-// (hover previews, ads), so the longest one is taken to be the video you're watching.
-async function pickStream(ses, wcId, pageUrl, allowSeparate) {
-  const seen = (streamsSeen.get(wcId) || []).slice().reverse().slice(0, 8);
-  if (!seen.length) return { error: 'No streamed video found. Start the video playing, then try again.' };
-  const read = async (url) => { try { return parsePlaylist(await fetchStreamPart(ses, url, pageUrl, true), url); } catch { return null; } };
-  const lists = new Map(); // url -> parsed playlist
-  for (const s of seen) if (!lists.has(s.url)) { const pl = await read(s.url); if (pl) lists.set(s.url, pl); }
-  // Quality of each variant, from the master playlists that list them
-  const heightOf = new Map();
-  const soundOf = new Map();   // picture-only variant -> its separate sound playlist
-  const notMain = new Set();   // sound playlists, and picture-only ones we can't use
-  let problem = null;
-  for (const pl of [...lists.values()].filter((p) => p.variants.length)) {
-    if (pl.keyed) { problem = problem || 'encrypted'; continue; }
-    const best = pl.variants.slice().sort((a, b) => (b.height - a.height) || (b.bandwidth - a.bandwidth))[0];
-    for (const a of pl.audio) notMain.add(a.url);
-    const group = best.audio ? pl.audio.filter((a) => a.group === best.audio) : [];
-    if (group.length) {
-      if (!allowSeparate) { for (const v of pl.variants) notMain.add(v.url); problem = problem || 'audio'; continue; }
-      const sound = group.find((a) => a.def) || group[0];
-      soundOf.set(best.url, sound.url);
-      if (!lists.has(sound.url)) { const m = await read(sound.url); if (m) lists.set(sound.url, m); }
-    }
-    for (const v of pl.variants) heightOf.set(v.url, { height: v.height, bandwidth: v.bandwidth, best: v === best });
-    if (!lists.has(best.url)) { const m = await read(best.url); if (m) lists.set(best.url, m); }
-  }
-  const candidates = [...lists.entries()].filter(([url, pl]) => pl.segments.length && !notMain.has(url))
-    .map(([url, pl]) => ({ url, pl, height: (heightOf.get(url) || {}).height || 0, bandwidth: (heightOf.get(url) || {}).bandwidth || 0,
-      sound: soundOf.has(url) && lists.get(soundOf.get(url)) ? { url: soundOf.get(url), pl: lists.get(soundOf.get(url)) } : null }));
-  // Longest first (rounded, so two qualities of the same video tie), then the best quality
-  candidates.sort((a, b) => (Math.round(b.pl.duration) - Math.round(a.pl.duration)) || (b.height - a.height) || (b.bandwidth - a.bandwidth));
-  const media = candidates[0];
-  if (!media) {
-    if (problem === 'encrypted') return { error: 'This video is encrypted, so it can’t be saved.' };
-    if (problem === 'audio') return { error: 'This site sends the sound separately from the picture. Save it to Private videos instead: Sultan plays both together there.' };
-    return { error: 'The video couldn’t be read. Try again while it plays.' };
-  }
-  if (media.pl.keyed) return { error: 'This video is encrypted, so it can’t be saved.' };
-  if (media.pl.byteRange) return { error: 'This video is stored in a way Sultan can’t save yet.' };
-  if (!media.pl.ended) return { error: 'This is a live stream, so it can\u2019t be saved.' };
-  if (media.sound && (media.sound.pl.keyed || !media.sound.pl.ended || media.sound.pl.byteRange)) return { error: 'The sound of this video can\u2019t be saved.' };
-  return { media };
-}
-
-// A download in the Downloads panel, with the same controls as a normal one
-class StreamDownload {
-  constructor(ses, media, savePath, referrer, sink, name) {
-    Object.assign(this, { ses, media, savePath, referrer, name });
-    this.sink = sink || new FileSink(savePath);
-    this.state = 'progressing'; this.paused = false; this.cancelled = false;
-    this.received = 0; this.total = 0; this.done = 0; this.waiters = [];
-    this.listeners = [];
-    this.abort = new AbortController();
-  }
-  getFilename() { return this.name || path.basename(this.savePath); }
-  getSavePath() { return this.savePath; }
-  getState() { return this.state; }
-  isPaused() { return this.paused; }
-  canResume() { return this.paused && this.state === 'progressing'; }
-  getReceivedBytes() { return this.received; }
-  getTotalBytes() { return this.total; }
-  pause() { this.paused = true; this.emit(); }
-  resume() { this.paused = false; this.waiters.splice(0).forEach((w) => w()); this.emit(); }
-  cancel() {
-    if (this.state !== 'progressing') return;
-    this.cancelled = true;
-    this.abort.abort(); // stop the pieces already on their way
-    this.resume();
-  }
-  on(fn) { this.listeners.push(fn); }
-  emit() { this.listeners.forEach((fn) => fn(this.state)); }
-  async waitIfPaused() { while (this.paused && !this.cancelled) await new Promise((r) => this.waiters.push(r)); }
-  async run() {
-    const parts = (this.media.pl.map ? [this.media.pl.map] : []).concat(this.media.pl.segments);
-    this.partLens = [];          // size of each piece, in order (lets Sultan play a private copy piece by piece)
-    const results = new Map();   // pieces fetched but not written yet
-    let next = 0;                // next piece to fetch
-    let written = 0;             // pieces written to the file, in order
-    let failed = null;
-    const nap = (ms) => new Promise((r) => setTimeout(r, ms));
-    const worker = async () => {
-      while (!this.cancelled && !failed) {
-        await this.waitIfPaused();
-        if (this.cancelled || failed || next >= parts.length) return;
-        if (next - written > 24) { await nap(50); continue; } // don't run far ahead (keeps memory low)
-        const i = next++;
-        try {
-          const buf = await fetchStreamPart(this.ses, parts[i], this.referrer, false, this.abort.signal);
-          results.set(i, buf);
-          this.received += buf.length;
-          this.done++;
-          this.total = Math.round((this.received / this.done) * parts.length);
-          this.emit();
-        } catch (err) { failed = err; }
-      }
-    };
-    const writer = async () => {
-      while (written < parts.length) {
-        if (this.cancelled || failed) return;
-        const buf = results.get(written);
-        if (!buf) { await nap(30); continue; }
-        results.delete(written);
-        await this.sink.append(buf);
-        this.partLens.push(buf.length);
-        written++;
-      }
-    };
-    try {
-      await Promise.all([writer(), worker(), worker(), worker(), worker()]);
-      if (this.cancelled) throw new Error('cancelled');
-      if (failed) throw failed;
-      await this.sink.close();
-      this.total = this.received;
-      this.state = 'completed';
-    } catch {
-      this.sink.abort();
-      this.state = this.cancelled ? 'cancelled' : 'interrupted';
-    }
-    this.emit();
-    return this.state;
-  }
-}
-
-ipcMain.handle('stream:save', async (e, wcId) => {
-  if (!fromUI(e) || mode !== 'real') return { error: 'Not available.' };
-  const wc = webContents.fromId(Number(wcId));
-  if (!wc || wc.getType() !== 'webview') return { error: 'No video found.' };
-  const ses = session.fromPartition(PARTITION);
-  const pageUrl = wc.getURL();
-  const found = await pickStream(ses, wc.id, pageUrl);
-  if (found.error) return found;
-  const ext = found.media.pl.map ? '.mp4' : '.ts';
-  const title = (wc.getTitle() || 'video').replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'video';
-  let savePath;
-  if (process.env.SULTAN_DOWNLOAD_DIR) savePath = path.join(process.env.SULTAN_DOWNLOAD_DIR, title + ext);
-  else {
-    const r = await dialog.showSaveDialog(mainWin, {
-      title: T('Save video'), defaultPath: path.join(app.getPath('downloads'), title + ext),
-      filters: [{ name: T(ext === '.mp4' ? 'MP4 video' : 'MPEG-TS video (plays in VLC and most players)'), extensions: [ext.slice(1)] }],
-    });
-    if (r.canceled || !r.filePath) return { cancelled: true };
-    savePath = r.filePath;
-  }
-  const item = new StreamDownload(ses, found.media, savePath, pageUrl);
-  trackDownload(item);
-  return { ok: true, name: item.getFilename(), height: found.media.height || 0 };
 });
 
 /* ====================== private videos (encrypted, only playable in Sultan) ====================== */
@@ -1885,125 +1646,6 @@ function addPrivateVideo(entry) {
 }
 const cleanTitle = (t) => String(t || 'video').replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'video';
 
-// A direct video file, fetched straight into the vault (never written to disk in the clear)
-class DirectToVault {
-  constructor(ses, url, referrer, sink, name) {
-    Object.assign(this, { ses, url, referrer, sink, name });
-    this.state = 'progressing'; this.paused = false; this.cancelled = false; this.received = 0; this.total = 0;
-    this.listeners = []; this.waiters = []; this.abort = new AbortController();
-  }
-  getFilename() { return this.name; } getSavePath() { return ''; } getState() { return this.state; } isPaused() { return this.paused; }
-  canResume() { return this.paused && this.state === 'progressing'; } getReceivedBytes() { return this.received; } getTotalBytes() { return this.total; }
-  pause() { this.paused = true; this.emit(); }
-  resume() { this.paused = false; this.waiters.splice(0).forEach((w) => w()); this.emit(); }
-  cancel() { if (this.state !== 'progressing') return; this.cancelled = true; this.abort.abort(); this.resume(); }
-  on(fn) { this.listeners.push(fn); } emit() { this.listeners.forEach((fn) => fn(this.state)); }
-  async run() {
-    try {
-      let origin = '';
-      try { origin = new URL(this.referrer).origin; } catch { /* none */ }
-      const r = await this.ses.fetch(this.url, { credentials: 'include', signal: this.abort.signal, headers: this.referrer ? { Referer: this.referrer, ...(origin && origin !== new URL(this.url).origin ? { Origin: origin } : {}) } : {} });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      this.total = Number(r.headers.get('content-length')) || 0;
-      this.mime = (r.headers.get('content-type') || '').split(';')[0];
-      const reader = r.body.getReader();
-      let last = 0;
-      for (;;) {
-        while (this.paused && !this.cancelled) await new Promise((res) => this.waiters.push(res));
-        if (this.cancelled) throw new Error('cancelled');
-        const { done, value } = await reader.read();
-        if (done) break;
-        await this.sink.append(Buffer.from(value));
-        this.received += value.length;
-        if (Date.now() - last > 250) { last = Date.now(); this.emit(); }
-      }
-      await this.sink.close();
-      this.total = this.received;
-      this.state = 'completed';
-    } catch {
-      this.sink.abort();
-      this.state = this.cancelled ? 'cancelled' : 'interrupted';
-    }
-    this.emit();
-    return this.state;
-  }
-}
-
-function trackDownload(item, onDone) {
-  const id = ++downloadSeq;
-  downloads.set(id, item);
-  const started = Date.now();
-  const report = (state) => {
-    if (!mainWin || mainWin.isDestroyed() || downloads.get(id) !== item) return;
-    mainWin.webContents.send('download', {
-      id, started, name: item.getFilename(), state, paused: item.isPaused(), received: item.getReceivedBytes(), total: item.getTotalBytes(),
-      path: item.getSavePath() ? path.basename(item.getSavePath()) : 'Private videos', private: !item.getSavePath(),
-    });
-  };
-  item.on(report);
-  report('progressing');
-  item.run().then((state) => {
-    if (state === 'completed') { if (onDone) onDone(); notify((item.getSavePath() ? 'Saved: ' : 'Saved to Private videos: ') + item.getFilename()); }
-    else if (state === 'interrupted') notify('Saving the video failed: ' + item.getFilename());
-  });
-  return id;
-}
-
-// Save to the private vault (encrypted), for both streamed and direct videos
-ipcMain.handle('video:save-private', async (e, wcId, directUrl, peopleIn) => {
-  const people = Array.isArray(peopleIn) ? peopleIn.map((n) => String(n).replace(/\s+/g, ' ').trim().slice(0, 40)).filter(Boolean).slice(0, 8) : [];
-  if (!fromUI(e) || mode !== 'real' || !vaultKey) return { error: 'Not available.' };
-  const wc = webContents.fromId(Number(wcId));
-  if (!wc || wc.getType() !== 'webview') return { error: 'No video found.' };
-  const ses = session.fromPartition(PARTITION);
-  const pageUrl = wc.getURL();
-  const title = cleanTitle(wc.getTitle());
-  const id = crypto.randomBytes(12).toString('hex');
-  if (directUrl) {
-    if (!originOf(directUrl)) return { error: 'This video can’t be saved.' };
-    const sink = new VaultSink(id);
-    const ext = (path.extname(new URL(directUrl).pathname).toLowerCase() || '.mp4').slice(0, 6);
-    const item = new DirectToVault(ses, directUrl, pageUrl, sink, title + ext);
-    trackDownload(item, () => {
-      // Odd addresses (".php?id=…") get a proper video extension from what the server said it is
-      const mime = VIDEO_TYPES[ext] || (item.mime && item.mime.startsWith('video/') ? item.mime : 'video/mp4');
-      const finalExt = VIDEO_TYPES[ext] ? ext : (Object.keys(VIDEO_TYPES).find((k) => VIDEO_TYPES[k] === mime) || '.mp4');
-      addPrivateVideo({ id, title, people, ext: finalExt, mime, size: sink.size, added: Date.now() });
-    });
-    return { ok: true };
-  }
-  const found = await pickStream(ses, wc.id, pageUrl, true);
-  if (found.error) return found;
-  if (mode !== 'real' || !vaultKey) return { error: 'Sultan was locked.' }; // locked while looking for the stream
-  const ext = found.media.pl.map ? '.mp4' : '.ts';
-  const layout = (item, pl) => {
-    const lens = item.partLens.slice();
-    const init = pl.map ? lens.shift() : 0;
-    const durs = pl.durations || [];
-    return { init, parts: lens.map((len, i) => [durs[i] || 0, len]) };
-  };
-  const sink = new VaultSink(id);
-  const item = new StreamDownload(ses, found.media, '', pageUrl, sink, title + ext);
-  if (!found.media.sound) {
-    trackDownload(item, () => addPrivateVideo({ id, title, people, ext, mime: VIDEO_TYPES[ext], size: sink.size, added: Date.now(), hls: layout(item, found.media.pl) }));
-    return { ok: true, height: found.media.height || 0 };
-  }
-  // Picture and sound come separately: save both, encrypted, and play them together
-  const aSink = new VaultSink(id + '-a');
-  const aItem = new StreamDownload(ses, found.media.sound, '', pageUrl, aSink, title + ' (sound)');
-  let finished = 0;
-  const both = () => {
-    if (++finished < 2) return;
-    addPrivateVideo({ id, title, people, ext, mime: VIDEO_TYPES[ext], size: sink.size, added: Date.now(), hls: layout(item, found.media.pl),
-      sound: { size: aSink.size, ...layout(aItem, found.media.sound.pl) } });
-  };
-  const watchFail = (a, b) => a.on((state) => { if (state === 'interrupted' || state === 'cancelled') { b.cancel(); try { fs.unlinkSync(videoFile(id)); } catch { /* not there */ } try { fs.unlinkSync(videoFile(id + '-a')); } catch { /* not there */ } } });
-  watchFail(item, aItem); watchFail(aItem, item);
-  trackDownload(item, both);
-  trackDownload(aItem, both);
-  return { ok: true, height: found.media.height || 0 };
-});
-
 ipcMain.handle('videos:list', (e) => (fromUI(e) && mode === 'real' ? privateVideos : []));
 // Where you stopped watching (saved a few seconds after it changes, encrypted with the list)
 let positionTimer = null;
@@ -2092,16 +1734,6 @@ ipcMain.handle('videos:export', async (e, id) => {
   } catch { return { error: 'The video couldn\u2019t be exported.' }; }
 });
 
-// The video button asks where to save: privately inside Sultan, or as a normal file
-ipcMain.handle('video:save-menu', (e) => new Promise((resolve) => {
-  if (!fromUI(e)) { resolve(null); return; }
-  const pick = (a) => () => resolve(a);
-  buildMenu([
-    { label: 'Save to Private videos (encrypted, only plays in Sultan)', click: pick('private') },
-    { label: 'Save as a normal file…', click: pick('file') },
-  ]).popup({ window: mainWin, callback: () => resolve(null) });
-}));
-
 /* ====================== hotkeys (work even while a page has focus) ====================== */
 
 function hotkeyFor(input) {
@@ -2148,14 +1780,12 @@ function hotkeyFor(input) {
     }
   }
   if (input.alt && !input.control && !input.shift) {
-    if (k === 'p') return 'pip';
     if (k === 't') return 'theater';
     if (k === 'o') return 'open-blocked';
     if (k === 'w') return 'watch-later';
     if (k === 'j') return 'skip-back';
     if (k === 'l') return 'skip-forward';
     if (k === 'k') return 'play-pause';
-    if (k === 'd') return 'save-video';
     if (k === 'home') return 'home';
     if (k === 'arrowleft') return 'back';
     if (k === 'arrowright') return 'forward';
@@ -2469,8 +2099,6 @@ async function lockNow(opts = {}) {
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
   rememberTabs(!!opts.panic);
   openTabs = [];
-  // Private videos still being saved stop now: their key is about to be forgotten
-  for (const item of downloads.values()) { if ((item instanceof StreamDownload || item instanceof DirectToVault) && !item.getSavePath() && item.getState() === 'progressing') try { item.cancel(); } catch { /* done */ } }
   try { app.clearRecentDocuments(); } catch { /* not on this system */ } // Windows jump list: no recent files
   clearSultanClipboard();
   // Open the lock window first so the app never has zero windows (which would quit it)
@@ -2650,7 +2278,6 @@ function showPageMenu(contents, params) {
     items.push(sep);
   }
   if (params.mediaType === 'video' || params.mediaType === 'audio') {
-    if (mode === 'real') items.push({ label: 'Save video\u2026', click: () => send('hotkey', 'save-video') });
     if (isWebUrl(params.srcURL)) items.push({ label: 'Copy video address', click: () => clipboard.writeText(params.srcURL) });
     items.push(sep);
   }
@@ -4020,15 +3647,9 @@ ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
   scored.forEach((n, i) => { if (n > best) { best = n; at = i; } });
   if (at < 0 || best < 0) return { found: false };
   const frame = frames[at];
-  if (opts?.pip && bossActive) return null;
   if (opts && opts.skipMain && frame === wc.mainFrame) return { found: true, result: null, frame: 'main' };
   try {
     const result = await unlessPageLeaves(wc, frame.executeJavaScript(code, true));
-    // The boss key may have hidden the window while Chromium was opening PiP.
-    if (opts?.pip && bossActive && result === 'on') {
-      await frame.executeJavaScript('document.pictureInPictureElement && document.exitPictureInPicture()', false);
-      return null;
-    }
     return { found: true, result: result == null ? null : String(result).slice(0, 4000), frame: frame === wc.mainFrame ? 'main' : 'sub' };
   } catch { return { found: false }; }
 });
@@ -4123,16 +3744,6 @@ ipcMain.handle('download:action', async (e, { id, action } = {}) => {
       drag: file => e.sender.startDrag({ file, icon: icon('sultan.png') }),
     });
   } catch { return false; }
-});
-
-// "Save video": same as a browser's Save video as... for plain video files
-ipcMain.handle('video:download', (e, id, url) => {
-  if (!fromUI(e) || !originOf(url)) return false;
-  const wc = webContents.fromId(id);
-  if (!wc || wc.getType() !== 'webview') return false;
-  videoNames.set(url, wc.getTitle()); // name the file after the page, not the video's address
-  wc.downloadURL(url);
-  return true;
 });
 
 ipcMain.on('lock', (e) => { if (fromUI(e)) lockNow(); });
@@ -4574,4 +4185,4 @@ app.on('window-all-closed', () => {
   if (!lockWin && !mainWin) app.quit();
 });
 
-module.exports = { firefoxUserAgent, isGoogleSignIn, isSignIn, parsePlaylist, engineAgeDays, idleShouldLock, sameSite, redirectBlocked, initBlocker, getBlocker: () => blocker, normalizeRecoveryKey, sealBackup, openBackup };
+module.exports = { firefoxUserAgent, isGoogleSignIn, isSignIn, engineAgeDays, idleShouldLock, sameSite, redirectBlocked, initBlocker, getBlocker: () => blocker, normalizeRecoveryKey, sealBackup, openBackup };

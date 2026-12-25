@@ -194,7 +194,7 @@
 199|Walang bagong maii-import
 200|Mula sa file…
 201|Mga bookmark
-202|Naka-save nang naka-encrypt gamit ang iyong password sa sariling folder ng Sultan. Dito lang napapanood, at habang naka-unlock lang ang Sultan. Gamitin ang "I-save sa Mga pribadong video" sa video button para magdagdag.
+202|Naka-save nang naka-encrypt gamit ang iyong password sa sariling folder ng Sultan. Dito lang napapanood, at habang naka-unlock lang ang Sultan.
 203|Magdagdag mula sa iyong PC…
 204|Nagdadagdag…
 205|Naidagdag:
@@ -262,7 +262,7 @@
 267|"
 268|Pinatulog ng CPU limiter ang "
 269|Mga download ng session na ito. Nakakalimutan ang listahan kapag ni-lock; nananatili ang mga file kung saan mo sila sinave (nananatili ang mga pribadong video sa Mga pribadong video).
-270|Wala pang download. Gamitin ang button na i-save ang video (Alt+D) sa page na may video.
+270|Wala pang download.
 271|I-clear ang mga tapos na
 272|Naka-pause ·
 273|Tapos na ·
@@ -403,7 +403,7 @@
 411|Zoom in / out / i-reset
 412|I-reload, bumalik / sumulong
 413|Full screen
-414|Picture-in-picture / theater mode
+414|theater mode
 415|Video mas mabagal / mas mabilis
 416|Tunog on / off
 417|I-save ang video ng page

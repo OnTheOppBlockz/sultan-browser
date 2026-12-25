@@ -199,7 +199,7 @@
 199|Nincs új importálnivaló
 200|Fájlból…
 201|Kedvencek
-202|A jelszavaddal titkosítva, a Sultan saját mappájában tárolva. Csak itt játszhatók le, és csak amíg a Sultan fel van oldva. Hozzáadáshoz használd a videó gomb „Mentés a Privát videókba” lehetőségét.
+202|A jelszavaddal titkosítva, a Sultan saját mappájában tárolva. Csak itt játszhatók le, és csak amíg a Sultan fel van oldva.
 203|Hozzáadás a gépről…
 204|Hozzáadás…
 205|Hozzáadva:
@@ -267,7 +267,7 @@
 267|”
 268|A processzorkorlátozó elaltatta: „
 269|A munkamenet letöltései. A lista zároláskor elvész; a fájlok ott maradnak, ahová mentetted őket (a privát videók a Privát videókban maradnak).
-270|Még nincs letöltés. Használd a videómentés gombot (Alt+D) egy videót tartalmazó oldalon.
+270|Még nincs letöltés.
 271|Befejezettek törlése
 272|Szüneteltetve ·
 273|Kész ·
@@ -411,7 +411,7 @@
 411|Nagyítás / kicsinyítés / visszaállítás
 412|Újratöltés, vissza / előre
 413|Teljes képernyő
-414|Kép a képben / mozi mód
+414|mozi mód
 415|Videó lassabban / gyorsabban
 416|Hang be / ki
 417|Az oldalon lévő videó mentése

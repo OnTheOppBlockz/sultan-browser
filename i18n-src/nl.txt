@@ -199,7 +199,7 @@
 199|Niets nieuws om te importeren
 200|Uit een bestand…
 201|Favorieten
-202|Versleuteld opgeslagen met je wachtwoord, in Sultans eigen map. Ze spelen alleen hier, en alleen terwijl Sultan ontgrendeld is. Gebruik ‘Opslaan in Privévideo’s’ van de videoknop om er een toe te voegen.
+202|Versleuteld opgeslagen met je wachtwoord, in Sultans eigen map. Ze spelen alleen hier, en alleen terwijl Sultan ontgrendeld is.
 203|Toevoegen vanaf je pc…
 204|Toevoegen…
 205|Toegevoegd:
@@ -267,7 +267,7 @@
 267|’ slapen
 268|CPU-begrenzer liet ‘
 269|De downloads van deze sessie. De lijst wordt vergeten bij vergrendelen; de bestanden blijven waar je ze hebt opgeslagen (privévideo’s blijven in Privévideo’s).
-270|Nog geen downloads. Gebruik de video-opslaanknop (Alt+D) op een pagina met een video.
+270|Nog geen downloads.
 271|Voltooide wissen
 272|Gepauzeerd ·
 273|Klaar ·
@@ -411,7 +411,7 @@
 411|Inzoomen / uitzoomen / herstellen
 412|Opnieuw laden, terug / vooruit
 413|Volledig scherm
-414|Beeld-in-beeld / theatermodus
+414|theatermodus
 415|Video langzamer / sneller
 416|Geluid aan / uit
 417|De video op de pagina opslaan

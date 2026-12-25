@@ -199,7 +199,7 @@
 199|Tiada yang baharu untuk diimport
 200|Daripada fail…
 201|Penanda halaman
-202|Disimpan secara disulitkan dengan kata laluan anda dalam folder Sultan sendiri. Hanya dimainkan di sini, dan hanya semasa Sultan tidak berkunci. Gunakan "Simpan ke Video peribadi" pada butang video untuk menambah.
+202|Disimpan secara disulitkan dengan kata laluan anda dalam folder Sultan sendiri. Hanya dimainkan di sini, dan hanya semasa Sultan tidak berkunci.
 203|Tambah daripada PC anda…
 204|Menambah…
 205|Ditambah:
@@ -267,7 +267,7 @@
 267|"
 268|Pengehad CPU menidurkan "
 269|Muat turun sesi ini. Senarai dilupakan apabila dikunci; fail kekal di tempat anda menyimpannya (video peribadi kekal dalam Video peribadi).
-270|Belum ada muat turun. Gunakan butang simpan video (Alt+D) pada halaman yang mempunyai video.
+270|Belum ada muat turun.
 271|Kosongkan yang selesai
 272|Dijeda ·
 273|Selesai ·
@@ -411,7 +411,7 @@
 411|Zum masuk / keluar / tetapkan semula
 412|Muat semula, kembali / ke hadapan
 413|Skrin penuh
-414|Gambar dalam gambar / mod teater
+414|mod teater
 415|Video lebih perlahan / lebih laju
 416|Bunyi hidup / mati
 417|Simpan video halaman

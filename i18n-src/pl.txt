@@ -199,7 +199,7 @@
 199|Nic nowego do zaimportowania
 200|Z pliku…
 201|Ulubione
-202|Zapisane w postaci zaszyfrowanej Twoim hasłem, we własnym folderze Sultana. Odtwarzają się tylko tutaj i tylko gdy Sultan jest odblokowany. Użyj opcji „Zapisz w Prywatnych filmach” przycisku filmu, aby dodać film.
+202|Zapisane w postaci zaszyfrowanej Twoim hasłem, we własnym folderze Sultana. Odtwarzają się tylko tutaj i tylko gdy Sultan jest odblokowany.
 203|Dodaj z komputera…
 204|Dodawanie…
 205|Dodano:
@@ -267,7 +267,7 @@
 267|”
 268|Ogranicznik procesora uśpił „
 269|Pobrane w tej sesji. Lista jest zapominana przy blokowaniu; pliki zostają tam, gdzie je zapisano (prywatne filmy zostają w Prywatnych filmach).
-270|Brak pobranych plików. Użyj przycisku zapisywania filmu (Alt+D) na stronie z filmem.
+270|Brak pobranych plików.
 271|Wyczyść ukończone
 272|Wstrzymano ·
 273|Gotowe ·
@@ -411,7 +411,7 @@
 411|Powiększ / pomniejsz / resetuj
 412|Odśwież, wstecz / dalej
 413|Pełny ekran
-414|Obraz w obrazie / tryb kinowy
+414|tryb kinowy
 415|Film wolniej / szybciej
 416|Dźwięk wł. / wył.
 417|Zapisz film ze strony

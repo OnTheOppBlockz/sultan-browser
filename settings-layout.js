@@ -201,8 +201,7 @@ function buildShortcuts(page, editable) {
   group('Browser', browser);
   group('Find in page', [['Next (Enter)', 'Enter', 'F3', 'Ctrl+G'], ['Previous (Shift+Enter)', 'Shift+Enter', 'Shift+F3'], ['Close (Esc)', 'Esc']]);
   group('Video and sound', [
-    ['Picture-in-picture / theater mode', 'Alt+P', 'Alt+T'],
-    ['Save the video on the page', 'Alt+D'],
+    ['Theater mode', 'Alt+T'],
     ['Save the page to Watch later', 'Alt+W'], ['Video: back / forward 10 seconds', 'Alt+J', 'Alt+L'],
     ['Video: play / pause', 'Alt+K'],
   ]);

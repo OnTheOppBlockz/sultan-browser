@@ -199,7 +199,7 @@
 199|No hi ha res de nou per importar
 200|D'un fitxer…
 201|Preferits
-202|Desats xifrats amb la teva contrasenya, a la carpeta pròpia de Sultan. Només es reprodueixen aquí, i només mentre Sultan està desbloquejat. Fes servir «Desa a Vídeos privats» del botó de vídeo per afegir-ne un.
+202|Desats xifrats amb la teva contrasenya, a la carpeta pròpia de Sultan. Només es reprodueixen aquí, i només mentre Sultan està desbloquejat.
 203|Afegeix des del teu PC…
 204|S'està afegint…
 205|Afegits:
@@ -267,7 +267,7 @@
 267|»
 268|El limitador de CPU ha adormit «
 269|Les baixades d'aquesta sessió. La llista s'oblida en bloquejar; els fitxers es queden on els has desat (els vídeos privats es queden a Vídeos privats).
-270|Encara no hi ha baixades. Fes servir el botó de desar vídeo (Alt+D) en una pàgina amb vídeo.
+270|Encara no hi ha baixades.
 271|Esborra les acabades
 272|En pausa ·
 273|Fet ·
@@ -411,7 +411,7 @@
 411|Amplia / redueix / restableix
 412|Torna a carregar, enrere / endavant
 413|Pantalla completa
-414|Imatge en imatge / mode cinema
+414|mode cinema
 415|Vídeo més lent / més ràpid
 416|So activat / desactivat
 417|Desa el vídeo de la pàgina

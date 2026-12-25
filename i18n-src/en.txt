@@ -199,7 +199,7 @@ Import bookmarks:
 Nothing new to import
 From a file…
 Favorites
-Saved encrypted with your password, in Sultan’s own folder. They only play here, and only while Sultan is unlocked. Use the video button’s “Save to Private videos” to add one.
+Saved encrypted with your password, in Sultan’s own folder. They only play here, and only while Sultan is unlocked.
 Add from your PC…
 Adding…
 Added 
@@ -267,7 +267,7 @@ a tab
 ” to sleep
 CPU limiter put “
 This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).
-No downloads yet. Use the save-video button (Alt+D) on a page with a video.
+No downloads yet.
 Clear finished
 Paused · 
 Done · 
@@ -411,7 +411,7 @@ Search in your open tabs
 Zoom in / out / reset
 Reload, back / forward
 Full screen
-Picture-in-picture / theater mode
+Theater mode
 Video slower / faster
 Sound on / off
 Save the video on the page

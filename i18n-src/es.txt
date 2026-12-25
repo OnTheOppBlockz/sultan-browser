@@ -199,7 +199,7 @@
 199|Nada nuevo que importar
 200|Desde un archivo…
 201|Favoritos
-202|Guardados cifrados con tu contraseña, en la carpeta propia de Sultan. Solo se reproducen aquí y solo mientras Sultan está desbloqueado. Usa «Guardar en Vídeos privados» del botón de vídeo para añadir uno.
+202|Guardados cifrados con tu contraseña, en la carpeta propia de Sultan. Solo se reproducen aquí y solo mientras Sultan está desbloqueado.
 203|Añadir desde tu PC…
 204|Añadiendo…
 205|Añadidos:
@@ -267,7 +267,7 @@
 267|»
 268|El limitador de CPU durmió «
 269|Las descargas de esta sesión. La lista se olvida al bloquear; los archivos se quedan donde los guardaste (los vídeos privados se quedan en Vídeos privados).
-270|Aún no hay descargas. Usa el botón de guardar vídeo (Alt+D) en una página con un vídeo.
+270|Aún no hay descargas.
 271|Borrar terminadas
 272|En pausa ·
 273|Hecho ·
@@ -411,7 +411,7 @@
 411|Acercar / alejar / restablecer
 412|Recargar, atrás / adelante
 413|Pantalla completa
-414|Imagen en imagen / modo cine
+414|modo cine
 415|Vídeo más lento / más rápido
 416|Sonido sí / no
 417|Guardar el vídeo de la página

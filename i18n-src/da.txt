@@ -199,7 +199,7 @@
 199|Intet nyt at importere
 200|Fra en fil…
 201|Favoritter
-202|Gemt krypteret med din adgangskode i Sultans egen mappe. De afspilles kun her, og kun mens Sultan er låst op. Brug videoknappens "Gem i Private videoer" for at tilføje en.
+202|Gemt krypteret med din adgangskode i Sultans egen mappe. De afspilles kun her, og kun mens Sultan er låst op.
 203|Tilføj fra din pc…
 204|Tilføjer…
 205|Tilføjet:
@@ -267,7 +267,7 @@
 267|" falde i søvn
 268|Processorbegrænseren lod "
 269|Denne sessions downloads. Listen glemmes, når du låser; filerne bliver, hvor du gemte dem (private videoer bliver i Private videoer).
-270|Ingen downloads endnu. Brug gem video-knappen (Alt+D) på en side med en video.
+270|Ingen downloads endnu.
 271|Ryd færdige
 272|Sat på pause ·
 273|Færdig ·
@@ -411,7 +411,7 @@
 411|Zoom ind / ud / nulstil
 412|Genindlæs, tilbage / frem
 413|Fuld skærm
-414|Billede-i-billede / biograftilstand
+414|biograftilstand
 415|Video langsommere / hurtigere
 416|Lyd til / fra
 417|Gem videoen på siden

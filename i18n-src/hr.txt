@@ -199,7 +199,7 @@
 199|Ništa novo za uvoz
 200|Iz datoteke…
 201|Favoriti
-202|Spremljeni šifrirano vašom lozinkom u Sultanovoj mapi. Reproduciraju se samo ovdje i samo dok je Sultan otključan. Za dodavanje upotrijebite „Spremi u Privatne videozapise” na gumbu za video.
+202|Spremljeni šifrirano vašom lozinkom u Sultanovoj mapi. Reproduciraju se samo ovdje i samo dok je Sultan otključan.
 203|Dodaj s računala…
 204|Dodavanje…
 205|Dodano:
@@ -267,7 +267,7 @@
 267|”
 268|Ograničivač procesora uspavao je „
 269|Preuzimanja ove sesije. Popis se zaboravlja pri zaključavanju; datoteke ostaju gdje ste ih spremili (privatni videozapisi ostaju u Privatnim videozapisima).
-270|Još nema preuzimanja. Na stranici s videozapisom upotrijebite gumb za spremanje videozapisa (Alt+D).
+270|Još nema preuzimanja.
 271|Očisti dovršene
 272|Pauzirano ·
 273|Gotovo ·
@@ -411,7 +411,7 @@
 411|Povećaj / smanji / poništi
 412|Ponovno učitaj, natrag / naprijed
 413|Cijeli zaslon
-414|Slika u slici / kino način
+414|kino način
 415|Video sporije / brže
 416|Zvuk uklj. / isklj.
 417|Spremi videozapis sa stranice

@@ -194,7 +194,7 @@
 199|Niks nuuts om in te voer nie
 200|Uit lêer…
 201|Boekmerke
-202|Geënkripteer met jou wagwoord in Sultan se eie vouer gestoor. Speel net hier, en net terwyl Sultan ontsluit is. Gebruik "Stoor in Privaat video’s" op die videoknoppie om een by te voeg.
+202|Geënkripteer met jou wagwoord in Sultan se eie vouer gestoor. Speel net hier, en net terwyl Sultan ontsluit is.
 203|Voeg by van jou rekenaar…
 204|Voeg tans by…
 205|Bygevoeg:
@@ -262,7 +262,7 @@
 267|" laat slaap
 268|SVE-beperker het "
 269|Hierdie sessie se aflaaie. Die lys word vergeet wanneer jy sluit; lêers bly waar jy hulle gestoor het (privaat video’s bly in Privaat video’s).
-270|Nog geen aflaaie nie. Gebruik die stoor-video-knoppie (Alt+D) op ’n bladsy met ’n video.
+270|Nog geen aflaaie nie.
 271|Maak voltooides skoon
 272|Gepouseer ·
 273|Klaar ·
@@ -403,7 +403,7 @@
 411|Zoem in / uit / terugstel
 412|Herlaai, terug / vorentoe
 413|Volskerm
-414|Prent-in-prent / teatermodus
+414|teatermodus
 415|Video stadiger / vinniger
 416|Klank aan / af
 417|Stoor die bladsy se video

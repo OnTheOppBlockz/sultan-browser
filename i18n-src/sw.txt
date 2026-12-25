@@ -194,7 +194,7 @@
 199|Hakuna kipya cha kuleta
 200|Kutoka faili…
 201|Alamisho
-202|Zimehifadhiwa zikiwa zimesimbwa kwa nenosiri lako kwenye folda ya Sultan. Huchezwa hapa tu, na Sultan ikiwa imefunguliwa tu. Tumia "Hifadhi kwenye Video za faragha" kwenye kitufe cha video ili kuongeza.
+202|Zimehifadhiwa zikiwa zimesimbwa kwa nenosiri lako kwenye folda ya Sultan. Huchezwa hapa tu, na Sultan ikiwa imefunguliwa tu.
 203|Ongeza kutoka kwenye kompyuta yako…
 204|Inaongeza…
 205|Imeongezwa:
@@ -262,7 +262,7 @@
 267|"
 268|Kidhibiti cha CPU kimelaza "
 269|Vipakuliwa vya kipindi hiki. Orodha husahaulika unapofunga; faili hubaki ulipozihifadhi (video za faragha hubaki kwenye Video za faragha).
-270|Bado hakuna vipakuliwa. Tumia kitufe cha kuhifadhi video (Alt+D) kwenye ukurasa wenye video.
+270|Bado hakuna vipakuliwa.
 271|Futa vilivyokamilika
 272|Imesitishwa ·
 273|Imekamilika ·
@@ -403,7 +403,7 @@
 411|Kuza / punguza / weka upya
 412|Pakia upya, nyuma / mbele
 413|Skrini nzima
-414|Picha ndani ya picha / hali ya sinema
+414|hali ya sinema
 415|Video polepole / haraka
 416|Sauti washa / zima
 417|Hifadhi video ya ukurasa

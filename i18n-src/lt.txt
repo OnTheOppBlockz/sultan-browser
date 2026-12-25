@@ -199,7 +199,7 @@
 199|Nėra nieko naujo importuoti
 200|Iš failo…
 201|Adresynas
-202|Išsaugoti užšifruoti jūsų slaptažodžiu Sultan aplanke. Jie leidžiami tik čia ir tik kol Sultan atrakintas. Norėdami pridėti, naudokite vaizdo įrašo mygtuko parinktį „Išsaugoti į Privačius vaizdo įrašus“.
+202|Išsaugoti užšifruoti jūsų slaptažodžiu Sultan aplanke. Jie leidžiami tik čia ir tik kol Sultan atrakintas.
 203|Pridėti iš kompiuterio…
 204|Pridedama…
 205|Pridėta:
@@ -267,7 +267,7 @@
 267|“
 268|Procesoriaus ribotuvas užmigdė „
 269|Šios sesijos atsisiuntimai. Sąrašas pamirštamas užrakinant; failai lieka ten, kur juos išsaugojote (privatūs vaizdo įrašai lieka Privačiuose vaizdo įrašuose).
-270|Atsisiuntimų dar nėra. Puslapyje su vaizdo įrašu naudokite vaizdo įrašo išsaugojimo mygtuką (Alt+D).
+270|Atsisiuntimų dar nėra.
 271|Išvalyti baigtus
 272|Pristabdyta ·
 273|Atlikta ·
@@ -411,7 +411,7 @@
 411|Didinti / mažinti / atkurti mastelį
 412|Įkelti iš naujo, atgal / pirmyn
 413|Visas ekranas
-414|Vaizdas vaizde / kino režimas
+414|kino režimas
 415|Vaizdo įrašas lėčiau / greičiau
 416|Garsas įj. / išj.
 417|Išsaugoti puslapio vaizdo įrašą

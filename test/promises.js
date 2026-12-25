@@ -14,7 +14,7 @@ const LOGIN = '<form method="post" action="/in"><input name="user" autocomplete=
 const ORDER = '<form><input name="name" autocomplete="name"><input name="street" autocomplete="address-line1"><input name="zip" autocomplete="postal-code"><input name="city" autocomplete="address-level2"></form>';
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 300]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
 (async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-promises-')), ud = path.join(dir, 'data'), out = path.join(dir, 'out.bin');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-promises-')), ud = path.join(dir, 'data'), out = path.join(dir, 'out.webm');
   const asked = [];
   const server = https.createServer(certificate(dir), (req, res) => {
     asked.push(req.url);
@@ -54,8 +54,8 @@ const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2
     await visit('/video', 2500); await V('v.playbackRate=1.25'); await sleep(900); const a = await V('v.playbackRate'); await V('v.muted=false;v.volume=1'); await sleep(400); const vol = await V('v.volume');
     await visit('/video', 2500); const b = await V('v.playbackRate'); return is([a, b, vol <= 0.6], [1.25, 1.25, true]);
   }, 60000);
-  await step('the video on the page is saved to Private videos and plays from there', async () => {
-    await E(() => saveSetting({ videoSave: 'private' })); await E(() => HOTKEYS['save-video']()); await sleep(3500);
+  await step('a video added to Private videos is encrypted and plays from there', async () => {
+    fs.copyFileSync(path.join(__dirname, 'clip.webm'), out); await E(() => window.sultan.videosImport()); fs.rmSync(out);
     const n = await E(async () => { privateVideos = await window.sultan.videosList(); return privateVideos.length; }); if (n !== 1) return n;
     const files = fs.readdirSync(ud, { recursive: true }).map((f) => path.join(ud, String(f))).filter((f) => { try { return fs.statSync(f).isFile() && fs.readFileSync(f).includes('webmB'); } catch { return false; } });
     await E(() => { newTab(videoUrl(privateVideos[0])); }); await sleep(2500); return is([await V('(() => { const v = document.querySelector("video"); return v.duration > 20 && !v.error; })()'), files.length], [true, 0]);

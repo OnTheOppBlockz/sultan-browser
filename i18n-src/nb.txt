@@ -199,7 +199,7 @@
 199|Ingenting nytt å importere
 200|Fra en fil…
 201|Favoritter
-202|Lagret kryptert med passordet ditt i Sultans egen mappe. De spilles bare her, og bare mens Sultan er låst opp. Bruk videoknappens «Lagre i Private videoer» for å legge til en.
+202|Lagret kryptert med passordet ditt i Sultans egen mappe. De spilles bare her, og bare mens Sultan er låst opp.
 203|Legg til fra PC-en…
 204|Legger til…
 205|Lagt til:
@@ -267,7 +267,7 @@
 267|» sovne
 268|Prosessorbegrenseren lot «
 269|Nedlastingene i denne økten. Listen glemmes når du låser; filene blir liggende der du lagret dem (private videoer blir i Private videoer).
-270|Ingen nedlastinger ennå. Bruk lagre video-knappen (Alt+D) på en side med en video.
+270|Ingen nedlastinger ennå.
 271|Fjern fullførte
 272|Satt på pause ·
 273|Ferdig ·
@@ -411,7 +411,7 @@
 411|Zoom inn / ut / tilbakestill
 412|Last inn på nytt, tilbake / fremover
 413|Fullskjerm
-414|Bilde-i-bilde / kinomodus
+414|kinomodus
 415|Video saktere / raskere
 416|Lyd på / av
 417|Lagre videoen på siden

@@ -16,7 +16,7 @@
 379|Without one, a forgotten password means your favourites and logins are lost for good.
 387|Saves your favourites, logins, Watch later list and video settings to one file, encrypted with your Sultan password. To restore, enter the password the backup was made with. Restoring adds to what you have and never overwrites it.
 409|Add page to favourites
-414|Picture-in-picture / theatre mode
+414|theatre mode
 427|Deletes your password, favourites, logins, Watch later list, private videos, saved tabs, settings and recovery key from this PC, then starts fresh. Make a backup first if you want to keep anything. This can’t be undone.
 535|Theatre
 550|Your saved favourites and logins couldn’t be opened (the file is damaged). Sultan left it untouched and won’t save over it. Lock and unlock again; if this stays, nothing new is saved until it’s sorted.

@@ -199,7 +199,7 @@
 199|Nimic nou de importat
 200|Dintr-un fișier…
 201|Favorite
-202|Salvate criptat cu parola ta, în dosarul propriu al lui Sultan. Se redau doar aici și doar cât Sultan este deblocat. Folosește „Salvează în Videoclipuri private” de la butonul video ca să adaugi unul.
+202|Salvate criptat cu parola ta, în dosarul propriu al lui Sultan. Se redau doar aici și doar cât Sultan este deblocat.
 203|Adaugă de pe PC…
 204|Se adaugă…
 205|Adăugate:
@@ -267,7 +267,7 @@
 267|”
 268|Limitatorul procesorului a adormit „
 269|Descărcările acestei sesiuni. Lista se uită la blocare; fișierele rămân unde le-ai salvat (videoclipurile private rămân în Videoclipuri private).
-270|Încă nu ai descărcări. Folosește butonul de salvare video (Alt+D) pe o pagină cu un videoclip.
+270|Încă nu ai descărcări.
 271|Golește finalizatele
 272|Pe pauză ·
 273|Gata ·
@@ -411,7 +411,7 @@
 411|Mărește / micșorează / resetează
 412|Reîncarcă, înapoi / înainte
 413|Ecran complet
-414|Picture-in-picture / mod cinema
+414|mod cinema
 415|Video mai încet / mai repede
 416|Sunet pornit / oprit
 417|Salvează videoclipul de pe pagină

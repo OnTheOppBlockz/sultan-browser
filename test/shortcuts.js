@@ -41,11 +41,11 @@ function checkBindings(badges) {
   assert.equal(map({ type: 'keyDown', key: '\u0435', code: 'KeyT', control: true }), 'new-tab');
   assert.equal(map({ type: 'keyDown', key: '\u03ba', code: 'KeyK', control: true }), 'palette');
   assert.equal(map({ type: 'keyDown', key: '&', code: 'Digit1', control: true }), 'tab-1');
-  for (const key of ['[', ']', 'm', 'r']) assert.equal(map({ type: 'keyDown', key, alt: true }), null, 'removed in 2.8.1, so the page gets it');
+  for (const key of ['[', ']', 'm', 'r', 'p', 'd']) assert.equal(map({ type: 'keyDown', key, alt: true }), null, 'removed, so the page gets it');
   assert.equal(map({ type: 'keyDown', key: 'z', code: 'KeyY', control: true }), null);
-  check('Alt+', [['p', 'pip'], ['t', 'theater'],
+  check('Alt+', [['t', 'theater'],
     ['o', 'open-blocked'], ['w', 'watch-later'], ['j', 'skip-back'], ['l', 'skip-forward'], ['k', 'play-pause'],
-    ['d', 'save-video'], ['ArrowLeft', 'back'], ['ArrowRight', 'forward']], { alt: true });
+    ['ArrowLeft', 'back'], ['ArrowRight', 'forward']], { alt: true });
   for (let n = 1; n <= 9; n++) assert.equal(map({ type: 'keyDown', key: String(n), control: true }), 'tab-' + n);
   assert(badges.includes('Ctrl+1–9'));
   for (const key of ['ArrowLeft', 'ArrowRight']) {

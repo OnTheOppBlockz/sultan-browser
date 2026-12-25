@@ -199,7 +199,7 @@
 199|Nič nové na import
 200|Zo súboru…
 201|Obľúbené
-202|Uložené šifrovane vaším heslom vo vlastnom priečinku Sultanu. Prehrávajú sa len tu a len keď je Sultan odomknutý. Video pridáte voľbou „Uložiť do Súkromných videí“ pri tlačidle videa.
+202|Uložené šifrovane vaším heslom vo vlastnom priečinku Sultanu. Prehrávajú sa len tu a len keď je Sultan odomknutý.
 203|Pridať z počítača…
 204|Pridáva sa…
 205|Pridané:
@@ -267,7 +267,7 @@
 267|“
 268|Obmedzovač procesora uspal „
 269|Stiahnuté súbory tejto relácie. Zoznam sa pri zamknutí zabudne; súbory zostanú tam, kam ste ich uložili (súkromné videá zostanú v Súkromných videách).
-270|Zatiaľ nič stiahnuté. Na stránke s videom použite tlačidlo uloženia videa (Alt+D).
+270|Zatiaľ nič stiahnuté.
 271|Vymazať dokončené
 272|Pozastavené ·
 273|Hotovo ·
@@ -411,7 +411,7 @@
 411|Priblížiť / oddialiť / obnoviť
 412|Znova načítať, späť / dopredu
 413|Celá obrazovka
-414|Obraz v obraze / kinový režim
+414|kinový režim
 415|Video pomalšie / rýchlejšie
 416|Zvuk zap. / vyp.
 417|Uložiť video na stránke

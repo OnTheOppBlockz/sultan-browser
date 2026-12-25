@@ -199,7 +199,7 @@
 199|Không có gì mới để nhập
 200|Từ tệp…
 201|Dấu trang
-202|Được lưu mã hóa bằng mật khẩu của bạn trong thư mục riêng của Sultan. Chỉ phát ở đây, và chỉ khi Sultan đang mở khóa. Dùng “Lưu vào Video riêng tư” trên nút video để thêm.
+202|Được lưu mã hóa bằng mật khẩu của bạn trong thư mục riêng của Sultan. Chỉ phát ở đây, và chỉ khi Sultan đang mở khóa.
 203|Thêm từ máy tính…
 204|Đang thêm…
 205|Đã thêm:
@@ -267,7 +267,7 @@
 267|”
 268|Giới hạn CPU đã cho ngủ “
 269|Các tệp tải xuống của phiên này. Danh sách bị quên khi khóa; tệp vẫn ở nơi bạn đã lưu (video riêng tư vẫn ở Video riêng tư).
-270|Chưa có tệp tải xuống. Dùng nút lưu video (Alt+D) trên trang có video.
+270|Chưa có tệp tải xuống.
 271|Xóa mục đã xong
 272|Đã tạm dừng ·
 273|Xong ·
@@ -411,7 +411,7 @@
 411|Phóng to / thu nhỏ / đặt lại
 412|Tải lại, quay lại / tiến tới
 413|Toàn màn hình
-414|Hình trong hình / chế độ rạp hát
+414|chế độ rạp hát
 415|Video chậm hơn / nhanh hơn
 416|Bật / tắt âm thanh
 417|Lưu video của trang

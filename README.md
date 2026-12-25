@@ -65,7 +65,7 @@ You don't need to do anything.
 
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
 - **Workspaces**: in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
-- Click the **Sultan logo** in the sidebar for new tab, history, downloads, Control, settings, lock and close. On a page with a video it also has the video tools (theater, pop-out, loop, speed, save).
+- Click the **Sultan logo** in the sidebar for new tab, history, downloads, Control, settings, lock and close. On a page with a video it also has the video tools (theater).
 - Sultan applies blocking rules inside embedded players on supported pages.
 - Video tools can also work in embedded players and web components. Their availability depends on the site and player.
 - **Mini player** lets you cycle through available media sources and pause or resume the selected one. Select the title to return to its source.
@@ -73,7 +73,6 @@ You don't need to do anything.
 - **Your own wallpaper:** Quick setup > *Your picture…* puts a picture from your PC behind the start page (kept encrypted with your password).
 - **Sites in the sidebar**: in the **…** menu, type an address (e.g. discord.com/app or web.telegram.org) or click *Add this page*. The site gets its own sidebar button and opens in a panel beside the page; it keeps running while you browse, until you lock. Right-click its button to remove it; drag the edge nearest the page to resize it. One-click picks for Discord, Telegram, WhatsApp, Spotify, Twitch and Instagram are in the same menu. Unread messages show as a number on the site's button, and the pin in the panel's header keeps it beside the page instead of over it. The list is kept encrypted with your password.
 - **Pinned tabs:** right-click a tab > *Pin tab*. It shrinks to its icon, stays on the left, survives *Close other tabs*, and reopens (asleep) every time you unlock. Stored encrypted with your favorites; the decoy browser never keeps any.
-- **Video pop-out:** point at a video and a *Pop out* button appears at its top edge; one click puts it in a small window that stays on top of other apps (switch: Quick setup > *Pop-out button on videos*).
 - **Split screen:** drag a tab down onto the right half of the page, or right-click a tab > *Split screen with this tab*: it shows beside the tab you're on. Click a side to use it (the address bar follows), drag the divider to resize, double-click the divider or right-click a tab > *Exit split screen* to go back.
 - **Link tabs open next to their page, as tab islands:** a link that opens a new tab opens it behind the page you're reading, right after that page's tab and in the order you clicked. A coloured line under them shows which tabs belong together. Right-click one > *Fold tab island into one tab* tidies them away; the *+N* badge unfolds them again.
 - **Search in tabs:** Ctrl+Space or the magnifier next to the + opens a search box over your open tabs: type part of a title or address, arrow keys, Enter.
@@ -118,8 +117,7 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | Ctrl+Shift+S | Copy part of the page as a picture |
 | Ctrl+Space | Search in your open tabs (or the magnifier in the tab bar) |
 | Alt+W | Save the page to Watch later |
-| Alt+D | Save the video on the page |
-| Alt+T / Alt+P | Theater mode (Esc leaves it) / picture-in-picture |
+| Alt+T | Theater mode (Esc leaves it) |
 | Alt+J / Alt+L | Video back / forward 10 seconds |
 | Ctrl+Shift+R / Ctrl+F5 | Reload everything, ignoring stored files |
 | F3 or Ctrl+G / Shift+F3 or Ctrl+Shift+G | Next / previous match on the page |
@@ -283,7 +281,7 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - Download guard asks before .exe, .msi, .bat, .scr and other program files are kept.
 
 **Video tools**
-- Picture-in-picture (Alt+P; the boss key and locking close it, since it floats above other apps), theater mode (Alt+T: the site's whole player fills the window with its own buttons, including players embedded from another site; Esc leaves it).
+- Theater mode (Alt+T: the site's whole player fills the window with its own buttons, including players embedded from another site; Esc leaves it).
 - On supported players, use **Alt+J** and **Alt+L** to skip 10 seconds, **Alt+K** to play or pause.
 - **Remembers your speed, volume and zoom per site**: each site opens at the zoom, and its videos at the speed and volume, you last used there (never above the volume limit). Stored encrypted; "Forget" in Settings clears them, and there's a switch to turn it off.
 - A volume limit (default 60%). Sultan never mutes by itself: music keeps playing when you switch tabs or programs. A video in a tab you opened behind waits until you first look at it.
@@ -305,21 +303,12 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - When available, **Search image with Google Lens** in the image menu sends the image’s address to Google.
 
 **Private videos**
-- When you press the download arrow, Sultan asks where to save: **Private videos** or a normal file. To skip the question, set "Video button saves to" in Settings > Downloads.
 - Private videos are encrypted with your password (AES-256-GCM, in 1 MB pieces) and kept in Sultan's own folder. Other people using your PC can't find or play them, not even with another video player: they only play inside Sultan, and only while it's unlocked. The list of titles is encrypted too.
 - The film icon in the sidebar lists them: click to play (with seeking; it carries on where you stopped), pencil to rename, arrow to export a normal copy (for example to a USB stick), X twice to delete.
 - The search box finds videos by title.
 - **Add from your PC…** copies videos you already have (MP4, M4V, WebM, MOV) into Private videos. The originals stay where they were, so delete them yourself if you only want the private copy.
 - Exporting a video whose sound came separately gives two files, the picture and the sound (VLC can play them together).
 - They're not in the backup file (they'd make it huge). Erase Sultan and the 5-wrong-passwords wipe delete them too.
-
-**Saving videos**
-- The download arrow in the toolbar (or Alt+D) saves the video you're watching, named after the page it's on. You choose where it goes.
-- **Streamed videos too:** many sites send video in small pieces (HLS). Start the video playing, then press the download arrow: Sultan picks the best quality, fetches the pieces and joins them into one file (`.ts`, which plays in VLC and most players, or `.mp4` for newer-style streams). Progress, Pause and Cancel are in the Downloads panel.
-- When several streams are available Sultan prefers a longer stream. Check the selection on pages with previews.
-- Some sites send the sound separately from the picture. Those can be saved to **Private videos**, where Sultan plays both together (as a normal file they're refused, so you never get a silent video).
-- Some streams can't be saved, and Sultan says why: encrypted streams and live streams. Videos in the DASH format (.mpd) aren't supported yet.
-- Videos saved as a normal file are ordinary files in the folder you pick, so anyone using your PC can find them there; Private videos avoid that. Only save content you have the right to keep.
 
 **Downloads**
 - Press **Ctrl+J** or use the sidebar to search this session’s transfers by filename or browse by day. Check speed and estimated time when available, pause, resume or cancel. Retry supported failed or cancelled web downloads. Custom streams, private videos and blob links cannot be retried this way.

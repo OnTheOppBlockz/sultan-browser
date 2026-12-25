@@ -199,7 +199,7 @@
 199|Tidak ada yang baru untuk diimpor
 200|Dari file…
 201|Bookmark
-202|Disimpan terenkripsi dengan sandi Anda di folder Sultan sendiri. Hanya diputar di sini, dan hanya saat Sultan tidak terkunci. Gunakan "Simpan ke Video pribadi" pada tombol video untuk menambahkan.
+202|Disimpan terenkripsi dengan sandi Anda di folder Sultan sendiri. Hanya diputar di sini, dan hanya saat Sultan tidak terkunci.
 203|Tambahkan dari PC Anda…
 204|Menambahkan…
 205|Ditambahkan:
@@ -267,7 +267,7 @@
 267|"
 268|Pembatas CPU menidurkan "
 269|Unduhan dari sesi ini. Daftar dilupakan saat mengunci; file tetap di tempat Anda menyimpannya (video pribadi tetap di Video pribadi).
-270|Belum ada unduhan. Gunakan tombol simpan video (Alt+D) di halaman yang ada videonya.
+270|Belum ada unduhan.
 271|Hapus yang selesai
 272|Dijeda ·
 273|Selesai ·
@@ -411,7 +411,7 @@
 411|Perbesar / perkecil / reset zoom
 412|Muat ulang, kembali / maju
 413|Layar penuh
-414|Picture-in-picture / mode teater
+414|mode teater
 415|Video lebih lambat / lebih cepat
 416|Suara hidup / mati
 417|Simpan video halaman

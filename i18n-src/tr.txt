@@ -199,7 +199,7 @@
 199|İçe aktarılacak yeni bir şey yok
 200|Dosyadan…
 201|Favoriler
-202|Şifrenle şifrelenmiş olarak Sultan’ın kendi klasöründe saklanır. Yalnızca burada ve yalnızca Sultan kilitsizken oynar. Eklemek için video düğmesinin “Özel videolara kaydet” seçeneğini kullan.
+202|Şifrenle şifrelenmiş olarak Sultan’ın kendi klasöründe saklanır. Yalnızca burada ve yalnızca Sultan kilitsizken oynar.
 203|Bilgisayarından ekle…
 204|Ekleniyor…
 205|Eklendi:
@@ -267,7 +267,7 @@
 267|” sekmesini uyuttu
 268|İşlemci sınırlayıcı “
 269|Bu oturumun indirmeleri. Liste kilitlediğinde unutulur; dosyalar kaydettiğin yerde kalır (özel videolar Özel videolar’da kalır).
-270|Henüz indirme yok. Videolu bir sayfada video kaydet düğmesini (Alt+D) kullan.
+270|Henüz indirme yok.
 271|Bitenleri temizle
 272|Duraklatıldı ·
 273|Tamamlandı ·
@@ -411,7 +411,7 @@
 411|Yakınlaştır / uzaklaştır / sıfırla
 412|Yeniden yükle, geri / ileri
 413|Tam ekran
-414|Resim içinde resim / sinema modu
+414|sinema modu
 415|Video daha yavaş / daha hızlı
 416|Ses açık / kapalı
 417|Sayfadaki videoyu kaydet

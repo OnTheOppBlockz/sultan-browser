@@ -199,7 +199,7 @@
 199|Inget nytt att importera
 200|Från en fil…
 201|Favoriter
-202|Sparade krypterade med ditt lösenord i Sultans egen mapp. De spelas bara här, och bara medan Sultan är upplåst. Använd videoknappens ”Spara i Privata videor” för att lägga till en.
+202|Sparade krypterade med ditt lösenord i Sultans egen mapp. De spelas bara här, och bara medan Sultan är upplåst.
 203|Lägg till från datorn…
 204|Lägger till…
 205|Tillagda:
@@ -267,7 +267,7 @@
 267|” somna
 268|Processorbegränsaren lät ”
 269|Sessionens nedladdningar. Listan glöms när du låser; filerna ligger kvar där du sparade dem (privata videor stannar i Privata videor).
-270|Inga nedladdningar än. Använd knappen spara video (Alt+D) på en sida med video.
+270|Inga nedladdningar än.
 271|Rensa färdiga
 272|Pausad ·
 273|Klar ·
@@ -411,7 +411,7 @@
 411|Zooma in / ut / återställ
 412|Läs in igen, bakåt / framåt
 413|Helskärm
-414|Bild-i-bild / biografläge
+414|biografläge
 415|Video långsammare / snabbare
 416|Ljud på / av
 417|Spara videon på sidan

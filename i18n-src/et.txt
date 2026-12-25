@@ -199,7 +199,7 @@
 199|Midagi uut importida pole
 200|Failist…
 201|Lemmikud
-202|Salvestatud krüptituna sinu parooliga Sultani enda kausta. Mängivad ainult siin ja ainult siis, kui Sultan on lukust lahti. Lisamiseks kasuta videonupu valikut „Salvesta privaatsetesse videotesse”.
+202|Salvestatud krüptituna sinu parooliga Sultani enda kausta. Mängivad ainult siin ja ainult siis, kui Sultan on lukust lahti.
 203|Lisa arvutist…
 204|Lisamine…
 205|Lisatud:
@@ -267,7 +267,7 @@
 267|”
 268|Protsessori piiraja pani magama: „
 269|Selle seansi allalaadimised. Loend unustatakse lukustamisel; failid jäävad sinna, kuhu need salvestasid (privaatsed videod jäävad privaatsetesse videotesse).
-270|Allalaadimisi veel pole. Kasuta videoga lehel video salvestamise nuppu (Alt+D).
+270|Allalaadimisi veel pole.
 271|Tühjenda lõpetatud
 272|Peatatud ·
 273|Valmis ·
@@ -411,7 +411,7 @@
 411|Suumi sisse / välja / lähtesta
 412|Laadi uuesti, tagasi / edasi
 413|Täisekraan
-414|Pilt pildis / kinorežiim
+414|kinorežiim
 415|Video aeglasemalt / kiiremini
 416|Heli sisse / välja
 417|Salvesta lehel olev video

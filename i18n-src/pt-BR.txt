@@ -199,7 +199,7 @@
 199|Nada novo para importar
 200|De um arquivo…
 201|Favoritos
-202|Salvos criptografados com sua senha, na pasta do próprio Sultan. Só tocam aqui, e só enquanto o Sultan está desbloqueado. Use “Salvar em Vídeos privados” no botão de vídeo para adicionar um.
+202|Salvos criptografados com sua senha, na pasta do próprio Sultan. Só tocam aqui, e só enquanto o Sultan está desbloqueado.
 203|Adicionar do seu PC…
 204|Adicionando…
 205|Adicionados:
@@ -267,7 +267,7 @@
 267|” para dormir
 268|O limitador de CPU pôs “
 269|Os downloads desta sessão. A lista é esquecida quando você bloqueia; os arquivos ficam onde você os salvou (vídeos privados ficam em Vídeos privados).
-270|Nenhum download ainda. Use o botão de salvar vídeo (Alt+D) em uma página com vídeo.
+270|Nenhum download ainda.
 271|Limpar concluídos
 272|Pausado ·
 273|Concluído ·
@@ -411,7 +411,7 @@
 411|Aumentar / diminuir / redefinir zoom
 412|Recarregar, voltar / avançar
 413|Tela cheia
-414|Picture-in-picture / modo cinema
+414|modo cinema
 415|Vídeo mais devagar / mais rápido
 416|Som ligado / desligado
 417|Salvar o vídeo da página

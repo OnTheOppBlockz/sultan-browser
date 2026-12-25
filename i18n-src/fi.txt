@@ -199,7 +199,7 @@
 199|Ei mitään uutta tuotavaa
 200|Tiedostosta…
 201|Suosikit
-202|Tallennettu salasanallasi salattuna Sultanin omaan kansioon. Ne toistuvat vain täällä ja vain Sultanin lukituksen ollessa auki. Lisää video videopainikkeen kohdalla ”Tallenna Yksityisiin videoihin”.
+202|Tallennettu salasanallasi salattuna Sultanin omaan kansioon. Ne toistuvat vain täällä ja vain Sultanin lukituksen ollessa auki.
 203|Lisää tietokoneelta…
 204|Lisätään…
 205|Lisätty:
@@ -267,7 +267,7 @@
 267|”
 268|Suoritinrajoitin nukutti: ”
 269|Tämän istunnon lataukset. Lista unohdetaan lukittaessa; tiedostot jäävät sinne, minne tallensit ne (yksityiset videot jäävät Yksityisiin videoihin).
-270|Ei vielä latauksia. Käytä videon tallennuspainiketta (Alt+D) sivulla, jolla on video.
+270|Ei vielä latauksia.
 271|Tyhjennä valmiit
 272|Keskeytetty ·
 273|Valmis ·
@@ -411,7 +411,7 @@
 411|Lähennä / loitonna / palauta
 412|Lataa uudelleen, takaisin / eteenpäin
 413|Koko näyttö
-414|Kuva kuvassa / teatteritila
+414|teatteritila
 415|Video hitaammin / nopeammin
 416|Ääni päälle / pois
 417|Tallenna sivun video
