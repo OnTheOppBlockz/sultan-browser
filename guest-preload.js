@@ -531,6 +531,10 @@ function intent(url, link = false) {
 // Any real click, tap or key press, in any frame: without one, a page can't open a pop-up
 const gesture = (e) => { if (e.isTrusted && (e.type !== 'keydown' || (!e.repeat && ['Enter', ' '].includes(e.key)))) { try { ipcRenderer.sendSync('nav-gesture'); } catch { /* closing */ } } };
 for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, gesture, true);
+// Did the page use this key itself? Asked once all its own handlers have run (main.js, pageKeyHandler)
+window.addEventListener('keydown', (e) => {
+  if (e.isTrusted && e.code && (e.ctrlKey || e.altKey || /^F\d/.test(e.code))) setTimeout(() => ipcRenderer.send('page-key', e.code, e.defaultPrevented), 0);
+}, true);
 const linkOf = (target) => target && target.closest && target.closest('a[href], area[href]');
 const onPointer = (e) => {
   if (!e.isTrusted) return;               // only real clicks by you, never clicks faked by the page

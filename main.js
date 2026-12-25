@@ -2035,11 +2035,18 @@ ipcMain.handle('video:save-menu', (e) => new Promise((resolve) => {
 
 function hotkeyFor(input) {
   if (input.type !== 'keyDown') return null;
-  const k = String(input.key).toLowerCase();
+  let k = String(input.key).toLowerCase();
+  // Keyboards with other letters or places (Russian, Greek, German brackets, French digits): the position of the key counts
+  const code = input.code || '';
+  if (/^Key[A-Z]$/.test(code) && !/^[a-z]$/.test(k)) k = code.slice(3).toLowerCase();
+  else if (/^Digit\d$/.test(code) && input.control && !input.shift && !/^[\d=+-]$/.test(k)) k = code.slice(5);
+  else if (input.alt && code === 'BracketLeft') k = '[';
+  else if (input.alt && code === 'BracketRight') k = ']';
   if (k === 'f5' && !input.alt) return input.control || input.shift ? 'hard-reload' : 'reload';
   if (k === 'f6' && !input.control && !input.alt) return 'focus-url';
   if (k === 'f3' && !input.control && !input.alt) return input.shift ? 'find-prev' : 'find-next';
   if (k === 'f11') return 'fullscreen';
+  if (k === 'f12' || (k === 'i' && input.control && input.shift && !input.alt)) return 'devtools';
   if (input.control && !input.alt) {
     if (k === '=' || k === '+') return 'zoom-in';
     if (k === '-' || k === '_') return 'zoom-out';
@@ -2047,6 +2054,7 @@ function hotkeyFor(input) {
       if (k === 't') return 'new-tab';
       if (k === 'w' || k === 'f4') return 'close-tab';
       if (k === 's') return 'save-page';
+      if (k === 'u') return 'view-source';
       if (k === 'g') return 'find-next';
       if (k === 'l') return 'focus-url';
       if (k === 'tab' || k === 'pagedown') return 'next-tab';
@@ -2102,6 +2110,26 @@ function hotkeyHandler(event, input) {
     mainWin.webContents.send('hotkey', name);
   }
 }
+
+// Inside a page, the page comes first, as in every browser: Ctrl+K is "search" in many apps, Ctrl+S saves in web editors.
+// guest-preload.js reports after the page has seen the key; Sultan acts if the page left it alone. Tabs, the address bar
+// and reloading always stay yours. No answer (a PDF, a stuck page): Sultan acts too.
+const ALWAYS_YOURS = /^(fullscreen|new-tab|close-tab|next-tab|prev-tab|tab-\d|reopen-tab|fresh-start|focus-url|reload|hard-reload)$/;
+const keysAtPage = []; // { id, code, act, timer }
+function pageKeyHandler(contents, event, input) {
+  const name = hotkeyFor(input);
+  if (!name || ALWAYS_YOURS.test(name) || !input.code) return hotkeyHandler(event, input);
+  const entry = { id: contents.id, code: input.code };
+  const settle = (used) => {
+    const i = keysAtPage.indexOf(entry);
+    if (i < 0) return;
+    keysAtPage.splice(i, 1); clearTimeout(entry.timer);
+    if (!used && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('hotkey', name);
+  };
+  entry.settle = settle; entry.timer = setTimeout(settle, 400);
+  keysAtPage.push(entry);
+}
+ipcMain.on('page-key', (e, code, used) => { const entry = keysAtPage.find((x) => x.id === e.sender.id && x.code === code); if (entry) entry.settle(!!used); });
 
 /* ====================== windows ====================== */
 
@@ -2754,7 +2782,7 @@ app.on('web-contents-created', (_e, contents) => {
   contents.on('dom-ready', () => { if (mode === 'real') applyUserHides(contents); filterKeys.delete(contents.id); applyPageFilter(contents); });
   contents.once('destroyed', () => filterKeys.delete(contents.id));
   contents.on('context-menu', (_e, params) => showPageMenu(contents, params));
-  contents.on('before-input-event', hotkeyHandler);
+  contents.on('before-input-event', (e, input) => pageKeyHandler(contents, e, input));
   contents.on('zoom-changed', (_e, way) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('wheel-zoom', contents.id, way === 'in' ? 1 : -1); }); // Ctrl and the mouse wheel
   // Esc stops a page that is still loading; the page gets the key as well
   contents.on('before-input-event', (_e, input) => { if (input.type === 'keyDown' && input.key === 'Escape' && contents.isLoadingMainFrame()) contents.stop(); });
@@ -3882,6 +3910,7 @@ ipcMain.handle('wallpaper:set', (e, pic) => {
   saveVault();
   return true;
 });
+ipcMain.on('tab:devtools', (e, id) => { const wc = fromUI(e) && webContents.fromId(Number(id)); if (wc && wc.getType() === 'webview') { if (wc.isDevToolsOpened()) wc.closeDevTools(); else wc.openDevTools({ mode: 'detach' }); } });
 ipcMain.on('app:front', (e) => { if (!fromUI(e)) return; if (mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.focus(); });
 ipcMain.handle('app:quit', (e) => { if (fromUI(e)) setTimeout(() => app.quit(), 50); return true; });
 ipcMain.handle('site:forget', (e, host, on) => {

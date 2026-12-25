@@ -37,6 +37,12 @@ function checkBindings(badges) {
   check('Shift+', [['F3', 'find-prev']], { shift: true });
   assert.equal(map({ type: 'keyDown', key: 's', control: true }), 'save-page');
   assert.equal(map({ type: 'keyDown', key: 'Home', alt: true }), 'home');
+  // Russian, Greek, French and German keyboards
+  assert.equal(map({ type: 'keyDown', key: '\u0435', code: 'KeyT', control: true }), 'new-tab');
+  assert.equal(map({ type: 'keyDown', key: '\u03ba', code: 'KeyK', control: true }), 'palette');
+  assert.equal(map({ type: 'keyDown', key: '&', code: 'Digit1', control: true }), 'tab-1');
+  assert.equal(map({ type: 'keyDown', key: '\u00fc', code: 'BracketLeft', alt: true }), 'slower');
+  assert.equal(map({ type: 'keyDown', key: 'z', code: 'KeyY', control: true }), null);
   check('Alt+', [['p', 'pip'], ['t', 'theater'], ['[', 'slower'], [']', 'faster'], ['m', 'mute'],
     ['o', 'open-blocked'], ['w', 'watch-later'], ['j', 'skip-back'], ['l', 'skip-forward'], ['k', 'play-pause'],
     ['r', 'ab-loop'], ['d', 'save-video'], ['ArrowLeft', 'back'], ['ArrowRight', 'forward']], { alt: true });

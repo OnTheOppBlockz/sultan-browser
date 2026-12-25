@@ -118,6 +118,7 @@ contextBridge.exposeInMainWorld('sultan', {
   cleanerRun: (pick) => ipcRenderer.invoke('cleaner:run', pick),
   adblockUnhide: (host) => ipcRenderer.invoke('adblock:unhide', host),
   siteForget: (host, on) => ipcRenderer.invoke('site:forget', host, on),
+  devtools: (id) => ipcRenderer.send('tab:devtools', id),
   comeForward: () => ipcRenderer.send('app:front'),
   quit: () => ipcRenderer.invoke('app:quit'),
   widevineStatus: () => ipcRenderer.invoke('widevine:status'),

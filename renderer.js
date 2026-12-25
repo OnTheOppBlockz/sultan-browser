@@ -4316,6 +4316,8 @@ const HOTKEYS = {
   'find-next': () => pageFind.next(1),
   'find-prev': () => pageFind.next(-1),
   'save-page': savePage,
+  'view-source': () => { const u = current() && safeUrl(current().view); if (/^https?:/.test(u)) newTab('view-source:' + u); },
+  devtools: () => { const t = current(); if (t && !t.sleeping) window.sultan.devtools(t.view.getWebContentsId()); },
   history: () => { closeModal(); openPanel('history', T('History'), renderHistory); },
   find: pageFind.open,
   bookmark: bookmarkPage,
