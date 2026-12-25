@@ -938,3 +938,5 @@
 938|Bir indirme hâlâ sürüyor
 939|Sultan’ı şimdi kapatırsanız durur.
 940|Bu sayfadan başka mesaj gösterme
+941|Riskli indirmelerden önce sor
+942|.exe, .msi, .bat, .scr ve diğer program dosyaları kaydedilmeden önce sorar.

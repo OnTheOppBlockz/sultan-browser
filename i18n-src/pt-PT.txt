@@ -938,3 +938,5 @@
 938|Ainda há uma transferência em curso
 939|Se fechar o Sultan agora, será interrompida.
 940|Não mostrar mais mensagens desta página
+941|Perguntar antes de transferências arriscadas
+942|Pergunta antes de guardar .exe, .msi, .bat, .scr e outros ficheiros de programa.

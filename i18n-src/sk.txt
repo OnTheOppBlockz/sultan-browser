@@ -938,3 +938,5 @@
 938|Sťahovanie ešte prebieha
 939|Ak teraz Sultan zatvoríte, zastaví sa.
 940|Žiadne ďalšie správy z tejto stránky
+941|Pýtať sa pred rizikovým sťahovaním
+942|Opýta sa pred uložením súborov .exe, .msi, .bat, .scr a iných programov.

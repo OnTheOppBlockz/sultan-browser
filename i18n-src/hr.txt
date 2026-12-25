@@ -938,3 +938,5 @@
 938|Preuzimanje je još u tijeku
 939|Ako sada zatvorite Sultan, zaustavit će se.
 940|Nema više poruka s ove stranice
+941|Pitaj prije rizičnih preuzimanja
+942|Pita prije spremanja .exe, .msi, .bat, .scr i drugih programskih datoteka.

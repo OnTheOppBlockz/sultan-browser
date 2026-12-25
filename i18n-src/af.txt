@@ -926,3 +926,5 @@
 938|’n Aflaai loop nog
 939|As jy Sultan nou toemaak, stop dit.
 940|Geen verdere boodskappe van hierdie bladsy nie
+941|Vra voor riskante aflaaie
+942|Vra voordat .exe, .msi, .bat, .scr en ander programlêers gestoor word.

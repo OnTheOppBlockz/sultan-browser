@@ -938,3 +938,5 @@
 938|Lejupielāde vēl turpinās
 939|Ja tagad aizvērsiet Sultan, tā apstāsies.
 940|Vairs nerādīt šīs lapas ziņojumus
+941|Jautāt pirms riskantām lejupielādēm
+942|Jautā pirms .exe, .msi, .bat, .scr un citu programmu failu saglabāšanas.

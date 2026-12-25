@@ -938,3 +938,5 @@
 938|Um download ainda está em andamento
 939|Se você fechar o Sultan agora, ele será interrompido.
 940|Não mostrar mais mensagens desta página
+941|Perguntar antes de downloads arriscados
+942|Pergunta antes de salvar .exe, .msi, .bat, .scr e outros arquivos de programa.

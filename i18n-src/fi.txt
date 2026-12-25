@@ -938,3 +938,5 @@
 938|Lataus on vielä kesken
 939|Jos suljet Sultanin nyt, se keskeytyy.
 940|Ei enää viestejä tältä sivulta
+941|Kysy ennen riskialttiita latauksia
+942|Kysyy ennen kuin .exe-, .msi-, .bat-, .scr- ja muut ohjelmatiedostot tallennetaan.

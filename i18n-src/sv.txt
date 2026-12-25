@@ -938,3 +938,5 @@
 938|En nedladdning pågår fortfarande
 939|Om du stänger Sultan nu avbryts den.
 940|Inga fler meddelanden från den här sidan
+941|Fråga före riskabla nedladdningar
+942|Frågar innan .exe, .msi, .bat, .scr och andra programfiler sparas.

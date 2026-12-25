@@ -926,3 +926,5 @@
 938|May dina-download pa
 939|Kung isasara mo ang Sultan ngayon, hihinto ito.
 940|Wala nang mga mensahe mula sa page na ito
+941|Magtanong bago ang mapanganib na download
+942|Nagtatanong bago i-save ang .exe, .msi, .bat, .scr at iba pang program file.

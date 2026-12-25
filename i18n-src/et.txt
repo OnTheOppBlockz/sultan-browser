@@ -938,3 +938,5 @@
 938|Allalaadimine on veel pooleli
 939|Kui sulged Sultani praegu, siis see katkeb.
 940|Rohkem sõnumeid sellelt lehelt mitte näidata
+941|Küsi enne riskantseid allalaadimisi
+942|Küsib enne .exe-, .msi-, .bat-, .scr- ja muude programmifailide salvestamist.

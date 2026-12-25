@@ -938,3 +938,5 @@
 938|Ein Download läuft noch
 939|Wenn du Sultan jetzt schließt, bricht er ab.
 940|Keine weiteren Meldungen von dieser Seite
+941|Vor riskanten Downloads fragen
+942|Fragt, bevor .exe, .msi, .bat, .scr und andere Programmdateien gespeichert werden.

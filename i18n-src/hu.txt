@@ -938,3 +938,5 @@
 938|Egy letöltés még folyamatban van
 939|Ha most bezárod a Sultant, leáll.
 940|Ne jelenjen meg több üzenet erről az oldalról
+941|Kérdezzen kockázatos letöltések előtt
+942|Rákérdez, mielőtt .exe, .msi, .bat, .scr és más programfájlokat mentene.

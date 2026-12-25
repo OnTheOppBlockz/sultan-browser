@@ -938,3 +938,5 @@
 938|Masih ada unduhan yang berjalan
 939|Jika Anda menutup Sultan sekarang, unduhan akan berhenti.
 940|Jangan tampilkan pesan lagi dari halaman ini
+941|Tanya sebelum unduhan berisiko
+942|Bertanya sebelum file .exe, .msi, .bat, .scr, dan program lain disimpan.

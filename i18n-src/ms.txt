@@ -938,3 +938,5 @@
 938|Muat turun masih berjalan
 939|Jika anda menutup Sultan sekarang, ia akan berhenti.
 940|Tiada lagi mesej daripada halaman ini
+941|Tanya sebelum muat turun berisiko
+942|Bertanya sebelum fail .exe, .msi, .bat, .scr dan program lain disimpan.

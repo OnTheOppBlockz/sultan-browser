@@ -938,3 +938,5 @@
 938|Prenos še poteka
 939|Če zdaj zaprete Sultan, se bo ustavil.
 940|Brez nadaljnjih sporočil s te strani
+941|Vprašaj pred tveganimi prenosi
+942|Vpraša, preden se shranijo .exe, .msi, .bat, .scr in druge programske datoteke.

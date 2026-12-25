@@ -126,6 +126,7 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | F3 / Shift+F3 | Next / previous match on the page |
 | F6 | Address bar |
 | Ctrl+S | Save the page |
+| Ctrl+U / F12 | Page source / developer tools |
 | Alt+Home | Start page |
 | F11 | Full screen; touch the top edge for the bars |
 | Alt+O | Open the popup or redirect Sultan just blocked (if you wanted it) |
@@ -277,7 +278,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - Sign-in windows are the exception: "Sign in with Google" (and Apple, Microsoft, Facebook, Discord, X and GitHub) opens as a small window that stays linked to the site, so the login completes. It uses Sultan's private session, hides with the boss key, and closes when Sultan locks. Being sent to these sign-in pages and back is never treated as a hijack by the redirect guard.
 - Google refuses to sign in browsers it takes for an "embedded" app browser ("This browser or app may not be secure"). Sultan therefore shows every site a complete, ordinary Google Chrome: the brand name, the `window.chrome` details and the request headers a real Chrome has (the engine underneath really is Chrome's). If Google still refuses, Settings > "Google sign-in shows Sultan as" can switch Google's sign-in pages to an ordinary Firefox instead.
 - Redirect guard: a page can only send you to another site if you clicked a link (or submitted a form) going there. Stops "click anywhere" ads and tab-under tricks that swap your tab for an ad. Alt+O opens a stopped address. Switch it off in Settings if a site misbehaves.
-- Download guard blocks .exe, .msi, .bat, .scr and other program files.
+- Download guard asks before .exe, .msi, .bat, .scr and other program files are kept.
 
 **Video tools**
 - Picture-in-picture (Alt+P; the boss key and locking close it, since it floats above other apps), theater mode (Alt+T: the site's whole player fills the window with its own buttons, including players embedded from another site; Esc leaves it), speed down/up (Alt+[ and Alt+]), sound (Alt+M).

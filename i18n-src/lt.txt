@@ -938,3 +938,5 @@
 938|Atsisiuntimas dar vyksta
 939|Jei dabar uždarysite „Sultan“, jis sustos.
 940|Daugiau nerodyti šio puslapio pranešimų
+941|Klausti prieš rizikingus atsisiuntimus
+942|Klausia prieš išsaugant .exe, .msi, .bat, .scr ir kitus programų failus.

@@ -938,3 +938,5 @@
 938|Er is nog een download bezig
 939|Als je Sultan nu sluit, stopt die.
 940|Geen berichten meer van deze pagina
+941|Vragen vóór riskante downloads
+942|Vraagt voordat .exe, .msi, .bat, .scr en andere programmabestanden worden opgeslagen.

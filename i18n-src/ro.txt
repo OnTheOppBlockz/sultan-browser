@@ -938,3 +938,5 @@
 938|O descărcare este încă în curs
 939|Dacă închizi Sultan acum, se va opri.
 940|Fără alte mesaje de la această pagină
+941|Întreabă înaintea descărcărilor riscante
+942|Întreabă înainte de a salva fișiere .exe, .msi, .bat, .scr și alte programe.

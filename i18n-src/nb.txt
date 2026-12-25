@@ -938,3 +938,5 @@
 938|En nedlasting pågår fortsatt
 939|Hvis du lukker Sultan nå, stopper den.
 940|Ikke flere meldinger fra denne siden
+941|Spør før risikable nedlastinger
+942|Spør før .exe, .msi, .bat, .scr og andre programfiler lagres.

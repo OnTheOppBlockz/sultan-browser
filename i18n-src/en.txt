@@ -938,3 +938,5 @@ Paste as plain text
 A download is still running
 If you close Sultan now, it stops.
 No more messages from this page
+Ask before risky downloads
+Asks before .exe, .msi, .bat, .scr and other program files are saved.

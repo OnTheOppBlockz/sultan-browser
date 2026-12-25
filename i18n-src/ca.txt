@@ -938,3 +938,5 @@
 938|Encara hi ha una baixada en curs
 939|Si tanques Sultan ara, s'aturarà.
 940|Cap més missatge d'aquesta pàgina
+941|Pregunta abans de baixades arriscades
+942|Pregunta abans de desar fitxers .exe, .msi, .bat, .scr i altres programes.

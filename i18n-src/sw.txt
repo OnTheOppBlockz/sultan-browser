@@ -926,3 +926,5 @@
 938|Upakuaji bado unaendelea
 939|Ukifunga Sultan sasa, utasimama.
 940|Hakuna ujumbe zaidi kutoka ukurasa huu
+941|Uliza kabla ya vipakuliwa hatari
+942|Huuliza kabla ya kuhifadhi .exe, .msi, .bat, .scr na faili nyingine za programu.

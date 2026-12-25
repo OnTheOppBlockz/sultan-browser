@@ -938,3 +938,5 @@
 938|En download er stadig i gang
 939|Hvis du lukker Sultan nu, stopper den.
 940|Ikke flere beskeder fra denne side
+941|Spørg før risikable downloads
+942|Spørger, før .exe, .msi, .bat, .scr og andre programfiler gemmes.
