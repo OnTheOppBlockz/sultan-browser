@@ -929,3 +929,9 @@
 929|Mina sökgenvägar
 930|kärnor
 931|vill ändra filen
+932|Vill du behålla programmet?
+933|Program kan ändra din dator. Behåll det bara om du litar på webbplatsen.
+934|Behåll
+935|Spara bild…
+936|Spara länk…
+937|Klistra in som oformaterad text

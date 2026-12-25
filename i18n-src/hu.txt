@@ -929,3 +929,9 @@
 929|Saját keresési parancsikonok
 930|mag
 931|ezt a fájlt szeretné módosítani:
+932|Megtartod ezt a programot?
+933|A programok módosíthatják a számítógépedet. Csak akkor tartsd meg, ha megbízol ebben a webhelyben.
+934|Megtartás
+935|Kép mentése…
+936|Link mentése…
+937|Beillesztés egyszerű szövegként

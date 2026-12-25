@@ -929,3 +929,9 @@
 929|Moje skróty wyszukiwania
 930|rdzenie
 931|chce zmienić plik
+932|Zachować ten program?
+933|Programy mogą zmieniać Twój komputer. Zachowaj go tylko, jeśli ufasz tej stronie.
+934|Zachowaj
+935|Zapisz obraz…
+936|Zapisz link…
+937|Wklej jako zwykły tekst

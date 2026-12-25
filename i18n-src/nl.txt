@@ -929,3 +929,9 @@
 929|Mijn zoeksnelkoppelingen
 930|kernen
 931|wil dit bestand wijzigen:
+932|Dit programma behouden?
+933|Programma's kunnen je pc wijzigen. Behoud het alleen als je deze site vertrouwt.
+934|Behouden
+935|Afbeelding opslaan…
+936|Link opslaan…
+937|Plakken als platte tekst

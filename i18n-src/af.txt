@@ -917,3 +917,9 @@
 929|My soekkortpaaie
 930|kerne
 931|wil hierdie lêer verander:
+932|Hou hierdie program?
+933|Programme kan jou rekenaar verander. Hou dit net as jy hierdie webwerf vertrou.
+934|Hou
+935|Stoor prent…
+936|Stoor skakel…
+937|Plak as gewone teks

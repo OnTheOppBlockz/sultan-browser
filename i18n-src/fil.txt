@@ -917,3 +917,9 @@
 929|Mga shortcut ko sa paghahanap
 930|core
 931|ay gustong baguhin ang file na
+932|Panatilihin ang program na ito?
+933|Puwedeng baguhin ng mga program ang iyong PC. Panatilihin lang ito kung pinagkakatiwalaan mo ang site na ito.
+934|Panatilihin
+935|I-save ang larawan…
+936|I-save ang link…
+937|I-paste bilang plain text

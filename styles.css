@@ -1012,7 +1012,7 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 .tab-select { position: absolute; inset: 0; pointer-events: none; }
 .tab:has(.tab-select:focus-visible) .tab-select { outline: 0 !important; box-shadow: none !important; }
 .tab.narrow:not(.pinned):focus-within .close { display: grid; }
-#toast:empty { visibility: hidden; }
+body #toast:empty { clip-path: inset(50%) !important; background: none; }
 #toast:empty {
   width: 1px; height: 1px; padding: 0; border: 0; box-shadow: none;
   overflow: hidden; clip-path: inset(50%); pointer-events: none;
@@ -1356,3 +1356,16 @@ body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not(
 body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }
 
 .toolbar .nav-btn.nowhere { opacity: .38; }
+
+/* ---------- where a link leads ---------- */
+#link-hint {
+  position: absolute; left: 0; bottom: 0; z-index: 6; max-width: min(62%, 900px); padding: 4px 12px 4px 9px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; direction: ltr; pointer-events: none;
+  color: var(--muted); background: var(--panel); border: 1px solid var(--edge); border-width: 1px 1px 0 0; border-top-right-radius: 7px;
+  font-size: 12px; opacity: 0; transform: translateY(100%); transition: opacity .14s, transform .14s ease-out; visibility: hidden;
+}
+#link-hint.on { opacity: 1; transform: none; visibility: visible; }
+#link-hint.aside { left: auto !important; right: 0; border-width: 1px 0 0 1px; border-radius: 7px 0 0 0; }
+.stage.wp-pinned #link-hint { left: min(var(--wpw, 420px), 100% - 120px); }
+html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
+@media (prefers-reduced-motion: reduce) { #link-hint { transition: none; } }

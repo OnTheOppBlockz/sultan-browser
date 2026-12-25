@@ -929,3 +929,9 @@
 929|Les meves dreceres de cerca
 930|nuclis
 931|vol modificar el fitxer
+932|Vols conservar aquest programa?
+933|Els programes poden canviar el teu PC. Conserva'l només si confies en aquest lloc.
+934|Conserva
+935|Desa la imatge…
+936|Desa l'enllaç…
+937|Enganxa com a text sense format

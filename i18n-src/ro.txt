@@ -929,3 +929,9 @@
 929|Comenzile mele rapide de căutare
 930|nuclee
 931|vrea să modifice fișierul
+932|Păstrezi acest program?
+933|Programele îți pot modifica PC-ul. Păstrează-l doar dacă ai încredere în acest site.
+934|Păstrează
+935|Salvează imaginea…
+936|Salvează linkul…
+937|Lipește ca text simplu

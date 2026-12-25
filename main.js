@@ -535,6 +535,7 @@ function setSitePerm(host, kind, value) {
   if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
   saveVault();
 }
+const keptPrograms = new Set(), refusedPrograms = new Set(); // addresses of programs you chose to keep; tabs you said no to
 function permissionRequest(wc, permission, cb, details = {}) {
   // An email address or a link for another app: Sultan asks and opens it itself
   if (permission === 'openExternal') { cb(false); if (wc && !wc.isDestroyed() && details.externalURL) asks.external(wc, details.externalURL); return; }
@@ -1118,11 +1119,15 @@ function setupSession() {
   });
 
   // Download guard: block programs and scripts (the usual "update your player" malware)
-  ses.on('will-download', (_e, item) => {
-    const name = item.getFilename();
-    if (settings.downloadGuard && RISKY_EXT.has(path.extname(name).toLowerCase())) {
+  ses.on('will-download', (_e, item, from) => {
+    const name = item.getFilename(), url = item.getURL();
+    if (settings.downloadGuard && RISKY_EXT.has(path.extname(name).toLowerCase()) && !keptPrograms.has(url)) {
       item.cancel();
-      notify('Blocked risky download: ' + name);
+      // You decide. After a no, the same tab only gets to ask again when you click something.
+      if (from && !from.isDestroyed() && mode === 'real' && (recentGesture(from) || !refusedPrograms.has(from.id))) {
+        refusedPrograms.add(from.id);
+        asks.keepProgram(from, name).then((yes) => { if (!yes || from.isDestroyed()) return; refusedPrograms.delete(from.id); keptPrograms.add(url); from.downloadURL(url); });
+      } else notify('Blocked risky download: ' + name);
       return;
     }
     // Saved with the video button: suggest the page's title as the file name
@@ -2336,7 +2341,7 @@ async function lockNow(opts = {}) {
   clearTimeout(keepSoonTimer); keepSoonTimer = null;
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await Promise.race([keepSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
-  strictBypass.clear(); strictBlocked.clear(); asks.forget(); mayChange.clear(); wantsChange.clear();
+  strictBypass.clear(); strictBlocked.clear(); asks.forget(); mayChange.clear(); wantsChange.clear(); keptPrograms.clear(); refusedPrograms.clear();
   httpAllowed.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
   clearTimeout(tabSaveTimer); tabSaveTimer = null;
@@ -2510,10 +2515,12 @@ function showPageMenu(contents, params) {
   if (isWebUrl(params.linkURL)) {
     items.push({ label: 'Open link in new tab', click: () => send('open-tab-behind', params.linkURL, contents.id) });
     items.push({ label: 'Save link to Watch later', click: () => addWatchLater(params.linkURL, params.linkText || params.titleText) });
+    items.push({ label: 'Save link\u2026', click: () => contents.downloadURL(params.linkURL) });
     items.push({ label: 'Copy link address', click: () => clipboard.writeText(params.linkURL) });
     items.push(sep);
   }
   if (params.mediaType === 'image') {
+    if (/^(https?|data|blob):/i.test(params.srcURL)) items.push({ label: 'Save image\u2026', click: () => contents.downloadURL(params.srcURL) });
     items.push({ label: 'Copy image', click: () => contents.copyImageAt(params.x, params.y) });
     if (isWebUrl(params.srcURL)) items.push({ label: 'Copy image address', click: () => clipboard.writeText(params.srcURL) });
     // Google Lens: sends the image's address to Google (only when you choose this)
@@ -2526,7 +2533,7 @@ function showPageMenu(contents, params) {
     items.push(sep);
   }
   if (params.isEditable) {
-    items.push({ role: 'undo' }, { role: 'redo' }, sep, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' });
+    items.push({ role: 'undo' }, { role: 'redo' }, sep, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { label: 'Paste as plain text', accelerator: 'CmdOrCtrl+Shift+V', registerAccelerator: false, enabled: params.editFlags.canPaste, click: () => contents.pasteAndMatchStyle() }, { role: 'selectAll' });
   } else if (params.selectionText) {
     const text = params.selectionText.trim();
     items.push({ role: 'copy' });

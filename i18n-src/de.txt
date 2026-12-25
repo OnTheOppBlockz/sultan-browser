@@ -929,3 +929,9 @@
 929|Meine Suchkürzel
 930|Kerne
 931|möchte diese Datei ändern:
+932|Dieses Programm behalten?
+933|Programme können deinen PC verändern. Behalte es nur, wenn du dieser Website vertraust.
+934|Behalten
+935|Bild speichern…
+936|Link speichern…
+937|Als reinen Text einfügen

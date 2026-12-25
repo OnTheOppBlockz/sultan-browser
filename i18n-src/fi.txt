@@ -929,3 +929,9 @@
 929|Omat hakupikakuvakkeet
 930|ydintä
 931|haluaa muuttaa tiedostoa
+932|Säilytetäänkö tämä ohjelma?
+933|Ohjelmat voivat muuttaa tietokonettasi. Säilytä se vain, jos luotat tähän sivustoon.
+934|Säilytä
+935|Tallenna kuva…
+936|Tallenna linkki…
+937|Liitä pelkkänä tekstinä

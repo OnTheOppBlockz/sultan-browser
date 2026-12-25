@@ -929,3 +929,9 @@
 929|Moje bližnjice za iskanje
 930|jeder
 931|želi spremeniti datoteko
+932|Želite obdržati ta program?
+933|Programi lahko spremenijo vaš računalnik. Obdržite ga le, če zaupate temu spletnemu mestu.
+934|Obdrži
+935|Shrani sliko…
+936|Shrani povezavo…
+937|Prilepi kot navadno besedilo

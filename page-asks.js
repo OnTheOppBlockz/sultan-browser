@@ -49,6 +49,9 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     shell.openExternal(url).catch(() => notify(T('No app on this PC can open this link.')));
   }
 
+  // A download that is a program
+  const keepProgram = (contents, name) => { let site = ''; try { site = new URL(contents.getURL()).hostname; } catch { /* a page of its own */ } return ask('program', { site, name: name.slice(0, 120) }); };
+
   /* ---- login boxes (routers, company sites, proxies) ---- */
   const goingTo = new Map(); // tab id -> address of the page being opened
   app.on('login', (e, contents, details, info, callback) => {
@@ -86,7 +89,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
 
   return {
-    external,
+    external, keepProgram,
     watchSession(ses) { ses.on('select-webauthn-account', passkey); ses.setDisplayMediaRequestHandler((request, callback) => { share(request, callback).catch(() => callback(null)); }); },
     watchTab(contents) {
       contents.on('will-prevent-unload', (e) => onUnload(contents, e));

@@ -929,3 +929,9 @@
 929|Le mie scorciatoie di ricerca
 930|core
 931|vuole modificare il file
+932|Conservare questo programma?
+933|I programmi possono modificare il tuo PC. Conservalo solo se ti fidi di questo sito.
+934|Conserva
+935|Salva immagine…
+936|Salva link…
+937|Incolla come testo normale

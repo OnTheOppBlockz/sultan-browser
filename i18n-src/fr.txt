@@ -929,3 +929,9 @@
 929|Mes raccourcis de recherche
 930|cœurs
 931|veut modifier le fichier
+932|Conserver ce programme ?
+933|Les programmes peuvent modifier votre PC. Ne le conservez que si vous faites confiance à ce site.
+934|Conserver
+935|Enregistrer l’image…
+936|Enregistrer le lien…
+937|Coller en texte brut

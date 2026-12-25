@@ -929,3 +929,9 @@
 929|Mani meklēšanas saīsinājumi
 930|kodoli
 931|vēlas mainīt failu
+932|Vai paturēt šo programmu?
+933|Programmas var mainīt jūsu datoru. Paturiet to tikai tad, ja uzticaties šai vietnei.
+934|Paturēt
+935|Saglabāt attēlu…
+936|Saglabāt saiti…
+937|Ielīmēt kā vienkāršu tekstu

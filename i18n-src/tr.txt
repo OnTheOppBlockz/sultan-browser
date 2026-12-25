@@ -929,3 +929,9 @@
 929|Arama kısayollarım
 930|çekirdek
 931|şu dosyayı değiştirmek istiyor:
+932|Bu program saklansın mı?
+933|Programlar bilgisayarınızda değişiklik yapabilir. Yalnızca bu siteye güveniyorsanız saklayın.
+934|Sakla
+935|Resmi kaydet…
+936|Bağlantıyı kaydet…
+937|Düz metin olarak yapıştır

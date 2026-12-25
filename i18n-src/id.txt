@@ -929,3 +929,9 @@
 929|Pintasan pencarian saya
 930|inti
 931|ingin mengubah file
+932|Simpan program ini?
+933|Program dapat mengubah PC Anda. Simpan hanya jika Anda memercayai situs ini.
+934|Simpan
+935|Simpan gambar…
+936|Simpan link…
+937|Tempel sebagai teks biasa

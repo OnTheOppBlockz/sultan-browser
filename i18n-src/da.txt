@@ -929,3 +929,9 @@
 929|Mine søgegenveje
 930|kerner
 931|vil ændre filen
+932|Vil du beholde dette program?
+933|Programmer kan ændre din pc. Behold det kun, hvis du stoler på dette website.
+934|Behold
+935|Gem billede…
+936|Gem link…
+937|Indsæt som almindelig tekst

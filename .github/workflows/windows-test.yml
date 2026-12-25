@@ -96,6 +96,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/web.js || (echo "retrying once"; node test/web.js)
+      - name: Where a link leads
+        if: always()
+        shell: bash
+        run: node test/link-hint.js || (echo "retrying once"; node test/link-hint.js)
       - name: The promises in the README
         if: always()
         shell: bash

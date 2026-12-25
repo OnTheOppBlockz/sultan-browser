@@ -929,3 +929,9 @@
 929|Moje zkratky pro hledání
 930|jádra
 931|chce změnit soubor
+932|Ponechat tento program?
+933|Programy mohou měnit váš počítač. Ponechte ho, jen pokud tomuto webu důvěřujete.
+934|Ponechat
+935|Uložit obrázek…
+936|Uložit odkaz…
+937|Vložit jako prostý text

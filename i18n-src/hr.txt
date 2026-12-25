@@ -929,3 +929,9 @@
 929|Moji prečaci za pretraživanje
 930|jezgri
 931|želi promijeniti datoteku
+932|Zadržati ovaj program?
+933|Programi mogu promijeniti vaše računalo. Zadržite ga samo ako vjerujete ovoj web-lokaciji.
+934|Zadrži
+935|Spremi sliku…
+936|Spremi vezu…
+937|Zalijepi kao običan tekst

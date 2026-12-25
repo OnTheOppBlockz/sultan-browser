@@ -929,3 +929,9 @@
 929|Mis atajos de búsqueda
 930|núcleos
 931|quiere modificar el archivo
+932|¿Conservar este programa?
+933|Los programas pueden cambiar tu PC. Consérvalo solo si confías en este sitio.
+934|Conservar
+935|Guardar imagen…
+936|Guardar enlace…
+937|Pegar como texto sin formato

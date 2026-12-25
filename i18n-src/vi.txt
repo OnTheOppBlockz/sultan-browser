@@ -929,3 +929,9 @@
 929|Lối tắt tìm kiếm của tôi
 930|nhân
 931|muốn thay đổi tệp
+932|Giữ chương trình này?
+933|Chương trình có thể thay đổi máy tính của bạn. Chỉ giữ lại nếu bạn tin tưởng trang web này.
+934|Giữ lại
+935|Lưu hình ảnh…
+936|Lưu liên kết…
+937|Dán dưới dạng văn bản thuần

@@ -917,3 +917,9 @@
 929|Njia zangu za mkato za utafutaji
 930|kiini
 931|inataka kubadilisha faili
+932|Ungependa kuhifadhi programu hii?
+933|Programu zinaweza kubadilisha Kompyuta yako. Ihifadhi tu ikiwa unaiamini tovuti hii.
+934|Hifadhi
+935|Hifadhi picha…
+936|Hifadhi kiungo…
+937|Bandika kama maandishi ya kawaida

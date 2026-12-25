@@ -916,6 +916,7 @@ function attachTabView(t, url) {
     go(view, page.href);
   });
   view.addEventListener('ipc-message', (e) => handleGuestMessage(view, e));
+  view.addEventListener('update-target-url', (e) => { if (id === activeId || splitPair?.includes(id)) showLinkHint(e.url); });
   view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
   view.addEventListener('dom-ready', () => {
     if (activeId === id) reportActiveTab();
@@ -1019,7 +1020,17 @@ function announceTab(action) {
   });
 }
 
+// Where a link leads, at the bottom left while the mouse is on it
+const linkHint = document.getElementById('link-hint');
+let linkHintTimer = null;
+function showLinkHint(url) {
+  clearTimeout(linkHintTimer);
+  const text = /^(javascript|file):/i.test(url) ? '' : url;
+  if (text) { linkHint.textContent = text.length > 300 ? text.slice(0, 300) + '\u2026' : text; linkHint.classList.add('on'); }
+  else linkHintTimer = setTimeout(() => linkHint.classList.remove('on'), 140);
+}
 function activate(id) {
+  linkHint.classList.remove('on');
   if (activeId !== id) announceTab('Switch to tab');
   if (activeId !== id) closeSiteInfo();
   { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
@@ -4207,7 +4218,10 @@ async function showCover() {
   document.body.classList.add('covered');
 }
 
-window.sultan.onCursor((point) => { SultanGlow.aim(point); peekBars(point); });
+window.sultan.onCursor((point) => {
+  SultanGlow.aim(point); peekBars(point);
+  if (point && linkHint.classList.contains('on')) linkHint.classList.toggle('aside', point.y > innerHeight - 50 && point.x < innerWidth * .6); // steps out of the way
+});
 // Full screen (F11): the bars are hidden until the mouse touches the top or the sidebar's edge
 function peekBars(point) {
   const { classList } = document.body;
@@ -5080,6 +5094,8 @@ const askButton = (className, text, onclick, extra = {}) => { const b = el('butt
 const ASKS = {
   leave: (q, answer) => ['Leave this page?', [el('div', { className: 'hint', textContent: 'What you typed here may be lost.' }),
     el('div', { className: 'ask-buttons' }, askButton('btn stay-page', 'Stay', () => answer(null)), askButton('btn ghost leave-page', 'Leave', () => answer(true)))]],
+  program: (q, answer) => ['Keep this program?', [el('div', { translate: false, textContent: q.name + (q.site ? ' \u2190 ' + q.site : '') }), el('div', { className: 'hint', textContent: 'Programs can change your PC. Only keep it if you trust this site.' }),
+    el('div', { className: 'ask-buttons' }, askButton('btn keep-program', 'Keep', () => answer(true)), askButton('btn ghost', 'Cancel', () => answer(null)))]],
   app: (q, answer) => ['Open another app?', [el('div', { translate: false, textContent: q.site + ' \u2192 ' + q.name }), el('div', { className: 'hint', textContent: 'This site wants to open an app on your PC.' }),
     el('div', { className: 'ask-buttons' }, askButton('btn open-app', 'Open', () => answer(true)), askButton('btn ghost', 'Cancel', () => answer(null)))]],
   login: (q, answer) => {

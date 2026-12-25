@@ -929,3 +929,9 @@
 929|Minu otsingu otseteed
 930|tuuma
 931|soovib muuta faili
+932|Kas jätta see programm alles?
+933|Programmid võivad sinu arvutit muuta. Jäta see alles ainult siis, kui usaldad seda saiti.
+934|Jäta alles
+935|Salvesta pilt…
+936|Salvesta link…
+937|Kleebi lihttekstina

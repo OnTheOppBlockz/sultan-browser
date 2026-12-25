@@ -929,3 +929,9 @@
 929|Mano paieškos trumpiniai
 930|branduoliai
 931|nori pakeisti failą
+932|Palikti šią programą?
+933|Programos gali pakeisti jūsų kompiuterį. Palikite ją tik jei pasitikite šia svetaine.
+934|Palikti
+935|Išsaugoti vaizdą…
+936|Išsaugoti nuorodą…
+937|Įklijuoti kaip paprastą tekstą

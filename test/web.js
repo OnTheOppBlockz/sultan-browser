@@ -12,6 +12,7 @@ const server = http.createServer((req, res) => {
   if (url === '/events') { res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.write('data: one\n\n'); return setTimeout(() => res.end('data: two\n\n'), 200); }
   if (url === '/cookie') { res.writeHead(200, { 'Set-Cookie': 'seen=yes; Path=/; HttpOnly' }); return res.end('<title>Cookie</title>'); }
   if (url === '/cookies') return res.end(req.headers.cookie || '');
+  if (url === '/setup.exe') { res.writeHead(200, { 'Content-Type': 'application/octet-stream' }); return res.end('program'); }
   if (url === '/slow') return setTimeout(() => res.end('late'), 1500);
   if (url === '/upload') { let n = 0; req.on('data', (d) => { n += d.length; }); return req.on('end', () => res.end(String(n))); }
   if (url === '/moved') { res.writeHead(302, { Location: '/frame' }); return res.end(); }
@@ -28,7 +29,8 @@ server.on('upgrade', (req, socket) => {
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const site = 'http://localhost:' + server.address().port;
-  const s = await start(fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-web-')), { args: ['--use-fake-device-for-media-stream'] });
+  const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-web-')), downloads = path.join(ud, 'dl'); fs.mkdirSync(downloads);
+  const s = await start(ud, { args: ['--use-fake-device-for-media-stream'], env: { SULTAN_DOWNLOAD_DIR: downloads } });
   const m = await s.unlock('web-test-1234', true);
   await m.bringToFront(); await m.evaluate((u) => { newTab(u); }, site + '/'); await sleep(2000);
   const page = await (await s.browser.targets()).find((t) => t.type() === 'webview' && t.url() === site + '/').page();
@@ -88,6 +90,12 @@ server.on('upgrade', (req, socket) => {
   await new Promise((r) => stun.bind(0, '0.0.0.0', r)); const own = Object.values(os.networkInterfaces()).flat().find((n) => n.family === 'IPv4' && !n.internal)?.address || '127.0.0.1';
   await run('calls between two people (WebRTC)', async (help) => { window.ways = []; const o = { iceServers: [{ urls: help }] }, a = new RTCPeerConnection(o), b = new RTCPeerConnection(o); a.onicecandidate = (e) => e.candidate && window.ways.push(e.candidate.candidate) && b.addIceCandidate(e.candidate); b.onicecandidate = (e) => e.candidate && a.addIceCandidate(e.candidate); const ch = a.createDataChannel('x'); const got = new Promise((r) => { b.ondatachannel = (e) => { e.channel.onmessage = (x) => r(x.data === 'hello' || x.data); }; }); ch.onopen = () => ch.send('hello'); await a.setLocalDescription(await a.createOffer()); await b.setRemoteDescription(a.localDescription); await b.setLocalDescription(await b.createAnswer()); await a.setRemoteDescription(b.localDescription); return Promise.race([got, new Promise((r) => setTimeout(() => r('never connected: ' + JSON.stringify(window.ways)), 8000))]); }, 'stun:' + own + ':' + stun.address().port);
   await run('a call names no address of your home network by itself', () => { const own = window.ways.filter((w) => / typ host/.test(w) && !/\.local /.test(w)); return own.length === 0 || own; });
+  await step('a program is only downloaded after you say so', async () => {
+    await page.evaluate(() => { const a = document.createElement('a'); a.href = '/setup.exe'; a.id = 'exe'; a.textContent = 'program'; document.body.prepend(a); scrollTo(0, 0); });
+    const answer = async (button) => { await page.click('#exe'); for (let i = 0; i < 25; i++) { await sleep(200); const t = await m.evaluate((b) => { const x = [...document.querySelectorAll('#modal .ask-buttons button')].find((e) => e.textContent === b), t = document.getElementById('modal').innerText; if (x) x.click(); return x ? t : ''; }, button); if (t) { await sleep(900); return t; } } return ''; };
+    const there = () => fs.existsSync(path.join(downloads, 'setup.exe')); const first = await answer('Cancel'), no = there(), second = await answer('Keep'); await sleep(800);
+    return (first.includes('setup.exe') && !no && !!second && there()) || [first, no, second, there()];
+  });
   await step('Back returns to where you were reading', async () => {
     await page.evaluate(() => scrollTo(0, 2500)); await sleep(500); await page.evaluate(() => document.getElementById('next').click()); await sleep(1200);
     await m.evaluate(() => HOTKEYS.back()); await sleep(1500); const y = await m.evaluate(() => current().view.executeJavaScript('scrollY')); return y > 2000 || y;

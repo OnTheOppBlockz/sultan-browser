@@ -929,3 +929,9 @@
 929|Pintasan carian saya
 930|teras
 931|mahu mengubah fail
+932|Simpan program ini?
+933|Program boleh mengubah PC anda. Simpan hanya jika anda mempercayai laman ini.
+934|Simpan
+935|Simpan imej…
+936|Simpan pautan…
+937|Tampal sebagai teks biasa

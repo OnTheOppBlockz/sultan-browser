@@ -929,3 +929,9 @@ Paste and open
 My search shortcuts
 cores
 wants to change the file
+Keep this program?
+Programs can change your PC. Only keep it if you trust this site.
+Keep
+Save image…
+Save link…
+Paste as plain text
