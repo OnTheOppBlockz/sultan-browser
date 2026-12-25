@@ -2707,6 +2707,16 @@ function takeGesture(wc) {
   gestures.get(wc.id).used = true;
   return true;
 }
+// A form that answers in a new tab (invoices, tickets): what was filled in is sent once that tab exists
+const formPosts = new Map();
+ipcMain.on('tab:send-form', (e, form, wcId) => {
+  const wc = fromUI(e) && webContents.fromId(Number(wcId)), post = formPosts.get(form);
+  if (!wc || !post || wc.getType() !== 'webview') return;
+  formPosts.delete(form);
+  const { contentType, boundary, data } = post.postBody;
+  wc.once('did-navigate', () => { const nav = wc.navigationHistory; if (nav.length() > 1 && nav.getEntryAtIndex(0).url === 'about:blank') nav.removeEntryAtIndex(0); });
+  wc.loadURL(post.url, { postData: data, httpReferrer: post.referrer, extraHeaders: 'Content-Type: ' + contentType + (boundary ? '; boundary=' + boundary : '') }).catch(() => {});
+});
 // Addresses pages opened in a new tab without a link you clicked: these tabs may not be passed on to another site
 const scriptTabs = new Map(); // address -> when
 
@@ -2793,7 +2803,7 @@ app.on('web-contents-created', (_e, contents) => {
   contents.on('before-input-event', (_e, input) => { if (input.type === 'keyDown' && input.key === 'Escape' && contents.isLoadingMainFrame()) contents.stop(); });
 
   // Popups: new tabs are allowed on the same site, or to a site you just clicked a link to
-  contents.setWindowOpenHandler(({ url, disposition, features }) => {
+  contents.setWindowOpenHandler(({ url, disposition, features, referrer, postBody }) => {
     if (settings.blockHarmful !== false && (siteKind(url) === 'scam' || adultAd(contents.getURL(), url))) {
       countBlocked({ webContentsId: contents.id, resourceType: 'popup', url });
       if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('popup-blocked', url);
@@ -2827,7 +2837,9 @@ app.on('web-contents-created', (_e, contents) => {
       if (link || (allowed && sameSite(contents.getURL(), url))) {
         tabOpeners.set(new URL(url).href, { from: contents.getURL(), at: Date.now() });
         if (!link && settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
-        mainWin.webContents.send('open-tab-behind', url, contents.id); // you stay on the page you were reading
+        const form = postBody ? crypto.randomUUID() : '';
+        if (form) { formPosts.set(form, { url, postBody, referrer }); setTimeout(() => formPosts.delete(form), 30000); }
+        mainWin.webContents.send('open-tab-behind', url, contents.id, { form, referrer: (referrer && referrer.url) || '' }); // you stay on the page you were reading
       }
       else mainWin.webContents.send('popup-blocked', url);
     }

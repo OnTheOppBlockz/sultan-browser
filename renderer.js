@@ -704,7 +704,7 @@ function newTab(url = START_PAGE, opts = {}) {
   const t = {
     id, tab, view: null, title: opts.restored ? opts.restored.title || url : T('New tab'),
     tabMuted: !!opts.tabMuted,
-    sleeping: !!opts.restored, sleepUrl: opts.restored ? url : '', lastActive: Date.now(),
+    extra: opts.extra, sleeping: !!opts.restored, sleepUrl: opts.restored ? url : '', lastActive: Date.now(),
   };
   if (t.sleeping) tab.classList.add('sleeping');
   if (opts.pinned) {
@@ -840,7 +840,10 @@ function attachTabView(t, url) {
   view.setAttribute('preload', new URL('guest-preload.js', location.href).href); // login autofill
   view.setAttribute('allowpopups', '');
   t.view = view;
-  view.src = url;
+  const extra = t.extra; // from a link or form that opens in a new tab
+  if (extra?.referrer) view.setAttribute('httpreferrer', extra.referrer);
+  if (extra?.form) view.addEventListener('dom-ready', () => window.sultan.sendForm(extra.form, view.getWebContentsId()), { once: true });
+  view.src = extra?.form ? 'about:blank' : url;
 
   view.addEventListener('media-started-playing', () => { holdUnseen(t); t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
   view.addEventListener('media-paused', async () => {
@@ -4653,7 +4656,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gxMenu.
 window.addEventListener('blur', closeGxMenu);
 window.sultan.onOpenTab((url) => newTab(url || START_PAGE, { opener: current() }));
 // `from` is the page the link was on: you may have switched tabs since the click
-window.sultan.onOpenTabBehind((url, from) => newTab(url || START_PAGE, {
+window.sultan.onOpenTabBehind((url, from, extra) => newTab(url || START_PAGE, { extra,
   opener: tabs.find((x) => { try { return x.view.getWebContentsId() === from; } catch { return false; } }) || current(), background: true }));
 window.sultan.onToast(toast);
 

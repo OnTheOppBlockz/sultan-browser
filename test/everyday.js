@@ -21,7 +21,7 @@ const PAGE = `<!doctype html><title>Everyday</title><style>button,a,input,select
 <button id="talk" onclick="const w = window.open('/child', 'child', 'width=400,height=300'); window.onmessage = (e) => { window.heard = e.data; };">popup that answers</button>
 <a id="save" download="note.txt" href="data:text/plain,hello">save</a><a id="blobsave" download="blob.txt">save blob</a>
 <button id="ask" onclick="window.answer = confirm('Delete?')">confirm</button><button id="type" onclick="window.typed = prompt('Name?', 'Jo')">prompt</button>
-<input id="file" type="file"><video id="v" width="80" height="60"></video><div id="full">full</div><form id="form" method="post" action="/post"><input name="a" value="1"><button id="send">send</button></form>
+<input id="file" type="file"><video id="v" width="80" height="60"></video><div id="full">full</div><form id="form" method="post" action="/post"><input name="a" value="1"><button id="send">send</button></form><form method="post" action="/post" target="_blank"><input name="b" value="2 & 3"><button id="sendnew">send to a new tab</button></form><a id="from" href="/from" target="_blank">from</a>
 <script>document.getElementById('blobsave').href = URL.createObjectURL(new Blob(['blob text']));</script>`;
 const server = http.createServer((req, res) => {
   if (req.url === '/secret') {
@@ -30,6 +30,7 @@ const server = http.createServer((req, res) => {
   }
   res.writeHead(200, { 'Content-Type': 'text/html' });
   if (req.url === '/child') return res.end('<title>Child</title><script>if (window.opener) opener.postMessage("hello from child", "*");</script>');
+  if (req.url === '/from') return res.end('<title>From ' + (req.headers.referer || 'nowhere') + '</title>');
   if (req.url === '/post') { let body = ''; req.on('data', (d) => { body += d; }); return req.on('end', () => res.end('<title>Posted</title>' + body)); }
   res.end(req.url.startsWith('/page') ? PAGE : '<title>' + req.url + '</title>' + req.url);
 });
@@ -80,6 +81,8 @@ const server = http.createServer((req, res) => {
   await step('blob pages open', async () => { const p = await fresh(); await p.click('#blob'); const t = await state(2500); return t.some((x) => x.title === 'Blob page') || (await browser.targets()).some((x) => x.url().startsWith('blob:')) || t; });
   await step('a small window can answer the page that opened it', async () => { const p = await fresh(); await p.click('#talk'); await sleep(2500); return await p.evaluate(() => window.heard === 'hello from child') || 'no answer'; });
   await step('downloads from links and from memory', async () => { const p = await fresh(); await p.click('#save'); await sleep(1500); await p.click('#blobsave'); await sleep(2000); const f = fs.readdirSync(downloads); return (f.includes('note.txt') && f.includes('blob.txt')) || f; });
+  await step('a form that answers in a new tab arrives with what you filled in', async () => { const p = await fresh(); await p.click('#sendnew'); await sleep(2000); const t = await main.evaluate(async () => { const x = tabs.at(-1); return [x.title, await x.view.executeJavaScript('document.body.innerText'), x.view.canGoBack(), tabs.length]; }); return (t[0] === 'Posted' && t[1] === 'b=2+%26+3' && !t[2]) || t; });
+  await step('a new tab tells the site which page the link was on', async () => { const p = await fresh(); await p.click('#from'); await sleep(1500); const t = await main.evaluate(() => tabs.at(-1).title); return t === 'From ' + SITE + '/page' + n || t; });
   // the page stands still while it waits, so its answers are read afterwards
   const talk = async (sel, act) => { const p = await fresh(); p.click(sel).catch(() => {}); await sleep(900); const text = await main.evaluate(() => document.querySelector('.talk-text')?.textContent || ''); await main.evaluate(act); await sleep(700); return [p, text]; };
   await step('confirm boxes', async () => { const [p, text] = await talk('#ask', () => document.getElementById('talk-ok').click()); return (text === 'Delete?' && await p.evaluate(() => window.answer === true)) || 'no answer: ' + text; });
