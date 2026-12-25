@@ -24,22 +24,7 @@ let PARTITION = 'sultan-private'; // with extensions on it is a folder that is e
 const LOCK_KEY = 'CommandOrControl+Shift+X';
 const BOSS_KEY = 'CommandOrControl+Shift+B';
 
-const FILTER_LISTS = [
-  'https://easylist.to/easylist/easylist.txt',
-  'https://easylist.to/easylist/easyprivacy.txt',
-  'https://ublockorigin.github.io/uAssets/filters/filters.txt',
-  'https://ublockorigin.github.io/uAssets/filters/badware.txt',
-  'https://ublockorigin.github.io/uAssets/filters/privacy.txt',
-  'https://ublockorigin.github.io/uAssets/filters/unbreak.txt',
-  'https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt',
-  'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=1&mimetype=plaintext',
-  'https://secure.fanboy.co.nz/fanboy-cookiemonster.txt', // EasyList Cookie: hides cookie banners (Brave does this by default too)
-  // Boxes over the page: newsletter sign-ups, "turn off your ad blocker", app adverts and more cookie banners
-  'https://ublockorigin.github.io/uAssets/filters/annoyances-cookies.txt',
-  'https://ublockorigin.github.io/uAssets/filters/annoyances-others.txt',
-  'https://ublockorigin.github.io/uAssets/thirdparties/easylist-newsletters.txt',
-  'https://ublockorigin.github.io/uAssets/thirdparties/easylist-annoyances.txt',
-];
+const filterLists = require('./filter-lists');
 
 const RISKY_EXT = new Set([
   '.exe', '.msi', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh',
@@ -352,7 +337,7 @@ function wipeEverything() {
   try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
+  vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; ownRules = []; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   if (extensions) extensions.erase(); else try { fs.rmSync(userFile('extensions'), { recursive: true, force: true }); } catch { /* none added */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
@@ -388,7 +373,7 @@ function loadVault() {
   favorites = [];
   logins = [];
   watchLater = [];
-  videoPrefs = {};
+  videoPrefs = {}; ownRules = [];
   privateVideos = []; autofillData = { addresses: [], cards: [] };
   vaultBroken = false;
   if (!vaultKey) return;
@@ -410,6 +395,7 @@ function loadVault() {
   logins = Array.isArray(data.logins) ? data.logins : [];
   watchLater = Array.isArray(data.watchLater) ? data.watchLater : [];
   videoPrefs = data.videoPrefs && typeof data.videoPrefs === 'object' ? data.videoPrefs : {};
+  ownRules = filterLists.rules(data.ownRules);
   lastTabs = Array.isArray(data.lastTabs) ? data.lastTabs : [];
   pinnedTabs = Array.isArray(data.pinnedTabs) ? data.pinnedTabs : [];
   sidePanels = Array.isArray(data.sidePanels) ? data.sidePanels : [];
@@ -427,7 +413,7 @@ function loadVault() {
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, privateVideos, autofill: autofillData, sync: syncData }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, privateVideos, autofill: autofillData, ownRules, sync: syncData }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -675,19 +661,54 @@ function retryLists() {
   listTimer = setTimeout(() => { listTimer = null; refreshLists(); }, Number(process.env.SULTAN_LIST_RETRY) || [1, 5, 15, 60][Math.min(listTry++, 3)] * 60000);
   listTimer.unref?.();
 }
+// Sultan's lists, those for the languages of this PC and of Sultan, and your own
+function wantedLists() {
+  const own = filterLists.addresses(settings.filterLists);
+  if (process.env.SULTAN_FILTER_LISTS) return [...process.env.SULTAN_FILTER_LISTS.split(','), ...own];
+  return [...new Set([...filterLists.CORE, ...filterLists.EXTRA, ...filterLists.regional([...app.getPreferredSystemLanguages(), settings.language]), ...own])];
+}
+// Your own rules can name sites you visit, so they live in the vault and only work while it is open
+let ownRules = [], ownOn = [];
+function useBlocker(fresh) { blocker = fresh; ownOn = []; applyOwnRules(); }
+function applyOwnRules() {
+  if (!blocker) return;
+  const want = mode === 'real' && vaultKey ? ownRules : [];
+  const added = want.filter((l) => !ownOn.includes(l)), removed = ownOn.filter((l) => !want.includes(l));
+  // shortcut: taking out a rule that a downloaded list has too takes out both until the next start, keep a second engine if that ever matters
+  if (added.length || removed.length) blocker.updateFromDiff({ added, removed });
+  ownOn = want;
+}
+ipcMain.handle('filters:get', (e) => (fromUI(e) && mode === 'real' && vaultKey ? { lists: filterLists.addresses(settings.filterLists), rules: ownRules } : null));
+ipcMain.handle('filters:save', async (e, data) => {
+  if (!fromUI(e) || mode !== 'real' || !vaultKey || !data) return null;
+  const before = filterLists.addresses(settings.filterLists), typed = String(data.lists || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lists = filterLists.addresses(data.lists), bad = typed.filter((l) => !lists.includes(l));
+  await Promise.all(lists.filter((l) => !before.includes(l)).map(async (l) => {
+    try { const res = await net.fetch(l, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20000) }); if (!res.ok || !filterLists.looksLikeList(await res.text())) bad.push(l); } catch { bad.push(l); }
+  }));
+  if (mode !== 'real' || !vaultKey) return null; // locked meanwhile
+  settings.filterLists = lists.filter((l) => !bad.includes(l));
+  saveSettings();
+  ownRules = filterLists.rules(data.rules);
+  saveVault();
+  applyOwnRules();
+  initBlocker();
+  return { lists: settings.filterLists, rules: ownRules, bad };
+});
 async function initBlocker() {
   if (!ElectronBlocker) return;
   const cache = userFile('adblock-engine-3.bin'); // -3: more lists, anti-ad scripts and extended hiding rules (refetched once)
   let age = Infinity;
   try { age = Date.now() - fs.statSync(cache).mtimeMs; } catch { /* no saved lists yet */ }
   if (age !== Infinity && !blocker) {
-    try { blocker = ElectronBlocker.deserialize(await fs.promises.readFile(cache)); } catch { blocker = null; }
+    try { useBlocker(ElectronBlocker.deserialize(await fs.promises.readFile(cache))); } catch { blocker = null; }
   }
   loadPopupRules();
   // a new Sultan that uses more (or other) lists fetches them once, in the background
-  const lists = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : FILTER_LISTS;
+  const lists = wantedLists();
+  const listKey = JSON.stringify(lists);
   let sameLists = false;
-  try { sameLists = fs.readFileSync(userFile('adblock-lists.json'), 'utf8') === JSON.stringify(lists); } catch { /* not noted yet */ }
+  try { sameLists = fs.readFileSync(userFile('adblock-lists.json'), 'utf8') === listKey; } catch { /* not noted yet */ }
   if (blocker && age <= LIST_MAX_AGE && popupRulesLoaded && sameLists) return;
   const refresh = (async () => {
     try {
@@ -698,18 +719,29 @@ async function initBlocker() {
         : download;
       // The lists' pop-up rules ($popup) are read here too: the blocking engine leaves them out
       const listTexts = [];
-      const OPTIONAL_LIST = /fanboy-cookiemonster|annoyances|newsletters/; // if one of these can't be fetched, the rest still loads
+      const must = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : filterLists.CORE;
+      let missed = false;
       const fetchFn = async (u, o) => {
-        let res;
-        try { res = await baseFetch(u, o); } catch (err) { if (OPTIONAL_LIST.test(String(u))) return new Response(''); throw err; }
-        if (!res.ok) { if (OPTIONAL_LIST.test(String(u))) return new Response(''); throw new Error('HTTP ' + res.status); } // an error page is not a list
-        if (lists.includes(String(u)) && res && res.ok) { try { listTexts.push(await res.clone().text()); } catch { /* skip this list's pop-up rules */ } }
-        return res;
+        const url = String(u), isList = lists.includes(url);
+        try {
+          const res = await baseFetch(u, o);
+          if (!res.ok) throw new Error('HTTP ' + res.status); // an error page is not a list
+          if (!isList) return res;
+          const text = filterLists.clean(await res.text(), url);
+          if (!must.includes(url) && !filterLists.looksLikeList(text)) throw new Error('not a list');
+          listTexts.push(text);
+          return new Response(text);
+        } catch (err) {
+          if (!isList || must.includes(url)) throw err;
+          missed = true; return new Response(''); // the rest still loads
+        }
       };
       const fresh = await ElectronBlocker.fromLists(fetchFn, lists, { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
-      blocker = fresh;
-      writeFileSafe(cache, Buffer.from(fresh.serialize()));
-      writeFileSafe(userFile('adblock-lists.json'), JSON.stringify(lists));
+      if (JSON.stringify(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
+      writeFileSafe(cache, Buffer.from(fresh.serialize())); // before your own rules go in: those stay in the vault
+      if (missed) { const t = (Date.now() - LIST_MAX_AGE) / 1000 + 86400; fs.utimesSync(cache, t, t); } // tried again tomorrow instead of next week
+      useBlocker(fresh);
+      writeFileSafe(userFile('adblock-lists.json'), listKey);
       listTry = 0;
       if (listTexts.length) {
         const rules = parsePopupRules(listTexts);
@@ -2355,6 +2387,7 @@ async function openAfterAuth() {
       upTo(3000, widevineReady), // Netflix & co. can play straight away
       extensions && mode === 'real' ? upTo(8000, extensions.start()) : null,
     ]);
+    applyOwnRules();
     startKeepTimer();
     exportSession = mode === 'real' && vaultKey ? Symbol() : null;
     createMainWindow();
@@ -2457,6 +2490,7 @@ async function lockNow(opts = {}) {
   logins = [];
   watchLater = [];
   videoPrefs = {};
+  ownRules = []; applyOwnRules();
   lastTabs = [];
   pinnedTabs = [];
   sidePanels = [];
@@ -3112,7 +3146,7 @@ ipcMain.handle('settings:set', (e, patch) => {
   settings = { ...settings, ...sanitizeSettings(patch) };
   if (settings.animations !== beforeMotion) updateReaderMotion();
   saveSettings();
-  if (settings.language !== beforeLang) refreshTranslator();
+  if (settings.language !== beforeLang) { refreshTranslator(); initBlocker(); }
   applySettings();
   applySpellcheck();
   // "Keep history" or "Stay signed in" turned off: what was kept is deleted straight away

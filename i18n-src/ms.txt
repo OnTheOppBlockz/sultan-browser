@@ -945,3 +945,9 @@
 945|Hantar lagi
 946|Animasi permulaan
 947|Dua pedang berlaga, dengan bunyi, apabila Sultan bermula.
+948|Senarai penapis saya
+949|Alamat senarai penyekat iklan tambahan, satu setiap baris. Senarai untuk bahasa anda dimuatkan sendiri.
+950|Peraturan penapis saya
+951|Satu setiap baris, ditulis seperti untuk uBlock Origin. Ia disimpan dengan penyulitan.
+952|Alamat ini tidak menuju ke senarai:
+953|Penapis disimpan

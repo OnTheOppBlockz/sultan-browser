@@ -1432,3 +1432,8 @@ html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
 .talk-text { max-height: 46vh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; user-select: text; }
 #talk-field { width: 100%; margin-top: 12px; }
 .talk-quiet { display: flex; gap: 8px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 13px; }
+
+/* Settings > Privacy and blocking: your own ad-block lists and rules */
+.filter-field { padding: 8px 0; }
+.filter-field textarea { width: 100%; height: auto; min-height: 5em; line-height: 1.5; box-sizing: border-box; margin-top: 6px; resize: vertical; font-family: Consolas, monospace; }
+#my-filters [role="status"] { overflow-wrap: anywhere; }

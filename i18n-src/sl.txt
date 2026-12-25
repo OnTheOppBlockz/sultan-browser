@@ -945,3 +945,9 @@
 945|Pošlji znova
 946|Animacija ob zagonu
 947|Ob zagonu Sultana se z zvokom udarita dva meča.
+948|Moji seznami filtrov
+949|Naslovi dodatnih seznamov za blokiranje oglasov, eden na vrstico. Seznami za vaše jezike se naložijo sami.
+950|Moja pravila filtrov
+951|Eno na vrstico, zapisano kot za uBlock Origin. Shranjena so šifrirano.
+952|Ti naslovi ne vodijo do seznama:
+953|Filtri shranjeni

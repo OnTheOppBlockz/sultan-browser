@@ -349,6 +349,9 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 
 - Right-click the toolbar outside the address field. Drag buttons or use the arrows, then choose **Save**. **Cancel** discards your edits. To restore the original positions, choose **Reset to default** and save. You can hide every optional button and still use the address field and keyboard shortcuts.
 
+- **Your own filter lists and rules:** Settings > Privacy and blocking takes addresses of extra lists (https only) and rules written as for uBlock Origin. Rules are kept in your encrypted vault. Scripts that uBlock Origin reserves for its own lists are left out.
+- **Lists for your languages** (the regional lists uBlock Origin offers) load by themselves, following the languages of Windows and of Sultan.
+- How Sultan compares with the other browsers on your PC, in start, memory, page speed and blocking: `node test/scoreboard.js`.
 - Your own blocked domains: create `blocklist.txt` in `%APPDATA%\Sultan` (one domain per line).
 - Edit colours in `theme.js`, the Trace look in `trace.css`, sound cues in `sounds.js`, living wallpapers in `start.js` and static patterns in `start.html`.
 - Search engines: `ENGINES` in `renderer.js` and `main.js`.

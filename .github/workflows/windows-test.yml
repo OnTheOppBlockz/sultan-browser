@@ -48,6 +48,14 @@ jobs:
         if: always()
         shell: bash
         run: node test/lists-live.js || (echo "retrying once"; node test/lists-live.js)
+      - name: Your own filter lists and rules
+        if: always()
+        shell: bash
+        run: node test/my-filters.js || (echo "retrying once"; node test/my-filters.js)
+      - name: Scoreboard beside Chrome and Edge
+        if: always()
+        shell: bash
+        run: node test/scoreboard.js || (echo "retrying once"; node test/scoreboard.js)
       - name: First start with the real lists
         if: always()
         shell: bash

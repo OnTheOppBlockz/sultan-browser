@@ -3347,6 +3347,34 @@ function renderSiteSearch(body) {
   body.append(box);
 }
 
+// Your own ad-block lists and rules
+async function renderFilters(body) {
+  const box = el('div', { id: 'my-filters' });
+  body.append(box); // its place is taken before anything is waited for
+  const have = await window.sultan.filters();
+  if (!have) return;
+  const area = (id, title, hint, lines, placeholder) => {
+    const field = el('textarea', { id, className: 'field', rows: 3, dir: 'ltr', spellcheck: false, value: lines.join('\n'), placeholder });
+    box.append(el('div', { className: 'filter-field' }, el('label', { htmlFor: id, textContent: T(title) }), el('div', { className: 'hint', textContent: T(hint) }), field));
+    return field;
+  };
+  const lists = area('filter-lists', 'My filter lists', 'Addresses of extra ad-block lists, one per line. Lists for your languages load by themselves.', have.lists, 'https://example.com/list.txt');
+  const rules = area('filter-rules', 'My filter rules', 'One per line, written as for uBlock Origin. They are kept encrypted.', have.rules, '||ads.example.com^\nexample.com##.banner');
+  const status = el('div', { className: 'hint', role: 'status' });
+  const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
+  save.onclick = async () => {
+    save.disabled = true;
+    const res = await window.sultan.saveFilters({ lists: lists.value, rules: rules.value });
+    save.disabled = false;
+    if (!res) return;
+    rules.value = res.rules.join('\n');
+    // what didn't work stays in the box, so a typing mistake can be put right
+    lists.value = [...res.lists, ...res.bad].join('\n');
+    status.textContent = res.bad.length ? T('These addresses don\u2019t lead to a list:') + ' ' + res.bad.join(', ') : T('Filters saved');
+  };
+  box.append(el('div', { className: 'row' }, el('div', { className: 'label' }, status), save));
+}
+
 function renderSettings(root) {
   const layout = settingsLayout(root);
   const pages = layout.pages;
@@ -3361,6 +3389,7 @@ function renderSettings(root) {
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings[key] });
     wireSwitch(box, key, label);
     body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, label, el('div', { className: 'hint', textContent: hint })), box));
+    if (key === 'adblock' && mode === 'real') renderFilters(body);
     if (key === 'uiSounds') {
       addSoundVolume(body);
       if (mode === 'real') {

@@ -945,3 +945,9 @@
 945|Yeniden gönder
 946|Başlangıç animasyonu
 947|Sultan başlarken iki kılıç sesli olarak çarpışır.
+948|Filtre listelerim
+949|Ek reklam engelleme listelerinin adresleri, her satıra bir tane. Dillerinize ait listeler kendiliğinden yüklenir.
+950|Filtre kurallarım
+951|Her satıra bir tane, uBlock Origin’deki gibi yazılır. Şifrelenmiş olarak saklanır.
+952|Bu adresler bir listeye gitmiyor:
+953|Filtreler kaydedildi

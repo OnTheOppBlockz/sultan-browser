@@ -945,3 +945,9 @@
 945|Siųsti dar kartą
 946|Paleidimo animacija
 947|Paleidžiant „Sultan“ du kardai susikerta su garsu.
+948|Mano filtrų sąrašai
+949|Papildomų reklamų blokavimo sąrašų adresai, po vieną eilutėje. Jūsų kalbų sąrašai įkeliami patys.
+950|Mano filtrų taisyklės
+951|Po vieną eilutėje, rašoma kaip „uBlock Origin“. Jos saugomos užšifruotos.
+952|Šie adresai neveda į sąrašą:
+953|Filtrai išsaugoti

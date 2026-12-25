@@ -945,3 +945,9 @@
 945|Gửi lại
 946|Hoạt ảnh khởi động
 947|Hai thanh kiếm va vào nhau, kèm âm thanh, khi Sultan khởi động.
+948|Danh sách bộ lọc của tôi
+949|Địa chỉ các danh sách chặn quảng cáo bổ sung, mỗi dòng một địa chỉ. Danh sách cho ngôn ngữ của bạn tự tải.
+950|Quy tắc lọc của tôi
+951|Mỗi dòng một quy tắc, viết như cho uBlock Origin. Chúng được lưu dưới dạng mã hóa.
+952|Các địa chỉ này không dẫn đến danh sách:
+953|Đã lưu bộ lọc

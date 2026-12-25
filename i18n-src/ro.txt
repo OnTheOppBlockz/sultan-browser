@@ -945,3 +945,9 @@
 945|Trimite din nou
 946|Animație la pornire
 947|Două săbii se ciocnesc, cu sunet, când pornește Sultan.
+948|Listele mele de filtre
+949|Adresele unor liste suplimentare de blocare a reclamelor, câte una pe rând. Listele pentru limbile tale se încarcă singure.
+950|Regulile mele de filtrare
+951|Câte una pe rând, scrise ca pentru uBlock Origin. Sunt păstrate criptat.
+952|Aceste adrese nu duc la o listă:
+953|Filtre salvate

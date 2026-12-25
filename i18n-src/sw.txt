@@ -933,3 +933,9 @@
 945|Tuma tena
 946|Uhuishaji wa kuanza
 947|Panga mbili hugongana, kwa sauti, Sultan inapoanza.
+948|Orodha zangu za vichujio
+949|Anwani za orodha za ziada za kuzuia matangazo, moja kwa kila mstari. Orodha za lugha zako hupakiwa zenyewe.
+950|Kanuni zangu za vichujio
+951|Moja kwa kila mstari, iandikwe kama kwa uBlock Origin. Huhifadhiwa kwa usimbaji fiche.
+952|Anwani hizi hazielekezi kwenye orodha:
+953|Vichujio vimehifadhiwa

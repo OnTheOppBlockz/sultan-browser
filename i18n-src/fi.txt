@@ -945,3 +945,9 @@
 945|Lähetä uudelleen
 946|Käynnistysanimaatio
 947|Kaksi miekkaa iskee äänen kera yhteen, kun Sultan käynnistyy.
+948|Omat suodatinlistat
+949|Lisälistojen osoitteet mainosten estoon, yksi riviä kohti. Kieltesi listat latautuvat itsestään.
+950|Omat suodatinsäännöt
+951|Yksi riviä kohti, kirjoitettuna kuten uBlock Originissa. Ne säilytetään salattuina.
+952|Nämä osoitteet eivät johda listaan:
+953|Suodattimet tallennettu

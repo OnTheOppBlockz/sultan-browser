@@ -945,3 +945,9 @@
 945|Enviar novamente
 946|Animação de arranque
 947|Duas espadas chocam, com som, quando o Sultan arranca.
+948|As minhas listas de filtros
+949|Endereços de listas adicionais para bloquear anúncios, um por linha. As listas dos seus idiomas são carregadas sozinhas.
+950|As minhas regras de filtro
+951|Uma por linha, escritas como no uBlock Origin. São guardadas encriptadas.
+952|Estes endereços não levam a uma lista:
+953|Filtros guardados

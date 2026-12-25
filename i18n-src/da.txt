@@ -945,3 +945,9 @@
 945|Send igen
 946|Startanimation
 947|To sværd slår mod hinanden med lyd, når Sultan starter.
+948|Mine filterlister
+949|Adresser på ekstra reklameblokeringslister, én pr. linje. Lister til dine sprog indlæses af sig selv.
+950|Mine filterregler
+951|Én pr. linje, skrevet som til uBlock Origin. De gemmes krypteret.
+952|Disse adresser fører ikke til en liste:
+953|Filtre gemt

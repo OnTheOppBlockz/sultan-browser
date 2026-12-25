@@ -945,3 +945,9 @@
 945|Pošalji ponovno
 946|Animacija pri pokretanju
 947|Dva se mača sudaraju uz zvuk kad se Sultan pokrene.
+948|Moji popisi filtara
+949|Adrese dodatnih popisa za blokiranje oglasa, jedna po retku. Popisi za vaše jezike učitavaju se sami.
+950|Moja pravila filtriranja
+951|Jedno po retku, napisano kao za uBlock Origin. Čuvaju se šifrirana.
+952|Ove adrese ne vode do popisa:
+953|Filtri spremljeni

@@ -945,3 +945,9 @@
 945|Torna a enviar
 946|Animació d’inici
 947|Dues espases xoquen, amb so, quan s’inicia Sultan.
+948|Les meves llistes de filtres
+949|Adreces de llistes addicionals per bloquejar anuncis, una per línia. Les llistes dels teus idiomes es carreguen soles.
+950|Les meves regles de filtre
+951|Una per línia, escrites com per a uBlock Origin. Es desen xifrades.
+952|Aquestes adreces no porten a cap llista:
+953|Filtres desats

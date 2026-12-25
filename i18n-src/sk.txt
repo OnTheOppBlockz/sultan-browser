@@ -945,3 +945,9 @@
 945|Odoslať znova
 946|Animácia pri spustení
 947|Pri spustení Sultanu sa so zvukom zrazia dva meče.
+948|Moje zoznamy filtrov
+949|Adresy ďalších zoznamov na blokovanie reklám, jedna na riadok. Zoznamy pre vaše jazyky sa načítajú samy.
+950|Moje pravidlá filtrov
+951|Jedno na riadok, zapísané ako pre uBlock Origin. Ukladajú sa šifrovane.
+952|Tieto adresy nevedú na zoznam:
+953|Filtre uložené

@@ -945,3 +945,9 @@
 945|Sūtīt vēlreiz
 946|Startēšanas animācija
 947|Kad Sultan tiek startēts, divi zobeni ar skaņu saduras.
+948|Mani filtru saraksti
+949|Papildu reklāmu bloķēšanas sarakstu adreses, pa vienai rindā. Jūsu valodu saraksti ielādējas paši.
+950|Mani filtru noteikumi
+951|Pa vienam rindā, rakstīti kā uBlock Origin. Tie tiek glabāti šifrēti.
+952|Šīs adreses neved uz sarakstu:
+953|Filtri saglabāti

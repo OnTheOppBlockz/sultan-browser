@@ -933,3 +933,9 @@
 945|Stuur weer
 946|Beginanimasie
 947|Twee swaarde bots met klank wanneer Sultan begin.
+948|My filterlyste
+949|Adresse van ekstra advertensieblokkeerlyste, een per reël. Lyste vir jou tale laai vanself.
+950|My filterreëls
+951|Een per reël, geskryf soos vir uBlock Origin. Hulle word geënkripteer gebêre.
+952|Hierdie adresse lei nie na ’n lys nie:
+953|Filters gestoor

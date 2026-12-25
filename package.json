@@ -46,6 +46,7 @@
       "theme.js",
       "glow.js",
       "glow.css",
+      "filter-lists.js",
       "sounds.js",
       "history-ui.js",
       "ui-access.js",

@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld('sultan', {
   controlStats: () => ipcRenderer.invoke('control:stats'),
   tabMenu: (info) => ipcRenderer.invoke('tab-menu', info),
   favicon: (url) => ipcRenderer.invoke('favicon', url),
+  filters: () => ipcRenderer.invoke('filters:get'),
+  saveFilters: (data) => ipcRenderer.invoke('filters:save', data),
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
   setDuress: (pw) => ipcRenderer.invoke('duress:set', pw),
   vaultAdd: (fav) => ipcRenderer.invoke('vault:add', fav),

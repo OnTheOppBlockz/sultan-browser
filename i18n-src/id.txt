@@ -945,3 +945,9 @@
 945|Kirim lagi
 946|Animasi saat mulai
 947|Dua pedang beradu, disertai suara, saat Sultan dimulai.
+948|Daftar filter saya
+949|Alamat daftar pemblokir iklan tambahan, satu per baris. Daftar untuk bahasa Anda dimuat sendiri.
+950|Aturan filter saya
+951|Satu per baris, ditulis seperti untuk uBlock Origin. Disimpan terenkripsi.
+952|Alamat ini tidak mengarah ke daftar:
+953|Filter disimpan

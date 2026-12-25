@@ -945,3 +945,9 @@
 945|Noch einmal senden
 946|Startanimation
 947|Beim Start von Sultan schlagen zwei Schwerter mit Klang aufeinander.
+948|Meine Filterlisten
+949|Adressen weiterer Werbeblocker-Listen, eine pro Zeile. Listen für deine Sprachen lädt Sultan von selbst.
+950|Meine Filterregeln
+951|Eine pro Zeile, geschrieben wie für uBlock Origin. Sie werden verschlüsselt gespeichert.
+952|Diese Adressen führen zu keiner Liste:
+953|Filter gespeichert

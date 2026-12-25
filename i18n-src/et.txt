@@ -945,3 +945,9 @@
 945|Saada uuesti
 946|Käivitusanimatsioon
 947|Sultani käivitumisel löövad kaks mõõka heliga kokku.
+948|Minu filtriloendid
+949|Täiendavate reklaamiblokeerimise loendite aadressid, üks rea kohta. Sinu keelte loendid laaditakse ise.
+950|Minu filtrireeglid
+951|Üks rea kohta, kirjutatud nagu uBlock Origini jaoks. Neid hoitakse krüpteeritult.
+952|Need aadressid ei vii loendini:
+953|Filtrid salvestatud

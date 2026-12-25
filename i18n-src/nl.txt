@@ -945,3 +945,9 @@
 945|Opnieuw verzenden
 946|Opstartanimatie
 947|Twee zwaarden slaan met geluid tegen elkaar wanneer Sultan start.
+948|Mijn filterlijsten
+949|Adressen van extra lijsten om advertenties te blokkeren, één per regel. Lijsten voor je talen laden vanzelf.
+950|Mijn filterregels
+951|Eén per regel, geschreven zoals voor uBlock Origin. Ze worden versleuteld bewaard.
+952|Deze adressen leiden niet naar een lijst:
+953|Filters opgeslagen

@@ -945,3 +945,9 @@
 945|Küldés újra
 946|Indítási animáció
 947|A Sultan indításakor két kard hanggal összecsap.
+948|Saját szűrőlistáim
+949|További reklámblokkoló listák címei, soronként egy. A nyelveidhez tartozó listák maguktól betöltődnek.
+950|Saját szűrőszabályaim
+951|Soronként egy, úgy írva, mint a uBlock Originben. Titkosítva tároljuk őket.
+952|Ezek a címek nem listára mutatnak:
+953|Szűrők mentve
