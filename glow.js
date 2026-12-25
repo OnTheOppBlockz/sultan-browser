@@ -45,10 +45,20 @@
     document.body.append(ring);
     setTimeout(() => ring.remove(), 450);
   }
+  // One flash of light along the top bar and down the sidebar: when you unlock, or choose this look
+  function sweep() {
+    if (!lively()) return;
+    wake();
+    const light = document.createElement('div');
+    light.className = 'sweep';
+    light.innerHTML = '<i></i><i></i>';
+    aura.append(light);
+    setTimeout(() => light.remove(), 1400);
+  }
   addEventListener('pointermove', (e) => aim({ x: e.clientX, y: e.clientY }), { passive: true });
   document.addEventListener('mouseleave', () => aim(null));
   addEventListener('pointerdown', press, { passive: true, capture: true });
   addEventListener('keydown', () => { if (lively()) wake(); }, { passive: true });
-  window.SultanGlow = { aim, calm, wake, lively };
+  window.SultanGlow = { aim, calm, wake, lively, sweep };
   wake();
 })();

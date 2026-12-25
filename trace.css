@@ -235,3 +235,17 @@ html[data-shell-theme=trace] body:not(.plain) #tabsearch-input { padding: 8px 10
 html[data-shell-theme=trace] body:not(.plain) #find-input { padding: 0 10px; }
 html[data-shell-theme=trace] body:not(.plain) :is(input[type=checkbox]:not(.sw), input[type=radio]) { accent-color: var(--accent); }
 html[data-shell-theme=trace] body:not(.plain) :is(.settings-results, .drawer-body, .quick) .row:hover { background: linear-gradient(90deg, rgba(var(--accent-rgb), .10), transparent 60%); }
+
+/* ---------------------------------------------------------------- moments: unlocking, a finished download, music in a tab */
+#aura .sweep { position: absolute; inset: 0; }
+#aura .sweep i { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @keyframes sweep-x { 0% { opacity: 1; transform: translateX(-40vw); } 100% { opacity: 0; transform: translateX(100vw); } }
+  @keyframes sweep-y { 0% { opacity: 1; transform: translateY(-40vh); } 100% { opacity: 0; transform: translateY(100vh); } }
+  @keyframes arrived { 0%, 100% { filter: none; transform: none; } 30% { filter: drop-shadow(0 0 12px var(--accent)); transform: scale(1.35) translateY(2px); } 60% { transform: scale(.95); } }
+  @keyframes sound-wave { from { opacity: 1; } to { opacity: .15; } }
+  #aura .sweep i:first-child { left: 0; top: 0; width: 40vw; height: 100px; background: linear-gradient(90deg, transparent, var(--accent-text) 78%, transparent); -webkit-mask: linear-gradient(#000, transparent); animation: sweep-x 1.1s cubic-bezier(.3, 0, .3, 1) .1s both; }
+  #aura .sweep i:last-child { left: 0; top: 0; width: 64px; height: 40vh; background: linear-gradient(transparent, var(--accent-text) 78%, transparent); animation: sweep-y 1.1s cubic-bezier(.3, 0, .3, 1) .1s both; }
+  html[data-shell-theme=trace][data-motion=full] body:not(.plain) .side-btn.arrived { animation: arrived .7s ease-in-out; }
+  html[data-shell-theme=trace][data-motion=full]:not(.calm) body:not(.plain) .tab .audio:not(.silent) .wave { animation: sound-wave .55s steps(4) infinite alternate; }
+}

@@ -2492,7 +2492,7 @@ async function clearFinishedDownloads(entries = [...downloadsList.values()]) {
 }
 
 window.sultan.onDownload((d) => {
-  if (d.state === 'completed' && downloadsList.get(d.id)?.state !== 'completed') sound('done');
+  if (d.state === 'completed' && downloadsList.get(d.id)?.state !== 'completed') { sound('done'); playEntrance(document.getElementById('btn-downloads'), 'arrived'); }
   const previous = downloadsList.get(d.id);
   const now = Date.now();
   const elapsed = now - previous?.sampleTime;
@@ -3132,7 +3132,7 @@ function visualChoice(body, key, label) {
       select.scrollIntoView({ block: 'nearest' });
       return;
     }
-    if (key === 'shellTheme') { document.documentElement.dataset.shellTheme = visual.shellTheme; reportLook(); }
+    if (key === 'shellTheme') { document.documentElement.dataset.shellTheme = visual.shellTheme; reportLook(); SultanGlow.sweep(); }
     else { refreshStartPage(); refreshOpenStartPages(); }
   };
   body.append(el('div', { className: 'row appearance-choice' },
@@ -4716,7 +4716,7 @@ document.addEventListener('keydown', (e) => {
   restoreTabStrip(init, workspaces, newTab, activate);
 
   interfaceReady = true;
-  if (mode === 'real') playEntrance(crestEl.querySelector('.logo'), 'unlocked');
+  if (mode === 'real') { playEntrance(crestEl.querySelector('.logo'), 'unlocked'); SultanGlow.sweep(); }
   // A fresh window must never disclose an unlock through sound.
 
   // Someone typed wrong passwords while you were away: say so once
