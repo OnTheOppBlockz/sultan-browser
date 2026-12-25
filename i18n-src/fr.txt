@@ -928,3 +928,4 @@
 928|Coller et ouvrir
 929|Mes raccourcis de recherche
 930|cœurs
+931|veut modifier le fichier

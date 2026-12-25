@@ -916,3 +916,4 @@
 928|I-paste at buksan
 929|Mga shortcut ko sa paghahanap
 930|core
+931|ay gustong baguhin ang file na

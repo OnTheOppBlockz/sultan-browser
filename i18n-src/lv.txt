@@ -928,3 +928,4 @@
 928|Ielīmēt un atvērt
 929|Mani meklēšanas saīsinājumi
 930|kodoli
+931|vēlas mainīt failu

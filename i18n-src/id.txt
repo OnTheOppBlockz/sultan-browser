@@ -928,3 +928,4 @@
 928|Tempel dan buka
 929|Pintasan pencarian saya
 930|inti
+931|ingin mengubah file

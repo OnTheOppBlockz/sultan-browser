@@ -928,3 +928,4 @@
 928|Beillesztés és megnyitás
 929|Saját keresési parancsikonok
 930|mag
+931|ezt a fájlt szeretné módosítani:

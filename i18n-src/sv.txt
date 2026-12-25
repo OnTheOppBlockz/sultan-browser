@@ -928,3 +928,4 @@
 928|Klistra in och öppna
 929|Mina sökgenvägar
 930|kärnor
+931|vill ändra filen

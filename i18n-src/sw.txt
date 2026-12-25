@@ -916,3 +916,4 @@
 928|Bandika na ufungue
 929|Njia zangu za mkato za utafutaji
 930|kiini
+931|inataka kubadilisha faili

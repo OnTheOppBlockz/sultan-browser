@@ -928,3 +928,4 @@
 928|Kleebi ja ava
 929|Minu otsingu otseteed
 930|tuuma
+931|soovib muuta faili

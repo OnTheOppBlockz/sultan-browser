@@ -928,3 +928,4 @@
 928|Lipește și deschide
 929|Comenzile mele rapide de căutare
 930|nuclee
+931|vrea să modifice fișierul

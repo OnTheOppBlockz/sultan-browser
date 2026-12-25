@@ -92,6 +92,35 @@ const { ipcRenderer, contextBridge } = require('electron');
 })();
 /* IDENTITY-END */
 
+/* ---------- camera, messages, location ...: "not asked yet" instead of "blocked" (main.js, sultan:perm-blocked) ---------- */
+(function sultanPermissions() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const patch = (blocked, askFile) => {
+    if (!window.isSecureContext || !window.PermissionStatus) return;
+    const KINDS = { camera: 'camera', video_capture: 'camera', microphone: 'microphone', audio_capture: 'microphone', geolocation: 'geolocation', notifications: 'notifications', 'clipboard-read': 'clipboard-read', clipboard_read: 'clipboard-read', midi: 'midi' };
+    // a frame from another site may only ask when the page around it allows it
+    const mayAsk = (kind) => {
+      try { return (kind === 'notifications' ? window.top === window || !!window.top.document : document.featurePolicy.allowsFeature(kind)) && !blocked().includes(kind); } catch (e) { return false; }
+    };
+    const change = (obj, key, kindOf, word) => {
+      const d = Object.getOwnPropertyDescriptor(obj, key);
+      if (!d || !d.get) return;
+      Object.defineProperty(obj, key, { ...d, get: new Proxy(d.get, { apply(get, self, args) { const v = Reflect.apply(get, self, args), kind = v === 'denied' && kindOf(self); return kind && mayAsk(kind) ? word : v; } }) });
+    };
+    change(PermissionStatus.prototype, 'state', (s) => KINDS[s.name], 'prompt');
+    if (window.Notification) change(Notification, 'permission', () => 'notifications', 'default');
+    // a page that wants to change a file you gave it: Sultan asks you, then the page's own call goes ahead
+    const H = window.FileSystemHandle && FileSystemHandle.prototype, F = window.FileSystemFileHandle && FileSystemFileHandle.prototype;
+    if (!H || !H.queryPermission) return;
+    const query = H.queryPermission, wrap = (obj, key, apply) => { obj[key] = new Proxy(obj[key], { apply }); };
+    const ready = async (handle) => (await query.call(handle, { mode: 'readwrite' })) === 'granted' || askFile();
+    wrap(H, 'queryPermission', async (fn, self, args) => { const v = await Reflect.apply(fn, self, args); return v === 'denied' ? 'prompt' : v; });
+    wrap(H, 'requestPermission', async (fn, self, args) => { if (args[0] && args[0].mode === 'readwrite') await ready(self); return Reflect.apply(fn, self, args); });
+    wrap(F, 'createWritable', async (fn, self, args) => { await ready(self); return Reflect.apply(fn, self, args); });
+  };
+  try { contextBridge.executeInMainWorld({ func: patch, args: [() => ipcRenderer.sendSync('sultan:perm-blocked'), () => ipcRenderer.invoke('sultan:file-ask')] }); } catch { /* the page reads "blocked" */ }
+})();
+
 /* ---------- staying signed in on sites that keep it in their own storage (e.g. Discord) ---------- */
 // Sultan's sessions live in memory, so a site's localStorage would be gone after every lock. With
 // "Stay signed in" on, it's handed to Sultan's encrypted vault now and then, and given back here at the
@@ -872,3 +901,15 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
     if (b && (b.type === 'submit' || b.getAttribute('role') === 'button' || b.tagName === 'BUTTON')) captureForm(b.form || b.closest('form'));
   }, true);
 }
+
+/* ---------- two fingers on a touchpad ---------- */
+// A pinch arrives as small wheel movements with Ctrl (a mouse wheel moves in big steps and is handled by the engine).
+// Pages that use it themselves, like maps, keep it.
+let pinched = 0;
+window.addEventListener('wheel', (e) => {
+  if (!e.isTrusted || !e.ctrlKey || e.defaultPrevented || e.deltaMode !== 0 || Math.abs(e.deltaY) >= 50) return;
+  pinched += e.deltaY;
+  if (Math.abs(pinched) < 25) return;
+  ipcRenderer.sendToHost('pinch', pinched < 0 ? 1 : -1);
+  pinched = 0;
+}, { passive: true });

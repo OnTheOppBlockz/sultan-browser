@@ -928,3 +928,4 @@
 928|Prilepiť a otvoriť
 929|Moje skratky vyhľadávania
 930|jadrá
+931|chce zmeniť súbor

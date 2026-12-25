@@ -928,3 +928,4 @@
 928|Prilepi in odpri
 929|Moje bližnjice za iskanje
 930|jeder
+931|želi spremeniti datoteko

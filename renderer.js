@@ -2178,6 +2178,7 @@ function openAddSite() {
 
 async function handleGuestMessage(view, e) {
   if (e.channel === 'video-pref') { rememberVideoPref(view, e.args[0]); return; }
+  if (e.channel === 'pinch') { const t = tabs.find((x) => x.view === view); if (t && !bossOn) zoom(e.args[0] > 0 ? 1 : -1, t); return; }
   if (e.channel === 'start-action') {
     if (!isLocalStart(view) || current()?.view !== view) return;
     const [action, value] = e.args;
@@ -4319,6 +4320,16 @@ const HOTKEYS = {
 for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) { activate(t.id); focusPage(); } };
 }
+// The same pinch, when the engine gives it to the window instead of the page (see guest-preload.js)
+let pinched = 0;
+window.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey || e.target.localName !== 'webview' || e.deltaMode !== 0 || Math.abs(e.deltaY) >= 50) return;
+  pinched += e.deltaY;
+  if (Math.abs(pinched) < 25) return;
+  const t = tabs.find((x) => x.view === e.target);
+  if (t && !bossOn) zoom(pinched < 0 ? 1 : -1, t);
+  pinched = 0;
+}, { passive: true });
 window.sultan.onWheelZoom((id, way) => { const t = tabs.find((x) => { try { return x.view.getWebContentsId() === id; } catch { return false; } }); if (t && !bossOn) zoom(way, t); });
 window.sultan.onHotkey(name => {
   if (bossOn || !HOTKEYS[name]) return;
@@ -5039,6 +5050,7 @@ const PERM_NAMES = { camera: 'camera', microphone: 'microphone', geolocation: 'y
 const permQueue = []; // { id, wcId, host, kinds }
 const permbar = document.getElementById('permbar');
 function permText(req) {
+  if (req.file) return [el('b', { className: 'notranslate', textContent: req.host }), ' ' + T('wants to change the file') + ' ', el('b', { className: 'notranslate', textContent: req.file })];
   const list = req.kinds.map((k) => T(PERM_NAMES[k] || k));
   const what = list.length > 1 ? list.slice(0, -1).join(', ') + ' ' + T('and') + ' ' + list[list.length - 1] : list[0];
   return [el('b', { className: 'notranslate', textContent: req.host }), ' ' + T('wants to use') + ' ' + what];

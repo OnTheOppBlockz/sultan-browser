@@ -916,3 +916,4 @@
 928|Plak en maak oop
 929|My soekkortpaaie
 930|kerne
+931|wil hierdie lêer verander:

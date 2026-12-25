@@ -928,3 +928,4 @@
 928|Zalijepi i otvori
 929|Moji prečaci za pretraživanje
 930|jezgri
+931|želi promijeniti datoteku

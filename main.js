@@ -500,7 +500,15 @@ ipcMain.on('sultan:allow-http', (e, httpUrl) => {
 /* ---------- site permissions: camera, microphone, location, notifications ---------- */
 // Asked once per site in a bar above the page; the answer is kept with the site's other settings (encrypted).
 const ASKABLE = { media: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
-const ALWAYS = { fullscreen: 1, 'clipboard-sanitized-write': 1, pointerLock: 1 };
+// Never a question in Chrome either: keeping the screen on (recipes, videos), protected films (Netflix)
+const ALWAYS = { fullscreen: 1, 'clipboard-sanitized-write': 1, pointerLock: 1, 'screen-wake-lock': 1, mediaKeySystem: 1 };
+// The engine only knows yes and no, so a site nobody has answered yet would read "blocked" and never ask (Meet, WhatsApp).
+// Pages learn from here what you really blocked; the rest reads "not asked yet" (guest-preload.js).
+ipcMain.on('sultan:perm-blocked', (e) => {
+  const from = e.senderFrame ? e.senderFrame.url : '';
+  e.returnValue = Object.keys(PERM_KINDS).filter((k) => mode !== 'real' || sitePerm(from, k) === 'block');
+});
+const PERM_KINDS = { camera: 1, microphone: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
 const pendingPerms = new Map(); // id -> { cb, timer }
 let permSeq = 0;
 function permKinds(permission, details) {
@@ -546,7 +554,30 @@ function permissionRequest(wc, permission, cb, details = {}) {
   pendingPerms.set(id, { cb, timer, host, kinds });
   mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds });
 }
-function permissionCheck(wc, permission, requestingOrigin) {
+// Files you give a page (photo and text editors): reading one you picked or dropped is fine, changing it is asked once per
+// file. The engine doesn't wait for an answer here, so the page asks through guest-preload.js and then tries again.
+const mayChange = new Set(); // origin and path
+const wantsChange = new Map(); // origin -> the path just asked about
+function fileCheck(origin, { fileAccessType, filePath }) {
+  if (mode !== 'real' || !filePath) return false;
+  if (fileAccessType === 'readable') return true;
+  for (let p = filePath; ; p = path.dirname(p)) { if (mayChange.has(originOf(origin) + p)) return true; if (p === path.dirname(p)) break; }
+  wantsChange.set(originOf(origin), filePath);
+  return false;
+}
+ipcMain.handle('sultan:file-ask', (e) => {
+  const wc = e.sender, origin = originOf(e.senderFrame ? e.senderFrame.url : ''), file = wantsChange.get(origin);
+  if (!origin || !file || mode !== 'real' || wc.getType() !== 'webview' || !recentGesture(wc) || !mainWin || mainWin.isDestroyed()) return false;
+  wantsChange.delete(origin);
+  return new Promise((resolve) => {
+    const id = ++permSeq, host = new URL(origin).hostname;
+    const cb = (yes) => { if (yes) mayChange.add(origin + file); resolve(!!yes); };
+    pendingPerms.set(id, { cb, timer: setTimeout(() => { if (pendingPerms.delete(id)) cb(false); }, 120000), host, kinds: [] });
+    mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds: [], file: path.basename(file) });
+  });
+});
+function permissionCheck(wc, permission, requestingOrigin, details = {}) {
+  if (permission === 'fileSystem') return fileCheck(requestingOrigin, details);
   if (ALWAYS[permission]) return true;
   if (!ASKABLE[permission] || mode !== 'real') return false;
   if (wc && !wc.isDestroyed() && wc.getType() !== 'webview') return false;
@@ -2305,7 +2336,7 @@ async function lockNow(opts = {}) {
   clearTimeout(keepSoonTimer); keepSoonTimer = null;
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await Promise.race([keepSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
-  strictBypass.clear(); strictBlocked.clear(); asks.forget();
+  strictBypass.clear(); strictBlocked.clear(); asks.forget(); mayChange.clear(); wantsChange.clear();
   httpAllowed.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
   clearTimeout(tabSaveTimer); tabSaveTimer = null;

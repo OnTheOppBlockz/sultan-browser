@@ -928,3 +928,4 @@
 928|Incolla e apri
 929|Le mie scorciatoie di ricerca
 930|core
+931|vuole modificare il file

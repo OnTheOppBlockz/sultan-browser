@@ -61,12 +61,26 @@ server.on('upgrade', (req, socket) => {
   await step('typing in a frame', async () => { const f = page.frames().find((x) => x.url().endsWith('/frame')); await f.click('#inner'); await page.keyboard.type('in frame'); return f.evaluate(() => document.getElementById('inner').value === 'in frame'); });
   let mouse = process.platform === 'linux'; if (mouse) try { require('child_process').execSync('xdotool mousemove 700 500'); } catch { mouse = false; } // the wheel only counts from a real mouse
   if (mouse) await step('Ctrl and the wheel zoom the page', async () => { const z = () => m.evaluate(() => current().view.getZoomFactor()); const a = await z(); require('child_process').execSync('xdotool keydown ctrl click 4 keyup ctrl'); await sleep(700); const b = await z(); await m.evaluate(() => HOTKEYS['zoom-reset']()); return b > a || [a, b]; });
+  await step('two fingers on a touchpad zoom the page', async () => { const c = await m.createCDPSession(); await Promise.race([c.send('Input.synthesizePinchGesture', { x: 600, y: 450, scaleFactor: 2, gestureSourceType: 'mouse' }).catch(() => {}), sleep(3000)]); await sleep(500); const z = await m.evaluate(() => current().view.getZoomFactor()); await m.evaluate(() => HOTKEYS['zoom-reset']()); return z > 1 || z; });
   const ask = async (name, words, start, read) => {
     await step(name + ': asks first', async () => { await page.evaluate(start); return asked(words, 'allow'); });
     await step(name + ': works after "Allow"', async () => { for (let i = 0; i < 40; i++) { const v = await page.evaluate(read); if (v) return v === 'yes' || v; await sleep(250); } return 'nothing came'; });
   };
   await ask('camera and microphone', '', () => { navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then((x) => { window.cam = x.getTracks().length === 2 ? 'yes' : 'tracks'; x.getTracks().forEach((t) => t.stop()); }, (e) => { window.cam = String(e); }); }, () => window.cam);
   await ask('messages from a site', '', () => { Notification.requestPermission().then((p) => { window.note = p === 'granted' ? 'yes' : p; }); }, () => window.note);
+  await step('a site nobody has answered yet may still ask', () => page.evaluate(async () => { const s = (await navigator.permissions.query({ name: 'geolocation' })).state; return s === 'prompt' || s; }));
+  await step('"Block" stays blocked', async () => { await page.evaluate(() => { navigator.permissions.query({ name: 'clipboard-read' }).then((x) => { window.clip = x; }); navigator.clipboard.readText().catch(() => {}); }); const r = await asked('', 'block'); await sleep(300); return r !== true ? r : page.evaluate(() => clip.state === 'denied' || clip.state); });
+  const file = path.join(os.tmpdir(), 'sultan-web-' + process.pid + '.txt'); fs.writeFileSync(file, 'before');
+  await step('an editor on the web opens a file you drop on it', async () => {
+    await page.evaluate(() => { const d = document.getElementById('drop'); scrollTo(0, 0); d.ondragover = (e) => e.preventDefault(); d.ondrop = async (e) => { e.preventDefault(); try { window.handle = await e.dataTransfer.items[0].getAsFileSystemHandle(); window.read = await (await window.handle.getFile()).text(); } catch (x) { window.read = String(x); } }; });
+    const c = await page.createCDPSession(), b = await (await page.$('#drop')).boundingBox(), data = { items: [], files: [file], dragOperationsMask: 1 };
+    for (const type of ['dragEnter', 'dragOver', 'drop']) await c.send('Input.dispatchDragEvent', { type, x: b.x + 5, y: b.y + 5, data });
+    await sleep(1000); return page.evaluate(() => window.read === 'before' || window.read);
+  });
+  await step('... and saves it after asking you', async () => {
+    await page.evaluate(() => { document.getElementById('copy').onclick = async () => { try { const w = await window.handle.createWritable(); await w.write('after'); await w.close(); window.saved = 'yes'; } catch (x) { window.saved = String(x); } }; });
+    await page.click('#copy'); const r = await asked(path.basename(file), 'allow'); await sleep(1000); const [saved, now] = [await page.evaluate(() => window.saved), fs.readFileSync(file, 'utf8')]; fs.rmSync(file, { force: true }); return (r === true && saved === 'yes' && now === 'after') || [r, saved, now];
+  });
   await step('location: an answer either way, never silence', async () => { await page.evaluate(() => { navigator.geolocation.getCurrentPosition(() => { window.geo = 'place'; }, (e) => { window.geo = 'no: ' + e.code; }, { timeout: 6000 }); }); await asked('', 'allow'); for (let i = 0; i < 40; i++) { const v = await page.evaluate(() => window.geo); if (v) return true; await sleep(250); } return 'silence'; });
   // two ends of a call find each other the way they do on the internet: they ask a helper (STUN) how they look from outside
   const seen = []; const stun = require('dgram').createSocket('udp4');

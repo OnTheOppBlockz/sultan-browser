@@ -928,3 +928,4 @@
 928|Vložit a otevřít
 929|Moje zkratky pro hledání
 930|jádra
+931|chce změnit soubor

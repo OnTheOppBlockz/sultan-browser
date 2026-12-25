@@ -928,3 +928,4 @@
 928|Yapıştır ve aç
 929|Arama kısayollarım
 930|çekirdek
+931|şu dosyayı değiştirmek istiyor:

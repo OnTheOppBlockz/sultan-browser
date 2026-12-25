@@ -928,3 +928,4 @@
 928|Pegar y abrir
 929|Mis atajos de búsqueda
 930|núcleos
+931|quiere modificar el archivo
