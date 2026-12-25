@@ -38,7 +38,7 @@ function applyLook(look) {
   root.dataset.density = ['compact', 'roomy'].includes(look.density) ? look.density : 'normal';
   root.dataset.clockLayout = ['inline', 'compact'].includes(look.clockLayout) ? look.clockLayout : 'classic';
   root.dataset.tileSize = ['small', 'medium', 'large'].includes(look.tileSize) ? look.tileSize : 'auto';
-  root.dataset.look = look.look === 'trace' ? 'trace' : '';
+  root.dataset.look = ['trace', 'light', 'dark'].includes(look.look) ? look.look : '';
   root.dataset.wall = look.w === 'none' ? 'none' : '';
   root.dataset.pattern = ['orbit', 'weave', 'dunes'].includes(look.w) ? look.w : '';
   if (root.dataset.pattern || look.w === 'mine') return 'none';
