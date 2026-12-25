@@ -50,7 +50,7 @@ function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing, them
     output { min-width:4ch; text-align:center; font-variant-numeric:tabular-nums }
     main { min-height:0; flex:auto; overflow:auto; overscroll-behavior:contain }
     main:focus-visible { outline-offset:-3px }
-    article { box-sizing:content-box; margin:auto; padding:24px clamp(14px,4vw,36px) 80px; overflow-wrap:anywhere }
+    main > article { box-sizing:content-box; margin:auto; padding:24px clamp(14px,4vw,36px) 80px; overflow-wrap:anywhere }
     h1 { font-size:1.9em; line-height:1.25; margin:.2em 0 .3em }
     .by { font:14px system-ui,sans-serif; margin-bottom:2em }
     img,video,figure { max-width:100%; height:auto } a { color:inherit }
