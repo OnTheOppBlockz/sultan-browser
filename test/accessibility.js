@@ -8,7 +8,7 @@ const views = require('./feature-views');
     for (const theme of ['trace','dark','light']) for (const lang of ['en-US','de','ar','he']) {
       await views(browser, lang, { width:860, height:520 }, async (page,name) => {
         if (await page.evaluate(() => document.documentElement.dataset.shellTheme) !== theme) throw Error('Expected ' + theme + ' theme');
-        await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations === 1).map(a => a.finished.catch(() => {}))));
+        await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.timeline === document.timeline && a.effect.getTiming().iterations === 1).map(a => a.finished.catch(() => {}))));
         const issues = await page.evaluate(async () => {
           const result = await axe.run(document, { runOnly: { type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa'] } });
           return result.violations.map(v => [v.id,v.nodes.map(n => n.target.join(' ')),v.nodes[0].failureSummary]);

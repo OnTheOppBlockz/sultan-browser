@@ -50,6 +50,7 @@ async function run(browser, output) {
         testEvents.onHotkey('snapshot');
       },scale);
       const area = '.shot-stage canvas';
+      await page.waitForSelector('.shot-actions button:nth-child(2)');
       const action = n => page.click('.shot-actions button:nth-child(' + n + ')');
       const drag = async (x,y,dx,dy) => {
         await page.mouse.move(x,y);
