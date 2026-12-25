@@ -210,7 +210,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - **Sync** favorites, logins and Watch later between your PCs through a folder of your own cloud app (**Settings > Lock and wipe**). The files are encrypted on your PC. Sultan has no server.
 - **Address lookups (DNS)** go to Cloudflare over an encrypted connection. Choose Quad9 or the setting of your PC under **Settings > Privacy and blocking**. Whoever answers these lookups can see which sites you visit.
 - **Tracking tags** (fbclid, gclid, msclkid and others) are taken off links before the page opens.
-- Sultan limits direct WebRTC connections to reduce exposure of network addresses. Websites can still see the address used to connect to them.
+- Calls (WebRTC) connect directly but never tell a site the addresses of your home network. If Windows uses a proxy, nothing goes past it. Websites can still see the address used to connect to them.
 - Ad and tracker blocking with the EasyList, EasyPrivacy and uBlock lists, disguised (CNAME) trackers unmasked, third-party cookies blocked.
 
 **Lock and privacy**

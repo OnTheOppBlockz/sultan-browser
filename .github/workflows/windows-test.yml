@@ -92,6 +92,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/decoy.js || (echo "retrying once"; node test/decoy.js)
+      - name: What websites are built from (calls, clipboard, camera, storage)
+        if: always()
+        shell: bash
+        run: node test/web.js || (echo "retrying once"; node test/web.js)
       - name: The promises in the README
         if: always()
         shell: bash

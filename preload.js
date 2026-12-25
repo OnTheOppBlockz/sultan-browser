@@ -84,6 +84,7 @@ contextBridge.exposeInMainWorld('sultan', {
   onLeaveAgain: (fn) => on('leave-again', fn),
   onOpenTab: (fn) => on('open-tab', fn),
   onHotkey: (fn) => on('hotkey', fn),
+  onWheelZoom: (fn) => on('wheel-zoom', fn),
   onBoss: (fn) => on('boss', fn),
   onSettings: (fn) => on('settings', fn),
   onFullScreen: (fn) => on('full-screen', fn),

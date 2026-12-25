@@ -1525,8 +1525,7 @@ function pageZoom(view) {
   return null;
 }
 
-function zoom(direction) {
-  const t = current();
+function zoom(direction, t = current()) {
   const view = t?.view;
   const now = pageZoom(view);
   if (!now) return;
@@ -4320,6 +4319,7 @@ const HOTKEYS = {
 for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) { activate(t.id); focusPage(); } };
 }
+window.sultan.onWheelZoom((id, way) => { const t = tabs.find((x) => { try { return x.view.getWebContentsId() === id; } catch { return false; } }); if (t && !bossOn) zoom(way, t); });
 window.sultan.onHotkey(name => {
   if (bossOn || !HOTKEYS[name]) return;
   pageFind.discard();

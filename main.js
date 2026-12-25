@@ -2620,6 +2620,20 @@ function takeGesture(wc) {
 // Addresses pages opened in a new tab without a link you clicked: these tabs may not be passed on to another site
 const scriptTabs = new Map(); // address -> when
 
+// Calls (Meet, Discord, WhatsApp) need direct connections. They may use the way every site already sees you, but learn
+// no address of your home network; where Windows goes through a proxy, nothing goes past it.
+function callConnections(wc) {
+  const strict = 'disable_non_proxied_udp';
+  const set = async () => {
+    let direct = false;
+    try { direct = (await wc.session.resolveProxy(/^https?:/.test(wc.getURL()) ? wc.getURL() : 'https://example.com')).trim() === 'DIRECT'; } catch { /* unknown: stay strict */ }
+    if (!wc.isDestroyed()) wc.setWebRTCIPHandlingPolicy(direct ? 'default_public_interface_only' : strict);
+  };
+  wc.setWebRTCIPHandlingPolicy(strict);
+  set();
+  wc.on('did-navigate', set);
+}
+
 const asks = require('./page-asks.js')({ app, win: () => mainWin, fromUI: (e) => fromUI(e), recentGesture, lastLink, sameSite, isLocal: localAddress, T: (text) => T(text), notify });
 let plainWindow = false; // the window being created now is an ordinary one, not a sign-in
 function watchPlainWindow(win, opener) {
@@ -2627,7 +2641,7 @@ function watchPlainWindow(win, opener) {
   win.once('closed', () => signInWins.delete(win));
   try { win.setContentProtection(!!settings.captureProtection); win.removeMenu(); } catch { /* closing */ }
   const wc = win.webContents;
-  wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+  callConnections(wc);
   asks.watchTab(wc);
   // There is no address bar here, so the title says which site it is
   const name = () => { let host = ''; try { host = new URL(wc.getURL()).hostname; } catch { /* a page written by its opener */ } win.setTitle([host || (() => { try { return new URL(opener).hostname; } catch { return ''; } })(), wc.getTitle()].filter(Boolean).join(' \u2013 ')); };
@@ -2677,14 +2691,14 @@ app.on('web-contents-created', (_e, contents) => {
     guarded = null; opened = false;
   });
 
-  // Stop sites from discovering your real IP through WebRTC
-  contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+  callConnections(contents);
 
   contents.once('dom-ready', () => throttleContents(contents));
   contents.on('dom-ready', () => { if (mode === 'real') applyUserHides(contents); filterKeys.delete(contents.id); applyPageFilter(contents); });
   contents.once('destroyed', () => filterKeys.delete(contents.id));
   contents.on('context-menu', (_e, params) => showPageMenu(contents, params));
   contents.on('before-input-event', hotkeyHandler);
+  contents.on('zoom-changed', (_e, way) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('wheel-zoom', contents.id, way === 'in' ? 1 : -1); }); // Ctrl and the mouse wheel
   // Esc stops a page that is still loading; the page gets the key as well
   contents.on('before-input-event', (_e, input) => { if (input.type === 'keyDown' && input.key === 'Escape' && contents.isLoadingMainFrame()) contents.stop(); });
 
@@ -2751,7 +2765,7 @@ app.on('web-contents-created', (_e, contents) => {
     try { win.setContentProtection(!!settings.captureProtection); } catch { /* ignore */ }
     try { win.removeMenu(); } catch { /* ignore */ }
     const wc = win.webContents;
-    wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+    callConnections(wc);
     matchUserAgent(wc, wc.getURL());
     wc.on('did-start-navigation', (ev) => { if (ev && ev.isMainFrame) matchUserAgent(wc, ev.url); });
     wc.on('will-redirect', (ev) => { if (ev && ev.isMainFrame) matchUserAgent(wc, ev.url); });
