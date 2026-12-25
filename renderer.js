@@ -4586,6 +4586,11 @@ window.sultan.onRedirectBlocked((url) => {
 });
 
 
+// Ctrl+A selects text in fields, not the whole window
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a' && !e.target.closest?.('input, textarea, [contenteditable]')) e.preventDefault();
+});
+
 /* ====================== start ====================== */
 
 (async function boot() {

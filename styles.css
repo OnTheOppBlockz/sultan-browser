@@ -75,6 +75,7 @@ body.plain .crest span {
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   filter: drop-shadow(0 0 6px var(--accent-glow));
 }
+.sidebar:has(.sidesetup:not([hidden])) { z-index: 21; } /* its list opens above the toolbar */
 .sidebar .sep { width: 24px; height: 1px; margin: 6px 0; background: var(--edge); flex: none; }
 .sidebar .spacer { flex: 1; }
 

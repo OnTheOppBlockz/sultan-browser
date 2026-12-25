@@ -2191,6 +2191,7 @@ function createMainWindow() {
     webPreferences.webSecurity = true;
     webPreferences.allowRunningInsecureContent = false;
     webPreferences.webviewTag = false;
+    webPreferences.transparent = false; // pages without a background of their own are white, as in every browser
     params.partition = PARTITION;
   });
 

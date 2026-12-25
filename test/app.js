@@ -6,7 +6,7 @@ const puppeteer = require('puppeteer-core');
 
 const ROOT = path.join(__dirname, '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let port = 9360;
+let port = 9400 + process.pid % 5000 * 4; // several tests may run side by side
 
 // `program` is a Sultan source folder or an installed Sultan.exe
 async function start(ud, { env = {}, program = ROOT, args = [], idleLock = false } = {}) {
