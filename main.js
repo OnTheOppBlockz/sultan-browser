@@ -750,6 +750,12 @@ let netCrashes = 0;
 let signInsBack = Promise.resolve(true);
 let wiping = null;      // the session is being erased: what it holds now must not be saved
 let quitting = false;
+// Without this, Electron opens an error box that freezes every tab until someone clicks it, even over the boss page.
+// Before there is a window, the box is the only way to tell you why Sultan didn't start.
+process.on('uncaughtException', (err) => {
+  console.error(err);
+  if (!lockWin && !mainWin) { dialog.showErrorBox('Sultan', String(err?.stack || err)); app.exit(1); }
+});
 app.on('child-process-gone', (_e, d) => {
   if (d.serviceName !== 'network.mojom.NetworkService' || d.reason === 'clean-exit') return;
   netCrashes++;
@@ -1540,7 +1546,7 @@ ipcMain.handle('tab:preview', async (e, wcId) => {
     const img = await wc.capturePage();
     if (!img || img.isEmpty()) return null;
     keepDialPicture(wc, img);
-    return settings.tabPreviews ? img.resize({ width: 288, quality: 'good' }).toDataURL() : null;
+    return settings.tabPreviews ? 'data:image/jpeg;base64,' + img.resize({ width: 288, quality: 'good' }).toJPEG(85).toString('base64') : null;
   } catch { return null; }
 });
 // Speed-dial pictures (like Opera GX): while a favorite's site is in front, its picture is kept with that favorite
@@ -1633,6 +1639,7 @@ function watchMedia(contents) {
   contents.on('media-started-playing', () => { clearTimeout(mediaTimer); if (mediaTab !== contents) { mediaTab = contents; mediaKeys(); } });
   contents.on('media-paused', () => { if (mediaTab === contents) { clearTimeout(mediaTimer); mediaTimer = setTimeout(drop, 15 * 60000); } });
   contents.on('did-navigate', drop);
+  contents.on('audio-state-changed', (e) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('tab-audible', contents.id, e.audible); });
   contents.once('destroyed', drop);
 }
 // While you press a new key in Settings, the current ones are switched off so they don't fire

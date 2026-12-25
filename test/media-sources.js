@@ -22,7 +22,7 @@ async function run(browser) {
     others.forEach((t,i) => {
       t.title = 'Track ' + i;
       const v = t.view;
-      v.audible = true;
+      v.audible = true; t.heard = true; // the engine announced sound
       v.isCurrentlyAudible = () => v.audible;
       v.isAudioMuted = () => !!v.muted;
       v.executeJavaScript = async () => {

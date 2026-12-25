@@ -68,6 +68,12 @@ function tabUrl(t) {
   const url = t.sleeping ? t.sleepUrl : safeUrl(t.view) || t.view?.src || ''; // src: nothing has arrived yet
   return failedPage(url)?.url || url;
 }
+// For checks that run every second: asking a tab for its address stops Sultan until the engine answers, so with
+// many tabs the last answer is kept until that tab's page moves (attachTabView clears it)
+function knownTabUrl(t) {
+  if (t.sleeping || t.id === activeId || !t.knownUrl) t.knownUrl = tabUrl(t);
+  return t.knownUrl;
+}
 async function reloadView(view) {
   let form = false; try { form = await window.sultan.formReload(view.getWebContentsId()); } catch { /* no page yet */ }
   if (form || !view.isConnected) return;

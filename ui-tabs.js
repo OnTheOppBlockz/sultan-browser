@@ -395,7 +395,7 @@ async function snapActive() {
     if (d && !t.sleeping && safeUrl(t.view) === address) t.previewData = d;
   } catch { /* gone */ } finally { snapBusy = false; }
 }
-setInterval(snapActive, 8000);
+setInterval(() => { if (!current()?.playing) snapActive(); }, 8000); // taking a picture can make a video stutter
 function enableTabPreview(tab, t) {
   const start = () => {
     if (previewFor === t || previewTimer || !previewAllowed(t)) return;
@@ -681,13 +681,14 @@ function attachTabView(t, url) {
   if (extra?.form) view.addEventListener('dom-ready', () => window.sultan.sendForm(extra.form, view.getWebContentsId()), { once: true });
   view.src = extra?.form ? 'about:blank' : url;
 
+  t.knownUrl = ''; // cleared whenever the page may have moved: see knownTabUrl
   view.addEventListener('media-started-playing', () => { watchAudioOutputs(); holdUnseen(t); t.playing = true; updateTabAudio(t); });
   view.addEventListener('media-paused', async () => {
     let still = false;
     try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }
     t.playing = !!still; updateTabAudio(t);
   });
-  view.addEventListener('did-start-navigation', (e) => { if (e.isMainFrame && !e.isInPlace) { if (activeId === id) closeSiteInfo(); t.playing = false; updateTabAudio(t); } });
+  view.addEventListener('did-start-navigation', (e) => { t.knownUrl = ''; if (e.isMainFrame && !e.isInPlace) { if (activeId === id) closeSiteInfo(); t.playing = false; updateTabAudio(t); } });
 
   const titleEl = tab.querySelector('.title');
   const favEl = tab.querySelector('.fav');
@@ -701,7 +702,7 @@ function attachTabView(t, url) {
   });
   favEl.onerror = () => { favEl.hidden = true; }; // sites that answer with a page instead of an icon: the letter stays
   view.addEventListener('render-process-gone', () => {
-    t.hung = false; if (activeId === id) updateHangBar();
+    t.knownUrl = ''; t.hung = false; if (activeId === id) updateHangBar();
     if (t.reloadAfterEnd) { // you chose "Reload page" on a frozen tab
       const back = t.reloadAfterEnd; t.reloadAfterEnd = null;
       setTimeout(() => go(view, back), 150);
@@ -739,7 +740,7 @@ function attachTabView(t, url) {
     page.search = new URLSearchParams({ c: 0, d: 'HTTP ' + code, u: url, ...errorTheme() }).toString();
     go(view, page.href);
   });
-  view.addEventListener('did-stop-loading', () => { tab.classList.remove('loading'); if (activeId === id) updateNav(); });
+  view.addEventListener('did-stop-loading', () => { t.knownUrl = ''; tab.classList.remove('loading'); if (activeId === id) updateNav(); });
   view.addEventListener('did-fail-load', async (e) => {
     if (!e.isMainFrame || e.errorCode === -3) return; // -3 = cancelled (e.g. a download or a newer click)
     let code = e.errorCode;
@@ -758,6 +759,7 @@ function attachTabView(t, url) {
   view.addEventListener('update-target-url', (e) => { if (id === activeId || splitPair?.includes(id)) showLinkHint(e.url); });
   view.addEventListener('focus', () => { if (splitPair && splitPair.includes(id) && activeId !== id) activate(id); });
   view.addEventListener('dom-ready', () => {
+    t.knownUrl = '';
     if (activeId === id) reportActiveTab();
     if (isLocalStart(view)) sendStartList(view, { initial: true, closed: recentList(), dials: dialLinks() });
     // A replacement guest must receive its mute state even on a same-tab reload.
@@ -767,6 +769,7 @@ function attachTabView(t, url) {
     applyVideoPref(view);
   });
   view.addEventListener('did-navigate', (e) => {
+    t.knownUrl = '';
     t.httpError = e.httpResponseCode >= 400 ? e.httpResponseCode : 0;
     if (activeId === id) pageFind.close(false);
     if (mutedSites.size) applyAudio();
@@ -785,7 +788,7 @@ function attachTabView(t, url) {
     setBadge();
     injectCap(view);
   });
-  view.addEventListener('did-navigate-in-page', () => { if (activeId === id) { showUrl(safeUrl(view)); updateNav(); } });
+  view.addEventListener('did-navigate-in-page', () => { t.knownUrl = ''; if (activeId === id) { showUrl(safeUrl(view)); updateNav(); } });
 
   viewsEl.appendChild(view);
 }
@@ -808,6 +811,7 @@ function sleepTab(t) {
   if (!/^https?:/.test(url)) return false;
   t.sleeping = true;
   t.sleepUrl = url;
+  t.knownUrl = '';
   t.previewData = null;
   t.tab.classList.add('sleeping');
   go(t.view, SLEEP_PAGE);
@@ -816,6 +820,7 @@ function sleepTab(t) {
 function wakeTab(t) {
   if (!t.sleeping) return;
   t.sleeping = false;
+  t.knownUrl = '';
   t.tab.classList.remove('sleeping');
   if (!t.view) attachTabView(t, t.sleepUrl);
   else go(t.view, t.sleepUrl);

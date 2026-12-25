@@ -192,6 +192,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/look-choices.js || (echo "retrying once"; node test/look-choices.js)
+      - name: Many tabs cost nothing while you do nothing
+        if: always()
+        shell: bash
+        run: node test/many-tabs.js || (echo "retrying once"; node test/many-tabs.js)
       - name: A backup brings everything to a new PC
         if: always()
         shell: bash

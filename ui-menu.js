@@ -68,6 +68,8 @@ function drawMini() {
     if (miniPlay.nextSibling !== miniNext) miniPlay.after(miniNext);
   }
 }
+// The engine says when a tab starts or stops being heard, so silent tabs needn't be asked again and again
+window.sultan.onTabAudible((wcId, on) => { const t = tabs.find((x) => guestId(x) === wcId); if (t) t.heard = on; });
 function scanMini() {
   const sources = [];
   function add(view, source, tab) {
@@ -87,7 +89,7 @@ function scanMini() {
     if (panelOpen !== panel) add(view, { panel });
   }
   for (const t of tabs) {
-    if (!t.sleeping && t.id !== activeId) add(t.view, { id:t.id, title:t.title || T('Playing') }, t);
+    if (!t.sleeping && t.id !== activeId && (t.playing || t.heard || miniPaused.has(t.view))) add(t.view, { id:t.id, title:t.title || T('Playing') }, t);
   }
   miniSources = sources;
   miniSrc = sources.find(s => s.view === miniSrc?.view) || sources[0] || null;

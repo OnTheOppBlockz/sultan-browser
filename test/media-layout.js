@@ -32,7 +32,7 @@ async function run(browser, output) {
         const others = tabs.filter(t => t.id !== activeId);
         others.forEach((t,i) => {
           t.title = 'Track ' + i + ' · موسيقى音楽'.repeat(48);
-          t.view.isCurrentlyAudible = () => true;
+          t.view.isCurrentlyAudible = () => true; t.heard = true; // the engine announced sound
           t.view.isAudioMuted = () => false;
         });
         scanMini();
