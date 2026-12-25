@@ -72,6 +72,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/glow.js || (echo "retrying once"; node test/glow.js)
+      - name: Sign-ins survive locking and closing
+        if: always()
+        shell: bash
+        run: node test/signins.js || (echo "retrying once"; node test/signins.js)
       - name: Crashes and power cuts
         if: always()
         shell: bash

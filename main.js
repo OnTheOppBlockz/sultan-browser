@@ -1156,24 +1156,29 @@ function forgetSite(host) {
 // The engine's network part keeps the cookies in memory. If it crashes they are gone, so they are put back from
 // the vault first: an emptied jar must never be saved over the sign-ins you had. The address lookup setting is lost too.
 let netCrashes = 0;
-let signInsBack = Promise.resolve();
+let signInsBack = Promise.resolve(true);
+let wiping = null;      // the session is being erased: what it holds now must not be saved
+let quitting = false;
 app.on('child-process-gone', (_e, d) => {
   if (d.serviceName !== 'network.mojom.NetworkService' || d.reason === 'clean-exit') return;
   netCrashes++;
   dnsInUse = ''; applyDns();
   // Right after the crash the engine may never answer, so try again until it does
-  const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
-  signInsBack = (async () => {
-    for (let i = 0; i < 6; i++) {
-      await pause(i ? 500 : 100);
-      if (await Promise.race([restoreSignIns().then(() => true, () => false), pause(1500)])) return;
-    }
-  })();
+  signInsBack = bringSignInsBack(100);
 });
+// true once they are back. Until then the cookies in the engine are incomplete and are never saved.
+async function bringSignInsBack(wait = 0) {
+  const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  await Promise.race([wiping, pause(15000)]); // locking may still be erasing the session
+  for (let i = 0; i < 6; i++) {
+    if (i || wait) await pause(i ? 500 : wait);
+    if (await Promise.race([restoreSignIns().then(() => true, () => false), pause(3000)])) return true;
+  }
+  return false;
+}
 let lastKeep = 0;
 async function keepSignIns() {
-  await signInsBack;
-  if (mode !== 'real' || !vaultKey) return;
+  if (!(await signInsBack) || wiping || quitting || mode !== 'real' || !vaultKey) return;
   const crashes = netCrashes;
   lastKeep = Date.now();
   if (!settings.keepSignedIn) { if (siteCookies.length || Object.keys(siteStorage).length) { siteCookies = []; siteStorage = {}; saveVault(); } return; }
@@ -1183,7 +1188,7 @@ async function keepSignIns() {
     name: c.name, value: c.value, domain: c.domain, hostOnly: !!c.hostOnly, path: c.path || '/', secure: !!c.secure,
     httpOnly: !!c.httpOnly, sameSite: c.sameSite || 'unspecified', ...(c.session || !c.expirationDate ? {} : { expirationDate: c.expirationDate }),
   }));
-  if (!vaultKey || mode !== 'real' || crashes !== netCrashes) return; // locked or crashed meanwhile
+  if (!vaultKey || mode !== 'real' || wiping || quitting || crashes !== netCrashes) return; // locked, closed or crashed meanwhile
   if (JSON.stringify(next) === JSON.stringify(siteCookies)) return;
   siteCookies = next;
   saveVault();
@@ -1276,7 +1281,11 @@ ipcMain.handle('history:keep', (e, list) => {
   return true;
 });
 
-async function wipeSession() {
+function wipeSession() {
+  const run = wiping = eraseSession().finally(() => { if (wiping === run) wiping = null; });
+  return run;
+}
+async function eraseSession() {
   const ses = session.fromPartition(PARTITION);
   try {
     if (extensions) return await extensions.wipeSites(); // the extensions' own storage stays
@@ -2195,7 +2204,8 @@ async function openAfterAuth() {
   try {
     // Give the ad-block lists a few seconds to finish loading (first run downloads them)
     await Promise.race([blockerReady, new Promise((r) => setTimeout(r, 8000))]);
-    await Promise.race([restoreSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); // you're still signed in to your sites
+    signInsBack = bringSignInsBack();
+    await Promise.race([signInsBack, new Promise((r) => setTimeout(r, 4000))]); // you're still signed in to your sites
     await Promise.race([widevineReady, new Promise((r) => setTimeout(r, 3000))]); // Netflix & co. can play straight away
     if (extensions && mode === 'real') await Promise.race([extensions.start(), new Promise((r) => setTimeout(r, 8000))]);
     startKeepTimer();
@@ -4230,6 +4240,7 @@ app.on('before-quit', (ev) => {
   // stay signed in: the sign-in cookies are put in the vault before Sultan closes
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   if (!quitKept && mode === 'real' && vaultKey && settings.keepSignedIn) { ev.preventDefault(); quitKept = true; Promise.race([keepSignIns(), new Promise((r) => setTimeout(r, 3000))]).catch(() => {}).finally(() => app.quit()); return; }
+  quitting = true;
   flushVideoPrefs(); rememberTabs(false); wipeSession(); try { app.clearRecentDocuments(); } catch { /* not on this system */ } });
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.on('window-all-closed', () => {
