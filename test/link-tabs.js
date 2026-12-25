@@ -46,6 +46,11 @@ const server = http.createServer((req, res) => {
     await m.evaluate(() => document.getElementById('btn-newtab').click()); await sleep(600);
     return is(await m.evaluate(() => tabs.indexOf(current()) === tabs.length - 1), true);
   });
+  await step('a tab can be dragged by its icon', async () => {
+    const [from, to, id] = await m.evaluate(() => { const at = (e) => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }; const f = tabs[0].tab.querySelector('.fav'); f.src = 'assets/sultan.png'; f.hidden = false; return [at(f), at(tabs[2].tab), tabs[0].id]; });
+    await m.mouse.move(...from); await m.mouse.down(); await m.mouse.move(to[0] + 40, to[1], { steps: 8 }); await m.mouse.up();
+    return await m.evaluate((id) => tabs.findIndex((t) => t.id === id), id) > 0;
+  });
   await step('the strip and the list agree', async () => is(await strip(), true));
   await step('no errors in the window', async () => is(s.errors, []));
   await s.kill(); server.close(); done();

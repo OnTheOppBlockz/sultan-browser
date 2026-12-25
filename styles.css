@@ -142,6 +142,7 @@ body:not(.plain) .tabs::after { content: ""; flex: 0 0 6px; }
   content: ""; position: absolute; left: 0; right: 10px; top: 0; height: 2px; background: var(--accent);
   box-shadow: 0 0 10px var(--accent), 0 0 2px var(--accent);
 }
+img { -webkit-user-drag: none; } /* a tab or panel button dragged by its icon moves the tab, not a picture */
 .tab .fav { width: 16px; height: 16px; flex: none; object-fit: contain; }
 .tab .ph { display: none; width: 16px; height: 16px; flex: none; place-items: center; font: 700 10px var(--hud, sans-serif); color: #fff;
   background: hsl(var(--h, 300) 45% 28%); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
