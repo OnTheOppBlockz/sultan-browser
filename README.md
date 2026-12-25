@@ -1,10 +1,23 @@
 # Sultan
 
-Sultan is a password-locked browser for Windows. It opens sites over HTTPS where available, blocks ads and trackers, and asks before a site can use your camera, microphone or location. Your saved favorites, history and logins are encrypted with your password.
+Sultan is a private, password-locked browser for Windows. It blocks ads and trackers, opens sites over HTTPS where available, and asks before a site can use your camera, microphone or location. Your favorites, history and logins are encrypted with your password. Sultan has no server and no telemetry.
 
-## What’s new in the source preview
+**[Download the newest version](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest)** for Windows. It updates itself.
 
-These guides describe this source tree, including tab groups, the eleven Settings categories and the new browsing tools. Your installed release may have different controls.
+![Sultan's start page with a clock, a search field and speed dials](docs/images/start-page.png)
+
+## Highlights
+
+- **Locked and encrypted.** A password at every start, a panic key that locks from any app, a boss key, a decoy password, and encrypted backups.
+- **Strong blocking.** The EasyList, EasyPrivacy and uBlock Origin lists, lists for your languages, your own lists and rules, and protection against scam sites.
+- **Made for many tabs.** Every tab keeps its name, at the top or in a column on the side. Add groups, workspaces, split screen and search across tabs.
+- **Yours to shape.** The black and violet Trace look, light and dark themes, any accent colour, your own font, wallpaper and toolbar.
+- **Everyday tools.** Snapshots you drag, copy and paste, reader mode, page translation, PDFs, printing, saved logins, addresses and cards, and sync through your own cloud folder.
+- **55 interface languages**, including right-to-left ones.
+
+![Sultan with its tabs in a column on the side](docs/images/tabs-on-the-side.png)
+
+## Guides
 
 | I want to… | Start here |
 | --- | --- |
@@ -20,7 +33,14 @@ These guides describe this source tree, including tab groups, the eleven Setting
 | Mute one tab | Click the speaker on the tab playing audio |
 | Find a whole word on the current page | Press **Ctrl+F** and turn on **Whole words** |
 
-**Version 2.8** makes the Trace look come alive with light that follows your mouse, fixes sites displayed in the sidebar, and improves recovery from loading errors. It also gives websites first use of their own shortcuts, adds form resubmission and risky-download confirmations, and shows the destination when you hover over a link. See the [2.8 release notes](release-notes/2.8.0.md).
+## What’s new
+
+**Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
+
+- **2.8.3:** every tab keeps its name however many are open, and a dragged tab scrolls the strip.
+- **2.8.2:** tabs on the side, strength of the light, a font for Sultan's menus, colours that follow Windows, and fuller backups. Pop-out video and saving videos from pages are gone.
+- **2.8.1:** snapshots that work like the Snipping Tool, your own filter lists and rules in backups and sync, and less memory use.
+- **2.8.0:** the sword animation at startup, light that follows your mouse, much stronger ad blocking with lists for your languages, and your own lists and rules.
 
 **Version 2.7** adds the black and violet Trace look, opens links behind the page you're reading, keeps tabs in the order you clicked and never mutes by itself.
 
@@ -176,7 +196,7 @@ Sultan's own look is called **Trace**: everything is black, and a thin violet li
 | **Tab position** | **At the top** by default. **On the side** puts the tabs in a column beside the page, so titles stay readable with many tabs open. Drag the column's edge to make it wider. With **Compact tabs** it becomes a slim column of icons. |
 | **Colours** | **Trace**, **Dark** or **Light**. **Same as Windows** switches between Light and Trace together with Windows. |
 | **Strength of the light** | How bright the moving light in the Trace look is, from 100% down to off. |
-| **Font** | The font of Sultan's own menus and panels. Web pages keep theirs. |
+| **Font** | The font of Sultan's own menus and panels, from nine Windows fonts. Web pages keep theirs. |
 | **Start page wallpaper** | **Neon grid** by default on the Sultan page. Choose a design or a personal picture in **Quick setup**. The picture stays in your encrypted vault. |
 
 Sultan generates these cues locally with Web Audio. Loss of focus, the privacy cover, boss mode and decoy mode suppress them. Automatic locks, the panic key and unlocking into a fresh window stay silent.
@@ -325,8 +345,8 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - Address-bar suggestions as you type: a search, open tabs ("Switch to tab"), favorites, Watch later, and pages from this session. Arrow keys and Enter pick one.
 - Favorites searches across folders. Watch later offers a search box for longer lists.
 - **Ctrl+H** opens History. Search titles and addresses or filter by local date. Confirm before deleting a visit or matching results. **Keep history** starts on and stores visits encrypted between unlocks. With it off, locking forgets this session’s history.
-- Drag tabs to reorder them. The mouse wheel scrolls a crowded strip.
-- Right-click an unpinned tab to group it. Name, colour, fold or reopen the group. Use **Compact tabs** in Settings for a narrower strip. Right-click a tab to close duplicates or tabs to its left or right in the current workspace.
+- Every tab keeps its name, however many are open. When they no longer fit, the mouse wheel scrolls the strip. Drag tabs to reorder them, and hold one at either end to scroll to places out of view. **Settings > Look and feel > Tab position** puts them in a column on the side.
+- Right-click an unpinned tab to group it. Name, colour, fold or reopen the group. Use **Compact tabs** in Settings to show icons only. Right-click a tab to close duplicates or tabs to its left or right in the current workspace.
 - **Ctrl+F** offers case matching, whole words and highlighting. The icon beside the address opens site information, permissions and zoom.
 - **Reopen my tabs after unlocking** is off by default under **Settings > Tabs and interface**. When enabled, Sultan saves a list of up to 500 web tabs while you browse and on lock, so a crash or power cut doesn't lose them. The selected tab loads and the rest wait until needed. Pinned tabs are stored separately. Panic skips regular session recovery.
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).

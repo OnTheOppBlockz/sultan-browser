@@ -21,6 +21,8 @@ Use **Ctrl+Space** to search open tabs by title or address. Selecting a result i
 
 ## Work with a crowded tab strip
 
+Tabs stop shrinking while the start of their name is still readable. After that, the mouse wheel scrolls the strip, and a dragged tab held at either end scrolls it too. To see more names at once, choose **Settings > Look and feel > Tab position > On the side** and drag the column's edge to make it wider.
+
 When tabs overflow, open **Search in open tabs** at the end of the strip. Use the arrow keys to select a result and press **Enter** to switch. To fit more tabs, turn on **Settings > Tabs and interface > Compact tabs**. This changes the strip without shrinking web pages.
 
 - Right-click a tab and choose **Duplicate tab** to open its address again. A sleeping source stays asleep. Unsaved form edits are not copied.
