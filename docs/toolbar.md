@@ -1,6 +1,6 @@
 # Arrange the toolbar
 
-1. Press **Ctrl+K**, search for **Customise toolbar** and press **Enter**. This works even if every optional button is hidden. You can also right-click the toolbar outside the address field or use **Settings > Look and feel**.
+1. With the browser controls focused, press **Ctrl+K**, search for **Customise toolbar** and press **Enter**. This works even if every optional button is hidden. You can also right-click the toolbar outside the address field or use **Settings > Look and feel**.
 2. Show or hide individual buttons. Drag a row or use its arrow buttons to change the order.
 3. Choose **Save** to keep your layout or **Cancel** to discard changes.
 
@@ -10,7 +10,13 @@ To bring missing buttons back, choose **Reset to default** and then **Save**. So
 
 Press **Ctrl+K** and type part of a command, tab title, favorite or recent visit. Use **↑** and **↓** to move through results. Press **Enter** to run the selected command or open the result. Press **Esc** to return without choosing anything.
 
-For example, type **Downloads** and press **Enter** to open the download list. To search only open tabs, use **Ctrl+Space**.
+For example, type **Downloads** and press **Enter** to open the download list. To search only open tabs, use **Ctrl+Space**. If the focused website uses Ctrl+K for its own search, open **Command palette** from the Sultan menu instead.
+
+## Navigate without covering the page
+
+Hover over a link to see its destination at the bottom of the browser. The indicator moves out of the way if necessary. While the current page is loading, the reload button stops it; **Esc** also stops the load. Right-click **Back** or **Forward** for the list of pages, or middle-click to open the corresponding page in another tab.
+
+Press **F11** for full screen. Move the pointer to the top of the window or the sidebar edge to show the hidden browser controls. Press **F11** again to return to the ordinary layout.
 
 ## Share a page with a QR code
 

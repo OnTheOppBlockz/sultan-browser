@@ -16,11 +16,11 @@ These guides describe this source tree, including tab groups, the eleven Setting
 | [Check progress or retry a download](docs/downloads.md) | **Ctrl+J** |
 | [Show, hide and reorder buttons](docs/toolbar.md) | Right-click the toolbar |
 | [Capture and mark up a page](docs/snapshot.md) | **Ctrl+Shift+S** |
-| [Run a command or switch tabs](docs/toolbar.md#command-palette) | **Ctrl+K** |
+| [Run a command or switch tabs](docs/toolbar.md#command-palette) | **Ctrl+K** from the browser toolbar, or use the Sultan menu |
 | Mute one tab | Click the speaker on the tab playing audio |
 | Find a whole word on the current page | Press **Ctrl+F** and turn on **Whole words** |
 
-**Version 2.8** makes the look come alive with light that follows your mouse, shows sites in the sidebar properly, and frees you from error pages.
+**Version 2.8** makes the Trace look come alive with light that follows your mouse, fixes sites displayed in the sidebar, and improves recovery from loading errors. It also gives websites first use of their own shortcuts, adds form resubmission and risky-download confirmations, and shows the destination when you hover over a link. See the [2.8 release notes](release-notes/2.8.0.md).
 
 **Version 2.7** adds the black and violet Trace look, opens links behind the page you're reading, keeps tabs in the order you clicked and never mutes by itself.
 
@@ -108,12 +108,12 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 |---|---|
 | **Ctrl+Shift+X** | **Panic:** locks Sultan and wipes the session instantly, from any app |
 | **Ctrl+Shift+B** | **Boss key:** swaps to a harmless-looking document and mutes sound. Press again to come back |
-| Ctrl+T / Ctrl+W | New tab / close tab |
+| Ctrl+T / Ctrl+W or Ctrl+F4 | New tab / close tab |
 | Ctrl+D | Add the page to favorites |
 | Ctrl+Shift+T | Reopen the last closed tab or group in this session |
 | Ctrl+− / Ctrl++ / Ctrl+0 | Zoom out, zoom in or reset |
 | Ctrl+F | Find in the current page |
-| Ctrl+K | Open the command palette |
+| Ctrl+K | Open the command palette if the focused web page does not use this key |
 | Ctrl+H / Ctrl+J | History / Downloads |
 | Ctrl+Shift+S | Take a page snapshot |
 | Ctrl+Space | Search in your open tabs (or the magnifier in the tab bar) |
@@ -123,15 +123,15 @@ Strict services only play in apps that castLabs has signed for production ("VMP 
 | Alt+J / Alt+L | Video back / forward 10 seconds |
 | Alt+M | Sound on / off |
 | Ctrl+Shift+R / Ctrl+F5 | Reload everything, ignoring stored files |
-| F3 / Shift+F3 | Next / previous match on the page |
+| F3 or Ctrl+G / Shift+F3 or Ctrl+Shift+G | Next / previous match on the page |
 | F6 | Address bar |
-| Ctrl+S | Save the page |
+| Ctrl+S | Save the page if the focused web page does not use this key |
 | Ctrl+U / F12 | Page source / developer tools |
 | Alt+Home | Start page |
-| F11 | Full screen; touch the top edge for the bars |
+| F11 | Full screen; move the mouse to the top or sidebar edge to reveal the bars |
 | Alt+O | Open the popup or redirect Sultan just blocked (if you wanted it) |
 
-The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll also find the full list.
+The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll also find the full list. While a page is focused, its own shortcuts get first use of keys such as Ctrl+K and Ctrl+S. Tab navigation, the address bar, reload and full screen remain browser shortcuts. To open Sultan's command palette even when a page uses Ctrl+K, use the Sultan menu.
 
 ## 5. If something goes wrong
 
@@ -163,13 +163,15 @@ Uninstalling (or installing Sultan again over itself) keeps your data: password,
 
 Open **Settings** with the sliders in the sidebar. Click **Look and feel** under the search box, or type the name of a setting. Changes are saved automatically.
 
-Sultan's own look is called **Trace**: everything is black, and a thin violet line lights up corners and edges. A light runs round the address bar while a page loads, and the glow behind the sidebar and the top bar follows your mouse. It rests when nothing happens, and **Animations** switches the movement off. Under **Colours** you can switch back to **Dark** or **Light**, and Quick setup changes the violet to any colour you like.
+Sultan's own look is called **Trace**: everything is black, and a thin violet line lights up corners and edges. A light runs round the address bar while a page loads, and the glow behind the sidebar and the top bar follows your mouse. It rests when nothing happens, and **Animations** switches the movement off. Under **Settings > Look and feel > Colours**, select **Trace**, **Dark** or **Light**. Dark and Light change the browser interface rather than forcing every website into that colour scheme; Quick setup changes the accent colour.
 
 | Setting | What it changes |
 | --- | --- |
 | **Interface sounds** | **Off** by default. Enable quiet cues for tabs, controls, completed downloads, loading errors, blocked popups and manual locking from the button or menu. |
 | **Sound volume** | **35%** by default. Choose 0–100% independently of the video volume limit. Invalid updates leave the previous level in place. |
 | **Animations** | **Full** by default. **Reduced** keeps short fades and stills the living wallpapers. **Off** removes motion. The system’s reduced-motion preference takes priority even in Full. |
+| **Size of buttons and menus** | Choose 90%, 100%, 110%, 125% or 150% for the browser controls, not the zoom of the web page. |
+| **Size of the speed dial tiles** | Choose **Default**, **Compact**, **Normal** or **Roomy** for your start-page tiles. |
 | **Corner roundness** | **Sharp** by default. **Soft** and **Round** smooth the corners of tabs, controls and cards. |
 | **UI density** | **Normal** by default. **Compact** fits more controls and **Roomy** gives you larger targets. The optional bookmarks bar follows this choice. |
 | **Sidebar position** | **Left** by default. Choose **Right** to move the menu, drawers and pinned sites to the opposite edge. |
@@ -199,7 +201,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 ## Features
 
 - The camera button or **Ctrl+Shift+S** captures the visible page, a dragged region or a scrolling page. Draw with the pen or arrow and undo marks. Only **Copy** or **Save** exports the result. Sultan never uploads snapshots.
-- Open the command palette with **Ctrl+K** or the Sultan menu. Search commands, settings, tabs, web favorites and the 100 most recent visits. Toggles keep focus in the search box. Selecting a tab closes the palette and focuses its tab button.
+- Open the command palette with **Ctrl+K** (if the page does not use it) or the Sultan menu. Search commands, settings, tabs, web favorites and the 100 most recent visits. Toggles keep focus in the search box. Selecting a tab closes the palette and focuses its tab button.
 - Click a tab’s speaker to mute it without pausing playback. Right-click a tab to mute its exact hostname across tabs and later visits until Fresh start or lock. Sibling hosts keep their own sound settings.
 
 **Privacy protection**
@@ -323,6 +325,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 **Downloads**
 - Press **Ctrl+J** or use the sidebar to search this session’s transfers by filename or browse by day. Check speed and estimated time when available, pause, resume or cancel. Retry supported failed or cancelled web downloads. Custom streams, private videos and blob links cannot be retried this way.
 - Open a completed file, reveal it in its folder or drag it to the desktop. Cleaner can remove completed entries from the list while transfers continue.
+- Sultan asks before keeping risky program files when **Settings > Downloads > Ask before risky downloads** is on. The Windows taskbar shows download progress; closing Sultan during a transfer asks first. See [Manage downloads](docs/downloads.md).
 
 **Browsing**
 - Pick your search engine under Settings > Tabs and interface from Google (the default), DuckDuckGo, Brave Search, Bing or Startpage. The address bar, the Sultan page and right-click searches all follow it.
@@ -337,8 +340,9 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
 - Find in page, zoom, tab icons, right-click menus for pages and tabs, reopen closed tab, and Sultan remembers its window size.
 - Settings remembers the last of eleven categories you opened. Search for a word such as “clipboard” or “backup” across categories and press Enter to reach the first match.
-- Shortcuts: Ctrl+T / Ctrl+W new and close tab, Ctrl+Shift+T reopen, Ctrl+Tab and Ctrl+1–9 switch tabs, Ctrl+L address bar, Ctrl+F find, Ctrl+D favorite, Ctrl + / − / 0 zoom, F5 reload, Alt+Left/Right back/forward, F11 full screen. They work even while a page has focus. The full list is in Settings.
-- A clean error page for sites that can't be reached or pages that crash.
+- Use Ctrl+T / Ctrl+W or Ctrl+F4 to open and close tabs, Ctrl+Shift+T to reopen, Ctrl+Tab and Ctrl+1–9 to switch tabs, Ctrl+L or F6 for the address bar, F5 to reload and F11 for full screen. Other shortcuts may be used by the focused website first. The full list is in Settings.
+- Rest the mouse on a link to see its destination along the bottom of the browser. The indicator can move aside when it would cover a link. Right-click a link or image for **Save link…** or **Save image…**; editable fields offer **Paste as plain text** where supported.
+- On a loading error, Back returns to the previous page, Reload retries and Sultan can retry failed connections after connectivity returns. A tab displaying an error can still be saved for session restore. If a reload would resubmit a form, Sultan asks first: resubmission may repeat an order or payment.
 
 ## Customize
 

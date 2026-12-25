@@ -11,9 +11,11 @@ To take one tab out, right-click it and choose **Remove from group**, or drag it
 
 Groups stay in their workspace. Pinned tabs appear in every workspace and cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
 
-To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan saves up to 40 web tabs. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. The panic key skips session restore.
+To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan saves up to 500 web tabs. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore.
 
 ## Keyboard
+
+After switching to a loaded page, it receives keyboard focus. Ctrl+T, Ctrl+W or Ctrl+F4, Ctrl+Tab, Ctrl+1–9, Ctrl+L or F6, reload and F11 remain browser shortcuts even if a page has focus. Other shortcuts can belong to the site first.
 
 Use **Ctrl+Space** to search open tabs by title or address. Selecting a result in a folded group opens it. With a tab focused, use **Ctrl+Shift+Left** or **Ctrl+Shift+Right** to move it. Moving onto another group’s tab joins that group.
 
