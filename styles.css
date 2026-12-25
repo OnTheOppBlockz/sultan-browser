@@ -1333,6 +1333,14 @@ body > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
 .ext-row img { width: 24px; height: 24px; }
 .passkey-choice { display: block; width: 100%; margin-top: 8px; text-align: start; }
 .ask-buttons { display: flex; gap: 10px; margin-top: 14px; }
+/* Page alert/confirm/prompt and the three download/form questions. Keep other
+   security and account dialogs untouched; wrap long localized actions and names. */
+.page-dialog-actions { flex-wrap: wrap; }
+.page-dialog-actions > button { min-width: 0; max-width: 100%; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+#modal:has(.page-dialog-actions) #modal-title { min-width: 0; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+#modal:has(.page-dialog-actions) #modal-close { flex: none; }
+.page-ask-source { overflow-wrap: anywhere; unicode-bidi: plaintext; }
+
 .share-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
 .share-source { display: flex; flex-direction: column; align-items: center; gap: 6px; height: auto; padding: 8px; }
 .share-source img { max-width: 100%; max-height: 110px; }
