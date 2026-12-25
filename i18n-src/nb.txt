@@ -937,3 +937,4 @@
 937|Lim inn som ren tekst
 938|En nedlasting pågår fortsatt
 939|Hvis du lukker Sultan nå, stopper den.
+940|Ikke flere meldinger fra denne siden

@@ -937,3 +937,4 @@
 937|Klistra in som oformaterad text
 938|En nedladdning pågår fortfarande
 939|Om du stänger Sultan nu avbryts den.
+940|Inga fler meddelanden från den här sidan

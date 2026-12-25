@@ -937,3 +937,4 @@
 937|Beillesztés egyszerű szövegként
 938|Egy letöltés még folyamatban van
 939|Ha most bezárod a Sultant, leáll.
+940|Ne jelenjen meg több üzenet erről az oldalról

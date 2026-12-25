@@ -937,3 +937,4 @@
 937|Liitä pelkkänä tekstinä
 938|Lataus on vielä kesken
 939|Jos suljet Sultanin nyt, se keskeytyy.
+940|Ei enää viestejä tältä sivulta

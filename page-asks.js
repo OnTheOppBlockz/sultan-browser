@@ -78,6 +78,24 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     callback(source ? { video: source } : null);
   }
 
+  /* ---- alert, confirm, prompt ---- */
+  const talks = new Map(); // tab id -> { count, quiet, open }
+  ipcMain.on('sultan:dialog', (e, kind, text, value) => {
+    const contents = e.sender, w = win();
+    if (contents.getType() !== 'webview' || !w || w.isDestroyed()) { e.returnValue = 'native'; return; }
+    // Frames from other sites get none, as in Chrome
+    let own = false; try { own = !!e.senderFrame && e.senderFrame.origin === contents.mainFrame.origin; } catch { /* gone */ }
+    const talk = talks.get(contents.id) || { count: 0, quiet: false, open: false };
+    talks.set(contents.id, talk);
+    if (!own || talk.quiet || !['alert', 'confirm', 'prompt'].includes(kind)) { e.returnValue = null; return; }
+    talk.open = true; talk.count++;
+    let site = ''; try { site = new URL(contents.getURL()).hostname; } catch { /* a page of its own */ }
+    ask('talk', { wcId: contents.id, site, type: kind, text: String(text), value: String(value), again: talk.count > 1 }).then((a) => {
+      talk.open = false; if (a && a.quiet) talk.quiet = true;
+      try { e.returnValue = kind === 'prompt' ? (a && typeof a.value === 'string' ? a.value : null) : !!(a && a.yes); } catch { /* the page is gone */ }
+    });
+  });
+
   /* ---- passkeys ---- */
   // Windows shows its own window, but when a security key holds several accounts for a site, Sultan has to ask which
   // one. Without an answer the engine cancels the sign-in.
@@ -99,12 +117,13 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   });
 
   return {
-    external, keepProgram, closeAnyway: () => ask('close', {}),
+    talking: (contents) => !!talks.get(contents.id)?.open, external, keepProgram, closeAnyway: () => ask('close', {}),
     watchSession(ses) { ses.on('select-webauthn-account', passkey); ses.setDisplayMediaRequestHandler((request, callback) => { share(request, callback).catch(() => callback(null)); }); },
     watchTab(contents) {
       contents.on('will-prevent-unload', (e) => onUnload(contents, e));
       contents.on('did-start-navigation', (e) => { if (e.isMainFrame && !e.isSameDocument) goingTo.set(contents.id, e.url); });
-      contents.once('destroyed', () => { goingTo.delete(contents.id); mayLeave.delete(contents.id); leaving.delete(contents.id); });
+      contents.on('did-navigate', () => talks.delete(contents.id));
+      contents.once('destroyed', () => { talks.delete(contents.id); goingTo.delete(contents.id); mayLeave.delete(contents.id); leaving.delete(contents.id); });
     },
     forget() { for (const done of waiting.values()) done(null); waiting.clear(); },
   };

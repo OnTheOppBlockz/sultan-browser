@@ -80,7 +80,22 @@ const server = http.createServer((req, res) => {
   await step('blob pages open', async () => { const p = await fresh(); await p.click('#blob'); const t = await state(2500); return t.some((x) => x.title === 'Blob page') || (await browser.targets()).some((x) => x.url().startsWith('blob:')) || t; });
   await step('a small window can answer the page that opened it', async () => { const p = await fresh(); await p.click('#talk'); await sleep(2500); return await p.evaluate(() => window.heard === 'hello from child') || 'no answer'; });
   await step('downloads from links and from memory', async () => { const p = await fresh(); await p.click('#save'); await sleep(1500); await p.click('#blobsave'); await sleep(2000); const f = fs.readdirSync(downloads); return (f.includes('note.txt') && f.includes('blob.txt')) || f; });
-  await step('confirm boxes', async () => { const p = await fresh(); p.on('dialog', (d) => d.accept()); await p.click('#ask'); await sleep(800); return await p.evaluate(() => window.answer === true) || 'no answer'; });
+  // the page stands still while it waits, so its answers are read afterwards
+  const talk = async (sel, act) => { const p = await fresh(); p.click(sel).catch(() => {}); await sleep(900); const text = await main.evaluate(() => document.querySelector('.talk-text')?.textContent || ''); await main.evaluate(act); await sleep(700); return [p, text]; };
+  await step('confirm boxes', async () => { const [p, text] = await talk('#ask', () => document.getElementById('talk-ok').click()); return (text === 'Delete?' && await p.evaluate(() => window.answer === true)) || 'no answer: ' + text; });
+  await step('... and no means no', async () => { const [p] = await talk('#ask', () => closeModal()); return p.evaluate(() => window.answer === false); });
+  await step('prompt boxes', async () => { const [p, text] = await talk('#type', () => { const f = document.getElementById('talk-field'); f.value += 'e'; document.getElementById('talk-ok').click(); }); const got = await p.evaluate(() => window.typed); return (text === 'Name?' && got === 'Joe') || [text, got]; });
+  await step('a page that never stops talking can be silenced, and other tabs stay free', async () => {
+    const p = await fresh(); p.evaluate(() => { setTimeout(() => { for (let i = 0; i < 50; i++) alert('again ' + i); window.over = 1; }, 0); }).catch(() => {}); await sleep(900);
+    await main.evaluate(() => document.getElementById('talk-ok').click()); await sleep(500);
+    await main.evaluate(() => { document.getElementById('talk-quiet').checked = true; document.getElementById('talk-ok').click(); }); await sleep(900);
+    return p.evaluate(() => window.over === 1);
+  });
+  await step('a tab in the background waits with its message', async () => {
+    const p = await fresh(); await p.evaluate(() => { setTimeout(() => { alert('later'); window.over = 1; }, 600); }); const id = await main.evaluate(() => { const i = activeId; newTab(); return i; }); await sleep(1600);
+    const early = await main.evaluate(() => !!document.querySelector('.talk-text')); await main.evaluate((i) => activate(i), id); await sleep(900);
+    const then = await main.evaluate(() => { const t = document.querySelector('.talk-text')?.textContent; document.getElementById('talk-ok')?.click(); return t; }); return (!early && then === 'later') || [early, then];
+  });
   await step('a login box for routers and company sites', async () => {
     await fresh(); await main.evaluate((u) => { tabs[0].view.loadURL(u).catch(() => {}); }, SITE + '/secret'); await sleep(1500);
     const filled = await main.evaluate(() => { const u = document.getElementById('auth-user'), p = document.getElementById('auth-pass'); if (!u) return false; u.value = 'user'; p.value = 'pass'; document.getElementById('auth-ok').click(); return true; });

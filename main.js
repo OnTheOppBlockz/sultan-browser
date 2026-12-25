@@ -2840,7 +2840,7 @@ app.on('web-contents-created', (_e, contents) => {
   });
 
   // A page whose script is stuck: tell the window so it can offer "Wait" or "Reload page"
-  contents.on('unresponsive', () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('tab-hung', contents.id, true); });
+  contents.on('unresponsive', () => { if (!asks.talking(contents) && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('tab-hung', contents.id, true); });
   contents.on('responsive', () => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('tab-hung', contents.id, false); });
 
   contents.on('did-create-window', (win) => {

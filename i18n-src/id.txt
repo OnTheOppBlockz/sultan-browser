@@ -937,3 +937,4 @@
 937|Tempel sebagai teks biasa
 938|Masih ada unduhan yang berjalan
 939|Jika Anda menutup Sultan sekarang, unduhan akan berhenti.
+940|Jangan tampilkan pesan lagi dari halaman ini

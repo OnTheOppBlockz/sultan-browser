@@ -937,3 +937,4 @@
 937|Kleebi lihttekstina
 938|Allalaadimine on veel pooleli
 939|Kui sulged Sultani praegu, siis see katkeb.
+940|Rohkem sõnumeid sellelt lehelt mitte näidata

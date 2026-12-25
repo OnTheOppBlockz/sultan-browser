@@ -937,3 +937,4 @@
 937|Indsæt som almindelig tekst
 938|En download er stadig i gang
 939|Hvis du lukker Sultan nu, stopper den.
+940|Ikke flere beskeder fra denne side

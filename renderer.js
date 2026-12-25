@@ -1380,6 +1380,7 @@ function closeTab(id, batch = null) {
   }
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
   let wcGone = -1; try { if (t.view) wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
+  for (let k = askQueue.length - 1; k >= 0; k--) if (askQueue[k].kind === 'talk' && askQueue[k].wcId === wcGone) window.sultan.askAnswer(askQueue.splice(k, 1)[0].id, null);
   for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
   const restoreFocus = t.tab.contains(document.activeElement);
   tabObserver.unobserve(t.tab);
@@ -5103,6 +5104,18 @@ const askButton = (className, text, onclick, extra = {}) => { const b = el('butt
 const ASKS = {
   leave: (q, answer) => ['Leave this page?', [el('div', { className: 'hint', textContent: 'What you typed here may be lost.' }),
     el('div', { className: 'ask-buttons' }, askButton('btn stay-page', 'Stay', () => answer(null)), askButton('btn ghost leave-page', 'Leave', () => answer(true)))]],
+  // alert, confirm and prompt of the page you are looking at
+  talk: (q, answer) => {
+    const field = q.type === 'prompt' ? el('input', { className: 'field', id: 'talk-field', value: q.value, autocomplete: 'off', translate: false, ariaLabel: q.text.slice(0, 200) }) : null;
+    const quiet = el('input', { type: 'checkbox', id: 'talk-quiet' });
+    const give = (yes) => answer({ yes, quiet: quiet.checked, value: yes && field ? field.value : null });
+    const form = el('form', {}, el('div', { className: 'talk-text', translate: false, dir: 'auto', textContent: q.text }), field || '',
+      q.again ? el('label', { className: 'talk-quiet' }, quiet, el('span', { textContent: 'No more messages from this page' })) : '',
+      el('div', { className: 'ask-buttons' }, el('button', { className: 'btn', id: 'talk-ok', textContent: 'OK' }), q.type === 'alert' ? '' : askButton('btn ghost', 'Cancel', () => give(false), { type: 'button' })));
+    form.addEventListener('submit', (e) => { e.preventDefault(); give(true); });
+    setTimeout(() => (field || document.getElementById('talk-ok'))?.focus(), 0);
+    return [q.site, [form]];
+  },
   close: (q, answer) => ['A download is still running', [el('div', { className: 'hint', textContent: 'If you close Sultan now, it stops.' }),
     el('div', { className: 'ask-buttons' }, askButton('btn', 'Cancel', () => answer(null)), askButton('btn ghost close-anyway', 'Close Sultan', () => answer(true)))]],
   program: (q, answer) => ['Keep this program?', [el('div', { translate: false, textContent: q.name + (q.site ? ' \u2190 ' + q.site : '') }), el('div', { className: 'hint', textContent: 'Programs can change your PC. Only keep it if you trust this site.' }),
@@ -5121,14 +5134,20 @@ const ASKS = {
     ...(q.sources.length ? [] : [el('div', { textContent: 'Nothing on this PC can be shared right now.' })])]],
   passkey: (q, answer) => ['Choose an account', [el('div', { className: 'hint', translate: false, textContent: q.site }), ...q.accounts.map((a) => askButton('btn ghost passkey-choice', a.name, () => answer(a.id), { translate: false }))]],
 };
+let askTimer = null;
 function nextAsk() {
   if (asking || !askQueue.length) return;
-  const q = askQueue.shift();
+  // What a page says waits until you look at that page, and until your own open window is closed
+  const now = current() && !current().sleeping ? guestId(current()) : 0;
+  const at = askQueue.findIndex((q) => q.kind !== 'talk' || (q.wcId === now && modalEl.hidden && !bossOn));
+  clearTimeout(askTimer);
+  if (at < 0) { askTimer = setTimeout(nextAsk, 400); return; }
+  const [q] = askQueue.splice(at, 1);
   if (!Object.hasOwn(ASKS, q.kind)) { window.sultan.askAnswer(q.id, null); return; }
   asking = true;
   let result = null;
   const [title, parts] = ASKS[q.kind](q, (value) => { result = value; closeModal(); });
-  openModal(T(title), (body) => {
+  openModal(q.kind === 'talk' ? title : T(title), (body) => {
     body.append(...parts);
     modalCleanup = () => { asking = false; window.sultan.askAnswer(q.id, result); setTimeout(nextAsk, 0); }; // closing it any other way means no
   });

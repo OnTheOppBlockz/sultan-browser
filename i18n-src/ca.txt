@@ -937,3 +937,4 @@
 937|Enganxa com a text sense format
 938|Encara hi ha una baixada en curs
 939|Si tanques Sultan ara, s'aturarà.
+940|Cap més missatge d'aquesta pàgina

@@ -937,3 +937,4 @@
 937|Zalijepi kao običan tekst
 938|Preuzimanje je još u tijeku
 939|Ako sada zatvorite Sultan, zaustavit će se.
+940|Nema više poruka s ove stranice

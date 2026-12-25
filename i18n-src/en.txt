@@ -937,3 +937,4 @@ Save link…
 Paste as plain text
 A download is still running
 If you close Sultan now, it stops.
+No more messages from this page

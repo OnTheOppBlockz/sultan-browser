@@ -937,3 +937,4 @@
 937|Dán dưới dạng văn bản thuần
 938|Một lượt tải xuống vẫn đang chạy
 939|Nếu bạn đóng Sultan bây giờ, lượt tải sẽ dừng lại.
+940|Không hiện thêm thông báo từ trang này

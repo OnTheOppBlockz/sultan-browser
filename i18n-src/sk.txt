@@ -937,3 +937,4 @@
 937|Prilepiť ako obyčajný text
 938|Sťahovanie ešte prebieha
 939|Ak teraz Sultan zatvoríte, zastaví sa.
+940|Žiadne ďalšie správy z tejto stránky

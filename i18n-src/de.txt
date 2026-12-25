@@ -937,3 +937,4 @@
 937|Als reinen Text einfügen
 938|Ein Download läuft noch
 939|Wenn du Sultan jetzt schließt, bricht er ab.
+940|Keine weiteren Meldungen von dieser Seite

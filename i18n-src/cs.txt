@@ -937,3 +937,4 @@
 937|Vložit jako prostý text
 938|Stahování ještě probíhá
 939|Když teď Sultan zavřete, zastaví se.
+940|Žádné další zprávy z této stránky

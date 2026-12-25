@@ -1369,3 +1369,8 @@ body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }
 .stage.wp-pinned #link-hint { left: min(var(--wpw, 420px), 100% - 120px); }
 html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
 @media (prefers-reduced-motion: reduce) { #link-hint { transition: none; } }
+
+/* ---------- alert, confirm, prompt of a page ---------- */
+.talk-text { max-height: 46vh; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; user-select: text; }
+#talk-field { width: 100%; margin-top: 12px; }
+.talk-quiet { display: flex; gap: 8px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 13px; }

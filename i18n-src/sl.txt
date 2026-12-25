@@ -937,3 +937,4 @@
 937|Prilepi kot navadno besedilo
 938|Prenos še poteka
 939|Če zdaj zaprete Sultan, se bo ustavil.
+940|Brez nadaljnjih sporočil s te strani

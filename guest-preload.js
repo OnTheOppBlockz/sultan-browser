@@ -92,6 +92,25 @@ const { ipcRenderer, contextBridge } = require('electron');
 })();
 /* IDENTITY-END */
 
+/* ---------- alert, confirm, prompt ---------- */
+// Drawn by Sultan (page-asks.js): the engine's own ones cover the whole window, can be repeated without end, and it has
+// no prompt() at all. The page waits for the answer, as it expects.
+(function sultanDialogs() {
+  const patch = (show) => {
+    const ask = (kind, args) => {
+      const now = window.event && window.event.type;
+      if (now === 'beforeunload' || now === 'pagehide' || now === 'unload') return null; // no browser shows them here
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      return show(kind, args.length ? String(args[0]) : '', args.length > 1 ? String(args[1]) : '');
+    };
+    const wrap = (name, answer) => { window[name] = new Proxy(window[name], { apply(fn, self, args) { const a = ask(name, args); return a === 'native' ? Reflect.apply(fn, self, args) : answer(a); } }); };
+    wrap('alert', () => undefined);
+    wrap('confirm', (a) => a === true);
+    wrap('prompt', (a) => (typeof a === 'string' ? a : null));
+  };
+  try { contextBridge.executeInMainWorld({ func: patch, args: [(kind, text, value) => ipcRenderer.sendSync('sultan:dialog', kind, text.slice(0, 5000), value.slice(0, 2000))] }); } catch { /* the engine's own */ }
+})();
+
 /* ---------- camera, messages, location ...: "not asked yet" instead of "blocked" (main.js, sultan:perm-blocked) ---------- */
 (function sultanPermissions() {
   if (!/^https?:$/.test(location.protocol)) return;

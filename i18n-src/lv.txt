@@ -937,3 +937,4 @@
 937|Ielīmēt kā vienkāršu tekstu
 938|Lejupielāde vēl turpinās
 939|Ja tagad aizvērsiet Sultan, tā apstāsies.
+940|Vairs nerādīt šīs lapas ziņojumus

@@ -937,3 +937,4 @@
 937|Colar como texto sem formatação
 938|Um download ainda está em andamento
 939|Se você fechar o Sultan agora, ele será interrompido.
+940|Não mostrar mais mensagens desta página

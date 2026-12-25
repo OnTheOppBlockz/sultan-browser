@@ -937,3 +937,4 @@
 937|Düz metin olarak yapıştır
 938|Bir indirme hâlâ sürüyor
 939|Sultan’ı şimdi kapatırsanız durur.
+940|Bu sayfadan başka mesaj gösterme

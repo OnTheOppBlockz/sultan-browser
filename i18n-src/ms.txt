@@ -937,3 +937,4 @@
 937|Tampal sebagai teks biasa
 938|Muat turun masih berjalan
 939|Jika anda menutup Sultan sekarang, ia akan berhenti.
+940|Tiada lagi mesej daripada halaman ini

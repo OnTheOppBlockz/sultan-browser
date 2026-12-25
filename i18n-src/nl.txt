@@ -937,3 +937,4 @@
 937|Plakken als platte tekst
 938|Er is nog een download bezig
 939|Als je Sultan nu sluit, stopt die.
+940|Geen berichten meer van deze pagina

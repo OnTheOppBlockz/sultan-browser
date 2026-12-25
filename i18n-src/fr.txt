@@ -937,3 +937,4 @@
 937|Coller en texte brut
 938|Un téléchargement est encore en cours
 939|Si vous fermez Sultan maintenant, il s’arrêtera.
+940|Ne plus afficher de messages de cette page

@@ -937,3 +937,4 @@
 937|Wklej jako zwykły tekst
 938|Pobieranie jeszcze trwa
 939|Jeśli teraz zamkniesz Sultana, zostanie przerwane.
+940|Nie pokazuj więcej komunikatów z tej strony

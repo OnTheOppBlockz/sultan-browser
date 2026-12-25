@@ -937,3 +937,4 @@
 937|Colar como texto simples
 938|Ainda há uma transferência em curso
 939|Se fechar o Sultan agora, será interrompida.
+940|Não mostrar mais mensagens desta página
