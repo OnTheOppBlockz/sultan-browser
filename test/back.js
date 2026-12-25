@@ -1,0 +1,30 @@
+// Back, reload and restarts work on error pages and in tabs that were asleep. Run: node test/back.js
+const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
+const { sleep, start, step, done } = require('./app');
+(async () => {
+  let up = true;
+  const server = http.createServer((req, res) => {
+    if (!up && req.url === '/three') return req.socket.destroy();
+    res.setHeader('Content-Type', 'text/html'); res.end('<!doctype html><title>' + req.url + '</title><a id="dead" href="http://localhost:1/dead">dead</a><a id="next" href="/three">next</a>');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const site = 'http://localhost:' + server.address().port;
+  const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-back-'));
+  let s = await start(ud), m = await s.unlock('back-test-12', true);
+  const title = () => m.evaluate(() => current().view.getTitle());
+  const press = async (k) => { await m.evaluate((k) => HOTKEYS[k](), k); await sleep(1100); return title(); };
+  const click = async (id) => { await m.evaluate((id) => current().view.executeJavaScript('document.getElementById("' + id + '").click()', true), id); await sleep(1400); return title(); };
+  const is = (a, b) => JSON.stringify(a) === JSON.stringify(b) || a;
+  await m.evaluate((u) => { newTab(u + '/one'); }, site); await sleep(1000);
+  await m.evaluate((u) => { go(current().view, u + '/two'); }, site); await sleep(1000);
+  await step('Back leaves an error page with one press', async () => { const e = await click('dead'); return is([e !== '/two', await press('back'), await press('back'), await press('forward')], [true, '/two', '/one', '/two']); });
+  await step('reload tries the site again, and Back still works', async () => { up = false; const a = await click('next'); up = true; return is([a !== '/three', await press('reload'), await press('back')], [true, '/three', '/two']); });
+  await step('a tab that slept goes back to the right page', async () => { await m.evaluate(() => { const t = current(); newTab('about:blank'); sleepTab(t); setTimeout(() => activate(t.id), 700); }); await sleep(2200); return is([await title(), await press('back')], ['/two', '/one']); });
+  await step('pages that failed are still there after a restart', async () => {
+    await m.evaluate(async (u) => { await saveSetting({ restoreTabs: true }); newTab('http://localhost:1/offline'); newTab(u + '/last'); }, site); await sleep(3500);
+    await s.quit(); s = await start(ud); m = await s.unlock('back-test-12'); await sleep(800);
+    const list = await m.evaluate(() => tabs.map((t) => tabUrl(t))); return (list.includes('http://localhost:1/offline') && list.includes(site + '/last')) || list;
+  });
+  await step('no errors in the window', async () => s.errors.length === 0 || s.errors);
+  await s.kill(); server.close(); done();
+})().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });

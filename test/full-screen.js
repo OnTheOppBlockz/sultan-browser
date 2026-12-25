@@ -12,10 +12,11 @@ const { sleep, start, step, done } = require('./app');
   await step('Ctrl+L shows the address bar', async () => { await m.evaluate(() => { urlEl.focus(); }); await sleep(400); const a = (await see()).bar; await m.evaluate(() => urlEl.blur()); await sleep(400); return a && !(await see()).bar; });
   await step('normal again', async () => { await m.evaluate(() => setFullScreen(false)); await sleep(300); const x = await see(); return (!x.page && x.bar && x.side) || x; });
   if (process.platform === 'win32') await step('F11 itself does it', async () => {
-    const key = (type) => m.createCDPSession().then((c) => c.send('Input.dispatchKeyEvent', { type, key: 'F11', code: 'F11', windowsVirtualKeyCode: 122 }));
-    await key('rawKeyDown'); await key('keyUp'); await sleep(1500);
+    // a real key press: the ones from the test tool never reach Sultan's shortcuts
+    const key = () => require('child_process').execFileSync('powershell', ['-NoProfile', '-Command', "(New-Object -ComObject WScript.Shell).SendKeys('{F11}')"]);
+    await m.bringToFront(); key(); await sleep(2500);
     const on = await m.evaluate(() => document.body.classList.contains('full'));
-    await key('rawKeyDown'); await key('keyUp'); await sleep(1500);
+    key(); await sleep(2500);
     return (on && !(await m.evaluate(() => document.body.classList.contains('full')))) || on;
   });
   await step('no errors in the window', async () => s.errors.length === 0 || s.errors);

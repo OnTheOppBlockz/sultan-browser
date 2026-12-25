@@ -112,7 +112,7 @@ const shouldMute = () => muted || bossOn;
 const mutedSites = new Set();
 function audioHost(t) {
   try {
-    const url = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view));
+    const url = new URL(tabUrl(t));
     return /^https?:$/.test(url.protocol) ? url.hostname : '';
   } catch { return ''; }
 }
@@ -303,7 +303,7 @@ function setPinned(t, on) {
 }
 function savePins() {
   if (mode !== 'real') return;
-  const list = tabs.filter((x) => x.pinned).map((x) => ({ url: x.sleeping ? x.sleepUrl : safeUrl(x.view), title: x.title }));
+  const list = tabs.filter((x) => x.pinned).map((x) => ({ url: tabUrl(x), title: x.title }));
   window.sultan.pinsSet(list).catch(() => {});
 }
 
@@ -326,7 +326,7 @@ function tabSearchMatches() {
     try { return fold(decodeURI(url)).includes(q); }
     catch { return false; } // malformed escape, already searched as written
   };
-  const open = (stripSearch ? tabs.filter(inWs) : tabs).map((t) => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }))
+  const open = (stripSearch ? tabs.filter(inWs) : tabs).map((t) => ({ t, url: tabUrl(t) }))
     .filter(({ t, url }) => hit(t.title, url));
   if (stripSearch) return open; // preserve the order of this workspace, including folded tabs
   open.sort((a, b) => (b.t.lastActive || 0) - (a.t.lastActive || 0)); // most recently used first
@@ -525,7 +525,7 @@ async function showPreview(t, keyboard) {
   tabPreview.style.left = Math.max(8, Math.min(innerWidth - 312, r.left)) + 'px';
   tabPreview.style.top = Math.round(r.bottom + 3) + 'px';
   const wasSleeping = t.sleeping;
-  const address = t.sleeping ? t.sleepUrl : safeUrl(t.view);
+  const address = tabUrl(t);
   const host = /^https?:/.test(address) ? hostOf(address).replace(/^www\./, '') : T('Local page');
   tabPreview.querySelector('.tp-title').textContent = t.title || T('New tab');
   tabPreview.querySelector('.tp-host').textContent = host;
@@ -756,7 +756,7 @@ function newTab(url = START_PAGE, opts = {}) {
       hasLeft: !!plan['close-left'].length,
       hasRight: !!plan['close-right'].length,
       hasDuplicates: !!plan['close-duplicates'].length,
-      isWeb: /^https?:/.test(t.sleeping ? t.sleepUrl : safeUrl(t.view)),
+      isWeb: /^https?:/.test(tabUrl(t)),
       ...groupDetails(t),
       pinned: !!t.pinned,
       split: splitPair ? (splitPair.includes(t.id) ? 'in' : 'other') : '',
@@ -1100,6 +1100,26 @@ function safeUrl(view) {
   try { return view.getURL(); } catch { return ''; }
 }
 
+// What an error page stands in for: { url, code }
+function failedPage(url) {
+  if (!/\/error\.html\?/.test(url)) return null;
+  try { const p = new URL(url).searchParams; return { url: p.get('u') || '', code: Number(p.get('c')) }; } catch { return null; }
+}
+// The address a tab is about, also while it sleeps or shows an error page, so an outage never loses a tab
+function tabUrl(t) {
+  const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
+  return failedPage(url)?.url || url;
+}
+function reloadView(view) {
+  const failed = failedPage(safeUrl(view));
+  if (failed && failed.code < 2000 && /^https?:/i.test(failed.url)) go(view, failed.url); // try the site again, not the error page
+  else view.reload();
+}
+// Back online: pages that failed for want of a connection try again by themselves
+window.addEventListener('online', () => {
+  for (const t of tabs) if (!t.sleeping && [-7, -21, -101, -105, -106, -109, -118, -137].includes(failedPage(safeUrl(t.view))?.code)) reloadView(t.view);
+});
+
 // Writes the page address into the address bar, without trampling on what you're typing
 function showUrl(url) {
   let text = url;
@@ -1321,7 +1341,7 @@ function closeTab(id, batch = null) {
   scheduleTabSearchRefresh();
   if (previewFor === t) hidePreview();
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
-  const lastUrl = t.sleeping ? t.sleepUrl : safeUrl(t.view);
+  const lastUrl = tabUrl(t);
   if (/^https?:/.test(lastUrl)) {
     const entry = { id: t.id, url: lastUrl, title: t.title || lastUrl, ws: t.pinned ? currentWs : t.ws };
     if (batch) batch.push(entry);
@@ -1392,7 +1412,7 @@ function updateStartLists(detail) {
 // Build the native menu from a workspace snapshot. Keep URLs in the renderer.
 // Recheck the plan when the asynchronous menu resolves, before closing any tab.
 function tabClosePlan(anchor) {
-  const local = tabs.filter(inWs).map(t => ({ t, url: t.sleeping ? t.sleepUrl : safeUrl(t.view) }));
+  const local = tabs.filter(inWs).map(t => ({ t, url: tabUrl(t) }));
   const pivot = local.findIndex(row => row.t === anchor);
   const group = anchor.group ? local.filter(row => !row.t.pinned && row.t.group === anchor.group) : [];
   const restorable = group.every(({ url }) => /^https?:\/\//i.test(url) ||
@@ -1456,8 +1476,8 @@ function tabAction(t, action, plan) {
   if (['close-group', 'close-left', 'close-right', 'close-others', 'close-duplicates'].includes(action))
     return closeRelated(t, action, plan);
   if (action.startsWith('group-')) return groupAction(t, action);
-  const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
-  if (action === 'reload') { if (t.sleeping) wakeTab(t); else t.view.reload(); }
+  const url = tabUrl(t);
+  if (action === 'reload') { if (t.sleeping) wakeTab(t); else reloadView(t.view); }
   else if (action === 'duplicate') {
     // Use the saved address without starting a sleeping source. Share only
     // normal link placement and the mute choice, never the source guest.
@@ -1688,7 +1708,7 @@ function buildSuggestions(text) {
     matches.set(url.href, { kind, label: name || url.href, detail: name ? url.href : '', url: url.href, tabId, rank });
   }
   for (const t of tabs) {
-    if (t.id !== activeId) add('tab', t.title, t.sleeping ? t.sleepUrl : safeUrl(t.view), t.id);
+    if (t.id !== activeId) add('tab', t.title, tabUrl(t), t.id);
   }
   for (const f of favorites) add('fav', f.title, f.url);
   for (const w of watchLater) add('later', w.title, w.url);
@@ -1762,7 +1782,7 @@ urlEl.addEventListener('blur', () => { urlWrap.classList.remove('focus'); setTim
 
 document.getElementById('btn-back').addEventListener('click', () => { const t = current(); if (t && t.view.canGoBack()) move(t, () => t.view.goBack()); });
 document.getElementById('btn-forward').addEventListener('click', () => { const t = current(); if (t && t.view.canGoForward()) move(t, () => t.view.goForward()); });
-document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t) move(t, () => t.view.reload()); });
+document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t) move(t, () => reloadView(t.view)); });
 document.getElementById('btn-newtab').addEventListener('click', () => newTab());
 document.getElementById('btn-home').addEventListener('click', () => { const t = current(); if (t) go(t.view, START_PAGE); });
 document.getElementById('btn-lock').addEventListener('click', manualLock);
@@ -2574,7 +2594,7 @@ function renderFavorites(body) {
   if (mode === 'real') return SultanBookmarks.manager(body);
   body.replaceChildren();
   const t = current();
-  const pageUrl = t ? (t.sleeping ? t.sleepUrl : safeUrl(t.view)) : '';
+  const pageUrl = t ? (tabUrl(t)) : '';
   const addBtn = el('button', { className: 'btn', textContent: 'Add this page' });
   addBtn.disabled = !/^https?:/.test(pageUrl) || favorites.some((f) => f.url === pageUrl);
   addBtn.addEventListener('click', async () => {
@@ -2708,7 +2728,7 @@ function laterAge(t) {
 function renderLater(body) {
   body.replaceChildren();
   const t = current();
-  const pageUrl = t ? (t.sleeping ? t.sleepUrl : safeUrl(t.view)) : '';
+  const pageUrl = t ? (tabUrl(t)) : '';
   const addBtn = el('button', { className: 'btn', textContent: 'Add this page' });
   addBtn.disabled = !/^https?:/.test(pageUrl) || watchLater.some((w) => w.url === pageUrl);
   addBtn.addEventListener('click', async () => { watchLater = await window.sultan.laterAdd({ title: t.title, url: pageUrl }); refreshStartPage(); renderLater(body); });
@@ -2755,7 +2775,7 @@ window.sultan.onLaterChanged((list) => { watchLater = list; refreshStartPage(); 
 async function saveToLater() {
   const t = current();
   if (!t) return;
-  const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
+  const url = tabUrl(t);
   if (!/^https?:/.test(url)) { toast('Open a page first'); return; }
   watchLater = await window.sultan.laterAdd({ title: t.title, url });
   refreshStartPage();
@@ -3833,7 +3853,7 @@ function applyPanelPin() {
 document.getElementById('wp-pin').addEventListener('click', async () => { await saveSetting({ panelPinned: !settings.panelPinned }); applyPanelPin(); });
 document.getElementById('wp-close').addEventListener('click', closeWebPanel);
 document.getElementById('wp-back').addEventListener('click', () => { const v = openPanelView(); if (v && v.canGoBack()) v.goBack(); });
-document.getElementById('wp-reload').addEventListener('click', () => { const v = openPanelView(); if (v) v.reload(); });
+document.getElementById('wp-reload').addEventListener('click', () => { const v = openPanelView(); if (v) reloadView(v); });
 document.getElementById('wp-tab').addEventListener('click', () => { const v = openPanelView(); if (v) { newTab(safeUrl(v)); closeWebPanel(); } });
 // drag the panel's right edge to make it wider or narrower (remembered). A see-through cover takes the mouse
 // while dragging, since web pages would otherwise swallow the movement.
@@ -3875,7 +3895,7 @@ document.getElementById('wp-tab').addEventListener('click', () => { const v = op
 })();
 
 // Shield: block everywhere, or pause blocking on just this site (for a player that breaks)
-const hostOfTab = (t) => { try { const u = new URL(t.sleeping ? t.sleepUrl : safeUrl(t.view)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
+const hostOfTab = (t) => { try { const u = new URL(tabUrl(t)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
 // Number of ads and trackers stopped on the current tab's page
 let blockedCounts = {};
 window.sultan.onBlockedCounts((c) => { blockedCounts = c || {}; updateShieldCount(); updateSiteCounter(); });
@@ -3922,7 +3942,7 @@ shield.addEventListener('click', async () => {
     toast('The elements you hid on ' + host.replace(/^www\./, '') + ' show again');
   } else return;
   await updateShield();
-  if (t && !t.sleeping) t.view.reload();
+  if (t && !t.sleeping) reloadView(t.view);
 });
 
 window.sultan.onSettings((s) => { settings = s; onSettings(); });
@@ -4207,7 +4227,7 @@ const HOTKEYS = {
   slower: () => changeSpeed(-0.25),
   faster: () => changeSpeed(0.25),
   mute: toggleMute,
-  reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else move(t, () => t.view.reload()); } },
+  reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else move(t, () => reloadView(t.view)); } },
   history: () => { closeModal(); openPanel('history', T('History'), renderHistory); },
   find: pageFind.open,
   bookmark: bookmarkPage,
@@ -4713,7 +4733,7 @@ document.addEventListener('keydown', (e) => {
   if (mode === 'real') {
     let lastReport = '';
     setInterval(() => {
-      const list = tabs.map((t) => ({ url: t.sleeping ? t.sleepUrl : safeUrl(t.view), title: t.title, active: t.id === activeId, pinned: !!t.pinned, group: t.group || undefined, ws: t.ws || 0 }));
+      const list = tabs.map((t) => ({ url: tabUrl(t), title: t.title, active: t.id === activeId, pinned: !!t.pinned, group: t.group || undefined, ws: t.ws || 0 }));
       const sig = JSON.stringify(list);
       if (sig !== lastReport) { lastReport = sig; window.sultan.reportTabs(list); }
     }, 1000);

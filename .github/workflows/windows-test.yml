@@ -80,6 +80,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/full-screen.js || (echo "retrying once"; node test/full-screen.js)
+      - name: Back and reload on error pages
+        if: always()
+        shell: bash
+        run: node test/back.js || (echo "retrying once"; node test/back.js)
       - name: Crashes and power cuts
         if: always()
         shell: bash

@@ -83,7 +83,7 @@ const commandPaletteImpl = (() => {
       const keys = [];
       if (index >= 0 && index < 8) keys.push('Ctrl+' + (index + 1));
       if (index >= 0 && index === visibleTabs.length - 1) keys.push('Ctrl+9');
-      const url = tab.sleeping ? tab.sleepUrl : safeUrl(tab.view);
+      const url = tabUrl(tab);
       add('Search in open tabs', tab.title || T('New tab'), (keys.length ? keys.join(' / ') + '  ' : '') + (/^https?:/i.test(url) ? url : ''),
         () => { if (tabs.includes(tab)) {
           activate(tab.id);

@@ -46,7 +46,7 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
       } else if (r < .7) { const k = pick(known); last = 'shortcut ' + k; await m.evaluate((k) => HOTKEYS[k](), k); }
       else if (r < .85) { const k = pick(KEYS); last = 'key ' + k; await m.keyboard.press(k); }
       else if (r < .93) { last = 'typing'; await m.keyboard.type(pick(['hello', '12*3', site + '/x', 'пример', '%%<b>', '日本']), { delay: 5 }); }
-      else { last = 'drag'; const w = await m.evaluate(() => [innerWidth, innerHeight]); const at = [rnd() * w[0], rnd() * 90]; if (await m.evaluate((x, y) => { getSelection().removeAllRanges(); return !!document.elementFromPoint(x, y)?.closest('[draggable=true], a, input, textarea'); }, ...at)) continue; await m.mouse.move(...at); await m.mouse.down(); await m.mouse.move(rnd() * w[0], rnd() * w[1], { steps: 6 }); await m.mouse.up(); }
+      else { last = 'drag '; const w = await m.evaluate(() => [innerWidth, innerHeight]); const at = [rnd() * w[0], rnd() * 90]; if (await m.evaluate((x, y) => { getSelection().removeAllRanges(); return !!document.elementFromPoint(x, y)?.closest('[draggable=true], a, input, textarea'); }, ...at)) continue; last += await m.evaluate((x, y) => { const e = document.elementFromPoint(x, y); return e.tagName + ' ' + (e.id || e.className); }, ...at); await m.mouse.move(...at); await m.mouse.down(); await m.mouse.move(rnd() * w[0], rnd() * w[1], { steps: 6 }); await m.mouse.up(); }
       await sleep(40 + rnd() * 120);
       if (Date.now() - began > 3000) note('slow', Math.round((Date.now() - began) / 1000) + ' s');
       if (n % 25 === 0) {

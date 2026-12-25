@@ -2431,6 +2431,27 @@ async function hideElementAt(contents, x, y) {
   notify('Hidden on ' + k + '. The shield menu can show it again.');
 }
 
+// Sultan's own error and sleep pages must not get in the way of Back: without this, Back on an error page
+// opened the address that had just failed, which led straight to the same error page again.
+function tidyHistory(contents) {
+  const nav = contents.navigationHistory;
+  const own = (url) => /^file:.*\/(error|sleep)\.html(\?|#|$)/.exec(url || '')?.[1];
+  const bare = (url) => String(url).replace(/^https?:/, '');
+  try {
+    const at = nav.getActiveIndex(), now = nav.getEntryAtIndex(at).url;
+    let about = now;
+    if (own(now) === 'error') about = new URL(now).searchParams.get('u') || '';
+    else if (own(now)) return;
+    // [page, failed address, error page] and [page, sleep page, page]: only one of them is a place you visited
+    let replaced = !!own(now);
+    for (let i = at - 1; i >= 0; i--) {
+      const url = nav.getEntryAtIndex(i).url;
+      if (own(url)) { nav.removeEntryAtIndex(i); replaced = true; continue; }
+      if (replaced && bare(url) === bare(about)) nav.removeEntryAtIndex(i);
+      break;
+    }
+  } catch { /* the tab is closing */ }
+}
 function showPageMenu(contents, params) {
   if (!mainWin || mainWin.isDestroyed()) return;
   const send = (channel, ...args) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(channel, ...args); };
@@ -2700,6 +2721,7 @@ app.on('web-contents-created', (_e, contents) => {
     return { action: 'deny' };
   });
 
+  contents.on('did-navigate', () => tidyHistory(contents));
   contents.on('did-start-navigation', (ev, legacyUrl, _inPage, isMain) => {
     const main = ev && typeof ev.isMainFrame === 'boolean' ? ev.isMainFrame : isMain;
     if (main) matchUserAgent(contents, (ev && ev.url) || legacyUrl);

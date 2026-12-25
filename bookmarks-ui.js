@@ -191,7 +191,7 @@ const SultanBookmarks = (() => {
     // rebuilding the editor or stealing focus from its fields.
     function currentPage() {
       const tab = current();
-      const url = tab ? normalizeUrl(tab.sleeping ? tab.sleepUrl : safeUrl(tab.view)) : '';
+      const url = tab ? normalizeUrl(tabUrl(tab)) : '';
       return { tab, url };
     }
     const alreadySaved = url => favorites.some(f => normalizeUrl(f.url) === url);
