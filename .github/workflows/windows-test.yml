@@ -76,6 +76,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/signins.js || (echo "retrying once"; node test/signins.js)
+      - name: Full screen
+        if: always()
+        shell: bash
+        run: node test/full-screen.js || (echo "retrying once"; node test/full-screen.js)
       - name: Crashes and power cuts
         if: always()
         shell: bash

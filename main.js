@@ -2092,7 +2092,8 @@ const windowButtons = () => ({ color: bossActive ? '#185abd' : '#00000000', symb
 // The light follows the mouse everywhere in the window. Pages and the empty part of the title bar don't report
 // the mouse to the shell, so its position is read here: only while Sultan is in front, and it goes nowhere else.
 let cursorTimer = null;
-function followCursor(on) {
+let lightFollows = false;
+function followCursor(on = lightFollows || !!(mainWin && !mainWin.isDestroyed() && mainWin.isFullScreen())) {
   clearInterval(cursorTimer);
   cursorTimer = null;
   if (!on) return;
@@ -2113,7 +2114,8 @@ ipcMain.on('shell-look', (e, look, follow) => {
   if (!mainWin || mainWin.isDestroyed() || e.sender !== mainWin.webContents) return;
   shellLook = look === 'light' ? 'light' : 'dark';
   try { mainWin.setTitleBarOverlay(windowButtons()); } catch { /* not on this system */ }
-  followCursor(follow === true);
+  lightFollows = follow === true;
+  followCursor();
 });
 
 function createMainWindow() {
@@ -2150,6 +2152,12 @@ function createMainWindow() {
 
   mainWin.webContents.on('before-input-event', hotkeyHandler);
   mainWin.on('focus', () => { clipEnter(); mainWin.webContents.send('win-focus', true); });
+  // F11: the bars slide away and come back when the mouse touches the edge
+  for (const [event, full] of [['enter-full-screen', true], ['leave-full-screen', false]]) mainWin.on(event, () => {
+    if (!mainWin || mainWin.isDestroyed()) return;
+    mainWin.webContents.send('full-screen', full);
+    followCursor(full || lightFollows);
+  });
   // If Sultan's own window crashes, it never stays open half-broken: it locks (wiping the session as usual),
   // and the lock screen comes back so you can carry on
   mainWin.webContents.on('render-process-gone', (_e, details) => {

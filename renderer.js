@@ -4125,7 +4125,22 @@ async function showCover() {
   document.body.classList.add('covered');
 }
 
-window.sultan.onCursor(SultanGlow.aim);
+window.sultan.onCursor((point) => { SultanGlow.aim(point); peekBars(point); });
+// Full screen (F11): the bars are hidden until the mouse touches the top or the sidebar's edge
+function peekBars(point) {
+  const { classList } = document.body;
+  if (!classList.contains('full') || !point) return;
+  const bars = document.querySelector('.toolbar').getBoundingClientRect(), side = document.querySelector('.sidebar').getBoundingClientRect();
+  const right = document.documentElement.dataset.sidebar === 'right';
+  if (point.y <= 2 || (right ? point.x >= innerWidth - 2 : point.x <= 1)) classList.add('peek');
+  else if (classList.contains('peek') && point.y > bars.bottom + 24 && (right ? point.x < side.left - 24 : point.x > side.right + 24)) classList.remove('peek');
+}
+function setFullScreen(full) {
+  document.body.classList.toggle('full', full);
+  document.body.classList.remove('peek');
+  if (full && document.activeElement === urlEl) urlEl.blur(); // or the bars would stay for typing
+}
+window.sultan.onFullScreen(setFullScreen);
 window.sultan.onWinFocus((focused) => {
   focusLost = !focused;
   if (focused) SultanGlow.wake(); else SultanGlow.calm();
