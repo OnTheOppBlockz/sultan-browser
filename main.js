@@ -555,10 +555,10 @@ function setSitePerm(host, kind, value) {
 }
 // Many sites only hand a file out if the request says which of their pages it was on. Other sites learn the address of the
 // site only, as with any link.
-function downloadFrom(contents, url) {
+function downloadFrom(contents, url, shown = contents.getURL()) {
   let referer = '';
-  try { const page = new URL(contents.getURL()), to = new URL(url); if (isWebUrl(page.href) && isWebUrl(url) && !(page.protocol === 'https:' && to.protocol === 'http:')) referer = page.origin === to.origin ? page.href.split('#')[0] : page.origin + '/'; } catch { /* a page of its own */ }
-  contents.downloadURL(url, referer ? { headers: { Referer: referer } } : undefined);
+  try { const page = new URL(shown), to = new URL(url); if (isWebUrl(page.href) && isWebUrl(url) && !(page.protocol === 'https:' && to.protocol === 'http:')) referer = page.origin === to.origin ? page.href.split('#')[0] : page.origin + '/'; } catch { /* a page of its own */ }
+  (contents.isDestroyed() ? session.fromPartition(PARTITION) : contents).downloadURL(url, referer ? { headers: { Referer: referer } } : undefined);
 }
 const keptPrograms = new Set(), refusedPrograms = new Set(); // addresses of programs you chose to keep; tabs you said no to
 function permissionRequest(wc, permission, cb, details = {}) {
@@ -1150,12 +1150,17 @@ function setupSession() {
   // Download guard: block programs and scripts (the usual "update your player" malware)
   ses.on('will-download', (_e, item, from) => {
     const name = item.getFilename(), url = item.getURL();
+    // A download link that opened a new tab: nothing will ever show there, so the tab goes again
+    const own = from && !from.isDestroyed() ? from.getURL() : '', empty = !own || own === 'about:blank';
+    const page = empty && from ? cameFrom.get(from.id) || '' : own;
+    if (from && empty && from.getType() === 'webview' && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('tab-was-download', from.id);
     if (settings.downloadGuard && RISKY_EXT.has(path.extname(name).toLowerCase()) && !keptPrograms.has(url)) {
       item.cancel();
       // You decide. After a no, the same tab only gets to ask again when you click something.
       if (from && !from.isDestroyed() && mode === 'real' && (recentGesture(from) || !refusedPrograms.has(from.id))) {
         refusedPrograms.add(from.id);
-        asks.keepProgram(from, name).then((yes) => { if (!yes || from.isDestroyed()) return; refusedPrograms.delete(from.id); keptPrograms.add(url); downloadFrom(from, url); });
+        const id = from.id;
+        asks.keepProgram(page, name).then((yes) => { if (!yes) return; refusedPrograms.delete(id); keptPrograms.add(url); downloadFrom(from, url, page); });
       } else notify('Blocked risky download: ' + name);
       return;
     }

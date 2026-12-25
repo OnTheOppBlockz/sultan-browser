@@ -50,7 +50,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
 
   // A download that is a program
-  const keepProgram = (contents, name) => { let site = ''; try { site = new URL(contents.getURL()).hostname; } catch { /* a page of its own */ } return ask('program', { site, name: name.slice(0, 120) }); };
+  const keepProgram = (page, name) => { let site = ''; try { site = new URL(page).hostname; } catch { /* a page of its own */ } return ask('program', { site, name: name.slice(0, 120) }); };
 
   /* ---- login boxes (routers, company sites, proxies) ---- */
   const goingTo = new Map(); // tab id -> address of the page being opened

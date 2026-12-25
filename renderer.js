@@ -4668,6 +4668,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gxMenu.
 window.addEventListener('blur', closeGxMenu);
 window.sultan.onOpenTab((url) => newTab(url || START_PAGE, { opener: current() }));
 // `from` is the page the link was on: you may have switched tabs since the click
+window.sultan.onTabWasDownload((id) => { const t = tabs.find((x) => guestId(x) === id); if (t && tabs.length > 1) closeTab(t.id, []); });
 window.sultan.onOpenTabBehind((url, from, extra) => newTab(url || START_PAGE, { extra,
   opener: tabs.find((x) => { try { return x.view.getWebContentsId() === from; } catch { return false; } }) || current(), background: true }));
 window.sultan.onToast(toast);

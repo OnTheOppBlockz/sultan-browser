@@ -76,6 +76,7 @@ contextBridge.exposeInMainWorld('sultan', {
   extPress: (id, at) => ipcRenderer.send('ext:press', id, at),
   extActive: (wcId) => ipcRenderer.send('ext:active', wcId),
   onExtActions: (fn) => on('ext-actions', fn),
+  onTabWasDownload: (fn) => on('tab-was-download', fn),
   onOpenTabBehind: (fn) => on('open-tab-behind', fn),
   linksWaiting: () => ipcRenderer.invoke('links:waiting'),
   defaultSet: () => ipcRenderer.invoke('default:set'),
