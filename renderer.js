@@ -860,7 +860,7 @@ function attachTabView(t, url) {
     const data = url.startsWith('data:') ? url : await window.sultan.favicon(url);
     if (data && safeUrl(view).split('/')[2] === site) { favEl.src = data; favEl.hidden = false; }
   });
-  favEl.addEventListener('error', () => { favEl.hidden = true; }); // sites that answer with a page instead of an icon: the letter stays
+  favEl.onerror = () => { favEl.hidden = true; }; // sites that answer with a page instead of an icon: the letter stays
   view.addEventListener('render-process-gone', () => {
     t.hung = false; if (activeId === id) updateHangBar();
     if (t.reloadAfterEnd) { // you chose "Reload page" on a frozen tab
