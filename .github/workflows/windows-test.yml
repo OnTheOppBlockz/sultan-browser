@@ -120,6 +120,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/strict-pages.js || (echo "retrying once"; node test/strict-pages.js)
+      - name: Ad lists that arrive late
+        if: always()
+        shell: bash
+        run: node test/list-retry.js || (echo "retrying once"; node test/list-retry.js)
       - name: The promises in the README
         if: always()
         shell: bash

@@ -47,7 +47,8 @@ function create({ file, save, fetchText }) {
   }
   return {
     kind: (host) => Object.keys(SOURCES).find((kind) => lists[kind] && has(lists[kind], host)) || '',
-    async refresh() {
+    async refresh() { // false: at least one is still missing or old
+      let ok = true;
       for (const [kind, { urls, age }] of Object.entries(SOURCES)) {
         try {
           if (lists[kind] && Date.now() - fs.statSync(file(kind)).mtimeMs < age) continue;
@@ -57,8 +58,9 @@ function create({ file, save, fetchText }) {
           if (!test && fresh.length < 5000) throw new Error('list is too short');
           lists[kind] = fresh;
           save(file(kind), Buffer.from(fresh.buffer));
-        } catch (e) { console.error('The list of ' + kind + ' sites could not be refreshed:', e.message); }
+        } catch (e) { ok = false; console.error('The list of ' + kind + ' sites could not be refreshed:', e.message); }
       }
+      return ok;
     },
   };
 }

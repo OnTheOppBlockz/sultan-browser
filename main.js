@@ -663,12 +663,23 @@ const TRACKING_PARAMS = new Set(['__hsfp', '__hssc', '__hstc', '__s', '_hsenc', 
 
 // Unlock never waits for the weekly list refresh: last week's lists are used straight away
 // and fresh ones are downloaded in the background. Only the very first run waits for a download.
+// Checked at the start and every six hours; after a failure again in 1, 5, 15 and then every 60 minutes
+let listTry = 0, listTimer = null;
+function refreshLists() {
+  siteLists.refresh().then((ok) => { if (!ok) retryLists(); });
+  return initBlocker();
+}
+function retryLists() {
+  if (listTimer) return;
+  listTimer = setTimeout(() => { listTimer = null; refreshLists(); }, Number(process.env.SULTAN_LIST_RETRY) || [1, 5, 15, 60][Math.min(listTry++, 3)] * 60000);
+  listTimer.unref?.();
+}
 async function initBlocker() {
   if (!ElectronBlocker) return;
   const cache = userFile('adblock-engine-3.bin'); // -3: more lists, anti-ad scripts and extended hiding rules (refetched once)
   let age = Infinity;
   try { age = Date.now() - fs.statSync(cache).mtimeMs; } catch { /* no saved lists yet */ }
-  if (age !== Infinity) {
+  if (age !== Infinity && !blocker) {
     try { blocker = ElectronBlocker.deserialize(await fs.promises.readFile(cache)); } catch { blocker = null; }
   }
   loadPopupRules();
@@ -690,7 +701,7 @@ async function initBlocker() {
       const fetchFn = async (u, o) => {
         let res;
         try { res = await baseFetch(u, o); } catch (err) { if (OPTIONAL_LIST.test(String(u))) return new Response(''); throw err; }
-        if (!res.ok && OPTIONAL_LIST.test(String(u))) return new Response('');
+        if (!res.ok) { if (OPTIONAL_LIST.test(String(u))) return new Response(''); throw new Error('HTTP ' + res.status); } // an error page is not a list
         if (lists.includes(String(u)) && res && res.ok) { try { listTexts.push(await res.clone().text()); } catch { /* skip this list's pop-up rules */ } }
         return res;
       };
@@ -698,6 +709,7 @@ async function initBlocker() {
       blocker = fresh;
       writeFileSafe(cache, Buffer.from(fresh.serialize()));
       writeFileSafe(userFile('adblock-lists.json'), JSON.stringify(lists));
+      listTry = 0;
       if (listTexts.length) {
         const rules = parsePopupRules(listTexts);
         popupBlock = rules.block; popupAllow = rules.allow; popupThird = rules.third; popupRulesLoaded = true;
@@ -705,6 +717,7 @@ async function initBlocker() {
       }
     } catch (err) {
       console.error('Ad-block lists could not be refreshed' + (blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
+      retryLists();
     }
   })();
   if (!blocker) await refresh;
@@ -4456,9 +4469,8 @@ if (!gotLock) {
     applySpellcheck();
     registerVideoProtocol();
     applyNetworkLimit();
-    blockerReady = initBlocker();
-    siteLists.refresh();
-    setInterval(() => siteLists.refresh(), 6 * 60 * 60 * 1000);
+    blockerReady = refreshLists();
+    setInterval(refreshLists, 6 * 60 * 60 * 1000);
     startWidevine();
     createLockWindow();
     setupUpdater();
