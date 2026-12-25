@@ -44,6 +44,7 @@
       "tab-groups.js",
       "settings-layout.js",
       "theme.js",
+      "glow.js",
       "sounds.js",
       "history-ui.js",
       "ui-access.js",

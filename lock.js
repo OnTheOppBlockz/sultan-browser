@@ -1,4 +1,5 @@
 document.documentElement.dataset.look = SultanTheme.traceLook() ? 'trace' : '';
+try { document.documentElement.dataset.motion = localStorage.getItem('sultan-motion') || 'full'; } catch { /* follows Windows */ }
 const pw = document.getElementById('pw');
 const pw2 = document.getElementById('pw2');
 const go = document.getElementById('go');
@@ -71,6 +72,7 @@ function showRecover() {
 function handleFailure(res) {
   if (res.wiped) { hasRecovery = false; showSetup(res.error); return; }
   error.textContent = res.error;
+  if (SultanGlow.lively()) document.querySelector('.card').animate({ transform: [0, -9, 8, -5, 3, 0].map((n) => 'translateX(' + n + 'px)') }, { duration: 340, easing: 'ease-out' });
   showRemaining(res.remaining);
 }
 

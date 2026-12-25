@@ -2076,6 +2076,37 @@ function saveBounds() {
   saveSettings();
 }
 
+// See-through, so the light of the top bar shows behind the window buttons
+let shellLook = 'trace';
+const windowButtons = () => ({ color: bossActive ? '#185abd' : '#00000000', symbolColor: bossActive ? '#ffffff' : shellLook === 'light' ? '#171b2a' : '#d9d4e4', height: 40 });
+
+// The light follows the mouse everywhere in the window. Pages and the empty part of the title bar don't report
+// the mouse to the shell, so its position is read here: only while Sultan is in front, and it goes nowhere else.
+let cursorTimer = null;
+function followCursor(on) {
+  clearInterval(cursorTimer);
+  cursorTimer = null;
+  if (!on) return;
+  let last = '';
+  cursorTimer = setInterval(() => {
+    if (!mainWin || mainWin.isDestroyed()) return followCursor(false);
+    if (!mainWin.isFocused() || bossActive) return;
+    const p = screen.getCursorScreenPoint(), b = mainWin.getContentBounds();
+    const at = { x: p.x - b.x, y: p.y - b.y };
+    const inside = at.x >= 0 && at.y >= 0 && at.x < b.width && at.y < b.height;
+    const now = inside ? at.x + ',' + at.y : '';
+    if (now === last) return;
+    last = now;
+    mainWin.webContents.send('cursor', inside ? at : null);
+  }, 33);
+}
+ipcMain.on('shell-look', (e, look, follow) => {
+  if (!mainWin || mainWin.isDestroyed() || e.sender !== mainWin.webContents) return;
+  shellLook = look === 'light' ? 'light' : 'dark';
+  try { mainWin.setTitleBarOverlay(windowButtons()); } catch { /* not on this system */ }
+  followCursor(follow === true);
+});
+
 function createMainWindow() {
   const bounds = savedBounds();
   mainWin = new BrowserWindow({
@@ -2088,7 +2119,7 @@ function createMainWindow() {
     icon: iconNow(),
     backgroundColor: '#000000',
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#000000', symbolColor: '#d9d4e4', height: 40 },
+    titleBarOverlay: windowButtons(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -2294,7 +2325,7 @@ function toggleBoss() {
   if (bossActive && exportSession) exportSession = Symbol();
   applyIdentity(mainWin);
   try {
-    mainWin.setTitleBarOverlay({ color: bossActive ? '#185abd' : '#000000', symbolColor: bossActive ? '#ffffff' : '#d9d4e4', height: 40 });
+    mainWin.setTitleBarOverlay(windowButtons());
   } catch { /* not supported */ }
   mainWin.webContents.send('boss', bossActive);
   // An open sign-in window would give the game away: hide it with the boss page, bring it back after

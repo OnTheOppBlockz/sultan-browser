@@ -86,6 +86,8 @@ contextBridge.exposeInMainWorld('sultan', {
   onHotkey: (fn) => on('hotkey', fn),
   onBoss: (fn) => on('boss', fn),
   onSettings: (fn) => on('settings', fn),
+  onCursor: (fn) => on('cursor', fn),
+  shellLook: (look, follow) => ipcRenderer.send('shell-look', look, follow),
   onWinFocus: (fn) => on('win-focus', fn),
   onToast: (fn) => on('toast', fn),
   onPopupBlocked: (fn) => on('popup-blocked', fn),

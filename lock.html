@@ -83,6 +83,28 @@
   :root[data-look=trace] :is(input, button, a):focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; box-shadow: 0 0 18px rgba(var(--accent-rgb), .35); }
   :root[data-look=trace] #warn { background: #080808; }
   :root[data-look=trace] .foot { background: none; color: #a6a6a6; }
+  #aura { display: none; }
+  :root[data-look=trace] #aura { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  #aura i { position: absolute; display: block; }
+  #aura .wash { inset: 0; opacity: .8; background:
+    radial-gradient(60% 42% at 50% 112%, rgba(var(--accent-rgb), .55), transparent), radial-gradient(42% 30% at 50% 30%, rgba(var(--accent-rgb), .26), transparent); }
+  #aura .spot { left: 0; top: 0; width: 420px; height: 420px; margin: -210px 0 0 -210px; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(closest-side, rgba(var(--accent-rgb), .42), transparent); }
+  #aura .spot.on { opacity: 1; }
+  .spark { position: fixed; z-index: 9; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
+    border: 1px solid var(--accent-2); box-shadow: 0 0 14px var(--accent); animation: spark .42s ease-out both; }
+  @keyframes spark { from { transform: scale(.15); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
+    @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+    :root[data-look=trace][data-motion=full] :is(#aura .wash, body::before) { animation: breathe 4s steps(40) infinite alternate; }
+    :root[data-look=trace][data-motion=full] .card > * { animation: arrive .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+    :root[data-look=trace][data-motion=full] .card > :nth-child(2) { animation-delay: .05s; }
+    :root[data-look=trace][data-motion=full] .card > :nth-child(3) { animation-delay: .1s; }
+    :root[data-look=trace][data-motion=full] .card > :nth-child(n+4) { animation-delay: .15s; }
+    :root[data-look=trace] button:not(.eye) { transition: box-shadow .18s; }
+    :root.calm #aura i, :root.calm body::before { animation-play-state: paused !important; }
+  }
 </style>
 </head>
 <body>
@@ -112,6 +134,7 @@
   <script src="i18n-dom.js"></script>
   <script src="ui-access.js"></script>
   <script src="theme.js"></script>
+  <script src="glow.js"></script>
   <script src="sounds.js"></script>
   <script src="lock.js"></script>
 </body>

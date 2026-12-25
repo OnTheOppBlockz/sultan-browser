@@ -185,6 +185,34 @@
   :root[data-look=trace] .tile:focus-visible, :root[data-look=trace] #later a:focus-visible { outline-color: var(--accent-2); }
   :root[data-look=trace] :is(#later a, .empty) { background: #080808; }
   :root[data-look=trace] :is(#recent button, #dial-actions, #dial-actions button) { background: #080808; border-color: #202020; }
+  #aura { display: none; }
+  :root[data-look=trace][data-wall=none] body:not(.my-wallpaper) #bg, :root[data-look=trace][data-wall=none] body:not(.my-wallpaper) .vignette { display: none; }
+  :root[data-look=trace][data-wall=none] body:not(.my-wallpaper) #aura { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  #aura i { position: absolute; display: block; }
+  #aura .wash { inset: 0; opacity: .8; background:
+    radial-gradient(58% 34% at 50% 108%, color-mix(in srgb, var(--accent) 46%, transparent), transparent),
+    radial-gradient(26% 60% at 0 100%, color-mix(in srgb, var(--accent) 26%, transparent), transparent),
+    radial-gradient(26% 60% at 100% 0, color-mix(in srgb, var(--accent) 22%, transparent), transparent); }
+  #aura .spot { left: 0; top: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 34%, transparent), transparent); }
+  #aura .spot.on { opacity: 1; }
+  .spark { position: fixed; z-index: 9; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
+    border: 1px solid var(--accent-2); box-shadow: 0 0 14px var(--accent); animation: spark .42s ease-out both; }
+  @keyframes spark { from { transform: scale(.15); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+  :root[data-look=trace] .tile:is(:hover, :focus-visible) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, #202020), 0 0 26px color-mix(in srgb, var(--accent) 40%, transparent); }
+  :root[data-look=trace] .tile:hover .card b { text-shadow: 0 0 18px var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
+    @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+    :root[data-look=trace]:not(.still) #aura .wash { animation: breathe 5s steps(50) infinite alternate; }
+    :root[data-look=trace]:not(.still) .tile { transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s; }
+    :root[data-look=trace]:not(.still) .tile:hover { transform: translateY(-4px); }
+    :root[data-look=trace]:not(.still) main > :is(#clock, #date, form, #dials) { animation: arrive .38s cubic-bezier(.2, .8, .2, 1) backwards; }
+    :root[data-look=trace]:not(.still) main > form { animation-delay: .06s; }
+    :root[data-look=trace]:not(.still) main > #dials { animation-delay: .12s; }
+    :root.calm #aura i { animation-play-state: paused !important; }
+  }
+  @media (forced-colors: active) { #aura { display: none !important; } }
 </style>
 </head>
 <body>
@@ -216,5 +244,6 @@
   <script src="i18n-dom.js"></script>
   <script src="ui-access.js"></script>
   <script src="start.js"></script>
+  <script src="glow.js"></script>
 </body>
 </html>

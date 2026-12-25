@@ -68,6 +68,18 @@ jobs:
         if: always()
         shell: bash
         run: node test/sound-stays.js || (echo "retrying once"; node test/sound-stays.js)
+      - name: The light follows the mouse
+        if: always()
+        shell: bash
+        run: node test/glow.js window.png || (echo "retrying once"; node test/glow.js window.png)
+      - name: Picture of the window
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: window
+          path: window.png
+          retention-days: 3
+          if-no-files-found: ignore
       - name: Crashes and power cuts
         if: always()
         shell: bash

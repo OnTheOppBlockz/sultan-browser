@@ -3037,6 +3037,11 @@ function blackStartPageOnce() {
   } catch { return; }
   if (visual.shellTheme === 'trace' && settings.wallpaper === 'grid') saveSetting({ wallpaper: 'none' });
 }
+// The window buttons and the light that follows the mouse need to know the look
+function reportLook() {
+  window.sultan.shellLook(document.documentElement.dataset.shellTheme, SultanGlow.lively());
+  try { localStorage.setItem('sultan-motion', document.documentElement.dataset.motion); } catch { /* the lock screen follows Windows */ }
+}
 function applyShellScale() {
   const scale = mode === 'real' ? Number(visual.shellScale) / 100 : 1;
   document.documentElement.style.setProperty('--shell-scale', String(scale));
@@ -3062,7 +3067,7 @@ function visualChoice(body, key, label) {
       select.scrollIntoView({ block: 'nearest' });
       return;
     }
-    if (key === 'shellTheme') document.documentElement.dataset.shellTheme = visual.shellTheme;
+    if (key === 'shellTheme') { document.documentElement.dataset.shellTheme = visual.shellTheme; reportLook(); }
     else { refreshStartPage(); refreshOpenStartPages(); }
   };
   body.append(el('div', { className: 'row appearance-choice' },
@@ -3611,6 +3616,7 @@ function onSettings() {
   applyShellScale();
   document.documentElement.dataset.shellTheme = mode === 'real' ? visual.shellTheme : 'dark';
   SultanTheme.appearance(mode === 'real' ? settings : { animations: settings.animations });
+  reportLook();
   refreshOpenStartPages();
   applySidebarSetup();
   toolbarEditor.apply(mode === 'real' ? settings.toolbarButtons : undefined);
@@ -3879,7 +3885,9 @@ function updateShieldCount() {
   try { n = t && !t.sleeping ? blockedCounts[t.view.getWebContentsId()] || 0 : 0; } catch { /* not ready */ }
   let badge = shield.querySelector('.count');
   if (!badge) { badge = el('span', { className: 'count' }); shield.append(badge); }
-  badge.textContent = n > 999 ? '999+' : String(n);
+  const text = n > 999 ? '999+' : String(n);
+  if (n && badge.textContent !== text) playEntrance(badge, 'bump');
+  badge.textContent = text;
   badge.hidden = !n || !settings.adblock || shield.classList.contains('paused');
   badge.id = 'shield-count';
   if (badge.hidden) shield.removeAttribute('aria-labelledby');
@@ -4117,8 +4125,10 @@ async function showCover() {
   document.body.classList.add('covered');
 }
 
+window.sultan.onCursor(SultanGlow.aim);
 window.sultan.onWinFocus((focused) => {
   focusLost = !focused;
+  if (focused) SultanGlow.wake(); else SultanGlow.calm();
   // Start-page wallpapers pause while Sultan isn't the window in front
   for (const t of tabs) {
     if (/\/start\.html(#|$)/.test(safeUrl(t.view))) {

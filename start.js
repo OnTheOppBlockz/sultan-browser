@@ -39,6 +39,7 @@ function applyLook(look) {
   root.dataset.clockLayout = ['inline', 'compact'].includes(look.clockLayout) ? look.clockLayout : 'classic';
   root.dataset.tileSize = ['small', 'medium', 'large'].includes(look.tileSize) ? look.tileSize : 'auto';
   root.dataset.look = look.look === 'trace' ? 'trace' : '';
+  root.dataset.wall = look.w === 'none' ? 'none' : '';
   root.dataset.pattern = ['orbit', 'weave', 'dunes'].includes(look.w) ? look.w : '';
   if (root.dataset.pattern || look.w === 'mine') return 'none';
   return ['grid', 'particles', 'aurora', 'rain', 'none'].includes(look.w) ? look.w : 'grid';
@@ -288,6 +289,7 @@ let still = false;
 function updateMotion() {
   still = motionPreference.matches || data.motion === 'off' || data.motion === 'reduced';
   document.documentElement.classList.toggle('still', still);
+  document.documentElement.dataset.motion = still ? 'off' : 'full';
 }
 updateMotion();
 motionPreference.addEventListener('change', () => { updateMotion(); kick(); });
@@ -458,7 +460,7 @@ window.addEventListener('sultan-appearance', ({ detail }) => {
   kick();
 });
 // Sultan tells the page when its window loses or regains focus
-window.addEventListener('sultan-window-focus', (e) => { paused = !e.detail; if (!paused) kick(); });
+window.addEventListener('sultan-window-focus', (e) => { paused = !e.detail; if (paused) window.SultanGlow?.calm(); else { window.SultanGlow?.wake(); kick(); } });
 window.addEventListener('resize', () => { resize(); try { PAINT[wallpaper](performance.now() - t0); } catch { /* next frame retries */ } kick(); });
 document.addEventListener('visibilitychange', kick);
 resize();
