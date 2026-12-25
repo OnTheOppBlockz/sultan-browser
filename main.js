@@ -2808,6 +2808,7 @@ app.on('web-contents-created', (_e, contents) => {
   });
 
   callConnections(contents);
+  watchMedia(contents);
 
   contents.once('dom-ready', () => throttleContents(contents));
   contents.on('dom-ready', () => { if (mode === 'real') applyUserHides(contents); filterKeys.delete(contents.id); applyPageFilter(contents); });
@@ -3497,7 +3498,29 @@ function registerGlobalKeys() {
   let okPanic = false; let okBoss = false;
   try { okPanic = globalShortcut.register(panic, () => lockNow({ panic: true })); } catch { /* bad key */ } // panic: wipe and lock (and forget open tabs)
   try { okBoss = globalShortcut.register(boss, () => toggleBoss()); } catch { /* bad key */ }             // boss key: decoy page + mute
+  mediaKeys();
   return { okPanic, okBoss };
+}
+// Play, pause and skip on your keyboard or headphones, for the tab that last played something. The engine can do this
+// too, but would show the title and picture of your video in Windows' own volume display. Sultan holds the keys only
+// while there is something to control, so other players keep theirs.
+const MEDIA_KEYS = { MediaPlayPause: 'playpause', MediaNextTrack: 'nexttrack', MediaPreviousTrack: 'previoustrack', MediaStop: 'stop' };
+let mediaTab = null, mediaTimer = null;
+function mediaKeys() {
+  const on = !!mediaTab && !mediaTab.isDestroyed();
+  for (const [key, action] of Object.entries(MEDIA_KEYS)) {
+    try {
+      if (!on) globalShortcut.unregister(key);
+      else if (!globalShortcut.isRegistered(key)) globalShortcut.register(key, () => { if (!bossActive && mediaTab && !mediaTab.isDestroyed()) for (const f of mediaTab.mainFrame.framesInSubtree) try { f.send('media-key', action); } catch { /* frame gone */ } });
+    } catch { /* another program has it */ }
+  }
+}
+function watchMedia(contents) {
+  const drop = () => { if (mediaTab === contents) { mediaTab = null; mediaKeys(); } };
+  contents.on('media-started-playing', () => { clearTimeout(mediaTimer); if (mediaTab !== contents) { mediaTab = contents; mediaKeys(); } });
+  contents.on('media-paused', () => { if (mediaTab === contents) { clearTimeout(mediaTimer); mediaTimer = setTimeout(drop, 15 * 60000); } });
+  contents.on('did-navigate', drop);
+  contents.once('destroyed', drop);
 }
 // While you press a new key in Settings, the current ones are switched off so they don't fire
 ipcMain.handle('keys:pause', (e, paused) => { if (fromUI(e)) { if (paused) globalShortcut.unregisterAll(); else registerGlobalKeys(); } });

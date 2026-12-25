@@ -112,6 +112,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/page-keys.js || (echo "retrying once"; node test/page-keys.js)
+      - name: Media keys
+        if: always()
+        shell: bash
+        run: node test/media-keys.js || (echo "retrying once"; node test/media-keys.js)
       - name: The promises in the README
         if: always()
         shell: bash
