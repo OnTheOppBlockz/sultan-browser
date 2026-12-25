@@ -136,7 +136,9 @@ function buildSuggestions(text) {
   if (match === null) return [];
   if (match) return [{ kind: 'search', label: match.query, detail: match.provider.name,
     url: SultanSearch.url(match.provider, match.query) }];
-  const q = text.trim().toLowerCase();
+  // Compare canonically equivalent titles and URLs without changing the query or destination.
+  const fold = value => value.toLowerCase().normalize('NFC');
+  const q = fold(text.trim());
   if (!q) return [];
   const calculation = calculationRow(text);
   if (calculation) return [calculation];
@@ -153,9 +155,10 @@ function buildSuggestions(text) {
   function add(kind, title, raw, tabId) {
     if (typeof raw !== 'string' || !/^https?:\/\//i.test(raw)) return;
     const name = typeof title === 'string' ? title : '';
-    const label = name.toLowerCase();
-    const address = raw.toLowerCase().replace(/^https?:\/\/(www\.)?/, '');
-    if (!label.includes(q) && !address.includes(q) && !raw.toLowerCase().includes(q)) return;
+    const label = fold(name);
+    const full = fold(raw);
+    const address = full.replace(/^https?:\/\/(www\.)?/, '');
+    if (!label.includes(q) && !address.includes(q) && !full.includes(q)) return;
     let url;
     try { url = new URL(raw); } catch { return; }
     if (url.username || url.password || url.href === canonical || dismissedSuggestions.has(url.href)) return;
