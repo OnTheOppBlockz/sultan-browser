@@ -88,6 +88,16 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     if (id) callback(String(id)); else callback();
   }
 
+  // Company and government sites that know you by a certificate. Left alone, the engine would hand your first one, with
+  // your name in it, to any site that asks.
+  app.on('select-client-certificate', (e, contents, host, list, callback) => {
+    e.preventDefault();
+    const url = 'https://' + host; // it comes as host:port
+    if (!contents || contents.isDestroyed() || !sameSite(goingTo.get(contents.id) || contents.getURL(), url)) return callback();
+    ask('passkey', { site: new URL(url).hostname, accounts: list.map((c) => ({ id: c.fingerprint, name: c.subjectName + ' (' + c.issuerName + ')' })) })
+      .then((id) => { const c = list.find((x) => x.fingerprint === id); if (c) callback(c); else callback(); });
+  });
+
   return {
     external, keepProgram,
     watchSession(ses) { ses.on('select-webauthn-account', passkey); ses.setDisplayMediaRequestHandler((request, callback) => { share(request, callback).catch(() => callback(null)); }); },

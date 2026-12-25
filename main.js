@@ -471,6 +471,21 @@ function sameSite(a, b) {
 }
 
 /* ---------- secure connections: http is upgraded to https, with a way out for sites that have none ---------- */
+// Routers and storage boxes at home make their own https certificate, which no browser can check. For addresses on your
+// own network you may go on; the choice holds for exactly this certificate, until Sultan locks. Never for public sites.
+const certSeen = new Map(), certAllowed = new Map(); // host -> fingerprint
+app.on('certificate-error', (e, _wc, url, _error, certificate, cb) => {
+  let host = ''; try { host = new URL(url).hostname.toLowerCase(); } catch { return; }
+  if (!localAddress(host)) return;
+  if (certAllowed.get(host) === certificate.fingerprint) { e.preventDefault(); cb(true); } else certSeen.set(host, certificate.fingerprint);
+});
+const fromErrorPage = (e) => e.sender.getType() === 'webview' && /^file:.*\/error\.html\?/.test(e.senderFrame ? e.senderFrame.url : e.sender.getURL());
+ipcMain.on('sultan:cert', (e, url, allow) => {
+  let host = '';
+  try { const u = new URL(String(url)); if (u.protocol === 'https:' && fromErrorPage(e)) host = u.hostname.toLowerCase(); } catch { /* not an address */ }
+  if (allow && certSeen.has(host)) certAllowed.set(host, certSeen.get(host));
+  e.returnValue = certSeen.has(host);
+});
 const httpAllowed = new Set();      // hosts you chose "Continue to the insecure site" for (until Sultan locks)
 const httpsUpgraded = new Map();    // webContents id -> { https, http } of the page last upgraded there
 // This PC, your router and other devices at home stay on http (they rarely have certificates)
@@ -2342,7 +2357,7 @@ async function lockNow(opts = {}) {
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await Promise.race([keepSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
   strictBypass.clear(); strictBlocked.clear(); asks.forget(); mayChange.clear(); wantsChange.clear(); keptPrograms.clear(); refusedPrograms.clear();
-  httpAllowed.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
+  httpAllowed.clear(); certAllowed.clear(); certSeen.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
   clearTimeout(tabSaveTimer); tabSaveTimer = null;
   flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten

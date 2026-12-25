@@ -1585,15 +1585,20 @@ function siteShortcut(text) {
   return mode === 'real' ? SultanSearch.shortcut(settings, text) : undefined;
 }
 
+// File names, not sites
+const NOT_SITES = /^[^/?#]+\.(js|ts|jsx|tsx|json|html?|css|txt|pdf|exe|msi|dll|png|jpe?g|gif|webp|svg|docx?|xlsx?|pptx?|csv|xml|php|cpp|java|jar|mp3|mp4|mkv|rar|bat|ini|log)$/i;
 function toUrl(input) {
   const text = input.trim();
   if (!text) return START_PAGE;
   const match = siteShortcut(text);
   if (match !== undefined) return match ? SultanSearch.url(match.provider, match.query) : null;
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) return text;
-  if (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?([/?#]|$)/i.test(text)) return 'http://' + text;
-  if (!/\s/.test(text) && /\.[a-z]{2,}([/:?#]|$)/i.test(text)) return 'https://' + text;
-  return SultanSearch.url(engine(), text);
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) || /^(about:blank$|view-source:https?:\/\/)/i.test(text)) return text;
+  if (/^[a-z]:[\\/]/i.test(text)) return 'file:///' + encodeURI(text.replace(/\\/g, '/')).replace(/[#?]/g, encodeURIComponent); // a file on this PC
+  const search = SultanSearch.url(engine(), text);
+  if (/^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[\da-f:]+\])(:\d+)?([/?#]|$)/i.test(text) || /^[\w-]+(:\d{2,5}(\/\S*)?|\/)$/.test(text)) return 'http://' + text; // also nas:5000 and router/
+  if (/^[^\s@/]+@[^\s@/]+$/.test(text) || NOT_SITES.test(text)) return search;
+  if (/^[^\s/?#:]+\.\p{L}{2,}(:\d+)?([/?#]|$)/u.test(text) && !/\s/.test(text)) return 'https://' + text;
+  return search;
 }
 
 // The menu and palette only register this command. Clipboard access begins

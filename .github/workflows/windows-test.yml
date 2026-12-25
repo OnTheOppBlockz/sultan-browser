@@ -100,6 +100,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/link-hint.js || (echo "retrying once"; node test/link-hint.js)
+      - name: Address bar and routers at home
+        if: always()
+        shell: bash
+        run: node test/address.js || (echo "retrying once"; node test/address.js)
       - name: The promises in the README
         if: always()
         shell: bash

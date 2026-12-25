@@ -591,7 +591,7 @@ if (isTop() && location.protocol === 'sultan-video:') {
 
 /* ---------- Sultan's own pages (start page, error page) in your language ---------- */
 if (location.protocol === 'file:') {
-  try { contextBridge.exposeInMainWorld('sultanPage', { i18n: () => ipcRenderer.sendSync('sultan:i18n'), allowHttp: (u) => ipcRenderer.sendSync('sultan:allow-http', String(u)) }); } catch { /* English */ }
+  try { contextBridge.exposeInMainWorld('sultanPage', { i18n: () => ipcRenderer.sendSync('sultan:i18n'), allowHttp: (u) => ipcRenderer.sendSync('sultan:allow-http', String(u)), cert: (u, allow) => ipcRenderer.sendSync('sultan:cert', String(u), !!allow) }); } catch { /* English */ }
 }
 
 /* ---------- translate this page (only when you ask: the text goes to Google Translate) ---------- */

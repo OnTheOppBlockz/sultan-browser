@@ -39,15 +39,16 @@ const retry = document.getElementById('retry');
 if (!/^https?:\/\//i.test(target)) retry.hidden = true;
 retry.addEventListener('click', () => { location.href = target; });
 // A site without https: "Go back" first, "Continue to the insecure site" if you really want it
-if (code === 3001) {
+const ownCertificate = code <= -200 && code > -220 && !!(window.sultanPage && window.sultanPage.cert(target)); // a router or storage box at home
+if (code === 3001 || ownCertificate) {
   retry.textContent = 'Continue to the insecure site';
   retry.classList.add('ghost');
-  retry.hidden = !/^http:\/\//i.test(target);
+  retry.hidden = !ownCertificate && !/^http:\/\//i.test(target);
   retry.replaceWith(retry.cloneNode(true));
   const go = document.getElementById('retry');
   go.addEventListener('click', () => {
     let ok = false;
-    try { ok = window.sultanPage && window.sultanPage.allowHttp(target); } catch { ok = false; }
+    try { ok = window.sultanPage && (ownCertificate ? window.sultanPage.cert(target, true) : window.sultanPage.allowHttp(target)); } catch { ok = false; }
     if (ok) location.href = target;
   });
   const back = document.createElement('button');
