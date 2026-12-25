@@ -3105,8 +3105,9 @@ ipcMain.handle('init', (e) => {
 ipcMain.handle('settings:set', (e, patch) => {
   if (!fromUI(e)) return settings;
   if (mode !== 'real' || !patch || typeof patch !== 'object') return settings;
-  const beforeLang = settings.language;
+  const beforeLang = settings.language, beforeMotion = settings.animations;
   settings = { ...settings, ...sanitizeSettings(patch) };
+  if (settings.animations !== beforeMotion) updateReaderMotion();
   saveSettings();
   if (settings.language !== beforeLang) refreshTranslator();
   applySettings();
@@ -4301,6 +4302,16 @@ ipcMain.handle('translate:info', (e) => (fromUI(e) ? { to: translateTarget(), na
 let readabilitySrc = null;
 const reader = require('./reader');
 let readerSequence = 0;
+// Update only existing readers in owned guest tabs, in their original isolated world.
+// No page-visible bridge, no polling and no new permission or IPC endpoint.
+function updateReaderMotion() {
+  const value = mode === 'real' && settings.animations === 'full' ? 'full' : 'off';
+  const code = 'window.__sultanReader?.setMotion(' + JSON.stringify(value) + ')';
+  for (const wc of webContents.getAllWebContents()) {
+    if (wc.isDestroyed() || wc.getType() !== 'webview' || wc.hostWebContents !== mainWin?.webContents || !isWebUrl(wc.getURL())) continue;
+    wc.executeJavaScriptInIsolatedWorld(1997, [{ code }]).catch(() => {});
+  }
+}
 ipcMain.handle('reader:toggle', async (e, wcId) => {
   const wc = tabContents(e, wcId);
   if (!wc || !isWebUrl(wc.getURL())) return { none: true };
@@ -4315,7 +4326,7 @@ ipcMain.handle('reader:toggle', async (e, wcId) => {
   const saved = remember() ? videoPrefs[key]?.reader : null;
   const execute = code => wc.executeJavaScriptInIsolatedWorld(1997, [{ code }]);
   try {
-    const result = await execute(readabilitySrc + '\n;' + reader.script(id, url, tLang, T, saved));
+    const result = await execute(readabilitySrc + '\n;' + reader.script(id, url, tLang, T, saved, mode === 'real' ? settings.animations : 'off'));
     if (result?.opened && remember()) {
       reader.follow(id, execute, prefs => {
         if (!remember() || wc.isDestroyed() || tabContents(e, wcId) !== wc ||
