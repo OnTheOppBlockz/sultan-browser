@@ -19,7 +19,7 @@ const server = http.createServer((req, res) => {
     for (let i = 0; i < ROUNDS; i++) {
       m.evaluate(() => window.sultan.lock()).catch(() => {});
       const lock = await s.find('lock.html');
-      await lock.waitForFunction(() => document.getElementById('go').textContent === 'Unlock');
+      await lock.waitForFunction(() => typeof submit === 'function' && document.activeElement?.id === 'pw'); // ready for typing
       await lock.evaluate((pw) => { document.getElementById('pw').value = pw; document.getElementById('go').click(); }, PW).catch(() => {});
       await sleep(400); m = s.main = await s.find('index.html');
       await m.waitForFunction(() => typeof tabs !== 'undefined' && tabs.length > 0 && typeof settings !== 'undefined');

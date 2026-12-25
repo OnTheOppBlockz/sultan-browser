@@ -22,7 +22,7 @@ async function start(ud, { env = {}, program = ROOT, args = [], idleLock = false
   if (!s.browser) throw new Error('Sultan did not start: ' + s.log.slice(-400));
   s.find = async (part, tries = 80) => { for (let i = 0; i < tries; i++) { const p = (await s.browser.pages().catch(() => [])).find((x) => x.url().includes(part)); if (p) return p; await sleep(250); } throw new Error('no window: ' + part); };
   s.unlock = async (password, first) => {
-    const lock = await s.find('lock.html'); await sleep(800);
+    const lock = await s.find('lock.html'); await sleep(800); await lock.evaluate(async () => { await window.sultan.authState(); await new Promise((r) => setTimeout(r, 100)); }); // it knows whether there is a password
     await lock.evaluate((pw, ids) => { for (const id of ids) document.getElementById(id).value = pw; }, password, first ? ['pw', 'pw2'] : ['pw']);
     try { await lock.evaluate(() => document.getElementById('go').click()); } catch { /* the window closes */ }
     s.main = await s.find('index.html');

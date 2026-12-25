@@ -2318,11 +2318,15 @@ async function openAfterAuth() {
   opening = true;
   try {
     // Give the ad-block lists a few seconds to finish loading (first run downloads them)
-    await Promise.race([blockerReady, new Promise((r) => setTimeout(r, 8000))]);
+    // All at the same time, each with its own limit, so a slow one never adds to the others
+    const upTo = (ms, what) => Promise.race([Promise.resolve(what).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
     signInsBack = bringSignInsBack();
-    await Promise.race([signInsBack, new Promise((r) => setTimeout(r, 4000))]); // you're still signed in to your sites
-    await Promise.race([widevineReady, new Promise((r) => setTimeout(r, 3000))]); // Netflix & co. can play straight away
-    if (extensions && mode === 'real') await Promise.race([extensions.start(), new Promise((r) => setTimeout(r, 8000))]);
+    await Promise.all([
+      upTo(8000, blockerReady),
+      upTo(4000, signInsBack), // you're still signed in to your sites
+      upTo(3000, widevineReady), // Netflix & co. can play straight away
+      extensions && mode === 'real' ? upTo(8000, extensions.start()) : null,
+    ]);
     startKeepTimer();
     exportSession = mode === 'real' && vaultKey ? Symbol() : null;
     createMainWindow();
