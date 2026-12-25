@@ -42,6 +42,11 @@ const pics = process.argv[2];
     await m.evaluate(() => current().view.executeJavaScript('document.exitFullscreen()', true)); await sleep(900);
     return (on.l === 0 && on.t === 0 && !on.w && !on.h && on.top === 'WEBVIEW' && (await box('#tabs')).w === 220) || on;
   });
+  await step('with many tabs open every tab still shows its name', async () => {
+    const side = await m.evaluate(() => settings.tabPosition); await set({ tabPosition: 'top' });
+    await m.setViewport({ width: 1366, height: 700 });
+    const r = await m.evaluate(async () => { const had = new Set(tabs); for (let i = 0; i < 20; i++) newTab('http://localhost:9/' + i, { quiet: true, restored: { title: 'The Grand Movie part ' + i } }); tabs.at(-2).tab.querySelector('.audio').hidden = false; await new Promise((x) => setTimeout(x, 700)); const w = tabs.filter((t) => !had.has(t)).map((t) => t.tab.querySelector('.title').offsetWidth); for (const t of tabs.filter((x) => !had.has(x))) closeTab(t.id); return Math.min(...w); });
+    await m.setViewport(null); await set({ tabPosition: side }); await sleep(300); return r >= 70 || r; });
   await step('in a narrow window a notice keeps its text readable', async () => { await m.setViewport({ width: 700, height: 560 }); const r = await m.evaluate(async () => { document.getElementById('nagbar').hidden = false; await new Promise((x) => setTimeout(x, 300)); const a = document.getElementById('nagbar-text').getBoundingClientRect(), b = document.getElementById('nagbar-go').getBoundingClientRect(); return { w: a.width, over: !(b.left >= a.right || b.top >= a.bottom), fits: document.getElementById('nagbar').scrollWidth <= document.getElementById('nagbar').clientWidth }; }); await m.setViewport(null); await sleep(300); return (r.w >= 240 && !r.over && r.fits) || r; });
   await set({ compactTabs: true });
   await step('compact tabs make it a slim column of icons', async () => { await pic('side-slim'); const t = await box('#tabs'), v = await box('#views'); return (t.w === 58 && Math.abs(t.r - v.l) <= 1) || t; });

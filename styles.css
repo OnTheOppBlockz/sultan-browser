@@ -120,7 +120,7 @@ body.plain .crest span {
 body:not(.plain) .tabs::after { content: ""; flex: 0 0 6px; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
-  -webkit-app-region: no-drag; position: relative; flex: 0 1 auto; width: 210px; min-width: 82px; height: 32px;
+  -webkit-app-region: no-drag; position: relative; flex: 0 1 auto; width: 210px; min-width: 130px; height: 32px;
   display: flex; align-items: center; gap: 8px; padding: 0 22px 0 12px; margin-right: -6px;
   color: var(--muted); background: transparent; cursor: default; user-select: none;
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
@@ -165,7 +165,8 @@ body.plain .tab .ph.home { background: hsl(220 12% 34%); color: #fff; clip-path:
 .tab.sleeping { color: var(--muted); }
 .tab.sleeping .title::before { content: "z\00a0"; color: var(--accent-text); }
 .tab.narrow:not(.pinned) { gap: 4px; padding: 0 15px 0 9px; }
-.tab.narrow:not(.pinned):has(.audio:not([hidden]), .isl-count) { min-width: 110px; }
+/* Tabs stop shrinking while their name is still readable; after that the strip scrolls */
+.tab:where(.active, :has(.audio:not([hidden]), .isl-count)) { min-width: 154px; }
 /* Keep room for the close action even before hover, avoiding layout shifts.
    The selector remains labelled by its full title in the accessibility tree. */
 .tabs.compact .tab:not(.pinned) {
@@ -179,8 +180,6 @@ body.plain .tab .ph.home { background: hsl(220 12% 34%); color: #fff; clip-path:
 #btn-overflow { margin-left: 0; color: var(--accent-text); }
 #btn-overflow[aria-expanded=true] { background: var(--tint); }
 .tab.narrow:not(.active):not(:hover) .close { display: none; }
-.tab.narrow:not(.active) .title { display: none; }
-.tab.narrow:not(.active):hover .title { display: block; }
 .tab-plus {
   -webkit-app-region: no-drag; flex: none; width: 30px; height: 28px; margin: 0 0 2px 12px;
   display: grid; place-items: center; color: var(--muted);

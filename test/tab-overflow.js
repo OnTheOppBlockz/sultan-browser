@@ -82,7 +82,7 @@ async function run(browser) {
       await page.evaluate(() => { activate(tabs.at(-1).id); closeTab(tabs.at(-2).id); });
       await page.waitForFunction(() => !stripFrame);
       assert(await visible(), 'after closing a neighbour');
-      await page.setViewport({ width: 1280, height: 800 });
+      await page.setViewport({ width: 1600, height: 800 });
       if (n === 10) await page.waitForSelector(overflow, { hidden: true });
       assert(await visible(), 'after resize');
     });

@@ -221,9 +221,9 @@ function go(view, url) {
 }
 
 
-// marks tabs as "narrow" when the strip gets crowded, so they can drop their titles
+// marks tabs as "narrow" when the strip gets crowded, so the name gets the room of the close button
 const tabObserver = new ResizeObserver((entries) => {
-  requestAnimationFrame(() => { for (const en of entries) en.target.classList.toggle('narrow', en.borderBoxSize[0].inlineSize < 144); });
+  requestAnimationFrame(() => { for (const en of entries) en.target.classList.toggle('narrow', en.borderBoxSize[0].inlineSize < 160); });
 });
 
 // Include the button's own width in the available space so it disappears
