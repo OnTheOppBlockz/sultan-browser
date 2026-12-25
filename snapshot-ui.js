@@ -276,21 +276,63 @@ const pageSnapshotImpl = (() => {
       if (crop) {
         action('Visible area', () => commitRegion(0, 0, base.width, base.height));
         action('Full page', () => { if (!regionCommitted && !stroke) { choosing = true; return captures['Full page'](); } });
+        // Pixel entry complements the existing arrow-key and pointer selection.
+        const limits = [base.width, base.height, base.width, base.height];
+        const initial = [0, 0, base.width, base.height];
+        const fields = ['X1', 'Y1', 'X2', 'Y2'].map((name, i) => {
+          const label = el('label', { className: 'shot-coordinate', textContent: name + ' (px)' });
+          const field = el('input', { type: 'number', className: 'field', min: '0',
+            max: String(limits[i]), step: '1', required: true, value: String(initial[i]) });
+          label.append(field);
+          actions.append(label);
+          return field;
+        });
+        function confirmRegion() {
+          if (!ok.disabled) return commitRegion(...region ?? initial);
+        }
+        const ok = action('OK', confirmRegion);
+        function previewCoordinates() {
+          if (!valid() || regionCommitted) return;
+          const values = fields.map(field => field.value === '' ? NaN : Number(field.value));
+          const checks = values.map((n, i) => Number.isSafeInteger(n) && n >= 0 && n <= limits[i]);
+          const distinct = [values[0] !== values[2], values[1] !== values[3]];
+          fields.forEach((field, i) => field.setAttribute('aria-invalid', String(!checks[i] || !distinct[i % 2])));
+          if (checks.every(Boolean) && distinct.every(Boolean)) {
+            const [x,y,a,b] = values;
+            region = [Math.min(x,a), Math.min(y,b), Math.max(x,a), Math.max(y,b)];
+          } else region = null;
+          ok.disabled = !region;
+          paint();
+        }
+        function syncCoordinates() {
+          fields.forEach((field, i) => {
+            field.value = String(region[i]);
+            field.setAttribute('aria-invalid', 'false');
+          });
+          ok.disabled = false;
+        }
+        fields.forEach(field => {
+          field.oninput = previewCoordinates;
+          field.onkeydown = e => {
+            if (e.key === 'Enter') { e.preventDefault(); return confirmRegion(); }
+          };
+        });
         // Without a mouse: the arrow keys move a selection, with Shift they resize it, with Ctrl in single pixels. Enter copies it.
         surface.tabIndex = 0;
         surface.onkeydown = e => {
-          if (stroke || e.altKey) return;
-          if (e.key === 'Enter') { e.preventDefault(); return commitRegion(...region ?? [0, 0, base.width, base.height]); }
+          if (!valid() || regionCommitted || stroke || e.altKey) return;
+          if (e.key === 'Enter') { e.preventDefault(); return confirmRegion(); }
           const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
           if (!way) return;
           e.preventDefault();
-          if (!region) region = [base.width, base.height, base.width, base.height].map((n, i) => Math.floor(n * (i < 2 ? 1 : 3) / 4));
+          if (!region) region = limits.map((n, i) => i < 2 ? Math.floor(n / 4) : Math.ceil(n * 3 / 4));
           else {
             const [x, y, a, b] = region, [dx, dy] = way.map(n => n * (e.ctrlKey ? 1 : 10));
             const within = (n, low, high) => Math.max(low, Math.min(high, n));
             if (e.shiftKey) region = [x, y, within(a + dx, x + 1, base.width), within(b + dy, y + 1, base.height)];
             else { const left = within(x + dx, 0, base.width - a + x), top = within(y + dy, 0, base.height - b + y); region = [left, top, left + a - x, top + b - y]; }
           }
+          syncCoordinates();
           paint();
         };
         surface.focus();
