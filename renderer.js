@@ -1124,12 +1124,13 @@ function failedPage(url) {
 }
 // The address a tab is about, also while it sleeps or shows an error page, so an outage never loses a tab
 function tabUrl(t) {
-  const url = t.sleeping ? t.sleepUrl : safeUrl(t.view);
+  const url = t.sleeping ? t.sleepUrl : safeUrl(t.view) || t.view?.src || ''; // src: nothing has arrived yet
   return failedPage(url)?.url || url;
 }
 function reloadView(view) {
   const failed = failedPage(safeUrl(view));
-  if (failed && failed.code < 2000 && /^https?:/i.test(failed.url)) go(view, failed.url); // try the site again, not the error page
+  if (!safeUrl(view)) go(view, view.src); // stopped before anything arrived
+  else if (failed && failed.code < 2000 && /^https?:/i.test(failed.url)) go(view, failed.url); // try the site again, not the error page
   else view.reload();
 }
 // Back online: pages that failed for want of a connection try again by themselves

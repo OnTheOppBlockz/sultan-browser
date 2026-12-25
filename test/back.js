@@ -2,10 +2,10 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { sleep, start, step, done } = require('./app');
 (async () => {
-  let up = true;
+  let up = true, slow = false;
   const server = http.createServer((req, res) => {
     if (req.url === '/broken') { res.statusCode = 502; return res.end(); }
-    if (req.url === '/slow') return; // never answers
+    if (req.url === '/slow' || slow) return; // never answers
     if (!up && req.url === '/three') return req.socket.destroy();
     res.setHeader('Content-Type', 'text/html'); res.end('<!doctype html><title>' + req.url + '</title><a id="dead" href="http://localhost:1/dead">dead</a><a id="next" href="/three">next</a>');
   });
@@ -62,6 +62,10 @@ const { sleep, start, step, done } = require('./app');
     await m.evaluate(() => document.getElementById('btn-reload').click()); await sleep(700);
     const after = await m.evaluate(() => [current().tab.classList.contains('loading'), current().view.getTitle(), getComputedStyle(document.querySelector('#btn-reload .ic-reload')).display !== 'none']);
     return is([busy, ...after], [true, false, '/one', true]);
+  });
+  await step('a new tab stopped before it loaded can be reloaded', async () => {
+    slow = true; await m.evaluate((u) => { newTab(u + '/later'); }, site); await sleep(500); await m.evaluate(() => document.getElementById('btn-reload').click()); await sleep(500); slow = false;
+    const wanted = await m.evaluate(() => tabUrl(current())); await m.evaluate(() => HOTKEYS.reload()); await sleep(1200); const x = [wanted, await title()]; await m.evaluate(() => closeTab(activeId)); return is(x, [site + '/later', '/later']);
   });
   await step('pages that failed are still there after a restart', async () => {
     await m.evaluate(async (u) => { await saveSetting({ restoreTabs: true }); newTab('http://localhost:1/offline'); newTab(u + '/last'); }, site); await sleep(3500);
