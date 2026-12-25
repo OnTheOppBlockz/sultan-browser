@@ -236,7 +236,7 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - Change your password in Settings at any time.
 - The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.
 - **Erase Sultan** (Settings): deletes everything on purpose, after your password and a second click.
-- **Encrypted backup** (Settings > Lock and wipe > Backup): exports your favorites, logins, Watch later list, remembered video settings and your own filter lists and rules to one `.sultanbackup` file, encrypted with your Sultan password. Restoring needs the password the backup was made with, adds to what you already have and never overwrites anything. Keep the file off this PC (a USB stick, for example).
+- **Encrypted backup** (Settings > Lock and wipe > Backup): exports your favorites, logins, Watch later list, remembered video settings, your own filter lists and rules, saved addresses and cards, workspaces, pinned tabs and sidebar sites to one `.sultanbackup` file, encrypted with your Sultan password. Restoring needs the password the backup was made with, adds to what you already have and never overwrites anything. Keep the file off this PC (a USB stick, for example).
 - With pause on unplug enabled, Sultan pauses videos when Windows reports a headphone disconnect. See **Honest limits** for devices that share an audio output.
 - Clears the clipboard when Sultan locks, if you copied something in Sultan (text you copied in other apps is left alone). Switch in Settings.
 - Optional: lock when the window is minimised (off by default, switch in Settings).

@@ -1470,7 +1470,8 @@ html[data-rail] .tabs::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; 
 html[data-rail] .tabs::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 html[data-shell-theme=trace][data-rail] body:not(.plain) .tabs { background: transparent; border-color: rgba(var(--accent-rgb), .22); }
 html[data-rail] body:not(.plain) .tabs::after { content: none; }
-html[data-rail] body:not(.plain) .tabs .tab { flex: none; width: 100%; min-width: 0; margin: 0; padding: 0 6px 0 11px; clip-path: none; border-radius: var(--radius, 0); }
+html[data-rail] body:not(.plain) .tabs .tab { flex: none; width: 100%; min-width: 0; margin: 0; padding: 0 6px 0 11px; clip-path: none; border-radius: min(var(--radius, 0px), 6px); }
+html[data-rail] body:not(.plain) .tabs .tab.grouped { border-start-end-radius: 0; border-end-end-radius: 0; }
 html[data-rail] body:not(.plain) .tabs .tab.pinned { width: 38px; padding: 0; }
 html[data-rail=slim] body:not(.plain) .tabs .tab { width: 100% !important; padding: 0; gap: 2px; justify-content: center; }
 html[data-rail=slim] .tabs .tab:not(:hover, :focus-within) .close, html[data-rail=slim] .tabs .tab:is(:hover, :focus-within):not(.pinned) :is(.fav, .ph) { display: none; }

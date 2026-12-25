@@ -958,3 +958,5 @@
 958|Aan de zijkant
 959|Sterkte van het licht
 960|Hetzelfde als Windows
+961|Back-ups bevatten ook je adressen, kaarten, werkruimten, vastgezette tabbladen en sites in de zijbalk.
+962|Je back-up is teruggezet.

@@ -958,3 +958,5 @@
 958|Yanda
 959|Işığın gücü
 960|Windows ile aynı
+961|Yedekler adreslerinizi, kartlarınızı, çalışma alanlarınızı, sabitlenmiş sekmelerinizi ve kenar çubuğu sitelerinizi de içerir.
+962|Yedeğiniz geri yüklendi.

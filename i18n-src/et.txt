@@ -958,3 +958,5 @@
 958|Küljel
 959|Valguse tugevus
 960|Sama mis Windowsis
+961|Varukoopiad sisaldavad ka sinu aadresse, kaarte, tööruume, kinnitatud vahelehti ja külgriba saite.
+962|Sinu varukoopia on taastatud.

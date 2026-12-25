@@ -946,3 +946,5 @@
 958|Aan die kant
 959|Sterkte van die lig
 960|Dieselfde as Windows
+961|Rugsteune sluit ook jou adresse, kaarte, werkruimtes, vasgespelde oortjies en kantbalkwebwerwe in.
+962|Jou rugsteun is herstel.

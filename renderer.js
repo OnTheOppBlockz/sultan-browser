@@ -3487,9 +3487,14 @@ function renderSettings(root) {
     bkPw.value = '';
     if (restore) {
       favorites = res.favorites; refreshStartPage();
+      panelSites = res.panels; drawPanelButtons();
+      workspaces = res.workspaces; drawWorkspaces();
+      // they load when you open them
+      for (const p of res.pinned) if (!tabs.some((t) => t.pinned && tabUrl(t) === p.url)) setPinned(newTab(p.url, { quiet: true, ws: 0, restored: { title: p.title } }), true);
       const a = res.added;
       bkNote.textContent = a.rules && !(a.favorites + a.logins + a.watchLater) ? 'Your filter lists and rules were restored.'
         : a.favorites + a.logins + a.watchLater ? 'Restored ' + plural(a.favorites, 'favorite') + ', ' + plural(a.logins, 'login') + ' and ' + plural(a.watchLater, 'Watch later item') + '.'
+        : a.more || a.rules ? 'Your backup was restored.'
         : 'Nothing new to restore: you already have everything in that backup.';
     } else {
       const c = res.counts;
@@ -3498,7 +3503,8 @@ function renderSettings(root) {
   };
   bkSave.addEventListener('click', () => runBackup(false));
   bkLoad.addEventListener('click', () => runBackup(true));
-  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote, el('div', { className: 'hint', textContent: 'Backups and sync include your filter lists and rules too.' }));
+  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote, el('div', { className: 'hint', textContent: 'Backups and sync include your filter lists and rules too.' }),
+    el('div', { className: 'hint', textContent: 'Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.' }));
 
   // Help: the welcome guide again
   pages.about.append(el('div', { className: 'section-title', textContent: 'Help' }));

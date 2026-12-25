@@ -946,3 +946,5 @@
 958|Sa gilid
 959|Lakas ng ilaw
 960|Kapareho ng Windows
+961|Kasama rin sa mga backup ang iyong mga address, card, workspace, naka-pin na tab at site sa sidebar.
+962|Naibalik na ang iyong backup.

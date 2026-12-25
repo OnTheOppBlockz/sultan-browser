@@ -958,3 +958,5 @@
 958|A un lado
 959|Intensidad de la luz
 960|Igual que Windows
+961|Las copias de seguridad también incluyen tus direcciones, tarjetas, espacios de trabajo, pestañas fijadas y sitios de la barra lateral.
+962|Se restauró tu copia de seguridad.

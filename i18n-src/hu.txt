@@ -958,3 +958,5 @@
 958|Oldalt
 959|A fény erőssége
 960|Ugyanaz, mint a Windowsban
+961|A biztonsági mentések a címeket, a kártyákat, a munkaterületeket, a rögzített lapokat és az oldalsáv webhelyeit is tartalmazzák.
+962|A biztonsági mentés visszaállítva.

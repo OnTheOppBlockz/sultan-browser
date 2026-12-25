@@ -958,3 +958,5 @@
 958|Di sisi
 959|Kekuatan cahaya
 960|Sama seperti Windows
+961|Sandaran turut merangkumi alamat, kad, ruang kerja, tab yang disemat dan laman bar sisi anda.
+962|Sandaran anda telah dipulihkan.

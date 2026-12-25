@@ -958,3 +958,5 @@
 958|Di lato
 959|Intensità della luce
 960|Come Windows
+961|I backup includono anche indirizzi, carte, spazi di lavoro, schede bloccate e siti della barra laterale.
+962|Il backup è stato ripristinato.

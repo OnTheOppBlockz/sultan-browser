@@ -958,3 +958,5 @@
 958|På siden
 959|Lysets styrke
 960|Samme som Windows
+961|Sikkerhetskopier inneholder også adressene, kortene, arbeidsområdene, de festede fanene og sidepanelnettstedene dine.
+962|Sikkerhetskopien er gjenopprettet.

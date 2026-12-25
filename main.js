@@ -3330,7 +3330,8 @@ ipcMain.handle('wipe:now', (e, password) => {
 });
 
 /* ---- encrypted backup ---- */
-// One file holding favorites, logins, Watch later, remembered video settings and your own ad-block rules and lists, encrypted
+// One file holding favorites, logins, Watch later, remembered video settings, your own ad-block rules and lists,
+// addresses and cards, workspaces, pinned tabs and sidebar sites, encrypted
 // with your Sultan password (AES-256-GCM, key from scrypt). Nothing else (no history, no settings).
 // Merges a backup into what you have: nothing you already saved is overwritten
 function mergeBackup(data) {
@@ -3358,6 +3359,30 @@ function mergeBackup(data) {
   const lists = filterLists.addresses(settings.filterLists), had = ownRules.length + lists.length;
   takeFilters([...ownRules, ...(Array.isArray(data.ownRules) ? data.ownRules : [])], [...lists, ...(Array.isArray(data.ownLists) ? data.ownLists : [])]);
   n.rules = ownRules.length + settings.filterLists.length - had;
+  n.more = 0;
+  const af = data.autofill && typeof data.autofill === 'object' ? data.autofill : {};
+  const same = (kind, a, b) => (kind === 'card' ? a.number === b.number : AF_ADDRESS.every((k) => (a[k] || '') === (b[k] || '')));
+  for (const [kind, key] of [['address', 'addresses'], ['card', 'cards']]) {
+    for (const rec of Array.isArray(af[key]) ? af[key] : []) {
+      const clean = cleanAutofill(kind, rec), list = autofillData[key];
+      if (!clean || list.length >= 30 || list.some((x) => same(kind, x, clean))) continue;
+      if (list.some((x) => x.id === clean.id)) clean.id = crypto.randomBytes(6).toString('hex');
+      list.push(clean); n.more++;
+    }
+  }
+  const addSites = (list, from, max, chars) => {
+    for (const t of Array.isArray(from) ? from : []) {
+      if (!t || !okUrl(t.url) || list.length >= max || list.some((x) => x.url === t.url)) continue;
+      list.push({ url: t.url, title: String(t.title || '').slice(0, chars) }); n.more++;
+    }
+  };
+  addSites(sidePanels, data.sidePanels, 8, 80);
+  addSites(pinnedTabs, data.pinnedTabs, 20, 140);
+  for (const w of Array.isArray(data.workspaces) ? data.workspaces : []) {
+    const name = w && typeof w.name === 'string' ? w.name.slice(0, 30) : '';
+    if (!name || workspaceList.length >= 7 || workspaceList.some((x) => x.name === name)) continue;
+    workspaceList.push({ id: Math.max(0, ...workspaceList.map((x) => x.id)) + 1, name }); n.more++;
+  }
   return n;
 }
 // Tests can set SULTAN_DIALOG_PATH to skip the file picker (the picker can't be driven automatically)
@@ -3378,7 +3403,7 @@ ipcMain.handle('backup:export', async (e, password) => {
   const file = await pickFile(true);
   if (!file) return { ok: false, cancelled: true };
   try {
-    writeFileSafe(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites, logins, watchLater, videoPrefs, ownRules, ownLists: filterLists.addresses(settings.filterLists) }));
+    writeFileSafe(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites, logins, watchLater, videoPrefs, ownRules, ownLists: filterLists.addresses(settings.filterLists), autofill: autofillData, sidePanels, pinnedTabs, workspaces: workspaceList }));
   } catch { return { ok: false, error: 'The backup couldn\u2019t be saved there. Try another folder.' }; }
   return { ok: true, counts: { favorites: favorites.filter(f => f.url).length, logins: logins.length, watchLater: watchLater.length } };
 });
@@ -3396,7 +3421,7 @@ ipcMain.handle('backup:import', async (e, password) => {
   const added = mergeBackup(data || {});
   saveVault();
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('later-changed', watchLater);
-  return { ok: true, added, favorites };
+  return { ok: true, added, favorites, panels: sidePanels, pinned: pinnedTabs, workspaces: workspaceList };
 });
 
 /* ---- Chrome extensions (off by default) ---- */

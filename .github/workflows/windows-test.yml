@@ -190,6 +190,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/look-choices.js || (echo "retrying once"; node test/look-choices.js)
+      - name: A backup brings everything to a new PC
+        if: always()
+        shell: bash
+        run: node test/backup.js || (echo "retrying once"; node test/backup.js)
       - name: Pages that never finish loading
         if: always()
         shell: bash

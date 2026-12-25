@@ -958,3 +958,5 @@
 958|Sivulla
 959|Valon voimakkuus
 960|Sama kuin Windowsissa
+961|Varmuuskopiot sisältävät myös osoitteesi, korttisi, työtilasi, kiinnitetyt välilehdet ja sivupalkin sivustot.
+962|Varmuuskopio on palautettu.

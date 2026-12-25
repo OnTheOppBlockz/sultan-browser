@@ -107,3 +107,5 @@
 958|On the side
 959|Strength of the light
 960|Same as Windows
+961|Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.
+962|Your backup was restored.

@@ -958,3 +958,5 @@
 958|På sidan
 959|Ljusets styrka
 960|Samma som Windows
+961|Säkerhetskopior innehåller också dina adresser, kort, arbetsytor, fästa flikar och webbplatser i sidofältet.
+962|Säkerhetskopian har återställts.

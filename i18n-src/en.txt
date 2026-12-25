@@ -958,3 +958,5 @@ At the top
 On the side
 Strength of the light
 Same as Windows
+Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.
+Your backup was restored.
