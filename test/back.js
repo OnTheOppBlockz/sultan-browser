@@ -4,6 +4,7 @@ const { sleep, start, step, done } = require('./app');
 (async () => {
   let up = true;
   const server = http.createServer((req, res) => {
+    if (req.url === '/broken') { res.statusCode = 502; return res.end(); }
     if (req.url === '/slow') return; // never answers
     if (!up && req.url === '/three') return req.socket.destroy();
     res.setHeader('Content-Type', 'text/html'); res.end('<!doctype html><title>' + req.url + '</title><a id="dead" href="http://localhost:1/dead">dead</a><a id="next" href="/three">next</a>');
@@ -33,6 +34,27 @@ const { sleep, start, step, done } = require('./app');
     const x = await m.evaluate(() => [tabs.length, tabUrl(tabs[tabs.indexOf(current()) + 1]), current().view.getTitle()]);
     await m.evaluate(() => closeTab(tabs[tabs.indexOf(current()) + 1].id));
     return is(x, [before + 1, site + '/two', '/one']);
+  });
+  await step('a server error without a page says so', async () => { await m.evaluate((u) => { newTab(u + '/broken'); }, site); await sleep(1500); const x = await m.evaluate(() => [failedPage(safeUrl(current().view))?.url, urlEl.value]); const text = await m.evaluate(() => current().view.executeJavaScript('document.getElementById("code").textContent')); await m.evaluate(() => closeTab(activeId)); await m.evaluate((u) => activate(tabs.find((t) => tabUrl(t) === u + '/one').id), site); return is([...x, text], [site + '/broken', site + '/broken', 'HTTP 502']); });
+  await step('a page that closes itself takes its tab along', async () => {
+    const n = await m.evaluate(() => tabs.length); await m.evaluate((u) => { newTab(u + '/closes'); }, site); await sleep(1000);
+    await m.evaluate(() => current().view.executeJavaScript('window.close()').catch(() => {})); await sleep(900);
+    const x = [await m.evaluate(() => tabs.length), await m.evaluate(() => current().view.executeJavaScript('1+1').catch(() => 'dead'))];
+    await m.evaluate((u) => activate(tabs.find((t) => tabUrl(t) === u + '/one').id), site); return is(x, [n, 2]);
+  });
+  await step('after switching tabs the keyboard is on the page', async () => {
+    await m.evaluate(() => { newTab('about:blank'); urlEl.focus(); }); const back = await m.evaluate((u) => { const b = tabs.find((t) => tabUrl(t) === u + '/one').tab.getBoundingClientRect(); return [b.x + 40, b.y + 14]; }, site);
+    await m.mouse.click(...back); await sleep(400); const a = await m.evaluate(() => document.activeElement.tagName);
+    await m.evaluate(() => { HOTKEYS['focus-url'](); urlEl.value = 'changed my mind'; hideSuggest(); }); await m.keyboard.press('Escape'); await sleep(300);
+    const x = [a, ...await m.evaluate(() => [document.activeElement.tagName, urlEl.value])]; await m.evaluate(() => closeTab(tabs.at(-1).id)); return is(x, ['WEBVIEW', 'WEBVIEW', site + '/one']);
+  });
+  await step('F3 opens the find bar and goes on to the next match', async () => {
+    await m.evaluate(() => HOTKEYS['find-next']()); await sleep(600);
+    const open = await m.evaluate(() => !document.getElementById('findbar').hidden);
+    await m.evaluate(() => { const i = document.getElementById('find-input'); i.value = 'e'; i.dispatchEvent(new Event('input')); }); await sleep(700);
+    const count = () => m.evaluate(() => document.getElementById('find-count').textContent.match(/\d+/)?.[0]);
+    const a = await count(); await m.evaluate(() => HOTKEYS['find-next']()); await sleep(400); const b = await count(); await m.evaluate(() => HOTKEYS['find-prev']()); await sleep(400);
+    const x = [open, a, b, await count()]; await m.evaluate(() => pageFind.close()); return is(x, [true, '1', '2', '1']);
   });
   await step('the reload button stops a page that never loads', async () => {
     await m.evaluate((u) => { go(current().view, u + '/slow'); }, site); await sleep(700);

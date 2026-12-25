@@ -716,10 +716,11 @@ function newTab(url = START_PAGE, opts = {}) {
   t.ws = Number.isInteger(opts.ws) ? opts.ws : opts.opener && !opts.opener.pinned ? opts.opener.ws : currentWs;
   tabs.push(t);
 
-  tab.addEventListener('click', () => { if (activeId !== id) sound('tab'); activate(id); });
+  // detail 0: chosen with the keyboard, which then stays on the tab strip
+  tab.addEventListener('click', (e) => { if (activeId !== id) sound('tab'); activate(id); if (e.detail) focusPage(); });
   tab.querySelector('.close').setAttribute('aria-label', T('Close tab'));
   updateTabAudio(t);
-  tab.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); closeTab(id); });
+  tab.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); closeTab(id); if (e.detail && document.activeElement !== urlEl) focusPage(); });
   enableTabDrag(tab, t);
   enableTabPreview(tab, t);
   tab.querySelector('.audio').addEventListener('click', e => {
@@ -884,6 +885,20 @@ function attachTabView(t, url) {
     if (h) { h.title = t.title; keepHistorySoon(); }
   });
   view.addEventListener('did-start-loading', () => tab.classList.add('loading'));
+  // A page that closes itself (after a payment, a sign-in) takes its tab along; without this a dead tab stayed behind
+  view.addEventListener('close', () => { setTimeout(() => { if (tabs.includes(t) && t.view === view) closeTab(id); }, 0); });
+  // A server that answers with an error and nothing else would leave a blank page without a word
+  view.addEventListener('did-finish-load', async () => {
+    const code = t.httpError, url = safeUrl(view);
+    if (!code || !/^https?:/.test(url)) return;
+    t.httpError = 0;
+    let blank = false;
+    try { blank = await view.executeJavaScript('!!document.body && !document.body.childNodes.length'); } catch { return; }
+    if (!blank || safeUrl(view) !== url) return;
+    const page = new URL('error.html', location.href);
+    page.search = new URLSearchParams({ c: 0, d: 'HTTP ' + code, u: url, ...errorTheme() }).toString();
+    go(view, page.href);
+  });
   view.addEventListener('did-stop-loading', () => { tab.classList.remove('loading'); if (activeId === id) updateNav(); });
   view.addEventListener('did-fail-load', async (e) => {
     if (!e.isMainFrame || e.errorCode === -3) return; // -3 = cancelled (e.g. a download or a newer click)
@@ -910,7 +925,8 @@ function attachTabView(t, url) {
     injectCap(view);
     applyVideoPref(view);
   });
-  view.addEventListener('did-navigate', () => {
+  view.addEventListener('did-navigate', (e) => {
+    t.httpError = e.httpResponseCode >= 400 ? e.httpResponseCode : 0;
     if (activeId === id) pageFind.close(false);
     if (mutedSites.size) applyAudio();
     t.previewData = null;
@@ -1536,11 +1552,17 @@ async function bookmarkPage() {
   toast('Saved to favorites');
 }
 
+// After switching tabs the keyboard belongs to the page: arrows, space and typing work without a click first
+function focusPage() {
+  if (bossOn || !modalEl.hidden || document.querySelector('dialog[open]') || document.body.classList.contains('covered')) return;
+  current()?.view?.focus();
+}
 function cycleTab(step) {
   const list = tabs.filter((t) => inWs(t));
   const i = list.findIndex((t) => t.id === activeId);
   if (i === -1 || !list.length) return;
   activate(list[(i + step + list.length) % list.length].id);
+  focusPage();
 }
 
 const current = () => tabs.find((t) => t.id === activeId);
@@ -1752,14 +1774,18 @@ function openSuggestion(sg) {
     urlEl.select();
     return;
   }
-  if (sg.kind === 'tab' && tabs.some((t) => t.id === sg.tabId)) { activate(sg.tabId); return; }
+  if (sg.kind === 'tab' && tabs.some((t) => t.id === sg.tabId)) { activate(sg.tabId); focusPage(); return; }
   const t = current();
   if (t) { go(t.view, sg.url); t.view.focus(); }
 }
 
 urlEl.addEventListener('input', () => { suggestions = buildSuggestions(urlEl.value); suggestSel = suggestions.length ? 0 : -1; drawSuggest(); });
 urlEl.addEventListener('keydown', (e) => {
-  if (suggestEl.hidden) return;
+  if (suggestEl.hidden) {
+    // Esc puts the page's own address back and returns to the page
+    if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); urlEl.dataset.edited = '0'; urlEl.blur(); showUrl(tabUrl(current())); focusPage(); }
+    return;
+  }
   if (e.isComposing) return;
   if (e.key === 'Delete' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && suggestSel > 0) {
     e.preventDefault();
@@ -2402,6 +2428,7 @@ function lazyPanel(src, resolve, { toggle = false } = {}) {
     if (implementation) return implementation.close(...args);
   }
   return { open: show, close: stop, cancel: stop, discard: () => { pending = null; },
+    next: (...args) => (implementation?.next ? implementation.next(...args) : show()),
     result: (...args) => implementation?.result?.(...args) };
 }
 
@@ -4236,7 +4263,7 @@ const HOTKEYS = {
   snapshot: () => pageSnapshot.open(),
   downloads: () => { closeModal(); openPanel('downloads', T('Downloads'), renderDownloads); },
   'new-tab': () => newTab(),
-  'close-tab': () => { if (activeId) closeTab(activeId); },
+  'close-tab': () => { if (activeId) { closeTab(activeId); if (document.activeElement !== urlEl) focusPage(); } },
   'focus-url': () => { urlEl.focus(); urlEl.select(); },
   'next-tab': () => cycleTab(1),
   'prev-tab': () => cycleTab(-1),
@@ -4274,7 +4301,7 @@ const HOTKEYS = {
   'open-blocked': () => { if (lastBlockedPopup) { newTab(lastBlockedPopup); lastBlockedPopup = ''; } },
 };
 for (let n = 1; n <= 9; n++) {
-  HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) activate(t.id); };
+  HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) { activate(t.id); focusPage(); } };
 }
 window.sultan.onHotkey(name => {
   if (bossOn || !HOTKEYS[name]) return;
