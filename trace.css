@@ -260,3 +260,8 @@ html[data-shell-theme=trace] #modal { background: rgba(0, 0, 0, .72); }
 
 /* The sidebar on the right: the light moves over with it */
 :root[data-sidebar=right] body #aura { scale: -1 1; }
+
+/* Panels, menus and dialogs catch a little of the light, from the top corner. A shadow, as their backgrounds draw the lit corners. */
+html[data-shell-theme=trace] body:not(.plain) :is(.drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card) {
+  box-shadow: 0 18px 50px #000, inset 130px 110px 170px -120px rgba(var(--accent-rgb), .55), inset -130px -110px 170px -130px rgba(var(--accent-rgb), .34);
+}
