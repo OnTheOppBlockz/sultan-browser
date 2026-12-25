@@ -3114,6 +3114,7 @@ function blackStartPageOnce() {
 }
 // The window buttons and the light that follows the mouse need to know the look
 function reportLook() {
+  if (!SultanGlow.lively()) SultanGlow.aim(null);
   window.sultan.shellLook(document.documentElement.dataset.shellTheme, SultanGlow.lively());
   try { localStorage.setItem('sultan-motion', document.documentElement.dataset.motion); } catch { /* the lock screen follows Windows */ }
 }
