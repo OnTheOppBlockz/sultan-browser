@@ -44,7 +44,7 @@ const choices = {
   pageFilter:['none','night','mono','vivid','retro'],
   wallpaper:['grid','particles','aurora','rain','orbit','weave','dunes','none','mine'],
   language:['auto',...i18n.CODES], translateTo:['',...i18n.CODES],
-  seenVersion:['1.2.3'], panelWidth:[320,420,1000]
+  seenVersion:['1.2.3'], panelWidth:[320,420,1000], tabColumn:[140,220,420]
 };
 for (const [key, values] of Object.entries(choices)) {
   test(key + ' accepts supported values and drops unknown ones', () => {
@@ -54,6 +54,7 @@ for (const [key, values] of Object.entries(choices)) {
 }
 test('width, version and language boundaries', () => {
   for (const panelWidth of [319,320.5,1001,'420']) assert.deepEqual(clean({ panelWidth }), {});
+  for (const tabColumn of [139,220.5,421,'220']) assert.deepEqual(clean({ tabColumn }), {});
   for (const seenVersion of ['1.2','v1.2.3','1.2.3-beta']) assert.deepEqual(clean({ seenVersion }), {});
   assert.deepEqual(clean({ language:'', translateTo:'auto', extra:1 }), {});
 });

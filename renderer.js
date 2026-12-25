@@ -237,8 +237,54 @@ function applyTabPosition() {
   tabsEl.classList.toggle('compact', compact);
   if (side) document.documentElement.dataset.rail = compact ? 'slim' : 'wide';
   else delete document.documentElement.dataset.rail;
+  setTabColumn(settings.tabColumn);
   updateStrip();
 }
+// A dragged line puts a cover over the window at the first press, so it never gets a 'dblclick' of its own.
+// Call this before adding the line's own pointerdown.
+function onDoublePress(line, run) {
+  let last = -Infinity;
+  line.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const again = e.timeStamp - last < 400;
+    last = again ? -Infinity : e.timeStamp;
+    if (!again) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    run();
+  });
+}
+// Drag the column's edge, use the arrow keys on it, or double-click it for the normal width
+const setTabColumn = (width) => {
+  const px = Math.max(140, Math.min(420, Math.round(width) || 220));
+  document.documentElement.style.setProperty('--tab-column', px + 'px');
+  document.getElementById('tab-grip').setAttribute('aria-valuenow', String(px));
+  return px;
+};
+(() => {
+  const grip = document.getElementById('tab-grip');
+  const right = () => settings.sidebarPosition === 'right';
+  onDoublePress(grip, () => saveSetting({ tabColumn: 220 }));
+  grip.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    saveSetting({ tabColumn: setTabColumn((settings.tabColumn || 220) + ((e.key === 'ArrowRight') !== right() ? 20 : -20)) });
+  });
+  grip.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const bounds = tabsEl.getBoundingClientRect();
+    const scale = Number(visual.shellScale) / 100;
+    let width = settings.tabColumn || 220;
+    const cover = el('div', { className: 'drag-cover' }); // web pages would swallow the movement
+    document.body.append(cover);
+    cover.addEventListener('pointermove', (ev) => { width = setTabColumn((right() ? bounds.right - ev.clientX : ev.clientX - bounds.left) / scale); });
+    const up = () => { cover.remove(); saveSetting({ tabColumn: width }); };
+    cover.addEventListener('pointerup', up);
+    cover.addEventListener('pointerleave', up);
+    cover.addEventListener('pointercancel', up);
+  });
+})();
 let stripFrame = 0;
 function updateStrip() {
   if (stripFrame) return;
@@ -1324,7 +1370,7 @@ function setSplitWidth(percent) {
     setSplitWidth(Number(bar.getAttribute('aria-valuenow')) + (e.key === 'ArrowLeft' ? -5 : 5));
   });
   views.append(bar);
-  bar.addEventListener('dblclick', endSplit);
+  onDoublePress(bar, endSplit);
   bar.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();

@@ -1022,7 +1022,7 @@ body :is(button, input, select, a, [tabindex]):focus-visible,
 }
 body input.sw:focus-visible { outline-offset: -1px !important; }
 body input[type=range]:focus-visible { outline-offset: 3px !important; }
-body :is(.wp-resize, .split-bar):focus-visible { background: white; }
+body :is(.wp-resize, .split-bar, #tab-grip):focus-visible { background: white; }
 .tab-select { position: absolute; inset: 0; pointer-events: none; }
 .tab:has(.tab-select:focus-visible) .tab-select { outline: 0 !important; box-shadow: none !important; }
 .tab.narrow:not(.pinned):focus-within .close { display: grid; }
@@ -1416,7 +1416,7 @@ body.full :is(.top, .toolbar) { left: var(--sidebar); right: 0; }
 :root[data-sidebar=right] body.full :is(.top, .toolbar) { left: 0; right: var(--sidebar); }
 body.full .top { top: 0; padding-right: 8px; -webkit-app-region: no-drag; }
 body.full .toolbar { top: var(--top); box-shadow: 0 14px 34px rgba(0, 0, 0, .6); }
-body.full #bookmark-bar { display: none; }
+body.full :is(#bookmark-bar, #nagbar, #updatebar) { display: none; } /* also above a video in full screen */
 body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) :is(.top, .toolbar) { transform: translateY(calc(-1 * var(--top) - 130px)); }
 body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) .sidebar { transform: translateX(calc(-1 * var(--sidebar) - 12px)); }
 :root[data-sidebar=right] body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) .sidebar { transform: translateX(calc(var(--sidebar) + 12px)); }
@@ -1451,11 +1451,15 @@ html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
 #my-filters [role="status"] { overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------------ tabs in a column beside the page */
-html[data-rail] { --rail: 220px; }
+html[data-rail] { --rail: min(var(--tab-column, 220px), 40vw); }
 html[data-rail=slim] { --rail: 58px; }
 html[data-rail] .main { position: relative; }
 html[data-rail] .main > :not(.top) { margin-left: var(--rail); }
 html[data-rail] .main > .stage { margin-left: calc(var(--rail) * var(--shell-scale)); } /* the page isn't scaled */
+#tab-grip { display: none; }
+html[data-rail=wide] #tab-grip { display: block; position: absolute; z-index: 2; top: var(--top); bottom: 0; left: calc(var(--rail) - 3px); width: 6px; cursor: ew-resize; -webkit-app-region: no-drag; }
+#tab-grip:hover { background: linear-gradient(90deg, transparent 2px, var(--accent) 2px 4px, transparent 4px); }
+:root[data-sidebar=right][data-rail=wide] #tab-grip { left: auto; right: calc(var(--rail) - 3px); }
 html[data-rail] .top { align-items: center; padding-left: 6px; }
 html[data-rail] .top .tab-plus { margin-bottom: 0; }
 html[data-rail] .tabs {
