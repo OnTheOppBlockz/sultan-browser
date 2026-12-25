@@ -4397,7 +4397,12 @@ ipcMain.on('sultan:autofill-labels', (e) => {
 // Keep what's playing out of Windows' media pop-up (the box that appears when you press the volume
 // keys, which shows the video's title and picture, also on the Windows lock screen). Side effect:
 // your keyboard's play/pause media keys don't control Sultan's videos; use Alt+K instead.
-app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService');
+// FedCm: Google's sign-in without a window. The engine offers it to sites but can't show it, so signing in would wait
+// forever; without it sites use their ordinary sign-in window.
+app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService,FedCm,WebPayments');
+// The same for paying through the browser, floating page windows, dictation (it would go to Google) and Chrome's built-in
+// AI: sites have another way if these aren't offered
+app.commandLine.appendSwitch('disable-blink-features', 'DocumentPictureInPictureAPI,ScriptedSpeechRecognition,TranslationAPI,LanguageDetectionAPI,AISummarizationAPI,AIPromptAPI');
 
 // Chrome's own parts (the PDF viewer, print preview, spelling, pages' language) speak your language too
 try {
