@@ -20,6 +20,8 @@ These guides describe this source tree, including tab groups, the eleven Setting
 | Mute one tab | Click the speaker on the tab playing audio |
 | Find a whole word on the current page | Press **Ctrl+F** and turn on **Whole words** |
 
+**Version 2.7** adds the black and violet Trace look, opens links behind the page you're reading, keeps tabs in the order you clicked and never mutes by itself.
+
 **Version 2.6** adds Chrome extensions (off by default), sync between your PCs, protection against scam sites and adult ads, and stricter pop-up blocking.
 
 **Version 2.5** adds tab groups, folders for favorites, searchable history and downloads, a command palette, page snapshots, QR codes, a customisable toolbar, a light theme and new Settings categories.
@@ -222,7 +224,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.
 - **Erase Sultan** (Settings): deletes everything on purpose, after your password and a second click.
 - **Encrypted backup** (Settings > Lock and wipe > Backup): exports your favorites, logins, Watch later list and remembered video settings to one `.sultanbackup` file, encrypted with your Sultan password. Restoring needs the password the backup was made with, adds to what you already have and never overwrites anything. Keep the file off this PC (a USB stick, for example).
-- With pause on unplug enabled, Sultan pauses and mutes when Windows reports a headphone disconnect. See **Honest limits** for devices that share an audio output.
+- With pause on unplug enabled, Sultan pauses videos when Windows reports a headphone disconnect. See **Honest limits** for devices that share an audio output.
 - Clears the clipboard when Sultan locks, if you copied something in Sultan (text you copied in other apps is left alone). Switch in Settings.
 - Optional: lock when the window is minimised (off by default, switch in Settings).
 - **Recovery key:** create one in Settings > Lock and wipe > Recovery key and write it down (it's shown once and never saved by Sultan). If you forget your password, click "Forgot password?" on the lock screen, enter the key and choose a new password. Your favorites and logins stay. Without a recovery key, a forgotten password can't be recovered, so until you make one, a bar after unlocking reminds you ("Don't ask again" stops it).
@@ -246,7 +248,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 
 **Quick hide**
 - Boss key (Ctrl+Shift+B): swaps to a fake budget document, mutes sound and renames the window. Press again to return.
-- Blur and mute on focus loss: switch to another app and the page is replaced by a blurred snapshot.
+- Blur on focus loss: switch to another app and the page is replaced by a blurred snapshot. Sound keeps playing.
 - Disguise mode: shows as "Documents" with a document icon in the taskbar.
 
 **Blocking**
@@ -274,7 +276,7 @@ Sultan generates these cues locally with Web Audio. **Alt+M**, loss of focus, th
 - On supported players, use **Alt+J** and **Alt+L** to skip 10 seconds, **Alt+K** to play or pause and **Alt+[** or **Alt+]** to change speed. A short message shows the speed and both shortcut hints.
 - **Loop a section** (loop button or Alt+R): press at the start, again at the end, and the video repeats that part; press a third time to stop.
 - **Remembers your speed, volume and zoom per site**: each site opens at the zoom, and its videos at the speed and volume, you last used there (never above the volume limit). Stored encrypted; "Forget" in Settings clears them, and there's a switch to turn it off.
-- A volume limit (default 60%). Only the tab you're looking at can make sound.
+- A volume limit (default 60%). Sultan never mutes by itself: music keeps playing when you switch tabs or programs. A video in a tab you opened behind waits until you first look at it.
 
 **Watch later**
 - Right-click any link and choose "Save link to Watch later" to save it without opening it, or press Alt+W to save the page you're on (also in the page's right-click menu).

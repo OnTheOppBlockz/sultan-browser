@@ -27,15 +27,19 @@ async function run(browser, lang) {
       t.view.dispatchEvent(new Event('media-started-playing'));
     }
     applyAudio();
-    check(first.silent && !second.silent, 'background policy');
+    check(!first.silent && !second.silent, 'a tab keeps its sound when you switch away');
+    newTab('https://media.example/behind', { opener: second, background: true });
+    const behind = tabs.find(t => !t.seen);
+    check(behind && tabSilent(behind), 'a tab you never looked at stays quiet');
+    closeTab(behind.id);
     let mediaCalls = 0;
     first.view.executeJavaScript = async () => { mediaCalls++; };
     icon(first).click();
     check(current() === second && first.playing && first.tabMuted, 'no pause or activation');
     icon(first).click();
-    check(!first.tabMuted && first.silent && mediaCalls === 0, 'background wins over speaker unmute without pausing');
+    check(!first.tabMuted && !first.silent && mediaCalls === 0, 'speaker unmutes a background tab without pausing');
     activate(first.id);
-    check(!first.silent && second.silent, 'switch swaps visibility');
+    check(!first.silent && !second.silent, 'switching tabs mutes nothing');
     icon(first).click();
     activate(second.id);
     splitPair = [first.id, second.id]; applyAudio();
@@ -74,8 +78,8 @@ async function run(browser, lang) {
       splitPair = mask & 8 ? null : [first.id,second.id];
       if (mask & 16) mutedSites.add('media.example'); else mutedSites.clear();
       applyAudio();
-      check(first.silent === Boolean(mask), 'independent mute reasons ' + mask);
-      check(second.silent === Boolean(mask & ~8), 'active tab ignores background bit ' + mask);
+      const byYou = Boolean(mask & (1 | 4 | 16)); // 2: another program in front, 8: another tab in front
+      check(first.silent === byYou && second.silent === byYou, 'only you mute ' + mask);
     }
     muted = focusLost = bossOn = false;
     let pauses = 0;

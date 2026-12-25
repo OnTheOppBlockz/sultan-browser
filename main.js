@@ -80,7 +80,7 @@ const DEFAULT_SETTINGS = {
   animations: 'full',    // full, reduced or off
   uiSoundVolume: 35,     // percent, separate from the video volume limit
   rememberVideo: true,    // remember video speed and volume per site
-  pauseOnUnplug: true,    // pause + mute when headphones disconnect
+  pauseOnUnplug: true,    // pause when headphones disconnect
   videoSave: 'ask',       // the video button: ask, or always 'private' / 'file'
   restoreTabs: false,     // reopen your tabs after unlocking (saved encrypted)
   recoveryNagOff: false,  // stop reminding me to create a recovery key

@@ -76,7 +76,7 @@ async function run(browser) {
     t.view.isAudioMuted = () => true;
     t.view.dispatchEvent(new Event('media-started-playing'));
     scanMini();
-    const available = miniSrc?.id === t.id && tabSilent(t);
+    const available = miniSrc?.id === t.id && !tabSilent(t);
     mutedSites.add('fixture.test');
     scanMini();
     const hidden = miniEl.hidden;

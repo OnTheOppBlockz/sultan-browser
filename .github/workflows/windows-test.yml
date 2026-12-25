@@ -64,6 +64,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/link-tabs.js || (echo "retrying once"; node test/link-tabs.js)
+      - name: Sound keeps playing
+        if: always()
+        shell: bash
+        run: node test/sound-stays.js || (echo "retrying once"; node test/sound-stays.js)
       - name: Crashes and power cuts
         if: always()
         shell: bash

@@ -105,7 +105,8 @@ function toast(message) {
 
 /* ====================== audio (mute, boss, focus loss, volume cap) ====================== */
 
-const shouldMute = () => muted || bossOn || (settings.blurOnFocusLoss && focusLost);
+// Only you mute: with the speaker button, a tab's speaker, a site's menu or the boss key.
+const shouldMute = () => muted || bossOn;
 
 // A site mute belongs to this window session, keyed by exact web hostname.
 const mutedSites = new Set();
@@ -116,11 +117,25 @@ function audioHost(t) {
   } catch { return ''; }
 }
 function tabSilent(t) {
-  const visible = t.id === activeId || (splitPair && splitPair.includes(activeId) && splitPair.includes(t.id));
-  return !!(shouldMute() || !visible || t.tabMuted || (mutedSites.size && mutedSites.has(audioHost(t))));
+  return !!(shouldMute() || !t.seen || t.tabMuted || (mutedSites.size && mutedSites.has(audioHost(t))));
+}
+// A video in a tab opened behind waits until you first look at it, so a dozen new tabs don't all start talking
+const HOLD = `(() => { for (const m of document.querySelectorAll('video, audio')) if (!m.paused) { m.pause(); m.__sh = 1; } })()`;
+const RELEASE = `(() => { for (const m of document.querySelectorAll('video, audio')) if (m.__sh) { delete m.__sh; m.play().catch(() => {}); } })()`;
+function holdUnseen(t) {
+  if (t.seen || (t.holds = (t.holds || 0) + 1) > 3) return; // a page that insists stays silent instead
+  t.view.executeJavaScript(HOLD).catch(() => {});
+}
+function markSeen() {
+  for (const t of tabs) {
+    if (t.seen || !(t.id === activeId || (splitPair && splitPair.includes(activeId) && splitPair.includes(t.id)))) continue;
+    t.seen = true;
+    if (t.holds) t.view?.executeJavaScript(RELEASE, true).catch(() => {});
+  }
 }
 function applyAudio() {
   const mute = shouldMute();
+  markSeen();
   if (!soundLevel()) SultanSounds.silence();
   for (const t of tabs) {
     if (!t.view) continue;
@@ -131,7 +146,7 @@ function applyAudio() {
       t.appliedMute = value;
     } catch { /* retry when the guest is ready */ }
   }
-  // sidebar sites (messengers) may make sound too, but follow mute, blur and the boss key like tabs
+  // sidebar sites (messengers) may make sound too, but follow the speaker button and the boss key like tabs
   try { for (const v of panelViews.values()) { try { v.setAudioMuted(mute); } catch { /* not ready yet */ } } } catch { /* not set up yet */ }
   muteBtn.classList.toggle('is-muted', muted);
   for (const t of tabs) updateTabAudio(t);
@@ -825,7 +840,7 @@ function attachTabView(t, url) {
   t.view = view;
   view.src = url;
 
-  view.addEventListener('media-started-playing', () => { t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
+  view.addEventListener('media-started-playing', () => { holdUnseen(t); t.playing = true; updateTabAudio(t); if (t.id === activeId) updateSoundHint(true); });
   view.addEventListener('media-paused', async () => {
     let still = false;
     try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }
@@ -949,7 +964,7 @@ function wakeTab(t) {
   else go(t.view, t.sleepUrl);
 }
 
-// Speaker on the tab: sound on for the tab you're watching, crossed out for muted or background tabs
+// Speaker on the tab: sound on, or crossed out for muted tabs
 function updateTabAudio(t) {
   const btn = t.tab.querySelector('.audio');
   if (!btn) return;
@@ -2970,7 +2985,7 @@ const TOGGLES = [
   ['lockOnMinimize', 'Lock when minimised', 'Minimising the window locks Sultan.'],
   ['clearClipboard', 'Clear the clipboard when locking', 'Removes a copied link or text so it can\u2019t be pasted somewhere else later.'],
   'hiding',
-  ['blurOnFocusLoss', 'Blur and mute when Sultan loses focus', 'Hides the page behind a blurred cover as soon as you switch away.'],
+  ['blurOnFocusLoss', 'Blur when Sultan loses focus', 'Hides the page behind a blurred cover as soon as you switch away.'],
   ['captureProtection', 'Block screenshots and screen sharing', 'Sultan shows up black in screen captures and recordings.'],
   ['disguise', 'Show as \u201cDocuments\u201d in the taskbar', 'Changes the window title and icon.'],
   'privacy',
@@ -4275,7 +4290,6 @@ function scanMini() {
   const sources = [];
   function add(view, source, tab) {
     try {
-      // Hidden tabs are muted by the shell even while their media keeps playing.
       if (shouldMute() || (tab ? tab.tabMuted || mutedSites.has(audioHost(tab)) : view.isAudioMuted())) return;
       const url = view.getURL();
       const saved = miniPaused.get(view);
