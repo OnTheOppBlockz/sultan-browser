@@ -1782,7 +1782,7 @@ urlEl.addEventListener('blur', () => { urlWrap.classList.remove('focus'); setTim
 
 document.getElementById('btn-back').addEventListener('click', () => { const t = current(); if (t && t.view.canGoBack()) move(t, () => t.view.goBack()); });
 document.getElementById('btn-forward').addEventListener('click', () => { const t = current(); if (t && t.view.canGoForward()) move(t, () => t.view.goForward()); });
-document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t) move(t, () => reloadView(t.view)); });
+document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t && t.tab.classList.contains('loading') && !t.sleeping) t.view.stop(); else if (t) move(t, () => reloadView(t.view)); });
 document.getElementById('btn-newtab').addEventListener('click', () => newTab());
 document.getElementById('btn-home').addEventListener('click', () => { const t = current(); if (t) go(t.view, START_PAGE); });
 document.getElementById('btn-lock').addEventListener('click', manualLock);
@@ -2900,11 +2900,11 @@ function renderControl(body) {
       if (!stats) return;
       const cpuPct = Math.min(100, stats.cpu / Math.max(1, stats.cores));
       cpu.v.textContent = (Math.round(cpuPct * 10) / 10) + '%';
-      cpu.u.textContent = stats.cores + ' cores';
+      cpu.u.textContent = stats.cores + ' ' + T('cores');
       cpu.set(cpuPct / 100);
       const limit = settings.ramLimitMB || stats.totalMemMB;
       ram.v.textContent = fmtMB(stats.memMB);
-      ram.u.textContent = settings.ramLimitMB ? 'of ' + fmtMB(settings.ramLimitMB) + ' limit' : 'of ' + fmtMB(stats.totalMemMB);
+      ram.u.textContent = settings.ramLimitMB ? '/ ' + fmtMB(settings.ramLimitMB) : '/ ' + fmtMB(stats.totalMemMB);
       ram.set(stats.memMB / limit);
       const byId = new Map(stats.tabs.map((x) => [x.id, x]));
       const rows = tabs.map((t) => {
@@ -3212,7 +3212,7 @@ function renderSiteSearch(body) {
     hideSuggest();
   };
   box.append(el('div', { className: 'row' }, el('div', { className: 'label' },
-    T('Search engine') + ' · ' + T('Shortcuts'),
+    T('My search shortcuts'),
     el('div', { className: 'hint' }, '@wiki ' + T('Search the web'))), add),
     list, el('div', { className: 'row' }, el('div', { className: 'label' }, status), save));
   validate();
@@ -3236,10 +3236,10 @@ function renderSettings(root) {
     if (key === 'uiSounds') {
       addSoundVolume(body);
       if (mode === 'real') {
-        visualChoice(body, 'shellScale', T('Browser') + ' · ' + T('Zoom ').trim());
+        visualChoice(body, 'shellScale', T('Size of buttons and menus'));
         visualChoice(body, 'shellTheme', T('Colours'));
         visualChoice(body, 'clockLayout', T('Clock on the Sultan page'));
-        visualChoice(body, 'tileSize', T('Start page') + ' · ' + T('UI density'));
+        visualChoice(body, 'tileSize', T('Size of the speed dial tiles'));
       }
       appearanceChoice(body, 'animations', 'Animations', [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]);
       appearanceChoice(body, 'cornerStyle', 'Corner roundness', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]);
@@ -4228,6 +4228,11 @@ const HOTKEYS = {
   faster: () => changeSpeed(0.25),
   mute: toggleMute,
   reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else move(t, () => reloadView(t.view)); } },
+  'hard-reload': () => { const t = current(); if (!t) return; if (t.sleeping || failedPage(safeUrl(t.view))) HOTKEYS.reload(); else move(t, () => t.view.reloadIgnoringCache()); },
+  home: () => document.getElementById('btn-home').click(),
+  'find-next': () => pageFind.next(1),
+  'find-prev': () => pageFind.next(-1),
+  'save-page': savePage,
   history: () => { closeModal(); openPanel('history', T('History'), renderHistory); },
   find: pageFind.open,
   bookmark: bookmarkPage,
@@ -4496,7 +4501,7 @@ function menuEntries(collect) {
     item('New tab', 'Ctrl+T', () => newTab()),
     item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
     item('Search in tabs', 'Ctrl+Space', openTabSearch),
-    ...(real ? [item(T('Paste') + ' → ' + T('Open') + ' / ' + T('Search the web'), '', pasteAndGo)] : []),
+    ...(real ? [item(T('Paste and open'), '', pasteAndGo)] : []),
     item('Command palette', 'Ctrl+K', () => commandPalette.open()),
     ...(real ? [item('Page snapshot', 'Ctrl+Shift+S', () => pageSnapshot.open())] : []),
     sep(),
@@ -4743,6 +4748,14 @@ document.addEventListener('keydown', (e) => {
 
 
 /* ---------- printing, reader mode ---------- */
+async function savePage() {
+  const t = current();
+  if (bossOn || mode !== 'real' || !t?.view || t.sleeping || !/^https?:/.test(safeUrl(t.view))) return;
+  try {
+    const result = await window.sultan.exportPage(t.view.getWebContentsId(), 'html', {});
+    if (result !== null && feedbackAllowed()) toast(result ? T('Saved: ') + 'HTML' : 'Could not save');
+  } catch { if (feedbackAllowed()) toast('Not available.'); }
+}
 function printPage() {
   const t = current();
   if (bossOn || !t?.view || t.sleeping || !modalEl.hidden || document.querySelector('dialog[open]')) return;

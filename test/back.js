@@ -4,6 +4,7 @@ const { sleep, start, step, done } = require('./app');
 (async () => {
   let up = true;
   const server = http.createServer((req, res) => {
+    if (req.url === '/slow') return; // never answers
     if (!up && req.url === '/three') return req.socket.destroy();
     res.setHeader('Content-Type', 'text/html'); res.end('<!doctype html><title>' + req.url + '</title><a id="dead" href="http://localhost:1/dead">dead</a><a id="next" href="/three">next</a>');
   });
@@ -20,6 +21,13 @@ const { sleep, start, step, done } = require('./app');
   await step('Back leaves an error page with one press', async () => { const e = await click('dead'); return is([e !== '/two', await press('back'), await press('back'), await press('forward')], [true, '/two', '/one', '/two']); });
   await step('reload tries the site again, and Back still works', async () => { up = false; const a = await click('next'); up = true; return is([a !== '/three', await press('reload'), await press('back')], [true, '/three', '/two']); });
   await step('a tab that slept goes back to the right page', async () => { await m.evaluate(() => { const t = current(); newTab('about:blank'); sleepTab(t); setTimeout(() => activate(t.id), 700); }); await sleep(2200); return is([await title(), await press('back')], ['/two', '/one']); });
+  await step('the reload button stops a page that never loads', async () => {
+    await m.evaluate((u) => { go(current().view, u + '/slow'); }, site); await sleep(700);
+    const busy = await m.evaluate(() => getComputedStyle(document.querySelector('#btn-reload .ic-stop')).display === 'block');
+    await m.evaluate(() => document.getElementById('btn-reload').click()); await sleep(700);
+    const after = await m.evaluate(() => [current().tab.classList.contains('loading'), current().view.getTitle(), getComputedStyle(document.querySelector('#btn-reload .ic-reload')).display !== 'none']);
+    return is([busy, ...after], [true, false, '/one', true]);
+  });
   await step('pages that failed are still there after a restart', async () => {
     await m.evaluate(async (u) => { await saveSetting({ restoreTabs: true }); newTab('http://localhost:1/offline'); newTab(u + '/last'); }, site); await sleep(3500);
     await s.quit(); s = await start(ud); m = await s.unlock('back-test-12'); await sleep(800);

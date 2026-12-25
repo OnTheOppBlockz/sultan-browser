@@ -180,7 +180,7 @@ function buildShortcuts(page, editable) {
     page.append(section);
   }
   group('Tabs and interface', [
-    ['New tab', 'Ctrl+T'], ['Close tab', 'Ctrl+W'], ['Reopen the last closed tab', 'Ctrl+Shift+T'],
+    ['New tab', 'Ctrl+T'], ['Close tab', 'Ctrl+W', 'Ctrl+F4'], ['Reopen the last closed tab', 'Ctrl+Shift+T'],
     ['Next tab, jump to a tab', 'Ctrl+Tab', 'Ctrl+PageDown', 'Ctrl+1–9'],
     ['Previous tab', 'Ctrl+Shift+Tab', 'Ctrl+PageUp'], ['Search in your open tabs', 'Ctrl+Space'],
     ['Move tab', 'Ctrl+Shift+←', 'Ctrl+Shift+→'], ['Tab previews when you hover', '↓'],
@@ -188,7 +188,7 @@ function buildShortcuts(page, editable) {
     ['Move list item', 'Ctrl+Shift+↑', 'Ctrl+Shift+↓'],
   ]);
   const browser = [
-    ['Address bar', 'Ctrl+L'], ['Back', 'Alt+←'], ['Forward', 'Alt+→'], ['Reload', 'F5', 'Ctrl+R'],
+    ['Address bar', 'Ctrl+L', 'F6'], ['Back', 'Alt+←'], ['Forward', 'Alt+→'], ['Reload', 'F5', 'Ctrl+R', 'Ctrl+F5', 'Ctrl+Shift+R'],
     ['Full screen', 'F11'], ['Find in page', 'Ctrl+F'], ['Print…', 'Ctrl+P'],
     ['Add page to favorites', 'Ctrl+D'], ['Zoom in / out / reset', 'Ctrl++', 'Ctrl+=', 'Ctrl+−', 'Ctrl+0'],
     ['Open the last blocked popup or redirect', 'Alt+O'], ['Close Sultan', 'Alt+F4'],
@@ -199,7 +199,7 @@ function buildShortcuts(page, editable) {
   if (HOTKEYS.downloads) browser.push(['Downloads', 'Ctrl+J']);
   if (HOTKEYS.snapshot) browser.push(['Page snapshot', 'Ctrl+Shift+S']);
   group('Browser', browser);
-  group('Find in page', [['Next (Enter)', 'Enter'], ['Previous (Shift+Enter)', 'Shift+Enter'], ['Close (Esc)', 'Esc']]);
+  group('Find in page', [['Next (Enter)', 'Enter', 'F3', 'Ctrl+G'], ['Previous (Shift+Enter)', 'Shift+Enter', 'Shift+F3'], ['Close (Esc)', 'Esc']]);
   group('Video and sound', [
     ['Picture-in-picture / theater mode', 'Alt+P', 'Alt+T'], ['Video slower / faster', 'Alt+[', 'Alt+]'],
     ['Sound on / off', 'Alt+M'], ['Save the video on the page', 'Alt+D'],

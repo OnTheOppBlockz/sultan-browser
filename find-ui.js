@@ -101,5 +101,7 @@ const pageFindImpl = (() => {
   document.getElementById('find-next').onclick = () => run(1);
   document.getElementById('find-prev').onclick = () => run(-1);
   document.getElementById('find-close').onclick = () => close();
-  return { open, close, result };
+  // F3 and Ctrl+G: the next match, or the bar if it isn't open yet
+  const next = (step) => { if (bar.hidden) open(); else run(step); };
+  return { open, close, result, next };
 })();

@@ -911,3 +911,8 @@
 923|Kies in Windows…
 924|Dit werk in die geïnstalleerde Sultan op Windows.
 925|Maak skakels uit e-pos en ander programme in Sultan oop. Windows wys sy instellings: kies Sultan daar. As Sultan gesluit is, gaan die skakel oop nadat jy ontsluit het.
+926|Grootte van knoppies en kieslyste
+927|Grootte van snelkies-teëls
+928|Plak en maak oop
+929|My soekkortpaaie
+930|kerne

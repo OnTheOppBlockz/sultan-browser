@@ -1983,14 +1983,18 @@ ipcMain.handle('video:save-menu', (e) => new Promise((resolve) => {
 function hotkeyFor(input) {
   if (input.type !== 'keyDown') return null;
   const k = String(input.key).toLowerCase();
-  if (k === 'f5' && !input.alt) return 'reload';
+  if (k === 'f5' && !input.alt) return input.control || input.shift ? 'hard-reload' : 'reload';
+  if (k === 'f6' && !input.control && !input.alt) return 'focus-url';
+  if (k === 'f3' && !input.control && !input.alt) return input.shift ? 'find-prev' : 'find-next';
   if (k === 'f11') return 'fullscreen';
   if (input.control && !input.alt) {
     if (k === '=' || k === '+') return 'zoom-in';
     if (k === '-' || k === '_') return 'zoom-out';
     if (!input.shift) {
       if (k === 't') return 'new-tab';
-      if (k === 'w') return 'close-tab';
+      if (k === 'w' || k === 'f4') return 'close-tab';
+      if (k === 's') return 'save-page';
+      if (k === 'g') return 'find-next';
       if (k === 'l') return 'focus-url';
       if (k === 'tab' || k === 'pagedown') return 'next-tab';
       if (k === 'pageup') return 'prev-tab';
@@ -2008,6 +2012,8 @@ function hotkeyFor(input) {
       if (k === 'tab') return 'prev-tab';
       if (k === 's') return 'snapshot';
       if (k === 't') return 'reopen-tab';
+      if (k === 'r') return 'hard-reload';
+      if (k === 'g') return 'find-prev';
       if (k === 'delete') return 'fresh-start';
     }
   }
@@ -2024,6 +2030,7 @@ function hotkeyFor(input) {
     if (k === 'k') return 'play-pause';
     if (k === 'r') return 'ab-loop';
     if (k === 'd') return 'save-video';
+    if (k === 'home') return 'home';
     if (k === 'arrowleft') return 'back';
     if (k === 'arrowright') return 'forward';
   }
@@ -2678,6 +2685,8 @@ app.on('web-contents-created', (_e, contents) => {
   contents.once('destroyed', () => filterKeys.delete(contents.id));
   contents.on('context-menu', (_e, params) => showPageMenu(contents, params));
   contents.on('before-input-event', hotkeyHandler);
+  // Esc stops a page that is still loading; the page gets the key as well
+  contents.on('before-input-event', (_e, input) => { if (input.type === 'keyDown' && input.key === 'Escape' && contents.isLoadingMainFrame()) contents.stop(); });
 
   // Popups: new tabs are allowed on the same site, or to a site you just clicked a link to
   contents.setWindowOpenHandler(({ url, disposition, features }) => {

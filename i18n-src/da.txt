@@ -923,3 +923,8 @@
 923|Vælg i Windows…
 924|Dette virker i den installerede Sultan på Windows.
 925|Åbner links fra e-mail og andre programmer i Sultan. Windows viser sine indstillinger: vælg Sultan der. Hvis Sultan er låst, åbnes linket, når du låser op.
+926|Størrelse på knapper og menuer
+927|Størrelse på hurtigopkaldsfelter
+928|Indsæt og åbn
+929|Mine søgegenveje
+930|kerner

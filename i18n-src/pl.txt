@@ -923,3 +923,8 @@
 923|Wybierz w systemie Windows…
 924|To działa w Sultanie zainstalowanym w systemie Windows.
 925|Otwiera w Sultanie linki z poczty i innych programów. Windows pokaże swoje ustawienia: wybierz tam Sultan. Jeśli Sultan jest zablokowany, link otworzy się po odblokowaniu.
+926|Rozmiar przycisków i menu
+927|Rozmiar kafelków szybkiego wybierania
+928|Wklej i otwórz
+929|Moje skróty wyszukiwania
+930|rdzenie

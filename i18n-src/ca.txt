@@ -923,3 +923,8 @@
 923|Tria a Windows…
 924|Això funciona al Sultan instal·lat a Windows.
 925|Obre a Sultan els enllaços del correu i d’altres programes. Windows mostra la seva configuració: tria-hi Sultan. Si Sultan està bloquejat, l’enllaç s’obre quan el desbloquegis.
+926|Mida dels botons i menús
+927|Mida de les fitxes d'accés ràpid
+928|Enganxa i obre
+929|Les meves dreceres de cerca
+930|nuclis

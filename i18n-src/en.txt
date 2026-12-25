@@ -923,3 +923,8 @@ Default browser
 Choose in Windows…
 This works in the installed Sultan on Windows.
 Opens links from email and other programs in Sultan. Windows shows its settings: pick Sultan there. If Sultan is locked, the link opens after you unlock.
+Size of buttons and menus
+Size of the speed dial tiles
+Paste and open
+My search shortcuts
+cores

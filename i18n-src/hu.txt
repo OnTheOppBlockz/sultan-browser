@@ -923,3 +923,8 @@
 923|Kiválasztás a Windowsban…
 924|Ez a Windowsra telepített Sultanban működik.
 925|A Sultanban nyitja meg az e-mailekben és más programokban lévő hivatkozásokat. A Windows megjeleníti a beállításait: ott válassza a Sultant. Ha a Sultan zárolva van, a hivatkozás a feloldás után nyílik meg.
+926|Gombok és menük mérete
+927|Gyorstárcsázó csempék mérete
+928|Beillesztés és megnyitás
+929|Saját keresési parancsikonok
+930|mag

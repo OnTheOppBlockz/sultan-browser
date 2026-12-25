@@ -923,3 +923,8 @@
 923|Chọn trong Windows…
 924|Tính năng này hoạt động trong bản Sultan đã cài đặt trên Windows.
 925|Mở liên kết từ email và các chương trình khác trong Sultan. Windows sẽ hiện phần cài đặt: hãy chọn Sultan ở đó. Nếu Sultan đang khóa, liên kết sẽ mở sau khi bạn mở khóa.
+926|Kích thước nút và menu
+927|Kích thước ô truy cập nhanh
+928|Dán và mở
+929|Lối tắt tìm kiếm của tôi
+930|nhân

@@ -923,3 +923,8 @@
 923|Choisir dans Windows…
 924|Cela fonctionne dans la version installée de Sultan sous Windows.
 925|Ouvre dans Sultan les liens des e-mails et des autres programmes. Windows affiche ses paramètres : choisissez-y Sultan. Si Sultan est verrouillé, le lien s’ouvre après le déverrouillage.
+926|Taille des boutons et des menus
+927|Taille des vignettes d'accès rapide
+928|Coller et ouvrir
+929|Mes raccourcis de recherche
+930|cœurs

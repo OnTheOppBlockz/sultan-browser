@@ -31,7 +31,12 @@ function checkBindings(badges) {
   check('Ctrl+Shift+', [['s', 'snapshot']], { control: true, shift: true });
   check('Ctrl+', keys, { control: true });
   check('Ctrl+Shift+', [['Tab', 'prev-tab'], ['t', 'reopen-tab'], ['Delete', 'fresh-start']], { control: true, shift: true });
-  check('', [['F5', 'reload'], ['F11', 'fullscreen']], {});
+  check('', [['F5', 'reload'], ['F11', 'fullscreen'], ['F6', 'focus-url'], ['F3', 'find-next']], {});
+  check('Ctrl+', [['F5', 'hard-reload'], ['F4', 'close-tab'], ['g', 'find-next']], { control: true });
+  check('Ctrl+Shift+', [['r', 'hard-reload']], { control: true, shift: true });
+  check('Shift+', [['F3', 'find-prev']], { shift: true });
+  assert.equal(map({ type: 'keyDown', key: 's', control: true }), 'save-page');
+  assert.equal(map({ type: 'keyDown', key: 'Home', alt: true }), 'home');
   check('Alt+', [['p', 'pip'], ['t', 'theater'], ['[', 'slower'], [']', 'faster'], ['m', 'mute'],
     ['o', 'open-blocked'], ['w', 'watch-later'], ['j', 'skip-back'], ['l', 'skip-forward'], ['k', 'play-pause'],
     ['r', 'ab-loop'], ['d', 'save-video'], ['ArrowLeft', 'back'], ['ArrowRight', 'forward']], { alt: true });

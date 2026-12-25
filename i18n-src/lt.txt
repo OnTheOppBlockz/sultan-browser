@@ -923,3 +923,8 @@
 923|Pasirinkti Windows sistemoje…
 924|Tai veikia įdiegtoje Sultan naršyklėje Windows sistemoje.
 925|Atidaro Sultan naršyklėje nuorodas iš el. pašto ir kitų programų. Windows parodys savo nustatymus: ten pasirinkite Sultan. Jei Sultan užrakinta, nuoroda atidaroma atrakinus.
+926|Mygtukų ir meniu dydis
+927|Greitosios prieigos plytelių dydis
+928|Įklijuoti ir atidaryti
+929|Mano paieškos trumpiniai
+930|branduoliai

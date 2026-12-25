@@ -923,3 +923,8 @@
 923|Odaberi u sustavu Windows…
 924|Ovo radi u instaliranom Sultanu u sustavu Windows.
 925|Otvara u Sultanu poveznice iz e-pošte i drugih programa. Windows prikazuje svoje postavke: ondje odaberite Sultan. Ako je Sultan zaključan, poveznica se otvara nakon otključavanja.
+926|Veličina gumba i izbornika
+927|Veličina pločica brzog biranja
+928|Zalijepi i otvori
+929|Moji prečaci za pretraživanje
+930|jezgri

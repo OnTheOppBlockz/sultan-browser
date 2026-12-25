@@ -923,3 +923,8 @@
 923|Pilih di Windows…
 924|Ini berfungsi di Sultan yang terpasang di Windows.
 925|Membuka tautan dari email dan program lain di Sultan. Windows menampilkan setelannya: pilih Sultan di sana. Jika Sultan terkunci, tautan terbuka setelah Anda membuka kunci.
+926|Ukuran tombol dan menu
+927|Ukuran ubin panggilan cepat
+928|Tempel dan buka
+929|Pintasan pencarian saya
+930|inti

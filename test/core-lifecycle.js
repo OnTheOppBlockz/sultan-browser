@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const root = path.resolve(process.env.SULTAN_TEST_ROOT || path.join(__dirname, '..'));
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const modules = ['renderer-tabs.js', 'renderer-media.js', 'renderer-panels.js'];
-const names = ['attachTabView','wakeTab','closeTab','safeUrl','inWs','audioHost','tabSilent','markSeen','applyAudio',
+const names = ['attachTabView','wakeTab','closeTab','safeUrl','failedPage','tabUrl','inWs','audioHost','tabSilent','markSeen','applyAudio',
   'openPanel','closePanel','releaseDrawerBody','lazyPanel','lazyDrawer'];
 function code() {
   if (modules.every(name => fs.existsSync(path.join(root, name)))) return modules.map(read).join('\n');

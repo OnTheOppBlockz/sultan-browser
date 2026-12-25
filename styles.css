@@ -253,7 +253,7 @@ body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !im
   background: #0c0b10; font: 13.5px var(--ui);
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
-#url::placeholder { color: var(--faint); }
+#url::placeholder { color: var(--faint); unicode-bidi: plaintext; }
 #url { padding-left: 37px; }
 .url-lock {
   position: absolute; left: 4px; display: grid; place-items: center; width: 28px; height: 26px;
@@ -1347,3 +1347,7 @@ body.full #bookmark-bar { display: none; }
 body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) :is(.top, .toolbar) { transform: translateY(calc(-1 * var(--top) - 130px)); }
 body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) .sidebar { transform: translateX(calc(-1 * var(--sidebar) - 12px)); }
 :root[data-sidebar=right] body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not([hidden]))) .sidebar { transform: translateX(calc(var(--sidebar) + 12px)); }
+
+/* The reload button stops a page while it loads */
+#btn-reload .ic-stop, body:has(.tab.active.loading) #btn-reload .ic-reload { display: none; }
+body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }

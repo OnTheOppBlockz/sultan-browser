@@ -923,3 +923,8 @@
 923|Vybrat ve Windows…
 924|Funguje to v nainstalovaném Sultanu ve Windows.
 925|Otevírá v Sultanu odkazy z e-mailu a dalších programů. Windows zobrazí svá nastavení: vyberte tam Sultan. Když je Sultan zamčený, odkaz se otevře po odemčení.
+926|Velikost tlačítek a nabídek
+927|Velikost dlaždic rychlé volby
+928|Vložit a otevřít
+929|Moje zkratky pro hledání
+930|jádra

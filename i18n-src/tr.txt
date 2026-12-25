@@ -923,3 +923,8 @@
 923|Windows’ta seç…
 924|Bu, Windows’ta yüklü Sultan’da çalışır.
 925|E-posta ve diğer programlardaki bağlantıları Sultan’da açar. Windows kendi ayarlarını gösterir: orada Sultan’ı seçin. Sultan kilitliyse bağlantı, kilidi açtıktan sonra açılır.
+926|Düğme ve menü boyutu
+927|Hızlı erişim kutucuklarının boyutu
+928|Yapıştır ve aç
+929|Arama kısayollarım
+930|çekirdek

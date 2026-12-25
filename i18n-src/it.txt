@@ -923,3 +923,8 @@
 923|Scegli in Windows…
 924|Funziona nella versione installata di Sultan su Windows.
 925|Apre in Sultan i link delle e-mail e di altri programmi. Windows mostra le sue impostazioni: scegli lì Sultan. Se Sultan è bloccato, il link si apre dopo lo sblocco.
+926|Dimensione di pulsanti e menu
+927|Dimensione dei riquadri di accesso rapido
+928|Incolla e apri
+929|Le mie scorciatoie di ricerca
+930|core

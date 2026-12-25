@@ -911,3 +911,8 @@
 923|Pumili sa Windows…
 924|Gumagana ito sa naka-install na Sultan sa Windows.
 925|Binubuksan sa Sultan ang mga link mula sa email at iba pang program. Ipapakita ng Windows ang mga setting nito: piliin ang Sultan doon. Kung naka-lock ang Sultan, magbubukas ang link pagkatapos mong mag-unlock.
+926|Laki ng mga button at menu
+927|Laki ng mga speed dial tile
+928|I-paste at buksan
+929|Mga shortcut ko sa paghahanap
+930|core

@@ -923,3 +923,8 @@
 923|Vali Windowsis…
 924|See töötab installitud Sultanis Windowsis.
 925|Avab Sultanis e-kirjade ja teiste programmide lingid. Windows näitab oma seadeid: vali seal Sultan. Kui Sultan on lukus, avaneb link pärast avamist.
+926|Nuppude ja menüüde suurus
+927|Kiirvaliku paanide suurus
+928|Kleebi ja ava
+929|Minu otsingu otseteed
+930|tuuma

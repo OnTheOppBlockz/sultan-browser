@@ -923,3 +923,8 @@
 923|Valitse Windowsissa…
 924|Tämä toimii asennetussa Sultanissa Windowsissa.
 925|Avaa sähköpostin ja muiden ohjelmien linkit Sultanissa. Windows näyttää asetuksensa: valitse siellä Sultan. Jos Sultan on lukittu, linkki avautuu, kun avaat lukituksen.
+926|Painikkeiden ja valikoiden koko
+927|Pikavalintaruutujen koko
+928|Liitä ja avaa
+929|Omat hakupikakuvakkeet
+930|ydintä

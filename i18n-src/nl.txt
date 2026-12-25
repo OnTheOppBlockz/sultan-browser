@@ -923,3 +923,8 @@
 923|Kiezen in Windows…
 924|Dit werkt in de geïnstalleerde Sultan op Windows.
 925|Opent links uit e-mail en andere programma’s in Sultan. Windows toont zijn instellingen: kies daar Sultan. Als Sultan vergrendeld is, wordt de link geopend nadat je ontgrendelt.
+926|Grootte van knoppen en menu's
+927|Grootte van snelkiestegels
+928|Plakken en openen
+929|Mijn zoeksnelkoppelingen
+930|kernen
