@@ -265,3 +265,37 @@ html[data-shell-theme=trace] #modal { background: rgba(0, 0, 0, .72); }
 html[data-shell-theme=trace] body:not(.plain) :is(.drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card) {
   box-shadow: 0 18px 50px #000, inset 130px 110px 170px -120px rgba(var(--accent-rgb), .55), inset -130px -110px 170px -130px rgba(var(--accent-rgb), .34);
 }
+
+/* Light: opaque paper surfaces, an accent-tinted edge and a restrained shadow.
+   Keep the existing layout, corner choices, and semantic warning colours. */
+html[data-shell-theme=light] body:not(.plain) :is(
+  .drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card, .suggest,
+  #site-info, #tabsearch, #tabpreview, .palette, .snapshot, #toast:not(:empty)) {
+  background-color: var(--panel);
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--edge));
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 24px 40px -28px rgba(var(--accent-rgb), .22),
+    0 10px 24px rgba(32, 43, 69, .18);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-shell-theme=light] body:not(.plain) .stage.wp-pinned .webpanel {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+html[data-shell-theme=light] body:not(.plain) :is(.drawer-head, .card-head) h2::before {
+  background: var(--accent-text); box-shadow: none;
+}
+html[data-shell-theme=light] body:not(.plain) #modal { background: rgba(31, 39, 58, .48); }
+html[data-shell-theme=light] body:not(.plain) :is(.palette, .snapshot)::backdrop { background: rgba(31, 39, 58, .38); }
+html[data-shell-theme=light] body:not(.plain) :is(#findbar, #savebar, #nagbar, #updatebar, #hangbar, #permbar) {
+  background-image: linear-gradient(90deg, var(--tint), transparent 55%);
+}
+html[data-shell-theme=light] body:not(.plain) :is(.gm-item, .sg, .ts-row):is(:hover, :focus-visible) {
+  background-color: var(--tint-2);
+}
+html[data-shell-theme=light] body:not(.plain) :focus-visible { outline-color: var(--accent-text); }
+@media (forced-colors: active) {
+  html[data-shell-theme=light] body:not(.plain) :is(
+    .drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card, .suggest,
+    #site-info, #tabsearch, #tabpreview, .palette, .snapshot, #toast:not(:empty)) {
+    box-shadow: none; outline: 1px solid CanvasText; background: Canvas;
+  }
+}
