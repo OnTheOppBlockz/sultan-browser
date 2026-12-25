@@ -2679,7 +2679,9 @@ const SIGNIN_PATHS = [
   [/^(www\.)?discord\.com$/, /^\/(api\/)?oauth2\//],
   [/^(www\.|api\.)?(x|twitter)\.com$/, /^\/(i\/)?oauth/],
   [/^github\.com$/, /^\/login(\/oauth)?/],
-  [/(^|\.)paypal\.com$/, /^\/(checkoutnow|webapps\/hermes|signin|connect|agreements|pay)/], // PayPal checkout windows
+  // Paying: these open a small window from a shop and report back to it
+  [/(^|\.)(paypal\.com|klarna\.com|klarna\.net|sofort\.com|giropay\.de|paydirekt\.de|wero-wallet\.eu|twint\.ch|mollie\.com|adyen\.com|stripe\.com|stripe\.network|afterpay\.com|clearpay\.co\.uk|affirm\.com|trustly\.com|trustly\.one|shop\.app|squareup\.com|braintreegateway\.com|cardinalcommerce\.com|sumup\.com|revolut\.com)$/, /^\//],
+  [/^(pay|payments|wallet)\.(google|amazon|apple)\.(com|[a-z]{2}|com?\.[a-z]{2})$/, /^\//],
 ];
 const isSignInHost = (host) => SIGNIN_HOSTS.includes(host.toLowerCase());
 // Any other sign-in: hosts that companies and email providers use for it, and the standard OAuth and SAML requests
