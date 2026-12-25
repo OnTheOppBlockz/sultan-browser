@@ -274,8 +274,9 @@ const SultanBookmarks = (() => {
         if (!q) open.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowUp Control+Shift+ArrowDown');
         list.append(row);
       }
-      if (!list.childElementCount) list.append(el('div', { className: 'empty',
-        textContent: q ? T('No matches.') : T('No favorites yet. Press Ctrl+D on any page to add it.') }));
+      if (!list.childElementCount) list.append(!q && !favorites.length
+        ? panelEmpty('favorites', T('No favorites yet. Press Ctrl+D on any page to add it.'))
+        : el('div', { className: 'empty', textContent: q ? T('No matches.') : T('No favorites yet. Press Ctrl+D on any page to add it.') }));
     }
     search.value = query;
     search.addEventListener('input', () => { query = search.value; editor.hidden = true; draw(); });
