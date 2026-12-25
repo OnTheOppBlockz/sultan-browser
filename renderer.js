@@ -5126,22 +5126,22 @@ const ASKS = {
     el('div', { className: 'ask-buttons' }, askButton('btn stay-page', 'Stay', () => answer(null)), askButton('btn ghost leave-page', 'Leave', () => answer(true)))]],
   // alert, confirm and prompt of the page you are looking at
   talk: (q, answer) => {
-    const field = q.type === 'prompt' ? el('input', { className: 'field', id: 'talk-field', value: q.value, autocomplete: 'off', translate: false, ariaLabel: q.text.slice(0, 200) }) : null;
+    const field = q.type === 'prompt' ? el('input', { className: 'field', id: 'talk-field', value: q.value, autocomplete: 'off', translate: false, dir: 'auto', ariaLabel: q.text.trim().slice(0, 200) || q.site || T('Site information') }) : null;
     const quiet = el('input', { type: 'checkbox', id: 'talk-quiet' });
     const give = (yes) => answer({ yes, quiet: quiet.checked, value: yes && field ? field.value : null });
-    const form = el('form', {}, el('div', { className: 'talk-text', translate: false, dir: 'auto', textContent: q.text }), field || '',
+    const form = el('form', {}, el('div', { className: 'talk-text', id: 'page-ask-detail', translate: false, dir: 'auto', textContent: q.text }), field || '',
       q.again ? el('label', { className: 'talk-quiet' }, quiet, el('span', { textContent: 'No more messages from this page' })) : '',
-      el('div', { className: 'ask-buttons' }, el('button', { className: 'btn', id: 'talk-ok', textContent: 'OK' }), q.type === 'alert' ? '' : askButton('btn ghost', 'Cancel', () => give(false), { type: 'button' })));
+      el('div', { className: 'ask-buttons page-dialog-actions' }, el('button', { className: 'btn', id: 'talk-ok', textContent: 'OK' }), q.type === 'alert' ? '' : askButton('btn ghost', 'Cancel', () => give(false), { type: 'button' })));
     form.addEventListener('submit', (e) => { e.preventDefault(); give(true); });
     setTimeout(() => (field || document.getElementById('talk-ok'))?.focus(), 0);
-    return [q.site, [form]];
+    return [q.site || T('Site information'), [form]];
   },
-  again: (q, answer) => ['Send the form again?', [el('div', { className: 'hint', textContent: 'This page is the answer to a form. Reloading sends it again, which can repeat an order or a payment.' }),
-    el('div', { className: 'ask-buttons' }, askButton('btn', 'Cancel', () => answer(null)), askButton('btn ghost send-again', 'Send again', () => answer(true)))]],
-  close: (q, answer) => ['A download is still running', [el('div', { className: 'hint', textContent: 'If you close Sultan now, it stops.' }),
-    el('div', { className: 'ask-buttons' }, askButton('btn', 'Cancel', () => answer(null)), askButton('btn ghost close-anyway', 'Close Sultan', () => answer(true)))]],
-  program: (q, answer) => ['Keep this program?', [el('div', { translate: false, textContent: q.name + (q.site ? ' \u2190 ' + q.site : '') }), el('div', { className: 'hint', textContent: 'Programs can change your PC. Only keep it if you trust this site.' }),
-    el('div', { className: 'ask-buttons' }, askButton('btn keep-program', 'Keep', () => answer(true)), askButton('btn ghost', 'Cancel', () => answer(null)))]],
+  again: (q, answer) => ['Send the form again?', [el('div', { className: 'hint', id: 'page-ask-detail', textContent: 'This page is the answer to a form. Reloading sends it again, which can repeat an order or a payment.' }),
+    el('div', { className: 'ask-buttons page-dialog-actions' }, askButton('btn', 'Cancel', () => answer(null)), askButton('btn ghost send-again', 'Send again', () => answer(true)))]],
+  close: (q, answer) => ['A download is still running', [el('div', { className: 'hint', id: 'page-ask-detail', textContent: 'If you close Sultan now, it stops.' }),
+    el('div', { className: 'ask-buttons page-dialog-actions' }, askButton('btn', 'Cancel', () => answer(null)), askButton('btn ghost close-anyway', 'Close Sultan', () => answer(true)))]],
+  program: (q, answer) => ['Keep this program?', [el('div', { className: 'page-ask-source', id: 'page-ask-source', dir: 'auto', translate: false, textContent: q.name + (q.site ? ' \u2190 ' + q.site : '') }), el('div', { className: 'hint', id: 'page-ask-detail', textContent: 'Programs can change your PC. Only keep it if you trust this site.' }),
+    el('div', { className: 'ask-buttons page-dialog-actions' }, askButton('btn keep-program', 'Keep', () => answer(true)), askButton('btn ghost', 'Cancel', () => answer(null)))]],
   app: (q, answer) => ['Open another app?', [el('div', { translate: false, textContent: q.site + ' \u2192 ' + q.name }), el('div', { className: 'hint', textContent: 'This site wants to open an app on your PC.' }),
     el('div', { className: 'ask-buttons' }, askButton('btn open-app', 'Open', () => answer(true)), askButton('btn ghost', 'Cancel', () => answer(null)))]],
   login: (q, answer) => {
@@ -5171,7 +5171,13 @@ function nextAsk() {
   const [title, parts] = ASKS[q.kind](q, (value) => { result = value; closeModal(); });
   openModal(q.kind === 'talk' ? title : T(title), (body) => {
     body.append(...parts);
-    modalCleanup = () => { asking = false; window.sultan.askAnswer(q.id, result); setTimeout(nextAsk, 0); }; // closing it any other way means no
+    const dialog = modalEl.querySelector('.card');
+    const described = body.querySelector('#page-ask-detail');
+    if (described) dialog.setAttribute('aria-describedby', q.kind === 'program' ? 'page-ask-source page-ask-detail' : 'page-ask-detail');
+    modalCleanup = () => {
+      if (described) dialog.removeAttribute('aria-describedby');
+      asking = false; window.sultan.askAnswer(q.id, result); setTimeout(nextAsk, 0);
+    }; // closing it any other way means no
   });
 }
 window.sultan.onAsk((q) => { askQueue.push(q); nextAsk(); });
