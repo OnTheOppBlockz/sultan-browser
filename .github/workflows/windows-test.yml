@@ -30,7 +30,7 @@ jobs:
       - name: Address lookups against the real providers
         shell: bash
         run: |
-          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js test/downloads-engine.js test/input-boundaries.js
+          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js test/downloads-engine.js test/input-boundaries.js test/volume-limit.js test/search-ime-guard.js test/address-ranking-nfc.js
           node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Every file is in the installer and none is too big
         run: node test/file-layout.js

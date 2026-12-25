@@ -303,9 +303,11 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     'tabs.move': async (x, id) => oneTab(x, [].concat(id)[0]),
     'tabs.highlight': async (x) => windowOut(x),
     'tabs.captureVisibleTab': async (x, _w, o) => {
-      const wc = guest(active);
-      if (!wc || !(files.allowsHost(x.m, wc.getURL()) || x.granted === wc.id)) fail('Either the \'<all_urls>\' or \'activeTab\' permission is required.');
+      const wc = guest(active), url = wc && wc.getURL();
+      const may = () => files.allowsHost(x.m, url) || x.granted === wc.id;
+      if (!wc || !may()) fail('Either the \'<all_urls>\' or \'activeTab\' permission is required.');
       const shot = await wc.capturePage();
+      if (!real() || wc.isDestroyed() || active !== wc.id || wc.getURL() !== url || !may()) fail('The tab changed.'); // while the picture was taken
       return o && o.format === 'jpeg' ? 'data:image/jpeg;base64,' + shot.toJPEG(Math.min(100, Math.max(1, Number(o.quality) || 90))).toString('base64') : shot.toDataURL();
     },
     'tabs.detectLanguage': async (x, id) => { const wc = await target(x, id); return (await wc.executeJavaScript('document.documentElement.lang').catch(() => '')) || 'und'; },
