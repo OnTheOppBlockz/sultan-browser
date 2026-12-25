@@ -67,6 +67,7 @@
       "search-engines.js",
       "renderer.js",
       "lock.js",
+      "swords.js",
       "error.js",
       "i18n-core.js",
       "i18n-dom.js",

@@ -167,7 +167,7 @@ Sultan's own look is called **Trace**: everything is black, and a thin violet li
 
 | Setting | What it changes |
 | --- | --- |
-| **Startup animation** | **On** by default. Two swords clash, with sound, when Sultan starts. Any key or click ends it, and you can type your password straight away. It uses **Sound volume** (0% is silent) and stays away after locking, with **Animations** on Reduced or Off, and while Sultan shows as “Documents”. |
+| **Startup animation** | **On** by default. Two of the logo's swords clash, with sparks and sound, when Sultan starts. Any key or click ends it, and you can type your password straight away. It uses **Sound volume** (0% is silent) and stays away after locking, with **Animations** on Reduced or Off, and while Sultan shows as “Documents”. |
 | **Interface sounds** | **Off** by default. Enable quiet cues for tabs, controls, completed downloads, loading errors, blocked popups and manual locking from the button or menu. |
 | **Sound volume** | **35%** by default. Choose 0–100% independently of the video volume limit. Invalid updates leave the previous level in place. |
 | **Animations** | **Full** by default. **Reduced** keeps short fades and stills the living wallpapers. **Off** removes motion. The system’s reduced-motion preference takes priority even in Full. |

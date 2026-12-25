@@ -91,11 +91,8 @@
   #aura .spot { left: 0; top: 0; width: 420px; height: 420px; margin: -210px 0 0 -210px; opacity: 0; transition: opacity .35s;
     background: radial-gradient(closest-side, rgba(var(--accent-rgb), .42), transparent); }
   #aura .spot.on { opacity: 1; }
-  /* The swords at startup: covers the card but never the keyboard or the mouse */
-  #swords { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: #000; pointer-events: none; }
-  #swords svg { width: 340px; height: 340px; overflow: visible; }
-  #swords .steel { fill: #e9e6f2; } #swords .shade { fill: #9d97ad; } #swords .hilt { fill: var(--accent); }
-  #swords .burst { stroke: var(--accent-2); stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+  /* The swords at startup: they cover the card but never catch the keyboard or the mouse */
+  #swords { position: fixed; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; }
   .spark { position: fixed; z-index: 9; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
     border: 1px solid var(--accent-2); box-shadow: 0 0 14px var(--accent); animation: spark .42s ease-out both; }
   @keyframes spark { from { transform: scale(.15); opacity: 1; } to { transform: scale(1); opacity: 0; } }
@@ -149,5 +146,6 @@
   <script src="glow.js"></script>
   <script src="sounds.js"></script>
   <script src="lock.js"></script>
+  <script src="swords.js"></script>
 </body>
 </html>
