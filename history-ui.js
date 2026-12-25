@@ -120,6 +120,9 @@ function drawHistory(body) {
       del.onclick = () => ask([h], del);
       fragment.append(el('div', { className: 'hist' }, open, del));
     }
+    if (mode === 'real' && !history.length && !query && ranges.value === 'all') fragment.append(panelEmpty('history',
+      settings.keepHistory === false ? T('Nothing yet. Pages you visit appear here until you lock Sultan.')
+        : T('Nothing yet. Pages you visit appear here, kept encrypted with your password.')));
     list.replaceChildren(fragment);
   }
   filter.oninput = ranges.onchange = draw;
