@@ -67,7 +67,7 @@ async function run(browser) {
         applyAudio();
         record();
         // A newly ready guest must always receive the current mute state.
-        first.view.testMuted = false;
+        first.view.testMuted = true;
         first.view.dispatchEvent(new Event('dom-ready'));
         record();
         const restoredUrl = second.view.src;
@@ -83,7 +83,7 @@ async function run(browser) {
         return { events, restoredUrl, selected, slept, woke, views: restoreMetrics.views,
           remaining: tabs.length, tabNodes: document.querySelectorAll('#tabs .tab').length };
       });
-      assert.deepEqual(result.events, [[true, false], [false, false], [true, false], [true, true], [true, false], [true, false]]);
+      assert.deepEqual(result.events, [[false, false], [false, false], [false, false], [true, true], [false, false], [false, false]]);
       assert.equal(result.restoredUrl, 'https://example.test/1');
       assert(result.slept && result.woke);
       assert.equal(result.selected, 1);

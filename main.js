@@ -1161,7 +1161,14 @@ app.on('child-process-gone', (_e, d) => {
   if (d.serviceName !== 'network.mojom.NetworkService' || d.reason === 'clean-exit') return;
   netCrashes++;
   dnsInUse = ''; applyDns();
-  signInsBack = restoreSignIns().catch(() => {});
+  // Right after the crash the engine may never answer, so try again until it does
+  const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  signInsBack = (async () => {
+    for (let i = 0; i < 6; i++) {
+      await pause(i ? 500 : 100);
+      if (await Promise.race([restoreSignIns().then(() => true, () => false), pause(1500)])) return;
+    }
+  })();
 });
 let lastKeep = 0;
 async function keepSignIns() {

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const root = path.resolve(process.env.SULTAN_TEST_ROOT || path.join(__dirname, '..'));
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const modules = ['renderer-tabs.js', 'renderer-media.js', 'renderer-panels.js'];
-const names = ['attachTabView','wakeTab','closeTab','safeUrl','inWs','audioHost','tabSilent','applyAudio',
+const names = ['attachTabView','wakeTab','closeTab','safeUrl','inWs','audioHost','tabSilent','markSeen','applyAudio',
   'openPanel','closePanel','releaseDrawerBody','lazyPanel','lazyDrawer'];
 function code() {
   if (modules.every(name => fs.existsSync(path.join(root, name)))) return modules.map(read).join('\n');
@@ -116,7 +116,7 @@ for (const count of [1,10,30]) test(`${count} restored tabs: 50 drawer cycles re
     const next=c.tabs[1];
     c.wakeTab(next);
     next.view.events.get('dom-ready')();
-    assert.equal(next.view.mute,true,'background remains muted');
+    assert.equal(next.view.mute,true,'a tab nobody looked at stays quiet');
     assert.equal(views.size,2);
     c.wakeTab(next);
     assert.equal(m.created,2,'already awake: no extra guest');
