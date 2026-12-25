@@ -21,6 +21,19 @@ const { sleep, start, step, done } = require('./app');
   await step('Back leaves an error page with one press', async () => { const e = await click('dead'); return is([e !== '/two', await press('back'), await press('back'), await press('forward')], [true, '/two', '/one', '/two']); });
   await step('reload tries the site again, and Back still works', async () => { up = false; const a = await click('next'); up = true; return is([a !== '/three', await press('reload'), await press('back')], [true, '/three', '/two']); });
   await step('a tab that slept goes back to the right page', async () => { await m.evaluate(() => { const t = current(); newTab('about:blank'); sleepTab(t); setTimeout(() => activate(t.id), 700); }); await sleep(2200); return is([await title(), await press('back')], ['/two', '/one']); });
+  await step('Back and Forward look faint when there is nowhere to go', async () => {
+    const faint = () => m.evaluate(() => ['btn-back', 'btn-forward'].map((b) => document.getElementById(b).classList.contains('nowhere')));
+    const here = await faint(); await m.evaluate((u) => { newTab(u + '/fresh'); }, site); await sleep(1000); const fresh = await faint();
+    await m.evaluate(() => closeTab(activeId)); await m.evaluate((u) => activate(tabs.find((t) => tabUrl(t) === u + '/one').id), site); await sleep(300);
+    return is([here, fresh, await faint()], [[true, false], [true, true], [true, false]]);
+  });
+  await step('middle-click on Forward opens that page in a new tab', async () => {
+    const before = await m.evaluate(() => tabs.length);
+    await m.evaluate(() => document.getElementById('btn-forward').dispatchEvent(new MouseEvent('auxclick', { button: 1, bubbles: true }))); await sleep(1200);
+    const x = await m.evaluate(() => [tabs.length, tabUrl(tabs[tabs.indexOf(current()) + 1]), current().view.getTitle()]);
+    await m.evaluate(() => closeTab(tabs[tabs.indexOf(current()) + 1].id));
+    return is(x, [before + 1, site + '/two', '/one']);
+  });
   await step('the reload button stops a page that never loads', async () => {
     await m.evaluate((u) => { go(current().view, u + '/slow'); }, site); await sleep(700);
     const busy = await m.evaluate(() => getComputedStyle(document.querySelector('#btn-reload .ic-stop')).display === 'block');

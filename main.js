@@ -3712,6 +3712,21 @@ ipcMain.handle('cleaner:run', async (e, pick) => {
 });
 
 /* ---- ad blocker: pause on one site ---- */
+// Right-click on Back or Forward: the pages this tab has been on. Middle-click opens the nearest one in a new tab.
+ipcMain.on('nav-menu', (e, wcId, step, open) => {
+  if (!fromUI(e)) return;
+  const wc = webContents.fromId(Number(wcId));
+  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview' || (step !== 1 && step !== -1)) return;
+  const nav = wc.navigationHistory, items = [];
+  for (let i = nav.getActiveIndex() + step; i >= 0 && i < nav.length() && items.length < 15; i += step) {
+    const at = i, entry = nav.getEntryAtIndex(i);
+    if (!entry || !entry.url) continue;
+    if (open) { if (isWebUrl(entry.url)) mainWin.webContents.send('open-tab-behind', entry.url, wc.id); return; }
+    const title = String(entry.title || entry.url).replace(/&/g, '&&');
+    items.push({ label: title.length > 60 ? title.slice(0, 60) + '\u2026' : title, click: () => { if (!wc.isDestroyed()) nav.goToIndex(at); } });
+  }
+  if (items.length) buildMenu(items).popup({ window: mainWin });
+});
 ipcMain.handle('shield-menu', (e, host) => new Promise((resolve) => {
   if (!fromUI(e)) { resolve(null); return; }
   const k = siteKey(host);

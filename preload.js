@@ -105,6 +105,7 @@ contextBridge.exposeInMainWorld('sultan', {
   pauseKeys: (paused) => ipcRenderer.invoke('keys:pause', paused),
   setKey: (which, key) => ipcRenderer.invoke('keys:set', which, key),
   freshStart: () => ipcRenderer.invoke('session:fresh'),
+  navMenu: (wcId, step, open) => ipcRenderer.send('nav-menu', wcId, step, !!open),
   shieldMenu: (host) => ipcRenderer.invoke('shield-menu', host),
   adblockSite: (host, pause) => ipcRenderer.invoke('adblock:site', host, pause),
   adblockSiteGet: (host) => ipcRenderer.invoke('adblock:site-get', host),

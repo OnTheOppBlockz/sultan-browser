@@ -884,7 +884,7 @@ function attachTabView(t, url) {
     if (h) { h.title = t.title; keepHistorySoon(); }
   });
   view.addEventListener('did-start-loading', () => tab.classList.add('loading'));
-  view.addEventListener('did-stop-loading', () => tab.classList.remove('loading'));
+  view.addEventListener('did-stop-loading', () => { tab.classList.remove('loading'); if (activeId === id) updateNav(); });
   view.addEventListener('did-fail-load', async (e) => {
     if (!e.isMainFrame || e.errorCode === -3) return; // -3 = cancelled (e.g. a download or a newer click)
     let code = e.errorCode;
@@ -920,7 +920,7 @@ function attachTabView(t, url) {
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
     if (t.pinned) savePins(); // a pinned tab remembers where it is
     remember(safeUrl(view), t.title);
-    if (activeId === id) { showUrl(safeUrl(view)); updateShield(); }
+    if (activeId === id) { showUrl(safeUrl(view)); updateShield(); updateNav(); }
     // A new site: drop the old site's icon until the new one arrives (some sites have none)
     let navHost = ''; try { const u = new URL(safeUrl(view)); if (/^https?:$/.test(u.protocol)) navHost = u.hostname; } catch { /* not a web page */ }
     if (!navHost || navHost !== t.iconHost) favEl.hidden = true;
@@ -928,7 +928,7 @@ function attachTabView(t, url) {
     setBadge();
     injectCap(view);
   });
-  view.addEventListener('did-navigate-in-page', () => { if (activeId === id) showUrl(safeUrl(view)); });
+  view.addEventListener('did-navigate-in-page', () => { if (activeId === id) { showUrl(safeUrl(view)); updateNav(); } });
 
   viewsEl.appendChild(view);
 }
@@ -1032,6 +1032,7 @@ function activate(id) {
     if (on) showUrl(safeUrl(t.view));
   }
   applyAudio();
+  updateNav();
   updateShield();
   if (typeof refreshIslands === 'function') refreshIslands();
   current()?.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1780,6 +1781,23 @@ urlEl.addEventListener('keydown', (e) => {
 urlEl.addEventListener('focus', () => urlWrap.classList.add('focus'));
 urlEl.addEventListener('blur', () => { urlWrap.classList.remove('focus'); setTimeout(hideSuggest, 120); });
 
+// Back and Forward look faint when there is nowhere to go; right-click lists the pages, middle-click opens one in a new tab
+const navButtons = [[document.getElementById('btn-back'), -1, 'canGoBack'], [document.getElementById('btn-forward'), 1, 'canGoForward']];
+function updateNav() {
+  const view = current()?.view;
+  for (const [button, , can] of navButtons) {
+    let on = false;
+    try { on = !!view && view[can](); } catch { /* the page isn't ready yet */ }
+    button.classList.toggle('nowhere', !on);
+    button.setAttribute('aria-disabled', String(!on));
+  }
+}
+for (const [button, step] of navButtons) {
+  const list = (open) => { const t = current(); try { if (t && !t.sleeping) window.sultan.navMenu(t.view.getWebContentsId(), step, open); } catch { /* not ready */ } };
+  button.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); list(false); });
+  button.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
+  button.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); list(true); } });
+}
 document.getElementById('btn-back').addEventListener('click', () => { const t = current(); if (t && t.view.canGoBack()) move(t, () => t.view.goBack()); });
 document.getElementById('btn-forward').addEventListener('click', () => { const t = current(); if (t && t.view.canGoForward()) move(t, () => t.view.goForward()); });
 document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t && t.tab.classList.contains('loading') && !t.sleeping) t.view.stop(); else if (t) move(t, () => reloadView(t.view)); });

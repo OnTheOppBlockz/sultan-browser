@@ -1351,3 +1351,5 @@ body.full:not(.peek):not(:has(#url:focus, .gxmenu:not([hidden]), .sidesetup:not(
 /* The reload button stops a page while it loads */
 #btn-reload .ic-stop, body:has(.tab.active.loading) #btn-reload .ic-reload { display: none; }
 body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }
+
+.toolbar .nav-btn.nowhere { opacity: .38; }
