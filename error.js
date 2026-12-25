@@ -7,6 +7,7 @@ const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null);
 if (hex(params.get('a'))) document.documentElement.style.setProperty('--accent', params.get('a'));
 if (hex(params.get('o'))) document.documentElement.style.setProperty('--on-accent', params.get('o'));
 if (params.get('look') === 'trace') document.documentElement.dataset.look = 'trace';
+if (params.has('calm')) document.documentElement.dataset.calm = '';
 
 const MESSAGES = {
   '-105': ['Can’t find this site', 'The address couldn’t be found. Check the spelling, or your internet connection.'],

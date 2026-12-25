@@ -62,7 +62,7 @@ function computeStartPage() {
 // The error page follows your theme colour (plain blue in the decoy browser)
 function errorTheme() {
   const a = mode === 'decoy' ? SultanTheme.PLAIN : SultanTheme.ACCENTS[accentIndex];
-  return { a: a.color, o: a.on, look: mode === 'decoy' ? '' : visual.shellTheme };
+  return { a: a.color, o: a.on, look: mode === 'decoy' ? '' : visual.shellTheme, ...(document.documentElement.dataset.motion === 'full' ? {} : { calm: 1 }) };
 }
 // call whenever favorites, theme or settings change, so new tabs show the current speed dial
 let lastDialItems;
@@ -855,11 +855,12 @@ function attachTabView(t, url) {
 
   // Tab icon: fetched by the main process through the private session
   view.addEventListener('page-favicon-updated', async (e) => {
-    const url = (e.favicons || []).find((u) => /^https?:/.test(u));
-    if (!url) return;
-    const data = await window.sultan.favicon(url);
-    if (data) { favEl.src = data; favEl.hidden = false; }
+    const url = (e.favicons || []).find((u) => /^(https?:|data:image\/)/.test(u)), site = safeUrl(view).split('/')[2];
+    if (!url || url.length > 300000) return;
+    const data = url.startsWith('data:') ? url : await window.sultan.favicon(url);
+    if (data && safeUrl(view).split('/')[2] === site) { favEl.src = data; favEl.hidden = false; }
   });
+  favEl.addEventListener('error', () => { favEl.hidden = true; }); // sites that answer with a page instead of an icon: the letter stays
   view.addEventListener('render-process-gone', () => {
     t.hung = false; if (activeId === id) updateHangBar();
     if (t.reloadAfterEnd) { // you chose "Reload page" on a frozen tab
