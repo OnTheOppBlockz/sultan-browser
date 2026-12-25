@@ -73,7 +73,8 @@ server.on('upgrade', (req, socket) => {
   await ask('messages from a site', '', () => { Notification.requestPermission().then((p) => { window.note = p === 'granted' ? 'yes' : p; }); }, () => window.note);
   await step('a site nobody has answered yet may still ask', () => page.evaluate(async () => { const s = (await navigator.permissions.query({ name: 'geolocation' })).state; return s === 'prompt' || s; }));
   await step('"Block" stays blocked', async () => { await page.evaluate(() => { navigator.permissions.query({ name: 'clipboard-read' }).then((x) => { window.clip = x; }); navigator.clipboard.readText().catch(() => {}); }); const r = await asked('', 'block'); await sleep(300); return r !== true ? r : page.evaluate(() => clip.state === 'denied' || clip.state); });
-  const file = path.join(os.tmpdir(), 'sultan-web-' + process.pid + '.txt'); fs.writeFileSync(file, 'before');
+  const file = path.join(__dirname, 'sultan-web-' + process.pid + '.txt'); // not in the temp folder: the engine never lets pages write inside AppData
+  fs.writeFileSync(file, 'before');
   await step('an editor on the web opens a file you drop on it', async () => {
     await page.evaluate(() => { const d = document.getElementById('drop'); scrollTo(0, 0); d.ondragover = (e) => e.preventDefault(); d.ondrop = async (e) => { e.preventDefault(); try { window.handle = await e.dataTransfer.items[0].getAsFileSystemHandle(); window.read = await (await window.handle.getFile()).text(); } catch (x) { window.read = String(x); } }; });
     const c = await page.createCDPSession(), b = await (await page.$('#drop')).boundingBox(), data = { items: [], files: [file], dragOperationsMask: 1 };
