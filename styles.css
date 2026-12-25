@@ -149,6 +149,7 @@ img { -webkit-user-drag: none; } /* a tab or panel button dragged by its icon mo
   background: hsl(var(--h, 300) 45% 28%); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
 .tab .fav[hidden] + .ph { display: grid; } /* every tab shows an icon, like GX */
 .tab .ph.home { background: url(assets/sultan-logo.svg) center / contain no-repeat; clip-path: none; color: transparent; }
+body.plain .tab .ph.home { background: hsl(220 12% 34%); color: #fff; clip-path: none; border-radius: 4px; } /* the decoy browser never shows Sultan's mark */
 .tab .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tab .close { width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--muted); }
 .tab .close svg { width: 12px; height: 12px; stroke-width: 2; }
@@ -1011,6 +1012,7 @@ body :is(.wp-resize, .split-bar):focus-visible { background: white; }
 .tab-select { position: absolute; inset: 0; pointer-events: none; }
 .tab:has(.tab-select:focus-visible) .tab-select { outline: 0 !important; box-shadow: none !important; }
 .tab.narrow:not(.pinned):focus-within .close { display: grid; }
+#toast:empty { visibility: hidden; }
 #toast:empty {
   width: 1px; height: 1px; padding: 0; border: 0; box-shadow: none;
   overflow: hidden; clip-path: inset(50%); pointer-events: none;
@@ -1250,6 +1252,7 @@ html[data-shell-theme=light] {
   --tint: rgba(var(--accent-rgb), .08);
   --tint-2: rgba(var(--accent-rgb), .14);
 }
+html[data-shell-theme=light] ::-webkit-scrollbar-thumb { background: #b9c0cf; border-color: var(--panel); }
 /* Pastel group colors remain the background and border identity, not low-contrast text. */
 html[data-shell-theme=light] .group-label {
   color: var(--text); border-color: color-mix(in srgb, var(--gc) 44%, var(--text));

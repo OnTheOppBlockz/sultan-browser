@@ -4241,7 +4241,7 @@ window.sultan.onBoss((on) => {
   bossOn = on;
   if (on) { pageFind.close(false); pageSnapshot.cancel(); commandPalette.close(); closeTabSearch(); }
   document.body.classList.toggle('boss', on);
-  document.title = on ? 'Q3 Budget Review' : 'Sultan';
+  document.title = on ? 'Q3 Budget Review' : mode === 'decoy' ? 'Browser' : 'Sultan';
   if (on) { closeModal(); closePanel(); closeQuick(); hideSuggest(); closePictureInPicture(); }
   applyAudio();
 });
@@ -4589,11 +4589,13 @@ function menuEntries(collect) {
     item('Downloads', 'Ctrl+J', () => document.getElementById('btn-downloads').click()),
     ...(real ? [item('Private videos', '', () => document.getElementById('btn-videos').click()), item('Saved logins', '', () => document.getElementById('btn-logins').click())] : []),
     sep(),
-    item('Sultan Control', '', () => document.getElementById('btn-control').click()),
-    item('Quick setup (look and colour)', '', () => openQuick()),
-    item('Settings', '', () => document.getElementById('btn-settings').click()),
-    ...(real ? [item('Welcome guide', '', () => openTour())] : []),
-    sep(),
+    // the decoy browser has none of these: they would show what this browser really is
+    ...(real ? [
+      item('Sultan Control', '', () => document.getElementById('btn-control').click()),
+      item('Quick setup (look and colour)', '', () => openQuick()),
+      item('Settings', '', () => document.getElementById('btn-settings').click()),
+      item('Welcome guide', '', () => openTour()),
+      sep()] : []),
     item('Lock Sultan', 'Ctrl+Shift+X', manualLock),
     item('Close Sultan', 'Alt+F4', () => window.sultan.quit(), { danger: true }),
   ];
@@ -4721,6 +4723,11 @@ document.addEventListener('keydown', (e) => {
     document.body.classList.add('plain');
     SultanTheme.apply(SultanTheme.PLAIN);
     document.title = 'Browser';
+    // ... and no text, tooltip or label names Sultan, in any language
+    const plainName = (s) => s.replace(/SULTAN/g, 'BROWSER').replace(/^Sultan/, 'Browser').replace(/Sultan/g, /^en/.test(SULTAN_LANG) ? 'the browser' : 'Browser');
+    const say = window.T;
+    window.T = Object.assign((s) => plainName(say(s)), say);
+    sultanTranslateDom(Object.assign(plainName, { size: 1 }), document.body);
   }
 
   onSettings();
