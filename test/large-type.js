@@ -23,7 +23,7 @@ async function run(browser, languages = ['ar', 'he', 'ja']) {
       window.Readability = class {
         parse() {
           return { title: phrase, textContent: phrase.repeat(100), dir: lang === 'ja' ? 'ltr' : 'rtl',
-            content: '<p>' + phrase.repeat(100) + '</p><a href="' + link + '">' + link + '</a>' };
+            content: Object.assign(document.createElement('div'), { innerHTML: '<p>' + phrase.repeat(100) + '</p><a href="' + link + '">' + link + '</a>' }) };
         }
       };
       // Keep a reference in this synthetic page only. Production keeps its closed root.
