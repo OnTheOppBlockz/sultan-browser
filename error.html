@@ -55,6 +55,14 @@
   @keyframes breathe { from { opacity: .28; transform: translateY(5vh); } to { opacity: .62; } }
   @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
   @keyframes ring { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 26px transparent; } }
+
+  /* The local error page follows Light without changing the action or its meaning. */
+  :root[data-look=light] { color-scheme: light; --light-accent: color-mix(in srgb, var(--accent) 30%, #121322); }
+  :root[data-look=light] body { background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--accent) 12%, white), #edf1f8 70%); color: #171b2a; }
+  :root[data-look=light] :is(p, .url, .code) { color: #465064; }
+  :root[data-look=light] .icon { background: white; border-color: #a4abba; color: var(--light-accent); }
+  :root[data-look=light] button.ghost { background: white; color: #171b2a; box-shadow: inset 0 0 0 1px #a4abba; }
+  :root[data-look=light] button:focus-visible { outline: 2px solid var(--light-accent); outline-offset: 3px; box-shadow: 0 0 0 5px white; }
 </style>
 </head>
 <body>

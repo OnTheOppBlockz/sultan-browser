@@ -38,7 +38,7 @@ function applyLook(look) {
   root.dataset.density = ['compact', 'roomy'].includes(look.density) ? look.density : 'normal';
   root.dataset.clockLayout = ['inline', 'compact'].includes(look.clockLayout) ? look.clockLayout : 'classic';
   root.dataset.tileSize = ['small', 'medium', 'large'].includes(look.tileSize) ? look.tileSize : 'auto';
-  root.dataset.look = look.look === 'trace' ? 'trace' : '';
+  root.dataset.look = ['trace', 'light', 'dark'].includes(look.look) ? look.look : '';
   root.dataset.wall = look.w === 'none' ? 'none' : '';
   root.dataset.pattern = ['orbit', 'weave', 'dunes'].includes(look.w) ? look.w : '';
   if (root.dataset.pattern || look.w === 'mine') return 'none';
@@ -325,6 +325,10 @@ function resize() {
   }
 }
 
+// The selected wallpaper stays selected in Light; use a pale ground rather than
+// hiding the picture or painting a dark canvas over the light page.
+const lightGround = () => document.documentElement.dataset.look === 'light';
+const ground = dark => lightGround() ? '#edf1f8' : dark;
 const PAINT = {
   // Synthwave-style perspective grid with a horizon glow
   grid(time) {
@@ -337,9 +341,9 @@ const PAINT = {
       const g = cache.getContext('2d');
       g.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
       const sky = g.createLinearGradient(0, 0, 0, horizon);
-      sky.addColorStop(0, '#07060a'); sky.addColorStop(1, rgba(c1, 0.22));
+      sky.addColorStop(0, ground('#07060a')); sky.addColorStop(1, rgba(c1, 0.22));
       g.fillStyle = sky; g.fillRect(0, 0, w, horizon);
-      g.fillStyle = '#060508'; g.fillRect(0, horizon, w, h - horizon);
+      g.fillStyle = ground('#060508'); g.fillRect(0, horizon, w, h - horizon);
       const sun = g.createRadialGradient(w / 2, horizon, 0, w / 2, horizon, w * 0.32);
       sun.addColorStop(0, rgba(c1, 0.45)); sun.addColorStop(1, rgba(c1, 0));
       g.fillStyle = sun; g.fillRect(0, 0, w, h);
@@ -369,7 +373,7 @@ const PAINT = {
   particles() {
     const c1 = css('--accent');
     const c2 = css('--accent-2');
-    ctx.fillStyle = '#07060a'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = ground('#07060a'); ctx.fillRect(0, 0, w, h);
     const glow = ctx.createRadialGradient(w * 0.15, h, 0, w * 0.15, h, w * 0.7);
     glow.addColorStop(0, rgba(c1, 0.18)); glow.addColorStop(1, rgba(c1, 0));
     ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
@@ -389,14 +393,14 @@ const PAINT = {
   aurora(time) {
     const c1 = css('--accent');
     const c2 = css('--accent-2');
-    ctx.fillStyle = '#06050a'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = ground('#06050a'); ctx.fillRect(0, 0, w, h);
     const s = time / 1000;
     const blobs = [
       [0.25 + Math.sin(s * 0.13) * 0.12, 0.75 + Math.cos(s * 0.11) * 0.08, 0.55, c1, 0.42],
       [0.75 + Math.cos(s * 0.09) * 0.12, 0.25 + Math.sin(s * 0.12) * 0.1, 0.5, c2, 0.32],
       [0.55 + Math.sin(s * 0.07) * 0.2, 0.55 + Math.sin(s * 0.1) * 0.1, 0.35, c1, 0.2],
     ];
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = lightGround() ? 'source-over' : 'lighter';
     for (const [x, y, r, color, a] of blobs) {
       const g = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * Math.max(w, h));
       g.addColorStop(0, rgba(color, a)); g.addColorStop(1, rgba(color, 0));
@@ -413,13 +417,13 @@ const PAINT = {
       grad.addColorStop(0, rgba(c1, 0)); grad.addColorStop(1, rgba(c1, 0.55));
       g.fillStyle = grad; g.fillRect(0, 0, 2, 128);
     }
-    ctx.fillStyle = 'rgba(6,5,9,0.35)'; ctx.fillRect(0, 0, w, h); // trails
+    ctx.fillStyle = lightGround() ? 'rgba(237,241,248,0.35)' : 'rgba(6,5,9,0.35)'; ctx.fillRect(0, 0, w, h); // trails
     (state.drops || []).forEach((d, i) => {
       if (!still) { d.y += d.v * 2; if (d.y - d.len > h) { d.y = -Math.random() * 200; d.v = 1.2 + Math.random() * 2.8; } } // x2: same speed at 30 fps
       ctx.drawImage(cache, i * 18 + 8, d.y - d.len, 1.5, d.len);
     });
   },
-  none() { ctx.fillStyle = document.documentElement.dataset.look === 'trace' ? '#000' : '#0b0a0f'; ctx.fillRect(0, 0, w, h); },
+  none() { ctx.fillStyle = ground(document.documentElement.dataset.look === 'trace' ? '#000' : '#0b0a0f'); ctx.fillRect(0, 0, w, h); },
 };
 
 // 30 frames a second is smooth for a background and halves the work; paused while Sultan isn't in front
@@ -445,11 +449,14 @@ window.addEventListener('sultan-appearance', ({ detail }) => {
   const recolor = applyAccent(detail.a);
   // A personal picture is supplied only at page load by the existing local preload.
   if (detail.w !== 'mine' || data.w === 'mine') lastWallpaper = detail.w;
+  const previousLook = document.documentElement.dataset.look;
   const next = applyLook({ ...detail, w: lastWallpaper });
+  const lookChanged = previousLook !== document.documentElement.dataset.look;
   document.body.classList.toggle('my-wallpaper', lastWallpaper === 'mine');
-  if (next !== wallpaper) {
+  if (next !== wallpaper || lookChanged) {
     wallpaper = next;
     resize();
+    if (wallpaper === 'rain') { ctx.fillStyle = ground('#060509'); ctx.fillRect(0, 0, w, h); }
     PAINT[wallpaper](0);
   } else if (recolor && wallpaper !== 'none') {
     // Repaint even when motion is off. Keep existing particle positions.
@@ -464,7 +471,7 @@ window.addEventListener('sultan-window-focus', (e) => { paused = !e.detail; if (
 window.addEventListener('resize', () => { resize(); try { PAINT[wallpaper](performance.now() - t0); } catch { /* next frame retries */ } kick(); });
 document.addEventListener('visibilitychange', kick);
 resize();
-if (wallpaper === 'rain') { ctx.fillStyle = '#060509'; ctx.fillRect(0, 0, w, h); }
+if (wallpaper === 'rain') { ctx.fillStyle = ground('#060509'); ctx.fillRect(0, 0, w, h); }
 try { PAINT[wallpaper](0); } catch { /* drawn on the first frame instead */ }
 kick();
 

@@ -214,6 +214,49 @@
     :root.calm #aura i { animation-play-state: paused !important; }
   }
   @media (forced-colors: active) { #aura { display: none !important; } }
+
+  /* Light keeps each wallpaper and its controls readable, even over a personal picture. */
+  :root[data-look=light] {
+    color-scheme: light; --paper: #edf1f8; --surface: #fff; --foreground: #171b2a;
+    --quiet: #465064; --rule: #a4abba; --light-accent: color-mix(in srgb, var(--accent) 30%, #121322);
+  }
+  :root[data-look=light] body { color: var(--foreground); background: var(--paper); }
+  :root[data-look=light] .vignette { background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(221,228,240,.42)); }
+  :root[data-look=light] body.my-wallpaper .vignette { background: rgba(237,241,248,.15); }
+  :root[data-look=light] :is(#clock, #date, #later h2, #recent h2, .hint) {
+    background: var(--surface); color: var(--foreground); text-shadow: none;
+  }
+  :root[data-look=light] :is(#date, .hint, .bar small, #later a small, #recent small, .tile.add .bar span) { color: var(--quiet); }
+  :root[data-look=light] :is(form, body.no-clock form, body.no-clock form.typing) { filter: none; }
+  :root[data-look=light] :is(.frame, body.no-clock .frame) { background: var(--rule); }
+  :root[data-look=light] form:focus-within .frame { background: var(--light-accent); }
+  :root[data-look=light] input { background: var(--surface); color: var(--foreground); }
+  :root[data-look=light] input::placeholder { color: var(--quiet); }
+  :root[data-look=light] .glass { stroke: var(--light-accent); }
+  :root[data-look=light] .tile { color: var(--foreground); box-shadow: 0 0 0 1px var(--rule); }
+  :root[data-look=light] .tile:not(.pic) .card { background: linear-gradient(145deg, #fff, hsl(var(--h, 225) 40% 90%)); }
+  :root[data-look=light] .tile:not(.pic) .card::after { background: none; }
+  :root[data-look=light] .card b { color: var(--foreground); text-shadow: none; }
+  :root[data-look=light] .tile.add .card b { color: var(--light-accent); text-shadow: none; }
+  :root[data-look=light] :is(.bar, .empty, #later a, #recent button, #dial-actions) {
+    background: var(--surface); color: var(--foreground);
+  }
+  :root[data-look=light] .empty b { color: var(--foreground); }
+  :root[data-look=light] :is(#recent button, #dial-actions) { border-color: var(--rule); }
+  :root[data-look=light] #dial-actions { box-shadow: 0 8px 26px rgba(32,43,69,.20); }
+  :root[data-look=light] :is(#recent button, #dial-actions button, #later a):hover { background: #e4e9f2; border-color: var(--light-accent); }
+  :root[data-look=light] :is(.tile, #later a, #recent button, #dial-actions button):focus-visible,
+  :root[data-look=light] form:focus-within { outline: 2px solid var(--light-accent); box-shadow: 0 0 0 5px white; }
+  :root[data-look=light] main { scrollbar-color: var(--rule) transparent; }
+  :root[data-look=light][data-pattern=orbit] body {
+    background: repeating-radial-gradient(ellipse 65% 55% at 70% 114%, transparent 0 8%, color-mix(in srgb, var(--accent) 30%, transparent) 8.15%, transparent 8.55% 14%), var(--paper);
+  }
+  :root[data-look=light][data-pattern=weave] body {
+    background: radial-gradient(ellipse at 50% 32%, var(--surface) 5%, transparent 84%), repeating-linear-gradient(45deg, transparent 0 21px, color-mix(in srgb, var(--accent) 26%, transparent) 21px 23px, transparent 23px 34px), repeating-linear-gradient(-45deg, transparent 0 21px, color-mix(in srgb, var(--accent-2) 20%, transparent) 21px 23px, transparent 23px 34px), var(--paper);
+  }
+  :root[data-look=light][data-pattern=dunes] body {
+    background: radial-gradient(ellipse 93% 59% at 83% 108%, #e1e6f0 75%, color-mix(in srgb, var(--accent) 32%, #e1e6f0) 75.4%, transparent 76%), radial-gradient(ellipse 107% 82% at 10% 126%, #f5f7fb 80%, color-mix(in srgb, var(--accent-2) 32%, #f5f7fb) 81%, transparent 82%), var(--paper);
+  }
 </style>
 </head>
 <body>
