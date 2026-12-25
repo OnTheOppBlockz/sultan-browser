@@ -37,7 +37,9 @@ const REGIONS = [
   ['hu', 'https://cdn.jsdelivr.net/gh/hufilter/hufilter@gh-pages/hufilter-ublock.txt'],
   ['id ms', GH + 'ABPindo/indonesianadblockrules/master/subscriptions/abpindo.txt'],
   ['hi bn gu kn ml mr ta te pa ne si', EL + 'indianlist.txt'],
-  ['fa ps tg', 'https://cdn.jsdelivr.net/gh/PersianBlocker/PersianBlocker@main/PersianBlocker.txt'],
+  // (PersianBlocker.txt itself only names these parts)
+  ['fa ps tg', 'https://cdn.jsdelivr.net/gh/PersianBlocker/PersianBlocker@main/PersianBlockerAds.txt'],
+  ['fa ps tg', 'https://cdn.jsdelivr.net/gh/PersianBlocker/PersianBlocker@main/PersianBlockerTrackers.txt'],
   ['is', GH + 'brave/adblock-lists/master/custom/is.txt'],
   ['he', GH + 'easylist/EasyListHebrew/master/EasyListHebrew.txt'],
   ['it', EL + 'easylistitaly.txt'],

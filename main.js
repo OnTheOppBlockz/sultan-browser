@@ -25,6 +25,7 @@ const LOCK_KEY = 'CommandOrControl+Shift+X';
 const BOSS_KEY = 'CommandOrControl+Shift+B';
 
 const filterLists = require('./filter-lists');
+const listWork = require('./list-work');
 
 const RISKY_EXT = new Set([
   '.exe', '.msi', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh',
@@ -717,8 +718,7 @@ async function initBlocker() {
       const baseFetch = process.env.SULTAN_RESOURCES
         ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : download(u))
         : download;
-      // The lists' pop-up rules ($popup) are read here too: the blocking engine leaves them out
-      const listTexts = [];
+      const texts = []; let resources = '';
       const must = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : filterLists.CORE;
       let missed = false;
       const fetchFn = async (u, o) => {
@@ -726,28 +726,27 @@ async function initBlocker() {
         try {
           const res = await baseFetch(u, o);
           if (!res.ok) throw new Error('HTTP ' + res.status); // an error page is not a list
-          if (!isList) return res;
-          const text = filterLists.clean(await res.text(), url);
-          if (!must.includes(url) && !filterLists.looksLikeList(text)) throw new Error('not a list');
-          listTexts.push(text);
-          return new Response(text);
+          const text = await res.text();
+          if (!isList) resources = text;
+          else if (!must.includes(url) && !filterLists.looksLikeList(text)) throw new Error('not a list');
+          else texts.push([url, text]);
+          return new Response(isList ? '' : text); // the lists themselves are read in list-work.js
         } catch (err) {
           if (!isList || must.includes(url)) throw err;
           missed = true; return new Response(''); // the rest still loads
         }
       };
-      const fresh = await ElectronBlocker.fromLists(fetchFn, lists, { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
+      await ElectronBlocker.fromLists(fetchFn, lists); // fetches everything, trying each address a few times
+      const { engine: made, popups } = await listWork.run('ads', { texts, resources });
       if (JSON.stringify(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
-      writeFileSafe(cache, Buffer.from(fresh.serialize())); // before your own rules go in: those stay in the vault
+      const fresh = ElectronBlocker.deserialize(made);
+      writeFileSafe(cache, made); // before your own rules go in: those stay in the vault
       if (missed) { const t = (Date.now() - LIST_MAX_AGE) / 1000 + 86400; fs.utimesSync(cache, t, t); } // tried again tomorrow instead of next week
       useBlocker(fresh);
       writeFileSafe(userFile('adblock-lists.json'), listKey);
       listTry = 0;
-      if (listTexts.length) {
-        const rules = parsePopupRules(listTexts);
-        popupBlock = rules.block; popupAllow = rules.allow; popupThird = rules.third; popupRulesLoaded = true;
-        writeFileSafe(userFile('adblock-popups-1.json'), Buffer.from(JSON.stringify({ block: [...rules.block], allow: [...rules.allow], third: [...rules.third] })));
-      }
+      popupBlock = new Set(popups.block); popupAllow = new Set(popups.allow); popupThird = new Set(popups.third); popupRulesLoaded = true;
+      writeFileSafe(userFile('adblock-popups-1.json'), JSON.stringify(popups));
     } catch (err) {
       console.error('Ad-block lists could not be refreshed' + (blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
       retryLists();
@@ -757,33 +756,11 @@ async function initBlocker() {
 }
 
 /* ---------- pop-up ad rules, as uBlock Origin and Brave use them ---------- */
-// "||ads.example^$popup": a new tab or window to that site is an ad, even after a real click
-// (the see-through link laid over a video player is the classic one). Only site-wide rules are used.
+// (read from the lists in list-work.js)
 let popupBlock = new Set();
 let popupAllow = new Set();
 let popupThird = new Set(); // rules marked third-party: the ad site's own pages may still open its pop-ups
 let popupRulesLoaded = false;
-function parsePopupRules(texts) {
-  const block = new Set(), allow = new Set(), third = new Set();
-  const HOST = /^[a-z0-9.-]+\.[a-z0-9-]+$/;
-  for (const text of texts) {
-    for (let line of String(text).split(/\r?\n/)) {
-      line = line.trim();
-      if (!line || line[0] === '!' || line[0] === '[' || line.includes('#')) continue;
-      const m = /^(@@)?\|\|([^/^$*|]+)\^?(?:\|)?\$(.+)$/.exec(line);
-      if (!m) continue;
-      const opts = m[3].split(',').map((o) => o.trim().toLowerCase());
-      if (!opts.includes('popup') || opts.some((o) => o.startsWith('domain=') || o.startsWith('from=') || o === '~popup' || o.startsWith('redirect') || o.startsWith('csp') || o.startsWith('removeparam'))) continue;
-      const host = m[2].toLowerCase();
-      if (!HOST.test(host)) continue;
-      if (m[1]) allow.add(host);
-      else if (opts.includes('third-party') || opts.includes('3p')) third.add(host);
-      else block.add(host);
-    }
-  }
-  for (const h of block) third.delete(h);
-  return { block, allow, third };
-}
 function loadPopupRules() {
   if (popupRulesLoaded) return;
   try {
@@ -920,7 +897,7 @@ function stopPage(details, code) {
 /* ---------- scam sites, and ads for adult sites ---------- */
 // Scam, phishing and malware sites are always stopped. Adult sites are stopped when a page brings you there (an ad,
 // a pop-up, a redirect) or loads something from them, but not when you type the address or pick a search result.
-const siteLists = require('./site-lists').create({ file: (kind) => userFile('sites-' + kind + '.bin'), save: writeFileSafe,
+const siteLists = require('./site-lists').create({ file: (kind) => userFile('sites-' + kind + '.bin'), save: writeFileSafe, make: (texts) => listWork.run('sites', texts),
   fetchText: async (url) => { const res = await download(url); if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); } });
 const siteKind = (address) => { try { const u = new URL(address); return /^https?:$/.test(u.protocol) && !isSignInHost(u.hostname) ? siteLists.kind(u.hostname.toLowerCase()) : ''; } catch { return ''; } };
 const isSearchPage = (address) => /^https:\/\/(www\.)?google\.[a-z.]+\//.test(address) || Object.values(SultanSearch.engines).concat(engine()).some((e) => e.home && sameSite(e.home, address));

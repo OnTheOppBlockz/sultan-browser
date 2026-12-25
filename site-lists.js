@@ -39,7 +39,7 @@ function has(list, host) {
 }
 
 // file(kind) is where a list is kept; fetchText(url) downloads it. SULTAN_SITE_LISTS (tests): {"scam":[urls],"adult":[urls]}
-function create({ file, save, fetchText }) {
+function create({ file, save, fetchText, make = build }) {
   const lists = {};
   const test = process.env.SULTAN_SITE_LISTS ? JSON.parse(process.env.SULTAN_SITE_LISTS) : null;
   for (const kind of Object.keys(SOURCES)) {
@@ -54,7 +54,7 @@ function create({ file, save, fetchText }) {
           if (lists[kind] && Date.now() - fs.statSync(file(kind)).mtimeMs < age) continue;
         } catch { /* no saved list */ }
         try {
-          const fresh = build(await Promise.all((test ? test[kind] || [] : urls).map(fetchText)));
+          const fresh = await make(await Promise.all((test ? test[kind] || [] : urls).map(fetchText)));
           if (!test && fresh.length < 5000) throw new Error('list is too short');
           lists[kind] = fresh;
           save(file(kind), Buffer.from(fresh.buffer));

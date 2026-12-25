@@ -40,6 +40,9 @@ function memoryMB(pid) {
   return { MB: Math.round(sum / 1048576), processes: ids.size };
 }
 
+// Right after opening the tabs, and a minute later when each browser has cleared up what it no longer needs
+async function settled(pid) { await sleep(8000); const early = memoryMB(pid).MB; await sleep(52000); return { early, ...memoryMB(pid) }; }
+
 let port = 9100 + process.pid % 200;
 async function open(exe, args, env = {}) {
   const debug = port++, began = performance.now();
@@ -56,7 +59,7 @@ async function sultan(site) {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-score-')), program = process.env.PROGRAM;
   fs.writeFileSync(path.join(ud, 'settings.json'), '{"idleMinutes":0,"startupSwords":false,"startPage":"sultan"}');
   const go = async (first) => {
-    const s = await open(program || require(path.join(ROOT, 'node_modules', 'electron')), [...(program ? [] : [ROOT]), '--user-data-dir=' + ud], { SULTAN_SKIP_TOUR: '1', SULTAN_SITE_LISTS: '{}' });
+    const s = await open(program || require(path.join(ROOT, 'node_modules', 'electron')), [...(program ? [] : [ROOT]), '--user-data-dir=' + ud], { SULTAN_SKIP_TOUR: '1' });
     const lock = await s.page('lock.html'); await lock.waitForFunction(() => document.readyState === 'complete' && !!document.getElementById('go')); s.shown = s.since();
     await lock.evaluate(() => window.sultan.authState()); if (first) await sleep(1000);
     const a = performance.now(); await lock.evaluate((pw, ids) => { for (const id of ids) document.getElementById(id).value = pw; document.getElementById('go').click(); }, PW, first ? ['pw', 'pw2'] : ['pw']).catch(() => {});
@@ -68,7 +71,7 @@ async function sultan(site) {
   const m = s.main, loads = [];
   for (let i = 0; i < 9; i++) { await m.evaluate((u) => { newTab(u); }, site + '/speed' + i); await m.waitForFunction((n) => current().title === 'speed' + n, {}, i); loads.push(await m.evaluate((js) => current().view.executeJavaScript(js), LOADED)); await m.evaluate(() => closeTab(current().id)); }
   for (let i = 0; i < TABS; i++) { await m.evaluate((u) => { newTab(u); }, site + '/tab' + i); await sleep(250); }
-  await sleep(8000); const memory = memoryMB(s.app.pid); await s.end(); fs.rmSync(ud, { recursive: true, force: true });
+  const memory = await settled(s.app.pid); await s.end(); fs.rmSync(ud, { recursive: true, force: true });
   return { name: 'Sultan', start: median(shown), unlock: median(unlocked), load: median(loads), ...memory, lists };
 }
 async function other(name, exe, site) {
@@ -76,7 +79,7 @@ async function other(name, exe, site) {
   let s; const shown = []; for (let i = 0; i < 4; i++) { s = await open(exe, args); await (await s.page('about:blank')).evaluate(() => 1); if (i) shown.push(s.since()); if (i < 3) await s.end(); } // the first run sets up its profile
   const loads = []; for (let i = 0; i < 9; i++) { const p = await s.browser.newPage(); await p.goto(site + '/speed' + i); loads.push(await p.evaluate(LOADED)); await p.close(); }
   for (let i = 0; i < TABS; i++) { const p = await s.browser.newPage(); await p.goto(site + '/tab' + i); await sleep(250); }
-  await sleep(8000); const memory = memoryMB(s.app.pid); await s.end(); fs.rmSync(ud, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  const memory = await settled(s.app.pid); await s.end(); fs.rmSync(ud, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
   return { name, start: median(shown), load: median(loads), ...memory };
 }
 
@@ -100,8 +103,8 @@ async function other(name, exe, site) {
   const others = win ? [['Chrome', find('Google', 'Chrome', 'Application', 'chrome.exe')], ['Edge', find('Microsoft', 'Edge', 'Application', 'msedge.exe')], ['Brave', find('BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe')]] : [['Chromium', process.env.CHROME]];
   const rows = [await sultan(site)];
   for (const [name, exe] of others) if (exe) try { rows.push(await other(name, exe, site)); } catch (e) { say('\n' + name + ' could not be measured: ' + e.message); }
-  say(`\n### Speed and memory\n\n| Browser | Start | Page load | Memory with ${TABS} tabs | Processes |\n|---|---|---|---|---|`);
-  for (const r of rows) say(`| ${r.name} | ${Math.round(r.start)} ms${r.unlock ? ' + ' + Math.round(r.unlock) + ' ms after the password' : ''} | ${Math.round(r.load)} ms | ${r.MB} MB | ${r.processes} |`);
+  say(`\n### Speed and memory\n\n| Browser | Start | Page load | ${TABS} tabs, just opened | ${TABS} tabs, a minute later | Processes |\n|---|---|---|---|---|---|`);
+  for (const r of rows) say(`| ${r.name} | ${Math.round(r.start)} ms${r.unlock ? ' + ' + Math.round(r.unlock) + ' ms after the password' : ''} | ${Math.round(r.load)} ms | ${r.early} MB | ${r.MB} MB | ${r.processes} |`);
   if (!rows[0].lists) say('\nSultan ran without its ad-block lists.');
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join('\n') + '\n');
   server.close();

@@ -10,6 +10,7 @@ const { sleep, start, step, done } = require('./app'), F = require('../filter-li
     assert.deepEqual(F.rules('a.test##+js(trusted-click-element, x)\na.test##+js(rpnt, script, a, b)\n\n ||b.test^ '), ['||b.test^']);
     assert.equal(F.clean('x##+js(trusted-set-cookie, a, b)', F.CORE[2]), 'x##+js(trusted-set-cookie, a, b)');
     assert.equal(F.clean('/^https:\\/\\/[a-z]+\\.com$/$script,3p,ipaddress=/^64\\.1$/\n||c.test^$script,3p'), '||c.test^$script,3p');
+    assert.equal(F.regional(['fa']).length, 2);
     return !F.looksLikeList('<!DOCTYPE html><p>404') && F.looksLikeList('[Adblock Plus 2.0]\n||a^');
   });
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-filters-')), key = path.join(ud, 'k.pem'), cert = path.join(ud, 'c.pem'), res = path.join(ud, 'resources.json');
@@ -43,6 +44,7 @@ const { sleep, start, step, done } = require('./app'), F = require('../filter-li
   await s.quit(); s = await start(ud, opts); m = await s.unlock(PW);
   await step('after a restart too', async () => { const v = await visit(); return v === 'good.js none' || v; });
   await step('taking them out ends it', async () => { await m.evaluate(() => window.sultan.saveFilters({ lists: '', rules: '' })); await sleep(3000); const v = await visit(); return v === 'good.js,list-ad.js,rule-ad.js block' || v; });
+  await step('the lists were prepared in the helper process, not in the browser itself', async () => !s.log.includes('List helper') || s.log);
   await step('no errors', async () => s.errors.length === 0 || s.errors);
   await s.kill(); server.close(); done();
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });
