@@ -457,8 +457,8 @@ function scan() {
   askedFor = count;
 }
 
-ipcRenderer.on('logins-fill', (_e, creds) => {
-  if (!isTop() || !secureContext() || !creds || !creds.length) return;
+ipcRenderer.on('logins-fill', (_e, creds, origin) => {
+  if (origin !== location.origin || !isTop() || !secureContext() || !creds || !creds.length) return;
   const [login] = creds; // most recently used account for this site
   const password = passwordFields().find((p) => !p.value);
   if (!password) return;

@@ -31,11 +31,10 @@ function renderSiteInfo() {
   const url = safeUrl(view);
   const ctx = siteContext = { tab, view };
   const host = tab && hostOfTab(tab);
-  const secure = !!host && /^https:/i.test(url);
-  const message = host ? (secure ? 'Secure connection' : 'This site has no secure connection')
-    : /\/error\.html(?:[?#]|$)/.test(url) ? 'Can’t reach this page' : 'Local page';
+  const secure = !!host && /^https:/i.test(url), unreached = !!failedPage(url);
+  const message = unreached ? 'Can’t reach this page' : host ? (secure ? 'Secure connection' : 'This site has no secure connection') : 'Local page';
   const heading = el('h3', { className: 'notranslate', dir: 'ltr', textContent: host || T('Site information') });
-  const state = el('div', { className: 'site-state ' + (host ? secure ? 'https' : 'http' : ''), textContent: T(message) });
+  const state = el('div', { className: 'site-state ' + (host && !unreached ? secure ? 'https' : 'http' : ''), textContent: T(message) });
   const close = el('button', { type: 'button', className: 'nav-btn', title: T('Close (Esc)'), textContent: '×', autofocus: true });
   close.onclick = () => { closeSiteInfo(); siteButton.focus(); };
   sitePanel.replaceChildren(el('div', { className: 'site-head' }, heading, close), state);

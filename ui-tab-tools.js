@@ -58,9 +58,11 @@ function safeUrl(view) {
   try { return view.getURL(); } catch { return ''; }
 }
 
+// Is this one of Sultan's own pages? Compared in full: a website may use the same file name
+function isOwnPage(url, name) { return url.split(/[?#]/)[0] === new URL(name, location.href).href; }
 // What an error page stands in for: { url, code }
 function failedPage(url) {
-  if (!/\/error\.html\?/.test(url)) return null;
+  if (!isOwnPage(url, 'error.html')) return null;
   try { const p = new URL(url).searchParams; return { url: p.get('u') || '', code: Number(p.get('c')) }; } catch { return null; }
 }
 // The address a tab is about, also while it sleeps or shows an error page, so an outage never loses a tab
@@ -98,10 +100,8 @@ urlEl.addEventListener('copy', (e) => {
 // Writes the page address into the address bar, without trampling on what you're typing
 function showUrl(url) {
   let text = url;
-  if (/\/start(-decoy)?\.html(#.*)?$/.test(url)) text = '';
-  else if (/\/error\.html(\?|$)/.test(url)) {
-    try { text = new URL(url).searchParams.get('u') || ''; } catch { text = ''; }
-  }
+  if (isOwnPage(url, 'start.html') || isOwnPage(url, 'start-decoy.html')) text = '';
+  else if (isOwnPage(url, 'error.html')) text = failedPage(url)?.url || '';
   const focused = document.activeElement === urlEl;
   if (focused && urlEl.dataset.edited === '1') return; // you're typing: leave it alone
   urlEl.dataset.exact = text;

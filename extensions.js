@@ -91,6 +91,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   function openPage(x, url, { popup = false, at = null, width = 900, height = 680 } = {}) {
     const parent = win();
     if (!parent || parent.isDestroyed()) return null;
+    if (!url.startsWith('chrome-extension://' + x.ext.id + '/')) return null; // a popup set to a website or a file
     if (popup) for (const p of pages.values()) if (p.popup && !p.win.isDestroyed()) p.win.close();
     const w = new BrowserWindow({ parent, show: false, width: popup ? 320 : width, height: popup ? 200 : height, frame: !popup, resizable: !popup, skipTaskbar: popup,
       autoHideMenuBar: true, icon: icon(), title: x.ext.name, backgroundColor: '#ffffff',
@@ -168,8 +169,10 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     if (typeof tabId === 'number') x.tabAction.set(tabId, { ...x.tabAction.get(tabId), ...patch }); else x.action = { ...x.action, ...patch };
     draw();
   }
+  // A click lets it see that one tab, if it asked for that
+  const grant = (x, id) => { if ((x.m.permissions || []).includes('activeTab')) x.granted = id; };
   async function press(x, at) {
-    x.granted = active;
+    grant(x, active);
     const a = look(x);
     if (a.enabled === false) return;
     if (a.popup) openPage(x, new URL(a.popup, 'chrome-extension://' + x.ext.id + '/').href, { popup: true, at });
@@ -196,7 +199,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         const inner = build(m.id);
         return { label: m.title.replace('%s', params.selectionText.trim().slice(0, 30)).replace(/&(?!&)/g, ''), type: inner.length ? 'submenu' : m.type, checked: m.checked, enabled: m.enabled,
           ...(inner.length ? { submenu: inner } : { click: async () => {
-            x.granted = wc.id;
+            grant(x, wc.id);
             const was = m.checked;
             if (m.type === 'checkbox') m.checked = !m.checked;
             if (m.type === 'radio') for (const other of all) if (other.type === 'radio' && other.parentId === m.parentId) other.checked = other === m;

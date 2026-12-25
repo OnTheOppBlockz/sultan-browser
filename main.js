@@ -577,7 +577,8 @@ app.on('certificate-error', (e, _wc, url, _error, certificate, cb) => {
   if (!localAddress(host)) return;
   if (certAllowed.get(host) === certificate.fingerprint) { e.preventDefault(); cb(true); } else certSeen.set(host, certificate.fingerprint);
 });
-const fromErrorPage = (e) => e.sender.getType() === 'webview' && /^file:.*\/error\.html\?/.test(e.senderFrame ? e.senderFrame.url : e.sender.getURL());
+const ERROR_PAGE = pathToFileURL(path.join(__dirname, 'error.html')).href + '?';
+const fromErrorPage = (e) => e.sender.getType() === 'webview' && (e.senderFrame ? e.senderFrame.url : e.sender.getURL()).startsWith(ERROR_PAGE);
 ipcMain.on('sultan:cert', (e, url, allow) => {
   let host = '';
   try { const u = new URL(String(url)); if (u.protocol === 'https:' && fromErrorPage(e)) host = u.hostname.toLowerCase(); } catch { /* not an address */ }
@@ -603,9 +604,8 @@ ipcMain.handle('https:fallback', (e, wcId, url) => {
 ipcMain.on('sultan:allow-http', (e, httpUrl) => {
   let ok = false;
   try {
-    const from = e.senderFrame ? e.senderFrame.url : e.sender.getURL();
     const u = new URL(String(httpUrl));
-    if (e.sender.getType() === 'webview' && from.startsWith('file:') && /\/error\.html\?/.test(from) && u.protocol === 'http:') { httpAllowed.add(u.hostname.toLowerCase()); ok = true; }
+    if (fromErrorPage(e) && u.protocol === 'http:') { httpAllowed.add(u.hostname.toLowerCase()); ok = true; }
   } catch { /* not allowed */ }
   e.returnValue = ok;
 });
@@ -1010,6 +1010,8 @@ function createLockWindow(starting = false) {
       spellcheck: false,
     },
   });
+  lockWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  lockWin.webContents.on('will-navigate', (e) => e.preventDefault());
   applyIdentity(lockWin);
   lockWin.setContentProtection(!!settings.captureProtection);
   lockWin.on('page-title-updated', (e) => e.preventDefault());

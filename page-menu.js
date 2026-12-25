@@ -42,7 +42,7 @@ const PICK_JS = (x, y) => `(() => {
   return { sel };
 })()`;
 function hiddenFor(url) {
-  try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return []; const p = ctx.videoPrefs[ctx.siteKey(u.hostname)]; return p && Array.isArray(p.hide) ? p.hide : []; } catch { return []; }
+  try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return []; const p = ctx.videoPrefs[ctx.siteKey(u.hostname)]; return p && Array.isArray(p.hide) ? p.hide.filter((s) => typeof s === 'string' && !/[{}@;]/.test(s)) : []; } catch { return []; }
 }
 function applyUserHides(contents) {
   const list = hiddenFor(contents.getURL());

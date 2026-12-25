@@ -189,6 +189,7 @@ ipcMain.handle('videos:import', async (e) => {
 });
 ipcMain.handle('videos:remove', (e, id) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real') return ctx.privateVideos;
+  if (!ctx.privateVideos.some((v) => v.id === id)) return ctx.privateVideos;
   ctx.privateVideos = ctx.privateVideos.filter((v) => v.id !== id);
   const clean = String(id).replace(/[^a-f0-9]/g, '');
   try { fs.unlinkSync(videoFile(clean)); } catch { /* already gone */ }

@@ -30,7 +30,7 @@ jobs:
       - name: Address lookups against the real providers
         shell: bash
         run: |
-          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js test/downloads-engine.js
+          node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js test/downloads-engine.js test/input-boundaries.js
           node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Every file is in the installer and none is too big
         run: node test/file-layout.js
@@ -192,6 +192,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/look-choices.js || (echo "retrying once"; node test/look-choices.js)
+      - name: The address bar and saved logins belong to the open page
+        if: always()
+        shell: bash
+        run: node test/page-identity.js || (echo "retrying once"; node test/page-identity.js)
       - name: Many tabs cost nothing while you do nothing
         if: always()
         shell: bash

@@ -91,7 +91,7 @@ function locationController() {
   }
   function apply(owner, item, name) {
     const pref = prefs.get(owner);
-    if (!pref?.folder || !name || name.startsWith('.') || /[<>:"/\\|?*\x00-\x1f]|[. ]$/.test(name) ||
+    if (!pref?.folder || !name || name.startsWith('.') || /[<>:"/\\|?*\x00-\x1f\u200e\u200f\u202a-\u202e\u2066-\u2069]|[. ]$/.test(name) ||
         /^(con|prn|aux|nul|com[0-9]|lpt[0-9]) *(\.|$)/i.test(name)) return;
     const fs = require('node:fs');
     const path = require('node:path');
