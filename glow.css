@@ -1,0 +1,31 @@
+/* The moving parts of the violet light (glow.js), shared by the browser window, the start page and the lock screen.
+   Everything here only moves or fades, which the graphics card does by itself: the page is never laid out or painted again. */
+#aura { --warm: oklch(from var(--accent) l c calc(h + 28)); }
+/* The slower, warmer light that the mouse light pulls behind it */
+#aura .tail { left: 0; top: 0; width: 440px; height: 440px; margin: -220px 0 0 -220px; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--warm) 46%, transparent), color-mix(in srgb, var(--warm) 16%, transparent) 50%, transparent); }
+#aura .spot.on + .tail { opacity: .85; }
+/* A click sends a wide ring of light out behind the controls */
+#aura .wave { width: 640px; height: 640px; margin: -320px 0 0 -320px; opacity: 0; animation: wave .9s cubic-bezier(.15, .7, .3, 1) both;
+  background: radial-gradient(closest-side, transparent 58%, color-mix(in srgb, var(--warm) 40%, transparent) 78%, var(--accent) 90%, transparent); }
+@keyframes wave { from { transform: scale(.04); opacity: .9; } to { transform: none; opacity: 0; } }
+/* Fine specks along the top bar and the sidebar. They move one tile and start again,
+   five small steps a second. */
+#aura .dust { opacity: .8; background-size: 240px 240px;
+  background-image: radial-gradient(1.4px 1.4px at 22px 31px, #fff, transparent), radial-gradient(1px 1px at 97px 74px, var(--accent), transparent),
+    radial-gradient(1.8px 1.8px at 158px 18px, var(--accent), transparent), radial-gradient(1px 1px at 204px 112px, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 61px 139px, var(--warm), transparent), radial-gradient(1.6px 1.6px at 12px 201px, var(--accent), transparent),
+    radial-gradient(1px 1px at 131px 187px, #fff, transparent), radial-gradient(1.5px 1.5px at 43px 88px, var(--accent), transparent); }
+/* unequal tiles, all fitting in 480 pixels across, so no grid shows */
+#aura .across { left: 0; top: 0; right: -480px; height: 130px;
+  background-size: 480px 170px, 240px 310px, 480px 390px, 480px 230px, 480px 290px, 240px 430px, 480px 370px, 480px 210px; }
+#aura .down { left: 0; top: 130px; bottom: -240px; width: 64px; }
+/* The start page and the lock screen have no bars: the specks fill the window */
+:root[data-look] #aura .across { height: auto; bottom: 0; }
+:root[data-look] #aura .down { display: none; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @keyframes dust-across { to { transform: translate3d(-480px, 0, 0); } }
+  @keyframes dust-down { to { transform: translate3d(0, -240px, 0); } }
+  :root[data-motion=full] #aura .across { animation: dust-across 96s steps(480) infinite; }
+  :root[data-motion=full] #aura .down { animation: dust-down 48s steps(240) infinite; }
+}

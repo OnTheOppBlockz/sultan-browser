@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>New tab</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src data:; script-src 'self'">
 <style>
   :root {
     --accent: #fa1e4e; --accent-2: #ff5a36; --on-accent: #fff; color-scheme: dark;
@@ -275,6 +275,7 @@
     background: radial-gradient(ellipse 93% 59% at 83% 108%, #e1e6f0 75%, color-mix(in srgb, var(--accent) 32%, #e1e6f0) 75.4%, transparent 76%), radial-gradient(ellipse 107% 82% at 10% 126%, #f5f7fb 80%, color-mix(in srgb, var(--accent-2) 32%, #f5f7fb) 81%, transparent 82%), var(--paper);
   }
 </style>
+<link rel="stylesheet" href="glow.css">
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>

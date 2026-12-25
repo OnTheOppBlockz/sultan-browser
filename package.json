@@ -45,6 +45,7 @@
       "settings-layout.js",
       "theme.js",
       "glow.js",
+      "glow.css",
       "sounds.js",
       "history-ui.js",
       "ui-access.js",
