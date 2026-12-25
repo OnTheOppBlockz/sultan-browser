@@ -88,6 +88,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/side-panel.js || (echo "retrying once"; node test/side-panel.js)
+      - name: The promises in the README
+        if: always()
+        shell: bash
+        run: node test/promises.js || (echo "retrying once"; node test/promises.js)
       - name: Crashes and power cuts
         if: always()
         shell: bash
