@@ -6,8 +6,9 @@ const PAGE = `<!doctype html><meta charset="utf-8"><title>Web</title><style>#far
 <div id="drag" draggable="true">drag me</div><div id="drop" style="width:200px;height:60px;background:#ddd">drop here</div><div id="edit" contenteditable>text</div>
 <details id="det"><summary>more</summary>inside</details><dialog id="dlg">dialog<form method="dialog"><button id="shut">ok</button></form></dialog>
 <iframe id="same" src="/frame"></iframe><canvas id="c" width="50" height="50"></canvas><p id="far">far down</p><a id="next" href="/next">next</a>`;
+const visited = new Set(); // addresses the server was asked for
 const server = http.createServer((req, res) => {
-  const url = req.url.split('?')[0];
+  const url = req.url.split('?')[0]; visited.add(url);
   if (url === '/sw.js') { res.setHeader('Content-Type', 'text/javascript'); return res.end("self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', (e) => e.waitUntil(clients.claim())); self.addEventListener('fetch', (e) => { if (e.request.url.endsWith('/made-up')) e.respondWith(new Response('from the worker')); });"); }
   if (url === '/events') { res.writeHead(200, { 'Content-Type': 'text/event-stream' }); res.write('data: one\n\n'); return setTimeout(() => res.end('data: two\n\n'), 200); }
   if (url === '/cookie') { res.writeHead(200, { 'Set-Cookie': 'seen=yes; Path=/; HttpOnly' }); return res.end('<title>Cookie</title>'); }
@@ -101,6 +102,7 @@ server.on('upgrade', (req, socket) => {
     await page.evaluate(() => scrollTo(0, 2500)); await sleep(500); await page.evaluate(() => document.getElementById('next').click()); await sleep(1200);
     await m.evaluate(() => HOTKEYS.back()); await sleep(1500); const y = await m.evaluate(() => current().view.executeJavaScript('scrollY')); return y > 2000 || y;
   });
+  await step('a click on a link is not reported on the side', async () => { await m.evaluate(() => current().view.executeJavaScript('{ const a = document.createElement("a"); a.href = "#x"; a.ping = "/ping"; document.body.append(a); a.click(); navigator.sendBeacon("/beacon", "1"); } 1')); await sleep(800); return (!visited.has('/ping') && visited.has('/beacon')) || [...visited]; });
   await step('pages that change their address themselves', async () => { const u = await m.evaluate(async () => { await current().view.executeJavaScript('history.pushState({}, "", "/made/here"); document.title = "Made here"; 1'); await new Promise((r) => setTimeout(r, 500)); return [current().view.getURL(), document.getElementById('url').value, current().title]; }); return (u[0].endsWith('/made/here') && u[1].endsWith('/made/here') && u[2] === 'Made here') || u; });
   await step('jumping inside a page keeps the page', async () => m.evaluate(async () => { await current().view.executeJavaScript('window.same = 5; location.hash = "far"; 1'); await new Promise((r) => setTimeout(r, 400)); return await current().view.executeJavaScript('window.same') === 5; }));
   await step('typing an address without http', async () => { await m.evaluate((u) => { urlEl.focus(); urlEl.value = u; }, site.slice(7) + '/moved'); await m.keyboard.press('Enter'); await sleep(1500); const u = await m.evaluate(() => current().view.getURL()); return u === site + '/frame' || u; });

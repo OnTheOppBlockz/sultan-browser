@@ -1089,6 +1089,8 @@ function setupSession() {
 
   // Third-party cookies: never sent, never stored
   ses.webRequest.onBeforeSendHeaders((details, cb) => {
+    // Links can report your click to someone else on the side (<a ping>). Nothing on a page needs that.
+    if (settings.adblock && details.resourceType === 'ping' && 'Ping-To' in details.requestHeaders) { countBlocked(details); return cb({ cancel: true }); }
     let headers = null;
     if (settings.blockThirdPartyCookies && isThirdParty(details)) {
       headers = { ...details.requestHeaders };
