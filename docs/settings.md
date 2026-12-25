@@ -6,7 +6,7 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 
 | Category | What you can change |
 | --- | --- |
-| Look and feel | Interface sounds, sound volume, animations, corners, spacing, sidebar side and wallpaper |
+| Look and feel | Interface sounds, sound volume, colours, animations, control and tile size, corners, spacing, sidebar side and wallpaper |
 | Privacy and blocking | Site permissions, ad blocking, sign-ins, saved history, addresses and cards |
 | Lock and wipe | Automatic lock, passwords, recovery key, backup and erase options |
 | Hiding | Screen capture protection, disguise and what happens when you switch apps |
@@ -14,7 +14,7 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 | Shortcuts | Search keyboard commands and change the panic and boss keys |
 | Language and writing | App language, translation, spelling and filling in forms |
 | Video and sound | Protected streaming, headphone behaviour, volume limit, saved zoom and reader settings |
-| Downloads | Risky downloads and where the video button saves files |
+| Downloads | Ask before risky downloads and where the video button saves files |
 | Bookmarks | The bookmarks bar under the address bar |
 | About | Updates, welcome guide, browser version and streaming status |
 
@@ -30,10 +30,16 @@ On a web article, open the Sultan menu and choose **Reader mode**. Use **A−** 
 
 In **Settings > Video and sound**, the switch for remembered site settings applies to the reader as well. When it is on, changing the controls saves your preferences for that site. Turning it off uses the defaults on the next article. **Forget** clears the saved choices for all sites, including video speed, volume and zoom.
 
+## Choose the look and size of the interface
+
+In **Look and feel > Colours**, choose **Trace** for the black and violet shell, **Dark** for dark surfaces or **Light** for light surfaces. The accent changes separately in Quick setup. These options style the browser, not the sites themselves.
+
+Use **Size of buttons and menus** to choose 90%, 100%, 110%, 125% or 150% without changing the zoom of the web page. **Size of the speed dial tiles** controls the tiles on Sultan's own start page. **UI density**, **Corner roundness** and **Sidebar position** are separate controls.
+
 ## Make Sultan quieter or easier to follow
 
 **Interface sounds** starts off. Turn it on and move **Sound volume** to hear a sample. This slider changes button and tab sounds. Use **Video and sound > Volume limit** for videos.
 
-Choose **Reduced** for shorter movement or **Off** to stop interface animations. Your system’s reduced-motion preference also applies. For more space between controls, set **UI density** to **Roomy**.
+Under **Animations**, **Full** allows the Trace lighting and other interface effects; they rest when the browser is idle. Choose **Reduced** for shorter motion and stationary living wallpapers, or **Off** to stop interface animation. The Windows animation-effects preference also applies; Reduced or Off is useful if motion distracts you. For more space between controls, set **UI density** to **Roomy**.
 
 [Back to the guide](../README.md)

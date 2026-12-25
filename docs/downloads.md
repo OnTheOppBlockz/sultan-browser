@@ -9,7 +9,11 @@
 
 To change where the video button saves files, open **Settings > Downloads**. **Alt+D** saves the current video. **Ctrl+J** shows the list.
 
-[Back to the guide](../README.md)
+## Download confirmations
+
+**Ask before risky downloads** is on by default under **Settings > Downloads**. Downloads of program files such as .exe, .msi, .bat and .scr may show **Keep this program?** with the file and site. Choose **Cancel** if you do not trust the source. **Keep** allows the download; it does not mean the file was certified safe.
+
+The Windows taskbar button shows download progress. If you try to close Sultan during an active transfer, **A download is still running** appears. Choose **Cancel** to keep Sultan open, or **Close Sultan** to close it and stop the transfer.
 
 ## Choose a folder for this session
 
@@ -20,3 +24,5 @@ In Downloads, select **Folder** to pick a destination. Cancel keeps your previou
 ## Open an image when it finishes
 
 For an HTTPS PNG or JPEG download, select **Open when finished** on that row after selecting a save destination. Clear the checkbox to cancel opening. The choice applies once and does not carry over to retries. Sultan checks the file extension, reported type and image signature before asking the operating system to open it. This is not a content safety scan. Only select this option for images you trust.
+
+[Back to the guide](../README.md)
