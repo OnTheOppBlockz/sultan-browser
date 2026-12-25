@@ -3806,7 +3806,7 @@ function drawPanelButtons() {
     const ph = el('span', { className: 'ph', textContent: (String(p.title || host).trim()[0] || '?').toUpperCase() });
     ph.style.setProperty('--h', hueOf(host));
     btn.append(ph);
-    window.sultan.favicon(new URL('/favicon.ico', p.url).href).then((data) => { if (data) { const img = el('img', { alt: '' }); img.src = data; ph.replaceWith(img); } }).catch(() => {});
+    window.sultan.favicon(new URL('/favicon.ico', p.url).href).then((data) => { if (data) { const img = el('img', { alt: '' }); img.onload = () => ph.replaceWith(img); img.src = data; /* some sites send something else than a picture */ } }).catch(() => {});
     btn.classList.toggle('active', panelOpen === p.url);
     btn.classList.toggle('live', panelViews.has(p.url));
     const unread = panelUnread.get(p.url) || 0;
