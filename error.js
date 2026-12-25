@@ -6,7 +6,7 @@ const target = params.get('u') || '';
 const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null);
 if (hex(params.get('a'))) document.documentElement.style.setProperty('--accent', params.get('a'));
 if (hex(params.get('o'))) document.documentElement.style.setProperty('--on-accent', params.get('o'));
-if (params.get('look') === 'trace') document.documentElement.dataset.look = 'trace';
+if (['trace', 'light', 'dark'].includes(params.get('look'))) document.documentElement.dataset.look = params.get('look');
 if (params.has('calm')) document.documentElement.dataset.calm = '';
 
 const MESSAGES = {
