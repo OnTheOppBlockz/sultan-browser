@@ -780,9 +780,9 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
       host = document.createElement('div');
       host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;left:0;top:0;';
       const root = host.attachShadow({ mode: 'closed' });
-      root.innerHTML = '<style>.b{min-width:240px;max-width:360px;background:#1a1822;color:#ece8f4;border:1px solid #3a3446;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.45);font:13px system-ui,"Segoe UI",sans-serif;padding:4px;overflow:hidden}'
-        + '.i{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 10px;border-radius:5px;cursor:pointer;font:inherit}.i:hover,.i:focus{background:#2c2737;outline:none}'
-        + '.s{display:block;opacity:.65;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f{border-top:1px solid #312c3c;margin-top:4px;padding-top:4px}.m{opacity:.8;font-size:12px}</style><div class="b"></div>';
+      root.innerHTML = '<style>.b{min-width:240px;max-width:360px;background:#0a0a0a;color:#f5f5f5;border:1px solid #6d4bd1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.45);font:13px system-ui,"Segoe UI",sans-serif;padding:4px;overflow:hidden}'
+        + '.i{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:7px 10px;border-radius:5px;cursor:pointer;font:inherit}.i:hover,.i:focus,.i.sel{background:linear-gradient(90deg,#3b2a6e,#17112b);outline:none}'
+        + '.s{display:block;opacity:.65;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f{border-top:1px solid #2a2a2a;margin-top:4px;padding-top:4px}.m{opacity:.8;font-size:12px}</style><div class="b"></div>';
       box = root.querySelector('.b');
       box.addEventListener('mousedown', (e) => e.preventDefault()); // keep the focus in the field
       document.documentElement.appendChild(host);
@@ -826,7 +826,18 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
     show(el, kind, items.slice(0, 6));
   }, true);
   document.addEventListener('focusout', () => { clearTimeout(hideTimer); hideTimer = setTimeout(hide, 180); }, true);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && forEl) hide(); }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!forEl || !e.isTrusted || e.isComposing) return; // only your own keys: a page must not pick an entry for you
+    const rows = [...box.children], at = rows.findIndex((r) => r.classList.contains('sel'));
+    if (e.key === 'Escape') hide();
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (e.target !== forEl || forEl.tagName === 'SELECT') return;
+      const next = e.key === 'ArrowDown' ? (at + 1) % rows.length : (at <= 0 ? rows.length : at) - 1;
+      rows.forEach((r, i) => r.classList.toggle('sel', i === next));
+    } else if (e.key === 'Enter' && at >= 0) rows[at].click();
+    else return;
+    if (e.key !== 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   document.addEventListener('input', (e) => { if (e.isTrusted && e.target === forEl && e.target.value) hide(); }, true);
   addEventListener('scroll', () => { if (forEl) hide(); }, true);
 

@@ -44,7 +44,9 @@ const reg = () => { try { return execSync('reg query "HKCU\\Software\\Registered
         await m.evaluate((x) => { newTab(x); }, SITE + '/me'); await sleep(2000);
         const inside = await m.evaluate(() => tabs.some((t) => t.title === 'signed in'));
         await m.evaluate(() => closeTab(tabs.at(-1).id));
-        return (have.fav && have.later && have.idle === 60 && have.wall === 'dunes' && have.pw === 'p\u00e4ss-1' && ['/a', '/b'].every((p) => u.some((x) => x.endsWith(p))) && inside) || { have, u, inside };
+        // Versions before 2.8.0 could lose a sign-in while closing; nothing the next version does can bring it back
+        if (!inside) { console.log('  the previous version lost the sign-in while closing'); await m.evaluate((x) => { newTab(x); }, SITE + '/login'); await sleep(1500); await m.evaluate(() => closeTab(tabs.at(-1).id)); }
+        return (have.fav && have.later && have.idle === 60 && have.wall === 'dunes' && have.pw === 'p\u00e4ss-1' && ['/a', '/b'].every((p) => u.some((x) => x.endsWith(p)))) || { have, u, inside };
       });
       if (synced) await step('sync is still on and working', async () => { await m.evaluate(async (t) => { favorites = await window.sultan.vaultAdd({ title: t, url: 'https://' + t + '.test/' }); }, 'sync' + versions.indexOf(v)); const before = fs.statSync(path.join(cloud, fs.readdirSync(cloud).find((f) => f.endsWith('.sultansync')))).mtimeMs; await sleep(6000); const st = await m.evaluate(() => window.sultan.syncStatus()); return (st.on && !st.error && fs.statSync(path.join(cloud, fs.readdirSync(cloud).find((f) => f.endsWith('.sultansync')))).mtimeMs > before) || st; });
       if (extension) await step('the extension is still there and on', async () => { const l = await m.evaluate(() => window.sultan.extList()); return (l.length === 1 && l[0].on && !l[0].error) || l; });
@@ -56,6 +58,14 @@ const reg = () => { try { return execSync('reg query "HKCU\\Software\\Registered
     });
     ok(!s.errors.length, 'no script errors ' + s.errors.slice(0, 3).join(' / '));
     ok(await s.quit(), 'it closes by itself');
+    if (v === versions.at(-1) && !first) await step('the new version keeps you signed in, every time', async () => {
+      for (let i = 0; i < 4; i++) {
+        s = await open(); m = await s.unlock(PW); await m.evaluate((x) => { newTab(x); }, SITE + '/me'); await sleep(2000);
+        const inside = await m.evaluate(() => tabs.some((t) => t.title === 'signed in')); await m.evaluate((x) => { newTab(x); }, SITE + '/login'); await sleep(500 + i * 900); await s.quit();
+        if (!inside) return 'signed out at start ' + (i + 1);
+      }
+      return true;
+    }, 180000);
     first = false;
   }
   if (process.platform === 'win32' && fs.existsSync(into)) {

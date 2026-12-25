@@ -1830,6 +1830,14 @@ document.getElementById('btn-back').addEventListener('click', () => { const t = 
 document.getElementById('btn-forward').addEventListener('click', () => { const t = current(); if (t && t.view.canGoForward()) move(t, () => t.view.goForward()); });
 document.getElementById('btn-reload').addEventListener('click', () => { const t = current(); if (t && t.tab.classList.contains('loading') && !t.sleeping) t.view.stop(); else if (t) move(t, () => reloadView(t.view)); });
 document.getElementById('btn-newtab').addEventListener('click', () => newTab());
+// A link dropped on the tabs or the + opens in a new tab there
+document.querySelector('.top').addEventListener('dragover', (e) => { if (mode === 'real' && e.dataTransfer.types.includes('text/uri-list')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+document.querySelector('.top').addEventListener('drop', (e) => {
+  const url = e.dataTransfer.getData('text/uri-list').split(/\r?\n/).find((line) => /^https?:\/\//i.test(line));
+  if (!url || bossOn) return;
+  e.preventDefault();
+  newTab(url, { opener: current(), background: true });
+});
 document.getElementById('btn-home').addEventListener('click', () => { const t = current(); if (t) go(t.view, START_PAGE); });
 document.getElementById('btn-lock').addEventListener('click', manualLock);
 

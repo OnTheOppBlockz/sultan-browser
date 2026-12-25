@@ -58,6 +58,12 @@ const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2
     const offered = await E(() => !document.getElementById('savebar').hidden); await E(() => [...document.querySelectorAll('#savebar button')].find((b) => /save/i.test(b.textContent))?.click()); await sleep(700);
     await visit('/login', 2000); return is([offered, await V('document.querySelector("[name=user]").value + "/" + document.querySelector("[name=pass]").value')], [true, 'jo/s3cret!']);
   });
+  await step('a saved address is offered and picked with the keyboard', async () => {
+    await E(() => window.sultan.autofillSave('address', { name: 'Jo Doe', street: 'Main St 1', zip: '12345', city: 'Berlin' })); await visit('/order');
+    const at = await E(() => { const r = current().view.getBoundingClientRect(); return [r.x + 40, r.y + 18]; }); await m.mouse.click(...at); await sleep(900);
+    const page = await (await s.browser.targets()).filter((t) => t.url() === site + '/order').pop().page(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await sleep(700);
+    return is(await V('[...document.querySelectorAll("input")].map((i) => i.value).join("|")'), 'Jo Doe|Main St 1|12345|Berlin');
+  });
   await step('own wallpaper shows on the start page', async () => {
     await E(async () => { const c = document.createElement('canvas'); c.width = 64; c.height = 36; const x = c.getContext('2d'); x.fillStyle = '#0a7'; x.fillRect(0, 0, 64, 36); await window.sultan.wallpaperSet(c.toDataURL('image/jpeg')); await saveSetting({ startPage: 'sultan', wallpaper: 'mine' }); refreshStartPage(); newTab(); }); await sleep(2000);
     return V('/^url\\("(data|blob):/.test(getComputedStyle(document.getElementById("mywp")).backgroundImage) || getComputedStyle(document.getElementById("mywp")).backgroundImage.slice(0,60)');

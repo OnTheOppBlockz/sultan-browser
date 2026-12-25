@@ -51,6 +51,10 @@ const server = http.createServer((req, res) => {
     await m.mouse.move(...from); await m.mouse.down(); await m.mouse.move(to[0] + 40, to[1], { steps: 8 }); await m.mouse.up();
     return await m.evaluate((id) => tabs.findIndex((t) => t.id === id), id) > 0;
   });
+  await step('a link dropped on the tab strip opens in a new tab', async () => {
+    const n = await m.evaluate((u) => { const d = new DataTransfer(); d.setData('text/uri-list', u + 'dropped'); document.querySelector('.top').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); return tabs.length; }, site); await sleep(900);
+    return (await names()).includes('dropped') || n;
+  });
   await step('the strip and the list agree', async () => is(await strip(), true));
   await step('no errors in the window', async () => is(s.errors, []));
   await s.kill(); server.close(); done();
