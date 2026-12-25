@@ -157,7 +157,8 @@
   #dials .tile { min-width: 0; }
   /* Dark keeps the chosen wallpaper and uses quieter solid surfaces and the user's accent. */
   :root[data-look=dark] { --dark-surface: #16131c; --dark-edge: #514a60; --dark-text: #ece8f4; }
-  :root[data-look=dark] :is(#clock, #date, #later h2, #recent h2, .hint) { background: var(--dark-surface); text-shadow: none; }
+  :root[data-look=dark] body:not(.my-wallpaper) :is(#clock, #date, #later h2, #recent h2, .hint) { background: none; text-shadow: none; }
+  :root[data-look=dark] body.my-wallpaper :is(#clock, #date, #later h2, #recent h2, .hint) { background: var(--dark-surface); text-shadow: none; }
   :root[data-look=dark] :is(form, body.no-clock form, body.no-clock form.typing) { filter: none; }
   :root[data-look=dark] :is(.frame, body.no-clock .frame) { background: var(--dark-edge); }
   :root[data-look=dark] form:is(:hover, :focus-within, .typing) .frame { background: var(--accent); }
@@ -241,6 +242,7 @@
   :root[data-look=light] :is(#clock, #date, #later h2, #recent h2, .hint) {
     background: var(--surface); color: var(--foreground); text-shadow: none;
   }
+  :root[data-look=light] body:not(.my-wallpaper) :is(#clock, #date, #later h2, #recent h2, .hint) { background: none; } /* only a photo needs a plate */
   :root[data-look=light] :is(#date, .hint, .bar small, #later a small, #recent small, .tile.add .bar span) { color: var(--quiet); }
   :root[data-look=light] :is(form, body.no-clock form, body.no-clock form.typing) { filter: none; }
   :root[data-look=light] :is(.frame, body.no-clock .frame) { background: var(--rule); }
