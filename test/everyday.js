@@ -40,6 +40,7 @@ const server = http.createServer((req, res) => {
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-everyday-')), downloads = path.join(ud, 'dl');
   fs.mkdirSync(downloads);
+  fs.writeFileSync(path.join(ud, 'settings.json'), '{"idleMinutes":0}'); // nobody moves the mouse here, and Sultan would lock itself
   const app = spawn(require(path.join(ROOT, 'node_modules', 'electron')), [ROOT, '--no-sandbox', '--disable-gpu', '--use-fake-device-for-media-stream', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
     env: { ...process.env, SULTAN_SKIP_TOUR: '1', SULTAN_DOWNLOAD_DIR: downloads, SULTAN_TEST_EXTERNAL: '1', SULTAN_FILTER_LISTS: SITE + '/list.txt', SULTAN_SITE_LISTS: '{}' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; for (const s of [app.stdout, app.stderr]) s.on('data', (d) => { log += d; });

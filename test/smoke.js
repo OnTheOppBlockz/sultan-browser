@@ -35,6 +35,7 @@ const server = http.createServer((req, res) => {
   let browser = null;
   await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-smoke-'));
+  fs.writeFileSync(path.join(ud, 'settings.json'), '{"idleMinutes":0}'); // nobody moves the mouse here, and Sultan would lock itself
   const downloads = path.join(ud, 'smoke-downloads');
   fs.mkdirSync(downloads);
   const syncFolder = path.join(ud, 'smoke-sync');

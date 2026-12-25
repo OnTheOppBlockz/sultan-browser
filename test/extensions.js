@@ -87,7 +87,7 @@ const server = http.createServer((req, res) => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-ext-'));
   const file = path.join(ud, 'test-extension.zip');
   fs.writeFileSync(file, zip(FILES));
-  fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify({ extensions: true }));
+  fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify({ extensions: true, idleMinutes: 0 }));
   let app, browser, log = '';
   const start = async () => {
     app = spawn(require(path.join(ROOT, 'node_modules', 'electron')), [ROOT, '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
