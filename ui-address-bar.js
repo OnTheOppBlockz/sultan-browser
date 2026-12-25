@@ -48,6 +48,7 @@ async function pasteAndGo() {
   const cancel = el('button', { type: 'button', className: 'btn ghost', textContent: T('Cancel') });
   const status = el('div', { className: 'hint', role: 'status' });
   const form = el('form', {}, field, status, el('div', { className: 'row' }, cancel, submit));
+  guardSearchForm(field);
   let edited = false;
   function refresh() {
     const dest = pasteTarget(field.value);

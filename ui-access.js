@@ -1,6 +1,37 @@
+// IME Enter commits text, not the form. SubmitEvent has no isComposing flag.
+// Keep the committing key guarded even if compositionend arrives before keyup.
+function guardSearchForm(field) {
+  let composing = false;
+  let committing = false;
+  field.addEventListener('compositionstart', () => { composing = true; });
+  field.addEventListener('compositionend', () => { composing = false; });
+  field.addEventListener('keydown', event => {
+    const ime = composing || event.isComposing || event.keyCode === 229;
+    if (ime) {
+      if (event.key === 'Enter' || event.keyCode === 229) committing = true;
+      event.stopImmediatePropagation(); // don't consume the IME's native key action
+    } else {
+      // A fresh non-composing Enter after an IME commit is an explicit submit.
+      if (event.key === 'Enter') committing = false;
+      if (event.key === 'Escape' && field.type === 'search') event.preventDefault();
+    }
+  }, true);
+  field.addEventListener('keyup', event => {
+    if (event.key === 'Enter' || event.keyCode === 229) committing = false;
+  });
+  field.addEventListener('blur', () => { composing = committing = false; });
+  field.form.addEventListener('submit', event => {
+    if (!composing && !committing) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+}
+
 // The visible text of native buttons is their name. Keep icon-only controls
 // and search fields in sync with their translated tooltip or placeholder.
 (() => {
+  const address = document.querySelector('#url-form #url');
+  if (address) guardSearchForm(address);
   // The inline history confirmation disables the list until a decision.
   // Keep keyboard focus on its actions without changing the history module.
   document.addEventListener('keydown', event => {
