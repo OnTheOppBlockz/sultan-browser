@@ -37,6 +37,7 @@ Sultan is a private, password-locked browser for Windows. It blocks ads and trac
 
 **Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **2.8.4:** safer address bar, saved logins and extensions, and much less work in the background with many tabs.
 - **2.8.3:** every tab keeps its name however many are open, and a dragged tab scrolls the strip.
 - **2.8.2:** tabs on the side, strength of the light, a font for Sultan's menus, colours that follow Windows, and fuller backups. Pop-out video and saving videos from pages are gone.
 - **2.8.1:** snapshots that work like the Snipping Tool, your own filter lists and rules in backups and sync, and less memory use.
