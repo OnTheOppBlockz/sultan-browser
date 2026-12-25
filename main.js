@@ -2204,6 +2204,8 @@ function createMainWindow() {
   mainWin.setContentProtection(!!settings.captureProtection);
   mainWin.on('page-title-updated', (e) => e.preventDefault());
   mainWin.on('close', saveBounds);
+  mainWin.on('close', (e) => { if (downloadsRunning(() => app.quit())) e.preventDefault(); });
+  mainWin.on('query-session-end', () => { closeAnyway = true; }); // Windows is shutting down: nothing to ask
   // The browser window itself never opens new windows or leaves its own page:
   // anything like that would run outside the private, ad-blocked session
   mainWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -3500,10 +3502,21 @@ ipcMain.handle('tab:end-hung', (e, wcId) => {
   if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return false;
   try { wc.forcefullyCrashRenderer(); return true; } catch { return false; }
 });
+// Closing Sultan in the middle of a download asks first; `go` is what to do after a yes
+let closeAnyway = false, closeAsked = false;
+function downloadsRunning(go) {
+  if (closeAnyway || bossActive || !mainWin || mainWin.isDestroyed()) return false;
+  if (![...downloads.values()].some((d) => typeof d.getState === 'function' && d.getState() === 'progressing')) return false;
+  if (closeAsked) return true;
+  closeAsked = true;
+  asks.closeAnyway().then((yes) => { closeAsked = false; if (yes) { closeAnyway = true; go(); } });
+  return true;
+}
 ipcMain.handle('update:state', (e) => (fromUI(e) && mode === 'real' && vaultKey ? updateReady : null));
 ipcMain.handle('update:install', (e) => {
   if (!fromUI(e) || !updater || !updateReady) return false;
-  setImmediate(() => { try { updater.quitAndInstall(true, true); } catch { /* ignore */ } });
+  const install = () => setImmediate(() => { try { updater.quitAndInstall(true, true); } catch { /* ignore */ } });
+  if (!downloadsRunning(install)) install();
   return true;
 });
 
@@ -4362,6 +4375,7 @@ ipcMain.handle('widevine:status', (e) => {
 
 let quitKept = false;
 app.on('before-quit', (ev) => {
+  if (downloadsRunning(() => app.quit())) return ev.preventDefault();
   // stay signed in: the sign-in cookies are put in the vault before Sultan closes
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   if (!quitKept && mode === 'real' && vaultKey && settings.keepSignedIn) { ev.preventDefault(); quitKept = true; Promise.race([keepSignIns(), new Promise((r) => setTimeout(r, 3000))]).catch(() => {}).finally(() => app.quit()); return; }

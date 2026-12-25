@@ -99,7 +99,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   });
 
   return {
-    external, keepProgram,
+    external, keepProgram, closeAnyway: () => ask('close', {}),
     watchSession(ses) { ses.on('select-webauthn-account', passkey); ses.setDisplayMediaRequestHandler((request, callback) => { share(request, callback).catch(() => callback(null)); }); },
     watchTab(contents) {
       contents.on('will-prevent-unload', (e) => onUnload(contents, e));

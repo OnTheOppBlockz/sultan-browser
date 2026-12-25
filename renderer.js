@@ -5101,6 +5101,8 @@ const askButton = (className, text, onclick, extra = {}) => { const b = el('butt
 const ASKS = {
   leave: (q, answer) => ['Leave this page?', [el('div', { className: 'hint', textContent: 'What you typed here may be lost.' }),
     el('div', { className: 'ask-buttons' }, askButton('btn stay-page', 'Stay', () => answer(null)), askButton('btn ghost leave-page', 'Leave', () => answer(true)))]],
+  close: (q, answer) => ['A download is still running', [el('div', { className: 'hint', textContent: 'If you close Sultan now, it stops.' }),
+    el('div', { className: 'ask-buttons' }, askButton('btn', 'Cancel', () => answer(null)), askButton('btn ghost close-anyway', 'Close Sultan', () => answer(true)))]],
   program: (q, answer) => ['Keep this program?', [el('div', { translate: false, textContent: q.name + (q.site ? ' \u2190 ' + q.site : '') }), el('div', { className: 'hint', textContent: 'Programs can change your PC. Only keep it if you trust this site.' }),
     el('div', { className: 'ask-buttons' }, askButton('btn keep-program', 'Keep', () => answer(true)), askButton('btn ghost', 'Cancel', () => answer(null)))]],
   app: (q, answer) => ['Open another app?', [el('div', { translate: false, textContent: q.site + ' \u2192 ' + q.name }), el('div', { className: 'hint', textContent: 'This site wants to open an app on your PC.' }),

@@ -104,6 +104,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/address.js || (echo "retrying once"; node test/address.js)
+      - name: Downloads, the lock and closing
+        if: always()
+        shell: bash
+        run: node test/lock-download.js || (echo "retrying once"; node test/lock-download.js)
       - name: The promises in the README
         if: always()
         shell: bash
