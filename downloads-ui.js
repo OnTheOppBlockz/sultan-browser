@@ -197,7 +197,9 @@ function drawDownloads(container) {
   const oldRows = new Map(rows.map(row => [row.dataset.layout, row]));
   const scroll = container.scrollTop;
   body.replaceChildren();
-  if (!items.length) body.append(el('div', { className: 'empty', role: 'status', textContent: query ? T('No matches.') : T('No downloads yet. Use the save-video button (Alt+D) on a page with a video.') }));
+  if (!items.length) body.append(!query && mode === 'real'
+    ? panelEmpty('downloads', T('No downloads yet. Use the save-video button (Alt+D) on a page with a video.'), null, true)
+    : el('div', { className: 'empty', role: 'status', textContent: query ? T('No matches.') : T('No downloads yet. Use the save-video button (Alt+D) on a page with a video.') }));
   if (items.some((d) => d.state !== 'progressing')) {
     const clear = el('button', { className: 'btn ghost small', textContent: T('Clear finished') });
     if (focused && !previous) nextFocus = clear;
