@@ -101,7 +101,7 @@ async function silentLock(reason) {
     lockWin: null, createLockWindow() { lock = f.load('lock.html', false); },
     closeSignInWindows: noop, setTimeout: noop, clearTimeout: noop, keepSoonTimer: null,
     storageSaveTimer: null, keepSignIns: async () => {}, crypto: { randomBytes: noop },
-    app: { clearRecentDocuments: noop }, clearSultanClipboard: noop, flushVideoPrefs: noop,
+    app: { clearRecentDocuments: noop }, clearSultanClipboard: noop, flushVideoPrefs: noop, mediaKeys: noop,
     rememberTabs(value) { panic = value; }, saveBounds: noop, applyIdentity: noop, wipeSession: noop,
     SultanSounds: ui.sounds, pendingPerms: new Map(), downloads: new Map(),
   };
