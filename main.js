@@ -1034,6 +1034,7 @@ function setupSession() {
   asks.watchSession(ses);
 
   ses.webRequest.onBeforeRequest((details, cb) => {
+    if (details.resourceType === 'mainFrame') noteForm(details);
     let url;
     try { url = new URL(details.url); } catch { return cb({}); }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return cb({});
@@ -1092,6 +1093,7 @@ function setupSession() {
 
   // Third-party cookies: never sent, never stored
   ses.webRequest.onBeforeSendHeaders((details, cb) => {
+    if (details.resourceType === 'mainFrame' && details.method === 'POST') { const f = sentForms.get(details.webContentsId); if (f) f.type = details.requestHeaders['Content-Type'] || ''; }
     // Links can report your click to someone else on the side (<a ping>). Nothing on a page needs that.
     if (settings.adblock && details.resourceType === 'ping' && 'Ping-To' in details.requestHeaders) { countBlocked(details); return cb({ cancel: true }); }
     let headers = null;
@@ -2598,7 +2600,7 @@ function showPageMenu(contents, params) {
     items.push(sep);
     items.push({ label: 'Back', enabled: canBack, click: () => (nav ? nav.goBack() : contents.goBack()) });
     items.push({ label: 'Forward', enabled: canForward, click: () => (nav ? nav.goForward() : contents.goForward()) });
-    items.push({ label: 'Reload', click: () => contents.reload() });
+    items.push({ label: 'Reload', click: () => (shownForms.has(contents.id) ? send('hotkey', 'reload') : contents.reload()) });
     items.push(sep, { role: 'selectAll' });
     if (isWebUrl(contents.getURL())) {
       const tl = (i18n.LANGUAGES.find((l) => l[0] === translateTarget()) || [])[1] || translateTarget();
@@ -2707,6 +2709,20 @@ function takeGesture(wc) {
   gestures.get(wc.id).used = true;
   return true;
 }
+// Reloading a page that answers a form means sending the form again. The engine would want to ask, has no way to, and
+// does nothing at all. So the last form of each tab is remembered, in memory, as long as its answer is on screen.
+const sentForms = new Map(), shownForms = new Map(); // tab id -> { url, data, type }
+function noteForm({ webContentsId: id, method, url, uploadData }) {
+  if (method !== 'POST') return sentForms.delete(id);
+  const data = (uploadData || []).map((d) => (d.file ? { type: 'file', filePath: d.file, offset: 0, length: -1, modificationTime: 0 } : { type: 'rawData', bytes: d.bytes }));
+  sentForms.set(id, { url, data, type: '' });
+}
+ipcMain.handle('tab:form-reload', async (e, wcId) => { // true: this page came from a form, and the question has been put
+  const wc = fromUI(e) && webContents.fromId(Number(wcId)), form = wc && shownForms.get(wc.id);
+  if (!form) return false;
+  if (await asks.sendAgain() && !wc.isDestroyed() && shownForms.get(wc.id) === form) wc.loadURL(form.url, { postData: form.data, extraHeaders: form.type ? 'Content-Type: ' + form.type : '' }).catch(() => {});
+  return true;
+});
 // A form that answers in a new tab (invoices, tickets): what was filled in is sent once that tab exists
 const formPosts = new Map();
 ipcMain.on('tab:send-form', (e, form, wcId) => {
@@ -2847,6 +2863,8 @@ app.on('web-contents-created', (_e, contents) => {
   });
 
   contents.on('did-navigate', () => tidyHistory(contents));
+  contents.on('did-navigate', () => { const f = sentForms.get(contents.id); sentForms.delete(contents.id); if (f) shownForms.set(contents.id, f); else shownForms.delete(contents.id); });
+  contents.once('destroyed', () => { sentForms.delete(contents.id); shownForms.delete(contents.id); });
   contents.on('did-start-navigation', (ev, legacyUrl, _inPage, isMain) => {
     const main = ev && typeof ev.isMainFrame === 'boolean' ? ev.isMainFrame : isMain;
     if (main) matchUserAgent(contents, (ev && ev.url) || legacyUrl);

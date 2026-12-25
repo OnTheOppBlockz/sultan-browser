@@ -940,3 +940,6 @@
 940|Žiadne ďalšie správy z tejto stránky
 941|Pýtať sa pred rizikovým sťahovaním
 942|Opýta sa pred uložením súborov .exe, .msi, .bat, .scr a iných programov.
+943|Odoslať formulár znova?
+944|Táto stránka je odpoveďou na formulár. Opätovným načítaním sa odošle znova, čo môže zopakovať objednávku alebo platbu.
+945|Odoslať znova

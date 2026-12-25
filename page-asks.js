@@ -117,7 +117,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   });
 
   return {
-    talking: (contents) => !!talks.get(contents.id)?.open, external, keepProgram, closeAnyway: () => ask('close', {}),
+    talking: (contents) => !!talks.get(contents.id)?.open, external, keepProgram, closeAnyway: () => ask('close', {}), sendAgain: () => ask('again', {}),
     watchSession(ses) { ses.on('select-webauthn-account', passkey); ses.setDisplayMediaRequestHandler((request, callback) => { share(request, callback).catch(() => callback(null)); }); },
     watchTab(contents) {
       contents.on('will-prevent-unload', (e) => onUnload(contents, e));

@@ -118,6 +118,7 @@ contextBridge.exposeInMainWorld('sultan', {
   cleanerRun: (pick) => ipcRenderer.invoke('cleaner:run', pick),
   adblockUnhide: (host) => ipcRenderer.invoke('adblock:unhide', host),
   siteForget: (host, on) => ipcRenderer.invoke('site:forget', host, on),
+  formReload: (id) => ipcRenderer.invoke('tab:form-reload', id),
   sendForm: (form, id) => ipcRenderer.send('tab:send-form', form, id),
   devtools: (id) => ipcRenderer.send('tab:devtools', id),
   comeForward: () => ipcRenderer.send('app:front'),

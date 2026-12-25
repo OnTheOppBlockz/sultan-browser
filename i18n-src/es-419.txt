@@ -940,3 +940,6 @@
 940|No mostrar más mensajes de esta página
 941|Preguntar antes de descargas riesgosas
 942|Pregunta antes de guardar .exe, .msi, .bat, .scr y otros archivos de programa.
+943|¿Enviar el formulario otra vez?
+944|Esta página es la respuesta a un formulario. Al volver a cargarla se envía otra vez, lo que puede repetir un pedido o un pago.
+945|Enviar otra vez

@@ -940,3 +940,6 @@
 940|Inga fler meddelanden från den här sidan
 941|Fråga före riskabla nedladdningar
 942|Frågar innan .exe, .msi, .bat, .scr och andra programfiler sparas.
+943|Skicka formuläret igen?
+944|Den här sidan är svaret på ett formulär. Om du laddar om skickas det igen, vilket kan upprepa en beställning eller betalning.
+945|Skicka igen

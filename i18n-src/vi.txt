@@ -940,3 +940,6 @@
 940|Không hiện thêm thông báo từ trang này
 941|Hỏi trước khi tải xuống rủi ro
 942|Hỏi trước khi lưu .exe, .msi, .bat, .scr và các tệp chương trình khác.
+943|Gửi lại biểu mẫu?
+944|Trang này là phản hồi cho một biểu mẫu. Tải lại sẽ gửi biểu mẫu lần nữa, có thể lặp lại đơn hàng hoặc khoản thanh toán.
+945|Gửi lại

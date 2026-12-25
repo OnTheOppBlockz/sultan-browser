@@ -940,3 +940,6 @@
 940|Vairs nerādīt šīs lapas ziņojumus
 941|Jautāt pirms riskantām lejupielādēm
 942|Jautā pirms .exe, .msi, .bat, .scr un citu programmu failu saglabāšanas.
+943|Vai nosūtīt veidlapu vēlreiz?
+944|Šī lapa ir atbilde uz veidlapu. Pārlādējot tā tiks nosūtīta vēlreiz, un pasūtījums vai maksājums var atkārtoties.
+945|Sūtīt vēlreiz

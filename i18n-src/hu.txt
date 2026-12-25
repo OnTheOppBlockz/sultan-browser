@@ -940,3 +940,6 @@
 940|Ne jelenjen meg több üzenet erről az oldalról
 941|Kérdezzen kockázatos letöltések előtt
 942|Rákérdez, mielőtt .exe, .msi, .bat, .scr és más programfájlokat mentene.
+943|Elküldöd újra az űrlapot?
+944|Ez az oldal egy űrlapra adott válasz. Az újratöltés ismét elküldi, ami megismételhet egy rendelést vagy fizetést.
+945|Küldés újra

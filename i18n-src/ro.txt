@@ -940,3 +940,6 @@
 940|Fără alte mesaje de la această pagină
 941|Întreabă înaintea descărcărilor riscante
 942|Întreabă înainte de a salva fișiere .exe, .msi, .bat, .scr și alte programe.
+943|Trimiți formularul din nou?
+944|Această pagină este răspunsul la un formular. Reîncărcarea îl trimite din nou, ceea ce poate repeta o comandă sau o plată.
+945|Trimite din nou

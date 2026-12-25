@@ -940,3 +940,6 @@
 940|Nema više poruka s ove stranice
 941|Pitaj prije rizičnih preuzimanja
 942|Pita prije spremanja .exe, .msi, .bat, .scr i drugih programskih datoteka.
+943|Poslati obrazac ponovno?
+944|Ova je stranica odgovor na obrazac. Ponovnim učitavanjem šalje se opet, što može ponoviti narudžbu ili plaćanje.
+945|Pošalji ponovno

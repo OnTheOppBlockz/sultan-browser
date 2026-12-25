@@ -940,3 +940,6 @@
 940|Rohkem sõnumeid sellelt lehelt mitte näidata
 941|Küsi enne riskantseid allalaadimisi
 942|Küsib enne .exe-, .msi-, .bat-, .scr- ja muude programmifailide salvestamist.
+943|Kas saata vorm uuesti?
+944|See leht on vastus vormile. Uuesti laadimine saadab selle veel kord, mis võib tellimust või makset korrata.
+945|Saada uuesti

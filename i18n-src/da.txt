@@ -940,3 +940,6 @@
 940|Ikke flere beskeder fra denne side
 941|Spørg før risikable downloads
 942|Spørger, før .exe, .msi, .bat, .scr og andre programfiler gemmes.
+943|Vil du sende formularen igen?
+944|Denne side er svaret på en formular. Genindlæsning sender den igen, hvilket kan gentage en ordre eller betaling.
+945|Send igen

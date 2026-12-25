@@ -940,3 +940,6 @@
 940|Non mostrare altri messaggi di questa pagina
 941|Chiedi prima dei download rischiosi
 942|Chiede prima di salvare file .exe, .msi, .bat, .scr e altri programmi.
+943|Inviare di nuovo il modulo?
+944|Questa pagina è la risposta a un modulo. Ricaricandola viene inviato di nuovo e un ordine o un pagamento può ripetersi.
+945|Invia di nuovo

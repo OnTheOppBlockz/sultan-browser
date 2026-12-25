@@ -940,3 +940,6 @@
 940|Jangan tampilkan pesan lagi dari halaman ini
 941|Tanya sebelum unduhan berisiko
 942|Bertanya sebelum file .exe, .msi, .bat, .scr, dan program lain disimpan.
+943|Kirim formulir lagi?
+944|Halaman ini adalah jawaban atas sebuah formulir. Memuat ulang akan mengirimnya lagi, yang bisa mengulang pesanan atau pembayaran.
+945|Kirim lagi

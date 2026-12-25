@@ -1143,7 +1143,9 @@ function tabUrl(t) {
   const url = t.sleeping ? t.sleepUrl : safeUrl(t.view) || t.view?.src || ''; // src: nothing has arrived yet
   return failedPage(url)?.url || url;
 }
-function reloadView(view) {
+async function reloadView(view) {
+  let form = false; try { form = await window.sultan.formReload(view.getWebContentsId()); } catch { /* no page yet */ }
+  if (form || !view.isConnected) return;
   const failed = failedPage(safeUrl(view));
   if (!safeUrl(view)) go(view, view.src); // stopped before anything arrived
   else if (failed && failed.code < 2000 && /^https?:/i.test(failed.url)) go(view, failed.url); // try the site again, not the error page
@@ -4315,7 +4317,7 @@ const HOTKEYS = {
   faster: () => changeSpeed(0.25),
   mute: toggleMute,
   reload: () => { const t = current(); if (t) { if (t.sleeping) wakeTab(t); else move(t, () => reloadView(t.view)); } },
-  'hard-reload': () => { const t = current(); if (!t) return; if (t.sleeping || failedPage(safeUrl(t.view))) HOTKEYS.reload(); else move(t, () => t.view.reloadIgnoringCache()); },
+  'hard-reload': () => { const t = current(); if (!t) return; if (t.sleeping || failedPage(safeUrl(t.view))) HOTKEYS.reload(); else move(t, async () => { if (!(await window.sultan.formReload(guestId(t)))) t.view.reloadIgnoringCache(); }); },
   home: () => document.getElementById('btn-home').click(),
   'find-next': () => pageFind.next(1),
   'find-prev': () => pageFind.next(-1),
@@ -5119,6 +5121,8 @@ const ASKS = {
     setTimeout(() => (field || document.getElementById('talk-ok'))?.focus(), 0);
     return [q.site, [form]];
   },
+  again: (q, answer) => ['Send the form again?', [el('div', { className: 'hint', textContent: 'This page is the answer to a form. Reloading sends it again, which can repeat an order or a payment.' }),
+    el('div', { className: 'ask-buttons' }, askButton('btn', 'Cancel', () => answer(null)), askButton('btn ghost send-again', 'Send again', () => answer(true)))]],
   close: (q, answer) => ['A download is still running', [el('div', { className: 'hint', textContent: 'If you close Sultan now, it stops.' }),
     el('div', { className: 'ask-buttons' }, askButton('btn', 'Cancel', () => answer(null)), askButton('btn ghost close-anyway', 'Close Sultan', () => answer(true)))]],
   program: (q, answer) => ['Keep this program?', [el('div', { translate: false, textContent: q.name + (q.site ? ' \u2190 ' + q.site : '') }), el('div', { className: 'hint', textContent: 'Programs can change your PC. Only keep it if you trust this site.' }),

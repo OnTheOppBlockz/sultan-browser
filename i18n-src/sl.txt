@@ -940,3 +940,6 @@
 940|Brez nadaljnjih sporočil s te strani
 941|Vprašaj pred tveganimi prenosi
 942|Vpraša, preden se shranijo .exe, .msi, .bat, .scr in druge programske datoteke.
+943|Želite znova poslati obrazec?
+944|Ta stran je odgovor na obrazec. Ob vnovičnem nalaganju se pošlje še enkrat, kar lahko ponovi naročilo ali plačilo.
+945|Pošlji znova

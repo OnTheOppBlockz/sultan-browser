@@ -940,3 +940,6 @@
 940|Ne plus afficher de messages de cette page
 941|Demander avant les téléchargements à risque
 942|Demande avant d’enregistrer des fichiers .exe, .msi, .bat, .scr et d’autres programmes.
+943|Renvoyer le formulaire ?
+944|Cette page est la réponse à un formulaire. La recharger le renvoie, ce qui peut répéter une commande ou un paiement.
+945|Renvoyer

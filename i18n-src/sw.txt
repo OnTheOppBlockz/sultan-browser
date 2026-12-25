@@ -928,3 +928,6 @@
 940|Hakuna ujumbe zaidi kutoka ukurasa huu
 941|Uliza kabla ya vipakuliwa hatari
 942|Huuliza kabla ya kuhifadhi .exe, .msi, .bat, .scr na faili nyingine za programu.
+943|Utume fomu tena?
+944|Ukurasa huu ni jibu la fomu. Kuupakia upya huituma tena, jambo linaloweza kurudia agizo au malipo.
+945|Tuma tena

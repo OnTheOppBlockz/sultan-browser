@@ -940,3 +940,6 @@
 940|Cap més missatge d'aquesta pàgina
 941|Pregunta abans de baixades arriscades
 942|Pregunta abans de desar fitxers .exe, .msi, .bat, .scr i altres programes.
+943|Vols tornar a enviar el formulari?
+944|Aquesta pàgina és la resposta a un formulari. Si la tornes a carregar, s'envia de nou i es pot repetir una comanda o un pagament.
+945|Torna a enviar

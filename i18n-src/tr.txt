@@ -940,3 +940,6 @@
 940|Bu sayfadan başka mesaj gösterme
 941|Riskli indirmelerden önce sor
 942|.exe, .msi, .bat, .scr ve diğer program dosyaları kaydedilmeden önce sorar.
+943|Form yeniden gönderilsin mi?
+944|Bu sayfa bir formun yanıtı. Yeniden yüklemek formu tekrar gönderir; bu da bir siparişi veya ödemeyi tekrarlayabilir.
+945|Yeniden gönder

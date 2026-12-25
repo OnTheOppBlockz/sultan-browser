@@ -940,3 +940,6 @@
 940|Ei enää viestejä tältä sivulta
 941|Kysy ennen riskialttiita latauksia
 942|Kysyy ennen kuin .exe-, .msi-, .bat-, .scr- ja muut ohjelmatiedostot tallennetaan.
+943|Lähetetäänkö lomake uudelleen?
+944|Tämä sivu on vastaus lomakkeeseen. Uudelleenlataus lähettää sen uudelleen, mikä voi toistaa tilauksen tai maksun.
+945|Lähetä uudelleen

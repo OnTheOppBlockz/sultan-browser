@@ -940,3 +940,6 @@
 940|Tiada lagi mesej daripada halaman ini
 941|Tanya sebelum muat turun berisiko
 942|Bertanya sebelum fail .exe, .msi, .bat, .scr dan program lain disimpan.
+943|Hantar borang sekali lagi?
+944|Halaman ini ialah jawapan kepada borang. Memuat semula akan menghantarnya lagi, dan boleh mengulang pesanan atau bayaran.
+945|Hantar lagi

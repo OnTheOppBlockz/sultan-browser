@@ -928,3 +928,6 @@
 940|Wala nang mga mensahe mula sa page na ito
 941|Magtanong bago ang mapanganib na download
 942|Nagtatanong bago i-save ang .exe, .msi, .bat, .scr at iba pang program file.
+943|Ipadala muli ang form?
+944|Sagot sa isang form ang page na ito. Kapag ni-reload, ipapadala ito muli, na puwedeng umulit ng order o bayad.
+945|Ipadala muli

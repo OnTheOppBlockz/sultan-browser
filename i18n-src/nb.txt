@@ -940,3 +940,6 @@
 940|Ikke flere meldinger fra denne siden
 941|Spør før risikable nedlastinger
 942|Spør før .exe, .msi, .bat, .scr og andre programfiler lagres.
+943|Sende skjemaet på nytt?
+944|Denne siden er svaret på et skjema. Laster du den på nytt, sendes det igjen, noe som kan gjenta en bestilling eller betaling.
+945|Send på nytt
