@@ -38,6 +38,7 @@ function startMotion(mode, reduced) {
   const end = start.indexOf('const css =', begin);
   assert(begin >= 0 && end > begin);
   const scope = vm.createContext({ ...e, data: { motion: mode }, kick() {} });
+  scope.syncWallpaper = () => {};
   vm.runInContext(start.slice(begin, end), scope);
   e.setMotion = value => vm.runInContext('data.motion = ' + JSON.stringify(value) + '; updateMotion()', scope);
   return e;

@@ -98,7 +98,7 @@ function lifecycle() {
   idle(() => { p.document.hidden = true; p.document.emit('visibilitychange'); },
        () => { p.document.hidden = false; p.document.emit('visibilitychange'); });
   idle(() => p.window.emit('sultan-start-visibility', false), () => p.window.emit('sultan-start-visibility', true));
-  idle(() => p.focus(false), () => p.focus(true));
+  p.focus(false); assert.equal(p.queue.size, 1, 'it keeps moving while you type in the address bar'); p.focus(true);
   p.preference.matches = true; p.preference.emit('change');
   assert.equal(p.queue.size, 0);
   p.clear(); p.advance(1000); assert.deepEqual(p.counts(), {});
@@ -111,10 +111,8 @@ function lifecycle() {
   assert.equal(p.queue.size, 0);
   assert.equal(p.canvas.width, p.window.innerWidth, 'returning to plain wallpaper restores the canvas');
   const initial = setup(current, 'rain', 3840, 2160, false);
-  assert.equal(initial.queue.size, 0);
-  assert(initial.counts().drawImage > 0, 'visible new tab gets one still picture');
-  initial.clear(); initial.advance(1000); assert.deepEqual(initial.counts(), {});
-  initial.focus(true); initial.advance(34); assert.equal(initial.queue.size, 1);
+  assert(initial.counts().drawImage > 0, 'a new tab has its picture at once');
+  assert.equal(initial.queue.size, 1, '... and it moves although the address bar has the cursor');
   initial.window.emit('pagehide'); assert.equal(initial.queue.size, 0);
   initial.window.emit('resize'); assert.equal(initial.queue.size, 0);
   initial.window.emit('pageshow'); assert.equal(initial.queue.size, 1);
@@ -125,7 +123,7 @@ function lifecycle() {
     staticPage.advance(1000);
     assert.deepEqual(staticPage.counts(), {});
   }
-  console.log('PASS cancellation, visibility, cover signal, guest focus, deferred resize/recolor, phase, reduced motion, patterns and first paint');
+  console.log('PASS cancellation, visibility, cover signal, typing in the address bar, deferred resize/recolor, phase, reduced motion, patterns and first paint');
 }
 
 function measure(source, name, width, height) {

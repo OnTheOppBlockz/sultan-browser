@@ -21,7 +21,7 @@ function settingsSearchWords(value) {
 }
 
 function settingsMatches(text, words) {
-  const searchable = normalizeSettingsSearch(text);
+  const searchable = normalizeSettingsSearch(text).replace(/\s+/g, ' ');
   return words.every(word => searchable.includes(word));
 }
 
@@ -128,7 +128,10 @@ function settingsLayout(root) {
   };
   function draw(passive = false) {
     const query = normalizeSettingsSearch(filter.value);
-    const words = settingsSearchWords(query);
+    // The exact phrase wins where it exists; loose words in any order are the fallback
+    const phrase = query.replace(/\s+/g, ' ');
+    const exact = Object.values(pages).some(page => normalizeSettingsSearch(settingsSearchText(page)).replace(/\s+/g, ' ').includes(phrase));
+    const words = exact && phrase ? [phrase] : settingsSearchWords(query);
     const previous = displayed;
     const scrollTop = results.scrollTop;
     const previousSelection = nav.querySelector('[aria-current]');

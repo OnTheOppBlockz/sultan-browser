@@ -34,12 +34,12 @@ In **Settings > Video and sound**, the switch for remembered site settings appli
 
 In **Look and feel > Colours**, choose **Trace** for the black and violet shell, **Dark** for dark surfaces or **Light** for light surfaces. **Same as Windows** switches between Light and Trace together with Windows. The accent changes separately in Quick setup. These options style the browser, not the sites themselves.
 
-Use **Size of buttons and menus** to choose 90%, 100%, 110%, 125% or 150% without changing the zoom of the web page. **Size of the speed dial tiles** controls the tiles on Sultan's own start page. **UI density**, **Corner roundness**, **Sidebar position**, **Tab position**, **Strength of the light** and **Font** are separate controls.
+Use **Size of buttons and menus** to choose 90%, 100%, 110%, 125% or 150% without changing the zoom of the web page. **Size of site shortcuts on the start page** controls the tiles on Sultan's own start page. **Spacing between controls**, **Corner shape**, **Sidebar position**, **Tab position**, **Glow brightness** and **Font** are separate controls.
 
 ## Make Sultan quieter or easier to follow
 
 **Interface sounds** starts off. Turn it on and move **Sound volume** to hear a sample. This slider changes button and tab sounds. Use **Video and sound > Volume limit** for videos.
 
-Under **Animations**, **Full** allows the Trace lighting and other interface effects; they rest when the browser is idle. Choose **Reduced** for shorter motion and stationary living wallpapers, or **Off** to stop interface animation. The Windows animation-effects preference also applies; Reduced or Off is useful if motion distracts you. For more space between controls, set **UI density** to **Roomy**.
+Under **Animations**, **Full** allows the Trace lighting and other interface effects; they rest when the browser is idle. Choose **Reduced** for shorter motion and stationary living wallpapers, or **Off** to stop interface animation. The Windows animation-effects preference also applies; Reduced or Off is useful if motion distracts you. For more space between controls, set **Spacing between controls** to **Roomy**.
 
 [Back to the guide](../README.md)

@@ -193,13 +193,13 @@ Sultan's own look is called **Trace**: everything is black, and a thin violet li
 | **Sound volume** | **35%** by default. Choose 0–100% independently of the video volume limit. Invalid updates leave the previous level in place. |
 | **Animations** | **Full** by default. **Reduced** keeps short fades and stills the living wallpapers. **Off** removes motion. The system’s reduced-motion preference takes priority even in Full. |
 | **Size of buttons and menus** | Choose 90%, 100%, 110%, 125% or 150% for the browser controls, not the zoom of the web page. |
-| **Size of the speed dial tiles** | Choose **Default**, **Compact**, **Normal** or **Roomy** for your start-page tiles. |
-| **Corner roundness** | **Sharp** by default. **Soft** and **Round** smooth the corners of tabs, controls and cards. |
-| **UI density** | **Normal** by default. **Compact** fits more controls and **Roomy** gives you larger targets. The optional bookmarks bar follows this choice. |
+| **Size of site shortcuts on the start page** | Choose **Default**, **Compact**, **Normal** or **Roomy** for your start-page tiles. |
+| **Corner shape** | **Sharp** by default. **Soft** and **Round** smooth the corners of tabs, controls and cards. |
+| **Spacing between controls** | **Normal** by default. **Compact** fits more controls and **Roomy** gives you larger targets. The optional bookmarks bar follows this choice. |
 | **Sidebar position** | **Left** by default. Choose **Right** to move the menu, drawers and pinned sites to the opposite edge. |
 | **Tab position** | **At the top** by default. **On the side** puts the tabs in a column beside the page, so titles stay readable with many tabs open. Drag the column's edge to make it wider. With **Compact tabs** it becomes a slim column of icons. |
 | **Colours** | **Trace**, **Dark** or **Light**. **Same as Windows** switches between Light and Trace together with Windows. |
-| **Strength of the light** | How bright the moving light in the Trace look is, from 100% down to off. |
+| **Glow brightness** | How bright the moving light in the Trace look is, from 100% down to off. |
 | **Font** | The font of Sultan's own menus and panels, from nine Windows fonts. Web pages keep theirs. |
 | **Start page wallpaper** | **Neon grid** by default on the Sultan page. Choose a design or a personal picture in **Quick setup**. The picture stays in your encrypted vault. |
 

@@ -463,7 +463,6 @@ let elapsed = 0;
 let paused = false;
 let hostVisible = true;
 let pageActive = true;
-let guestFocused = document.hasFocus();
 let request = null;
 let running = false;
 let dirty = true;
@@ -474,7 +473,7 @@ function pageVisible() {
   return pageActive && !paused && hostVisible && !document.hidden && window.innerWidth > 0 && window.innerHeight > 0;
 }
 function canAnimate() {
-  return pageVisible() && guestFocused && document.hasFocus() && !still && wallpaper !== 'none';
+  return pageVisible() && !still && wallpaper !== 'none'; // also while you type in the address bar
 }
 function stopWallpaper() {
   if (request !== null) cancelAnimationFrame(request);
@@ -512,9 +511,7 @@ function kick() {
 }
 function syncWallpaper() {
   if (!canAnimate()) stopWallpaper();
-  // Give a newly opened, visible tab one still picture even when the address
-  // bar has focus. Later changes are deferred until the guest is focused.
-  if (!pageVisible() || (!firstPaint && (!guestFocused || !document.hasFocus()))) return;
+  if (!pageVisible()) return;
   if (dirty) {
     if (needsResize && document.documentElement.dataset.pattern) {
       // No allocation is needed behind an inline CSS pattern.
@@ -565,12 +562,10 @@ window.addEventListener('sultan-appearance', ({ detail }) => {
   }
   syncWallpaper();
 });
-// The shell already reports window focus. Guest focus/visibility cover
-// switches to other tabs, the address bar and many shell overlays.
+// The shell reports window focus; page visibility covers switches to other tabs.
 window.addEventListener('sultan-window-focus', (e) => {
   paused = !e.detail;
   if (paused) window.SultanGlow?.calm(); else window.SultanGlow?.wake();
-  guestFocused = document.hasFocus();
   syncWallpaper();
 });
 // A host can also explicitly report a covered/hidden webview (for example
@@ -580,15 +575,10 @@ window.addEventListener('sultan-start-visibility', e => {
   hostVisible = e.detail;
   syncWallpaper();
 });
-window.addEventListener('blur', () => { guestFocused = false; stopWallpaper(); });
-window.addEventListener('focus', () => { guestFocused = true; syncWallpaper(); });
 window.addEventListener('resize', () => { dirty = needsResize = true; syncWallpaper(); });
-document.addEventListener('visibilitychange', () => {
-  guestFocused = document.hasFocus();
-  syncWallpaper();
-});
+document.addEventListener('visibilitychange', syncWallpaper);
 window.addEventListener('pagehide', () => { pageActive = false; stopWallpaper(); });
-window.addEventListener('pageshow', () => { pageActive = true; guestFocused = document.hasFocus(); syncWallpaper(); });
+window.addEventListener('pageshow', () => { pageActive = true; syncWallpaper(); });
 syncWallpaper();
 
 /* GX search effect: the bar under the search field shows while there is text in it */
