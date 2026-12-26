@@ -25,7 +25,7 @@ test('Glow cancels pending frame, idle timer and effects when calmed or hidden',
 });
 test('Start clock runs only while visible and enabled, then resumes once', () => {
   const source=read('start.js'), timers=new Set();let id=0,ticks=0,visible=true;
-  const ctx={data:{c:true},pageVisible:()=>visible,tick:()=>ticks++,setInterval:()=>{timers.add(++id);return id;},clearInterval:i=>timers.delete(i)};
+  const ctx={data:{c:true},pageVisible:()=>visible,tick:()=>ticks++,setTimeout:()=>{timers.add(++id);return id;},clearTimeout:i=>timers.delete(i)};
   const code=source.split('function tick()')[1].split('/* ---------------- living wallpapers ---------------- */')[0];
   const lifecycle=code.slice(code.indexOf('let clockTimer')>=0?code.indexOf('let clockTimer'):code.indexOf('tick();\nsetInterval'));
   vm.createContext(ctx);vm.runInContext(lifecycle,ctx);

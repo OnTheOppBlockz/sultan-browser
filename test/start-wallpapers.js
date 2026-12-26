@@ -81,20 +81,21 @@ function lifecycle() {
   p.advance(34);
   assert.equal(p.queue.size, 1);
   assert.equal(p.run('elapsed'), 34);
-  function idle(action, resume) {
+  function idle(action, resume, seen = false) {
     action();
     assert.equal(p.queue.size, 0, 'cancel queued RAF immediately');
     p.clear();
     p.window.innerWidth += 1;
     p.window.emit('resize');
     p.window.emit('sultan-appearance', { w: 'particles', motion: 'full', look: 'dark' });
+    if (seen) { assert.equal(p.canvas.width, p.window.innerWidth, 'a window beside the one you use still fits its picture to a new size'); p.clear(); }
     p.advance(10000);
     assert.deepEqual(p.counts(), {}, 'no paint, resize or allocation while inactive');
     resume();
     assert.equal(p.queue.size, 1);
     assert.equal(p.run('elapsed'), 34, 'no phase jump while inactive');
   }
-  idle(() => p.window.emit('sultan-window-focus', false), () => p.window.emit('sultan-window-focus', true));
+  idle(() => p.window.emit('sultan-window-focus', false), () => p.window.emit('sultan-window-focus', true), true);
   idle(() => { p.document.hidden = true; p.document.emit('visibilitychange'); },
        () => { p.document.hidden = false; p.document.emit('visibilitychange'); });
   idle(() => p.window.emit('sultan-start-visibility', false), () => p.window.emit('sultan-start-visibility', true));
