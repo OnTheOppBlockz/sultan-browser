@@ -103,12 +103,13 @@ async function syncNow(starting = null, joiningExisting = false) {
     const before = capture(), fingerprint = json(before);
     const prior = s.state && typeof s.state === 'object' && !Array.isArray(s.state) ? s.state : {};
     const joining = !Object.keys(prior).length;
-    const localState = sync.stamp(prior, mergeLists(before), Date.now());
+    const lists = { ...mergeLists(before), savedTabs: before.savedTabs };
+    const localState = sync.stamp(prior, lists, Date.now());
     const state = sync.mergePeers(localState, peers, joining);
-    const got = sync.apply(state, mergeLists(before));
+    const got = sync.apply(state, lists);
     const next = { ...s, state, deferred: got.deferred };
     const draft = { ...before, favorites: got.favorites, logins: got.logins, watchLater: got.watchLater,
-      ownRules: got.ownRules, ownLists: got.ownLists, syncData: next };
+      ownRules: got.ownRules, ownLists: got.ownLists, savedTabs: got.savedTabs, syncData: next };
     const after = json(state);
 
     let ownIntact = false;
