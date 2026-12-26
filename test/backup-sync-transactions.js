@@ -235,3 +235,37 @@ test('a change to something seen before always wins, even if a PC clock jumps ba
   assert.equal(next['b:'+lists.favorites[0].url][0],revision+1);
   assert.equal(sync.apply(sync.merge(state,next,false),lists).favorites[0].title,'second');
 });
+
+// Files were encrypted by the historical released writers (BK1 and BK2), not by the current reader.
+// Transport them as base64 in Git so the exact encrypted bytes are reconstructable on any platform.
+const historical = require('./fixtures/historical-backups.json');
+const { openBackup } = require('../password');
+for (const release of historical.releases) test('restores and merges ' + release.tag + ' backup without duplicate records', async t => {
+  const f = fixture(t), bytes = Buffer.from(release.bytes, 'base64');
+  assert.equal(bytes.subarray(0,9).toString(), release.magic);
+  const payload = openBackup(password, bytes);
+  const file = path.join(f.root, release.tag + '.sultanbackup');
+  fs.writeFileSync(file, bytes); f.pick(file);
+  f.ctx.favorites = [link('existing')];
+  f.ctx.logins = [{origin:'https://keep.test',username:'keep',password:'dummy',updated:2}];
+  if (release.full) f.ctx.workspaceList = [{id:999,name:'Keep'}];
+  const result = await f.restore();
+  assert.equal(result.ok,true); assert.equal(result.skippedCount,0);
+  const folder = f.ctx.favorites.find(x=>x.type==='folder');
+  assert.equal(folder.title,payload.favorites[0].title);
+  const linkRecord = f.ctx.favorites.find(x=>x.url===payload.favorites[1].url);
+  assert.equal(linkRecord.folderId,folder.id); assert.equal(linkRecord.title,payload.favorites[1].title);
+  assert.equal(f.ctx.favorites.length,3); assert.ok(f.ctx.favorites.some(x=>x.url==='https://existing.test/'));
+  assert.deepEqual(f.ctx.logins[1],payload.logins[0]);
+  assert.deepEqual(f.ctx.watchLater,payload.watchLater); assert.deepEqual(f.ctx.videoPrefs,payload.videoPrefs);
+  assert.deepEqual(f.ctx.ownRules,payload.ownRules||[]); assert.deepEqual(f.ctx.settings.filterLists,payload.ownLists||[]);
+  assert.deepEqual(f.ctx.autofillData,payload.autofill||{addresses:[],cards:[]});
+  assert.deepEqual(f.ctx.sidePanels,payload.sidePanels||[]); assert.deepEqual(f.ctx.pinnedTabs,payload.pinnedTabs||[]);
+  const names = release.full ? ['Keep','Project','Project','Research'] : [];
+  assert.deepEqual(f.ctx.workspaceList.map(x=>x.name),names);
+  assert.equal(new Set(f.ctx.workspaceList.map(x=>x.id)).size,names.length);
+  assert.ok(f.ctx.workspaceList.every(x=>Number.isInteger(x.id)&&x.id>0&&x.id<1000));
+  const before = fs.readFileSync(f.ctx.userFile('vault-fixture.json'));
+  assert.equal((await f.restore()).ok,true);
+  assert.deepEqual(fs.readFileSync(f.ctx.userFile('vault-fixture.json')),before);
+});
