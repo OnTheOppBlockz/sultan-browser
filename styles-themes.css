@@ -94,3 +94,14 @@ body > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
 #modal .card:has(.settings-layout) { width: min(990px, 94%); height: min(740px, 90%); max-height: 92%; }
 
 html[data-shell-theme=light] .prog { background: #ccd2df; }
+
+/* Settings are zoomed with the shell. Let controls shrink or wrap rather than
+   overflowing their independent scroll pane at high scale or with long labels. */
+#modal-body.settings-layout .settings-results :is(.field, .btn, textarea, .key-list) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+#modal-body.settings-layout .row:has(> .volume-value) { flex-wrap: wrap; }
+#modal-body.settings-layout .row > input[type=range] { max-inline-size: 100%; }
+.settings-results :is(.add-login, .filter-field) { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
+.settings-results :is(h3, .section-title, .recovery-key, .settings-status) { overflow-wrap: anywhere; }

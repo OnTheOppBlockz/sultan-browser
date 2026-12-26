@@ -48,14 +48,43 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
         return document.querySelector('[aria-current=page]')?.dataset.category || '';
       }, q);
       assert.equal(await search('zzxx__00'), '');
+      if (lang === 'en-US') {
+        assert.equal(await search('density spacing'), 'look');
+        assert.equal(await page.$eval('#look-uiDensity', e => !e.closest('.row').hidden), true);
+        assert.equal(await search('bar bookmarks'), 'bookmarks');
+        assert.equal(await search('shortcuts Ctrl + 7'), 'shortcuts');
+      }
+      // A late control must enter the active results without retyping the query.
+      assert.equal(await search('latefixture'), '');
+      await page.evaluate(() => {
+        const fixture = document.createElement('div');
+        fixture.id = 'settings-late-fixture';
+        fixture.textContent = 'latefixture';
+        document.querySelector('#settings-about').append(fixture);
+      });
+      await page.waitForSelector('#settings-late-fixture', { visible: true });
+      assert.equal(await page.$eval('[aria-current=page]', e => e.dataset.category), 'about');
+      await page.evaluate(() => document.getElementById('settings-late-fixture').remove());
+      await page.waitForFunction(() => !document.querySelector('[aria-current=page]'));
       assert.equal(await search(t('Bookmarks bar')), 'bookmarks');
       await page.keyboard.press('Enter');
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.setting), 'bookmarksBar');
+      // Toggling a normal setting should leave the same control focused.
+      await page.keyboard.press('Space');
+      await page.waitForFunction(() => document.activeElement?.dataset.setting === 'bookmarksBar');
       assert.equal(await page.evaluate(() => document.activeElement.dataset.setting), 'bookmarksBar');
       await page.keyboard.press('Escape');
       await page.click('#btn-settings');
       assert.equal(await page.$eval('[aria-current=page]', e => e.dataset.category), 'about');
       await page.evaluate(() => revealSetting(document.getElementById('af-section')));
       assert.equal(await page.$eval('#af-section', e => e.offsetWidth > 0), true);
+      await page.setViewport({ width: 700, height: 520 });
+      await page.evaluate(() => document.documentElement.style.setProperty('--shell-scale', '1.5'));
+      for (const key of pages) {
+        await page.click('[data-category=' + key + ']');
+        assert(await page.$eval('.settings-results', e => e.scrollWidth <= e.clientWidth + 1),
+          lang + ' ' + key + ' at 700px / 150%');
+      }
       assert.deepEqual(errors, []);
       console.log('PASS  settings', lang);
     } finally { await page.close(); }

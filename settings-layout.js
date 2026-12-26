@@ -8,6 +8,52 @@ const SETTINGS_PAGES = {
 
 const composingSettingsInputs = new WeakSet();
 
+// Match translated words in any order. Fold Latin accents (e.g. café / cafe)
+// without stripping marks from other scripts.
+function normalizeSettingsSearch(value, locale = SULTAN_LANG) {
+  return String(value).normalize('NFKC').toLocaleLowerCase(locale)
+    .normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC')
+    .replace(/−/g, '-').replace(/\s*\+\s*/g, '+').trim();
+}
+
+function settingsSearchWords(value) {
+  return normalizeSettingsSearch(value).split(/\s+/).filter(Boolean);
+}
+
+function settingsMatches(text, words) {
+  const searchable = normalizeSettingsSearch(text);
+  return words.every(word => searchable.includes(word));
+}
+
+// Index labels, descriptions, option labels and the names of controls, never
+// input/textarea values. English aliases remain useful when users know a
+// feature's older name or the terminology used by another application.
+const SETTINGS_SEARCH_ALIASES = {
+  'look-shellScale': 'zoom text size magnification scale',
+  'look-shellTheme': 'theme appearance dark light mode',
+  'look-lightLevel': 'glow brightness intensity',
+  'look-shellFont': 'typeface typography',
+  'look-uiDensity': 'density spacing padding',
+  'look-tileSize': 'speed dial shortcut tile size',
+  'look-clockLayout': 'clock time date',
+  'ui-volume': 'interface sound volume',
+  'customise-toolbar': 'toolbar customize buttons',
+};
+
+function settingsSearchText(node) {
+  const parts = [node.textContent];
+  for (const child of [node, ...node.querySelectorAll('[aria-label],[placeholder],[title],[data-setting],[id]')]) {
+    for (const attribute of ['aria-label', 'placeholder', 'title']) {
+      const value = child.getAttribute(attribute);
+      if (value) parts.push(value);
+    }
+    const key = child.dataset.setting || (child.id.startsWith('look-') ? child.id.slice(5) : '');
+    if (key) parts.push(key.replace(/([a-z0-9])([A-Z])/g, '$1 $2'));
+    if (Object.hasOwn(SETTINGS_SEARCH_ALIASES, child.id)) parts.push(SETTINGS_SEARCH_ALIASES[child.id]);
+  }
+  return parts.join(' ');
+}
+
 // Read-only key combinations are valid results too. Focus them on demand
 // without adding every shortcut to the normal Tab sequence.
 function focusSettingsResult(root, event) {
@@ -15,9 +61,9 @@ function focusSettingsResult(root, event) {
   event.preventDefault();
   const candidates = root.querySelectorAll(interactive + ', .keys .row[tabindex="-1"]');
   for (const node of candidates) {
-    if (!node.getClientRects().length || node === event.target) continue;
+    if (!node.getClientRects().length || node === event.target || node.disabled || node.getAttribute('aria-disabled') === 'true') continue;
     node.focus();
-    break;
+    if (document.activeElement === node) break;
   }
 }
 
@@ -35,7 +81,7 @@ function bindSettingsSearch(input, update) {
 
 function settingsLayout(root) {
   const filter = el('input', { className: 'field settings-filter', type: 'search',
-    placeholder: T('Search settings'), autocomplete: 'off' });
+    placeholder: T('Search settings'), ariaLabel: T('Search settings'), autocomplete: 'off' });
   const nav = el('nav', { className: 'settings-nav', ariaLabel: T('Settings') });
   const results = el('div', { className: 'settings-results' });
   const status = el('div', { className: 'settings-status' });
@@ -49,6 +95,7 @@ function settingsLayout(root) {
   const offsets = new Map();
   const number = new Intl.NumberFormat(SULTAN_LANG);
   let displayed = '';
+  let lastQuery = '';
   for (const [id, label] of Object.entries(SETTINGS_PAGES)) {
     const title = el('h3', { textContent: T(label), id: 'category-' + id });
     const panel = el('section', { id: 'settings-' + id }, title);
@@ -71,7 +118,7 @@ function settingsLayout(root) {
   results.append(status);
   nav.onkeydown = e => {
     const i = buttons.indexOf(e.target);
-    if (i < 0) return;
+    if (i < 0 || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
     const n = buttons.length;
     const dest = { ArrowUp: (i+n-1)%n, ArrowDown: (i+1)%n, Home: 0, End: n-1 }[e.key];
     if (dest === undefined) return;
@@ -79,21 +126,23 @@ function settingsLayout(root) {
     buttons[dest].focus();
     buttons[dest].click();
   };
-  // Settings are translated into SULTAN_LANG, which may differ from the host locale.
-  const lower = text => text.normalize('NFKC').toLocaleLowerCase(SULTAN_LANG);
-  const matches = (node, query) => lower(node.textContent).includes(query) ||
-    [...node.querySelectorAll('input[placeholder]')].some(input => lower(input.placeholder).includes(query));
-
-  function draw() {
-    const query = lower(filter.value.trim());
-    if (displayed) offsets.set(displayed, results.scrollTop);
+  function draw(passive = false) {
+    const query = normalizeSettingsSearch(filter.value);
+    const words = settingsSearchWords(query);
+    const previous = displayed;
+    const scrollTop = results.scrollTop;
+    const previousSelection = nav.querySelector('[aria-current]');
+    if (displayed) offsets.set(displayed, scrollTop);
     displayed = query ? '' : active;
+    const unchanged = query === lastQuery && displayed === previous;
+    lastQuery = query;
     const counts = {};
     let first = '';
     for (const [key, page] of Object.entries(pages)) {
-      const matchPage = !query || matches(page.firstElementChild, query);
+      const title = page.firstElementChild.textContent;
+      const matchPage = settingsMatches(title, words);
       if (key === 'shortcuts') {
-        const found = page.filterShortcuts(matchPage ? '' : query);
+        const found = page.filterShortcuts(matchPage ? '' : query, passive);
         counts[key] = found;
         page.hidden = query ? !found : active !== key;
         if (!page.hidden && !first) first = key;
@@ -113,7 +162,7 @@ function settingsLayout(root) {
       }
       counts[key] = 0;
       for (const unit of units) {
-        const show = matchPage || unit.some(row => matches(row, query));
+        const show = matchPage || settingsMatches([title, ...unit.map(settingsSearchText)].join(' '), words);
         for (const row of unit) row.hidden = !show;
         if (show) counts[key]++;
       }
@@ -129,13 +178,25 @@ function settingsLayout(root) {
       else button.removeAttribute('aria-current');
     }
     status.textContent = first ? '' : T('No matches');
-    results.scrollTop = offsets.get(displayed) || 0;
+    results.scrollTop = unchanged ? scrollTop : (offsets.get(displayed) || 0);
     const selected = nav.querySelector('[aria-current]');
-    if (selected && root.offsetHeight) selected.scrollIntoView({ block: 'nearest' });
+    if (!passive && selected && selected !== previousSelection && root.offsetHeight)
+      selected.scrollIntoView({ block: 'nearest' });
   }
   bindSettingsSearch(filter, draw);
   filter.onkeydown = e => focusSettingsResult(results, e);
-  modalCleanup = () => root.classList.remove('settings-layout');
+  // Filters, sync status and other settings arrive asynchronously. Reapply
+  // an existing search when their controls arrive, not on every status text
+  // change (which would redraw repeatedly and reset the user's scroll).
+  const observer = new MutationObserver(records => {
+    if (!lastQuery || composingSettingsInputs.has(filter) || !root.isConnected) return;
+    if (records.some(record => [...record.addedNodes, ...record.removedNodes]
+      .some(node => node.nodeType === 1))) draw(true);
+  });
+  modalCleanup = () => {
+    observer.disconnect();
+    root.classList.remove('settings-layout');
+  };
   return { pages, finish() {
     for (const heading of results.querySelectorAll('.section-title')) {
       heading.tabIndex = -1;
@@ -143,6 +204,7 @@ function settingsLayout(root) {
       heading.setAttribute('aria-level', '4');
     }
     draw();
+    observer.observe(results, { childList: true, subtree: true });
     requestAnimationFrame(() => { if (nav.isConnected) nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); });
   } };
 }
@@ -207,18 +269,17 @@ function buildShortcuts(page, editable) {
   ]);
   group('Lock and wipe', [...editable, ['Fresh start: close all tabs, clear cookies and history (stays unlocked)', 'Ctrl+Shift+Delete']]);
   page.append(status);
-  const normalize = value => value.normalize('NFKC').toLowerCase().replace(/−/g, '-').replace(/\s*\+\s*/g, '+');
   // Keep the compact range on screen while indexing each working combination.
   const tabKeys = Array.from({ length: 9 }, (_, i) => 'Ctrl+' + (i + 1)).join(' ');
-  function search(value) {
-    const words = normalize(value).trim().split(/\s+/);
+  function search(value, global = false) {
+    const words = settingsSearchWords(value);
     let count = 0;
     for (const section of groups) {
       const title = section.firstElementChild.textContent;
       let any = false;
       for (const row of section.querySelectorAll('.row')) {
-        const text = normalize(title + ' ' + row.textContent.replace('Ctrl+1–9', 'Ctrl+1–9 ' + tabKeys));
-        row.hidden = !words.every(word => text.includes(word));
+        const text = (global ? page.firstElementChild.textContent + ' ' : '') + title + ' ' + settingsSearchText(row).replace('Ctrl+1–9', 'Ctrl+1–9 ' + tabKeys);
+        row.hidden = !settingsMatches(text, words);
         if (!row.hidden) { any = true; count++; }
       }
       section.hidden = !any;
@@ -228,9 +289,9 @@ function buildShortcuts(page, editable) {
   }
   bindSettingsSearch(filter, () => search(filter.value));
   filter.onkeydown = e => focusSettingsResult(page, e);
-  return query => {
-    filter.value = '';
+  return (query, passive) => {
+    if (!passive || query) filter.value = '';
     filter.hidden = !!query;
-    return search(query);
+    return search(query || filter.value, !!query);
   };
 }
