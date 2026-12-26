@@ -50,7 +50,7 @@ async function run(browser, lang) {
   await key('Escape');
   await open();
   assert.equal(await page.evaluate(() => document.activeElement.matches('.palette [role=combobox]')), true);
-  assert.equal(await page.$$eval('#command-results kbd', nodes => nodes.length),count);
+  assert.equal(await page.$$eval('#command-results kbd', nodes => nodes.length),count-1); // the open palette cannot open itself
   assert.equal(await page.evaluate(() => document.querySelectorAll('#command-results [aria-checked]').length >=
     TOGGLES.filter(Array.isArray).length), true);
   assert.deepEqual(await active(), [T('New tab'),'Ctrl+T']);
@@ -97,7 +97,8 @@ async function run(browser, lang) {
         history[0].at === 1 && !group('Favorites').includes('Local only') &&
         unique.every(([,name]) => group('Settings').includes(name)) &&
         SIDEBAR_ITEMS.every(([, ,name]) => group('Sultan sidebar').includes(name)) &&
-        ['RAM limiter','CPU limiter','Network limiter','Tab sleep'].every(name => group('Sultan Control').includes(name));
+        ['RAM limiter','CPU limiter','Network limiter'].every(name => group('Sultan Control').includes(name)) &&
+        !group('Sultan Control').includes('Tab sleep');
     }));
     for (const [query,title] of [['Quxsar','Quasar Marker'],['DarkPages','Dark pages (sites that have a dark design)'],
       ['検索','日本語検索'],['مرحبا','مرحباً بالعالم']]) {
