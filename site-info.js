@@ -20,9 +20,16 @@ function updateSiteCounter() {
 
 function positionSiteInfo() {
   const anchor = siteButton.getBoundingClientRect();
-  sitePanel.style.top = anchor.bottom + 5 + 'px';
-  sitePanel.style.left = Math.max(8, Math.min(anchor.left, window.innerWidth - 388)) + 'px';
-  sitePanel.style.maxHeight = Math.max(110, window.innerHeight - anchor.bottom - 18) + 'px';
+  // The popover is outside the zoomed toolbar. Its anchor uses viewport pixels.
+  const scale = Number(getComputedStyle(document.documentElement).getPropertyValue('--shell-scale')) || 1;
+  const width = Math.min(380 * scale, window.innerWidth - 16);
+  const top = Math.max(8, Math.min(anchor.bottom + 5, window.innerHeight - 110 * scale - 8));
+  const edge = document.documentElement.dir === 'rtl' ? anchor.right - width : anchor.left;
+  sitePanel.style.zoom = String(scale);
+  sitePanel.style.width = width / scale + 'px';
+  sitePanel.style.top = top / scale + 'px';
+  sitePanel.style.left = Math.max(8, Math.min(edge, window.innerWidth - width - 8)) / scale + 'px';
+  sitePanel.style.maxHeight = (window.innerHeight - top - 8) / scale + 'px';
 }
 
 function renderSiteInfo() {
@@ -105,6 +112,7 @@ function renderSiteInfo() {
       }
       select.onchange = async () => {
         if (!valid()) return;
+        const hadFocus = document.activeElement === select;
         select.disabled = true;
         status.textContent = '';
         const value = select.value;
@@ -112,7 +120,11 @@ function renderSiteInfo() {
           if (!await window.sultan.permSet(key, kind, value)) throw new Error('Rejected');
           previous = value;
         } catch { select.value = previous; failed(); }
-        finally { select.disabled = false; }
+        finally {
+          select.disabled = false;
+          // Disabling a focused select sends focus to the body. Respect a later Tab or Escape.
+          if (hadFocus && valid() && document.hasFocus() && document.activeElement === document.body) select.focus();
+        }
       };
       permissions.append(el('label', { className: 'row' }, el('span', { textContent: T(label) }), select));
     }
