@@ -409,7 +409,12 @@ ipcMain.handle('videos:rename', (e, id, title) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real') return ctx.privateVideos;
   const v = ctx.privateVideos.find((x) => x.id === id);
   const clean = cleanTitle(title);
-  if (v && clean) { v.title = clean; ctx.saveVault(); }
+  if (v && clean && v.title !== clean) {
+    const before = v.title;
+    v.title = clean;
+    try { ctx.saveVault(); }
+    catch (err) { v.title = before; throw err; }
+  }
   return ctx.privateVideos;
 });
 // Export: decrypt a copy to a normal file you choose (for example to keep on a USB stick)
