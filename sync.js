@@ -115,12 +115,23 @@ function apply(state, { favorites, logins, watchLater, ownRules = [], ownLists =
   const next = update(favorites, 'bd', f => (f.type === 'folder' ? 'd' : 'b'));
   // Two PCs can move folders into each other, or one can delete the folder the other just filled
   const folders = new Map(next.filter(f => f.type === 'folder').map(f => [f.id, f]));
+  // Once a folder's path is known to reach a root, later items can reuse
+  // that result. Repairs only remove parent links, never introduce new ones.
+  const rooted = new Set();
   for (const f of next) {
     const seen = new Set([f.id]);
+    // Local extras can contain an ID belonging to a different folder.
+    // In that unusual case preserve the original full-chain check.
+    const reuse = !folders.has(f.id) || folders.get(f.id) === f;
+    const visited = [];
+    let valid = true;
     for (let at = f.folderId; at; at = folders.get(at).folderId) {
-      if (seen.has(at) || !folders.has(at)) { f.folderId = ''; break; }
-      seen.add(at);
+      if (seen.has(at) || !folders.has(at)) { f.folderId = ''; valid = false; break; }
+      if (reuse && rooted.has(at)) break;
+      seen.add(at); visited.push(at);
     }
+    if (valid) for (const at of visited) rooted.add(at);
+    if (folders.get(f.id) === f) rooted.add(f.id);
   }
   // Existing local items are not displaced just because incoming lists exceed
   // their capacity. Deferred entries remain in the encrypted sync state.
