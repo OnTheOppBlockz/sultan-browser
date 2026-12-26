@@ -12,61 +12,64 @@
     --ui: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
+  html, body { min-height: 100%; margin: 0; }
+  html { height: 100%; }
   body {
-    display: grid; place-items: center; overflow: auto; padding-block: 8px 40px; color: var(--text); font: 14px var(--ui);
+    display: flex; flex-direction: column; align-items: center; min-height: 100%; overflow: auto;
+    padding: 8px clamp(12px, 4vw, 24px) 12px; color: var(--text); font: .875rem/1.45 var(--ui);
     background:
-      radial-gradient(70% 45% at 50% 108%, rgba(var(--accent-rgb), .35), transparent 70%),
-      linear-gradient(180deg, transparent 62%, rgba(var(--accent-rgb), .08)),
-      repeating-linear-gradient(90deg, rgba(var(--accent-rgb), .09) 0 1px, transparent 1px 34px),
-      repeating-linear-gradient(0deg, rgba(var(--accent-rgb), .06) 0 1px, transparent 1px 34px),
+      radial-gradient(70% 45% at 50% 108%, rgba(var(--accent-rgb), var(--ground-glow, .35)), transparent 70%),
+      linear-gradient(180deg, transparent 62%, rgba(var(--accent-rgb), var(--ground-tint, .08))),
+      repeating-linear-gradient(90deg, rgba(var(--accent-rgb), var(--grid-alpha, .09)) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(0deg, rgba(var(--accent-rgb), var(--grid-alpha, .06)) 0 1px, transparent 1px 34px),
       var(--ink);
   }
   [hidden] { display: none !important; }
-  .card { width: 316px; text-align: center; }
+  .card { width: min(19.75rem, 100%); min-width: 0; flex: none; margin-block: auto; text-align: center; overflow-wrap: anywhere; }
   .crest { width: 96px; height: 96px; margin: 0 auto 18px; filter: drop-shadow(0 0 18px rgba(var(--accent-rgb), .6)); }
   .crest .logo { display: block; width: 100%; height: 100%; }
-  h1 { margin: 0 0 6px; font: 600 24px var(--hud); letter-spacing: .42em; text-indent: .42em; text-transform: uppercase; }
-  p { margin: 0 0 24px; color: var(--muted); font-size: 13.5px; }
+  h1 { margin: 0 0 6px; font: 600 1.5rem/1.3 var(--hud); letter-spacing: .42em; text-indent: .42em; text-transform: uppercase; }
+  p { margin: 0 0 24px; color: var(--muted); font-size: .84375rem; }
   .field { padding: 1px; background: var(--edge); margin-bottom: 10px;
     clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
   .field:focus-within { background: var(--accent); }
   input {
-    display: block; width: 100%; height: 44px; padding: 0 16px; border: 0; outline: none; background: var(--panel); color: var(--text); font: 15px var(--ui);
+    display: block; width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem 1rem; border: 0; outline: none; background: var(--panel); color: var(--text); font: .9375rem/1.35 var(--ui);
     clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   }
-  input::placeholder { color: #a9a2bb; }
+  input::placeholder { color: var(--placeholder, #a9a2bb); }
   button {
-    width: 100%; height: 46px; margin-top: 4px; border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent);
-    font: 600 14px var(--hud); letter-spacing: .18em; text-transform: uppercase;
+    width: 100%; min-height: 2.875rem; padding: .55rem .75rem; margin-top: 4px; border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent);
+    font: 600 .875rem/1.3 var(--hud); letter-spacing: .18em; text-transform: uppercase;
+    white-space: normal; overflow-wrap: anywhere;
     clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   }
   button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
   button:disabled { cursor: default; filter: saturate(.6) brightness(.85); }
   :is(input, button, a):focus-visible { outline: 2px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 5px #090711; }
   :is(a, button.eye):focus-visible { outline-offset: 2px; }
-  #error { min-height: 20px; margin-top: 14px; color: #ff6b81; font-size: 13px; }
-  #warn { margin-top: 4px; padding: 8px 12px; color: #ffd0d7; font-size: 12.5px; background: rgba(var(--accent-rgb), .16); border-left: 3px solid var(--accent); text-align: left; }
-  #forgot, #back { display: inline-block; margin-top: 14px; color: var(--muted); font-size: 13px; text-decoration: none; }
+  #error { min-height: 20px; margin-top: 14px; color: var(--error, #ff6b81); font-size: .8125rem; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+  #warn { margin-top: 4px; padding: 8px 12px; color: var(--warning, #ffd0d7); font-size: .78125rem; background: var(--warning-bg, rgba(var(--accent-rgb), .16)); border-inline-start: 3px solid var(--warning-edge, var(--accent)); text-align: start; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+  #forgot, #back { display: inline-block; margin-top: 14px; color: var(--muted); font-size: .8125rem; text-decoration: none; }
   #forgot:hover, #back:hover { color: var(--text); text-decoration: underline; }
   .field { position: relative; }
-  .field .eye { position: absolute; right: 6px; top: 7px; width: 32px; height: 32px; margin: 0; padding: 0; display: grid; place-items: center;
+  .field .eye { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center;
     background: transparent; color: var(--muted); clip-path: none; }
   .field .eye:hover { color: var(--text); filter: none; }
   .field .eye svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .field .eye .slash { display: none; }
   .field .eye.on .slash { display: inline; }
-  .field input#pw, .field input#rpw { padding-right: 44px; }
-  #caps, #strength { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
-  #caps { color: #ffd479; }
+  .field input#pw, .field input#rpw { padding-inline-end: 2.75rem; }
+  #caps, #strength { margin-top: 10px; font-size: .78125rem; color: var(--muted); }
+  #caps { color: var(--caution, #ffd479); }
   #strength b { font-weight: 600; }
-  #strength.weak b { color: #ff6b81; } #strength.ok b { color: #ffd479; } #strength.good b { color: #5ce1a0; }
-  #rkey { font: 14px Consolas, "Cascadia Mono", monospace; letter-spacing: .04em; text-transform: uppercase; }
-  .foot { position: fixed; left: 0; right: 0; bottom: 14px; text-align: center; color: #d3cede; background: rgba(11,10,15,.9); padding: 3px; font: 600 10.5px var(--hud); letter-spacing: .22em; text-transform: uppercase; }
+  #strength.weak b { color: var(--error, #ff6b81); } #strength.ok b { color: var(--caution, #ffd479); } #strength.good b { color: var(--good, #5ce1a0); }
+  #rkey { font: .875rem/1.35 Consolas, "Cascadia Mono", monospace; letter-spacing: .04em; text-transform: uppercase; direction: ltr; text-align: start; }
+  .foot { flex: none; max-inline-size: 100%; margin-block-start: 12px; text-align: center; color: var(--muted); background: color-mix(in srgb, var(--ink) 90%, transparent); padding: 3px; font: 600 .65625rem/1.5 var(--hud); letter-spacing: .22em; text-transform: uppercase; overflow-wrap: anywhere; }
   @media (max-height: 560px) {
     .crest { width: 58px; height: 58px; margin-bottom: 8px; }
     p { margin-bottom: 12px; }
-    .foot { bottom: 0; letter-spacing: .08em; }
+    .foot { letter-spacing: .08em; }
   }
   /* Trace: all black, the accent only on edges and corners */
   :root[data-look=trace] { --ink: #000; --panel: #000; --edge: #3a3a3a; --text: #f5f5f5; --muted: #b4b4b4; }
@@ -113,6 +116,44 @@
     :root[data-look=trace][data-motion=full] .card > :nth-child(n+4) { animation-delay: .15s; }
     :root[data-look=trace] button:not(.eye) { transition: box-shadow .18s; }
     :root.calm #aura i, :root.calm body::before { animation-play-state: paused !important; }
+  }
+
+  /* The lock script currently exposes trace or an empty look. In the latter
+     case use the OS scheme; also accept explicit light/dark if provided by
+     the shell later. Keep initial/Trace black until the look is known. */
+  :root:is([data-look=""], [data-look=dark]) { --edge: #756b86; }
+  :root[data-look=light] {
+    color-scheme: light;
+    --ink: #eef1f7; --panel: #fff; --edge: #687384; --text: #171b2a; --muted: #3e4659;
+    --placeholder: #51586a; --error: #a41335; --warning: #8c1533; --warning-bg: #fce8ee;
+    --warning-edge: #a41335; --caution: #774500; --good: #096644;
+    --ground-glow: .12; --ground-tint: .04; --grid-alpha: .025;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-look=""] {
+      color-scheme: light;
+      --ink: #eef1f7; --panel: #fff; --edge: #687384; --text: #171b2a; --muted: #3e4659;
+      --placeholder: #51586a; --error: #a41335; --warning: #8c1533; --warning-bg: #fce8ee;
+      --warning-edge: #a41335; --caution: #774500; --good: #096644;
+      --ground-glow: .12; --ground-tint: .04; --grid-alpha: .025;
+    }
+  }
+  :root:not([data-look=trace]) .field { background: var(--edge); }
+  :root:not([data-look=trace]) .field:focus-within { background: var(--accent); }
+  :root:not([data-look=trace]) button:not(.eye):disabled {
+    filter: none; color: var(--muted); background: var(--panel);
+    outline: 1px dashed var(--edge); outline-offset: -2px;
+  }
+  :root:not([data-look=trace]) .field { box-shadow: inset 0 0 0 1px var(--edge); }
+  :root:not([data-look=trace]) .field:focus-within { box-shadow: inset 0 0 0 2px var(--text); }
+  :root[data-look=trace] :is(a, button.eye):focus-visible { outline-offset: 2px; }
+  :is(input, button, a) { scroll-margin-block: 12px; }
+  :root:is(:lang(ar), :lang(he)) :is(h1, button, .foot) {
+    letter-spacing: normal; text-indent: 0; text-transform: none;
+  }
+  @media (forced-colors: active) {
+    :is(input, button, a):focus-visible { outline: 2px solid Highlight !important; box-shadow: none !important; }
+    #warn { border-inline-start-color: CanvasText; }
   }
 </style>
 <link rel="stylesheet" href="glow.css">
