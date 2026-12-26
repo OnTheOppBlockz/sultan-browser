@@ -9,7 +9,7 @@ Sultan is a private, password-locked browser for Windows. It filters ads and tra
 ## Highlights
 
 - **Locked and encrypted.** A password at startup, a panic shortcut to lock, a boss key to hide the window, a decoy password and encrypted backups.
-- **Strong blocking.** The EasyList, EasyPrivacy and uBlock Origin lists, lists for your languages, your own lists and rules, and protection against scam sites.
+- **Strong blocking.** The EasyList, EasyPrivacy and uBlock Origin lists, lists for your languages, your own lists and rules, and protection against scam sites. Websites also can't reach your router or other devices at home unless you open them yourself or pause blocking for that site.
 - **Made for many tabs.** Every tab keeps its name, at the top or in a column on the side. Add groups, workspaces, split screen and search across tabs.
 - **Yours to shape.** The black and violet Trace look, light and dark themes, any accent colour, your own font, wallpaper and toolbar.
 - **Everyday tools.** Snapshots you drag, copy and paste, reader mode, page translation, PDFs, printing, saved logins, addresses and cards, and sync through your own cloud folder.

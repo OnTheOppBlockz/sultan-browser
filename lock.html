@@ -75,7 +75,7 @@
   :root[data-look=trace] { --ink: #000; --panel: #000; --edge: #3a3a3a; --text: #f5f5f5; --muted: #b4b4b4; }
   :root[data-look=trace] body { background: #000; }
   :root[data-look=trace] body::before { content: ""; position: fixed; inset: 18px; pointer-events: none; --lit: linear-gradient(var(--accent), var(--accent));
-    background: var(--lit) 0 0 / 64px 1px, var(--lit) 0 0 / 1px 64px, var(--lit) 100% 100% / 64px 1px, var(--lit) 100% 100% / 1px 64px,
+    background: var(--lit) 0 0 / 64px 1px, var(--lit) 0 0 / 1px 64px, var(--lit) 100% 100% / 28px 1px, var(--lit) 100% 100% / 1px 64px, /* (short: the hint stands beside it) */
       var(--lit) 100% 0 / 20px 1px, var(--lit) 100% 0 / 1px 20px, var(--lit) 0 100% / 20px 1px, var(--lit) 0 100% / 1px 20px; background-repeat: no-repeat; }
   :root[data-look=trace] .crest { filter: none; }
   :root[data-look=trace] .crest polygon { fill: #000; stroke: var(--accent); stroke-width: 6; }
