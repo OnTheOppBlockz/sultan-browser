@@ -310,3 +310,61 @@ html[data-shell-theme=light] .prog { background: #ccd2df; }
 #quick .row:has(> select) { flex-wrap: wrap; }
 #quick .row:has(> select) > .label { flex: 1 0 100%; }
 #quick .row > select { max-inline-size: 100%; inline-size: 100%; max-width: 100%; }
+
+
+/* Menu width is in zoomed CSS pixels, not unscaled window pixels. */
+body:not(.plain) .gxmenu {
+  max-inline-size: max(0px, calc(100vw / var(--shell-scale) - 16px));
+  overflow-wrap: anywhere;
+}
+html[data-sidebar=right] body:not(.plain) .gxmenu {
+  max-inline-size: max(0px, calc(100vw / var(--shell-scale) - var(--sidebar) - 12px));
+}
+body:not(.plain) .gxmenu .gm-item { flex-wrap: wrap; text-align: start; }
+body:not(.plain) .gxmenu .gm-item kbd { min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* Use the modal's effective (zoomed) content width rather than window
+   width: at 150% the same window needs the one-column layout sooner. */
+#modal .card:has(.settings-layout) {
+  container: settings-card / inline-size;
+}
+@container settings-card (width < 420px) {
+  #modal-body.settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .settings-layout .settings-nav {
+    flex-direction: row; overflow: auto hidden; min-height: 0;
+    border-inline-end: 0; border-block-end: 1px solid var(--edge);
+    scrollbar-gutter: auto; padding: 4px;
+  }
+  .settings-layout .settings-nav button {
+    max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+  }
+  .settings-layout .settings-results { padding-inline: 4px; min-height: 0; }
+}
+
+/* Keep variable extension/optional tools on one scrollable row instead of
+   allowing them to consume unlimited toolbar height. Core navigation and
+   the address field remain outside the scroller and in the original order. */
+body:not(.plain) .toolbar { container: toolbar / inline-size; }
+@container toolbar (width < 700px) {
+  body:not(.plain) .toolbar .tools {
+    flex: 1 1 min(140px, 100%); flex-wrap: nowrap;
+    overflow: auto hidden; min-inline-size: 0;
+    max-inline-size: 100%; margin-inline: 0; padding: 3px;
+  }
+  body:not(.plain) .toolbar .tools > * { flex-shrink: 0; }
+}
+body:not(.plain) .toolbar .url-wrap {
+  margin-inline: 0; min-width: min(220px, 100%);
+}
+
+/* Last resort in a short real window: all active bars remain reachable by
+   scrolling; they cannot shrink the guest to zero height. Do not apply to
+   full screen or the decoy, whose controls have separate layouts. */
+@media (max-height: 650px) {
+  body:not(.plain, .full) .main { min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  body:not(.plain, .full) .main > .stage { flex: 1 0 120px; min-height: 120px; }
+}
