@@ -39,6 +39,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 **Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.1.3** keeps you signed in on sites that use Firebase, finds your logins on more sites and for each of your accounts, and keeps paused blocking to the site you paused it for.
 - **3.1.2** fills in your saved login on pages that never stand still, and checks every internal channel for who is asking.
 - **3.1.1** always locks, even when the disk is full, keeps websites away from your home network, protects pop-up windows like tabs, opens faster after your password, and imports passwords from more programs.
 - **3.1.0** makes ad blocking work on sites that hide their address and inside video players, only fills in passwords when you use the form, keeps the key file twice, and lets you select several tabs at once.
