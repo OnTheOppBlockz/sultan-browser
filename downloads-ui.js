@@ -1,10 +1,12 @@
 const downloadDate = new Intl.DateTimeFormat(SULTAN_LANG, { dateStyle: 'full' });
 const downloadETA = new Intl.RelativeTimeFormat(SULTAN_LANG, { style: 'short' });
 const downloadPercent = new Intl.NumberFormat(SULTAN_LANG, { style: 'percent', maximumFractionDigits: 0 });
+const downloadSizeFormats = new Map();
 function downloadSize(bytes, rate = false) {
   const scale = bytes >= 1e9 ? 3 : bytes >= 1e6 ? 2 : bytes >= 1000 ? 1 : 0;
   const unit = ['byte', 'kilobyte', 'megabyte', 'gigabyte'][scale] + (rate ? '-per-second' : '');
-  return new Intl.NumberFormat(SULTAN_LANG, { style: 'unit', unit, maximumFractionDigits: 1 }).format(bytes / 1000 ** scale);
+  if (!downloadSizeFormats.has(unit)) downloadSizeFormats.set(unit, new Intl.NumberFormat(SULTAN_LANG, { style: 'unit', unit, maximumFractionDigits: 1 }));
+  return downloadSizeFormats.get(unit).format(bytes / 1000 ** scale);
 }
 
 // A progress report, Cleaner or a search can replace a row while IPC is
@@ -82,7 +84,16 @@ function downloadTerminalMeta(d) {
   if (d.state !== 'progressing') return T('Failed');
   return '';
 }
+// The progress stream often changes only one item. Do not format or write
+// unchanged rows again, including terminal rows. The cache dies with the row.
+const downloadRowValues = new WeakMap();
 function refreshDownloadRow(row, d) {
+  const values = d.state === 'progressing'
+    ? [d.state, d.received, d.total, d.speed, !!d.paused, !!d.openAfter, pendingOpenChoices.get(d.id)]
+    : [d.state, d.received, d.total, d.check];
+  const previous = downloadRowValues.get(row);
+  if (previous && values.every((v, i) => Object.is(v, previous[i]))) return;
+  downloadRowValues.set(row, values);
   if (d.state === 'progressing') updateDownloadProgress(row, d);
   else {
     const meta = row.querySelector('.meta');
@@ -137,28 +148,31 @@ function drawDownloads(container) {
   let nextFocus;
   const oldRows = new Map(rows.map(row => [row.dataset.layout, row]));
   const scroll = container.scrollTop;
-  body.replaceChildren();
-  if (!items.length) body.append(!query && mode === 'real'
+  const children = [];
+  const headings = new Map([...body.querySelectorAll('.section-title')].map(node => [node.textContent, node]));
+  if (!items.length) children.push(!query && mode === 'real'
     ? panelEmpty('downloads', T('No downloads yet.'), null, true)
     : el('div', { className: 'empty', role: 'status', textContent: query ? T('No matches.') : T('No downloads yet.') }));
   if (items.some((d) => d.state !== 'progressing')) {
     const clear = el('button', { className: 'btn ghost small', textContent: T('Clear finished') });
     if (focused && !previous) nextFocus = clear;
     bindDownloadAction(clear, 'clear', () => clearFinishedDownloads(items));
-    body.append(el('div', { className: 'row end' }, clear));
+    children.push(el('div', { className: 'row end' }, clear));
   }
   let day;
   for (const d of items) {
     const label = downloadDate.format(d.started);
-    if (day !== label) body.append(el('h3', { className: 'section-title', textContent: day = label }));
+    if (day !== label) {
+      day = label;
+      children.push(headings.get(label) || el('h3', { className: 'section-title', textContent: label }));
+    }
     const same = oldRows.get(layoutKey(d));
     if (same) {
       refreshDownloadRow(same, d);
-      body.append(same);
+      children.push(same);
       if (focused && same.contains(focused)) nextFocus = focused;
       continue;
     }
-    const meta = downloadTerminalMeta(d);
     const acts = el('div', { className: 'acts' });
     const act = (label, action, ghost = true) => {
       const b = el('button', { className: 'btn small' + (ghost ? ' ghost' : ''), textContent: T(label) });
@@ -186,6 +200,7 @@ function drawDownloads(container) {
         // Disabling a focused checkbox otherwise sends keyboard focus to the document.
         if (document.activeElement === option) row.focus({ preventScroll: true });
         option.disabled = true;
+        downloadRowValues.delete(row);
         try {
           if (!await window.sultan.downloadAction(d.id, enabled ? 'open-after' : 'cancel-open')) throw Error();
           const latest = downloadsList.get(d.id);
@@ -214,7 +229,7 @@ function drawDownloads(container) {
     const name = el('div', { className: 'name', id: 'download-name-' + d.id, textContent: d.name, dir: 'auto', translate: false });
     const row = el('div', { className: 'dl', role: 'group', tabIndex: -1 },
       name,
-      el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' || d.check === 'threat' || d.check === 'kept' ? ' bad' : ''), textContent: meta }),
+      el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' || d.check === 'threat' || d.check === 'kept' ? ' bad' : ''), textContent: '' }),
       d.state === 'progressing' ? el('div', { className: 'prog', role: 'progressbar' }, el('i')) : '', acts);
     if (d.state === 'completed' && !d.private && d.path && !['checking', 'threat'].includes(d.check)) {
       name.draggable = true;
@@ -227,11 +242,24 @@ function drawDownloads(container) {
     row.querySelector('.prog')?.setAttribute('aria-labelledby', name.id);
     row.dataset.download = String(d.id);
     row.dataset.layout = layoutKey(d);
-    if (d.state === 'progressing') updateDownloadProgress(row, d);
-    body.append(row);
+    refreshDownloadRow(row, d);
+    children.push(row);
     // On completion, do not move focus from Cancel to Open or Remove.
     if (previous === row.dataset.download) nextFocus = [...acts.querySelectorAll('[data-action]')].find(b => b.dataset.action === action) || row;
   }
+  // Remove only obsolete nodes, then insert only nodes whose position changed.
+  // Keeping surviving rows attached preserves keyboard focus and avoids
+  // rebuilding the whole list when one transfer finishes.
+  const keep = new Set(children);
+  for (const node of [...body.children]) if (!keep.has(node)) node.remove();
+  let cursor = body.firstElementChild;
+  for (const node of children) {
+    if (node === cursor) cursor = cursor.nextElementSibling;
+    else body.insertBefore(node, cursor);
+  }
+  if (focused) {
+    const target = nextFocus || container.querySelector('input');
+    if (document.activeElement !== target) target.focus({ preventScroll: true });
+  }
   container.scrollTop = scroll;
-  if (focused) (nextFocus || container.querySelector('input')).focus();
 }
