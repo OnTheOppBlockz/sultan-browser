@@ -117,3 +117,4 @@
 968|Microsoft Defender found a threat
 969|Check downloads for viruses
 970|Microsoft Defender on this PC checks every finished file. Sultan won’t open one with a threat.
+971|Keep at my own risk

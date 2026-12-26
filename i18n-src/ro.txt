@@ -968,3 +968,4 @@
 968|Microsoft Defender a găsit o amenințare
 969|Verifică descărcările pentru viruși
 970|Microsoft Defender de pe acest PC verifică fiecare fișier finalizat. Sultan nu deschide un fișier cu o amenințare.
+971|Păstrează pe riscul meu

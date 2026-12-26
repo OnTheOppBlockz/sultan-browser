@@ -968,3 +968,4 @@
 968|Microsoft Defender je našel grožnjo
 969|Preveri, ali so v prenosih virusi
 970|Microsoft Defender v tem računalniku preveri vsako dokončano datoteko. Sultan ne odpre datoteke z grožnjo.
+971|Obdrži na lastno odgovornost

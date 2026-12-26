@@ -968,3 +968,4 @@
 968|Microsoft Defender fant en trussel
 969|Sjekk nedlastinger for virus
 970|Microsoft Defender på denne PC-en sjekker hver ferdige fil. Sultan åpner ikke en fil med en trussel.
+971|Behold på eget ansvar

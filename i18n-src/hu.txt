@@ -968,3 +968,4 @@
 968|A Microsoft Defender fenyegetést talált
 969|Letöltések víruskeresése
 970|A számítógép Microsoft Defender programja minden kész fájlt ellenőriz. A Sultan nem nyit meg fenyegetést tartalmazó fájlt.
+971|Megtartás saját felelősségre

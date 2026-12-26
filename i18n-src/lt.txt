@@ -968,3 +968,4 @@
 968|„Microsoft Defender“ rado grėsmę
 969|Tikrinti atsisiuntimus dėl virusų
 970|Šio kompiuterio „Microsoft Defender“ patikrina kiekvieną baigtą failą. Failo su grėsme „Sultan“ neatidarys.
+971|Palikti savo rizika

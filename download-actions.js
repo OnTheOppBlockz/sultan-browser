@@ -60,6 +60,11 @@ async function act(items, id, action, services) {
     await services.remove(file);
     return items.delete(id);
   }
+  if (action === 'keep') { // your decision: the warning stays, but it can be opened
+    if (item.check !== 'threat') return false;
+    item.check = 'kept';
+    return true;
+  }
   if ((action === 'open' || action === 'drag') && ['checking', 'threat'].includes(item.check)) return false;
   if (action === 'open') return !(await services.open(file));
   if (action === 'show') services.show(file);

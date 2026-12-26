@@ -956,3 +956,4 @@
 968|May nakitang banta ang Microsoft Defender
 969|Suriin ang mga download para sa virus
 970|Sinusuri ng Microsoft Defender sa PC na ito ang bawat natapos na file. Hindi bubuksan ng Sultan ang file na may banta.
+971|Panatilihin sa sarili kong panganib

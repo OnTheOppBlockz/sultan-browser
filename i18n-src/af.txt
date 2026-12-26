@@ -956,3 +956,4 @@
 968|Microsoft Defender het ’n bedreiging gevind
 969|Gaan aflaaie vir virusse na
 970|Microsoft Defender op hierdie rekenaar gaan elke voltooide lêer na. Sultan maak nie een met ’n bedreiging oop nie.
+971|Hou op my eie risiko

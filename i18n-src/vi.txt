@@ -968,3 +968,4 @@
 968|Microsoft Defender đã tìm thấy mối đe dọa
 969|Kiểm tra vi-rút trong tệp tải xuống
 970|Microsoft Defender trên PC này kiểm tra mọi tệp đã tải xong. Sultan sẽ không mở tệp có mối đe dọa.
+971|Giữ lại và tự chịu rủi ro

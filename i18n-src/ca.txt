@@ -968,3 +968,4 @@
 968|Microsoft Defender ha trobat una amenaça
 969|Comprova si les baixades tenen virus
 970|El Microsoft Defender d’aquest PC comprova cada fitxer acabat. Sultan no n’obrirà cap amb una amenaça.
+971|Conserva’l sota la meva responsabilitat

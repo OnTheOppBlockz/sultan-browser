@@ -968,3 +968,4 @@
 968|Microsoft Defender leidis ohu
 969|Kontrolli allalaadimisi viiruste suhtes
 970|Selle arvuti Microsoft Defender kontrollib iga valmis faili. Sultan ei ava ohuga faili.
+971|Jäta alles omal vastutusel

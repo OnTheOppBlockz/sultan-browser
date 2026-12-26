@@ -968,3 +968,4 @@
 968|Microsoft Defender가 위협을 발견했습니다
 969|다운로드 바이러스 검사
 970|이 PC의 Microsoft Defender가 완료된 모든 파일을 검사합니다. 위협이 있는 파일은 Sultan이 열지 않습니다.
+971|위험을 감수하고 보관

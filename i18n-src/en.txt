@@ -968,3 +968,4 @@ Not checked for viruses
 Microsoft Defender found a threat
 Check downloads for viruses
 Microsoft Defender on this PC checks every finished file. Sultan won’t open one with a threat.
+Keep at my own risk

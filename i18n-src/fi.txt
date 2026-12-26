@@ -968,3 +968,4 @@
 968|Microsoft Defender löysi uhan
 969|Tarkista lataukset virusten varalta
 970|Tämän tietokoneen Microsoft Defender tarkistaa jokaisen valmiin tiedoston. Sultan ei avaa tiedostoa, jossa on uhka.
+971|Säilytä omalla vastuulla

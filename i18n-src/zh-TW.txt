@@ -968,3 +968,4 @@
 968|Microsoft Defender 發現威脅
 969|檢查下載項目是否有病毒
 970|這台電腦上的 Microsoft Defender 會檢查每個下載完成的檔案。Sultan 不會開啟含有威脅的檔案。
+971|自行承擔風險並保留

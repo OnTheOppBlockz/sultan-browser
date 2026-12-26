@@ -968,3 +968,4 @@
 968|O Microsoft Defender encontrou uma ameaça
 969|Procurar vírus nas transferências
 970|O Microsoft Defender neste PC verifica cada ficheiro concluído. O Sultan não abre um ficheiro com uma ameaça.
+971|Manter por minha conta e risco

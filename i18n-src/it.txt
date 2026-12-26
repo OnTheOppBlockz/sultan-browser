@@ -968,3 +968,4 @@
 968|Microsoft Defender ha trovato una minaccia
 969|Cerca virus nei download
 970|Microsoft Defender su questo PC controlla ogni file completato. Sultan non apre un file con una minaccia.
+971|Conserva a mio rischio

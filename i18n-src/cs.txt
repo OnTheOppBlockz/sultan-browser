@@ -968,3 +968,4 @@
 968|Microsoft Defender našel hrozbu
 969|Kontrolovat stažené soubory na viry
 970|Microsoft Defender v tomto počítači zkontroluje každý dokončený soubor. Soubor s hrozbou Sultan neotevře.
+971|Ponechat na vlastní riziko

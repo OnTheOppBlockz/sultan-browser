@@ -27,7 +27,7 @@ const win = process.platform === 'win32';
   if (win) console.log('Defender: ' + findDefender());
   await step('a good file is checked and can be opened', async () => { const d = await get('good \u00e9 file.txt'.replace(/[^\x20-\x7e]/g, 'e')); const r = await row(d.name); return d.check === 'clean' && /No threats found \| Open,Show in folder/.test(r) || { d, r }; });
   await step('a file with a (test) virus is reported and does not open', async () => {
-    const d = await get('bad.txt'), r = await row('bad.txt'); if (d.check !== 'threat' || !/found a threat \| Delete,Show in folder/.test(r)) return { d, r };
+    const d = await get('bad.txt'), r = await row('bad.txt'); if (d.check !== 'threat' || !/found a threat \| Delete,Keep at my own risk,Show in folder/.test(r)) return { d, r };
     const act = (a) => m.evaluate((id, x) => window.sultan.downloadAction(id, x), d.id, a);
     return [await act('open'), await act('drag'), fs.existsSync(path.join(dir, 'bad.txt'))].join() === 'false,false,true' || 'opened or gone';
   });
@@ -35,7 +35,13 @@ const win = process.platform === 'win32';
     await m.evaluate(() => { [...document.querySelectorAll('.dl button')].find((b) => b.textContent === 'Delete').click(); }); await sleep(800);
     return !fs.existsSync(path.join(dir, 'bad.txt')) && await row('bad.txt') === '' || 'still there';
   });
-  await step('only a file with a threat can be deleted from here', async () => { const id = await m.evaluate(() => [...downloadsList.values()][0].id); return await m.evaluate((x) => window.sultan.downloadAction(x, 'delete'), id) === false && fs.readdirSync(dir).some((f) => /^good/.test(f)); });
+  await step('kept at your own risk, it can be opened and the warning stays', async () => {
+    const d = await get('bad-again.txt'); if (d.check !== 'threat') return d;
+    await m.evaluate(() => { [...document.querySelectorAll('.dl button')].find((b) => b.textContent === 'Keep at my own risk').click(); }); await sleep(800);
+    const r = await row('bad-again.txt'), again = await m.evaluate((id) => window.sultan.downloadAction(id, 'keep'), d.id);
+    return /found a threat \| Open,Show in folder/.test(r) && again === false && fs.existsSync(path.join(dir, 'bad-again.txt')) || { r, again };
+  });
+  await step('only a file with a threat can be deleted from here', async () => { const id = await m.evaluate(() => [...downloadsList.values()][0].id); return await m.evaluate(async (x) => await window.sultan.downloadAction(x, 'delete') || await window.sultan.downloadAction(x, 'keep'), id) === false && fs.readdirSync(dir).some((f) => /^good/.test(f)); });
   await step('the check leaves no notes behind', () => { const left = fs.readdirSync(os.tmpdir()).filter((f) => /^sultan-check-/.test(f)); return !left.length || left; });
   await step('switched off, nothing is checked', async () => { await m.evaluate(() => saveSetting({ virusCheck: false })); await sleep(300); const d = await get('later.txt'), r = await row('later.txt'); return d.check === '' && /Open/.test(r) && !/threats/.test(r) || { d, r }; });
   await step('no errors', () => s.errors.length === 0 || s.errors);

@@ -956,3 +956,4 @@
 968|Microsoft Defender imepata tishio
 969|Kagua virusi kwenye vipakuliwa
 970|Microsoft Defender kwenye kompyuta hii hukagua kila faili iliyokamilika. Sultan haitafungua faili yenye tishio.
+971|Hifadhi kwa hatari yangu mwenyewe

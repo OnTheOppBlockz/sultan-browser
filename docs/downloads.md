@@ -26,7 +26,7 @@ To use another folder, open **Settings > Downloads** and choose **Folder**. Sult
 When a file is finished, Microsoft Defender on your PC checks it and the list shows the result:
 
 - **No threats found:** Defender knows nothing bad about the file. No scanner recognises everything, so still only open files you trust.
-- **Microsoft Defender found a threat:** Sultan won't open the file. Choose **Delete** to remove it.
+- **Microsoft Defender found a threat:** Sultan won't open the file. Choose **Delete** to remove it. If you are sure it is a false alarm, choose **Keep at my own risk**; then **Open** appears. Windows itself may still block or remove the file.
 - **Not checked for viruses:** Defender could not check it, for example because another antivirus program is in charge.
 
 Sultan does not upload your files anywhere. Defender itself may contact Microsoft, depending on your Windows settings. Turn the check off under **Settings > Downloads > Check downloads for viruses**.

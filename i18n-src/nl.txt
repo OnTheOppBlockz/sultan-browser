@@ -968,3 +968,4 @@
 968|Microsoft Defender heeft een bedreiging gevonden
 969|Downloads op virussen controleren
 970|Microsoft Defender op deze pc controleert elk voltooid bestand. Sultan opent geen bestand met een bedreiging.
+971|Op eigen risico bewaren

@@ -968,3 +968,4 @@
 968|Microsoft Defender bir tehdit buldu
 969|İndirilenlerde virüs ara
 970|Bu bilgisayardaki Microsoft Defender, tamamlanan her dosyayı denetler. Sultan, tehdit içeren bir dosyayı açmaz.
+971|Riski üstlenerek sakla

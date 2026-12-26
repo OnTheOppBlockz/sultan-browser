@@ -75,7 +75,7 @@ function updateDownloadProgress(row, d) {
 
 // Terminal reports can refine byte totals without changing the controls.
 // Update metadata on reused rows as well as on the initial render.
-const DOWNLOAD_CHECK = { checking: 'Checking for viruses…', clean: 'No threats found', unchecked: 'Not checked for viruses', threat: 'Microsoft Defender found a threat' };
+const DOWNLOAD_CHECK = { checking: 'Checking for viruses…', clean: 'No threats found', unchecked: 'Not checked for viruses', threat: 'Microsoft Defender found a threat', kept: 'Microsoft Defender found a threat' };
 function downloadTerminalMeta(d) {
   if (d.state === 'completed') return T('Done · ') + downloadSize(d.total || d.received) + (DOWNLOAD_CHECK[d.check] ? ' · ' + T(DOWNLOAD_CHECK[d.check]) : '');
   if (d.state === 'cancelled') return T('Cancelled');
@@ -167,7 +167,8 @@ function drawDownloads(container) {
         const ok = action === 'forget' ? await forgetFinishedDownload(d.id) : await window.sultan.downloadAction(d.id, action);
         if (!ok) return toast(T('Not available.'));
         if (action === 'delete') downloadsList.delete(d.id);
-        if (action === 'forget' || action === 'delete') {
+        if (action === 'keep') { const now = downloadsList.get(d.id); if (now) now.check = 'kept'; }
+        if (['forget', 'delete', 'keep'].includes(action)) {
           refreshBadge();
           if (panelName === 'downloads') panelRedraw();
         }
@@ -203,7 +204,7 @@ function drawDownloads(container) {
       b.addEventListener('click', () => togglePanel('videos', 'Private videos', renderVideos));
       acts.append(b);
     } else if (d.state === 'completed') {
-      if (d.check === 'threat') act('Delete', 'delete', false);
+      if (d.check === 'threat') { act('Delete', 'delete', false); act('Keep at my own risk', 'keep'); }
       else if (d.check !== 'checking') act('Open', 'open', false);
       act('Show in folder', 'show');
     }
@@ -213,7 +214,7 @@ function drawDownloads(container) {
     const name = el('div', { className: 'name', id: 'download-name-' + d.id, textContent: d.name, dir: 'auto', translate: false });
     const row = el('div', { className: 'dl', role: 'group', tabIndex: -1 },
       name,
-      el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' || d.check === 'threat' ? ' bad' : ''), textContent: meta }),
+      el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' || d.check === 'threat' || d.check === 'kept' ? ' bad' : ''), textContent: meta }),
       d.state === 'progressing' ? el('div', { className: 'prog', role: 'progressbar' }, el('i')) : '', acts);
     if (d.state === 'completed' && !d.private && d.path && !['checking', 'threat'].includes(d.check)) {
       name.draggable = true;

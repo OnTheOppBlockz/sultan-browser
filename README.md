@@ -336,7 +336,7 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - They're not in the backup file (they'd make it huge). Erase Sultan and the 5-wrong-passwords wipe delete them too.
 
 **Downloads**
-- Files go straight to your Downloads folder; choose another one under **Settings > Downloads**. Microsoft Defender checks every finished file, and Sultan won't open one with a threat.
+- Files go straight to your Downloads folder; choose another one under **Settings > Downloads**. Microsoft Defender checks every finished file, and Sultan won't open one with a threat unless you decide to keep it at your own risk.
 - Press **Ctrl+J** or the button at the top right to search this session’s transfers by filename or browse by day. Check speed and estimated time when available, pause, resume or cancel. Retry supported failed or cancelled web downloads. Custom streams, private videos and blob links cannot be retried this way.
 - Open a completed file, reveal it in its folder or drag it to the desktop. Cleaner can remove completed entries from the list while transfers continue.
 - Sultan asks before keeping risky program files when **Settings > Downloads > Ask before risky downloads** is on. The Windows taskbar shows download progress; closing Sultan during a transfer asks first. See [Manage downloads](docs/downloads.md).

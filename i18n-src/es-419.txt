@@ -968,3 +968,4 @@
 968|Microsoft Defender encontró una amenaza
 969|Buscar virus en las descargas
 970|Microsoft Defender en esta PC revisa cada archivo terminado. Sultan no abrirá uno con una amenaza.
+971|Conservar bajo mi propio riesgo

@@ -968,3 +968,4 @@
 968|Microsoft Defender hittade ett hot
 969|Kontrollera nedladdningar för virus
 970|Microsoft Defender på den här datorn kontrollerar varje färdig fil. Sultan öppnar inte en fil med ett hot.
+971|Behåll på egen risk
