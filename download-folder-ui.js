@@ -12,7 +12,7 @@ function downloadLocationControls() {
   const status = el('div', { role:'status', className:'hint', dir:'auto', translate:false });
   status.style.overflowWrap = 'anywhere';
   controls.append(el('div', { className:'row' }, choose, reset), status, label);
-  let pref = { folder:'', ask:true };
+  let pref = { folder:'', ask:true }, known = false;
   let busy = false, refreshQueued = false;
   function refresh() {
     if (!controls.isConnected) return;
@@ -31,13 +31,22 @@ function downloadLocationControls() {
     try {
       const result = await window.sultan.downloadLocation(command);
       if (!result) throw Error();
-      pref = result;
-      status.textContent = pref.folder || T('Default');
+      pref = result; known = true;
+      status.textContent = (pref.folder || T('Default')) + (pref.available === false ? ' — ' + T('The download folder is not available.') : '');
       if (command !== 'read' && !controls.isConnected) {
         const live = document.querySelector('.download-location');
         if (live) downloadLocationRefreshers.get(live)?.();
       }
-    } catch { status.textContent = T('Not available.'); }
+    } catch {
+      // Keep the last confirmed folder and checkbox visible, not the failed choice.
+      status.textContent = known && command !== 'read'
+        ? (pref.folder || T('Default')) + ' — ' + T('The download preference could not be saved.')
+        : T('Not available.');
+      if (command !== 'read' && !controls.isConnected) {
+        const live = document.querySelector('.download-location');
+        if (live) downloadLocationRefreshers.get(live)?.();
+      }
+    }
     finally {
       ask.checked = pref.ask;
       choose.disabled = false;
