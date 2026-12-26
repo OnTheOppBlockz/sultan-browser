@@ -87,6 +87,26 @@ function cleanerSection() {
   return el('div', { className: 'cleaner' }, el('div', { className: 'section-title', textContent: 'Cleaner' }), ...rows, el('div', { className: 'row' }, note, btn));
 }
 
+// All consumers share only the currently pending sample, including after a
+// drawer is closed and reopened. No result is cached after settlement.
+let controlStatsPending = null;
+function controlStatsOnce() {
+  if (!controlStatsPending) {
+    controlStatsPending = Promise.resolve().then(() => window.sultan.controlStats())
+      .finally(() => { controlStatsPending = null; });
+  }
+  return controlStatsPending;
+}
+function controlCheckOnce(check) {
+  let running = false;
+  return async () => {
+    if (running) return;
+    running = true;
+    try { await check(); } catch { /* next tick may recover */ }
+    finally { running = false; }
+  };
+}
+
 function renderControl(body) {
   body.replaceChildren();
   const cpu = gauge('CPU');
@@ -117,7 +137,7 @@ function renderControl(body) {
     if (busy || disposed) return;
     busy = true;
     try {
-      const stats = await window.sultan.controlStats();
+      const stats = await controlStatsOnce();
       if (!stats || disposed || !list.isConnected) return;
       const cpuPct = Math.min(100, stats.cpu / Math.max(1, stats.cores));
       text(cpu.v, (Math.round(cpuPct * 10) / 10) + '%');
@@ -217,12 +237,12 @@ setInterval(() => {
 async function ramCheck() {
   const limit = settings.ramLimitMB;
   if (!limit) return;
-  const stats = await window.sultan.controlStats();
+  const stats = await controlStatsOnce();
   if (!stats || settings.ramLimitMB !== limit || stats.memMB <= limit) return;
   const t = sleepCandidate();
   if (t && sleepTab(t)) toast('RAM limiter put “' + (t.title || 'a tab') + '” to sleep');
 }
-setInterval(() => { ramCheck().catch(() => {}); }, 15000);
+setInterval(controlCheckOnce(ramCheck), 15000);
 
 // CPU limiter (like GX's): while Sultan keeps using more of the processor than you allow, the busiest
 // background tab goes to sleep (never the one you're watching or one playing sound)
@@ -230,7 +250,7 @@ let cpuOver = 0;
 async function cpuCheck() {
   const limit = settings.cpuLimit;
   if (!limit) { cpuOver = 0; return; }
-  const stats = await window.sultan.controlStats();
+  const stats = await controlStatsOnce();
   if (settings.cpuLimit !== limit) { cpuOver = 0; return; }
   if (!stats) return;
   const pct = stats.cpu / Math.max(1, stats.cores);
@@ -248,4 +268,4 @@ async function cpuCheck() {
   }
   if (pick && most >= 5 && sleepTab(pick)) toast('CPU limiter put \u201c' + (pick.title || 'a tab') + '\u201d to sleep');
 }
-setInterval(() => { cpuCheck().catch(() => {}); }, 10000);
+setInterval(controlCheckOnce(cpuCheck), 10000);

@@ -346,11 +346,11 @@ function pingActiveTab() {
   try { if (t.view.isLoading() || !/^https?:/.test(t.view.getURL())) return; } catch { return; }
   t.pingPending = true;
   let answered = false;
+  const watchdog = setTimeout(() => { if (!answered && tabs.includes(t)) { t.hung = true; updateHangBar(); } }, 5000);
   Promise.resolve().then(() => t.view.executeJavaScript('1')).catch(() => {}).then(() => {
-    answered = true; t.pingPending = false;
+    answered = true; clearTimeout(watchdog); t.pingPending = false;
     if (t.hung) { t.hung = false; t.hangWaiting = false; updateHangBar(); }
   });
-  setTimeout(() => { if (!answered && tabs.includes(t)) { t.hung = true; updateHangBar(); } }, 5000);
 }
 setInterval(pingActiveTab, 3000);
 document.getElementById('hangbar-wait').addEventListener('click', () => { const t = current(); if (t) t.hangWaiting = true; updateHangBar(); });
