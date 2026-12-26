@@ -38,21 +38,12 @@ function isThirdParty(details) {
 const urlSkip = require('./url-skip');
 const ownPage = require('./own-page');
 
-// The page or frame that asks for something. Not the referrer: many sites, those with videos above all, leave that empty,
-// and then no rule for "other sites" or for "this site only" would ever fit.
-// A page's first requests can be faster than the news that the tab has moved on to it. In that moment the tab still names the
-// page before (or none), and the first ad would slip through. So the page that is just arriving counts.
-const arriving = new Map(); // tab id -> address
-function arrives(details) {
-  if (details.resourceType === 'mainFrame' && details.webContentsId && !(details.statusCode >= 300 && details.statusCode < 400) && details.statusCode !== 204) arriving.set(details.webContentsId, details.url);
-}
-app.on('web-contents-created', (_e, wc) => {
-  const id = wc.id, there = () => arriving.delete(id);
-  for (const event of ['did-navigate', 'did-stop-loading', 'destroyed']) wc.on(event, there);
-});
+// Who asks for something. The engine knows the origin, from the first request of a page on and for its workers too. The referrer
+// doesn't do: many sites, those with videos above all, leave it empty, and then no rule for "other sites" or for "this site only"
+// would ever fit. Frames without an origin of their own ("null") count as the page they are in.
 function askedBy(details) {
+  if (/^https?:/.test(details.initiatorOrigin || '')) return details.initiatorOrigin + '/';
   try {
-    if (arriving.has(details.webContentsId) && (!details.frame || !details.frame.parent)) return arriving.get(details.webContentsId);
     for (let f = details.resourceType === 'subFrame' ? details.frame && details.frame.parent : details.frame; f; f = f.parent) if (/^https?:/.test(f.url)) return f.url;
   } catch { /* the frame is gone */ }
   if (/^https?:/.test(details.referrer || '')) return details.referrer;
@@ -63,7 +54,7 @@ function askedBy(details) {
 function intrudes(details, url) {
   const near = (host) => ctx.localAddress(host) || /^(0\.|\[::(ffff:.*)?\]$)/.test(host);
   if (details.resourceType === 'mainFrame' || !near(url.hostname)) return false;
-  try { const from = new URL(askedBy(details)); return /^https?:$/.test(from.protocol) && !near(from.hostname); } catch { return false; }
+  try { const from = new URL(askedBy(details)); return /^https?:$/.test(from.protocol) && !near(from.hostname); } catch { return details.initiatorOrigin === 'null'; } // nobody named: Sultan itself
 }
 const requestOf = (details) => require('@ghostery/adblocker').Request.fromRawDetails({ requestId: String(details.id), sourceUrl: askedBy(details), tabId: details.webContentsId, type: details.resourceType || 'other', url: details.url });
 // What the lists say about a request: { cancel }, { redirectURL } or null
@@ -395,5 +386,5 @@ function strictAdPage(details) {
   } catch { return false; }
 }
 
-return { isThirdParty, arrives, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
+return { isThirdParty, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
 };

@@ -236,7 +236,6 @@ function setupSession() {
   });
 
   ses.webRequest.onHeadersReceived((details, cb) => {
-    ctx.arrives(details);
     let headers = null;
     if (ctx.settings.blockThirdPartyCookies && ctx.isThirdParty(details)) {
       headers = { ...details.responseHeaders };
