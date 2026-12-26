@@ -15,23 +15,51 @@ function findDefender(env = process.env) {
     .map((dir) => path.join(dir, 'MpCmdRun.exe')).find((f) => fs.existsSync(f)) || '';
 }
 
-// Exit code 0 also comes with "skipped", and 2 also with a failure (another antivirus is in charge), so read what it says.
-// The texts can be in another language; the error number and the code are not.
-function verdict(code, said, file) {
-  const text = String(said).replaceAll(file, '');
-  if (/0x[89a-f][\da-f]{7}/i.test(text)) return 'unchecked';
-  if (code === 2) return 'threat';
-  return code === 0 && text.trim() && !/skipped/i.test(text) ? 'clean' : 'unchecked';
+// Microsoft documents that exit codes 0 and 2 have more than one meaning.
+// Recognize only the complete, path-bound English success transcript. An
+// unknown translation, silence, skip, additional warning or error is not proof
+// of a scan. Do not infer detection merely from the general error exit code.
+function verdict(code, said, file, stderr = '') {
+  if (typeof file !== 'string' || !file || /[\r\n]/.test(file)) return 'unchecked';
+  const lines = String(said || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const target = file.toLowerCase();
+  const names = [target, '"' + target + '"'];
+  const start = /^Scan starting\s*\.\.\.$/i;
+  const finish = /^Scan finished\.$/i;
+  const result = line => {
+    const lower = line.toLowerCase();
+    for (const name of names) {
+      const prefix = 'scanning ' + name + ' found ';
+      if (!lower.startsWith(prefix)) continue;
+      const answer = lower.slice(prefix.length);
+      if (answer === 'no threats.') return 'clean';
+      if (/^[1-9]\d* threats?\.$/.test(answer)) return 'threat';
+    }
+    return '';
+  };
+  // Explicit detections remain a warning even if the command also reports an error.
+  if (lines.some(line => result(line) === 'threat')) return 'threat';
+  if (code !== 0 || String(stderr || '').trim() || lines.length !== 3 ||
+      !start.test(lines[0]) || !finish.test(lines[1]) || result(lines[2]) !== 'clean') return 'unchecked';
+  return 'clean';
+}
+function fileIdentity(file) {
+  try {
+    const s = fs.lstatSync(file, { bigint: true });
+    return s.isFile() && s.ino !== 0n ? [s.dev, s.ino, s.birthtimeNs, s.size, s.mtimeNs, s.ctimeNs].join(':') : '';
+  } catch { return ''; }
 }
 
 function scan(exe, file) {
   return new Promise((resolve) => {
+    const before = fileIdentity(file);
+    if (!before) return resolve('unchecked');
     let own = ''; // Defender notes the file's name in a log in the temporary folder: give it one that goes away again
     try { own = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-check-')); } catch { return resolve('unchecked'); }
     // -DisableRemediation: also looks where scans are switched off, and leaves the file for you to decide
-    execFile(exe, ['-Scan', '-ScanType', '3', '-File', file, '-DisableRemediation'], { windowsHide: true, timeout: LIMIT, env: { ...process.env, TEMP: own, TMP: own } }, (err, out) => {
+    execFile(exe, ['-Scan', '-ScanType', '3', '-File', file, '-DisableRemediation'], { windowsHide: true, timeout: LIMIT, env: { ...process.env, TEMP: own, TMP: own } }, (err, out, stderr) => {
       try { fs.rmSync(own, { recursive: true, force: true }); } catch { /* still in use */ }
-      resolve(verdict(err ? err.code : 0, out, file));
+      resolve(fileIdentity(file) === before ? verdict(err ? err.code : 0, out, file, stderr) : 'unchecked');
     });
   });
 }
@@ -45,4 +73,4 @@ function check(file) {
   return (last = last.then(() => scan(exe, file)).catch(() => 'unchecked'));
 }
 
-module.exports = { check, verdict, findDefender };
+module.exports = { check, verdict, findDefender, scan };
