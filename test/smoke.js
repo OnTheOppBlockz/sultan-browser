@@ -129,7 +129,7 @@ const server = http.createServer((req, res) => {
   // A cost this PC can't pay stands in for full memory. It must not count towards "erase everything after 5 tries"
   const tries = () => { try { return JSON.parse(fs.readFileSync(path.join(ud, 'lockout.json'), 'utf8')).failures; } catch { return 0; } };
   const triesBefore = tries();
-  fs.writeFileSync(authFile, JSON.stringify({ ...upgraded, n: 1 << 25 }));
+  fs.writeFileSync(authFile, JSON.stringify({ ...upgraded, n: 1 << 25, sum: undefined }));
   main = await unlock(false, short).catch(() => null);
   const shown = await (await getPage('lock.html')).evaluate(() => document.body.innerText);
   ok(!main && /free memory/.test(shown) && triesBefore > 0 && tries() === triesBefore, 'too little memory is reported and never counts as a wrong password');
