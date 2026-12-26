@@ -229,15 +229,18 @@ document.addEventListener('fullscreenchange', () => { // (the tab's own event co
   fullNote.showPopover();
   fullNoteTimer = setTimeout(() => fullNote.hidePopover(), 5000);
 });
-window.sultan.onWinFocus((focused) => {
-  focusLost = !focused;
-  if (focused) SultanGlow.wake(); else SultanGlow.calm();
-  // Start-page wallpapers pause while Sultan isn't the window in front
+function syncStartMotion() {
+  const visible = !focusLost && !bossOn;
+  if (visible) SultanGlow.wake(); else SultanGlow.calm();
   for (const t of tabs) {
     if (/\/start\.html(#|$)/.test(safeUrl(t.view))) {
-      try { t.view.executeJavaScript(`dispatchEvent(new CustomEvent('sultan-window-focus', { detail: ${!!focused} }))`).catch(() => {}); } catch { /* not ready */ }
+      try { t.view.executeJavaScript(`dispatchEvent(new CustomEvent('sultan-start-visibility', { detail: ${visible} }))`).catch(() => {}); } catch { /* not ready */ }
     }
   }
+}
+window.sultan.onWinFocus((focused) => {
+  focusLost = !focused;
+  syncStartMotion();
   applyAudio();
   if (focusLost && settings.blurOnFocusLoss) showCover();
   else document.body.classList.remove('covered');
@@ -247,6 +250,7 @@ window.sultan.onBoss((on) => {
   bossOn = on;
   if (on) { pageFind.close(false); pageSnapshot.cancel(); commandPalette.close(); closeTabSearch(); }
   document.body.classList.toggle('boss', on);
+  syncStartMotion();
   document.title = on ? 'Q3 Budget Review' : mode === 'decoy' ? 'Browser' : 'Sultan';
   if (on) { closeModal(); closePanel(); closeQuick(); hideSuggest(); closePictureInPicture(); }
   applyAudio();
@@ -340,4 +344,5 @@ window.sultan.onHotkey(name => {
   if (name !== 'palette') commandPalette.close();
   HOTKEYS[name]();
 });
+
 
