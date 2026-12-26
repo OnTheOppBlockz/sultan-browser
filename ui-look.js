@@ -134,7 +134,11 @@ function drawQuick() {
   const all = el('button', { className: 'btn ghost', textContent: 'All settings' });
   all.addEventListener('click', () => { closeQuick(); openModal('Settings', renderSettings); });
   quickBody.append(el('div', { className: 'row' }, el('div', { className: 'label' }), all));
-  if (focusIndex >= 0) quickBody.querySelectorAll(interactive)[focusIndex]?.focus({ preventScroll: true });
+  if (focusIndex >= 0) {
+    const target = quickBody.querySelectorAll(interactive)[focusIndex];
+    if (target?.getClientRects().length && !target.disabled) target.focus({ preventScroll: true });
+    if (!quickEl.contains(document.activeElement)) document.getElementById('quick-close').focus({ preventScroll: true });
+  }
 }
 
 function openQuick() { closePanel(); closeWebPanel(); quickEl.hidden = false; drawQuick(); document.getElementById('quick-close').focus(); quickBtn.classList.add('active'); sound('open'); }
@@ -344,3 +348,4 @@ window.sultan.onHotkey(name => {
   if (name !== 'palette') commandPalette.close();
   HOTKEYS[name]();
 });
+
