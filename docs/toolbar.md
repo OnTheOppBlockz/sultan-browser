@@ -8,7 +8,7 @@ To bring missing buttons back, choose **Reset to default** and then **Save**. So
 
 ## Command palette
 
-Press **Ctrl+K** and type part of a command, tab title, favorite or recent visit. Use **↑** and **↓** to move through results. Press **Enter** to run the selected command or open the result. Press **Esc** to return without choosing anything.
+Press **Ctrl+K** and type part of a command, setting, tab title, favorite or recent visit. The palette searches the 100 most recent history entries. Use **Ctrl+H** to search older visits. Use **↑** and **↓** to move through results. Press **Enter** to run the selected command or open the result. Press **Esc** to return without choosing anything.
 
 For example, type **Downloads** and press **Enter** to open the download list. To search only open tabs, use **Ctrl+Space**. If the focused website uses Ctrl+K for its own search, open **Command palette** from the Sultan menu instead.
 

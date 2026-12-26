@@ -1,6 +1,6 @@
 # Organize tabs into groups
 
-1. Right-click a tab and choose **Add to new group**. Type a name, pick one of eight colours and choose **Save**.
+1. Right-click an unpinned tab and choose **Add to new group**. Type a name, pick one of eight colours and choose **Save**.
 2. Drag another tab onto the label or a tab inside the group. You can also right-click the tab and choose **Add to existing group**.
 3. Click the group label to hide its tabs. Click it again to see them. Collapsing a group keeps an open page or split view running.
 4. Right-click the label to change its name or colour.
@@ -11,7 +11,7 @@ To take one tab out, right-click it and choose **Remove from group**, or drag it
 
 Groups stay in their workspace. Pinned tabs appear in every workspace and cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
 
-To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan saves up to 500 web tabs. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore.
+To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan periodically saves up to 500 regular web tabs. After an unexpected shutdown, the latest changes may be missing. Pinned tabs are saved separately. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore.
 
 ## Keyboard
 

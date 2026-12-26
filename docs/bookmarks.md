@@ -11,14 +11,16 @@ Search looks through all folders. To keep top-level bookmarks and folders within
 
 ## Move bookmarks between browsers
 
-In **Favorites**, choose **Import bookmarks**. Select Chrome or Edge, a browser Bookmarks file, or an HTML export. Look in **Imported** for new web links. Addresses you already saved are skipped.
+In **Favorites**, choose **Import bookmarks**. Choose a detected browser, a Chrome or Edge `Bookmarks` file, or a bookmarks HTML export up to 64 MiB. **Browser (O)** means Opera and **Browser (OG)** means Opera GX.
+
+New web links normally appear under **Imported**. Sultan skips addresses you already saved. Deleting the automatic **Imported** folder moves its contents up one level and directs later imports to the top level. This choice survives a restart while you have bookmarks or folders saved.
 
 **Export bookmarks** writes titles, folders and web addresses to an unencrypted HTML file. Anyone with the file can read it. For a protected copy, use **Settings > Lock and wipe > Backup**.
-
-[Back to the guide](../README.md)
 
 ## Organize the start page
 
 The first twelve bookmarked pages appear as tiles. Drag a tile onto another to change the order, or focus it and press Ctrl+Shift+Left or Ctrl+Shift+Right. This also reorders your bookmarks. Each page stays in its folder. Right-click a tile to edit it or remove it from Bookmarks. Removal asks for confirmation. When there is room, select **Add a site** to create a bookmark.
 
-The **Recently closed** row shows up to five pages from this session. Choose one to reopen it in a new tab. Clearing recently closed tabs also removes the row.
+The **Recently closed** row shows up to five pages or groups from this session. Choose an entry to reopen it. Clearing recently closed tabs also removes the row.
+
+[Back to the guide](../README.md)

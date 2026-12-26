@@ -40,6 +40,7 @@ The styles load in order from [styles.css](../styles.css) to [styles-pages.css](
 | Downloads | [downloads-ui.js](../downloads-ui.js), [download-actions.js](../download-actions.js) | Use a tracked ID for `download:action`. Removing a row leaves the saved file intact. Preserve focus during progress updates. |
 | Toolbar and commands | [toolbar-ui.js](../toolbar-ui.js), [toolbar.js](../toolbar.js), [palette.js](../palette.js) | Keep IDs stable. Check reset defaults, hidden buttons and keyboard access. |
 | Find and capture | [find-ui.js](../find-ui.js), [find-page.js](../find-page.js), [snapshot-ui.js](../snapshot-ui.js), [snapshot.js](../snapshot.js) | Follow `page:find-ranges` and `page:snapshot` through preload. Recheck the target after asynchronous work. |
+| Download destination and checks | [download-folder-ui.js](../download-folder-ui.js), [download-actions.js](../download-actions.js), [web-session.js](../web-session.js), [virus-check.js](../virus-check.js) | Follow the folder choice into `will-download`. A completed transfer can still be waiting for Defender. Check current item identity before applying a late result. |
 | Appearance | [theme.js](../theme.js), [styles.css](../styles.css), [sounds.js](../sounds.js), [ui-access.js](../ui-access.js) | Exercise both sidebar positions, all densities, reduced motion, keyboard navigation and RTL. |
 
 ## Trace a setting
@@ -56,7 +57,7 @@ Check the build file list in [package.json](../package.json) when adding runtime
 
 ## Verification
 
-Run from the repository root with dependencies installed.
+Run from the repository root with dependencies installed. Set CHROMIUM to a Chromium executable and AXE_MIN_JS to a local axe-core script.
 
 ```sh
 node --test test/downloads.js test/toolbar.js
@@ -65,4 +66,4 @@ node test/rtl-layout.js "$CHROMIUM"
 node test/accessibility.js "$CHROMIUM" "$AXE_MIN_JS"
 ```
 
-Set CHROMIUM to a Chromium executable and AXE_MIN_JS to a local axe-core script. [test/feature-views.js](../test/feature-views.js) shares shell fixtures with simulated Electron APIs. These checks cover DOM behavior. Use real Electron for webview lifecycle, IPC, OS dialogs and native fullscreen. See [the handoff log](../HANDOFF-LOG.md) for feature-specific checks and limitations.
+[test/feature-views.js](../test/feature-views.js) shares shell fixtures with simulated Electron APIs. These checks cover DOM behavior. Use real Electron for webview lifecycle, IPC, OS dialogs and native fullscreen. See [the handoff log](../HANDOFF-LOG.md) for feature-specific checks and limitations.
