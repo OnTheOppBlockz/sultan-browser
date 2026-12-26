@@ -156,7 +156,7 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
   const downloads = new Map(), urls = [];
   const original = 'https://files.test/one';
   let invoke, blocked = 0;
-  const sandbox = { ses, path, downloads, mode:'real', downloadActions:require('../download-actions'), PARTITION:'test',
+  const sandbox = { ses, path, downloads, awayDownloads:new Map(), downloadNews:new Map(), mode:'real', downloadActions:require('../download-actions'), PARTITION:'test',
     session:{fromPartition: () => ses}, bossActive:false, fromUI:e => e === sender,
     ipcMain:{handle: (key, fn) => { invoke = fn; }}, settings:{downloadGuard:true},
     RISKY_EXT:new Set(['.exe']), notify() {}, mainWin:null, process:{env:{}},
@@ -165,7 +165,8 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
   vm.runInNewContext(source.slice(ipc, source.indexOf('\n});',ipc) + 4), sandbox);
   ses.downloadURL = url => {
     urls.push(url);
-    const item = Object.assign(new EventEmitter(), { getFilename:() => 'sample.txt', getURL:() => url });
+    const item = Object.assign(new EventEmitter(), { getFilename:() => 'sample.txt', getURL:() => url, getCurrentBytesPerSecond:() => 0,
+      isPaused:() => false, getReceivedBytes:() => 0, getTotalBytes:() => 0, getSavePath:() => '', getMimeType:() => '' });
     ses.emit('will-download', {}, item);
   };
   downloads.set(1, finished({ getURLChain: () => [original] }, 'cancelled'));

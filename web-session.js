@@ -318,9 +318,10 @@ function setupSession() {
     ctx.downloads.set(id, item);
     const started = Date.now();
     let told = {};
-    const send = (more) => { if (ctx.mainWin && !ctx.mainWin.isDestroyed() && ctx.downloads.has(id)) ctx.mainWin.webContents.send('download', told = { ...told, ...more }); };
+    const send = (more) => { told = { ...told, ...more }; if (ctx.mainWin && !ctx.mainWin.isDestroyed() && ctx.downloads.has(id)) ctx.mainWin.webContents.send('download', told); };
+    downloadNews.set(id, () => send());
     const report = (state, result) => {
-      if (!ctx.mainWin || ctx.mainWin.isDestroyed() || !ctx.downloads.has(id)) return;
+      if (!ctx.downloads.has(id) && !ctx.awayDownloads.has(id)) return;
       send({
         check: result?.check || '',
         canOpenAfter: !result && ctx.mode === 'real' && downloadActions.eligibleImage(item),
@@ -333,11 +334,12 @@ function setupSession() {
     report('progressing');
     item.on('updated', (_e, state) => { report(state); taskbarProgress(); });
     item.once('done', (_e, state) => {
-      if (ctx.downloads.get(id) !== item) return;
+      const list = [ctx.downloads, ctx.awayDownloads].find((l) => l.get(id) === item); // away: Sultan is locked
+      if (!list) return;
       const result = downloadActions.finished(item, state);
       const checked = state === 'completed' && ctx.settings.virusCheck ? virusCheck.check(result.getSavePath()) : null;
       if (state === 'completed' && ctx.settings.virusCheck) result.check = checked ? 'checking' : 'unchecked'; // no Defender on this PC: say so instead of staying silent
-      ctx.downloads.set(id, result);
+      list.set(id, result);
       report(state, result);
       taskbarProgress();
       const owner = ctx.mainWin;
@@ -347,16 +349,24 @@ function setupSession() {
         .catch(() => { if (current()) ctx.notify(ctx.T('Not available.')); });
       if (checked) checked.then((answer) => {
         result.check = answer;
-        if (ctx.downloads.get(id) !== result) return; // locked or removed from the list meanwhile
+        if (ctx.downloads.get(id) !== result && ctx.awayDownloads.get(id) !== result) return; // locked or removed from the list meanwhile
         send({ check: answer });
-        if (answer === 'threat') ctx.notify(ctx.T('Microsoft Defender found a threat') + ': ' + name);
+        if (answer === 'threat' && ctx.downloads.has(id)) ctx.notify(ctx.T('Microsoft Defender found a threat') + ': ' + name);
       });
+      if (list === ctx.awayDownloads) return; // nobody who may know is there
       if (state === 'completed') ctx.notify('Saved: ' + name);
       else if (state === 'interrupted') ctx.notify('Download failed: ' + name);
     });
   });
 }
 
+// You are back: what went on while Sultan was locked is in the list again, finished or not
+const downloadNews = new Map(); // id -> tells the window how that download stands
+function downloadsBack() {
+  for (const [id, d] of ctx.awayDownloads) { ctx.downloads.set(id, d); downloadNews.get(id)?.(); }
+  ctx.awayDownloads.clear();
+  for (const id of downloadNews.keys()) if (!ctx.downloads.has(id)) downloadNews.delete(id);
+}
 // Sultan's button in the taskbar fills up while something downloads
 function taskbarProgress() {
   if (!ctx.mainWin || ctx.mainWin.isDestroyed()) return;
@@ -365,5 +375,5 @@ function taskbarProgress() {
   try { ctx.mainWin.setProgressBar(all ? Math.min(1, got / all) : -1); } catch { /* no taskbar right now */ }
 }
 
-return { pageOf, dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession };
+return { pageOf, dnsLookup, applyDns, download, downloadsBack, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession };
 };

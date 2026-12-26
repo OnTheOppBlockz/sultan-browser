@@ -169,6 +169,7 @@ const downloadLocations = downloadActions.locationController({
   standard: () => { try { return app.getPath('downloads'); } catch { return ''; } },
 });
 const downloads = new Map();   // this session's downloads (memory only)
+const awayDownloads = new Map(); // those that go on while Sultan is locked: listed again once you, and not the decoy, are back
 let downloadSeq = 0;
 
 const userFile = (name) => path.join(app.getPath('userData'), name);
@@ -210,7 +211,7 @@ const ctx = {
   get download() { return download; },
   get downloadFrom() { return downloadFrom; },
   get downloadLocations() { return downloadLocations; },
-  get downloads() { return downloads; },
+  get downloads() { return downloads; }, get awayDownloads() { return awayDownloads; },
   get ElectronBlocker() { return ElectronBlocker; },
   get engine() { return engine; },
   get exportSession() { return exportSession; },
@@ -472,6 +473,8 @@ function noteIntrusion() {
 const attemptsLeft = () => (settings.wipeOnFailures ? Math.max(0, WIPE_AFTER - readFailures()) : null);
 
 function wipeEverything() {
+  for (const d of [...downloads.values(), ...awayDownloads.values()]) try { d.cancel?.(); } catch { /* just finished */ }
+  awayDownloads.clear();
   exportSession = null; unlocked = null;
   unfinished.clean();
   for (const f of ['why-sultan-stopped.txt', 'auth.json', 'auth.copy.json', 'auth.copy.json.tmp', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
@@ -676,7 +679,7 @@ const { permissionRequest, permissionCheck, forgetAsks } = require('./site-permi
 const { isThirdParty, askedBy, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
 
 /* web-session.js: the session web pages run in: address lookups, what each request may do, and downloads */
-const { pageOf, dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);
+const { pageOf, dnsLookup, applyDns, download, downloadsBack, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);
 
 /* ---------- staying signed in (all sites), kept encrypted in your vault ---------- */
 // The browsing session itself lives only in memory. So you don't have to sign in again after every
@@ -1211,6 +1214,7 @@ function rememberTabs(panic) {
 }
 
 async function lockNow(opts = {}) {
+  if (mode === 'real') for (const [id, d] of downloads) if (d.cancel) awayDownloads.set(id, d); // (a finished one has nothing to cancel)
   unlocked = null;
   exportSession = null; // Stop exports before the first await, including during sign-in persistence.
   // the panic key hides Sultan at once, before anything else happens
@@ -1448,6 +1452,7 @@ ipcMain.handle('init', (e) => {
   const keptHist = mode === 'real' && settings.keepHistory ? keptHistory : [];
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
+  if (mode === 'real') downloadsBack();
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
   return { mode, version: app.getVersion(), partition: PARTITION, extensionsOn: !!extensions && mode === 'real', settings: shownSettings(), favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: mode === 'real' && !!(auth && auth.duress), recoverySet: mode === 'real' && !!(auth && auth.recovery) };
 });

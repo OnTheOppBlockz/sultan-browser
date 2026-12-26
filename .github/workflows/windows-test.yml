@@ -227,6 +227,7 @@ jobs:
         shell: bash
         run: |
           node test/download-folder.js || (echo "retrying once"; node test/download-folder.js)
+          node test/download-locked.js || (echo "retrying once"; node test/download-locked.js)
           node test/virus-check.js || (echo "retrying once"; node test/virus-check.js)
       - name: Locking or stopping halfway loses nothing and leaves nothing behind
         if: always()
