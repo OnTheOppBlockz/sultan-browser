@@ -14,7 +14,7 @@ function setup(view) {
   const handlers = {};
   const sandbox = {
     URL, fs, require: Object.assign(name => { assert.equal(name, './reader'); return reader; }, { resolve: require.resolve }),
-    videoPrefs: {}, settings: { rememberVideo: true }, mode: 'real', isWebUrl: url => url.startsWith('https:'),
+    videoPrefs: {}, settings: { rememberVideo: true }, mode: 'real', shellLook: 'dark', isWebUrl: url => url.startsWith('https:'),
     tabContents: () => view, fromUI: () => true, saveVault() {}, setTimeout: () => 1, clearTimeout() {}, unlessPageLeaves: (_wc, answer) => answer,
     ipcMain: { handle: (name, fn) => { handlers[name] = fn; } },
   };

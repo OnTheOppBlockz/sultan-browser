@@ -107,4 +107,8 @@ input[type=range] { accent-color: var(--accent); width: 140px; }
 .hist, .login-row, .bm-items > .fav, .palette [role=option] { content-visibility: auto; contain-intrinsic-block-size: auto 50px; }
 .hist-day { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hist-day .btn { opacity: .75; }
+/* quiet until you are at that row: the pages count, not the buttons */
+.history-list .hist > .btn { opacity: .4; transition: opacity .12s; }
+.history-list .hist:is(:hover, :focus-within) > .btn { opacity: 1; }
+@media (forced-colors: active), (prefers-contrast: more) { .history-list .hist > .btn { opacity: 1; } }
 .hist-day .btn:is(:hover, :focus-visible) { opacity: 1; }

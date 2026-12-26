@@ -22,6 +22,8 @@ function drawHistory(body) {
   const whole = el('button', { className: 'btn ghost small', hidden: true, translate: false });
   const question = el('div', { className: 'label', id: 'history-question', translate: false });
   const bar = el('div', { className: 'row history-question', role: 'dialog', tabIndex: -1, hidden: true }, question, cancel, whole, confirm);
+  // %20 and the like as people write them, unless a hidden sign in there could make the address look like another one
+  const readable = (url) => { try { const u = decodeURI(url); return /[\p{C}\u2028\u2029]/u.test(u) ? url : u; } catch { return url; } };
   const siteOf = (h) => { try { return new URL(h.url).hostname.replace(/^www\./, ''); } catch { return ''; } };
   bar.setAttribute('aria-labelledby', question.id);
   const controls = el('div', { className: 'history-controls' }, filter, ranges, remove);
@@ -103,7 +105,7 @@ function drawHistory(body) {
     const [start, end] = historyBounds(ranges.value);
     const query = filter.value.trim().toLocaleLowerCase(SULTAN_LANG);
     shown = history.filter(h => h.at >= start && h.at < end && Number.isFinite(new Date(h.at).getTime()) &&
-      (h.title + ' ' + h.url).toLocaleLowerCase(SULTAN_LANG).includes(query)).sort((a, b) => b.at - a.at);
+      (h.title + ' ' + h.url + ' ' + readable(h.url)).toLocaleLowerCase(SULTAN_LANG).includes(query)).sort((a, b) => b.at - a.at);
     remove.disabled = !shown.length;
     remove.textContent = T('Delete') + ' (' + count.format(shown.length) + ')';
     status.textContent = shown.length ? T('History') + ' · ' + count.format(shown.length) :
@@ -130,7 +132,7 @@ function drawHistory(body) {
       }
       const open = el('button', { className: 'open', title: h.url, translate: false }, letterTile(h.title, h.url),
         el('span', { className: 'txt' }, el('span', { textContent: h.title || h.url }),
-          el('small', { textContent: time.format(h.at) + ' · ' + h.url })));
+          el('small', { textContent: time.format(h.at) + ' · ' + readable(h.url) })));
       bindSavedLink(open, h.url, () => {
         if (!/^https?:\/\//i.test(h.url)) return;
         const cur = current();

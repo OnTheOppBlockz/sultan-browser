@@ -216,7 +216,7 @@ ipcMain.handle('reader:toggle', async (e, wcId) => {
   const saved = remember() ? ctx.videoPrefs[key]?.reader : null;
   const execute = code => wc.executeJavaScriptInIsolatedWorld(1997, [{ code }]);
   try {
-    const result = await unlessPageLeaves(wc, execute(readabilitySrc + '\n;' + reader.script(id, url, ctx.tLang, ctx.T, saved, ctx.mode === 'real' ? ctx.settings.animations : 'off')));
+    const result = await unlessPageLeaves(wc, execute(readabilitySrc + '\n;' + reader.script(id, url, ctx.tLang, ctx.T, saved || { theme: ctx.mode === 'real' ? ctx.shellLook : 'dark' }, ctx.mode === 'real' ? ctx.settings.animations : 'off')));
     if (result?.opened && remember()) {
       reader.follow(id, execute, prefs => {
         if (!remember() || wc.isDestroyed() || tabContents(e, wcId) !== wc ||

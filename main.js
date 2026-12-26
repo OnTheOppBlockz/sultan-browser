@@ -249,7 +249,7 @@ const ctx = {
   get saveVault() { return saveVault; },
   get sendBlocked() { return sendBlocked; },
   get sentForms() { return sentForms; },
-  get settings() { return settings; },
+  get settings() { return settings; }, get shellLook() { return shellLook; },
   get shownForms() { return shownForms; },
   get showPageMenu() { return showPageMenu; },
   get sidePanels() { return sidePanels; },
@@ -1109,7 +1109,7 @@ function followCursor(on = lightFollows || !!(mainWin && !mainWin.isDestroyed() 
 }
 ipcMain.on('shell-look', (e, look, follow) => {
   if (!mainWin || mainWin.isDestroyed() || e.sender !== mainWin.webContents) return;
-  shellLook = look === 'light' ? 'light' : 'dark';
+  shellLook = look === 'light' || look === 'trace' ? look : 'dark';
   try { mainWin.setTitleBarOverlay(windowButtons()); } catch { /* not on this system */ }
   lightFollows = follow === true;
   followCursor();
