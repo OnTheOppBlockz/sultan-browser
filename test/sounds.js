@@ -19,10 +19,10 @@ function fixture() {
     const starts = [];
     const param = () => ({ setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} });
     class AudioContext {
-      currentTime = 0;
-      createGain() { return { gain: param(), connect: target => target }; }
+      currentTime = 0; state = 'running'; addEventListener() {} resume() { return Promise.resolve(); }
+      createGain() { return { gain: param(), connect: target => target, disconnect() {} }; }
       createOscillator() {
-        return { frequency: param(), connect: target => target, start: at => starts.push(at), stop() {} };
+        return { frequency: param(), connect: target => target, disconnect() {}, start: at => starts.push(at), stop() {} };
       }
     }
     const document = { hasFocus: () => focused };

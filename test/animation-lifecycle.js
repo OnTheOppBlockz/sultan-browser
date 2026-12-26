@@ -16,7 +16,8 @@ test('Glow cancels pending frame, idle timer and effects when calmed or hidden',
   glow.aim({x:10,y:15}); glow.sweep();
   assert.equal(frames.size,1); assert(timers.size>=2);
   glow.calm(); assert.equal(frames.size,0); assert.equal(timers.size,0);
-  glow.aim({x:100,y:100}); assert.equal(frames.size,0);
+  glow.aim({x:100,y:100}); assert.equal(frames.size,1); // the mouse wakes it, also over a window that is not in front
+  glow.calm();
   glow.wake(); glow.aim({x:30,y:20}); assert.equal(frames.size,1);
   doc.hidden=true; listeners.visibilitychange(); assert.equal(frames.size,0); assert.equal(timers.size,0);
   doc.hidden=false; listeners.visibilitychange(); assert.equal(timers.size,1);

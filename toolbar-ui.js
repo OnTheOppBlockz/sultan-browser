@@ -146,7 +146,7 @@ const toolbarEditor = (() => {
         save.setAttribute('aria-disabled', 'true');
         feedback.textContent = T('Loading…');
         try {
-          await saveSetting({ toolbarButtons });
+          if (!await saveSetting({ toolbarButtons })) throw new Error('not saved');
           if (save.isConnected) {
             closeModal();
             // The chosen layout may have hidden the button that opened the editor.

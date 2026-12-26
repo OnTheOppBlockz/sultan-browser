@@ -12,9 +12,9 @@
   const CALM_AFTER = 20000;
   let x = 0, y = 0, tailX = 0, tailY = 0, toX = 0, toY = 0, frame = 0, timer = 0;
 
-  let suspended = false, pageActive = true;
+  let pageActive = true;
   const effects = new Map();
-  const lively = () => pageActive && !suspended && !document.hidden && root.dataset.motion === 'full' && root.dataset.light !== '0' && !reduced.matches && !document.body.classList.contains('plain') &&
+  const lively = () => pageActive && !document.hidden && root.dataset.motion === 'full' && root.dataset.light !== '0' && !reduced.matches && !document.body.classList.contains('plain') &&
     (root.dataset.shellTheme === 'trace' || root.dataset.look === 'trace');
   function stopPointer() {
     if (frame) cancelAnimationFrame(frame);
@@ -28,14 +28,14 @@
     effects.clear();
     root.classList.add('calm');
   }
-  function calm() { suspended = true; stop(); }
+  const calm = () => stop(); // rests until something happens: the light also follows the mouse over a window that is not in front
   function activity() {
     if (!lively()) { stop(); return; }
     clearTimeout(timer);
     timer = setTimeout(stop, CALM_AFTER);
     root.classList.remove('calm');
   }
-  function wake() { suspended = false; activity(); }
+  const wake = () => activity();
   function expire(node, delay) {
     effects.set(node, setTimeout(() => { effects.delete(node); node.remove(); }, delay));
   }
