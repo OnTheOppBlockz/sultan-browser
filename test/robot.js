@@ -58,7 +58,7 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
       } else if (r < .7) { const k = pick(known); last = 'shortcut ' + k; await m.evaluate((k) => { HOTKEYS[k](); }, k); }
       else if (r < .85) { const k = pick(KEYS); last = 'key ' + k; if (!(await answered(m.keyboard.press(k), 'key'))) break; }
       else if (r < .93) { last = 'typing'; if (!(await answered(m.keyboard.type(pick(['hello', '12*3', site + '/x', 'пример', '%%<b>', '日本']), { delay: 5 }), 'typing'))) break; }
-      else { last = 'drag '; const w = await m.evaluate(() => [innerWidth, innerHeight]); const at = [rnd() * w[0], rnd() * 90]; if (await m.evaluate((x, y) => { getSelection().removeAllRanges(); return !!document.elementFromPoint(x, y)?.closest('[draggable=true], a, input, textarea') || document.elementFromPoint(x, y)?.matches('.top, .tabs'); }, ...at)) continue; last += await m.evaluate((x, y) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + ' ' + (e.id || e.className) : 'nothing'; }, ...at); const to = [rnd() * w[0], rnd() * w[1]];
+      else { last = 'drag '; const w = await m.evaluate(() => [innerWidth, innerHeight]); const at = [rnd() * w[0], rnd() * 90]; if (await m.evaluate((x, y) => { getSelection().removeAllRanges(); return !!document.elementFromPoint(x, y)?.closest('[draggable=true], a, input, textarea') || document.elementFromPoint(x, y)?.matches('.top, .tabs'); }, ...at)) continue; last += await m.evaluate((x, y) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + ' ' + (e.id || e.className) : 'nothing'; }, ...at); const to = [rnd() * w[0], rnd() * w[1]]; if (await m.evaluate((x, y) => document.elementFromPoint(x, y)?.localName === 'webview', ...to)) continue; // the test tool can't let go of the mouse over a page (test/gestures.js can)
         const dragging = (async () => { await m.mouse.move(...at); await m.mouse.down(); await m.mouse.move(...to, { steps: 6 }); await m.mouse.up(); return true; })();
         if (!(await answered(dragging, 'drag from ' + at.map(Math.round) + ' to ' + to.map(Math.round)))) break; }
       await sleep(40 + rnd() * 120);
@@ -70,6 +70,7 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
       }
     } catch (e) { if (/detached|Session closed|Target closed|not open/i.test(e.message)) { note('window', 'the window closed: ' + e.message); break; } if (Date.now() - began > 3000) note('slow', Math.round((Date.now() - began) / 1000) + ' s ' + e.message); else if (!/Node is|timeout/i.test(e.message)) note('robot', e.message); }
   }
+  if (Date.now() < end - 5000) console.log('NOTE  ended early, after ' + Math.round(SECONDS - (end - Date.now()) / 1000) + ' of ' + SECONDS + ' s');
   console.log(n + ' actions, ' + errors.size + ' different problems');
   for (const [e, after] of errors) console.log('FAIL  ' + e + '\n      after: ' + after);
   if (!errors.size) console.log('All checks passed');

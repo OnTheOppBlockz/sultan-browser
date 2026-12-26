@@ -137,6 +137,13 @@ const server = http.createServer((req, res) => {
   await step('closing a tab with unsaved text', async () => { const p = await fresh(); await p.click('#edit'); await main.evaluate(() => { newTab(); closeTab(tabs[0].id); }); const t = await state(); return !t.some((x) => x.url.includes('/page')) || t; });
   const outside = (url) => new Promise((r) => { const second = spawn(require(path.join(ROOT, 'node_modules', 'electron')), [ROOT, '--no-sandbox', '--user-data-dir=' + ud, '--', url], { stdio: 'ignore' }); second.once('exit', r); setTimeout(r, 8000); });
   await step('a link from another program opens in a tab', async () => { await fresh(); await outside(SITE + '/from-email'); return (await state()).some((t) => t.url.endsWith('/from-email')) || (await state()); });
+  await step('dragging across a panel marks no text, but a recovery key or code can be marked', async () => {
+    await main.evaluate(() => document.querySelector('[data-panel=history]').click()); await sleep(600);
+    const b = await main.evaluate(() => { const r = document.getElementById('drawer').getBoundingClientRect(); return [r.x, r.y]; });
+    await main.mouse.move(b[0] + 30, b[1] + 30); await main.mouse.down(); await main.mouse.move(b[0] + 200, b[1] + 260, { steps: 5 }); await main.mouse.up();
+    const got = await main.evaluate(() => { const marked = getSelection().toString(), code = document.body.appendChild(document.createElement('code')); const can = getComputedStyle(code).userSelect; code.remove(); closePanel(); return [marked, can]; });
+    return got[0] === '' && got[1] === 'text' || got;
+  });
   await step('Sultan locks even with unsaved text', async () => { const p = await fresh(); await p.click('#edit'); await main.evaluate(() => window.sultan.lock()).catch(() => {}); return !!(await find('lock.html', 24)); });
   await step('and while locked it waits until you unlock', async () => {
     await outside(SITE + '/while-locked'); const l = await find('lock.html'); await sleep(800);
