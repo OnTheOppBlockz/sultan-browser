@@ -83,53 +83,106 @@ const TRANSLATE_URL = process.env.SULTAN_TRANSLATE_URL || 'https://translate.goo
 const GOOGLE_LANG = { 'en-GB': 'en', 'en-US': 'en', 'es-419': 'es', 'pt-BR': 'pt', 'pt-PT': 'pt-PT', fil: 'tl', he: 'iw', nb: 'no', 'zh-CN': 'zh-CN', 'zh-TW': 'zh-TW' };
 const translateTarget = () => (ctx.settings.translateTo && i18n.CODES.includes(ctx.settings.translateTo) ? ctx.settings.translateTo : ctx.tLang);
 const trCache = new Map(); // memory only, emptied when Sultan locks
-async function gtxRequest(text, tl) {
+async function gtxRequest(text, tl, signal) {
   const url = TRANSLATE_URL + '?client=gtx&sl=auto&tl=' + encodeURIComponent(tl) + '&dt=t&q=' + encodeURIComponent(text);
-  const res = await net.fetch(url, { headers: { Accept: 'application/json' } });
+  const res = await net.fetch(url, { headers: { Accept: 'application/json' },
+    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) });
   if (!res.ok) throw new Error('translate ' + res.status);
   const data = await res.json();
   const parts = Array.isArray(data) && Array.isArray(data[0]) ? data[0] : [];
-  return { text: parts.map((p) => (Array.isArray(p) && typeof p[0] === 'string' ? p[0] : '')).join(''), from: typeof data[2] === 'string' ? data[2] : '' };
+  const translated = parts.map(p => Array.isArray(p) && typeof p[0] === 'string' ? p[0] : '').join('');
+  if (!translated.trim()) throw new Error('empty translation');
+  return { text: translated, from: typeof data[2] === 'string' ? data[2] : '' };
 }
-async function translateTexts(texts, to) {
-  const tl = GOOGLE_LANG[to] || to;
-  const out = new Array(texts.length);
-  let from = '';
-  const todo = [];
-  texts.forEach((t, i) => { const hit = trCache.get(tl + '\u0000' + t); if (hit !== undefined) out[i] = hit; else todo.push(i); });
-  // several texts per request, one per line; if the lines don't come back one for one, each text is sent alone
-  const chunks = [];
-  let cur = [], len = 0;
-  for (const i of todo) {
-    const t = texts[i];
-    if (cur.length && (len + t.length > 1400 || cur.length >= 40)) { chunks.push(cur); cur = []; len = 0; }
-    cur.push(i); len += t.length + 1;
+
+// Keep the boundary between two pieces of the same text node. Prefer a word
+// break, but also handle scripts without spaces and never split a UTF-16 pair.
+const TR_LENGTH = 1400;
+function textPieces(text) {
+  const pieces = [];
+  for (let at = 0; at < text.length;) {
+    let end = Math.min(at + TR_LENGTH, text.length);
+    if (end < text.length) {
+      const space = text.lastIndexOf(' ', end);
+      if (space > at + TR_LENGTH / 2) end = space;
+      else if (/[\uD800-\uDBFF]/.test(text[end - 1])) end--;
+    }
+    const gap = text[end] === ' ' ? ' ' : '';
+    pieces.push([text.slice(at, end), gap]);
+    at = end + gap.length;
   }
-  if (cur.length) chunks.push(cur);
-  const keep = (i, v) => { out[i] = v; if (trCache.size > 8000) trCache.clear(); trCache.set(tl + '\u0000' + texts[i], v); };
-  const one = async (chunk) => {
-    try {
-      const r = await gtxRequest(chunk.map((i) => texts[i]).join('\n'), tl);
-      from = from || r.from;
-      const lines = r.text.split('\n');
-      if (lines.length === chunk.length) { chunk.forEach((i, k) => keep(i, lines[k])); return; }
-    } catch (err) { if (chunk.length === 1) throw err; }
-    if (chunk.length === 1) return;
-    for (const i of chunk) { const r = await gtxRequest(texts[i], tl); from = from || r.from; keep(i, r.text); }
+  return pieces;
+}
+
+async function translateTexts(texts, to, signal, current) {
+  const tl = GOOGLE_LANG[to] || to;
+  const key = text => tl + '\u0000' + text;
+  const rows = texts.map(textPieces), values = new Map(), chunks = [];
+  let from = '', batch = [], length = 0;
+  for (const row of rows) for (const [text] of row) {
+    if (values.has(text)) continue;
+    const hit = trCache.get(key(text));
+    values.set(text, hit);
+    if (hit !== undefined) continue;
+    if (batch.length && (length + text.length > TR_LENGTH || batch.length >= 40)) {
+      chunks.push(batch); batch = []; length = 0;
+    }
+    batch.push(text); length += text.length + 1;
+  }
+  if (batch.length) chunks.push(batch);
+  const check = () => { if (signal.aborted || !current()) throw new Error('translation ended'); };
+  const request = async text => {
+    check();
+    const r = await gtxRequest(text, tl, signal);
+    check();
+    from ||= r.from;
+    return r.text;
   };
   let next = 0;
-  const worker = async () => { while (next < chunks.length) await one(chunks[next++]); };
+  async function worker() {
+    while (next < chunks.length) {
+      const group = chunks[next++];
+      const answer = await request(group.join('\n'));
+      if (group.length === 1) { values.set(group[0], answer); continue; }
+      const lines = answer.split(/\r?\n/);
+      if (lines.length === group.length && lines.every(l => l.trim())) {
+        group.forEach((text, i) => values.set(text, lines[i]));
+      } else {
+        // Only a successful but misaligned response merits an individual retry.
+        for (const text of group) values.set(text, await request(text));
+      }
+    }
+  }
   await Promise.all([worker(), worker(), worker()]);
-  return { out: out.map((v, i) => (typeof v === 'string' ? v : texts[i])), from };
+  check();
+  for (const [text, value] of values) {
+    if (trCache.size >= 8000 && !trCache.has(key(text))) trCache.delete(trCache.keys().next().value);
+    trCache.set(key(text), value);
+  }
+  return { out: rows.map(row => row.map(([text, gap]) => values.get(text) + gap).join('')), from };
 }
 const guestFrom = (e) => {
   try { return e.sender.session === session.fromPartition(ctx.PARTITION) && e.sender.hostWebContents === (ctx.mainWin && ctx.mainWin.webContents); } catch { return false; }
 };
 ipcMain.handle('sultan:translate-text', async (e, req) => {
   if (!guestFrom(e) || !req || !Array.isArray(req.texts)) return { ok: false };
-  const texts = req.texts.filter((t) => typeof t === 'string').slice(0, 300).map((t) => t.replace(/\s+/g, ' ').slice(0, 2000));
+  if (req.texts.length > 300) return { ok: false };
+  let remaining = 600000; // preserve the former aggregate limit without truncating nodes
+  for (const text of req.texts) {
+    if (typeof text !== 'string' || (remaining -= text.length) < 0) return { ok: false };
+  }
+  const texts = req.texts.map(t => t.replace(/\s+/g, ' ').trim());
   const to = i18n.CODES.includes(req.to) ? req.to : translateTarget();
-  try { const r = await translateTexts(texts, to); return { ok: true, out: r.out, from: r.from }; } catch { return { ok: false }; }
+  const token = ctx.unlocked, wc = e.sender, controller = new AbortController();
+  const stop = () => controller.abort();
+  const events = ['did-navigate', 'render-process-gone', 'destroyed'];
+  for (const name of events) wc.once(name, stop);
+  try {
+    const current = () => ctx.unlocked === token && !wc.isDestroyed() && guestFrom(e);
+    const r = await translateTexts(texts, to, controller.signal, current);
+    return { ok: true, out: r.out, from: r.from };
+  } catch { stop(); return { ok: false }; }
+  finally { for (const name of events) wc.removeListener(name, stop); }
 });
 ipcMain.on('sultan:translate-target', (e) => { e.returnValue = guestFrom(e) ? translateTarget() : null; });
 ipcMain.handle('translate:info', (e) => (ctx.fromUI(e) ? { to: translateTarget(), name: (i18n.LANGUAGES.find((l) => l[0] === translateTarget()) || [])[1] || translateTarget() } : null));
