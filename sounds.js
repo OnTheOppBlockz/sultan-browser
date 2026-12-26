@@ -16,26 +16,52 @@
     close: [[554, 415, 69, .044]],
     key: [[1300, 970, 23, .019]],
   };
-  let context, output;
-  const last = new Map();
-  function play(kind, level) {
-    if (!(level > 0) || !Object.hasOwn(cues, kind)) return;
-    const time = performance.now();
-    const gap = { hover: 135, blocked: 600, error: 600, key: 30 }[kind] || 55;
-    if (time - last.get(kind) < gap) return;
-    last.set(kind, time);
+  let context, output, pending = null, generation = 0;
+  const last = new Map(), active = new Set();
+  const VOICE_LIMIT = 12;
+  function release(voice, stop = false) {
+    active.delete(voice);
+    try { if (stop) voice.tone.stop(); } catch { /* already stopped */ }
+    try { voice.tone.disconnect(); voice.envelope.disconnect(); } catch { /* graph no longer available */ }
+  }
+  function silence() {
+    generation++;
+    pending = null;
+    if (output) { try { output.gain.value = 0; } catch { /* device gone */ } }
+    for (const voice of active) release(voice, true);
+  }
+  function ensureContext() {
+    if (context && context.state !== 'closed' && output) return true;
+    silence();
+    let next;
     try {
-      if (!context) {
-        context = new AudioContext();
-        output = context.createGain();
-        output.connect(context.destination);
-      }
-      if (context.state === 'suspended') context.resume().catch(() => {});
-      const now = context.currentTime;
-      output.gain.value = Math.min(1, level / 100);
-      for (const [from, to, length, peak, offset = 0] of cues[kind]) {
-        const start = now + offset / 1000, end = start + length / 1000;
-        const tone = context.createOscillator(), envelope = context.createGain();
+      next = new AudioContext();
+      const gain = next.createGain();
+      gain.connect(next.destination);
+      context = next; output = gain;
+      next.addEventListener('statechange', () => {
+        if (context !== next || next.state === 'running') return;
+        for (const voice of active) release(voice, true);
+        if (next.state === 'closed') silence();
+      });
+      return true;
+    } catch {
+      try { next?.close()?.catch(() => {}); } catch { /* optional audio */ }
+      context = output = null;
+      return false;
+    }
+  }
+  function emit(kind, level) {
+    if (context.state !== 'running' || active.size + cues[kind].length > VOICE_LIMIT) return;
+    const now = context.currentTime;
+    output.gain.value = Math.min(1, level / 100);
+    for (const [from, to, length, peak, offset = 0] of cues[kind]) {
+      const start = now + offset / 1000, end = start + length / 1000;
+      const tone = context.createOscillator(), envelope = context.createGain();
+      const voice = { tone, envelope };
+      active.add(voice);
+      tone.onended = () => release(voice);
+      try {
         tone.type = kind === 'key' || kind === 'lock' ? 'triangle' : 'sine';
         tone.frequency.setValueAtTime(from, start);
         tone.frequency.exponentialRampToValueAtTime(to, end);
@@ -46,8 +72,30 @@
         tone.connect(envelope).connect(output);
         tone.start(start);
         tone.stop(end + .004);
-      }
-    } catch { /* Audio is optional. A missing device cannot block a command. */ }
+      } catch { release(voice, true); }
+    }
+  }
+  function play(kind, level) {
+    if (!Number.isFinite(level) || !(level > 0) || !Object.hasOwn(cues, kind)) return;
+    const time = performance.now();
+    const gap = { hover: 135, blocked: 600, error: 600, key: 30 }[kind] || 55;
+    if (time - last.get(kind) < gap) return;
+    last.set(kind, time);
+    try {
+      if (!ensureContext()) return;
+      if (context.state === 'running') { pending = null; emit(kind, level); return; }
+      // Never schedule into a stopped audio clock. Drop repeat events while the
+      // device resumes, and discard cues that would arrive late or after mute.
+      for (const voice of active) release(voice, true);
+      if (pending) return;
+      const attempt = { context, generation, time };
+      pending = attempt;
+      Promise.resolve(context.resume()).then(() => {
+        if (pending !== attempt || generation !== attempt.generation || context !== attempt.context) return;
+        pending = null;
+        if (performance.now() - attempt.time <= 250) emit(kind, level);
+      }).catch(() => { if (pending === attempt) pending = null; });
+    } catch { pending = null; /* Audio is optional. A missing device cannot block a command. */ }
   }
 
   // The main window is destroyed immediately on locking. Hand a single short-lived
@@ -81,5 +129,6 @@
     } catch { /* no pending cue */ }
     return;
   }
-  window.SultanSounds = { play, queueLock, silence() { if (output) output.gain.value = 0; } };
+  window.SultanSounds = { play, queueLock, silence };
 })();
+
