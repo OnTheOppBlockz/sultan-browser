@@ -185,15 +185,18 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
   assert.equal(await invoke(sender, opts), false);
 });
 
-test('folder chooser cancellation, stale dialogs, reset and window isolation', async () => {
+test('folder chooser cancellation, stale dialogs, reset and window isolation', async t => {
+  const fs = require('node:fs'), path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sultan-chooser-'));
+  t.after(() => fs.rmSync(dir, { recursive:true, force:true }));
   const { change } = require('../download-actions').locationController();
   const owner = {};
-  const initial = { folder:'', ask:true };
-  const choose = () => ({ filePaths:['/selected'] });
+  const initial = { folder:'', ask:true, available:false };
+  const choose = () => ({ filePaths:[dir] });
   assert.deepEqual(await change(owner, 'read'), initial);
   assert.equal(await change(owner, 'automatic'), null);
   assert.equal(await change(owner, 'choose', choose, () => false), null);
-  assert.deepEqual(await change(owner, 'choose', choose, () => true), { folder:'/selected', ask:true });
+  assert.deepEqual(await change(owner, 'choose', choose, () => true), { folder:dir, ask:true, available:true });
   const selected = await change(owner, 'automatic');
   assert.deepEqual(await change(owner, 'choose', () => ({ canceled:true }), () => true), selected);
   assert.deepEqual(await change({}, 'read'), initial);
@@ -302,18 +305,23 @@ test('open on completion is opt-in, single-use, and limited to matching local im
   assert.deepEqual(calls,[file]);
 });
 
-test('cancelling the latest folder picker invalidates earlier pending choices for that window', async () => {
+test('cancelling the latest folder picker invalidates earlier pending choices for that window', async t => {
+  const fs = require('node:fs'), path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sultan-chooser-'));
+  t.after(() => fs.rmSync(dir, { recursive:true, force:true }));
+  const originalDir = path.join(dir,'original'), otherDir = path.join(dir,'other'), staleDir = path.join(dir,'stale');
+  for (const folder of [originalDir,otherDir,staleDir]) fs.mkdirSync(folder);
   const { change } = require('../download-actions').locationController();
   const owner = {};
   const current = () => true;
-  await change(owner, 'choose', () => ({ filePaths:['/original'] }), current);
+  await change(owner, 'choose', () => ({ filePaths:[originalDir] }), current);
   const original = await change(owner, 'automatic');
   let finish;
   const older = change(owner, 'choose', () => new Promise(resolve => { finish = resolve; }), current);
-  const other = change({}, 'choose', () => ({ filePaths:['/other'] }), current);
+  const other = change({}, 'choose', () => ({ filePaths:[otherDir] }), current);
   assert.deepEqual(await change(owner, 'choose', () => ({ canceled:true }), current), original);
-  finish({ filePaths:['/stale'] });
+  finish({ filePaths:[staleDir] });
   assert.equal(await older, null);
   assert.deepEqual(await change(owner, 'read'), original);
-  assert.deepEqual(await other, { folder:'/other', ask:true });
+  assert.deepEqual(await other, { folder:otherDir, ask:true, available:true });
 });
