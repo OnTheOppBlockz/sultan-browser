@@ -9,20 +9,30 @@ const BARE_DOMAIN = /^[^\s/?#:@]+\.(?:xn--[a-z0-9-]+|\p{L}[\p{L}\p{M}]+)\.?(?::\
 const LOCAL_ADDRESS = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[\da-f:]+\])(:\d+)?([/?#]|$)/i;
 const LOCAL_NAME = /^[\w-]+(:\d{2,5}(\/\S*)?|\/)$/;
 const NOT_SITES = /^[^/?#]+\.(js|ts|jsx|tsx|json|html?|css|txt|pdf|exe|msi|dll|png|jpe?g|gif|webp|svg|docx?|xlsx?|pptx?|csv|xml|php|cpp|java|jar|mp3|mp4|mkv|rar|bat|ini|log)$/i;
+// Do not turn a malformed, clearly intended address into a web search.
+function checkedWebAddress(target) {
+  try {
+    const url = new URL(target);
+    const host = url.hostname.replace(/\.$/, '');
+    if (!host || host.startsWith('.') || host.includes('..')) return null;
+    return target;
+  } catch { return null; }
+}
 function toUrl(input) {
   const text = input.trim();
   if (!text) return START_PAGE;
   const match = siteShortcut(text);
   if (match !== undefined) return match ? SultanSearch.url(match.provider, match.query) : null;
+  if (/^https?:\/\//i.test(text)) return checkedWebAddress(text);
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) || /^(about:blank$|view-source:https?:\/\/)/i.test(text)) return text;
   if (/^[a-z]:[\\/]/i.test(text)) { // a file on this PC
     if (!text.isWellFormed()) return null; // do not open a different local file
     return 'file:///' + encodeURI(text.replace(/\\/g, '/')).replace(/[#?]/g, encodeURIComponent);
   }
   const search = SultanSearch.url(engine(), text);
-  if (LOCAL_ADDRESS.test(text) || LOCAL_NAME.test(text)) return 'http://' + text; // also nas:5000 and router/
+  if (LOCAL_ADDRESS.test(text) || LOCAL_NAME.test(text)) return checkedWebAddress('http://' + text); // also nas:5000 and router/
   if (/^[^\s@/]+@[^\s@/]+$/.test(text) || NOT_SITES.test(text)) return search;
-  if (BARE_DOMAIN.test(text) && !/\s/.test(text)) return 'https://' + text;
+  if (BARE_DOMAIN.test(text) && !/\s/.test(text)) return checkedWebAddress('https://' + text);
   return search;
 }
 
