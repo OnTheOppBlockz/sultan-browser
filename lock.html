@@ -47,7 +47,8 @@
   button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
   button:disabled { cursor: default; filter: saturate(.6) brightness(.85); }
   :is(input, button, a):focus-visible { outline: 2px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 5px #090711; }
-  :is(a, button.eye):focus-visible { outline-offset: 2px; }
+  a:focus-visible { outline-offset: 2px; }
+  button.eye:focus-visible { outline-offset: -2px; }
   #error { min-height: 20px; margin-top: 14px; color: var(--error, #ff6b81); font-size: .8125rem; overflow-wrap: anywhere; unicode-bidi: plaintext; }
   #warn { margin-top: 4px; padding: 8px 12px; color: var(--warning, #ffd0d7); font-size: .78125rem; background: var(--warning-bg, #30202a); border-inline-start: 3px solid var(--warning-edge, var(--accent-text)); text-align: start; overflow-wrap: anywhere; unicode-bidi: plaintext; }
   #forgot, #back { display: inline-block; margin-top: 14px; color: var(--muted); font-size: .8125rem; text-decoration: none; }
@@ -147,7 +148,8 @@
   }
   :root:not([data-look=trace]) .field { box-shadow: inset 0 0 0 1px var(--edge); }
   :root:not([data-look=trace]) .field:focus-within { box-shadow: inset 0 0 0 2px var(--text); }
-  :root[data-look=trace] :is(a, button.eye):focus-visible { outline-offset: 2px; }
+  :root[data-look=trace] a:focus-visible { outline-offset: 2px; }
+  :root[data-look=trace] button.eye:focus-visible { outline-offset: -2px; }
   :root[data-look=light] :is(input, button, a):focus-visible { outline-color: var(--text); box-shadow: inset 0 0 0 5px var(--panel); }
   :root:not([data-look=trace]) button:not(.eye):focus-visible { box-shadow: inset 0 0 0 5px #090711; }
   :root[data-look=light] button:not(.eye):focus-visible { box-shadow: inset 0 0 0 5px var(--panel); }
@@ -195,3 +197,4 @@
   <script src="swords.js"></script>
 </body>
 </html>
+
