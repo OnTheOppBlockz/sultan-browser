@@ -789,8 +789,8 @@
 789|Complètes
 790|Réduites
 791|Forme des angles
-792|Vifs
-793|Légèrement arrondis
+792|Angles droits
+793|Angles légèrement arrondis
 794|Arrondis
 795|Espacement entre les commandes
 796|Compacte
@@ -970,6 +970,6 @@
 970|Microsoft Defender analyse chaque fichier une fois le téléchargement terminé sur ce PC. Sultan n’ouvre pas les fichiers dans lesquels une menace a été détectée.
 971|Conserver à mes risques et périls
 972|Onglets sélectionnés
-973|Déplacer vers l’espace de travail
+973|Déplacer vers un espace de travail
 974|Fermer les onglets sélectionnés
 975|Copier le lien vers le texte sélectionné
