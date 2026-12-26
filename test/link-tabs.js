@@ -7,13 +7,18 @@ const server = http.createServer((req, res) => {
   res.setHeader('Content-Type', 'text/html');
   res.end('<!doctype html><title>' + name + '</title>' + Array.from({ length: LINKS }, (_, i) => `<p><a id="l${i}" target="_blank" href="/${name}-${i}">link ${i}</a></p>`).join(''));
 });
+function stripAgrees() {
+  const children = [...tabsEl.children];
+  return tabs.length > 0 && children.length === tabs.length &&
+    children.every((x, i) => tabs[i].tab === x);
+}
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const site = 'http://localhost:' + server.address().port + '/';
   const s = await start(fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-links-')));
   const m = await s.unlock('link-tabs-12', true);
   const names = async () => (await urls(m)).map((u) => u.replace(site, ''));
-  const strip = () => m.evaluate(() => [...tabsEl.children].map((x) => tabs.findIndex((t) => t.tab === x)).every((n, i) => n === i));
+  const strip = () => m.evaluate(stripAgrees);
   const page = async (name) => { for (let i = 0; i < 60; i++) { const t = (await s.browser.targets()).find((x) => x.type() === 'webview' && x.url() === site + name); if (t) return t.page(); await sleep(250); } throw new Error('no page ' + name); };
   const front = () => m.evaluate(() => current().view.getURL());
   const is = (got, want) => JSON.stringify(got) === JSON.stringify(want) || got;
