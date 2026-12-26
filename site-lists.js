@@ -38,29 +38,65 @@ function has(list, host) {
   return false;
 }
 
+// A cache is only usable if it contains complete, finite, ordered fingerprints.
+// The production minimum is also used for reading; test fixtures can be tiny.
+function validList(list, min) {
+  if (!(list instanceof Float64Array) || list.length < min) return false;
+  let previous = -1;
+  for (const n of list) {
+    if (!Number.isSafeInteger(n) || n < previous || n < 0) return false;
+    previous = n;
+  }
+  return true;
+}
+
 // file(kind) is where a list is kept; fetchText(url) downloads it. SULTAN_SITE_LISTS (tests): {"scam":[urls],"adult":[urls]}
 function create({ file, save, fetchText, make = build }) {
-  const lists = {};
+  const lists = {}, persisted = {};
   const test = process.env.SULTAN_SITE_LISTS ? JSON.parse(process.env.SULTAN_SITE_LISTS) : null;
+  const min = test ? 1 : 5000;
   for (const kind of Object.keys(SOURCES)) {
-    try { const raw = fs.readFileSync(file(kind)); lists[kind] = new Float64Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength - (raw.byteLength % 8))); } catch { /* first start */ }
+    try {
+      const raw = fs.readFileSync(file(kind));
+      if (raw.byteLength % 8) continue;
+      const list = new Float64Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+      if (validList(list, min)) { lists[kind] = list; persisted[kind] = true; }
+    } catch { /* first start */ }
+  }
+  let pending = null;
+  async function refresh() { // false: at least one is still missing or old
+    let ok = true;
+    for (const [kind, { urls, age }] of Object.entries(SOURCES)) {
+      const from = test ? test[kind] || [] : urls;
+      if (test && !from.length) continue;
+      try {
+        const elapsed = Date.now() - fs.statSync(file(kind)).mtimeMs;
+        if (persisted[kind] && elapsed >= 0 && elapsed < age) continue;
+      } catch { /* no saved list */ }
+      try {
+        const texts = await Promise.all(from.map(fetchText));
+        if (texts.some(text => typeof text !== 'string' || !text.trim())) throw Error('list is empty');
+        const fresh = await make(texts);
+        if (!validList(fresh, min)) throw Error('list is incomplete');
+        try { await save(file(kind), Buffer.from(fresh.buffer, fresh.byteOffset, fresh.byteLength)); }
+        catch (err) {
+          // On first use, a complete in-memory list is better than no list.
+          // Keep the prior verified list otherwise, and retry persistence later.
+          if (!lists[kind]) lists[kind] = fresh;
+          persisted[kind] = false;
+          throw err;
+        }
+        lists[kind] = fresh;
+        persisted[kind] = true;
+      } catch (e) { ok = false; console.error('The list of ' + kind + ' sites could not be refreshed:', e.message); }
+    }
+    return ok;
   }
   return {
     kind: (host) => Object.keys(SOURCES).find((kind) => lists[kind] && has(lists[kind], host)) || '',
-    async refresh() { // false: at least one is still missing or old
-      let ok = true;
-      for (const [kind, { urls, age }] of Object.entries(SOURCES)) {
-        try {
-          if (lists[kind] && Date.now() - fs.statSync(file(kind)).mtimeMs < age) continue;
-        } catch { /* no saved list */ }
-        try {
-          const fresh = await make(await Promise.all((test ? test[kind] || [] : urls).map(fetchText)));
-          if (!test && fresh.length < 5000) throw new Error('list is too short');
-          lists[kind] = fresh;
-          save(file(kind), Buffer.from(fresh.buffer));
-        } catch (e) { ok = false; console.error('The list of ' + kind + ' sites could not be refreshed:', e.message); }
-      }
-      return ok;
+    refresh() {
+      if (!pending) pending = refresh().finally(() => { pending = null; });
+      return pending;
     },
   };
 }
