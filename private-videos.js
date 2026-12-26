@@ -199,6 +199,36 @@ async function readVideoRange(entry, start, end, fd, key) { // entry: { id, size
   return Buffer.concat(out);
 }
 
+// A request without a Range header must be streamed, not assembled in one Buffer.
+function streamVideo(file, fd, key, opened) {
+  let at = 0, cancelled = false, closing;
+  const close = () => closing ||= fd.close().catch(() => {}).finally(() => key.fill(0));
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        requireCurrent(opened);
+        const end = Math.min(file.size - 1, at + PIECE - 1);
+        const body = await readVideoRange(file, at, end, fd, key);
+        if (cancelled) { body.fill(0); return; }
+        try { requireCurrent(opened); } catch (err) { body.fill(0); throw err; }
+        controller.enqueue(body);
+        at = end + 1;
+        if (at >= file.size) {
+          await close();
+          if (!cancelled) controller.close();
+        }
+      } catch (err) {
+        await close();
+        if (!cancelled) controller.error(err);
+      }
+    },
+    async cancel() {
+      cancelled = true;
+      await close();
+    },
+  });
+}
+
 const VIDEO_TYPES = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska' };
 function registerVideoProtocol() {
   const ses = session.fromPartition(ctx.PARTITION);
@@ -240,6 +270,7 @@ function registerVideoProtocol() {
     if (what !== 'data' && !(what === 'adata' && entry.sound)) return notFound();
     const file = what === 'adata' && entry.sound ? { id: entry.id + '-a', size: entry.sound.size } : { id: entry.id, size: entry.size };
     const size = file.size;
+    if (!Number.isSafeInteger(size) || size <= 0) return notFound();
     let start = 0; let end = size - 1; let partial = false;
     const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
     if (m) {
@@ -250,14 +281,27 @@ function registerVideoProtocol() {
       if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
       end = Math.min(end, start + 8 * PIECE - 1); // answer in pieces of up to 8 MB; the player asks for more
     }
-    let fd;
+    const opened = ctx.unlocked;
+    let fd, key;
     try {
+      requireCurrent(opened);
       fd = await fs.promises.open(videoFile(file.id), 'r');
-      const body = await readVideoRange(file, start, end, fd, videoKey(file.id));
-      const headers = { 'Content-Type': what === 'adata' ? 'audio/mp4' : entry.mime || 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': String(body.length), 'Cache-Control': 'no-store' };
-      if (partial) headers['Content-Range'] = 'bytes ' + start + '-' + (start + body.length - 1) + '/' + size;
-      return new Response(body, { status: partial ? 206 : 200, headers });
-    } catch { return notFound(); } finally { if (fd) await fd.close().catch(() => {}); }
+      requireCurrent(opened);
+      key = videoKey(file.id);
+      const headers = { 'Content-Type': what === 'adata' ? 'audio/mp4' : entry.mime || 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': String(end - start + 1), 'Cache-Control': 'no-store' };
+      if (!partial) {
+        const response = new Response(streamVideo(file, fd, key, opened), { status: 200, headers });
+        fd = null; key = null; // the stream now owns both
+        return response;
+      }
+      const body = await readVideoRange(file, start, end, fd, key);
+      requireCurrent(opened);
+      headers['Content-Range'] = 'bytes ' + start + '-' + (start + body.length - 1) + '/' + size;
+      return new Response(body, { status: 206, headers });
+    } catch { return notFound(); } finally {
+      if (key) key.fill(0);
+      if (fd) await fd.close().catch(() => {});
+    }
   });
 }
 
@@ -442,3 +486,4 @@ ipcMain.handle('videos:export', async (e, id) => {
 
 return { registerVideoProtocol };
 };
+
