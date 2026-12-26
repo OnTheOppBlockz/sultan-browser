@@ -14,56 +14,159 @@ module.exports = (ctx) => {
 // addresses and cards, workspaces, pinned tabs and sidebar sites, encrypted
 // with your Sultan password (AES-256-GCM, key from scrypt). Nothing else (no history, no settings).
 // Merges a backup into what you have: nothing you already saved is overwritten
-function mergeBackup(data) {
-  const n = { favorites: 0, logins: 0, watchLater: 0 };
+const LIMIT = 50 * 1024 * 1024;
+const failure = (message) => new Error(message);
+const current = (session) => !!session && ctx.unlocked === session && ctx.mode === 'real' && !!ctx.vaultKey && !ctx.vaultBroken;
+const json = JSON.stringify;
+const equal = (a, b) => json(a) === json(b);
+const capture = () => ({
+  favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater,
+  ownRules: ctx.ownRules, ownLists: ctx.settings.filterLists,
+  videoPrefs: { ...ctx.videoPrefs }, autofill: { ...ctx.autofillData },
+  sidePanels: [...ctx.sidePanels], pinnedTabs: [...ctx.pinnedTabs], workspaces: [...ctx.workspaceList], syncData: ctx.syncData,
+});
+const mergeLists = (state) => ({ favorites: state.favorites, logins: state.logins, watchLater: state.watchLater,
+  ownRules: state.ownRules, ownLists: filterLists.addresses(state.ownLists), deferred: state.syncData?.deferred || [] });
+function useState(data) {
+  for (const key of ['favorites', 'logins', 'watchLater', 'ownRules', 'syncData']) ctx[key] = data[key];
+  ctx.settings.filterLists = data.ownLists;
+  for (const key of Object.keys(ctx.videoPrefs)) delete ctx.videoPrefs[key];
+  Object.assign(ctx.videoPrefs, data.videoPrefs);
+  ctx.autofillData.addresses = data.autofill.addresses; ctx.autofillData.cards = data.autofill.cards;
+  for (const [key, list] of [['sidePanels', data.sidePanels], ['pinnedTabs', data.pinnedTabs], ['workspaceList', data.workspaces]]) {
+    ctx[key].splice(0, ctx[key].length, ...list);
+  }
+}
+
+// saveVault currently serializes ctx synchronously. Stage only for that call,
+// with no await, notification or filter application until persistence succeeds.
+function saveState(draft, session) {
+  if (!current(session)) throw failure('Not available.');
+  const before = capture();
+  const filtersChanged = !equal(before.ownLists, draft.ownLists);
+  const oldSettings = filtersChanged ? json(ctx.settings) : '';
+  let settingsSaved = false;
+  try {
+    // The usual saveSettings swallows failures. Do the strict write before
+    // publishing the draft, and reinstate the old settings if the vault fails.
+    if (filtersChanged) {
+      ctx.writeFileSafe(ctx.userFile('settings.json'), json({ ...ctx.settings, filterLists: draft.ownLists }));
+      settingsSaved = true;
+    }
+    useState(draft);
+    ctx.saveVault();
+  } catch (err) {
+    useState(before);
+    if (settingsSaved) {
+      try { ctx.writeFileSafe(ctx.userFile('settings.json'), oldSettings); }
+      catch { throw failure('The restore could not be saved. Check your settings before trying again.'); }
+    }
+    throw failure(err.message === 'Not available.' ? err.message : 'The changes could not be saved. Check available disk space and permissions.');
+  }
+  if (filtersChanged || !equal(before.ownRules, draft.ownRules)) {
+    // These are now persistent. A failed runtime refresh must not undo the saved data.
+    try { ctx.takeFilters(draft.ownRules, draft.ownLists); } catch { /* next app start applies the stored filters */ }
+  }
+}
+
+function mergeBackup(data, draft) {
+  const n = { favorites: 0, logins: 0, watchLater: 0, rules: 0, more: 0 };
+  const skipped = { watchLater: 0, rules: 0, lists: 0, addresses: 0, cards: 0, sidePanels: 0, pinnedTabs: 0, workspaces: 0 };
   const okUrl = (u) => typeof u === 'string' && ctx.isWebUrl(u);
   if (Array.isArray(data.favorites)) {
-    const restored = bookmarks.merge(ctx.favorites, bookmarks.tree(data.favorites.filter(Boolean)));
-    ctx.favorites = restored.items;
-    n.favorites = restored.added;
+    const restored = bookmarks.merge(draft.favorites, bookmarks.tree(data.favorites.filter(Boolean)));
+    draft.favorites = restored.items; n.favorites = restored.added;
   }
+  const loginKeys = new Set(draft.logins.map((l) => json([l.origin, l.username])));
   for (const l of Array.isArray(data.logins) ? data.logins : []) {
     if (!l || typeof l.origin !== 'string' || !/^https?:\/\//.test(l.origin) || typeof l.password !== 'string') continue;
-    const username = String(l.username || '');
-    if (ctx.logins.some((x) => x.origin === l.origin && x.username === username)) continue;
-    ctx.logins.push({ origin: l.origin, username, password: l.password, updated: Number(l.updated) || Date.now() }); n.logins++;
+    const username = String(l.username || ''), key = json([l.origin, username]);
+    if (loginKeys.has(key)) continue;
+    loginKeys.add(key);
+    draft.logins.push({ origin: l.origin, username, password: l.password, updated: Number(l.updated) || Date.now() }); n.logins++;
   }
+  const laterKeys = new Set(draft.watchLater.map(w => w.url));
   for (const w of Array.isArray(data.watchLater) ? data.watchLater : []) {
-    if (!w || !okUrl(w.url) || ctx.watchLater.some((x) => x.url === w.url)) continue;
-    ctx.watchLater.push({ title: String(w.title || w.url).slice(0, 140), url: w.url, added: Number(w.added) || Date.now() }); n.watchLater++;
+    if (!w || !okUrl(w.url) || laterKeys.has(w.url)) continue;
+    laterKeys.add(w.url);
+    if (draft.watchLater.length >= 500) { skipped.watchLater++; continue; }
+    draft.watchLater.push({ title: String(w.title || w.url).slice(0, 140), url: w.url, added: Number(w.added) || Date.now() }); n.watchLater++;
   }
-  ctx.watchLater = ctx.watchLater.slice(0, 500);
   if (data.videoPrefs && typeof data.videoPrefs === 'object') {
-    for (const [k, v] of Object.entries(data.videoPrefs)) if (!ctx.videoPrefs[k] && v && typeof v === 'object') ctx.videoPrefs[k] = v;
+    for (const [k, v] of Object.entries(data.videoPrefs)) if (!draft.videoPrefs[k] && v && typeof v === 'object') draft.videoPrefs[k] = v;
   }
-  const lists = filterLists.addresses(ctx.settings.filterLists), had = ctx.ownRules.length + lists.length;
-  ctx.takeFilters([...ctx.ownRules, ...(Array.isArray(data.ownRules) ? data.ownRules : [])], [...lists, ...(Array.isArray(data.ownLists) ? data.ownLists : [])]);
-  n.rules = ctx.ownRules.length + ctx.settings.filterLists.length - had;
-  n.more = 0;
+  const addFilters = (old, from, validate, max, kind) => {
+    const next = validate(old), seen = new Set(next);
+    for (const value of Array.isArray(from) ? from : []) {
+      if (typeof value !== 'string') continue;
+      for (const clean of validate([value])) {
+        if (seen.has(clean)) continue;
+        seen.add(clean);
+        if (next.length >= max) skipped[kind]++;
+        else { next.push(clean); n.rules++; }
+      }
+    }
+    return next;
+  };
+  draft.ownRules = addFilters(draft.ownRules, data.ownRules, filterLists.rules, 5000, 'rules');
+  draft.ownLists = addFilters(draft.ownLists, data.ownLists, filterLists.addresses, 20, 'lists');
   const af = data.autofill && typeof data.autofill === 'object' ? data.autofill : {};
   const same = (kind, a, b) => (kind === 'card' ? a.number === b.number : ctx.AF_ADDRESS.every((k) => (a[k] || '') === (b[k] || '')));
   for (const [kind, key] of [['address', 'addresses'], ['card', 'cards']]) {
+    const list = draft.autofill[key], seen = list.slice();
     for (const rec of Array.isArray(af[key]) ? af[key] : []) {
-      const clean = ctx.cleanAutofill(kind, rec), list = ctx.autofillData[key];
-      if (!clean || list.length >= 30 || list.some((x) => same(kind, x, clean))) continue;
+      const clean = ctx.cleanAutofill(kind, rec);
+      if (!clean || seen.some((x) => same(kind, x, clean))) continue;
+      seen.push(clean);
+      if (list.length >= 30) { skipped[key]++; continue; }
       if (list.some((x) => x.id === clean.id)) clean.id = crypto.randomBytes(6).toString('hex');
       list.push(clean); n.more++;
     }
   }
-  const addSites = (list, from, max, chars) => {
+  const addSites = (key, from, max, chars) => {
+    const list = draft[key], seen = new Set(list.map(t => t.url));
     for (const t of Array.isArray(from) ? from : []) {
-      if (!t || !okUrl(t.url) || list.length >= max || list.some((x) => x.url === t.url)) continue;
+      if (!t || !okUrl(t.url) || seen.has(t.url)) continue;
+      seen.add(t.url);
+      if (list.length >= max) { skipped[key]++; continue; }
       list.push({ url: t.url, title: String(t.title || '').slice(0, chars) }); n.more++;
     }
   };
-  addSites(ctx.sidePanels, data.sidePanels, 8, 80);
-  addSites(ctx.pinnedTabs, data.pinnedTabs, 20, 140);
+  addSites('sidePanels', data.sidePanels, 8, 80);
+  addSites('pinnedTabs', data.pinnedTabs, 20, 140);
+  const names = new Set(draft.workspaces.map(w => w.name));
   for (const w of Array.isArray(data.workspaces) ? data.workspaces : []) {
     const name = w && typeof w.name === 'string' ? w.name.slice(0, 30) : '';
-    if (!name || ctx.workspaceList.length >= 7 || ctx.workspaceList.some((x) => x.name === name)) continue;
-    ctx.workspaceList.push({ id: Math.max(0, ...ctx.workspaceList.map((x) => x.id)) + 1, name }); n.more++;
+    if (!name || names.has(name)) continue;
+    names.add(name);
+    if (draft.workspaces.length >= 7) { skipped.workspaces++; continue; }
+    draft.workspaces.push({ id: Math.max(0, ...draft.workspaces.map((x) => x.id)) + 1, name }); n.more++;
   }
-  return n;
+  return { added: n, skipped };
+}
+function readBackup(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.size > LIMIT) throw failure('format');
+    const data = Buffer.alloc(stat.size);
+    for (let at = 0; at < data.length;) {
+      const n = fs.readSync(fd, data, at, data.length - at, at);
+      if (!n) throw failure('format');
+      at += n;
+    }
+    const after = fs.fstatSync(fd);
+    if (after.size !== stat.size || after.mtimeMs !== stat.mtimeMs) throw failure('format');
+    return data;
+  } finally { fs.closeSync(fd); }
+}
+function writeBackup(file, bytes) {
+  const tmp = file + '.' + crypto.randomBytes(16).toString('hex') + '.tmp';
+  const fd = fs.openSync(tmp, 'wx', 0o600);
+  try {
+    try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    fs.renameSync(tmp, file);
+  } finally { try { fs.unlinkSync(tmp); } catch { /* moved or already absent */ } }
 }
 // Tests can set SULTAN_DIALOG_PATH to skip the file picker (the picker can't be driven automatically)
 async function pickFile(save) {
@@ -84,7 +187,7 @@ ipcMain.handle('backup:export', async (e, password) => {
   if (!file) return { ok: false, cancelled: true };
   if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' }; // locked meanwhile: there is nothing to save, and an older backup must stay
   try {
-    ctx.writeFileSafe(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs, workspaces: ctx.workspaceList }));
+    writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs, workspaces: ctx.workspaceList }));
   } catch { return { ok: false, error: 'The backup couldn\u2019t be saved there. Try another folder.' }; }
   return { ok: true, counts: { favorites: ctx.favorites.filter(f => f.url).length, logins: ctx.logins.length, watchLater: ctx.watchLater.length } };
 });
@@ -94,16 +197,21 @@ ipcMain.handle('backup:import', async (e, password) => {
   if (!file) return { ok: false, cancelled: true };
   if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' };
   let raw;
-  try { raw = fs.readFileSync(file); } catch { return { ok: false, error: 'That file couldn\u2019t be opened.' }; }
-  if (raw.length > 50 * 1024 * 1024) return { ok: false, error: 'That isn\u2019t a Sultan backup.' };
+  try { raw = readBackup(file); }
+  catch (err) { return { ok: false, error: err.message === 'format' ? 'That isn’t a Sultan backup.' : 'That file couldn’t be opened.' }; }
   let data;
   try { data = openBackup(String(password || ''), raw); } catch (err) {
-    return { ok: false, error: err.message === 'format' ? 'That isn\u2019t a Sultan backup.' : 'Wrong password for this backup.' };
+    return { ok: false, error: err.message === 'format' ? 'That isn’t a Sultan backup.' : 'Wrong password for this backup.' };
   }
-  const added = mergeBackup(data || {});
-  ctx.saveVault();
-  if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('later-changed', ctx.watchLater);
-  return { ok: true, added, favorites: ctx.favorites, panels: ctx.sidePanels, pinned: ctx.pinnedTabs, workspaces: ctx.workspaceList };
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: 'That isn’t a Sultan backup.' };
+  try {
+    const draft = structuredClone(capture());
+    const { added, skipped } = mergeBackup(data, draft);
+    saveState(draft, session);
+    try { if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('later-changed', ctx.watchLater); } catch { /* saved; window closed */ }
+    const skippedCount = Object.values(skipped).reduce((a,b) => a+b, 0);
+    return { ok: true, added, skipped, skippedCount, favorites: ctx.favorites, panels: ctx.sidePanels, pinned: ctx.pinnedTabs, workspaces: ctx.workspaceList };
+  } catch (err) { return { ok: false, error: err.message === 'Not available.' || err.message.startsWith('The ') ? err.message : 'The changes could not be saved. Check available disk space and permissions.' }; }
 });
 
 /* ---- Chrome extensions (off by default) ---- */
@@ -134,100 +242,166 @@ const SYNC_FILE = /\.sultansync$/;
 let syncTimer = null;
 let syncRunning = false;
 let syncNote = { at: 0, error: '' };
-let syncSeen = new Map(); // file name -> size and time when last read
+let syncScope = null; // never reuse a read cache after changing session or folder
+let syncSeen = new Map(); // file name -> content hash of the successfully applied file
 let syncWritten = '';
-const syncReady = () => ctx.mode === 'real' && !!ctx.vaultKey && !ctx.vaultBroken && !!ctx.syncData;
-const syncStatus = () => (syncReady() ? { on: true, folder: ctx.syncData.folder, ...syncNote } : { on: false });
+let syncWrittenHash = '';
+const syncReady = () => current(ctx.unlocked) && !!ctx.syncData;
+const syncStatus = () => (syncReady() ? { on: true, folder: ctx.syncData.folder, ...syncNote, deferred: (ctx.syncData.deferred || []).length } : { on: false });
 const syncOwnFile = (s) => path.join(s.folder, 'sultan-' + s.id + '.sultansync');
 function syncSoon(ms = 3000) {
   if (syncTimer || !syncReady()) return;
   syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, ms);
+  syncTimer.unref?.();
 }
-setInterval(() => syncSoon(0), 60 * 1000);
+setInterval(() => syncSoon(0), 60 * 1000).unref?.();
+const digest = data => crypto.createHash('sha256').update(data).digest('hex');
+async function readSyncFile(file) {
+  const fd = await fs.promises.open(file, 'r');
+  try {
+    const stat = await fd.stat();
+    if (!stat.isFile() || stat.size > LIMIT) throw failure('format');
+    const data = Buffer.alloc(stat.size);
+    for (let at = 0; at < data.length;) {
+      const { bytesRead } = await fd.read(data, at, data.length - at, at);
+      if (!bytesRead) throw failure('format');
+      at += bytesRead;
+    }
+    const after = await fd.stat();
+    if (after.size !== stat.size || after.mtimeMs !== stat.mtimeMs) throw failure('format');
+    return data;
+  } finally { await fd.close(); }
+}
 async function syncRead(folder, code, own, seen) {
   const peers = [];
   let refused = 0;
-  for (const name of (await fs.promises.readdir(folder)).filter((n) => SYNC_FILE.test(n) && n !== own)) {
-    const file = path.join(folder, name);
+  const names = (await fs.promises.readdir(folder)).filter((n) => SYNC_FILE.test(n) && n !== own);
+  const present = new Set(names);
+  for (const name of seen.keys()) if (!present.has(name)) seen.delete(name);
+  for (const name of names) {
     try {
-      const st = await fs.promises.stat(file);
-      const mark = st.size + ':' + st.mtimeMs;
-      if (seen.get(name) === mark || st.size > 50 * 1024 * 1024) continue;
-      peers.push(sync.open(code, await fs.promises.readFile(file)));
-      seen.set(name, mark);
-    } catch { refused++; } // still being copied by the cloud app, or from another sync: tried again next time
+      const bytes = await readSyncFile(path.join(folder, name));
+      const mark = digest(bytes);
+      if (seen.get(name) === mark) continue;
+      const data = sync.open(code, bytes);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw failure('format');
+      peers.push(data); seen.set(name, mark);
+    } catch { refused++; } // incomplete copies are retried; never mark them as read
   }
   return { peers, refused };
 }
-async function syncNow() {
-  if (syncRunning || !syncReady()) return;
-  syncRunning = true;
-  const s = ctx.syncData;
+async function stageSync(file, code, state) {
+  const bytes = sync.seal(code, state);
+  if (bytes.length > LIMIT) throw failure('The sync file is too large to save.');
+  const tmp = file + '.' + crypto.randomBytes(16).toString('hex') + '.tmp';
+  const fd = await fs.promises.open(tmp, 'wx', 0o600);
   try {
-    const seen = new Map(syncSeen);
-    const { peers } = await syncRead(s.folder, s.code, path.basename(syncOwnFile(s)), seen);
-    if (ctx.syncData !== s || !syncReady()) return; // locked or switched off meanwhile
-    const joining = !Object.keys(s.state).length;
-    const before = JSON.stringify(s.state);
-    const ownLists = filterLists.addresses(ctx.settings.filterLists);
-    s.state = sync.stamp(s.state, { favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, ownRules: ctx.ownRules, ownLists }, Date.now());
-    const mine = JSON.stringify(s.state);
-    for (const peer of peers) s.state = sync.merge(s.state, peer, joining);
-    const after = JSON.stringify(s.state);
-    if (after !== mine) {
-      const got = sync.apply(s.state, { favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, ownRules: ctx.ownRules, ownLists });
-      ({ favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater } = got);
-      if (JSON.stringify([got.ownRules, got.ownLists]) !== JSON.stringify([ctx.ownRules, ownLists])) ctx.takeFilters(got.ownRules, got.ownLists);
-      if (ctx.mainWin && !ctx.mainWin.isDestroyed()) {
-        ctx.mainWin.webContents.send('favorites-changed', ctx.favorites);
-        ctx.mainWin.webContents.send('later-changed', ctx.watchLater);
-      }
+    try { await fd.writeFile(bytes); await fd.sync(); } finally { await fd.close(); }
+    return { tmp, hash: digest(bytes) };
+  } catch (err) {
+    await fs.promises.unlink(tmp).catch(() => {});
+    throw err;
+  }
+}
+function notifySync() {
+  try {
+    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) {
+      ctx.mainWin.webContents.send('favorites-changed', ctx.favorites);
+      ctx.mainWin.webContents.send('later-changed', ctx.watchLater);
     }
-    if (after !== before) ctx.saveVault();
-    syncSeen = seen;
+  } catch { /* the saved state is independent of the window */ }
+}
+async function syncNow(starting = null, joiningExisting = false) {
+  if (syncRunning || (!starting && !syncReady())) return { ok: false, error: 'Not available.' };
+  const token = ctx.unlocked, old = ctx.syncData, s = starting || old;
+  if (!s || !current(token) || (starting && old)) return { ok: false, error: 'Not available.' };
+  const stillCurrent = () => current(token) && ctx.syncData === old;
+  syncRunning = true;
+  let stage, persisted = false;
+  try {
+    const sameScope = !starting && syncScope?.token === token && syncScope.id === s.id && syncScope.folder === s.folder;
+    const seen = new Map(sameScope ? syncSeen : []);
     const file = syncOwnFile(s);
-    if (after !== syncWritten || !fs.existsSync(file)) {
-      await fs.promises.writeFile(file + '.tmp', sync.seal(s.code, s.state));
-      if (ctx.syncData !== s) { await fs.promises.rm(file + '.tmp', { force: true }); return; }
-      await fs.promises.rename(file + '.tmp', file);
-      syncWritten = after;
+    const { peers, refused } = await syncRead(s.folder, s.code, path.basename(file), seen);
+    if (!stillCurrent()) return { ok: false, error: 'Not available.' };
+    if (starting && !joiningExisting && (peers.length || refused)) return { ok: false, error: 'This folder already has a Sultan sync. Enter the code from your other PC.' };
+    if (starting && joiningExisting && !peers.length) return { ok: false, error: 'No sync with this code was found in that folder. Check the code, or wait until your cloud app has copied the files.' };
+
+    // Compute the entire draft without changing a live list. If the person
+    // edits anything while the cloud write is staged, retry from fresh state.
+    const before = capture(), fingerprint = json(before);
+    const prior = s.state && typeof s.state === 'object' && !Array.isArray(s.state) ? s.state : {};
+    const joining = !Object.keys(prior).length;
+    let state = sync.stamp(prior, mergeLists(before), Date.now());
+    for (const peer of peers) state = sync.merge(state, peer, joining);
+    const got = sync.apply(state, mergeLists(before));
+    const next = { ...s, state, deferred: got.deferred };
+    const draft = { ...before, favorites: got.favorites, logins: got.logins, watchLater: got.watchLater,
+      ownRules: got.ownRules, ownLists: got.ownLists, syncData: next };
+    const after = json(state);
+
+    let ownIntact = false;
+    if (sameScope && after === syncWritten && syncWrittenHash) {
+      try { ownIntact = digest(await readSyncFile(file)) === syncWrittenHash; } catch { /* replace our missing or incomplete copy */ }
     }
-    syncNote = { at: Date.now(), error: '' };
-  } catch {
-    syncNote = { ...syncNote, error: 'The sync folder can\u2019t be reached right now. Sultan tries again every minute.' };
-  } finally { syncRunning = false; }
+    if (!ownIntact) stage = await stageSync(file, s.code, state);
+    if (!stillCurrent()) return { ok: false, error: 'Not available.' };
+    if (json(capture()) !== fingerprint) throw failure('Changes were made during sync. Sultan tries again every minute.');
+    const changed = !equal(draft, before);
+    if (changed) saveState(draft, token);
+    persisted = true;
+    const committed = changed ? next : old;
+    if (!current(token) || ctx.syncData !== committed) return { ok: false, error: 'Not available.' };
+    syncScope = { token, id: s.id, folder: s.folder };
+    syncSeen = seen;
+    if (changed) notifySync();
+    if (stage) {
+      // The final rename is synchronous after the session check. A failed
+      // publication does not undo the complete encrypted local commit; retry.
+      fs.renameSync(stage.tmp, file);
+      syncWrittenHash = stage.hash;
+      stage = null;
+    }
+    syncWritten = after;
+    syncNote = { at: Date.now(), error: refused ? 'Some sync files could not be read yet. Sultan tries again every minute.' : '' };
+    return { ok: true, status: syncStatus() };
+  } catch (err) {
+    const error = err.message === 'Not available.' || err.message.startsWith('The ') || err.message.startsWith('Changes were made')
+      ? err.message : 'The sync folder can’t be reached right now. Sultan tries again every minute.';
+    syncNote = { ...syncNote, error };
+    // A fully saved local start remains enabled even if publishing fails.
+    return starting && persisted ? { ok: true, status: syncStatus() } : { ok: false, error };
+  } finally {
+    if (stage) await fs.promises.unlink(stage.tmp).catch(() => {});
+    syncRunning = false;
+  }
 }
 ipcMain.handle('sync:start', async (e, code) => {
-  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey || ctx.vaultBroken || ctx.syncData) return { ok: false, error: 'Not available.' };
+  if (!ctx.fromUI(e) || !current(ctx.unlocked) || ctx.syncData || syncRunning) return { ok: false, error: 'Not available.' };
   const typed = normalizeRecoveryKey(code);
   if (code !== undefined && typed.length !== 32) return { ok: false, error: 'A sync code is 32 letters and numbers. Check you typed all of it.' };
-  const key = ctx.vaultKey;
+  const token = ctx.unlocked;
   let folder = process.env.SULTAN_DIALOG_PATH;
   if (!folder) {
     const r = await dialog.showOpenDialog(ctx.mainWin, { title: ctx.T('Choose your sync folder'), properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled) return { ok: false, cancelled: true };
     folder = r.filePaths[0];
   }
-  try {
-    const { peers, refused } = await syncRead(folder, typed, '', new Map());
-    if (!typed && refused) return { ok: false, error: 'This folder already has a Sultan sync. Enter the code from your other PC.' };
-    if (typed && !peers.length) return { ok: false, error: 'No sync with this code was found in that folder. Check the code, or wait until your cloud app has copied the files.' };
-  } catch { return { ok: false, error: 'That folder can\u2019t be opened.' }; }
-  if (ctx.vaultKey !== key || ctx.syncData) return { ok: false, error: 'Not available.' };
-  ctx.syncData = { folder, code: typed || base32Encode(crypto.randomBytes(20)), id: crypto.randomBytes(8).toString('hex'), state: {} };
-  syncSeen = new Map(); syncWritten = ''; syncNote = { at: 0, error: '' };
-  await syncNow();
-  return { ok: true, status: syncStatus() };
+  if (!current(token) || ctx.syncData) return { ok: false, error: 'Not available.' };
+  syncSeen = new Map(); syncWritten = ''; syncWrittenHash = ''; syncScope = null; syncNote = { at: 0, error: '' };
+  return syncNow({ folder, code: typed || base32Encode(crypto.randomBytes(20)), id: crypto.randomBytes(8).toString('hex'), state: {} }, !!typed);
 });
 ipcMain.handle('sync:status', (e) => (ctx.fromUI(e) ? syncStatus() : { on: false }));
 ipcMain.handle('sync:code', (e) => (ctx.fromUI(e) && syncReady() ? ctx.syncData.code.match(/.{4}/g).join('-') : ''));
 ipcMain.handle('sync:stop', async (e) => {
-  if (!ctx.fromUI(e) || !syncReady()) return;
+  if (!ctx.fromUI(e) || !syncReady()) return { ok: false, error: 'Not available.' };
   const file = syncOwnFile(ctx.syncData);
-  ctx.syncData = null;
-  ctx.saveVault();
-  await fs.promises.rm(file, { force: true }).catch(() => {});
+  try { saveState({ ...capture(), syncData: null }, ctx.unlocked); }
+  catch (err) { return { ok: false, error: err.message }; }
+  try { await fs.promises.rm(file, { force: true }); }
+  catch { return { ok: true, error: 'Sync is off. Its old file could not be removed from the sync folder.' }; }
+  return { ok: true };
 });
 
-return { startExtensions, syncSoon };
+return { startExtensions, syncSoon, syncNow };
 };
