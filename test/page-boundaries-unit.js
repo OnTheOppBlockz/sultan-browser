@@ -24,6 +24,12 @@ function harness() {
   };
   let now = 100000;
   const time = class extends Date { static now() { return now; } };
+  const timers = new Map();
+  const timeout = (fn, delay) => { const task = { fn, at: now + delay, unref() {} }; timers.set(task, task); return task; };
+  const advance = ms => {
+    now += ms;
+    for (const [task, value] of timers) if (value.at <= now) { timers.delete(task); value.fn(); }
+  };
   const moduleCache = new Map();
   function load(name) {
     if (moduleCache.has(name)) return moduleCache.get(name);
@@ -31,14 +37,16 @@ function harness() {
     const module = { exports: {} };
     const localRequire = id => {
       if (id === 'electron') return electron;
-      if (id === './click-trail') return () => ({ gone() {}, starts() {}, stopped() {}, learn() {}, maySendAway: () => false });
+      if (id === './click-trail') return () => ({ gone() {}, starts() {}, stopped() {}, learn() {}, arrives() {}, leads: () => '', since: () => 0, maySendAway: () => false });
       if (id === './page-asks.js') return load('page-asks.js');
       if (id === './own-page') return ownPage;
       return require(id);
     };
-    const code = fs.readFileSync(filename, 'utf8');
+    let code = fs.readFileSync(filename, 'utf8');
+    // Expose the private map only inside this source-level test VM.
+    if (name === 'page-guard.js') code = code.replace('return { isPage, trail,', 'return { scriptTabs, isPage, trail,');
     const run = vm.runInNewContext('(function(require,module,exports,__dirname){' + code + '\n})',
-      { URL, Date: time, setTimeout, clearTimeout, setImmediate, process: { env: {} }, console }, { filename });
+      { URL, Date: time, setTimeout: timeout, clearTimeout: task => timers.delete(task), setImmediate, process: { env: {} }, console }, { filename });
     run(localRequire, module, module.exports, root);
     moduleCache.set(name, module.exports);
     return module.exports;
@@ -46,13 +54,27 @@ function harness() {
   const mainWin = { isDestroyed: () => false, webContents: { send: (...args) => sent.push(args) } };
   const siteOf = value => new URL(value).hostname; // fixtures use distinct hosts; not a PSL test
   const ctx = { mainWin, siteOf, sameSite: (a, b) => siteOf(a) === siteOf(b), siteKind: () => '', isPopupAd: () => false,
-    fromUI: e => e.trusted === true, localAddress: () => false, T: s => s, notify() {} };
+    fromUI: e => e.trusted === true, localAddress: () => false, T: s => s, notify() {},
+    settings: { redirectGuard: true }, tabOpeners: new Map(), cameFrom: new Map(), filterKeys: new Map(),
+    adultAd: () => false, blockingPausedFor: () => false, watchMedia() {}, matchUserAgent() {} };
   const guard = load('page-guard.js')(ctx);
   const event = { trusted: true };
   const wc = { id: 21, getType: () => 'webview', isDestroyed: () => false, getURL: () => 'https://one.example.test/' };
   const ipc = (name, ...args) => ipcMain.emit(name, ...args);
   const answer = (id, value, trusted = true) => ipc('ask-answer', { trusted }, id, value);
-  return { app, ipc, guard, event, wc, sent, opened, answer, advance: ms => { now += ms; } };
+  function makeTab(id, url) {
+    const tab = Object.assign(new EventEmitter(), { id, getType: () => 'webview', isDestroyed: () => false, getURL: () => url,
+      session: { resolveProxy: async () => 'DIRECT' }, setWebRTCIPHandlingPolicy() {},
+      setWindowOpenHandler(fn) { this.popup = fn; } });
+    app.emit('web-contents-created', {}, tab);
+    return tab;
+  }
+  function open(tab, url, linked = false) {
+    ipc('nav-gesture', { sender: tab }, false);
+    if (linked) ipc('nav-intent', { sender: tab }, url, true);
+    return tab.popup({ url, disposition: 'new-tab' });
+  }
+  return { app, ipc, guard, event, wc, sent, opened, answer, advance, ctx, makeTab, open, timers };
 }
 
 test('own page recognizes a file in the application folder, with URL suffixes', () => {
@@ -141,4 +163,79 @@ test('canceling an external application question does not call native open', asy
   f.answer(f.sent.at(-1)[1].id, false);
   await pending;
   assert.equal(f.opened.length, 0);
+});
+
+test('unmatched popup addresses expire after the existing navigation window', () => {
+  const f = harness(), tab = f.makeTab(30, 'https://one.example.test/home');
+  for (let i=0; i<200; i++) f.open(tab, 'https://one.example.test/popup/' + i);
+  assert.equal(f.ctx.tabOpeners.size, 200);
+  assert.equal(f.guard.scriptTabs.size, 200);
+  f.advance(14999);
+  assert.equal(f.ctx.tabOpeners.size, 200);
+  assert.equal(f.guard.scriptTabs.size, 200);
+  f.advance(1);
+  assert.equal(f.ctx.tabOpeners.size, 0);
+  assert.equal(f.guard.scriptTabs.size, 0);
+  assert.equal(f.timers.size, 0);
+});
+
+test('same address opened again keeps the new record beyond the earlier expiry', () => {
+  const f = harness(), tab = f.makeTab(31, 'https://one.example.test/home'), url = 'https://one.example.test/popup';
+  f.open(tab, url);
+  f.advance(1000);
+  f.open(tab, url);
+  f.advance(14000);
+  assert.equal(f.ctx.tabOpeners.size, 1);
+  assert.equal(f.guard.scriptTabs.size, 1);
+  f.advance(1000);
+  assert.equal(f.ctx.tabOpeners.size, 0);
+  assert.equal(f.guard.scriptTabs.size, 0);
+});
+
+test('a later intended popup does not extend an earlier scripted popup marker', () => {
+  const f = harness(), tab = f.makeTab(32, 'https://one.example.test/home'), url = 'https://one.example.test/popup';
+  f.open(tab, url);
+  f.advance(1000);
+  f.open(tab, url, true);
+  f.advance(14000);
+  assert.equal(f.ctx.tabOpeners.size, 1);
+  assert.equal(f.guard.scriptTabs.size, 0);
+  f.advance(1000);
+  assert.equal(f.ctx.tabOpeners.size, 0);
+});
+
+test('fresh popup markers are consumed once; expired markers do not affect later navigation', () => {
+  const f = harness(), tab = f.makeTab(33, 'https://one.example.test/home'), url = 'https://one.example.test/popup';
+  f.open(tab, url);
+  const target = f.makeTab(34, 'about:blank');
+  target.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false, url });
+  assert.equal(f.ctx.cameFrom.get(34), 'https://one.example.test/home');
+  assert.equal(f.ctx.tabOpeners.size, 0);
+  assert.equal(f.guard.scriptTabs.size, 0);
+  let prevented = false;
+  target.emit('will-redirect', { isMainFrame: true, url: 'https://other.example.test/', preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  f.open(tab, url);
+  f.advance(15000);
+  const later = f.makeTab(35, 'about:blank');
+  later.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false, url });
+  assert.equal(f.ctx.cameFrom.get(35), '');
+  prevented = false;
+  later.emit('will-redirect', { isMainFrame: true, url: 'https://other.example.test/', preventDefault() { prevented = true; } });
+  assert.equal(prevented, false);
+});
+
+test('old expiry cannot remove a fresh same-address record after an earlier one was consumed', () => {
+  const f = harness(), tab = f.makeTab(36, 'https://one.example.test/home'), url = 'https://one.example.test/popup';
+  f.open(tab, url);
+  f.advance(1000);
+  const target = f.makeTab(37, 'about:blank');
+  target.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false, url });
+  f.open(tab, url);
+  f.advance(14000);
+  assert.equal(f.guard.scriptTabs.size, 1);
+  assert.equal(f.ctx.tabOpeners.size, 1);
+  f.advance(1000);
+  assert.equal(f.guard.scriptTabs.size, 0);
+  assert.equal(f.ctx.tabOpeners.size, 0);
 });
