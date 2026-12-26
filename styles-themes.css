@@ -292,3 +292,14 @@ html[data-shell-theme=light] .prog { background: #ccd2df; }
 #modal-body.settings-layout .row > input[type=range] { max-inline-size: 100%; }
 .settings-results :is(.add-login, .filter-field) { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
 .settings-results :is(h3, .section-title, .recovery-key, .settings-status) { overflow-wrap: anywhere; }
+
+
+/* Text-bearing actions and native selects must have their own row when space
+   is scarce, including larger shell scales and right-to-left translations. */
+#modal-body.settings-layout .sync-actions > .label {
+  flex: 1 0 100%; min-inline-size: 0; overflow-wrap: anywhere;
+}
+#modal-body.settings-layout .password-requirement { overflow-wrap: anywhere; }
+#quick .row:has(> select) { flex-wrap: wrap; }
+#quick .row:has(> select) > .label { flex: 1 0 100%; }
+#quick .row > select { max-inline-size: 100%; inline-size: 100%; max-width: 100%; }
