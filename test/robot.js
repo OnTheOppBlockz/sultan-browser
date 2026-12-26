@@ -14,6 +14,9 @@ const server = http.createServer((req, res) => {
 const AVOID = /btn-lock|btn-shield|lock|import|export|folder|choose|picture|restart|delete|wipe|erase|reset|backup|snapshot-save|install|quit|close sultan|default browser|sync/i;
 const KEYS = ['Escape', 'Escape', 'Enter', 'Tab', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Backspace', 'a', '1', ' '];
 const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find', 'palette', 'history', 'downloads', 'add-fav', 'favs', 'zoom-in', 'zoom-out', 'zoom-reset', 'reader', 'tab-search', 'focus-url', 'back', 'forward', 'reload', 'home', 'snapshot', 'theater', 'bookmark-bar'];
+function robotComplete(lostAnswer, now, end, completed) {
+  return !lostAnswer && now >= end && completed > 0;
+}
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const site = 'http://localhost:' + server.address().port;
@@ -29,12 +32,13 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
   await m.evaluate(() => { addEventListener('unhandledrejection', (e) => console.error('unhandled ' + (e.reason && e.reason.stack || e.reason))); });
   await m.evaluate((u) => { for (const p of ['/1', '/2', '/3']) newTab(u + p); }, site);
   const known = await m.evaluate((all) => all.filter((k) => typeof HOTKEYS !== 'undefined' && HOTKEYS[k]).concat(Object.keys(HOTKEYS).filter((k) => !/lock|panic|boss|quit|print|save|export|file|video|pip|pdf|fullscreen|fresh/.test(k))), HOT);
-  const end = Date.now() + SECONDS * 1000; let n = 0;
+  const end = Date.now() + SECONDS * 1000; let n = 0, completed = 0, lostAnswer = false;
   // The test tool can lose the answer to a click or key when the page under it is replaced at that moment. That is only
   // a fault of Sultan if the window or the page no longer reacts. true: answered, false: lost (this run ends there)
   const answered = async (doing, what) => {
     if (await Promise.race([doing.then(() => true), sleep(6000)])) return true;
     doing.catch(() => {});
+    lostAnswer = true;
     const alive = await Promise.race([m.evaluate(async () => { await window.sultan.filters(); return [getSelection().type, document.activeElement?.tagName + '#' + document.activeElement?.id, document.elementsFromPoint(innerWidth / 2, innerHeight / 2).slice(0, 2).map((e) => e.tagName + '#' + e.id).join(), current().view && safeUrl(current().view).slice(0, 60)].join(' '); }), sleep(4000).then(() => 'the window does not answer')]).catch((e) => e.message);
     const page = await Promise.race([m.evaluate(() => (safeUrl(current().view) ? current().view.executeJavaScript('document.readyState') : 'stopped before it loaded')), sleep(4000).then(() => '')]).catch(() => '');
     if (page && /^None|^Range|^Caret/.test(alive)) console.log('  (lost an answer after ' + last + ', window and page are still fine: ' + page + ')');
@@ -61,6 +65,7 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
       else { last = 'drag '; const w = await m.evaluate(() => [innerWidth, innerHeight]); const at = [rnd() * w[0], rnd() * 90]; if (await m.evaluate((x, y) => { getSelection().removeAllRanges(); return !!document.elementFromPoint(x, y)?.closest('[draggable=true], a, input, textarea') || document.elementFromPoint(x, y)?.matches('.top, .tabs'); }, ...at)) continue; last += await m.evaluate((x, y) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + ' ' + (e.id || e.className) : 'nothing'; }, ...at); const to = [rnd() * w[0], rnd() * w[1]]; if (await m.evaluate((x, y) => document.elementFromPoint(x, y)?.localName === 'webview', ...to)) continue; // the test tool can't let go of the mouse over a page (test/gestures.js can)
         const dragging = (async () => { await m.mouse.move(...at); await m.mouse.down(); await m.mouse.move(...to, { steps: 6 }); await m.mouse.up(); return true; })();
         if (!(await answered(dragging, 'drag from ' + at.map(Math.round) + ' to ' + to.map(Math.round)))) break; }
+      completed++;
       await sleep(40 + rnd() * 120);
       if (Date.now() - began > 3000) note('slow', Math.round((Date.now() - began) / 1000) + ' s');
       if (n % 25 === 0) {
@@ -70,9 +75,10 @@ const HOT = ['new-tab', 'close-tab', 'reopen-tab', 'next-tab', 'prev-tab', 'find
       }
     } catch (e) { if (/detached|Session closed|Target closed|not open/i.test(e.message)) { note('window', 'the window closed: ' + e.message); break; } if (Date.now() - began > 3000) note('slow', Math.round((Date.now() - began) / 1000) + ' s ' + e.message); else if (!/Node is|timeout/i.test(e.message)) note('robot', e.message); }
   }
-  if (Date.now() < end - 5000) console.log('NOTE  ended early, after ' + Math.round(SECONDS - (end - Date.now()) / 1000) + ' of ' + SECONDS + ' s');
+  const complete = robotComplete(lostAnswer, Date.now(), end, completed);
+  if (!complete) console.log('INCOMPLETE  after ' + Math.round(SECONDS - (end - Date.now()) / 1000) + ' of ' + SECONDS + ' s; ' + completed + ' completed actions');
   console.log(n + ' actions, ' + errors.size + ' different problems');
   for (const [e, after] of errors) console.log('FAIL  ' + e + '\n      after: ' + after);
-  if (!errors.size) console.log('All checks passed');
-  await s.kill(); process.exit(errors.size ? 1 : 0);
+  if (!errors.size && complete) console.log('All checks passed');
+  await s.kill(); process.exit(errors.size || !complete ? 1 : 0);
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });

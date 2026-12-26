@@ -1,6 +1,16 @@
 // Open tabs saved under a name: saved, closed, opened again, never lost or shown to the wrong eyes. Run: node test/saved-tabs.js
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { sleep, start, step, done } = require('./app');
+function saveControls(disabled) {
+  const b = [...document.querySelectorAll('#modal .saved-tabs-actions button')];
+  return b.length === 2 && b[0].textContent === 'Save' &&
+    b[1].textContent === 'Save and close tabs' && b.every(x => x.disabled === disabled);
+}
+function vaultFilesClear(dir) {
+  const files = fs.readdirSync(dir).filter(f => /^vault|settings/.test(f));
+  return files.includes('vault.bin') && fs.statSync(path.join(dir, 'vault.bin')).size > 0 &&
+    !files.some(f => /movies|localhost/i.test(fs.readFileSync(path.join(dir, f), 'latin1')));
+}
 (async () => {
   const asked = [], server = http.createServer((q, r) => { asked.push(q.url); r.setHeader('Content-Type', 'text/html'); r.end('<title>Page ' + q.url.slice(1) + '</title>'); });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -18,7 +28,12 @@ const { sleep, start, step, done } = require('./app');
     newTab(START_PAGE + '?zx=1'); setPinned(newTab(site + '/pin'), true); activate(tabs.find((t) => tabUrl(t).endsWith('/3')).id);
   }, site);
   await sleep(700);
-  await step('without a name nothing can be saved', () => m.evaluate(() => { openSavedTabs(); return [...document.querySelectorAll('#modal .row button')].every((b) => b.disabled); }));
+  await step('without a name nothing can be saved', async () => {
+    await m.evaluate(() => openSavedTabs());
+    const disabled = await m.evaluate(saveControls, true);
+    await m.type('#modal .saved-tabs-actions input', 'Movies');
+    return disabled && await m.evaluate(saveControls, false);
+  });
   await step('save and close: only the saved tabs go, a pinned one stays', async () => { await name('Movies'); await press('Save and close tabs'); return is(await urls(), 'pin'); });
   await step('it is in the list with its number of tabs', async () => { await m.evaluate(() => openSavedTabs()); await sleep(300); return is(await rows(), ['MoviesTabs: 4']); });
   asked.length = 0;
@@ -40,7 +55,7 @@ const { sleep, start, step, done } = require('./app');
     await m.evaluate(() => { closeModal(); openSavedTabs(); }); await sleep(300); return is([typed, await rows()], ['Lost', ['moviesTabs: 1']]);
   });
   await step('the window looks right', async () => { if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT }); return m.evaluate(() => { const c = document.querySelector('#modal .card'); return c.scrollWidth <= c.clientWidth; }); });
-  await step('no address or name lies readable on the disk', () => !fs.readdirSync(dir).filter((f) => /^vault|settings/.test(f)).some((f) => /movies|localhost/i.test(fs.readFileSync(path.join(dir, f), 'latin1'))));
+  await step('no address or name lies readable on the disk', () => vaultFilesClear(dir));
   await step('they are still there after locking', async () => { m.evaluate(() => window.sultan.lock()).catch(() => {}); m = await s.unlock(PW); await m.evaluate(() => openSavedTabs()); await sleep(400); return is(await rows(), ['moviesTabs: 1']); });
   await step('deleting asks for a second click', async () => {
     await press('Delete'); const first = (await rows()).length; await press('Click again to delete'); return is([first, (await rows()).length], [1, 0]);

@@ -2,6 +2,11 @@
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const { sleep, start, step, done } = require('./app');
 const pics = process.argv[2];
+function nonPinnedTitlesAndClose() {
+  const l = tabs.filter(t => !t.pinned);
+  return l.length === 28 && l.every(t => t.tab.querySelector('.title').offsetWidth > 90 &&
+    t.tab.querySelector('.close').offsetWidth > 0);
+}
 (async () => {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end('<title>Page ' + q.url.slice(1) + '</title><body style="font:20px sans-serif;padding:40px"><h1>Page ' + q.url.slice(1) + '</h1>'); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -16,7 +21,7 @@ const pics = process.argv[2];
 
   await set({ tabPosition: 'side' });
   await step('tabs stand in a column beside the page', async () => { const t = await box('#tabs'), v = await box('#views'), b = await box('.toolbar'); return (Math.abs(t.r - v.l) <= 1 && Math.abs(t.r - b.l) <= 1 && t.w === 220 && t.b > v.b - 2) || { t, v, b }; });
-  await step('every tab shows its title and close button', () => m.evaluate(() => { const l = tabs.filter((t) => !t.pinned); return l.every((t) => t.tab.querySelector('.title').offsetWidth > 90 && t.tab.querySelector('.close').offsetWidth); }));
+  await step('every tab shows its title and close button', () => m.evaluate(nonPinnedTitlesAndClose));
   await step('pinned tabs share the first row', () => m.evaluate(() => tabs[0].tab.offsetTop === tabs[1].tab.offsetTop && tabs[2].tab.offsetTop > tabs[1].tab.offsetTop));
   await step('the column scrolls to the tab in front', () => m.evaluate(async () => { activate(tabs[tabs.length - 1].id); await new Promise((r) => setTimeout(r, 300)); const a = tabs[tabs.length - 1].tab.getBoundingClientRect(), b = tabsEl.getBoundingClientRect(); return a.bottom <= b.bottom + 1 && a.top >= b.top && document.getElementById('btn-overflow').hidden; }));
   await m.evaluate(() => activate(tabs[3].id)); await sleep(300);
