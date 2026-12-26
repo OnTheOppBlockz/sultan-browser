@@ -47,7 +47,7 @@ const RISKY_EXT = new Set([
 ]);
 
 const toolbar = require('./toolbar');
-const { KDF_N, MIN_PASSWORD, stretchAhead, makeRecord, matches, deriveVaultKey, unwrapKey, passwordRecord, base32Encode, normalizeRecoveryKey, recoveryKek, newRecovery, sealBackup, openBackup } = require('./password');
+const { KDF_N, MIN_PASSWORD, stretchAhead, makeRecord, matches, deriveVaultKey, wrapKey, unwrapKey, passwordRecord, base32Encode, normalizeRecoveryKey, recoveryKek, newRecovery, sealBackup, openBackup } = require('./password');
 const DEFAULT_SETTINGS = {
   toolbarButtons: toolbar.ids,
   blurOnFocusLoss: true,
@@ -1446,10 +1446,11 @@ async function verifyLock(e, password) {
   if (matches(auth, pw, ahead.hash)) {
     let key;
     if (auth.wrap) {
-      key = unwrapKey(auth.wrap, ahead.key || deriveVaultKey(pw, auth));
+      key = (ahead.lock && auth.wrap1 && unwrapKey(auth.wrap1, ahead.lock)) || unwrapKey(auth.wrap, ahead.key || deriveVaultKey(pw, auth));
       if (!key) return { ok: false, error: 'Sultan\'s key file is damaged, so your favorites and logins can\'t be opened.' };
       // Same vault key, locked again with the current cost. If this can't be saved, the old record still works.
       if (auth.n !== KDF_N) { try { writeAuth({ ...auth, ...passwordRecord(pw, key) }); } catch { /* next unlock */ } }
+      else if (ahead.lock && !(auth.wrap1 && unwrapKey(auth.wrap1, ahead.lock))) { try { writeAuth({ ...auth, wrap1: wrapKey(key, ahead.lock) }); } catch { /* next unlock */ } } // from an older Sultan: quicker from now on
     } else {
       // Older Sultan: the vault was locked straight with the password. Keep that key and store it locked.
       if (!auth.vaultSalt) auth.vaultSalt = crypto.randomBytes(16).toString('hex');

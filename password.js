@@ -12,14 +12,19 @@ function stretch(password, saltHex, size, n = 1 << 14) {
   catch (e) { e.noMemory = true; throw e; } // each guess needs 128 MB
 }
 
-// Unlocking needs up to three slow results: is it the password, the key it opens, is it the decoy. All are worked out
-// at the same time, so unlocking is quicker, and how long it takes doesn't tell which password was typed.
+// One slow calculation gives 96 bytes: the first 64 are the check that is stored, the last 32 (never stored) lock the vault's
+// key as "wrap1". Finding the password costs as much as before; opening Sultan with it needs one calculation, not two.
+// The older pair (vaultSalt, wrap) stays in the file: it opens when wrap1 is missing or from before a password change.
+const FULL = 96, checkOf = (full) => full.subarray(0, 64), lockOf = (full) => full.subarray(64);
+
+// Is it the password, the key it opens, is it the decoy: all worked out at the same time, so unlocking is quicker, and how
+// long it takes doesn't tell which password was typed.
 async function stretchAhead(password, auth) {
   const later = (record, salt, size) => (!record || !salt ? null : new Promise((resolve) => {
     crypto.scrypt(password, Buffer.from(salt, 'hex'), size, { N: record.n || 1 << 14, r: 8, p: 1, maxmem: 256 * 1024 * 1024 }, (err, out) => resolve(err ? null : out));
   }));
-  const [hash, key, duress] = await Promise.all([later(auth, auth.salt, 64), auth.wrap ? later(auth, auth.vaultSalt, 32) : null, later(auth.duress, auth.duress && auth.duress.salt, 64)].map((p) => Promise.resolve(p).catch(() => null)));
-  return { hash, key, duress }; // null: too little memory for all at once, so it is worked out one by one instead
+  const [full, key, duress] = await Promise.all([later(auth, auth.salt, FULL), auth.wrap && !auth.wrap1 ? later(auth, auth.vaultSalt, 32) : null, later(auth.duress, auth.duress && auth.duress.salt, 64)].map((p) => Promise.resolve(p).catch(() => null)));
+  return { hash: full && checkOf(full), lock: full && lockOf(full), key, duress }; // null: too little memory for all at once, so it is worked out one by one instead
 }
 
 function makeRecord(password) {
@@ -59,7 +64,8 @@ function unwrapKey(hex, kek) {
 }
 // Password record + the vault key locked with that password
 function passwordRecord(password, key) {
-  const rec = { ...makeRecord(password), vaultSalt: crypto.randomBytes(16).toString('hex') };
+  const salt = crypto.randomBytes(16).toString('hex'), full = stretch(password, salt, FULL, KDF_N);
+  const rec = { salt, n: KDF_N, hash: checkOf(full).toString('hex'), wrap1: wrapKey(key, lockOf(full)), vaultSalt: crypto.randomBytes(16).toString('hex') };
   rec.wrap = wrapKey(key, deriveVaultKey(password, rec));
   return rec;
 }
@@ -109,4 +115,4 @@ function openBackup(password, file) {
   return JSON.parse(text);
 }
 
-module.exports = { KDF_N, MIN_PASSWORD, stretchAhead, makeRecord, matches, deriveVaultKey, unwrapKey, passwordRecord, base32Encode, normalizeRecoveryKey, recoveryKek, newRecovery, sealBackup, openBackup };
+module.exports = { KDF_N, MIN_PASSWORD, stretchAhead, makeRecord, matches, deriveVaultKey, wrapKey, unwrapKey, passwordRecord, base32Encode, normalizeRecoveryKey, recoveryKek, newRecovery, sealBackup, openBackup };

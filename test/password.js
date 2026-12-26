@@ -15,9 +15,15 @@ test('the right password opens the vault key, a wrong one opens nothing', async 
   auth.duress = p.makeRecord('decoy password');
   const ahead = await p.stretchAhead('right password', auth), decoy = await p.stretchAhead('decoy password', auth);
   assert.ok(p.matches(auth, 'right password', ahead.hash) && !p.matches(auth.duress, 'right password', ahead.duress));
-  assert.deepEqual(p.unwrapKey(auth.wrap, ahead.key), vaultKey);
+  assert.deepEqual(p.unwrapKey(auth.wrap1, ahead.lock), vaultKey, 'one calculation gives the check and the key');
+  assert.equal(ahead.key, null, 'the second one is not needed');
+  assert.ok(!JSON.stringify(auth).includes(ahead.lock.toString('hex')), 'what locks the key is never stored');
+  const before = { ...auth }; delete before.wrap1; // from Sultan 3.1.0 or older
+  const slow = await p.stretchAhead('right password', before);
+  assert.deepEqual(p.unwrapKey(before.wrap, slow.key), vaultKey);
+  assert.deepEqual(p.unwrapKey(p.wrapKey(vaultKey, slow.lock), ahead.lock), vaultKey, 'and gets the quick way from then on');
   assert.ok(!p.matches(auth, 'decoy password', decoy.hash) && p.matches(auth.duress, 'decoy password', decoy.duress));
-  assert.equal(p.unwrapKey(auth.wrap, decoy.key), null);
+  assert.equal(p.unwrapKey(auth.wrap1, decoy.lock), null);
 });
 test('records from Sultan 2.5.0 still open', async () => {
   const salt = crypto.randomBytes(16).toString('hex'), old = { salt, hash: crypto.scryptSync('old', Buffer.from(salt, 'hex'), 64).toString('hex') };
@@ -48,4 +54,14 @@ test('backups open with their password, also those from Sultan 2.6.0, and refuse
   file[file.length - 1] ^= 1;
   assert.throws(() => p.openBackup('backup password', file));
   assert.throws(() => p.openBackup('x', Buffer.from('nonsense')), /format/);
+});
+test('the key file: damage is noticed, a password changed by an older Sultan counts', () => {
+  const fs = require('node:fs'), path = require('node:path'), k = require('../key-file'), file = path.join(fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'key-')), 'auth.json');
+  const put = (f, t) => fs.writeFileSync(f, t), first = p.passwordRecord('first', vaultKey); k.write(file, first, put);
+  assert.deepEqual(k.read(file), first);
+  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const field of ['hash', 'salt', 'wrap']) { put(file, JSON.stringify({ ...saved, [field]: (saved[field][0] === 'a' ? 'b' : 'a') + saved[field].slice(1) })); assert.deepEqual(k.read(file), first, field); }
+  const { hash, salt, vaultSalt, wrap } = p.passwordRecord('second', vaultKey); put(file, JSON.stringify({ ...saved, hash, salt, vaultSalt, wrap }));
+  assert.ok(p.matches(k.read(file), 'second')); k.repair(file, put);
+  assert.ok(p.matches(k.read(file), 'second') && fs.readFileSync(file, 'utf8') === fs.readFileSync(file.replace('.json', '.copy.json'), 'utf8'));
 });
