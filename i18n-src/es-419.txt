@@ -699,7 +699,7 @@
 699|Dividir pantalla con esta pestaña
 700|Desplegar isla de pestañas
 701|Plegar la isla en una sola pestaña
-702|Dormir pestaña
+702|Poner pestaña en suspensión
 703|Guardar en Ver más tarde
 704|Agregar a favoritos
 705|Cerrar pestaña
@@ -790,7 +790,7 @@
 790|Reducidas
 791|Forma de las esquinas
 792|Rectas
-793|Suaves
+793|Ligeramente redondeadas
 794|Redondeadas
 795|Espacio entre controles
 796|Compacta
@@ -840,7 +840,7 @@
 840|Buscar atajos
 841|Pestaña anterior
 842|Mover pestaña
-843|Mover mosaico de acceso rápido
+843|Mover acceso rápido
 844|Mover elemento de la lista
 845|Fuente
 846|Ancho del texto
@@ -877,7 +877,7 @@
 877|En este momento no se puede acceder a la carpeta de sincronización. Sultan lo vuelve a intentar cada minuto.
 878|Un código de sincronización tiene 32 letras y números. Comprueba que lo escribiste completo.
 879|Elige tu carpeta de sincronización
-880|Esta carpeta ya tiene una sincronización de Sultan. Ingresa el código de tu otra computadora.
+880|Esta carpeta ya contiene una sincronización de Sultan. Ingresa el código de tu otra computadora.
 881|No se encontró ninguna sincronización con este código en esa carpeta. Comprueba el código o espera a que tu aplicación de nube haya copiado los archivos.
 882|Esa carpeta no se puede abrir.
 883|Extensiones
@@ -921,7 +921,7 @@
 921|Ninguna aplicación de esta computadora puede abrir este enlace.
 922|Navegador predeterminado
 923|Elegir en Windows…
-924|Esto funciona en el Sultan instalado en Windows.
+924|Esta función está disponible en la versión de Sultan instalada en Windows.
 925|Abre en Sultan los enlaces del correo y de otros programas. Windows muestra su configuración: elige Sultan allí. Si Sultan está bloqueado, el enlace se abre cuando lo desbloquees.
 926|Tamaño de botones y menús
 927|Tamaño de los accesos directos a sitios en la página de inicio
@@ -970,6 +970,6 @@
 970|Microsoft Defender revisa cada archivo descargado en esta PC. Sultan no abrirá archivos en los que se detecte una amenaza.
 971|Conservar bajo mi propio riesgo
 972|Pestañas seleccionadas
-973|Mover al espacio de trabajo
+973|Mover a un espacio de trabajo
 974|Cerrar las pestañas seleccionadas
 975|Copiar vínculo al texto seleccionado

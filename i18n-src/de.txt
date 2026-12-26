@@ -675,7 +675,7 @@
 675|nach „
 676|Seite in Später ansehen speichern
 677|Vorwärts
-678|Übersetzen auf
+678|Übersetzen in
 679|Dieses Element ausblenden (eine Werbung, die durchgekommen ist)
 680|Anmelden
 681|Passwort ist schon festgelegt.
@@ -699,7 +699,7 @@
 699|Bildschirm mit diesem Tab teilen
 700|Tab-Insel aufklappen
 701|Tab-Insel zu einem Tab zusammenklappen
-702|Tab schlafen legen
+702|Tab in den Ruhemodus versetzen
 703|In Später ansehen speichern
 704|Zu Favoriten hinzufügen
 705|Tab schließen
@@ -865,19 +865,19 @@
 865|Adressauflösung (DNS)
 866|Übersetzt Namen von Websites in Adressen. Der gewählte Anbieter sieht, welche Websites du besuchst, aber nicht welche Seiten. Cloudflare und Quad9 sind verschlüsselt. Windows nutzt die Einstellung dieses PCs.
 867|Es ist nicht genug Arbeitsspeicher frei, um das Passwort zu prüfen. Schließe einige Apps und versuche es erneut.
-868|Sync zwischen deinen PCs
-869|Sync-Code von deinem anderen PC
+868|Synchronisierung zwischen deinen PCs
+869|Synchronisierungscode von deinem anderen PC
 870|Auf dem ersten PC einrichten…
 871|Mit einem Code beitreten…
 872|Hält Favoriten, Logins und „Später ansehen“ auf deinen PCs gleich. Wähle einen Ordner, den deine eigene Cloud-App kopiert, zum Beispiel OneDrive oder Google Drive. Die Dateien werden auf diesem PC verschlüsselt, bevor sie dort gespeichert werden. Sultan hat keinen Server.
-873|Sync-Code anzeigen
-874|Sync ausschalten
-875|Sync ist an
+873|Synchronisierungscode anzeigen
+874|Synchronisierung ausschalten
+875|Synchronisierung ist aktiv
 876|Gib diesen Code in Sultan auf deinem anderen PC ein. Wer den Code und die Dateien hat, kann deine Logins lesen. Bewahre den Code also nicht im Sync-Ordner auf.
 877|Der Sync-Ordner ist gerade nicht erreichbar. Sultan versucht es jede Minute erneut.
 878|Ein Sync-Code besteht aus 32 Buchstaben und Zahlen. Prüfe, ob du alles eingegeben hast.
-879|Wähle deinen Sync-Ordner
-880|In diesem Ordner gibt es schon einen Sultan-Sync. Gib den Code von deinem anderen PC ein.
+879|Wähle den Ordner für die Synchronisierung
+880|Dieser Ordner enthält bereits eine Sultan-Synchronisierung. Gib den Code von deinem anderen PC ein.
 881|In diesem Ordner wurde kein Sync mit diesem Code gefunden. Prüfe den Code oder warte, bis deine Cloud-App die Dateien kopiert hat.
 882|Dieser Ordner lässt sich nicht öffnen.
 883|Erweiterungen
@@ -921,7 +921,7 @@
 921|Keine App auf diesem PC kann diesen Link öffnen.
 922|Standardbrowser
 923|In Windows auswählen…
-924|Das funktioniert im installierten Sultan unter Windows.
+924|Diese Funktion ist in der unter Windows installierten Version von Sultan verfügbar.
 925|Öffnet Links aus E-Mails und anderen Programmen in Sultan. Windows zeigt seine Einstellungen: Wähle dort Sultan. Ist Sultan gesperrt, öffnet sich der Link nach dem Entsperren.
 926|Größe von Schaltflächen und Menüs
 927|Größe der Website-Verknüpfungen auf der Startseite
@@ -970,6 +970,6 @@
 970|Microsoft Defender auf diesem PC prüft jede Datei nach dem Download. Sultan öffnet keine Datei, in der eine Bedrohung gefunden wurde.
 971|Auf eigenes Risiko behalten
 972|Ausgewählte Tabs
-973|In Arbeitsbereich verschieben
+973|In einen Arbeitsbereich verschieben
 974|Ausgewählte Tabs schließen
 975|Link zum markierten Text kopieren
