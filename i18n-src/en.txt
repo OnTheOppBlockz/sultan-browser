@@ -338,7 +338,7 @@ Volume limit
 Videos can never play louder than this.
 Forget
 Forgotten
-Remembered site settings
+Saved site settings
 Clears the video speed, volume and zoom Sultan remembered for each site.
 20 minutes
 1 hour
@@ -788,11 +788,11 @@ Sound volume
 Animations
 Full
 Reduced
-Corner roundness
+Corner shape
 Sharp
 Soft
 Round
-UI density
+Spacing between controls
 Compact
 Normal
 Roomy
@@ -924,7 +924,7 @@ Choose in Windows…
 This works in the installed Sultan on Windows.
 Opens links from email and other programs in Sultan. Windows shows its settings: pick Sultan there. If Sultan is locked, the link opens after you unlock.
 Size of buttons and menus
-Size of the speed dial tiles
+Size of site shortcuts on the start page
 Paste and open
 My search shortcuts
 cores
@@ -956,7 +956,7 @@ Your filter lists and rules were restored.
 Tab position
 At the top
 On the side
-Strength of the light
+Glow brightness
 Same as Windows
 Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.
 Your backup was restored.

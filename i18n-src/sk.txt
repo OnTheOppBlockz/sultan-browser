@@ -338,7 +338,7 @@
 338|Videá nikdy nebudú hrať hlasnejšie.
 339|Zabudnúť
 340|Zabudnuté
-341|Zapamätané nastavenia webov
+341|Uložené nastavenia webov
 342|Vymaže rýchlosť videa, hlasitosť a lupu, ktoré si Sultan pre každý web zapamätal.
 343|20 minút
 344|1 hodina
@@ -788,11 +788,11 @@
 788|Animácie
 789|Úplné
 790|Obmedzené
-791|Zaoblenie rohov
+791|Tvar rohov
 792|Ostré
 793|Mierne zaoblené
 794|Okrúhle
-795|Hustota rozhrania
+795|Medzery medzi ovládacími prvkami
 796|Kompaktné
 797|Normálne
 798|Vzdušné
@@ -924,7 +924,7 @@
 924|Funguje to v nainštalovanom Sultane vo Windows.
 925|Otvára v Sultane odkazy z e-mailu a iných programov. Windows zobrazí svoje nastavenia: vyberte tam Sultan. Ak je Sultan zamknutý, odkaz sa otvorí po odomknutí.
 926|Veľkosť tlačidiel a ponúk
-927|Veľkosť dlaždíc rýchlej voľby
+927|Veľkosť odkazov na weby na úvodnej stránke
 928|Prilepiť a otvoriť
 929|Moje skratky vyhľadávania
 930|jadrá
@@ -956,7 +956,7 @@
 956|Umiestnenie kariet
 957|Hore
 958|Na boku
-959|Intenzita svetla
+959|Jas žiary
 960|Rovnako ako Windows
 961|Zálohy obsahujú aj vaše adresy, platobné karty, pracovné priestory, pripnuté karty a stránky na bočnom paneli.
 962|Vaša záloha bola obnovená.

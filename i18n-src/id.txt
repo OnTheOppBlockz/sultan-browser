@@ -338,7 +338,7 @@
 338|Video tidak akan pernah lebih keras dari ini.
 339|Lupakan
 340|Dilupakan
-341|Setelan situs yang diingat
+341|Pengaturan situs yang disimpan
 342|Menghapus kecepatan video, volume, dan zoom yang diingat Sultan untuk setiap situs.
 343|20 menit
 344|1 jam
@@ -788,11 +788,11 @@
 788|Animasi
 789|Penuh
 790|Dikurangi
-791|Kelengkungan sudut
+791|Bentuk sudut
 792|Tajam
 793|Sedikit melengkung
 794|Bulat
-795|Kerapatan antarmuka
+795|Jarak antar kontrol
 796|Rapat
 797|Normal
 798|Lapang
@@ -924,7 +924,7 @@
 924|Ini berfungsi di Sultan yang terpasang di Windows.
 925|Membuka tautan dari email dan program lain di Sultan. Windows menampilkan setelannya: pilih Sultan di sana. Jika Sultan terkunci, tautan terbuka setelah Anda membuka kunci.
 926|Ukuran tombol dan menu
-927|Ukuran ubin akses cepat
+927|Ukuran pintasan situs pada halaman awal
 928|Tempel dan buka
 929|Pintasan pencarian saya
 930|inti
@@ -956,7 +956,7 @@
 956|Posisi tab
 957|Di atas
 958|Di samping
-959|Intensitas cahaya
+959|Kecerahan cahaya
 960|Sama seperti Windows
 961|Cadangan juga mencakup alamat, kartu, ruang kerja, tab yang disematkan, dan situs bilah sisi Anda.
 962|Cadangan Anda telah dipulihkan.

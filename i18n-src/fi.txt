@@ -338,7 +338,7 @@
 338|Videot eivät voi koskaan soida tätä kovempaa.
 339|Unohda
 340|Unohdettu
-341|Muistetut sivustoasetukset
+341|Tallennetut sivustoasetukset
 342|Poistaa videon nopeuden, äänenvoimakkuuden ja zoomauksen, jotka Sultan on muistanut kullekin sivustolle.
 343|20 minuuttia
 344|1 tunti
@@ -788,11 +788,11 @@
 788|Animaatiot
 789|Täydet
 790|Vähennetyt
-791|Kulmien pyöristys
+791|Kulmien muoto
 792|Terävät
 793|Pehmeät
 794|Pyöreät
-795|Käyttöliittymän tiheys
+795|Säätimien välinen etäisyys
 796|Tiivis
 797|Normaali
 798|Väljä
@@ -924,7 +924,7 @@
 924|Tämä toimii asennetussa Sultanissa Windowsissa.
 925|Avaa sähköpostin ja muiden ohjelmien linkit Sultanissa. Windows näyttää asetuksensa: valitse siellä Sultan. Jos Sultan on lukittu, linkki avautuu, kun avaat lukituksen.
 926|Painikkeiden ja valikoiden koko
-927|Pikavalintaruutujen koko
+927|Aloitussivun sivustopikakuvakkeiden koko
 928|Liitä ja avaa
 929|Omat hakupikakuvakkeet
 930|ydintä
@@ -956,7 +956,7 @@
 956|Välilehtien sijainti
 957|Ylhäällä
 958|Sivulla
-959|Valon voimakkuus
+959|Hehkun kirkkaus
 960|Sama kuin Windowsissa
 961|Varmuuskopiot sisältävät myös osoitteesi, maksukorttisi, työtilasi, kiinnitetyt välilehdet ja sivupalkin sivustot.
 962|Varmuuskopio on palautettu.

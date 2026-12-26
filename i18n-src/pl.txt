@@ -338,7 +338,7 @@
 338|Filmy nigdy nie zagrają głośniej.
 339|Zapomnij
 340|Zapomniano
-341|Zapamiętane ustawienia witryn
+341|Zapisane ustawienia witryn
 342|Usuwa prędkość filmów, głośność i powiększenie zapamiętane przez Sultana dla każdej witryny.
 343|20 minut
 344|1 godzina
@@ -788,11 +788,11 @@
 788|Animacje
 789|Pełne
 790|Ograniczone
-791|Zaokrąglenie rogów
+791|Kształt rogów
 792|Ostre
 793|Lekko zaokrąglone
 794|Okrągłe
-795|Gęstość interfejsu
+795|Odstępy między elementami sterującymi
 796|Zwarta
 797|Normalna
 798|Przestronna
@@ -924,7 +924,7 @@
 924|To działa w Sultanie zainstalowanym w systemie Windows.
 925|Otwiera w Sultanie linki z poczty i innych programów. Windows pokaże swoje ustawienia: wybierz tam Sultan. Jeśli Sultan jest zablokowany, link otworzy się po odblokowaniu.
 926|Rozmiar przycisków i menu
-927|Rozmiar kafelków szybkiego wybierania
+927|Rozmiar skrótów do stron na stronie startowej
 928|Wklej i otwórz
 929|Moje skróty wyszukiwania
 930|rdzenie
@@ -956,7 +956,7 @@
 956|Położenie kart
 957|U góry
 958|Z boku
-959|Natężenie światła
+959|Jasność poświaty
 960|Tak jak w Windows
 961|Kopie zapasowe zawierają też adresy, karty płatnicze, obszary robocze, przypięte karty i witryny z paska bocznego.
 962|Kopia zapasowa została przywrócona.

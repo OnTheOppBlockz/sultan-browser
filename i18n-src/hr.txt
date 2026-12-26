@@ -338,7 +338,7 @@
 338|Videozapisi nikad neće svirati glasnije od ovoga.
 339|Zaboravi
 340|Zaboravljeno
-341|Zapamćene postavke web-mjesta
+341|Spremljene postavke web-mjesta
 342|Briše brzinu videozapisa, glasnoću i zumiranje koje je Sultan zapamtio za svako web-mjesto.
 343|20 minuta
 344|1 sat
@@ -788,11 +788,11 @@
 788|Animacije
 789|Pune
 790|Smanjene
-791|Zaobljenost kutova
+791|Oblik kutova
 792|Oštri
 793|Blago zaobljeni
 794|Okrugli
-795|Gustoća sučelja
+795|Razmak između kontrola
 796|Zbijeno
 797|Uobičajeno
 798|Prostrano
@@ -924,7 +924,7 @@
 924|Ovo radi u instaliranom Sultanu u sustavu Windows.
 925|Otvara u Sultanu poveznice iz e-pošte i drugih programa. Windows prikazuje svoje postavke: ondje odaberite Sultan. Ako je Sultan zaključan, poveznica se otvara nakon otključavanja.
 926|Veličina gumba i izbornika
-927|Veličina pločica brzog biranja
+927|Veličina prečaca do web-mjesta na početnoj stranici
 928|Zalijepi i otvori
 929|Moji prečaci za pretraživanje
 930|jezgri
@@ -956,7 +956,7 @@
 956|Položaj kartica
 957|Na vrhu
 958|Sa strane
-959|Jačina svjetla
+959|Svjetlina sjaja
 960|Isto kao Windows
 961|Sigurnosne kopije sadrže i vaše adrese, platne kartice, radne prostore, prikvačene kartice i web-mjesta na bočnoj traci.
 962|Vaša je sigurnosna kopija vraćena.

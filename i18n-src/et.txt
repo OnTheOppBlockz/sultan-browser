@@ -338,7 +338,7 @@
 338|Videod ei mängi kunagi sellest valjemini.
 339|Unusta
 340|Unustatud
-341|Meeldejäetud saidiseaded
+341|Salvestatud saidiseaded
 342|Kustutab video kiiruse, helitugevuse ja suumi, mille Sultan iga saidi jaoks meelde jättis.
 343|20 minutit
 344|1 tund
@@ -788,11 +788,11 @@
 788|Animatsioonid
 789|Täielikud
 790|Vähendatud
-791|Nurkade ümardus
+791|Nurkade kuju
 792|Teravad
 793|Pehmed
 794|Ümarad
-795|Kasutajaliidese tihedus
+795|Juhtelementide vahekaugus
 796|Kompaktne
 797|Tavaline
 798|Avar
@@ -924,7 +924,7 @@
 924|See töötab installitud Sultanis Windowsis.
 925|Avab Sultanis e-kirjade ja teiste programmide lingid. Windows näitab oma seadeid: vali seal Sultan. Kui Sultan on lukus, avaneb link pärast avamist.
 926|Nuppude ja menüüde suurus
-927|Kiirvaliku paanide suurus
+927|Avalehe veebisaitide otseteede suurus
 928|Kleebi ja ava
 929|Minu otsingu otseteed
 930|tuuma
@@ -956,7 +956,7 @@
 956|Vahelehtede asukoht
 957|Üleval
 958|Küljel
-959|Valguse tugevus
+959|Kuma heledus
 960|Sama mis Windowsis
 961|Varukoopiad sisaldavad ka sinu aadresse, maksekaarte, tööruume, kinnitatud vahelehti ja külgriba veebisaite.
 962|Sinu varukoopia on taastatud.

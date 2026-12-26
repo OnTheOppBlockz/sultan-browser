@@ -338,7 +338,7 @@
 338|Les vidéos ne peuvent jamais jouer plus fort que cela.
 339|Oublier
 340|Oublié
-341|Réglages de site mémorisés
+341|Réglages enregistrés des sites
 342|Efface la vitesse vidéo, le volume et le zoom mémorisés par Sultan pour chaque site.
 343|20 minutes
 344|1 heure
@@ -788,11 +788,11 @@
 788|Animations
 789|Complètes
 790|Réduites
-791|Arrondi des angles
+791|Forme des angles
 792|Vifs
 793|Légèrement arrondis
 794|Arrondis
-795|Densité de l’interface
+795|Espacement entre les commandes
 796|Compacte
 797|Normale
 798|Aérée
@@ -924,7 +924,7 @@
 924|Cela fonctionne dans la version installée de Sultan sous Windows.
 925|Ouvre dans Sultan les liens des e-mails et des autres programmes. Windows affiche ses paramètres : choisissez-y Sultan. Si Sultan est verrouillé, le lien s’ouvre après le déverrouillage.
 926|Taille des boutons et des menus
-927|Taille des vignettes d'accès rapide
+927|Taille des raccourcis vers les sites sur la page de démarrage
 928|Coller et ouvrir
 929|Mes raccourcis de recherche
 930|cœurs
@@ -956,7 +956,7 @@
 956|Position des onglets
 957|En haut
 958|Sur le côté
-959|Intensité de la lumière
+959|Luminosité du halo
 960|Comme Windows
 961|Les sauvegardes comprennent aussi vos adresses, cartes de paiement, espaces de travail, onglets épinglés et sites de la barre latérale.
 962|Votre sauvegarde a été restaurée.
