@@ -135,13 +135,24 @@ function mergeBackup(data, draft) {
   };
   addSites('sidePanels', data.sidePanels, 8, 80);
   addSites('pinnedTabs', data.pinnedTabs, 20, 140);
-  const names = new Set(draft.workspaces.map(w => w.name));
+  // Separate workspaces may share a name. Match each existing occurrence once
+  // so restoring the same backup twice is idempotent without losing duplicates.
+  const names = new Map(), ids = new Set(draft.workspaces.map(w => w.id));
+  for (const w of draft.workspaces) names.set(w.name, (names.get(w.name) || 0) + 1);
   for (const w of Array.isArray(data.workspaces) ? data.workspaces : []) {
     const name = w && typeof w.name === 'string' ? w.name.slice(0, 30) : '';
-    if (!name || names.has(name)) continue;
-    names.add(name);
+    if (!name) continue;
+    if (names.get(name)) { names.set(name, names.get(name) - 1); continue; }
     if (draft.workspaces.length >= 7) { skipped.workspaces++; continue; }
-    draft.workspaces.push({ id: Math.max(0, ...draft.workspaces.map((x) => x.id)) + 1, name }); n.more++;
+    let id = Math.max(0, ...ids) + 1;
+    // The main process accepts workspace IDs 1–999; reuse an unused ID
+    // when an existing workspace has reached that upper limit.
+    if (!Number.isInteger(id) || id >= 1000) {
+      id = 1; while (ids.has(id) && id < 1000) id++;
+    }
+    if (id >= 1000) { skipped.workspaces++; continue; }
+    ids.add(id);
+    draft.workspaces.push({ id, name }); n.more++;
   }
   return { added: n, skipped };
 }
