@@ -2,6 +2,7 @@
 // main.js shares its state and helpers through ctx.
 const { app, BrowserWindow, ipcMain, session, dialog } = require('electron');
 const path = require('path');
+const replaceFile = require('./replace-file');
 const fs = require('fs');
 const crypto = require('crypto');
 const filterLists = require('./filter-lists');
@@ -165,7 +166,7 @@ function writeBackup(file, bytes) {
   const fd = fs.openSync(tmp, 'wx', 0o600);
   try {
     try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-    fs.renameSync(tmp, file);
+    replaceFile(tmp, file);
   } finally { try { fs.unlinkSync(tmp); } catch { /* moved or already absent */ } }
 }
 // Tests can set SULTAN_DIALOG_PATH to skip the file picker (the picker can't be driven automatically)
@@ -358,7 +359,7 @@ async function syncNow(starting = null, joiningExisting = false) {
     if (stage) {
       // The final rename is synchronous after the session check. A failed
       // publication does not undo the complete encrypted local commit; retry.
-      fs.renameSync(stage.tmp, file);
+      replaceFile(stage.tmp, file);
       syncWrittenHash = stage.hash;
       stage = null;
     }

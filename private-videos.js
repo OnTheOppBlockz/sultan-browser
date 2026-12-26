@@ -2,6 +2,7 @@
 // main.js shares its state and helpers through ctx.
 const { app, ipcMain, session, dialog } = require('electron');
 const path = require('path');
+const replaceFile = require('./replace-file');
 const fs = require('fs');
 const crypto = require('crypto');
 
@@ -111,7 +112,7 @@ function commitStages(items, opened) {
         if (stat && (installed || reserved) && !owned(sink.file, installed || reserved)) throw failure('DESTINATION_CHANGED');
         if (backup) {
           if (!owned(backup, state.before.id) || (stat && !(installed || reserved))) throw failure('DESTINATION_CHANGED');
-          fs.renameSync(backup, sink.file);
+          replaceFile(backup, sink.file);
         } else if (stat && (installed || reserved)) {
           fs.unlinkSync(sink.file);
         }
@@ -134,7 +135,7 @@ function commitStages(items, opened) {
       if (before) {
         state.dir = fs.mkdtempSync(path.join(path.dirname(sink.file), '.sultan-recovery-'));
         const backup = path.join(state.dir, path.basename(sink.file));
-        fs.renameSync(sink.file, backup);
+        replaceFile(sink.file, backup);
         state.backup = backup;
       }
       // Reserve a new destination exclusively; even on removable volumes
@@ -142,7 +143,7 @@ function commitStages(items, opened) {
       const fd = fs.openSync(sink.file, 'wx', 0o600);
       try { state.reserved = identity(fs.fstatSync(fd, { bigint: true })); } finally { fs.closeSync(fd); }
       if (!owned(sink.file, state.reserved) || !owned(sink.tmp, sink.identity)) throw failure('DESTINATION_CHANGED');
-      fs.renameSync(sink.tmp, sink.file);
+      replaceFile(sink.tmp, sink.file);
       state.installed = sink.identity;
       ctx.unfinished.end(sink.tmp);
     }

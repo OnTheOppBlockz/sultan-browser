@@ -3,6 +3,7 @@
 // rules; this file installs them, shows their buttons and answers the calls in extension-preload.js.
 const fs = require('node:fs');
 const path = require('node:path');
+const replaceFile = require('./replace-file');
 const crypto = require('node:crypto');
 const files = require('./extension-files');
 const rules = require('./extension-rules');
@@ -47,7 +48,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     const temp = listFile + '.tmp';
     try {
       fs.writeFileSync(temp, JSON.stringify(list), { flush: true });
-      fs.renameSync(temp, listFile);
+      replaceFile(temp, listFile);
     } catch (e) { try { fs.rmSync(temp, { force: true }); } catch {} throw e; }
   }
   // An install stages its files here before moving the old version. The list rename is the commit.
@@ -59,7 +60,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     if (!entryName(dir) || typeof token !== 'string' || typeof update !== 'boolean') throw new Error('Invalid install journal');
     const root = path.join(home, dir), old = path.join(folder, 'previous');
     if (list[dir] && list[dir].installToken === token) { removeTree(folder); return; }
-    if (update && fs.existsSync(old)) { removeTree(root); fs.renameSync(old, root); }
+    if (update && fs.existsSync(old)) { removeTree(root); replaceFile(old, root); }
     else if (!update) removeTree(root);
     removeTree(folder);
   }
@@ -73,7 +74,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         else if (/^\.removed-[a-f0-9]{12}$/.test(name)) {
           const dir = name.slice('.removed-'.length), root = path.join(home, dir);
           if (!list[dir]) removeTree(folder);
-          else if (!fs.existsSync(root)) fs.renameSync(folder, root);
+          else if (!fs.existsSync(root)) replaceFile(folder, root);
         }
       } catch { console.error('Extension recovery incomplete'); }
     }
@@ -620,14 +621,14 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       old = Object.keys(list).find((d) => { try { return files.readManifest(path.join(home, d)).name === m.name; } catch { return false; } });
       const to = old || token, root = path.join(home, to);
       fs.writeFileSync(path.join(folder, 'journal.tmp'), JSON.stringify({ dir: to, token, update: !!old }), { flush: true });
-      fs.renameSync(path.join(folder, 'journal.tmp'), path.join(folder, 'journal.json'));
+      replaceFile(path.join(folder, 'journal.tmp'), path.join(folder, 'journal.json'));
       journaled = true;
       if (old) {
         const x = byDir(old);
         if (x) { unload(x); stopped = true; }
-        fs.renameSync(root, path.join(folder, 'previous'));
+        replaceFile(root, path.join(folder, 'previous'));
       }
-      fs.renameSync(temp, root);
+      replaceFile(temp, root);
       await load(to, { ...list[to], on: true, installToken: token });
       try { removeTree(folder); } catch { /* committed: recovered on next start */ }
       return { ok: true, list: overview() };
@@ -660,13 +661,13 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         try {
           if (action === 'off') list[dir] = { ...entry, on: false };
           else {
-            if (fs.existsSync(root)) { fs.renameSync(root, removed); moved = true; }
+            if (fs.existsSync(root)) { replaceFile(root, removed); moved = true; }
             delete list[dir];
           }
           saveList();
         } catch (e) {
           list[dir] = entry;
-          if (moved) fs.renameSync(removed, root);
+          if (moved) replaceFile(removed, root);
           if (x && ticket === generation) await load(dir);
           throw e;
         }

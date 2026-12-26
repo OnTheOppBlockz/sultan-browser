@@ -2,6 +2,7 @@
 // not just its name: a later occupant of that path is not ours to remove.
 const fs = require('fs');
 const path = require('path');
+const replaceFile = require('./replace-file');
 const crypto = require('crypto');
 
 const OURS = /^(?:\.sultan-export-[A-Za-z0-9]{6}|\.sultan-part-[a-f0-9]{32})$/;
@@ -32,7 +33,7 @@ module.exports = (note) => {
     const fd = fs.openSync(tmp, 'wx', 0o600);
     try {
       try { fs.writeFileSync(fd, JSON.stringify(records)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-      fs.renameSync(tmp, file);
+      replaceFile(tmp, file);
     } finally { try { fs.unlinkSync(tmp); } catch { /* moved or already absent */ } }
   };
   return {
