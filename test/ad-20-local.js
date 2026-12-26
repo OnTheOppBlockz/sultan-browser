@@ -5,17 +5,18 @@ const http=require('node:http'), fs=require('node:fs'), os=require('node:os'), p
 const assert=require('node:assert/strict'), {once}=require('node:events');
 const listClean=require('../filter-lists');
 const base='news.localhost', ad='ads.localhost', popup='redirect.localhost';
+// (^* : the port stands between the name and the path here)
 const cases=[
-  {id:'script-third',rule:'||ads.localhost/res/script-third^$script,third-party',html:u=>'<script src="'+u(ad)+'/res/script-third"></script>',request:'blocked'},
-  {id:'script-first',rule:'||news.localhost/res/script-first^$script',html:u=>'<script src="'+u(base)+'/res/script-first"></script>',request:'blocked'},
-  {id:'image',rule:'||ads.localhost/res/image^$image',html:u=>'<img alt="ad" src="'+u(ad)+'/res/image">',request:'blocked'},
-  {id:'frame',rule:'||ads.localhost/res/frame^$subdocument',html:u=>'<iframe src="'+u(ad)+'/res/frame"></iframe>',request:'blocked'},
-  {id:'xhr',rule:'||ads.localhost/res/xhr^$xmlhttprequest',html:u=>'<script>fetch('+JSON.stringify(u(ad)+'/res/xhr')+').catch(()=>{})</script>',request:'blocked'},
-  {id:'beacon',rule:'||ads.localhost/res/beacon^$ping',html:u=>'<script>navigator.sendBeacon('+JSON.stringify(u(ad)+'/res/beacon')+',"benign")</script>',request:'blocked'},
-  {id:'websocket',rule:'||ads.localhost/res/websocket^$websocket',html:u=>'<script>new WebSocket('+JSON.stringify(u(ad).replace('http','ws')+'/res/websocket')+')</script>',request:'blocked'},
-  {id:'media',rule:'||ads.localhost/res/media^$media',html:u=>'<video preload="auto" src="'+u(ad)+'/res/media"></video>',request:'blocked'},
-  {id:'exception',rule:'||ads.localhost/res/exception^$script\n@@||ads.localhost/res/exception^$script,domain=news.localhost',html:u=>'<script src="'+u(ad)+'/res/exception"></script>',request:'allowed',expression:'window.adRan===true'},
-  {id:'redirect',rule:'||ads.localhost/res/redirect^$script,redirect=noop.js',html:u=>'<script src="'+u(ad)+'/res/redirect"></script>',request:'blocked',expression:'window.substituted===true'},
+  {id:'script-third',rule:'||ads.localhost^*/res/script-third^$script,third-party',html:u=>'<script src="'+u(ad)+'/res/script-third"></script>',request:'blocked'},
+  {id:'script-first',rule:'||news.localhost^*/res/script-first^$script',html:u=>'<script src="'+u(base)+'/res/script-first"></script>',request:'blocked'},
+  {id:'image',rule:'||ads.localhost^*/res/image^$image',html:u=>'<img alt="ad" src="'+u(ad)+'/res/image">',request:'blocked'},
+  {id:'frame',rule:'||ads.localhost^*/res/frame^$subdocument',html:u=>'<iframe src="'+u(ad)+'/res/frame"></iframe>',request:'blocked'},
+  {id:'xhr',rule:'||ads.localhost^*/res/xhr^$xmlhttprequest',html:u=>'<script>fetch('+JSON.stringify(u(ad)+'/res/xhr')+').catch(()=>{})</script>',request:'blocked'},
+  {id:'beacon',rule:'||ads.localhost^*/res/beacon^$ping',html:u=>'<script>navigator.sendBeacon('+JSON.stringify(u(ad)+'/res/beacon')+',"benign")</script>',request:'blocked'},
+  {id:'websocket',rule:'||ads.localhost^*/res/websocket^$websocket',html:u=>'<script>new WebSocket('+JSON.stringify(u(ad).replace('http','ws')+'/res/websocket')+')</script>',request:'blocked'},
+  {id:'media',rule:'||ads.localhost^*/res/media^$media',html:u=>'<video preload="auto" src="'+u(ad)+'/res/media"></video>',request:'blocked'},
+  {id:'exception',rule:'||ads.localhost^*/res/exception^$script\n@@||ads.localhost^*/res/exception^$script,domain=news.localhost',html:u=>'<script src="'+u(ad)+'/res/exception"></script>',request:'allowed',expression:'window.adRan===true'},
+  {id:'redirect',rule:'||ads.localhost^*/res/redirect^$script,redirect=noop.js',html:u=>'<script src="'+u(ad)+'/res/redirect"></script>',request:'blocked',expression:'window.substituted===true'},
   {id:'generic-box',rule:'##.fixture-generic-ad',html:()=>'<p class="fixture-generic-ad" id="ad">Ad</p>',expression:'getComputedStyle(document.querySelector("#ad")).display==="none"'},
   {id:'site-box',rule:'news.localhost##.fixture-site-ad',html:()=>'<p class="fixture-site-ad" id="ad">Ad</p>',expression:'getComputedStyle(document.querySelector("#ad")).display==="none"'},
   {id:'late-box',rule:'news.localhost##.fixture-late-ad',html:()=>'<script>setTimeout(()=>document.body.insertAdjacentHTML("beforeend",\'<p class="fixture-late-ad" id="ad">Ad</p>\'),750)</script>',expression:'!!document.querySelector("#ad")&&getComputedStyle(document.querySelector("#ad")).display==="none"'},
@@ -62,7 +63,8 @@ function native(){
       fs.writeFileSync(resources,JSON.stringify({scriptlets:[],redirects:[{name:'noop.js',aliases:[],body:'window.substituted=true;',contentType:'application/javascript'}]}));
       s=await start(path.join(dir,'data'),{env:{SULTAN_FILTER_LISTS:f.url('lists.localhost')+'/list.txt',SULTAN_RESOURCES:resources}});
       const m=await s.unlock('test-only-ad20-123',true);await sleep(2500);
-      for(const c of cases){
+      const [part,parts]=(process.env.PART||'1/1').split('/').map(Number); // PART=1/4: every fourth page
+      for(const c of cases.filter((_,i)=>i%parts===part-1)){
         try{
           f.requested.clear();
           const expected=f.url(base)+'/case/'+c.id;

@@ -22,7 +22,7 @@ const cases=[
  login('04 reset on submit',form(name()+pass())+'<script>f.onsubmit=e=>{e.preventDefault();f.reset();f.remove()}</script>','Capture must happen before the successful form clears.'),
  login('05 framework resets after fill',form(name()+pass())+'<script>let reset=false;p.oninput=e=>{if(!e.isTrusted&&!reset){reset=true;setTimeout(()=>f.reset(),100)}};f.onsubmit=e=>{e.preventDefault();f.remove()}</script>','A component can reset its controlled fields; do not loop-fill the reset fields.',{fill:{u:'',p:''},fillClick:'p'}),
  login('06 four-digit account PIN',form(name()+pass('type="password" autocomplete="current-password" inputmode="numeric" maxlength="4"'))+success,'A normal reusable login PIN is different from a one-time code.',{old:'2468',fill:{u:USER,p:'2468'},enter:{u:USER,p:'1357'},offer:{username:USER,password:'1357'}}),
- login('07 key enables submit',form(name()+pass(),'<button id="go" disabled>Sign in</button>')+'<script>p.onkeydown=()=>go.disabled=false;f.onsubmit=e=>{e.preventDefault();f.remove()}</script>','Actual keyboard typing enables submit; filling must not fake a trusted key.'),
+ login('07 key enables submit',form(name()+pass(),'<button id="go" disabled>Sign in</button>')+'<script>p.onkeydown=()=>{go.disabled=false};f.onsubmit=e=>{e.preventDefault();f.remove()}</script>','Actual keyboard typing enables submit; filling must not fake a trusted key.'),
  login('08 reordered controls',form(name()+pass())+'<script>setTimeout(()=>f.insertBefore(p,u),100)</script>'+success,'Explicit username/current-password roles identify fields even when layout order changes.'),
  login('09 another form after login',basic()+form(field('q','type="search"'),'<button id="other">Search</button>').replace('id="f"','id="searchform"'),'Unrelated form must remain empty.',{fill:{u:USER,p:OLD,q:''}}),
  login('10 second login form',basic()+'<form id="second">'+field('u2','autocomplete="username"')+field('p2','type="password" autocomplete="current-password"')+'<button id="other">Sign in</button></form>','Only the chosen form is filled; second remains alone.',{fill:{u:USER,p:OLD,u2:'',p2:''}}),
@@ -72,7 +72,7 @@ async function native(){
   };
   const type=async(c,id,value)=>{await click(c,id);await m.keyboard.down('Control');await m.keyboard.press('A');await m.keyboard.up('Control');await m.keyboard.type(value)};
   const stage=async(c,fill)=>{
-   if(c.prepare){await click(c,c.prepare);await sleep(250)}
+   if(c.prepare){await click(c,c.prepare);await sleep(600)}
    if(c.steps){await type(c,'u',USER);await click(c,'go');await sleep(500)}
    if(fill){const id=c.fillClick||Object.keys(c.fill).find(k=>c.fill[k]===(c.old||OLD))||Object.keys(c.fill)[0];await click(c,id);await sleep(850);}
    else{for(const [id,value] of Object.entries(c.enter)){if(c.steps&&id==='u')continue;await type(c,id,value)}if(c.after)await click(c,c.after);await click(c,'go')}
@@ -82,7 +82,7 @@ async function native(){
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   for(const c of cases.filter((_,i)=>i%parts===part-1)){
    const url=await listen(req=>req.url==='/embedded'?embedded:css+c.html.replace('CROSS_URL',cross+'/embedded'));
-   await step(c.id+' / offer: '+c.why,async()=>{await open(url);await stage(c,false);return same(await offer(),c.offer)||'offer differs'});
+   await step(c.id+' / offer: '+c.why,async()=>{await open(url);await stage(c,false);return same(await offer(),c.offer)||'offer differs: '+JSON.stringify(await m.evaluate(()=>[pendingLogin&&pendingLogin.username,!!pendingCapture,savebar.hidden]))+await guest('document.body.innerText.slice(0,80)+"|"+(document.getElementById("go")?.disabled)')});
    await step(c.id+' / fill: '+c.why,async()=>{await m.evaluate(async (u,p)=>window.sultan.loginsSave({url:u,username:'riley@example.test',password:p}),url,c.old||OLD);await open(url);await stage(c,true);return same(await values(c),c.fill)||'field values differ'});
   }
  }finally{if(s)await s.kill();for(const server of servers){server.closeAllConnections();server.close()}fs.rmSync(profile,{recursive:true,force:true})}
