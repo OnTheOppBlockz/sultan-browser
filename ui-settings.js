@@ -395,7 +395,8 @@ function renderSettings(root) {
   // Change the main password (favorites and logins are re-encrypted with it)
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Change password' }));
   const oldPw = el('input', { type: 'password', className: 'field', placeholder: 'Current password', autocomplete: 'off' });
-  const newPw = el('input', { type: 'password', className: 'field', placeholder: 'New password (at least 10 characters)', autocomplete: 'off' });
+  const newPw = el('input', { id: 'settings-new-password', type: 'password', className: 'field', autocomplete: 'off' });
+  const newPwLabel = el('label', { className: 'hint password-requirement', htmlFor: newPw.id, textContent: 'New password (at least 10 characters)' });
   const newPw2 = el('input', { type: 'password', className: 'field', placeholder: 'Repeat new password', autocomplete: 'off' });
   const changeBtn = el('button', { className: 'btn', textContent: 'Change password' });
   const changeNote = el('div', { className: 'hint', textContent: 'Your recovery key keeps working after a change.' });
@@ -407,7 +408,7 @@ function renderSettings(root) {
     if (res.ok) { oldPw.value = newPw.value = newPw2.value = ''; changeNote.textContent = 'Password changed. Use the new one next time you unlock.'; }
     else changeNote.textContent = res.error;
   });
-  pages.lock.append(el('div', { className: 'add-login' }, oldPw, newPw, newPw2, el('div', {}, changeBtn)), changeNote);
+  pages.lock.append(el('div', { className: 'add-login' }, oldPw, newPwLabel, newPw, newPw2, el('div', {}, changeBtn)), changeNote);
 
   // Recovery key: the only way back in if you forget your password
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Recovery key' }));
@@ -476,7 +477,7 @@ function renderSettings(root) {
     show.addEventListener('click', async () => drawSync(await window.sultan.syncCode()));
     const stop = el('button', { className: 'btn ghost', textContent: 'Turn off sync' });
     stop.addEventListener('click', async () => { await window.sultan.syncStop(); drawSync(); });
-    syncBox.replaceChildren(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Sync is on', el('div', { className: 'hint', translate: false, textContent: st.folder })), show, stop), note);
+    syncBox.replaceChildren(el('div', { className: 'row sync-actions' }, el('div', { className: 'label' }, 'Sync is on', el('div', { className: 'hint', translate: false, textContent: st.folder })), show, stop), note);
     if (code) syncBox.append(el('div', { className: 'recovery-key', translate: false, textContent: code }),
       el('div', { className: 'hint', textContent: 'Type this code into Sultan on your other PC. Anyone who has the code and the files can read your logins, so don\u2019t keep the code in the sync folder.' }));
   };
@@ -731,3 +732,4 @@ function onSettings() {
   applyAudio();
   for (const t of tabs) if (t.view) injectCap(t.view);
 }
+

@@ -162,7 +162,7 @@
   #dials .tile { min-width: 0; }
   /* Dark keeps the chosen wallpaper and uses quieter solid surfaces and the user's accent. */
   :root[data-look=dark] { --dark-surface: #16131c; --dark-edge: #847a91; --dark-text: #ece8f4; }
-  :root[data-look=dark] :is(#clock, #date, #later h2, #recent h2, .hint) { background: var(--dark-surface); text-shadow: none; }
+  :root[data-look=dark] body:not(.my-wallpaper) :is(#clock, #date, #later h2, #recent h2, .hint) { background: none; text-shadow: none; } /* only a photo needs a plate */
   :root[data-look=dark] body.my-wallpaper :is(#clock, #date, #later h2, #recent h2, .hint) { background: var(--dark-surface); text-shadow: none; }
   :root[data-look=dark] :is(form, body.no-clock form, body.no-clock form.typing) { filter: none; }
   :root[data-look=dark] :is(.frame, body.no-clock .frame) { background: var(--dark-edge); }
@@ -180,7 +180,8 @@
   :root[data-look=trace] { --lit: linear-gradient(var(--accent-2), var(--accent-2)); }
   :root[data-look=trace] body { color: #f5f5f5; background-color: #000; }
   :root[data-look=trace] :is(.frame, input, .card, .empty) { clip-path: none; }
-  :root[data-look=trace] :is(#clock, #date, #later h2, .hint, #recent h2) { background: #000; text-shadow: none; }
+  :root[data-look=trace] :is(#clock, #date, #later h2, .hint, #recent h2) { background: none; text-shadow: none; }
+  :root[data-look=trace] body.my-wallpaper :is(#clock, #date, #later h2, .hint, #recent h2) { background: rgba(0,0,0,.72); }
   :root[data-look=trace] :is(#recent button, #dial-actions button):focus-visible { outline: 2px solid white; box-shadow: 0 0 0 5px #060509; }
   :root[data-look=trace] :is(#date, .bar small, .hint, input::placeholder, #later a small) { color: #b4b4b4; }
   :root[data-look=trace] form, :root[data-look=trace] body.no-clock form { filter: none; }
@@ -256,6 +257,7 @@
   :root[data-look=light] :is(#clock, #date, #later h2, #recent h2, .hint) {
     background: var(--surface); color: var(--foreground); text-shadow: none;
   }
+  :root[data-look=light] body:not(.my-wallpaper) :is(#clock, #date, #later h2, #recent h2, .hint) { background: none; }
   :root[data-look=light] :is(#date, .hint, .bar small, #later a small, #recent small, .tile.add .bar span) { color: var(--quiet); }
   :root[data-look=light] :is(form, body.no-clock form, body.no-clock form.typing) { filter: none; }
   :root[data-look=light] :is(.frame, body.no-clock .frame) { background: var(--rule); }
@@ -322,4 +324,3 @@
   <script src="glow.js"></script>
 </body>
 </html>
-
