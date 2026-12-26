@@ -41,13 +41,13 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     .bar { flex:none; display:flex; flex-wrap:wrap; justify-content:center; align-items:end;
       gap:10px; padding:12px; max-height:40vh; overflow:auto; border-bottom:1px solid currentColor }
     label { display:grid; gap:4px; font-size:12px; font-weight:600; min-width:0; max-width:100%; overflow-wrap:anywhere }
-    button, select { font:600 14px system-ui,sans-serif; background:inherit; border:1px solid currentColor;
+    button, select { min-width:0; font:600 14px system-ui,sans-serif; background:inherit; border:1px solid currentColor;
       color:inherit; border-radius:7px; padding:6px 9px; cursor:pointer; min-height:36px; max-width:100% }
     button { overflow-wrap:anywhere }
     :is(button,select):hover { background:color-mix(in srgb,currentColor 10%,transparent) }
     :focus-visible { outline:2px solid currentColor; outline-offset:2px }
     button:disabled { opacity:.45; cursor:default }
-    .size { display:flex; align-items:center; gap:7px }
+    .size { display:flex; align-items:center; gap:7px; max-width:100% }
     output { min-width:4ch; text-align:center; font-variant-numeric:tabular-nums }
     main { min-height:0; flex:auto; overflow:auto; overscroll-behavior:contain }
     main:focus-visible { outline-offset:-3px }
@@ -99,8 +99,12 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     Object.assign(article.style, { fontFamily: prefs.font + ', ' + fallback, maxWidth: prefs.width + 'px',
       fontSize: prefs.size + 'px', lineHeight: String(prefs.spacing) });
     root.querySelector('output').textContent = number.format(prefs.size);
+    const focused = root.activeElement;
     smaller.disabled = prefs.size <= 14;
     bigger.disabled = prefs.size >= 34;
+    // Disabling a focused button otherwise drops focus back to the page.
+    if (focused === smaller && smaller.disabled) bigger.focus();
+    if (focused === bigger && bigger.disabled) smaller.focus();
   };
   // Resolve only on a real change or close. No polling and no page-visible IPC bridge.
   let pending = null, changed = false;
@@ -177,15 +181,12 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     if (closing) { e.preventDefault(); e.stopPropagation(); return; }
     if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
     if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
-    const stops = [...root.querySelectorAll('button, select, a[href], [tabindex], summary, audio[controls], video[controls]')]
-      .filter(node => node.tabIndex >= 0 && !node.disabled && node.getClientRects().length &&
-        !node.closest('[inert]') && getComputedStyle(node).visibility === 'visible');
-    if (!stops.length) return;
-    const first = stops[0], last = stops.at(-1);
-    if (!root.activeElement || root.activeElement === (e.shiftKey ? first : last)) {
-      e.preventDefault();
-      (e.shiftKey ? last : first).focus();
-    }
+    const edge = e.shiftKey ? stops.find(canFocus) : stops.findLast(canFocus);
+    if (root.activeElement && root.activeElement !== edge) return;
+    const target = e.shiftKey ? stops.findLast(canFocus) : stops.find(canFocus);
+    if (!target) return;
+    e.preventDefault();
+    target.focus();
   };
   const observer = new MutationObserver(() => { if (!host.isConnected) finishClose(); });
   const button = document.createElement('button');
@@ -193,6 +194,11 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
   button.dataset.a = 'close';
   button.onclick = close;
   bar.append(button);
+  // The reader tree is built once. Check only the current tab boundary,
+  // keeping disabled buttons and collapsed sections out of the cycle.
+  const stops = [...root.querySelectorAll('button, select, a[href], [tabindex], summary, audio[controls], video[controls]')];
+  const canFocus = node => node.tabIndex >= 0 && !node.disabled && node.getClientRects().length &&
+    !node.closest('[inert]') && getComputedStyle(node).visibility === 'visible';
   window.__sultanReader = {
     id, close, setMotion, next: () => {
       if (changed) { changed = false; return { ...prefs }; }

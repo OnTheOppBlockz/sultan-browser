@@ -47,7 +47,7 @@ function fixture(scale, lang='en-US') {
   async function choose(label){ if(!dialog) return implementation.open(label);const button=actions().find(n=>n.textContent===T(label)); assert(button,label); assert.equal(button.disabled,false); await button.onclick();}
   const surface=()=>stage().children[0];
   function event(canvas,x,y,extra={}){const r=canvas.getBoundingClientRect();return {clientX:r.left+x/canvas.width*r.width,clientY:r.top+y/canvas.height*r.height,pointerId:6,isPrimary:true,button:0,...extra};}
-  function drag(from,to,extra={}){const canvas=surface();canvas.onpointerdown(event(canvas,...from,extra));canvas.onpointermove(event(canvas,...to,extra));canvas.onpointerup(event(canvas,...to,extra));return canvas;}
+  async function drag(from,to,extra={}){const canvas=surface();canvas.onpointerdown(event(canvas,...from,extra));canvas.onpointermove(event(canvas,...to,extra));await canvas.onpointerup(event(canvas,...to,extra));return canvas;}
   return {T,status,stage,actions,choose,surface,event,drag,calls,viewListeners,implementation,
     get dialog(){return dialog;},get active(){return active;},get copied(){return copied;},get captureId(){return captureId;}};
 }
@@ -69,22 +69,22 @@ for(const scale of [.9,1,1.1,1.25,1.5]) {
     ['fractional rounding',[19.2,44.3],[70.7,99.8],52,56,19,44],
     ['one-pixel',[60,60],[61,61],1,1,60,60],
   ]) test(`P8 crop ${name} at ${Math.round(scale*100)}%`,async()=>{
-    const f=fixture(scale);await f.choose('Select region');const original=f.drag(from,to);assert.equal(f.captureId,6);assertCrop(f,original,w,h,x,y);
+    const f=fixture(scale);await f.choose('Select region');const original=await f.drag(from,to);assert.equal(f.captureId,6);assertCrop(f,original,w,h,x,y);
     f.implementation.cancel();assert.equal(f.viewListeners.size,0);
   });
   test(`P8 ignored/zero-area/cancelled selection at ${Math.round(scale*100)}%`,async()=>{
     const f=fixture(scale);await f.choose('Select region');const original=f.surface();
     for(const [from,to,extra] of [[[70,20],[70,90],{}],[[60,60],[60.1,60.1],{}],[[1,2],[5,6],{button:2}],[[1,2],[5,6],{isPrimary:false}]]){
-      f.drag(from,to,extra);assert.equal(f.surface(),original);assert.equal(original.width,width);assert.equal(original.height,height);
+      await f.drag(from,to,extra);assert.equal(f.surface(),original);assert.equal(original.width,width);assert.equal(original.height,height);
     }
     original.onpointerdown(f.event(original,10,20));original.onpointermove(f.event(original,400,300));original.onpointercancel();
     original.onpointerup(f.event(original,400,300));assert.equal(f.surface(),original);
-    const next=f.drag([200,200],[230,250]);assertCrop(f,next,30,50,200,200);
+    const next=await f.drag([200,200],[230,250]);assertCrop(f,next,30,50,200,200);
   });
 }
 for(const lang of ['en-US','de','ar','he']) test(`P8 undo focus and clipboard denial ${lang}`,async()=>{
   const f=fixture(1.25,lang);f.implementation.open('',{width,height});const undo=f.actions().find(n=>n.textContent===f.T('Undo'));
-  assert(undo.disabled);await f.choose('Arrow');f.drag([12,23],[70,80]);assert.equal(undo.disabled,false);
+  assert(undo.disabled);await f.choose('Arrow');await f.drag([12,23],[70,80]);assert.equal(undo.disabled,false);
   undo.focus();await f.choose('Undo');assert(undo.disabled);assert.equal(f.active.textContent,f.T('Arrow'));assert.equal(f.active.getAttribute('aria-pressed'),'true');
   await f.choose('Copy');assert.equal(f.copied,1);assert.equal(f.status().getAttribute('role'),'status');assert.equal(f.status().textContent,f.T('Snapshot failed'));
   f.implementation.cancel();assert.equal(f.dialog.open,false);assert.equal(f.viewListeners.size,0);
