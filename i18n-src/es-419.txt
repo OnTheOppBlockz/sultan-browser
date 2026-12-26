@@ -332,10 +332,10 @@
 332|Pausar al desconectar los auriculares
 333|Pausa y silencia los videos cuando desenchufas los auriculares o se desconectan los Bluetooth, para que nada suene por los altavoces. Funciona cuando Windows muestra los auriculares como dispositivo propio.
 334|Recordar velocidad, volumen y zoom por sitio
-335|Cada sitio se abre con el zoom, y sus videos con la velocidad y el volumen, que usaste allí la última vez. Guardado cifrado.
+335|Cada sitio se abre con el último nivel de zoom que usaste allí. Los videos usan la última velocidad de reproducción y el último volumen que elegiste en ese sitio. Estos ajustes se guardan cifrados.
 336|Buscar en la configuración
 337|Límite de volumen
-338|Los videos nunca pueden sonar más alto que esto.
+338|El volumen de los videos no puede superar este límite.
 339|Olvidar
 340|Olvidado
 341|Configuración guardada de los sitios
@@ -446,7 +446,7 @@
 446|Sultan Control
 447|Gráficos en directo y un interruptor en cada limitador.
 448|Minirreproductor
-449|La música de un sitio de la barra lateral tiene reproducir/pausar en la barra de herramientas.
+449|Puedes reproducir y pausar la música de un sitio de la barra lateral desde la barra de herramientas.
 450|Tu propio fondo
 451|Ajustes rápidos > Tu imagen… (guardada cifrada).
 452|Shaders de página
@@ -508,7 +508,7 @@
 508|Usar una imagen de este PC
 509|Tu imagen es ahora el fondo de la página de inicio
 510|No se pudo usar esa imagen
-511|Las pestañas nuevas abren
+511|Página de inicio de las pestañas nuevas
 512|El fondo se muestra en la página de Sultan.
 513|Shader de página
 514|Noche
@@ -516,7 +516,7 @@
 516|Interruptores rápidos
 517|Botón de video flotante
 518|Vista previa de pestañas al pasar el mouse
-519|Imágenes de los sitios en la marcación rápida
+519|Imágenes de los sitios en los accesos rápidos
 520|Páginas oscuras (sitios con diseño oscuro)
 521|Reloj en la página de Sultan
 522|Difuminar la página al salir de la ventana de Sultan
@@ -624,7 +624,7 @@
 624|Puede que el reloj de tu dispositivo esté mal, o que el certificado del sitio tenga un problema.
 625|Sultan detuvo una página de anuncios
 626|Algo intentó enviar esta pestaña a una dirección de las listas de anuncios y malware (las mismas listas que usan Brave y uBlock Origin), así que se detuvo antes de que pudiera tomar la pestaña.
-627|Esta página se bloqueó
+627|Esta página falló
 628|La página dejó de funcionar, normalmente porque se quedó sin memoria. Vuelve a intentarlo o cierra antes algunas pestañas.
 629|El certificado de seguridad del sitio no es válido, así que no se cargará.
 630|Algo salió mal al cargar la página.

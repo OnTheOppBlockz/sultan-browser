@@ -332,10 +332,10 @@
 332|Pausieren, wenn Kopfhörer getrennt werden
 333|Pausiert und stummschaltet Videos, wenn deine Kopfhörer ausgesteckt oder Bluetooth-Kopfhörer getrennt werden, damit nichts über die Lautsprecher läuft. Funktioniert, wenn Windows die Kopfhörer als eigenes Gerät führt.
 334|Tempo, Lautstärke und Zoom pro Seite merken
-335|Jede Seite öffnet mit dem Zoom und ihre Videos mit dem Tempo und der Lautstärke, die du dort zuletzt hattest. Verschlüsselt gespeichert.
+335|Jede Website öffnet sich mit der zuletzt dort verwendeten Zoomstufe. Videos nutzen die zuletzt gewählte Wiedergabegeschwindigkeit und Lautstärke. Die Einstellungen werden verschlüsselt gespeichert.
 336|Einstellungen durchsuchen
 337|Maximale Lautstärke
-338|Videos können nie lauter als das spielen.
+338|Die Lautstärke von Videos kann diesen Wert nicht überschreiten.
 339|Vergessen
 340|Vergessen
 341|Gespeicherte Seiteneinstellungen
@@ -446,13 +446,13 @@
 446|Sultan Control
 447|Live-Diagramme und ein Schalter an jedem Begrenzer.
 448|Mini-Player
-449|Musik von einer Seitenleisten-Seite bekommt Play/Pause in der Werkzeugleiste.
+449|Musik von einer Website in der Seitenleiste lässt sich über die Werkzeugleiste abspielen und pausieren.
 450|Dein eigener Hintergrund
 451|Schnelleinstellungen > Dein Bild… (verschlüsselt gespeichert).
 452|Seiten-Shader
 453|Schnelleinstellungen > Seiten-Shader: Nacht, Mono, Lebhaft oder Retro über Webseiten.
 454|Neuer Look
-455|Klarere Konturen für Seitenleisten, Menüs und Karten.
+455|Klarere Kanten für Bereiche, Menüs und Karten.
 456|Neu in diesem Update. Alles, was du hattest, ist noch da.
 457|Los geht's
 458|Willkommen bei Sultan
@@ -473,16 +473,16 @@
 473|von überall)
 474|oder Adresse eingeben
 475|Seitenleiste
-476|Diesen Arbeitsbereich entfernen (seine Tabs wandern nach Haupt)
+476|Diesen Arbeitsbereich entfernen (seine Tabs werden in den Hauptarbeitsbereich verschoben)
 477|Weiterer Arbeitsbereich
 478|z. B. Privat, Arbeit, Chillen
 479|Oben in der Seitenleiste umschalten. Jeder Arbeitsbereich hat seine eigenen Tabs.
-480|Füg einen hinzu, und die Seitenleiste bekommt oben Arbeitsbereich-Schaltflächen: Jeder hat seine eigenen Tabs (Haupt ist der, den du jetzt hast).
+480|Wenn du einen Arbeitsbereich hinzufügst, erscheinen oben in der Seitenleiste Schaltflächen zum Wechseln. Jeder Arbeitsbereich hat eigene Tabs (Haupt ist dein aktueller Arbeitsbereich).
 481|Seiten in der Seitenleiste
 482|Aus der Seitenleiste entfernen
 483|z. B. discord.com/app
 484|Öffne zuerst eine Website
-485|Eine Seite öffnet sich in einem Bereich neben der Seite und läuft weiter, während du surfst. Rechtsklick auf ihr Symbol entfernt sie.
+485|Die Website öffnet sich in einem Bereich neben der aktuellen Seite und läuft weiter, während du surfst. Klicke mit der rechten Maustaste auf ihr Symbol, um sie zu entfernen.
 486|(Seitenleisten-Seite)
 487|Das ist keine Webadresse
 488|Die Seitenleiste fasst bis zu 8 Seiten
@@ -508,7 +508,7 @@
 508|Ein Bild von diesem PC verwenden
 509|Dein Bild ist jetzt der Hintergrund der Startseite
 510|Das Bild konnte nicht verwendet werden
-511|Neue Tabs öffnen
+511|Startseite für neue Tabs
 512|Der Hintergrund erscheint auf der Sultan-Seite.
 513|Seiten-Shader
 514|Nacht
@@ -516,7 +516,7 @@
 516|Schnellschalter
 517|Pop-out-Schaltfläche auf Videos
 518|Tab-Vorschau beim Zeigen mit der Maus
-519|Bilder der Seiten in der Schnellwahl
+519|Website-Bilder in der Schnellwahl
 520|Dunkle Seiten (Seiten mit dunklem Design)
 521|Uhr auf der Sultan-Seite
 522|Seite beim Wechsel von Sultan zu einem anderen Fenster weichzeichnen
@@ -552,7 +552,7 @@
 552|Der Lesemodus funktioniert bei Artikeln auf Websites
 553|Kein Artikel für den Lesemodus auf dieser Seite gefunden
 554|Original anzeigen
-555|Diese Seite übersetzen auf
+555|Diese Seite übersetzen in
 556|Nur Webseiten können übersetzt werden
 557|Die Übersetzung hat nicht funktioniert. Prüf die Internetverbindung und versuch es nochmal.
 558|Sprache
@@ -652,7 +652,7 @@
 652|Dieses Video kann nicht gespeichert werden.
 653|Sultan wurde gesperrt.
 654|Videos zu Private Videos hinzufügen
-655|Videos, die in Sultan spielen
+655|Videos, die Sultan abspielen kann
 656|Nur MP4-, M4V-, WebM- und MOV-Videos können hinzugefügt werden (die kann Sultan abspielen).
 657|Dieses Video ist weg.
 658|Video exportieren

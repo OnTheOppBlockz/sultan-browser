@@ -332,10 +332,10 @@
 332|Pause quand le casque est déconnecté
 333|Met en pause et coupe le son des vidéos quand votre casque est débranché ou qu’un casque Bluetooth se déconnecte, pour que rien ne sorte des haut-parleurs. Fonctionne quand Windows liste le casque comme un appareil distinct.
 334|Mémoriser vitesse, volume et zoom par site
-335|Chaque site s’ouvre au zoom, et ses vidéos à la vitesse et au volume, que vous y avez utilisés en dernier. Stocké chiffré.
+335|Chaque site s’ouvre avec le dernier niveau de zoom utilisé sur ce site. Les vidéos reprennent la dernière vitesse de lecture et le dernier volume utilisés sur ce site. Ces réglages sont enregistrés sous forme chiffrée.
 336|Rechercher dans les paramètres
 337|Volume maximal
-338|Les vidéos ne peuvent jamais jouer plus fort que cela.
+338|Le volume des vidéos ne peut pas dépasser cette limite.
 339|Oublier
 340|Oublié
 341|Réglages enregistrés des sites
@@ -446,7 +446,7 @@
 446|Sultan Control
 447|Graphiques en direct, et un interrupteur sur chaque limiteur.
 448|Mini lecteur
-449|La musique d’un site de la barre latérale obtient lecture/pause dans la barre d’outils.
+449|La barre d’outils permet de lancer ou de mettre en pause la musique d’un site de la barre latérale.
 450|Votre propre fond d’écran
 451|Réglages rapides > Votre image… (gardée chiffrée).
 452|Shaders de page
@@ -473,16 +473,16 @@
 473|depuis n’importe où)
 474|ou saisir une adresse
 475|Barre latérale
-476|Supprimer cet espace de travail (ses onglets vont dans Principal)
+476|Supprimer cet espace de travail (ses onglets seront transférés vers l’espace Principal)
 477|Autre espace de travail
 478|ex. Privé, Travail, Détente
 479|Changez en haut de la barre latérale. Chaque espace garde ses propres onglets.
-480|Ajoutez-en un et la barre latérale reçoit des boutons d’espace en haut : chacun garde ses propres onglets (Principal est celui que vous avez maintenant).
+480|Ajoutez un espace de travail : des boutons apparaîtront en haut de la barre latérale pour passer de l’un à l’autre. Chacun a ses propres onglets (Principal est votre espace actuel).
 481|Sites dans la barre latérale
 482|Retirer de la barre latérale
 483|ex. discord.com/app
 484|Ouvrez d’abord un site web
-485|Un site s’ouvre dans un panneau à côté de la page et continue de tourner pendant que vous naviguez. Clic droit sur son icône pour le retirer.
+485|Le site s’ouvre dans un panneau à côté de la page actuelle et reste actif pendant votre navigation. Faites un clic droit sur son icône pour le retirer.
 486|(site de la barre latérale)
 487|Ce n’est pas une adresse web
 488|La barre latérale contient jusqu’à 8 sites
@@ -508,7 +508,7 @@
 508|Utiliser une image de ce PC
 509|Votre image est maintenant le fond de la page de démarrage
 510|Cette image n’a pas pu être utilisée
-511|Les nouveaux onglets ouvrent
+511|Page d’ouverture des nouveaux onglets
 512|Le fond d’écran s’affiche sur la page Sultan.
 513|Shader de page
 514|Nuit
