@@ -173,7 +173,7 @@ Change the panic and boss keys in **Settings > Shortcuts**. Test them with anoth
 - **A site has no secure connection** — Sultan couldn't establish HTTPS for this visit. Check the address and try again later. Avoid entering passwords or payment details on HTTP pages.
 - **A site can't use your camera or microphone:** you may have clicked Block. Reset it in **Settings > Privacy and blocking > Site permissions**.
 - **A site looks wrong or a captcha keeps failing:** fingerprinting protection very rarely confuses a site. Pause blocking for that site with the shield, or switch off **Settings > Privacy and blocking > Block fingerprinting**.
-- **Signed out after locking?** Check **Settings > Privacy and blocking** > **Stay signed in to sites**. Sites can expire a session or require a new sign-in. Fresh start clears site data.
+- **Signed out after locking?** Check **Settings > Privacy and blocking** > **Stay signed in to sites**. Sultan keeps cookies, simple site storage and Firebase sign-ins; a few sites, such as WhatsApp Web, tie you to a database that can't be kept. Sites can expire a session or require a new sign-in. Fresh start clears site data.
 - **Your saved favorites and logins couldn't be opened** — Sultan tries a previous copy when available. Keep your existing files and encrypted backups while you investigate the problem.
 - **This page isn't responding** — choose Wait to give it more time or Reload page to try again. Reloading can lose unsaved changes.
 

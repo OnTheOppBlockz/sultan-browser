@@ -256,6 +256,7 @@ jobs:
           node test/way-back-in.js || (echo "retrying once"; node test/way-back-in.js)
           node test/restless-page.js || (echo "retrying once"; node test/restless-page.js)
           node test/shown-password.js || (echo "retrying once"; node test/shown-password.js)
+          node test/firebase-signin.js || (echo "retrying once"; node test/firebase-signin.js)
       - name: Many tabs cost nothing while you do nothing
         if: always()
         shell: bash

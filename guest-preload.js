@@ -177,25 +177,46 @@ const dress = (root, css) => { const sheet = new CSSStyleSheet(); sheet.replaceS
 // "Stay signed in" on, it's handed to Sultan's encrypted vault now and then, and given back here at the
 // next visit, before the site's own code runs. Top-level secure pages only.
 if (location.protocol === 'https:' && window.top === window) {
+  // Many sites sign you in with Google's Firebase, which keeps that in a small database of its own. Its records travel with the rest.
+  const FIREBASE = 'sultan:firebase', DB = 'firebaseLocalStorageDb', STORE = 'firebaseLocalStorage';
+  let firebase = '';
+  const readFirebase = async () => {
+    if (document.visibilityState !== 'visible' || !(await indexedDB.databases()).some((d) => d.name === DB && d.version === 1)) return;
+    const db = await new Promise((yes, no) => { const q = indexedDB.open(DB, 1); q.onsuccess = () => yes(q.result); q.onerror = no; q.onupgradeneeded = () => q.transaction.abort(); });
+    try {
+      const all = await new Promise((yes, no) => { const q = db.transaction(STORE).objectStore(STORE).getAll(); q.onsuccess = () => yes(q.result); q.onerror = no; });
+      firebase = all.length ? JSON.stringify(all) : '';
+      if (firebase.length > 500000) firebase = '';
+    } finally { db.close(); }
+  };
   try {
-    const items = ipcRenderer.sendSync('sultan:storage-get');
-    if (items && typeof items === 'object' && localStorage.length === 0) for (const [k, v] of Object.entries(items)) { try { localStorage.setItem(k, v); } catch { break; } }
+    const { [FIREBASE]: records, ...items } = ipcRenderer.sendSync('sultan:storage-get') || {};
+    if (localStorage.length === 0) for (const [k, v] of Object.entries(items)) { try { localStorage.setItem(k, v); } catch { break; } }
+    if (records) {
+      // asked for before the site's own code runs, so the site waits until the records are in; an existing database is left alone
+      const q = indexedDB.open(DB, 1);
+      q.onupgradeneeded = () => { const store = q.result.createObjectStore(STORE, { keyPath: 'fbase_key' }); for (const x of JSON.parse(records)) store.put(x); };
+      q.onsuccess = () => q.result.close();
+      firebase = records;
+    }
   } catch { /* storage blocked on this page */ }
   let last = '';
   const keep = () => {
     try {
       const out = {};
       for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); }
+      if (firebase) out[FIREBASE] = firebase;
       const sig = JSON.stringify(out);
       if (sig === last) return;
       last = sig;
       ipcRenderer.send('sultan:storage-keep', out);
     } catch { /* storage blocked */ }
   };
-  addEventListener('load', () => setTimeout(keep, 3000));
+  const look = () => readFirebase().catch(() => {}).then(keep);
+  addEventListener('load', () => setTimeout(look, 3000));
   addEventListener('pagehide', keep);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keep(); });
-  setInterval(keep, 20000);
+  setInterval(look, 20000);
 }
 
 /* ---------- Sultan's own start page: the "Add a site" tile asks the Sultan window to open its form ---------- */
