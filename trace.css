@@ -14,6 +14,7 @@ html[data-shell-theme=trace] {
   --panel-2: #080808;
   --panel-3: #080808;
   --edge: #202020;
+  --control-edge: #6b6b6b;
   --text: #f5f5f5;
   --muted: #b4b4b4;
   --faint: #9c9c9c;
@@ -67,7 +68,7 @@ html[data-shell-theme=trace]:is([data-corners=soft], [data-corners=round]) body:
   box-shadow: inset 0 0 0 1px var(--rim);
 }
 html[data-shell-theme=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus, .ws-btn):hover {
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-text);
 }
 
 /* ---------------------------------------------------------------- sidebar and tabs */
@@ -91,32 +92,32 @@ html[data-shell-theme=trace] body:not(.plain) .tab.active::after {
   top: auto; bottom: 0; right: 0; height: 2px; box-shadow: 0 0 8px var(--accent-glow);
 }
 html[data-shell-theme=trace] body:not(.plain) .ph:not(.home), html[data-shell-theme=trace] body:not(.plain) :is(.letter, .ws-btn) {
-  background-color: #080808 !important; color: var(--text); clip-path: none; box-shadow: inset 0 0 0 1px #3a3a3a;
+  background-color: #080808 !important; color: var(--text); clip-path: none; box-shadow: inset 0 0 0 1px var(--control-edge);
 }
-html[data-shell-theme=trace] body:not(.plain) .ws-btn.active { box-shadow: inset 0 0 0 1px var(--accent); }
+html[data-shell-theme=trace] body:not(.plain) .ws-btn.active { box-shadow: inset 0 0 0 1px var(--accent-text); }
 
 /* ---------------------------------------------------------------- address bar */
-html[data-shell-theme=trace] body:not(.plain) .url-wrap .url-frame { background: var(--edge); }
-html[data-shell-theme=trace] body:not(.plain) .url-wrap.focus .url-frame { background: var(--accent); }
+html[data-shell-theme=trace] body:not(.plain) .url-wrap .url-frame { background: var(--control-edge); }
+html[data-shell-theme=trace] body:not(.plain) .url-wrap.focus .url-frame { background: var(--accent-text); }
 html[data-shell-theme=trace] body:not(.plain) .url-wrap #url { background: #000; }
 html[data-shell-theme=trace] body:not(.plain) .url-wrap:not(.focus) .url-frame::before,
 html[data-shell-theme=trace] body:not(.plain) .url-wrap:not(.focus) .url-frame::after { content: none; }
-html[data-shell-theme=trace] body:not(.plain) .url-wrap:not(.focus):hover .url-frame { background: #3a3a3a; }
+html[data-shell-theme=trace] body:not(.plain) .url-wrap:not(.focus):hover .url-frame { background: var(--accent-text); }
 html[data-shell-theme=trace] body:not(.plain) .url-lock { background: transparent; }
 
 /* ---------------------------------------------------------------- controls: black inside, accent on the edge */
-html[data-shell-theme=trace] body:not(.plain) .btn { --rim: var(--accent); background-color: #000; color: var(--text); }
-html[data-shell-theme=trace] body:not(.plain) .btn.ghost { --rim: #3a3a3a; }
+html[data-shell-theme=trace] body:not(.plain) .btn { --rim: var(--accent-text); background-color: #000; color: var(--text); }
+html[data-shell-theme=trace] body:not(.plain) .btn.ghost { --rim: var(--control-edge); }
 html[data-shell-theme=trace] body:not(.plain) .btn.danger { --rim: #c4203c; color: #ff8b99; }
-html[data-shell-theme=trace] body:not(.plain) .btn:hover:not(:disabled) { background-color: #080808; box-shadow: none; }
-html[data-shell-theme=trace] body:not(.plain) :is(.field, select, .recovery-key) { background-color: #000; box-shadow: inset 0 0 0 1px #3a3a3a; }
-html[data-shell-theme=trace] body:not(.plain) :is(.field, select):focus { box-shadow: inset 0 0 0 1px var(--accent); }
+html[data-shell-theme=trace] body:not(.plain) .btn:hover:not(:disabled) { background-color: #080808; box-shadow: inset 0 0 0 1px var(--rim); }
+html[data-shell-theme=trace] body:not(.plain) :is(.field, select, .recovery-key) { background-color: #000; box-shadow: inset 0 0 0 1px var(--control-edge); }
+html[data-shell-theme=trace] body:not(.plain) :is(.field, select):focus { box-shadow: inset 0 0 0 2px var(--accent-text); }
 html[data-shell-theme=trace] body:not(.plain) .sw { background: #000; box-shadow: inset 0 0 0 1px #6b6b6b; }
-html[data-shell-theme=trace] body:not(.plain) .sw:checked { box-shadow: inset 0 0 0 1px var(--accent), 0 0 8px var(--accent-glow); }
+html[data-shell-theme=trace] body:not(.plain) .sw:checked { box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 8px var(--accent-glow); }
 html[data-shell-theme=trace] body:not(.plain) .sw::after { background: #8f8f8f; }
 html[data-shell-theme=trace] body:not(.plain) .sw:checked::after { background: var(--accent-text); }
 html[data-shell-theme=trace] body:not(.plain) :is(#findbar, .shot-actions) [aria-pressed=true] {
-  background: #000; color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent);
+  background: #000; color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-text);
 }
 html[data-shell-theme=trace] body:not(.plain) .settings-nav button:is(:hover, [aria-current]) { background-color: #000; }
 html[data-shell-theme=trace] body:not(.plain) :is(.drawer-head, .card) { border-top-color: transparent; }
@@ -134,7 +135,7 @@ html[data-shell-theme=trace] body:not(.plain) :focus-visible { outline-color: va
   @keyframes trace-open { from { --mark: 0px; } 45% { --mark: 70px; } }
   /* A light runs round the address bar while the page in front loads. It ends by itself on pages that never finish. */
   html[data-shell-theme=trace][data-motion=full] body:not(.plain):has(.tab.active.loading) .url-wrap .url-frame {
-    background: conic-gradient(from var(--turn), var(--edge) 0 70%, var(--accent) 88%, var(--accent-text) 97%, var(--edge));
+    background: conic-gradient(from var(--turn), var(--control-edge) 0 70%, var(--accent-text) 88%, #fff 97%, var(--control-edge));
     animation: trace-turn 1.3s linear 12;
   }
   html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.btn, .side-btn, .nav-btn, .tab-plus, .ctl-tile, .settings-nav button):not(:active) {
@@ -193,7 +194,7 @@ html[data-shell-theme=trace] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus
 html[data-shell-theme=trace] body:not(.plain) .crest:is(:hover, [aria-expanded=true]) .logo { filter: drop-shadow(0 0 9px var(--accent)); }
 html[data-shell-theme=trace] body:not(.plain) .tab.active::after { box-shadow: 0 0 10px var(--accent), 0 -2px 16px var(--accent-glow); }
 html[data-shell-theme=trace] body:not(.plain) .toolbar::after { box-shadow: 0 0 10px var(--accent-glow); }
-html[data-shell-theme=trace] body:not(.plain) .btn:hover:not(:disabled) { box-shadow: 0 0 14px var(--accent-glow); }
+html[data-shell-theme=trace] body:not(.plain) .btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--rim), 0 0 14px var(--accent-glow); }
 html[data-shell-theme=trace] body:not(.plain) .url-wrap.focus { filter: drop-shadow(0 0 10px var(--accent-glow)); }
 html[data-shell-theme=trace] body:not(.plain) .gm-item:hover { background: linear-gradient(90deg, rgba(var(--accent-rgb), .26), transparent 75%); }
 html[data-shell-theme=trace] body:not(.plain) :is(.fav, .hist) .open:hover,
@@ -304,3 +305,4 @@ html[data-shell-theme=light] body:not(.plain) :focus-visible { outline-color: va
 .tab.picked { background-color: color-mix(in srgb, var(--accent) 26%, var(--chrome)); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent-text); }
 .tab.picked::before { display: none; }
 @media (forced-colors: active) { .tab.picked { outline: 2px solid Highlight; outline-offset: -2px; } }
+
