@@ -305,4 +305,3 @@ html[data-shell-theme=light] body:not(.plain) :focus-visible { outline-color: va
 .tab.picked { background-color: color-mix(in srgb, var(--accent) 26%, var(--chrome)); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent-text); }
 .tab.picked::before { display: none; }
 @media (forced-colors: active) { .tab.picked { outline: 2px solid Highlight; outline-offset: -2px; } }
-

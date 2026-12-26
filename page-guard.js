@@ -144,9 +144,12 @@ const asks = require('./page-asks.js')({ app, win: () => ctx.mainWin, fromUI: (e
 let lastStop = null;
 const stopped = (from, to) => { lastStop = { from, to }; };
 ipcMain.on('guard:opened', (e, url) => { if (ctx.fromUI(e) && lastStop && lastStop.to === url && ctx.siteKind(url) !== 'scam') { trail.learn(lastStop.from, url); lastStop = null; } });
+const plainPages = new WeakSet(); // their pages are protected like those in tabs
+const isPage = (wc) => wc.getType() === 'webview' || plainPages.has(wc);
 let plainWindow = false; // the window being created now is an ordinary one, not a sign-in
 function watchPlainWindow(win, opener) {
   signInWins.add(win);
+  plainPages.add(win.webContents);
   win.once('closed', () => signInWins.delete(win));
   try { win.setContentProtection(!!ctx.settings.captureProtection); win.removeMenu(); } catch { /* closing */ }
   const wc = win.webContents;
@@ -343,5 +346,5 @@ app.on('web-contents-created', (_e, contents) => {
   });
 });
 
-return { trail, navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks };
+return { isPage, trail, navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks };
 };

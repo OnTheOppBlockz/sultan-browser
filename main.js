@@ -253,7 +253,7 @@ const ctx = {
   get shownForms() { return shownForms; },
   get showPageMenu() { return showPageMenu; },
   get sidePanels() { return sidePanels; },
-  get signInWins() { return signInWins; },
+  get signInWins() { return signInWins; }, get isPage() { return isPage; },
   get siteKey() { return siteKey; },
   get siteKind() { return siteKind; },
   get siteOf() { return siteOf; },
@@ -434,7 +434,7 @@ function applySettings() {
       applyIdentity(win);
     }
   }
-  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('settings', settings);
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('settings', shownSettings());
 }
 
 /* ====================== password + vault ====================== */
@@ -700,11 +700,13 @@ function downloadFrom(contents, url, shown = contents.getURL()) {
   try { const page = new URL(shown), to = new URL(url); if (isWebUrl(page.href) && isWebUrl(url) && !(page.protocol === 'https:' && to.protocol === 'http:')) referer = page.origin === to.origin ? page.href.split('#')[0] : page.origin + '/'; } catch { /* a page of its own */ }
   (contents.isDestroyed() ? session.fromPartition(PARTITION) : contents).downloadURL(url, referer ? { headers: { Referer: referer } } : undefined);
 }
+// A pop-up window can't show Sultan's note about which site fills the screen, so none may: it could draw a false lock screen
+const popUp = (wc) => { try { return signInWins.has(BrowserWindow.fromWebContents(wc)); } catch { return false; } };
 const keptPrograms = new Set(), refusedPrograms = new Set(); // addresses of programs you chose to keep; tabs you said no to
 function permissionRequest(wc, permission, cb, details = {}) {
   // An email address or a link for another app: Sultan asks and opens it itself
   if (permission === 'openExternal') { cb(false); if (wc && !wc.isDestroyed() && details.externalURL) asks.external(wc, details.externalURL); return; }
-  if (ALWAYS[permission]) return cb(true);
+  if (ALWAYS[permission]) return cb(permission !== 'fullscreen' || !popUp(wc));
   if (permission === 'display-capture') return cb(!!wc && !wc.isDestroyed() && mode === 'real'); // the picker is the question (page-asks.js)
   if (!ASKABLE[permission] || mode !== 'real' || !wc || wc.isDestroyed() || wc.getType() !== 'webview') return cb(false);
   const origin = details.requestingUrl || wc.getURL();
@@ -744,10 +746,11 @@ ipcMain.handle('sultan:file-ask', (e) => {
 });
 function permissionCheck(wc, permission, requestingOrigin, details = {}) {
   if (permission === 'fileSystem') return fileCheck(requestingOrigin, details);
-  if (ALWAYS[permission]) return true;
+  if (ALWAYS[permission]) return permission !== 'fullscreen' || !popUp(wc);
   if (!ASKABLE[permission] || mode !== 'real') return false;
   if (wc && !wc.isDestroyed() && wc.getType() !== 'webview') return false;
-  return permKinds(permission).some((k) => sitePerm(requestingOrigin, k) === 'allow');
+  const one = permission === 'media' && { video: 'camera', audio: 'microphone' }[details.mediaType];
+  return (one ? [one] : permKinds(permission)).some((k) => sitePerm(requestingOrigin, k) === 'allow');
 }
 ipcMain.on('perm:answer', (e, id, allow, remember) => {
   if (!fromUI(e)) return;
@@ -1316,8 +1319,8 @@ async function lockNow(opts = {}) {
   httpAllowed.clear(); certAllowed.clear(); certSeen.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
   clearTimeout(tabSaveTimer); tabSaveTimer = null;
-  flushVideoPrefs(); // save a just-changed speed/volume before the key is forgotten
-  rememberTabs(!!opts.panic);
+  // Saving can fail (a full disk). Whatever happens here, the key must go and the window must close.
+  for (const last of [flushVideoPrefs, () => rememberTabs(!!opts.panic)]) try { last(); } catch (e) { console.error('Not saved while locking:', e.message); }
   openTabs = [];
   try { app.clearRecentDocuments(); } catch { /* not on this system */ } // Windows jump list: no recent files
   clearSultanClipboard();
@@ -1345,7 +1348,7 @@ async function lockNow(opts = {}) {
   trCache.clear();
   if (extensions) extensions.stop();
   if (!lockWin) createLockWindow();
-  if (mainWin) { saveBounds(); mainWin.destroy(); mainWin = null; }
+  if (mainWin) { try { saveBounds(); } catch { /* only its place */ } mainWin.destroy(); mainWin = null; }
   faviconCache.clear();
   downloads.clear();
   applyIdentity(lockWin);
@@ -1398,7 +1401,7 @@ function addWatchLater(url, title) {
 const { isWebUrl, applyUserHides, tidyHistory, showPageMenu } = require('./page-menu')(ctx);
 
 /* page-guard.js: what a page may do with its tab: the redirect guard, pop-ups and sign-in windows */
-const { trail, navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks } = require('./page-guard')(ctx);
+const { isPage, trail, navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks } = require('./page-guard')(ctx);
 
 /* ====================== IPC ====================== */
 
@@ -1528,6 +1531,9 @@ ipcMain.handle('recovery:remove', (e) => {
   return { ok: true };
 });
 
+// The decoy browser gets a fresh Sultan's settings: your own search engine or toolbar would show that there is another one
+const DECOY_KEEPS = ['language', 'langV', 'animations', 'captureProtection', 'blurOnFocusLoss', 'volumeCap', 'panicKey', 'bossKey', 'adblock', 'idleMinutes'];
+const shownSettings = () => (mode === 'real' ? settings : { ...DEFAULT_SETTINGS, ...Object.fromEntries(DECOY_KEEPS.map((k) => [k, settings[k]])) });
 ipcMain.handle('init', (e) => {
   if (!fromUI(e)) return null;
   const auth = readAuth();
@@ -1538,12 +1544,11 @@ ipcMain.handle('init', (e) => {
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, version: app.getVersion(), partition: PARTITION, extensionsOn: !!extensions && mode === 'real', settings, favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: !!(auth && auth.duress), recoverySet: !!(auth && auth.recovery) };
+  return { mode, version: app.getVersion(), partition: PARTITION, extensionsOn: !!extensions && mode === 'real', settings: shownSettings(), favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: mode === 'real' && !!(auth && auth.duress), recoverySet: mode === 'real' && !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
-  if (!fromUI(e)) return settings;
-  if (mode !== 'real' || !patch || typeof patch !== 'object') return settings;
+  if (!fromUI(e) || mode !== 'real' || !patch || typeof patch !== 'object') return shownSettings();
   const beforeLang = settings.language, beforeMotion = settings.animations;
   settings = { ...settings, ...sanitizeSettings(patch) };
   if (settings.animations !== beforeMotion) updateReaderMotion();
@@ -1742,7 +1747,7 @@ ipcMain.handle('keys:set', (e, which, key) => {
     return { ok: false, error: 'Another app is already using that key. Pick a different one.' };
   }
   saveSettings();
-  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('settings', settings);
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('settings', shownSettings());
   return { ok: true, key: next };
 });
 

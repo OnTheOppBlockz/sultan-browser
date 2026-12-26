@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { MIN_PASSWORD, matches, passwordRecord } = require('./password');
+const { readLoginCsvFile } = require('./login-import');
 
 module.exports = (ctx) => {
 /* ---- import bookmarks from another browser ---- */
@@ -241,22 +242,7 @@ ipcMain.handle('logins:save', (e, login) => {
   return loginSummary();
 });
 
-// Import logins exported from Chrome, Edge, Opera GX, Brave or Firefox as a CSV file
-function parseCsv(text) {
-  const rows = []; let row = []; let cell = ''; let q = false;
-  text = String(text).replace(/^﻿/, '');
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c;
-    } else if (c === '"') q = true;
-    else if (c === ',') { row.push(cell); cell = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
-    else cell += c;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.some((x) => x.trim()));
-}
+// Import logins another browser or password manager saved as a CSV file (login-import.js reads it)
 let lastImportedCsv = null;
 ipcMain.handle('logins:import', async (e) => {
   if (!ctx.loginsAllowed(e)) return { error: 'Not available.' };
@@ -269,7 +255,7 @@ ipcMain.handle('logins:import', async (e) => {
     file = r.filePaths[0];
   }
   let rows;
-  try { rows = parseCsv(await fs.promises.readFile(file, 'utf8')); } catch { return { error: 'That file couldn’t be read.' }; }
+  try { rows = await readLoginCsvFile(file); } catch { return { error: 'That file couldn’t be read.' }; }
   if (!session || ctx.unlocked !== session) return { error: 'Not available.' }; // locked meanwhile
   const head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
   const col = (...names) => head.findIndex((h) => names.includes(h));

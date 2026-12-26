@@ -123,4 +123,3 @@ function decide(sets, r, sameSite, base) {
   return to && to !== r.url ? { redirectURL: to } : null;
 }
 module.exports = { build, decide, urlPattern };
-

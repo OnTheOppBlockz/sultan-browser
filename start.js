@@ -626,4 +626,3 @@ syncWallpaper();
   input.addEventListener('input', sync);
   sync();
 })();
-

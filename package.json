@@ -37,6 +37,7 @@
       "own-page.js",
       "click-trail.js",
       "saved-logins.js",
+      "login-import.js",
       "backup-sync.js",
       "page-services.js",
       "preload.js",

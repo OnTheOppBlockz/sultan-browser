@@ -223,13 +223,14 @@ window.sultan.onFullScreen(setFullScreen);
 // A site that fills the whole screen could draw a false lock screen and ask for your password. So Sultan says which site it is
 const fullNote = el('div', { id: 'full-note', popover: 'manual', role: 'status', translate: false }); // (a popover: only those lie above a page that fills the screen)
 document.body.append(fullNote);
+const siteOnScreen = (url) => { try { return new URL(url).host.replace(/^www\./, '') || url.slice(0, 60); } catch { return ''; } };
 let fullNoteTimer = null;
 document.addEventListener('fullscreenchange', () => { // (the tab's own event comes earlier: the page would then cover the note)
   clearTimeout(fullNoteTimer);
   fullNote.hidePopover();
   const view = document.fullscreenElement;
   if (!view || !view.getURL) return;
-  fullNote.replaceChildren(el('b', { textContent: hostOf(safeUrl(view)) }), el('span', { textContent: T('Full screen') }), el('kbd', { textContent: 'Esc' }));
+  fullNote.replaceChildren(el('b', { textContent: siteOnScreen(safeUrl(view)) }), el('span', { textContent: T('Full screen') }), el('kbd', { textContent: 'Esc' }));
   fullNote.showPopover();
   fullNoteTimer = setTimeout(() => fullNote.hidePopover(), 5000);
 });
@@ -348,4 +349,3 @@ window.sultan.onHotkey(name => {
   if (name !== 'palette') commandPalette.close();
   HOTKEYS[name]();
 });
-

@@ -239,4 +239,3 @@ async function cpuCheck() {
   if (pick && most >= 5 && sleepTab(pick)) toast('CPU limiter put \u201c' + (pick.title || 'a tab') + '\u201d to sleep');
 }
 setInterval(() => { cpuCheck().catch(() => {}); }, 10000);
-

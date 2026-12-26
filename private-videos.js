@@ -61,7 +61,7 @@ class FileSink {
     try { this.closeHandle(); } catch { /* still try cleanup */ }
     try {
       if (owned(this.tmp, this.identity)) fs.unlinkSync(this.tmp);
-      if (!inspect(this.tmp)) ctx.unfinished.end(this.tmp);
+      if (!inspect(this.tmp) && fs.existsSync(path.dirname(this.tmp))) ctx.unfinished.end(this.tmp); // (a stick pulled out: the note stays, so the half file goes when it is back)
     } catch { /* identity-tagged journal retries next start */ }
   }
 }
@@ -497,4 +497,3 @@ ipcMain.handle('videos:export', async (e, id) => {
 
 return { registerVideoProtocol };
 };
-

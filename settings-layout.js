@@ -304,4 +304,3 @@ function buildShortcuts(page, editable) {
     return search(query || filter.value, !!query);
   };
 }
-

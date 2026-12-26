@@ -317,4 +317,3 @@ document.querySelector('.top').addEventListener('drop', (e) => {
 });
 document.getElementById('btn-home').addEventListener('click', () => { const t = current(); if (t) go(t.view, START_PAGE); });
 document.getElementById('btn-lock').addEventListener('click', () => manualLock());
-

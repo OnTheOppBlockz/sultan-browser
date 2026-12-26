@@ -360,11 +360,3 @@ body:not(.plain) .toolbar { container: toolbar / inline-size; }
 body:not(.plain) .toolbar .url-wrap {
   margin-inline: 0; min-width: min(220px, 100%);
 }
-
-/* Last resort in a short real window: all active bars remain reachable by
-   scrolling; they cannot shrink the guest to zero height. Do not apply to
-   full screen or the decoy, whose controls have separate layouts. */
-@media (max-height: 650px) {
-  body:not(.plain, .full) .main { min-height: 0; overflow-y: auto; overflow-x: hidden; }
-  body:not(.plain, .full) .main > .stage { flex: 1 0 120px; min-height: 120px; }
-}

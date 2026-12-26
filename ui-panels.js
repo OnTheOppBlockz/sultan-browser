@@ -517,5 +517,3 @@ async function saveToLater() {
   watchLater = await window.sultan.laterAdd({ title: t.title, url });
   refreshStartPage();
 }
-
-

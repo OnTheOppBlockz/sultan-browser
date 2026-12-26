@@ -526,5 +526,3 @@ function cycleTab(step) {
   activate(list[(i + step + list.length) % list.length].id);
   focusPage();
 }
-
-

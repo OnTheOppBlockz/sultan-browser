@@ -264,5 +264,3 @@ function rememberVideoPref(view, pref) {
 }
 
 document.getElementById('btn-theater').addEventListener('click', toggleTheater);
-
-

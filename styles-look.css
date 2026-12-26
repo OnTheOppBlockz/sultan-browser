@@ -201,6 +201,7 @@ body #toast:empty { clip-path: inset(50%) !important; background: none; }
 body .stage #drawer.download-page { left: auto; right: 0; bottom: auto; width: 420px; max-height: 100%; background: var(--panel); clip-path: none; box-shadow: 0 0 0 1px var(--edge), -12px 18px 60px rgba(0,0,0,.55); }
 body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
 #btn-downloads { position: relative; margin-inline-start: 4px; }
+.toolbar .url-wrap { z-index: 1; } /* in a narrow window the suggestions lie over the second row of buttons */
 #btn-downloads.active { color: var(--accent-text); background: var(--tint); }
 #dl-badge { left: 5px; right: 5px; top: auto; bottom: 2px; min-width: 0; height: 3px; border-radius: 2px; box-shadow: none; background: linear-gradient(90deg, var(--accent) var(--done, 100%), color-mix(in srgb, var(--text) 26%, transparent) 0); }
 #dl-badge:dir(rtl) { background: linear-gradient(-90deg, var(--accent) var(--done, 100%), color-mix(in srgb, var(--text) 26%, transparent) 0); }
@@ -364,4 +365,3 @@ html:is([data-motion=reduced], [data-motion=off]) .shot-card { animation: none; 
 #settings-shortcuts .key-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
 #settings-shortcuts kbd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #settings-shortcuts .keycap { min-width: 0; }
-

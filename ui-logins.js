@@ -282,4 +282,3 @@ async function renderLogins(body) {
 }
 
 document.getElementById('btn-logins').addEventListener('click', () => togglePanel('logins', 'Saved logins', renderLogins));
-

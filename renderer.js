@@ -211,4 +211,3 @@ const capScript = (percent) => `(() => {
 function injectCap(view) {
   try { view.executeJavaScript(capScript(settings.volumeCap || 60)).catch(() => {}); } catch { /* not ready */ }
 }
-

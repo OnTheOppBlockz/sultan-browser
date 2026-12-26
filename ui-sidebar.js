@@ -360,4 +360,3 @@ shield.addEventListener('click', async () => {
 });
 
 window.sultan.onSettings((s) => { settings = s; onSettings(); });
-

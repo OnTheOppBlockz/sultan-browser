@@ -917,4 +917,3 @@ function activate(id) {
   if (typeof updateHangBar === 'function') updateHangBar();
   reportActiveTab();
 }
-

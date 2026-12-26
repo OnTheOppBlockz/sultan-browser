@@ -15,7 +15,7 @@ module.exports = (ctx) => {
 ipcMain.on('sultan:fp', (e) => {
   let out = null;
   try {
-    if (e.sender.getType() === 'webview' && ctx.settings.fingerprintGuard !== false) {
+    if (ctx.isPage(e.sender) && ctx.settings.fingerprintGuard !== false) {
       let top = '';
       try { top = e.senderFrame && e.senderFrame.top ? e.senderFrame.top.url : e.sender.getURL(); } catch { top = e.sender.getURL(); }
       const u = new URL(top);
@@ -298,7 +298,7 @@ ipcMain.on('sultan:scriptlets', (e, pageUrl) => {
   // A synchronous answer is sent the moment it is first assigned, so it is assigned exactly once, at the end
   let code = '';
   try {
-    if (e.sender.getType() === 'webview' && ctx.settings.adblock && ctx.blocker) {
+    if (ctx.isPage(e.sender) && ctx.settings.adblock && ctx.blocker) {
       const u = new URL(String(pageUrl));
       if (/^https?:$/.test(u.protocol) && !ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) {
         let domain = u.hostname;

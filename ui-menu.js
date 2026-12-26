@@ -394,4 +394,3 @@ window.sultan.onRedirectBlocked((url) => {
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a' && !e.target.closest?.('input, textarea, [contenteditable]')) e.preventDefault();
 });
-

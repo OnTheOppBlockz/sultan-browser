@@ -122,4 +122,3 @@ function reach(m) {
   return [...new Set(all.map(p => (/^[^:]+:\/\/([^/]+)/.exec(p) || [])[1]).filter(Boolean))];
 }
 module.exports = { unpack, unzip, readManifest, hostPatterns, allowsHost, matches, reach, PackageError };
-

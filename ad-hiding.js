@@ -105,7 +105,7 @@ function applyExtended(wc, rules) {
 const words = (list) => (Array.isArray(list) ? list.slice(0, 4000).filter((x) => typeof x === 'string' && x.length < 2000) : []);
 ipcMain.handle('sultan:hide', (e, dom, whole) => {
   try {
-    if (e.sender.getType() !== 'webview' || !ctx.settings.adblock || !ctx.blocker || !dom || ctx.blockingPausedFor({ resourceType: 'mainFrame', url: e.sender.getURL() })) return null;
+    if (!ctx.isPage(e.sender) || !ctx.settings.adblock || !ctx.blocker || !dom || ctx.blockingPausedFor({ resourceType: 'mainFrame', url: e.sender.getURL() })) return null;
     const u = new URL(e.senderFrame.url);
     if (!/^https?:$/.test(u.protocol)) return null;
     let domain = u.hostname;
@@ -134,10 +134,9 @@ app.on('web-contents-created', (_e, wc) => {
 });
 app.on('web-contents-created', (_e, wc) => {
   wc.once('destroyed', () => { cosmeticsKey.delete(wc.id); ctx.blockedCount.delete(wc.id); });
-  if (wc.getType() === 'webview') {
-    wc.on('dom-ready', () => applyCosmetics(wc));
-    wc.on('did-finish-load', () => applyCosmetics(wc)); // again once ads that load late are in
-  }
+  const hide = () => { if (ctx.isPage(wc)) applyCosmetics(wc); };
+  wc.on('dom-ready', hide);
+  wc.on('did-finish-load', hide); // again once ads that load late are in
   wc.on('did-start-navigation', (e) => {
     if (!e.isMainFrame || e.isSameDocument) return;
     if (ctx.blockedCount.has(wc.id)) { ctx.blockedCount.delete(wc.id); ctx.sendBlocked(); } // a new page starts at 0
