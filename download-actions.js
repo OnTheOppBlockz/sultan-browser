@@ -79,28 +79,41 @@ module.exports = { finished, act };
 // supplies a path. An existing file is never overwritten: the new one gets a number.
 const FRESH = { folder:'', ask:true };
 function locationController({ load = () => FRESH, save = () => {}, standard = () => '' } = {}) {
-  const prefs = new WeakMap();
+  const prefs = new WeakMap(), attempts = new WeakMap();
   const pending = new Map();
-  const prefOf = owner => prefs.get(owner) || load();
-  async function change(owner, command, choose, current) {
+  const prefOf = owner => prefs.get(owner) || { ...load() };
+  const usable = folder => {
+    const fs = require('node:fs');
+    try { return !!folder && fs.statSync(folder).isDirectory() && (fs.accessSync(folder, fs.constants.W_OK), true); }
+    catch { return false; }
+  };
+  async function change(owner, command, choose, current = () => true) {
     const prior = prefOf(owner);
+    if (!current()) return null;
+    if (command === 'read') return { ...prior, available: usable(prior.folder || standard()) };
     let next;
-    if (command === 'read') return prior;
-    if (command === 'reset') next = { folder:'', ask:standard() ? prior.ask : true };
+    // Every change (including a cancelled chooser) supersedes an older picker.
+    const attempt = Symbol();
+    attempts.set(owner, attempt);
+    if (command === 'reset') next = { folder:'', ask:usable(standard()) ? prior.ask : true };
     else if (command === 'choose') {
-      // Invalidate older pickers even if this one is cancelled or rejects.
-      const snapshot = { ...prior };
-      prefs.set(owner, snapshot);
-      const result = await choose();
-      if (!current() || prefs.get(owner) !== snapshot) return null;
-      if (result.canceled || !result.filePaths?.[0]) return prior;
+      let result;
+      try { result = await choose(); } catch { return null; }
+      if (!current() || attempts.get(owner) !== attempt) return null;
+      if (result.canceled || !result.filePaths?.[0]) return { ...prior, available: usable(prior.folder || standard()) };
+      if (!usable(result.filePaths[0])) return null;
       next = { ...prior, folder:result.filePaths[0] };
-    } else if (command === 'ask' || (command === 'automatic' && (prior.folder || standard()))) {
+    } else if (command === 'ask' || (command === 'automatic' && usable(prior.folder || standard()))) {
       next = { ...prior, ask:command === 'ask' };
     } else return null;
+    if (!current() || attempts.get(owner) !== attempt) return null;
+    // Persistence owns the durable settings: it must throw or return false
+    // on failure. Never promote or report an uncommitted preference.
+    prefs.set(owner, prior);
+    try { if (save(next) === false) return null; }
+    catch { return null; }
     prefs.set(owner, next);
-    save(next);
-    return next;
+    return { ...next, available: usable(next.folder || standard()) };
   }
   function apply(owner, item, name) {
     const pref = prefOf(owner), folder = pref.folder || standard();
@@ -110,17 +123,25 @@ function locationController({ load = () => FRESH, save = () => {}, standard = ()
     const fs = require('node:fs');
     const path = require('node:path');
     try {
-      if (!fs.statSync(folder).isDirectory()) return;
-      fs.accessSync(folder, fs.constants.W_OK);
-      item.setSaveDialogOptions({ defaultPath:path.join(folder, name) });
-      if (pref.ask) return;
+      if (!usable(folder)) return;
+      const realFolder = fs.realpathSync(folder);
+      // The Windows save dialog can offer another path/name for a long path.
+      // Avoid silently creating a truncated or unsupported automatic name.
+      const fits = file => path.basename(file).length <= 255 && file.length < 260;
+      const defaultPath = path.join(realFolder, name);
+      item.setSaveDialogOptions({ defaultPath: fits(defaultPath) ? defaultPath : realFolder });
+      if (pref.ask || !fits(defaultPath)) return;
       const taken = file => {
         if (pending.has(file.toLowerCase())) return true;
         try { fs.lstatSync(file); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; }
       };
       const end = /^.+?((\.tar)?\.[^.]+)$/i.exec(name)?.[1] || '', stem = name.slice(0, name.length - end.length);
-      let file = path.join(folder, name);
-      for (let n = 1; taken(file); n++) { if (n > 999) return; file = path.join(folder, stem + ' (' + n + ')' + end); }
+      let file = defaultPath;
+      for (let n = 1; taken(file); n++) {
+        if (n > 999) return;
+        file = path.join(realFolder, stem + ' (' + n + ')' + end);
+        if (!fits(file)) return;
+      }
       const key = file.toLowerCase(), reservation = Symbol();
       pending.set(key, reservation);
       const release = () => { if (pending.get(key) === reservation) pending.delete(key); };
