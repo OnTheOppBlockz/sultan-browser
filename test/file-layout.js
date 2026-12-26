@@ -12,7 +12,7 @@ for (const f of scripts) for (const m of read(f).matchAll(/require\('\.\/([\w-]+
 assert.deepEqual(missing, []);
 // main.js still holds the vault, the lock and the windows; everything else has its own file
 const LIMIT = { 'main.js': 130000 };
-const big = [...scripts, ...packed.filter((f) => f.endsWith('.css'))].map((f) => [f, fs.statSync(path.join(ROOT, f)).size]).filter(([f, n]) => n > (LIMIT[f] || 60000));
+const big = [...scripts, ...packed.filter((f) => f.endsWith('.css'))].map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r/g, '').length] /* the same on Windows */).filter(([f, n]) => n > (LIMIT[f] || 60000));
 assert.deepEqual(big, [], 'split these files by topic instead of raising the limit');
 console.log('PASS  every file is in the installer and none is too big');
 // the licenses of everything inside Sultan have to ship with it

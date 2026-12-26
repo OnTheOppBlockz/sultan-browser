@@ -23,7 +23,7 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 
 | Main process | What it holds |
 | --- | --- |
-| [ad-blocking.js](../ad-blocking.js), [ad-hiding.js](../ad-hiding.js) | Lists, fingerprint protection, pop-up rules, scam sites; hiding leftover ad boxes |
+| [ad-blocking.js](../ad-blocking.js), [ad-hiding.js](../ad-hiding.js), [hiding-preload.js](../hiding-preload.js) | Lists, fingerprint protection, pop-up rules, scam sites; hiding leftover ad boxes |
 | [web-session.js](../web-session.js), [page-guard.js](../page-guard.js) | What each request may do, downloads; redirects, pop-ups and sign-in windows |
 | [page-menu.js](../page-menu.js), [page-services.js](../page-services.js) | Right-click menu; spell check, printing, translation, reader, autofill |
 | [saved-logins.js](../saved-logins.js), [backup-sync.js](../backup-sync.js), [private-videos.js](../private-videos.js), [unfinished.js](../unfinished.js) | Logins and bookmark import; backup, extensions and sync; encrypted videos |

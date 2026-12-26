@@ -41,6 +41,7 @@
       "page-services.js",
       "preload.js",
       "guest-preload.js",
+      "hiding-preload.js",
       "signin-preload.js",
       "start.js",
       "local-math.js",
