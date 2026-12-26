@@ -124,6 +124,7 @@ const commandPaletteImpl = (() => {
     document.body.append(box);
     const entries = commands();
     let matches, selected = 0, busy = false;
+    let previousRows = new Map();
     function select(i) {
       list.children[selected]?.setAttribute('aria-selected', 'false');
       selected = i;
@@ -154,22 +155,36 @@ const commandPaletteImpl = (() => {
     }
     function render(index = 0) {
       const query = fold(input.value.trim()).replace(/^ctrl\s*\+\s*([1-9])$/, 'ctrl+$1');
-      matches = entries.map(item => ({ item, rank: Math.min(score(item.label, query), 2 + score(item.extra, query)) }))
+      // An empty query is already in insertion order. Extra text cannot beat a
+      // label rank of two or better (its minimum rank is two).
+      matches = !query ? entries : entries.map(item => {
+        const label = score(item.label, query);
+        return { item, rank: label <= 2 ? label : Math.min(label, 2 + score(item.extra, query)) };
+      })
         .filter(m => Number.isFinite(m.rank)).sort((a,b) => a.rank-b.rank).map(m => m.item);
       status.textContent = matches.length ? '' : T('No matches');
-      list.replaceChildren(...matches.map((item, i) => {
-        const row = el('div', { role: 'option', id: 'cmd-' + i },
-          el('span', { textContent: item.title }), el('small', { textContent: item.group }),
-          el(item.group === T('Browser') ? 'kbd' : 'span', { textContent: item.detail }));
+      const fragment = document.createDocumentFragment(), nextRows = new Map();
+      matches.forEach((item, i) => {
+        let row = previousRows.get(item);
+        if (!row) {
+          row = el('div', { role: 'option', id: 'cmd-' + i },
+            el('span', { textContent: item.title }), el('small', { textContent: item.group }),
+            el(item.group === T('Browser') ? 'kbd' : 'span', { textContent: item.detail }));
+          row.onmousedown = e => e.preventDefault();
+          bindSavedLink(row, item.savedUrl, () => run(item), () => !busy && dialog === box);
+        }
+        row.id = 'cmd-' + i;
         row.setAttribute('aria-selected', 'false');
         if (item.checked) {
-          row.setAttribute('aria-checked', String(item.checked()));
-          row.lastChild.textContent = item.checked() ? '✓' : T('Off');
+          const checked = item.checked();
+          row.setAttribute('aria-checked', String(checked));
+          row.lastChild.textContent = checked ? '✓' : T('Off');
         }
-        row.onmousedown = e => e.preventDefault();
-        bindSavedLink(row, item.savedUrl, () => run(item), () => !busy && dialog === box);
-        return row;
-      }));
+        nextRows.set(item, row);
+        fragment.append(row);
+      });
+      previousRows = nextRows;
+      list.replaceChildren(fragment);
       select(Math.min(index, matches.length - 1));
     }
     input.oninput = () => render();
