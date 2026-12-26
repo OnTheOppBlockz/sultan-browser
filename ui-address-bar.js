@@ -130,6 +130,26 @@ const ICONS = {
 };
 
 const dismissedSuggestions = new Set();
+// Cache derived strings by live source record, never by URL in a global Map.
+// A removed visit/bookmark/tab can be collected, and in-place updates invalidate it.
+const suggestionIndex = new WeakMap();
+const suggestionFold = value => value.toLowerCase().normalize('NFC');
+const suggestionUnaccent = value => value.normalize('NFD').replace(/\p{M}/gu, '');
+function suggestionRank(name, addr, entire, query) {
+  return name === query || addr === query ? 0 : name.startsWith(query) || addr.startsWith(query) ? 1 :
+    name.includes(query) || addr.includes(query) || entire.includes(query) ? 2 : -1;
+}
+function indexedSuggestion(record, title, raw) {
+  const name = typeof title === 'string' ? title : '';
+  let item = suggestionIndex.get(record);
+  if (!item || item.name !== name || item.raw !== raw) {
+    const full = suggestionFold(raw);
+    item = { name, raw, label: suggestionFold(name), full,
+      address: full.replace(/^https?:\/\/(www\.)?/, ''), nonAscii: /[^\x00-\x7f]/.test(name + raw) };
+    suggestionIndex.set(record, item);
+  }
+  return item;
+}
 
 function buildSuggestions(text) {
   const match = siteShortcut(text);
@@ -137,9 +157,10 @@ function buildSuggestions(text) {
   if (match) return [{ kind: 'search', label: match.query, detail: match.provider.name,
     url: SultanSearch.url(match.provider, match.query) }];
   // Compare canonically equivalent titles and URLs without changing the query or destination.
-  const fold = value => value.toLowerCase().normalize('NFC');
-  const q = fold(text.trim());
+  const q = suggestionFold(text.trim());
   if (!q) return [];
+  // Accent-insensitive Latin matches are a fallback, always below ordinary matches.
+  const plainQuery = /\p{Script=Latin}/u.test(q) ? suggestionUnaccent(q) : '';
   const calculation = calculationRow(text);
   if (calculation) return [calculation];
   const target = toUrl(text);
@@ -152,35 +173,53 @@ function buildSuggestions(text) {
   // Sources are ordered by the preferred action for a duplicated URL. Keep
   // open tabs switchable and prefer saved links over a visit to the same page.
   const matches = new Map();
-  function add(kind, title, raw, tabId) {
+  function add(kind, record, title, raw, tabId) {
     if (typeof raw !== 'string' || !/^https?:\/\//i.test(raw)) return;
-    const name = typeof title === 'string' ? title : '';
-    const label = fold(name);
-    const full = fold(raw);
-    const address = full.replace(/^https?:\/\/(www\.)?/, '');
-    if (!label.includes(q) && !address.includes(q) && !full.includes(q)) return;
-    let url;
-    try { url = new URL(raw); } catch { return; }
-    if (url.username || url.password || url.href === canonical || dismissedSuggestions.has(url.href)) return;
-    const rank = label === q || address === q ? 0 : label.startsWith(q) || address.startsWith(q) ? 1 : 2;
-    const duplicate = matches.get(url.href);
+    const item = indexedSuggestion(record, title, raw);
+    const { name, label, full, address } = item;
+    let rank;
+    rank = suggestionRank(label, address, full, q);
+    if (rank < 0 && plainQuery && (item.nonAscii || plainQuery !== q)) {
+      item.plain ??= [suggestionUnaccent(label), suggestionUnaccent(address), suggestionUnaccent(full)];
+      const weak = suggestionRank(...item.plain, plainQuery);
+      if (weak >= 0) rank = weak + 3;
+    }
+    if (rank < 0) return;
+    if (item.href === undefined) {
+      // Parse lazily, once per matching record revision; credential-bearing destinations stay ineligible.
+      try {
+        const url = new URL(raw);
+        item.href = url.username || url.password ? null : url.href;
+      } catch { item.href = null; }
+    }
+    const href = item.href;
+    if (!href || href === canonical || dismissedSuggestions.has(href)) return;
+    const duplicate = matches.get(href);
     if (duplicate) {
       duplicate.rank = Math.min(duplicate.rank, rank);
       return;
     }
-    matches.set(url.href, { kind, label: name || url.href, detail: name ? url.href : '', url: url.href, tabId, rank });
+    matches.set(href, { kind, label: name || href, detail: name ? href : '', url: href, tabId, rank });
   }
   for (const t of tabs) {
-    if (t.id !== activeId) add('tab', t.title, tabUrl(t), t.id);
+    if (t.id !== activeId) add('tab', t, t.title, tabUrl(t), t.id);
   }
-  for (const f of favorites) add('fav', f.title, f.url);
-  for (const w of watchLater) add('later', w.title, w.url);
+  for (const f of favorites) add('fav', f, f.title, f.url);
+  for (const w of watchLater) add('later', w, w.title, w.url);
   if (settings.keepHistory !== false) {
-    for (const h of history) add('hist', h.title, h.url);
+    for (const h of history) add('hist', h, h.title, h.url);
   }
   // Stable ties retain tab order, bookmark order and newest-first history.
-  const ranked = [...matches.values()].sort((a, b) => a.rank - b.rank);
-  return [primary, ...ranked.slice(0, 7)];
+  // Only seven suggestions are rendered; the six ranks are stable buckets.
+  // Traverse stable buckets rather than sorting/allocating the entire match set.
+  const ranked = [primary];
+  for (let rank = 0; rank <= 5 && ranked.length < 8; rank++) {
+    for (const candidate of matches.values()) {
+      if (candidate.rank === rank) ranked.push(candidate);
+      if (ranked.length === 8) break;
+    }
+  }
+  return ranked;
 }
 
 const KIND_LABEL = { math: '', search: '', go: '', tab: 'Switch to tab', fav: 'Favorite', later: 'Watch later', hist: 'Visited' };
