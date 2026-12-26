@@ -94,6 +94,7 @@ contextBridge.exposeInMainWorld('sultan', {
   shellLook: (look, follow) => ipcRenderer.send('shell-look', look, follow),
   onWinFocus: (fn) => on('win-focus', fn),
   onToast: (fn) => on('toast', fn),
+  guardOpened: (url) => ipcRenderer.send('guard:opened', url),
   onPopupBlocked: (fn) => on('popup-blocked', fn),
   onTabHung: (fn) => on('tab-hung', fn),
   onTabAudible: (fn) => on('tab-audible', fn),

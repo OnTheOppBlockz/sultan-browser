@@ -304,7 +304,7 @@ const HOTKEYS = {
   print: () => printPage(),
   translate: () => toggleTranslate(),
   reader: () => toggleReader(),
-  'open-blocked': () => { if (lastBlockedPopup) { newTab(lastBlockedPopup); lastBlockedPopup = ''; } },
+  'open-blocked': () => { if (lastBlockedPopup) { window.sultan.guardOpened(lastBlockedPopup); newTab(lastBlockedPopup); lastBlockedPopup = ''; } },
 };
 for (let n = 1; n <= 9; n++) {
   HOTKEYS['tab-' + n] = () => { const list = tabs.filter((x) => inWs(x)); const t = n === 9 ? list[list.length - 1] : list[n - 1]; if (t) { activate(t.id); focusPage(); } };

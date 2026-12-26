@@ -549,8 +549,18 @@ function intent(url, link = false) {
     if (u.protocol === 'http:' || u.protocol === 'https:') ipcRenderer.sendSync('nav-intent', u.href, link);
   } catch { /* not a link */ }
 }
+// A click on a picture that is no link: the thumbnail of a video, say. Not an invisible layer laid over the page.
+function onPicture(e) {
+  if (!isTop() || e.type !== 'pointerdown' || !(e.target instanceof Element) || e.target.closest('a[href], area[href]')) return false;
+  for (let el = e.target, i = 0; el && el !== document.body && i < 4; el = el.parentElement, i++) {
+    const pic = el.matches('img, video, picture') ? el : el.querySelector('img, video, [style*="background-image"]'), r = el.getBoundingClientRect();
+    if (r.width * r.height > innerWidth * innerHeight / 2) return false;
+    if (pic && r.width > 40 && reallyVisible(pic)) return true;
+  }
+  return false;
+}
 // Any real click, tap or key press, in any frame: without one, a page can't open a pop-up
-const gesture = (e) => { if (e.isTrusted && (e.type !== 'keydown' || (!e.repeat && ['Enter', ' '].includes(e.key)))) { try { ipcRenderer.sendSync('nav-gesture'); } catch { /* closing */ } } };
+const gesture = (e) => { if (e.isTrusted && (e.type !== 'keydown' || (!e.repeat && ['Enter', ' '].includes(e.key)))) { try { ipcRenderer.sendSync('nav-gesture', onPicture(e)); } catch { /* closing */ } } };
 for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, gesture, true);
 // Did the page use this key itself? Asked once all its own handlers have run (main.js, pageKeyHandler)
 window.addEventListener('keydown', (e) => {
@@ -570,6 +580,18 @@ document.addEventListener('submit', (e) => {
   const form = e.target;
   intent((e.submitter && e.submitter.getAttribute('formaction')) || form.getAttribute('action') || location.href);
 }, true);
+
+// Has this page anything to show, or does it only pass you on? (click-trail.js) And does it carry the adult label?
+if (isTop() && /^https?:$/.test(location.protocol)) {
+  let shown = false, adult = false;
+  const look = () => {
+    if (!adult && document.head && document.head.querySelector('meta[name="rating" i]:is([content*="adult" i], [content*="mature" i], [content*="RTA-5042" i])')) { adult = true; ipcRenderer.sendSync('page-adult'); }
+    if (!shown && document.body && document.querySelectorAll('p, li, article, h2, h3, td, img, video, input:not([type=hidden])').length > 15) { shown = true; head.disconnect(); ipcRenderer.sendSync('page-shown'); }
+  };
+  const head = new MutationObserver(look); // the label counts before the page's players load
+  head.observe(document, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => { head.disconnect(); look(); for (const ms of [600, 2000, 5000]) setTimeout(look, ms); });
+}
 
 /* ---------- remember speed and volume per site ---------- */
 // Media events don't bubble, so listen in the capture phase. Changes made by the site while a video

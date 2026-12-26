@@ -59,6 +59,7 @@ function isSignIn(u) {
     return SIGNIN_PATHS.some(([h, p]) => h.test(host) && p.test(pathname));
   } catch { return false; }
 }
+const trail = require('./click-trail')(ctx);
 const signInWins = new Set();
 function closeSignInWindows() {
   for (const w of signInWins) { try { if (!w.isDestroyed()) w.destroy(); } catch { /* gone */ } }
@@ -85,8 +86,8 @@ ipcMain.on('nav-intent', (e, url, link) => {
 // reports it from every frame, so a site can't open windows by itself or several at once.
 const GESTURE_MS = 5000;
 const gestures = new Map(); // tab id -> { at, used }
-ipcMain.on('nav-gesture', (e) => {
-  try { if (!e.sender.isDestroyed()) gestures.set(e.sender.id, { at: Date.now(), used: false }); } catch { /* closing */ }
+ipcMain.on('nav-gesture', (e, picture) => {
+  try { if (!e.sender.isDestroyed()) gestures.set(e.sender.id, { at: Date.now(), used: false, picture: picture === true }); } catch { /* closing */ }
   e.returnValue = true;
 });
 const lastLink = (wc) => { const l = lastLinks.get(wc.id); return l && Date.now() - l.at < 2000 ? l.url : ''; };
@@ -139,6 +140,10 @@ function callConnections(wc) {
 }
 
 const asks = require('./page-asks.js')({ app, win: () => ctx.mainWin, fromUI: (e) => ctx.fromUI(e), recentGesture, lastLink, sameSite: ctx.sameSite, isLocal: ctx.localAddress, T: (text) => ctx.T(text), notify: ctx.notify });
+// What was stopped last, and on which page: if you open it after all, Sultan has learned something about that page
+let lastStop = null;
+const stopped = (from, to) => { lastStop = { from, to }; };
+ipcMain.on('guard:opened', (e, url) => { if (ctx.fromUI(e) && lastStop && lastStop.to === url && ctx.siteKind(url) !== 'scam') { trail.learn(lastStop.from, url); lastStop = null; } });
 let plainWindow = false; // the window being created now is an ordinary one, not a sign-in
 function watchPlainWindow(win, opener) {
   signInWins.add(win);
@@ -171,7 +176,7 @@ function watchPlainWindow(win, opener) {
 
 app.on('web-contents-created', (_e, contents) => {
   if (contents.getType() !== 'webview') return;
-  contents.once('destroyed', () => { navIntents.delete(contents.id); gestures.delete(contents.id); ctx.cameFrom.delete(contents.id); lastLinks.delete(contents.id); });
+  contents.once('destroyed', () => { navIntents.delete(contents.id); gestures.delete(contents.id); ctx.cameFrom.delete(contents.id); lastLinks.delete(contents.id); trail.gone(contents.id); });
   asks.watchTab(contents);
   // Where the current page load began, when nobody asked for it to leave the site (null = you did)
   let guarded = null, opened = false;
@@ -179,20 +184,31 @@ app.on('web-contents-created', (_e, contents) => {
     if (!e.isMainFrame || e.isSameDocument) return;
     const opener = ctx.tabOpeners.get(e.url);
     ctx.tabOpeners.delete(e.url);
-    ctx.cameFrom.set(contents.id, opener && Date.now() - opener.at < 15000 ? opener.from : ''); // will-navigate comes after this
+    const from = opener && Date.now() - opener.at < 15000 ? opener.from : '';
+    ctx.cameFrom.set(contents.id, from); // will-navigate comes after this
+    trail.starts(contents.id, opener && opener.asked ? from : '');
   });
   contents.on('did-start-navigation', (e) => {
     if (!e.isMainFrame || e.isSameDocument || !scriptTabs.has(e.url)) return;
     if (Date.now() - scriptTabs.get(e.url) < 15000) { guarded = e.url; opened = true; }
     scriptTabs.delete(e.url);
   });
-  contents.on('did-navigate', () => { guarded = null; opened = false; });
-  contents.on('will-navigate', (e) => { if (e.isMainFrame !== false) { ctx.cameFrom.set(contents.id, contents.getURL()); guarded = hasIntent(contents, e.url) || recentGesture(contents) ? null : e.url; opened = false; } });
+  contents.on('did-navigate', () => { guarded = null; opened = false; trail.arrives(contents.id); });
+  let step = ''; // the page you clicked on, when the navigation now is only the next step of that click
+  contents.on('will-navigate', (e) => {
+    if (e.isMainFrame === false) return;
+    const at = contents.getURL(), wanted = hasIntent(contents, e.url) || recentGesture(contents);
+    // (the click has to be on this page: one that brought you here a second ago says nothing about where it goes next)
+    step = trail.leads(contents.id, at, hasIntent(contents, e.url) || (recentGesture(contents) && gestures.get(contents.id).at > trail.since(contents.id)));
+    ctx.cameFrom.set(contents.id, step || at);
+    guarded = wanted || step ? null : e.url; opened = false;
+  });
   contents.on('will-redirect', (e) => {
     if (!e.isMainFrame || !guarded || !redirectBlocked({ from: guarded, to: e.url, intended: hasIntent(contents, e.url), enabled: ctx.settings.redirectGuard })) return;
     e.preventDefault();
+    stopped(ctx.cameFrom.get(contents.id) || contents.getURL(), e.url);
     if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send(opened ? 'popup-blocked' : 'redirect-blocked', e.url, opened ? contents.id : 0);
-    guarded = null; opened = false;
+    guarded = null; opened = false; trail.stopped(contents.id);
   });
 
   callConnections(contents);
@@ -211,11 +227,13 @@ app.on('web-contents-created', (_e, contents) => {
   contents.setWindowOpenHandler(({ url, disposition, features, referrer, postBody }) => {
     if (ctx.settings.blockHarmful !== false && (ctx.siteKind(url) === 'scam' || ctx.adultAd(contents.getURL(), url))) {
       ctx.countBlocked({ webContentsId: contents.id, resourceType: 'popup', url });
+      if (ctx.siteKind(url) !== 'scam') stopped(contents.getURL(), url);
       if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('popup-blocked', url);
       return { action: 'deny' };
     }
-    const link = hasIntent(contents, url);
+    const link = hasIntent(contents, url), picture = !!gestures.get(contents.id)?.picture;
     const allowed = takeGesture(contents) || link; // a clicked link uses up the click too
+    const known = allowed && trail.maySendAway(contents.getURL()); // you opened such a page from here before
     if (isSignIn(url) && allowed && ctx.mainWin && !ctx.mainWin.isDestroyed()) {
       return {
         action: 'allow',
@@ -239,16 +257,18 @@ app.on('web-contents-created', (_e, contents) => {
         webPreferences: { session: session.fromPartition(ctx.PARTITION), preload: path.join(__dirname, 'guest-preload.js'), nodeIntegrationInSubFrames: true, sandbox: true, contextIsolation: true, nodeIntegration: false, plugins: true, spellcheck: false } } };
     }
     if (ctx.mainWin && !ctx.mainWin.isDestroyed()) {
-      if (link || (allowed && ctx.sameSite(contents.getURL(), url))) {
-        const href = new URL(url).href, opener = { from: contents.getURL(), at: Date.now() };
+      if (link || known || (allowed && ctx.sameSite(contents.getURL(), url))) {
+        // A click on a picture (a video's thumbnail) that is no link means what it opens, wherever that leads
+        const asked = link || known || picture;
+        const href = new URL(url).href, opener = { from: contents.getURL(), at: Date.now(), asked };
         ctx.tabOpeners.set(href, opener);
         setTimeout(() => { if (ctx.tabOpeners.get(href) === opener) ctx.tabOpeners.delete(href); }, 15000).unref?.(); // the tab never started
-        if (!link && ctx.settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
+        if (!asked && ctx.settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
         const form = postBody ? crypto.randomUUID() : '';
         if (form) { formPosts.set(form, { url, postBody, referrer }); setTimeout(() => formPosts.delete(form), 30000); }
         ctx.mainWin.webContents.send('open-tab-behind', url, contents.id, { form, referrer: (referrer && referrer.url) || '' }); // you stay on the page you were reading
       }
-      else ctx.mainWin.webContents.send('popup-blocked', url);
+      else { stopped(contents.getURL(), url); ctx.mainWin.webContents.send('popup-blocked', url); }
     }
     return { action: 'deny' };
   });
@@ -315,12 +335,13 @@ app.on('web-contents-created', (_e, contents) => {
     // Pages can't send you to local files (except our own start pages)
     if (url.startsWith('file:') && !START_PAGES.includes(url.split('#')[0])) { e.preventDefault(); return; }
     // Redirect guard: stop scripts and ads hijacking the tab to another site
-    if (redirectBlocked({ from: contents.getURL(), to: url, intended: hasIntent(contents, url), enabled: ctx.settings.redirectGuard })) {
-      e.preventDefault();
+    const at = contents.getURL(), fine = hasIntent(contents, url) || !!step && step !== at || (recentGesture(contents) && trail.maySendAway(at));
+    if (redirectBlocked({ from: at, to: url, intended: fine, enabled: ctx.settings.redirectGuard })) {
+      e.preventDefault(); trail.stopped(contents.id); stopped(at, url);
       if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('redirect-blocked', url);
     }
   });
 });
 
-return { navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks };
+return { trail, navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks };
 };

@@ -16,12 +16,14 @@ function shell() {
   ipcMain.handle = ipcMain.on;
   const mod = {}, electron = { app, ipcMain, session: { fromPartition: () => ({}) }, webContents: { fromId: id => guests.get(id) } };
   const prompts = { watchTab() {}, talking: () => false, sendAgain: async () => true };
+  const trail = {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../click-trail'), 'utf8'), { module: trail, URL, Date: { now: () => time }, require: () => electron });
   vm.runInNewContext(src, { module: mod, __dirname: path.dirname(require.resolve('../page-guard')), URL, setImmediate,
     Date: { now: () => time }, setTimeout(fn, ms) { timers.set(fn, time + ms); return fn; }, clearTimeout: fn => timers.delete(fn),
-    require: id => id === 'electron' ? electron : id === './page-asks.js' ? () => prompts : require(id) });
+    require: id => id === 'electron' ? electron : id === './page-asks.js' ? () => prompts : id === './click-trail' ? trail.exports : require(id) });
   const ctx = { settings: { redirectGuard: true }, fromUI: () => true, siteOf: u => new URL(u).hostname,
     sameSite: (a, b) => new URL(a).hostname === new URL(b).hostname, siteKind: () => null, isPopupAd: () => false,
-    adultAd: () => false, iconNow() {}, tabOpeners: new Map(), cameFrom: new Map(), filterKeys: new Map(),
+    adultAd: () => false, iconNow() {}, videoPrefs: {}, siteKey: h => h, tabOpeners: new Map(), cameFrom: new Map(), filterKeys: new Map(),
     mainWin: { isDestroyed: () => false, webContents: { send: (...args) => out.push(args) }, focus() {} },
     watchMedia() {}, matchUserAgent() {}, tidyHistory() {} };
   const guard = mod.exports(ctx);

@@ -280,13 +280,18 @@ function openedAnyway(details, u) {
   // "Open anyway" / "Try again" on Sultan's own notice for this very address
   try {
     const from = details.resourceType === 'mainFrame' && details.webContents ? details.webContents.getURL() : '';
-    if (/^file:.*\/error\.html\?/.test(from) && new URL(from).searchParams.get('u') === details.url) { strictBypass.add(u.hostname); return true; }
+    if (/^file:.*\/error\.html\?/.test(from) && new URL(from).searchParams.get('u') === details.url) {
+      strictBypass.add(u.hostname);
+      const stop = strictBlocked.get(details.webContentsId); // from here on this page may take you to such sites
+      if (stop && stop.code === 2003 && stop.url === details.url && stop.from) { ctx.trail.learn(stop.from, stop.url); stop.from = ''; }
+      return true;
+    }
   } catch { /* closing */ }
   return false;
 }
 // Shows the notice in the tab. Chromium stops the navigation silently, so the tab is told to do it itself.
 function stopPage(details, code) {
-  strictBlocked.set(details.webContentsId, { url: details.url, code });
+  strictBlocked.set(details.webContentsId, { url: details.url, code, from: code === 2003 ? cameFrom.get(details.webContentsId) || '' : '' });
   countBlocked(details);
   if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('ad-page-blocked', details.webContentsId, details.url, code);
 }
@@ -298,7 +303,7 @@ const siteLists = require('./site-lists').create({ file: (kind) => ctx.userFile(
   fetchText: async (url) => { const res = await ctx.download(url); if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); } });
 const siteKind = (address) => { try { const u = new URL(address); return /^https?:$/.test(u.protocol) && !ctx.isSignInHost(u.hostname) ? siteLists.kind(u.hostname.toLowerCase()) : ''; } catch { return ''; } };
 const isSearchPage = (address) => /^https:\/\/(www\.)?google\.[a-z.]+\//.test(address) || Object.values(SultanSearch.engines).concat(ctx.engine()).some((e) => e.home && ctx.sameSite(e.home, address));
-const adultAd = (from, to) => /^https?:/.test(from) && siteKind(to) === 'adult' && siteKind(from) !== 'adult' && !isSearchPage(from);
+const adultAd = (from, to) => /^https?:/.test(from) && siteKind(to) === 'adult' && !ctx.trail.adultPlace(from) && !isSearchPage(from);
 const cameFrom = new Map(); // tab id -> the page that started the current page load ('' = you typed it)
 const tabOpeners = new Map(); // address of a new tab -> the page that opened it
 function harmful(details, u) {
@@ -309,7 +314,7 @@ function harmful(details, u) {
   if (details.resourceType === 'mainFrame') return adultAd(cameFrom.get(details.webContentsId) || '', details.url) ? kind : '';
   let page = '';
   try { page = details.webContents ? details.webContents.getURL() : ''; } catch { /* closing */ }
-  return /^https?:/.test(page) && siteKind(page) !== 'adult' ? kind : '';
+  return /^https?:/.test(page) && !ctx.trail.adultPlace(page) ? kind : '';
 }
 
 // Where a link was really going, or '' when it isn't one of those that only count your click

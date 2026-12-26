@@ -261,6 +261,7 @@ const ctx = {
   get strictBlocked() { return strictBlocked; },
   get T() { return T; },
   get tabOpeners() { return tabOpeners; },
+  get trail() { return trail; },
   get takeFilters() { return takeFilters; },
   get throttleContents() { return throttleContents; },
   get tidyHistory() { return tidyHistory; },
@@ -1300,7 +1301,7 @@ async function lockNow(opts = {}) {
   clearTimeout(keepSoonTimer); keepSoonTimer = null;
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await Promise.race([keepSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
-  strictBypass.clear(); strictBlocked.clear(); asks.forget(); mayChange.clear(); wantsChange.clear(); keptPrograms.clear(); refusedPrograms.clear();
+  strictBypass.clear(); strictBlocked.clear(); asks.forget(); trail.forget(); mayChange.clear(); wantsChange.clear(); keptPrograms.clear(); refusedPrograms.clear();
   httpAllowed.clear(); certAllowed.clear(); certSeen.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
   clearTimeout(tabSaveTimer); tabSaveTimer = null;
@@ -1375,7 +1376,7 @@ function addWatchLater(url, title) {
 const { isWebUrl, applyUserHides, tidyHistory, showPageMenu } = require('./page-menu')(ctx);
 
 /* page-guard.js: what a page may do with its tab: the redirect guard, pop-ups and sign-in windows */
-const { navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks } = require('./page-guard')(ctx);
+const { trail, navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindows, redirectBlocked, recentGesture, sentForms, shownForms, noteForm, asks } = require('./page-guard')(ctx);
 
 /* ====================== IPC ====================== */
 
@@ -1575,10 +1576,10 @@ ipcMain.on('tabs:report', (e, list) => {
   if (selected >= kept.length) kept[kept.length - 1] = regular[selected];
   openTabs = kept.map(t => ({
     url: String(t.url), title: String(t.title || '').slice(0, 140), active: !!t.active,
-    pinned: false, group: savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0,
+    pinned: false, group: savedGroup(t.group), ws: Number.isInteger(t.ws) ? t.ws : 0, ...(t.tabMuted === true ? { tabMuted: true } : {}),
   }));
   // Kept while you browse too, so a power cut or a crash can't lose them
-  if (settings.restoreTabs && !tabSaveTimer) tabSaveTimer = setTimeout(() => { tabSaveTimer = null; rememberTabs(false); }, TAB_SAVE_MS);
+  if (settings.restoreTabs && !tabSaveTimer) tabSaveTimer = setTimeout(() => { tabSaveTimer = null; rememberTabs(false); }, Number(process.env.SULTAN_TAB_SAVE) || TAB_SAVE_MS);
 });
 // Tab previews: a small picture of a tab's page, made in memory only (never saved)
 ipcMain.handle('tab:preview', async (e, wcId) => {
@@ -1838,6 +1839,8 @@ ipcMain.handle('video:pref-clear', (e) => {
     if (v && v.noBlock) keep.noBlock = true;
     if (v && Array.isArray(v.hide) && v.hide.length) keep.hide = v.hide;
     if (v && v.forget) keep.forget = true;
+    if (v && v.outOk) keep.outOk = true;
+    if (v && v.adultOk) keep.adultOk = true;
     if (Object.keys(keep).length) videoPrefs[k] = keep; else delete videoPrefs[k];
   }
   saveVault();

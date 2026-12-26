@@ -34,6 +34,7 @@
       "virus-check.js",
       "page-menu.js",
       "page-guard.js",
+      "click-trail.js",
       "saved-logins.js",
       "backup-sync.js",
       "page-services.js",
