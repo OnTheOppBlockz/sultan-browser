@@ -61,14 +61,14 @@ function printPage() {
       if (bossOn || current() !== t || t.view !== view || t.sleeping || url !== safeUrl(view) ||
           id !== view.getWebContentsId()) return;
       if (format === 'print') {
-        if (!await window.sultan.print(id, settings) && feedbackAllowed()) toast('Not available.');
+        if (!await window.sultan.print(id, settings) && feedbackAllowed()) toast(T('Printing didn’t work: ') + T('Try again'));
         return;
       }
       const result = await window.sultan.exportPage(id, format, settings);
       if (result !== null && feedbackAllowed() && mode === 'real') {
         toast(result ? T('Saved: ') + format.toUpperCase() : 'Could not save');
       }
-    } catch { if (feedbackAllowed()) toast('Not available.'); }
+    } catch { if (feedbackAllowed()) toast(format === 'print' ? T('Printing didn’t work: ') + T('Try again') : T('Could not save')); }
   }
   openModal(T('Print…'), body => {
     body.append(form);

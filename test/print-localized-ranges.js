@@ -15,9 +15,10 @@ for(const zero of zeros){
    assert.equal(options({pages:local(bad)}),null,local(bad));
  count++;
 }
-for(const bad of ['²','Ⅲ','①','½','፩','-१','१e२','१⁄२','١\u200e','１+２'])
+for(const bad of ['²','Ⅲ','①','½','፩','-१','१e२','१⁄२','١\u200e٢','１+２'])
  assert.equal(options({pages:bad}),null,bad);
 assert.deepEqual(options({pages:'३،১-２,๔',margin:'24',silent:true,deviceName:'ignored'}),
  {silent:false,printBackground:true,margins:{marginType:'custom',top:24,bottom:24,left:24,right:24},pageRanges:[{from:0,to:3}]});
+assert.deepEqual(options({pages:'١\u200e'}).pageRanges,[{from:0,to:0}]);
 assert.equal(options({pages:'१',margin:'bad'}),null);
 console.log('PASS '+count+'/11 decimal blocks, bounded malformed inputs, mixed-script range and PDF conversion');

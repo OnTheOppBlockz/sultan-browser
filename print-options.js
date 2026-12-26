@@ -2,7 +2,9 @@
 // Both processes validate the small request. Never pass arbitrary print flags.
 const SultanPrint = (() => {
   const margins = Object.freeze(['default', '0', '24', '48', '96']);
-  function options({ pages = '', margin = 'default' } = {}) {
+  function options(request = {}) {
+    if (!request || Object.prototype.toString.call(request) !== '[object Object]') return null;
+    let { pages = '', margin = 'default' } = request;
     if (typeof pages !== 'string' || pages.length > 256 || !margins.includes(margin)) return null;
     const result = { silent:false, printBackground:true };
     if (margin === '0') result.margins = { marginType:'none' };
@@ -23,7 +25,7 @@ const SultanPrint = (() => {
     for (const token of pages.split(/[,،，]/)) {
       // Bidi marks can surround punctuation in copied RTL ranges. Accept
       // them as separators only, never within a page number.
-      const match = /^[\s\u061c\u200e\u200f]*([1-9]\d{0,3})(?:[\s\u061c\u200e\u200f]*[-–־][\s\u061c\u200e\u200f]*([1-9]\d{0,3}))?[\s\u061c\u200e\u200f]*$/.exec(token);
+      const match = /^[\s\u061c\u200e\u200f]*([1-9]\d{0,3})(?:[\s\u061c\u200e\u200f]*[-–־−－][\s\u061c\u200e\u200f]*([1-9]\d{0,3}))?[\s\u061c\u200e\u200f]*$/.exec(token);
       if (!match) return null;
       const from = Number(match[1]) - 1, to = Number(match[2] || match[1]) - 1;
       if (from > to) return null;
