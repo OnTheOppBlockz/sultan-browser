@@ -113,3 +113,4 @@ input[type=range] { accent-color: var(--accent); width: 140px; }
 .history-list .hist:is(:hover, :focus-within) > .btn { opacity: 1; }
 @media (forced-colors: active), (prefers-contrast: more) { .history-list .hist > .btn { opacity: 1; } }
 .hist-day .btn:is(:hover, :focus-visible) { opacity: 1; }
+:is(.field, select, .sw):disabled { opacity: .5; cursor: default; } /* switched off must look switched off */
