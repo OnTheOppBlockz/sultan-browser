@@ -53,8 +53,7 @@ function cnameTargets(host) {
 // Only a site's own sub-addresses can hide a tracker this way; everything else is judged as it is
 function maybeCloaked(details, url) {
   if (details.resourceType === 'mainFrame' || ctx.settings.cnameUncloak === false || !ctx.blocker) return false;
-  let top = '';
-  try { top = details.webContents ? details.webContents.getURL() : ''; } catch { return false; }
+  const top = pageOf(details);
   if (!/^https?:/.test(top)) return false;
   let topHost = '';
   try { topHost = new URL(top).hostname; } catch { return false; }
@@ -64,8 +63,7 @@ async function cloakedTracker(details, url) {
   const targets = await cnameTargets(url.hostname);
   if (!targets.length) return false;
   const { Request } = require('@ghostery/adblocker');
-  let top = '';
-  try { top = details.webContents.getURL(); } catch { /* closing */ }
+  const top = pageOf(details);
   const type = { script: 'script', image: 'image', xhr: 'xmlhttprequest', subFrame: 'sub_frame', stylesheet: 'stylesheet', ping: 'ping', media: 'media', font: 'font', webSocket: 'websocket' }[details.resourceType] || 'other';
   for (const t of targets) {
     if (ctx.sameSite('https://' + t + '/', top)) continue; // still the site itself
@@ -79,10 +77,19 @@ async function cloakedTracker(details, url) {
 
 ipcMain.handle('adblock:why', (e, wcId, url) => (ctx.fromUI(e) && ctx.strictBlocked.get(Number(wcId))?.url === url ? ctx.strictBlocked.get(Number(wcId)).code : 0));
 
+// The page a request belongs to. The first requests of a new page come before the tab knows its address: it would still name the
+// page before, and pause blocking there or not. The page's own requests carry its origin; one in a frame has the page above it.
+function pageOf(details) {
+  try {
+    const frame = details.frame;
+    if (frame && frame.parent && /^https?:/.test(frame.top.url)) return frame.top.url;
+    if ((!frame || !frame.parent) && /^https?:/.test(details.initiatorOrigin || '')) return details.initiatorOrigin + '/';
+  } catch { /* the frame is gone */ }
+  try { return details.webContents ? details.webContents.getURL() : ''; } catch { return ''; }
+}
 // Blocking can be paused for single sites (kept encrypted with your other per-site settings)
 function blockingPausedFor(details) {
-  let pageUrl = details.resourceType === 'mainFrame' ? details.url : '';
-  if (!pageUrl) { try { pageUrl = details.webContents ? details.webContents.getURL() : ''; } catch { /* closing */ } }
+  let pageUrl = details.resourceType === 'mainFrame' ? details.url : pageOf(details);
   let host = '';
   try { host = new URL(pageUrl).hostname; } catch { return false; }
   const p = ctx.videoPrefs[ctx.siteKey(host)];
@@ -323,5 +330,5 @@ function taskbarProgress() {
   try { ctx.mainWin.setProgressBar(all ? Math.min(1, got / all) : -1); } catch { /* no taskbar right now */ }
 }
 
-return { dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession };
+return { pageOf, dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession };
 };

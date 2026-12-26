@@ -30,7 +30,7 @@ ipcMain.on('sultan:fp', (e) => {
 
 function isThirdParty(details) {
   if (details.resourceType === 'mainFrame') return false;
-  const top = details.webContents && !details.webContents.isDestroyed() ? details.webContents.getURL() : '';
+  const top = ctx.pageOf(details);
   if (!top || /^(file|chrome-extension):/.test(top)) return false;
   return !ctx.sameSite(top, details.url);
 }
@@ -357,8 +357,7 @@ function harmful(details, u) {
   if (!kind || openedAnyway(details, u)) return '';
   if (kind === 'scam') return kind;
   if (details.resourceType === 'mainFrame') return adultAd(cameFrom.get(details.webContentsId) || '', details.url) ? kind : '';
-  let page = '';
-  try { page = details.webContents ? details.webContents.getURL() : ''; } catch { /* closing */ }
+  const page = ctx.pageOf(details);
   return /^https?:/.test(page) && !ctx.trail.adultPlace(page) ? kind : '';
 }
 

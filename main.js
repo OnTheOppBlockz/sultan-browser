@@ -287,6 +287,7 @@ const ctx = {
   get favorites() { return favorites; }, set favorites(v) { favorites = v; },
   get logins() { return logins; }, set logins(v) { logins = v; },
   get ownRules() { return ownRules; }, set ownRules(v) { ownRules = v; },
+  get pageOf() { return pageOf; },
   get PARTITION() { return PARTITION; }, set PARTITION(v) { PARTITION = v; },
   get positionTimer() { return positionTimer; }, set positionTimer(v) { positionTimer = v; },
   get privateVideos() { return privateVideos; }, set privateVideos(v) { privateVideos = v; },
@@ -672,7 +673,7 @@ const { permissionRequest, permissionCheck, forgetAsks } = require('./site-permi
 const { isThirdParty, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
 
 /* web-session.js: the session web pages run in: address lookups, what each request may do, and downloads */
-const { dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);
+const { pageOf, dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);
 
 /* ---------- staying signed in (all sites), kept encrypted in your vault ---------- */
 // The browsing session itself lives only in memory. So you don't have to sign in again after every
