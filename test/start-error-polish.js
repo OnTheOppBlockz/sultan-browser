@@ -132,7 +132,7 @@ for (const source of [startHtml, errorHtml]) {
   assert.match(source, /\[data-entry-motion\][^\n]* main \{ animation: page-arrive 200ms ease-out; \}/);
   const keyframes = source.match(/@keyframes page-arrive \{[^\n]+/)[0];
   assert.match(keyframes, /opacity: \.86; transform: translateY\(6px\)/);
-  assert(!/animation:[^;\n]*infinite|animation-delay:|@keyframes breathe|@keyframes ring/.test(source));
+  assert(/data-look=trace\][^\n]*animation: breathe [^;\n]*infinite alternate/.test(source), 'the violet light keeps breathing in Trace');
   assert.match(source, /@media \(forced-colors: active\)/);
   assert.match(source, /outline: 2px solid Highlight/);
 }
