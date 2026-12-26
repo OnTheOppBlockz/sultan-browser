@@ -2,6 +2,7 @@
 // or a retry URL in memory. The renderer can only refer to an existing id.
 const pendingRetries = new WeakSet();
 const cancelledItems = new WeakSet();
+const cancellingItems = new WeakSet();
 const failed = state => ['cancelled', 'interrupted', 'failed'].includes(state);
 
 function finished(item, state) {
@@ -21,7 +22,9 @@ function finished(item, state) {
 
 async function act(items, id, action, services) {
   const item = items.get(id);
-  if (!item) return false;
+  // Native completion can be queued after cancel() returns. Ignore subsequent controls
+  // for that handle, but let the new terminal record be retried or forgotten normally.
+  if (!item || cancellingItems.has(item)) return false;
   const state = item.getState();
   // Electron also reports 'interrupted' on updated before the terminal
   // done event. Keep the live item and its original destination in that case.
@@ -33,7 +36,8 @@ async function act(items, id, action, services) {
       // Late progress and queued checkbox events can arrive before done.
       cancelledItems.add(item);
       openRequests.delete(item);
-      item.cancel();
+      cancellingItems.add(item);
+      try { item.cancel(); } catch (error) { cancellingItems.delete(item); throw error; }
     } else if (action === 'pause' && !resumable && !item.isPaused()) item.pause();
     else if (action === 'resume' && (resumable || item.canResume())) item.resume();
     else return false;
