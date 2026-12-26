@@ -78,7 +78,7 @@ assert.equal(build('sh')[1].url,'https://tab.test/2');
 // Execute the real ArrowUp/ArrowDown branch without creating a native window.
 vm.runInContext(
   'let suggestions=[],suggestSel=-1; let drawCount=0; const drawSuggest=()=>drawCount++; const hideSuggest=()=>{suggestions=[];suggestSel=-1;suggestEl.hidden=true};'+
-  slice("urlEl.addEventListener('input', () => { suggestions", "urlEl.addEventListener('focus', () => urlWrap")+
+  src.slice(src.indexOf("urlEl.addEventListener('input'",src.indexOf("function openSuggestion")),src.indexOf("urlEl.addEventListener('focus', () => urlWrap"))+
   '\nthis.selection=()=>({index:suggestSel, rows:suggestions.map(s=>s.url),drawCount});',ctx);
 urlEl.value='sh';listeners.input();
 const initial=JSON.parse(JSON.stringify(ctx.selection()));
@@ -92,5 +92,11 @@ key('ArrowDown');assert.equal(ctx.selection().index,0);
 key('ArrowDown',true);assert.equal(ctx.selection().index,0);
 assert.deepEqual(JSON.parse(JSON.stringify(ctx.selection().rows)),initial.rows);
 assert.equal(prevented,10);
+key('ArrowDown');key('ArrowDown');
+const chosen = ctx.selection().rows[ctx.selection().index];
+urlEl.value='shared';listeners.input();
+assert.equal(ctx.selection().rows[ctx.selection().index],chosen,'arrow-picked result survives compatible query edits');
+urlEl.value='no such match zzz';listeners.input();
+assert.equal(ctx.selection().index,0,'removed choice resets to primary');
 console.log(JSON.stringify({cold,warm,fixture:{favorites:20000,history:10000,tabs:100}},null,2));
 console.log('PASS stable rank, duplicates, canonical accents/case, record mutation/deletion, dismissal, retention, local addresses and bounded math');

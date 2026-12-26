@@ -262,7 +262,15 @@ function openSuggestion(sg) {
   if (t) { go(t.view, sg.url); t.view.focus(); }
 }
 
-urlEl.addEventListener('input', () => { suggestions = buildSuggestions(urlEl.value); suggestSel = suggestions.length ? 0 : -1; drawSuggest(); });
+urlEl.addEventListener('input', () => {
+  // Arrow-picked entries follow their identity across query edits, not their old row.
+  const previous = suggestSel > 0 ? suggestions[suggestSel] : null;
+  suggestions = buildSuggestions(urlEl.value);
+  const same = previous && suggestions.findIndex(sg =>
+    sg.kind === previous.kind && sg.url === previous.url && sg.tabId === previous.tabId);
+  suggestSel = suggestions.length ? (same > 0 ? same : 0) : -1;
+  drawSuggest();
+});
 urlEl.addEventListener('keydown', (e) => {
   if (suggestEl.hidden) {
     // Esc puts the page's own address back and returns to the page
