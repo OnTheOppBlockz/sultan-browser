@@ -113,7 +113,12 @@ function drawDownloads(container) {
   let body = container.querySelector('.download-list');
   if (!body) {
     drawer.classList.add('download-page');
-    panelCleanup = () => drawer.classList.remove('download-page');
+    panelCleanup = () => {
+      drawer.classList.remove('download-page');
+      // In-flight actions can retain their old row/button until IPC settles.
+      // Detach all rows so one pending action cannot retain the entire list.
+      body.replaceChildren();
+    };
     const search = el('input', { type: 'search', className: 'field', placeholder: T('Search ').trim() });
     search.setAttribute('aria-label', T('Search ').trim());
     let unfilteredTop;
