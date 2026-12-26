@@ -11,6 +11,10 @@ const win = process.platform === 'win32';
       [2, '[Failed][0x80070002] The system cannot find the file specified.'], [2, 'CmdTool: Failed with hr = 0x800106ba'], [0, ''], [null, ''], ['ENOENT', '']].map((x) => verdict(...x, f)).join();
     return got === 'clean,threat,unchecked,unchecked,unchecked,unchecked,unchecked,unchecked' || got;
   });
+  await step('also for names with letters that arrive changed', () => {
+    const f = 'C:\\Users\\J\u00f6rg\\Gr\u00fc\u00dfe \u{1F3AC} (1).txt', said = (name, t) => 'Scan starting...\r\nScan finished.\r\nScanning ' + name + ' ' + t;
+    const got = [[0, said(f, 'found no threats.')], [0, said('C:\\Users\\J\ufffdrg\\Gr??e  (1).txt', 'found no threats.')], [2, said('C:\\Users\\J?rg\\Gr??e  (1).txt', 'found 1 threats.')], [0, said('C:\\Users\\Other\\Gr??e  (1).txt', 'found no threats.')], [0, said('C:\\Users\\J?rg\\Gr??e  (1).txt', 'was skipped.')]].map(([c, t]) => verdict(c, t, f)).join();
+    return got === 'clean,clean,threat,unchecked,unchecked' || got; });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-virus-')), hook = path.join(dir, 'hook.js');
   // Elsewhere a stand-in answers, so the rest can be tested on any system
   fs.writeFileSync(hook, "const M = require('module'), load = M._load, fs = require('fs'); M._load = function (n, ...r) { return n === './virus-check' ? { check: (f) => new Promise((ok) => setTimeout(() => ok(f.includes('bad') ? 'threat' : 'clean'), 1500)) } : load.call(this, n, ...r); };");

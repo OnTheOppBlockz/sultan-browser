@@ -22,26 +22,23 @@ function findDefender(env = process.env) {
 function verdict(code, said, file, stderr = '') {
   if (typeof file !== 'string' || !file || /[\r\n]/.test(file)) return 'unchecked';
   const lines = String(said || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const target = file.toLowerCase();
-  const names = [target, '"' + target + '"'];
+  // Which letters outside plain English arrive whole depends on the PC (emoji never do), so any few signs may stand for them.
+  // Only one file was asked about, and what Defender says about it still has to stand at the end of the line, word for word.
+  const target = file.split(/([^\x20-\x7e]+)/).map((part, i) => (i % 2 ? '.{0,' + 4 * part.length + '}' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('');
+  const about = new RegExp('^scanning ("?)' + target + '\\1 found (.+)$', 'iu'), named = new RegExp(target, 'giu');
   const start = /^Scan starting\s*\.\.\.$/i;
   const finish = /^Scan finished\.$/i;
   const result = line => {
-    const lower = line.toLowerCase();
-    for (const name of names) {
-      const prefix = 'scanning ' + name + ' found ';
-      if (!lower.startsWith(prefix)) continue;
-      const answer = lower.slice(prefix.length);
-      if (answer === 'no threats.') return 'clean';
-      if (/^[1-9]\d* threats?\.$/.test(answer)) return 'threat';
-    }
+    const answer = (about.exec(line) || [])[2] || '';
+    if (/^no threats\.$/i.test(answer)) return 'clean';
+    if (/^[1-9]\d* threats?\.$/i.test(answer)) return 'threat';
     return '';
   };
   // Explicit detections remain a warning even if the command also reports an error.
   if (lines.some(line => result(line) === 'threat')) return 'threat';
   // In another language the words are unknown, but code 2 about this very file without an error number is a find: rather one
   // warning too many than a virus that only says "not checked"
-  if (code === 2 && lines.some((line) => line.toLowerCase().includes(target)) && !lines.some((line) => result(line) === 'clean' || /0x[0-9a-f]{8}/i.test(line.toLowerCase().replaceAll(target, '')))) return 'threat';
+  if (code === 2 && lines.some((line) => line.search(named) >= 0) && !lines.some((line) => result(line) === 'clean' || /0x[0-9a-f]{8}/i.test(line.replace(named, '')))) return 'threat';
   if (code !== 0 || String(stderr || '').trim() || lines.length !== 3 ||
       !start.test(lines[0]) || !finish.test(lines[1]) || result(lines[2]) !== 'clean') return 'unchecked';
   return 'clean';
