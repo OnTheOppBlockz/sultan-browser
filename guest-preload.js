@@ -469,10 +469,11 @@ function scan() {
 
 // The login waits here until you do something: scripts on the page (trackers, or something smuggled in) can read a password
 // the moment it is in a field, so it only goes in when you move onto the form, click or type, and only where you can see it.
-let waiting = null;
+let waiting = null; // your accounts for this site, the one saved last first
+let filled = null;  // { user, password, value, logins } what Sultan put in, so that another name of yours brings its own password
 ipcRenderer.on('logins-fill', (_e, creds, origin) => {
   if (origin !== location.origin || !isTop() || !secureContext() || !creds || !creds.length) return;
-  waiting = creds[0]; // most recently used account for this site
+  waiting = creds;
 });
 function reallyVisible(input) {
   if (!visible(input)) return false;
@@ -502,11 +503,20 @@ function fillWaiting(e) {
   const on = at instanceof Node && (at === password || at === user || near.contains(at) || near.contains(e.target));
   if (to === 'open' || (e.type === 'pointermove' && !on)) return;
   if (to === 'elsewhere' && !(e.type === 'pointerdown' && (at === password || at === user))) return; // only when you ask for it by clicking the field
-  const login = waiting;
+  const logins = waiting, login = accountFor(logins, user);
+  if (!login) return; // you typed a name Sultan doesn't know (yet)
   waiting = null;
   if (user && !user.value) setValue(user, login.username);
-  if (!user || user.value === login.username) setValue(password, login.password); // you typed another account: its password isn't this one
+  setValue(password, login.password);
+  filled = { user, password, value: login.password, logins };
 }
+const accountFor = (logins, user) => (user && user.value ? logins.find((l) => l.username.toLowerCase() === user.value.trim().toLowerCase()) : logins[0]);
+// You change the name to another account of yours: its password replaces the one Sultan put in, never one you typed
+window.addEventListener('input', (e) => {
+  if (!filled || !e.isTrusted || e.composedPath()[0] !== filled.user || filled.password.value !== filled.value) return;
+  const login = accountFor(filled.logins, filled.user);
+  if (login && login.password !== filled.value) { filled.value = login.password; setValue(filled.password, login.password); }
+}, true);
 for (const type of ['pointerdown', 'pointermove', 'keydown']) window.addEventListener(type, fillWaiting, { capture: true, passive: true });
 
 let scanTimer;

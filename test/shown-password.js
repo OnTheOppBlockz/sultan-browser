@@ -42,5 +42,16 @@ const PAGES = {
   await m.evaluate((o) => window.sultan.loginsSave({ url: o, username: 'ann', password: 'parts-secret-3' }), 'http://localhost:' + port.parts);
   at = await open('parts', '/parts'); await m.mouse.move(at[0] + 400, at[1] + 300); await m.mouse.move(at[0] + 100, at[1] + 70); await sleep(700);
   await step('and filled in the next time', async () => { const v = await m.evaluate(() => current().view.executeJavaScript('[...document.querySelector("x-form").shadowRoot.querySelectorAll("x-field")].map((e) => e.shadowRoot.querySelector("input").value).join("|")')); return v === 'ann|parts-secret-3' || v; });
+
+  // two accounts on one site
+  const over = async (y, id) => { await click(at, y); await m.evaluate((i) => current().view.executeJavaScript('document.getElementById(' + JSON.stringify(i) + ').select()'), id); };
+  const plain = 'http://localhost:' + port.plain, values = () => m.evaluate(() => current().view.executeJavaScript('user.value + "|" + pw.value'));
+  await m.evaluate(async (u) => { await window.sultan.loginsSave({ url: u, username: 'work@me.test', password: 'work-pass-1' }); await new Promise((r) => setTimeout(r, 30)); await window.sultan.loginsSave({ url: u, username: 'home@me.test', password: 'home-pass-2' }); }, plain);
+  at = await open('plain', '/shown'); await m.mouse.move(at[0] + 100, at[1] + 70); await m.mouse.move(at[0] + 110, at[1] + 72); await sleep(500);
+  await step('two accounts: the one saved last is filled in', async () => { const v = await values(); return v === 'home@me.test|home-pass-2' || v; });
+  await over(20, 'user'); await m.keyboard.type('work@me.test'); await sleep(400);
+  await step('typing the other name brings its password', async () => { const v = await values(); return v === 'work@me.test|work-pass-1' || v; });
+  await over(70, 'pw'); await m.keyboard.type('typed-by-me'); await over(20, 'user'); await m.keyboard.type('home@me.test'); await sleep(400);
+  await step('a password you typed yourself stays', async () => { const v = await values(); return v === 'home@me.test|typed-by-me' || v; });
   await s.kill(); for (const x of servers) { x.closeAllConnections(); x.close(); } done();
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });
