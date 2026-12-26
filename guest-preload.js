@@ -458,15 +458,46 @@ function scan() {
   askedFor = count;
 }
 
+// The login waits here until you do something: scripts on the page (trackers, or something smuggled in) can read a password
+// the moment it is in a field, so it only goes in when you move onto the form, click or type, and only where you can see it.
+let waiting = null;
 ipcRenderer.on('logins-fill', (_e, creds, origin) => {
   if (origin !== location.origin || !isTop() || !secureContext() || !creds || !creds.length) return;
-  const [login] = creds; // most recently used account for this site
-  const password = passwordFields().find((p) => !p.value);
-  if (!password) return;
-  const user = usernameFor(password);
-  if (user && !user.value) setValue(user, login.username);
-  setValue(password, login.password);
+  waiting = creds[0]; // most recently used account for this site
 });
+function reallyVisible(input) {
+  if (!visible(input)) return false;
+  let shown = 1;
+  for (let el = input; el; el = el.parentElement || el.getRootNode().host) shown *= Number(getComputedStyle(el).opacity);
+  if (shown < 0.2) return false;
+  const r = input.getBoundingClientRect(), x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2, y = (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
+  if (r.width < 20 || r.height < 8 || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return false;
+  const root = input.getRootNode(), at = (root.elementFromPoint ? root : document).elementFromPoint(x, y);
+  return !!at && (at === input || !!input.labels && [...input.labels].some((l) => l.contains(at))); // (its label may lie over it)
+}
+// Where the form sends what is in it: 'here', 'elsewhere' (another site) or 'open' (readable for everyone on the way)
+function sentTo(form) {
+  if (!form) return 'here';
+  try {
+    const to = new URL(form.getAttribute('action') || location.href, document.baseURI), site = (h) => h.split('.').slice(-2).join('.');
+    if (to.protocol === 'http:' && to.origin !== location.origin) return 'open';
+    return !/^https?:$/.test(to.protocol) || site(to.hostname) === site(location.hostname) ? 'here' : 'elsewhere';
+  } catch { return 'elsewhere'; }
+}
+function fillWaiting(e) {
+  if (!waiting || !e.isTrusted) return;
+  const password = passwordFields().find((p) => !p.value && p.autocomplete !== 'new-password' && reallyVisible(p));
+  if (!password) return;
+  const form = password.form, to = sentTo(form), user = usernameFor(password);
+  const on = e.target instanceof Node && (e.target === password || e.target === user || (form ? form.contains(e.target) : password.parentElement.contains(e.target)));
+  if (to === 'open' || (e.type === 'pointermove' && !on)) return;
+  if (to === 'elsewhere' && !(e.type === 'pointerdown' && (e.target === password || e.target === user))) return; // only when you ask for it by clicking the field
+  const login = waiting;
+  waiting = null;
+  if (user && !user.value) setValue(user, login.username);
+  if (!user || user.value === login.username) setValue(password, login.password); // you typed another account: its password isn't this one
+}
+for (const type of ['pointerdown', 'pointermove', 'keydown']) window.addEventListener(type, fillWaiting, { capture: true, passive: true });
 
 let scanTimer;
 const scheduleScan = () => { clearTimeout(scanTimer); scanTimer = setTimeout(scan, 350); };

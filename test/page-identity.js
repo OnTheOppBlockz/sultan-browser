@@ -14,6 +14,9 @@ const server = http.createServer(answer), second = http.createServer(answer);
   const open = async (url) => { await m.evaluate((u) => { newTab(u); }, url); await sleep(1500); };
   const field = () => m.evaluate(() => current().view.executeJavaScript("document.querySelector('[type=password]').value"));
 
+  // you move onto the form: only then does a login go in (test/login-fill.js)
+  const point = async () => { const [x, y] = await m.evaluate(() => { const r = current().view.getBoundingClientRect(); return [r.x, r.y]; }); await m.mouse.move(x + 300, y + 200); await m.mouse.move(x + 60, y + 18, { steps: 5 }); await sleep(400); };
+
   await step('a website\'s own error.html and start.html keep their real address', async () => {
     for (const p of ['/error.html?u=https%3A%2F%2Fbank.example%2F&c=-105', '/start.html']) {
       await open(site + p);
@@ -28,7 +31,7 @@ const server = http.createServer(answer), second = http.createServer(answer);
     return x.own && x.exact === 'http://localhost:1/gone' && /reach/.test(x.state) || JSON.stringify(x);
   });
   await m.evaluate((o) => window.sultan.loginsSave({ origin: o, username: 'jo@a.test', password: 'secret-1' }), site);
-  await step('a saved login is filled in on its own site', async () => { await open(site + '/in'); return (await field()) === 'secret-1' || 'not filled'; });
+  await step('a saved login is filled in on its own site', async () => { await open(site + '/in'); await point(); return (await field()) === 'secret-1' || 'not filled'; });
   await step('a login that arrives after the tab moved on is dropped', async () => {
     const sent = await m.evaluate(async (a, b) => {
       let url = a; const sent = [];
@@ -41,9 +44,9 @@ const server = http.createServer(answer), second = http.createServer(answer);
   });
   await step('a page refuses a login meant for another site', async () => {
     await open(other + '/in');
-    await m.evaluate((o) => current().view.send('logins-fill', [{ username: 'jo@a.test', password: 'secret-1' }], o), site); await sleep(400);
+    await m.evaluate((o) => current().view.send('logins-fill', [{ username: 'jo@a.test', password: 'secret-1' }], o), site); await point();
     if ((await field()) !== '') return 'filled in';
-    await m.evaluate((o) => current().view.send('logins-fill', [{ username: 'jo@a.test', password: 'secret-1' }], o), other); await sleep(400);
+    await m.evaluate((o) => current().view.send('logins-fill', [{ username: 'jo@a.test', password: 'secret-1' }], o), other); await point();
     return (await field()) === 'secret-1' || 'its own login was not filled either';
   });
   await s.kill(); server.close(); second.close(); done();

@@ -63,7 +63,8 @@ const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2
   await step('a sign-in is offered, saved and filled in next time', async () => {
     await visit('/login'); await V('document.querySelector("[name=user]").value="jo";document.querySelector("[name=pass]").value="s3cret!";for(const i of document.querySelectorAll("input"))i.dispatchEvent(new Event("input",{bubbles:true}));document.getElementById("b").click()'); await sleep(2500);
     const offered = await E(() => !document.getElementById('savebar').hidden); await E(() => [...document.querySelectorAll('#savebar button')].find((b) => /save/i.test(b.textContent))?.click()); await sleep(700);
-    await visit('/login', 2000); return is([offered, await V('document.querySelector("[name=user]").value + "/" + document.querySelector("[name=pass]").value')], [true, 'jo/s3cret!']);
+    await visit('/login', 2000); const v = await E(() => { const r = current().view.getBoundingClientRect(); return [r.x, r.y]; }); await m.mouse.move(v[0] + 400, v[1] + 300); await m.mouse.move(v[0] + 60, v[1] + 18, { steps: 5 }); await sleep(400); // (it goes in when you move onto the form)
+    return is([offered, await V('document.querySelector("[name=user]").value + "/" + document.querySelector("[name=pass]").value')], [true, 'jo/s3cret!']);
   });
   await step('a saved address is offered and picked with the keyboard', async () => {
     await E(() => window.sultan.autofillSave('address', { name: 'Jo Doe', street: 'Main St 1', zip: '12345', city: 'Berlin' })); await visit('/order');
