@@ -979,3 +979,7 @@
 979|El archivo original está aquí:
 980|¿Reemplazar también el archivo de sonido?
 981|Reemplazar
+982|Pestañas guardadas
+983|Guardar y cerrar pestañas
+984|Guarda tus pestañas abiertas con un nombre para volver a abrirlas más tarde. Cifradas con tu contraseña.
+985|Pestañas

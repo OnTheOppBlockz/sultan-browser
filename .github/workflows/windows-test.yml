@@ -241,6 +241,7 @@ jobs:
         shell: bash
         run: |
           node test/several-tabs.js || (echo "retrying once"; node test/several-tabs.js)
+          node test/saved-tabs.js || (echo "retrying once"; node test/saved-tabs.js)
           node test/faults.js || (echo "retrying once"; node test/faults.js)
           node test/notices.js || (echo "retrying once"; node test/notices.js)
           node test/login-fill.js || (echo "retrying once"; node test/login-fill.js)

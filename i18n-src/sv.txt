@@ -979,3 +979,7 @@
 979|Originalfilen finns här:
 980|Ersätta ljudfilen också?
 981|Ersätt
+982|Sparade flikar
+983|Spara och stäng flikar
+984|Spara dina öppna flikar under ett namn och öppna dem igen senare. Krypterat med ditt lösenord.
+985|Flikar

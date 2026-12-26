@@ -32,7 +32,7 @@ function fixture(t) {
   const ctx = {
     fromUI: () => true, mode: 'real', vaultKey: crypto.randomBytes(32), unlocked: {}, vaultBroken: false,
     favorites: [], logins: [], watchLater: [], ownRules: [], settings: { filterLists: [] },
-    videoPrefs: {}, autofillData: { addresses: [], cards: [] }, sidePanels: [], pinnedTabs: [], workspaceList: [], syncData: null,
+    videoPrefs: {}, autofillData: { addresses: [], cards: [] }, sidePanels: [], pinnedTabs: [], workspaceList: [], savedTabs: [], syncData: null,
     isWebUrl: (s) => /^https?:\/\//.test(s), T: (s) => s, userFile: (name) => path.join(root,name),
     AF_ADDRESS: ['name'], cleanAutofill: (kind, rec) => rec && typeof rec === 'object' ? { ...rec } : null,
     writeFileSafe(file, data) { fs.writeFileSync(file+'.tmp',data); fs.renameSync(file+'.tmp',file); },

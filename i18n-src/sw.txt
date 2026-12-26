@@ -967,3 +967,7 @@
 979|Faili asili iko hapa:
 980|Ubadilishe faili ya sauti pia?
 981|Badilisha
+982|Vichupo vilivyohifadhiwa
+983|Hifadhi na ufunge vichupo
+984|Hifadhi vichupo vyako vilivyo wazi kwa jina, uvifungue tena baadaye. Vimesimbwa kwa nenosiri lako.
+985|Vichupo

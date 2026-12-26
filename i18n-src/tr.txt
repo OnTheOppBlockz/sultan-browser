@@ -979,3 +979,7 @@
 979|Özgün dosya burada:
 980|Ses dosyası da değiştirilsin mi?
 981|Değiştir
+982|Kayıtlı sekmeler
+983|Kaydet ve sekmeleri kapat
+984|Açık sekmelerinizi bir adla saklayın, sonra yeniden açın. Parolanızla şifrelenir.
+985|Sekmeler

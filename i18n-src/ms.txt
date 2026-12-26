@@ -979,3 +979,7 @@
 979|Fail asal ada di sini:
 980|Gantikan fail bunyi juga?
 981|Gantikan
+982|Tab disimpan
+983|Simpan dan tutup tab
+984|Simpan tab yang terbuka di bawah satu nama untuk dibuka semula kemudian. Disulitkan dengan kata laluan anda.
+985|Tab

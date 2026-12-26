@@ -979,3 +979,7 @@
 979|Le fichier d’origine est ici :
 980|Remplacer aussi le fichier audio ?
 981|Remplacer
+982|Onglets enregistrés
+983|Enregistrer et fermer les onglets
+984|Gardez vos onglets ouverts sous un nom pour les rouvrir plus tard. Chiffrés avec votre mot de passe.
+985|Onglets

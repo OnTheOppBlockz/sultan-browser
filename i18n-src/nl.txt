@@ -979,3 +979,7 @@
 979|Het oorspronkelijke bestand staat hier:
 980|Ook het geluidsbestand vervangen?
 981|Vervangen
+982|Opgeslagen tabbladen
+983|Opslaan en tabbladen sluiten
+984|Bewaar je open tabbladen onder een naam om ze later weer te openen. Versleuteld met je wachtwoord.
+985|Tabbladen

@@ -979,3 +979,7 @@
 979|Sākotnējais fails ir šeit:
 980|Vai aizstāt arī skaņas failu?
 981|Aizstāt
+982|Saglabātās cilnes
+983|Saglabāt un aizvērt cilnes
+984|Saglabājiet atvērtās cilnes ar nosaukumu, lai vēlāk tās atkal atvērtu. Šifrēts ar jūsu paroli.
+985|Cilnes

@@ -979,3 +979,7 @@
 979|Oryginalny plik jest tutaj:
 980|Zastąpić także plik dźwiękowy?
 981|Zastąp
+982|Zapisane karty
+983|Zapisz i zamknij karty
+984|Zapisz otwarte karty pod nazwą, aby później otworzyć je ponownie. Zaszyfrowane Twoim hasłem.
+985|Karty

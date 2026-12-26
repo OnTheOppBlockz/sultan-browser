@@ -979,3 +979,7 @@
 979|Az eredeti fájl itt van:
 980|A hangfájlt is lecseréli?
 981|Csere
+982|Mentett lapok
+983|Mentés és a lapok bezárása
+984|Mentsd el a megnyitott lapokat egy néven, hogy később újra megnyithasd őket. A jelszavaddal titkosítva.
+985|Lapok

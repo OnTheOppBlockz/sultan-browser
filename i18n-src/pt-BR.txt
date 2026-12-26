@@ -979,3 +979,7 @@
 979|O arquivo original está aqui:
 980|Substituir também o arquivo de som?
 981|Substituir
+982|Guias salvas
+983|Salvar e fechar guias
+984|Guarde suas guias abertas com um nome para abri-las de novo mais tarde. Criptografadas com sua senha.
+985|Guias

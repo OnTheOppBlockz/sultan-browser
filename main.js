@@ -152,6 +152,7 @@ let keptHistory = [];         // history kept between unlocks (encrypted with th
 let siteStorage = {};         // sites' own storage (localStorage) kept for staying signed in, e.g. Discord (encrypted with the vault)
 let myWallpaper = '';          // your own start-page picture (encrypted with the vault)
 let workspaceList = [];        // your workspaces' names (encrypted with the vault)
+let savedTabs = [];            // tabs you saved under a name (encrypted with the vault)
 let sidePanels = [];          // sites you keep in the sidebar, GX-style web panels (encrypted with the vault)
 let pinnedTabs = [];          // pinned tabs (encrypted with the vault): reopened at every unlock
 let privateVideos = [];       // videos kept encrypted in Sultan's own folder (the list itself is in the vault)
@@ -277,6 +278,7 @@ const ctx = {
   get videoPrefs() { return videoPrefs; },
   get watchMedia() { return watchMedia; },
   get workspaceList() { return workspaceList; },
+  get savedTabs() { return savedTabs; }, set savedTabs(v) { savedTabs = v; },
   get writeAuth() { return writeAuth; },
   get writeFileSafe() { return writeFileSafe; },
   get blocker() { return blocker; }, set blocker(v) { blocker = v; },
@@ -479,7 +481,7 @@ function wipeEverything() {
   try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$|^adblock-[\w-]+\.(json|bin)(\.tmp)?$|^sites-\w+\.bin(\.tmp)?$|^\.updaterId$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; ownRules = []; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
+  vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; ownRules = []; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; savedTabs = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   if (extensions) extensions.erase(); else try { fs.rmSync(userFile('extensions'), { recursive: true, force: true }); } catch { /* none added */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
@@ -543,6 +545,7 @@ function loadVault() {
   pinnedTabs = Array.isArray(data.pinnedTabs) ? data.pinnedTabs : [];
   sidePanels = Array.isArray(data.sidePanels) ? data.sidePanels : [];
   workspaceList = Array.isArray(data.workspaces) ? data.workspaces : [];
+  savedTabs = Array.isArray(data.savedTabs) ? data.savedTabs : [];
   myWallpaper = typeof data.wallpaper === 'string' && data.wallpaper.startsWith('data:image/jpeg;base64,') ? data.wallpaper : '';
   siteCookies = Array.isArray(data.siteCookies) ? data.siteCookies : [];
   keptHistory = Array.isArray(data.history) ? data.history : [];
@@ -556,7 +559,7 @@ function loadVault() {
 function encryptVault(key) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, privateVideos, autofill: autofillData, ownRules, sync: syncData }), 'utf8'), cipher.final()]);
+  const enc = Buffer.concat([cipher.update(JSON.stringify({ favorites, logins, watchLater, videoPrefs, lastTabs, pinnedTabs, sidePanels, siteCookies, history: keptHistory, siteStorage, wallpaper: myWallpaper, workspaces: workspaceList, savedTabs, privateVideos, autofill: autofillData, ownRules, sync: syncData }), 'utf8'), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
@@ -1242,6 +1245,7 @@ async function lockNow(opts = {}) {
   sidePanels = [];
   myWallpaper = '';
   workspaceList = [];
+  savedTabs = [];
   siteCookies = [];
   keptHistory = [];
   siteStorage = {};
@@ -1504,6 +1508,9 @@ ipcMain.handle('vault:remove', (e, url) => {
 
 /* saved-logins.js: importing bookmarks, and the saved logins */
 const { bookmarks, storeBookmarks, savedGroup, faviconCache, originOf } = require('./saved-logins')(ctx);
+
+/* saved-tabs.js: open tabs kept under a name */
+require('./saved-tabs')(ctx);
 
 /* ---- open tabs (for "Reopen my tabs") ---- */
 ipcMain.on('tabs:report', (e, list) => {

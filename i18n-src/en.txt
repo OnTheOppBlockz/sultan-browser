@@ -979,3 +979,7 @@ Sultan can’t save there. Choose another folder or name.
 The original file is here:
 Replace the sound file too?
 Replace
+Saved tabs
+Save and close tabs
+Keep your open tabs under a name, to open them again later. Encrypted with your password.
+Tabs

@@ -979,3 +979,7 @@
 979|Il file originale è qui:
 980|Sostituire anche il file audio?
 981|Sostituisci
+982|Schede salvate
+983|Salva e chiudi le schede
+984|Conserva le schede aperte con un nome per riaprirle più tardi. Crittografate con la tua password.
+985|Schede

@@ -979,3 +979,7 @@
 979|Tệp gốc nằm ở đây:
 980|Thay cả tệp âm thanh?
 981|Thay thế
+982|Thẻ đã lưu
+983|Lưu và đóng các thẻ
+984|Lưu các thẻ đang mở dưới một tên để mở lại sau. Được mã hóa bằng mật khẩu của bạn.
+985|Thẻ

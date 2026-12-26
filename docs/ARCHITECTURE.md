@@ -26,6 +26,7 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 | [ad-blocking.js](../ad-blocking.js), [ad-hiding.js](../ad-hiding.js), [hiding-preload.js](../hiding-preload.js) | Lists, fingerprint protection, pop-up rules, scam sites; hiding leftover ad boxes |
 | [web-session.js](../web-session.js), [page-guard.js](../page-guard.js) | What each request may do, downloads; redirects, pop-ups and sign-in windows |
 | [page-menu.js](../page-menu.js), [page-services.js](../page-services.js) | Right-click menu; spell check, printing, translation, reader, autofill |
+| [saved-tabs.js](../saved-tabs.js) | Tabs saved under a name (window side: [saved-tabs-ui.js](../saved-tabs-ui.js)) |
 | [saved-logins.js](../saved-logins.js), [login-import.js](../login-import.js) | Logins, reading password files, bookmark import |
 | [backup-sync.js](../backup-sync.js), [folder-sync.js](../folder-sync.js) | Encrypted backup (and how saved things are read and stored); sync through a folder |
 | [private-videos.js](../private-videos.js), [private-video-files.js](../private-video-files.js), [unfinished.js](../unfinished.js) | Encrypted videos: the player and the list; writing the files; cleaning up half-written ones |

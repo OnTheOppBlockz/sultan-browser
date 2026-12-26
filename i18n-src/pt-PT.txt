@@ -979,3 +979,7 @@
 979|O ficheiro original está aqui:
 980|Substituir também o ficheiro de som?
 981|Substituir
+982|Separadores guardados
+983|Guardar e fechar separadores
+984|Guarde os separadores abertos com um nome para os voltar a abrir mais tarde. Encriptados com a sua palavra-passe.
+985|Separadores

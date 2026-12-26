@@ -979,3 +979,7 @@
 979|File aslinya ada di sini:
 980|Ganti juga file suaranya?
 981|Ganti
+982|Tab tersimpan
+983|Simpan dan tutup tab
+984|Simpan tab yang terbuka dengan sebuah nama untuk dibuka lagi nanti. Dienkripsi dengan kata sandi Anda.
+985|Tab

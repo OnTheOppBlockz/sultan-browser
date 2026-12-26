@@ -92,6 +92,7 @@ You don't need to do anything.
 ## Tabs, sidebar and video tools
 
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
+- **Saved tabs**: Sultan menu (the logo) > *Saved tabs* keeps the open tabs of this workspace under a name, and closes them if you like. One click opens them again beside your other tabs; each page loads when you go to it. Pinned and empty tabs are left out. Encrypted with your password and part of your backups, but not synced between PCs.
 - **Workspaces**: in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
 - Click the **Sultan logo** in the sidebar for new tab, history, Control, settings, lock and close. On a page with a video it also has the video tools (theater).
 - Sultan applies blocking rules inside embedded players on supported pages.

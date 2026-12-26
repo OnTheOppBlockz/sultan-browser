@@ -979,3 +979,7 @@
 979|Den oprindelige fil er her:
 980|Vil du også erstatte lydfilen?
 981|Erstat
+982|Gemte faner
+983|Gem og luk faner
+984|Gem dine åbne faner under et navn, så du kan åbne dem igen senere. Krypteret med din adgangskode.
+985|Faner

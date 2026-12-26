@@ -967,3 +967,7 @@
 979|Die oorspronklike lêer is hier:
 980|Vervang ook die klanklêer?
 981|Vervang
+982|Gestoorde oortjies
+983|Stoor en maak oortjies toe
+984|Bêre jou oop oortjies onder ’n naam om hulle later weer oop te maak. Met jou wagwoord geënkripteer.
+985|Oortjies

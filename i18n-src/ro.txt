@@ -979,3 +979,7 @@
 979|Fișierul original este aici:
 980|Înlocuiești și fișierul audio?
 981|Înlocuiește
+982|File salvate
+983|Salvează și închide filele
+984|Păstrează filele deschise sub un nume, ca să le deschizi din nou mai târziu. Criptate cu parola ta.
+985|File

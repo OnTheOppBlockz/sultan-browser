@@ -979,3 +979,7 @@
 979|Die Originaldatei ist hier:
 980|Auch die Tondatei ersetzen?
 981|Ersetzen
+982|Gespeicherte Tabs
+983|Speichern und Tabs schließen
+984|Speichere deine offenen Tabs unter einem Namen, um sie später wieder zu öffnen. Mit deinem Passwort verschlüsselt.
+985|Tabs

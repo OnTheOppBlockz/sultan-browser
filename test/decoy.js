@@ -6,7 +6,7 @@ const PW = 'decoy-real-12', DECOY = 'decoy-pass-12';
   const server = http.createServer((req, res) => { res.setHeader('Content-Type', 'text/html'); res.end('<title>Shop</title><p>A page to read. '.repeat(50)); });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const s = await start(fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-decoy-'))); let m = await s.unlock(PW, true);
-  await m.evaluate((p) => window.sultan.setDuress(p), DECOY); m.evaluate(() => window.sultan.lock()).catch(() => {}); await sleep(1500);
+  await m.evaluate((p) => window.sultan.setDuress(p), DECOY); await m.evaluate(() => window.sultan.savedTabsSave({ name: 'Private evening', tabs: [{ url: 'https://example.com/' }] })); m.evaluate(() => window.sultan.lock()).catch(() => {}); await sleep(1500);
   m = s.main = await s.unlock(DECOY); const site = 'http://localhost:' + server.address().port;
   // everything you can see, hear with a screen reader or read in a tooltip
   const traces = () => m.evaluate(() => {
@@ -27,6 +27,7 @@ const PW = 'decoy-real-12', DECOY = 'decoy-pass-12';
   await step('an ordinary page', async () => { await m.evaluate((u) => { newTab(u); }, site); await sleep(900); return clean(); });
   await step('an error page', async () => { await m.evaluate(() => { newTab('http://localhost:8/x'); }); await sleep(1300); const x = await clean(); return x !== true ? x : (await page()) === '' || await page(); });
   for (const p of ['favs', 'later', 'downloads', 'history']) await step('panel: ' + p, async () => { if (!(await m.evaluate((p) => { const b = document.querySelector('[data-panel=' + p + ']'); if (!b || b.hidden) return false; b.click(); return true; }, p))) return true; const x = await clean(); await m.evaluate(() => closePanel()); return x; });
+  await step('tabs you saved are not there, and can\'t be asked for', () => m.evaluate(async () => { crestEl.click(); const shown = /saved tabs/i.test(gxMenu.textContent); closeGxMenu(); return !shown && !(await window.sultan.savedTabsList()).length && !(await window.sultan.savedTabsOpen('Private evening')) && (await window.sultan.savedTabsSave({ name: 'x', tabs: [{ url: 'https://example.com/' }] })) === 'failed'; }));
   await step('the menu', async () => { await m.evaluate(() => crestEl.click()); const x = await clean(); await m.evaluate(() => closeGxMenu()); return x; });
   await step('sidebar setup', async () => { const b = await m.evaluate(() => { const b = document.getElementById('btn-sidesetup'); if (b.hidden || getComputedStyle(b).display === 'none') return false; b.click(); return true; }); const x = b ? await clean() : true; if (b) await m.evaluate(() => document.getElementById('btn-sidesetup').click()); return x; });
   for (const k of ['palette', 'find', 'tab-search', 'bookmark', 'watch-later', 'print', 'snapshot', 'reader', 'translate', 'theater', 'reopen-tab', 'open-blocked']) await step('shortcut: ' + k, async () => { await m.evaluate((u) => { newTab(u); }, site); await sleep(600); await m.evaluate((k) => { HOTKEYS[k]?.(); }, k); const x = await clean(); await m.keyboard.press('Escape'); await m.evaluate(() => { closeModal(); document.querySelector('dialog[open]')?.close(); while (tabs.length > 1) closeTab(tabs.at(-1).id); }); return x; });

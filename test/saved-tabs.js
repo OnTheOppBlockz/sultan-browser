@@ -1,0 +1,51 @@
+// Open tabs saved under a name: saved, closed, opened again, never lost or shown to the wrong eyes. Run: node test/saved-tabs.js
+const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
+const { sleep, start, step, done } = require('./app');
+(async () => {
+  const asked = [], server = http.createServer((q, r) => { asked.push(q.url); r.setHeader('Content-Type', 'text/html'); r.end('<title>Page ' + q.url.slice(1) + '</title>'); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const site = 'http://localhost:' + server.address().port, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-saved-')), PW = 'saved-test-12';
+  const s = await start(dir); let m = await s.unlock(PW, true);
+  const is = (a, b) => JSON.stringify(a) === JSON.stringify(b) || a;
+  const urls = () => m.evaluate(() => tabs.map((t) => tabUrl(t).replace(/^http:\/\/localhost:\d+\//, '')).filter((u) => u !== START_PAGE && !/start\.html/.test(u)).join());
+  const press = async (text) => { await m.evaluate((text) => [...document.querySelectorAll('#modal button')].find((b) => b.textContent === text).click(), text); await sleep(500); };
+  const name = async (text) => { await m.evaluate(() => { openSavedTabs(); }); await m.type('#modal input', text); };
+  const rows = () => m.evaluate(() => [...document.querySelectorAll('#saved-tabs .open')].map((n) => n.textContent.replace(/\s+·.*/, '')));
+
+  await m.evaluate(async (site) => {
+    for (const n of [1, 2, 2, 3]) { newTab(site + '/' + n); await new Promise((r) => setTimeout(r, 400)); }
+    const [a, b] = tabs.filter((t) => tabUrl(t).endsWith('/2')); a.group = b.group = { id: 1, name: 'Film', color: 2, folded: false };
+    setPinned(newTab(site + '/pin'), true); activate(tabs.find((t) => tabUrl(t).endsWith('/3')).id);
+  }, site);
+  await sleep(700);
+  await step('without a name nothing can be saved', () => m.evaluate(() => { openSavedTabs(); return [...document.querySelectorAll('#modal .row button')].every((b) => b.disabled); }));
+  await step('save and close: only the saved tabs go, a pinned one stays', async () => { await name('Movies'); await press('Save and close tabs'); return is(await urls(), 'pin'); });
+  await step('it is in the list with its number of tabs', async () => { await m.evaluate(() => openSavedTabs()); await sleep(300); return is(await rows(), ['MoviesTabs: 4']); });
+  asked.length = 0;
+  await step('opening brings them back in order, and only the last one used loads', async () => {
+    await m.click('#saved-tabs .open'); await sleep(1200);
+    return is([await urls(), await m.evaluate(() => tabUrl(current()).slice(-2)), asked.filter((u) => /^\/\d/.test(u))], ['pin,1,2,2,3', '/3', ['/3']]);
+  });
+  await step('the group is there too; opening twice gives a second group, not a mixed one', async () => {
+    await m.evaluate(() => openSavedTabs()); await sleep(300); await m.click('#saved-tabs .open'); await sleep(500);
+    return is(await m.evaluate(() => { const g = [...new Set(tabs.map((t) => t.group).filter(Boolean))]; return g.map((x) => x.name + tabs.filter((t) => t.group === x).length).concat(new Set(g.map((x) => x.id)).size); }), ['Film2', 'Film2', 2]);
+  });
+  await step('a name you already use is only replaced when you say so', async () => {
+    await m.evaluate(() => { const one = tabs.find((t) => tabUrl(t).endsWith('/1')); for (const t of tabs.filter((t) => !t.pinned && t !== one)) closeTab(t.id); });
+    await name('movies'); await press('Save'); const before = await rows(); await press('Replace'); return is([before, await rows()], [['MoviesTabs: 4'], ['moviesTabs: 1']]);
+  });
+  await step('a full disk: it says so, keeps the typed name, and what was saved before stays', async () => {
+    await name('Lost'); fs.mkdirSync(path.join(dir, 'vault.bin.tmp')); await press('Save');
+    const typed = await m.evaluate(() => document.querySelector('#modal input').value); fs.rmSync(path.join(dir, 'vault.bin.tmp'), { recursive: true });
+    await m.evaluate(() => { closeModal(); openSavedTabs(); }); await sleep(300); return is([typed, await rows()], ['Lost', ['moviesTabs: 1']]);
+  });
+  await step('the window looks right', async () => { if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT }); return m.evaluate(() => { const c = document.querySelector('#modal .card'); return c.scrollWidth <= c.clientWidth; }); });
+  await step('no address or name lies readable on the disk', () => !fs.readdirSync(dir).filter((f) => /^vault|settings/.test(f)).some((f) => /movies|localhost/i.test(fs.readFileSync(path.join(dir, f), 'latin1'))));
+  await step('they are still there after locking', async () => { m.evaluate(() => window.sultan.lock()).catch(() => {}); m = await s.unlock(PW); await m.evaluate(() => openSavedTabs()); await sleep(400); return is(await rows(), ['moviesTabs: 1']); });
+  await step('deleting asks for a second click', async () => {
+    await press('Delete'); const first = (await rows()).length; await press('Click again to delete'); return is([first, (await rows()).length], [1, 0]);
+  });
+  await step('addresses that are no web pages are refused, all or nothing', async () => is(await m.evaluate(async (site) => [await window.sultan.savedTabsSave({ name: 'x', tabs: [{ url: site }, { url: 'file:///C:/secret' }] }), await window.sultan.savedTabsSave({ name: ' ', tabs: [{ url: site }] }), (await window.sultan.savedTabsList()).length], site), ['failed', 'failed', 0]));
+  await step('no errors', () => s.errors.length === 0 || s.errors);
+  await s.kill(); server.close(); done();
+})().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });

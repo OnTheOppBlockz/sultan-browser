@@ -967,3 +967,7 @@
 979|Narito ang orihinal na file:
 980|Palitan din ang sound file?
 981|Palitan
+982|Mga naka-save na tab
+983|I-save at isara ang mga tab
+984|Itago ang mga bukas mong tab sa isang pangalan, para mabuksan ulit mamaya. Naka-encrypt gamit ang iyong password.
+985|Mga tab

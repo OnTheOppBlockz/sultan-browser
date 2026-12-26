@@ -979,3 +979,7 @@
 979|Izvorna datoteka nalazi se ovdje:
 980|Zamijeniti i zvučnu datoteku?
 981|Zamijeni
+982|Spremljene kartice
+983|Spremi i zatvori kartice
+984|Spremite otvorene kartice pod nazivom kako biste ih kasnije ponovno otvorili. Šifrirano vašom lozinkom.
+985|Kartice

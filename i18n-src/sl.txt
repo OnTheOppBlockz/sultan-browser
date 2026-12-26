@@ -979,3 +979,7 @@
 979|Izvirna datoteka je tukaj:
 980|Želite zamenjati tudi zvočno datoteko?
 981|Zamenjaj
+982|Shranjeni zavihki
+983|Shrani in zapri zavihke
+984|Shranite odprte zavihke pod imenom, da jih pozneje znova odprete. Šifrirano z vašim geslom.
+985|Zavihki

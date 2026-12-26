@@ -979,3 +979,7 @@
 979|Původní soubor je zde:
 980|Nahradit i zvukový soubor?
 981|Nahradit
+982|Uložené karty
+983|Uložit a zavřít karty
+984|Uložte si otevřené karty pod názvem a otevřete je znovu později. Zašifrováno vaším heslem.
+985|Karty

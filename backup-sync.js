@@ -8,11 +8,12 @@ const crypto = require('crypto');
 const filterLists = require('./filter-lists');
 const { matches, sealBackup, openBackup } = require('./password');
 const bookmarks = require('./bookmarks.js');
+const { cleanSet, sameName, MOST } = require('./saved-tabs');
 
 module.exports = (ctx) => {
 /* ---- encrypted backup ---- */
 // One file holding favorites, logins, Watch later, remembered video settings, your own ad-block rules and lists,
-// addresses and cards, workspaces, pinned tabs and sidebar sites, encrypted
+// addresses and cards, workspaces, pinned tabs, saved tabs and sidebar sites, encrypted
 // with your Sultan password (AES-256-GCM, key from scrypt). Nothing else (no history, no settings).
 // Merges a backup into what you have: nothing you already saved is overwritten
 const LIMIT = 50 * 1024 * 1024;
@@ -24,12 +25,12 @@ const capture = () => ({
   favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater,
   ownRules: ctx.ownRules, ownLists: ctx.settings.filterLists,
   videoPrefs: { ...ctx.videoPrefs }, autofill: { ...ctx.autofillData },
-  sidePanels: [...ctx.sidePanels], pinnedTabs: [...ctx.pinnedTabs], workspaces: [...ctx.workspaceList], syncData: ctx.syncData,
+  sidePanels: [...ctx.sidePanels], pinnedTabs: [...ctx.pinnedTabs], workspaces: [...ctx.workspaceList], savedTabs: ctx.savedTabs, syncData: ctx.syncData,
 });
 const mergeLists = (state) => ({ favorites: state.favorites, logins: state.logins, watchLater: state.watchLater,
   ownRules: state.ownRules, ownLists: filterLists.addresses(state.ownLists), deferred: state.syncData?.deferred || [] });
 function useState(data) {
-  for (const key of ['favorites', 'logins', 'watchLater', 'ownRules', 'syncData']) ctx[key] = data[key];
+  for (const key of ['favorites', 'logins', 'watchLater', 'ownRules', 'savedTabs', 'syncData']) ctx[key] = data[key];
   ctx.settings.filterLists = data.ownLists;
   for (const key of Object.keys(ctx.videoPrefs)) delete ctx.videoPrefs[key];
   Object.assign(ctx.videoPrefs, data.videoPrefs);
@@ -72,7 +73,7 @@ function saveState(draft, session) {
 
 function mergeBackup(data, draft) {
   const n = { favorites: 0, logins: 0, watchLater: 0, rules: 0, more: 0 };
-  const skipped = { watchLater: 0, rules: 0, lists: 0, addresses: 0, cards: 0, sidePanels: 0, pinnedTabs: 0, workspaces: 0 };
+  const skipped = { watchLater: 0, rules: 0, lists: 0, addresses: 0, cards: 0, sidePanels: 0, pinnedTabs: 0, workspaces: 0, savedTabs: 0 };
   const okUrl = (u) => typeof u === 'string' && ctx.isWebUrl(u);
   if (Array.isArray(data.favorites)) {
     const restored = bookmarks.merge(draft.favorites, bookmarks.tree(data.favorites.filter(Boolean)));
@@ -154,6 +155,13 @@ function mergeBackup(data, draft) {
     ids.add(id);
     draft.workspaces.push({ id, name }); n.more++;
   }
+  // A name you already use keeps your own tabs
+  for (const set of Array.isArray(data.savedTabs) ? data.savedTabs : []) {
+    const clean = cleanSet(set);
+    if (clean && draft.savedTabs.some((s) => sameName(s.name, clean.name))) continue;
+    if (!clean || draft.savedTabs.length >= MOST) { skipped.savedTabs++; continue; }
+    draft.savedTabs.push(clean); n.more++;
+  }
   return { added: n, skipped };
 }
 function readBackup(file) {
@@ -199,7 +207,7 @@ ipcMain.handle('backup:export', async (e, password) => {
   if (!file) return { ok: false, cancelled: true };
   if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' }; // locked meanwhile: there is nothing to save, and an older backup must stay
   try {
-    writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs, workspaces: ctx.workspaceList }));
+    writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs, workspaces: ctx.workspaceList, savedTabs: ctx.savedTabs }));
   } catch { return { ok: false, error: 'The backup couldn\u2019t be saved there. Try another folder.' }; }
   return { ok: true, counts: { favorites: ctx.favorites.filter(f => f.url).length, logins: ctx.logins.length, watchLater: ctx.watchLater.length } };
 });

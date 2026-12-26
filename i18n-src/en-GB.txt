@@ -128,3 +128,7 @@
 979|The original file is here:
 980|Replace the sound file too?
 981|Replace
+982|Saved tabs
+983|Save and close tabs
+984|Keep your open tabs under a name, to open them again later. Encrypted with your password.
+985|Tabs

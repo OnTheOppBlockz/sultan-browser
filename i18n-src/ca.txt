@@ -979,3 +979,7 @@
 979|El fitxer original és aquí:
 980|Voleu substituir també el fitxer de so?
 981|Substitueix
+982|Pestanyes desades
+983|Desa i tanca les pestanyes
+984|Desa les pestanyes obertes amb un nom per tornar-les a obrir més tard. Xifrades amb la teva contrasenya.
+985|Pestanyes

@@ -979,3 +979,7 @@
 979|Pradinis failas yra čia:
 980|Pakeisti ir garso failą?
 981|Pakeisti
+982|Įrašyti skirtukai
+983|Įrašyti ir užverti skirtukus
+984|Įrašykite atvertus skirtukus tam tikru pavadinimu, kad vėliau vėl juos atvertumėte. Užšifruota jūsų slaptažodžiu.
+985|Skirtukai

@@ -17,7 +17,7 @@ function fixture(t, initial, peers) {
   for(const [name,state] of peers) fs.writeFileSync(path.join(root,name+'.sultansync'),sync.seal(code,state));
   const ctx={mode:'real',vaultKey:Buffer.alloc(32,42),unlocked:{},vaultBroken:false,fromUI:()=>true,
     ...lists(...initial),ownRules:[],settings:{filterLists:[]},videoPrefs:{},autofillData:{addresses:[],cards:[]},
-    sidePanels:[],pinnedTabs:[],workspaceList:[],syncData:null,T:s=>s,
+    sidePanels:[],pinnedTabs:[],workspaceList:[], savedTabs: [],syncData:null,T:s=>s,
     userFile:name=>path.join(root,name),writeFileSafe:(p,b)=>fs.writeFileSync(p,b),saveVault(){},takeFilters(){}};
   const load=Module._load;
   try { Module._load=function(name,...args){ return name==='electron'?{app:{},dialog:{showOpenDialog:async()=>({filePaths:[root]})},ipcMain:{handle:(name,fn)=>{handlers[name]=fn;},on(){}}}:load.call(this,name,...args); };

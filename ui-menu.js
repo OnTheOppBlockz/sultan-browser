@@ -263,6 +263,7 @@ function menuEntries(collect) {
     item('New tab', 'Ctrl+T', () => newTab()),
     item('Reopen closed tab', 'Ctrl+Shift+T', () => HOTKEYS['reopen-tab']()),
     item('Search in tabs', 'Ctrl+Space', openTabSearch),
+    ...(real ? [item('Saved tabs', '', openSavedTabs)] : []),
     ...(real ? [item(T('Paste and open'), '', pasteAndGo)] : []),
     item('Command palette', 'Ctrl+K', () => commandPalette.open()),
     ...(real ? [item('Page snapshot', 'Ctrl+Shift+S', () => pageSnapshot.open())] : []),

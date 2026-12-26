@@ -979,3 +979,7 @@
 979|Algne fail on siin:
 980|Kas asendada ka helifail?
 981|Asenda
+982|Salvestatud kaardid
+983|Salvesta ja sulge kaardid
+984|Salvesta avatud kaardid nime all, et need hiljem uuesti avada. Krüpteeritud sinu parooliga.
+985|Kaardid

@@ -979,3 +979,7 @@
 979|Alkuperäinen tiedosto on täällä:
 980|Korvataanko myös äänitiedosto?
 981|Korvaa
+982|Tallennetut välilehdet
+983|Tallenna ja sulje välilehdet
+984|Tallenna avoimet välilehdet nimellä, niin voit avata ne myöhemmin uudelleen. Salattu salasanallasi.
+985|Välilehdet
