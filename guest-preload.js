@@ -112,7 +112,9 @@ const dress = (root, css) => { const sheet = new CSSStyleSheet(); sheet.replaceS
     let paused = [];
     connect((action) => {
       if (action === 'nexttrack' || action === 'previoustrack') { const h = handlers.get(action); if (h) h({ action }); return; }
-      const all = [...document.querySelectorAll('video, audio')], playing = all.filter((m) => !m.paused && !m.ended && !(m.muted && m.loop));
+      const all = [], find = (root) => { all.push(...root.querySelectorAll('video, audio')); for (const e of root.querySelectorAll('*')) if (e.shadowRoot) find(e.shadowRoot); }; // also in players built as page components
+      find(document);
+      const playing = all.filter((m) => !m.paused && !m.ended && !(m.muted && m.loop));
       // Players without an element on the page only know their own handlers
       if (!all.length) { const s = navigator.mediaSession && navigator.mediaSession.playbackState, h = handlers.get(s === 'playing' ? 'pause' : 'play'); if (h && s !== 'none') h({ action: s === 'playing' ? 'pause' : 'play' }); return; }
       if (playing.length) { paused = playing; for (const m of playing) m.pause(); }

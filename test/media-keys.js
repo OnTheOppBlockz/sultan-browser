@@ -11,7 +11,9 @@ const press = (key) => {
   const clip = fs.readFileSync(path.join(__dirname, 'clip.webm'));
   const server = http.createServer((q, r) => {
     if (q.url === '/clip.webm') { r.writeHead(200, { 'Content-Type': 'video/webm', 'Content-Length': clip.length }); return r.end(clip); }
-    r.setHeader('Content-Type', 'text/html'); r.end('<title>Music</title><video id="v" src="/clip.webm" loop></video><script>window.skipped = 0; navigator.mediaSession.setActionHandler("nexttrack", () => { skipped++; });</script>');
+    r.setHeader('Content-Type', 'text/html');
+    if (q.url === '/part') return r.end('<title>Part</title><x-player></x-player><script>customElements.define("x-player", class extends HTMLElement { connectedCallback() { this.attachShadow({ mode: "open" }).innerHTML = \'<video src="/clip.webm" loop></video>\'; } })</script>');
+    r.end('<title>Music</title><video id="v" src="/clip.webm" loop></video><script>window.skipped = 0; navigator.mediaSession.setActionHandler("nexttrack", () => { skipped++; });</script>');
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r)); const site = 'http://localhost:' + server.address().port + '/';
   const s = await start(fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-media-'))), m = await s.unlock('media-test-1234', true);
@@ -23,6 +25,11 @@ const press = (key) => {
   await step('play/pause stops it', async () => { press('play'); await sleep(900); return (await at('document.getElementById("v").paused')) === true; });
   await step('... and starts it again', async () => { press('play'); await sleep(900); return (await at('document.getElementById("v").paused')) === false; });
   await step('skip reaches the site', async () => { press('next'); await sleep(700); const n = await at('window.skipped'); return n === 1 || n; });
+  await at('document.getElementById("v").pause()');
+  await m.evaluate((u) => { newTab(u); }, site + 'part'); await sleep(1500);
+  const inside = (c) => m.evaluate((x) => current().view.executeJavaScript('(() => { const v = document.querySelector("x-player").shadowRoot.querySelector("video"); return ' + x + '; })()', true), c);
+  await inside('v.play().then(() => 1)'); await sleep(900);
+  await step('a player built as a page component stops too', async () => { press('play'); await sleep(900); return (await inside('v.paused')) === true; });
   await step('no errors', async () => s.errors.length === 0 || s.errors);
   await s.kill(); server.close(); done();
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });
