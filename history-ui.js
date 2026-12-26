@@ -88,6 +88,8 @@ function drawHistory(body) {
     }
   };
 
+  // Reuse only rows in the previous view; the cache dies with the drawer.
+  let previousRows = new Map();
   function draw() {
     // Filtering can update the list underneath the confirmation. The
     // question and its captured set of visits stay fixed until dismissed.
@@ -101,11 +103,20 @@ function drawHistory(body) {
       history.length ? T('No matches.') : T('History') + ' · 0';
     const fragment = document.createDocumentFragment();
     let day;
+    const nextRows = new Map();
     for (const h of shown) {
-      const label = date.format(h.at);
+      const old = previousRows.get(h);
+      previousRows.delete(h); // even duplicate references get their own row
+      const same = old && old.at === h.at && old.title === h.title && old.url === h.url;
+      const label = same ? old.label : date.format(h.at);
       if (day !== label) {
         day = label;
         fragment.append(el('h3', { className: 'section-title', textContent: day }));
+      }
+      if (same) {
+        nextRows.set(h, old);
+        fragment.append(old.row);
+        continue;
       }
       const open = el('button', { className: 'open', title: h.url, translate: false }, letterTile(h.title, h.url),
         el('span', { className: 'txt' }, el('span', { textContent: h.title || h.url }),
@@ -118,11 +129,14 @@ function drawHistory(body) {
       });
       const del = el('button', { className: 'btn ghost small', textContent: T('Delete'), ariaLabel: T('Delete') + ' · ' + h.url });
       del.onclick = () => ask([h], del);
-      fragment.append(el('div', { className: 'hist' }, open, del));
+      const row = el('div', { className: 'hist' }, open, del);
+      nextRows.set(h, { row, at: h.at, title: h.title, url: h.url, label });
+      fragment.append(row);
     }
     if (mode === 'real' && !history.length && !query && ranges.value === 'all') fragment.append(panelEmpty('history',
       settings.keepHistory === false ? T('Nothing yet. Pages you visit appear here until you lock Sultan.')
         : T('Nothing yet. Pages you visit appear here, kept encrypted with your password.')));
+    previousRows = nextRows;
     list.replaceChildren(fragment);
   }
   filter.oninput = ranges.onchange = draw;

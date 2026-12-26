@@ -234,14 +234,24 @@ const SultanBookmarks = (() => {
     syncAdd();
     actions.append(add, button('New folder', e => edit(null, e.currentTarget)));
 
+    // Keep only currently displayed rows: no off-screen DOM cache survives searches.
+    let previousRows = new Map();
     function draw() {
-      list.replaceChildren();
+      const fragment = document.createDocumentFragment(), nextRows = new Map();
       const q = query.trim().toLowerCase();
       for (const item of favorites) {
         if (q ? !(item.title + ' ' + (item.url || '')).toLowerCase().includes(q) : parent(item) !== activeFolder) continue;
         const folder = isFolder(item);
         const info = q && parent(item) ? path(parent(item)) : '';
         const sub = [folder ? T('Folder') : item.url, info].filter(Boolean).join(' · ');
+        const old = previousRows.get(item);
+        previousRows.delete(item);
+        if (old && old.title === item.title && old.url === item.url &&
+            old.sub === sub && old.searching === !!q && old.folder === folder) {
+          nextRows.set(item, old);
+          fragment.append(old.row);
+          continue;
+        }
         const open = el('button', { className: 'open', title: item.url || item.title, translate: false },
           folder ? folderIcon() : letterTile(item.title, item.url),
           el('span', { className: 'txt' }, el('span', { textContent: item.title }), el('small', { textContent: sub })));
@@ -272,11 +282,14 @@ const SultanBookmarks = (() => {
         del.dataset.action = 'remove';
         row.dataset.url = key(item);
         if (!q) open.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowUp Control+Shift+ArrowDown');
-        list.append(row);
+        nextRows.set(item, { row, title: item.title, url: item.url, sub, searching: !!q, folder });
+        fragment.append(row);
       }
-      if (!list.childElementCount) list.append(!q && !favorites.length
+      if (!fragment.childElementCount) fragment.append(!q && !favorites.length
         ? panelEmpty('favorites', T('No favorites yet. Press Ctrl+D on any page to add it.'))
         : el('div', { className: 'empty', textContent: q ? T('No matches.') : T('No favorites yet. Press Ctrl+D on any page to add it.') }));
+      previousRows = nextRows;
+      list.replaceChildren(fragment);
     }
     search.value = query;
     search.addEventListener('input', () => { query = search.value; editor.hidden = true; draw(); });
