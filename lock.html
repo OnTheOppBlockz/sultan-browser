@@ -115,7 +115,7 @@
     :root[data-look=trace][data-motion=full] .card > :nth-child(3) { animation-delay: .1s; }
     :root[data-look=trace][data-motion=full] .card > :nth-child(n+4) { animation-delay: .15s; }
     :root[data-look=trace] button:not(.eye) { transition: box-shadow .18s; }
-    :root.calm #aura i, :root.calm body::before { animation-play-state: paused !important; }
+    :root.calm #aura i, :root.calm body::before, :root.calm .opening :is(#go, .crest) { animation-play-state: paused !important; }
   }
 
   /* The lock script currently exposes trace or an empty look. In the latter
@@ -191,3 +191,4 @@
   <script src="swords.js"></script>
 </body>
 </html>
+
