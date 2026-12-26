@@ -106,8 +106,12 @@ function tileFor(d) {
   a.style.setProperty('--h', hueOf(host));
   a.innerHTML = '<div class="card"><b aria-hidden="true"></b></div><div class="bar"><span></span><small></small></div>';
   a.querySelector('b').textContent = ([...title.trim()][0] || '?').toUpperCase();
-  a.querySelector('span').textContent = title;
+  const label = a.querySelector('span');
+  label.textContent = title;
+  label.dir = 'auto';
+  a.title = String(d.title || host).slice(0, 500);
   const domain = a.querySelector('small');
+  domain.dir = 'ltr';
   domain.textContent = host;
   if (title === host) domain.setAttribute('aria-hidden', 'true');
   a.addEventListener('contextmenu', e => {
@@ -291,8 +295,18 @@ function updateMotion() {
   still = motionPreference.matches || data.motion === 'off' || data.motion === 'reduced';
   document.documentElement.classList.toggle('still', still);
   document.documentElement.dataset.motion = still ? 'off' : 'full';
+  if (still) delete document.documentElement.dataset.entryMotion;
 }
 updateMotion();
+// This opt-in belongs to the initial page only; live appearance updates cannot replay it.
+if (!still) {
+  const root = document.documentElement;
+  const main = document.querySelector('main');
+  root.dataset.entryMotion = '';
+  main.addEventListener('animationend', e => {
+    if (e.target === main && e.animationName === 'page-arrive') delete root.dataset.entryMotion;
+  });
+}
 motionPreference.addEventListener('change', () => { updateMotion(); kick(); });
 const css = (name) => cssCache[name] || (cssCache[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#fa1e4e');
 const rgba = (hex, a) => {
