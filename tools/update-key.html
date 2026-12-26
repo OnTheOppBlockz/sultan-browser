@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Makes the keys that sign Sultan's updates. Open this file in a browser on your own PC. It works without internet and sends nothing. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Sultan update keys</title>
+<style>
+  :root { color-scheme: dark; }
+  body { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; background: #000; color: #e9e6f0; font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 12px; } h2 { font-size: 22px; margin: 0 0 6px; }
+  section { margin-top: 26px; padding: 22px; border: 1px solid #4c3a86; background: #0b0911; }
+  section.secret { border-color: #fa1e4e; }
+  button { min-height: 46px; padding: 0 22px; font: 600 16px "Segoe UI", system-ui, sans-serif; color: #0a0612; background: #8b5cf6; border: 0; cursor: pointer; }
+  button:hover { background: #c4b5fd; } :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  code { display: block; margin: 12px 0; padding: 12px; background: #000; border: 1px solid #2c2740; overflow-wrap: anywhere; font: 14px/1.5 Consolas, monospace; }
+  .hide code { filter: blur(7px); user-select: none; } a { color: #c4b5fd; }
+</style>
+</head>
+<body>
+<h1>Your keys for Sultan's updates</h1>
+<p>Sultan will only install updates signed with the secret key made here. Everything happens on this PC, and nothing is sent anywhere. You can switch off your internet first.</p>
+<p><button id="make" type="button">Make my keys</button></p>
+<p id="status" role="status"></p>
+<div id="out" hidden>
+  <section class="secret hide"><h2>1. Secret key, for GitHub</h2>
+    <p>On the browser's GitHub page, open Settings, Secrets and variables, Actions, New repository secret. Name it <b>SULTAN_UPDATE_KEY</b> and paste this. Never send it to anyone, not to Claude either.</p>
+    <code id="secret"></code><button type="button" data-copy="secret">Copy secret key</button></section>
+  <section class="secret hide"><h2>2. Spare secret key, for a safe place</h2>
+    <p>Keep it off GitHub, for example in your password manager or on a USB stick in a drawer. If the first key is lost or stolen, only this one can still update everyone's Sultan.</p>
+    <code id="spare"></code><button type="button" data-copy="spare">Copy spare key</button></section>
+  <section><h2>3. Public keys, for Claude</h2>
+    <p>These are not secret. Send them to Claude in the chat, so Sultan knows them.</p>
+    <code id="open"></code><button type="button" data-copy="open">Copy public keys</button></section>
+  <p>Close this page only when all three are in their place. The keys are not saved here, and making new ones gives different keys.</p>
+</div>
+<script>
+{
+  const $ = (id) => document.getElementById(id), text = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
+  let left = null;
+  $('make').onclick = async () => {
+    try {
+      const pair = async () => { const k = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']); return [text(await crypto.subtle.exportKey('pkcs8', k.privateKey)), text(await crypto.subtle.exportKey('raw', k.publicKey))]; };
+      const [main, spare] = [await pair(), await pair()];
+      $('secret').textContent = main[0]; $('spare').textContent = spare[0]; $('open').textContent = main[1] + ' ' + spare[1];
+      $('out').hidden = false; $('make').hidden = true; left = new Set(['secret', 'spare', 'open']); $('status').textContent = 'Done. Now put each one in its place:';
+    } catch { $('status').textContent = 'This browser can\u2019t make these keys. Please use an up-to-date Chrome, Edge or Sultan.'; }
+  };
+  for (const b of document.querySelectorAll('[data-copy]')) b.onclick = async () => {
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); } catch { const r = document.createRange(); b.parentElement.classList.remove('hide'); r.selectNodeContents($(b.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+    b.textContent = 'Copied'; left.delete(b.dataset.copy);
+  };
+  addEventListener('beforeunload', (e) => { if (left?.size) e.preventDefault(); });
+}
+</script>
+</body>
+</html>

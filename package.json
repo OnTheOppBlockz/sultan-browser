@@ -10,6 +10,7 @@
     "dist:portable": "electron-builder --win portable",
     "release": "electron-builder --win nsis --publish always"
   },
+  "updateKeys": [],
   "devDependencies": {
     "electron": "github:castlabs/electron-releases#v45.5.0+wvcus",
     "electron-builder": "^26.0.0",
@@ -61,6 +62,7 @@
       "list-work.js",
       "url-skip.js",
       "replace-file.js",
+      "update-check.js",
       "sounds.js",
       "history-ui.js",
       "ui-access.js",

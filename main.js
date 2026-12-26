@@ -1738,7 +1738,8 @@ function setupUpdater() {
   updater.autoInstallOnAppQuit = true;
   updater.allowDowngrade = false;
   updater.logger = null;
-  updater.on('update-downloaded', (info) => { updateReady = info && info.version; tellUpdateReady(); });
+  const genuine = require('./update-check').guard(updater, require('./package.json').updateKeys);
+  updater.on('update-downloaded', async (info) => { if (!(await genuine(info))) return; updateReady = info.version; tellUpdateReady(); });
   updater.on('error', () => { /* offline or GitHub unreachable: try again later */ });
   const check = () => { if (settings.autoUpdate) updater.checkForUpdates().catch(() => {}); };
   setTimeout(check, 15000);
