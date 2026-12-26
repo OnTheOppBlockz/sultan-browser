@@ -180,7 +180,8 @@ function settingsLayout(root) {
       if (current) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
-    status.textContent = first ? '' : T('No matches');
+    const announcement = first ? '' : T('No matches');
+    if (status.textContent !== announcement) status.textContent = announcement;
     results.scrollTop = unchanged ? scrollTop : (offsets.get(displayed) || 0);
     const selected = nav.querySelector('[aria-current]');
     if (!passive && selected && selected !== previousSelection && root.offsetHeight)
@@ -287,7 +288,8 @@ function buildShortcuts(page, editable) {
       }
       section.hidden = !any;
     }
-    status.textContent = count ? '' : T('No matches');
+    const announcement = count ? '' : T('No matches');
+    if (status.textContent !== announcement) status.textContent = announcement;
     return count;
   }
   bindSettingsSearch(filter, () => search(filter.value));
@@ -298,3 +300,4 @@ function buildShortcuts(page, editable) {
     return search(query || filter.value, !!query);
   };
 }
+
