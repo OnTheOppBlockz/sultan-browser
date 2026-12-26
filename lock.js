@@ -15,6 +15,8 @@ const rgo = document.getElementById('rgo');
 const unlockParts = [pw.parentElement, go];
 let setupMode = false;
 let hasRecovery = false;
+let authReady = false;
+go.disabled = true;
 
 // A persistent live region announces a changed state once, even when the
 // visible hint was previously hidden. Never put password/key values here.
@@ -33,7 +35,7 @@ function showRemaining(remaining) {
   announceLock('warn-live', T(warn.textContent));
 }
 
-function showSetup(message) {
+function showSetup(message, keepTyped = false) {
   setupMode = true;
   subtitle.textContent = 'Create a password to protect Sultan.';
   go.textContent = 'Create password';
@@ -44,7 +46,8 @@ function showSetup(message) {
   warn.hidden = true;
   announceLock('warn-live', '');
   if (message) error.textContent = message;
-  pw.value = ''; pw2.value = '';
+  if (!keepTyped) pw.value = '';
+  pw2.value = '';
   pw.focus();
 }
 
@@ -76,9 +79,12 @@ function showRecover() {
 (async () => {
   const state = await window.sultan.authState();
   hasRecovery = !!state.recovery;
-  if (!state.hasPassword) showSetup(); else showUnlock();
+  if (!state.hasPassword) { showSetup(undefined, true); rateStrength(); } else showUnlock();
   showRemaining(state.remaining);
-})();
+  if (state.panicKey) document.getElementById('foot').textContent = state.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
+  authReady = true;
+  go.disabled = false;
+})().catch(() => { error.textContent = 'Something went wrong while loading the page.'; });
 
 function handleFailure(res) {
   if (res.wiped) { hasRecovery = false; showSetup(res.error); return; }
@@ -89,7 +95,7 @@ function handleFailure(res) {
 
 let busy = false;
 async function submit() {
-  if (busy) return; // a second Enter while unlocking must not start another unlock
+  if (!authReady || busy) return; // wait for the real lock mode; a second Enter while unlocking must not start another unlock
   busy = true;
   error.textContent = '';
   document.body.classList.add('opening');
@@ -113,7 +119,7 @@ async function submit() {
 }
 
 async function recover() {
-  if (busy) return;
+  if (!authReady || busy) return;
   error.textContent = '';
   if (rpw.value !== rpw2.value) { error.textContent = 'The new passwords don’t match.'; return; }
   busy = true;
@@ -131,7 +137,7 @@ async function recover() {
 const isSubmitKey = e => e.key === 'Enter' && !e.repeat && !e.isComposing && !e.defaultPrevented;
 go.addEventListener('click', submit);
 pw.addEventListener('keydown', (e) => {
-  if (!isSubmitKey(e)) return;
+  if (!authReady || !isSubmitKey(e)) return;
   if (setupMode && !pw2.value) pw2.focus(); // first box filled in: move on to "repeat password"
   else submit();
 });
@@ -206,8 +212,3 @@ function rateStrength() {
   announceLock('strength-live', T('Password strength: ') + T(word));
 }
 pw.addEventListener('input', rateStrength);
-
-// Show the panic key you chose
-window.sultan.authState().then((st) => {
-  if (st && st.panicKey) document.getElementById('foot').textContent = st.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
-}).catch(() => {});
