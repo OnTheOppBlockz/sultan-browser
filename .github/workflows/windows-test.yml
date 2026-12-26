@@ -15,8 +15,14 @@ concurrency:
 
 jobs:
   test:
-    runs-on: windows-latest
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-11-arm, windows-2025]
+    runs-on: ${{ matrix.os }}
+    env:
+      npm_config_arch: x64
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -24,6 +30,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+          architecture: x64
           cache: npm
       - run: npm ci
       - run: node node_modules/electron/install.js
@@ -160,8 +167,14 @@ jobs:
 
   # Installs the last releases and then this version over the same data, with the real installers. Publishes nothing.
   update:
-    runs-on: windows-latest
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-11-arm, windows-2025]
+    runs-on: ${{ matrix.os }}
+    env:
+      npm_config_arch: x64
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -169,13 +182,18 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+          architecture: x64
           cache: npm
       - run: npm ci
       - run: node node_modules/electron/install.js
       - name: Build this version's installer
         shell: bash
         run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=99.0.0
+      - name: Odd PCs
+        shell: bash
+        run: node test/special.js dist/Sultan-Setup-99.0.0.exe
       - name: Update from older versions
+        if: always()
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
