@@ -23,9 +23,10 @@ function announceLock(id, text) {
   if (region.textContent !== text) region.textContent = text;
 }
 
-// From the third wrong attempt on, say how many are left before the wipe
+// Show the current count supplied by the main process before an attempt.
 function showRemaining(remaining) {
-  if (remaining == null || remaining > 3) { warn.hidden = true; announceLock('warn-live', ''); return; }
+  document.getElementById('wipe-rule').hidden = remaining == null;
+  if (remaining == null) { warn.hidden = true; announceLock('warn-live', ''); return; }
   warn.textContent = remaining === 1
     ? 'Last attempt. One more wrong password or recovery key erases everything in Sultan.'
     : remaining + ' attempts left before Sultan erases everything.';
@@ -37,12 +38,13 @@ function showSetup(message) {
   setupMode = true;
   subtitle.textContent = 'Create a password to protect Sultan.';
   go.textContent = 'Create password';
+  document.getElementById('password-rule').hidden = false;
+  document.getElementById('recovery-rule').hidden = false;
   document.getElementById('pw2-wrap').hidden = false;
   forgot.hidden = true;
   recoverBox.hidden = true;
   unlockParts.forEach((el) => { el.hidden = false; });
-  warn.hidden = true;
-  announceLock('warn-live', '');
+  showRemaining(null);
   if (message) error.textContent = message;
   pw.value = ''; pw2.value = '';
   pw.focus();
@@ -58,6 +60,8 @@ function showUnlock() {
   recoverBox.hidden = true;
   unlockParts.forEach((el) => { el.hidden = false; });
   forgot.hidden = !hasRecovery;
+  document.getElementById('password-rule').hidden = true;
+  document.getElementById('recovery-rule').hidden = hasRecovery;
   error.textContent = '';
   pw.focus();
 }
@@ -66,6 +70,8 @@ function showRecover() {
   document.getElementById('strength').hidden = true;
   announceLock('strength-live', '');
   subtitle.textContent = 'Enter your recovery key and choose a new password.';
+  document.getElementById('password-rule').hidden = false;
+  document.getElementById('recovery-rule').hidden = true;
   unlockParts.forEach((el) => { el.hidden = true; });
   forgot.hidden = true;
   recoverBox.hidden = false;
@@ -81,10 +87,18 @@ function showRecover() {
 })();
 
 function handleFailure(res) {
-  if (res.wiped) { hasRecovery = false; showSetup(res.error); return; }
+  if (res.wiped) {
+    hasRecovery = false;
+    showSetup(res.error);
+    // The returned wipe result has no count. Read the new settings, never guess.
+    window.sultan.authState().then(state => {
+      if (setupMode && !state.hasPassword) showRemaining(state.remaining);
+    }).catch(() => {});
+    return;
+  }
   error.textContent = res.error;
   if (SultanGlow.lively()) document.querySelector('.card').animate({ transform: [0, -9, 8, -5, 3, 0].map((n) => 'translateX(' + n + 'px)') }, { duration: 340, easing: 'ease-out' });
-  showRemaining(res.remaining);
+  if (Object.hasOwn(res, 'remaining')) showRemaining(res.remaining);
 }
 
 let busy = false;
