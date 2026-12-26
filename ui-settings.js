@@ -42,8 +42,17 @@ const TOGGLES = [
 ];
 
 async function saveSetting(patch) {
-  settings = await window.sultan.setSettings(patch);
+  let accepted;
+  try {
+    accepted = await window.sultan.setSettings(patch);
+    if (!accepted || typeof accepted !== 'object' || Array.isArray(accepted)) throw new Error('No settings returned');
+  } catch {
+    toast('Could not save');
+    return false;
+  }
+  settings = accepted;
   onSettings();
+  return true;
 }
 
 function appearanceChoice(body, key, label, options) {
@@ -51,7 +60,13 @@ function appearanceChoice(body, key, label, options) {
   for (const [value, name] of options) {
     select.append(el('option', { value, textContent: T(name), selected: settings[key] === value }));
   }
-  select.addEventListener('change', () => saveSetting({ [key]: select.value }));
+  select.addEventListener('change', async () => {
+    const wanted = select.value;
+    const saved = await saveSetting({ [key]: wanted });
+    if (select.value !== wanted) return;
+    select.value = settings[key];
+    if (saved && settings[key] !== wanted) toast('Could not save');
+  });
   body.append(el('div', { className: 'row appearance-choice' },
     el('label', { className: 'label', htmlFor: select.id, textContent: T(label) }), select));
 }
@@ -131,9 +146,14 @@ function addSoundVolume(body) {
 function wireSwitch(box, key, label) {
   box.dataset.setting = key;
   box.setAttribute('aria-label', T(label));
+  let request = 0;
   box.addEventListener('change', async () => {
-    await saveSetting({ [key]: box.checked });
-    if (key === 'uiSounds') sound('toggle');
+    const id = ++request, wanted = box.checked;
+    const saved = await saveSetting({ [key]: wanted });
+    if (id !== request) return;
+    box.checked = !!settings[key];
+    if (saved && box.checked !== wanted) toast('Could not save');
+    if (saved && box.checked === wanted && key === 'uiSounds') sound('toggle');
   });
 }
 
@@ -171,7 +191,11 @@ function renderSearchEngine(body, start) {
   save.onclick = async () => {
     const value = input.value.trim();
     if (eng.value !== 'custom' || !SultanSearch.custom(value)) return;
-    await saveSetting({ searchEngine: 'custom', searchTemplate: value });
+    if (!(await saveSetting({ searchEngine: 'custom', searchTemplate: value }))) return;
+    if (settings.searchEngine !== 'custom' || settings.searchTemplate !== value) {
+      toast('Could not save');
+      return;
+    }
     choice.textContent = start.options[0].textContent = engine().name;
     toast('Address saved');
   };
@@ -224,7 +248,11 @@ function renderSiteSearch(body) {
   save.onclick = async () => {
     const siteSearch = SultanSearch.shortcuts(entries());
     if (!siteSearch) return;
-    await saveSetting({ siteSearch });
+    const saved = await saveSetting({ siteSearch });
+    if (!saved || JSON.stringify(settings.siteSearch) !== JSON.stringify(siteSearch)) {
+      status.textContent = T('Could not save');
+      return;
+    }
     status.textContent = T('Address saved');
     hideSuggest();
   };
@@ -703,4 +731,5 @@ function onSettings() {
   applyAudio();
   for (const t of tabs) if (t.view) injectCap(t.view);
 }
+
 
