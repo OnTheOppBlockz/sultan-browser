@@ -233,6 +233,7 @@ jobs:
           node test/taken-over.js || (echo "retrying once"; node test/taken-over.js)
           node test/fits-window.js || (echo "retrying once"; node test/fits-window.js)
           node test/ad-tricks.js || (echo "retrying once"; node test/ad-tricks.js)
+          node test/click-traps.js || (echo "retrying once"; node test/click-traps.js)
       - name: Many tabs cost nothing while you do nothing
         if: always()
         shell: bash
