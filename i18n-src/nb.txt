@@ -962,3 +962,9 @@
 962|Sikkerhetskopien er gjenopprettet.
 963|Denne utvidelsen ber om mer tilgang:
 964|Kryptert, men ikke bekreftet
+965|Ser etter virus…
+966|Ingen trusler funnet
+967|Ikke sjekket for virus
+968|Microsoft Defender fant en trussel
+969|Sjekk nedlastinger for virus
+970|Microsoft Defender på denne PC-en sjekker hver ferdige fil. Sultan åpner ikke en fil med en trussel.

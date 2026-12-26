@@ -962,3 +962,9 @@
 962|Kopia zapasowa została przywrócona.
 963|To rozszerzenie prosi o dodatkowy dostęp:
 964|Szyfrowane, ale niezweryfikowane
+965|Szukanie wirusów…
+966|Nie znaleziono zagrożeń
+967|Nie sprawdzono pod kątem wirusów
+968|Microsoft Defender znalazł zagrożenie
+969|Sprawdzaj pobrane pliki pod kątem wirusów
+970|Microsoft Defender na tym komputerze sprawdza każdy ukończony plik. Sultan nie otworzy pliku z zagrożeniem.

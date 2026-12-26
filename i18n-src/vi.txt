@@ -962,3 +962,9 @@
 962|Đã khôi phục bản sao lưu của bạn.
 963|Tiện ích này yêu cầu thêm quyền truy cập:
 964|Đã mã hóa nhưng chưa được xác minh
+965|Đang tìm vi-rút…
+966|Không tìm thấy mối đe dọa
+967|Chưa kiểm tra vi-rút
+968|Microsoft Defender đã tìm thấy mối đe dọa
+969|Kiểm tra vi-rút trong tệp tải xuống
+970|Microsoft Defender trên PC này kiểm tra mọi tệp đã tải xong. Sultan sẽ không mở tệp có mối đe dọa.

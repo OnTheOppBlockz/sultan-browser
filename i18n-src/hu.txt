@@ -962,3 +962,9 @@
 962|A biztonsági mentés visszaállítva.
 963|Ez a bővítmény további hozzáférést kér:
 964|Titkosított, de nem ellenőrzött
+965|Víruskeresés…
+966|Nem található fenyegetés
+967|Vírusellenőrzés nem történt
+968|A Microsoft Defender fenyegetést talált
+969|Letöltések víruskeresése
+970|A számítógép Microsoft Defender programja minden kész fájlt ellenőriz. A Sultan nem nyit meg fenyegetést tartalmazó fájlt.

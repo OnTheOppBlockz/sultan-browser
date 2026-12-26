@@ -1,6 +1,7 @@
 // The session web pages run in: address lookups, what each request may do, and downloads.
 // main.js shares its state and helpers through ctx.
 const { app, ipcMain, session, shell, net } = require('electron');
+const virusCheck = require('./virus-check');
 const path = require('path');
 const downloadActions = require('./download-actions');
 
@@ -257,13 +258,16 @@ function setupSession() {
     }
     // Tests set SULTAN_DOWNLOAD_DIR to skip the Save dialog (it can't be driven automatically)
     if (process.env.SULTAN_DOWNLOAD_DIR) item.setSavePath(path.join(process.env.SULTAN_DOWNLOAD_DIR, name));
-    else if (ctx.mode === 'real' && ctx.mainWin && !ctx.bossActive) ctx.downloadLocations.apply(ctx.mainWin, item, name);
+    else if (ctx.mainWin) ctx.downloadLocations.apply(ctx.mainWin, item, name);
     const id = ++ctx.downloadSeq;
     ctx.downloads.set(id, item);
     const started = Date.now();
+    let told = {};
+    const send = (more) => { if (ctx.mainWin && !ctx.mainWin.isDestroyed() && ctx.downloads.has(id)) ctx.mainWin.webContents.send('download', told = { ...told, ...more }); };
     const report = (state, result) => {
       if (!ctx.mainWin || ctx.mainWin.isDestroyed() || !ctx.downloads.has(id)) return;
-      ctx.mainWin.webContents.send('download', {
+      send({
+        check: result?.check || '',
         canOpenAfter: !result && ctx.mode === 'real' && downloadActions.eligibleImage(item),
         openAfter: !result && downloadActions.requested(item),
         id, started, retryable: !!result?.retry, speed: item.getCurrentBytesPerSecond(),
@@ -276,14 +280,22 @@ function setupSession() {
     item.once('done', (_e, state) => {
       if (ctx.downloads.get(id) !== item) return;
       const result = downloadActions.finished(item, state);
+      const checked = state === 'completed' && ctx.settings.virusCheck ? virusCheck.check(result.getSavePath()) : null;
+      if (checked) result.check = 'checking';
       ctx.downloads.set(id, result);
       report(state, result);
       taskbarProgress();
       const owner = ctx.mainWin;
       const current = () => !!owner && owner === ctx.mainWin && !owner.isDestroyed() &&
         ctx.mode === 'real' && !ctx.bossActive && ctx.downloads.get(id) === result;
-      downloadActions.openCompletedImage(item, state, current, file => shell.openPath(file))
+      downloadActions.openCompletedImage(item, state, current, async file => (checked && await checked === 'threat') || !current() ? '' : shell.openPath(file))
         .catch(() => { if (current()) ctx.notify(ctx.T('Not available.')); });
+      if (checked) checked.then((answer) => {
+        result.check = answer;
+        if (ctx.downloads.get(id) !== result) return; // locked or removed from the list meanwhile
+        send({ check: answer });
+        if (answer === 'threat') ctx.notify(ctx.T('Microsoft Defender found a threat') + ': ' + name);
+      });
       if (state === 'completed') ctx.notify('Saved: ' + name);
       else if (state === 'interrupted') ctx.notify('Download failed: ' + name);
     });

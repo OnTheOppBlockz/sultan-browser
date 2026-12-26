@@ -962,3 +962,9 @@
 962|Vaša je sigurnosna kopija vraćena.
 963|Ovo proširenje traži dodatni pristup:
 964|Šifrirano, ali nije provjereno
+965|Traženje virusa…
+966|Nema pronađenih prijetnji
+967|Nije provjereno na viruse
+968|Microsoft Defender pronašao je prijetnju
+969|Provjeri ima li virusa u preuzimanjima
+970|Microsoft Defender na ovom računalu provjerava svaku dovršenu datoteku. Sultan neće otvoriti datoteku s prijetnjom.

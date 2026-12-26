@@ -962,3 +962,9 @@
 962|Säkerhetskopian har återställts.
 963|Det här tillägget ber om mer åtkomst:
 964|Krypterad, men inte verifierad
+965|Söker efter virus…
+966|Inga hot hittades
+967|Inte kontrollerad för virus
+968|Microsoft Defender hittade ett hot
+969|Kontrollera nedladdningar för virus
+970|Microsoft Defender på den här datorn kontrollerar varje färdig fil. Sultan öppnar inte en fil med ett hot.

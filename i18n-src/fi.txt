@@ -962,3 +962,9 @@
 962|Varmuuskopio on palautettu.
 963|Tämä laajennus pyytää lisää käyttöoikeuksia:
 964|Salattu, mutta ei vahvistettu
+965|Etsitään viruksia…
+966|Uhkia ei löytynyt
+967|Viruksia ei tarkistettu
+968|Microsoft Defender löysi uhan
+969|Tarkista lataukset virusten varalta
+970|Tämän tietokoneen Microsoft Defender tarkistaa jokaisen valmiin tiedoston. Sultan ei avaa tiedostoa, jossa on uhka.

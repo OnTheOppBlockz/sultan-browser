@@ -23,6 +23,7 @@ const TOGGLES = [
   ['widevine', 'Netflix, Disney+ and other protected streaming', 'Uses Google\u2019s Widevine module, which Sultan fetches once and keeps up to date. Takes effect after a restart.'],
   ['redirectGuard', 'Stop redirects to other sites', 'Pages can only send you to another site when you clicked a link there. Stops ads hijacking the tab. Alt+O opens a stopped address.'],
   ['downloadGuard', 'Ask before risky downloads', 'Asks before .exe, .msi, .bat, .scr and other program files are saved.'],
+  ['virusCheck', 'Check downloads for viruses', 'Microsoft Defender on this PC checks every finished file. Sultan won’t open one with a threat.'],
   ['blockThirdPartyCookies', 'Block third-party cookies', 'Some players need these; turn off if a video won\u2019t load.'],
   'language',
   ['spellcheck', 'Check spelling while I type', 'Red underlines and suggestions (right-click the word) in your language and English. The dictionaries are downloaded once from Google; what you type never leaves your PC.'],
@@ -267,8 +268,9 @@ function renderSettings(root) {
   const layout = settingsLayout(root);
   const pages = layout.pages;
   renderLanguageRows(pages.language);
-  const category = { bookmarksBar: 'bookmarks', widevine: 'video', downloadGuard: 'downloads',
+  const category = { bookmarksBar: 'bookmarks', widevine: 'video', downloadGuard: 'downloads', virusCheck: 'downloads',
     keepSignedIn: 'privacy', keepHistory: 'privacy', saveLogins: 'privacy', autoUpdate: 'about' };
+  if (mode === 'real') pages.downloads.append(downloadLocationControls());
   let section = 'look';
   for (const entry of TOGGLES) {
     if (typeof entry === 'string') { section = entry; continue; }

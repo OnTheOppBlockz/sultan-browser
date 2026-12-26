@@ -18,7 +18,9 @@ test('default order matches all toolbar buttons and packaging', () => {
   // The site controls belong to the address field and must always remain available.
   assert.equal(buttons.filter(id => id === 'url-lock').length, 1);
   assert(!valid(['url-lock']));
-  assert.deepEqual(buttons.filter(id => id !== 'url-lock'), ids);
+  // Downloads always stays at the far right
+  assert.equal(buttons.at(-1), 'btn-downloads');
+  assert.deepEqual(buttons.filter(id => !['url-lock', 'btn-downloads'].includes(id)), ids);
   for (const name of ['toolbar.js', 'toolbar-ui.js']) assert(require('../package.json').build.files.includes(name));
 });
 
@@ -75,7 +77,7 @@ test('live toolbar, saved layouts, conditional controls and editor', { skip:!pro
     const ready = () => page.waitForSelector('.toolbar[data-layout-ready]');
     await page.goto(require('node:url').pathToFileURL(path.resolve(__dirname,'../index.html')).href);
     await ready();
-    const order = () => page.$$eval('.toolbar button:not(#url-lock):not(.toolbar-off)', nodes => nodes.map(n => n.id));
+    const order = () => page.$$eval('.toolbar button:not(#url-lock, #btn-downloads):not(.toolbar-off)', nodes => nodes.map(n => n.id));
     assert.deepEqual(await order(),ids);
     const custom = ['mp-title','btn-back','btn-translate','mp-play','btn-theater','btn-home'];
     for (const layout of [['btn-home','unknown'],['btn-home',1],['btn-home','btn-home'],[],custom]) {
@@ -86,7 +88,7 @@ test('live toolbar, saved layouts, conditional controls and editor', { skip:!pro
         const bar = document.querySelector('.toolbar');
         const rect = document.querySelector('#url').getBoundingClientRect();
         return rect.width > 100 && rect.right <= innerWidth && rect.left >= 0 && bar.scrollWidth <= bar.clientWidth &&
-          [...bar.querySelectorAll('button:not(#url-lock)')].every(b => !b.getClientRects().length);
+          [...bar.querySelectorAll('button:not(#url-lock, #btn-downloads)')].every(b => !b.getClientRects().length);
       }));
     }
     await page.evaluate(() => {

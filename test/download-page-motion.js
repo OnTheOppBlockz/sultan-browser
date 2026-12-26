@@ -5,9 +5,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const source=require('./source')('styles.css');
 assert(source.includes('@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  @keyframes download-page-in { from { opacity: .85; } }\n  html[data-motion=full] body .stage #drawer.download-page:not([hidden]) {\n    animation: download-page-in .16s ease-out;\n  }\n}'));
-assert(source.includes('body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-path: none; }'));
+assert(source.includes('body .stage #drawer.download-page { left: auto; right: 0; bottom: auto; width: 420px; max-height: 100%;'));
 assert.match(source,/@keyframes slide-in \{ from \{ transform: translateX\(-18px\) scale\(\.99\); opacity: 0; \} \}/);
-console.log('PASS: stationary full-width Downloads entrance; narrow drawer animation unchanged');
+console.log('PASS: stationary Downloads entrance at the top right; narrow drawer animation unchanged');
 if(process.argv[2]==='--static') process.exit(0);
 if(!process.argv[2]) throw Error('Provide Chrome/Chromium executable path, or --static');
 

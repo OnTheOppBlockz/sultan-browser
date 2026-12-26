@@ -962,3 +962,9 @@
 962|A sua cópia de segurança foi restaurada.
 963|Esta extensão pede mais acesso:
 964|Encriptada, mas não verificada
+965|A procurar vírus…
+966|Nenhuma ameaça encontrada
+967|Não verificado quanto a vírus
+968|O Microsoft Defender encontrou uma ameaça
+969|Procurar vírus nas transferências
+970|O Microsoft Defender neste PC verifica cada ficheiro concluído. O Sultan não abre um ficheiro com uma ameaça.

@@ -1,6 +1,6 @@
 # Manage downloads
 
-1. Press **Ctrl+J** or choose **Downloads** in the sidebar. Search by file name or browse by day.
+1. Press **Ctrl+J** or the downloads button at the top right. Search by file name or browse by day.
 2. For a running download, use **Pause**, **Resume** or **Cancel**. Speed and time remaining appear when Sultan has enough information.
 3. If an ordinary web download fails or you cancel it, choose **Try again** when available.
 4. For a completed file, choose **Open** or **Show in folder**. You can also drag a completed file to the desktop.
@@ -11,18 +11,28 @@
 
 ## Download confirmations
 
-**Ask before risky downloads** is on by default under **Settings > Downloads**. Downloads of program files such as .exe, .msi, .bat and .scr may show **Keep this program?** with the file and site. Choose **Cancel** if you do not trust the source. **Keep** allows the download; it does not mean the file was certified safe.
+**Ask before risky downloads** is on by default under **Settings > Downloads**. Downloads of program files such as .exe, .msi, .bat and .scr, and disc images such as .iso, may show **Keep this program?** with the file and site. Choose **Cancel** if you do not trust the source. **Keep** allows the download; it does not mean the file was certified safe.
 
 The Windows taskbar button shows download progress. If you try to close Sultan during an active transfer, **A download is still running** appears. Choose **Cancel** to keep Sultan open, or **Close Sultan** to close it and stop the transfer.
 
-## Choose a folder for this session
+## Where files are saved
 
-In Downloads, select **Folder** to pick a destination. Cancel keeps your previous choice. **Ask each time** starts checked whenever you choose a folder. Clear it to save new PDFs, pictures, plain text, audio and video in supported formats directly to that folder. Existing names, pending duplicates and other file types still use the Save dialog. Download protection remains active.
+Files go straight to your Windows **Downloads** folder, without a file window. If a name is already taken, the new file gets a number, such as `report (1).pdf`; nothing is overwritten.
 
-**Reset to default** clears the folder and restores prompting. Locking Sultan also forgets the folder. Private videos keep their separate storage.
+To use another folder, open **Settings > Downloads** and choose **Folder**. Sultan remembers it. Turn on **Ask each time** to pick a place for every file, or choose **Reset to default** for the Windows folder again. Sultan still opens the file window for unusual file names, or when the folder is missing or can't be written to.
+
+## Virus check
+
+When a file is finished, Microsoft Defender on your PC checks it and the list shows the result:
+
+- **No threats found:** Defender knows nothing bad about the file. No scanner recognises everything, so still only open files you trust.
+- **Microsoft Defender found a threat:** Sultan won't open the file. Choose **Delete** to remove it.
+- **Not checked for viruses:** Defender could not check it, for example because another antivirus program is in charge.
+
+Sultan does not upload your files anywhere. Defender itself may contact Microsoft, depending on your Windows settings. Turn the check off under **Settings > Downloads > Check downloads for viruses**.
 
 ## Open an image when it finishes
 
-For an HTTPS PNG or JPEG download, select **Open when finished** on that row after selecting a save destination. Clear the checkbox to cancel opening. The choice applies once and does not carry over to retries. Sultan checks the file extension, reported type and image signature before asking the operating system to open it. This is not a content safety scan. Only select this option for images you trust.
+For an HTTPS PNG or JPEG download, select **Open when finished** on that row after selecting a save destination. Clear the checkbox to cancel opening. The choice applies once and does not carry over to retries. Sultan checks the file extension, reported type and image signature before asking the operating system to open it. Only select this option for images you trust.
 
 [Back to the guide](../README.md)

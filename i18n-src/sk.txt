@@ -962,3 +962,9 @@
 962|Vaša záloha bola obnovená.
 963|Toto rozšírenie žiada o ďalší prístup:
 964|Šifrované, ale neoverené
+965|Hľadajú sa vírusy…
+966|Nenašli sa žiadne hrozby
+967|Neskontrolované na vírusy
+968|Microsoft Defender našiel hrozbu
+969|Kontrolovať stiahnuté súbory na vírusy
+970|Microsoft Defender v tomto počítači skontroluje každý dokončený súbor. Súbor s hrozbou Sultan neotvorí.

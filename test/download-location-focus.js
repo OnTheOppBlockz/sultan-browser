@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const src = fs.readFileSync(process.argv[2] || path.join(__dirname, '../downloads-ui.js'), 'utf8');
-const code = src.slice(0, src.indexOf('const downloadDate ='));
+const src = fs.readFileSync(process.argv[2] || path.join(__dirname, '../download-folder-ui.js'), 'utf8');
+const code = src;
 async function main() {
   let passed = 0;
   for (const kind of ['choose', 'ask', 'reset', 'cancel', 'reject', 'moved', 'closed', 'background', 'read']) {
@@ -59,7 +59,7 @@ async function main() {
     assert.equal(doc.activeElement,expected,kind+': settled focus');
     assert.equal(choose.disabled,false);
     assert.equal(reset.disabled,kind==='reset');
-    assert.equal(ask.disabled,kind==='reset');
+    assert.equal(ask.disabled,false);
     assert.equal(ask.checked,kind!=='ask');
     if(kind==='reject') assert.equal(status.textContent,'Not available.');
     passed++;

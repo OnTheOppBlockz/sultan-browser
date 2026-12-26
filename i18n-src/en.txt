@@ -962,3 +962,9 @@ Backups also include your addresses, cards, workspaces, pinned tabs and sidebar 
 Your backup was restored.
 This extension asks for more access:
 Encrypted, but not verified
+Checking for viruses…
+No threats found
+Not checked for viruses
+Microsoft Defender found a threat
+Check downloads for viruses
+Microsoft Defender on this PC checks every finished file. Sultan won’t open one with a threat.

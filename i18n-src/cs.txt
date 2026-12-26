@@ -962,3 +962,9 @@
 962|Záloha byla obnovena.
 963|Toto rozšíření žádá o další přístup:
 964|Šifrováno, ale neověřeno
+965|Hledání virů…
+966|Nenalezeny žádné hrozby
+967|Nezkontrolováno na viry
+968|Microsoft Defender našel hrozbu
+969|Kontrolovat stažené soubory na viry
+970|Microsoft Defender v tomto počítači zkontroluje každý dokončený soubor. Soubor s hrozbou Sultan neotevře.

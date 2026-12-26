@@ -962,3 +962,9 @@
 962|Sinu varukoopia on taastatud.
 963|See laiendus küsib rohkem juurdepääsu:
 964|Krüptitud, kuid kontrollimata
+965|Viiruste otsimine…
+966|Ohte ei leitud
+967|Viiruseid pole kontrollitud
+968|Microsoft Defender leidis ohu
+969|Kontrolli allalaadimisi viiruste suhtes
+970|Selle arvuti Microsoft Defender kontrollib iga valmis faili. Sultan ei ava ohuga faili.

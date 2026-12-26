@@ -22,8 +22,8 @@ async function run(browser, lang) {
       };
     });
     const group='.download-location', choose=group+' button:first-child', reset=group+' button:last-child', ask=group+' input';
-    const search='#drawer input[type=search]';
-    await page.click('#btn-downloads');
+    const search='#modal input[type=search]';
+    await page.evaluate(()=>{settings.settingsCategory='downloads';openModal('Settings',renderSettings);});
     await page.waitForFunction(sel=>document.querySelector(sel)?.disabled === false,{},choose);
     const active=sel=>page.$eval(sel,b=>document.activeElement===b);
     async function start(sel,key,command) {

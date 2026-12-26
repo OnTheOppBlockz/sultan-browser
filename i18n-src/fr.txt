@@ -962,3 +962,9 @@
 962|Votre sauvegarde a été restaurée.
 963|Cette extension demande un accès supplémentaire :
 964|Chiffrée, mais non vérifiée
+965|Recherche de virus…
+966|Aucune menace trouvée
+967|Non vérifié (virus)
+968|Microsoft Defender a trouvé une menace
+969|Rechercher des virus dans les téléchargements
+970|Microsoft Defender vérifie chaque fichier terminé sur ce PC. Sultan n’ouvre pas un fichier contenant une menace.

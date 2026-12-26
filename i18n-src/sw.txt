@@ -950,3 +950,9 @@
 962|Nakala yako rudufu imerejeshwa.
 963|Kiendelezi hiki kinaomba ufikiaji zaidi:
 964|Imesimbwa, lakini haijathibitishwa
+965|Inatafuta virusi…
+966|Hakuna tishio lililopatikana
+967|Haijakaguliwa virusi
+968|Microsoft Defender imepata tishio
+969|Kagua virusi kwenye vipakuliwa
+970|Microsoft Defender kwenye kompyuta hii hukagua kila faili iliyokamilika. Sultan haitafungua faili yenye tishio.

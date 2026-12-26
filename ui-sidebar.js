@@ -1,6 +1,6 @@
 /* ---------- sidebar setup (Opera GX's "…" at the bottom of the sidebar) ---------- */
 const SIDEBAR_ITEMS = [['control', 'btn-control', 'Sultan Control'], ['favs', 'btn-favs', 'Favorites'], ['later', 'btn-later', 'Watch later'],
-  ['videos', 'btn-videos', 'Private videos'], ['logins', 'btn-logins', 'Saved logins'], ['downloads', 'btn-downloads', 'Downloads'], ['history', 'btn-history', 'History']];
+  ['videos', 'btn-videos', 'Private videos'], ['logins', 'btn-logins', 'Saved logins'], ['history', 'btn-history', 'History']];
 function applySidebarSetup() {
   const off = new Set(settings.sidebarHide || []);
   for (const [key, id] of SIDEBAR_ITEMS) { const b = document.getElementById(id); if (b) b.classList.toggle('user-hidden', off.has(key)); }

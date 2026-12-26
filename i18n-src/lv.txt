@@ -962,3 +962,9 @@
 962|Jūsu dublējums ir atjaunots.
 963|Šis paplašinājums lūdz papildu piekļuvi:
 964|Šifrēts, bet nav pārbaudīts
+965|Meklē vīrusus…
+966|Draudi nav atrasti
+967|Vīrusi nav pārbaudīti
+968|Microsoft Defender atrada draudu
+969|Pārbaudīt, vai lejupielādēs nav vīrusu
+970|Microsoft Defender šajā datorā pārbauda katru pabeigto failu. Sultan neatvērs failu ar draudu.

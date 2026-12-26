@@ -962,3 +962,9 @@
 962|Copia de rezervă a fost restaurată.
 963|Această extensie cere acces suplimentar:
 964|Criptată, dar neverificată
+965|Se caută viruși…
+966|Nu s-au găsit amenințări
+967|Neverificat pentru viruși
+968|Microsoft Defender a găsit o amenințare
+969|Verifică descărcările pentru viruși
+970|Microsoft Defender de pe acest PC verifică fiecare fișier finalizat. Sultan nu deschide un fișier cu o amenințare.

@@ -86,7 +86,7 @@ You don't need to do anything.
 
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
 - **Workspaces**: in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
-- Click the **Sultan logo** in the sidebar for new tab, history, downloads, Control, settings, lock and close. On a page with a video it also has the video tools (theater).
+- Click the **Sultan logo** in the sidebar for new tab, history, Control, settings, lock and close. On a page with a video it also has the video tools (theater).
 - Sultan applies blocking rules inside embedded players on supported pages.
 - Video tools can also work in embedded players and web components. Their availability depends on the site and player.
 - **Mini player** lets you cycle through available media sources and pause or resume the selected one. Select the title to return to its source.
@@ -336,7 +336,8 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - They're not in the backup file (they'd make it huge). Erase Sultan and the 5-wrong-passwords wipe delete them too.
 
 **Downloads**
-- Press **Ctrl+J** or use the sidebar to search this session’s transfers by filename or browse by day. Check speed and estimated time when available, pause, resume or cancel. Retry supported failed or cancelled web downloads. Custom streams, private videos and blob links cannot be retried this way.
+- Files go straight to your Downloads folder; choose another one under **Settings > Downloads**. Microsoft Defender checks every finished file, and Sultan won't open one with a threat.
+- Press **Ctrl+J** or the button at the top right to search this session’s transfers by filename or browse by day. Check speed and estimated time when available, pause, resume or cancel. Retry supported failed or cancelled web downloads. Custom streams, private videos and blob links cannot be retried this way.
 - Open a completed file, reveal it in its folder or drag it to the desktop. Cleaner can remove completed entries from the list while transfers continue.
 - Sultan asks before keeping risky program files when **Settings > Downloads > Ask before risky downloads** is on. The Windows taskbar shows download progress; closing Sultan during a transfer asks first. See [Manage downloads](docs/downloads.md).
 

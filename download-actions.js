@@ -55,6 +55,12 @@ async function act(items, id, action, services) {
   }
   if (state !== 'completed' || !item.getSavePath()) return false;
   const file = item.getSavePath();
+  if (action === 'delete') {
+    if (item.check !== 'threat') return false;
+    await services.remove(file);
+    return items.delete(id);
+  }
+  if ((action === 'open' || action === 'drag') && ['checking', 'threat'].includes(item.check)) return false;
   if (action === 'open') return !(await services.open(file));
   if (action === 'show') services.show(file);
   else if (action === 'drag') services.drag(file);
@@ -64,17 +70,18 @@ async function act(items, id, action, services) {
 
 module.exports = { finished, act };
 
-// A download folder belongs to the unlocked window. Only the native chooser
-// supplies a path. Falling back to the Save dialog must never overwrite a file.
-function locationController() {
+// Files go straight to one folder: Windows' own Downloads folder, or the one you chose. Only the native chooser
+// supplies a path. An existing file is never overwritten: the new one gets a number.
+const FRESH = { folder:'', ask:true };
+function locationController({ load = () => FRESH, save = () => {}, standard = () => '' } = {}) {
   const prefs = new WeakMap();
   const pending = new Map();
+  const prefOf = owner => prefs.get(owner) || load();
   async function change(owner, command, choose, current) {
-    const saved = prefs.get(owner);
-    const prior = saved || { folder:'', ask:true };
+    const prior = prefOf(owner);
     let next;
     if (command === 'read') return prior;
-    if (command === 'reset') next = { folder:'', ask:true };
+    if (command === 'reset') next = { folder:'', ask:standard() ? prior.ask : true };
     else if (command === 'choose') {
       // Invalidate older pickers even if this one is cancelled or rejects.
       const snapshot = { ...prior };
@@ -82,28 +89,34 @@ function locationController() {
       const result = await choose();
       if (!current() || prefs.get(owner) !== snapshot) return null;
       if (result.canceled || !result.filePaths?.[0]) return prior;
-      next = { folder:result.filePaths[0], ask:true };
-    } else if (command === 'ask' || (command === 'automatic' && prior.folder)) {
+      next = { ...prior, folder:result.filePaths[0] };
+    } else if (command === 'ask' || (command === 'automatic' && (prior.folder || standard()))) {
       next = { ...prior, ask:command === 'ask' };
     } else return null;
     prefs.set(owner, next);
+    save(next);
     return next;
   }
   function apply(owner, item, name) {
-    const pref = prefs.get(owner);
-    if (!pref?.folder || !name || name.startsWith('.') || /[<>:"/\\|?*\x00-\x1f\u200e\u200f\u202a-\u202e\u2066-\u2069]|[. ]$/.test(name) ||
+    const pref = prefOf(owner), folder = pref.folder || standard();
+    // Unusual names (also ones with hidden direction marks) get the normal save window, where you see them
+    if (!folder || !name || name.startsWith('.') || /[<>:"/\\|?*\x00-\x1f\u200e\u200f\u202a-\u202e\u2066-\u2069]|[. ]$/.test(name) ||
         /^(con|prn|aux|nul|com[0-9]|lpt[0-9]) *(\.|$)/i.test(name)) return;
     const fs = require('node:fs');
     const path = require('node:path');
-    const file = path.join(pref.folder, name);
-    const key = file.toLowerCase();
     try {
-      if (!fs.statSync(pref.folder).isDirectory()) return;
-      fs.accessSync(pref.folder, fs.constants.W_OK);
-      item.setSaveDialogOptions({ defaultPath:file });
-      if (pref.ask || pending.has(key) || !/\.(pdf|png|jpe?g|gif|webp|mp3|wav|mp4|webm|txt)$/i.test(name)) return;
-      try { fs.lstatSync(file); return; } catch (error) { if (error.code !== 'ENOENT') return; }
-      const reservation = Symbol();
+      if (!fs.statSync(folder).isDirectory()) return;
+      fs.accessSync(folder, fs.constants.W_OK);
+      item.setSaveDialogOptions({ defaultPath:path.join(folder, name) });
+      if (pref.ask) return;
+      const taken = file => {
+        if (pending.has(file.toLowerCase())) return true;
+        try { fs.lstatSync(file); return true; } catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+      };
+      const end = /^.+?((\.tar)?\.[^.]+)$/i.exec(name)?.[1] || '', stem = name.slice(0, name.length - end.length);
+      let file = path.join(folder, name);
+      for (let n = 1; taken(file); n++) { if (n > 999) return; file = path.join(folder, stem + ' (' + n + ')' + end); }
+      const key = file.toLowerCase(), reservation = Symbol();
       pending.set(key, reservation);
       const release = () => { if (pending.get(key) === reservation) pending.delete(key); };
       try { item.once('done', release); item.setSavePath(file); } catch { release(); }

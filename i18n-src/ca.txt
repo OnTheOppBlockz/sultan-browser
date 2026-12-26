@@ -962,3 +962,9 @@
 962|S’ha restaurat la còpia de seguretat.
 963|Aquesta extensió demana més accés:
 964|Xifrada, però no verificada
+965|S’estan cercant virus…
+966|No s’ha trobat cap amenaça
+967|No s’ha comprovat si té virus
+968|Microsoft Defender ha trobat una amenaça
+969|Comprova si les baixades tenen virus
+970|El Microsoft Defender d’aquest PC comprova cada fitxer acabat. Sultan no n’obrirà cap amb una amenaça.

@@ -962,3 +962,9 @@
 962|Yedeğiniz geri yüklendi.
 963|Bu uzantı daha fazla erişim istiyor:
 964|Şifreli, ancak doğrulanmamış
+965|Virüs aranıyor…
+966|Tehdit bulunamadı
+967|Virüs denetimi yapılmadı
+968|Microsoft Defender bir tehdit buldu
+969|İndirilenlerde virüs ara
+970|Bu bilgisayardaki Microsoft Defender, tamamlanan her dosyayı denetler. Sultan, tehdit içeren bir dosyayı açmaz.

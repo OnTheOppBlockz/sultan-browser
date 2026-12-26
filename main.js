@@ -29,7 +29,8 @@ const listWork = require('./list-work');
 
 const RISKY_EXT = new Set([
   '.exe', '.msi', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh',
-  '.ps1', '.jar', '.apk', '.dll', '.hta', '.lnk', '.reg', '.cpl', '.msp', '.appx', '.msix',
+  '.ps1', '.jar', '.apk', '.dll', '.hta', '.lnk', '.reg', '.cpl', '.msp', '.appx', '.msix', '.appxbundle', '.msixbundle', '.appinstaller', '.application',
+  '.iso', '.img', '.vhd', '.vhdx', '.msc', '.chm', '.url', '.scf', '.wsc', '.sct', '.xll', '.diagcab', // disc images and Windows files that can start programs
 ]);
 
 const toolbar = require('./toolbar');
@@ -42,6 +43,9 @@ const DEFAULT_SETTINGS = {
   disguise: false,
   adblock: true,
   downloadGuard: true,
+  downloadFolder: '',     // '' = Windows' own Downloads folder; only set through the folder window
+  downloadAsk: false,
+  virusCheck: true,       // Microsoft Defender checks finished downloads
   blockThirdPartyCookies: true,
   saveLogins: true,
   startPage: 'google',
@@ -104,7 +108,7 @@ const DEFAULT_SETTINGS = {
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'startupSwords', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
+  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'virusCheck', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'startupSwords', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
 ];
 
 const DECOY_FAVORITES = [
@@ -145,7 +149,11 @@ let blocklist = new Set();
 let blockerReady = Promise.resolve();
 let opening = false;           // an unlock is in progress (stops a double Enter opening two windows)
 const downloadActions = require('./download-actions');
-const downloadLocations = downloadActions.locationController();
+const downloadLocations = downloadActions.locationController({
+  load: () => (mode === 'real' ? { folder: settings.downloadFolder, ask: settings.downloadAsk } : { folder: '', ask: false }),
+  save: (pref) => { settings.downloadFolder = pref.folder; settings.downloadAsk = pref.ask; saveSettings(); },
+  standard: () => { try { return app.getPath('downloads'); } catch { return ''; } },
+});
 const downloads = new Map();   // this session's downloads (memory only)
 let downloadSeq = 0;
 
@@ -274,6 +282,8 @@ function loadSettings() {
   try {
     const saved = JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')) || {};
     settings = { ...DEFAULT_SETTINGS, ...saved };
+    if (typeof settings.downloadFolder !== 'string' || !path.isAbsolute(settings.downloadFolder)) settings.downloadFolder = '';
+    settings.downloadAsk = settings.downloadAsk === true;
     // Buttons that were removed must not reset a toolbar you arranged yourself
     if (Array.isArray(settings.toolbarButtons)) settings.toolbarButtons = settings.toolbarButtons.filter((id) => !['btn-mute', 'btn-slower', 'btn-faster', 'btn-loop', 'btn-pip', 'btn-savevideo'].includes(id));
     if (!toolbar.valid(settings.toolbarButtons)) settings.toolbarButtons = toolbar.ids;
@@ -376,7 +386,7 @@ function applyNetworkLimit() {
   for (const wc of webContents.getAllWebContents()) throttleContents(wc);
 }
 
-const SIDEBAR_ITEMS = ['control', 'favs', 'later', 'videos', 'logins', 'downloads', 'history'];
+const SIDEBAR_ITEMS = ['control', 'favs', 'later', 'videos', 'logins', 'history'];
 // Shaders (like Opera GX's): a look laid over every web page; Sultan's own pages stay as they are
 const PAGE_FILTERS = {
   none: '',
@@ -1970,9 +1980,10 @@ ipcMain.handle('download:location', async (e, command) => {
     mode === 'real' && !bossActive;
   if (!current()) return null;
   try {
-    return await downloadLocations.change(owner, command, () => dialog.showOpenDialog(owner, {
+    const pref = await downloadLocations.change(owner, command, () => dialog.showOpenDialog(owner, {
       title: T('Downloads'), properties: ['openDirectory', 'createDirectory']
     }), current);
+    return pref && { ...pref, folder: pref.folder || app.getPath('downloads'), standard: !pref.folder };
   } catch { return null; }
 });
 ipcMain.handle('download:action', async (e, { id, action } = {}) => {
@@ -1986,6 +1997,7 @@ ipcMain.handle('download:action', async (e, { id, action } = {}) => {
       retry: url => session.fromPartition(PARTITION).downloadURL(url),
       open: file => shell.openPath(file),
       show: file => shell.showItemInFolder(file),
+      remove: file => fs.promises.rm(file, { force: true }),
       drag: file => e.sender.startDrag({ file, icon: icon('sultan.png') }),
     });
   } catch { return false; }

@@ -962,3 +962,9 @@
 962|Cadangan Anda telah dipulihkan.
 963|Ekstensi ini meminta akses tambahan:
 964|Terenkripsi, tetapi belum diverifikasi
+965|Mencari virus…
+966|Tidak ada ancaman
+967|Belum diperiksa untuk virus
+968|Microsoft Defender menemukan ancaman
+969|Periksa virus di unduhan
+970|Microsoft Defender di PC ini memeriksa setiap file yang selesai. Sultan tidak akan membuka file yang berisi ancaman.

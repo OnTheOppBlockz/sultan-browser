@@ -1,63 +1,3 @@
-// A native preference change may finish after its drawer was replaced.
-// Only the currently mounted group can refresh; detached nodes are not retained.
-const downloadLocationRefreshers = new WeakMap();
-function downloadLocationControls() {
-  const controls = el('div', { className:'download-location', role:'group', tabIndex:-1 });
-  controls.setAttribute('aria-label', T('Folder'));
-  const choose = el('button', { className:'btn small', textContent:T('Folder') + '…' });
-  const reset = el('button', { className:'btn small ghost', textContent:T('Reset to default') });
-  const ask = el('input', { type:'checkbox', checked:true });
-  const label = el('label', {}, ask, ' ', T('Ask each time'));
-  const status = el('div', { role:'status', className:'hint', dir:'auto', translate:false });
-  status.style.overflowWrap = 'anywhere';
-  controls.append(el('div', { className:'row' }, choose, reset), status, label);
-  let pref = { folder:'', ask:true };
-  let busy = false, refreshQueued = false;
-  function refresh() {
-    if (!controls.isConnected) return;
-    if (busy) refreshQueued = true;
-    else update('read');
-  }
-  downloadLocationRefreshers.set(controls, refresh);
-  async function update(command) {
-    if (busy) return;
-    busy = true;
-    // Do not lose keyboard focus when the whole preference group is disabled.
-    const focused = document.activeElement;
-    const restore = [choose, reset, ask].includes(focused) ? focused : null;
-    if (restore) controls.focus({ preventScroll: true });
-    choose.disabled = reset.disabled = ask.disabled = true;
-    try {
-      const result = await window.sultan.downloadLocation(command);
-      if (!result) throw Error();
-      pref = result;
-      status.textContent = pref.folder || T('Default');
-      if (command !== 'read' && !controls.isConnected) {
-        const live = document.querySelector('#drawer .download-location');
-        if (live) downloadLocationRefreshers.get(live)?.();
-      }
-    } catch { status.textContent = T('Not available.'); }
-    finally {
-      ask.checked = pref.ask;
-      choose.disabled = false;
-      reset.disabled = ask.disabled = !pref.folder;
-      // Do not steal focus if the user moved elsewhere or closed the panel.
-      if (restore && controls.isConnected && document.activeElement === controls && document.hasFocus())
-        (restore.disabled ? choose : restore).focus({ preventScroll: true });
-      busy = false;
-      if (refreshQueued) {
-        refreshQueued = false;
-        refresh();
-      }
-    }
-  }
-  choose.onclick = () => update('choose');
-  reset.onclick = () => update('reset');
-  ask.onchange = () => update(ask.checked ? 'ask' : 'automatic');
-  update('read');
-  return controls;
-}
-
 const downloadDate = new Intl.DateTimeFormat(SULTAN_LANG, { dateStyle: 'full' });
 const downloadETA = new Intl.RelativeTimeFormat(SULTAN_LANG, { style: 'short' });
 const downloadPercent = new Intl.NumberFormat(SULTAN_LANG, { style: 'percent', maximumFractionDigits: 0 });
@@ -135,8 +75,9 @@ function updateDownloadProgress(row, d) {
 
 // Terminal reports can refine byte totals without changing the controls.
 // Update metadata on reused rows as well as on the initial render.
+const DOWNLOAD_CHECK = { checking: 'Checking for viruses…', clean: 'No threats found', unchecked: 'Not checked for viruses', threat: 'Microsoft Defender found a threat' };
 function downloadTerminalMeta(d) {
-  if (d.state === 'completed') return T('Done · ') + downloadSize(d.total || d.received);
+  if (d.state === 'completed') return T('Done · ') + downloadSize(d.total || d.received) + (DOWNLOAD_CHECK[d.check] ? ' · ' + T(DOWNLOAD_CHECK[d.check]) : '');
   if (d.state === 'cancelled') return T('Cancelled');
   if (d.state !== 'progressing') return T('Failed');
   return '';
@@ -175,7 +116,7 @@ function drawDownloads(container) {
       }
     });
     body = el('div', { className: 'download-list' });
-    container.append(el('div', { className: 'hint', textContent: T('This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).') }), search, ...(mode === 'real' ? [downloadLocationControls()] : []), body);
+    container.append(el('div', { className: 'hint', textContent: T('This session’s downloads. The list is forgotten when you lock; the files stay where you saved them (private videos stay in Private videos).') }), search, body);
     search.focus();
   }
   const query = downloadSearchText(container.querySelector('input[type=search]').value.trim());
@@ -185,7 +126,7 @@ function drawDownloads(container) {
     .sort((a, b) => b.started - a.started || b.id - a.id);
   const rows = [...body.querySelectorAll('.dl')];
   // Byte updates must not detach the button a keyboard user is pressing.
-  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.stream, !!d.retryable, !!d.canOpenAfter, d.started]);
+  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.stream, !!d.retryable, !!d.canOpenAfter, d.started, d.check || '']);
   if (items.length && items.length === rows.length && items.every((d, i) => rows[i].dataset.layout === layoutKey(d))) {
     items.forEach((d, i) => refreshDownloadRow(rows[i], d));
     return;
@@ -225,7 +166,8 @@ function drawDownloads(container) {
       bindDownloadAction(b, d.id + '-' + b.dataset.action, async () => {
         const ok = action === 'forget' ? await forgetFinishedDownload(d.id) : await window.sultan.downloadAction(d.id, action);
         if (!ok) return toast(T('Not available.'));
-        if (action === 'forget') {
+        if (action === 'delete') downloadsList.delete(d.id);
+        if (action === 'forget' || action === 'delete') {
           refreshBadge();
           if (panelName === 'downloads') panelRedraw();
         }
@@ -260,16 +202,20 @@ function drawDownloads(container) {
       b.dataset.action = 'private';
       b.addEventListener('click', () => togglePanel('videos', 'Private videos', renderVideos));
       acts.append(b);
-    } else if (d.state === 'completed') { act('Open', 'open', false); act('Show in folder', 'show'); }
+    } else if (d.state === 'completed') {
+      if (d.check === 'threat') act('Delete', 'delete', false);
+      else if (d.check !== 'checking') act('Open', 'open', false);
+      act('Show in folder', 'show');
+    }
     if (d.retryable && !d.private && !d.stream && ['cancelled', 'failed', 'interrupted'].includes(d.state))
       act('Try again', 'retry', false);
     if (d.state !== 'progressing') act('Remove from list', 'forget');
     const name = el('div', { className: 'name', id: 'download-name-' + d.id, textContent: d.name, dir: 'auto', translate: false });
     const row = el('div', { className: 'dl', role: 'group', tabIndex: -1 },
       name,
-      el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' ? ' bad' : ''), textContent: meta }),
+      el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' || d.check === 'threat' ? ' bad' : ''), textContent: meta }),
       d.state === 'progressing' ? el('div', { className: 'prog', role: 'progressbar' }, el('i')) : '', acts);
-    if (d.state === 'completed' && !d.private && d.path) {
+    if (d.state === 'completed' && !d.private && d.path && !['checking', 'threat'].includes(d.check)) {
       name.draggable = true;
       name.addEventListener('dragstart', event => {
         event.preventDefault();

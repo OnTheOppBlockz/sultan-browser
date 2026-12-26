@@ -950,3 +950,9 @@
 962|Jou rugsteun is herstel.
 963|Hierdie uitbreiding vra meer toegang:
 964|Geënkripteer, maar nie geverifieer nie
+965|Soek tans vir virusse…
+966|Geen bedreigings gevind nie
+967|Nie vir virusse nagegaan nie
+968|Microsoft Defender het ’n bedreiging gevind
+969|Gaan aflaaie vir virusse na
+970|Microsoft Defender op hierdie rekenaar gaan elke voltooide lêer na. Sultan maak nie een met ’n bedreiging oop nie.

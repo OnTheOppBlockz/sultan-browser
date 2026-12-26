@@ -203,7 +203,7 @@ test('folder chooser cancellation, stale dialogs, reset and window isolation', a
   assert.deepEqual(await change(owner, 'read'), initial);
 });
 
-test('automatic saving requires opt-in and prompts on existing, pending or unsupported names', async t => {
+test('automatic saving never overwrites, numbers taken names and asks for unusual ones', async t => {
   const fs = require('node:fs');
   const path = require('node:path');
   const { EventEmitter } = require('node:events');
@@ -231,18 +231,22 @@ test('automatic saving requires opt-in and prompts on existing, pending or unsup
   const retry = item('retry.pdf');
   assert.equal(retry.file, path.join(dir,'retry.pdf'));
   fallback.emit('done', {}, 'cancelled');
-  assert.equal(item('RETRY.pdf').file, undefined);
+  assert.equal(item('RETRY.pdf').file, path.join(dir,'RETRY (1).pdf'));
   retry.emit('done', {}, 'cancelled');
   assert.equal(item('retry.pdf').file, path.join(dir,'retry.pdf'));
 
   const first = item('a.pdf');
   assert.equal(first.file,path.join(dir,'a.pdf'));
-  assert.equal(item('A.pdf').file,undefined);
+  assert.equal(item('A.pdf').file,path.join(dir,'A (1).pdf'));
   first.emit('done');
   fs.writeFileSync(first.file,'keep');
-  for (const name of ['a.pdf','../a.pdf','CON.txt','test.exe','test.html','file.zip','sub/file.pdf']) {
+  for (const name of ['../a.pdf','CON.txt','sub/file.pdf','.hidden','odd\u202etxt.exe']) {
     assert.equal(item(name).file,undefined);
   }
+  assert.equal(item('a.pdf').file,path.join(dir,'a (2).pdf'));
+  fs.writeFileSync(path.join(dir,'b.tar.gz'),'');
+  assert.equal(item('b.tar.gz').file,path.join(dir,'b (1).tar.gz'));
+  assert.equal(item('test.exe').file,path.join(dir,'test.exe'));
   assert.equal(fs.readFileSync(first.file,'utf8'),'keep');
   assert.equal(item('fresh.png').file,path.join(dir,'fresh.png'));
   await change(owner,'ask');

@@ -962,3 +962,9 @@
 962|Atsarginė kopija atkurta.
 963|Šis plėtinys prašo daugiau prieigos:
 964|Šifruota, bet nepatikrinta
+965|Ieškoma virusų…
+966|Grėsmių nerasta
+967|Nepatikrinta dėl virusų
+968|„Microsoft Defender“ rado grėsmę
+969|Tikrinti atsisiuntimus dėl virusų
+970|Šio kompiuterio „Microsoft Defender“ patikrina kiekvieną baigtą failą. Failo su grėsme „Sultan“ neatidarys.

@@ -962,3 +962,9 @@
 962|Deine Sicherung wurde wiederhergestellt.
 963|Diese Erweiterung möchte mehr Zugriff:
 964|Verschlüsselt, aber nicht überprüft
+965|Suche nach Viren…
+966|Keine Bedrohungen gefunden
+967|Nicht auf Viren geprüft
+968|Microsoft Defender hat eine Bedrohung gefunden
+969|Downloads auf Viren prüfen
+970|Microsoft Defender auf diesem PC prüft jede fertige Datei. Eine Datei mit einer Bedrohung öffnet Sultan nicht.

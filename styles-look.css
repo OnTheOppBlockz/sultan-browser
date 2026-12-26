@@ -197,16 +197,19 @@ body #toast:empty { clip-path: inset(50%) !important; background: none; }
 .bm-manager .open > svg, #bookmark-bar svg { width: 19px; height: 19px; flex: none; color: var(--accent-text); }
 .bm-manager .open > svg { width: 28px; height: 24px; }
 
-/* Downloads fill the browsing area and leave the browser controls available. */
-body .stage #drawer.download-page { width: 100%; background: var(--panel); clip-path: none; }
-/* The full-width Downloads page should not slide or scale its controls on entry. */
+/* Downloads hang under their button at the top right and leave the page in view. */
+body .stage #drawer.download-page { left: auto; right: 0; bottom: auto; width: 420px; max-height: 100%; background: var(--panel); clip-path: none; box-shadow: 0 0 0 1px var(--edge), -12px 18px 60px rgba(0,0,0,.55); }
+body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
+#btn-downloads { position: relative; margin-inline-start: 4px; }
+#btn-downloads.active { color: var(--accent-text); background: var(--tint); }
+#dl-badge { right: 3px; top: 3px; }
+/* The list should not slide or scale its controls on entry. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @keyframes download-page-in { from { opacity: .85; } }
   html[data-motion=full] body .stage #drawer.download-page:not([hidden]) {
     animation: download-page-in .16s ease-out;
   }
 }
-.download-page .drawer-body, .download-page .drawer-head { width: min(100%, 940px); margin-inline: auto; }
 .download-page .dl { padding-inline-start: 44px; position: relative; }
 .download-page .dl::before {
   content: ''; position: absolute; inset-inline-start: 4px; top: 14px; width: 23px; height: 29px;

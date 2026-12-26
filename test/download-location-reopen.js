@@ -3,8 +3,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const src=fs.readFileSync(process.argv[2]||path.join(__dirname,'../downloads-ui.js'),'utf8');
-const code=src.slice(0,src.indexOf('const downloadDate ='));
+const src=fs.readFileSync(process.argv[2]||path.join(__dirname,'../download-folder-ui.js'),'utf8');
+const code = src;
 const tick=()=>new Promise(setImmediate);
 async function main(){
  let passed=0;

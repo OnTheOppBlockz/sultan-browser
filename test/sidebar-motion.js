@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = require('./source')('styles.css');
-const selector = 'html[data-motion=full] .sidebar .side-btn:is([data-panel=favs], [data-panel=later], [data-panel=downloads], [data-panel=history]):enabled';
+const selector = 'html[data-motion=full] .sidebar .side-btn:is([data-panel=favs], [data-panel=later], [data-panel=history]):enabled';
 const rule = '@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {\n  ' + selector + ' {\n    transition: transform .12s, background-color .12s ease-out;\n  }\n}';
 assert(source.includes(rule), 'only enabled ordinary browsing drawers should receive the new transition');
 assert(source.includes('.side-btn.active::before { transform: scaleY(1); }'));
@@ -22,7 +22,7 @@ const puppeteer = require('puppeteer-core');
     const media = (motion='no-preference', forced='none') => client.send('Emulation.setEmulatedMedia', {
       features: [{name:'prefers-reduced-motion', value:motion}, {name:'forced-colors', value:forced}]
     });
-    const panels = ['favs','later','downloads','history','control','videos','logins'];
+    const panels = ['favs','later','history','control','videos','logins'];
     const property = id => page.$eval('#'+id, el => getComputedStyle(el).transitionProperty);
     const geometry = () => page.$eval('#favs', el => {
       const r = el.getBoundingClientRect(); return [r.x,r.y,r.width,r.height];

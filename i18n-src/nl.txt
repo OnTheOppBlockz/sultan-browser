@@ -962,3 +962,9 @@
 962|Je back-up is teruggezet.
 963|Deze extensie vraagt om meer toegang:
 964|Versleuteld, maar niet geverifieerd
+965|Zoeken naar virussen…
+966|Geen bedreigingen gevonden
+967|Niet op virussen gecontroleerd
+968|Microsoft Defender heeft een bedreiging gevonden
+969|Downloads op virussen controleren
+970|Microsoft Defender op deze pc controleert elk voltooid bestand. Sultan opent geen bestand met een bedreiging.

@@ -31,15 +31,15 @@ async function run(browser,delayedRead){
     };
   });
   const group='.download-location',choose=group+' button:first-child',status=group+' [role=status]';
-  const search='#drawer input[type=search]';
-  await page.click('#btn-downloads');
+  const search='#modal input[type=search]';
+  await page.evaluate(()=>{settings.settingsCategory='downloads';openModal('Settings',renderSettings);});
   await page.waitForFunction(sel=>{const b=document.querySelector(sel);return b&&!b.disabled;},{},choose);
   await page.click(choose);
   await page.evaluate(delayed=>{
     window.oldGroup=document.querySelector('.download-location');
-    closePanel();
+    closeModal();
     deferRead=delayed;
-    testEvents.onHotkey('downloads');
+    settings.settingsCategory='downloads';openModal('Settings',renderSettings);
   },delayedRead);
   await page.waitForFunction(()=>document.querySelector('.download-location')&&document.querySelector('.download-location')!==oldGroup);
   if(!delayedRead){

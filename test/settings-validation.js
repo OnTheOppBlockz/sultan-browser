@@ -77,7 +77,7 @@ test('toolbar and sidebar lists are copied and validated independently', () => {
   const sidebarHide = ['history','history','unknown','downloads'];
   const result = sanitizeSettings({ toolbarButtons, sidebarHide });
   toolbarButtons.length = sidebarHide.length = 0;
-  assert.deepEqual(structuredClone(result), { toolbarButtons:['btn-home'], sidebarHide:['history','downloads'] });
+  assert.deepEqual(structuredClone(result), { toolbarButtons:['btn-home'], sidebarHide:['history'] });
   assert.deepEqual(clean({ toolbarButtons:['bad'], sidebarHide:42, uiDensity:'compact' }), { uiDensity:'compact' });
 });
 

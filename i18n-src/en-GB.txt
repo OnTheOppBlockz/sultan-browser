@@ -111,3 +111,9 @@
 962|Your backup was restored.
 963|This extension asks for more access:
 964|Encrypted, but not verified
+965|Checking for viruses…
+966|No threats found
+967|Not checked for viruses
+968|Microsoft Defender found a threat
+969|Check downloads for viruses
+970|Microsoft Defender on this PC checks every finished file. Sultan won’t open one with a threat.

@@ -950,3 +950,9 @@
 962|Naibalik na ang iyong backup.
 963|Humihingi ang extension na ito ng dagdag na access:
 964|Naka-encrypt, pero hindi na-verify
+965|Naghahanap ng mga virus…
+966|Walang nakitang banta
+967|Hindi nasuri para sa virus
+968|May nakitang banta ang Microsoft Defender
+969|Suriin ang mga download para sa virus
+970|Sinusuri ng Microsoft Defender sa PC na ito ang bawat natapos na file. Hindi bubuksan ng Sultan ang file na may banta.

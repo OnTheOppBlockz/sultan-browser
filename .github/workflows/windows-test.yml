@@ -192,6 +192,12 @@ jobs:
         if: always()
         shell: bash
         run: node test/look-choices.js || (echo "retrying once"; node test/look-choices.js)
+      - name: Downloads go to the right folder and are checked for viruses
+        if: always()
+        shell: bash
+        run: |
+          node test/download-folder.js || (echo "retrying once"; node test/download-folder.js)
+          node test/virus-check.js || (echo "retrying once"; node test/virus-check.js)
       - name: Locking or stopping halfway loses nothing and leaves nothing behind
         if: always()
         shell: bash

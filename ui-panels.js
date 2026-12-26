@@ -149,6 +149,7 @@ async function clearFinishedDownloads(entries = [...downloadsList.values()]) {
 }
 
 window.sultan.onDownload((d) => {
+  if (!downloadsList.has(d.id)) playEntrance(document.getElementById('btn-downloads'), 'arrived'); // it started: look here
   if (d.state === 'completed' && downloadsList.get(d.id)?.state !== 'completed') { sound('done'); playEntrance(document.getElementById('btn-downloads'), 'arrived'); }
   const previous = downloadsList.get(d.id);
   const now = Date.now();
@@ -197,18 +198,18 @@ function openPanel(name, title, build) {
   panelRedraw = () => { if (panelName === name) build(drawerBody); };
   build(drawerBody);
   if (!drawer.contains(document.activeElement)) document.getElementById('drawer-close').focus({ preventScroll: true });
-  document.querySelectorAll('.side-btn[data-panel]').forEach((b) => b.classList.toggle('active', b.dataset.panel === name));
+  document.querySelectorAll('button[data-panel]').forEach((b) => b.classList.toggle('active', b.dataset.panel === name));
   sound('open');
 }
 function closePanel() {
   if (drawer.hidden) return;
   if (panelCleanup) { panelCleanup(); panelCleanup = null; }
-  if (drawer.contains(document.activeElement)) document.querySelector('.side-btn[data-panel].active')?.focus();
+  if (drawer.contains(document.activeElement)) document.querySelector('button[data-panel].active')?.focus();
   drawer.hidden = true;
   releaseDrawerBody();
   panelName = '';
   panelRedraw = null;
-  document.querySelectorAll('.side-btn[data-panel]').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('button[data-panel]').forEach((b) => b.classList.remove('active'));
   sound('close');
 }
 function togglePanel(name, title, build) {

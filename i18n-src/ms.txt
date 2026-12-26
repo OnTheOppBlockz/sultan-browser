@@ -962,3 +962,9 @@
 962|Sandaran anda telah dipulihkan.
 963|Sambungan ini meminta akses tambahan:
 964|Disulitkan, tetapi tidak disahkan
+965|Mencari virus…
+966|Tiada ancaman ditemui
+967|Tidak diperiksa untuk virus
+968|Microsoft Defender menemui ancaman
+969|Periksa virus dalam muat turun
+970|Microsoft Defender pada PC ini memeriksa setiap fail yang siap. Sultan tidak akan membuka fail yang mengandungi ancaman.

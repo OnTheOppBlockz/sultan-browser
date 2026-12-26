@@ -17,11 +17,6 @@ async function run(browser) {
   await page.waitForSelector('#tabs .tab-select');
 
   await page.evaluate(() => {
-    window.sultan.downloadLocation = async command => {
-      if (command === 'choose') return { folder:'/fixture', ask:true };
-      if (command === 'automatic') return { folder:'/fixture', ask:false };
-      return { folder:'', ask:true };
-    };
     for (const id of [1,2,3]) downloadsList.set(id, {
       id, name:'item ' + id, state:'completed', total:42, started:Date.now()
     });
@@ -34,14 +29,6 @@ async function run(browser) {
   await page.click('#btn-downloads');
   const clear = '.download-list .row.end button';
   await page.waitForSelector(clear);
-  const option = '.download-location input';
-  assert(await page.$eval(option, b => b.disabled && b.checked));
-  await page.click('.download-location button');
-  assert(await page.$eval(option, b => !b.disabled && b.checked));
-  await page.click(option);
-  assert(await page.$eval(option, b => !b.checked));
-  await page.click('.download-location button:last-child');
-  assert(await page.$eval(option, b => b.disabled && b.checked));
   await page.focus(clear);
   await page.keyboard.press('Enter');
   assert(await page.$eval('#drawer input[type=search]', b => document.activeElement === b));
