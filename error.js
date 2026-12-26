@@ -40,7 +40,10 @@ const MESSAGES = {
   '3001': ['This site has no secure connection', 'Sultan tried to open it securely (https), but the site doesn’t offer that. If you continue, what you see and type there can be read or changed by others on the network.'],
 };
 
-const [title, detail] = MESSAGES[String(code)] || ['Can’t reach this page', 'Something went wrong while loading the page.'];
+// Other codes that mean the same to people (Chromium's net_error_list.h)
+const SAME = { '-7': '-118', '-324': '-100', '-103': '-100', '-104': '-100', '-21': '-101', '-137': '-105', '-802': '-105', '-803': '-105' };
+const known = MESSAGES[SAME[code] || String(code)] || (code <= -200 && code > -220 ? MESSAGES['-501'] : null); // the rest of that range: certificates
+const [title, detail] = known || ['Can’t reach this page', 'Something went wrong while loading the page.'];
 document.getElementById('title').textContent = title;
 document.getElementById('detail').textContent = detail;
 document.getElementById('url').textContent = target;
@@ -78,4 +81,14 @@ if (code >= 2001 && code <= 2003) {
   back.textContent = 'Go back';
   back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
   retry.before(back);
+}
+
+// An ordinary error has a way back too
+if (!document.getElementById('back')) {
+  const back = document.createElement('button');
+  back.id = 'back';
+  back.textContent = 'Go back';
+  back.classList.add('ghost');
+  back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
+  retry.after(back);
 }

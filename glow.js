@@ -105,4 +105,3 @@
   window.SultanGlow = { aim, calm, wake, lively, sweep };
   wake();
 })();
-

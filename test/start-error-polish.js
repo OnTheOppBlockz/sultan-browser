@@ -72,7 +72,8 @@ function errorPage({ calm = false, reduced = false, code = -105, target = 'https
     ...eventTarget(), textContent: '', hidden: false, classList: { add() {} },
     cloneNode() { return { ...node(), id: this.id, hidden: this.hidden, textContent: this.textContent }; },
     replaceWith(other) { elements[this.id] = other; actions[actions.indexOf(this)] = other; },
-    before(other) { elements[other.id] = other; actions.splice(actions.indexOf(this), 0, other); }
+    before(other) { elements[other.id] = other; actions.splice(actions.indexOf(this), 0, other); },
+    after(other) { elements[other.id] = other; actions.splice(actions.indexOf(this) + 1, 0, other); }
   });
   for (const name of ['title', 'detail', 'url', 'code', 'retry']) elements[name] = { ...node(), id: name };
   actions.push(elements.retry);

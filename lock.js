@@ -192,4 +192,3 @@ pw.addEventListener('input', rateStrength);
 window.sultan.authState().then((st) => {
   if (st && st.panicKey) document.getElementById('foot').textContent = st.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
 }).catch(() => {});
-

@@ -53,7 +53,7 @@ function setup(source, name, width, height, initiallyFocused = true) {
   const queue = new Map(), math = Object.create(Math);
   math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
   math.hypot = (...args) => { add('hypot'); return Math.hypot(...args); };
-  const context = vm.createContext({ window, document, Math: math,
+  const context = vm.createContext({ syncClock() {}, window, document, Math: math,
     getComputedStyle: () => ({ getPropertyValue: () => '#793cfa' }),
     performance: { now: () => now },
     requestAnimationFrame: cb => { const id = ++nextId; queue.set(id, cb); return id; },

@@ -131,4 +131,3 @@
   }
   window.SultanSounds = { play, queueLock, silence };
 })();
-

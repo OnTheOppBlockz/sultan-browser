@@ -165,7 +165,6 @@
     if (audio) { try { audio.close().catch(() => {}); } catch { /* already closed */ } audio = null; }
     document.removeEventListener('visibilitychange', onVisibility);
     removeEventListener('pagehide', stop);
-    removeEventListener('blur', stop);
   }
   function stop() { end(true); }
   function onVisibility() { if (document.hidden) stop(); }
@@ -183,8 +182,7 @@
   }
   for (const type of ['keydown', 'pointerdown']) addEventListener(type, end, true);
   document.addEventListener('visibilitychange', onVisibility);
-  addEventListener('pagehide', stop);
-  addEventListener('blur', stop);
+  addEventListener('pagehide', stop); // (not on blur: a window may lose the focus for a moment while it opens)
   function frame() {
     pendingFrame = null;
     if (ended) return;

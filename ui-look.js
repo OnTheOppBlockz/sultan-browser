@@ -344,5 +344,3 @@ window.sultan.onHotkey(name => {
   if (name !== 'palette') commandPalette.close();
   HOTKEYS[name]();
 });
-
-

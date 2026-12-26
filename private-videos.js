@@ -486,4 +486,3 @@ ipcMain.handle('videos:export', async (e, id) => {
 
 return { registerVideoProtocol };
 };
-
