@@ -117,18 +117,19 @@ async function recover() {
   }
 }
 
+const isSubmitKey = e => e.key === 'Enter' && !e.repeat && !e.isComposing && !e.defaultPrevented;
 go.addEventListener('click', submit);
 pw.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter') return;
+  if (!isSubmitKey(e)) return;
   if (setupMode && !pw2.value) pw2.focus(); // first box filled in: move on to "repeat password"
   else submit();
 });
-pw2.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+pw2.addEventListener('keydown', (e) => { if (isSubmitKey(e)) submit(); });
 forgot.addEventListener('click', (e) => { e.preventDefault(); showRecover(); });
 document.getElementById('back').addEventListener('click', (e) => { e.preventDefault(); showUnlock(); });
 rgo.addEventListener('click', recover);
-[rkey, rpw].forEach((el, i) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') [rpw, rpw2][i].focus(); }));
-rpw2.addEventListener('keydown', (e) => { if (e.key === 'Enter') recover(); });
+[rkey, rpw].forEach((el, i) => el.addEventListener('keydown', (e) => { if (isSubmitKey(e)) [rpw, rpw2][i].focus(); }));
+rpw2.addEventListener('keydown', (e) => { if (isSubmitKey(e)) recover(); });
 
 /* ---------- show password, Caps Lock warning, strength hint ---------- */
 // The eye shows what you typed (both boxes of a pair); it hides again when you unlock or switch away
@@ -148,20 +149,25 @@ function hideAllPasswords() {
   for (const [a, b] of eyePairs) {
     a.type = b.type = 'password';
     const eye = a.parentElement.querySelector('.eye');
-    eye.classList.remove('on'); eye.title = 'Show password';
+    eye.classList.remove('on'); eye.title = eye.ariaLabel = 'Show password';
   }
 }
 window.addEventListener('blur', hideAllPasswords);
 
 const caps = document.getElementById('caps');
+let capsOn = false;
+const renderCaps = () => {
+  caps.hidden = !(capsOn && [pw, pw2, rpw, rpw2].includes(document.activeElement));
+};
 const capsCheck = (e) => {
   if (typeof e.getModifierState !== 'function') return;
-  const on = e.getModifierState('CapsLock');
-  caps.hidden = !(on && document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.id !== 'rkey');
+  capsOn = e.getModifierState('CapsLock');
+  renderCaps();
 };
 document.addEventListener('keydown', capsCheck);
 document.addEventListener('keyup', capsCheck);
-window.addEventListener('blur', () => { caps.hidden = true; });
+document.addEventListener('focusin', renderCaps);
+window.addEventListener('blur', () => { capsOn = false; renderCaps(); });
 
 // Only while creating a password: a quick sense of how hard it is to guess
 const strength = document.getElementById('strength');
@@ -186,3 +192,4 @@ pw.addEventListener('input', rateStrength);
 window.sultan.authState().then((st) => {
   if (st && st.panicKey) document.getElementById('foot').textContent = st.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
 }).catch(() => {});
+
