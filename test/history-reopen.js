@@ -99,7 +99,7 @@ test('completion while another panel is open does not redraw detached history or
   f.pending.shift()(true); await done;
   assert.equal(f.doc.activeElement,foreign);
   assert.equal(f.c.history.length,0);
-  assert.deepEqual(f.titles(first),['Old visit','Keep this'],'detached drawer remains untouched');
+  assert.deepEqual(f.titles(first),[],'a closed drawer lets go of its rows and is not filled again');
 });
 test('reopened list row focus returns to its filter when the completed deletion removes that row',async()=>{
   const f=fixture(), first=f.open(); first.remove.onclick();
