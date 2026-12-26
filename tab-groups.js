@@ -18,6 +18,7 @@ function groupAction(t, action) {
 
 function editGroup(t, group = null, also = []) {
   let name;
+  const ws = t?.ws;
   openModal(T(group ? 'Rename' : 'Add to new group'), body => {
     const form = el('form', { className: 'group-editor' });
     name = el('input', { className: 'field', placeholder: T('Name'), required: true,
@@ -41,10 +42,10 @@ function editGroup(t, group = null, also = []) {
       const fields = { name: name.value.trim(), color: Number(form.elements.color.value) };
       closeModal();
       if (group) { Object.assign(group, fields); refreshGroups(); }
-      else if (tabs.includes(t) && !t.pinned) {
+      else if (tabs.includes(t) && !t.pinned && t.ws === ws) {
         const id = 1 + Math.max(0, ...tabs.map(x => x.group?.id || 0));
         const made = { ...fields, id, folded: false };
-        for (const x of [t, ...also]) if (tabs.includes(x) && x.ws === t.ws) moveToGroup(x, made);
+        moveTabsToGroup([t, ...also].filter(x => x.ws === ws), made);
       }
     };
     body.append(form);
@@ -53,15 +54,33 @@ function editGroup(t, group = null, also = []) {
   name.select();
 }
 
-function moveToGroup(t, group) {
-  if (t.pinned || t.group === group) return;
-  // Leave the previous group at its trailing edge, so neither group splits.
-  const anchor = [...tabs].reverse().find(x => x !== t && x.group === (group && groupLabels.has(group) ? group : t.group));
-  if (anchor && anchor.group) anchor.tab.after(t.tab);
+// A batch updates only strip nodes. Refresh layout once, after all moves.
+function moveToGroup(t, group, defer = false) {
+  if (!tabs.includes(t) || t.pinned || t.group === group) return false;
+  if (group && tabs.some(x => x.group === group && x.ws !== t.ws)) return false;
+  // Find the actual trailing edge, also while tabs[] is waiting for a batch sort.
+  const target = group && tabs.some(x => x.group === group) ? group : t.group;
+  if (target) {
+    const members = new Set(tabs.filter(x => x !== t && x.group === target).map(x => x.tab));
+    const anchor = [...tabsEl.children].findLast(node => members.has(node));
+    if (anchor) anchor.after(t.tab);
+  }
   t.group = group;
   if (group) group.folded = false;
-  syncStrip();
-  t.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (!defer) {
+    syncStrip();
+    t.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  return true;
+}
+
+function moveTabsToGroup(list, group) {
+  let last = null;
+  for (const t of list) if (moveToGroup(t, group, true)) last = t;
+  if (last) {
+    syncStrip();
+    last.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
 }
 
 function syncStrip() {
@@ -110,17 +129,21 @@ function refreshGroups() {
 // Record a drop target while the tab owns pointer capture. Move it only on
 // release, so a cancelled drag or a split-screen gesture leaves the strip alone.
 function groupDrop(t, x, y) {
+  if (!tabs.includes(t) || !inWs(t)) return null;
   const side = tabRail();
   const hit = node => {
+    if (node.hidden) return false;
     const r = node.getBoundingClientRect();
     return r.width && x >= r.left && x < r.right && (!side || (y >= r.top && y < r.bottom));
   };
   if (!t.pinned) {
     for (const [group, label] of groupLabels) if (hit(label)) {
-      return { node: label, apply: () => moveToGroup(t, group) };
+      return { node: label, apply: () => {
+        if (tabs.includes(t) && inWs(t) && tabs.some(v => v.group === group && v.ws === t.ws)) moveToGroup(t, group);
+      } };
     }
   }
-  const other = tabs.find(v => v !== t && !!v.pinned === !!t.pinned && hit(v.tab));
+  const other = tabs.find(v => v !== t && inWs(v) && !!v.pinned === !!t.pinned && hit(v.tab));
   if (!other) {
     if (t.group && !hit(t.tab)) return { node: tabsEl, apply: () => moveToGroup(t, null) };
     return null;
@@ -131,11 +154,15 @@ function groupDrop(t, x, y) {
   return { node: other.tab, before, apply: () => placeTab(t, other, before) };
 }
 
-function placeTab(t, other, before) {
-  if (!tabs.includes(other) || !tabs.includes(t) || !!t.pinned !== !!other.pinned) return;
+function placeTab(t, other, before, defer = false) {
+  if (t === other || !tabs.includes(other) || !tabs.includes(t) || !!t.pinned !== !!other.pinned) return false;
+  if (!t.pinned && (t.ws || 0) !== (other.ws || 0)) return false;
   if (!t.pinned) t.group = other.group || null;
   if (before) other.tab.before(t.tab);
   else other.tab.after(t.tab);
-  syncStrip();
-  if (t.pinned) savePins();
+  if (!defer) {
+    syncStrip();
+    if (t.pinned) savePins();
+  }
+  return true;
 }
