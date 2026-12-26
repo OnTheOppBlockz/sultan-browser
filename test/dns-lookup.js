@@ -7,6 +7,7 @@ const wire = host => Buffer.concat([...host.split('.').map(l => Buffer.from([l.l
 const record = (type, data) => Buffer.concat([Buffer.from([0xc0, 12, 0, type, 0, 1, 0, 0, 0, 60, 0, data.length]), data]);
 function reply(host, ...records) {
   const message = Buffer.concat([dns.question(host), ...records]);
+  message.writeUInt16BE(0x8180, 2); // a response, not the original query
   message.writeUInt16BE(records.length, 6);
   return message;
 }
