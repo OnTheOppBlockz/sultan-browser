@@ -74,18 +74,38 @@ empty.innerHTML = 'Your favorites show up here. Press <b>Ctrl+D</b> on any page 
 dials.after(empty);
 
 const menu = document.getElementById('dial-actions');
+let menuAnchor = null;
+menu.addEventListener('beforetoggle', e => {
+  if (e.newState !== 'closed') return;
+  const anchor = menuAnchor;
+  const restore = menu.contains(document.activeElement);
+  menuAnchor = null;
+  if (restore) queueMicrotask(() => {
+    // Don't steal focus after a click outside or after a replacement menu.
+    if (anchor?.isConnected && !menu.matches(':popover-open') &&
+        (document.activeElement === document.body || menu.contains(document.activeElement))) anchor.focus();
+  });
+});
 menu.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
   const actions = [...menu.querySelectorAll('button:enabled')];
   const index = actions.indexOf(e.target);
   if (index < 0) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    const anchor = menuAnchor;
+    menu.hidePopover();
+    if (anchor?.isConnected) anchor.focus();
+    return;
+  }
   let next;
   switch (e.key) {
     case 'ArrowDown': next = (index + 1) % actions.length; break;
     case 'ArrowUp': next = (index + actions.length - 1) % actions.length; break;
     case 'Home': next = 0; break;
     case 'End': next = actions.length - 1; break;
-    default: return; // Leave activation, Tab and Escape to the native controls.
+    default: return; // Leave activation and Tab to the native controls.
   }
   e.preventDefault();
   actions[next].focus();
@@ -127,6 +147,7 @@ function tileFor({ key, href, host, title }) {
       a.focus();
       sendStart(action, key);
     };
+    menuAnchor = a;
     menu.showPopover();
     menu.style.left = Math.max(4, Math.min(e.clientX || box.left, innerWidth - menu.offsetWidth - 4)) + 'px';
     menu.style.top = Math.max(4, Math.min(e.clientY || box.top, innerHeight - menu.offsetHeight - 4)) + 'px';
@@ -185,7 +206,7 @@ function drawDials(items) {
   if (dials.children.length && infos.length === old.length &&
       infos.every((info, i) => info.key === old[i].dataset.key && info.title === old[i].title)) return;
   const links = infos.map(tileFor);
-  const focused = document.activeElement;
+  const focused = menu.contains(document.activeElement) && menuAnchor ? menuAnchor : document.activeElement;
   const focusedIndex = old.indexOf(focused);
   menu.hidePopover();
   dragged = null;
@@ -602,3 +623,4 @@ syncWallpaper();
   input.addEventListener('input', sync);
   sync();
 })();
+
