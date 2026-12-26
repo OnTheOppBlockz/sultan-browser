@@ -18,7 +18,7 @@ const favorites = Array.from({length:5000},(_,i)=>({title:'Shared favorite '+i,u
 const history = Array.from({length:2000},(_,i)=>({title:'Shared visit '+i,url:'https://hist.test/'+i}));
 const watchLater=[];
 const ctx = vm.createContext({URL:CountURL,settings,mode:'real',START_PAGE:'start.html',
-  tabs,favorites,history,watchLater,activeId:0,tabUrl:t=>t.url,T:x=>x});
+  tabs,favorites,history,watchLater,activeId:0,tabUrl:t=>t.url, knownTabUrl:t=>t.url,T:x=>x});
 vm.runInContext(read('search-engines.js')+'\n'+read('local-math.js')+'\n'+
   'const engine=()=>SultanSearch.selected(settings);\n'+slice('function siteShortcut','// The menu and palette')+
   slice('function calculationRow','const KIND_LABEL')+'\nthis.build=buildSuggestions;this.toUrl=toUrl;this.dismiss=dismissedSuggestions;',ctx);

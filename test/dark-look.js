@@ -49,7 +49,7 @@ vm.runInContext(startScript.slice(first, last)+'\nthis.apply = applyLook;', look
 assert.equal(look.apply({ look: 'dark', w: 'particles' }), 'particles');
 assert.equal(doc.documentElement.dataset.look, 'dark');
 const error = read('error.js');
-vm.runInNewContext(error.slice(0,error.indexOf('const MESSAGES =')), { document: doc, URLSearchParams, location:{search:'?look=dark&calm=1'} });
+vm.runInNewContext(error.slice(0,error.indexOf('const MESSAGES =')), { document: doc, URLSearchParams, window: { matchMedia: () => ({ matches: false }) }, location:{search:'?look=dark&calm=1'} });
 assert.equal(doc.documentElement.dataset.look, 'dark');
 assert.equal(doc.documentElement.dataset.calm, '');
 assert(read('start.html').includes(':root[data-look=dark] .tile:not(.pic) .card'));

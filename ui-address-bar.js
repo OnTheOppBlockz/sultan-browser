@@ -202,7 +202,7 @@ function buildSuggestions(text) {
     matches.set(href, { kind, label: name || href, detail: name ? href : '', url: href, tabId, rank });
   }
   for (const t of tabs) {
-    if (t.id !== activeId) add('tab', t, t.title, tabUrl(t), t.id);
+    if (t.id !== activeId) add('tab', t, t.title, knownTabUrl(t), t.id); // the known address: asking 100 tabs would stop the typing
   }
   for (const f of favorites) add('fav', f, f.title, f.url);
   for (const w of watchLater) add('later', w, w.title, w.url);

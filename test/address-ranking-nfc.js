@@ -10,7 +10,7 @@ const code = text.slice(text.indexOf('function siteShortcut('), text.indexOf('//
 const provider = SultanSearch.selected({});
 function fixture(favorites, history = [], tabs = []) {
   const ctx = vm.createContext({ URL, mode:'real', settings:{}, SultanSearch, engine:()=>provider, START_PAGE:'about:blank', calculationRow:()=>null,
-    favorites, history, tabs, activeId:-1, tabUrl:t=>t.url, watchLater:[], dismissedSuggestions:new Set() });
+    favorites, history, tabs, activeId:-1, tabUrl:t=>t.url, knownTabUrl:t=>t.url, watchLater:[], dismissedSuggestions:new Set() });
   vm.runInContext(code, ctx);
   return input => ctx.buildSuggestions(input);
 }
