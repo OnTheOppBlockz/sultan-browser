@@ -284,7 +284,7 @@ function setupSession() {
       if (ctx.downloads.get(id) !== item) return;
       const result = downloadActions.finished(item, state);
       const checked = state === 'completed' && ctx.settings.virusCheck ? virusCheck.check(result.getSavePath()) : null;
-      if (state === 'completed') result.check = checked ? 'checking' : 'unchecked'; // never silent: no answer is not a good answer
+      if (state === 'completed' && ctx.settings.virusCheck) result.check = checked ? 'checking' : 'unchecked'; // no Defender on this PC: say so instead of staying silent
       ctx.downloads.set(id, result);
       report(state, result);
       taskbarProgress();

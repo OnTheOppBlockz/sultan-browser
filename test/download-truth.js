@@ -93,6 +93,8 @@ test('ambiguous and localized samples are not a clean result; explicit detection
     for(const code of [0,2]) assert.equal(verdict(code,sampleText,sample),'unchecked');
   assert.equal(verdict(2,output('1 threats')+'Threat information',sample),'threat');
   assert.equal(verdict(0,output('2 threats'),sample),'threat');
+  assert.equal(verdict(2,'Überprüfung beendet.\r\n'+sample+': 1 Bedrohung gefunden.',sample),'threat');
+  assert.equal(verdict(2,'CmdTool: Failed with hr = 0x80070005. '+sample,sample),'unchecked');
 });
 test('a changed file after the scanner returns is not advertised as clean',async t=>{
   const dir=root(t), file=path.join(dir,'test.txt'); fs.writeFileSync(file,'original');

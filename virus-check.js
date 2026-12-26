@@ -39,6 +39,9 @@ function verdict(code, said, file, stderr = '') {
   };
   // Explicit detections remain a warning even if the command also reports an error.
   if (lines.some(line => result(line) === 'threat')) return 'threat';
+  // In another language the words are unknown, but code 2 about this very file without an error number is a find: rather one
+  // warning too many than a virus that only says "not checked"
+  if (code === 2 && lines.some((line) => line.toLowerCase().includes(target)) && !lines.some((line) => result(line) === 'clean' || /0x[0-9a-f]{8}/i.test(line.toLowerCase().replaceAll(target, '')))) return 'threat';
   if (code !== 0 || String(stderr || '').trim() || lines.length !== 3 ||
       !start.test(lines[0]) || !finish.test(lines[1]) || result(lines[2]) !== 'clean') return 'unchecked';
   return 'clean';

@@ -7,7 +7,7 @@ const TEST_VIRUS = ['X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR', '-STANDARD-ANTIVIRUS-T
 const win = process.platform === 'win32';
 (async () => {
   await step('what Defender says is read correctly, and "skipped" is never "safe"', () => {
-    const f = 'C:\\x\\skipped 0x80070002.txt', said = (t) => 'Scan starting... Scan finished. Scanning ' + f + ' ' + t, got = [[0, said('found no threats.')], [2, said('found 1 threats.')], [0, said('was skipped.')],
+    const f = 'C:\\x\\skipped 0x80070002.txt', said = (t) => 'Scan starting...\r\nScan finished.\r\nScanning ' + f + ' ' + t, got = [[0, said('found no threats.')], [2, said('found 1 threats.')], [0, said('was skipped.')],
       [2, '[Failed][0x80070002] The system cannot find the file specified.'], [2, 'CmdTool: Failed with hr = 0x800106ba'], [0, ''], [null, ''], ['ENOENT', '']].map((x) => verdict(...x, f)).join();
     return got === 'clean,threat,unchecked,unchecked,unchecked,unchecked,unchecked,unchecked' || got;
   });

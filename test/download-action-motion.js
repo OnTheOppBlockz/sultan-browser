@@ -39,7 +39,7 @@ const puppeteer = require('puppeteer-core');
       const geometry = () => page.$eval('#pause', el => {const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];});
       const before = await geometry();
       await page.mouse.move(5,5);
-      const initial = await page.$eval('#pause', el=>getComputedStyle(el).backgroundColor);
+      const initial = await page.$eval('#pause', async el=>{ await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))); return getComputedStyle(el).backgroundColor; });
       await page.hover('#pause');
       const hovered = await page.$eval('#pause', async el=>{
         getComputedStyle(el).backgroundColor;
