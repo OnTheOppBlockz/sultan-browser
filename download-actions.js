@@ -2,10 +2,31 @@
 // or a retry URL in memory. The renderer can only refer to an existing id.
 const pendingRetries = new WeakSet();
 const cancelledItems = new WeakSet();
+const liveItems = new WeakSet();
 const cancellingItems = new WeakSet();
 const failed = state => ['cancelled', 'interrupted', 'failed'].includes(state);
 
+// The session reports an interruption as a still-active row. Use its existing
+// Resume control; Electron owns the partial file, range request and validators.
+// If the server cannot resume, Electron's resume() discards the old bytes.
+function progressPaused(item, state) {
+  liveItems.add(item);
+  return !!(item.isPaused() || (state === 'interrupted' && item.canResume()));
+}
+
+function completionState(item, state) {
+  if (state !== 'completed') return state;
+  // Zero means unknown size (or a legitimate empty download). Use the
+  // native counters; do not infer an expected length from the response URL.
+  const total = item.getTotalBytes?.(), received = item.getReceivedBytes?.();
+  if (Number.isSafeInteger(total) && total > 0 &&
+      Number.isSafeInteger(received) && received !== total) return 'interrupted';
+  return state;
+}
+
 function finished(item, state) {
+  liveItems.delete(item);
+  state = completionState(item, state);
   const file = state === 'completed' ? item.getSavePath() : '';
   let retry = '';
   if (failed(state) && !item.private && !item.stream && typeof item.getURLChain === 'function') {
@@ -43,6 +64,7 @@ async function act(items, id, action, services) {
     else return false;
     return true;
   }
+  if (liveItems.has(item)) return false; // Native handle is not a terminal record yet.
   if (action === 'forget') return items.delete(id);
   if (action === 'retry') {
     if (!failed(state) || !item.retry || item.private || item.stream || pendingRetries.has(item)) return false;
@@ -77,7 +99,7 @@ async function act(items, id, action, services) {
   return true;
 }
 
-module.exports = { finished, act };
+module.exports = { finished, act, progressPaused };
 
 // Files go straight to one folder: Windows' own Downloads folder, or the one you chose. Only the native chooser
 // supplies a path. An existing file is never overwritten: the new one gets a number.
@@ -181,7 +203,7 @@ function requestOpen(item, enabled) {
 
 async function openCompletedImage(item, state, current, open) {
   const selected = openRequests.get(item);
-  if (!openRequests.delete(item) || state !== 'completed' || !eligibleImage(item) || !current()) return;
+  if (!openRequests.delete(item) || completionState(item, state) !== 'completed' || !eligibleImage(item) || !current()) return;
   const file = item.getSavePath();
   if (file !== selected) return;
   const png = item.getMimeType() === 'image/png';
