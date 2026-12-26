@@ -417,25 +417,32 @@ function visible(el) {
   return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
 }
 
-const passwordFields = (root = document) => [...root.querySelectorAll('input[type=password]')].filter(visible);
+// All input boxes in the order you see them, also those inside page components (open shadow roots), as many newer sites have
+function inputsIn(root) {
+  const out = [], walk = (from) => {
+    for (let w = document.createTreeWalker(from, 1), n = w.nextNode(); n; n = w.nextNode()) { if (n.localName === 'input') out.push(n); if (n.shadowRoot) walk(n.shadowRoot); }
+  };
+  walk(root);
+  return out;
+}
+// "Show password" turns the box into a plain one: it stays a password box for Sultan
+const secrets = new WeakSet();
+const isSecret = (input) => { if (input.type === 'password') secrets.add(input); return secrets.has(input); };
+const passwordFields = (root = document) => inputsIn(root).filter((input) => isSecret(input) && visible(input));
 
+const isPlain = (input) => !isSecret(input) && /^(text|email|tel|)$/i.test(input.getAttribute('type') || '') && visible(input);
 // The username box is the closest text-like input before the password box
 function usernameFor(password) {
-  const scope = password.form || document;
+  const inputs = inputsIn(password.form || document);
   let found = null;
-  for (const input of scope.querySelectorAll('input')) {
-    if (input === password || !visible(input)) continue;
-    if (!/^(text|email|tel|)$/i.test(input.getAttribute('type') || '')) continue;
-    if (input.compareDocumentPosition(password) & Node.DOCUMENT_POSITION_FOLLOWING) found = input;
-  }
+  for (const input of inputs.slice(0, Math.max(0, inputs.indexOf(password)))) if (isPlain(input)) found = input;
   return found;
 }
 
 // First step of a two-step sign-in: an email/username box with no password box yet
 function usernameOnly(scope) {
-  return [...scope.querySelectorAll('input')].find((input) => {
-    if (!visible(input) || !input.value) return false;
-    if (!/^(text|email|tel|)$/i.test(input.getAttribute('type') || '')) return false;
+  return inputsIn(scope).find((input) => {
+    if (!input.value || !isPlain(input)) return false;
     const hint = [input.type, input.name, input.id, input.autocomplete, input.placeholder].join(' ');
     return /email|user|login|account|phone|mail/i.test(hint);
   });
@@ -444,16 +451,18 @@ function usernameOnly(scope) {
 function setValue(input, value) {
   const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set;
   setter.call(input, value); // goes around frameworks that watch the value property
-  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 /* ---------- autofill ---------- */
 
 let askedFor = 0;
+let boxes = []; // the password boxes found last: moving the mouse must not search the page each time
 function scan() {
   if (!isTop() || !secureContext()) return;
-  const count = passwordFields().length;
+  boxes = passwordFields();
+  const count = boxes.length;
   if (count > 0 && askedFor === 0) ipcRenderer.sendToHost('logins-request', location.origin);
   askedFor = count;
 }
@@ -486,12 +495,13 @@ function sentTo(form) {
 }
 function fillWaiting(e) {
   if (!waiting || !e.isTrusted) return;
-  const password = passwordFields().find((p) => !p.value && p.autocomplete !== 'new-password' && reallyVisible(p));
+  const password = boxes.find((p) => p.isConnected && !p.value && p.autocomplete !== 'new-password' && reallyVisible(p));
   if (!password) return;
   const form = password.form, to = sentTo(form), user = usernameFor(password);
-  const on = e.target instanceof Node && (e.target === password || e.target === user || (form ? form.contains(e.target) : password.parentElement.contains(e.target)));
+  const at = e.composedPath()[0], near = form || password.parentElement || password.getRootNode().host; // (at: also inside a component)
+  const on = at instanceof Node && (at === password || at === user || near.contains(at) || near.contains(e.target));
   if (to === 'open' || (e.type === 'pointermove' && !on)) return;
-  if (to === 'elsewhere' && !(e.type === 'pointerdown' && (e.target === password || e.target === user))) return; // only when you ask for it by clicking the field
+  if (to === 'elsewhere' && !(e.type === 'pointerdown' && (at === password || at === user))) return; // only when you ask for it by clicking the field
   const login = waiting;
   waiting = null;
   if (user && !user.value) setValue(user, login.username);
@@ -534,11 +544,12 @@ function capture(scope) {
 
 document.addEventListener('submit', (e) => capture(e.target), true);
 document.addEventListener('click', (e) => {
-  const button = e.target && e.target.closest && e.target.closest('button, input[type=submit], input[type=button], [role=button]');
-  if (button) capture(button.form || document);
+  const at = e.composedPath()[0], button = at && at.closest && at.closest('button, input[type=submit], input[type=button], [role=button]');
+  if (button) capture((button.getRootNode() === document && button.form) || document);
 }, true);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') capture(e.target.form || document);
+  const at = e.composedPath()[0];
+  if (e.key === 'Enter' && at && at.tagName === 'INPUT') capture((at.getRootNode() === document && at.form) || document);
 }, true);
 
 /* ---------- redirect guard: tell Sultan which links you really clicked ---------- */
@@ -642,141 +653,6 @@ if (isTop() && location.protocol === 'sultan-video:') {
 /* ---------- Sultan's own pages (start page, error page) in your language ---------- */
 if (location.protocol === 'file:') {
   try { contextBridge.exposeInMainWorld('sultanPage', { i18n: () => ipcRenderer.sendSync('sultan:i18n'), allowHttp: (u) => ipcRenderer.sendSync('sultan:allow-http', String(u)), cert: (u, allow) => ipcRenderer.sendSync('sultan:cert', String(u), !!allow) }); } catch { /* English */ }
-}
-
-/* ---------- translate this page (only when you ask: the text goes to Google Translate) ---------- */
-if (isTop() && /^https?:$/.test(location.protocol)) {
-  const reportLang = () => {
-    const meta = document.querySelector('meta[http-equiv="content-language" i]');
-    const l = (document.documentElement.getAttribute('lang') || (meta && meta.getAttribute('content')) || '').trim().split(',')[0];
-    ipcRenderer.sendToHost('page-lang', l.slice(0, 12));
-  };
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', reportLang, { once: true }); else reportLang();
-
-  const SKIP_TR = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, VAR: 1, svg: 1, math: 1, IFRAME: 1, TEMPLATE: 1 };
-  const LETTER = /\p{L}{2}/u;
-  let tr = null; // { to, nodes: Map(text node -> original), mine: WeakMap(node -> our text), attrs: [[el, name, original]], obs, queue }
-  const report = (state, extra) => ipcRenderer.sendToHost('translate-state', { state, ...(extra || {}) });
-  const skipEl = (el) => {
-    for (let n = el; n && n.nodeType === 1; n = n.parentNode) {
-      if (SKIP_TR[n.nodeName] || n.getAttribute('translate') === 'no' || n.classList.contains('notranslate') || n.isContentEditable) return true;
-    }
-    return false;
-  };
-  // Text that left the page and came back (long feeds reuse it) is known by its original, not translated a second time
-  const known = (n) => {
-    if (tr.nodes.has(n)) return true;
-    if (!tr.was.has(n) || tr.mine.get(n) !== n.nodeValue) return false;
-    tr.nodes.set(n, tr.was.get(n));
-    return true;
-  };
-  // What is no longer on the page is let go of: a feed can throw away thousands of texts in an hour
-  const tidy = () => {
-    for (const [n, original] of tr.nodes) if (!n.isConnected && n !== tr.titleNode) { tr.was.set(n, original); tr.nodes.delete(n); }
-    tr.attrs = tr.attrs.filter((x) => (x.kept = x[0].isConnected));
-  };
-  const collect = (root, out) => {
-    if (!root) return;
-    if (root.nodeType === 3) { if (root.parentNode && !known(root) && LETTER.test(root.nodeValue) && !skipEl(root.parentNode)) out.push(root); return; }
-    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
-    if (root.nodeType === 1 && skipEl(root)) return;
-    const w = document.createTreeWalker(root, 5, { acceptNode: (n) => (n.nodeType === 1 ? (SKIP_TR[n.nodeName] || n.getAttribute('translate') === 'no' || n.classList.contains('notranslate') ? 2 : 3) : 1) });
-    for (let n = w.nextNode(); n && out.length < 8000; n = w.nextNode()) {
-      if (n.nodeType === 3 && !known(n) && LETTER.test(n.nodeValue) && !(n.parentNode && n.parentNode.isContentEditable)) out.push(n);
-    }
-    if (root.querySelectorAll) {
-      const HINTS = '[placeholder], [title], input[type=submit][value], input[type=button][value]';
-      for (const el of [...(root.matches && root.matches(HINTS) ? [root] : []), ...root.querySelectorAll(HINTS)]) {
-        for (const a of ['placeholder', 'title', 'value']) {
-          if (a === 'value' && !/^(submit|button)$/i.test(el.type || '')) continue;
-          const v = el.getAttribute(a), had = tr.named.get(el) || {}, x = had[a]; // x: [el, name, original, our text]
-          if (!v || !LETTER.test(v) || (x && x.kept && (v === x[2] || v === x[3]))) continue;
-          const entry = x && v === x[3] ? x : [el, a, v];
-          entry.kept = true;
-          tr.attrs.push(entry);
-          tr.named.set(el, { ...had, [a]: entry });
-        }
-      }
-    }
-  };
-  const run = async (nodes, attrs) => {
-    const items = nodes.map((n) => ({ n, text: n.nodeValue.trim() })).filter((x) => x.text);
-    const at = attrs.map((x) => ({ x, text: x[2].trim() }));
-    const all = items.map((i) => i.text).concat(at.map((a) => a.text));
-    let from = '';
-    for (let i = 0; i < all.length; i += 120) {
-      if (!tr) return '';
-      let res = null;
-      try { res = await ipcRenderer.invoke('sultan:translate-text', { to: tr.to, texts: all.slice(i, i + 120) }); } catch { res = null; }
-      if (!tr) return '';
-      if (!res || !res.ok) throw new Error('failed');
-      from = from || res.from;
-      res.out.forEach((txt, k) => {
-        const idx = i + k;
-        if (idx < items.length) {
-          const { n } = items[idx];
-          const v = n.nodeValue;
-          if (!tr.nodes.has(n)) tr.nodes.set(n, v);
-          const lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0];
-          const nv = lead + txt + trail;
-          tr.mine.set(n, nv);
-          n.nodeValue = nv;
-        } else {
-          const { x } = at[idx - items.length];
-          x[0].setAttribute(x[1], x[3] = txt);
-        }
-      });
-    }
-    return from;
-  };
-  const flush = async () => {
-    if (!tr || !tr.queue.size) return;
-    const roots = [...tr.queue];
-    tr.queue.clear();
-    tidy();
-    const nodes = [];
-    const before = tr.attrs.length;
-    for (const r of roots) if (r.isConnected) collect(r, nodes);
-    try { await run(nodes, tr.attrs.slice(before)); } catch { /* the next change tries again */ }
-  };
-  ipcRenderer.on('sultan:translate', async (_e, req) => {
-    if (tr) return;
-    tr = { to: req && req.to, nodes: new Map(), mine: new WeakMap(), was: new WeakMap(), attrs: [], named: new WeakMap(), obs: null, queue: new Set(), timer: 0 };
-    report('working');
-    const nodes = [];
-    if (document.title) { const tn = document.createTextNode(document.title); tr.title = document.title; nodes.push(tn); tr.titleNode = tn; }
-    collect(document.body || document.documentElement, nodes);
-    let from = '';
-    try { from = await run(nodes, tr.attrs.slice()); } catch { if (tr) { restore(); report('failed'); } return; }
-    if (!tr) return;
-    if (tr.titleNode) document.title = tr.titleNode.nodeValue;
-    // text the page adds or changes later (feeds, comments, menus) is translated too
-    tr.obs = new MutationObserver((list) => {
-      if (!tr) return;
-      for (const m of list) {
-        if (m.type === 'characterData') {
-          const n = m.target;
-          if (tr.mine.get(n) === n.nodeValue) continue;
-          tr.nodes.delete(n);
-          tr.queue.add(n);
-        } else for (const n of m.addedNodes) tr.queue.add(n);
-      }
-      tr.timer ||= setTimeout(() => { if (tr) { tr.timer = 0; flush(); } }, 600); // (not "once it is quiet": some pages never are)
-    });
-    tr.obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-    report('done', { from, to: tr.to });
-  });
-  const restore = () => {
-    if (!tr) return;
-    const t = tr;
-    tr = null;
-    if (t.obs) t.obs.disconnect();
-    clearTimeout(t.timer);
-    for (const [n, orig] of t.nodes) if (t.mine.get(n) === n.nodeValue) n.nodeValue = orig;
-    for (const [el, a, orig] of t.attrs) { try { el.setAttribute(a, orig); } catch { /* gone */ } }
-    if (t.title) document.title = t.title;
-  };
-  ipcRenderer.on('sultan:translate-restore', () => { restore(); report('off'); });
 }
 
 /* ---------- autofill: your saved addresses and cards, offered under form fields ---------- */

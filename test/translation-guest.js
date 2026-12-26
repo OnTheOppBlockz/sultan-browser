@@ -2,9 +2,9 @@
 'use strict';
 const fs = require('node:fs'), assert = require('node:assert/strict');
 const puppeteer = require('puppeteer-core');
-const guest = fs.readFileSync(require.resolve('../guest-preload'), 'utf8');
+const guest = fs.readFileSync(require.resolve('../translate-preload'), 'utf8');
 const start = guest.indexOf('/* ---------- translate this page');
-const end = guest.indexOf('/* ---------- autofill:', start);
+const end = guest.length;
 assert.ok(start > 0 && end > start);
 
 (async () => {

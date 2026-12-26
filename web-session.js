@@ -138,6 +138,7 @@ function setupSession() {
 
   ses.protocol.handle('sultan-quiet', ctx.sendQuiet);
   ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'hiding-preload.js') });
+  ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'translate-preload.js') });
   ses.webRequest.onBeforeRequest((details, cb) => {
     if (details.resourceType === 'mainFrame') ctx.noteForm(details);
     let url;
