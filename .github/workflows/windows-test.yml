@@ -18,8 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4]
-    runs-on: windows-2022
+        os: [windows-2022, windows-2025]
+        n: [1, 2]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -36,8 +37,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for v in 2.5.0 2.6.0 3.1.0; do gh release download "v$v" --pattern "Sultan-Setup-$v.exe" --dir old; done
-          mkdir ext && echo '{"manifest_version":3,"name":"Test","version":"1.0"}' > ext/manifest.json
-          powershell -Command "Compress-Archive ext/manifest.json ext.zip"
-          export SULTAN_TEST_EXTENSION="$PWD/ext.zip" TEST_SANDBOX=1
-          for k in 1 2; do node test/upgrade.js old/Sultan-Setup-2.5.0.exe old/Sultan-Setup-2.6.0.exe dist/Sultan-Setup-99.0.0.exe 2>&1 | sed "s/^/LAB old$k: /"; node test/upgrade.js old/Sultan-Setup-3.1.0.exe dist/Sultan-Setup-99.0.0.exe 2>&1 | sed "s/^/LAB 310-$k: /"; done
+          gh release download v3.1.0 --pattern "Sultan-Setup-3.1.0.exe" --dir old
+          node test/zz-real-upgrade.js old/Sultan-Setup-3.1.0.exe dist/Sultan-Setup-99.0.0.exe
