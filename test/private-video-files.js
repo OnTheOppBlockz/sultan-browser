@@ -243,3 +243,11 @@ test('an empty verified page-export directory is removed, unmatched paths are re
   assert.equal(fs.existsSync(dir),false);
   assert.equal(fs.readFileSync(a,'utf8'),'replacement');
 });
+test('a chosen destination inside the stored video directory cannot replace a stored video', async (t) => {
+  const f = fixture(t), src = f.input('a.mp4', 'video');
+  await f.importVideo(src); const { id } = f.ctx.privateVideos[0];
+  const stored = path.join(f.root,'videos',id+'.svid'), before = fs.readFileSync(stored);
+  assert.match((await f.exportVideo(id,stored)).error,/location/i);
+  assert.deepEqual(fs.readFileSync(stored),before);
+  assert.equal(f.ctx.privateVideos.length,1);
+});
