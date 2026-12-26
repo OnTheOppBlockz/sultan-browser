@@ -20,6 +20,7 @@ const html = `<!DOCTYPE html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>Open-source licenses</title>
 <style>
+  :root { color-scheme: dark; }
   body { margin: 0; padding: 16px 18px; background: #0b0a0f; color: #e9e6f0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; }
   p { max-width: 70ch; }
   details { border-top: 1px solid #38334a; }
