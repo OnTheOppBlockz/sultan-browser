@@ -17,7 +17,7 @@ Sultan is a private, password-locked browser for Windows. It filters ads and tra
 
 ![Sultan with its tabs in a column on the side](docs/images/tabs-on-the-side.png)
 
-These pictures show an earlier layout. In 2.8.5, open [Downloads](docs/downloads.md) at the top right or press Ctrl+J.
+These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) at the top right or press Ctrl+J.
 
 ## Guides
 
@@ -39,6 +39,7 @@ These pictures show an earlier layout. In 2.8.5, open [Downloads](docs/downloads
 
 **Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.1.0** makes ad blocking work on sites that hide their address and inside video players, only fills in passwords when you use the form, keeps the key file twice, and lets you select several tabs at once.
 - **2.8.5** moves Downloads to the top right, saves files to Downloads by default and adds checks with Microsoft Defender when available. Extensions ask before gaining supported optional permissions.
 - **2.8.4:** safer address bar, saved logins and extensions, and much less work in the background with many tabs.
 - **2.8.3:** every tab keeps its name however many are open, and a dragged tab scrolls the strip.
