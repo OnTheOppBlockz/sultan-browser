@@ -108,6 +108,13 @@ kbd {
   box-shadow: 0 10px 30px rgba(0,0,0,.5);
 }
 
+#full-note { position: fixed; inset: 28px auto auto 50%; margin: 0; align-items: center; gap: 12px; max-width: 80vw; padding: 12px 20px; translate: -50% 0;
+  background: #0b0a10f2; color: #fff; border: 1px solid var(--accent); box-shadow: 0 12px 40px #000c; font-size: 15px; white-space: nowrap; pointer-events: none; animation: note-in .25s ease-out; }
+#full-note:popover-open { display: flex; }
+#full-note b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; } /* a long address keeps its end: that is whose it is */
+@keyframes note-in { from { opacity: 0; transform: translateY(-14px); } }
+html:is([data-motion=reduced], [data-motion=off]) #full-note { animation: none; }
+
 /* ------------------------------------------------------------------ cover + boss key */
 #cover { position: fixed; inset: 0; z-index: 50; display: none; background: var(--ink); }
 body.covered #cover { display: block; }
