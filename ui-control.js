@@ -71,11 +71,12 @@ function cleanerSection() {
   const btn = el('button', { className: 'btn', textContent: 'Clean' });
   const note = el('div', { className: 'hint' });
   btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
     const pick = Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, b.checked]));
     if (!Object.values(pick).some(Boolean)) { note.textContent = 'Choose something to clean.'; return; }
     btn.disabled = true;
     try {
-      await window.sultan.cleanerRun(pick);
+      if (!await window.sultan.cleanerRun(pick)) throw Error();
       if (pick.history) { history.length = 0; keepHistorySoon(); }
       if (pick.closed) clearRecentlyClosed();
       if (pick.downloads) await clearFinishedDownloads();
@@ -107,20 +108,22 @@ function renderControl(body) {
     cleanerSection(),
   );
 
-  let busy = false;
+  let busy = false, disposed = false;
+  const rowViews = new Map();
+  const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
   async function refresh() {
-    if (busy) return;
+    if (busy || disposed) return;
     busy = true;
     try {
       const stats = await window.sultan.controlStats();
-      if (!stats) return;
+      if (!stats || disposed || !list.isConnected) return;
       const cpuPct = Math.min(100, stats.cpu / Math.max(1, stats.cores));
-      cpu.v.textContent = (Math.round(cpuPct * 10) / 10) + '%';
-      cpu.u.textContent = stats.cores + ' ' + T('cores');
+      text(cpu.v, (Math.round(cpuPct * 10) / 10) + '%');
+      text(cpu.u, stats.cores + ' ' + T('cores'));
       cpu.set(cpuPct / 100);
       const limit = settings.ramLimitMB || stats.totalMemMB;
-      ram.v.textContent = fmtMB(stats.memMB);
-      ram.u.textContent = settings.ramLimitMB ? '/ ' + fmtMB(settings.ramLimitMB) : '/ ' + fmtMB(stats.totalMemMB);
+      text(ram.v, fmtMB(stats.memMB));
+      text(ram.u, settings.ramLimitMB ? '/ ' + fmtMB(settings.ramLimitMB) : '/ ' + fmtMB(stats.totalMemMB));
       ram.set(stats.memMB / limit);
       const byId = new Map(stats.tabs.map((x) => [x.id, x]));
       const rows = tabs.map((t) => {
@@ -128,25 +131,50 @@ function renderControl(body) {
         try { id = t.view.getWebContentsId(); } catch { /* not ready */ }
         return { t, st: byId.get(id) || { memMB: 0, cpu: 0 } };
       }).sort((x, y) => (y.st.cpu * 20 + y.st.memMB) - (x.st.cpu * 20 + x.st.memMB)); // hottest first: CPU weighs most, like GX's Hot Tabs Killer
-      list.replaceChildren(...rows.map(({ t, st }) => {
-        const sleepBtn = el('button', { className: 'btn ghost small', textContent: t.sleeping ? 'Asleep' : 'Sleep' });
-        sleepBtn.disabled = t.sleeping || t.id === activeId;
-        sleepBtn.addEventListener('click', () => { sleepTab(t); refresh(); });
-        const closeBtn = el('button', { className: 'btn ghost small', textContent: 'Close' });
-        closeBtn.addEventListener('click', () => { closeTab(t.id); refresh(); });
-        const cpuNow = Math.round(st.cpu / Math.max(1, stats.cores) * 10) / 10; // share of the whole processor
-        const hot = !t.sleeping && (st.cpu >= 25 || st.memMB >= 700); // a quarter of one core, or 700 MB
-        return el('div', { className: 'ctl-tab' + (hot ? ' hot' : '') },
-          el('div', { className: 'info' },
-            el('div', { className: 'name' + (t.id === activeId ? ' current' : ''), textContent: (t.id === activeId ? '● ' : '') + (t.title || 'New tab') }),
-            el('div', { className: 'num', textContent: t.sleeping ? 'asleep' : cpuNow + '% CPU · ' + st.memMB + ' MB' })),
-          sleepBtn, closeBtn);
-      }));
-    } finally { busy = false; }
+      const scroll = body.scrollTop;
+      const focused = document.activeElement;
+      const hadFocus = list.contains(focused);
+      const live = new Set(rows.map(({ t }) => t));
+      for (const [t, view] of rowViews) {
+        if (!live.has(t)) { view.row.remove(); rowViews.delete(t); }
+      }
+      rows.forEach(({ t, st }, i) => {
+        let view = rowViews.get(t);
+        if (!view) {
+          const sleepBtn = el('button', { className: 'btn ghost small' });
+          sleepBtn.addEventListener('click', () => { sleepTab(t); refresh(); });
+          const closeBtn = el('button', { className: 'btn ghost small', textContent: 'Close' });
+          closeBtn.addEventListener('click', () => { closeTab(t.id); refresh(); });
+          const name = el('div', { className: 'name' }), num = el('div', { className: 'num' });
+          const row = el('div', { className: 'ctl-tab', tabIndex: -1 }, el('div', { className: 'info' }, name, num), sleepBtn, closeBtn);
+          rowViews.set(t, view = { row, name, num, sleepBtn, closeBtn });
+        }
+        const current = t.id === activeId;
+        const visible = current || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId));
+        const hot = !t.sleeping && (st.cpu >= 25 || st.memMB >= 700);
+        const cpuNow = Math.round(st.cpu / Math.max(1, stats.cores) * 10) / 10;
+        if (view.row.classList.contains('hot') !== hot) view.row.classList.toggle('hot', hot);
+        if (view.name.classList.contains('current') !== current) view.name.classList.toggle('current', current);
+        text(view.name, (current ? '● ' : '') + (t.title || 'New tab'));
+        text(view.num, t.sleeping ? 'asleep' : cpuNow + '% CPU · ' + st.memMB + ' MB');
+        text(view.sleepBtn, t.sleeping ? 'Asleep' : 'Sleep');
+        const disabled = !!(t.sleeping || visible);
+        if (view.sleepBtn.disabled !== disabled) view.sleepBtn.disabled = disabled;
+        // Don't detach a row on an unchanged poll; move only if its rank changed.
+        if (list.children[i] !== view.row) list.insertBefore(view.row, list.children[i] || null);
+      });
+      if (hadFocus && (!list.contains(document.activeElement) || focused.disabled)) {
+        const fallback = focused.isConnected && !focused.disabled ? focused :
+          [...rowViews.values()].find(view => view.row.contains(focused))?.row || document.getElementById('drawer-close');
+        fallback?.focus({ preventScroll: true });
+      }
+      body.scrollTop = scroll;
+    } catch { /* Keep the last good sample if the poll fails. */ }
+    finally { busy = false; }
   }
   refresh();
   const timer = setInterval(refresh, 1500);
-  panelCleanup = () => clearInterval(timer);
+  panelCleanup = () => { disposed = true; clearInterval(timer); rowViews.clear(); };
 }
 
 document.getElementById('btn-control').addEventListener('click', () => togglePanel('control', 'Sultan Control', renderControl));
@@ -155,7 +183,7 @@ document.getElementById('btn-control').addEventListener('click', () => togglePan
 function sleepCandidate() {
   let pick = null;
   for (const t of tabs) {
-    if (t.sleeping || t.id === activeId || !/^https?:/.test(safeUrl(t.view))) continue;
+    if (t.sleeping || t.id === activeId || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId)) || !/^https?:/.test(safeUrl(t.view))) continue;
     let audible = false;
     try { audible = t.view.isCurrentlyAudible(); } catch { /* ignore */ }
     if (!audible && (!pick || t.lastActive < pick.lastActive)) pick = t;
@@ -177,9 +205,10 @@ setInterval(() => {
 
 // RAM limiter: one tab at a time goes to sleep while Sultan is over the limit
 async function ramCheck() {
-  if (!settings.ramLimitMB) return;
+  const limit = settings.ramLimitMB;
+  if (!limit) return;
   const stats = await window.sultan.controlStats();
-  if (!stats || stats.memMB <= settings.ramLimitMB) return;
+  if (!stats || settings.ramLimitMB !== limit || stats.memMB <= limit) return;
   const t = sleepCandidate();
   if (t && sleepTab(t)) toast('RAM limiter put “' + (t.title || 'a tab') + '” to sleep');
 }
@@ -189,11 +218,13 @@ setInterval(() => { ramCheck().catch(() => {}); }, 15000);
 // background tab goes to sleep (never the one you're watching or one playing sound)
 let cpuOver = 0;
 async function cpuCheck() {
-  if (!settings.cpuLimit) { cpuOver = 0; return; }
+  const limit = settings.cpuLimit;
+  if (!limit) { cpuOver = 0; return; }
   const stats = await window.sultan.controlStats();
+  if (settings.cpuLimit !== limit) { cpuOver = 0; return; }
   if (!stats) return;
   const pct = stats.cpu / Math.max(1, stats.cores);
-  if (pct <= settings.cpuLimit) { cpuOver = 0; return; }
+  if (pct <= limit) { cpuOver = 0; return; }
   if (++cpuOver < 2) return; // over the limit twice in a row, not just a spike
   cpuOver = 0;
   const byId = new Map(stats.tabs.map((x) => [x.id, x.cpu]));
