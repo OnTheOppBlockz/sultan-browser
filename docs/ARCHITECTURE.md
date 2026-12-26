@@ -31,7 +31,7 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 | [private-videos.js](../private-videos.js), [private-video-files.js](../private-video-files.js), [unfinished.js](../unfinished.js) | Encrypted videos: the player and the list; writing the files; cleaning up half-written ones |
 | [extension-host.js](../extension-host.js), [extensions.js](../extensions.js), [extension-calls.js](../extension-calls.js), [extension-files.js](../extension-files.js), [extension-rules.js](../extension-rules.js) | Chrome extensions: switching them on; running them; what they can call; their packages; their blocking rules |
 | [site-permissions.js](../site-permissions.js), [languages.js](../languages.js), [updates.js](../updates.js) | Camera, location and other permissions; Sultan's language; updates and engine age |
-| [replace-file.js](../replace-file.js), [key-file.js](../key-file.js) | Safe saving: replaces a file even when an antivirus holds it for a moment (used by five files, not a leftover); the key file and its copy |
+| [replace-file.js](../replace-file.js), [key-file.js](../key-file.js), [stop-notes.js](../stop-notes.js) | Safe saving: replaces a file even when an antivirus holds it for a moment (used by five files, not a leftover); the key file and its copy; why Sultan stopped or locked by itself |
 
 `node test/ipc-senders.js` fails if a channel into the main process never looks at who is asking. [notices.html](../notices.html) is big on purpose: the licenses of every part have to ship with Sultan (`node tools/notices.js` writes it).
 

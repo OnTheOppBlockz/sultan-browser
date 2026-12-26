@@ -35,6 +35,12 @@ document.getElementById('savebar-no').addEventListener('click', hideSavebar);
 const usernameHints = new Map();
 // A captured sign-in waits here until the page confirms it worked (no password box any more)
 let pendingCapture = null;
+// It holds the password you just typed, so it goes as soon as it can't be offered any more
+const CAPTURE_MS = 20000;
+function holdCapture(capture) {
+  pendingCapture = capture;
+  setTimeout(() => { if (pendingCapture === capture) pendingCapture = null; }, CAPTURE_MS);
+}
 
 // "Add a site" from the start page's + tile: name and address, saved as a favorite (= a speed dial)
 function openAddSite() {
@@ -112,7 +118,10 @@ async function handleGuestMessage(view, e) {
 
   } else if (e.channel === 'logins-username') {
     const hint = e.args[0];
-    if (hint && hint.origin === origin && hint.username) usernameHints.set(origin, { username: hint.username, at: Date.now() });
+    if (hint && hint.origin === origin && hint.username) {
+      for (const [site, old] of usernameHints) if (Date.now() - old.at > 5 * 60 * 1000) usernameHints.delete(site);
+      usernameHints.set(origin, { username: hint.username, at: Date.now() });
+    }
 
   } else if (e.channel === 'logins-capture') {
     const login = e.args[0];
@@ -121,11 +130,11 @@ async function handleGuestMessage(view, e) {
       const hint = usernameHints.get(origin);
       if (hint && Date.now() - hint.at < 5 * 60 * 1000) login.username = hint.username;
     }
-    if (login.username) pendingCapture = { login, view, at: Date.now() };
+    if (login.username) holdCapture({ login, view });
 
   } else if (e.channel === 'logins-state') {
     // 0 password boxes after a sign-in attempt means it went through; otherwise it probably failed
-    if (pendingCapture && pendingCapture.view === view && Date.now() - pendingCapture.at < 20000 && e.args[0] === 0) {
+    if (pendingCapture && pendingCapture.view === view && e.args[0] === 0) {
       const { login } = pendingCapture;
       pendingCapture = null;
       if (view === (current() && current().view)) offerSave(login);

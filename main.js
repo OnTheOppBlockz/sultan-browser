@@ -172,6 +172,7 @@ let downloadSeq = 0;
 
 const userFile = (name) => path.join(app.getPath('userData'), name);
 const unfinished = require('./unfinished')(() => userFile('unfinished.json'));
+const stopNote = require('./stop-notes')(() => userFile('why-sultan-stopped.txt'), app.getVersion());
 
 // Write to a temporary file, then swap it in: a crash or power cut mid-save can't leave a half-written file
 function writeFileSafe(file, data) {
@@ -470,7 +471,7 @@ const attemptsLeft = () => (settings.wipeOnFailures ? Math.max(0, WIPE_AFTER - r
 function wipeEverything() {
   exportSession = null; unlocked = null;
   unfinished.clean();
-  for (const f of ['auth.json', 'auth.copy.json', 'auth.copy.json.tmp', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
+  for (const f of ['why-sultan-stopped.txt', 'auth.json', 'auth.copy.json', 'auth.copy.json.tmp', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   // the previous vault copy, any damaged copies and the prepared ad lists (they name your own lists) go too
@@ -698,9 +699,11 @@ let quitting = false;
 // Before there is a window, the box is the only way to tell you why Sultan didn't start.
 process.on('uncaughtException', (err) => {
   console.error(err);
+  stopNote('an error inside Sultan', err);
   if (!lockWin && !mainWin) { dialog.showErrorBox('Sultan', String(err?.stack || err)); app.exit(1); }
 });
 app.on('child-process-gone', (_e, d) => {
+  if (d.reason !== 'clean-exit') stopNote('a part of the engine stopped', d.type + ' ' + (d.serviceName || '') + ' ' + d.reason + ' ' + d.exitCode);
   if (d.serviceName !== 'network.mojom.NetworkService' || d.reason === 'clean-exit') return;
   netCrashes++;
   dnsInUse = ''; applyDns();
@@ -1068,6 +1071,7 @@ function createMainWindow() {
   mainWin.webContents.on('render-process-gone', (_e, details) => {
     if (details && details.reason === 'clean-exit') return;
     console.error('Sultan window stopped (' + (details && details.reason) + '): locking');
+    stopNote('Sultan\'s window stopped, so it locked', (details && details.reason + ' ' + details.exitCode) || '');
     setImmediate(() => { lockNow({ crashed: true }).catch(() => {}); });
   });
   // The back/forward buttons on the side of many mice (Windows and Linux report them as "app commands")
@@ -1935,7 +1939,7 @@ function idleCheck() {
     if (!mainWin || mainWin.isDestroyed()) return;
     const audible = webContents.getAllWebContents().some((wc) => !wc.isDestroyed() && wc.getType() === 'webview' && wc.isCurrentlyAudible());
     const state = { idleSeconds: powerMonitor.getSystemIdleTime(), idleMinutes: settings.idleMinutes, fullscreen: mainWin.isFullScreen(), audible };
-    if (idleShouldLock(state)) { idleWarned = false; lockNow(); return; }
+    if (idleShouldLock(state)) { idleWarned = false; stopNote('locked after ' + settings.idleMinutes + ' minutes without you'); lockNow(); return; }
     // A heads-up shortly before the auto-lock, so it never catches you mid-read
     const warnAt = { ...state, idleSeconds: state.idleSeconds + IDLE_WARN_SECONDS };
     if (idleShouldLock(warnAt)) {
@@ -2033,7 +2037,7 @@ if (!gotLock) {
     setInterval(idleCheck, 10000);
     // Lid closed, PC asleep, or Win+L: lock straight away so Sultan is never open underneath
     for (const ev of ['suspend', 'lock-screen']) {
-      powerMonitor.on(ev, () => { if (settings.lockOnSleep && mainWin && !mainWin.isDestroyed()) lockNow(); });
+      powerMonitor.on(ev, () => { if (settings.lockOnSleep && mainWin && !mainWin.isDestroyed()) { stopNote('locked because Windows did', ev); lockNow(); } });
     }
     registerGlobalKeys();
   });

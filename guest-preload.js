@@ -663,21 +663,38 @@ if (isTop() && /^https?:$/.test(location.protocol)) {
     }
     return false;
   };
+  // Text that left the page and came back (long feeds reuse it) is known by its original, not translated a second time
+  const known = (n) => {
+    if (tr.nodes.has(n)) return true;
+    if (!tr.was.has(n) || tr.mine.get(n) !== n.nodeValue) return false;
+    tr.nodes.set(n, tr.was.get(n));
+    return true;
+  };
+  // What is no longer on the page is let go of: a feed can throw away thousands of texts in an hour
+  const tidy = () => {
+    for (const [n, original] of tr.nodes) if (!n.isConnected && n !== tr.titleNode) { tr.was.set(n, original); tr.nodes.delete(n); }
+    tr.attrs = tr.attrs.filter((x) => (x.kept = x[0].isConnected));
+  };
   const collect = (root, out) => {
     if (!root) return;
-    if (root.nodeType === 3) { if (root.parentNode && !tr.nodes.has(root) && LETTER.test(root.nodeValue) && !skipEl(root.parentNode)) out.push(root); return; }
+    if (root.nodeType === 3) { if (root.parentNode && !known(root) && LETTER.test(root.nodeValue) && !skipEl(root.parentNode)) out.push(root); return; }
     if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
     if (root.nodeType === 1 && skipEl(root)) return;
     const w = document.createTreeWalker(root, 5, { acceptNode: (n) => (n.nodeType === 1 ? (SKIP_TR[n.nodeName] || n.getAttribute('translate') === 'no' || n.classList.contains('notranslate') ? 2 : 3) : 1) });
     for (let n = w.nextNode(); n && out.length < 8000; n = w.nextNode()) {
-      if (n.nodeType === 3 && !tr.nodes.has(n) && LETTER.test(n.nodeValue) && !(n.parentNode && n.parentNode.isContentEditable)) out.push(n);
+      if (n.nodeType === 3 && !known(n) && LETTER.test(n.nodeValue) && !(n.parentNode && n.parentNode.isContentEditable)) out.push(n);
     }
     if (root.querySelectorAll) {
-      for (const el of root.querySelectorAll('[placeholder], [title], input[type=submit][value], input[type=button][value]')) {
+      const HINTS = '[placeholder], [title], input[type=submit][value], input[type=button][value]';
+      for (const el of [...(root.matches && root.matches(HINTS) ? [root] : []), ...root.querySelectorAll(HINTS)]) {
         for (const a of ['placeholder', 'title', 'value']) {
           if (a === 'value' && !/^(submit|button)$/i.test(el.type || '')) continue;
-          const v = el.getAttribute(a);
-          if (v && LETTER.test(v) && !tr.attrs.some((x) => x[0] === el && x[1] === a)) tr.attrs.push([el, a, v]);
+          const v = el.getAttribute(a), had = tr.named.get(el) || {}, x = had[a]; // x: [el, name, original, our text]
+          if (!v || !LETTER.test(v) || (x && x.kept && (v === x[2] || v === x[3]))) continue;
+          const entry = x && v === x[3] ? x : [el, a, v];
+          entry.kept = true;
+          tr.attrs.push(entry);
+          tr.named.set(el, { ...had, [a]: entry });
         }
       }
     }
@@ -706,7 +723,7 @@ if (isTop() && /^https?:$/.test(location.protocol)) {
           n.nodeValue = nv;
         } else {
           const { x } = at[idx - items.length];
-          x[0].setAttribute(x[1], txt);
+          x[0].setAttribute(x[1], x[3] = txt);
         }
       });
     }
@@ -716,6 +733,7 @@ if (isTop() && /^https?:$/.test(location.protocol)) {
     if (!tr || !tr.queue.size) return;
     const roots = [...tr.queue];
     tr.queue.clear();
+    tidy();
     const nodes = [];
     const before = tr.attrs.length;
     for (const r of roots) if (r.isConnected) collect(r, nodes);
@@ -723,7 +741,7 @@ if (isTop() && /^https?:$/.test(location.protocol)) {
   };
   ipcRenderer.on('sultan:translate', async (_e, req) => {
     if (tr) return;
-    tr = { to: req && req.to, nodes: new Map(), mine: new WeakMap(), attrs: [], obs: null, queue: new Set(), timer: 0 };
+    tr = { to: req && req.to, nodes: new Map(), mine: new WeakMap(), was: new WeakMap(), attrs: [], named: new WeakMap(), obs: null, queue: new Set(), timer: 0 };
     report('working');
     const nodes = [];
     if (document.title) { const tn = document.createTextNode(document.title); tr.title = document.title; nodes.push(tn); tr.titleNode = tn; }
@@ -743,8 +761,7 @@ if (isTop() && /^https?:$/.test(location.protocol)) {
           tr.queue.add(n);
         } else for (const n of m.addedNodes) tr.queue.add(n);
       }
-      clearTimeout(tr.timer);
-      tr.timer = setTimeout(flush, 600);
+      tr.timer ||= setTimeout(() => { if (tr) { tr.timer = 0; flush(); } }, 600); // (not "once it is quiet": some pages never are)
     });
     tr.obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     report('done', { from, to: tr.to });

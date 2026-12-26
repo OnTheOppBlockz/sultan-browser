@@ -25,6 +25,7 @@ const win = process.platform === 'win32';
     await sleep(2500); const t = await open('/after-crash'), pages = await m.evaluate(() => tabs.filter((x) => failedPage(safeUrl(x.view))?.code === 1001).length);
     return n > 2 && t === '/after-crash' && pages > 2 || { n, t, pages };
   });
+  await step('what stopped is written down, without any address', async () => { const t = fs.readFileSync(path.join(ud, 'why-sultan-stopped.txt'), 'utf8'); return /engine stopped \| GPU/i.test(t) && !/localhost|http|after-/.test(t) || t; });
   await step('a crashed page comes back with Reload', async () => { const t = await m.evaluate(async () => { const x = tabs.find((y) => failedPage(safeUrl(y.view))?.url.endsWith('/a')); activate(x.id); reloadView(x.view); await new Promise((r) => setTimeout(r, 1500)); return x.view.getTitle(); }); return t === '/a' || t; });
   await step('no errors', () => s.errors.length === 0 || s.errors);
   await s.kill(); server.close(); done();

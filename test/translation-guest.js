@@ -55,8 +55,20 @@ assert.ok(start > 0 && end > start);
       const sent = requests.flatMap(r => r.texts);
       assert.ok(sent.includes('Paragraph 364'));
       assert.ok(!sent.some(s => /synthetic|Private note|Draft text|Example code|Preformatted|Keep original/.test(s)));
+      // A page that never stands still: what it adds later is translated too, and a text it takes away and puts back is
+      // neither translated twice nor lost as an original
+      await page.evaluate(() => {
+        const tick = document.createElement('b'); document.body.append(tick); window.ticking = setInterval(() => { tick.textContent = String(Date.now()); }, 100);
+        const p = document.createElement('p'); p.id = 'busy'; p.title = 'Busy hint'; p.textContent = 'On a busy page'; document.body.append(p);
+      });
+      await page.waitForFunction(prefix => document.getElementById('busy').textContent === prefix + ' On a busy page' && document.getElementById('busy').title === prefix + ' Busy hint', { timeout: 4000 }, prefix);
+      await page.evaluate(async () => { const p = document.getElementById('busy'), wait = () => new Promise(r => setTimeout(r, 900)); p.remove(); await wait(); document.body.append(p); await wait(); });
+      assert.deepEqual(await page.evaluate(() => [document.getElementById('busy').textContent, document.getElementById('busy').title]), [prefix + ' On a busy page', prefix + ' Busy hint']);
+      assert.ok(!(await page.evaluate(() => batches.flatMap(r => r.texts))).some(t => t.startsWith(prefix)), 'our own text is never sent again');
+      await page.evaluate(() => clearInterval(ticking));
       await page.evaluate(() => handlers['sultan:translate-restore']());
       assert.equal(await page.title(), 'Article');
+      assert.deepEqual(await page.evaluate(() => [document.getElementById('busy').textContent, document.getElementById('busy').title]), ['On a busy page', 'Busy hint']);
       assert.deepEqual(await page.evaluate(() => ['p', '#later', 'code', 'textarea'].map(s => document.querySelector(s).textContent)),
         ['Revised line', 'Added later', 'Example code', 'Private note']);
       assert.deepEqual(await page.evaluate(() => Array.from(document.forms[0].querySelectorAll('input'), n => n.value)),

@@ -32,6 +32,7 @@
       "private-videos.js",
       "private-video-files.js",
       "unfinished.js",
+      "stop-notes.js",
       "virus-check.js",
       "page-menu.js",
       "page-guard.js",

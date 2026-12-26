@@ -80,6 +80,7 @@ const reg = () => { try { return execSync('reg query "HKCU\\Software\\Registered
       return (!reg() && fs.existsSync(path.join(ud, 'vault.bin'))) || { listed: reg() };
     }, 180000);
   }
+  const why = path.join(ud, 'why-sultan-stopped.txt'); if (fs.existsSync(why)) console.log('NOTE  why Sultan stopped or locked:\n' + fs.readFileSync(why, 'utf8'));
   server.close(); try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* left behind */ }
   done();
 })().catch((e) => { console.error('FAIL ', e && e.stack); process.exit(1); });
