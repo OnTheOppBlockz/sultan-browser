@@ -18,6 +18,9 @@ const toolbarEditor = (() => {
     const key = order.join('|');
     if (last === key && bar.dataset.layoutReady) return;
     last = key;
+    const focus = document.activeElement;
+    const preserveFocus = bar.contains(focus) && document.hasFocus() &&
+      !bossOn && !document.body.matches('.boss, .covered, .modal, .plain');
     document.getElementById('mp-next')?.remove();
     bar.dataset.layoutReady = '1';
     const custom = key !== ids.join('|');
@@ -28,15 +31,35 @@ const toolbarEditor = (() => {
         if (slot.nextSibling !== button) slot.after(button);
       }
     }
-    if (!custom) return;
-    // Keep four standard navigation slots before the address field. Contextual
-    // media and translation buttons retain their own visibility conditions.
-    let leading = 0;
-    for (const id of order) {
-      const button = nodes.get(id).button;
-      if (leading < 4) bar.insertBefore(button, address);
-      else tools.append(button);
-      if (!id.startsWith('mp-') && id !== 'btn-translate') leading++;
+    if (custom) {
+      // Keep four standard navigation slots before the address field. Contextual
+      // media and translation buttons retain their own visibility conditions.
+      let leading = 0;
+      for (const id of order) {
+        const button = nodes.get(id).button;
+        if (leading < 4) bar.insertBefore(button, address);
+        else tools.append(button);
+        if (!id.startsWith('mp-') && id !== 'btn-translate') leading++;
+      }
+    }
+    // Moving a focused DOM node can blur it, and hiding a button can leave
+    // focus on the body (or on a now-hidden node until the next render).
+    if (preserveFocus) {
+      const available = node => node?.isConnected && !node.disabled && !node.hidden &&
+        node.getClientRects().length;
+      if (available(focus)) {
+        if (document.activeElement !== focus && document.activeElement === document.body)
+          focus.focus({ preventScroll: true });
+      } else if (document.activeElement === focus || document.activeElement === document.body) {
+        const candidates = focus.id === 'mp-next'
+          ? ['mp-play', 'mp-title', 'url'] : ['url'];
+        for (const id of candidates) {
+          const fallback = document.getElementById(id);
+          if (!available(fallback)) continue;
+          fallback.focus({ preventScroll: true });
+          if (document.activeElement === fallback) break;
+        }
+      }
     }
   }
 
