@@ -106,3 +106,43 @@ test('simulated full disk during vault save rolls back import and preserves sour
   assert.deepEqual(f.ctx.privateVideos, []);
   assert.deepEqual(fs.readdirSync(path.join(f.root, 'videos')), []);
 });
+
+test('500 video entries: list, open, search metadata, rename and delete confirmed selections', async t => {
+  const f = fixture(t), start = performance.now(), bytes = Buffer.from('synthetic payload');
+  const ids = Array.from({length:500}, (_, i) => i.toString(16).padStart(24, '0'));
+  for (let i=0; i<ids.length; i++) {
+    f.stored(ids[i], bytes.length, [[0, bytes]]);
+    const v = f.ctx.privateVideos.at(-1);
+    v.title = 'Fixture ' + i; v.people = i % 10 === 0 ? ['Sample'] : [];
+  }
+  let saves = 0;
+  f.ctx.saveVault = () => { saves++; };
+  const list = () => f.handlers['videos:list']({});
+  assert.equal(list().length, 500);
+  // Same title/people search fields used by the panel; no renderer timing claim.
+  const search = q => list().filter(v => (v.title + ' ' + v.people.join(' ')).toLowerCase().includes(q));
+  assert.equal(search('sample').length, 50);
+  assert.equal(search('fixture 499')[0].id, ids[499]);
+  for (const i of [0,249,499]) {
+    const r = await f.get(ids[i], 'bytes=0-8');
+    assert.equal(r.status, 206); assert.deepEqual(Buffer.from(await r.arrayBuffer()), bytes.subarray(0,9));
+  }
+  const rename = (id, name) => f.handlers['videos:rename']({}, id, name);
+  rename(ids[499], 'Renamed fixture');
+  assert.equal(search('renamed')[0].id, ids[499]);
+  rename(ids[499], 'Renamed fixture');
+  assert.equal(saves, 1, 'unchanged title need not rewrite the vault');
+  f.ctx.saveVault = () => { throw new Error('test disk failure'); };
+  assert.throws(() => rename(ids[499], 'Not persisted'));
+  assert.equal(search('renamed').length, 1);
+  f.ctx.saveVault = () => { saves++; };
+  for (const i of [0,17,249,499]) {
+    f.handlers['videos:remove']({}, ids[i]);
+    assert.equal(fs.existsSync(path.join(f.root, 'videos', ids[i] + '.svid')), false);
+    assert.equal((await f.get(ids[i])).status, 404);
+  }
+  assert.equal(list().length, 496);
+  assert.equal(fs.readdirSync(path.join(f.root,'videos')).length,496);
+  assert.equal(saves,5);
+  t.diagnostic('500 tiny encrypted file fixtures, list/data reads and mutations took ' + Math.round(performance.now()-start) + ' ms; no actual video decoding');
+});
