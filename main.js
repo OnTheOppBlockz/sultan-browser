@@ -1048,6 +1048,7 @@ function createLockWindow(starting = false) {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
+      devTools: !app.isPackaged || app.getVersion() === '99.0.0', // nobody looks into Sultan's own windows; pages have theirs (F12)
     },
   });
   lockWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -1131,6 +1132,7 @@ function createMainWindow() {
       webviewTag: true,
       sandbox: true,
       spellcheck: false,
+      devTools: !app.isPackaged || app.getVersion() === '99.0.0', // nobody looks into Sultan's own windows; pages have theirs (F12)
     },
   });
   if (bounds && bounds.maximized) mainWin.maximize();
@@ -1313,6 +1315,7 @@ async function lockNow(opts = {}) {
   // Open the lock window first so the app never has zero windows (which would quit it)
   bossActive = false;
   mode = 'real';
+  if (vaultKey) vaultKey.fill(0); // overwritten, not only let go of
   vaultKey = null;
   syncData = null;
   dialPicTaken.clear();
@@ -1338,6 +1341,16 @@ async function lockNow(opts = {}) {
   downloads.clear();
   applyIdentity(lockWin);
   await wipeSession();
+  cleanMemory();
+}
+// What was open is still somewhere in memory until the engine happens to clean up: done right away after a lock, so neither
+// a memory dump nor Windows' page file finds your passwords there
+function cleanMemory() {
+  try {
+    require('v8').setFlagsFromString('--expose-gc');
+    const gc = require('vm').runInNewContext('gc');
+    setTimeout(() => { try { gc(); gc(); } catch { /* not in this engine */ } }, 300);
+  } catch { /* not in this engine */ }
 }
 
 function toggleBoss() {
@@ -1381,8 +1394,15 @@ const { trail, navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindow
 /* ====================== IPC ====================== */
 
 // Every call is checked against the window it came from: pages inside tabs can never reach these
-const fromUI = (e) => !!mainWin && !mainWin.isDestroyed() && e.sender === mainWin.webContents;
-const fromLock = (e) => !!lockWin && !lockWin.isDestroyed() && e.sender === lockWin.webContents;
+// Only Sultan's own page in its own window may ask for your things: not a frame in it, nor anything the window was led to
+const OWN = { ui: pathToFileURL(path.join(__dirname, 'index.html')).href, lock: pathToFileURL(path.join(__dirname, 'lock.html')).href };
+const ownSender = (e, win, page) => {
+  if (!win || win.isDestroyed() || e.sender !== win.webContents) return false;
+  const f = e.senderFrame; // null once the page is gone
+  return !f || (f === win.webContents.mainFrame && f.url.split(/[?#]/)[0] === page);
+};
+const fromUI = (e) => ownSender(e, mainWin, OWN.ui);
+const fromLock = (e) => ownSender(e, lockWin, OWN.lock);
 const loginsAllowed = (e) => fromUI(e) && mode === 'real' && !!vaultKey;
 
 ipcMain.handle('auth:state', (e) => {

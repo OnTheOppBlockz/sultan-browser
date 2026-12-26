@@ -1,6 +1,6 @@
 // Services for pages: spell check, printing, translation, reader mode, addresses and cards.
 // main.js shares its state and helpers through ctx.
-const { ipcMain, session, nativeImage, webContents, dialog, net } = require('electron');
+const { app, ipcMain, session, nativeImage, webContents, dialog, net } = require('electron');
 const fs = require('fs');
 const crypto = require('crypto');
 const i18n = require('./i18n-core.js');
@@ -286,6 +286,11 @@ ipcMain.handle('autofill:remove', (e, kind, id) => {
   ctx.saveVault();
   return autofillView();
 });
+// Seen by Sultan itself, not told by the page: when you last clicked or typed in a tab. A page whose process was taken over
+// can say what it likes, but it can't make this happen.
+const touched = new WeakMap();
+app.on('web-contents-created', (_e, wc) => { if (wc.getType() === 'webview') wc.on('input-event', (_ev, input) => { if (/^(mouseDown|rawKeyDown|keyDown|touchStart|gestureTap)$/.test(input.type)) touched.set(wc, Date.now()); }); });
+const justTouched = (wc) => Date.now() - (touched.get(wc) || 0) < 10000;
 // The page script asks for the choices to show under a form field (only Sultan's own script, in the top frame of a secure page)
 const autofillAllowed = (e) => {
   if (!guestFrom(e) || ctx.mode !== 'real' || !ctx.vaultKey || !ctx.settings.autofill) return false;
@@ -298,7 +303,8 @@ ipcMain.handle('sultan:autofill-list', (e, kind) => {
   return ctx.autofillData.addresses.map((a) => ({ id: a.id, label: a.name || a.email || a.street, sub: [a.street, [a.zip, a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') }));
 });
 ipcMain.handle('sultan:autofill-get', (e, kind, id) => {
-  if (!autofillAllowed(e)) return null;
+  if (!autofillAllowed(e) || !justTouched(e.sender)) return null; // one choice for each click or key press
+  touched.delete(e.sender);
   const rec = (kind === 'card' ? ctx.autofillData.cards : ctx.autofillData.addresses).find((x) => x.id === id);
   return rec ? { ...rec } : null;
 });
