@@ -3,8 +3,8 @@
 const { app, ipcMain, session, webContents } = require('electron');
 const path = require('path');
 const crypto = require('crypto');
-const { pathToFileURL } = require('url');
-const START_PAGES = ['start.html', 'start-decoy.html'].map((f) => pathToFileURL(path.join(__dirname, f)).href);
+const ownPage = require('./own-page');
+const START_PAGES = ['start.html', 'start-decoy.html'];
 
 module.exports = (ctx) => {
 /* ====================== per-page protections ====================== */
@@ -333,7 +333,7 @@ app.on('web-contents-created', (_e, contents) => {
     const url = (e && e.url) || legacyUrl;
     if (e && e.isMainFrame === false) return;
     // Pages can't send you to local files (except our own start pages)
-    if (url.startsWith('file:') && !START_PAGES.includes(url.split('#')[0])) { e.preventDefault(); return; }
+    if (url.startsWith('file:') && !START_PAGES.includes(ownPage(url))) { e.preventDefault(); return; }
     // Redirect guard: stop scripts and ads hijacking the tab to another site
     const at = contents.getURL(), fine = hasIntent(contents, url) || !!step && step !== at || (recentGesture(contents) && trail.maySendAway(at));
     if (redirectBlocked({ from: at, to: url, intended: fine, enabled: ctx.settings.redirectGuard })) {

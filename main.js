@@ -5,7 +5,7 @@ const {
 // Widevine (Netflix, Disney+, Prime Video...): only in the castLabs build of Electron that Sultan ships with
 const { components } = require('electron');
 const path = require('path');
-const { pathToFileURL } = require('url');
+const ownPage = require('./own-page');
 const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
@@ -615,8 +615,7 @@ app.on('certificate-error', (e, _wc, url, _error, certificate, cb) => {
 // Only Sultan's own windows may ask for things here; websites reach just the few made for them
 const FOR_PAGES = /^(sultan:|start:|ext:call$)/, handle = ipcMain.handle.bind(ipcMain);
 ipcMain.handle = (name, answer) => handle(name, (e, ...args) => (FOR_PAGES.test(name) || fromUI(e) || fromLock(e) ? answer(e, ...args) : null));
-const ERROR_PAGE = pathToFileURL(path.join(__dirname, 'error.html')).href + '?';
-const fromErrorPage = (e) => e.sender.getType() === 'webview' && (e.senderFrame ? e.senderFrame.url : e.sender.getURL()).startsWith(ERROR_PAGE);
+const fromErrorPage = (e) => e.sender.getType() === 'webview' && ownPage(e.senderFrame ? e.senderFrame.url : e.sender.getURL()) === 'error.html';
 ipcMain.on('sultan:cert', (e, url, allow) => {
   let host = '';
   try { const u = new URL(String(url)); if (u.protocol === 'https:' && fromErrorPage(e)) host = u.hostname.toLowerCase(); } catch { /* not an address */ }
@@ -1395,14 +1394,14 @@ const { trail, navIntents, isSignInHost, isSignIn, signInWins, closeSignInWindow
 
 // Every call is checked against the window it came from: pages inside tabs can never reach these
 // Only Sultan's own page in its own window may ask for your things: not a frame in it, nor anything the window was led to
-const OWN = { ui: pathToFileURL(path.join(__dirname, 'index.html')).href, lock: pathToFileURL(path.join(__dirname, 'lock.html')).href };
 const ownSender = (e, win, page) => {
   if (!win || win.isDestroyed() || e.sender !== win.webContents) return false;
   const f = e.senderFrame; // null once the page is gone
-  return !f || (f === win.webContents.mainFrame && f.url.split(/[?#]/)[0] === page);
+  if (!f) return true;
+  return f === win.webContents.mainFrame && ownPage(f.url) === page;
 };
-const fromUI = (e) => ownSender(e, mainWin, OWN.ui);
-const fromLock = (e) => ownSender(e, lockWin, OWN.lock);
+const fromUI = (e) => ownSender(e, mainWin, 'index.html');
+const fromLock = (e) => ownSender(e, lockWin, 'lock.html');
 const loginsAllowed = (e) => fromUI(e) && mode === 'real' && !!vaultKey;
 
 ipcMain.handle('auth:state', (e) => {
@@ -1638,14 +1637,14 @@ function keepDialPicture(wc, img) {
 ipcMain.handle('start:pictures', (e) => {
   try {
     if (e.sender.getType() !== 'webview' || mode !== 'real' || !settings.dialPictures) return [];
-    if (e.sender.getURL().split('#')[0] !== pathToFileURL(path.join(__dirname, 'start.html')).href) return [];
+    if (ownPage(e.sender.getURL()) !== 'start.html') return [];
   } catch { return []; }
   return favorites.filter(f => f.url).slice(0, 12).filter((f) => typeof f.pic === 'string' && f.pic.startsWith('data:image/jpeg;base64,')).map((f) => ({ url: f.url, pic: f.pic }));
 });
 ipcMain.handle('start:wallpaper', (e) => {
   try {
     if (e.sender.getType() !== 'webview' || mode !== 'real' || settings.wallpaper !== 'mine') return '';
-    if (e.sender.getURL().split('#')[0] !== pathToFileURL(path.join(__dirname, 'start.html')).href) return '';
+    if (ownPage(e.sender.getURL()) !== 'start.html') return '';
   } catch { return ''; }
   return myWallpaper;
 });
@@ -2108,9 +2107,8 @@ function refreshTranslator() {
   T = i18n.makeTranslator(dictFor(tLang));
 }
 // Sultan's own pages ask for their texts (the browser window and lock screen, and the Sultan start/error pages)
-const ownPage = (u) => { try { return u.startsWith(pathToFileURL(__dirname).href + '/'); } catch { return false; } };
 ipcMain.on('sultan:i18n', (e) => {
-  const fromOwn = (mainWin && e.sender === mainWin.webContents) || (lockWin && e.sender === lockWin.webContents) || ownPage(e.sender.getURL());
+  const fromOwn = (mainWin && e.sender === mainWin.webContents) || (lockWin && e.sender === lockWin.webContents) || !!ownPage(e.sender.getURL());
   e.returnValue = fromOwn ? { lang: tLang, dict: dictFor(tLang), rtl: i18n.RTL.includes(tLang) } : null;
 });
 ipcMain.handle('i18n:languages', (e) => (fromUI(e) ? { languages: i18n.LANGUAGES, current: tLang, system: i18n.bestLanguage((() => { try { return app.getLocale(); } catch { return 'en-US'; } })()) } : null));
