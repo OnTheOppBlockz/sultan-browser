@@ -38,7 +38,7 @@ const puppeteer = require('puppeteer-core');
       for (const id of ['disabled','waiting','busy','primary','listWide']) assert.equal(await property(id),'transform');
       const geometry = () => page.$eval('#pause', el => {const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];});
       const before = await geometry();
-      await page.mouse.move(5,5);
+      await page.mouse.move(5,5); await new Promise(r => setTimeout(r, 400)); // the last hover has faded
       const initial = await page.$eval('#pause', async el=>{ await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))); return getComputedStyle(el).backgroundColor; });
       await page.hover('#pause');
       const hovered = await page.$eval('#pause', async el=>{

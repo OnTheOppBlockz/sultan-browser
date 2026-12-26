@@ -480,7 +480,8 @@ function renderSettings(root) {
       bkNote.textContent = a.rules && !(a.favorites + a.logins + a.watchLater) ? 'Your filter lists and rules were restored.'
         : a.favorites + a.logins + a.watchLater ? 'Restored ' + plural(a.favorites, 'favorite') + ', ' + plural(a.logins, 'login') + ' and ' + plural(a.watchLater, 'Watch later item') + '.'
         : a.more || a.rules ? 'Your backup was restored.'
-        : 'Nothing new to restore: you already have everything in that backup.';
+        : res.skippedCount ? '' : 'Nothing new to restore: you already have everything in that backup.';
+      if (res.skippedCount) bkNote.textContent = [T(bkNote.textContent), T('Could not save') + ': ' + res.skippedCount].filter(Boolean).join(' '); // a list was full
     } else {
       const c = res.counts;
       bkNote.textContent = 'Backup saved: ' + plural(c.favorites, 'favorite') + ', ' + plural(c.logins, 'login') + ', ' + plural(c.watchLater, 'Watch later item') + '. Keep the file somewhere safe, like a USB stick.';
