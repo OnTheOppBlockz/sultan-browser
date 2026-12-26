@@ -69,7 +69,7 @@ test('invalid built data and failed disk save retain known list',async t=>{
 test('simultaneous refresh shares work and saves only typed array view bytes',async t=>{
   let fetched=0,saved=0;const actual=sites.build(['new.test']);const backing=Float64Array.from([0,...actual,Number.MAX_SAFE_INTEGER]);
   const f=fixture(t,{fetchText:async()=>{fetched++;return 'new.test';},make:()=>backing.subarray(1,2),save:(name,data)=>{saved++;fs.writeFileSync(name,data);}});
-  const a=f.list.refresh(),b=f.list.refresh();assert.equal(a,b);assert.equal(await a,true);assert.equal(fetched,2);assert.equal(saved,1);assert.equal(fs.readFileSync(f.file('scam')).byteLength,8);assert.equal(f.list.kind('new.test'),'scam');
+  const a=f.list.refresh(),b=f.list.refresh();assert.equal(a,b);assert.equal(await a,true);assert.equal(fetched,2);assert.equal(saved,2);assert.equal(fs.readFileSync(f.file('scam_verified')).byteLength,44+8);assert.equal(f.list.kind('new.test'),'scam');
 });
 test('first complete download remains usable if cache cannot be written',async t=>{
   const f=fixture(t,{save:()=>{throw Error('write failed');}});assert.equal(await f.list.refresh(),false);assert.equal(f.list.kind('new.test'),'scam');
