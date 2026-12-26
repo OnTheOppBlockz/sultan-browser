@@ -22,11 +22,61 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   const pages = new Map();       // webContents id -> { id, win, popup } for windows showing extension pages
   let active = null, ses = null;
 
-  const readList = () => { try { list = JSON.parse(fs.readFileSync(listFile, 'utf8')); } catch { list = {}; } };
+  let queue = Promise.resolve(), generation = 0, readable = true;
+  const serial = (job) => {
+    const current = queue.then(job);
+    queue = current.catch(() => {});
+    return current;
+  };
+  const entryName = (dir) => /^[a-f0-9]{12}$/.test(dir);
+  const removeTree = (dir) => fs.rmSync(dir, { recursive: true, force: true });
+  function readList() {
+    try {
+      const loaded = JSON.parse(fs.readFileSync(listFile, 'utf8'));
+      if (!loaded || typeof loaded !== 'object' || Array.isArray(loaded)) throw new Error('Invalid extension list');
+      list = Object.fromEntries(Object.entries(loaded).filter(([dir, entry]) => entryName(dir) && entry && typeof entry === 'object' && !Array.isArray(entry)));
+      readable = true;
+    } catch (e) {
+      readable = e.code === 'ENOENT';
+      if (readable) list = {};
+    }
+  }
   function saveList() {
+    if (!readable) throw new Error('Extension list unavailable');
     fs.mkdirSync(home, { recursive: true });
-    fs.writeFileSync(listFile + '.tmp', JSON.stringify(list));
-    fs.renameSync(listFile + '.tmp', listFile);
+    const temp = listFile + '.tmp';
+    try {
+      fs.writeFileSync(temp, JSON.stringify(list), { flush: true });
+      fs.renameSync(temp, listFile);
+    } catch (e) { try { fs.rmSync(temp, { force: true }); } catch {} throw e; }
+  }
+  // An install stages its files here before moving the old version. The list rename is the commit.
+  // Recovery repeats safely if the process exits again during cleanup.
+  function recoverInstall(folder) {
+    const journal = path.join(folder, 'journal.json');
+    if (!fs.existsSync(journal)) { removeTree(folder); return; }
+    const { dir, token, update } = JSON.parse(fs.readFileSync(journal, 'utf8'));
+    if (!entryName(dir) || typeof token !== 'string' || typeof update !== 'boolean') throw new Error('Invalid install journal');
+    const root = path.join(home, dir), old = path.join(folder, 'previous');
+    if (list[dir] && list[dir].installToken === token) { removeTree(folder); return; }
+    if (update && fs.existsSync(old)) { removeTree(root); fs.renameSync(old, root); }
+    else if (!update) removeTree(root);
+    removeTree(folder);
+  }
+  function recover() {
+    let names = [];
+    try { names = fs.readdirSync(home); } catch (e) { if (e.code !== 'ENOENT') console.error('Extension recovery unavailable'); return; }
+    for (const name of names) {
+      const folder = path.join(home, name);
+      try {
+        if (/^\.install-[a-f0-9]{12}$/.test(name)) recoverInstall(folder);
+        else if (/^\.removed-[a-f0-9]{12}$/.test(name)) {
+          const dir = name.slice('.removed-'.length), root = path.join(home, dir);
+          if (!list[dir]) removeTree(folder);
+          else if (!fs.existsSync(root)) fs.renameSync(folder, root);
+        }
+      } catch { console.error('Extension recovery incomplete'); }
+    }
   }
 
   /* ---- website data never outlives the session ---- */
@@ -135,9 +185,10 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   function emit(name, make, only) {
     for (const x of running.values()) {
       if (only && x !== only) continue;
-      const args = make(x);
+      let args;
+      try { args = make(x); } catch { continue; }
       if (!args) continue;
-      for (const p of pages.values()) if (p.id === x.ext.id && !p.win.isDestroyed()) p.win.webContents.send('ext:event', name, args);
+      for (const p of pages.values()) if (p.id === x.ext.id && !p.win.isDestroyed()) try { p.win.webContents.send('ext:event', name, args); } catch {}
       deliver(x, name, args);
     }
   }
@@ -149,13 +200,13 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     if (x.waiting.length < 200) x.waiting.push([name, args]);
     wake(x);
   }
-  const wake = (x) => ses.serviceWorkers.startWorkerForScope('chrome-extension://' + x.ext.id + '/').catch(() => {});
+  const wake = (x) => { try { ses.serviceWorkers.startWorkerForScope('chrome-extension://' + x.ext.id + '/').catch(() => {}); } catch {} };
 
   /* ---- toolbar buttons ---- */
   let drawTimer = null;
   function draw() {
     if (drawTimer) return;
-    drawTimer = setTimeout(() => { drawTimer = null; const w = win(); if (w && !w.isDestroyed()) w.webContents.send('ext-actions', buttons()); }, 60);
+    drawTimer = setTimeout(() => { drawTimer = null; const w = win(); if (w && !w.isDestroyed()) try { w.webContents.send('ext-actions', buttons()); } catch {} }, 60);
   }
   const look = (x, tabId) => ({ ...x.action, ...(x.tabAction.get(tabId === undefined ? active : tabId) || {}) });
   function buttons() {
@@ -218,12 +269,12 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
 
   /* ---- blocking rules ---- */
   const statics = (x) => (x.m.declarative_net_request && Array.isArray(x.m.declarative_net_request.rule_resources) ? x.m.declarative_net_request.rule_resources : []);
-  const enabledLists = (x) => (Array.isArray(list[x.dir].rulesets) ? list[x.dir].rulesets : statics(x).filter((r) => r.enabled).map((r) => r.id));
-  function compileRules(x, report) {
-    const enabled = enabledLists(x);
-    const read = (r) => { try { const file = path.join(x.root, r.path); return file.startsWith(x.root + path.sep) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []; } catch { return []; } };
+  const enabledLists = (x, entry = list[x.dir]) => (Array.isArray(entry.rulesets) ? entry.rulesets : statics(x).filter((r) => r && r.enabled).map((r) => r.id));
+  function compileRules(x, report, entry = list[x.dir]) {
+    const enabled = enabledLists(x, entry);
+    const read = (r) => { try { const file = path.join(x.root, r.path); const data = file.startsWith(x.root + path.sep) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []; return Array.isArray(data) ? data : []; } catch { return []; } };
     const key = JSON.stringify(enabled);
-    if (key !== x.ruleKey) { x.ruleKey = key; x.staticRules = rules.build(statics(x).filter((r) => enabled.includes(r.id)).flatMap(read)); }
+    if (key !== x.ruleKey) { x.ruleKey = key; x.staticRules = rules.build(statics(x).filter((r) => r && enabled.includes(r.id)).flatMap(read)); }
     if (report) x.ownRules = rules.build([...(report.dynamic || []), ...(report.session || [])]);
     x.rules = [x.staticRules, ...(x.ownRules ? [x.ownRules] : [])];
   }
@@ -444,7 +495,8 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   function watchWorkers() {
     ses.serviceWorkers.on('running-status-changed', ({ versionId, runningStatus }) => {
       if (runningStatus === 'starting') {
-        const sw = ses.serviceWorkers.getWorkerFromVersionID(versionId);
+        let sw;
+        try { sw = ses.serviceWorkers.getWorkerFromVersionID(versionId); } catch { return; }
         const id = sw && (PAGE.exec(sw.scope) || [])[1];
         if (!id) return;
         const listens = new Set();
@@ -457,7 +509,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
           if (!x.started) { x.started = true; setTimeout(() => { x.waiting = x.waiting.filter((w) => x.listens.has(w[0])); }, 1000); }
           x.listens.add(String(name));
           // Other listeners for the same event are usually added right after the first
-          setTimeout(() => { const ready = x.waiting.filter((w) => w[0] === name); x.waiting = x.waiting.filter((w) => w[0] !== name); for (const [n, a] of ready) { try { sw.send('ext:event', n, a); } catch { /* stopped again */ } } }, 20);
+          setTimeout(() => { if (running.get(id) !== x || !x.worker || x.worker.versionId !== versionId) return; const ready = x.waiting.filter((w) => w[0] === name); x.waiting = x.waiting.filter((w) => w[0] !== name); for (const [n, a] of ready) { try { sw.send('ext:event', n, a); } catch { /* stopped again */ } } }, 20);
         });
       } else if (runningStatus === 'stopped' || runningStatus === 'stopping') {
         for (const x of running.values()) if (x.worker && x.worker.versionId === versionId) x.worker = null;
@@ -497,44 +549,62 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     if (typeof page === 'string') openPage(x, new URL(page, 'chrome-extension://' + x.ext.id + '/').href);
     return !!page;
   }
-  async function load(dir) {
-    const root = path.join(home, dir);
-    const m = files.readManifest(root);
-    const ext = await ses.extensions.loadExtension(root);
-    const was = list[dir].version;
-    const x = { dir, root, ext, m, listens: new Set(), waiting: [], standIns: new Map(), worker: null, granted: null, tabAction: new Map(),
-      action: { title: (m.action && typeof m.action.default_title === 'string' && !m.action.default_title.startsWith('__MSG_') && m.action.default_title) || '', popup: (m.action && m.action.default_popup) || '', icon: picture(root, (m.action && m.action.default_icon) || m.icons) || picture(root, m.icons), badge: '', color: '', enabled: true } };
-    running.set(ext.id, x);
-    if (was !== m.version || list[dir].id !== ext.id) { if (was !== m.version) delete list[dir].rulesets; list[dir].version = m.version; list[dir].id = ext.id; saveList(); }
-    // Its built-in lists work at once; its own rules follow when its worker has started
-    if ((m.permissions || []).some((p) => /^declarativeNetRequest/.test(p))) compileRules(x);
-    x.listens.add('rules.changed').add('runtime.onInstalled').add('runtime.onStartup');
-    if (was !== m.version) deliver(x, 'runtime.onInstalled', [was ? { reason: 'update', previousVersion: was } : { reason: 'install' }]);
-    else deliver(x, 'runtime.onStartup', []);
-    draw();
-    return x;
+  async function load(dir, entry = list[dir]) {
+    const ticket = generation, root = path.join(home, dir);
+    const m = files.readManifest(root), previous = list[dir], next = { ...entry };
+    const was = next.version;
+    let ext;
+    try {
+      ext = await ses.extensions.loadExtension(root);
+      if (generation !== ticket) throw new Error('Extension session ended');
+      const x = { dir, root, ext, m, listens: new Set(), waiting: [], standIns: new Map(), worker: null, granted: null, tabAction: new Map(),
+        action: { title: (m.action && typeof m.action.default_title === 'string' && !m.action.default_title.startsWith('__MSG_') && m.action.default_title) || '', popup: (m.action && m.action.default_popup) || '', icon: picture(root, (m.action && m.action.default_icon) || m.icons) || picture(root, m.icons), badge: '', color: '', enabled: true } };
+      if (was !== m.version) delete next.rulesets;
+      next.version = m.version; next.id = ext.id;
+      // Build before publishing: a failed setup must never leave a half-loaded entry.
+      if ((m.permissions || []).some((p) => /^declarativeNetRequest/.test(p))) compileRules(x, null, next);
+      if (!previous || JSON.stringify(previous) !== JSON.stringify(next)) {
+        list[dir] = next;
+        try { saveList(); } catch (e) { if (previous) list[dir] = previous; else delete list[dir]; throw e; }
+      }
+      running.set(ext.id, x);
+      x.listens.add('rules.changed').add('runtime.onInstalled').add('runtime.onStartup');
+      if (was !== m.version) deliver(x, 'runtime.onInstalled', [was ? { reason: 'update', previousVersion: was } : { reason: 'install' }]);
+      else deliver(x, 'runtime.onStartup', []);
+      draw();
+      return x;
+    } catch (e) {
+      if (ext) try { ses.extensions.removeExtension(ext.id); } catch {}
+      throw e;
+    }
   }
   function unload(x) {
-    for (const p of pages.values()) if (p.id === x.ext.id && !p.win.isDestroyed()) p.win.destroy();
-    running.delete(x.ext.id);
-    for (const address of x.standIns.values()) standIns.delete(address);
     ses.extensions.removeExtension(x.ext.id);
+    running.delete(x.ext.id);
+    for (const [id, p] of pages) if (p.id === x.ext.id) {
+      pages.delete(id);
+      try { if (!p.win.isDestroyed()) p.win.destroy(); } catch {}
+    }
+    for (const address of x.standIns.values()) standIns.delete(address);
+    x.standIns.clear(); x.waiting.length = 0; x.tabAction.clear(); x.worker = null;
     draw();
   }
   const byDir = (dir) => [...running.values()].find((x) => x.dir === dir);
 
-  async function install() {
+  async function install(ticket) {
     const w = win();
     let file = process.env.SULTAN_EXTENSION_PATH;
+    if (ticket !== generation || !readable || !real()) return { ok: false, error: 'Not available.' };
     if (!file) {
       const r = await dialog.showOpenDialog(w, { title: T('Choose an extension file'), properties: ['openFile'], filters: [{ name: T('Extension'), extensions: ['zip', 'crx'] }] });
       if (r.canceled) return { ok: false, cancelled: true };
       file = r.filePaths[0];
     }
-    const dir = crypto.randomBytes(6).toString('hex');
-    const temp = path.join(home, dir);
+    const token = crypto.randomBytes(6).toString('hex');
+    const folder = path.join(home, '.install-' + token), temp = path.join(folder, 'package');
+    let old, stopped = false, journaled = false;
     try {
-      if ((await fs.promises.stat(file)).size > 200 * 1024 * 1024) throw new files.PackageError('That isn\u2019t an extension Sultan can read.');
+      if (!readable || ticket !== generation || (await fs.promises.stat(file)).size > 200 * 1024 * 1024) throw new files.PackageError('That isn\u2019t an extension Sultan can read.');
       fs.mkdirSync(temp, { recursive: true });
       files.unpack(await fs.promises.readFile(file), temp);
       const m = files.readManifest(temp);
@@ -544,24 +614,28 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       if (!process.env.SULTAN_EXTENSION_PATH) {
         const { response } = await dialog.showMessageBox(w, { type: 'warning', buttons: [T('Add extension'), T('Cancel')], defaultId: 1, cancelId: 1, noLink: true,
           message: m.name.slice(0, 80) + ' ' + m.version.slice(0, 20), detail: text + '\n\n' + T('Only add extensions you trust, downloaded from the maker\u2019s own page. Sultan can\u2019t check them for you.') });
-        if (response !== 0) { fs.rmSync(temp, { recursive: true, force: true }); return { ok: false, cancelled: true }; }
+        if (response !== 0) { removeTree(folder); return { ok: false, cancelled: true }; }
       }
-      if (!real() || w !== win()) throw new files.PackageError('Not available.');
-      // The same extension again is an update: it takes over the old folder, so it keeps its settings
-      const old = Object.keys(list).find((d) => { try { return files.readManifest(path.join(home, d)).name === m.name; } catch { return false; } });
+      if (!real() || w !== win() || ticket !== generation) throw new files.PackageError('Not available.');
+      old = Object.keys(list).find((d) => { try { return files.readManifest(path.join(home, d)).name === m.name; } catch { return false; } });
+      const to = old || token, root = path.join(home, to);
+      fs.writeFileSync(path.join(folder, 'journal.tmp'), JSON.stringify({ dir: to, token, update: !!old }), { flush: true });
+      fs.renameSync(path.join(folder, 'journal.tmp'), path.join(folder, 'journal.json'));
+      journaled = true;
       if (old) {
         const x = byDir(old);
-        if (x) unload(x);
-        fs.rmSync(path.join(home, old), { recursive: true, force: true });
-        fs.renameSync(temp, path.join(home, old));
+        if (x) { unload(x); stopped = true; }
+        fs.renameSync(root, path.join(folder, 'previous'));
       }
-      const to = old || dir;
-      list[to] = { ...list[to], on: true };
-      saveList();
-      try { await load(to); } catch (e) { if (!old) { delete list[to]; saveList(); } throw e; }
+      fs.renameSync(temp, root);
+      await load(to, { ...list[to], on: true, installToken: token });
+      try { removeTree(folder); } catch { /* committed: recovered on next start */ }
       return { ok: true, list: overview() };
     } catch (e) {
-      fs.rmSync(temp, { recursive: true, force: true });
+      try {
+        if (journaled) recoverInstall(folder); else removeTree(folder);
+        if (old && stopped && list[old] && list[old].on && ticket === generation) await load(old);
+      } catch { console.error('Extension rollback incomplete'); }
       return { ok: false, error: e instanceof files.PackageError ? e.message : T('The extension couldn\u2019t be added:') + ' ' + String(e.message).slice(0, 200) };
     }
   }
@@ -570,30 +644,49 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       const root = path.join(home, dir);
       let m;
       try { m = files.readManifest(root); } catch { return { dir, name: dir, version: '', on: false, icon: '', reach: [], options: false }; }
-      return { dir, name: m.name.slice(0, 80), version: m.version, on: !!list[dir].on, icon: picture(root, m.icons), reach: files.reach(m), options: !!(byDir(dir) && ((m.options_ui && m.options_ui.page) || m.options_page)) };
+      return { dir, name: m.name.slice(0, 80), version: m.version, on: !!byDir(dir), icon: picture(root, m.icons), reach: files.reach(m), options: !!(byDir(dir) && ((m.options_ui && m.options_ui.page) || m.options_page)) };
     });
   }
-  async function set(dir, action) {
-    if (!Object.hasOwn(list, dir)) return overview();
-    const x = byDir(dir);
-    if (action === 'options') { if (x) options(x); }
-    else if (action === 'on') { list[dir].on = true; saveList(); if (!x) await load(dir).catch((e) => { list[dir].on = false; saveList(); notify(String(e.message).slice(0, 200)); }); }
-    else {
-      if (x) unload(x);
-      if (action === 'off') list[dir].on = false;
-      else if (action === 'remove') {
-        if (x) await ses.clearStorageData({ origin: 'chrome-extension://' + x.ext.id }).catch(() => {});
-        delete list[dir];
-        fs.rmSync(path.join(home, dir), { recursive: true, force: true });
-        if (x) for (const kind of ['Local Extension Settings', 'Sync Extension Settings']) try { fs.rmSync(path.join(sessionDir, kind, x.ext.id), { recursive: true, force: true }); } catch { /* still open: gone when nothing uses it */ }
+  async function set(dir, action, ticket) {
+    if (!readable || ticket !== generation || !real() || !Object.hasOwn(list, dir)) return overview();
+    const x = byDir(dir), entry = list[dir];
+    try {
+      if (action === 'options') { if (x) options(x); }
+      else if (action === 'on') { if (!x) await load(dir, { ...entry, on: true }); }
+      else if (action === 'off' || action === 'remove') {
+        if (x) unload(x);
+        const root = path.join(home, dir), removed = path.join(home, '.removed-' + dir);
+        let moved = false;
+        try {
+          if (action === 'off') list[dir] = { ...entry, on: false };
+          else {
+            if (fs.existsSync(root)) { fs.renameSync(root, removed); moved = true; }
+            delete list[dir];
+          }
+          saveList();
+        } catch (e) {
+          list[dir] = entry;
+          if (moved) fs.renameSync(removed, root);
+          if (x && ticket === generation) await load(dir);
+          throw e;
+        }
+        if (action === 'remove') {
+          const id = entry.id || (x && x.ext.id);
+          if (id) {
+            await ses.clearStorageData({ origin: 'chrome-extension://' + id }).catch(() => {});
+            for (const kind of ['Local Extension Settings', 'Sync Extension Settings']) try { fs.rmSync(path.join(sessionDir, kind, id), { recursive: true, force: true }); } catch {}
+          }
+          try { removeTree(removed); } catch { /* retry on next start */ }
+        }
       }
-      saveList();
-    }
+    } catch (e) { notify(String(e.message).slice(0, 200)); }
     return overview();
   }
 
   return {
-    decide, cleanDisk, wipeSites, menuFor, buttons, overview, install, set,
+    decide, cleanDisk, wipeSites, menuFor, buttons, overview,
+    install() { const ticket = generation; return serial(() => install(ticket)); },
+    set(dir, action) { const ticket = generation; return serial(() => set(dir, action, ticket)); },
     attach() {
       ses = session();
       ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'extension-preload.js') });
@@ -606,11 +699,20 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       ses.cookies.on('changed', (_e, cookie, cause, removed) => emit('cookies.onChanged', (x) => (has(x, 'cookies') && files.allowsHost(x.m, cookieUrl(cookie)) ? [{ cookie: cookieOut(cookie), cause: cause === 'inserted' ? 'explicit' : cause, removed }] : null)));
       app.on('web-contents-created', (_e, wc) => { if (wc.getType() === 'webview') watchTab(wc); });
     },
-    async start() {
-      readList();
-      for (const dir of Object.keys(list)) if (list[dir].on) await load(dir).catch((e) => console.error('Extension not loaded:', e.message));
+    start() {
+      const ticket = generation;
+      return serial(async () => {
+        if (ticket !== generation) return;
+        readList();
+        if (!readable) return;
+        recover();
+        for (const dir of Object.keys(list)) {
+          if (ticket !== generation) break;
+          if (list[dir].on && !byDir(dir)) await load(dir).catch(() => console.error('Extension not loaded'));
+        }
+      });
     },
-    stop() { for (const x of [...running.values()]) unload(x); active = null; },
+    stop() { generation++; for (const x of [...running.values()]) try { unload(x); } catch { console.error('Extension could not be unloaded'); } active = null; },
     activated(id) { active = id; draw(); emit('tabs.onActivated', () => [{ tabId: id, windowId: WINDOW }]); },
     press(id, at) { const x = running.get(id); if (x) press(x, at); },
     // "Erase everything": the extensions, their settings and the session folder (what is still open goes at the next start)
