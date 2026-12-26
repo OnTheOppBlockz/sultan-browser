@@ -1,0 +1,12 @@
+const {execFileSync,spawn,execSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');const {sleep,start}=require('./app');const say=(...a)=>console.log('LAB',...a);
+const ps=(c)=>{try{return execFileSync('powershell',['-NoProfile','-Command',c],{encoding:'utf8',timeout:60000}).trim()}catch(e){return 'ERR '+String(e.message).slice(0,150)}};
+const keys=(pid,k)=>ps(`$w=New-Object -ComObject WScript.Shell; $ok=$w.AppActivate(${pid}); Start-Sleep -Milliseconds 500; $w.SendKeys('${k}'); $ok`);
+const titles=()=>ps("Get-Process Sultan -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { \"$($_.Id) $($_.MainWindowTitle)\" }");
+(async()=>{const [old,neu]=process.argv.slice(2).map(p=>path.resolve(p));const root=fs.mkdtempSync(path.join(os.tmpdir(),'real-')),into=path.join(root,'app'),ud=path.join(root,'data');fs.mkdirSync(ud);fs.writeFileSync(path.join(ud,'settings.json'),'{"idleMinutes":0,"startupSwords":false}');
+execFileSync(old,['/S','/D='+into],{timeout:240000});const exe=path.join(into,'Sultan.exe');for(let i=0;i<60&&!fs.existsSync(exe);i++)await sleep(1000);await sleep(3000);say('installed',ps(`(Get-Item '${exe}').VersionInfo.ProductVersion`));
+let p=spawn(exe,['--user-data-dir='+ud],{env:{...process.env,SULTAN_SKIP_TOUR:'1'},stdio:'ignore'});await sleep(9000);say('windows',titles());
+say('type',keys(p.pid,'real-person-77{TAB}'));await sleep(400);say(keys(p.pid,'real-person-77{ENTER}'));await sleep(9000);say('key file',fs.existsSync(path.join(ud,'auth.json')),fs.readdirSync(ud).filter(f=>/auth|vault|settings/.test(f)).join());say('windows',titles());
+say('ctrl+d',keys(p.pid,'^d'));await sleep(1500);say('vault',fs.readdirSync(ud).filter(f=>/vault/.test(f)).join());
+say('running during install: new installer');const t=Date.now();try{execFileSync(neu,['/S','/D='+into],{timeout:240000})}catch(e){say('installer',e.message.slice(0,200))}say('took',Date.now()-t);await sleep(4000);say('now',ps(`(Get-Item '${exe}').VersionInfo.ProductVersion`),'| old still running:',p.exitCode===null,'|',titles());
+if(p.exitCode===null){try{execSync('taskkill /IM Sultan.exe /T /F')}catch{}await sleep(2000)}
+const s=await start(ud,{program:exe});const m=await s.unlock('real-person-77');say('OPENED with the same password',await m.evaluate(()=>JSON.stringify({tabs:tabs.length,mode})),'errors',s.errors.length);say('quit',await s.quit());process.exit()})().catch(e=>{say('FAILED',e.stack.slice(0,400));process.exit(1)})
