@@ -6,7 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src data:; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
   :root {
-    --accent: #fa1e4e; --accent-2: #ff5a36; --on-accent: #fff; color-scheme: dark;
+    --accent: #fa1e4e; --accent-2: #ff5a36; --on-accent: #fff;
+    --control-accent: color-mix(in srgb, var(--accent) 40%, white); color-scheme: dark;
     --hud: "Bahnschrift", "Barlow Semi Condensed", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
     --ui: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
   }
@@ -27,7 +28,7 @@
     clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); }
   input::placeholder { color: #b7b0c8; unicode-bidi: plaintext; }
   main { scrollbar-width: thin; scrollbar-color: #4a4a4a transparent; }
-  .glass { position: absolute; inset-inline-start: 1.1875rem; inset-block-start: 50%; width: 1.125rem; height: 1.125rem; transform: translateY(-50%); pointer-events: none; fill: none; stroke: var(--accent); stroke-width: 2; }
+  .glass { position: absolute; inset-inline-start: 1.1875rem; inset-block-start: 50%; width: 1.125rem; height: 1.125rem; transform: translateY(-50%); pointer-events: none; fill: none; stroke: var(--control-accent); stroke-width: 2; }
 
   #dials { margin-top: 44px; width: min(1000px, 100%); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), min(100%, 210px))); justify-content: center; gap: 14px; }
   .tile { display: block; text-decoration: none; color: #ece8f4; position: relative; outline: none; }
@@ -50,7 +51,7 @@
     clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
   .empty b { color: #fff; font-weight: 600; }
   #later { margin-top: 26px; width: min(1000px, 100%); display: flex; flex-direction: column; gap: 4px; }
-  #later h2 { margin: 0 0 6px; font: 600 .6875rem var(--hud); letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+  #later h2 { margin: 0 0 6px; font: 600 .6875rem var(--hud); letter-spacing: .22em; text-transform: uppercase; color: var(--control-accent); }
   #later a { display: flex; align-items: baseline; gap: 12px; padding: 9px 14px; text-decoration: none; color: #ece8f4; font-size: .8125rem;
     background: rgba(14, 12, 19, .82); border-inline-start: 2px solid transparent;  outline: none; }
   #later a span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -66,7 +67,7 @@
   body.no-clock .card { height: 122px; }
   .tile.add { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; text-align: start; }
   .tile.add .card { background: rgba(10, 9, 14, .55); outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: -1px; }
-  .tile.add .card b { color: var(--accent); text-shadow: 0 0 16px var(--accent); font-weight: 400; }
+  .tile.add .card b { color: var(--control-accent); text-shadow: 0 0 16px var(--accent); font-weight: 400; }
   .tile.add .bar span { color: #b6aec7; }
   .empty { margin-top: 18px; max-width: 100%; overflow-wrap: anywhere; }
   /* GX search field: calm until you type, then a red bar fires across its base */
@@ -160,12 +161,12 @@
   :root:not([data-tile-size=auto]) #dials .tile .card { height: var(--tile-height); }
   #dials .tile { min-width: 0; }
   /* Dark keeps the chosen wallpaper and uses quieter solid surfaces and the user's accent. */
-  :root[data-look=dark] { --dark-surface: #16131c; --dark-edge: #514a60; --dark-text: #ece8f4; }
-  :root[data-look=dark] body:not(.my-wallpaper) :is(#clock, #date, #later h2, #recent h2, .hint) { background: none; text-shadow: none; }
+  :root[data-look=dark] { --dark-surface: #16131c; --dark-edge: #847a91; --dark-text: #ece8f4; }
+  :root[data-look=dark] :is(#clock, #date, #later h2, #recent h2, .hint) { background: var(--dark-surface); text-shadow: none; }
   :root[data-look=dark] body.my-wallpaper :is(#clock, #date, #later h2, #recent h2, .hint) { background: var(--dark-surface); text-shadow: none; }
   :root[data-look=dark] :is(form, body.no-clock form, body.no-clock form.typing) { filter: none; }
   :root[data-look=dark] :is(.frame, body.no-clock .frame) { background: var(--dark-edge); }
-  :root[data-look=dark] form:is(:hover, :focus-within, .typing) .frame { background: var(--accent); }
+  :root[data-look=dark] form:is(:hover, :focus-within, .typing) .frame { background: var(--control-accent); }
   :root[data-look=dark] input { background: var(--dark-surface); }
   :root[data-look=dark] .tile:not(.pic) .card {
     background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 15%, var(--dark-surface)), var(--dark-surface));
@@ -179,24 +180,24 @@
   :root[data-look=trace] { --lit: linear-gradient(var(--accent-2), var(--accent-2)); }
   :root[data-look=trace] body { color: #f5f5f5; background-color: #000; }
   :root[data-look=trace] :is(.frame, input, .card, .empty) { clip-path: none; }
-  :root[data-look=trace] :is(#clock, #date, #later h2, .hint, #recent h2) { background: none; text-shadow: none; }
-  :root[data-look=trace] body.my-wallpaper :is(#clock, #date, #later h2, .hint, #recent h2) { background: rgba(0,0,0,.72); }
+  :root[data-look=trace] :is(#clock, #date, #later h2, .hint, #recent h2) { background: #000; text-shadow: none; }
+  :root[data-look=trace] :is(#recent button, #dial-actions button):focus-visible { outline: 2px solid white; box-shadow: 0 0 0 5px #060509; }
   :root[data-look=trace] :is(#date, .bar small, .hint, input::placeholder, #later a small) { color: #b4b4b4; }
   :root[data-look=trace] form, :root[data-look=trace] body.no-clock form { filter: none; }
-  :root[data-look=trace] .frame, :root[data-look=trace] body.no-clock .frame { background: #3a3a3a; }
-  :root[data-look=trace] form:is(:hover, :focus-within, .typing) .frame { background: var(--accent); }
+  :root[data-look=trace] .frame, :root[data-look=trace] body.no-clock .frame { background: #6b6b6b; }
+  :root[data-look=trace] form:is(:hover, :focus-within, .typing) .frame { background: var(--control-accent); }
   :root[data-look=trace] form::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: var(--lit) 0 0 / 22px 1px, var(--lit) 0 0 / 1px 22px, var(--lit) 100% 100% / 22px 1px, var(--lit) 100% 100% / 1px 22px; background-repeat: no-repeat; }
-  :root[data-look=trace] form:focus-within { outline: 1px solid var(--accent-2); outline-offset: 0; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+  :root[data-look=trace] form:focus-within { outline: 2px solid white; outline-offset: 3px; box-shadow: 0 0 0 6px #060509; }
   :root[data-look=trace] input { background: #000; }
-  :root[data-look=trace] .tile { box-shadow: 0 0 0 1px #202020; }
+  :root[data-look=trace] .tile { box-shadow: 0 0 0 1px #6b6b6b; }
   :root[data-look=trace] .tile:not(.pic) .card { background: #000; outline: 0; }
   /* light rises from below, stronger under the mouse; only its opacity moves, so it costs nothing */
   :root[data-look=trace] .card::after { background: radial-gradient(90% 85% at 50% 118%, color-mix(in srgb, var(--accent) 62%, transparent), transparent); opacity: .5; transition: opacity .22s; }
   :root[data-look=trace] .tile.pic .card::after { background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .55)); opacity: 1; }
   :root[data-look=trace] .tile:not(.pic):is(:hover, :focus-visible) .card::after { opacity: 1; }
-  :root[data-look=trace] .card b { color: transparent; background: linear-gradient(#fff 25%, var(--accent-2)); background-clip: text; text-shadow: none; font-weight: 600; z-index: 1; }
-  :root[data-look=trace] .tile.add .card b { background: none; color: var(--accent-2); text-shadow: none; font-weight: 400; }
+  :root[data-look=trace] .card b { color: transparent; background: linear-gradient(#fff 25%, var(--control-accent)); background-clip: text; text-shadow: none; font-weight: 600; z-index: 1; }
+  :root[data-look=trace] .tile.add .card b { background: none; color: var(--control-accent); text-shadow: none; font-weight: 400; }
   :root[data-look=trace] .bar { background: #080808; border-bottom: 0; }
   :root[data-look=trace] :is(.tile:hover, .tile:focus-visible) .card { transform: none; }
   :root[data-look=trace] .tile::before { content: ""; position: absolute; inset: -1px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .14s;
@@ -204,11 +205,11 @@
   :root[data-look=trace] :is(.tile:hover, .tile:focus-visible)::before { opacity: 1; }
   :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) .tile { border-radius: var(--radius); overflow: hidden; }
   :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) :is(.tile, form)::before { content: none; }
-  :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) .tile:hover { box-shadow: 0 0 0 1px var(--accent); }
+  :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) .tile:hover:not(:focus-visible) { box-shadow: 0 0 0 1px var(--control-accent); }
   :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) form:focus-within { border-radius: var(--radius); }
-  :root[data-look=trace] .tile:focus-visible, :root[data-look=trace] #later a:focus-visible { outline-color: var(--accent-2); }
+  :root[data-look=trace] .tile:focus-visible, :root[data-look=trace] #later a:focus-visible { outline-color: white; box-shadow: 0 0 0 6px #060509; }
   :root[data-look=trace] :is(#later a, .empty) { background: #080808; }
-  :root[data-look=trace] :is(#recent button, #dial-actions, #dial-actions button) { background: #080808; border-color: #202020; }
+  :root[data-look=trace] :is(#recent button, #dial-actions, #dial-actions button) { background: #080808; border-color: #6b6b6b; }
   #aura { display: none; }
   :root[data-look=trace][data-wall=none] body:not(.my-wallpaper) #bg, :root[data-look=trace][data-wall=none] body:not(.my-wallpaper) .vignette { display: none; }
   :root[data-look=trace][data-wall=none] body:not(.my-wallpaper) #aura { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
@@ -223,7 +224,7 @@
   .spark { position: fixed; z-index: 9; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
     border: 1px solid var(--accent-2); box-shadow: 0 0 14px var(--accent); animation: spark .42s ease-out both; }
   @keyframes spark { from { transform: scale(.15); opacity: 1; } to { transform: scale(1); opacity: 0; } }
-  :root[data-look=trace] .tile:is(:hover, :focus-visible) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, #202020), 0 0 26px color-mix(in srgb, var(--accent) 40%, transparent); }
+  :root[data-look=trace] .tile:hover:not(:focus-visible) { box-shadow: 0 0 0 1px var(--control-accent), 0 0 26px color-mix(in srgb, var(--accent) 40%, transparent); }
   :root[data-look=trace] .tile:hover .card b { text-shadow: 0 0 18px var(--accent); }
   @media (prefers-reduced-motion: no-preference) {
     @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
@@ -247,7 +248,7 @@
   /* Light keeps each wallpaper and its controls readable, even over a personal picture. */
   :root[data-look=light] {
     color-scheme: light; --paper: #edf1f8; --surface: #fff; --foreground: #171b2a;
-    --quiet: #465064; --rule: #a4abba; --light-accent: color-mix(in srgb, var(--accent) 30%, #121322);
+    --quiet: #465064; --rule: #687384; --light-accent: color-mix(in srgb, var(--accent) 30%, #121322);
   }
   :root[data-look=light] body { color: var(--foreground); background: var(--paper); }
   :root[data-look=light] .vignette { background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(221,228,240,.42)); }
@@ -255,7 +256,6 @@
   :root[data-look=light] :is(#clock, #date, #later h2, #recent h2, .hint) {
     background: var(--surface); color: var(--foreground); text-shadow: none;
   }
-  :root[data-look=light] body:not(.my-wallpaper) :is(#clock, #date, #later h2, #recent h2, .hint) { background: none; } /* only a photo needs a plate */
   :root[data-look=light] :is(#date, .hint, .bar small, #later a small, #recent small, .tile.add .bar span) { color: var(--quiet); }
   :root[data-look=light] :is(form, body.no-clock form, body.no-clock form.typing) { filter: none; }
   :root[data-look=light] :is(.frame, body.no-clock .frame) { background: var(--rule); }
@@ -322,3 +322,4 @@
   <script src="glow.js"></script>
 </body>
 </html>
+
