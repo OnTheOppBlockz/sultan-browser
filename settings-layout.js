@@ -40,8 +40,20 @@ const SETTINGS_SEARCH_ALIASES = {
   'customise-toolbar': 'toolbar customize buttons',
 };
 
+// What people type when they don't know Sultan's own word for it
+const EVERYDAY_WORDS = [
+  [/^Colours|dark design/, 'color night mode'], [/^Size of buttons/, 'bigger larger'], [/^Animations/, 'motion moving effects'],
+  [/^Wallpaper|wallpaper/, 'background picture image'], [/^Address lookups/, 'dns'], [/Defender|virus/i, 'antivirus malware scanner'],
+  [/^Change password|^New password/, 'master password main password'], [/^Lock .*(minutes|idle|away)|^Lock after|^Lock when idle/i, 'timeout inactivity automatic'],
+  [/^Decoy password/, 'fake second password'], [/^Tab position/, 'vertical tabs side'], [/^Shortcuts|shortcut/i, 'hotkey keyboard'],
+  [/extension/i, 'plugins add-ons addons chrome store'], [/address(es)? and cards|\bcards?\b/i, 'credit card payment autofill'],
+  [/Restore from backup|from another browser|^Import/i, 'import transfer move'], [/clipboard/i, 'copy paste'], [/Stay signed in/, 'logged in login remember me'],
+  [/ads and trackers|own rules|ad lists/i, 'block website custom filter'], [/Sleep|limit/, 'performance speed cpu ram memory'],
+];
+
 function settingsSearchText(node) {
   const parts = [node.textContent];
+  for (const [about, words] of EVERYDAY_WORDS) if (about.test(node.textContent.trim())) parts.push(words);
   for (const child of [node, ...node.querySelectorAll('[aria-label],[placeholder],[title],[data-setting],[id]')]) {
     for (const attribute of ['aria-label', 'placeholder', 'title']) {
       const value = child.getAttribute(attribute);

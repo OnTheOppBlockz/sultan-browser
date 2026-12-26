@@ -249,6 +249,7 @@ jobs:
           node test/home-network.js || (echo "retrying once"; node test/home-network.js)
           node test/home-workers.js || (echo "retrying once"; node test/home-workers.js)
           node test/pages-apart.js || (echo "retrying once"; node test/pages-apart.js)
+          node test/way-back-in.js || (echo "retrying once"; node test/way-back-in.js)
       - name: Many tabs cost nothing while you do nothing
         if: always()
         shell: bash

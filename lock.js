@@ -195,7 +195,7 @@ function rateStrength() {
   if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;
   if (/\d/.test(v)) score++;
   if (/[^A-Za-z0-9]/.test(v)) score++;
-  const [cls, word] = v.length < 6 ? ['weak', 'too short'] : score <= 1 ? ['weak', 'weak'] : score <= 3 ? ['ok', 'okay'] : ['good', 'strong'];
+  const [cls, word] = v.length < 10 ? ['weak', 'too short'] : score <= 1 ? ['weak', 'weak'] : score <= 3 ? ['ok', 'okay'] : ['good', 'strong'];
   if (strength.dataset.state !== word) {
     strength.dataset.state = word;
     strength.className = cls;

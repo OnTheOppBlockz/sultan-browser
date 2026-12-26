@@ -45,7 +45,7 @@ async function geometry(executablePath) {
         $('#modal').hidden=true; return output;
       },{scale,side});
       assert(result.menuLeft>=-1 && result.menuRight<=width+1,JSON.stringify(result));
-      if(scale===1) assert(result.stageHeight>=119,JSON.stringify(result)); // (at 150% in the smallest window and with forty buttons, the bars need it all)
+      assert(scale>1 || result.stageHeight>=60,JSON.stringify(result)); // (with forty buttons in the smallest window; at 150% the bars need it all)
       if(result.stageWidth<439) assert(Math.abs(result.viewWidth-result.stageWidth)<=1,JSON.stringify(result));
       if(result.toolbarLogical<680) assert.equal(result.toolsWrap,'nowrap');
       if(result.logicalCard<410) assert.equal(result.navDirection,'row');

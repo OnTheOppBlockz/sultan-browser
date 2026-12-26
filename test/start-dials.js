@@ -21,6 +21,7 @@ function page() {
     setAttribute() {}
     after() {}
     hidePopover() {}
+    contains(node) { for (let n = node; n; n = n.parentElement || n.parentNode || n.parent) if (n === this) return true; return false; }
     focus() { doc.activeElement = this; }
     getBoundingClientRect() { return { left: 0, top: 0 }; }
     replaceChildren(...nodes) { this.children = []; this.append(...nodes); }

@@ -71,7 +71,7 @@ test('large changing pages keep bounded selector samples and ignore a previous d
   const samples = [], rows = Array.from({ length: 10000 }, (_, i) => ({
     classList: ['item-' + i], id: String(i), tagName: 'A', href: 'https://shop.test/' + i,
   }));
-  mod.exports({ settings: { adblock: true }, siteKey: (s) => s, videoPrefs: {}, blockedCount: new Map(),
+  mod.exports({ isPage: (wc) => wc.getType() === 'webview', settings: { adblock: true }, siteKey: (s) => s, videoPrefs: {}, blockedCount: new Map(),
     blocker: { getCosmeticsFilters(s) { samples.push(s); return {}; } } });
   Object.assign(wc, { mainFrame: {}, id: 2, getType: () => 'webview', isDestroyed: () => false,
     getURL: () => 'https://shop.test/', executeJavaScript: async (code) =>
@@ -98,7 +98,7 @@ test('two simulated hours of mutations reuse one observer and one pending scan',
     MutationObserver: class { constructor(cb) { notify = cb; observers++; } observe() {} },
     setTimeout(cb, delay) { assert.equal(delay, 500); assert.ok(!pending); pending = cb; return 1; },
   });
-  mod.exports({ settings: { adblock: true }, siteKey: (s) => s, videoPrefs: {}, blockedCount: new Map(),
+  mod.exports({ isPage: (wc) => wc.getType() === 'webview', settings: { adblock: true }, siteKey: (s) => s, videoPrefs: {}, blockedCount: new Map(),
     blocker: { getCosmeticsFilters() { return { extended: [{ ast: {}, attribute: 'hidden' }] }; } } });
   Object.assign(wc, { mainFrame: {}, id: 1, getType: () => 'webview', isDestroyed: () => false,
     getURL: () => 'https://news.test/', executeJavaScript: async () => ({}),

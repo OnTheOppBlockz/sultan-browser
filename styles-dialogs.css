@@ -60,7 +60,7 @@ body .stage #drawer.history-page { width: 100%; background: var(--panel); clip-p
 .ctl-tab .num { color: var(--muted); font-size: 12px; min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ downloads */
-.dl { padding: 12px 0; border-bottom: 1px solid var(--edge); }
+.dl { padding: 12px 0; border-bottom: 1px solid var(--edge); content-visibility: auto; contain-intrinsic-block-size: auto 90px; }
 .dl .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dl .meta { color: var(--muted); font-size: 12px; margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
 .dl .meta.bad { color: var(--danger); }

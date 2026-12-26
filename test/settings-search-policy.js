@@ -24,6 +24,7 @@ context.row = node('Size of buttons and menus', {}, [
   node('', { id: 'look-shellScale', 'aria-label': 'Interface scale' }),
   Object.assign(node('', { placeholder: 'Search engine address' }), { value: 'private-test-value' }),
 ]);
+assert(run("settingsMatches(settingsSearchText({ textContent: 'Check downloads for viruses', dataset: {}, id: '', getAttribute: () => null, querySelectorAll: () => [] }), settingsSearchWords('antivirus'))"), 'everyday words');
 assert(run("settingsMatches(settingsSearchText(row), settingsSearchWords('zoom menus'))"));
 assert(run("settingsMatches(settingsSearchText(row), settingsSearchWords('interface scale'))"));
 assert(run("settingsMatches(settingsSearchText(row), settingsSearchWords('address engine'))"));
