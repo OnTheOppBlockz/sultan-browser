@@ -1343,8 +1343,8 @@ async function lockNow(opts = {}) {
   await wipeSession();
   cleanMemory();
 }
-// What was open is still somewhere in memory until the engine happens to clean up: done right away after a lock, so neither
-// a memory dump nor Windows' page file finds your passwords there
+// Lets go of what was open right after a lock, not whenever the engine happens to clean up. This lowers the number of copies
+// but is no guarantee: measured, a few stay in released memory until something else is written there. Only quitting ends that.
 function cleanMemory() {
   try {
     require('v8').setFlagsFromString('--expose-gc');
