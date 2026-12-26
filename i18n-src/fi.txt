@@ -944,9 +944,9 @@
 944|Tämä sivu on vastaus lomakkeeseen. Uudelleenlataus lähettää sen uudelleen, mikä voi toistaa tilauksen tai maksun.
 945|Lähetä uudelleen
 946|Käynnistysanimaatio
-947|Kaksi miekkaa iskee äänen kera yhteen, kun Sultan käynnistyy.
+947|Kaksi miekkaa kalahtaa yhteen, kun Sultan käynnistyy.
 948|Omat suodatinlistat
-949|Lisälistojen osoitteet mainosten estoon, yksi riviä kohti. Kieltesi listat latautuvat itsestään.
+949|Mainosten estoon käytettävien lisälistojen osoitteet, yksi kullakin rivillä. Kielillesi sopivat listat ladataan automaattisesti.
 950|Omat suodatinsäännöt
 951|Yksi riviä kohti, kirjoitettuna kuten uBlock Originissa. Ne säilytetään salattuina.
 952|Nämä osoitteet eivät johda listaan:
@@ -958,14 +958,14 @@
 958|Sivulla
 959|Valon voimakkuus
 960|Sama kuin Windowsissa
-961|Varmuuskopiot sisältävät myös osoitteesi, korttisi, työtilasi, kiinnitetyt välilehdet ja sivupalkin sivustot.
+961|Varmuuskopiot sisältävät myös osoitteesi, maksukorttisi, työtilasi, kiinnitetyt välilehdet ja sivupalkin sivustot.
 962|Varmuuskopio on palautettu.
 963|Tämä laajennus pyytää lisää käyttöoikeuksia:
 964|Salattu, mutta ei vahvistettu
 965|Etsitään viruksia…
 966|Uhkia ei löytynyt
-967|Viruksia ei tarkistettu
+967|Ei tarkistettu virusten varalta
 968|Microsoft Defender löysi uhan
 969|Tarkista lataukset virusten varalta
-970|Tämän tietokoneen Microsoft Defender tarkistaa jokaisen valmiin tiedoston. Sultan ei avaa tiedostoa, jossa on uhka.
+970|Tämän tietokoneen Microsoft Defender tarkistaa jokaisen tiedoston latauksen päätyttyä. Sultan ei avaa tiedostoja, joissa on havaittu uhka.
 971|Säilytä omalla vastuulla

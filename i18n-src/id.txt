@@ -944,9 +944,9 @@
 944|Halaman ini ditampilkan sebagai hasil pengiriman formulir. Jika dimuat ulang, formulir akan dikirim lagi sehingga pesanan atau pembayaran dapat terulang.
 945|Kirim lagi
 946|Animasi saat mulai
-947|Dua pedang beradu, disertai suara, saat Sultan dimulai.
+947|Saat Sultan dibuka, dua pedang beradu dengan efek suara.
 948|Daftar filter saya
-949|Alamat daftar pemblokir iklan tambahan, satu per baris. Daftar untuk bahasa Anda dimuat sendiri.
+949|Alamat daftar pemblokir iklan tambahan, satu per baris. Daftar untuk bahasa Anda dimuat secara otomatis.
 950|Aturan filter saya
 951|Satu per baris, ditulis seperti untuk uBlock Origin. Disimpan terenkripsi.
 952|Alamat ini tidak mengarah ke daftar:
@@ -956,16 +956,16 @@
 956|Posisi tab
 957|Di atas
 958|Di samping
-959|Kekuatan cahaya
+959|Intensitas cahaya
 960|Sama seperti Windows
 961|Cadangan juga mencakup alamat, kartu, ruang kerja, tab yang disematkan, dan situs bilah sisi Anda.
 962|Cadangan Anda telah dipulihkan.
 963|Ekstensi ini meminta akses tambahan:
 964|Terenkripsi, tetapi belum diverifikasi
 965|Mencari virus…
-966|Tidak ada ancaman
-967|Belum diperiksa untuk virus
+966|Tidak ada ancaman yang ditemukan
+967|Belum dipindai untuk mendeteksi virus
 968|Microsoft Defender menemukan ancaman
 969|Periksa virus di unduhan
-970|Microsoft Defender di PC ini memeriksa setiap file yang selesai. Sultan tidak akan membuka file yang berisi ancaman.
+970|Microsoft Defender di PC ini memindai setiap file setelah unduhan selesai. Sultan tidak akan membuka file yang terdeteksi mengandung ancaman.
 971|Simpan dengan risiko sendiri

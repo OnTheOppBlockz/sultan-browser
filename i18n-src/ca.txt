@@ -944,9 +944,9 @@
 944|Aquesta pàgina és la resposta a un formulari. Si la tornes a carregar, s'envia de nou i es pot repetir una comanda o un pagament.
 945|Torna a enviar
 946|Animació d’inici
-947|Dues espases xoquen, amb so, quan s’inicia Sultan.
+947|Dues espases xoquen amb un efecte de so quan s’inicia Sultan.
 948|Les meves llistes de filtres
-949|Adreces de llistes addicionals per bloquejar anuncis, una per línia. Les llistes dels teus idiomes es carreguen soles.
+949|Adreces de llistes addicionals de bloqueig d’anuncis, una per línia. Les llistes dels teus idiomes es carreguen automàticament.
 950|Les meves regles de filtre
 951|Una per línia, escrites com per a uBlock Origin. Es desen xifrades.
 952|Aquestes adreces no porten a cap llista:
@@ -958,14 +958,14 @@
 958|Al costat
 959|Intensitat de la llum
 960|Igual que el Windows
-961|Les còpies de seguretat també inclouen les adreces, les targetes, els espais de treball, les pestanyes fixades i els llocs de la barra lateral.
+961|Les còpies de seguretat també inclouen les adreces, les targetes de pagament, els espais de treball, les pestanyes fixades i els llocs web de la barra lateral.
 962|S’ha restaurat la còpia de seguretat.
-963|Aquesta extensió demana més accés:
+963|Aquesta extensió demana permisos addicionals:
 964|Xifrada, però no verificada
 965|S’estan cercant virus…
 966|No s’ha trobat cap amenaça
 967|No s’ha comprovat si té virus
 968|Microsoft Defender ha trobat una amenaça
 969|Comprova si les baixades tenen virus
-970|El Microsoft Defender d’aquest PC comprova cada fitxer acabat. Sultan no n’obrirà cap amb una amenaça.
+970|El Microsoft Defender d’aquest PC comprova cada fitxer un cop s’ha baixat. Sultan no obrirà cap fitxer en què s’hagi detectat una amenaça.
 971|Conserva’l sota la meva responsabilitat

@@ -944,9 +944,9 @@
 944|Bu sayfa bir formun yanıtı. Yeniden yüklemek formu tekrar gönderir; bu da bir siparişi veya ödemeyi tekrarlayabilir.
 945|Yeniden gönder
 946|Başlangıç animasyonu
-947|Sultan başlarken iki kılıç sesli olarak çarpışır.
+947|Sultan açılırken iki kılıç ses eşliğinde çarpışır.
 948|Filtre listelerim
-949|Ek reklam engelleme listelerinin adresleri, her satıra bir tane. Dillerinize ait listeler kendiliğinden yüklenir.
+949|Ek reklam engelleme listelerinin adresleri, her satıra bir tane. Dillerinize uygun listeler otomatik olarak yüklenir.
 950|Filtre kurallarım
 951|Her satıra bir tane, uBlock Origin’deki gibi yazılır. Şifrelenmiş olarak saklanır.
 952|Bu adresler bir listeye gitmiyor:
@@ -956,16 +956,16 @@
 956|Sekmelerin konumu
 957|Üstte
 958|Yanda
-959|Işığın gücü
+959|Işık yoğunluğu
 960|Windows ile aynı
-961|Yedekler adreslerinizi, kartlarınızı, çalışma alanlarınızı, sabitlenmiş sekmelerinizi ve kenar çubuğu sitelerinizi de içerir.
+961|Yedekler adreslerinizi, ödeme kartlarınızı, çalışma alanlarınızı, sabitlenmiş sekmelerinizi ve kenar çubuğundaki sitelerinizi de içerir.
 962|Yedeğiniz geri yüklendi.
-963|Bu uzantı daha fazla erişim istiyor:
+963|Bu uzantı ek izinler istiyor:
 964|Şifreli, ancak doğrulanmamış
 965|Virüs aranıyor…
 966|Tehdit bulunamadı
 967|Virüs denetimi yapılmadı
 968|Microsoft Defender bir tehdit buldu
 969|İndirilenlerde virüs ara
-970|Bu bilgisayardaki Microsoft Defender, tamamlanan her dosyayı denetler. Sultan, tehdit içeren bir dosyayı açmaz.
+970|Bu bilgisayardaki Microsoft Defender, indirilmesi tamamlanan her dosyayı tarar. Sultan, tehdit tespit edilen dosyaları açmaz.
 971|Riski üstlenerek sakla

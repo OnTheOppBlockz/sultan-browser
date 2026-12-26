@@ -944,9 +944,9 @@
 944|Ta strona jest wynikiem przesłania formularza. Jej odświeżenie spowoduje ponowne wysłanie formularza, co może skutkować powtórzeniem zamówienia lub płatności.
 945|Wyślij ponownie
 946|Animacja startowa
-947|Po uruchomieniu Sultana dwa miecze zderzają się z dźwiękiem.
+947|Przy uruchamianiu Sultana dwa miecze zderzają się z brzękiem.
 948|Moje listy filtrów
-949|Adresy dodatkowych list blokujących reklamy, po jednym w wierszu. Listy dla Twoich języków wczytują się same.
+949|Adresy dodatkowych list blokujących reklamy, po jednym w wierszu. Listy dla Twoich języków wczytują się automatycznie.
 950|Moje reguły filtrów
 951|Po jednej w wierszu, zapisane jak dla uBlock Origin. Są przechowywane w postaci zaszyfrowanej.
 952|Te adresy nie prowadzą do listy:
@@ -956,16 +956,16 @@
 956|Położenie kart
 957|U góry
 958|Z boku
-959|Siła światła
+959|Natężenie światła
 960|Tak jak w Windows
 961|Kopie zapasowe zawierają też adresy, karty płatnicze, obszary robocze, przypięte karty i witryny z paska bocznego.
 962|Kopia zapasowa została przywrócona.
-963|To rozszerzenie prosi o dodatkowy dostęp:
+963|To rozszerzenie prosi o dodatkowe uprawnienia:
 964|Szyfrowane, ale niezweryfikowane
 965|Szukanie wirusów…
 966|Nie znaleziono zagrożeń
 967|Nie sprawdzono pod kątem wirusów
 968|Microsoft Defender znalazł zagrożenie
 969|Sprawdzaj pobrane pliki pod kątem wirusów
-970|Microsoft Defender na tym komputerze sprawdza każdy ukończony plik. Sultan nie otworzy pliku z zagrożeniem.
+970|Microsoft Defender na tym komputerze sprawdza każdy plik po zakończeniu pobierania. Sultan nie otworzy pliku, w którym wykryto zagrożenie.
 971|Zachowaj na własne ryzyko

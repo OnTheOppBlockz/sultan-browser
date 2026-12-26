@@ -944,9 +944,9 @@
 944|Diese Seite wurde als Antwort auf ein Formular geladen. Beim Neuladen wird das Formular erneut gesendet. Dadurch kann eine Bestellung oder Zahlung erneut ausgelöst werden.
 945|Noch einmal senden
 946|Startanimation
-947|Beim Start von Sultan schlagen zwei Schwerter mit Klang aufeinander.
+947|Beim Start von Sultan prallen zwei Schwerter hörbar aufeinander.
 948|Meine Filterlisten
-949|Adressen weiterer Werbeblocker-Listen, eine pro Zeile. Listen für deine Sprachen lädt Sultan von selbst.
+949|Adressen zusätzlicher Werbeblocker-Listen, eine pro Zeile. Listen für deine Sprachen werden automatisch geladen.
 950|Meine Filterregeln
 951|Eine pro Zeile, geschrieben wie für uBlock Origin. Sie werden verschlüsselt gespeichert.
 952|Diese Adressen führen zu keiner Liste:
@@ -956,16 +956,16 @@
 956|Position der Tabs
 957|Oben
 958|An der Seite
-959|Stärke des Lichts
+959|Lichtintensität
 960|Wie Windows
-961|Sicherungen enthalten auch deine Adressen, Karten, Arbeitsbereiche, angehefteten Tabs und Seitenleisten-Seiten.
+961|Sicherungen enthalten auch deine Adressen, Zahlungskarten, Arbeitsbereiche, angehefteten Tabs und Websites in der Seitenleiste.
 962|Deine Sicherung wurde wiederhergestellt.
-963|Diese Erweiterung möchte mehr Zugriff:
+963|Diese Erweiterung fordert zusätzliche Berechtigungen an:
 964|Verschlüsselt, aber nicht überprüft
 965|Suche nach Viren…
 966|Keine Bedrohungen gefunden
 967|Nicht auf Viren geprüft
 968|Microsoft Defender hat eine Bedrohung gefunden
 969|Downloads auf Viren prüfen
-970|Microsoft Defender auf diesem PC prüft jede fertige Datei. Eine Datei mit einer Bedrohung öffnet Sultan nicht.
-971|Auf eigene Gefahr behalten
+970|Microsoft Defender auf diesem PC prüft jede Datei nach dem Download. Sultan öffnet keine Datei, in der eine Bedrohung gefunden wurde.
+971|Auf eigenes Risiko behalten

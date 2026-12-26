@@ -946,7 +946,7 @@
 946|Startēšanas animācija
 947|Kad Sultan tiek startēts, divi zobeni ar skaņu saduras.
 948|Mani filtru saraksti
-949|Papildu reklāmu bloķēšanas sarakstu adreses, pa vienai rindā. Jūsu valodu saraksti ielādējas paši.
+949|Papildu reklāmu bloķēšanas sarakstu adreses, pa vienai rindā. Jūsu valodām atbilstošie saraksti tiek ielādēti automātiski.
 950|Mani filtru noteikumi
 951|Pa vienam rindā, rakstīti kā uBlock Origin. Tie tiek glabāti šifrēti.
 952|Šīs adreses neved uz sarakstu:
@@ -958,14 +958,14 @@
 958|Sānos
 959|Gaismas stiprums
 960|Tāpat kā sistēmā Windows
-961|Dublējumos ir arī jūsu adreses, kartes, darbvietas, piespraustās cilnes un sānjoslas vietnes.
+961|Dublējumos ir arī jūsu adreses, maksājumu kartes, darbvietas, piespraustās cilnes un sānjoslas vietnes.
 962|Jūsu dublējums ir atjaunots.
 963|Šis paplašinājums lūdz papildu piekļuvi:
 964|Šifrēts, bet nav pārbaudīts
 965|Meklē vīrusus…
 966|Draudi nav atrasti
-967|Vīrusi nav pārbaudīti
+967|Nav veikta vīrusu pārbaude
 968|Microsoft Defender atrada draudu
 969|Pārbaudīt, vai lejupielādēs nav vīrusu
-970|Microsoft Defender šajā datorā pārbauda katru pabeigto failu. Sultan neatvērs failu ar draudu.
+970|Microsoft Defender šajā datorā pārbauda katru failu pēc lejupielādes pabeigšanas. Sultan neatvērs failu, kurā konstatēti draudi.
 971|Paturēt uz savu risku

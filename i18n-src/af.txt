@@ -934,7 +934,7 @@
 946|Beginanimasie
 947|Twee swaarde bots met klank wanneer Sultan begin.
 948|My filterlyste
-949|Adresse van ekstra advertensieblokkeerlyste, een per reël. Lyste vir jou tale laai vanself.
+949|Adresse van ekstra advertensieblokkeerlyste, een per reël. Lyste vir jou tale word outomaties gelaai.
 950|My filterreëls
 951|Een per reël, geskryf soos vir uBlock Origin. Hulle word geënkripteer gebêre.
 952|Hierdie adresse lei nie na ’n lys nie:
@@ -946,14 +946,14 @@
 958|Aan die kant
 959|Sterkte van die lig
 960|Dieselfde as Windows
-961|Rugsteune sluit ook jou adresse, kaarte, werkruimtes, vasgespelde oortjies en kantbalkwebwerwe in.
+961|Rugsteune sluit ook jou adresse, betaalkaarte, werkruimtes, vasgespelde oortjies en webwerwe in die kantbalk in.
 962|Jou rugsteun is herstel.
-963|Hierdie uitbreiding vra meer toegang:
+963|Hierdie uitbreiding vra vir bykomende toestemmings:
 964|Geënkripteer, maar nie geverifieer nie
 965|Soek tans vir virusse…
 966|Geen bedreigings gevind nie
 967|Nie vir virusse nagegaan nie
 968|Microsoft Defender het ’n bedreiging gevind
 969|Gaan aflaaie vir virusse na
-970|Microsoft Defender op hierdie rekenaar gaan elke voltooide lêer na. Sultan maak nie een met ’n bedreiging oop nie.
+970|Microsoft Defender op hierdie rekenaar gaan elke lêer ná die aflaai na. Sultan maak nie lêers oop waarin ’n bedreiging gevind is nie.
 971|Hou op my eie risiko

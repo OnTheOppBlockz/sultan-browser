@@ -946,7 +946,7 @@
 946|Animacija ob zagonu
 947|Ob zagonu Sultana se z zvokom udarita dva meča.
 948|Moji seznami filtrov
-949|Naslovi dodatnih seznamov za blokiranje oglasov, eden na vrstico. Seznami za vaše jezike se naložijo sami.
+949|Naslovi dodatnih seznamov za blokiranje oglasov, eden na vrstico. Seznami za vaše jezike se naložijo samodejno.
 950|Moja pravila filtrov
 951|Eno na vrstico, zapisano kot za uBlock Origin. Shranjena so šifrirano.
 952|Ti naslovi ne vodijo do seznama:
@@ -958,14 +958,14 @@
 958|Ob strani
 959|Moč svetlobe
 960|Enako kot Windows
-961|Varnostne kopije vključujejo tudi vaše naslove, kartice, delovne prostore, pripete zavihke in spletna mesta v stranski vrstici.
+961|Varnostne kopije vključujejo tudi vaše naslove, plačilne kartice, delovne prostore, pripete zavihke in spletna mesta v stranski vrstici.
 962|Varnostna kopija je obnovljena.
-963|Ta razširitev prosi za dodaten dostop:
+963|Ta razširitev zahteva dodatna dovoljenja:
 964|Šifrirano, vendar nepreverjeno
 965|Iskanje virusov…
 966|Ni najdenih groženj
 967|Ni preverjeno glede virusov
 968|Microsoft Defender je našel grožnjo
 969|Preveri, ali so v prenosih virusi
-970|Microsoft Defender v tem računalniku preveri vsako dokončano datoteko. Sultan ne odpre datoteke z grožnjo.
+970|Microsoft Defender v tem računalniku preveri vsako datoteko po končanem prenosu. Sultan ne odpre datotek, v katerih je bila zaznana grožnja.
 971|Obdrži na lastno odgovornost
