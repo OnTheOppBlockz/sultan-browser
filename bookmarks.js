@@ -187,18 +187,28 @@ function merge(items, nodes, importedName) {
   const result = items.slice();
   const urls = new Set();
   const paths = new Map();
+  const occurrences = new Map();
   const pathKey = (id, name) => JSON.stringify([id, name]);
   for (const f of items) {
-    if (folder(f)) paths.set(pathKey(parent(f), f.title), f);
-    else urls.add(address(f.url));
+    if (folder(f)) {
+      const path = pathKey(parent(f), f.title);
+      if (!paths.has(path)) paths.set(path, []);
+      paths.get(path).push(f);
+    } else urls.add(address(f.url));
   }
   const ensure = (folderId, title, imported = false) => {
     const path = pathKey(folderId, title);
-    let entry = paths.get(path);
+    // A browser can have several siblings with the same name. Pair up
+    // equal-name siblings by occurrence in file order, not name alone.
+    const ordinal = occurrences.get(path) || 0;
+    occurrences.set(path, ordinal + 1);
+    let matches = paths.get(path);
+    if (!matches) paths.set(path, matches = []);
+    let entry = matches[ordinal];
     if (!entry) {
       entry = { type: 'folder', id: crypto.randomUUID(), folderId, title };
       if (imported) entry.imported = true;
-      paths.set(path, entry);
+      matches.push(entry);
       result.push(entry);
     }
     return entry.id;
