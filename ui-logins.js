@@ -137,34 +137,75 @@ async function renderLogins(body) {
   body.replaceChildren();
   const list = await window.sultan.loginsList();
 
-  const filter = el('input', { className: 'field', placeholder: 'Search saved logins', type: 'search' });
+  const filter = el('input', { className: 'field', placeholder: T('Search saved logins'), type: 'search' });
+  filter.setAttribute('aria-label', T('Search saved logins'));
   const rows = el('div');
+  const collator = new Intl.Collator(SULTAN_LANG, { numeric: true, sensitivity: 'base' });
+  const normalize = value => value.normalize('NFC').toLocaleLowerCase(SULTAN_LANG).normalize('NFC');
+  const keyOf = l => JSON.stringify([l.origin, l.username]);
+  let indexed = [];
+  function index() {
+    indexed = list.map(l => ({ l, key: keyOf(l), host: hostOf(l.origin), search: normalize(l.origin + ' ' + l.username) }))
+      .sort((a, b) => collator.compare(a.host, b.host) || collator.compare(a.l.origin, b.l.origin) ||
+        collator.compare(a.l.username, b.l.username) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  }
+  index();
+  let visibleRows = new Map();
   const draw = () => {
-    rows.replaceChildren();
-    const q = filter.value.trim().toLowerCase();
-    const shown = list.filter((l) => !q || (l.origin + ' ' + l.username).toLowerCase().includes(q));
-    if (!shown.length) rows.append(list.length
-      ? el('div', { className: 'empty', textContent: 'No matches.' })
+    const q = normalize(filter.value.trim());
+    const shown = indexed.filter(item => !q || item.search.includes(q));
+    const nextRows = new Map();
+    const children = [];
+    // Like a fresh redraw, searching or updating the list hides revealed values.
+    for (const entry of visibleRows.values()) entry.hide();
+    if (!shown.length) children.push(list.length
+      ? el('div', { className: 'empty', textContent: T('No matches.') })
       : mode === 'real' ? panelEmpty('logins', T('No saved logins yet. Sign in to a site and Sultan will offer to save it.'))
-        : el('div', { className: 'empty', textContent: 'No saved logins yet. Sign in to a site and Sultan will offer to save it.' }));
-    for (const l of shown) {
-      const secret = el('code', { hidden: true });
-      const who = el('div', { className: 'who' }, el('b', { textContent: hostOf(l.origin) }), el('small', { textContent: l.username }), secret);
-      const show = el('button', { className: 'btn ghost', textContent: 'Show' });
-      show.addEventListener('click', async () => {
-        if (secret.hidden) { secret.textContent = await window.sultan.loginsReveal(l); secret.hidden = false; show.textContent = 'Hide'; }
-        else { secret.hidden = true; secret.textContent = ''; show.textContent = 'Show'; }
-      });
-      const del = el('button', { className: 'nav-btn', title: 'Delete' });
-      del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-      del.addEventListener('click', async () => {
-        const next = await window.sultan.loginsRemove(l);
-        list.splice(0, list.length, ...next);
-        draw();
-      });
-      rows.append(el('div', { className: 'login-row' }, who, show, del));
+        : el('div', { className: 'empty', textContent: T('No saved logins yet. Sign in to a site and Sultan will offer to save it.') }));
+    for (const { l, key, host } of shown) {
+      let entry = visibleRows.get(key);
+      if (!entry) {
+        const secret = el('code', { hidden: true });
+        const who = el('div', { className: 'who' }, el('b', { textContent: host, title: l.origin }), el('small', { textContent: l.username }), secret);
+        const show = el('button', { className: 'btn ghost', textContent: T('Show') });
+        let generation = 0;
+        const hide = () => {
+          generation++;
+          if (!secret.hidden || secret.textContent) { secret.hidden = true; secret.textContent = ''; show.textContent = T('Show'); }
+        };
+        show.addEventListener('click', async () => {
+          if (!secret.hidden) { hide(); return; }
+          const request = ++generation;
+          const password = await window.sultan.loginsReveal(l);
+          if (request !== generation || !secret.isConnected) return;
+          secret.textContent = password; secret.hidden = false; show.textContent = T('Hide');
+        });
+        const edit = el('button', { className: 'btn ghost', textContent: T('Edit') });
+        edit.addEventListener('click', () => beginEdit(l));
+        const del = el('button', { className: 'nav-btn', title: T('Delete') });
+        del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        del.addEventListener('click', async () => {
+          if (add.disabled) return;
+          const next = await window.sultan.loginsRemove(l);
+          if (!rows.isConnected) return;
+          if (editing && keyOf(editing) === key) cancelEdit();
+          updateList(next);
+        });
+        const row = el('div', { className: 'login-row' }, who, show, edit, del);
+        entry = { row, hide };
+      }
+      nextRows.set(key, entry); children.push(entry.row);
     }
+    const keep = new Set(children);
+    for (const child of [...rows.children]) if (!keep.has(child)) child.remove();
+    let cursor = rows.firstElementChild;
+    for (const child of children) {
+      if (child === cursor) cursor = cursor.nextElementSibling;
+      else rows.insertBefore(child, cursor);
+    }
+    visibleRows = nextRows;
   };
+  function updateList(next) { list.splice(0, list.length, ...next); index(); draw(); }
   filter.addEventListener('input', draw);
 
   // Add a login by hand (for accounts you already have)
@@ -173,16 +214,50 @@ async function renderLogins(body) {
   const pass = el('input', { className: 'field', placeholder: 'Password', type: 'password', autocomplete: 'off' });
   const add = el('button', { className: 'btn', textContent: 'Add login' });
   const note = el('div', { className: 'hint' });
+  let editing = null;
+  const cancel = el('button', { className: 'btn ghost', textContent: T('Cancel'), hidden: true });
+  function cancelEdit() {
+    editing = null;
+    site.readOnly = user.readOnly = false;
+    site.value = user.value = pass.value = '';
+    add.textContent = T('Add login');
+    cancel.hidden = true;
+    note.textContent = '';
+  }
+  function beginEdit(l) {
+    if (add.disabled) return;
+    editing = l;
+    site.value = l.origin; user.value = l.username; pass.value = '';
+    site.readOnly = user.readOnly = true;
+    add.textContent = T('Update');
+    cancel.hidden = false;
+    note.textContent = '';
+    pass.focus();
+  }
+  cancel.addEventListener('click', () => { if (!add.disabled) { cancelEdit(); site.focus(); } });
   add.addEventListener('click', async () => {
+    if (add.disabled) return;
     let url = site.value.trim();
     if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
-    const next = await window.sultan.loginsSave({ url, username: user.value, password: pass.value });
-    if (next.some((l) => l.username === user.value && hostOf(l.origin) === hostOf(url))) {
-      list.splice(0, list.length, ...next);
-      site.value = user.value = pass.value = '';
-      note.textContent = 'Added.';
-      draw();
-    } else note.textContent = 'Enter a site, username and password.';
+    let origin;
+    try { const u = new URL(url); if (/^https?:$/.test(u.protocol)) origin = u.origin; } catch {}
+    const username = editing ? editing.username : user.value, password = pass.value;
+    if (editing) origin = editing.origin;
+    if (!origin || !username || username.length > 200 || !password || password.length > 500) {
+      note.textContent = T('Enter a site, username and password.'); return;
+    }
+    add.disabled = cancel.disabled = true;
+    try {
+      const wasEditing = !!editing;
+      const next = await window.sultan.loginsSave({ url: origin, username, password });
+      if (!rows.isConnected) return;
+      if (next.some(l => l.username === username && l.origin === origin)) {
+        cancelEdit();
+        note.textContent = wasEditing ? T('Login saved') : T('Added.');
+        updateList(next);
+      } else note.textContent = T('Could not save');
+    } catch { if (rows.isConnected) note.textContent = T('Could not save'); }
+    finally { add.disabled = cancel.disabled = false; }
   });
 
   // Import from another browser's exported passwords file
@@ -192,8 +267,7 @@ async function renderLogins(body) {
     const r = await window.sultan.loginsImport();
     if (r.cancelled) return;
     if (r.error) { impNote.textContent = r.error; return; }
-    list.splice(0, list.length, ...r.list);
-    draw();
+    updateList(r.list);
     impNote.replaceChildren('Imported ' + r.added + (r.added === 1 ? ' login. ' : ' logins. ') + 'That file still has your passwords in plain text: ');
     const del = el('button', { className: 'btn small', textContent: 'Delete the file' });
     del.addEventListener('click', async () => { impNote.textContent = (await window.sultan.loginsDeleteCsv()) ? 'The file was deleted.' : 'The file couldn\u2019t be deleted. Delete it yourself.'; });
@@ -202,7 +276,7 @@ async function renderLogins(body) {
 
   body.append(el('div', { className: 'hint', textContent: 'Encrypted with your Sultan password. Filled in automatically on the exact site they were saved for.' }), filter, rows,
     el('div', { className: 'section-title', textContent: 'Add a login' }),
-    el('div', { className: 'add-login' }, site, user, pass, el('div', {}, add)), note,
+    el('div', { className: 'add-login' }, site, user, pass, el('div', {}, add, cancel)), note,
     el('div', { className: 'section-title', textContent: 'Import' }), el('div', { className: 'row end' }, imp), impNote);
   draw();
 }
