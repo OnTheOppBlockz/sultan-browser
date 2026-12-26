@@ -20,9 +20,22 @@ async function register(exe) {
   const reg = promisify(execFile);
   for (const [key, name, value] of entries(exe)) await reg('reg', ['add', key, ...(name ? ['/v', name] : ['/ve']), '/t', 'REG_SZ', '/d', value, '/f'], { windowsHide: true });
 }
-// The web address in a start command, if there is one
-function linkIn(argv) {
-  const arg = argv.slice(1).find((a) => /^https?:\/\//i.test(a));
-  try { return arg && arg.length < 8192 ? new URL(arg).href : ''; } catch { return ''; }
+// The web addresses in a start command. Do not repair malformed authority text
+// into a different address; keep the existing single-link entry point for callers.
+function linksIn(argv) {
+  const links = [];
+  if (!Array.isArray(argv)) return links;
+  for (const arg of argv.slice(1)) {
+    if (typeof arg !== 'string' || arg.length >= 8192 || /[\x00-\x1f\x7f\\]/.test(arg)) continue;
+    if (!/^https?:\/\/[^/?#\s]+(?:[/?#]|$)/i.test(arg)) continue;
+    try {
+      const url = new URL(arg);
+      if (!url.hostname || url.username || url.password || url.href.length >= 8192) continue;
+      links.push(url.href);
+      if (links.length === 10) break; // matches the in-memory queue limit
+    } catch { /* not an address */ }
+  }
+  return links;
 }
-module.exports = { entries, register, linkIn };
+const linkIn = argv => linksIn(argv)[0] || '';
+module.exports = { entries, register, linkIn, linksIn };
