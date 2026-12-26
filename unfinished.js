@@ -9,8 +9,10 @@ const OURS = /^(?:\.sultan-export-[A-Za-z0-9]{6}|\.sultan-part-[a-f0-9]{32})$/;
 const recognized = (file) => typeof file === 'string' && path.isAbsolute(file) && OURS.test(path.basename(file));
 const identity = (stat) => ({ dev: String(stat.dev), ino: String(stat.ino),
   born: String(stat.birthtimeNs), kind: stat.isFile() ? 'file' : stat.isDirectory() ? 'dir' : 'other' });
+// Windows gives a file that takes a name used moments ago the old file's creation date, so that says nothing there. Its file
+// number is enough: it is never used again. Elsewhere numbers do get used again, and the date tells such files apart.
 const same = (a, b) => !!a && !!b && a.kind !== 'other' && a.ino !== '0' &&
-  a.dev === b.dev && a.ino === b.ino && a.born === b.born && a.kind === b.kind;
+  a.dev === b.dev && a.ino === b.ino && (process.platform === 'win32' || a.born === b.born) && a.kind === b.kind;
 const inspect = (file) => {
   try { return fs.lstatSync(file, { bigint: true }); }
   catch (err) { if (err.code === 'ENOENT') return null; throw err; }
