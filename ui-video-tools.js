@@ -4,28 +4,24 @@
 // The video on the page: the one playing, else the biggest. Also finds videos inside players built as
 // web components (shadow roots), which plain page searches miss.
 const FIND_VIDEO = `(() => {
-  let vs = [...document.querySelectorAll('video')];
-  if (!vs.length) {
-    const walk = (root, depth) => {
-      for (const e of root.querySelectorAll('*')) {
-        if (!e.shadowRoot) continue;
-        vs.push(...e.shadowRoot.querySelectorAll('video'));
-        if (depth < 4) walk(e.shadowRoot, depth + 1);
-      }
-    };
-    try { walk(document, 0); } catch { /* closed roots stay closed */ }
-  }
-  if (!vs.length) return null;
-  const score = (v) => (v.paused ? 0 : 1e9) + v.clientWidth * v.clientHeight;
-  return vs.sort((a, b) => score(b) - score(a))[0];
+  const vs = [];
+  const walk = (root, depth) => {
+    vs.push(...root.querySelectorAll('video'));
+    if (depth >= 4) return;
+    for (const e of root.querySelectorAll('*')) {
+      if (e.shadowRoot) walk(e.shadowRoot, depth + 1);
+    }
+  };
+  try { walk(document, 0); } catch { /* closed roots stay closed */ }
+  const score = (v) => (v.paused || v.ended ? 0 : 1e9) + (v.readyState > 0 ? 1e6 : 0) + v.clientWidth * v.clientHeight;
+  return vs.reduce((best, v) => !best || score(v) > score(best) ? v : best, null);
 })()`;
 // How good a candidate this frame's video is (so Sultan can pick the right frame on pages with embedded players)
-const VIDEO_SCORE = `(() => { const v = ${'${FIND_VIDEO}'}; if (!v) return -1; return (v.paused ? 0 : 1e9) + (v.readyState > 0 ? 1e6 : 0) + v.clientWidth * v.clientHeight; })()`;
+const VIDEO_SCORE = `(() => { const v = ${'${FIND_VIDEO}'}; if (!v) return -1; return (v.paused || v.ended ? 0 : 1e9) + (v.readyState > 0 ? 1e6 : 0) + v.clientWidth * v.clientHeight; })()`;
 
 // Video tools run where the video really is: on the page itself, or inside an embedded player from another
 // site (most video sites embed their player that way). Sultan asks every frame and uses the best one.
-async function runInVideoFrame(code, opts) {
-  const t = current();
+async function runInVideoFrame(code, opts, t = current()) {
   if (!t || t.sleeping) return null;
   const score = VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO);
   try { return await window.sultan.videoRun(t.view.getWebContentsId(), score, code, opts); } catch { return null; }
@@ -120,30 +116,58 @@ function setTheaterChrome(t, on) {
   document.getElementById('btn-theater').classList.toggle('active', !!(cur && cur.theater));
 }
 const THEATER_END = `new Promise((done) => { if (document.getElementById('__sultan_theater')) window.__sultanTheaterOff = () => done('ended'); else done(''); })`;
+// A toggle belongs to a particular guest document, not whichever tab is current when IPC returns.
+const theaterRuns = new WeakMap();
+function theaterRun(t) {
+  const view = t.view;
+  const run = { view, valid: true };
+  const cancel = (e) => {
+    run.valid = false;
+    if (theaterRuns.get(t) === run) theaterRuns.delete(t);
+    view.removeEventListener('did-navigate', cancel);
+    view.removeEventListener('destroyed', cancel);
+  };
+  run.cancel = cancel;
+  view.addEventListener('did-navigate', cancel);
+  view.addEventListener('destroyed', cancel);
+  theaterRuns.set(t, run);
+  return run;
+}
+function currentTheaterRun(t, run) {
+  return run.valid && theaterRuns.get(t) === run && t.view === run.view &&
+    run.view.isConnected && !t.sleeping;
+}
 function leaveTheater(t) {
+  const run = theaterRuns.get(t);
+  if (run) run.cancel({ type: 'cancel' });
   setTheaterChrome(t, false);
   const off = `if (document.getElementById('__sultan_theater')) { ${THEATER_JS()} }`;
-  t.view.executeJavaScript(off).catch(() => {});
-  window.sultan.videoAllFrames(t.view.getWebContentsId(), off).catch(() => {});
+  try { t.view.executeJavaScript(off).catch(() => {}); } catch { /* guest gone */ }
+  try { window.sultan.videoAllFrames(t.view.getWebContentsId(), off).catch(() => {}); } catch { /* guest gone */ }
 }
 async function toggleTheater() {
   const t = current();
   if (!t || t.sleeping) return;
   if (t.theater) { leaveTheater(t); toast('Theater mode off'); return; }
-  // the page makes the player (or the frame it sits in) fill the view; inside an embedded player's frame,
-  // its own video fills that frame too
+  if (theaterRuns.has(t)) return; // a second click while entering must not toggle the guest twice
+  const run = theaterRun(t);
   let msg = null;
-  try { msg = await t.view.executeJavaScript(THEATER_JS(), true); } catch { msg = null; }
-  const inner = await runInVideoFrame(THEATER_JS(), { skipMain: true });
-  if (inner && inner.found && inner.frame !== 'main' && msg === 'No video found') msg = inner.result;
+  try { msg = await run.view.executeJavaScript(THEATER_JS(), true); } catch { msg = null; }
+  if (!currentTheaterRun(t, run)) { run.cancel({ type: 'cancel' }); return; }
+  const inner = await runInVideoFrame(THEATER_JS(), { skipMain: true }, t);
+  if (!currentTheaterRun(t, run)) { run.cancel({ type: 'cancel' }); return; }
+  if (inner && inner.found && inner.frame !== 'main' && (msg === 'No video found' || !msg)) msg = inner.result;
   const on = /Theater mode on/.test(String(msg));
   setTheaterChrome(t, on);
-  toast(msg || 'No video found');
-  if (!on) return;
-  // Esc ends it inside the page or inside the embedded player: then the other half ends too and the button goes out
-  const ended = () => { if (t.theater) leaveTheater(t); };
-  t.view.executeJavaScript(THEATER_END).then((r) => r && ended(), () => {});
-  if (inner?.found && inner.frame !== 'main') runInVideoFrame(THEATER_END, { skipMain: true }).then((r) => r?.result && ended());
+  if (current() === t) toast(msg || 'No video found');
+  if (!on) { run.cancel({ type: 'cancel' }); return; }
+  const ended = () => { if (currentTheaterRun(t, run) && t.theater) leaveTheater(t); };
+  try { run.view.executeJavaScript(THEATER_END).then((r) => r && ended(), () => {}); } catch { /* guest gone */ }
+  // Watch the frame actually in theater, not a video that has since begun playing elsewhere.
+  if (inner?.found && inner.frame !== 'main') {
+    const score = "window.top !== window && document.getElementById('__sultan_theater') ? 1 : -1";
+    try { window.sultan.videoRun(run.view.getWebContentsId(), score, THEATER_END, { skipMain: true }).then((r) => r?.result && ended(), () => {}); } catch { /* guest gone */ }
+  }
 }
 
 const fmtTime = `const fmt = (t) => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s; };`;
@@ -152,7 +176,7 @@ const skip = (seconds) => runInPage(`(() => {
   const v = ${FIND_VIDEO};
   if (!v) return 'No video found';
   ${fmtTime}
-  const end = Number.isFinite(v.duration) ? v.duration - 0.25 : v.currentTime + ${Math.abs(seconds)};
+  const end = Number.isFinite(v.duration) ? Math.max(0, v.duration - 0.25) : v.currentTime + ${Math.abs(seconds)};
   v.currentTime = Math.min(end, Math.max(0, v.currentTime + (${seconds})));
   return '${seconds > 0 ? 'Forward' : 'Back'} ${Math.abs(seconds)} s  \u00b7  ' + fmt(v.currentTime);
 })()`);
@@ -165,16 +189,36 @@ const playPause = () => runInPage(`(() => {
   return 'Paused';
 })()`);
 
+const videoPrefRuns = new WeakMap();
+function beginVideoPreferenceRun(view) {
+  videoPrefRuns.get(view)?.cancel();
+  const run = { timers: [], url: safeUrl(view), patch: {} };
+  run.cancel = () => {
+    for (const timer of run.timers) clearTimeout(timer);
+    view.removeEventListener('did-navigate', run.cancel);
+    if (videoPrefRuns.get(view) === run) videoPrefRuns.delete(view);
+  };
+  view.addEventListener('did-navigate', run.cancel);
+  videoPrefRuns.set(view, run);
+  return run;
+}
+function hasVideoPreferenceRun(view, run) {
+  return view.isConnected && videoPrefRuns.get(view) === run &&
+    safeUrl(view) === run.url && settings.rememberVideo !== false;
+}
 // Puts your remembered speed/volume for this site on each new video (volume never above the cap)
 async function applyVideoPref(view) {
-  if (settings.rememberVideo === false) return;
-  const url = safeUrl(view);
-  if (!/^https?:/.test(url)) return;
+  const run = beginVideoPreferenceRun(view);
+  if (settings.rememberVideo === false) { run.cancel(); return; }
+  const url = run.url;
+  if (!/^https?:/.test(url)) { run.cancel(); return; }
   let host;
-  try { host = new URL(url).hostname; } catch { return; }
+  try { host = new URL(url).hostname; } catch { run.cancel(); return; }
   const revision = zoomChanges.get(view);
-  const pref = await window.sultan.videoPrefGet(host);
-  if (!pref || safeUrl(view) !== url || settings.rememberVideo === false) return;
+  let pref;
+  try { pref = await window.sultan.videoPrefGet(host); } catch { run.cancel(); return; }
+  if (!hasVideoPreferenceRun(view, run)) { run.cancel(); return; }
+  pref = { ...pref, ...run.patch };
   if (mode === 'real' && revision === zoomChanges.get(view) &&
       Number.isFinite(pref.zoom) && pref.zoom >= 0.5 && pref.zoom <= 3) {
     try {
@@ -182,9 +226,9 @@ async function applyVideoPref(view) {
       if (siteContext?.view === view) siteContext.updateZoom?.(pref.zoom);
     } catch { /* guest gone */ }
   }
-  if (!pref.rate && pref.volume == null) return;
-  const code = `(() => {
-    window.__sultanPref = ${JSON.stringify({ rate: pref.rate, volume: pref.volume })};
+  if (!pref.rate && pref.volume == null) { run.cancel(); return; }
+  const code = () => `(() => {
+    window.__sultanPref = ${JSON.stringify({ rate: run.patch.rate ?? pref.rate, volume: run.patch.volume ?? pref.volume })};
     if (window.__sultanPrefOn) return;
     window.__sultanPrefOn = true;
     const put = (m) => {
@@ -196,19 +240,27 @@ async function applyVideoPref(view) {
     document.addEventListener('loadedmetadata', (e) => { if (e.target.tagName === 'VIDEO') put(e.target); }, true);
     document.querySelectorAll('video').forEach((m) => { if (m.readyState >= 1) put(m); });
   })()`;
-  try { view.executeJavaScript(code).catch(() => {}); } catch { /* not ready */ }
+  try { view.executeJavaScript(code()).catch(() => {}); } catch { /* not ready */ }
   // embedded players (frames from another site) get it too, also the ones that load a little later
   let id = -1;
-  try { id = view.getWebContentsId(); } catch { return; }
-  for (const wait of [0, 2500, 7000]) setTimeout(() => { window.sultan.videoAllFrames(id, code).catch(() => {}); }, wait);
+  try { id = view.getWebContentsId(); } catch { run.cancel(); return; }
+  for (const wait of [0, 2500, 7000]) run.timers.push(setTimeout(() => {
+    if (!hasVideoPreferenceRun(view, run)) { run.cancel(); return; }
+    window.sultan.videoAllFrames(id, code()).catch(() => {});
+    if (wait === 7000) run.cancel();
+  }, wait));
 }
 function rememberVideoPref(view, pref) {
   if (settings.rememberVideo === false || !pref) return;
   let host;
   try { host = new URL(safeUrl(view)).hostname; } catch { return; }
   window.sultan.videoPrefSet(host, pref);
+  const run = videoPrefRuns.get(view);
+  if (run) Object.assign(run.patch, pref);
   // keep the page's copy current, so the next video on this page starts the same way
-  try { view.executeJavaScript(`window.__sultanPref = Object.assign(window.__sultanPref || {}, ${JSON.stringify(pref)})`).catch(() => {}); } catch { /* gone */ }
+  const code = `window.__sultanPref = Object.assign(window.__sultanPref || {}, ${JSON.stringify(pref)})`;
+  try { view.executeJavaScript(code).catch(() => {}); } catch { /* gone */ }
+  try { window.sultan.videoAllFrames(view.getWebContentsId(), code).catch(() => {}); } catch { /* gone */ }
 }
 
 document.getElementById('btn-theater').addEventListener('click', toggleTheater);

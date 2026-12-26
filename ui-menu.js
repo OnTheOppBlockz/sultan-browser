@@ -3,19 +3,45 @@ const miniEl = document.getElementById('miniplayer');
 const miniPlay = document.getElementById('mp-play');
 const miniNext = el('button', { id:'mp-next', className:'nav-btn', hidden:true, textContent:'⇥' });
 const miniPaused = new WeakMap();
+const miniObserved = new WeakSet();
+const miniDocuments = new WeakMap();
+function miniDocument(view) {
+  if (!miniObserved.has(view)) {
+    miniObserved.add(view);
+    miniDocuments.set(view, {});
+    view.addEventListener('did-navigate', () => {
+      miniPaused.delete(view);
+      miniDocuments.set(view, {});
+    });
+  }
+  return miniDocuments.get(view);
+}
 let miniSrc = null;
 let miniSources = [];
 let miniBusy = false;
-const MEDIA_TOGGLE = `(async () => {
-  const media = [...document.querySelectorAll('video, audio')];
+const MINI_MEDIA = `const media = [];
+  const walk = (root, depth) => {
+    media.push(...root.querySelectorAll('video, audio'));
+    if (depth >= 4) return;
+    for (const e of root.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot, depth + 1);
+  };
+  walk(document, 0);
   const playing = media.filter(x => !x.paused && !x.ended);
-  if (playing.length) {
+  const back = media.filter(x => window.__sultanMiniPaused?.includes(x) && !x.ended);`;
+const MEDIA_SCORE = (resume) => `(() => {
+  ${MINI_MEDIA}
+  return ${resume} ? (back.length ? 1e6 + back.length : media.some(x => x.paused && x.currentTime > 0 && !x.ended) ? 1 : -1) :
+    (playing.length || -1);
+})()`;
+const MEDIA_TOGGLE = (resume) => `(async () => {
+  ${MINI_MEDIA}
+  if (!${resume}) {
+    if (!playing.length) return 'none';
     playing.forEach(x => x.pause());
     window.__sultanMiniPaused = playing;
     return playing.every(x => x.paused) ? 'paused' : 'playing';
   }
-  const back = media.filter(x => window.__sultanMiniPaused?.includes(x) && !x.ended);
-  const pick = back.length ? back : media.filter(x => x.currentTime > 0 && !x.ended).slice(0, 1);
+  const pick = back.length ? back : media.filter(x => x.paused && x.currentTime > 0 && !x.ended).slice(0, 1);
   await Promise.allSettled(pick.map(x => x.play()));
   return pick.some(x => !x.paused && !x.ended) ? 'playing' : 'none';
 })()`;
@@ -78,11 +104,12 @@ function scanMini() {
       const url = view.getURL();
       const saved = miniPaused.get(view);
       const paused = saved && saved.url === url && Date.now() - saved.at < 1800000;
+      if (saved && !paused) miniPaused.delete(view);
       const audible = tab?.playing || view.isCurrentlyAudible();
       if (!audible && !paused) return;
       // Chromium can report residual audio briefly after pause.
       if (audible && paused && Date.now() - saved.at > 1500) miniPaused.delete(view);
-      sources.push({ ...source, title: source.title || view.getTitle() || panelHost(source.panel), view, url, paused: !!paused && miniPaused.has(view) });
+      sources.push({ ...source, document: miniDocument(view), title: source.title || view.getTitle() || panelHost(source.panel), view, url, paused: !!paused && miniPaused.has(view) });
     } catch { /* detached or loading */ }
   }
   for (const [panel, view] of panelViews) {
@@ -106,12 +133,13 @@ miniPlay.addEventListener('click', async () => {
   const src = miniSrc;
   if (!src || miniBusy || bossOn) return;
   scanMini();
-  if (miniSrc?.view !== src.view || miniSrc.url !== src.url) return;
+  if (miniSrc?.view !== src.view || miniSrc.url !== src.url || miniSrc.document !== src.document) return;
   miniBusy = true;
   drawMini();
   try {
-    const state = await src.view.executeJavaScript(MEDIA_TOGGLE, true);
-    if (!src.view.isConnected || src.view.getURL() !== src.url || bossOn) return;
+    const result = await window.sultan.videoRun(src.view.getWebContentsId(), MEDIA_SCORE(src.paused), MEDIA_TOGGLE(src.paused));
+    const state = result?.found ? result.result : 'none';
+    if (!src.view.isConnected || miniDocument(src.view) !== src.document || src.view.getURL() !== src.url || bossOn) return;
     const tab = tabs.find(t => t.view === src.view);
     if (tab && (state === 'paused' || state === 'playing')) {
       tab.playing = state === 'playing';
@@ -279,7 +307,8 @@ function openGxMenu() {
   gxMenu.querySelector('button').focus();
   crestEl.classList.add('open');
   // show the video tools only when this page (or a player embedded in it) has a video
-  runInVideoFrame('true').then((r) => { const box = document.getElementById('gm-video'); if (box && r && r.found && !gxMenu.hidden) box.hidden = false; });
+  const source = current(), box = document.getElementById('gm-video');
+  runInVideoFrame('true', undefined, source).then((r) => { if (box?.isConnected && current() === source && r?.found && !gxMenu.hidden) box.hidden = false; });
   sound('open');
 }
 crestEl.addEventListener('click', (e) => { e.stopPropagation(); if (gxMenu.hidden) openGxMenu(); else closeGxMenu(); });
