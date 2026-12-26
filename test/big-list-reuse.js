@@ -87,7 +87,7 @@ function fixture() {
     window:{ sultan:{ bookmarkSources:()=>Promise.resolve([]) }},
     bossOn:false, closeTabSearch(){}, closeQuick(){}, closeGxMenu(){}, closeModal(){},
     menuEntries:fn=>fn('New tab','Ctrl+T',()=>{}), toolbarEditor:{open(){}}, TOGGLES:[], QUICK_SWITCHES:[],
-    SIDEBAR_ITEMS:[], tabs:[], inWs:()=>true, tabUrl:()=>'', saveSetting(){}, sound(){}, limiterLast:{},
+    SETTINGS_PAGES:{}, SIDEBAR_ITEMS:[], tabs:[], inWs:()=>true, tabUrl:()=>'', knownTabUrl:()=>'', saveSetting(){}, sound(){}, limiterLast:{},
   });
   const load = (file, call) => vm.runInContext(fs.readFileSync(path.join(root,file),'utf8')+'\n'+call,c);
   const find = (n, test) => test(n) ? n : n.children.map(ch=>find(ch,test)).find(Boolean);
@@ -148,7 +148,7 @@ const results = {};
   const list=f.find(f.doc.body,n=>n.id==='command-results');
   const input=f.find(f.doc.body,n=>n.role==='combobox');
   const set=q=>{input.value=q;input.oninput();};
-  assert.equal(list.children.length,5106); // 1 browser, 1 toolbar, 4 limiters, 5000 bookmarks, 100 recent visits
+  assert.equal(list.children.length,5105); // 1 browser, 1 toolbar, 3 limiters, 5000 bookmarks, 100 recent visits
   const broad=f.measure(()=>set('bookmark'));
   assert.equal(list.children.length,5000);
   const first=list.children[0];
