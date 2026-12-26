@@ -120,7 +120,11 @@ function settingsLayout(root) {
     const i = buttons.indexOf(e.target);
     if (i < 0 || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
     const n = buttons.length;
-    const dest = { ArrowUp: (i+n-1)%n, ArrowDown: (i+1)%n, Home: 0, End: n-1 }[e.key];
+    const row = getComputedStyle(nav).flexDirection === 'row';
+    const rtl = getComputedStyle(nav).direction === 'rtl';
+    const prev = (i+n-1)%n, next = (i+1)%n;
+    const dest = { ArrowUp: prev, ArrowDown: next, Home: 0, End: n-1,
+      ...(row ? { ArrowLeft: rtl ? next : prev, ArrowRight: rtl ? prev : next } : {}) }[e.key];
     if (dest === undefined) return;
     e.preventDefault();
     buttons[dest].focus();
@@ -298,3 +302,4 @@ function buildShortcuts(page, editable) {
     return search(query || filter.value, !!query);
   };
 }
+
