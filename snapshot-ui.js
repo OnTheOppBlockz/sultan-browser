@@ -4,8 +4,8 @@ const pageSnapshotImpl = (() => {
   const captureTails = new WeakMap();
   const canvas = (width, height) => el('canvas', { width, height });
   function dropCard() {
-    clearTimeout(cardTimer);
     card?.remove();
+    clearTimeout(cardTimer);
     card = null;
   }
   // The copy is on the clipboard already. For a few seconds this small picture opens it for drawing or saving.
@@ -17,7 +17,10 @@ const pageSnapshotImpl = (() => {
     card = el('button', { type: 'button', className: 'shot-card' }, small, T('Edit'));
     card.onclick = () => open('', image);
     document.body.append(card);
-    cardTimer = setTimeout(dropCard, 8000);
+    const expire = () => { cardTimer = setTimeout(dropCard, 8000); };
+    card.onfocus = () => clearTimeout(cardTimer);
+    card.onblur = expire;
+    expire();
   }
   function cancel() {
     dropCard();
@@ -80,17 +83,21 @@ const pageSnapshotImpl = (() => {
     // Like the Snipping Tool: what you picked is copied at once. If Windows refuses, the picture stays open instead.
     async function deliver(image, note) {
       dialog.className = 'snapshot sending';
-      edit(image, false);
+      // Avoid allocating a second full-page canvas and focusing invisible
+      // editor actions while the automatic copy is still pending.
+      stage.replaceChildren();
+      close.focus();
       try {
         if (!(await copy(image))) return;
-        cancel();
-        toast(note || 'Copied');
-        offerEdit(image);
       } catch {
         if (!valid()) return;
-        dialog.className = 'snapshot';
+        place(false);
         status.textContent = T('Copy failed');
+        return edit(image, false);
       }
+      cancel();
+      toast(note || 'Copied');
+      offerEdit(image);
     }
     const captureChoices = [];
     const captures = {};
@@ -136,8 +143,10 @@ const pageSnapshotImpl = (() => {
               }
               const height = image.width * tile.height / tile.width;
               const top = full ? Math.round(y * height / page.height) : 0;
-              image.getContext('2d').drawImage(tile, 0, top, image.width, Math.round(height));
-              if (!full || top + Math.round(height) >= image.height) break;
+              // Adjacent scaled tiles must round their shared edge identically.
+              const bottom = full ? Math.round((y + page.height) * height / page.height) : image.height;
+              image.getContext('2d').drawImage(tile, 0, top, image.width, bottom - top);
+              if (!full || bottom >= image.height) break;
               const next = Math.min(y + page.height, page.total - page.height);
               if (next <= y) break;
               y = next;
@@ -173,6 +182,7 @@ const pageSnapshotImpl = (() => {
       const box = onPage && view.getBoundingClientRect();
       dialog.className = onPage ? 'snapshot snip' : 'snapshot';
       dialog.style = onPage ? `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px` : '';
+      bar.setAttribute('style', onPage ? 'flex-wrap:wrap;justify-content:center;max-height:calc(100% - 24px);overflow:auto' : '');
     }
     actions.replaceChildren();
     state.url = safeUrl(view);
@@ -242,7 +252,8 @@ const pageSnapshotImpl = (() => {
       };
       surface.onpointermove = e => {
         if (!stroke || e.pointerId !== stroke.pointerId) return;
-        stroke.points.push(point(e));
+        if (crop || stroke.type === 'Arrow') stroke.points[1] = point(e);
+        else stroke.points.push(point(e));
         paint();
       };
       function discardStroke(e) {
@@ -263,7 +274,7 @@ const pageSnapshotImpl = (() => {
           return;
         }
         if (a === x || b === y) { marks.pop(); paint(); return; }
-        commitRegion(x,y,a,b);
+        return commitRegion(x,y,a,b);
       };
       function commitRegion(x,y,a,b) {
         if (!valid() || regionCommitted || stroke || a === x || b === y) return;
@@ -278,13 +289,18 @@ const pageSnapshotImpl = (() => {
         action('Full page', () => { if (!regionCommitted && !stroke) { choosing = true; return captures['Full page'](); } });
         // Without a mouse: the arrow keys move a selection, with Shift they resize it, with Ctrl in single pixels. Enter copies it.
         surface.tabIndex = 0;
+        surface.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Enter');
+        surface.setAttribute('style', 'outline-offset:-2px');
+        surface.onblur = () => { surface.style.outline = ''; };
+        surface.onfocus = () => { surface.style.outline = '2px solid var(--accent)'; };
         surface.onkeydown = e => {
           if (stroke || e.altKey) return;
           if (e.key === 'Enter') { e.preventDefault(); return commitRegion(...region ?? [0, 0, base.width, base.height]); }
           const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
           if (!way) return;
           e.preventDefault();
-          if (!region) region = [base.width, base.height, base.width, base.height].map((n, i) => Math.floor(n * (i < 2 ? 1 : 3) / 4));
+          if (!region) region = [base.width, base.height, base.width, base.height].map((n, i) =>
+            i < 2 ? Math.floor(n / 4) : Math.max(1, Math.floor(3 * n / 4)));
           else {
             const [x, y, a, b] = region, [dx, dy] = way.map(n => n * (e.ctrlKey ? 1 : 10));
             const within = (n, low, high) => Math.max(low, Math.min(high, n));

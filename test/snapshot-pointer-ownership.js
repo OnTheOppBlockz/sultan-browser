@@ -54,7 +54,7 @@ test('another primary pointer cannot take over a crop', async () => {
   c.onpointerup(f.event(2, 150, 150));
   assert.equal(f.surface(), c);
   assert.deepEqual(f.captures, [1]);
-  c.onpointerup(f.event(1, 50, 70));
+  await c.onpointerup(f.event(1, 50, 70));
   assert.equal(f.surface().width, 40);
   assert.equal(f.surface().height, 50);
 });
@@ -66,7 +66,7 @@ test('unrelated cancellation cannot discard the active crop', async () => {
   c.onpointerdown(f.event(1, 10, 20));
   c.onpointermove(f.event(1, 30, 40));
   c.onpointercancel(f.event(2, 50, 60, false));
-  c.onpointerup(f.event(1, 50, 70));
+  await c.onpointerup(f.event(1, 50, 70));
   assert.equal(f.surface().width, 40);
   assert.equal(f.surface().height, 50);
 });
@@ -105,7 +105,7 @@ test('matching pointercancel discards a crop and allows another selection', asyn
   c.onpointerup(f.event(1, 30, 50));
   assert.equal(f.surface(), c);
   c.onpointerdown(f.event(2, 100, 100));
-  c.onpointerup(f.event(2, 140, 150));
+  await c.onpointerup(f.event(2, 140, 150));
   assert.equal(f.surface().width, 40);
   assert.equal(f.surface().height, 50);
 });

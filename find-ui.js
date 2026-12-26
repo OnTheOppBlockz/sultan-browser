@@ -3,6 +3,14 @@ const pageFindImpl = (() => {
   const input = document.getElementById('find-input');
   const count = document.getElementById('find-count');
   const controls = ['case','word','all'].map(id => document.getElementById('find-' + id));
+  // Keep the query editable when zoom or a narrow pane leaves little space.
+  bar.style.flexWrap = 'wrap';
+  input.style.flexBasis = '10ch';
+  input.setAttribute('aria-label', T('Find in page'));
+  for (const id of ['prev', 'next', 'close']) {
+    const button = document.getElementById('find-' + id);
+    button.setAttribute('aria-label', T(button.title));
+  }
   let opener, tab, nativeId, custom = false, revision = 0, pending;
   function show(result) {
     count.textContent = result?.matches ? result.activeMatchOrdinal + ' / ' + result.matches : T('No matches');
@@ -48,6 +56,11 @@ const pageFindImpl = (() => {
     if (!query) return clear();
     const [matchCase, whole, all] = controls.map(b => b.getAttribute('aria-pressed') === 'true');
     const useRanges = (whole || !all) && /^https?:/.test(safeUrl(tab.view));
+    if (useRanges && query.length > 4096) {
+      clear();
+      count.textContent = T('Not available.');
+      return;
+    }
     if (custom !== useRanges) clear();
     custom = useRanges;
     const token = ++revision;
