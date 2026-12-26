@@ -46,10 +46,7 @@ const puppeteer = require('puppeteer-core');
         await Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{})));
         return getComputedStyle(el).backgroundColor;
       });
-      // The existing light-theme hover uses the same --panel-3 fill as rest.
-      // Keep that palette and its immediate hover outline rather than invent a new color.
-      if (theme==='dark') assert.notEqual(hovered,initial);
-      else assert.equal(hovered,initial);
+      assert.notEqual(hovered,initial); // in both themes (--control-hover)
       assert.notEqual(await page.$eval('#pause', el=>getComputedStyle(el).boxShadow),'none');
       assert.deepEqual(await geometry(),before);
       const pending = await page.$eval('#pause', el=>{

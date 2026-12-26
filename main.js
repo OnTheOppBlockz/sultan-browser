@@ -1380,7 +1380,7 @@ function addWatchLater(url, title) {
   saveVault();
   if (mainWin && !mainWin.isDestroyed()) {
     mainWin.webContents.send('later-changed', watchLater);
-    mainWin.webContents.send('toast', 'Saved to Watch later');
+    mainWin.webContents.send('toast', T('Watch later') + ': ' + watchLater[0].title.slice(0, 60));
   }
   return true;
 }

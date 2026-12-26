@@ -570,7 +570,7 @@ function renderSettings(root) {
   pages.about.append(about);
   window.sultan.about().then((a) => {
     if (!a) return;
-    const age = a.ageDays < 45 ? 'up to date' : 'about ' + Math.round(a.ageDays / 30) + ' months old';
+    const age = a.ageDays < 45 ? 'up to date' : Math.round(a.ageDays / 30) + ' months old';
     about.textContent = 'Sultan ' + a.version + '  \u00b7  Chromium ' + a.chrome + '  \u00b7  Electron ' + a.electron + ' (' + age + '). ' +
       (a.old ? 'This engine no longer gets security fixes. A Sultan update with a newer engine fixes this, and installs by itself once it is published.'
              : 'Security fixes arrive with Sultan updates, which install by themselves.');

@@ -145,7 +145,7 @@ function renderControl(body) {
           sleepBtn.addEventListener('click', () => { sleepTab(t); refresh(); });
           const closeBtn = el('button', { className: 'btn ghost small', textContent: 'Close' });
           closeBtn.addEventListener('click', () => { closeTab(t.id); refresh(); });
-          const name = el('div', { className: 'name' }), num = el('div', { className: 'num' });
+          const name = el('div', { className: 'name', translate: false }), num = el('div', { className: 'num' });
           const row = el('div', { className: 'ctl-tab', tabIndex: -1 }, el('div', { className: 'info' }, name, num), sleepBtn, closeBtn);
           rowViews.set(t, view = { row, name, num, sleepBtn, closeBtn });
         }
@@ -155,7 +155,7 @@ function renderControl(body) {
         const cpuNow = Math.round(st.cpu / Math.max(1, stats.cores) * 10) / 10;
         if (view.row.classList.contains('hot') !== hot) view.row.classList.toggle('hot', hot);
         if (view.name.classList.contains('current') !== current) view.name.classList.toggle('current', current);
-        text(view.name, (current ? '● ' : '') + (t.title || 'New tab'));
+        text(view.name, (current ? '● ' : '') + (t.title || T('New tab')));
         text(view.num, t.sleeping ? 'asleep' : cpuNow + '% CPU · ' + st.memMB + ' MB');
         text(view.sleepBtn, t.sleeping ? 'Asleep' : 'Sleep');
         const disabled = !!(t.sleeping || visible);

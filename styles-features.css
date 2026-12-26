@@ -68,14 +68,14 @@ body:not(.plain) .drawer, body:not(.plain) .quick {
 body.boss #tabpreview, body.covered #tabpreview, body.modal #tabpreview { display: none !important; }
 
 /* search in tabs (Ctrl+Space) */
-#tabsearch { position: fixed; z-index: 80; left: 50%; top: 84px; width: min(560px, calc(100vw - 40px)); transform: translateX(-50%);
+#tabsearch { position: fixed; z-index: 80; left: 50%; top: 84px; width: min(560px, calc(100vw / var(--shell-scale) - 40px)); transform: translateX(-50%);
   background: rgba(20, 17, 26, .94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid rgba(var(--accent-rgb), .5); box-shadow: 0 18px 48px rgba(0,0,0,.6), 0 0 22px rgba(var(--accent-rgb), .22);
   clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
 #tabsearch .ts-box { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid rgba(var(--accent-rgb), .3); }
 #tabsearch .ts-box svg { color: var(--accent-text); }
 #tabsearch-input { flex: 1; min-width: 0; padding: 7px 9px; border: 0; outline: none; background: transparent; color: var(--text); font: 15px var(--ui); }
-#tabsearch-list { max-height: min(360px, calc(100dvh - 150px)); overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+#tabsearch-list { max-height: min(360px, calc(100dvh / var(--shell-scale) - 150px)); overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
 .ts-row { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; cursor: pointer; border-left: 2px solid transparent; }
 .ts-row .ts-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ts-row .ts-host { max-width: 40%; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
@@ -256,4 +256,4 @@ body.plain .workspaces { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .url-act.busy svg { animation: none; } }
 .url-wrap:has(.url-act:not([hidden])) #url { padding-right: 40px; }
 .af-form .field { margin-bottom: 6px; }
-.notices { display: block; width: 100%; height: min(62vh, 620px); border: 1px solid var(--line, #3a3a3a); background: #0b0a0f; }
+.notices { display: block; width: 100%; height: min(62vh / var(--shell-scale), 620px); border: 1px solid var(--line, #3a3a3a); background: #0b0a0f; }
