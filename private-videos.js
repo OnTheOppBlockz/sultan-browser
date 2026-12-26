@@ -17,40 +17,176 @@ const videoFile = (id) => path.join(videoDir(), id + '.svid');
 const videoKey = (id) => Buffer.from(crypto.hkdfSync('sha256', ctx.vaultKey, Buffer.from(id), Buffer.from('sultan-video'), 32));
 const pieceAad = (id, n) => Buffer.from(id + ':' + n);
 
-class VaultSink {
-  constructor(id) { // id: the video's id, or id + '-a' for its separate sound
-    this.id = id; this.key = videoKey(id); this.buf = []; this.bufLen = 0; this.n = 0; this.size = 0;
-    fs.mkdirSync(videoDir(), { recursive: true });
-    this.tmp = videoFile(id) + '.part';
-    fs.writeFileSync(this.tmp, Buffer.alloc(0));
+const { inspect, identity, same } = require('./unfinished');
+const failure = (code) => Object.assign(new Error(code), { code });
+const current = (opened) => !!opened && ctx.unlocked === opened && ctx.mode === 'real' && !!ctx.vaultKey;
+const requireCurrent = (opened) => { if (!current(opened)) throw failure('SESSION_ENDED'); };
+const owned = (file, id) => { const stat = inspect(file); return !!stat && same(id, identity(stat)); };
+const snapshot = (file) => {
+  const stat = inspect(file);
+  if (!stat) return null;
+  if (!stat.isFile() || !same(identity(stat), identity(stat))) throw failure('DESTINATION_UNAVAILABLE');
+  return { id: identity(stat), size: stat.size, changed: stat.ctimeNs, modified: stat.mtimeNs };
+};
+const unchanged = (file, before) => {
+  const now = snapshot(file);
+  return before ? !!now && same(before.id, now.id) && before.size === now.size &&
+    before.changed === now.changed && before.modified === now.modified : now === null;
+};
+
+// A stage is created exclusively on the destination volume. Retain the open handle
+// and record its identity before writing any data. All writes happen in bounded
+// synchronous chunks after the session check, with no pending plaintext write.
+class FileSink {
+  constructor(file) {
+    this.file = file;
+    this.tmp = path.join(path.dirname(file), '.sultan-part-' + crypto.randomBytes(16).toString('hex'));
+    this.fd = fs.openSync(this.tmp, 'wx', 0o600);
+    try {
+      this.identity = identity(fs.fstatSync(this.fd, { bigint: true }));
+      if (!same(this.identity, this.identity) || !owned(this.tmp, this.identity)) throw failure('DESTINATION_UNAVAILABLE');
+      ctx.unfinished.begin(this.tmp);
+    } catch (err) { this.abort(); throw err; }
   }
-  async writePiece(plain) {
+  append(data) { fs.writeFileSync(this.fd, data); }
+  close() {
+    try { fs.fsyncSync(this.fd); } finally { this.closeHandle(); }
+  }
+  closeHandle() {
+    if (this.fd !== undefined) { const fd = this.fd; this.fd = undefined; fs.closeSync(fd); }
+  }
+  abort() {
+    try { this.closeHandle(); } catch { /* still try cleanup */ }
+    try {
+      if (owned(this.tmp, this.identity)) fs.unlinkSync(this.tmp);
+      if (!inspect(this.tmp)) ctx.unfinished.end(this.tmp);
+    } catch { /* identity-tagged journal retries next start */ }
+  }
+}
+class VaultSink extends FileSink {
+  constructor(id) {
+    fs.mkdirSync(videoDir(), { recursive: true });
+    const key = videoKey(id);
+    super(videoFile(id));
+    this.id = id; this.key = key; this.buf = []; this.bufLen = 0; this.n = 0; this.size = 0;
+  }
+  writePiece(plain) {
     const iv = crypto.randomBytes(12);
     const c = crypto.createCipheriv('aes-256-gcm', this.key, iv);
     c.setAAD(pieceAad(this.id, this.n++));
     const enc = Buffer.concat([c.update(plain), c.final()]);
-    await fs.promises.appendFile(this.tmp, Buffer.concat([iv, enc, c.getAuthTag()]));
+    super.append(Buffer.concat([iv, enc, c.getAuthTag()]));
   }
-  async append(data) {
+  append(data) {
     this.buf.push(data); this.bufLen += data.length; this.size += data.length;
     if (this.bufLen < PIECE) return;
     let all = Buffer.concat(this.buf);
-    while (all.length >= PIECE) { await this.writePiece(all.subarray(0, PIECE)); all = all.subarray(PIECE); }
+    while (all.length >= PIECE) { this.writePiece(all.subarray(0, PIECE)); all = all.subarray(PIECE); }
     this.buf = all.length ? [Buffer.from(all)] : []; this.bufLen = all.length;
   }
-  async close() {
-    if (this.bufLen) await this.writePiece(Buffer.concat(this.buf));
+  close() {
+    if (this.bufLen) this.writePiece(Buffer.concat(this.buf));
     this.buf = []; this.bufLen = 0;
-    fs.renameSync(this.tmp, videoFile(this.id));
+    try { super.close(); } finally { this.key.fill(0); }
   }
-  abort() { try { fs.unlinkSync(this.tmp); } catch { /* not there */ } }
+  abort() {
+    if (this.key) this.key.fill(0);
+    this.buf = []; this.bufLen = 0;
+    super.abort();
+  }
 }
-class FileSink {
-  constructor(file) { this.file = file; this.tmp = file + '.sultan-part'; ctx.unfinished.begin(this.tmp); fs.writeFileSync(this.tmp, Buffer.alloc(0)); }
-  async append(data) { await fs.promises.appendFile(this.tmp, data); }
-  async close() { fs.renameSync(this.tmp, this.file); ctx.unfinished.end(this.tmp); }
-  abort() { try { fs.rmSync(this.tmp, { force: true }); ctx.unfinished.end(this.tmp); } catch { /* in use: the next start removes it */ } }
+
+// The commit phase has no await: all stages are complete and flushed before
+// any selected path changes. Old files are kept in exclusive recovery folders
+// until every destination succeeds. Never clean those folders automatically.
+function commitStages(items, opened) {
+  const states = items.map(({ sink, before }) => ({ sink, before }));
+  const restore = () => {
+    const recovery = [];
+    for (const state of [...states].reverse()) {
+      const { sink, backup, dir, reserved, installed } = state;
+      try {
+        const stat = inspect(sink.file);
+        if (stat && (installed || reserved) && !owned(sink.file, installed || reserved)) throw failure('DESTINATION_CHANGED');
+        if (backup) {
+          if (!owned(backup, state.before.id) || (stat && !(installed || reserved))) throw failure('DESTINATION_CHANGED');
+          fs.renameSync(backup, sink.file);
+        } else if (stat && (installed || reserved)) {
+          fs.unlinkSync(sink.file);
+        }
+        if (dir) fs.rmdirSync(dir);
+      } catch {
+        if (backup) recovery.push(backup);
+        else if (installed || reserved) recovery.push(sink.file);
+      }
+    }
+    return recovery;
+  };
+  try {
+    requireCurrent(opened);
+    for (const { sink, before } of states) {
+      if (!owned(sink.tmp, sink.identity) || !unchanged(sink.file, before)) throw failure('DESTINATION_CHANGED');
+    }
+    for (const state of states) {
+      const { sink, before } = state;
+      if (!unchanged(sink.file, before)) throw failure('DESTINATION_CHANGED');
+      if (before) {
+        state.dir = fs.mkdtempSync(path.join(path.dirname(sink.file), '.sultan-recovery-'));
+        const backup = path.join(state.dir, path.basename(sink.file));
+        fs.renameSync(sink.file, backup);
+        state.backup = backup;
+      }
+      // Reserve a new destination exclusively; even on removable volumes
+      // (where hard links may not work), an existing file is never truncated.
+      const fd = fs.openSync(sink.file, 'wx', 0o600);
+      try { state.reserved = identity(fs.fstatSync(fd, { bigint: true })); } finally { fs.closeSync(fd); }
+      if (!owned(sink.file, state.reserved) || !owned(sink.tmp, sink.identity)) throw failure('DESTINATION_CHANGED');
+      fs.renameSync(sink.tmp, sink.file);
+      state.installed = sink.identity;
+      ctx.unfinished.end(sink.tmp);
+    }
+  } catch (err) {
+    const recovery = restore();
+    if (recovery.length) err.recovery = recovery;
+    throw err;
+  }
+  return {
+    rollback() { return restore(); },
+    finish() {
+      // Failure to remove an old copy is not failure to save the new one.
+      for (const state of states) {
+        try {
+          if (state.backup && owned(state.backup, state.before.id)) fs.unlinkSync(state.backup);
+          if (state.dir) fs.rmdirSync(state.dir);
+        } catch { /* retain the old copy for manual recovery */ }
+      }
+    },
+  };
 }
+
+function fileError(err, exporting) {
+  const messages = {
+    SESSION_ENDED: 'Not available.',
+    ENOSPC: 'There is not enough space to save the video.',
+    EDQUOT: 'There is not enough space to save the video.',
+    EACCES: 'Permission to save the video was denied.',
+    EPERM: 'Permission to save the video was denied.',
+    EROFS: 'Permission to save the video was denied.',
+    DESTINATION_CHANGED: 'The chosen file changed. Choose a different name and try again.',
+    EEXIST: 'The chosen file already exists. Choose a different name.',
+    DESTINATION_UNAVAILABLE: 'The chosen location is not available.',
+    ENOENT: 'The chosen file or folder is no longer available.',
+    ENOTDIR: 'The chosen location is not available.',
+    EIO: 'The video could not be read or saved.',
+    VAULT_UNAVAILABLE: 'The vault could not be saved.',
+    EMPTY_VIDEO: 'The selected video is empty.',
+  };
+  const error = messages[err.code] || (exporting ? 'The video couldn’t be exported.' : 'The video couldn’t be added.');
+  return { error: err.recovery?.length ? error + ' ' + ctx.T('Recover the original from:') + ' ' + err.recovery.join('; ') : error };
+}
+const exporting = new Set();
+const destination = (file) => path.join(fs.realpathSync(path.dirname(path.resolve(file))), path.basename(file));
+const reservationKey = (file) => process.platform === 'win32' ? file.toLowerCase() : file;
 
 // Reads bytes [start, end] of a private video, decrypting only the pieces needed
 async function readVideoRange(entry, start, end, fd, key) { // entry: { id, size } of one stored file
@@ -58,7 +194,12 @@ async function readVideoRange(entry, start, end, fd, key) { // entry: { id, size
   for (let n = Math.floor(start / PIECE); n * PIECE <= end; n++) {
     const plainLen = Math.min(PIECE, entry.size - n * PIECE);
     const stored = Buffer.alloc(plainLen + 28);
-    await fd.read(stored, 0, stored.length, n * PIECE_STORED);
+    let done = 0;
+    while (done < stored.length) {
+      const { bytesRead } = await fd.read(stored, done, stored.length - done, n * PIECE_STORED + done);
+      if (!bytesRead) throw failure('EIO');
+      done += bytesRead;
+    }
     const d = crypto.createDecipheriv('aes-256-gcm', key, stored.subarray(0, 12));
     d.setAAD(pieceAad(entry.id, n));
     d.setAuthTag(stored.subarray(12 + plainLen));
@@ -73,8 +214,7 @@ async function readVideoRange(entry, start, end, fd, key) { // entry: { id, size
 const VIDEO_TYPES = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska' };
 function registerVideoProtocol() {
   const ses = session.fromPartition(ctx.PARTITION);
-  // pieces of a video that was being added when Sultan was cut off
-  try { for (const f of fs.readdirSync(videoDir())) if (f.endsWith('.part')) fs.rmSync(path.join(videoDir(), f), { force: true }); } catch { /* no videos yet */ }
+  // The unfinished journal cleans verified staging artifacts at startup.
   ses.protocol.handle('sultan-video', async (req) => {
     const notFound = () => new Response('Not available', { status: 404 });
     if (ctx.mode !== 'real' || !ctx.vaultKey) return notFound(); // locked or decoy: nothing plays
@@ -150,10 +290,17 @@ if (resumeAt > 0) v.addEventListener('loadedmetadata', () => { if (resumeAt < v.
 </script></body></html>`;
 }
 
-function addPrivateVideo(entry) {
-  ctx.privateVideos.unshift(entry);
-  ctx.saveVault();
-  if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('videos-changed', ctx.privateVideos);
+function addPrivateVideos(entries, opened) {
+  requireCurrent(opened);
+  if (ctx.vaultBroken) throw failure('VAULT_UNAVAILABLE');
+  const previous = ctx.privateVideos;
+  ctx.privateVideos = [...entries].reverse().concat(previous);
+  try { ctx.saveVault(); } catch (err) { ctx.privateVideos = previous; throw err; }
+}
+function notifyVideos() {
+  try {
+    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('videos-changed', ctx.privateVideos);
+  } catch { /* a closing window does not undo a saved video */ }
 }
 const cleanTitle = (t) => String(t || 'video').replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'video';
 
@@ -180,22 +327,40 @@ ipcMain.handle('videos:import', async (e) => {
     if (r.canceled || !r.filePaths.length) return { cancelled: true };
     files = r.filePaths;
   }
-  let added = 0;
-  for (const file of files) {
-    const ext = path.extname(file).toLowerCase();
-    if (!IMPORTABLE.includes(ext)) continue;
-    const id = crypto.randomBytes(12).toString('hex');
-    if (!opened || ctx.unlocked !== opened) return { error: 'Not available.' }; // locked meanwhile
-    const sink = new VaultSink(id);
-    try {
-      for await (const chunk of fs.createReadStream(file, { highWaterMark: PIECE })) { if (ctx.unlocked !== opened) throw new Error('locked'); await sink.append(chunk); }
-      if (ctx.unlocked !== opened) throw new Error('locked');
-      await sink.close();
-      addPrivateVideo({ id, title: cleanTitle(path.basename(file, ext)), ext, mime: VIDEO_TYPES[ext] || 'video/mp4', size: sink.size, added: Date.now() });
-      added++;
-    } catch { sink.abort(); }
-  }
-  return added ? { ok: true, added } : { error: 'Only MP4, M4V, WebM and MOV videos can be added (those are the ones Sultan can play).' };
+  const stages = [], entries = [];
+  let tx;
+  try {
+    requireCurrent(opened);
+    if (ctx.vaultBroken) throw failure('VAULT_UNAVAILABLE');
+    for (const file of files) {
+      const ext = path.extname(file).toLowerCase();
+      if (!IMPORTABLE.includes(ext)) continue;
+      requireCurrent(opened);
+      const id = crypto.randomBytes(12).toString('hex');
+      const sink = new VaultSink(id);
+      stages.push(sink);
+      for await (const chunk of fs.createReadStream(file, { highWaterMark: PIECE })) {
+        requireCurrent(opened); sink.append(chunk);
+      }
+      requireCurrent(opened);
+      if (!sink.size) throw failure('EMPTY_VIDEO');
+      sink.close();
+      entries.push({ id, title: cleanTitle(path.basename(file, ext)), ext, mime: VIDEO_TYPES[ext] || 'video/mp4', size: sink.size, added: Date.now() });
+    }
+    if (!entries.length) return { error: 'Only MP4, M4V, WebM and MOV videos can be added (those are the ones Sultan can play).' };
+    requireCurrent(opened);
+    tx = commitStages(stages.map((sink) => ({ sink, before: null })), opened);
+    addPrivateVideos(entries, opened);
+    tx.finish();
+    notifyVideos();
+    return { ok: true, added: entries.length };
+  } catch (err) {
+    if (tx) {
+      const recovery = tx.rollback();
+      if (recovery.length) err.recovery = recovery;
+    }
+    return fileError(err, false);
+  } finally { for (const sink of stages) sink.abort(); }
 });
 ipcMain.handle('videos:remove', (e, id) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real') return ctx.privateVideos;
@@ -227,30 +392,63 @@ ipcMain.handle('videos:export', async (e, id) => {
     if (r.canceled || !r.filePath) return { cancelled: true };
     file = r.filePath;
   }
-  const copyOut = async (stored, out) => {
-    let fd, sink;
-    try {
-      fd = await fs.promises.open(videoFile(stored.id), 'r');
-      const key = videoKey(stored.id);
-      sink = new FileSink(out);
-      for (let pos = 0; pos < stored.size; pos += 8 * PIECE) {
-        if (!opened || ctx.unlocked !== opened) throw new Error('locked'); // nothing readable is written once Sultan is locked
-        await sink.append(await readVideoRange(stored, pos, Math.min(stored.size, pos + 8 * PIECE) - 1, fd, key));
-      }
-      if (ctx.unlocked !== opened) throw new Error('locked');
-      await sink.close();
-    } catch (err) { if (sink) sink.abort(); throw err; } finally { if (fd) await fd.close().catch(() => {}); }
-  };
+  const stages = [], reservations = [];
   try {
-    await copyOut({ id: v.id, size: v.size }, file);
-    if (v.sound) {
-      // Separate sound goes next to it (open both in a player like VLC, or join them with a tool like ffmpeg)
-      const soundFile = file.replace(/\.[^.\\/]+$/, '') + ' (sound).m4a';
-      await copyOut({ id: v.id + '-a', size: v.sound.size }, soundFile);
-      return { ok: true, name: path.basename(file) + ' + ' + path.basename(soundFile) };
+    requireCurrent(opened);
+    file = destination(file);
+    const soundFile = v.sound ? file.replace(/\.[^.\\/]+$/, '') + ' (sound).m4a' : null;
+    const targets = soundFile ? [file, soundFile] : [file];
+    const storedDir = fs.realpathSync(videoDir());
+    for (const out of targets) {
+      // The chooser is for a normal copy, not a way to replace a stored video.
+      const relative = path.relative(storedDir, out);
+      if (!relative || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep))) {
+        throw failure('DESTINATION_UNAVAILABLE');
+      }
+      const key = reservationKey(out);
+      if (exporting.has(key)) throw failure('DESTINATION_CHANGED');
+      exporting.add(key); reservations.push(key);
     }
-    return { ok: true, name: path.basename(file) };
-  } catch { return { error: 'The video couldn\u2019t be exported.' }; }
+    const before = targets.map(snapshot);
+    if (process.env.SULTAN_DOWNLOAD_DIR && before[0]) throw failure('EEXIST');
+    if (soundFile && before[1]) {
+      const answer = await dialog.showMessageBox(ctx.mainWin, { type: 'question',
+        message: ctx.T('Replace the separate sound file?'), detail: soundFile,
+        buttons: [ctx.T('Replace'), ctx.T('Cancel')], defaultId: 1, cancelId: 1, noLink: true });
+      requireCurrent(opened);
+      if (answer.response !== 0) return { cancelled: true };
+    }
+    for (let i = 0; i < targets.length; i++) {
+      const stored = i ? { id: v.id + '-a', size: v.sound.size } : { id: v.id, size: v.size };
+      let fd, key;
+      try {
+        requireCurrent(opened);
+        fd = await fs.promises.open(videoFile(stored.id), 'r');
+        requireCurrent(opened);
+        key = videoKey(stored.id);
+        const sink = new FileSink(targets[i]);
+        stages.push({ sink, before: before[i] });
+        for (let pos = 0; pos < stored.size; pos += PIECE) {
+          requireCurrent(opened);
+          const data = await readVideoRange(stored, pos, Math.min(stored.size, pos + PIECE) - 1, fd, key);
+          try { requireCurrent(opened); sink.append(data); } finally { data.fill(0); }
+        }
+        requireCurrent(opened);
+        sink.close();
+      } finally {
+        if (key) key.fill(0);
+        if (fd) await fd.close().catch(() => {});
+      }
+    }
+    requireCurrent(opened);
+    const tx = commitStages(stages, opened);
+    tx.finish();
+    return { ok: true, name: targets.map((out) => path.basename(out)).join(' + ') };
+  } catch (err) { return fileError(err, true); }
+  finally {
+    for (const { sink } of stages) sink.abort();
+    for (const key of reservations) exporting.delete(key);
+  }
 });
 
 return { registerVideoProtocol };
