@@ -1,5 +1,46 @@
 const commandPaletteImpl = (() => {
   let dialog;
+  // Session-only command IDs; never remember a page address or a user's search.
+  const recent = [];
+  let recentMode;
+  function remember(item) {
+    if (!item.id) return;
+    const at = recent.indexOf(item.id);
+    if (at >= 0) recent.splice(at, 1);
+    recent.unshift(item.id);
+    if (recent.length > 12) recent.pop();
+  }
+  const recentRank = item => {
+    const at = recent.indexOf(item.id);
+    return at < 0 ? recent.length : at;
+  };
+  const aliases = {
+    'New tab': 'open page website',
+    'Reopen closed tab': 'undo restore accidentally closed',
+    'Search in tabs': 'find open pages switch',
+    'Paste and open': 'clipboard address link',
+    'Page snapshot': 'screenshot snip capture picture',
+    'Translate page': 'language translation',
+    'Reader mode': 'read reading article distraction free',
+    'Print…': 'paper printer pdf',
+    'Theater': 'cinema video large player',
+    'Favorites': 'bookmarks saved pages',
+    'History': 'visited previous pages',
+    'Downloads': 'files saved download',
+    'Saved logins': 'passwords credentials accounts',
+    'Sultan Control': 'task manager performance memory cpu ram',
+    'Quick setup (look and colour)': 'theme appearance colors',
+    'Settings': 'preferences options configuration',
+    'Welcome guide': 'help tutorial getting started',
+    'Lock Sultan': 'privacy lock password',
+    'Close Sultan': 'quit exit',
+  };
+  const sectionAliases = {
+    look:'appearance theme colors wallpaper dark', privacy:'cookies adblock tracking passwords history',
+    lock:'password recovery backup erase', hiding:'hide blur screenshot', tabs:'tab bar sidebar',
+    shortcuts:'keyboard hotkeys', language:'translate spellcheck', video:'audio sound volume',
+    downloads:'files folder',bookmarks:'favorites saved links',about:'version updates help',
+  };
   function close() {
     if (!dialog) return;
     dialog.close();
@@ -36,36 +77,52 @@ const commandPaletteImpl = (() => {
 
   function commands() {
     const real = mode === 'real';
+    if (recentMode !== mode) { recent.length = 0; recentMode = mode; }
     const items = [];
-    function add(group, title, detail, run, checked, savedUrl) {
-      items.push({ group: T(group), title, detail, run, checked, savedUrl,
-        label: fold(title), extra: fold(detail + ' ' + T(group)) });
+    const ids = new Set(), destinations = new Set();
+    function add(group, title, detail, run, checked, savedUrl, id, keywords = '') {
+      if (id && ids.has(id)) return;
+      if (id) ids.add(id);
+      items.push({ group: T(group), title, detail, run, checked, savedUrl, id,
+        label: fold(title), extra: fold(detail + ' ' + T(group) + ' ' + keywords) });
     }
+    const webKey = url => {
+      try { const u = new URL(url); return /^https?:$/.test(u.protocol) && !u.username && !u.password ? u.href : null; }
+      catch { return null; }
+    };
     menuEntries((label, keys, fn) => {
       if (!real && ['Favorites','History','Quick setup (look and colour)','Settings'].includes(label)) return;
-      add('Browser', T(label), keys, fn);
+      if (label === 'Command palette') return; // already open
+      add('Browser', T(label), keys, fn, null, null, 'menu:' + label, aliases[label] || '');
     });
     if (real) {
-      add('Settings', T('Customise toolbar'), '', toolbarEditor.open);
+      add('Settings', T('Customise toolbar'), '', toolbarEditor.open, null, null, 'toolbar', 'customize buttons drag reorder');
+      for (const [id, label] of Object.entries(SETTINGS_PAGES)) {
+        add('Settings', T(label), '', () => {
+          document.getElementById('btn-settings').click();
+          document.querySelector('.settings-nav [data-category="' + id + '"]')?.click();
+        }, null, null, 'settings-page:' + id, sectionAliases[id] || '');
+      }
       const seen = new Set();
       for (const entry of [...TOGGLES, ...QUICK_SWITCHES]) {
         if (!Array.isArray(entry)) continue;
-        const [key, label] = entry;
+        const [key, label, hint] = entry;
         if (seen.has(key)) continue;
         seen.add(key);
         add('Settings', T(label), '', async () => {
-          await saveSetting({ [key]: !settings[key] });
-          sound('toggle');
-        }, () => !!settings[key]);
+          const ok = await saveSetting({ [key]: !settings[key] });
+          if (ok) sound('toggle');
+          return ok;
+        }, () => !!settings[key], null, 'toggle:' + key, key.replace(/([a-z])([A-Z])/g, '$1 $2') + ' ' + (hint || ''));
       }
       for (const [key, label, fallback] of [
         ['ramLimitMB', 'RAM limiter', 2048], ['cpuLimit', 'CPU limiter', 50],
-        ['netLimit', 'Network limiter', 5], ['autoSleepMinutes', 'Tab sleep', 10],
+        ['netLimit', 'Network limiter', 5],
       ]) {
         add('Sultan Control', T(label), '', () => {
           if (settings[key]) limiterLast[key] = settings[key];
           return saveSetting({ [key]: settings[key] ? 0 : limiterLast[key] || fallback });
-        }, () => !!settings[key]);
+        }, () => !!settings[key], null, 'limiter:' + key);
       }
       for (const [key, , label] of SIDEBAR_ITEMS) {
         const shown = () => !(settings.sidebarHide || []).includes(key);
@@ -73,7 +130,7 @@ const commandPaletteImpl = (() => {
           const hidden = new Set(settings.sidebarHide || []);
           if (shown()) hidden.add(key); else hidden.delete(key);
           return saveSetting({ sidebarHide: [...hidden] });
-        }, shown);
+        }, shown, null, 'sidebar:' + key, 'show hide sidebar button');
       }
     }
     const visibleTabs = tabs.filter(t => inWs(t));
@@ -83,7 +140,7 @@ const commandPaletteImpl = (() => {
       const keys = [];
       if (index >= 0 && index < 8) keys.push('Ctrl+' + (index + 1));
       if (index >= 0 && index === visibleTabs.length - 1) keys.push('Ctrl+9');
-      const url = tabUrl(tab);
+      const url = knownTabUrl(tab);
       add('Search in open tabs', tab.title || T('New tab'), (keys.length ? keys.join(' / ') + '  ' : '') + (/^https?:/i.test(url) ? url : ''),
         () => { if (tabs.includes(tab)) {
           activate(tab.id);
@@ -93,8 +150,10 @@ const commandPaletteImpl = (() => {
     if (real) {
       for (const [group, list] of [['Favorites', favorites], ['History', [...history].sort((a,b) => (b.at || 0) - (a.at || 0)).slice(0,100)]]) {
         for (const { title, url } of list) {
-          if (!/^https?:\/\//i.test(url)) continue;
-          add(group, title || url, url, () => newTab(url), null, url);
+          const address = webKey(url);
+          if (!address || destinations.has(address)) continue;
+          destinations.add(address);
+          add(group, title || address, address, () => newTab(address), null, address);
         }
       }
     }
@@ -138,30 +197,30 @@ const commandPaletteImpl = (() => {
       if (!item || busy || dialog !== box || bossOn) return;
       if (!item.checked) {
         close();
-        try { await item.run(); } catch { toast(T('Not available.')); }
+        try { if (await item.run() !== false) remember(item); } catch { toast(T('Not available.')); }
         return;
       }
       status.textContent = T('Loading…');
       busy = true;
       try {
-        await item.run();
+        if (await item.run() !== false) remember(item);
         if (dialog === box) {
-          render(selected);
+          render(selected, item);
           input.focus();
         }
       } catch {
         if (dialog === box) status.textContent = T('Not available.');
       } finally { busy = false; }
     }
-    function render(index = 0) {
+    function render(index = 0, keep = null) {
       const query = fold(input.value.trim()).replace(/^ctrl\s*\+\s*([1-9])$/, 'ctrl+$1');
-      // An empty query is already in insertion order. Extra text cannot beat a
-      // label rank of two or better (its minimum rank is two).
-      matches = !query ? entries : entries.map(item => {
+      // Recent fixed commands come first for empty search and break equal-rank ties.
+      // Extra text cannot beat a label rank of two or better (its minimum rank is two).
+      matches = !query ? [...entries].sort((a,b) => recentRank(a)-recentRank(b)) : entries.map(item => {
         const label = score(item.label, query);
         return { item, rank: label <= 2 ? label : Math.min(label, 2 + score(item.extra, query)) };
       })
-        .filter(m => Number.isFinite(m.rank)).sort((a,b) => a.rank-b.rank).map(m => m.item);
+        .filter(m => Number.isFinite(m.rank)).sort((a,b) => a.rank-b.rank || recentRank(a.item)-recentRank(b.item)).map(m => m.item);
       status.textContent = matches.length ? '' : T('No matches');
       const fragment = document.createDocumentFragment(), nextRows = new Map();
       matches.forEach((item, i) => {
@@ -185,7 +244,8 @@ const commandPaletteImpl = (() => {
       });
       previousRows = nextRows;
       list.replaceChildren(fragment);
-      select(Math.min(index, matches.length - 1));
+      const at = keep ? matches.indexOf(keep) : -1;
+      select(at >= 0 ? at : Math.min(index, matches.length - 1));
     }
     input.oninput = () => render();
     input.onkeydown = e => {
