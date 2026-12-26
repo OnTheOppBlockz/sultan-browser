@@ -256,11 +256,21 @@ const ASKS = {
     const field = q.type === 'prompt' ? el('input', { className: 'field', id: 'talk-field', value: q.value, autocomplete: 'off', translate: false, dir: 'auto', ariaLabel: q.text.trim().slice(0, 200) || q.site || T('Site information') }) : null;
     const quiet = el('input', { type: 'checkbox', id: 'talk-quiet' });
     const give = (yes) => answer({ yes, quiet: quiet.checked, value: yes && field ? field.value : null });
-    const form = el('form', {}, el('div', { className: 'talk-text', id: 'page-ask-detail', translate: false, dir: 'auto', textContent: q.text }), field || '',
+    const detail = el('div', { className: 'talk-text', id: 'page-ask-detail', translate: false, dir: 'auto', textContent: q.text });
+    detail.tabIndex = 0;
+    detail.setAttribute('role', 'region');
+    detail.setAttribute('aria-label', T('Site information'));
+    const form = el('form', {}, detail, field || '',
       q.again ? el('label', { className: 'talk-quiet' }, quiet, el('span', { textContent: 'No more messages from this page' })) : '',
       el('div', { className: 'ask-buttons page-dialog-actions' }, el('button', { className: 'btn', id: 'talk-ok', textContent: 'OK' }), q.type === 'alert' ? '' : askButton('btn ghost', 'Cancel', () => give(false), { type: 'button' })));
     form.addEventListener('submit', (e) => { e.preventDefault(); give(true); });
-    setTimeout(() => (field || document.getElementById('talk-ok'))?.focus(), 0);
+    // Leave a long message at its start and let keyboard users scroll it
+    // before moving to the prompt or actions. Never focus a dismissed dialog.
+    setTimeout(() => {
+      if (!form.isConnected) return;
+      if (detail.scrollHeight > detail.clientHeight) detail.focus();
+      else (field || form.querySelector('#talk-ok'))?.focus();
+    }, 0);
     return [q.site || T('Site information'), [form]];
   },
   again: (q, answer) => ['Send the form again?', [el('div', { className: 'hint', id: 'page-ask-detail', textContent: 'This page is the answer to a form. Reloading sends it again, which can repeat an order or a payment.' }),
@@ -362,10 +372,11 @@ function renderAutofillSection(body) {
     addA.addEventListener('click', () => form('address'));
     addC.addEventListener('click', () => form('card'));
     box.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Addresses and cards'), addA, addC));
+    return addA;
   };
   const form = (kind, rec) => {
     rec = rec || {};
-    const f = (key, ph, extra = {}) => el('input', { className: 'field', type: 'text', placeholder: ph, value: rec[key] || '', autocomplete: 'off', spellcheck: false, ...extra });
+    const f = (key, ph, extra = {}) => el('input', { className: 'field', type: 'text', placeholder: ph, value: rec[key] || '', autocomplete: 'off', spellcheck: false, ...(kind === 'address' ? { dir: 'auto' } : {}), ...extra });
     const fields = kind === 'card'
       ? { name: f('name', 'Name on card'), number: f('number', rec.last4 ? T('Card number (leave empty to keep \u2022\u2022\u2022\u2022') + ' ' + rec.last4 + ')' : 'Card number', { inputMode: 'numeric' }), expMonth: f('expMonth', 'Month (MM)', { inputMode: 'numeric' }), expYear: f('expYear', 'Year (YYYY)', { inputMode: 'numeric' }) }
       : { name: f('name', 'Full name'), org: f('org', 'Company (optional)'), street: f('street', 'Street and number'), zip: f('zip', 'Postcode'), city: f('city', 'City'), state: f('state', 'State or region (optional)'), country: f('country', 'Country'), email: f('email', 'Email'), phone: f('phone', 'Phone') };
@@ -373,14 +384,44 @@ function renderAutofillSection(body) {
     const msg = el('div', { className: 'hint', textContent: kind === 'card' ? 'The security code (CVC) is never saved: you type it each time.' : '' });
     const save = el('button', { className: 'btn', textContent: 'Save' });
     const cancel = el('button', { className: 'btn ghost', textContent: 'Cancel' });
-    cancel.addEventListener('click', async () => draw(await window.sultan.autofillList()));
-    save.addEventListener('click', async () => {
+    const editor = el(kind === 'address' ? 'form' : 'div', { className: 'add-login af-form' }, ...Object.values(fields), msg, el('div', {}, save, ' ', cancel));
+    const store = async () => {
       const out = { id: rec.id };
       for (const [k, input] of Object.entries(fields)) out[k] = input.value;
       const r = await window.sultan.autofillSave(kind, out);
-      if (r && r.ok) draw(r); else msg.textContent = (r && r.error) || 'Could not save';
-    });
-    box.replaceChildren(el('div', { className: 'add-login af-form' }, ...Object.values(fields), msg, el('div', {}, save, ' ', cancel)));
+      if (r && r.ok) {
+        if (kind === 'address') { if (editor.isConnected) draw(r).focus(); }
+        else draw(r);
+      } else msg.textContent = (r && r.error) || 'Could not save';
+    };
+    if (kind === 'address') {
+      save.type = 'submit';
+      cancel.type = 'button';
+      msg.setAttribute('role', 'status');
+      let saving = false;
+      const run = async action => {
+        if (saving || !editor.isConnected) return;
+        saving = true;
+        save.setAttribute('aria-disabled', 'true');
+        cancel.setAttribute('aria-disabled', 'true');
+        try { await action(); }
+        catch { msg.textContent = 'Could not save'; }
+        finally {
+          saving = false;
+          save.removeAttribute('aria-disabled');
+          cancel.removeAttribute('aria-disabled');
+        }
+      };
+      editor.addEventListener('submit', e => { e.preventDefault(); return run(store); });
+      cancel.addEventListener('click', () => run(async () => {
+        const data = await window.sultan.autofillList();
+        if (editor.isConnected) draw(data).focus();
+      }));
+    } else {
+      save.addEventListener('click', store);
+      cancel.addEventListener('click', async () => draw(await window.sultan.autofillList()));
+    }
+    box.replaceChildren(editor);
     Object.values(fields)[0].focus();
   };
   window.sultan.autofillList().then(draw);
