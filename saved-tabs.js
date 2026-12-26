@@ -9,16 +9,16 @@ const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 function cleanSet(set) {
   const name = nameOf(set?.name), list = set?.tabs;
   if (!name || !Array.isArray(list) || !list.length || list.length > MOST_TABS) return null;
-  if (!list.every((t) => t && typeof t.url === 'string' && /^https?:\/\//i.test(t.url) && t.url.length <= LONGEST)) return null;
+  if (!list.every((t) => t && typeof t.url === 'string' && /^https?:\/\//i.test(t.url) && t.url.length <= LONGEST && URL.canParse(t.url))) return null;
   return {
-    name, at: Number.isFinite(set.at) ? set.at : Date.now(),
-    tabs: list.map((t) => ({ url: t.url, title: String(t.title || '').slice(0, 140), ...(t.active === true ? { active: true } : {}), ...(t.tabMuted === true ? { tabMuted: true } : {}), ...(savedGroup(t.group) ? { group: savedGroup(t.group) } : {}) })),
+    name, at: set.at > 0 && set.at <= Date.now() ? set.at : Date.now(), // (a date from a damaged backup could not be shown)
+    tabs: list.map((t) => ({ url: t.url, title: typeof t.title === 'string' ? t.title.slice(0, 140) : '', ...(t.active === true ? { active: true } : {}), ...(t.tabMuted === true ? { tabMuted: true } : {}), ...(savedGroup(t.group) ? { group: savedGroup(t.group) } : {}) })),
   };
 }
 
 module.exports = (ctx) => {
   const { ipcMain } = require('electron');
-  const open = () => ctx.mode === 'real' && !!ctx.vaultKey && !ctx.vaultBroken;
+  const open = () => !!ctx.unlocked && ctx.mode === 'real' && !!ctx.vaultKey && !ctx.vaultBroken;
   const summary = () => ctx.savedTabs.map((s) => ({ name: s.name, at: s.at, count: s.tabs.length }));
   const keep = (next) => {
     const before = ctx.savedTabs;

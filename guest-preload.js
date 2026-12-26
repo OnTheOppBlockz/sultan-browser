@@ -446,8 +446,14 @@ function inputsIn(root) {
     for (let w = document.createTreeWalker(from, 1), n = w.nextNode(); n; n = w.nextNode()) { if (n.localName === 'input') out.push(n); if (n.shadowRoot) walk(n.shadowRoot); }
   };
   walk(root);
+  // A form also owns boxes that stand somewhere else on the page (form="its id"). Asked this way, because a box named "elements" would hide the list
+  if (root.localName === 'form') {
+    const all = formBoxes.call(root), away = [...all].filter((n) => n.localName === 'input' && !out.includes(n));
+    if (away.length) { out.push(...away); out.sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1)); }
+  }
   return out;
 }
+const formBoxes = Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, 'elements').get;
 // "Show password" turns the box into a plain one: it stays a password box for Sultan
 const secrets = new WeakSet();
 const isSecret = (input) => { if (input.type === 'password') secrets.add(input); return secrets.has(input); };
@@ -560,7 +566,9 @@ let lastSent = '';
 function capture(scope) {
   if (!isTop() || !secureContext()) return;
   scope = scope || document;
-  const password = passwordFields(scope).find((p) => p.value);
+  // Changing a password: the new one counts, not the old one above it. It is marked as new, or typed twice
+  const typed = passwordFields(scope).filter((p) => p.value);
+  const password = typed.find((p) => p.autocomplete === 'new-password') || typed.find((p, i) => typed.some((q, j) => j > i && q.value === p.value)) || typed[0];
   if (!password) {
     const first = usernameOnly(scope);
     if (first) ipcRenderer.sendToHost('logins-username', { origin: location.origin, username: first.value });

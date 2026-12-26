@@ -7,7 +7,7 @@ const { sleep, start, step, done } = require('./app');
   const site = 'http://localhost:' + server.address().port, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-saved-')), PW = 'saved-test-12';
   const s = await start(dir); let m = await s.unlock(PW, true);
   const is = (a, b) => JSON.stringify(a) === JSON.stringify(b) || a;
-  const urls = () => m.evaluate(() => tabs.map((t) => tabUrl(t).replace(/^http:\/\/localhost:\d+\//, '')).filter((u) => u !== START_PAGE && !/start\.html/.test(u)).join());
+  const urls = () => m.evaluate(() => tabs.map((t) => tabUrl(t).replace(/^http:\/\/localhost:\d+\//, '')).filter((u) => !/start\.html|google/.test(u)).join());
   const press = async (text) => { await m.evaluate((text) => [...document.querySelectorAll('#modal button')].find((b) => b.textContent === text).click(), text); await sleep(500); };
   const name = async (text) => { await m.evaluate(() => { openSavedTabs(); }); await m.type('#modal input', text); };
   const rows = () => m.evaluate(() => [...document.querySelectorAll('#saved-tabs .open')].map((n) => n.textContent.replace(/\s+·.*/, '')));
@@ -15,7 +15,7 @@ const { sleep, start, step, done } = require('./app');
   await m.evaluate(async (site) => {
     for (const n of [1, 2, 2, 3]) { newTab(site + '/' + n); await new Promise((r) => setTimeout(r, 400)); }
     const [a, b] = tabs.filter((t) => tabUrl(t).endsWith('/2')); a.group = b.group = { id: 1, name: 'Film', color: 2, folded: false };
-    setPinned(newTab(site + '/pin'), true); activate(tabs.find((t) => tabUrl(t).endsWith('/3')).id);
+    newTab(START_PAGE + '?zx=1'); setPinned(newTab(site + '/pin'), true); activate(tabs.find((t) => tabUrl(t).endsWith('/3')).id);
   }, site);
   await sleep(700);
   await step('without a name nothing can be saved', () => m.evaluate(() => { openSavedTabs(); return [...document.querySelectorAll('#modal .row button')].every((b) => b.disabled); }));
@@ -46,6 +46,11 @@ const { sleep, start, step, done } = require('./app');
     await press('Delete'); const first = (await rows()).length; await press('Click again to delete'); return is([first, (await rows()).length], [1, 0]);
   });
   await step('addresses that are no web pages are refused, all or nothing', async () => is(await m.evaluate(async (site) => [await window.sultan.savedTabsSave({ name: 'x', tabs: [{ url: site }, { url: 'file:///C:/secret' }] }), await window.sultan.savedTabsSave({ name: ' ', tabs: [{ url: site }] }), (await window.sultan.savedTabsList()).length], site), ['failed', 'failed', 0]));
+  await step('an empty search page is skipped, a search is kept', () => m.evaluate(() => isEmptyStart(START_PAGE) && isEmptyStart(START_PAGE + '?zx=1') && !isEmptyStart(START_PAGE + '?q=cats') && !isEmptyStart('https://www.google.com/search?q=cats')));
+  await step('a damaged set from a backup is refused or put right, never half taken', () => {
+    const { cleanSet } = require('../saved-tabs'), one = (x, at) => cleanSet({ name: 'n', at, tabs: [{ url: 'https://a.test/', ...x }] });
+    return is([one({ url: 'https://' }), one({}, 1e300).at <= Date.now(), one({ title: { toString: 1 } }).tabs[0].title, one({ group: { id: -1 } }).tabs[0].group ?? 'none'], [null, true, '', 'none']);
+  });
   await step('no errors', () => s.errors.length === 0 || s.errors);
   await s.kill(); server.close(); done();
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });

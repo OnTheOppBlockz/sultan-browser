@@ -1,6 +1,10 @@
 /* ---------- saved tabs: the open tabs under a name, to open them again later ---------- */
 // The tabs of this workspace. Pinned tabs stay where they are; empty new tabs and Sultan's own pages have nothing to keep.
-const tabsToSave = () => tabs.filter((t) => inWs(t) && !t.pinned && /^https?:/i.test(tabUrl(t)) && tabUrl(t) !== START_PAGE);
+const tabsToSave = () => tabs.filter((t) => inWs(t) && !t.pinned && /^https?:/i.test(tabUrl(t)) && !isEmptyStart(tabUrl(t)));
+// The search engine's own page, also when it adds something to its address (Google does), but not a search on it
+function isEmptyStart(url) {
+  try { const at = new URL(url), start = new URL(START_PAGE); return at.origin + at.pathname === start.origin + start.pathname && !at.searchParams.get('q'); } catch { return false; }
+}
 
 function openSavedTabs() { closePanel(); openModal('Saved tabs', renderSavedTabs); modalBody.querySelector('.field').focus(); }
 
@@ -17,12 +21,12 @@ function renderSavedTabs(body) {
   };
   const keep = async (button) => {
     if (button.disabled) return;
-    const chosen = tabsToSave(), replace = replacing === button;
+    const chosen = tabsToSave(), was = new Map(chosen.map((t) => [t, tabUrl(t)])), replace = replacing === button;
     save.disabled = saveClose.disabled = true;
-    const answer = await window.sultan.savedTabsSave({ name: name.value, tabs: chosen.map((t) => ({ url: tabUrl(t), title: t.title, active: t.id === activeId, tabMuted: !!t.tabMuted, group: t.group || undefined })) }, replace).catch(() => 'failed');
+    const answer = await window.sultan.savedTabsSave({ name: name.value, tabs: chosen.map((t) => ({ url: was.get(t), title: t.title, active: t.id === activeId, tabMuted: !!t.tabMuted, group: t.group || undefined })) }, replace).catch(() => 'failed');
     if (answer === 'saved' && button === saveClose) {
       closeModal();
-      closePicked(chosen.filter((t) => tabs.includes(t)));
+      closePicked(chosen.filter((t) => tabs.includes(t) && tabUrl(t) === was.get(t))); // not one that went on to another page meanwhile
       return;
     }
     replacing = answer === 'exists' ? button : null;

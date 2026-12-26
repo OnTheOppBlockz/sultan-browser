@@ -129,6 +129,10 @@ async function handleGuestMessage(view, e) {
     if (!login.username) {
       const hint = usernameHints.get(origin);
       if (hint && Date.now() - hint.at < 5 * 60 * 1000) login.username = hint.username;
+      else { // only a password is asked for (a reset, or "is it still you?"): it is your account there, if you have just one
+        const yours = await window.sultan.loginsFor(origin);
+        if (yours.length === 1) login.username = yours[0].username;
+      }
     }
     if (login.username) holdCapture({ login, view });
 

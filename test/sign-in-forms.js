@@ -35,12 +35,12 @@ const cases = [
   login('17 separate field components', '<x-box></x-box><script>customElements.define("x-box",class extends HTMLElement{connectedCallback(){const r=this.attachShadow({mode:"open"});r.innerHTML='+JSON.stringify(css+'<x-u></x-u><x-p></x-p>'+button)+';r.querySelector("button").onclick=()=>this.remove()}});for(const [tag,html] of '+JSON.stringify([['x-u',name()],['x-p',pw()]])+'){customElements.define(tag,class extends HTMLElement{connectedCallback(){this.attachShadow({mode:"open"}).innerHTML='+JSON.stringify(css)+'+html}})}</script>'),
   login('18 two step same page', form(name())+'<script>f.onsubmit=e=>{e.preventDefault();e.stopPropagation();f.innerHTML='+JSON.stringify(pw()+button)+';f.onsubmit=null}</script>', {steps:true,fill:{p:OLD}}),
   login('19 two URLs', form(name())+'<script>f.onsubmit=e=>{e.preventDefault();e.stopPropagation();location.href="/password"}</script>', {steps:true,second:form(pw()),fill:{p:OLD}}),
-  login('20 password-only with existing account', form(pw()), {fill:{p:OLD},enter:{p:NEW},offer:{username:'',password:NEW}}),
+  login('20 password-only with existing account', form(pw()), {known:true,fill:{p:OLD},enter:{p:NEW}}),
   create('21 registration double password', form(name()+pw('type="password" autocomplete="new-password"')+confirm)),
   create('22 registration single password', form(name()+pw('type="password" autocomplete="new-password"')), {fill:{u:'',p:''},enter:{u:USER,p:NEW}}),
   create('23 email registration', form(name('type="email" autocomplete="username"')+pw('type="password" autocomplete="new-password"')+confirm)),
   login('24 change password', form(name()+pw()+next+confirm), {fill:{u:USER,p:OLD,n:'',c:''},enter:{u:USER,p:OLD,n:NEW,c:NEW},offer:{username:USER,password:NEW}}),
-  create('25 reset password', form(pw('type="password" autocomplete="new-password"')+confirm), {fill:{p:'',c:''},enter:{p:NEW,c:NEW},offer:{username:'',password:NEW}}),
+  create('25 reset password', form(pw('type="password" autocomplete="new-password"')+confirm), {fill:{p:'',c:''},known:true,enter:{p:NEW,c:NEW}}),
   neutral('26 one-time code', form(field('o','autocomplete="one-time-code" inputmode="numeric"')), {o:'123456'}),
   neutral('27 card checkout', form(field('card','autocomplete="cc-number"')+field('cv','autocomplete="cc-csc"')), {card:'4111111111111111',cv:'123'}),
   neutral('28 search only', form(field('s','type="search" name="q"')), {s:'invented query'}),
@@ -86,15 +86,18 @@ async function native() {
       if(fill){const id=Object.keys(c.fill).find(k=>c.fill[k]===OLD)||Object.keys(c.fill)[0];await click(id);await sleep(850);}
       else{for(const [id,value] of Object.entries(c.enter)){if(c.steps&&id==='u')continue;await type(id,value)}if(c.show)await click('eye');if(c.enterKey)await m.keyboard.press('Enter');else await click('go')}
     };
-    for(const c of cases) {
+    // PART=1/4 runs every fourth form, so that four runs can share the work
+    const [part,parts]=(process.env.PART||'1/1').split('/').map(Number);
+    const save=(u)=>m.evaluate(async u=>window.sultan.loginsSave({url:u,username:'riley@example.test',password:'invented-old-123'}),u);
+    for(const c of cases.filter((_,i)=>i%parts===part-1)) {
       // Separate origin per fixture; no real website, account or network service.
       server=http.createServer((req,res)=>{res.setHeader('content-type','text/html');res.end('<!doctype html><meta charset=utf-8><title>Local form</title>'+css+(req.url==='/password'&&c.second?c.second:c.html)+finish)});
       await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'localhost',resolve)});
       servers.push(server); const url='http://localhost:'+server.address().port;
-      await step(c.id+' / offer',async()=>{await open(url);await stage(c,false);return same(await offer(),c.offer)||'offer differs'});
+      await step(c.id+' / offer',async()=>{if(c.known)await save(url);await open(url);await stage(c,false);return same(await offer(),c.offer)||'offered '+JSON.stringify(await m.evaluate(()=>pendingLogin&&{username:pendingLogin.username,password:pendingLogin.password}))});
       await step(c.id+' / fill and leave alone',async()=>{
-        await m.evaluate(async u=>window.sultan.loginsSave({url:u,username:'riley@example.test',password:'invented-old-123'}),url);
-        await open(url);await stage(c,true);return same(await values(Object.keys(c.fill)),c.fill)||'field values differ';
+        await save(url);
+        await open(url);await stage(c,true);const got=await values(Object.keys(c.fill));return same(got,c.fill)||'got '+JSON.stringify(got);
       });
       server=null;
     }
