@@ -173,7 +173,13 @@ function fileError(err, exporting) {
   return { error: err.recovery?.length ? ctx.T(error) + ' ' + ctx.T('The original file is here:') + ' ' + err.recovery.join('; ') : error };
 }
 const exporting = new Set();
-const destination = (file) => path.join(fs.realpathSync(path.dirname(path.resolve(file))), path.basename(file));
+const destination = (file) => {
+  try { return path.join(fs.realpathSync(path.dirname(path.resolve(file))), path.basename(file)); }
+  catch (err) {
+    if (['ENOENT', 'ENODEV', 'ENXIO', 'ESTALE', 'ENETDOWN', 'ENETUNREACH', 'EHOSTUNREACH', 'ETIMEDOUT'].includes(err.code)) throw failure('DESTINATION_UNAVAILABLE');
+    throw err;
+  }
+};
 const reservationKey = (file) => process.platform === 'win32' ? file.toLowerCase() : file;
 
 // Reads bytes [start, end] of a private video, decrypting only the pieces needed
@@ -486,3 +492,4 @@ ipcMain.handle('videos:export', async (e, id) => {
 
 return { registerVideoProtocol };
 };
+

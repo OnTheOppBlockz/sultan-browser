@@ -253,3 +253,17 @@ test('a chosen destination inside the stored video directory cannot replace a st
   assert.deepEqual(fs.readFileSync(stored),before);
   assert.equal(f.ctx.privateVideos.length,1);
 });
+
+
+test('missing export folder tells the user to choose another folder and allows a retry',async t=>{
+  const f=fixture(t), src=f.input('dummy.mp4','benign fixture');
+  await f.importVideo(src);const id=f.ctx.privateVideos[0].id;
+  const dir=path.join(f.root,'removable'), file=path.join(dir,'out.mp4');
+  fs.mkdirSync(dir);fs.renameSync(dir,dir+'-away');
+  const result=await f.exportVideo(id,file);
+  assert.match(result.error,/another folder/i);
+  assert.equal(f.ctx.privateVideos.length,1);
+  fs.renameSync(dir+'-away',dir);
+  assert.equal((await f.exportVideo(id,file)).ok,true);
+  assert.equal(fs.readFileSync(file,'utf8'),'benign fixture');
+});

@@ -269,3 +269,44 @@ for (const release of historical.releases) test('restores and merges ' + release
   assert.equal((await f.restore()).ok,true);
   assert.deepEqual(fs.readFileSync(f.ctx.userFile('vault-fixture.json')),before);
 });
+
+
+test('backup export reports a disconnected destination, preserves previous backup and can retry', async t=>{
+  const f=fixture(t), folder=path.join(f.root,'removable');
+  fs.mkdirSync(folder);
+  f.ctx.readAuth=()=>auth;
+  const auth=require('../password').makeRecord(password);
+  const file=path.join(folder,'backup.sultanbackup');
+  const previous=sealBackup(password,{app:'Sultan',version:1,favorites:[link('old')]});
+  fs.writeFileSync(file,previous);f.pick(file);f.ctx.favorites=[link('new')];
+  let blocked=true;
+  replace(t,fs,'fsyncSync',old=>function(fd){
+    if(blocked)throw fail('ENODEV');
+    return old.call(this,fd);
+  });
+  const result=await f.handlers['backup:export']({},password);
+  assert.equal(result.ok,false);assert.match(result.error,/folder/i);
+  assert.deepEqual(fs.readFileSync(file),previous);
+  assert.deepEqual(fs.readdirSync(folder),['backup.sultanbackup']);
+  blocked=false;
+  assert.equal((await f.handlers['backup:export']({},password)).ok,true);
+  assert.deepEqual(require('../password').openBackup(password,fs.readFileSync(file)).favorites,[link('new')]);
+});
+
+test('sync disconnect during staged file flush leaves local data and old peer copy, then retries',async t=>{
+  const f=fixture(t), folder=temp(t);
+  assert.equal((await f.start(folder)).ok,true);
+  const file=f.file(), before=fs.readFileSync(file);
+  f.ctx.favorites=[link('offline')];let blocked=true;
+  replace(t,fs.promises,'open',old=>async function(p,...args){
+    const fd=await old.call(this,p,...args);
+    if(blocked&&p.startsWith(folder+path.sep)&&p.endsWith('.tmp'))fd.sync=async()=>{throw fail('ENODEV');};
+    return fd;
+  });
+  assert.equal((await f.host.syncNow()).ok,false);
+  assert.match(f.status().error,/sync folder/i);
+  assert.deepEqual(f.ctx.favorites,[link('offline')]);assert.deepEqual(fs.readFileSync(file),before);
+  blocked=false;
+  assert.equal((await f.host.syncNow()).ok,true);assert.equal(f.status().error,'');
+  assert.deepEqual(sync.open(f.ctx.syncData.code,fs.readFileSync(file)),f.ctx.syncData.state);
+});
