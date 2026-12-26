@@ -76,7 +76,8 @@ sideSetupBtn.addEventListener('click', (e) => {
   sideSetup.style.top = '50px';
   sideSetup.hidden = false;
   // as close to the button as fits on screen (the list grows with your sidebar sites)
-  sideSetup.style.top = Math.max(50, Math.min(sideSetupBtn.getBoundingClientRect().top - 120, window.innerHeight - sideSetup.offsetHeight - 12)) + 'px';
+  const scale = Number(getComputedStyle(document.documentElement).getPropertyValue('--shell-scale')) || 1; // it stands in the enlarged sidebar
+  sideSetup.style.top = Math.max(50, Math.min(sideSetupBtn.getBoundingClientRect().top / scale - 120, (window.innerHeight - sideSetup.getBoundingClientRect().height) / scale - 12)) + 'px';
   sideSetupBtn.classList.add('active');
   sideSetup.querySelector(interactive)?.focus({ preventScroll: true });
 });

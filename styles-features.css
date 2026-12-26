@@ -111,7 +111,7 @@ body.boss #tabsearch, body.covered #tabsearch { display: none !important; }
 .sidesetup .wp-hint { color: var(--muted); font-size: 11.5px; padding: 6px 0 0; }
 body.plain .sidepanels, body.plain #webpanel { display: none !important; }
 
-.sidesetup { max-height: calc(100vh - 62px); overflow-y: auto; }
+.sidesetup { max-height: calc(100vh / var(--shell-scale) - 62px); max-width: calc(100vw / var(--shell-scale) - var(--sidebar) - 12px); overflow-y: auto; }
 .wp-resize { position: absolute; top: 0; right: -4px; width: 9px; bottom: 16px; cursor: ew-resize; z-index: 2; }
 .wp-resize:hover, .webpanel.resizing .wp-resize { background: linear-gradient(90deg, transparent 3px, var(--accent) 3px 5px, transparent 5px); }
 .webpanel.resizing .wp-views webview { pointer-events: none; }

@@ -21,16 +21,16 @@ function parse(texts) {
     if (!steps.length || steps.some((s) => !STEPS.has(s) && s[0] !== '?' && !/^\/.+\/$/.test(s) && s !== '#')) continue;
     try { for (const s of steps) if (s[0] === '/') new RegExp(s.slice(1, -1)); } catch { continue; }
     const rest = m[2].endsWith('|') ? pattern(m[2].slice(0, -1)) + '$' : pattern(m[2]);
-    out.push([m[1].toLowerCase(), rest, steps]);
+    out.push([m[1].toLowerCase(), rest, steps, /\bmatch-case\b/.test(m[3] + tail[2])]);
   }
   return out;
 }
 
 function load(list) {
   const rules = new Map();
-  for (const [host, rest, steps] of Array.isArray(list) ? list : []) {
+  for (const [host, rest, steps, exact] of Array.isArray(list) ? list : []) {
     let test;
-    try { test = new RegExp('^https?://(?:[^/?#]*\\.)?' + pattern(host) + '(?::\\d+)?' + rest, 'i'); } catch { continue; }
+    try { test = new RegExp('^https?://(?:[^/?#]*\\.)?' + pattern(host) + '(?::\\d+)?' + rest, exact ? '' : 'i'); } catch { continue; }
     if (!rules.has(host)) rules.set(host, []);
     rules.get(host).push({ test, steps });
   }
@@ -51,7 +51,7 @@ function follow(url, steps) {
     if (!at) return '';
   }
   const to = new URL(at);
-  return /^https?:$/.test(to.protocol) && to.hostname.includes('.') && to.href !== url.href ? to.href : '';
+  return /^https?:$/.test(to.protocol) && to.hostname.includes('.') && !to.username && to.href !== url.href ? to.href : '';
 }
 
 // blocked(): whether the lists would stop this page; some rules only count then

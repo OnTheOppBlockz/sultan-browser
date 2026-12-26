@@ -479,7 +479,7 @@ function reallyVisible(input) {
 function sentTo(form) {
   if (!form) return 'here';
   try {
-    const to = new URL(form.getAttribute('action') || location.href, document.baseURI), site = (h) => h.split('.').slice(-2).join('.');
+    const to = new URL(form.getAttribute('action') || location.href, document.baseURI), site = (h) => h.split('.').slice(/\.(?:[a-z]{2,3}|gouv|govt)\.[a-z]{2}$/.test('.' + h) ? -3 : -2).join('.'); // shop.co.uk, not co.uk
     if (to.protocol === 'http:' && to.origin !== location.origin) return 'open';
     return !/^https?:$/.test(to.protocol) || site(to.hostname) === site(location.hostname) ? 'here' : 'elsewhere';
   } catch { return 'elsewhere'; }

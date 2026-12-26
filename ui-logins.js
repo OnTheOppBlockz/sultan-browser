@@ -108,7 +108,7 @@ async function handleGuestMessage(view, e) {
   if (e.channel === 'logins-request' && e.args[0] === origin) {
     const creds = await window.sultan.loginsFor(origin);
     let now = ''; try { now = new URL(view.getURL()).origin; } catch { /* closed meanwhile */ }
-    if (creds.length && now === origin && mode === 'real') view.send('logins-fill', creds, origin); // the page may have changed while we asked
+    if (creds.length && now === origin && mode === 'real' && settings.saveLogins) view.send('logins-fill', creds, origin); // the page may have changed while we asked
 
   } else if (e.channel === 'logins-username') {
     const hint = e.args[0];

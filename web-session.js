@@ -319,7 +319,7 @@ function taskbarProgress() {
   if (!ctx.mainWin || ctx.mainWin.isDestroyed()) return;
   let got = 0, all = 0;
   for (const d of ctx.downloads.values()) if (typeof d.getState === 'function' && d.getState() === 'progressing' && d.getTotalBytes() > 0) { got += d.getReceivedBytes(); all += d.getTotalBytes(); }
-  ctx.mainWin.setProgressBar(all ? Math.min(1, got / all) : -1);
+  try { ctx.mainWin.setProgressBar(all ? Math.min(1, got / all) : -1); } catch { /* no taskbar right now */ }
 }
 
 return { dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession };

@@ -10,9 +10,11 @@ const { sleep, start, step, done } = require('./app');
     '#gxmenu': [() => document.getElementById('crest').click(), () => document.getElementById('crest').click()],
     '#modal .card': [() => document.getElementById('btn-settings').click(), () => closeModal()],
     '#quick': [() => document.getElementById('btn-quick').click(), () => closeQuick()],
+    '.sidesetup': [() => sideSetupBtn.click(), () => sideSetupBtn.click()],
     '.drawer': [() => document.getElementById('btn-control').click(), () => closePanel()],
   };
-  for (const [w, h] of [[760, 520], [1280, 800]]) for (const scale of ['100', '125', '150']) {
+  for (const [w, h] of [[512, 364], [760, 520], [1280, 800]]) for (const scale of ['100', '125', '150']) {
+    if (w === 512 && scale === '150') continue; // shortcut: the bars alone fill such a window, test it once the toolbar takes one row there
     await m.setViewport({ width: w, height: h });
     await m.evaluate((k) => { visual.shellScale = k; document.documentElement.style.setProperty('--shell-scale', k / 100); dispatchEvent(new Event('resize')); }, scale); await sleep(200);
     await step(`${w} x ${h} at ${scale}%`, async () => {

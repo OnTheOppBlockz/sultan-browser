@@ -568,6 +568,8 @@ function writeVault() {
   if (vaultBroken) return; // never write over a vault that couldn't be opened
   const file = userFile('vault.bin');
   const tmp = file + '.tmp';
+  // What was opened may stand only in the unfinished file. It moves to its place before that name is written to again
+  if (vaultFrom === 'vault.bin.tmp') { replaceFile(tmp, file); vaultFrom = 'vault.bin'; }
   const data = encryptVault(vaultKey);
   // written in full and flushed to the disk before it replaces the old one; the old one becomes the previous copy
   const fd = fs.openSync(tmp, 'w');
@@ -1232,6 +1234,7 @@ async function openAfterAuth() {
     createMainWindow();
     remindIfEngineOld();
     tellUpdateReady();
+    tellKeysTaken();
     if (lockWin) lockWin.close();
   } finally {
     opening = false;
@@ -1409,7 +1412,7 @@ const ownSender = (e, win, page) => {
 };
 const fromUI = (e) => ownSender(e, mainWin, 'index.html');
 const fromLock = (e) => ownSender(e, lockWin, 'lock.html');
-const loginsAllowed = (e) => fromUI(e) && mode === 'real' && !!vaultKey;
+const loginsAllowed = (e) => fromUI(e) && mode === 'real' && !!vaultKey && !!unlocked; // (not any more once a lock has begun)
 
 ipcMain.handle('auth:state', (e) => {
   if (!fromLock(e)) return { hasPassword: true };
@@ -1684,6 +1687,11 @@ ipcMain.handle('pins:set', (e, list) => {
 // Accepts things like "CommandOrControl+Shift+X" or "Alt+F9": at least Ctrl or Alt, then one key
 const KEY_RE = /^((CommandOrControl|Control|Alt|Shift)\+){1,3}([A-Z0-9]|F([1-9]|1[0-9]|2[0-4])|Space|Delete|Insert|Home|End|PageUp|PageDown|Escape|Backspace|`|-|=|\[|\]|;|'|,|\.|\/)$/;
 function validKey(k) { return typeof k === 'string' && KEY_RE.test(k) && /(CommandOrControl|Control|Alt)\+/.test(k); }
+let keysTaken = []; // panic and boss key, when another program holds them
+function tellKeysTaken() {
+  if (keysTaken.length) registerGlobalKeys(); // it may have been closed since
+  if (keysTaken.length && mainWin && !mainWin.isDestroyed()) mainWin.webContents.once('did-finish-load', () => setTimeout(() => notify(keysTaken.join(', ').replace(/CommandOrControl|CmdOrCtrl|Control/g, 'Ctrl') + ': ' + T('Another app is already using that key. Pick a different one.')), 1500));
+}
 function registerGlobalKeys() {
   globalShortcut.unregisterAll();
   const panic = validKey(settings.panicKey) ? settings.panicKey : LOCK_KEY;
@@ -1692,6 +1700,7 @@ function registerGlobalKeys() {
   try { okPanic = globalShortcut.register(panic, () => lockNow({ panic: true })); } catch { /* bad key */ } // panic: wipe and lock (and forget open tabs)
   try { okBoss = globalShortcut.register(boss, () => toggleBoss()); } catch { /* bad key */ }             // boss key: decoy page + mute
   mediaKeys();
+  keysTaken = [okPanic ? '' : panic, okBoss ? '' : boss].filter(Boolean);
   return { okPanic, okBoss };
 }
 // Play, pause and skip on your keyboard or headphones, for the tab that last played something. The engine can do this
