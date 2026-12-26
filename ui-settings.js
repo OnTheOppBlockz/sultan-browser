@@ -378,7 +378,7 @@ function renderSettings(root) {
   // Duress password
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Decoy password' }));
   const input = el('input', { type: 'password', className: 'field', placeholder: duressSet ? 'Change decoy password' : 'Set a decoy password', autocomplete: 'off' });
-  const status = el('div', { className: 'hint', textContent: duressSet ? 'A decoy password is set.' : 'Entering this on the lock screen opens a plain browser with none of your favorites or settings.' });
+  const status = el('div', { className: 'hint', role: 'status', textContent: duressSet ? 'A decoy password is set.' : 'Entering this on the lock screen opens a plain browser with none of your favorites or settings.' });
   const save = el('button', { className: 'btn', textContent: 'Save' });
   save.addEventListener('click', async () => {
     const res = await window.sultan.setDuress(input.value);
@@ -399,7 +399,7 @@ function renderSettings(root) {
   const newPwLabel = el('label', { className: 'hint password-requirement', htmlFor: newPw.id, textContent: 'New password (at least 10 characters)' });
   const newPw2 = el('input', { type: 'password', className: 'field', placeholder: 'Repeat new password', autocomplete: 'off' });
   const changeBtn = el('button', { className: 'btn', textContent: 'Change password' });
-  const changeNote = el('div', { className: 'hint', textContent: 'Your recovery key keeps working after a change.' });
+  const changeNote = el('div', { className: 'hint', role: 'status', textContent: 'Your recovery key keeps working after a change.' });
   changeBtn.addEventListener('click', async () => {
     if (newPw.value !== newPw2.value) { changeNote.textContent = 'The new passwords don\u2019t match.'; return; }
     changeBtn.disabled = true;
@@ -489,7 +489,7 @@ function renderSettings(root) {
   const bkPw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
   const bkSave = el('button', { className: 'btn', textContent: 'Export backup\u2026' });
   const bkLoad = el('button', { className: 'btn ghost', textContent: 'Restore from backup\u2026' });
-  const bkNote = el('div', { className: 'hint', textContent: 'Saves your favorites, logins, Watch later list and video settings to one file, encrypted with your Sultan password. To restore, enter the password the backup was made with. Restoring adds to what you have and never overwrites it.' });
+  const bkNote = el('div', { className: 'hint', role: 'status', textContent: 'Saves your favorites, logins, Watch later list and video settings to one file, encrypted with your Sultan password. To restore, enter the password the backup was made with. Restoring adds to what you have and never overwrites it.' });
   const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
   const runBackup = async (restore) => {
     if (!bkPw.value) { bkNote.textContent = 'Enter your password first.'; bkPw.focus(); return; }
@@ -579,7 +579,7 @@ function renderSettings(root) {
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Erase Sultan' }));
   const wipePw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
   const wipeBtn = el('button', { className: 'btn danger', textContent: 'Erase everything' });
-  const wipeNote = el('div', { className: 'hint', textContent: 'Deletes your password, favorites, logins, Watch later list, private videos, saved tabs, settings and recovery key from this PC, then starts fresh. Make a backup first if you want to keep anything. This can\u2019t be undone.' });
+  const wipeNote = el('div', { className: 'hint', role: 'status', textContent: 'Deletes your password, favorites, logins, Watch later list, private videos, saved tabs, settings and recovery key from this PC, then starts fresh. Make a backup first if you want to keep anything. This can\u2019t be undone.' });
   let wipeArmed = false;
   wipeBtn.addEventListener('click', async () => {
     if (!wipePw.value) { wipeNote.textContent = 'Enter your password first.'; wipePw.focus(); return; }
@@ -732,4 +732,5 @@ function onSettings() {
   applyAudio();
   for (const t of tabs) if (t.view) injectCap(t.view);
 }
+
 
