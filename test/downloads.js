@@ -243,7 +243,7 @@ test('automatic saving never overwrites, numbers taken names and asks for unusua
   assert.equal(item('A.pdf').file,path.join(dir,'A (1).pdf'));
   first.emit('done');
   fs.writeFileSync(first.file,'keep');
-  for (const name of ['../a.pdf','CON.txt','sub/file.pdf','.hidden','odd\u202etxt.exe']) {
+  for (const name of ['../a.pdf','CON.txt','NUL','file.','file ','sub/file.pdf','.hidden','odd\u202etxt.exe','odd\u200fname','a'.repeat(250) + '.txt']) {
     assert.equal(item(name).file,undefined);
   }
   assert.equal(item('a.pdf').file,path.join(dir,'a (2).pdf'));
@@ -324,4 +324,39 @@ test('cancelling the latest folder picker invalidates earlier pending choices fo
   assert.equal(await older, null);
   assert.deepEqual(await change(owner, 'read'), original);
   assert.deepEqual(await other, { folder:otherDir, ask:true, available:true });
+});
+
+test('queued controls cannot revive or forget a download after native cancellation was requested', async () => {
+  const calls = [];
+  const item = { getState:() => 'interrupted', canResume:() => true,
+    cancel:() => calls.push('cancel'), resume:() => calls.push('resume'),
+    getURLChain:() => ['https://example.test/large-file'] };
+  const rows = new Map([[1,item]]);
+  assert.equal(await act(rows,1,'cancel'),true);
+  // Native notification is still queued; the old handle can still report a resumable state.
+  for (const action of ['resume','cancel','forget','retry']) {
+    assert.equal(await act(rows,1,action,{ retry:assert.fail }),false,action);
+  }
+  assert.deepEqual(calls,['cancel']);
+  assert.equal(rows.get(1),item);
+  rows.set(1,finished(item,'cancelled'));
+  assert.equal(await act(rows,1,'retry',{ retry: url => calls.push(url) }),true);
+  assert.equal(await act(rows,1,'forget'),true);
+  assert.deepEqual(calls,['cancel','https://example.test/large-file']);
+});
+
+test('a rejected native cancel can be attempted again but never restores image auto-open consent', async () => {
+  const { requestOpen, requested } = require('../download-actions');
+  let attempts = 0;
+  const item = { getState:() => 'progressing', getURL:() => 'https://example.test/a.png',
+    getFilename:() => 'a.png', getSavePath:() => '/a.png', getMimeType:() => 'image/png',
+    cancel:() => { if (++attempts === 1) throw Error('native cancellation failed'); } };
+  const rows = new Map([[1,item]]);
+  assert.equal(requestOpen(item,true),true);
+  await assert.rejects(act(rows,1,'cancel'), /native cancellation failed/);
+  assert.equal(requested(item),false);
+  assert.equal(requestOpen(item,true),false);
+  assert.equal(await act(rows,1,'cancel'),true);
+  assert.equal(await act(rows,1,'cancel'),false);
+  assert.equal(attempts,2);
 });
