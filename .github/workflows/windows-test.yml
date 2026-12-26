@@ -15,8 +15,12 @@ concurrency:
 
 jobs:
   test:
-    runs-on: windows-latest
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025] # close to Windows 10 and to the newest Windows 11
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -160,8 +164,12 @@ jobs:
 
   # Installs the last releases and then this version over the same data, with the real installers. Publishes nothing.
   update:
-    runs-on: windows-latest
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025] # close to Windows 10 and to the newest Windows 11
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -175,7 +183,11 @@ jobs:
       - name: Build this version's installer
         shell: bash
         run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=99.0.0
+      - name: User names with umlauts, large scaling, small or missing screens
+        shell: bash
+        run: node test/special.js dist/Sultan-Setup-99.0.0.exe
       - name: Update from older versions
+        if: always()
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
