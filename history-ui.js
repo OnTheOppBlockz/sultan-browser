@@ -162,6 +162,13 @@ function drawHistory(body) {
   panelCleanup = () => {
     drawer.classList.remove('history-page');
     if (refreshOpenHistory === refresh) refreshOpenHistory = null;
+    // A native deletion may still hold this drawer's closures. Release its
+    // rendered rows now; the captured target set is sufficient to finish.
+    previousRows.clear();
+    shown = [];
+    opener = null;
+    pending = null;
+    list.replaceChildren();
   };
   draw();
   filter.focus();
