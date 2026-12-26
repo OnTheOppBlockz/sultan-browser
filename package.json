@@ -59,6 +59,8 @@
       "glow.css",
       "filter-lists.js",
       "list-work.js",
+      "url-skip.js",
+      "replace-file.js",
       "sounds.js",
       "history-ui.js",
       "ui-access.js",
@@ -117,6 +119,14 @@
     "asar": true,
     "electronDist": "node_modules/electron/dist",
     "afterSign": "build/vmp-sign.js",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "enableCookieEncryption": true
+    },
     "win": {
       "target": [
         {

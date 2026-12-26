@@ -1,7 +1,7 @@
 'use strict';
 // The heavy work of a list refresh: turning megabytes of text into the ad blocker's and the site check's finished form.
 // It runs in a process of its own that ends right after, so the browser never stutters and gets all the memory back.
-const siteLists = require('./site-lists'), filterLists = require('./filter-lists');
+const siteLists = require('./site-lists'), filterLists = require('./filter-lists'), urlSkip = require('./url-skip');
 
 /* ---------- pop-up ad rules, as uBlock Origin and Brave use them ---------- */
 // "||ads.example^$popup": a new tab or window to that site is an ad, even after a real click
@@ -36,7 +36,7 @@ const jobs = {
     const engine = FiltersEngine.parse(clean.join('\n'), { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
     if (resources) engine.updateResources(resources, '' + resources.length);
     const { block, allow, third } = parsePopupRules(clean);
-    return { engine: engine.serialize(), popups: { block: [...block], allow: [...allow], third: [...third] } };
+    return { engine: engine.serialize(), popups: { block: [...block], allow: [...allow], third: [...third], skip: urlSkip.parse(texts.map((t) => t[1])) } }; // (clean leaves those rules out: the engine would misread them)
   },
   sites: siteLists.build,
 };

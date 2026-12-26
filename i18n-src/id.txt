@@ -296,7 +296,7 @@
 296|Mengganti judul dan ikon jendela.
 297|Pemblokiran
 298|Blokir iklan dan pelacak
-299|Menggunakan daftar EasyList, EasyPrivacy, dan uBlock, diperbarui setiap minggu.
+299|Menggunakan daftar EasyList, EasyPrivacy, dan uBlock, diperbarui setiap hari.
 300|Bongkar pelacak yang disamarkan
 301|Beberapa situs menyembunyikan pelacak di balik alamat mereka sendiri. Sultan memeriksa ke mana sebenarnya mengarah (melalui DNS terenkripsi) dan memblokirnya, seperti Brave.
 302|Netflix, Disney+, dan streaming terlindungi lainnya

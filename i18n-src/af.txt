@@ -291,7 +291,7 @@
 296|Verander die venster se titel en ikoon.
 297|Blokkering
 298|Blokkeer advertensies en spoorders
-299|Gebruik EasyList-, EasyPrivacy- en uBlock-lyste, weekliks bygewerk.
+299|Gebruik EasyList-, EasyPrivacy- en uBlock-lyste, daagliks bygewerk.
 300|Ontmasker vermomde spoorders
 301|Sommige webwerwe steek ’n spoorder agter ’n eie adres weg. Sultan kyk waarheen dit regtig gaan (oor geënkripteerde DNS) en blokkeer dit, soos Brave.
 302|Netflix, Disney+ en ander beskermde stroming

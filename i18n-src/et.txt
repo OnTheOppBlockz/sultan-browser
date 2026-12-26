@@ -296,7 +296,7 @@
 296|Muudab akna pealkirja ja ikooni.
 297|Blokeerimine
 298|Blokeeri reklaamid ja jälgijad
-299|Kasutab nimekirju EasyList, EasyPrivacy ja uBlock, mida uuendatakse iga nädal.
+299|Kasutab nimekirju EasyList, EasyPrivacy ja uBlock, mida uuendatakse iga päev.
 300|Paljasta varjatud jälgijad
 301|Mõned saidid peidavad jälgija oma aadressi taha. Sultan kontrollib, kuhu see tegelikult viib (krüptitud DNS-i kaudu), ja blokeerib selle, nagu Brave.
 302|Netflix, Disney+ ja muu kaitstud voogedastus

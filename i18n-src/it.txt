@@ -296,7 +296,7 @@
 296|Cambia titolo e icona della finestra.
 297|Blocco
 298|Blocca pubblicità e tracker
-299|Usa le liste EasyList, EasyPrivacy e uBlock, aggiornate ogni settimana.
+299|Usa le liste EasyList, EasyPrivacy e uBlock, aggiornate ogni giorno.
 300|Smaschera i tracker camuffati
 301|Alcuni siti nascondono un tracker dietro un proprio indirizzo. Sultan controlla dove porta davvero (tramite DNS crittografato) e lo blocca, come Brave.
 302|Netflix, Disney+ e altro streaming protetto

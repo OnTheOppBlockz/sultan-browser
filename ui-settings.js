@@ -17,7 +17,7 @@ const TOGGLES = [
   'privacy',
   ['httpsOnly', 'Always use secure connections', 'Opens every site over https. If a site has no secure version, Sultan asks before opening it unprotected. Your router and other devices at home are left as they are.'],
   ['fingerprintGuard', 'Block fingerprinting', 'Sites can recognise a PC without cookies by reading how it draws pictures and plays sound. Sultan changes these readouts slightly for every site, as Brave does.'],
-  ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed weekly.'],
+  ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed daily.'],
   ['blockHarmful', 'Block scam sites and adult ads', 'Stops scam, phishing and malware sites with a warning, and always stops ads, pop-ups and redirects to adult sites, even where ad blocking is paused. The lists are checked on this PC, so nobody learns which sites you visit.'],
   ['cnameUncloak', 'Unmask disguised trackers', 'Some sites hide a tracker behind an address of their own. Sultan looks up where it really goes (over encrypted DNS) and blocks it, like Brave.'],
   ['widevine', 'Netflix, Disney+ and other protected streaming', 'Uses Google\u2019s Widevine module, which Sultan fetches once and keeps up to date. Takes effect after a restart.'],

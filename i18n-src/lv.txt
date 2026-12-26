@@ -296,7 +296,7 @@
 296|Maina loga nosaukumu un ikonu.
 297|Bloķēšana
 298|Bloķēt reklāmas un izsekotājus
-299|Izmanto sarakstus EasyList, EasyPrivacy un uBlock, kas tiek atjaunināti katru nedēļu.
+299|Izmanto sarakstus EasyList, EasyPrivacy un uBlock, kas tiek atjaunināti katru dienu.
 300|Atmaskot maskētus izsekotājus
 301|Dažas vietnes slēpj izsekotāju aiz savas adreses. Sultan pārbauda, kurp tā patiesībā ved (caur šifrētu DNS), un to bloķē, kā Brave.
 302|Netflix, Disney+ un cita aizsargāta straumēšana

@@ -296,7 +296,7 @@
 296|Muda o título e o ícone da janela.
 297|Bloqueio
 298|Bloquear anúncios e rastreadores
-299|Usa as listas EasyList, EasyPrivacy e uBlock, atualizadas toda semana.
+299|Usa as listas EasyList, EasyPrivacy e uBlock, atualizadas todos os dias.
 300|Desmascarar rastreadores disfarçados
 301|Alguns sites escondem um rastreador atrás de um endereço próprio. O Sultan verifica para onde ele leva de verdade (via DNS criptografado) e o bloqueia, como o Brave.
 302|Netflix, Disney+ e outros streamings protegidos

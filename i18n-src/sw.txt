@@ -291,7 +291,7 @@
 296|Hubadilisha kichwa na aikoni ya dirisha.
 297|Kuzuia
 298|Zuia matangazo na vifuatiliaji
-299|Hutumia orodha za EasyList, EasyPrivacy na uBlock, zinazosasishwa kila wiki.
+299|Hutumia orodha za EasyList, EasyPrivacy na uBlock, zinazosasishwa kila siku.
 300|Fichua vifuatiliaji vilivyojificha
 301|Tovuti zingine huficha kifuatiliaji nyuma ya anwani yao wenyewe. Sultan huangalia kinakoelekea kweli (kupitia DNS iliyosimbwa) na kukizuia, kama Brave.
 302|Netflix, Disney+ na utiririshaji mwingine uliolindwa

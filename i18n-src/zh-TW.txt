@@ -296,7 +296,7 @@
 296|更改視窗標題和圖示。
 297|攔截
 298|攔截廣告和跟蹤器
-299|使用 EasyList、EasyPrivacy 和 uBlock 列表，每週更新。
+299|使用 EasyList、EasyPrivacy 和 uBlock 列表，每天更新。
 300|揭露偽裝的跟蹤器
 301|有些網站把跟蹤器藏在自己的地址後面。Sultan 會（通過加密 DNS）查明它真正指向哪裡並加以攔截，就像 Brave 一樣。
 302|Netflix、Disney+ 和其他受保護的流媒體

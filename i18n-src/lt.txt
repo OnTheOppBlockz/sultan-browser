@@ -296,7 +296,7 @@
 296|Pakeičia lango pavadinimą ir piktogramą.
 297|Blokavimas
 298|Blokuoti reklamas ir sekiklius
-299|Naudoja „EasyList“, „EasyPrivacy“ ir „uBlock“ sąrašus, atnaujinamus kas savaitę.
+299|Naudoja „EasyList“, „EasyPrivacy“ ir „uBlock“ sąrašus, atnaujinamus kasdien.
 300|Demaskuoti užmaskuotus sekiklius
 301|Kai kurios svetainės paslepia sekiklį už savo adreso. Sultan patikrina, kur jis iš tikrųjų veda (per užšifruotą DNS), ir jį blokuoja, kaip „Brave“.
 302|„Netflix“, „Disney+“ ir kitas apsaugotas srautinis perdavimas

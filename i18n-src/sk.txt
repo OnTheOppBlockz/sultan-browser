@@ -296,7 +296,7 @@
 296|Zmení názov a ikonu okna.
 297|Blokovanie
 298|Blokovať reklamy a sledovače
-299|Používa zoznamy EasyList, EasyPrivacy a uBlock aktualizované každý týždeň.
+299|Používa zoznamy EasyList, EasyPrivacy a uBlock aktualizované každý deň.
 300|Odhaľovať maskované sledovače
 301|Niektoré weby skrývajú sledovač za vlastnú adresu. Sultan zistí, kam naozaj vedie (cez šifrované DNS), a zablokuje ho, ako Brave.
 302|Netflix, Disney+ a ďalší chránený streaming

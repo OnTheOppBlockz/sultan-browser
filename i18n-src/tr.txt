@@ -296,7 +296,7 @@
 296|Pencere başlığını ve simgesini değiştirir.
 297|Engelleme
 298|Reklamları ve izleyicileri engelle
-299|Haftalık güncellenen EasyList, EasyPrivacy ve uBlock listelerini kullanır.
+299|Her gün güncellenen EasyList, EasyPrivacy ve uBlock listelerini kullanır.
 300|Gizlenmiş izleyicilerin maskesini düşür
 301|Bazı siteler bir izleyiciyi kendi adreslerinin arkasına saklar. Sultan gerçekte nereye gittiğine bakar (şifreli DNS üzerinden) ve Brave gibi engeller.
 302|Netflix, Disney+ ve diğer korumalı yayınlar

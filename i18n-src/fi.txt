@@ -296,7 +296,7 @@
 296|Vaihtaa ikkunan otsikon ja kuvakkeen.
 297|Esto
 298|Estä mainokset ja seuranta
-299|Käyttää EasyList-, EasyPrivacy- ja uBlock-listoja, jotka päivittyvät viikoittain.
+299|Käyttää EasyList-, EasyPrivacy- ja uBlock-listoja, jotka päivittyvät päivittäin.
 300|Paljasta naamioidut seurantapalvelut
 301|Jotkin sivustot piilottavat seurantapalvelun oman osoitteensa taakse. Sultan tarkistaa, minne se oikeasti johtaa (salatun DNS:n kautta), ja estää sen kuten Brave.
 302|Netflix, Disney+ ja muu suojattu suoratoisto

@@ -10,7 +10,7 @@ const renderer = require('./source')('renderer.js');
 const start = renderer.indexOf('const askButton ='), end = renderer.indexOf('let askTimer',start);
 assert(start >= 0 && end > start);
 const el = (tag, props = {}, ...children) => ({
-  tag, ...props, children, handlers: {}, addEventListener(name, fn) { this.handlers[name] = fn; },
+  tag, ...props, children, handlers: {}, addEventListener(name, fn) { this.handlers[name] = fn; }, setAttribute() {},
 });
 const context = vm.createContext({el, T: s => s, setTimeout() {}, document: {}});
 vm.runInContext(renderer.slice(start,end)+'\nthis.asks = ASKS;',context);

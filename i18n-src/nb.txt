@@ -296,7 +296,7 @@
 296|Endrer vindustittel og ikon.
 297|Blokkering
 298|Blokker annonser og sporere
-299|Bruker listene EasyList, EasyPrivacy og uBlock, oppdatert hver uke.
+299|Bruker listene EasyList, EasyPrivacy og uBlock, oppdatert hver dag.
 300|Avslør forkledde sporere
 301|Noen nettsteder skjuler en sporer bak en egen adresse. Sultan sjekker hvor den egentlig går (via kryptert DNS) og blokkerer den, slik Brave gjør.
 302|Netflix, Disney+ og annen beskyttet strømming

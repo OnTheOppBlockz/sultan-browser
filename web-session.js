@@ -157,6 +157,9 @@ function setupSession() {
       if (changed) return cb({ redirectURL: url.toString() });
     }
 
+    // A link that goes past a click counter (Facebook, Instagram, shops' partner links) goes straight to its page
+    if (adblockOn && details.resourceType === 'mainFrame') { const to = ctx.skipsTo(details, url); if (to) { ctx.countBlocked(details); return cb({ redirectURL: to }); } }
+
     const upgrade = () => {
       if (url.protocol === 'http:' && ctx.settings.httpsOnly !== false && !ctx.localAddress(url.hostname) && !ctx.httpAllowed.has(url.hostname.toLowerCase())) {
         const from = url.toString();

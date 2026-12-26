@@ -291,7 +291,7 @@
 296|Pinapalitan ang pamagat at icon ng window.
 297|Pag-block
 298|I-block ang mga ad at tracker
-299|Gumagamit ng mga listahan ng EasyList, EasyPrivacy at uBlock, ina-update linggu-linggo.
+299|Gumagamit ng mga listahan ng EasyList, EasyPrivacy at uBlock, ina-update araw-araw.
 300|Ilantad ang mga nakatagong tracker
 301|Itinatago ng ilang site ang tracker sa likod ng sarili nilang address. Tinitingnan ng Sultan kung saan talaga ito papunta (sa pamamagitan ng encrypted DNS) at bina-block ito, gaya ng Brave.
 302|Netflix, Disney+ at iba pang protektadong streaming

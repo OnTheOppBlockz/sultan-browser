@@ -296,7 +296,7 @@
 296|Menukar tajuk dan ikon tetingkap.
 297|Penyekatan
 298|Sekat iklan dan penjejak
-299|Menggunakan senarai EasyList, EasyPrivacy dan uBlock, dikemas kini setiap minggu.
+299|Menggunakan senarai EasyList, EasyPrivacy dan uBlock, dikemas kini setiap hari.
 300|Dedahkan penjejak yang menyamar
 301|Sesetengah laman menyembunyikan penjejak di sebalik alamat mereka sendiri. Sultan menyemak ke mana ia sebenarnya menuju (melalui DNS disulitkan) dan menyekatnya, seperti Brave.
 302|Netflix, Disney+ dan penstriman dilindungi lain

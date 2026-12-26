@@ -296,7 +296,7 @@
 296|Megváltoztatja az ablak címét és ikonját.
 297|Blokkolás
 298|Hirdetések és követők blokkolása
-299|Hetente frissülő EasyList, EasyPrivacy és uBlock listákat használ.
+299|Naponta frissülő EasyList, EasyPrivacy és uBlock listákat használ.
 300|Álcázott követők leleplezése
 301|Egyes webhelyek saját cím mögé rejtik a követőt. A Sultan megnézi, valójában hová vezet (titkosított DNS-en át), és blokkolja, ahogy a Brave.
 302|Netflix, Disney+ és más védett streaming

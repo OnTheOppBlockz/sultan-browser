@@ -30,6 +30,9 @@ jobs:
       - name: Address lookups against the real providers
         shell: bash
         run: |
+          node test/url-skip.js
+          node test/list-formats.js
+          node test/replace-file.js
           node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js test/downloads-engine.js test/input-boundaries.js test/volume-limit.js test/search-ime-guard.js test/address-ranking-nfc.js test/address-suggestion-index.js test/big-list-reuse.js test/start-error-polish.js test/start-wallpapers.js test/settings-search-policy.js test/control-rows.js test/video-tools-races.js
           node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Every file is in the installer and none is too big
@@ -176,6 +179,12 @@ jobs:
           mkdir ext && echo '{"manifest_version":3,"name":"Test","version":"1.0"}' > ext/manifest.json
           powershell -Command "Compress-Archive ext/manifest.json ext.zip"
           SULTAN_TEST_EXTENSION="$PWD/ext.zip" TEST_SANDBOX=1 node test/upgrade.js old/Sultan-Setup-2.5.0.exe old/Sultan-Setup-2.6.0.exe dist/Sultan-Setup-99.0.0.exe
+      - name: A released Sultan can't be opened with a debugger
+        if: always()
+        shell: bash
+        run: |
+          npx electron-builder --win dir --x64 --publish never -c.directories.output=dist-real
+          node test/hardened.js dist-real/win-unpacked/Sultan.exe
       - name: Two PCs that sync
         if: always()
         shell: bash

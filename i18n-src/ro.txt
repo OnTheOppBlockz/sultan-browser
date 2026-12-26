@@ -296,7 +296,7 @@
 296|Schimbă titlul și pictograma ferestrei.
 297|Blocare
 298|Blochează reclamele și urmăritorii
-299|Folosește listele EasyList, EasyPrivacy și uBlock, actualizate săptămânal.
+299|Folosește listele EasyList, EasyPrivacy și uBlock, actualizate zilnic.
 300|Demască urmăritorii deghizați
 301|Unele site-uri ascund un urmăritor în spatele unei adrese proprii. Sultan verifică unde duce de fapt (prin DNS criptat) și îl blochează, ca Brave.
 302|Netflix, Disney+ și alt streaming protejat

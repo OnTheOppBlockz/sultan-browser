@@ -296,7 +296,7 @@
 296|Thay đổi tiêu đề và biểu tượng cửa sổ.
 297|Chặn
 298|Chặn quảng cáo và trình theo dõi
-299|Dùng các danh sách EasyList, EasyPrivacy và uBlock, cập nhật hàng tuần.
+299|Dùng các danh sách EasyList, EasyPrivacy và uBlock, cập nhật hàng ngày.
 300|Lột mặt nạ trình theo dõi ngụy trang
 301|Một số trang web giấu trình theo dõi sau địa chỉ của chính họ. Sultan kiểm tra nơi nó thực sự trỏ tới (qua DNS mã hóa) và chặn nó, giống Brave.
 302|Netflix, Disney+ và các dịch vụ phát trực tuyến được bảo vệ khác

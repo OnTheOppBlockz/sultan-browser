@@ -10,6 +10,18 @@ const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
 const i18n = require('./i18n-core.js');
+const replaceFile = require('./replace-file');
+
+// A released Sultan takes no orders from whoever starts it (a changed shortcut, another program): no debugger, no
+// records of your connections, no switched-off protection, and none of the settings that only the tests use. The Node
+// side of this is in package.json (electronFuses). 99.0.0 is the build the tests look into; it is never published.
+if (app.isPackaged && app.getVersion() !== '99.0.0') {
+  for (const name of Object.keys(process.env)) if (/^SULTAN_/i.test(name)) delete process.env[name];
+  for (const name of ['remote-debugging-port', 'remote-debugging-pipe', 'remote-debugging-address', 'remote-allow-origins', 'auto-open-devtools-for-tabs',
+    'log-net-log', 'net-log-capture-mode', 'ssl-key-log-file', 'enable-logging', 'log-file', 'load-extension', 'disable-web-security', 'disable-site-isolation-trials',
+    'ignore-certificate-errors', 'ignore-certificate-errors-spki-list', 'allow-running-insecure-content', 'host-rules', 'host-resolver-rules',
+    'unsafely-treat-insecure-origin-as-secure', 'js-flags', 'renderer-cmd-prefix', 'utility-cmd-prefix']) app.commandLine.removeSwitch(name);
+}
 
 let ElectronBlocker = null;
 let tld = null;
@@ -166,7 +178,7 @@ function writeFileSafe(file, data) {
   // Flushed first: a power cut must never leave an empty password or settings file behind.
   const fd = fs.openSync(tmp, 'w');
   try { fs.writeFileSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, file);
+  replaceFile(tmp, file);
 }
 
 // set by one module and used by others
@@ -253,6 +265,7 @@ const ctx = {
   get tidyHistory() { return tidyHistory; },
   get tLang() { return tLang; },
   get TRACKING_PARAMS() { return TRACKING_PARAMS; },
+  get skipsTo() { return skipsTo; },
   get translateTarget() { return translateTarget; },
   get userFile() { return userFile; },
   get vaultBroken() { return vaultBroken; },
@@ -540,7 +553,12 @@ function encryptVault(key) {
   return Buffer.concat([iv, cipher.getAuthTag(), enc]);
 }
 
+let saveWarned = 0;
 function saveVault() {
+  // A full or broken disk must not go unnoticed: you'd believe your things are kept
+  try { writeVault(); } catch (e) { if (Date.now() - saveWarned > 60000) { saveWarned = Date.now(); notify(T('Could not save')); } throw e; }
+}
+function writeVault() {
   if (!vaultKey) return; // decoy mode never writes anything
   if (vaultBroken) return; // never write over a vault that couldn't be opened
   const file = userFile('vault.bin');
@@ -549,8 +567,8 @@ function saveVault() {
   // written in full and flushed to the disk before it replaces the old one; the old one becomes the previous copy
   const fd = fs.openSync(tmp, 'w');
   try { fs.writeFileSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  try { if (fs.existsSync(file)) fs.renameSync(file, userFile('vault.prev.bin')); } catch { /* keep going */ }
-  fs.renameSync(tmp, file); // (a crash right between the two leaves the previous copy, which opens instead)
+  try { if (fs.existsSync(file)) replaceFile(file, userFile('vault.prev.bin')); } catch { /* keep going */ }
+  replaceFile(tmp, file); // (a crash right between the two leaves the previous copy, which opens instead)
   syncSoon();
 }
 
@@ -744,7 +762,7 @@ ipcMain.handle('perm:set', (e, site, kind, value) => {
 });
 
 /* ad-blocking.js: ad and tracker blocking: the filter lists, fingerprint protection, pop-up rules, ad pages and scam sites */
-const { isThirdParty, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
+const { isThirdParty, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
 
 /* web-session.js: the session web pages run in: address lookups, what each request may do, and downloads */
 const { dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);

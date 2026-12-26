@@ -296,7 +296,7 @@
 296|Canvia el títol i la icona de la finestra.
 297|Bloqueig
 298|Bloqueja anuncis i rastrejadors
-299|Fa servir les llistes EasyList, EasyPrivacy i uBlock, actualitzades cada setmana.
+299|Fa servir les llistes EasyList, EasyPrivacy i uBlock, actualitzades cada dia.
 300|Desemmascara els rastrejadors disfressats
 301|Alguns llocs amaguen un rastrejador darrere d'una adreça pròpia. Sultan comprova on porta realment (per DNS xifrat) i el bloqueja, com Brave.
 302|Netflix, Disney+ i altres transmissions protegides

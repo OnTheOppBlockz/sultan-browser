@@ -35,13 +35,14 @@ function isThirdParty(details) {
   return !ctx.sameSite(top, details.url);
 }
 
-const LIST_MAX_AGE = 7 * 24 * 3600 * 1000;
+const urlSkip = require('./url-skip');
+const LIST_MAX_AGE = 24 * 3600 * 1000; // uBlock repairs sites like YouTube within hours of a change there
 // The tracking tags Brave takes off links (its "query filter" list)
 const TRACKING_PARAMS = new Set(['__hsfp', '__hssc', '__hstc', '__s', '_hsenc', '_openstat', 'dclid', 'fbclid', 'gbraid', 'gclid', 'hsCtaTracking',
   'igshid', 'mc_eid', 'ml_subscriber', 'ml_subscriber_hash', 'msclkid', 'oft_c', 'oft_ck', 'oft_d', 'oft_id', 'oft_ids', 'oft_k', 'oft_lk', 'oft_sk',
   'oly_anon_id', 'oly_enc_id', 'rb_clickid', 's_cid', 'ss_email_id', 'twclid', 'vero_conv', 'vero_id', 'wbraid', 'wickedid', 'yclid']);
 
-// Unlock never waits for the weekly list refresh: last week's lists are used straight away
+// Unlock never waits for the daily list refresh: the saved lists are used straight away
 // and fresh ones are downloaded in the background. Only the very first run waits for a download.
 // Checked at the start and every six hours; after a failure again in 1, 5, 15 and then every 60 minutes
 let listTry = 0, listTimer = null;
@@ -65,7 +66,7 @@ let ownOn = [];
 function useBlocker(fresh) { ctx.blocker = fresh; ownOn = []; applyOwnRules(); }
 function applyOwnRules() {
   if (!ctx.blocker) return;
-  const want = ctx.mode === 'real' && ctx.vaultKey ? ctx.ownRules : [];
+  const want = ctx.mode === 'real' && ctx.vaultKey ? ctx.ownRules.map(filterLists.wholeSite).filter(Boolean) : [];
   const added = want.filter((l) => !ownOn.includes(l)), removed = ownOn.filter((l) => !want.includes(l));
   // shortcut: taking out a rule that a downloaded list has too takes out both until the next start, keep a second engine if that ever matters
   if (added.length || removed.length) ctx.blocker.updateFromDiff({ added, removed });
@@ -116,7 +117,6 @@ async function initBlocker() {
         : ctx.download;
       const texts = []; let resources = '';
       const must = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : filterLists.CORE;
-      let missed = false;
       const fetchFn = async (u, o) => {
         const url = String(u), isList = lists.includes(url);
         try {
@@ -129,7 +129,7 @@ async function initBlocker() {
           return new Response(isList ? '' : text); // the lists themselves are read in list-work.js
         } catch (err) {
           if (!isList || must.includes(url)) throw err;
-          missed = true; return new Response(''); // the rest still loads
+          return new Response(''); // the rest still loads, and this one is tried again tomorrow
         }
       };
       await ctx.ElectronBlocker.fromLists(fetchFn, lists); // fetches everything, trying each address a few times
@@ -137,12 +137,11 @@ async function initBlocker() {
       if (JSON.stringify(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
       const fresh = ctx.ElectronBlocker.deserialize(made);
       ctx.writeFileSafe(cache, made); // before your own rules go in: those stay in the vault
-      if (missed) { const t = (Date.now() - LIST_MAX_AGE) / 1000 + 86400; fs.utimesSync(cache, t, t); } // tried again tomorrow instead of next week
       useBlocker(fresh);
       ctx.writeFileSafe(ctx.userFile('adblock-lists.json'), listKey);
       listTry = 0;
-      popupBlock = new Set(popups.block); popupAllow = new Set(popups.allow); popupThird = new Set(popups.third); popupRulesLoaded = true;
-      ctx.writeFileSafe(ctx.userFile('adblock-popups-1.json'), JSON.stringify(popups));
+      popupBlock = new Set(popups.block); popupAllow = new Set(popups.allow); popupThird = new Set(popups.third); skipRules = urlSkip.load(popups.skip); popupRulesLoaded = true;
+      ctx.writeFileSafe(ctx.userFile('adblock-popups-2.json'), JSON.stringify(popups));
     } catch (err) {
       console.error('Ad-block lists could not be refreshed' + (ctx.blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
       retryLists();
@@ -157,11 +156,12 @@ let popupBlock = new Set();
 let popupAllow = new Set();
 let popupThird = new Set(); // rules marked third-party: the ad site's own pages may still open its pop-ups
 let popupRulesLoaded = false;
+let skipRules = urlSkip.load([]); // ways around links that only count your click (url-skip.js)
 function loadPopupRules() {
   if (popupRulesLoaded) return;
   try {
-    const d = JSON.parse(fs.readFileSync(ctx.userFile('adblock-popups-1.json'), 'utf8'));
-    popupBlock = new Set(d.block || []); popupAllow = new Set(d.allow || []); popupThird = new Set(d.third || []); popupRulesLoaded = true;
+    const d = JSON.parse(fs.readFileSync(ctx.userFile('adblock-popups-2.json'), 'utf8'));
+    popupBlock = new Set(d.block || []); popupAllow = new Set(d.allow || []); popupThird = new Set(d.third || []); skipRules = urlSkip.load(d.skip); popupRulesLoaded = true;
   } catch { /* fetched with the next list refresh */ }
 }
 function hostRuleMatch(set, host) {
@@ -311,6 +311,12 @@ function harmful(details, u) {
   return /^https?:/.test(page) && siteKind(page) !== 'adult' ? kind : '';
 }
 
+// Where a link was really going, or '' when it isn't one of those that only count your click
+function skipsTo(details, u) {
+  if (details.resourceType !== 'mainFrame' || details.method !== 'GET' || ctx.isSignInHost(u.hostname) || openedAnyway(details, u)) return '';
+  return urlSkip.target(skipRules, u, () => strictAdPage(details));
+}
+
 function strictAdPage(details) {
   if (!ctx.blocker || details.resourceType !== 'mainFrame') return false;
   let u;
@@ -329,5 +335,5 @@ function strictAdPage(details) {
   } catch { return false; }
 }
 
-return { isThirdParty, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
+return { isThirdParty, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
 };

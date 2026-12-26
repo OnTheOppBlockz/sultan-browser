@@ -296,7 +296,7 @@ Show as “Documents” in the taskbar
 Changes the window title and icon.
 Blocking
 Block ads and trackers
-Uses EasyList, EasyPrivacy and uBlock lists, refreshed weekly.
+Uses EasyList, EasyPrivacy and uBlock lists, refreshed daily.
 Unmask disguised trackers
 Some sites hide a tracker behind an address of their own. Sultan looks up where it really goes (over encrypted DNS) and blocks it, like Brave.
 Netflix, Disney+ and other protected streaming

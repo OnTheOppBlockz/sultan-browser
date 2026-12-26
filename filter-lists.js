@@ -84,6 +84,12 @@ const looksLikeList = (text) => !!String(text).trim() && !/^\s*(<!doctype|<html|
 const UNKNOWN = /[$,]~?(?:ipaddress|header|requestheader|responseheader|method|top|cname|strict[13]p|permissions|urlskip|uritransform|reason)(?:=|,|$)/;
 // uBlock Origin lets only its own lists use its strongest scripts (they can click, set any cookie and rewrite a page). So does Sultan.
 const STRONG = /#\+js\(\s*(?:trusted-|rpnt|replace-node-text)/i;
-const clean = (text, url = '') => String(text).split('\n').filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
+// A line that is only an address ("ads.example", or "0.0.0.0 ads.example" as in hosts files) means that whole site, as in
+// uBlock. The engine would look for the bare words in every address instead: wrong hits, and 0.1 s for each request.
+const HOSTS = /^(?:(?:0\.0\.0\.0|127\.0\.0\.1|::1?)[ \t]+)?((?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?\.)+[a-z][a-z0-9-]*[a-z0-9])(?:[ \t]+#.*|[ \t]*)$/i;
+const LOCAL = /(?:^|\.)(?:localdomain|local|localhost)$/i, FILE = /\.(?:js|css|php|aspx?|jsp|cgi|html?|png|jpe?g|gif|svg|webp|swf|mp[34]|json|xml|txt)$/i; // "ad.js" is a file
+const wholeSite = (line) => { const m = HOSTS.exec(line); return m && !FILE.test(m[1]) ? (LOCAL.test(m[1]) ? '' : '||' + m[1].toLowerCase() + '^') : line; };
+const clean = (text, url = '') => String(text).split(/\r?\n/).map(wholeSite)
+  .filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
 
-module.exports = { clean, CORE, EXTRA, regional, addresses, rules, looksLikeList };
+module.exports = { clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };

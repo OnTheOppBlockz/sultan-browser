@@ -296,7 +296,7 @@
 296|Mijenja naslov i ikonu prozora.
 297|Blokiranje
 298|Blokiraj oglase i alate za praćenje
-299|Koristi popise EasyList, EasyPrivacy i uBlock, ažurirane svaki tjedan.
+299|Koristi popise EasyList, EasyPrivacy i uBlock, ažurirane svaki dan.
 300|Razotkrij prikrivene alate za praćenje
 301|Neka web-mjesta skrivaju alat za praćenje iza vlastite adrese. Sultan provjerava kamo zapravo vodi (preko šifriranog DNS-a) i blokira ga, kao Brave.
 302|Netflix, Disney+ i drugo zaštićeno strujanje
