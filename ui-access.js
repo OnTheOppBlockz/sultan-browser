@@ -68,12 +68,21 @@ function guardSearchForm(field) {
       document.getElementById('url').focus({ preventScroll: true });
     });
   });
+  const generated = new WeakMap();
   const names = new MutationObserver(changes => {
     for (const { target, attributeName } of changes) label(target, attributeName);
   });
   function label(element, attr) {
     const value = element.getAttribute(attr);
-    if (value) element.setAttribute('aria-label', T(value));
+    if (!value) return;
+    const name = T(value);
+    const existing = element.getAttribute('aria-label');
+    // Keep an explicit name from another controller. Only update labels we
+    // created (or an initially matching tooltip/placeholder name).
+    if (element.getAttribute('aria-labelledby') ||
+        (existing && existing !== generated.get(element) && T(existing) !== name)) return;
+    if (existing !== name) element.setAttribute('aria-label', name);
+    generated.set(element, name);
   }
   for (const element of document.querySelectorAll('button[title]:not(#crest), input[placeholder]')) {
     const attr = element.matches('button') ? 'title' : 'placeholder';
