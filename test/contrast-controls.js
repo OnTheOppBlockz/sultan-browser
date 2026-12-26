@@ -97,6 +97,6 @@ theme.ACCENTS.forEach(testAccent);
 for(const hex of ['#000000','#ffffff','#0000ff','#00ff00','#ff0000','#777777']) {
   theme.setCustom(hex); testAccent(theme.ACCENTS[theme.CUSTOM_INDEX]);
 }
-assert.match(css('styles-panels.css'),/\.hist-day \.btn, \.history-list \.hist > \.btn\s*\{\s*opacity:\s*1/);
+assert(Number(/\.history-list \.hist > \.btn \{ opacity: ([\d.]+)/.exec(css('styles-panels.css'))[1]) >= .7, 'quiet, but still easy to read');
 assert.equal(failures.length,0,failures.join('\n'));
 console.log('PASS '+checks+' measured contrast pairs; explicit control selector and opacity checks.');

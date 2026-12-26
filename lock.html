@@ -83,7 +83,7 @@
   :root[data-look=trace] :is(.field, input, button:not(.eye)) { clip-path: none; }
   :root[data-look=trace] button:not(.eye) { background: #000; color: var(--text); box-shadow: inset 0 0 0 1px var(--accent-text); }
   :root[data-look=trace] button:not(.eye):hover:not(:disabled):not(:focus-visible) { box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 18px rgba(var(--accent-rgb), .35); }
-  :root[data-look=trace] :is(input, button, a):focus-visible { outline: 2px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 5px #090711; }
+  :root[data-look=trace] :is(input, button, a):focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; box-shadow: 0 0 18px rgba(var(--accent-rgb), .45); }
   :root[data-look=trace] #warn { background: #080808; }
   :root[data-look=trace] .foot { background: none; color: #a6a6a6; }
   #aura { display: none; }

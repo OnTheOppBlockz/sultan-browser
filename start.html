@@ -189,7 +189,7 @@
   :root[data-look=trace] form:is(:hover, :focus-within, .typing) .frame { background: var(--control-accent); }
   :root[data-look=trace] form::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: var(--lit) 0 0 / 22px 1px, var(--lit) 0 0 / 1px 22px, var(--lit) 100% 100% / 22px 1px, var(--lit) 100% 100% / 1px 22px; background-repeat: no-repeat; }
-  :root[data-look=trace] form:focus-within { outline: 2px solid white; outline-offset: 3px; box-shadow: 0 0 0 6px #060509; }
+  :root[data-look=trace] form:focus-within { outline: 1px solid var(--control-accent); outline-offset: 0; box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 50%, transparent); } /* violet and glowing: Sultan's own */
   :root[data-look=trace] input { background: #000; }
   :root[data-look=trace] .tile { box-shadow: 0 0 0 1px #6b6b6b; }
   :root[data-look=trace] .tile:not(.pic) .card { background: #000; outline: 0; }
@@ -208,7 +208,7 @@
   :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) :is(.tile, form)::before { content: none; }
   :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) .tile:hover:not(:focus-visible) { box-shadow: 0 0 0 1px var(--control-accent); }
   :root[data-look=trace]:is([data-corners=soft], [data-corners=round]) form:focus-within { border-radius: var(--radius); }
-  :root[data-look=trace] .tile:focus-visible, :root[data-look=trace] #later a:focus-visible { outline-color: white; box-shadow: 0 0 0 6px #060509; }
+  :root[data-look=trace] .tile:focus-visible, :root[data-look=trace] #later a:focus-visible { outline-color: var(--control-accent); box-shadow: 0 0 0 6px #060509, 0 0 26px color-mix(in srgb, var(--accent) 50%, transparent); }
   :root[data-look=trace] :is(#later a, .empty) { background: #080808; }
   :root[data-look=trace] :is(#recent button, #dial-actions, #dial-actions button) { background: #080808; border-color: #6b6b6b; }
   #aura { display: none; }
