@@ -123,7 +123,8 @@ ipcMain.on('tab:send-form', (e, form, wcId) => {
   wc.loadURL(post.url, { postData: data, httpReferrer: post.referrer, extraHeaders: 'Content-Type: ' + contentType + (boundary ? '; boundary=' + boundary : '') }).catch(() => {});
 });
 // Addresses pages opened in a new tab without a link you clicked: these tabs may not be passed on to another site
-const scriptTabs = new Map(); // address -> when
+const scriptTabs = new Map(); // address -> { at }
+const OPENED_TAB_MS = 15000;
 
 // Calls (Meet, Discord, WhatsApp) need direct connections. They may use the way every site already sees you, but learn
 // no address of your home network; where Windows goes through a proxy, nothing goes past it.
@@ -187,13 +188,13 @@ app.on('web-contents-created', (_e, contents) => {
     if (!e.isMainFrame || e.isSameDocument) return;
     const opener = ctx.tabOpeners.get(e.url);
     ctx.tabOpeners.delete(e.url);
-    const from = opener && Date.now() - opener.at < 15000 ? opener.from : '';
+    const from = opener && Date.now() - opener.at < OPENED_TAB_MS ? opener.from : '';
     ctx.cameFrom.set(contents.id, from); // will-navigate comes after this
     trail.starts(contents.id, opener && opener.asked ? from : '');
   });
   contents.on('did-start-navigation', (e) => {
     if (!e.isMainFrame || e.isSameDocument || !scriptTabs.has(e.url)) return;
-    if (Date.now() - scriptTabs.get(e.url) < 15000) { guarded = e.url; opened = true; }
+    if (Date.now() - scriptTabs.get(e.url).at < OPENED_TAB_MS) { guarded = e.url; opened = true; }
     scriptTabs.delete(e.url);
   });
   contents.on('did-navigate', () => { guarded = null; opened = false; trail.arrives(contents.id); });
@@ -265,8 +266,14 @@ app.on('web-contents-created', (_e, contents) => {
         const asked = link || known || picture;
         const href = new URL(url).href, opener = { from: contents.getURL(), at: Date.now(), asked };
         ctx.tabOpeners.set(href, opener);
-        setTimeout(() => { if (ctx.tabOpeners.get(href) === opener) ctx.tabOpeners.delete(href); }, 15000).unref?.(); // the tab never started
-        if (!asked && ctx.settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
+        const script = !asked && ctx.settings.redirectGuard ? { at: Date.now() } : null;
+        if (script) scriptTabs.set(href, script);
+        // Both records use the same navigation window. A tab may never arrive;
+        // expire just these records, not a newer popup of the same address.
+        setTimeout(() => {
+          if (ctx.tabOpeners.get(href) === opener) ctx.tabOpeners.delete(href);
+          if (script && scriptTabs.get(href) === script) scriptTabs.delete(href);
+        }, OPENED_TAB_MS).unref?.();
         const form = postBody ? crypto.randomUUID() : '';
         if (form) { formPosts.set(form, { url, postBody, referrer }); setTimeout(() => formPosts.delete(form), 30000); }
         ctx.mainWin.webContents.send('open-tab-behind', url, contents.id, { form, referrer: (referrer && referrer.url) || '' }); // you stay on the page you were reading
