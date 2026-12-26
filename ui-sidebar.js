@@ -10,12 +10,26 @@ const sideSetup = document.getElementById('sidesetup');
 const sideSetupBtn = document.getElementById('btn-sidesetup');
 function drawSideSetup() {
   const off = new Set(settings.sidebarHide || []);
-  const focusIndex = [...sideSetup.querySelectorAll(interactive)].indexOf(document.activeElement);
+  const focused = sideSetup.contains(document.activeElement) ? document.activeElement.dataset.setupKey : null;
+  const scroll = sideSetup.scrollTop;
+  const currentFields = new Map([...sideSetup.querySelectorAll('input[type=text]')].map(n => [n.dataset.setupKey, n.value]));
+  const keyed = (node, key) => { node.dataset.setupKey = key; return node; };
+  const restore = () => {
+    const controls = [...sideSetup.querySelectorAll(interactive)];
+    for (const node of controls) if (currentFields.has(node.dataset.setupKey)) node.value = currentFields.get(node.dataset.setupKey);
+    if (focused) {
+      const match = controls.find(node => node.dataset.setupKey === focused && !node.disabled);
+      const alternate = controls.find(node => focused.startsWith('site:') && node.dataset.setupKey === focused.replace(/:(up|down)$/, (_, direction) => direction === 'up' ? ':down' : ':up') && !node.disabled);
+      (match || alternate || controls.find(node => node.dataset.setupKey === 'site-input') || sideSetupBtn).focus({ preventScroll: true });
+    }
+    sideSetup.scrollTop = scroll;
+  };
   sideSetup.replaceChildren(el('div', { className: 'section-title', textContent: 'Sidebar' }));
   for (const [key, id, label] of SIDEBAR_ITEMS) {
     const btn = document.getElementById(id);
     if (!btn || btn.hidden) continue; // not available here (e.g. in the decoy browser)
     const box = el('input', { type: 'checkbox', className: 'sw', checked: !off.has(key) });
+    keyed(box, 'toggle:' + key);
     box.setAttribute('aria-label', T(label));
     box.addEventListener('change', () => {
       const now = new Set(settings.sidebarHide || []);
@@ -25,47 +39,62 @@ function drawSideSetup() {
     const icon = btn.querySelector('svg').cloneNode(true);
     sideSetup.append(el('label', { className: 'row' }, el('span', { className: 'ss-icon' }, icon), el('div', { className: 'label', textContent: label }), box));
   }
-  if (mode !== 'real') return;
+  if (mode !== 'real') { restore(); return; }
   // Workspaces, like GX's: separate sets of tabs
   sideSetup.append(el('div', { className: 'section-title', textContent: 'Workspaces' }));
   for (const w of workspaces) {
     const del = el('button', { className: 'wp-del', title: 'Remove this workspace (its tabs move to Main)', textContent: '\u2715' });
+    keyed(del, 'workspace:' + w.id);
     del.addEventListener('click', (e) => { e.preventDefault(); removeWorkspace(w.id); });
     sideSetup.append(el('div', { className: 'row wp-row' }, el('div', { className: 'label', textContent: w.name }), del));
   }
   const wsInput = el('input', { className: 'field', type: 'text', placeholder: workspaces.length ? 'Another workspace' : 'e.g. Private, Work, Chill' });
   const wsAdd = el('button', { className: 'btn', textContent: 'Add' });
-  const wsGo = () => { if (addWorkspace(wsInput.value)) wsInput.value = ''; };
+  keyed(wsInput, 'workspace-input'); keyed(wsAdd, 'workspace-add');
+  const wsGo = () => { const value = wsInput.value; wsInput.value = ''; if (!addWorkspace(value)) wsInput.value = value; };
   wsAdd.addEventListener('click', wsGo);
   wsInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') wsGo(); e.stopPropagation(); });
   sideSetup.append(el('div', { className: 'wp-add ws-add' }, wsInput, wsAdd),
     el('div', { className: 'wp-hint', textContent: workspaces.length ? 'Switch at the top of the sidebar. Each workspace keeps its own tabs.' : 'Add one and the sidebar gets workspace buttons at the top: each keeps its own tabs (Main is the one you have now).' }));
   // Sites in the sidebar, like GX's messengers
   sideSetup.append(el('div', { className: 'section-title', textContent: 'Sites in the sidebar' }));
-  for (const p of panelSites) {
-    const del = el('button', { className: 'wp-del', title: 'Remove from the sidebar', textContent: '\u2715' });
+  for (const [i, p] of panelSites.entries()) {
+    const title = p.title || panelHost(p.url);
+    const move = (offset, direction, label, symbol) => {
+      const btn = keyed(el('button', { className: 'wp-del', title: T(label), textContent: symbol,
+        disabled: i + offset < 0 || i + offset >= panelSites.length }), 'site:' + p.url + ':' + direction);
+      btn.setAttribute('aria-label', T(label) + ': ' + title);
+      btn.addEventListener('click', e => { e.preventDefault(); movePanelSite(p.url, offset); });
+      return btn;
+    };
+    const del = keyed(el('button', { className: 'wp-del', title: T('Remove from the sidebar'), textContent: '\u2715' }), 'site:' + p.url + ':remove');
+    del.setAttribute('aria-label', T('Remove from the sidebar') + ': ' + title);
     del.addEventListener('click', (e) => { e.preventDefault(); removePanelSite(p.url); });
-    sideSetup.append(el('div', { className: 'row wp-row' }, el('div', { className: 'label', textContent: p.title || panelHost(p.url), title: p.url }), del));
+    sideSetup.append(el('div', { className: 'row wp-row' }, el('div', { className: 'label', textContent: title, title: p.url }),
+      move(-1, 'up', 'Move up', '↑'), move(1, 'down', 'Move down', '↓'), del));
   }
   // one-click picks, like the messengers in GX's sidebar
   const quick = el('div', { className: 'wp-quick' });
   for (const [name, url] of [['Discord', 'https://discord.com/app'], ['Telegram', 'https://web.telegram.org/k/'], ['WhatsApp', 'https://web.whatsapp.com/'], ['Spotify', 'https://open.spotify.com/'], ['Twitch', 'https://www.twitch.tv/'], ['Instagram', 'https://www.instagram.com/']]) {
     if (panelSites.some((p) => p.url === url)) continue;
     const b = el('button', { type: 'button', textContent: '+ ' + name });
+    keyed(b, 'quick:' + url);
     b.addEventListener('click', (e) => { e.stopPropagation(); addPanelSite(url, name); });
     quick.append(b);
   }
   if (quick.childElementCount) sideSetup.append(quick);
   const input = el('input', { className: 'field', type: 'text', placeholder: 'e.g. discord.com/app' });
   const add = el('button', { className: 'btn', textContent: 'Add' });
-  const go = () => { if (addPanelSite(input.value)) input.value = ''; };
+  keyed(input, 'site-input'); keyed(add, 'site-add');
+  const go = () => { const value = input.value; input.value = ''; if (!addPanelSite(value)) input.value = value; };
   add.addEventListener('click', go);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); e.stopPropagation(); });
   const here = el('button', { className: 'btn ghost', textContent: 'Add this page' });
+  keyed(here, 'site-here');
   here.addEventListener('click', () => { const t = current(); const u = t && !t.sleeping ? safeUrl(t.view) : ''; if (/^https?:/.test(u)) addPanelSite(u, t.title); else toast('Open a website first'); });
   sideSetup.append(el('div', { className: 'wp-add' }, input, add), el('div', { className: 'wp-add' }, here),
     el('div', { className: 'wp-hint', textContent: 'A site opens in a panel beside the page and keeps running while you browse. Right-click its icon to remove it.' }));
-  if (focusIndex >= 0) sideSetup.querySelectorAll(interactive)[focusIndex]?.focus({ preventScroll: true });
+  restore();
 }
 new MutationObserver(() => sideSetupBtn.setAttribute('aria-expanded', String(!sideSetup.hidden)))
   .observe(sideSetup, { attributes: true, attributeFilter: ['hidden'] });
@@ -100,26 +129,56 @@ let panelOpen = '';
 const panelUnread = new Map(); // url -> unread count from the site's title
 function panelHost(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } }
 function drawPanelButtons() {
-  sidePanelsEl.replaceChildren();
-  if (mode !== 'real') return;
-  for (const p of panelSites) {
+  const old = new Map([...sidePanelsEl.children].map(node => [node.dataset.url, node]));
+  const children = [];
+  if (mode === 'real') for (const p of panelSites) {
     const host = panelHost(p.url);
-    const btn = el('button', { className: 'side-btn wp-btn', title: (p.title || host) + ' (sidebar site)' });
-    const ph = el('span', { className: 'ph', textContent: (String(p.title || host).trim()[0] || '?').toUpperCase() });
-    ph.style.setProperty('--h', hueOf(host));
-    btn.append(ph);
-    window.sultan.favicon(new URL('/favicon.ico', p.url).href).then((data) => { if (data) { const img = el('img', { alt: '' }); img.onload = () => ph.replaceWith(img); img.src = data; /* some sites send something else than a picture */ } }).catch(() => {});
+    const title = p.title || host;
+    let btn = old.get(p.url);
+    if (!btn || btn.dataset.title !== title) {
+      btn = el('button', { className: 'side-btn wp-btn', title: title + ' (sidebar site)' });
+      const ph = el('span', { className: 'ph', textContent: (String(title).trim()[0] || '?').toUpperCase() });
+      ph.style.setProperty('--h', hueOf(host));
+      btn.append(ph);
+      window.sultan.favicon(new URL('/favicon.ico', p.url).href).then(data => {
+        if (data && ph.isConnected) { const img = el('img', { alt: '' }); img.onload = () => ph.replaceWith(img); img.src = data; }
+      }).catch(() => {});
+      btn.dataset.url = p.url;
+      btn.dataset.title = title;
+      btn.addEventListener('click', () => toggleWebPanel(p.url));
+      btn.addEventListener('contextmenu', e => { e.preventDefault(); removePanelSite(p.url); });
+    }
     btn.classList.toggle('active', panelOpen === p.url);
     btn.classList.toggle('live', panelViews.has(p.url));
     const unread = panelUnread.get(p.url) || 0;
-    if (unread) btn.append(el('i', { className: 'badge wp-badge', textContent: unread > 99 ? '99+' : String(unread) }));
-    btn.dataset.url = p.url;
-    btn.addEventListener('click', () => toggleWebPanel(p.url));
-    btn.addEventListener('contextmenu', (e) => { e.preventDefault(); removePanelSite(p.url); });
-    sidePanelsEl.append(btn);
+    let badge = btn.querySelector('.wp-badge');
+    if (unread) {
+      if (!badge) { badge = el('i', { className: 'badge wp-badge' }); btn.append(badge); }
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+    } else badge?.remove();
+    children.push(btn);
   }
+  const focused = sidePanelsEl.contains(document.activeElement) ? document.activeElement.dataset.url : null;
+  const keep = new Set(children);
+  for (const node of [...sidePanelsEl.children]) if (!keep.has(node)) node.remove();
+  let cursor = sidePanelsEl.firstElementChild;
+  for (const node of children) {
+    if (node === cursor) cursor = cursor.nextElementSibling;
+    else sidePanelsEl.insertBefore(node, cursor);
+  }
+  if (focused && !sidePanelsEl.contains(document.activeElement))
+    (children.find(node => node.dataset.url === focused) || sideSetupBtn).focus({ preventScroll: true });
 }
 function savePanelSites() { window.sultan.panelsSet(panelSites).catch(() => {}); }
+function movePanelSite(url, offset) {
+  const from = panelSites.findIndex(p => p.url === url);
+  const to = from + offset;
+  if (from < 0 || ![-1, 1].includes(offset) || to < 0 || to >= panelSites.length) return false;
+  [panelSites[from], panelSites[to]] = [panelSites[to], panelSites[from]];
+  savePanelSites(); drawPanelButtons();
+  if (!sideSetup.hidden) drawSideSetup();
+  return true;
+}
 function addPanelSite(raw, title) {
   let url = String(raw || '').trim();
   if (!url) return false;
@@ -134,6 +193,7 @@ function addPanelSite(raw, title) {
 }
 function removePanelSite(url) {
   panelSites = panelSites.filter((p) => p.url !== url);
+  panelUnread.delete(url);
   const v = panelViews.get(url);
   if (v) { v.remove(); panelViews.delete(url); }
   if (panelOpen === url) closeWebPanel();
