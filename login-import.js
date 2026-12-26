@@ -1,0 +1,108 @@
+'use strict';
+// Read only password CSV fields needed by Sultan. No vault or Electron access.
+// Limits prevent importing an accidentally selected giant file into memory.
+const fs = require('node:fs/promises');
+const MAX_BYTES = 32 * 1024 * 1024, MAX_ROWS = 100000, MAX_COLUMNS = 128, MAX_FIELD = 1024 * 1024;
+const invalid = () => { throw new Error('Invalid password CSV'); };
+const aliases = [
+  new Set(['url','website','origin','login_uri','web_site','login_url']),
+  new Set(['username','user_name','login_username','user','email']),
+  new Set(['password','login_password'])
+];
+const normal = value => value.trim().toLowerCase().replace(/[\s-]+/g,'_');
+
+function decode(input) {
+  if(typeof input === 'string') {
+    if(Buffer.byteLength(input)>MAX_BYTES) invalid();
+    return input.replace(/^\ufeff/,'');
+  }
+  if(!Buffer.isBuffer(input) || input.length>MAX_BYTES) invalid();
+  let encoding='utf-8';
+  if(input[0]===0xff && input[1]===0xfe) encoding='utf-16le';
+  else if(input[0]===0xfe && input[1]===0xff) encoding='utf-16be';
+  else if(input.length>=8) {
+    // Headers are ASCII even when credentials are not. Detect only a strong
+    // alternating NUL pattern in the first few bytes of a BOM-less UTF-16 file.
+    const n=Math.min(16,input.length-(input.length%2));
+    let odds=0,evens=0;
+    for(let i=0;i<n;i+=2){if(input[i]===0)evens++;if(input[i+1]===0)odds++;}
+    if(odds===n/2 && evens===0) encoding='utf-16le';
+    else if(evens===n/2 && odds===0) encoding='utf-16be';
+  }
+  try {return new TextDecoder(encoding,{fatal:true}).decode(input).replace(/^\ufeff/,'');}
+  catch {invalid();}
+}
+
+// Parse CSV with CRLF/LF/CR, escaped quotes, and embedded delimiters and
+// newlines. afterQuote rejects trailing nonseparators rather than silently
+// changing a credential. Never include a field value in an error.
+function parse(text, delimiter, firstOnly=false) {
+  const rows=[];let row=[],cell='',quoted=false,afterQuote=false;
+  const pushCell=()=>{if(row.length>=MAX_COLUMNS)invalid();row.push(cell);cell='';afterQuote=false;};
+  const pushRow=()=>{pushCell();if(row.some(x=>x!=='')){if(rows.length>=MAX_ROWS+1)invalid();rows.push(row);}row=[];};
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){
+      if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;afterQuote=true;}}
+      else cell+=c;
+    }else if(c===delimiter){pushCell();}
+    else if(c==='\r'||c==='\n'){
+      if(c==='\r'&&text[i+1]==='\n')i++;
+      pushRow();if(firstOnly&&rows.length)return rows;
+    }else if(c==='"'){
+      if(cell||afterQuote)invalid();
+      quoted=true;
+    }else{
+      if(afterQuote)invalid();
+      cell+=c;
+    }
+    if(cell.length>MAX_FIELD)invalid();
+  }
+  if(quoted)invalid();
+  if(cell||afterQuote||row.length)pushRow();
+  return rows;
+}
+function columns(head) {
+  const names=head.map(normal);
+  const indexes=aliases.map(set=>names.map((n,i)=>set.has(n)?i:-1).filter(i=>i!==-1));
+  if(indexes.some(a=>a.length!==1))return null;
+  return {indexes:indexes.map(a=>a[0]),type:names.includes('login_uri')?names.indexOf('type'):-1};
+}
+function parseCsv(input) {
+  let text=decode(input);
+  const sep=/^sep=([,;])(?:\r\n|\r|\n)/i.exec(text);
+  if(sep)text=text.slice(sep[0].length);
+  let delimiter, selected;
+  for(const d of sep?[sep[1]]:[',',';']){
+    let head;try{head=parse(text,d,true)[0];}catch{continue;}
+    const match=head&&columns(head);
+    if(match){if(selected)invalid();delimiter=d;selected=match;}
+  }
+  if(!selected)return []; // existing caller reports an unrecognized header
+  const rows=parse(text,delimiter);
+  const width=rows.shift().length, result=[['url','username','password']];
+  for(const row of rows){
+    if(row.length!==width)invalid();
+    if(selected.type>=0 && normal(row[selected.type])!=='login')continue;
+    result.push(selected.indexes.map(i=>row[i]));
+  }
+  return result;
+}
+async function readLoginCsvFile(file) {
+  const handle=await fs.open(file,'r');
+  let bytes;
+  try {
+    const stat=await handle.stat();
+    if(!stat.isFile()||stat.size>MAX_BYTES)invalid();
+    bytes=Buffer.alloc(stat.size+1);
+    let at=0;
+    while(at<bytes.length){
+      const {bytesRead}=await handle.read(bytes,at,bytes.length-at,null);
+      if(!bytesRead)break;
+      at+=bytesRead;
+    }
+    if(at!==stat.size)invalid();
+    return parseCsv(bytes.subarray(0,at));
+  } finally {if(bytes)bytes.fill(0);await handle.close();}
+}
+module.exports={parseCsv,readLoginCsvFile};
