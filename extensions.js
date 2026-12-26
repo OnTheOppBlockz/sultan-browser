@@ -82,15 +82,17 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
 
   /* ---- website data never outlives the session ---- */
   // Runs before the session is opened: also covers a crash or a power cut.
-  function cleanDisk() {
+  function cleanDisk(closing = false) {
     let names = [];
     try { names = fs.readdirSync(sessionDir); } catch { return; }
     for (const name of names) {
       if (KEEP.test(name)) continue;
       const full = path.join(sessionDir, name);
-      if (name === 'IndexedDB') {
-        for (const db of fs.readdirSync(full)) if (!db.startsWith('chrome-extension_')) fs.rmSync(path.join(full, db), { recursive: true, force: true });
-      } else fs.rmSync(full, { recursive: true, force: true });
+      try {
+        if (name === 'IndexedDB') {
+          for (const db of fs.readdirSync(full)) if (!db.startsWith('chrome-extension_')) fs.rmSync(path.join(full, db), { recursive: true, force: true });
+        } else fs.rmSync(full, { recursive: true, force: true });
+      } catch (e) { if (!closing) throw e; } // while closing a file may still be held: the next start removes it
     }
   }
   async function wipeSites() {

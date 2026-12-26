@@ -325,6 +325,7 @@ window.sultan.onLeaveAgain((wcId) => {
   if (lastMove && guestId(lastMove.t) === wcId && Date.now() - lastMove.at < 60000) { const { action } = lastMove; lastMove = null; action(); } else toast('You can leave this page now. Please try again.');
 });
 window.sultan.onPermAsk((req) => { permQueue.push(req); showPermbar(); });
+window.sultan.onPermOver((id) => { const i = permQueue.findIndex((r) => r.id === id); if (i >= 0) { permQueue.splice(i, 1); showPermbar(); } });
 
 function renderPermissionSection(body) {
   if (mode !== 'real') return;

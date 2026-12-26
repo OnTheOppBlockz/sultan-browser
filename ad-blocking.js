@@ -385,5 +385,5 @@ function strictAdPage(details) {
   } catch { return false; }
 }
 
-return { isThirdParty, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
+return { isThirdParty, askedBy, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
 };

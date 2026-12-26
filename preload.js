@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('sultan', {
   permList: () => ipcRenderer.invoke('perm:list'),
   permSet: (site, kind, value) => ipcRenderer.invoke('perm:set', site, kind, value),
   onPermAsk: (fn) => ipcRenderer.on('perm-ask', (_e, req) => fn(req)),
+  onPermOver: (fn) => ipcRenderer.on('perm-over', (_e, id) => fn(id)),
   autofillList: () => ipcRenderer.invoke('autofill:list'),
   autofillSave: (kind, rec) => ipcRenderer.invoke('autofill:save', kind, rec),
   autofillRemove: (kind, id) => ipcRenderer.invoke('autofill:remove', kind, id),

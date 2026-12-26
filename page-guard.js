@@ -207,6 +207,8 @@ app.on('web-contents-created', (_e, contents) => {
     ctx.cameFrom.set(contents.id, step || at);
     guarded = wanted || step ? null : e.url; opened = false;
   });
+  // Sultan's own addresses (sultan-video: and the like) are no place for a site, neither in a frame nor by a redirect
+  for (const event of ['will-frame-navigate', 'will-redirect']) contents.on(event, (e) => { if (/^sultan-/i.test(e.url) && /^https?:/i.test(contents.getURL())) e.preventDefault(); });
   contents.on('will-redirect', (e) => {
     if (!e.isMainFrame || !guarded || !redirectBlocked({ from: guarded, to: e.url, intended: hasIntent(contents, e.url), enabled: ctx.settings.redirectGuard })) return;
     e.preventDefault();

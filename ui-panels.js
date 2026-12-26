@@ -207,8 +207,9 @@ function openPanel(name, title, build) {
 }
 function closePanel() {
   if (drawer.hidden) return;
+  const back = drawer.contains(document.activeElement); // asked first: cleaning up may take the focused row away
   if (panelCleanup) { panelCleanup(); panelCleanup = null; }
-  if (drawer.contains(document.activeElement)) document.querySelector('button[data-panel].active')?.focus();
+  if (back) document.querySelector('button[data-panel].active')?.focus();
   drawer.hidden = true;
   releaseDrawerBody();
   panelName = '';

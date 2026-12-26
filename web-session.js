@@ -51,6 +51,35 @@ function cnameTargets(host) {
   return p;
 }
 // Only a site's own sub-addresses can hide a tracker this way; everything else is judged as it is
+// A name on the internet can lead into your home network: whoever owns it decides. So before a site loads something from another
+// name, the engine is asked where that name leads (it needs the answer anyway, and keeps it). Only a site that is itself on the
+// internet is stopped: in a company network both are inside. true, false, or a promise of it.
+// shortcut: a site whose own name moves into your network after it has loaded isn't noticed, that would need the address of the real connection.
+const whereabouts = new Map(); // name -> { at, near: true, false or the promise of it }
+function isNear(ses, host) {
+  if (process.env.SULTAN_TEST_PUBLIC === host) return false; // automated tests only
+  const known = whereabouts.get(host);
+  if (known && Date.now() - known.at < 60000) return known.near;
+  if (whereabouts.size > 500) whereabouts.clear();
+  const entry = { at: Date.now() };
+  // Behind a proxy it is the proxy that looks names up: nothing is asked here then
+  const ask = async () => (await ses.resolveProxy('https://' + host + '/')).trim() === 'DIRECT' && (await ses.resolveHost(host)).endpoints.some(({ address }) => ctx.localAddress(address) || /^(0\.|::(ffff:.*)?$)/.test(address));
+  entry.near = Promise.race([ask().catch(() => false), new Promise((r) => { setTimeout(() => r(false), 1000); })]).then((near) => { entry.near = near; return near; });
+  whereabouts.set(host, entry);
+  return entry.near;
+}
+const NAME = /[a-z][a-z0-9-]*\.?$/i; // not a bare address
+function leadsHome(ses, details) {
+  if (details.resourceType === 'mainFrame' || !/^(https?|wss?):/.test(details.url)) return false;
+  let to, from;
+  try { to = new URL(details.url).hostname; from = new URL(ctx.askedBy(details)); } catch { return false; }
+  if (to === from.hostname || !NAME.test(to) || !NAME.test(from.hostname) || !/^https?:$/.test(from.protocol) || ctx.localAddress(to) || ctx.localAddress(from.hostname) || blockingPausedFor(details)) return false;
+  const near = isNear(ses, to);
+  if (!near) return false;
+  const inside = isNear(ses, from.hostname);
+  return near === true && typeof inside === 'boolean' ? !inside : Promise.all([near, inside]).then(([n, i]) => n && !i);
+}
+
 function maybeCloaked(details, url) {
   if (details.resourceType === 'mainFrame' || ctx.settings.cnameUncloak === false || !ctx.blocker) return false;
   const top = pageOf(details);
@@ -147,6 +176,12 @@ function setupSession() {
   ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'hiding-preload.js') });
   ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'translate-preload.js') });
   ses.webRequest.onBeforeRequest((details, cb) => {
+    const home = leadsHome(ses, details);
+    if (home === true) { ctx.countBlocked(details); return cb({ cancel: true }); }
+    if (!home) return decide(details, cb);
+    home.then((yes) => { if (yes) { ctx.countBlocked(details); cb({ cancel: true }); } else decide(details, cb); });
+  });
+  function decide(details, cb) {
     if (details.resourceType === 'mainFrame') ctx.noteForm(details);
     let url;
     try { url = new URL(details.url); } catch { return cb({}); }
@@ -204,7 +239,7 @@ function setupSession() {
       });
     }
     byLists();
-  });
+  }
 
   // Third-party cookies: never sent, never stored
   ses.webRequest.onBeforeSendHeaders((details, cb) => {

@@ -44,6 +44,15 @@ function setSitePerm(host, kind, value) {
 }
 // A pop-up window can't show Sultan's note about which site fills the screen, so none may: it could draw a false lock screen
 const popUp = (wc) => { try { return ctx.signInWins.has(BrowserWindow.fromWebContents(wc)); } catch { return false; } };
+// A question belongs to the page that asked. Once the tab shows another page, an answer must not count for the old one any more
+const watchedTabs = new WeakSet();
+function watchMoves(wc) {
+  if (watchedTabs.has(wc)) return;
+  watchedTabs.add(wc);
+  wc.on('did-navigate', () => {
+    for (const [id, p] of pendingPerms) if (p.wc === wc) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('perm-over', id); }
+  });
+}
 function permissionRequest(wc, permission, cb, details = {}) {
   // An email address or a link for another app: Sultan ctx.asks and opens it itself
   if (permission === 'openExternal') { cb(false); if (wc && !wc.isDestroyed() && details.externalURL) ctx.asks.external(wc, details.externalURL); return; }
@@ -60,7 +69,8 @@ function permissionRequest(wc, permission, cb, details = {}) {
   if (!ctx.mainWin || ctx.mainWin.isDestroyed()) return cb(false);
   const id = ++permSeq;
   const timer = setTimeout(() => { if (pendingPerms.has(id)) { pendingPerms.delete(id); cb(false); } }, 120000);
-  pendingPerms.set(id, { cb, timer, host, kinds });
+  pendingPerms.set(id, { cb, timer, host, kinds, wc });
+  watchMoves(wc);
   ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds });
 }
 // Files you give a page (photo and text editors): reading one you picked or dropped is fine, changing it is asked once per
@@ -81,7 +91,8 @@ ipcMain.handle('sultan:file-ask', (e) => {
   return new Promise((resolve) => {
     const id = ++permSeq, host = new URL(origin).hostname;
     const cb = (yes) => { if (yes) mayChange.add(origin + file); resolve(!!yes); };
-    pendingPerms.set(id, { cb, timer: setTimeout(() => { if (pendingPerms.delete(id)) cb(false); }, 120000), host, kinds: [] });
+    pendingPerms.set(id, { cb, timer: setTimeout(() => { if (pendingPerms.delete(id)) cb(false); }, 120000), host, kinds: [], wc });
+    watchMoves(wc);
     ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds: [], file: path.basename(file) });
   });
 });
