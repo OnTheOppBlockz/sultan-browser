@@ -3,15 +3,42 @@
 // Every PC writes only its own encrypted file and reads the others, so two PCs never overwrite each other.
 // State: { key: [time of the last change, value or null when deleted] }. The latest change wins. A change to something that
 // was synced before is always later than what was seen, so a wrong clock can't undo it.
-// shortcut: deletions are remembered for good, prune them if sync files ever get large.
+// Deletions are remembered for good; an offline PC can return years later.
 const crypto = require('node:crypto');
 const { address } = require('./bookmarks.js');
 const filterLists = require('./filter-lists');
+const { cleanSet, MOST } = require('./saved-tabs');
 
 const MAGIC = Buffer.from('SULTANSYNC1');
 const text = (value, max) => String(value ?? '').slice(0, max);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const validRevision = (n) => Number.isSafeInteger(n) && n > 0 && n < Number.MAX_SAFE_INTEGER;
+
+// An older client ignores unknown keys when merging, but a downgraded
+// client may stamp previously-known keys as deleted. Require the live
+// capability marker before accepting a saved-tabs entry from any snapshot.
+const SAVED_CAP = 'v:saved-tabs', SAVED_VERSION = [1, true];
+const supportsSaved = state => Array.isArray(state?.[SAVED_CAP]) && state[SAVED_CAP][0] === 1 && state[SAVED_CAP][1] === true;
+const savedKey = name => 's:' + name.toLowerCase(); // exactly sameName's equivalence
+const isSaved = key => key.startsWith('s:');
+const cleanSaved = value => {
+  // Unlike importing from a backup, a missing time must not become "now"
+  // on each receiving PC. Dates must also be representable by Date.
+  if (!validRevision(value?.at) || value.at > 8640000000000000) return null;
+  try {
+    const clean = cleanSet(value);
+    return clean && cleanSet(clean); // normalize an edge-of-length name consistently
+  } catch { return null; }
+};
+const validSavedKey = key => key.length > 2 && key.length <= 122 && key === key.toLowerCase();
+function savedWinner(own, incoming) {
+  if (!own || incoming[0] > own[0]) return incoming;
+  if (incoming[0] < own[0]) return own;
+  // At equal time prefer deletion, then a deterministic whole-set tie break.
+  if (!own[1] || !incoming[1]) return !incoming[1] ? incoming : own;
+  return JSON.stringify(incoming[1]) > JSON.stringify(own[1]) ? incoming : own;
+}
+
 
 // Rebuilds an entry from known fields only. Anything invalid gives null.
 const shape = {
@@ -58,10 +85,31 @@ function stamp(state, lists, now) {
     }
   }
   for (const [key, old] of Object.entries(state)) {
+    if (key === SAVED_CAP || isSaved(key)) continue;
     if (!current.has(key)) {
       // An item deferred because the local list was full was not deleted.
       next[key] = old[1] && !deferred.has(key) ? [after(old[0]), null] : old;
     }
+  }
+  // Treat omitted savedTabs as an unsupported list, not an empty list.
+  if (Array.isArray(lists.savedTabs)) {
+    next[SAVED_CAP] = SAVED_VERSION;
+    const present = new Set(), known = supportsSaved(state) ? state : {};
+    for (const value of lists.savedTabs) {
+      const clean = cleanSaved(value);
+      if (!clean) continue;
+      const key = savedKey(clean.name);
+      present.add(key);
+      // The collection's own time counts, not the time an offline PC synced.
+      next[key] = savedWinner(next[key] || known[key], [clean.at, clean]);
+    }
+    for (const [key, old] of Object.entries(known)) {
+      if (!isSaved(key) || present.has(key)) continue;
+      next[key] = old[1] && !deferred.has(key) ? [after(old[0]), null] : old;
+    }
+  } else if (supportsSaved(state)) {
+    next[SAVED_CAP] = SAVED_VERSION;
+    for (const [key, old] of Object.entries(state)) if (isSaved(key)) next[key] = old;
   }
   return next;
 }
@@ -69,7 +117,21 @@ function stamp(state, lists, now) {
 // Takes over newer changes from another PC. A PC that has just joined never loses entries to old deletions.
 function merge(state, peer, joining) {
   const next = { ...state };
+  const saved = supportsSaved(peer);
+  if (!supportsSaved(state)) {
+    delete next[SAVED_CAP];
+    for (const key of Object.keys(next)) if (isSaved(key)) delete next[key];
+  }
+  if (saved) next[SAVED_CAP] = SAVED_VERSION;
   for (const [key, entry] of Object.entries(peer && typeof peer === 'object' ? peer : {})) {
+    if (isSaved(key)) {
+      if (!saved || !validSavedKey(key) || !Array.isArray(entry) || !validRevision(entry[0])) continue;
+      const value = entry[1] === null ? null : cleanSaved(entry[1]);
+      if (entry[1] !== null && (!value || value.at !== entry[0] || savedKey(value.name) !== key)) continue;
+      // Do not resurrect a saved set just because this PC is newly joining.
+      next[key] = savedWinner(next[key], [entry[0], value]);
+      continue;
+    }
     if (!/^[bdlwrf]:/.test(key) || !Array.isArray(entry) || !validRevision(entry[0])) continue;
     const time = entry[0];
     const value = entry[1] && typeof entry[1] === 'object' ? shape[key[0]](entry[1]) : null;
@@ -95,7 +157,7 @@ function mergePeers(state, peers, joining) {
 }
 
 // Turns the state back into lists. Local extras (thumbnails, order) stay as they are.
-function apply(state, { favorites, logins, watchLater, ownRules = [], ownLists = [] }) {
+function apply(state, { favorites, logins, watchLater, ownRules = [], ownLists = [], savedTabs }) {
   const deferred = [];
   const update = (list, kinds, kindOf, newFirst = false, limit = Infinity) => {
     const left = new Map(Object.entries(state).filter(([key, entry]) => kinds.includes(key[0]) && entry[1]));
@@ -138,6 +200,30 @@ function apply(state, { favorites, logins, watchLater, ownRules = [], ownLists =
   const result = { favorites: next, logins: update(logins, 'l', () => 'l'), watchLater: update(watchLater, 'w', () => 'w', true, 500),
     ownRules: update(ownRules.map(line => ({ line })), 'r', () => 'r', false, 5000).map(x => x.line),
     ownLists: update(ownLists.map(url => ({ url })), 'f', () => 'f', false, 20).map(x => x.url), deferred };
+  if (Array.isArray(savedTabs)) {
+    const left = new Map(), kept = [];
+    if (supportsSaved(state)) {
+      for (const [key, entry] of Object.entries(state)) if (isSaved(key) && entry[1]) left.set(key, entry[1]);
+    }
+    // Preserve visible local sets before choosing which remote sets fit.
+    // The full winning version stays in the encrypted state if deferred.
+    const seen = new Set();
+    for (const raw of savedTabs) {
+      const set = cleanSaved(raw);
+      if (!set) continue;
+      const key = savedKey(set.name);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (left.has(key)) { kept.push(left.get(key)); left.delete(key); }
+      else if (!supportsSaved(state) || !state[key]) kept.push(set);
+    }
+    const newest = (a, b) => b.at - a.at || (savedKey(a.name) < savedKey(b.name) ? -1 : savedKey(a.name) > savedKey(b.name) ? 1 : 0);
+    for (const set of [...left.values()].sort(newest)) {
+      if (kept.length >= MOST) deferred.push(savedKey(set.name));
+      else kept.push(set);
+    }
+    result.savedTabs = kept.sort(newest);
+  }
   return result;
 }
 
