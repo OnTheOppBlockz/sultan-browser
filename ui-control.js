@@ -92,8 +92,7 @@ function cleanerSection() {
 let controlStatsPending = null;
 function controlStatsOnce() {
   if (!controlStatsPending) {
-    controlStatsPending = Promise.resolve().then(() => window.sultan.controlStats())
-      .finally(() => { controlStatsPending = null; });
+    controlStatsPending = window.sultan.controlStats().finally(() => { controlStatsPending = null; });
   }
   return controlStatsPending;
 }

@@ -35,7 +35,7 @@ const c=vm.createContext({el,document:doc,tabs,panelCleanup:null,activeId:0,spli
  sleepTab(){sleeps++;return true;},closeTab(id){closed.push(id)},window:{sultan:{controlStats:()=>resolveStats?new Promise(r=>resolveStats=r):Promise.resolve(stats),cleanerRun:async()=>{cleanCalls++;return false;}}},
  setInterval:(fn,period)=>{if(period===1500)refreshed=fn;return 0;},clearInterval(){},
 });
-vm.runInContext(slice('function renderControl','document.getElementById(\'btn-control\')')+'\nthis.draw=renderControl;this.cleanup=()=>panelCleanup();',c);
+vm.runInContext(slice('let controlStatsPending','document.getElementById(\'btn-control\')')+'\nthis.draw=renderControl;this.cleanup=()=>panelCleanup();',c);
 const turn=()=>new Promise(r=>setImmediate(r));
 const find=(n,p)=>p(n)?n:n.children.map(x=>find(x,p)).find(Boolean);
 (async()=>{
@@ -51,6 +51,7 @@ const find=(n,p)=>p(n)?n:n.children.map(x=>find(x,p)).find(Boolean);
  assert.equal(original[0].children[2].disabled,true);
  original[0].children[2].listeners.click();assert.deepEqual(closed,[],'stale close button cannot close a different tab');
  button.listeners.click();assert.deepEqual(closed,[97],'original target closes exact tab');
+ await turn(); // the click above started a refresh of its own
  tabs.push({id:100,title:'New tab',view:{getWebContentsId:()=>100}});
  stats.tabs.push({id:100,cpu:999,memMB:100});await refreshed();
  assert.equal(list.children[2],target,'new hot tab does not displace target');

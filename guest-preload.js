@@ -459,13 +459,15 @@ const secrets = new WeakSet();
 const isSecret = (input) => { if (input.type === 'password') secrets.add(input); return secrets.has(input); };
 const passwordFields = (root = document) => inputsIn(root).filter((input) => isSecret(input) && visible(input));
 
-const isPlain = (input) => !isSecret(input) && /^(text|email|tel|)$/i.test(input.getAttribute('type') || '') && visible(input);
-// The username box is the closest text-like input before the password box
+const isPlain = (input) => !input.disabled && !isSecret(input) && /^(text|email|tel|)$/i.test(input.getAttribute('type') || '') && visible(input);
+// The password of an account: not a code that is good for one time, nor one of several boxes for a single digit each
+const isAccount = (input) => !input.disabled && input.autocomplete !== 'one-time-code' && input.maxLength !== 1;
+// The username box: the one the site calls that, otherwise the closest text-like box before the password. Or a list of your accounts
 function usernameFor(password) {
-  const inputs = inputsIn(password.form || document);
-  let found = null;
-  for (const input of inputs.slice(0, Math.max(0, inputs.indexOf(password)))) if (isPlain(input)) found = input;
-  return found;
+  const form = password.form, named = (input) => /\busername\b/.test(input.autocomplete);
+  const inputs = inputsIn(form || document).filter((input) => input === password || isPlain(input));
+  const before = inputs.slice(0, Math.max(0, inputs.indexOf(password))), list = form && form.querySelector('select[autocomplete~="username"]');
+  return (list && visible(list) && list) || before.findLast(named) || before.at(-1) || (form && inputs.find(named)) || null;
 }
 
 // First step of a two-step sign-in: an email/username box with no password box yet
@@ -524,13 +526,15 @@ function sentTo(form) {
   } catch { return 'elsewhere'; }
 }
 function fillWaiting(e) {
+  if (e.isTrusted && e.type === 'pointerdown' && isTop()) scheduleScan(); // a sign-in that was there but hidden, and opens with this click
   if (!waiting || !e.isTrusted) return;
-  const password = boxes.find((p) => p.isConnected && !p.value && p.autocomplete !== 'new-password' && reallyVisible(p));
+  const password = boxes.find((p) => p.isConnected && !p.value && isAccount(p) && p.autocomplete !== 'new-password' && reallyVisible(p));
   if (!password) return;
   const form = password.form, to = sentTo(form), user = usernameFor(password);
   const at = e.composedPath()[0], near = form || password.parentElement || password.getRootNode().host; // (at: also inside a component)
   const on = at instanceof Node && (at === password || at === user || near.contains(at) || near.contains(e.target));
   if (to === 'open' || (e.type === 'pointermove' && !on)) return;
+  if (e.type === 'keydown' && e.key.length === 1 && (at === password || at === user)) return; // you type it yourself: that letter would end up behind what Sultan puts in
   if (to === 'elsewhere' && !(e.type === 'pointerdown' && (at === password || at === user))) return; // only when you ask for it by clicking the field
   const logins = waiting, login = accountFor(logins, user);
   if (!login) return; // you typed a name Sultan doesn't know (yet)
@@ -552,7 +556,9 @@ let scanTimer;
 const scheduleScan = () => { scanTimer ||= setTimeout(() => { scanTimer = 0; scan(); }, 350); }; // (not "once it is quiet": some pages never are)
 
 // Lets the Sultan window tell a successful sign-in (no password box any more) from a failed one
-const reportState = () => { if (isTop() && secureContext()) ipcRenderer.sendToHost('logins-state', passwordFields().length); };
+// (one box less than when you signed in counts too: another form, to register for example, may still be there)
+let whenSent = 0;
+const reportState = () => { if (!isTop() || !secureContext()) return; const now = passwordFields().length; ipcRenderer.sendToHost('logins-state', now < whenSent ? 0 : now); };
 
 if (isTop()) document.addEventListener('DOMContentLoaded', () => { // sign-in forms in frames are never filled, so nobody looks for them there
   scan();
@@ -567,7 +573,7 @@ function capture(scope) {
   if (!isTop() || !secureContext()) return;
   scope = scope || document;
   // Changing a password: the new one counts, not the old one above it. It is marked as new, or typed twice
-  const typed = passwordFields(scope).filter((p) => p.value);
+  const typed = passwordFields(scope).filter((p) => p.value && isAccount(p));
   const password = typed.find((p) => p.autocomplete === 'new-password') || typed.find((p, i) => typed.some((q, j) => j > i && q.value === p.value)) || typed[0];
   if (!password) {
     const first = usernameOnly(scope);
@@ -578,7 +584,7 @@ function capture(scope) {
   const username = user ? user.value : '';
   const key = username + '\u0000' + password.value;
   if (key === lastSent) return;
-  lastSent = key;
+  lastSent = key; whenSent = passwordFields().length;
   ipcRenderer.sendToHost('logins-capture', { origin: location.origin, username, password: password.value });
   setTimeout(reportState, 1600); // sign-ins that don't reload the page
 }

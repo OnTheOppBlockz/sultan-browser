@@ -36,7 +36,7 @@ const c=vm.createContext({el,document:doc,tabs,panelCleanup:null,activeId:0,spli
  setInterval:(fn,period)=>{if(period===1500)refreshed=fn;return 0;},clearInterval(){},
 });
 vm.runInContext(slice('const fmtMB','document.getElementById(\'btn-control\')')+
-slice('function sleepCandidate','// Auto-sleep:')+slice('async function ramCheck','setInterval(() => { ramCheck')+slice('let cpuOver = 0','setInterval(() => { cpuCheck')+
+slice('function sleepCandidate','// Auto-sleep:')+slice('async function ramCheck','setInterval(controlCheckOnce(ramCheck)')+slice('let cpuOver = 0','setInterval(controlCheckOnce(cpuCheck)')+
 '\nthis.draw=renderControl;this.ram=ramCheck;this.cpu=cpuCheck;this.candidate=sleepCandidate;this.cleanup=()=>panelCleanup();',c);
 const turn=()=>new Promise(r=>setImmediate(r));
 const find=(n,p)=>p(n)?n:n.children.map(x=>find(x,p)).find(Boolean);
