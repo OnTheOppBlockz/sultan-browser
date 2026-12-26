@@ -10,32 +10,46 @@ const bad = () => { throw new PackageError('That isn\u2019t an extension Sultan 
 
 // A .crx is a .zip with a signature in front, so everything is found from the end of the file.
 function unzip(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 22 || buf.length > 200 * 1024 * 1024) bad();
   let end = buf.length - 22;
-  for (const stop = Math.max(0, end - 65535); end >= stop && buf.readUInt32LE(end) !== 0x06054b50; end--);
-  if (end < 0 || buf.readUInt32LE(end) !== 0x06054b50) bad();
+  const stop = Math.max(0, end - 65535);
+  for (; end >= stop; end--) if (buf.readUInt32LE(end) === 0x06054b50 && end + 22 + buf.readUInt16LE(end + 20) === buf.length) break;
+  if (end < stop || buf.readUInt16LE(end + 4) || buf.readUInt16LE(end + 6)) bad();
   const count = buf.readUInt16LE(end + 10), size = buf.readUInt32LE(end + 12);
-  const shift = end - size - buf.readUInt32LE(end + 16);
-  if (shift < 0 || count > MAX_FILES) bad();
-  const files = new Map();
-  let at = end - size, total = 0;
+  const central = end - size, shift = central - buf.readUInt32LE(end + 16);
+  if (shift < 0 || count > MAX_FILES || count !== buf.readUInt16LE(end + 8)) bad();
+  const files = new Map(), names = new Map();
+  let at = central, total = 0;
   for (let i = 0; i < count; i++) {
-    if (buf.readUInt32LE(at) !== 0x02014b50) bad();
-    const method = buf.readUInt16LE(at + 10), packed = buf.readUInt32LE(at + 20), plain = buf.readUInt32LE(at + 24);
-    const nameLength = buf.readUInt16LE(at + 28);
-    const local = shift + buf.readUInt32LE(at + 42);
-    const name = buf.toString('utf8', at + 46, at + 46 + nameLength);
-    at += 46 + nameLength + buf.readUInt16LE(at + 30) + buf.readUInt16LE(at + 32);
-    if (name.endsWith('/')) continue;
-    // A name must never lead outside the extension's own folder
-    if (/[\\:\0]/.test(name) || name.split('/').some(part => !part || part === '.' || part === '..')) bad();
+    if (at + 46 > end || buf.readUInt32LE(at) !== 0x02014b50) bad();
+    const flags = buf.readUInt16LE(at + 8), method = buf.readUInt16LE(at + 10);
+    const crc = buf.readUInt32LE(at + 16), packed = buf.readUInt32LE(at + 20), plain = buf.readUInt32LE(at + 24);
+    const nameLength = buf.readUInt16LE(at + 28), local = shift + buf.readUInt32LE(at + 42);
+    const next = at + 46 + nameLength + buf.readUInt16LE(at + 30) + buf.readUInt16LE(at + 32);
+    if (next > end || !nameLength || (flags & 1) || (method !== 0 && method !== 8)) bad();
+    const raw = buf.subarray(at + 46, at + 46 + nameLength);
+    const name = new TextDecoder('utf-8', { fatal: true }).decode(raw);
+    at = next;
+    const directory = name.endsWith('/'), parts = (directory ? name.slice(0, -1) : name).split('/');
+    if (parts.some(part => !part || part === '.' || part === '..' || /[\\:\x00-\x1f<>"|?*]/.test(part) || /[. ]$/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part))) bad();
+    // Reject ambiguous file/folder names consistently on every platform.
+    for (let j = 1; j <= parts.length; j++) {
+      const current = parts.slice(0, j).join('/'), key = current.normalize('NFC').toLowerCase();
+      const folder = j < parts.length || directory, seen = names.get(key);
+      if (seen && (seen.name !== current || !folder || !seen.folder)) bad();
+      names.set(key, { name: current, folder });
+    }
     total += plain;
-    if (total > MAX_BYTES || buf.readUInt32LE(local) !== 0x04034b50) bad();
-    const from = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
-    const data = buf.subarray(from, from + packed);
-    if (method === 0) files.set(name, data);
-    else if (method === 8) files.set(name, plain ? zlib.inflateRawSync(data, { maxOutputLength: plain }) : Buffer.alloc(0));
-    else bad();
+    if (total > MAX_BYTES || local + 30 > central || buf.readUInt32LE(local) !== 0x04034b50) bad();
+    const localName = buf.readUInt16LE(local + 26), from = local + 30 + localName + buf.readUInt16LE(local + 28);
+    if (from + packed > central || localName !== nameLength || !raw.equals(buf.subarray(local + 30, local + 30 + localName)) || method !== buf.readUInt16LE(local + 8) || flags !== buf.readUInt16LE(local + 6)) bad();
+    if (!(flags & 8) && (crc !== buf.readUInt32LE(local + 14) || packed !== buf.readUInt32LE(local + 18) || plain !== buf.readUInt32LE(local + 22))) bad();
+    const packedData = buf.subarray(from, from + packed);
+    const data = method === 0 ? packedData : zlib.inflateRawSync(packedData, { maxOutputLength: Math.max(1, plain) });
+    if (data.length !== plain || zlib.crc32(data) !== crc || (directory && plain)) bad();
+    if (!directory) files.set(name, data);
   }
+  if (at !== end) bad();
   return files;
 }
 
@@ -50,7 +64,7 @@ function unpack(buf, target) {
     if (!name.startsWith(root) || name.startsWith(root + '_metadata/')) continue; // Chrome's own signature files
     const file = path.join(target, name.slice(root.length));
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, data);
+    fs.writeFileSync(file, data, { flag: 'wx' });
   }
 }
 
@@ -59,6 +73,7 @@ function readManifest(dir) {
   let m;
   try { m = readJson(path.join(dir, 'manifest.json')); } catch { bad(); }
   if (!m || typeof m !== 'object' || typeof m.name !== 'string' || typeof m.version !== 'string') bad();
+  for (const key of ['permissions', 'optional_permissions', 'host_permissions', 'optional_host_permissions']) if (m[key] !== undefined && (!Array.isArray(m[key]) || m[key].some(p => typeof p !== 'string'))) bad();
   if (m.manifest_version !== 3) throw new PackageError('This extension uses an old format that Chrome no longer supports either. Look for a newer version.');
   const named = /^__MSG_(\w+)__$/.exec(m.name);
   if (named) {
