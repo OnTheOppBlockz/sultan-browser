@@ -1939,7 +1939,7 @@ function idleCheck() {
     if (!mainWin || mainWin.isDestroyed()) return;
     const audible = webContents.getAllWebContents().some((wc) => !wc.isDestroyed() && wc.getType() === 'webview' && wc.isCurrentlyAudible());
     const state = { idleSeconds: powerMonitor.getSystemIdleTime(), idleMinutes: settings.idleMinutes, fullscreen: mainWin.isFullScreen(), audible };
-    if (idleShouldLock(state)) { idleWarned = false; stopNote('locked after ' + settings.idleMinutes + ' minutes without you'); lockNow(); return; }
+    if (idleShouldLock(state)) { idleWarned = false; lockNow(); stopNote('locked after ' + settings.idleMinutes + ' minutes without you'); return; }
     // A heads-up shortly before the auto-lock, so it never catches you mid-read
     const warnAt = { ...state, idleSeconds: state.idleSeconds + IDLE_WARN_SECONDS };
     if (idleShouldLock(warnAt)) {
@@ -2037,7 +2037,7 @@ if (!gotLock) {
     setInterval(idleCheck, 10000);
     // Lid closed, PC asleep, or Win+L: lock straight away so Sultan is never open underneath
     for (const ev of ['suspend', 'lock-screen']) {
-      powerMonitor.on(ev, () => { if (settings.lockOnSleep && mainWin && !mainWin.isDestroyed()) { stopNote('locked because Windows did', ev); lockNow(); } });
+      powerMonitor.on(ev, () => { if (settings.lockOnSleep && mainWin && !mainWin.isDestroyed()) { lockNow(); stopNote('locked because Windows did', ev); } });
     }
     registerGlobalKeys();
   });
