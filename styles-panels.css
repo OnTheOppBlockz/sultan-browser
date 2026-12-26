@@ -14,11 +14,12 @@
 }
 .drawer-head h2, .card-head h2 {
   margin: 0; font: 600 15px var(--hud); letter-spacing: .14em; text-transform: uppercase;
-  display: flex; align-items: center; gap: 10px;
+  display: flex; align-items: center; gap: 10px; min-inline-size: 0; overflow-wrap: anywhere;
 }
 .drawer-head h2::before, .card-head h2::before {
-  content: ""; width: 8px; height: 8px; background: var(--accent); box-shadow: 0 0 8px var(--accent); transform: rotate(45deg);
+  content: ""; width: 8px; height: 8px; flex: none; background: var(--accent); box-shadow: 0 0 8px var(--accent); transform: rotate(45deg);
 }
+.drawer-head > button, .card-head > button { flex: none; }
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 18px 20px; }
 
 /* ------------------------------------------------------------------ shared controls */
@@ -52,7 +53,7 @@ body:not(.plain) .panel-empty > button { max-width: 100%; white-space: normal; o
 .btn {
   --c: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px;
   background: var(--accent); color: var(--on-accent); font: 600 12.5px var(--hud); letter-spacing: .06em; text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal; overflow-wrap: anywhere; min-inline-size: 0; max-inline-size: 100%;
 }
 .btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--on-accent); }
 .btn.ghost { background: var(--panel-3); color: var(--text); }
@@ -73,9 +74,9 @@ select {
 }
 [dir=rtl] select { background-position: left 12px center, left 17px center; }
 @media (forced-colors: active) { select { appearance: auto; } }
-.download-location { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; margin-bottom: 4px; }
+.download-location { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 0 14px; margin-bottom: 4px; }
 .download-location .hint { order: -1; padding-block: var(--row-gap); font-size: 13px; color: var(--text); }
-.download-location .row { justify-content: flex-end; border: 0; }
+.download-location .row { justify-content: flex-start; border: 0; flex-wrap: wrap; min-inline-size: 0; }
 .download-location label { grid-column: 1 / -1; display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding-block: var(--row-gap); border-block: 1px solid var(--edge); }
 
 input.sw { /* toggle switch, angular */
@@ -112,3 +113,4 @@ input[type=range] { accent-color: var(--accent); width: 140px; }
 .history-list .hist:is(:hover, :focus-within) > .btn { opacity: 1; }
 @media (forced-colors: active), (prefers-contrast: more) { .history-list .hist > .btn { opacity: 1; } }
 .hist-day .btn:is(:hover, :focus-visible) { opacity: 1; }
+
