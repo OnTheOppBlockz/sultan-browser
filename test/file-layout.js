@@ -11,7 +11,7 @@ const scripts = packed.filter((f) => /^[\w-]+\.js$/.test(f));
 for (const f of scripts) for (const m of read(f).matchAll(/require\('\.\/([\w-]+)(?:\.js)?'\)/g)) want(f, m[1] + '.js');
 assert.deepEqual(missing, []);
 // main.js still holds the vault, the lock and the windows; everything else has its own file
-const LIMIT = { 'main.js': 130000 };
+const LIMIT = { 'main.js': 120000 };
 const big = [...scripts, ...packed.filter((f) => f.endsWith('.css'))].map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r/g, '').length] /* the same on Windows */).filter(([f, n]) => n > (LIMIT[f] || 60000));
 assert.deepEqual(big, [], 'split these files by topic instead of raising the limit');
 console.log('PASS  every file is in the installer and none is too big');

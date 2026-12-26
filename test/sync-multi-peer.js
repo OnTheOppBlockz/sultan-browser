@@ -21,7 +21,7 @@ function fixture(t, initial, peers) {
     userFile:name=>path.join(root,name),writeFileSafe:(p,b)=>fs.writeFileSync(p,b),saveVault(){},takeFilters(){}};
   const load=Module._load;
   try { Module._load=function(name,...args){ return name==='electron'?{app:{},dialog:{showOpenDialog:async()=>({filePaths:[root]})},ipcMain:{handle:(name,fn)=>{handlers[name]=fn;},on(){}}}:load.call(this,name,...args); };
-    delete require.cache[require.resolve('../backup-sync')]; require('../backup-sync')(ctx);
+    for (const f of ['../backup-sync', '../folder-sync', '../extension-host']) delete require.cache[require.resolve(f)]; require('../backup-sync')(ctx);
   } finally { Module._load=load; }
   return {ctx,start:()=>handlers['sync:start']({},code)};
 }

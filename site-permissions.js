@@ -1,0 +1,121 @@
+// Camera, microphone, location, messages and files: what a site may do, asked once and remembered.
+// main.js shares its state and helpers through ctx.
+const { BrowserWindow, ipcMain } = require('electron');
+const path = require('path');
+
+module.exports = (ctx) => {
+/* ---------- site permissions: camera, microphone, location, notifications ---------- */
+// Asked once per site in a bar above the page; the answer is kept with the site's other ctx.settings (encrypted).
+const ASKABLE = { media: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
+// Never a question in Chrome either: keeping the screen on (recipes, videos), protected films (Netflix)
+const ALWAYS = { fullscreen: 1, 'clipboard-sanitized-write': 1, pointerLock: 1, 'screen-wake-lock': 1, mediaKeySystem: 1 };
+// The engine only knows yes and no, so a site nobody has answered yet would read "blocked" and never ask (Meet, WhatsApp).
+// Pages learn from here what you really blocked; the rest reads "not asked yet" (guest-preload.js).
+ipcMain.on('sultan:perm-blocked', (e) => {
+  const from = e.senderFrame ? e.senderFrame.url : '';
+  e.returnValue = Object.keys(PERM_KINDS).filter((k) => ctx.mode !== 'real' || sitePerm(from, k) === 'block');
+});
+const PERM_KINDS = { camera: 1, microphone: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
+const pendingPerms = new Map(); // id -> { cb, timer }
+let permSeq = 0;
+function permKinds(permission, details) {
+  if (permission !== 'media') return [permission];
+  const types = (details && details.mediaTypes) || [];
+  const out = [];
+  if (types.includes('video')) out.push('camera');
+  if (types.includes('audio')) out.push('microphone');
+  return out.length ? out : ['camera', 'microphone'];
+}
+function sitePerm(origin, kind) {
+  let host = '';
+  try { host = new URL(origin).hostname; } catch { return ''; }
+  const p = ctx.videoPrefs[ctx.siteKey(host)];
+  return (p && p.perms && p.perms[kind]) || '';
+}
+function setSitePerm(host, kind, value) {
+  const k = ctx.siteKey(host);
+  if (!k) return;
+  const cur = { ...(ctx.videoPrefs[k] || {}) };
+  const perms = { ...(cur.perms || {}) };
+  if (value) perms[kind] = value; else delete perms[kind];
+  if (Object.keys(perms).length) cur.perms = perms; else delete cur.perms;
+  if (Object.keys(cur).length) ctx.videoPrefs[k] = cur; else delete ctx.videoPrefs[k];
+  ctx.saveVault();
+}
+// A pop-up window can't show Sultan's note about which site fills the screen, so none may: it could draw a false lock screen
+const popUp = (wc) => { try { return ctx.signInWins.has(BrowserWindow.fromWebContents(wc)); } catch { return false; } };
+function permissionRequest(wc, permission, cb, details = {}) {
+  // An email address or a link for another app: Sultan ctx.asks and opens it itself
+  if (permission === 'openExternal') { cb(false); if (wc && !wc.isDestroyed() && details.externalURL) ctx.asks.external(wc, details.externalURL); return; }
+  if (ALWAYS[permission]) return cb(permission !== 'fullscreen' || !popUp(wc));
+  if (permission === 'display-capture') return cb(!!wc && !wc.isDestroyed() && ctx.mode === 'real'); // the picker is the question (page-asks.js)
+  if (!ASKABLE[permission] || ctx.mode !== 'real' || !wc || wc.isDestroyed() || wc.getType() !== 'webview') return cb(false);
+  const origin = details.requestingUrl || wc.getURL();
+  let host = '';
+  try { const u = new URL(origin); if (u.protocol !== 'https:' && !ctx.localAddress(u.hostname)) return cb(false); host = u.hostname; } catch { return cb(false); }
+  const kinds = permKinds(permission, details);
+  const answers = kinds.map((k) => sitePerm(origin, k));
+  if (answers.every((a) => a === 'allow')) return cb(true);
+  if (answers.some((a) => a === 'block')) return cb(false);
+  if (!ctx.mainWin || ctx.mainWin.isDestroyed()) return cb(false);
+  const id = ++permSeq;
+  const timer = setTimeout(() => { if (pendingPerms.has(id)) { pendingPerms.delete(id); cb(false); } }, 120000);
+  pendingPerms.set(id, { cb, timer, host, kinds });
+  ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds });
+}
+// Files you give a page (photo and text editors): reading one you picked or dropped is fine, changing it is asked once per
+// file. The engine doesn't wait for an answer here, so the page ctx.asks through guest-preload.js and then tries again.
+const mayChange = new Set(); // origin and path
+const wantsChange = new Map(); // origin -> the path just asked about
+function fileCheck(origin, { fileAccessType, filePath }) {
+  if (ctx.mode !== 'real' || !filePath) return false;
+  if (fileAccessType === 'readable') return true;
+  for (let p = filePath; ; p = path.dirname(p)) { if (mayChange.has(ctx.originOf(origin) + p)) return true; if (p === path.dirname(p)) break; }
+  wantsChange.set(ctx.originOf(origin), filePath);
+  return false;
+}
+ipcMain.handle('sultan:file-ask', (e) => {
+  const wc = e.sender, origin = ctx.originOf(e.senderFrame ? e.senderFrame.url : ''), file = wantsChange.get(origin);
+  if (!origin || !file || ctx.mode !== 'real' || wc.getType() !== 'webview' || !ctx.recentGesture(wc) || !ctx.mainWin || ctx.mainWin.isDestroyed()) return false;
+  wantsChange.delete(origin);
+  return new Promise((resolve) => {
+    const id = ++permSeq, host = new URL(origin).hostname;
+    const cb = (yes) => { if (yes) mayChange.add(origin + file); resolve(!!yes); };
+    pendingPerms.set(id, { cb, timer: setTimeout(() => { if (pendingPerms.delete(id)) cb(false); }, 120000), host, kinds: [] });
+    ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds: [], file: path.basename(file) });
+  });
+});
+function permissionCheck(wc, permission, requestingOrigin, details = {}) {
+  if (permission === 'fileSystem') return fileCheck(requestingOrigin, details);
+  if (ALWAYS[permission]) return permission !== 'fullscreen' || !popUp(wc);
+  if (!ASKABLE[permission] || ctx.mode !== 'real') return false;
+  if (wc && !wc.isDestroyed() && wc.getType() !== 'webview') return false;
+  const one = permission === 'media' && { video: 'camera', audio: 'microphone' }[details.mediaType];
+  return (one ? [one] : permKinds(permission)).some((k) => sitePerm(requestingOrigin, k) === 'allow');
+}
+ipcMain.on('perm:answer', (e, id, allow, remember) => {
+  if (!ctx.fromUI(e)) return;
+  const p = pendingPerms.get(Number(id));
+  if (!p) return;
+  pendingPerms.delete(Number(id)); clearTimeout(p.timer);
+  if (remember) for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block');
+  p.cb(!!allow);
+});
+ipcMain.handle('perm:list', (e) => {
+  if (!ctx.fromUI(e)) return [];
+  return Object.entries(ctx.videoPrefs).filter(([, v]) => v && v.perms && Object.keys(v.perms).length)
+    .map(([site, v]) => ({ site, perms: { ...v.perms } })).sort((a, b) => a.site.localeCompare(b.site));
+});
+ipcMain.handle('perm:set', (e, site, kind, value) => {
+  if (!ctx.fromUI(e) || typeof site !== 'string' || !['camera', 'microphone', 'geolocation', 'notifications', 'clipboard-read', 'midi'].includes(kind)) return false;
+  setSitePerm(site, kind, value === 'allow' || value === 'block' ? value : '');
+  return true;
+});
+// Locking: nobody is asked any more, and what files a page may change is forgotten
+function forgetAsks() {
+  mayChange.clear(); wantsChange.clear();
+  for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
+}
+
+return { permissionRequest, permissionCheck, forgetAsks };
+};

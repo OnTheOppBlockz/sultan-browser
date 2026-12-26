@@ -38,7 +38,6 @@ const LOCK_KEY = 'CommandOrControl+Shift+X';
 const BOSS_KEY = 'CommandOrControl+Shift+B';
 
 const filterLists = require('./filter-lists');
-const listWork = require('./list-work');
 
 const RISKY_EXT = new Set([
   '.exe', '.msi', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh',
@@ -47,7 +46,7 @@ const RISKY_EXT = new Set([
 ]);
 
 const toolbar = require('./toolbar');
-const { KDF_N, MIN_PASSWORD, stretchAhead, makeRecord, matches, deriveVaultKey, wrapKey, unwrapKey, passwordRecord, base32Encode, normalizeRecoveryKey, recoveryKek, newRecovery, sealBackup, openBackup } = require('./password');
+const { KDF_N, MIN_PASSWORD, stretchAhead, makeRecord, matches, deriveVaultKey, wrapKey, unwrapKey, passwordRecord, normalizeRecoveryKey, recoveryKek, newRecovery, sealBackup, openBackup } = require('./password');
 const DEFAULT_SETTINGS = {
   toolbarButtons: toolbar.ids,
   blurOnFocusLoss: true,
@@ -267,7 +266,7 @@ const ctx = {
   get takeFilters() { return takeFilters; },
   get throttleContents() { return throttleContents; },
   get tidyHistory() { return tidyHistory; },
-  get tLang() { return tLang; },
+  get tLang() { return languages.tLang; },
   get TRACKING_PARAMS() { return TRACKING_PARAMS; },
   get skipsTo() { return skipsTo; },
   get translateTarget() { return translateTarget; },
@@ -280,6 +279,7 @@ const ctx = {
   get writeAuth() { return writeAuth; },
   get writeFileSafe() { return writeFileSafe; },
   get blocker() { return blocker; }, set blocker(v) { blocker = v; },
+  get originOf() { return originOf; }, get lockWin() { return lockWin; }, get downloadsRunning() { return downloadsRunning; },
   get dnsInUse() { return dnsInUse; }, set dnsInUse(v) { dnsInUse = v; },
   get downloadSeq() { return downloadSeq; }, set downloadSeq(v) { downloadSeq = v; },
   get extensions() { return extensions; }, set extensions(v) { extensions = v; },
@@ -629,7 +629,7 @@ ipcMain.on('sultan:cert', (e, url, allow) => {
   e.returnValue = certSeen.has(host);
 });
 // For the site information: https, but with a certificate you accepted yourself
-ipcMain.handle('site:own-certificate', (_e, url) => { try { const u = new URL(String(url)); return u.protocol === 'https:' && certAllowed.has(u.hostname.toLowerCase()); } catch { return false; } });
+ipcMain.handle('site:own-certificate', (e, url) => { if (!fromUI(e)) return false; try { const u = new URL(String(url)); return u.protocol === 'https:' && certAllowed.has(u.hostname.toLowerCase()); } catch { return false; } });
 const httpAllowed = new Set();      // hosts you chose "Continue to the insecure site" for (until Sultan locks)
 const httpsUpgraded = new Map();    // webContents id -> { https, http } of the page last upgraded there
 // This PC, your router and other devices at home stay on http (they rarely have certificates)
@@ -655,44 +655,6 @@ ipcMain.on('sultan:allow-http', (e, httpUrl) => {
   e.returnValue = ok;
 });
 
-/* ---------- site permissions: camera, microphone, location, notifications ---------- */
-// Asked once per site in a bar above the page; the answer is kept with the site's other settings (encrypted).
-const ASKABLE = { media: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
-// Never a question in Chrome either: keeping the screen on (recipes, videos), protected films (Netflix)
-const ALWAYS = { fullscreen: 1, 'clipboard-sanitized-write': 1, pointerLock: 1, 'screen-wake-lock': 1, mediaKeySystem: 1 };
-// The engine only knows yes and no, so a site nobody has answered yet would read "blocked" and never ask (Meet, WhatsApp).
-// Pages learn from here what you really blocked; the rest reads "not asked yet" (guest-preload.js).
-ipcMain.on('sultan:perm-blocked', (e) => {
-  const from = e.senderFrame ? e.senderFrame.url : '';
-  e.returnValue = Object.keys(PERM_KINDS).filter((k) => mode !== 'real' || sitePerm(from, k) === 'block');
-});
-const PERM_KINDS = { camera: 1, microphone: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
-const pendingPerms = new Map(); // id -> { cb, timer }
-let permSeq = 0;
-function permKinds(permission, details) {
-  if (permission !== 'media') return [permission];
-  const types = (details && details.mediaTypes) || [];
-  const out = [];
-  if (types.includes('video')) out.push('camera');
-  if (types.includes('audio')) out.push('microphone');
-  return out.length ? out : ['camera', 'microphone'];
-}
-function sitePerm(origin, kind) {
-  let host = '';
-  try { host = new URL(origin).hostname; } catch { return ''; }
-  const p = videoPrefs[siteKey(host)];
-  return (p && p.perms && p.perms[kind]) || '';
-}
-function setSitePerm(host, kind, value) {
-  const k = siteKey(host);
-  if (!k) return;
-  const cur = { ...(videoPrefs[k] || {}) };
-  const perms = { ...(cur.perms || {}) };
-  if (value) perms[kind] = value; else delete perms[kind];
-  if (Object.keys(perms).length) cur.perms = perms; else delete cur.perms;
-  if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
-  saveVault();
-}
 // Many sites only hand a file out if the request says which of their pages it was on. Other sites learn the address of the
 // site only, as with any link.
 function downloadFrom(contents, url, shown = contents.getURL()) {
@@ -700,76 +662,10 @@ function downloadFrom(contents, url, shown = contents.getURL()) {
   try { const page = new URL(shown), to = new URL(url); if (isWebUrl(page.href) && isWebUrl(url) && !(page.protocol === 'https:' && to.protocol === 'http:')) referer = page.origin === to.origin ? page.href.split('#')[0] : page.origin + '/'; } catch { /* a page of its own */ }
   (contents.isDestroyed() ? session.fromPartition(PARTITION) : contents).downloadURL(url, referer ? { headers: { Referer: referer } } : undefined);
 }
-// A pop-up window can't show Sultan's note about which site fills the screen, so none may: it could draw a false lock screen
-const popUp = (wc) => { try { return signInWins.has(BrowserWindow.fromWebContents(wc)); } catch { return false; } };
 const keptPrograms = new Set(), refusedPrograms = new Set(); // addresses of programs you chose to keep; tabs you said no to
-function permissionRequest(wc, permission, cb, details = {}) {
-  // An email address or a link for another app: Sultan asks and opens it itself
-  if (permission === 'openExternal') { cb(false); if (wc && !wc.isDestroyed() && details.externalURL) asks.external(wc, details.externalURL); return; }
-  if (ALWAYS[permission]) return cb(permission !== 'fullscreen' || !popUp(wc));
-  if (permission === 'display-capture') return cb(!!wc && !wc.isDestroyed() && mode === 'real'); // the picker is the question (page-asks.js)
-  if (!ASKABLE[permission] || mode !== 'real' || !wc || wc.isDestroyed() || wc.getType() !== 'webview') return cb(false);
-  const origin = details.requestingUrl || wc.getURL();
-  let host = '';
-  try { const u = new URL(origin); if (u.protocol !== 'https:' && !localAddress(u.hostname)) return cb(false); host = u.hostname; } catch { return cb(false); }
-  const kinds = permKinds(permission, details);
-  const answers = kinds.map((k) => sitePerm(origin, k));
-  if (answers.every((a) => a === 'allow')) return cb(true);
-  if (answers.some((a) => a === 'block')) return cb(false);
-  if (!mainWin || mainWin.isDestroyed()) return cb(false);
-  const id = ++permSeq;
-  const timer = setTimeout(() => { if (pendingPerms.has(id)) { pendingPerms.delete(id); cb(false); } }, 120000);
-  pendingPerms.set(id, { cb, timer, host, kinds });
-  mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds });
-}
-// Files you give a page (photo and text editors): reading one you picked or dropped is fine, changing it is asked once per
-// file. The engine doesn't wait for an answer here, so the page asks through guest-preload.js and then tries again.
-const mayChange = new Set(); // origin and path
-const wantsChange = new Map(); // origin -> the path just asked about
-function fileCheck(origin, { fileAccessType, filePath }) {
-  if (mode !== 'real' || !filePath) return false;
-  if (fileAccessType === 'readable') return true;
-  for (let p = filePath; ; p = path.dirname(p)) { if (mayChange.has(originOf(origin) + p)) return true; if (p === path.dirname(p)) break; }
-  wantsChange.set(originOf(origin), filePath);
-  return false;
-}
-ipcMain.handle('sultan:file-ask', (e) => {
-  const wc = e.sender, origin = originOf(e.senderFrame ? e.senderFrame.url : ''), file = wantsChange.get(origin);
-  if (!origin || !file || mode !== 'real' || wc.getType() !== 'webview' || !recentGesture(wc) || !mainWin || mainWin.isDestroyed()) return false;
-  wantsChange.delete(origin);
-  return new Promise((resolve) => {
-    const id = ++permSeq, host = new URL(origin).hostname;
-    const cb = (yes) => { if (yes) mayChange.add(origin + file); resolve(!!yes); };
-    pendingPerms.set(id, { cb, timer: setTimeout(() => { if (pendingPerms.delete(id)) cb(false); }, 120000), host, kinds: [] });
-    mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds: [], file: path.basename(file) });
-  });
-});
-function permissionCheck(wc, permission, requestingOrigin, details = {}) {
-  if (permission === 'fileSystem') return fileCheck(requestingOrigin, details);
-  if (ALWAYS[permission]) return permission !== 'fullscreen' || !popUp(wc);
-  if (!ASKABLE[permission] || mode !== 'real') return false;
-  if (wc && !wc.isDestroyed() && wc.getType() !== 'webview') return false;
-  const one = permission === 'media' && { video: 'camera', audio: 'microphone' }[details.mediaType];
-  return (one ? [one] : permKinds(permission)).some((k) => sitePerm(requestingOrigin, k) === 'allow');
-}
-ipcMain.on('perm:answer', (e, id, allow, remember) => {
-  if (!fromUI(e)) return;
-  const p = pendingPerms.get(Number(id));
-  if (!p) return;
-  pendingPerms.delete(Number(id)); clearTimeout(p.timer);
-  if (remember) for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block');
-  p.cb(!!allow);
-});
-ipcMain.handle('perm:list', (e) => {
-  if (!fromUI(e)) return [];
-  return Object.entries(videoPrefs).filter(([, v]) => v && v.perms && Object.keys(v.perms).length)
-    .map(([site, v]) => ({ site, perms: { ...v.perms } })).sort((a, b) => a.site.localeCompare(b.site));
-});
-ipcMain.handle('perm:set', (e, site, kind, value) => {
-  if (!fromUI(e) || typeof site !== 'string' || !['camera', 'microphone', 'geolocation', 'notifications', 'clipboard-read', 'midi'].includes(kind)) return false;
-  setSitePerm(site, kind, value === 'allow' || value === 'block' ? value : '');
-  return true;
-});
+
+/* site-permissions.js: camera, microphone, location, messages and files */
+const { permissionRequest, permissionCheck, forgetAsks } = require('./site-permissions')(ctx);
 
 /* ad-blocking.js: ad and tracker blocking: the filter lists, fingerprint protection, pop-up rules, ad pages and scam sites */
 const { isThirdParty, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
@@ -1315,9 +1211,9 @@ async function lockNow(opts = {}) {
   clearTimeout(keepSoonTimer); keepSoonTimer = null;
   if (storageSaveTimer) { clearTimeout(storageSaveTimer); storageSaveTimer = null; try { saveVault(); } catch { /* best effort */ } }
   await Promise.race([keepSignIns().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
-  strictBypass.clear(); strictBlocked.clear(); asks.forget(); trail.forget(); mayChange.clear(); wantsChange.clear(); keptPrograms.clear(); refusedPrograms.clear();
+  strictBypass.clear(); strictBlocked.clear(); asks.forget(); trail.forget(); keptPrograms.clear(); refusedPrograms.clear();
   httpAllowed.clear(); certAllowed.clear(); certSeen.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
-  for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
+  forgetAsks();
   clearTimeout(tabSaveTimer); tabSaveTimer = null;
   // Saving can fail (a full disk). Whatever happens here, the key must go and the window must close.
   for (const last of [flushVideoPrefs, () => rememberTabs(!!opts.panic)]) try { last(); } catch (e) { console.error('Not saved while locking:', e.message); }
@@ -1751,49 +1647,6 @@ ipcMain.handle('keys:set', (e, which, key) => {
   return { ok: true, key: next };
 });
 
-/* ---- about + engine age ---- */
-// Chromium ships a new major version every 4 weeks (138 was 24 June 2025), so the version tells us
-// roughly how old Sultan's engine is, without going online.
-function engineAgeDays(chromeVersion, now = Date.now()) {
-  const major = parseInt(String(chromeVersion || ''), 10);
-  if (!Number.isFinite(major) || major < 100) return 0;
-  const released = Date.UTC(2025, 5, 24) + (major - 138) * 28 * 86400000;
-  return Math.max(0, Math.floor((now - released) / 86400000));
-}
-const ENGINE_OLD_DAYS = 150; // Electron supports only its 3 newest versions (about 24 weeks)
-ipcMain.handle('app:about', (e) => (fromUI(e) ? {
-  version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome,
-  ageDays: engineAgeDays(process.versions.chrome), old: engineAgeDays(process.versions.chrome) > ENGINE_OLD_DAYS,
-} : null));
-// Once every 2 weeks at most, after unlocking, if the engine is getting old
-/* ====================== automatic updates ====================== */
-// Only the installed Sultan updates itself (not `npm start`). New versions come from the GitHub
-// releases of OnTheOppBlockz/sultan-browser: downloaded quietly, installed when Sultan restarts or quits.
-let updater = null;
-let updateReady = null; // version waiting to be installed
-function setupUpdater() {
-  if (process.env.SULTAN_FAKE_UPDATE) { updateReady = process.env.SULTAN_FAKE_UPDATE; return; } // tests only
-  if (!app.isPackaged || updater) return;
-  try { updater = require('electron-updater').autoUpdater; } catch { return; }
-  // The updater would send GitHub a number that stays the same for this PC for good (made for releases that go out bit by bit,
-  // which Sultan doesn't use). Nobody needs it: every check gets the same empty one, and the saved number goes.
-  updater.getOrCreateStagingUserId = async () => '00000000-0000-0000-0000-000000000000';
-  fs.rm(userFile('.updaterId'), { force: true }, () => {});
-  updater.autoDownload = true;
-  updater.autoInstallOnAppQuit = true;
-  updater.allowDowngrade = false;
-  updater.logger = null;
-  const genuine = require('./update-check').guard(updater, require('./package.json').updateKeys);
-  updater.on('update-downloaded', async (info) => { if (!(await genuine(info))) return; updateReady = info.version; tellUpdateReady(); });
-  updater.on('error', () => { /* offline or GitHub unreachable: try again later */ });
-  const check = () => { if (settings.autoUpdate) updater.checkForUpdates().catch(() => {}); };
-  setTimeout(check, 15000);
-  setInterval(check, 4 * 3600 * 1000);
-}
-// The notice only shows in the real browser: the decoy never mentions Sultan
-function tellUpdateReady() {
-  if (updateReady && mode === 'real' && vaultKey && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('update-ready', updateReady);
-}
 // "Reload page" on a frozen tab: end its stuck page process; the window then loads the page again
 ipcMain.on('tab:rest', (e, wcId) => {
   const wc = fromUI(e) && webContents.fromId(Number(wcId));
@@ -1816,23 +1669,8 @@ function downloadsRunning(go) {
   asks.closeAnyway().then((yes) => { closeAsked = false; if (yes) { closeAnyway = true; go(); } });
   return true;
 }
-ipcMain.handle('update:state', (e) => (fromUI(e) && mode === 'real' && vaultKey ? updateReady : null));
-ipcMain.handle('update:install', (e) => {
-  if (!fromUI(e) || !updater || !updateReady) return false;
-  const install = () => setImmediate(() => { try { updater.quitAndInstall(true, true); } catch { /* ignore */ } });
-  if (!downloadsRunning(install)) install();
-  return true;
-});
-
-function remindIfEngineOld() {
-  const age = engineAgeDays(process.versions.chrome);
-  if (age <= ENGINE_OLD_DAYS || mode !== 'real') return;
-  if (Date.now() - (Number(settings.engineReminded) || 0) < 14 * 86400000) return;
-  settings.engineReminded = Date.now();
-  saveSettings();
-  const months = Math.round(age / 30);
-  setTimeout(() => notify('Sultan\u2019s engine is about ' + months + ' months old. It needs a Sultan update with a newer engine for the latest security fixes: see Settings > About.'), 4000);
-}
+/* updates.js: Sultan's own updates, and how old its engine is */
+const { setupUpdater, tellUpdateReady, remindIfEngineOld, engineAgeDays } = require('./updates')(ctx);
 
 /* ---- erase everything now (Settings) ---- */
 ipcMain.handle('wipe:now', (e, password) => {
@@ -2106,50 +1944,10 @@ function idleCheck() {
   } catch { /* ignore */ }
 }
 
-/* ====================== languages (Sultan's own texts) ====================== */
-
-// Which of Chrome's 55 languages Sultan shows: your choice in Settings, or (auto) the one Windows uses
-function uiLang() {
-  if (settings.language && settings.language !== 'auto' && i18n.CODES.includes(settings.language)) return settings.language;
-  let sys = '';
-  try { sys = (app.getPreferredSystemLanguages && app.getPreferredSystemLanguages()[0]) || app.getLocale(); } catch { /* before ready */ }
-  return i18n.bestLanguage(sys || 'en-US');
-}
-const dictFiles = new Map();
-function dictFor(lang) {
-  if (lang === 'en-US') return {};
-  if (!dictFiles.has(lang)) {
-    let d = {};
-    try { d = JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', lang + '.json'), 'utf8')); } catch { /* not translated: English */ }
-    dictFiles.set(lang, d);
-  }
-  return dictFiles.get(lang);
-}
-let T = (s) => s;
-let tLang = 'en-US';
-function refreshTranslator() {
-  tLang = uiLang();
-  T = i18n.makeTranslator(dictFor(tLang));
-}
-// Sultan's own pages ask for their texts (the browser window and lock screen, and the Sultan start/error pages)
-ipcMain.on('sultan:i18n', (e) => {
-  const fromOwn = (mainWin && e.sender === mainWin.webContents) || (lockWin && e.sender === lockWin.webContents) || !!ownPage(e.sender.getURL());
-  e.returnValue = fromOwn ? { lang: tLang, dict: dictFor(tLang), rtl: i18n.RTL.includes(tLang) } : null;
-});
-ipcMain.handle('i18n:languages', (e) => (fromUI(e) ? { languages: i18n.LANGUAGES, current: tLang, system: i18n.bestLanguage((() => { try { return app.getLocale(); } catch { return 'en-US'; } })()) } : null));
-// Native menus: every label in your language (Electron's built-in edit commands get labels too)
-const ROLE_LABELS = { undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', selectAll: 'Select all' };
-function trMenu(items) {
-  return items.map((it) => {
-    if (!it || it.type === 'separator') return it;
-    const out = { ...it };
-    if (out.role && !out.label && ROLE_LABELS[out.role]) out.label = ROLE_LABELS[out.role];
-    if (out.label) out.label = T(out.label);
-    if (Array.isArray(out.submenu)) out.submenu = trMenu(out.submenu);
-    return out;
-  });
-}
-const buildMenu = (items) => Menu.buildFromTemplate(trMenu(items));
+/* languages.js: which language Sultan speaks, and menus in it */
+const languages = require('./languages')(ctx);
+const { refreshTranslator, buildMenu } = languages;
+const T = (text) => languages.T(text);
 ipcMain.handle('app:restart', (e) => {
   if (!fromUI(e) || mode !== 'real') return false;
   app.relaunch();

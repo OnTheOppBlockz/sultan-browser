@@ -26,7 +26,14 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 | [ad-blocking.js](../ad-blocking.js), [ad-hiding.js](../ad-hiding.js), [hiding-preload.js](../hiding-preload.js) | Lists, fingerprint protection, pop-up rules, scam sites; hiding leftover ad boxes |
 | [web-session.js](../web-session.js), [page-guard.js](../page-guard.js) | What each request may do, downloads; redirects, pop-ups and sign-in windows |
 | [page-menu.js](../page-menu.js), [page-services.js](../page-services.js) | Right-click menu; spell check, printing, translation, reader, autofill |
-| [saved-logins.js](../saved-logins.js), [backup-sync.js](../backup-sync.js), [private-videos.js](../private-videos.js), [unfinished.js](../unfinished.js) | Logins and bookmark import; backup, extensions and sync; encrypted videos |
+| [saved-logins.js](../saved-logins.js), [login-import.js](../login-import.js) | Logins, reading password files, bookmark import |
+| [backup-sync.js](../backup-sync.js), [folder-sync.js](../folder-sync.js) | Encrypted backup (and how saved things are read and stored); sync through a folder |
+| [private-videos.js](../private-videos.js), [private-video-files.js](../private-video-files.js), [unfinished.js](../unfinished.js) | Encrypted videos: the player and the list; writing the files; cleaning up half-written ones |
+| [extension-host.js](../extension-host.js), [extensions.js](../extensions.js), [extension-calls.js](../extension-calls.js), [extension-files.js](../extension-files.js), [extension-rules.js](../extension-rules.js) | Chrome extensions: switching them on; running them; what they can call; their packages; their blocking rules |
+| [site-permissions.js](../site-permissions.js), [languages.js](../languages.js), [updates.js](../updates.js) | Camera, location and other permissions; Sultan's language; updates and engine age |
+| [replace-file.js](../replace-file.js), [key-file.js](../key-file.js) | Safe saving: replaces a file even when an antivirus holds it for a moment (used by five files, not a leftover); the key file and its copy |
+
+`node test/ipc-senders.js` fails if a channel into the main process never looks at who is asking. [notices.html](../notices.html) is big on purpose: the licenses of every part have to ship with Sultan (`node tools/notices.js` writes it).
 
 The styles load in order from [styles.css](../styles.css) to [styles-pages.css](../styles-pages.css), then trace.css and glow.css. A new file goes into index.html (or a `require`) and into `build.files` in package.json. `node test/file-layout.js` fails if one is missing or a file grows too big. Tests that read source use `require('./source')('main.js')`, which joins the parts.
 

@@ -166,7 +166,7 @@ ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
 
 // The same for several selected tabs
 ipcMain.handle('tabs-menu', (e, info) => new Promise((resolve) => {
-  if (!info) { resolve(null); return; }
+  if (!ctx.fromUI(e) || !info) { resolve(null); return; }
   const pick = (action) => () => resolve(action);
   const named = (list, prefix) => (Array.isArray(list) ? list : []).filter((x) => x && Number.isInteger(x.id) && typeof x.name === 'string')
     .map((x, i) => ({ label: (i + 1) + '. ' + x.name.slice(0, 40).replace(/&/g, '&&'), click: pick(prefix + x.id) }));

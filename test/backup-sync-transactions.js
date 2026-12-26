@@ -50,7 +50,7 @@ function fixture(t) {
     Module._load = function (name,...args) {
       return name === 'electron' ? { dialog, app: { getPath: () => root }, ipcMain: { handle: (name, fn) => { handlers[name] = fn; }, on() {} } } : original.call(this,name,...args);
     };
-    delete require.cache[require.resolve('../backup-sync')];
+    for (const f of ['../backup-sync', '../folder-sync', '../extension-host']) delete require.cache[require.resolve(f)];
     host = require('../backup-sync')(ctx);
   } finally { Module._load = original; }
   const pick = (file) => { chosen = file; };

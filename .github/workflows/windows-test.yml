@@ -43,7 +43,11 @@ jobs:
           node --test test/dns-lookup.js test/sync.js test/extension-rules.js test/site-lists.js test/password.js test/default-browser.js test/downloads-engine.js test/input-boundaries.js test/volume-limit.js test/search-ime-guard.js test/address-ranking-nfc.js test/address-suggestion-index.js test/big-list-reuse.js test/start-error-polish.js test/start-wallpapers.js test/settings-search-policy.js test/control-rows.js test/video-tools-races.js test/filter-compat.js test/private-video-files.js test/backup-sync-transactions.js test/translation-batches.js test/site-question-lifecycle.js test/window-routing.js test/download-truth.js test/downloads.js test/extension-lifecycle.js test/history-reopen.js test/own-page.test.js test/animation-lifecycle.js test/download-network-fixture.js test/lock-input.js test/lookup-resilience.js test/private-video-stream.js test/settings-save-feedback.js test/sound-lifecycle.js test/start-dials.js test/sync-multi-peer.js test/tab-selection-batch.js test/contrast-controls.js test/extension-input-resilience.js test/long-text-controls.js test/download-list-500.js test/login-import.js test/login-list-1000.js test/sidebar-order.js test/bookmark-file-roundtrip.js test/keyboard-focus.js test/reader-mutations.js test/sync-scale.js test/sidebar-acceptance.js test/screenreader-status.js test/page-boundaries-unit.js test/private-video-stream.js test/small-window-layout.js test/address-input-matrix.js test/address-large-suggestions.js test/control-pointer-stability.js test/palette-command-inventory.js test/print-localized-ranges.js test/print-request-matrix.js
           node node_modules/electron/cli.js test/dns-live.cjs || (echo "retrying once"; node node_modules/electron/cli.js test/dns-live.cjs)
       - name: Every file is in the installer and none is too big
-        run: node test/file-layout.js
+        shell: bash
+        run: |
+          node test/file-layout.js
+          node test/ipc-senders.js
+          npx --yes eslint@10.17.0 .
       - name: Smoke test
         if: always()
         shell: bash
@@ -250,6 +254,7 @@ jobs:
           node test/home-workers.js || (echo "retrying once"; node test/home-workers.js)
           node test/pages-apart.js || (echo "retrying once"; node test/pages-apart.js)
           node test/way-back-in.js || (echo "retrying once"; node test/way-back-in.js)
+          node test/restless-page.js || (echo "retrying once"; node test/restless-page.js)
       - name: Many tabs cost nothing while you do nothing
         if: always()
         shell: bash

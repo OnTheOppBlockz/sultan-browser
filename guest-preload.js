@@ -500,12 +500,12 @@ function fillWaiting(e) {
 for (const type of ['pointerdown', 'pointermove', 'keydown']) window.addEventListener(type, fillWaiting, { capture: true, passive: true });
 
 let scanTimer;
-const scheduleScan = () => { clearTimeout(scanTimer); scanTimer = setTimeout(scan, 350); };
+const scheduleScan = () => { scanTimer ||= setTimeout(() => { scanTimer = 0; scan(); }, 350); }; // (not "once it is quiet": some pages never are)
 
 // Lets the Sultan window tell a successful sign-in (no password box any more) from a failed one
 const reportState = () => { if (isTop() && secureContext()) ipcRenderer.sendToHost('logins-state', passwordFields().length); };
 
-document.addEventListener('DOMContentLoaded', () => {
+if (isTop()) document.addEventListener('DOMContentLoaded', () => { // sign-in forms in frames are never filled, so nobody looks for them there
   scan();
   new MutationObserver(scheduleScan).observe(document.documentElement, { childList: true, subtree: true });
   setTimeout(reportState, 700);
