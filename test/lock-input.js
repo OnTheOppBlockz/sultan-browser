@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const source = fs.readFileSync(process.env.LOCK_SOURCE || path.join(__dirname, '../lock.js'), 'utf8');
-async function lock(verify = async () => ({ ok: false, error: 'Test failure' })) {
+async function lock(verify = async () => ({ ok: false, error: 'Test failure' }), authState = async () => ({ hasPassword: true, recovery: true })) {
   const elements = {}, document = { documentElement: { dataset: {} }, activeElement: null };
   function emitter(obj = {}) {
     const listeners = {};
@@ -16,7 +16,7 @@ async function lock(verify = async () => ({ ok: false, error: 'Test failure' }))
   function node(id) {
     if (elements[id]) return elements[id];
     const n = emitter({ id, tagName: ['pw','pw2','rpw','rpw2','rkey'].includes(id) ? 'INPUT' : 'BUTTON',
-      value: '', type: 'password', hidden: false, classList: { add() {}, remove() {}, toggle() {} },
+      value: '', type: 'password', hidden: false, dataset: {}, querySelector: () => node(id + '-b'), classList: { add() {}, remove() {}, toggle() {} },
       focus() { document.activeElement = n; document.fire('focusin'); }, select() { n.focus(); }
     });
     elements[id] = n;
@@ -25,12 +25,13 @@ async function lock(verify = async () => ({ ok: false, error: 'Test failure' }))
   }
   document.getElementById = node;
   document.body = node('body');
-  const calls = [];
-  const window = emitter({ sultan: { authState: async () => ({ hasPassword: true, recovery: true }),
-    verifyPassword: value => { calls.push(value); return verify(value); } } });
+  const calls = [], setupCalls = [];
+  const window = emitter({ sultan: { authState,
+    verifyPassword: value => { calls.push(value); return verify(value); },
+    setupPassword: async value => { setupCalls.push(value); return { ok: true }; } } });
   vm.runInNewContext(source, { document, window, localStorage: { getItem: () => null }, SultanTheme: { traceLook: () => true }, SultanGlow: { lively: () => false }, T: s => s });
-  await Promise.resolve();
-  return { node, document, window, calls };
+  await new Promise(setImmediate);
+  return { node, document, window, calls, setupCalls };
 }
 test('Caps Lock follows focus, including pointer focus and recovery key', async () => {
   const { node, document, window } = await lock();
@@ -61,4 +62,58 @@ test('password eye accessible name is restored on window blur', async () => {
   const eye = node('pw-eye');
   await eye.fire('click'); assert.equal(eye.ariaLabel, 'Hide password');
   await window.fire('blur'); assert.equal(eye.ariaLabel, 'Show password'); assert.equal(node('pw').type, 'password');
+});
+
+test('typing and Enter before delayed initial unlock state cannot start an attempt', async () => {
+  let resolve; const pendingState = new Promise(r => { resolve = r; });
+  const { node, calls } = await lock(async () => ({ok: false,error:'Test failure'}), () => pendingState);
+  node('pw').value = '  sample phrase  ';
+  await node('pw').fire('keydown',{key:'Enter'});
+  await node('go').fire('click');
+  assert.equal(node('go').disabled, true);
+  assert.deepEqual(calls, []);
+  resolve({hasPassword:true,recovery:true});
+  await new Promise(setImmediate);
+  assert.equal(node('pw').value,'  sample phrase  ');
+  assert.equal(node('go').disabled,false);
+  await node('pw').fire('keydown',{key:'Enter'});
+  assert.deepEqual(calls,['  sample phrase  ']);
+});
+test('first-run typing is preserved after actual setup mode arrives', async () => {
+  let resolve; const pendingState = new Promise(r => { resolve = r; });
+  const { node,calls,setupCalls } = await lock(undefined, () => pendingState);
+  node('pw').value = '  New phrase 42  ';
+  await node('pw').fire('keydown',{key:'Enter'});
+  assert.deepEqual(calls,[]);
+  resolve({hasPassword:false,recovery:false});
+  await new Promise(setImmediate);
+  assert.equal(node('pw').value,'  New phrase 42  ');
+  assert.equal(node('go').textContent,'Create password');
+  assert.equal(node('pw2-wrap').hidden,false);
+  await node('pw').fire('keydown',{key:'Enter'});
+  node('pw2').value = node('pw').value;
+  await node('pw2').fire('keydown',{key:'Enter'});
+  assert.deepEqual(setupCalls,['  New phrase 42  ']);
+  assert.deepEqual(calls,[]);
+});
+test('repeated wrong responses use only returned remaining / wiped state, then clear inputs on wipe', async () => {
+  let attempt = 0;
+  const { node, calls } = await lock(async () => {
+    attempt++;
+    return attempt === 5 ? {ok:false,wiped:true,error:'Test wipe response'} :
+      {ok:false,error:'Test wrong response',remaining:5-attempt};
+  });
+  for (let i=1;i<=5;i++) {
+    node('pw').value='dummy ' + i;
+    await node('go').fire('click');
+    if(i===2) assert.equal(node('warn').textContent,'3 attempts left before Sultan erases everything.');
+    if(i===4) assert.match(node('warn').textContent,/^Last attempt\./);
+    if(i===5) {
+      assert.equal(node('pw').value,'');
+      assert.equal(node('pw2').value,'');
+      assert.equal(node('warn').hidden,true);
+      assert.equal(node('go').textContent,'Create password');
+    }
+  }
+  assert.equal(calls.length,5);
 });
