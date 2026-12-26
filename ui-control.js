@@ -108,7 +108,9 @@ function renderControl(body) {
     cleanerSection(),
   );
 
-  let busy = false, disposed = false;
+  let busy = false, disposed = false, pointerInside = false;
+  list.addEventListener('pointerenter', () => { pointerInside = true; });
+  list.addEventListener('pointerleave', () => { pointerInside = false; refresh(); });
   const rowViews = new Map();
   const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
   async function refresh() {
@@ -136,18 +138,26 @@ function renderControl(body) {
       const hadFocus = list.contains(focused);
       const live = new Set(rows.map(({ t }) => t));
       for (const [t, view] of rowViews) {
-        if (!live.has(t)) { view.row.remove(); rowViews.delete(t); }
+        if (!live.has(t)) {
+          // A disappearing row above the pointer must not shift another
+          // tab's Close button under it. Remove on pointer exit instead.
+          if (pointerInside) {
+            view.closeBtn.disabled = view.sleepBtn.disabled = true;
+            view.row.setAttribute('aria-disabled', 'true');
+          } else { view.row.remove(); rowViews.delete(t); }
+        }
       }
       rows.forEach(({ t, st }, i) => {
         let view = rowViews.get(t);
         if (!view) {
           const sleepBtn = el('button', { className: 'btn ghost small' });
-          sleepBtn.addEventListener('click', () => { sleepTab(t); refresh(); });
+          sleepBtn.addEventListener('click', () => { if (!tabs.includes(t)) return; sleepTab(t); refresh(); });
           const closeBtn = el('button', { className: 'btn ghost small', textContent: 'Close' });
-          closeBtn.addEventListener('click', () => { closeTab(t.id); refresh(); });
+          closeBtn.addEventListener('click', () => { if (!tabs.includes(t)) return; closeTab(t.id); refresh(); });
           const name = el('div', { className: 'name', translate: false }), num = el('div', { className: 'num' });
           const row = el('div', { className: 'ctl-tab', tabIndex: -1 }, el('div', { className: 'info' }, name, num), sleepBtn, closeBtn);
           rowViews.set(t, view = { row, name, num, sleepBtn, closeBtn });
+          if (pointerInside) list.append(row); // new arrivals cannot move existing targets
         }
         const current = t.id === activeId;
         const visible = current || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId));
@@ -161,7 +171,7 @@ function renderControl(body) {
         const disabled = !!(t.sleeping || visible);
         if (view.sleepBtn.disabled !== disabled) view.sleepBtn.disabled = disabled;
         // Don't detach a row on an unchanged poll; move only if its rank changed.
-        if (list.children[i] !== view.row) list.insertBefore(view.row, list.children[i] || null);
+        if (!pointerInside && list.children[i] !== view.row) list.insertBefore(view.row, list.children[i] || null);
       });
       if (hadFocus && (!list.contains(document.activeElement) || focused.disabled)) {
         const fallback = focused.isConnected && !focused.disabled ? focused :
