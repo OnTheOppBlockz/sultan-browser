@@ -66,7 +66,7 @@ test('incomplete, oversized or non-list responses are rejected, including a chun
 test('large changing pages keep bounded selector samples and ignore a previous document', async () => {
   const app = new EventEmitter(), wc = new EventEmitter(), mod = {};
   vm.runInNewContext(fs.readFileSync(require.resolve('../ad-hiding'), 'utf8'), {
-    module: mod, require: (id) => id === 'electron' ? { app } : require(id), URL,
+    module: mod, require: (id) => id === 'electron' ? { app, ipcMain: { handle() {} } } : require(id), URL,
   });
   const samples = [], rows = Array.from({ length: 10000 }, (_, i) => ({
     classList: ['item-' + i], id: String(i), tagName: 'A', href: 'https://shop.test/' + i,
@@ -89,7 +89,7 @@ test('large changing pages keep bounded selector samples and ignore a previous d
 test('two simulated hours of mutations reuse one observer and one pending scan', async () => {
   const app = new EventEmitter(), wc = new EventEmitter(), mod = {};
   vm.runInNewContext(fs.readFileSync(require.resolve('../ad-hiding'), 'utf8'), {
-    module: mod, require: Object.assign((id) => id === 'electron' ? { app } : require(id), { resolve: require.resolve }), URL,
+    module: mod, require: Object.assign((id) => id === 'electron' ? { app, ipcMain: { handle() {} } } : require(id), { resolve: require.resolve }), URL,
   });
   let notify, observers = 0, pending, scans = 0;
   const world = vm.createContext({
