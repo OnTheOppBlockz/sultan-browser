@@ -91,16 +91,16 @@ async function run(browser, lang) {
     mutedSites.add('media.example');
     manualLock();
     check(!mutedSites.size, 'manual lock clears session');
-    return MEDIA_TOGGLE;
-  }).then(async code => {
+    return [MEDIA_TOGGLE(false), MEDIA_TOGGLE(true)];
+  }).then(async ([pause, resume]) => {
     const media = [false,true].map(paused => ({
       paused, pause() { this.paused = true; }, play() { this.paused = false; },
     }));
     const context = require('node:vm').createContext({ document:{ querySelectorAll:() => media }, window:{} });
-    const toggle = () => require('node:vm').runInContext(code,context);
-    assert.equal(await toggle(),'paused');
+    const toggle = code => require('node:vm').runInContext(code,context);
+    assert.equal(await toggle(pause),'paused');
     assert.deepEqual(media.map(m => m.paused),[true,true]);
-    assert.equal(await toggle(),'playing');
+    assert.equal(await toggle(resume),'playing');
     assert.deepEqual(media.map(m => m.paused),[false,true]);
   });
   assert.deepEqual(errors, []);

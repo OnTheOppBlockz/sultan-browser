@@ -57,7 +57,7 @@ async function browserChecks(browser){
       // Set an opaque drawer base for this fixture before scoring the icon.
       const solid=await page.evaluate(()=>{const d=document.querySelector('.drawer');d.style.background='var(--panel)';return getComputedStyle(d).backgroundColor;});
       assert(ratio(rgb(c.armed),rgb(solid))>=3,theme+' armed icon');
-      const opacity=Number(c.overlay.match(/,\s*([\d.]+)\)$/)?.[1]||1);
+      const opacity=Number(c.overlay.match(/^rgba\(.*,\s*([\d.]+)\)$/)?.[1]||1);
       assert(opacity>0,'Expected visible menu hover overlay');
       assert(ratio(rgb(c.hover),mix(rgb(c.overlay),rgb(c.menu),opacity))>=4.5,theme+' menu text');
     }

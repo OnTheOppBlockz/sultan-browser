@@ -35,7 +35,10 @@ function installUIStubs(lang, dict, languages) {
     setSettings: async patch => (prefs = { ...prefs, ...patch }),
     laterList: async () => [], videosList: async () => [], permList: async () => [],
     bookmarkSources: async () => [], autofillList: async () => ({ addresses: [], cards: [] }),
-    cleanerRun: async () => true, authState: async () => ({ hasPassword: true }), syncStatus: async () => ({ on: false }),
+    cleanerRun: async () => true,
+    // The mini player reaches the player it shows, in whichever frame
+    videoRun: async (id, score, code) => (code.includes('__sultanMiniPaused') ? { found: true, result: await miniSrc.view.executeJavaScript(code, true) } : null),
+    authState: async () => ({ hasPassword: true }), syncStatus: async () => ({ on: false }),
   }, {
     get(object, key) {
       if (key in object) return object[key];

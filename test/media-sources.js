@@ -123,9 +123,9 @@ async function run(browser) {
     m.pause = () => { paused = true; };
     m.play = async () => { throw Error('Playback declined'); };
   });
-  const code = await page.evaluate(() => MEDIA_TOGGLE);
-  assert.equal(await guest.evaluate(code),'paused');
-  assert.equal(await guest.evaluate(code),'none');
+  const [pause, resume] = await page.evaluate(() => [MEDIA_TOGGLE(false), MEDIA_TOGGLE(true)]);
+  assert.equal(await guest.evaluate(pause),'paused');
+  assert.equal(await guest.evaluate(resume),'none');
   console.log('PASS source selection, pause, failure, resume, mute and rejected guest playback');
 }
 (async () => {

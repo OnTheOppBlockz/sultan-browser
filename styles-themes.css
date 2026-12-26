@@ -84,12 +84,12 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   html[data-shell-theme=dark] body:not(.plain) {
     --control-edge: #756b86;
     --control-hover: #393244;
-    --disabled-ink: #8d849e;
+    --disabled-ink: #5f576d;
   }
   html[data-shell-theme=light] body:not(.plain) {
     --control-edge: #687384;
     --control-hover: #d3dae7;
-    --disabled-ink: #6a7485;
+    --disabled-ink: #a3abba;
   }
 
   /* Inputs in Settings, drawers, quick setup, search, dialogs and menus. */
@@ -213,7 +213,7 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
 
   /* Numeric and progress indicators in Control and Downloads. */
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .gauge .track {
-    stroke: var(--control-edge);
+    stroke: color-mix(in srgb, var(--control-edge) 45%, var(--panel-2)); /* the filled part has to stand out */
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.gauge .bar, .spark .line) {
     stroke: var(--accent-text);

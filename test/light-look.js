@@ -34,7 +34,7 @@ for (const look of ['light', 'dark', 'trace', 'unknown']) {
   }
   element.dataset = {};
   vm.runInNewContext(section(error, 'const params =', 'const MESSAGES ='), {
-    document, URLSearchParams, location: { search: '?look=' + look + '&calm=1' },
+    document, URLSearchParams, window: { matchMedia: () => ({ matches: false }) }, location: { search: '?look=' + look + '&calm=1' },
   });
   assert.equal(element.dataset.look || '', look === 'unknown' ? '' : look);
   assert.equal(element.dataset.calm, '');
