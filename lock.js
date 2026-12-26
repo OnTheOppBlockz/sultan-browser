@@ -16,13 +16,21 @@ const unlockParts = [pw.parentElement, go];
 let setupMode = false;
 let hasRecovery = false;
 
+// A persistent live region announces a changed state once, even when the
+// visible hint was previously hidden. Never put password/key values here.
+function announceLock(id, text) {
+  const region = document.getElementById(id);
+  if (region.textContent !== text) region.textContent = text;
+}
+
 // From the third wrong attempt on, say how many are left before the wipe
 function showRemaining(remaining) {
-  if (remaining == null || remaining > 3) { warn.hidden = true; return; }
+  if (remaining == null || remaining > 3) { warn.hidden = true; announceLock('warn-live', ''); return; }
   warn.textContent = remaining === 1
     ? 'Last attempt. One more wrong password or recovery key erases everything in Sultan.'
     : remaining + ' attempts left before Sultan erases everything.';
   warn.hidden = false;
+  announceLock('warn-live', T(warn.textContent));
 }
 
 function showSetup(message) {
@@ -34,6 +42,7 @@ function showSetup(message) {
   recoverBox.hidden = true;
   unlockParts.forEach((el) => { el.hidden = false; });
   warn.hidden = true;
+  announceLock('warn-live', '');
   if (message) error.textContent = message;
   pw.value = ''; pw2.value = '';
   pw.focus();
@@ -42,6 +51,7 @@ function showSetup(message) {
 function showUnlock() {
   setupMode = false;
   document.getElementById('strength').hidden = true;
+  announceLock('strength-live', '');
   subtitle.textContent = 'Enter your password to continue.';
   go.textContent = 'Unlock';
   document.getElementById('pw2-wrap').hidden = true;
@@ -54,6 +64,7 @@ function showUnlock() {
 
 function showRecover() {
   document.getElementById('strength').hidden = true;
+  announceLock('strength-live', '');
   subtitle.textContent = 'Enter your recovery key and choose a new password.';
   unlockParts.forEach((el) => { el.hidden = true; });
   forgot.hidden = true;
@@ -159,7 +170,9 @@ window.addEventListener('blur', hideAllPasswords);
 const caps = document.getElementById('caps');
 let capsOn = false;
 const renderCaps = () => {
-  caps.hidden = !(capsOn && [pw, pw2, rpw, rpw2].includes(document.activeElement));
+  const visible = capsOn && [pw, pw2, rpw, rpw2].includes(document.activeElement);
+  caps.hidden = !visible;
+  announceLock('caps-live', visible ? T('Caps Lock is on') : '');
 };
 const capsCheck = (e) => {
   if (typeof e.getModifierState !== 'function') return;
@@ -175,7 +188,7 @@ window.addEventListener('blur', () => { capsOn = false; renderCaps(); });
 const strength = document.getElementById('strength');
 function rateStrength() {
   const v = pw.value;
-  if (!setupMode || !v) { strength.hidden = true; return; }
+  if (!setupMode || !v) { strength.hidden = true; announceLock('strength-live', ''); return; }
   let score = 0;
   if (v.length >= 8) score++;
   if (v.length >= 12) score++;
@@ -183,10 +196,14 @@ function rateStrength() {
   if (/\d/.test(v)) score++;
   if (/[^A-Za-z0-9]/.test(v)) score++;
   const [cls, word] = v.length < 6 ? ['weak', 'too short'] : score <= 1 ? ['weak', 'weak'] : score <= 3 ? ['ok', 'okay'] : ['good', 'strong'];
-  strength.className = cls;
-  strength.innerHTML = 'Password strength: <b></b>';
-  strength.querySelector('b').textContent = word;
+  if (strength.dataset.state !== word) {
+    strength.dataset.state = word;
+    strength.className = cls;
+    strength.innerHTML = 'Password strength: <b></b>';
+    strength.querySelector('b').textContent = word;
+  }
   strength.hidden = false;
+  announceLock('strength-live', T('Password strength: ') + T(word));
 }
 pw.addEventListener('input', rateStrength);
 

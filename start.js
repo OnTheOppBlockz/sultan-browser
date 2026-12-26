@@ -276,6 +276,7 @@ for (const w of later) {
 }
 if (laterBox.children.length) {
   const head = document.createElement('h2');
+  head.id = 'later-title';
   head.textContent = 'Watch later';
   laterBox.prepend(head);
   laterBox.hidden = false;
@@ -288,7 +289,9 @@ const form = document.querySelector('form');
 const searchField = form.querySelector('input');
 guardSearchForm(searchField);
 function showProvider(name) {
-  searchField.placeholder = T('Search ') + String(name || 'Google').slice(0, 100);
+  const label = T('Search ') + String(name || 'Google').slice(0, 100);
+  searchField.placeholder = label;
+  searchField.setAttribute('aria-label', label);
 }
 showProvider(data.provider);
 window.addEventListener('sultan-start-list', ({ detail }) => {

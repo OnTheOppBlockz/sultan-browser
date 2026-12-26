@@ -302,7 +302,7 @@
       <div id="date"></div>
     </div>
     <form>
-      <div class="frame"><input spellcheck="false" type="search" placeholder="Search Google" autocomplete="off" autofocus></div>
+      <div class="frame"><input spellcheck="false" type="search" aria-label="Search Google" placeholder="Search Google" autocomplete="off" autofocus></div>
       <svg class="glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
     </form>
     <div id="dials"></div>
@@ -314,7 +314,7 @@
       <h2 id="recent-title">Recently closed</h2>
       <div></div>
     </section>
-    <nav id="later" hidden></nav>
+    <nav id="later" aria-labelledby="later-title" hidden></nav>
   </main>
   <div class="hint">What Sultan keeps is encrypted with your password. Ctrl+Shift+X locks instantly.</div>
   <script src="i18n-core.js"></script>
@@ -324,3 +324,4 @@
   <script src="glow.js"></script>
 </body>
 </html>
+

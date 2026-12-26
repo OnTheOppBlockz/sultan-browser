@@ -1,0 +1,37 @@
+'use strict';
+// Fake-DOM tests of real status writers; speech requires the native app and AT.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const root=process.env.SCREENREADER_ROOT||path.join(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const lock=read('lock.js'),html=read('lock.html'),start=read('start.js');
+const slice=(s,a,b)=>{const i=s.indexOf(a), j=s.indexOf(b,i);assert(i>=0&&j>i,a);return s.slice(i,j);};
+const regions={};
+function region(id){let text='',writes=0;return regions[id]||=( { get textContent(){return text},set textContent(v){text=v;writes++},get writes(){return writes} } );}
+const document={getElementById:region};
+const warn={hidden:true,textContent:''};
+const ctx=vm.createContext({document,warn,T:s=>s});
+vm.runInContext(slice(lock,'function announceLock','function showSetup'),ctx);
+vm.runInContext('showRemaining(3);showRemaining(3);showRemaining(2);showRemaining(2)',ctx);
+assert.equal(region('warn-live').writes,2);
+assert.equal(region('warn-live').textContent,'2 attempts left before Sultan erases everything.');
+vm.runInContext('showRemaining(1);showRemaining(4);showRemaining(4)',ctx);
+assert.equal(region('warn-live').writes,4);assert.equal(region('warn-live').textContent,'');
+vm.runInContext("announceLock('caps-live','Caps Lock is on');announceLock('caps-live','Caps Lock is on')",ctx);
+assert.equal(region('caps-live').writes,1);
+for(const id of ['warn-live','caps-live','strength-live']) assert.match(html,new RegExp('id="'+id+'"[^>]*role="status"[^>]*aria-atomic="true"'));
+assert.match(lock,/strength\.dataset\.state !== word/);
+assert.match(lock,/announceLock\('strength-live', T\('Password strength: '\) \+ T\(word\)\)/);
+assert.match(html,/aria-controls="pw pw2"/);assert.match(html,/aria-controls="rpw rpw2"/);
+const labels={};
+const searchField={setAttribute(k,v){labels[k]=v}};
+vm.runInNewContext(slice(start,'function showProvider','showProvider(data.provider)')+'\nshowProvider("Example");',{searchField,T:s=>s});
+assert.equal(labels['aria-label'],'Search Example');assert.equal(searchField.placeholder,labels['aria-label']);
+assert.match(start,/head.id = 'later-title'/);
+assert.match(read('start.html'),/id="later" aria-labelledby="later-title"/);
+assert.match(read('start-decoy.html'),/type="search" aria-label="Search Google"/);
+for(const name of ['changeNote','bkNote','wipeNote']) assert.match(read('ui-settings.js'),new RegExp("const "+name+" = el\\('div', \\{ className: 'hint', role: 'status'"));
+assert.equal((read('settings-layout.js').match(/if \(status.textContent !== announcement\) status.textContent = announcement/g)||[]).length,2);
+console.log('PASS status deduplication, lock controls, provider name, landmarks and settings feedback.');
