@@ -338,7 +338,7 @@
 338|Videos können nie lauter als das spielen.
 339|Vergessen
 340|Vergessen
-341|Gemerkte Seiteneinstellungen
+341|Gespeicherte Seiteneinstellungen
 342|Löscht das Videotempo, die Lautstärke und den Zoom, die Sultan für jede Seite gemerkt hat.
 343|20 Minuten
 344|1 Stunde
@@ -788,11 +788,11 @@
 788|Animationen
 789|Vollständig
 790|Reduziert
-791|Ecken
+791|Eckenform
 792|Eckig
 793|Leicht abgerundet
 794|Rund
-795|Abstände in der Oberfläche
+795|Abstand zwischen Bedienelementen
 796|Kompakt
 797|Normal
 798|Großzügig
@@ -924,7 +924,7 @@
 924|Das funktioniert im installierten Sultan unter Windows.
 925|Öffnet Links aus E-Mails und anderen Programmen in Sultan. Windows zeigt seine Einstellungen: Wähle dort Sultan. Ist Sultan gesperrt, öffnet sich der Link nach dem Entsperren.
 926|Größe von Schaltflächen und Menüs
-927|Größe der Schnellwahlkacheln
+927|Größe der Website-Verknüpfungen auf der Startseite
 928|Einfügen und öffnen
 929|Meine Suchkürzel
 930|Kerne
@@ -956,7 +956,7 @@
 956|Position der Tabs
 957|Oben
 958|An der Seite
-959|Lichtintensität
+959|Helligkeit des Leuchteffekts
 960|Wie Windows
 961|Sicherungen enthalten auch deine Adressen, Zahlungskarten, Arbeitsbereiche, angehefteten Tabs und Websites in der Seitenleiste.
 962|Deine Sicherung wurde wiederhergestellt.

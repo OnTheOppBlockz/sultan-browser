@@ -338,7 +338,7 @@
 338|Videa nikdy nebudou hrát hlasitěji.
 339|Zapomenout
 340|Zapomenuto
-341|Zapamatovaná nastavení webů
+341|Uložená nastavení webů
 342|Vymaže rychlost videa, hlasitost a lupu, které si Sultan pro každý web zapamatoval.
 343|20 minut
 344|1 hodina
@@ -788,11 +788,11 @@
 788|Animace
 789|Plné
 790|Omezené
-791|Zaoblení rohů
+791|Tvar rohů
 792|Ostré
 793|Mírně zaoblené
 794|Kulaté
-795|Hustota rozhraní
+795|Mezery mezi ovládacími prvky
 796|Kompaktní
 797|Normální
 798|Vzdušné
@@ -924,7 +924,7 @@
 924|Funguje to v nainstalovaném Sultanu ve Windows.
 925|Otevírá v Sultanu odkazy z e-mailu a dalších programů. Windows zobrazí svá nastavení: vyberte tam Sultan. Když je Sultan zamčený, odkaz se otevře po odemčení.
 926|Velikost tlačítek a nabídek
-927|Velikost dlaždic rychlé volby
+927|Velikost zástupců webů na úvodní stránce
 928|Vložit a otevřít
 929|Moje zkratky pro hledání
 930|jádra
@@ -956,7 +956,7 @@
 956|Umístění karet
 957|Nahoře
 958|Na straně
-959|Intenzita světla
+959|Jas záře
 960|Stejně jako Windows
 961|Zálohy obsahují i vaše adresy, platební karty, pracovní prostory, připnuté karty a weby v postranním panelu.
 962|Záloha byla obnovena.

@@ -338,7 +338,7 @@
 338|Los vídeos nunca pueden sonar más alto que esto.
 339|Olvidar
 340|Olvidado
-341|Ajustes de sitio recordados
+341|Ajustes guardados de los sitios
 342|Borra la velocidad, el volumen y el zoom que Sultan recordó para cada sitio.
 343|20 minutos
 344|1 hora
@@ -788,11 +788,11 @@
 788|Animaciones
 789|Completas
 790|Reducidas
-791|Redondeo de las esquinas
+791|Forma de las esquinas
 792|Rectas
 793|Suaves
 794|Redondeadas
-795|Densidad de la interfaz
+795|Espacio entre controles
 796|Compacta
 797|Normal
 798|Espaciosa
@@ -924,7 +924,7 @@
 924|Esto funciona en el Sultan instalado en Windows.
 925|Abre en Sultan los enlaces del correo y de otros programas. Windows muestra su configuración: elige Sultan allí. Si Sultan está bloqueado, el enlace se abre cuando lo desbloquees.
 926|Tamaño de botones y menús
-927|Tamaño de los mosaicos de acceso rápido
+927|Tamaño de los accesos directos a sitios en la página de inicio
 928|Pegar y abrir
 929|Mis atajos de búsqueda
 930|núcleos
@@ -956,7 +956,7 @@
 956|Posición de las pestañas
 957|Arriba
 958|A un lado
-959|Intensidad de la luz
+959|Brillo del resplandor
 960|Igual que Windows
 961|Las copias de seguridad también incluyen tus direcciones, tarjetas, espacios de trabajo, pestañas fijadas y sitios de la barra lateral.
 962|Se ha restaurado tu copia de seguridad.

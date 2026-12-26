@@ -338,7 +338,7 @@
 338|I video non possono mai suonare più forte di così.
 339|Dimentica
 340|Dimenticato
-341|Impostazioni dei siti ricordate
+341|Impostazioni salvate dei siti
 342|Cancella velocità video, volume e zoom ricordati da Sultan per ogni sito.
 343|20 minuti
 344|1 ora
@@ -788,11 +788,11 @@
 788|Animazioni
 789|Complete
 790|Ridotte
-791|Arrotondamento degli angoli
+791|Forma degli angoli
 792|Netti
 793|Leggermente arrotondati
 794|Arrotondati
-795|Densità dell’interfaccia
+795|Spazio tra i comandi
 796|Compatta
 797|Normale
 798|Spaziosa
@@ -924,7 +924,7 @@
 924|Funziona nella versione installata di Sultan su Windows.
 925|Apre in Sultan i link delle e-mail e di altri programmi. Windows mostra le sue impostazioni: scegli lì Sultan. Se Sultan è bloccato, il link si apre dopo lo sblocco.
 926|Dimensione di pulsanti e menu
-927|Dimensione dei riquadri di accesso rapido
+927|Dimensione dei collegamenti ai siti nella pagina iniziale
 928|Incolla e apri
 929|Le mie scorciatoie di ricerca
 930|core
@@ -956,7 +956,7 @@
 956|Posizione delle schede
 957|In alto
 958|Di lato
-959|Intensità della luce
+959|Luminosità del bagliore
 960|Come Windows
 961|I backup includono anche indirizzi, carte di pagamento, spazi di lavoro, schede fissate e siti della barra laterale.
 962|Il backup è stato ripristinato.

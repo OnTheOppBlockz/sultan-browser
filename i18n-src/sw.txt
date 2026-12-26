@@ -330,7 +330,7 @@
 338|Video hazitakuwa na sauti kubwa kuliko hii.
 339|Sahau
 340|Imesahauliwa
-341|Mipangilio ya tovuti iliyokumbukwa
+341|Mipangilio ya tovuti iliyohifadhiwa
 342|Hufuta kasi ya video, sauti na ukuzaji ambavyo Sultan imekumbuka kwa kila tovuti.
 343|Dakika 20
 344|Saa 1
@@ -776,11 +776,11 @@
 788|Uhuishaji
 789|Kamili
 790|Uliopunguzwa
-791|Mviringo wa pembe
+791|Umbo la pembe
 792|Kali
 793|Zilizopinda kidogo
 794|Za mviringo
-795|Nafasi katika kiolesura
+795|Nafasi kati ya vidhibiti
 796|Finyo
 797|Kawaida
 798|Pana
@@ -912,7 +912,7 @@
 924|Hii hufanya kazi katika Sultan iliyosakinishwa kwenye Windows.
 925|Hufungua viungo kutoka kwa barua pepe na programu nyingine katika Sultan. Windows huonyesha mipangilio yake: chagua Sultan hapo. Ikiwa Sultan imefungwa, kiungo hufunguka baada ya kuifungua.
 926|Ukubwa wa vitufe na menyu
-927|Ukubwa wa vigae vya ufikiaji wa haraka
+927|Ukubwa wa njia za mkato za tovuti kwenye ukurasa wa mwanzo
 928|Bandika na ufungue
 929|Njia zangu za mkato za utafutaji
 930|kiini
@@ -944,7 +944,7 @@
 956|Mahali pa vichupo
 957|Juu
 958|Kando
-959|Nguvu ya mwanga
+959|Mwangaza wa mng'ao
 960|Sawa na Windows
 961|Nakala rudufu pia zinajumuisha anwani, kadi, nafasi za kazi, vichupo vilivyobandikwa na tovuti za upau wa kando.
 962|Nakala yako rudufu imerejeshwa.

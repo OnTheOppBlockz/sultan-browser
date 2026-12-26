@@ -338,7 +338,7 @@
 338|A videók sosem szólhatnak ennél hangosabban.
 339|Elfelejtés
 340|Elfelejtve
-341|Megjegyzett webhelybeállítások
+341|Mentett webhelybeállítások
 342|Törli a videósebességet, a hangerőt és a nagyítást, amelyet a Sultan minden webhelyhez megjegyzett.
 343|20 perc
 344|1 óra
@@ -788,11 +788,11 @@
 788|Animációk
 789|Teljes
 790|Csökkentett
-791|Sarkok lekerekítése
+791|Sarkok formája
 792|Szögletes
 793|Enyhén lekerekített
 794|Kerek
-795|Felület sűrűsége
+795|Vezérlők közötti távolság
 796|Kompakt
 797|Normál
 798|Szellős
@@ -924,7 +924,7 @@
 924|Ez a Windowsra telepített Sultanban működik.
 925|A Sultanban nyitja meg az e-mailekben és más programokban lévő hivatkozásokat. A Windows megjeleníti a beállításait: ott válassza a Sultant. Ha a Sultan zárolva van, a hivatkozás a feloldás után nyílik meg.
 926|Gombok és menük mérete
-927|Gyorstárcsázó csempék mérete
+927|A webhelyparancsikonok mérete a kezdőlapon
 928|Beillesztés és megnyitás
 929|Saját keresési parancsikonok
 930|mag
@@ -956,7 +956,7 @@
 956|Lapok helye
 957|Felül
 958|Oldalt
-959|A fény erőssége
+959|A ragyogás fényereje
 960|Ugyanaz, mint a Windowsban
 961|A biztonsági mentések a címeidet, fizetési kártyáidat, munkaterületeidet, rögzített lapjaidat és az oldalsávon lévő webhelyeidet is tartalmazzák.
 962|A biztonsági mentés visszaállítva.

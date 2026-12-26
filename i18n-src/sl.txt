@@ -338,7 +338,7 @@
 338|Videoposnetki nikoli ne bodo glasnejši od tega.
 339|Pozabi
 340|Pozabljeno
-341|Zapomnjene nastavitve spletnih mest
+341|Shranjene nastavitve spletnih mest
 342|Izbriše hitrost videa, glasnost in povečavo, ki si jih je Sultan zapomnil za vsako spletno mesto.
 343|20 minut
 344|1 ura
@@ -788,11 +788,11 @@
 788|Animacije
 789|Polne
 790|Omejene
-791|Zaobljenost vogalov
+791|Oblika vogalov
 792|Ostri
 793|Rahlo zaobljeni
 794|Okrogli
-795|Gostota vmesnika
+795|Razmik med kontrolniki
 796|Strnjeno
 797|Običajno
 798|Prostorno
@@ -924,7 +924,7 @@
 924|To deluje v nameščenem Sultanu v sistemu Windows.
 925|V Sultanu odpira povezave iz e-pošte in drugih programov. Windows pokaže svoje nastavitve: tam izberite Sultan. Če je Sultan zaklenjen, se povezava odpre po odklepu.
 926|Velikost gumbov in menijev
-927|Velikost ploščic za hitri dostop
+927|Velikost bližnjic do spletnih mest na začetni strani
 928|Prilepi in odpri
 929|Moje bližnjice za iskanje
 930|jeder
@@ -956,7 +956,7 @@
 956|Položaj zavihkov
 957|Zgoraj
 958|Ob strani
-959|Moč svetlobe
+959|Svetlost sijaja
 960|Enako kot Windows
 961|Varnostne kopije vključujejo tudi vaše naslove, plačilne kartice, delovne prostore, pripete zavihke in spletna mesta v stranski vrstici.
 962|Varnostna kopija je obnovljena.

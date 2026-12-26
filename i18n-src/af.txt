@@ -330,7 +330,7 @@
 338|Video’s sal nooit harder as dit speel nie.
 339|Vergeet
 340|Vergeet
-341|Onthoude webwerfinstellings
+341|Gestoorde webwerfinstellings
 342|Vee die videospoed, volume en zoem uit wat Sultan vir elke webwerf onthou het.
 343|20 minute
 344|1 uur
@@ -776,11 +776,11 @@
 788|Animasies
 789|Volledig
 790|Verminder
-791|Hoekafronding
+791|Vorm van hoeke
 792|Skerp
 793|Lig afgerond
 794|Rond
-795|Koppelvlakdigtheid
+795|Spasiëring tussen kontroles
 796|Kompak
 797|Normaal
 798|Ruim
@@ -912,7 +912,7 @@
 924|Dit werk in die geïnstalleerde Sultan op Windows.
 925|Maak skakels uit e-pos en ander programme in Sultan oop. Windows wys sy instellings: kies Sultan daar. As Sultan gesluit is, gaan die skakel oop nadat jy ontsluit het.
 926|Grootte van knoppies en kieslyste
-927|Grootte van snelkies-teëls
+927|Grootte van webwerfkortpaaie op die beginblad
 928|Plak en maak oop
 929|My soekkortpaaie
 930|kerne
@@ -944,7 +944,7 @@
 956|Oortjieposisie
 957|Bo
 958|Aan die kant
-959|Sterkte van die lig
+959|Helderheid van die gloed
 960|Dieselfde as Windows
 961|Rugsteune sluit ook jou adresse, betaalkaarte, werkruimtes, vasgespelde oortjies en webwerwe in die kantbalk in.
 962|Jou rugsteun is herstel.

@@ -338,7 +338,7 @@
 338|Video nekad neskanēs skaļāk par šo.
 339|Aizmirst
 340|Aizmirsts
-341|Atcerētie vietņu iestatījumi
+341|Saglabātie vietņu iestatījumi
 342|Notīra video ātrumu, skaļumu un tālummaiņu, ko Sultan atcerējās katrai vietnei.
 343|20 minūtes
 344|1 stunda
@@ -788,11 +788,11 @@
 788|Animācijas
 789|Pilnas
 790|Samazinātas
-791|Stūru noapaļojums
+791|Stūru forma
 792|Asi
 793|Nedaudz noapaļoti
 794|Apaļi
-795|Saskarnes blīvums
+795|Atstarpe starp vadīklām
 796|Kompakts
 797|Parasts
 798|Plašs
@@ -924,7 +924,7 @@
 924|Tas darbojas instalētajā Sultan sistēmā Windows.
 925|Atver Sultan saites no e-pasta un citām programmām. Windows parādīs savus iestatījumus: izvēlieties tur Sultan. Ja Sultan ir bloķēts, saite tiek atvērta pēc atbloķēšanas.
 926|Pogu un izvēlņu lielums
-927|Ātrās piekļuves flīžu lielums
+927|Vietņu īsceļu lielums sākuma lapā
 928|Ielīmēt un atvērt
 929|Mani meklēšanas saīsinājumi
 930|kodoli
@@ -956,7 +956,7 @@
 956|Ciļņu novietojums
 957|Augšā
 958|Sānos
-959|Gaismas stiprums
+959|Mirdzuma spilgtums
 960|Tāpat kā sistēmā Windows
 961|Dublējumos ir arī jūsu adreses, maksājumu kartes, darbvietas, piespraustās cilnes un sānjoslas vietnes.
 962|Jūsu dublējums ir atjaunots.

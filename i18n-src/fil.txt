@@ -330,7 +330,7 @@
 338|Hindi kailanman lalakas pa rito ang mga video.
 339|Kalimutan
 340|Nakalimutan
-341|Mga natandaang setting ng site
+341|Mga na-save na setting ng site
 342|Binubura ang bilis ng video, volume at zoom na tinandaan ng Sultan para sa bawat site.
 343|20 minuto
 344|1 oras
@@ -776,11 +776,11 @@
 788|Mga animasyon
 789|Buo
 790|Binawasan
-791|Pagkabilog ng mga sulok
+791|Hugis ng mga sulok
 792|Matulis
 793|Bahagyang bilog
 794|Bilog
-795|Agwat ng mga elemento
+795|Agwat ng mga control
 796|Dikit-dikit
 797|Karaniwan
 798|Maluwag
@@ -912,7 +912,7 @@
 924|Gumagana ito sa naka-install na Sultan sa Windows.
 925|Binubuksan sa Sultan ang mga link mula sa email at iba pang program. Ipapakita ng Windows ang mga setting nito: piliin ang Sultan doon. Kung naka-lock ang Sultan, magbubukas ang link pagkatapos mong mag-unlock.
 926|Laki ng mga button at menu
-927|Laki ng mga speed dial tile
+927|Laki ng mga shortcut ng site sa panimulang pahina
 928|I-paste at buksan
 929|Mga shortcut ko sa paghahanap
 930|core
@@ -944,7 +944,7 @@
 956|Posisyon ng mga tab
 957|Sa itaas
 958|Sa gilid
-959|Lakas ng ilaw
+959|Liwanag ng glow
 960|Kapareho ng Windows
 961|Kasama rin sa mga backup ang iyong mga address, card, workspace, naka-pin na tab at site sa sidebar.
 962|Naibalik na ang iyong backup.

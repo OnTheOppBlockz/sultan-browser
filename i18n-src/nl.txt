@@ -338,7 +338,7 @@
 338|Video’s kunnen nooit harder spelen dan dit.
 339|Vergeten
 340|Vergeten
-341|Onthouden site-instellingen
+341|Opgeslagen site-instellingen
 342|Wist de videosnelheid, het volume en de zoom die Sultan voor elke site heeft onthouden.
 343|20 minuten
 344|1 uur
@@ -788,11 +788,11 @@
 788|Animaties
 789|Volledig
 790|Beperkt
-791|Afronding van hoeken
+791|Vorm van de hoeken
 792|Scherp
 793|Licht afgerond
 794|Rond
-795|Dichtheid van de interface
+795|Ruimte tussen bedieningselementen
 796|Compact
 797|Normaal
 798|Ruim
@@ -924,7 +924,7 @@
 924|Dit werkt in de geïnstalleerde Sultan op Windows.
 925|Opent links uit e-mail en andere programma’s in Sultan. Windows toont zijn instellingen: kies daar Sultan. Als Sultan vergrendeld is, wordt de link geopend nadat je ontgrendelt.
 926|Grootte van knoppen en menu's
-927|Grootte van snelkiestegels
+927|Grootte van snelkoppelingen naar sites op de startpagina
 928|Plakken en openen
 929|Mijn zoeksnelkoppelingen
 930|kernen
@@ -956,7 +956,7 @@
 956|Positie van tabbladen
 957|Bovenaan
 958|Aan de zijkant
-959|Lichtsterkte
+959|Helderheid van de gloed
 960|Hetzelfde als Windows
 961|Back-ups bevatten ook je adressen, betaalkaarten, werkruimten, vastgezette tabbladen en websites in de zijbalk.
 962|Je back-up is teruggezet.

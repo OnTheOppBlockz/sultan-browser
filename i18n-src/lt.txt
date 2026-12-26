@@ -338,7 +338,7 @@
 338|Vaizdo įrašai niekada negros garsiau.
 339|Pamiršti
 340|Pamiršta
-341|Įsiminti svetainių nustatymai
+341|Išsaugoti svetainių nustatymai
 342|Išvalo vaizdo įrašų greitį, garsumą ir mastelį, kuriuos Sultan įsiminė kiekvienai svetainei.
 343|20 minučių
 344|1 valanda
@@ -788,11 +788,11 @@
 788|Animacijos
 789|Visos
 790|Sumažintos
-791|Kampų apvalinimas
+791|Kampų forma
 792|Aštrūs
 793|Šiek tiek užapvalinti
 794|Apvalūs
-795|Sąsajos tankis
+795|Tarpai tarp valdiklių
 796|Glausta
 797|Įprasta
 798|Erdvi
@@ -924,7 +924,7 @@
 924|Tai veikia įdiegtoje Sultan naršyklėje Windows sistemoje.
 925|Atidaro Sultan naršyklėje nuorodas iš el. pašto ir kitų programų. Windows parodys savo nustatymus: ten pasirinkite Sultan. Jei Sultan užrakinta, nuoroda atidaroma atrakinus.
 926|Mygtukų ir meniu dydis
-927|Greitosios prieigos plytelių dydis
+927|Svetainių nuorodų dydis pradiniame puslapyje
 928|Įklijuoti ir atidaryti
 929|Mano paieškos trumpiniai
 930|branduoliai
@@ -956,7 +956,7 @@
 956|Skirtukų vieta
 957|Viršuje
 958|Šone
-959|Šviesos stiprumas
+959|Švytėjimo ryškumas
 960|Kaip „Windows“
 961|Atsarginėse kopijose taip pat yra jūsų adresai, mokėjimo kortelės, darbo sritys, prisegti skirtukai ir šoninės juostos svetainės.
 962|Atsarginė kopija atkurta.

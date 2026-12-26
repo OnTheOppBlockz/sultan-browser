@@ -338,7 +338,7 @@
 338|Videoclipurile nu vor suna niciodată mai tare de atât.
 339|Uită
 340|Uitat
-341|Setări de site memorate
+341|Setări salvate ale site-urilor
 342|Șterge viteza video, volumul și zoomul pe care Sultan le-a memorat pentru fiecare site.
 343|20 de minute
 344|1 oră
@@ -788,11 +788,11 @@
 788|Animații
 789|Complete
 790|Reduse
-791|Rotunjirea colțurilor
+791|Forma colțurilor
 792|Drepte
 793|Ușor rotunjite
 794|Rotunjite
-795|Densitatea interfeței
+795|Spațiul dintre comenzi
 796|Compactă
 797|Normală
 798|Spațioasă
@@ -924,7 +924,7 @@
 924|Funcționează în Sultan instalat pe Windows.
 925|Deschide în Sultan linkurile din e-mail și din alte programe. Windows își arată setările: alege Sultan acolo. Dacă Sultan este blocat, linkul se deschide după deblocare.
 926|Dimensiunea butoanelor și a meniurilor
-927|Dimensiunea plăcilor de acces rapid
+927|Dimensiunea scurtăturilor către site-uri de pe pagina de pornire
 928|Lipește și deschide
 929|Comenzile mele rapide de căutare
 930|nuclee
@@ -956,7 +956,7 @@
 956|Poziția filelor
 957|Sus
 958|În lateral
-959|Intensitatea luminii
+959|Luminozitatea efectului de lumină
 960|La fel ca Windows
 961|Copiile de rezervă includ și adresele, cardurile, spațiile de lucru, filele fixate și site-urile din bara laterală.
 962|Copia de rezervă a fost restaurată.

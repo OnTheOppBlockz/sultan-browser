@@ -788,11 +788,11 @@
 788|Animeringar
 789|Fullständiga
 790|Minskade
-791|Hörnens rundning
+791|Hörnens form
 792|Skarpa
 793|Mjuka
 794|Runda
-795|Gränssnittets täthet
+795|Avstånd mellan reglage
 796|Kompakt
 797|Normal
 798|Rymlig
@@ -924,7 +924,7 @@
 924|Det här fungerar i den installerade Sultan på Windows.
 925|Öppnar länkar från e-post och andra program i Sultan. Windows visar sina inställningar: välj Sultan där. Om Sultan är låst öppnas länken när du har låst upp.
 926|Storlek på knappar och menyer
-927|Storlek på snabbvalsrutor
+927|Storlek på webbplatsgenvägar på startsidan
 928|Klistra in och öppna
 929|Mina sökgenvägar
 930|kärnor
@@ -956,7 +956,7 @@
 956|Flikarnas placering
 957|Högst upp
 958|På sidan
-959|Ljusets styrka
+959|Glödens ljusstyrka
 960|Samma som Windows
 961|Säkerhetskopior innehåller också dina adresser, betalkort, arbetsytor, fästa flikar och webbplatser i sidofältet.
 962|Säkerhetskopian har återställts.

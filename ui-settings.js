@@ -285,14 +285,14 @@ function renderSettings(root) {
       if (mode === 'real') {
         visualChoice(body, 'shellScale', T('Size of buttons and menus'));
         visualChoice(body, 'shellTheme', T('Colours'));
-        visualChoice(body, 'lightLevel', T('Strength of the light'));
+        visualChoice(body, 'lightLevel', T('Glow brightness'));
         visualChoice(body, 'shellFont', T('Font'));
         visualChoice(body, 'clockLayout', T('Clock on the Sultan page'));
-        visualChoice(body, 'tileSize', T('Size of the speed dial tiles'));
+        visualChoice(body, 'tileSize', T('Size of site shortcuts on the start page'));
       }
       appearanceChoice(body, 'animations', 'Animations', [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']]);
-      appearanceChoice(body, 'cornerStyle', 'Corner roundness', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]);
-      appearanceChoice(body, 'uiDensity', 'UI density', [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']]);
+      appearanceChoice(body, 'cornerStyle', 'Corner shape', [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']]);
+      appearanceChoice(body, 'uiDensity', 'Spacing between controls', [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']]);
       appearanceChoice(body, 'sidebarPosition', 'Sidebar position', [['left', 'Left'], ['right', 'Right']]);
       if (mode === 'real') appearanceChoice(body, 'tabPosition', 'Tab position', [['top', 'At the top'], ['side', 'On the side']]);
       const wall = el('div', { className: 'row appearance-wall' });
@@ -311,7 +311,7 @@ function renderSettings(root) {
   pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Volume limit', el('div', { className: 'hint', textContent: 'Videos can never play louder than this.' })), range, rangeLabel));
   const forget = el('button', { className: 'btn ghost small', textContent: 'Forget' });
   forget.addEventListener('click', async () => { await window.sultan.videoPrefClear(); forget.textContent = 'Forgotten'; forget.disabled = true; });
-  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Remembered site settings', el('div', { className: 'hint', textContent: 'Clear saved video, zoom and reader settings for all sites.' })), forget));
+  pages.video.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Saved site settings', el('div', { className: 'hint', textContent: 'Clear saved video, zoom and reader settings for all sites.' })), forget));
 
   const idle = el('select', { ariaLabel: T('Auto-lock after') });
   for (const [value, text] of [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [20, '20 minutes'], [60, '1 hour']]) {

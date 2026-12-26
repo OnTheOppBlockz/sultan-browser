@@ -338,7 +338,7 @@
 338|Videoer kan aldri spilles høyere enn dette.
 339|Glem
 340|Glemt
-341|Husket nettstedsinnstillinger
+341|Lagrede nettstedsinnstillinger
 342|Fjerner videohastigheten, volumet og zoomen Sultan har husket for hvert nettsted.
 343|20 minutter
 344|1 time
@@ -788,11 +788,11 @@
 788|Animasjoner
 789|Fullstendige
 790|Reduserte
-791|Avrunding av hjørner
+791|Hjørnenes form
 792|Skarpe
 793|Myke
 794|Runde
-795|Tetthet i grensesnittet
+795|Avstand mellom kontroller
 796|Kompakt
 797|Normal
 798|Romslig
@@ -924,7 +924,7 @@
 924|Dette fungerer i den installerte Sultan på Windows.
 925|Åpner lenker fra e-post og andre programmer i Sultan. Windows viser innstillingene sine: velg Sultan der. Hvis Sultan er låst, åpnes lenken når du låser opp.
 926|Størrelse på knapper og menyer
-927|Størrelse på hurtigvalgfliser
+927|Størrelse på nettstedssnarveier på startsiden
 928|Lim inn og åpne
 929|Mine søkesnarveier
 930|kjerner
@@ -956,7 +956,7 @@
 956|Fanenes plassering
 957|Øverst
 958|På siden
-959|Lysets styrke
+959|Glødens lysstyrke
 960|Samme som Windows
 961|Sikkerhetskopier inneholder også adressene, betalingskortene, arbeidsområdene, de festede fanene og nettstedene i sidepanelet ditt.
 962|Sikkerhetskopien er gjenopprettet.

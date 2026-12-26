@@ -338,7 +338,7 @@
 338|Video sẽ không bao giờ to hơn mức này.
 339|Quên
 340|Đã quên
-341|Cài đặt trang web đã ghi nhớ
+341|Cài đặt trang web đã lưu
 342|Xóa tốc độ video, âm lượng và thu phóng mà Sultan đã ghi nhớ cho từng trang web.
 343|20 phút
 344|1 giờ
@@ -788,11 +788,11 @@
 788|Hiệu ứng chuyển động
 789|Đầy đủ
 790|Giảm bớt
-791|Độ bo góc
+791|Hình dạng góc
 792|Vuông
 793|Bo nhẹ
 794|Bo tròn
-795|Mật độ giao diện
+795|Khoảng cách giữa các điều khiển
 796|Thu gọn
 797|Bình thường
 798|Rộng rãi
@@ -924,7 +924,7 @@
 924|Tính năng này hoạt động trong bản Sultan đã cài đặt trên Windows.
 925|Mở liên kết từ email và các chương trình khác trong Sultan. Windows sẽ hiện phần cài đặt: hãy chọn Sultan ở đó. Nếu Sultan đang khóa, liên kết sẽ mở sau khi bạn mở khóa.
 926|Kích thước nút và menu
-927|Kích thước ô truy cập nhanh
+927|Kích thước lối tắt trang web trên trang khởi đầu
 928|Dán và mở
 929|Lối tắt tìm kiếm của tôi
 930|nhân
@@ -956,7 +956,7 @@
 956|Vị trí thẻ
 957|Ở trên cùng
 958|Ở bên cạnh
-959|Cường độ ánh sáng
+959|Độ sáng của hiệu ứng phát sáng
 960|Giống Windows
 961|Bản sao lưu còn bao gồm địa chỉ, thẻ thanh toán, không gian làm việc, thẻ trình duyệt đã ghim và các trang trong thanh bên của bạn.
 962|Đã khôi phục bản sao lưu của bạn.

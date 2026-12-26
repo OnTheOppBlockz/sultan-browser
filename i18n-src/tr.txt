@@ -338,7 +338,7 @@
 338|Videolar asla bundan yüksek sesle çalamaz.
 339|Unut
 340|Unutuldu
-341|Hatırlanan site ayarları
+341|Kaydedilmiş site ayarları
 342|Sultan’ın her site için hatırladığı video hızını, ses düzeyini ve yakınlaştırmayı siler.
 343|20 dakika
 344|1 saat
@@ -788,11 +788,11 @@
 788|Animasyonlar
 789|Tam
 790|Azaltılmış
-791|Köşe yuvarlaklığı
+791|Köşe şekli
 792|Keskin
 793|Hafif yuvarlak
 794|Yuvarlak
-795|Arayüz yoğunluğu
+795|Kontroller arasındaki boşluk
 796|Sıkışık
 797|Normal
 798|Ferah
@@ -924,7 +924,7 @@
 924|Bu, Windows’ta yüklü Sultan’da çalışır.
 925|E-posta ve diğer programlardaki bağlantıları Sultan’da açar. Windows kendi ayarlarını gösterir: orada Sultan’ı seçin. Sultan kilitliyse bağlantı, kilidi açtıktan sonra açılır.
 926|Düğme ve menü boyutu
-927|Hızlı erişim kutucuklarının boyutu
+927|Başlangıç sayfasındaki site kısayollarının boyutu
 928|Yapıştır ve aç
 929|Arama kısayollarım
 930|çekirdek
@@ -956,7 +956,7 @@
 956|Sekmelerin konumu
 957|Üstte
 958|Yanda
-959|Işık yoğunluğu
+959|Parıltı parlaklığı
 960|Windows ile aynı
 961|Yedekler adreslerinizi, ödeme kartlarınızı, çalışma alanlarınızı, sabitlenmiş sekmelerinizi ve kenar çubuğundaki sitelerinizi de içerir.
 962|Yedeğiniz geri yüklendi.

@@ -338,7 +338,7 @@
 338|Video tidak akan sekali-kali lebih kuat daripada ini.
 339|Lupakan
 340|Dilupakan
-341|Tetapan laman yang diingati
+341|Tetapan laman yang disimpan
 342|Mengosongkan kelajuan video, kelantangan dan zum yang diingati Sultan bagi setiap laman.
 343|20 minit
 344|1 jam
@@ -788,11 +788,11 @@
 788|Animasi
 789|Penuh
 790|Dikurangkan
-791|Kebulatan bucu
+791|Bentuk bucu
 792|Tajam
 793|Sedikit bulat
 794|Bulat
-795|Kepadatan antara muka
+795|Jarak antara kawalan
 796|Padat
 797|Biasa
 798|Lapang
@@ -924,7 +924,7 @@
 924|Ini berfungsi dalam Sultan yang dipasang pada Windows.
 925|Membuka pautan daripada e-mel dan program lain dalam Sultan. Windows menunjukkan tetapannya: pilih Sultan di sana. Jika Sultan dikunci, pautan dibuka selepas anda membuka kunci.
 926|Saiz butang dan menu
-927|Saiz jubin dail pantas
+927|Saiz pintasan laman pada halaman permulaan
 928|Tampal dan buka
 929|Pintasan carian saya
 930|teras
@@ -956,7 +956,7 @@
 956|Kedudukan tab
 957|Di atas
 958|Di sisi
-959|Keamatan cahaya
+959|Kecerahan cahaya
 960|Sama seperti Windows
 961|Sandaran turut merangkumi alamat, kad, ruang kerja, tab yang disemat dan laman bar sisi anda.
 962|Sandaran anda telah dipulihkan.

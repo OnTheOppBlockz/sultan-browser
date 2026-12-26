@@ -338,7 +338,7 @@
 338|Els vídeos mai no poden sonar més fort que això.
 339|Oblida
 340|Oblidat
-341|Configuració de llocs recordada
+341|Configuració de llocs desada
 342|Esborra la velocitat, el volum i el zoom que Sultan ha recordat per a cada lloc.
 343|20 minuts
 344|1 hora
@@ -788,11 +788,11 @@
 788|Animacions
 789|Completes
 790|Reduïdes
-791|Arrodoniment de les cantonades
+791|Forma de les cantonades
 792|Rectes
 793|Suaus
 794|Arrodonides
-795|Densitat de la interfície
+795|Espai entre els controls
 796|Compacta
 797|Normal
 798|Espaiosa
@@ -924,7 +924,7 @@
 924|Això funciona al Sultan instal·lat a Windows.
 925|Obre a Sultan els enllaços del correu i d’altres programes. Windows mostra la seva configuració: tria-hi Sultan. Si Sultan està bloquejat, l’enllaç s’obre quan el desbloquegis.
 926|Mida dels botons i menús
-927|Mida de les fitxes d'accés ràpid
+927|Mida de les dreceres a llocs a la pàgina d'inici
 928|Enganxa i obre
 929|Les meves dreceres de cerca
 930|nuclis
@@ -956,7 +956,7 @@
 956|Posició de les pestanyes
 957|A dalt
 958|Al costat
-959|Intensitat de la llum
+959|Brillantor de la resplendor
 960|Igual que el Windows
 961|Les còpies de seguretat també inclouen les adreces, les targetes de pagament, els espais de treball, les pestanyes fixades i els llocs web de la barra lateral.
 962|S’ha restaurat la còpia de seguretat.

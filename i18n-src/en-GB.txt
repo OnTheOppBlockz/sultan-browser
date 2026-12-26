@@ -29,11 +29,11 @@
 788|Animations
 789|Full
 790|Reduced
-791|Corner roundness
+791|Corner shape
 792|Sharp
 793|Soft
 794|Round
-795|UI density
+795|Spacing between controls
 796|Compact
 797|Normal
 798|Roomy
@@ -105,7 +105,7 @@
 956|Tab position
 957|At the top
 958|On the side
-959|Strength of the light
+959|Glow brightness
 960|Same as Windows
 961|Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.
 962|Your backup was restored.
