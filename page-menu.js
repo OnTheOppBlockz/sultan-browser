@@ -12,13 +12,15 @@ const isWebUrl = (u) => /^https?:\/\//i.test(String(u || ''));
 // An address that opens the page at this very text (a "text fragment", which all newer browsers understand).
 // Of a long selection only its first and last words are named.
 function textLink(address, selected) {
-  const words = String(selected).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const words = String(selected).toWellFormed().replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
   let url; try { url = new URL(address); } catch { return ''; }
   if (!words.length || !/^https?:$/.test(url.protocol) || url.username || url.password) return '';
   const part = (list) => encodeURIComponent(list.join(' ')).replace(/-/g, '%2D');
   const text = words.length > 14 ? part(words.slice(0, 5)) + ',' + part(words.slice(-5)) : part(words);
   if (text.length > 1500) return '';
-  return url.href.replace(/:~:.*$/, '').replace(/#$/, '') + (url.hash.replace(/:~:.*$/, '').length > 1 ? '' : '#') + ':~:text=' + text;
+  const place = url.hash.replace(/:~:.*$/, ''); // (only behind the #: an address may hold the same signs elsewhere)
+  url.hash = '';
+  return url.href.replace(/#$/, '') + (place || '#') + ':~:text=' + text;
 }
 
 /* ---------- "Hide this element": your own hiding rules, like Brave's and uBlock's element blocker ---------- */

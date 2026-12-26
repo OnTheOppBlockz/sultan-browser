@@ -39,6 +39,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 **Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.1.1** always locks, even when the disk is full, keeps websites away from your home network, protects pop-up windows like tabs, opens faster after your password, and imports passwords from more programs.
 - **3.1.0** makes ad blocking work on sites that hide their address and inside video players, only fills in passwords when you use the form, keeps the key file twice, and lets you select several tabs at once.
 - **2.8.5** moves Downloads to the top right, saves files to Downloads by default and adds checks with Microsoft Defender when available. Extensions ask before gaining supported optional permissions.
 - **2.8.4:** safer address bar, saved logins and extensions, and much less work in the background with many tabs.

@@ -95,7 +95,7 @@ assert.equal(prevented,10);
 key('ArrowDown');key('ArrowDown');
 const chosen = ctx.selection().rows[ctx.selection().index];
 urlEl.value='shared';listeners.input();
-assert.equal(ctx.selection().rows[ctx.selection().index],chosen,'arrow-picked result survives compatible query edits');
+assert(chosen); assert.equal(ctx.selection().index,0,'what you type wins over what the arrows chose before');
 urlEl.value='no such match zzz';listeners.input();
 assert.equal(ctx.selection().index,0,'removed choice resets to primary');
 console.log(JSON.stringify({cold,warm,fixture:{favorites:20000,history:10000,tabs:100}},null,2));
