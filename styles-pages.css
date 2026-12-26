@@ -133,3 +133,34 @@ html[data-rail] .tab.arriving { transform-origin: left; }
 :root[data-sidebar=right][data-rail] .main > :not(.top) { margin-left: 0; margin-right: var(--rail); }
 :root[data-sidebar=right][data-rail] .main > .stage { margin-right: calc(var(--rail) * var(--shell-scale)); }
 :root[data-sidebar=right][data-rail] .tabs { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--edge); }
+
+
+/* The side rail uses shell units, while the stage is unscaled. Limit the
+   wide rail by the effective viewport and reserve 180px of main chrome. */
+html[data-rail=wide] {
+  --rail: min(var(--tab-column, 220px), calc(40vw / var(--shell-scale)),
+    max(58px, calc(100vw / var(--shell-scale) - var(--sidebar) - 180px)));
+}
+html[data-rail=wide] #tab-grip {
+  top: calc(var(--top) * var(--shell-scale));
+  left: calc(var(--rail) * var(--shell-scale) - 3px);
+}
+:root[data-sidebar=right][data-rail=wide] #tab-grip {
+  left: auto; right: calc(var(--rail) * var(--shell-scale) - 3px);
+}
+
+/* CSS-only overlay fallback: do not touch the user's pin preference,
+   configured panel width, webview or navigation when the window resizes. */
+body:not(.plain) .stage { container: page-stage / inline-size; }
+@container page-stage (width < 440px) {
+  body:not(.plain) .stage .webpanel { max-width: 100%; }
+  html[data-sidebar] body:not(.plain) .stage.wp-pinned .views,
+  body:not(.plain) .stage.wp-pinned .views { left: 0; right: 0; }
+  body:not(.plain) .stage.wp-pinned #link-hint { left: 0; right: auto; }
+  body:not(.plain) .stage .webpanel .drawer-head { flex-wrap: wrap; gap: 4px; }
+  body:not(.plain) .stage .webpanel .drawer-head h2 { flex: 1 0 100%; }
+  body:not(.plain) .stage .webpanel .wp-actions {
+    flex-wrap: wrap; min-inline-size: 0; max-inline-size: 100%;
+  }
+  body:not(.plain) .stage .webpanel .wp-resize { display: none; }
+}
