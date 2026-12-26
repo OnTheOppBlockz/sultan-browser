@@ -18,8 +18,11 @@ function drawHistory(body) {
   const list = el('div', { className: 'history-list' });
   const cancel = el('button', { className: 'btn ghost small', textContent: T('Cancel') });
   const confirm = el('button', { className: 'btn small', textContent: T('Delete') });
+  // Deleting one visit also offers all visits to that site
+  const whole = el('button', { className: 'btn ghost small', hidden: true, translate: false });
   const question = el('div', { className: 'label', id: 'history-question', translate: false });
-  const bar = el('div', { className: 'row history-question', role: 'dialog', tabIndex: -1, hidden: true }, question, cancel, confirm);
+  const bar = el('div', { className: 'row history-question', role: 'dialog', tabIndex: -1, hidden: true }, question, cancel, whole, confirm);
+  const siteOf = (h) => { try { return new URL(h.url).hostname.replace(/^www\./, ''); } catch { return ''; } };
   bar.setAttribute('aria-labelledby', question.id);
   const controls = el('div', { className: 'history-controls' }, filter, ranges, remove);
   const hint = settings.keepHistory === false || mode !== 'real' ? T('Kept in memory only and wiped when you lock or close Sultan.') :
@@ -31,7 +34,12 @@ function drawHistory(body) {
     if (historyDeletion) return toast(T('Loading…'));
     pending = new Set(entries);
     opener = trigger;
-    const label = trigger !== remove ? entries[0].url :
+    const one = trigger !== remove && entries.length === 1, site = one ? siteOf(entries[0]) : '';
+    const all = site ? history.filter(h => siteOf(h) === site) : [];
+    whole.hidden = all.length < 2;
+    whole.textContent = T('Delete') + ' · ' + site + ' (' + count.format(all.length) + ')';
+    whole.onclick = () => { if (busy || !pending) return; pending = new Set(all); confirm.click(); };
+    const label = trigger.day ? trigger.day + ' · ' + count.format(entries.length) : one ? entries[0].url :
       [ranges.selectedOptions[0].textContent, filter.value.trim(), count.format(entries.length)].filter(Boolean).join(' · ');
     question.textContent = T('Delete') + ' · ' + label + '?';
     bar.hidden = false;
@@ -50,17 +58,16 @@ function drawHistory(body) {
     if (e.key === 'Tab') {
       e.preventDefault();
       e.stopPropagation();
+      const stops = [cancel, whole, confirm].filter(b => !b.hidden), at = stops.indexOf(document.activeElement);
       if (busy) bar.focus();
-      else if (document.activeElement === cancel) confirm.focus();
-      else if (document.activeElement === confirm) cancel.focus();
-      else (e.shiftKey ? confirm : cancel).focus();
+      else stops[at < 0 ? (e.shiftKey ? stops.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
     }
   };
   remove.onclick = () => ask(shown, remove);
   confirm.onclick = async () => {
     if (!pending || busy) return;
     const targets = pending;
-    busy = cancel.disabled = confirm.disabled = true;
+    busy = cancel.disabled = whole.disabled = confirm.disabled = true;
     bar.setAttribute('aria-busy', 'true');
     bar.focus();
     confirm.textContent = T('Loading…');
@@ -82,7 +89,7 @@ function drawHistory(body) {
       const changed = historyDeletion?.changed;
       historyDeletion = null;
       if (changed) keepHistorySoon();
-      busy = cancel.disabled = confirm.disabled = false;
+      busy = cancel.disabled = whole.disabled = confirm.disabled = false;
       bar.removeAttribute('aria-busy');
       confirm.textContent = T('Delete');
     }
@@ -111,7 +118,10 @@ function drawHistory(body) {
       const label = same ? old.label : date.format(h.at);
       if (day !== label) {
         day = label;
-        fragment.append(el('h3', { className: 'section-title', textContent: day }));
+        const wipe = el('button', { className: 'btn ghost small', textContent: T('Delete'), ariaLabel: T('Delete') + ' · ' + day });
+        wipe.day = day;
+        wipe.onclick = () => ask(shown.filter(x => date.format(x.at) === wipe.day), wipe);
+        fragment.append(el('div', { className: 'hist-day' }, el('h3', { className: 'section-title', textContent: day }), wipe));
       }
       if (same) {
         nextRows.set(h, old);

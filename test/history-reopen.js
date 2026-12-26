@@ -38,7 +38,7 @@ function fixture() {
   const c={document:doc,Intl,Date,drawer:el('div'),el,T:v=>v, SULTAN_LANG:'en-US',
     mode:'real',settings:{keepHistory:true},history:[old,keep],historyDeletion:null,historyTimer:null,
     historyBounds:()=>[-Infinity,Infinity],letterTile:()=>el('span'),bindSavedLink(){},
-    panelCleanup:null,toast:v=>notices.push(v),
+    panelCleanup:null,panelEmpty:()=>el('div'),toast:v=>notices.push(v),
     clearTimeout(id){timers.delete(id);},setTimeout(fn){timers.set(++seq,fn);return seq;},
     window:{sultan:{historyKeep(visits){writes.push(Array.from(visits,v=>v.title));return new Promise(resolve=>pending.push(resolve));}}},
   };
@@ -56,7 +56,7 @@ function fixture() {
 }
 test('in-flight deletion refreshes a reopened history drawer without changing its filter or focus',async()=>{
   const f=fixture(), first=f.open(); first.list.children.find(n=>n.className==='hist').children[1].onclick();
-  const done=first.bar.children[2].onclick();
+  const done=first.bar.children.at(-1).onclick();
   assert.equal(f.writes.length,1); assert.deepEqual(f.writes[0],['Keep this']);
   first.close();
   const reopened=f.open();
@@ -71,19 +71,19 @@ test('in-flight deletion refreshes a reopened history drawer without changing it
 });
 test('failed save after reopening leaves both visits; retry with retention disabled writes no URLs',async()=>{
   const f=fixture(), first=f.open();
-  first.remove.onclick(); const done=first.bar.children[2].onclick();
+  first.remove.onclick(); const done=first.bar.children.at(-1).onclick();
   first.close(); const reopened=f.open();
   f.pending.shift()(false); await done;
   assert.deepEqual(f.titles(reopened),['Old visit','Keep this']); assert.equal(f.c.history.length,2);
   f.c.settings.keepHistory=false;
   f.flush(); assert.deepEqual(f.writes[1],[],'queued retry must read current retention choice');
   f.pending.shift()(true);
-  reopened.remove.onclick(); await reopened.bar.children[2].onclick();
+  reopened.remove.onclick(); await reopened.bar.children.at(-1).onclick();
   assert.deepEqual(f.titles(reopened),[]); assert.equal(f.writes.length,2,'memory-only deletion cannot send history');
 });
 test('new visit during pending save survives and follow-up snapshot respects disabled retention',async()=>{
   const f=fixture(), drawer=f.open();
-  drawer.remove.onclick(); const done=drawer.bar.children[2].onclick();
+  drawer.remove.onclick(); const done=drawer.bar.children.at(-1).onclick();
   f.c.history.splice(0,1,{...f.old,title:'New visit',at:f.old.at+1});
   f.c.keepHistorySoon(); assert.equal(f.timers.size,0);
   f.c.settings.keepHistory=false;
@@ -94,7 +94,7 @@ test('new visit during pending save survives and follow-up snapshot respects dis
 });
 test('completion while another panel is open does not redraw detached history or steal focus',async()=>{
   const f=fixture(), first=f.open();
-  first.remove.onclick(); const done=first.bar.children[2].onclick(); first.close();
+  first.remove.onclick(); const done=first.bar.children.at(-1).onclick(); first.close();
   const foreign={tag:'foreign'}; f.doc.activeElement=foreign;
   f.pending.shift()(true); await done;
   assert.equal(f.doc.activeElement,foreign);
@@ -103,7 +103,7 @@ test('completion while another panel is open does not redraw detached history or
 });
 test('reopened list row focus returns to its filter when the completed deletion removes that row',async()=>{
   const f=fixture(), first=f.open(); first.remove.onclick();
-  const done=first.bar.children[2].onclick(); first.close();
+  const done=first.bar.children.at(-1).onclick(); first.close();
   const reopened=f.open();
   reopened.list.children.find(n=>n.className==='hist').children[0].focus();
   f.pending.shift()(true); await done;

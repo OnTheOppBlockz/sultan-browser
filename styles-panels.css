@@ -105,3 +105,6 @@ input[type=range] { accent-color: var(--accent); width: 140px; }
 }
 /* Long lists: rows outside the view cost nothing until they are scrolled to */
 .hist, .bm-items > .fav, .palette [role=option] { content-visibility: auto; contain-intrinsic-block-size: auto 50px; }
+.hist-day { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hist-day .btn { opacity: .75; }
+.hist-day .btn:is(:hover, :focus-visible) { opacity: 1; }

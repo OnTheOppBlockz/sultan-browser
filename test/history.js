@@ -35,7 +35,7 @@ async function run(browser) {
   await page.waitForSelector('.history-list', { visible:true });
   const rows = () => page.$$eval('.history-list .hist', list => list.length);
   const confirm = async () => {
-    await page.click('.history-list .btn');
+    await page.click('.history-list .hist .btn');
     await page.click('.history-question button:last-child');
   };
   assert.equal(await rows(),2);
@@ -60,6 +60,22 @@ async function run(browser) {
   await confirm();
   assert.equal(await rows(),0);
   assert.equal(await page.evaluate(() => calls),0);
+  // everything from one site, and one whole day
+  const left = () => page.evaluate(() => history.map(h => h.url).sort().join(' '));
+  await page.evaluate(() => {
+    const now = Date.now(), day = 86400000; closePanel();
+    history.splice(0, history.length, ...[['https://www.shop.test/a', now], ['https://shop.test/b', now - 3 * day], ['https://myshop.test/c', now], ['https://news.test/?q=shop.test', now - 3 * day]].map(([url, at]) => ({ url, title: url, at })));
+    document.getElementById('btn-history').click();
+  });
+  await page.waitForSelector('.history-list .hist .btn');
+  const press = (part) => page.evaluate((t) => { const b = [...document.querySelectorAll('.history-question button')].find(x => !x.hidden && x.textContent.includes(t)); b?.click(); return b?.textContent || ''; }, part);
+  await page.evaluate(() => [...document.querySelectorAll('.hist')].find(r => r.textContent.includes('www.shop.test/a')).querySelector('.btn').click());
+  assert.match(await press('shop.test'), /shop\.test \(2\)$/);
+  await page.waitForSelector('.history-question',{ hidden:true });
+  assert.equal(await left(), 'https://myshop.test/c https://news.test/?q=shop.test');
+  await page.evaluate(() => document.querySelectorAll('.hist-day .btn')[1].click());
+  await page.click('.history-question button:last-child'); await page.waitForSelector('.history-question',{ hidden:true });
+  assert.equal(await left(), 'https://myshop.test/c');
   assert.deepEqual(errors,[]);
   console.log('PASS history boundaries, duplicates, concurrent visit, failed write and memory-only deletion');
 }

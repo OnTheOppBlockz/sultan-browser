@@ -36,7 +36,7 @@ async function run(browser) {
     const input = '.history-controls input';
     const range = '.history-controls select';
     const remove = '.history-controls button';
-    const single = '.history-list .btn';
+    const single = '.history-list .hist .btn';
     const cancel = '.history-question button:first-of-type';
     const confirm = '.history-question button:last-of-type';
     const question = () => page.$eval('#history-question', e => e.textContent);

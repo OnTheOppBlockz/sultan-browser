@@ -86,7 +86,7 @@ async function run(browser, output) {
         const headings = document.querySelectorAll('.history-list h3').length === 2;
         field.value = 'Synthetic 2';
         change();
-        $('.history-list .btn').click();
+        $('.history-list .hist .btn').click();
         const prompt = $('.history-question');
         const wraps = prompt.scrollWidth <= prompt.clientWidth + 1 &&
           [...prompt.querySelectorAll('button')].every(b => b.getBoundingClientRect().right <= innerWidth);
