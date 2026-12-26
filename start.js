@@ -91,25 +91,28 @@ menu.addEventListener('keydown', e => {
   actions[next].focus();
 });
 let dragged = null;
-function tileFor(d) {
+function dialInfo(d) {
   let url;
   try { url = new URL(d.url); } catch { return; }
   if (!/^https?:$/.test(url.protocol)) return;
   const host = url.hostname.replace(/^www\./, '');
-  const title = String(d.title || host).slice(0, 60);
+  const title = String(d.title || host).slice(0, 500);
+  return { key: d.url, href: url.href, host, title };
+}
+function tileFor({ key, href, host, title }) {
   const a = document.createElement('a');
   a.className = 'tile';
   a.translate = false;
-  a.href = url.href;
-  bindBackgroundLink(a, d.url);
-  a.dataset.key = d.url;
+  a.href = href;
+  bindBackgroundLink(a, key);
+  a.dataset.key = key;
   a.style.setProperty('--h', hueOf(host));
   a.innerHTML = '<div class="card"><b aria-hidden="true"></b></div><div class="bar"><span></span><small></small></div>';
   a.querySelector('b').textContent = ([...title.trim()][0] || '?').toUpperCase();
   const label = a.querySelector('span');
   label.textContent = title;
   label.dir = 'auto';
-  a.title = String(d.title || host).slice(0, 500);
+  a.title = title;
   const domain = a.querySelector('small');
   domain.dir = 'ltr';
   domain.textContent = host;
@@ -122,7 +125,7 @@ function tileFor(d) {
       if (!action) return;
       menu.hidePopover();
       a.focus();
-      sendStart(action, d.url);
+      sendStart(action, key);
     };
     menu.showPopover();
     menu.style.left = Math.max(4, Math.min(e.clientX || box.left, innerWidth - menu.offsetWidth - 4)) + 'px';
@@ -133,7 +136,9 @@ function tileFor(d) {
   a.addEventListener('keydown', e => {
     if (!e.ctrlKey || !e.shiftKey || e.altKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     e.preventDefault();
-    const target = e.key === 'ArrowLeft' ? a.previousElementSibling : a.nextElementSibling;
+    const rtl = getComputedStyle(dials).direction === 'rtl';
+    const previous = (e.key === 'ArrowLeft') !== rtl;
+    const target = previous ? a.previousElementSibling : a.nextElementSibling;
     if (target?.dataset.key) moveDial(a, target);
   });
   a.addEventListener('dragstart', e => {
@@ -174,11 +179,12 @@ function moveDial(from, to) {
   sendStart('order', [...dials.querySelectorAll('a')].map(a => a.dataset.key));
 }
 function drawDials(items) {
-  const links = items.slice(0, 12).map(tileFor).filter(Boolean);
+  const infos = items.slice(0, 12).map(dialInfo).filter(Boolean);
   const old = [...dials.querySelectorAll('a')];
-  // Keep the focus, thumbnails and in-flight animation on a successful reorder.
-  if (dials.children.length && links.length === old.length &&
-      links.every((link, i) => link.dataset.key === old[i].dataset.key && link.textContent === old[i].textContent)) return;
+  // Compare data before building DOM. Full titles matter, even past the visible clamp.
+  if (dials.children.length && infos.length === old.length &&
+      infos.every((info, i) => info.key === old[i].dataset.key && info.title === old[i].title)) return;
+  const links = infos.map(tileFor);
   const focused = document.activeElement;
   const focusedIndex = old.indexOf(focused);
   menu.hidePopover();
@@ -590,3 +596,4 @@ syncWallpaper();
   input.addEventListener('input', sync);
   sync();
 })();
+
