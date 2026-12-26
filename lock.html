@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
   :root {
-    --accent: #fa1e4e; --accent-2: #ff5a36; --accent-rgb: 250,30,78; --on-accent: #fff;
+    --accent-text: #ff829b; --accent: #fa1e4e; --accent-2: #ff5a36; --accent-rgb: 250,30,78; --on-accent: #fff;
     --ink: #0b0a0f; --panel: #16131c; --edge: #2b2635; --text: #ece8f4; --muted: #b7b0c8; color-scheme: dark;
     --hud: "Bahnschrift", "Barlow Semi Condensed", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
     --ui: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
@@ -32,7 +32,7 @@
   p { margin: 0 0 24px; color: var(--muted); font-size: .84375rem; }
   .field { padding: 1px; background: var(--edge); margin-bottom: 10px;
     clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
-  .field:focus-within { background: var(--accent); }
+  .field:focus-within { background: var(--accent-text); }
   input {
     display: block; width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem 1rem; border: 0; outline: none; background: var(--panel); color: var(--text); font: .9375rem/1.35 var(--ui);
     clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
@@ -49,7 +49,7 @@
   :is(input, button, a):focus-visible { outline: 2px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 5px #090711; }
   :is(a, button.eye):focus-visible { outline-offset: 2px; }
   #error { min-height: 20px; margin-top: 14px; color: var(--error, #ff6b81); font-size: .8125rem; overflow-wrap: anywhere; unicode-bidi: plaintext; }
-  #warn { margin-top: 4px; padding: 8px 12px; color: var(--warning, #ffd0d7); font-size: .78125rem; background: var(--warning-bg, rgba(var(--accent-rgb), .16)); border-inline-start: 3px solid var(--warning-edge, var(--accent)); text-align: start; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+  #warn { margin-top: 4px; padding: 8px 12px; color: var(--warning, #ffd0d7); font-size: .78125rem; background: var(--warning-bg, #30202a); border-inline-start: 3px solid var(--warning-edge, var(--accent-text)); text-align: start; overflow-wrap: anywhere; unicode-bidi: plaintext; }
   #forgot, #back { display: inline-block; margin-top: 14px; color: var(--muted); font-size: .8125rem; text-decoration: none; }
   #forgot:hover, #back:hover { color: var(--text); text-decoration: underline; }
   .field { position: relative; }
@@ -66,13 +66,14 @@
   #strength.weak b { color: var(--error, #ff6b81); } #strength.ok b { color: var(--caution, #ffd479); } #strength.good b { color: var(--good, #5ce1a0); }
   #rkey { font: .875rem/1.35 Consolas, "Cascadia Mono", monospace; letter-spacing: .04em; text-transform: uppercase; direction: ltr; text-align: start; }
   .foot { flex: none; max-inline-size: 100%; margin-block-start: 12px; text-align: center; color: var(--muted); background: color-mix(in srgb, var(--ink) 90%, transparent); padding: 3px; font: 600 .65625rem/1.5 var(--hud); letter-spacing: .22em; text-transform: uppercase; overflow-wrap: anywhere; }
+  :is(h1, p, #error, #caps, #strength, #forgot, #back, .foot) { background: var(--ink); }
   @media (max-height: 560px) {
     .crest { width: 58px; height: 58px; margin-bottom: 8px; }
     p { margin-bottom: 12px; }
     .foot { letter-spacing: .08em; }
   }
   /* Trace: all black, the accent only on edges and corners */
-  :root[data-look=trace] { --ink: #000; --panel: #000; --edge: #3a3a3a; --text: #f5f5f5; --muted: #b4b4b4; }
+  :root[data-look=trace] { --ink: #000; --panel: #000; --edge: #6b6b6b; --text: #f5f5f5; --muted: #b4b4b4; }
   :root[data-look=trace] body { background: #000; }
   :root[data-look=trace] body::before { content: ""; position: fixed; inset: 18px; pointer-events: none; --lit: linear-gradient(var(--accent), var(--accent));
     background: var(--lit) 0 0 / 64px 1px, var(--lit) 0 0 / 1px 64px, var(--lit) 100% 100% / 28px 1px, var(--lit) 100% 100% / 1px 64px, /* (short: the hint stands beside it) */
@@ -81,11 +82,11 @@
   :root[data-look=trace] .crest polygon { fill: #000; stroke: var(--accent); stroke-width: 6; }
   :root[data-look=trace] .crest path { fill: var(--accent-2); }
   :root[data-look=trace] :is(.field, input, button:not(.eye)) { clip-path: none; }
-  :root[data-look=trace] button:not(.eye) { background: #000; color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
-  :root[data-look=trace] button:not(.eye):hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--accent-2), 0 0 18px rgba(var(--accent-rgb), .35); }
-  :root[data-look=trace] :is(input, button, a):focus-visible { outline: 2px solid var(--accent-2); outline-offset: -2px; box-shadow: 0 0 18px rgba(var(--accent-rgb), .35); }
+  :root[data-look=trace] button:not(.eye) { background: #000; color: var(--text); box-shadow: inset 0 0 0 1px var(--accent-text); }
+  :root[data-look=trace] button:not(.eye):hover:not(:disabled):not(:focus-visible) { box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 18px rgba(var(--accent-rgb), .35); }
+  :root[data-look=trace] :is(input, button, a):focus-visible { outline: 2px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 5px #090711; }
   :root[data-look=trace] #warn { background: #080808; }
-  :root[data-look=trace] .foot { background: none; color: #a6a6a6; }
+  :root[data-look=trace] .foot { background: var(--ink); color: #a6a6a6; }
   #aura { display: none; }
   :root[data-look=trace] #aura { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   #aura i { position: absolute; display: block; }
@@ -105,7 +106,7 @@
     @keyframes turn { to { --turn: 360deg; } }
     @keyframes charge { from { filter: drop-shadow(0 0 4px var(--accent)); } to { filter: drop-shadow(0 0 26px var(--accent)); transform: scale(1.05); } }
     :root[data-look=trace][data-motion=full] .opening #go { border: 1px solid transparent; box-shadow: 0 0 18px rgba(var(--accent-rgb), .35); filter: none;
-      background: linear-gradient(#000, #000) padding-box, conic-gradient(from var(--turn), #202020 0 60%, var(--accent) 85%, var(--accent-2) 97%, #202020) border-box; animation: turn .9s linear infinite; }
+      background: linear-gradient(#000, #000) padding-box, conic-gradient(from var(--turn), var(--edge) 0 60%, var(--accent-text) 85%, #fff 97%, var(--edge)) border-box; animation: turn .9s linear infinite; }
     :root[data-look=trace][data-motion=full] .opening .crest { animation: charge .45s ease-in-out infinite alternate; }
     @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
     @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
@@ -121,7 +122,7 @@
   /* The lock script currently exposes trace or an empty look. In the latter
      case use the OS scheme; also accept explicit light/dark if provided by
      the shell later. Keep initial/Trace black until the look is known. */
-  :root:is([data-look=""], [data-look=dark]) { --edge: #756b86; }
+  :root:is([data-look=""], [data-look=dark]) { --edge: #847a91; }
   :root[data-look=light] {
     color-scheme: light;
     --ink: #eef1f7; --panel: #fff; --edge: #687384; --text: #171b2a; --muted: #3e4659;
@@ -139,7 +140,8 @@
     }
   }
   :root:not([data-look=trace]) .field { background: var(--edge); }
-  :root:not([data-look=trace]) .field:focus-within { background: var(--accent); }
+  :root:not([data-look=trace]) .field:focus-within { background: var(--text); }
+  :root:not([data-look=trace]) button:not(.eye):not(:disabled) { box-shadow: inset 0 0 0 1px var(--edge); }
   :root:not([data-look=trace]) button:not(.eye):disabled {
     filter: none; color: var(--muted); background: var(--panel);
     outline: 1px dashed var(--edge); outline-offset: -2px;
@@ -147,6 +149,9 @@
   :root:not([data-look=trace]) .field { box-shadow: inset 0 0 0 1px var(--edge); }
   :root:not([data-look=trace]) .field:focus-within { box-shadow: inset 0 0 0 2px var(--text); }
   :root[data-look=trace] :is(a, button.eye):focus-visible { outline-offset: 2px; }
+  :root[data-look=light] :is(input, button, a):focus-visible { outline-color: var(--text); box-shadow: inset 0 0 0 5px var(--panel); }
+  :root:not([data-look=trace]) button:not(.eye):focus-visible { box-shadow: inset 0 0 0 5px #090711; }
+  :root[data-look=light] button:not(.eye):focus-visible { box-shadow: inset 0 0 0 5px var(--panel); }
   :is(input, button, a) { scroll-margin-block: 12px; }
   :root:is(:lang(ar), :lang(he)) :is(h1, button, .foot) {
     letter-spacing: normal; text-indent: 0; text-transform: none;
@@ -191,3 +196,4 @@
   <script src="swords.js"></script>
 </body>
 </html>
+

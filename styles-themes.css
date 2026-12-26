@@ -82,7 +82,7 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
    Trace, the decoy, actual page images, or OS forced-colour rendering. */
 @media (forced-colors: none) {
   html[data-shell-theme=dark] body:not(.plain) {
-    --control-edge: #756b86;
+    --control-edge: #847a91;
     --control-hover: #393244;
     --disabled-ink: #5f576d;
   }
@@ -136,6 +136,13 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) input.sw:checked {
     box-shadow: inset 0 0 0 1px var(--accent-text);
+  }
+
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .btn:not(.ghost, .danger, :disabled, [aria-disabled=true]) {
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .btn:not(.ghost, .danger, :disabled, [aria-disabled=true]):hover {
+    box-shadow: inset 0 0 0 1px var(--control-edge), inset 0 0 0 2px var(--on-accent);
   }
 
   /* Secondary actions, even when the light or custom accent is very pale. */
@@ -292,3 +299,4 @@ html[data-shell-theme=light] .prog { background: #ccd2df; }
 #modal-body.settings-layout .row > input[type=range] { max-inline-size: 100%; }
 .settings-results :is(.add-login, .filter-field) { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
 .settings-results :is(h3, .section-title, .recovery-key, .settings-status) { overflow-wrap: anywhere; }
+
