@@ -21,7 +21,9 @@ const SultanPrint = (() => {
     });
     const ranges = [];
     for (const token of pages.split(/[,،，]/)) {
-      const match = /^([1-9]\d{0,3})(?:\s*[-–]\s*([1-9]\d{0,3}))?$/.exec(token.trim());
+      // Bidi marks can surround punctuation in copied RTL ranges. Accept
+      // them as separators only, never within a page number.
+      const match = /^[\s\u061c\u200e\u200f]*([1-9]\d{0,3})(?:[\s\u061c\u200e\u200f]*[-–־][\s\u061c\u200e\u200f]*([1-9]\d{0,3}))?[\s\u061c\u200e\u200f]*$/.exec(token);
       if (!match) return null;
       const from = Number(match[1]) - 1, to = Number(match[2] || match[1]) - 1;
       if (from > to) return null;
