@@ -34,7 +34,7 @@ for (const kind of kinds) {
   assert.equal(context.make(kind, 'Text').children.length, 2);
 }
 assert.equal(paths.size, kinds.length, 'six individual icons');
-assert(renderer.includes("list.length\n      ? el('div', { className: 'empty', textContent: 'No matches.' })"));
+assert(renderer.includes("list.length\n      ? el('div', { className: 'empty', textContent: T('No matches.') })"));
 assert(renderer.includes("mode === 'real' && !watchLater.length"));
 assert(renderer.includes("mode === 'real' && !privateVideos.length"));
 assert(read('bookmarks-ui.js').includes("!q && !favorites.length\n        ? panelEmpty('favorites'"));
