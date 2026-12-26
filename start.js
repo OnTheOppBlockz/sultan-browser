@@ -289,8 +289,12 @@ function tick() {
   clock.textContent = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   date.textContent = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
-tick();
-setInterval(tick, 10000);
+let clockTimer = null;
+function syncClock() {
+  const visible = pageVisible() && data.c;
+  if (!visible && clockTimer !== null) { clearInterval(clockTimer); clockTimer = null; }
+  if (visible && clockTimer === null) { tick(); clockTimer = setInterval(tick, 10000); }
+}
 
 /* ---------------- living wallpapers ---------------- */
 const canvas = document.getElementById('bg');
@@ -516,6 +520,7 @@ function kick() {
   request = requestAnimationFrame(frame);
 }
 function syncWallpaper() {
+  syncClock();
   if (!canAnimate()) stopWallpaper();
   if (!pageVisible()) return;
   if (dirty) {
@@ -546,7 +551,7 @@ window.addEventListener('sultan-appearance', ({ detail }) => {
   if (!isRecord(detail)) return;
   data.motion = detail.motion;
   updateMotion();
-  if (typeof detail.c === 'boolean') document.body.classList.toggle('no-clock', !detail.c);
+  if (typeof detail.c === 'boolean') { data.c = detail.c; document.body.classList.toggle('no-clock', !detail.c); }
   const recolor = applyAccent(detail.a);
   // A personal picture is supplied only at page load by the existing local preload.
   const previousWallpaper = lastWallpaper;
@@ -571,7 +576,7 @@ window.addEventListener('sultan-appearance', ({ detail }) => {
 // The shell reports window focus; page visibility covers switches to other tabs.
 window.addEventListener('sultan-window-focus', (e) => {
   paused = !e.detail;
-  if (paused) window.SultanGlow?.calm(); else window.SultanGlow?.wake();
+  if (paused || !hostVisible) window.SultanGlow?.calm(); else window.SultanGlow?.wake();
   syncWallpaper();
 });
 // A host can also explicitly report a covered/hidden webview (for example
@@ -579,11 +584,12 @@ window.addEventListener('sultan-window-focus', (e) => {
 window.addEventListener('sultan-start-visibility', e => {
   if (typeof e.detail !== 'boolean') return;
   hostVisible = e.detail;
+  if (hostVisible && !paused) window.SultanGlow?.wake(); else window.SultanGlow?.calm();
   syncWallpaper();
 });
 window.addEventListener('resize', () => { dirty = needsResize = true; syncWallpaper(); });
 document.addEventListener('visibilitychange', syncWallpaper);
-window.addEventListener('pagehide', () => { pageActive = false; stopWallpaper(); });
+window.addEventListener('pagehide', () => { pageActive = false; syncClock(); stopWallpaper(); });
 window.addEventListener('pageshow', () => { pageActive = true; syncWallpaper(); });
 syncWallpaper();
 
