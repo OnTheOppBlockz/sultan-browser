@@ -34,16 +34,23 @@ async function runInPage(code) {
 
 // Theater mode: the site's whole player (with its own buttons) fills the window. Works for a plain
 // <video>, for custom players built around one, and for players embedded from another site in a frame.
-const THEATER_JS = () => `(() => {
-  const off = () => {
+const THEATER_JS = () => `(function theater() {
+  const off = (notify = true) => {
+    window.__sultanTheaterObserver?.disconnect(); window.__sultanTheaterObserver = null;
     document.getElementById('__sultan_theater')?.remove();
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== window.__sultanSheet);
-    document.querySelectorAll('.__sultan_t, .__sultan_ta').forEach((e) => e.classList.remove('__sultan_t', '__sultan_ta'));
-    document.querySelectorAll('video.__sultan_tv').forEach((v) => { v.classList.remove('__sultan_tv'); if ('__sc0' in v) v.controls = v.__sc0; });
+    // Keep references only while theater is active so removed players are restored too.
+    const marked = new Set([...(window.__sultanTheaterNodes || []), ...document.querySelectorAll('.__sultan_t, .__sultan_ta, video.__sultan_tv')]);
+    for (const n of marked) {
+      n.classList.remove('__sultan_t', '__sultan_ta', '__sultan_tv');
+      if ('__sc0' in n) { n.controls = n.__sc0; delete n.__sc0; }
+    }
+    window.__sultanTheaterNodes = [];
+    window.__sultanSheet = null;
     (window.__sultanTS || []).forEach((n) => { n.classList.remove('__sultan_ts'); if (n.__sultanOldStyle == null) n.removeAttribute('style'); else n.setAttribute('style', n.__sultanOldStyle); });
     window.__sultanTS = [];
     if (window.__sultanTheaterEsc) { removeEventListener('keydown', window.__sultanTheaterEsc, true); window.__sultanTheaterEsc = null; }
-    window.__sultanTheaterOff?.(); window.__sultanTheaterOff = null; // tells Sultan, see theaterEnds
+    if (notify) { window.__sultanTheaterOff?.(); window.__sultanTheaterOff = null; } // retain the same waiter when replacing a player
     return 'Theater mode off';
   };
   if (document.getElementById('__sultan_theater')) return off();
@@ -102,11 +109,31 @@ const THEATER_JS = () => `(() => {
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, window.__sultanSheet];
   document.documentElement.appendChild(st);
   box.classList.add('__sultan_t');
-  for (let up = box.parentElement; up && up !== document.documentElement; up = up.parentElement) up.classList.add('__sultan_ta');
+  window.__sultanTheaterNodes = [box];
+  for (let up = box.parentElement; up && up !== document.documentElement; up = up.parentElement) {
+    up.classList.add('__sultan_ta'); window.__sultanTheaterNodes.push(up);
+  }
+  if (v && v !== box) window.__sultanTheaterNodes.push(v);
   if (v && box === v) { v.__sc0 = v.controls; v.controls = true; v.classList.add('__sultan_tv'); }
   else if (v && box.contains(v)) v.classList.add('__sultan_tv');
   window.__sultanTheaterEsc = (e) => { if (e.key === 'Escape' && document.getElementById('__sultan_theater') && !document.fullscreenElement) { e.stopPropagation(); off(); } };
   addEventListener('keydown', window.__sultanTheaterEsc, true);
+  // Some sites replace the media node between episodes. Watch only during
+  // theater; skip ordinary mutations while the original player is attached.
+  if (v) {
+    const observer = new MutationObserver(() => {
+      if (window.__sultanTheaterObserver !== observer || (v.isConnected && box.isConnected)) return;
+      const replacement = ${FIND_VIDEO};
+      if (!replacement || !shown(replacement)) return;
+      off(false);
+      theater();
+    });
+    window.__sultanTheaterObserver = observer;
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    for (let root = v.getRootNode(); root !== document && root.host; root = root.host.getRootNode()) {
+      observer.observe(root, { childList: true, subtree: true });
+    }
+  }
   return 'Theater mode on (Esc or Alt+T to leave)';
 })()`;
 // the theater button lights up while the tab in front is in theater mode
