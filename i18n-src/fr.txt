@@ -52,7 +52,7 @@
 52|Rechercher sur Google ou saisir une adresse
 53|Traduire cette page
 54|Pause
-55|Y aller
+55|Accéder à l’onglet
 56|Son (Alt+M)
 57|Plus lent (Alt+[)
 58|Plus rapide (Alt+])
@@ -92,7 +92,7 @@
 92|Rechercher sur le Web
 93|Onglet en veille
 94|Cet onglet est en veille
-95|Il a été mis en pause pour économiser la mémoire. Cliquez sur l’onglet pour le réveiller.
+95|Il a été mis en pause pour économiser la mémoire. Cliquez sur l’onglet pour le réactiver.
 96|Conserver l’historique
 97|Son coupé
 98|Son activé
@@ -214,7 +214,7 @@
 214|Cliquez encore pour supprimer
 215|Cliquez encore pour supprimer «
 216|Vidéos privées
-217|jours
+217|jours auparavant
 218|Enregistré pour plus tard
 219|Chiffré avec votre mot de passe. Clic droit sur un lien puis « Enregistrer le lien dans À regarder plus tard ».
 220|Rien d’enregistré. Appuyez sur Alt+W sur une vidéo, ou faites un clic droit sur un lien.
@@ -240,7 +240,7 @@
 240|Choisissez quoi nettoyer.
 241|Nettoyé. Vos favoris, identifiants et vidéos privées sont intacts.
 242|Nettoyage impossible pour l’instant.
-243|Nettoyeur
+243|Nettoyage
 244|Mémoire
 245|Utilisation en direct de Sultan sur ce PC. Fixez des limites et mettez en veille les onglets inutilisés.
 246|Onglets gourmands
@@ -268,7 +268,7 @@
 268|Le limiteur de processeur a mis «
 269|Téléchargements de cette session. La liste est oubliée au verrouillage ; les fichiers restent là où vous les avez enregistrés (les vidéos privées restent dans Vidéos privées).
 270|Pas encore de téléchargements.
-271|Effacer les terminés
+271|Retirer les téléchargements terminés de la liste
 272|En pause ·
 273|Terminé ·
 274|Annulé
