@@ -47,6 +47,13 @@ function askedBy(details) {
   if (/^https?:/.test(details.referrer || '')) return details.referrer;
   try { return details.webContents ? details.webContents.getURL() : ''; } catch { return ''; }
 }
+// A site on the internet has no business with your router, printer or the programs on this PC: that is how routers get
+// attacked and how sites find out what you run. Opening such an address yourself always works, and pausing blocking lets a site through.
+function intrudes(details, url) {
+  const near = (host) => ctx.localAddress(host) || /^(0\.|\[::(ffff:.*)?\]$)/.test(host);
+  if (details.resourceType === 'mainFrame' || !near(url.hostname)) return false;
+  try { const from = new URL(askedBy(details)); return /^https?:$/.test(from.protocol) && !near(from.hostname); } catch { return false; }
+}
 const requestOf = (details) => require('@ghostery/adblocker').Request.fromRawDetails({ requestId: String(details.id), sourceUrl: askedBy(details), tabId: details.webContentsId, type: details.resourceType || 'other', url: details.url });
 // What the lists say about a request: { cancel }, { redirectURL } or null
 function judge(details) {
@@ -377,5 +384,5 @@ function strictAdPage(details) {
   } catch { return false; }
 }
 
-return { isThirdParty, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
+return { isThirdParty, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
 };

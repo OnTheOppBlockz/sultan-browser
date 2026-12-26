@@ -142,6 +142,7 @@ function setupSession() {
     if (details.resourceType === 'mainFrame') ctx.noteForm(details);
     let url;
     try { url = new URL(details.url); } catch { return cb({}); }
+    if (ctx.intrudes(details, url) && !blockingPausedFor(details)) { ctx.countBlocked(details); return cb({ cancel: true }); }
     if (url.protocol === 'ws:' || url.protocol === 'wss:') { // ads and trackers also come over a standing connection
       const stop = ctx.settings.adblock && !blockingPausedFor(details) && (ctx.isBlockedHost(url.hostname) || (ctx.blocker && ctx.judge(details)));
       if (stop) ctx.countBlocked(details);

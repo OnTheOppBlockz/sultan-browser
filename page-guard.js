@@ -333,7 +333,7 @@ app.on('web-contents-created', (_e, contents) => {
     const url = (e && e.url) || legacyUrl;
     if (e && e.isMainFrame === false) return;
     // Pages can't send you to local files (except our own start pages)
-    if (url.startsWith('file:') && !START_PAGES.includes(ownPage(url))) { e.preventDefault(); return; }
+    if ((url.startsWith('file:') && !START_PAGES.includes(ownPage(url))) || /^sultan-/i.test(url)) { e.preventDefault(); return; } // (sultan-video: and the like are Sultan's own)
     // Redirect guard: stop scripts and ads hijacking the tab to another site
     const at = contents.getURL(), fine = hasIntent(contents, url) || !!step && step !== at || (recentGesture(contents) && trail.maySendAway(at));
     if (redirectBlocked({ from: at, to: url, intended: fine, enabled: ctx.settings.redirectGuard })) {
