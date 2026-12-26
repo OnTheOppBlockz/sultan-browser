@@ -2,15 +2,15 @@
    accent highlight. Only the real shell is affected; no aura or new animation. */
 html[data-shell-theme=dark] body:not(.plain) :is(
   .drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card, .suggest,
-  #site-info, #tabsearch, #tabpreview, .palette, .snapshot, #toast:not(:empty)) {
+  #site-info, #tabsearch, #tabpreview, .palette, .snapshot:not(.snip), #toast:not(:empty)) {
   background-color: var(--panel);
-  border-color: color-mix(in srgb, var(--accent) 25%, var(--edge));
-  box-shadow: inset 0 0 0 1px var(--edge), inset 0 28px 48px -36px rgba(var(--accent-rgb), .26),
+  border-color: var(--control-edge, color-mix(in srgb, var(--accent) 25%, var(--edge)));
+  box-shadow: inset 0 0 0 1px var(--control-edge, var(--edge)), inset 0 28px 48px -36px rgba(var(--accent-rgb), .26),
     0 12px 30px rgba(0, 0, 0, .38);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html[data-shell-theme=dark] body:not(.plain) .stage.wp-pinned .webpanel {
-  box-shadow: inset 0 0 0 1px var(--edge);
+  box-shadow: inset 0 0 0 1px var(--control-edge, var(--edge));
 }
 html[data-shell-theme=dark] body:not(.plain) :is(.drawer-head, .card-head) h2::before {
   background: var(--accent-text); box-shadow: none;
@@ -58,7 +58,8 @@ html[data-shell-theme=light] .group-label {
   color: var(--text); border-color: color-mix(in srgb, var(--gc) 44%, var(--text));
 }
 html[data-shell-theme=light] body :is(.drawer, .quick, #tabpreview, #tabsearch) { background: var(--panel); }
-html[data-shell-theme=light] :is(.field, select, #url, .recovery-key) { background-color: var(--panel); }
+html[data-shell-theme=light] :is(.field, select, .recovery-key),
+html[data-shell-theme=light] #url { background-color: var(--panel); }
 html[data-shell-theme=light] :is(.btn.ghost:hover:not(:disabled), .tab:not(.active):hover) {
   background-color: var(--panel-3);
 }
@@ -74,6 +75,192 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   html[data-motion=full][data-shell-theme] :is(#modal .card, .drawer, .quick, .gxmenu, .webpanel, .toolbar, .sidebar, .top) {
     transition-property: background-color, color;
     transition-duration: 160ms;
+  }
+}
+
+/* Light/Dark only: readable control boundaries and states, without changing
+   Trace, the decoy, actual page images, or OS forced-colour rendering. */
+@media (forced-colors: none) {
+  html[data-shell-theme=dark] body:not(.plain) {
+    --control-edge: #756b86;
+    --control-hover: #393244;
+    --disabled-ink: #8d849e;
+  }
+  html[data-shell-theme=light] body:not(.plain) {
+    --control-edge: #687384;
+    --control-hover: #d3dae7;
+    --disabled-ink: #6a7485;
+  }
+
+  /* Inputs in Settings, drawers, quick setup, search, dialogs and menus. */
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.field, select) {
+    background-color: var(--panel-2);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.field, select):focus {
+    box-shadow: inset 0 0 0 2px var(--accent-text);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(#find-input, #tabsearch-input) {
+    background-color: var(--panel-2);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .url-wrap:not(.focus) .url-frame {
+    background: var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .url-wrap:not(.focus):hover .url-frame,
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .url-wrap.focus .url-frame {
+    background: var(--accent-text);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .url-wrap:not(.focus) #url,
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .url-wrap:not(.focus):hover #url {
+    background: var(--panel-2);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .url-wrap:not(.focus) .url-frame::before,
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .url-wrap:not(.focus) .url-frame::after {
+    background: var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) #url:focus {
+    background: var(--panel);
+  }
+
+  /* Switches: the thumb and outer boundary must remain visible on both
+     surfaces. Keep the chosen accent and the position difference when on. */
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) input.sw {
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) input.sw:not(:checked) {
+    background: var(--panel-3);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) input.sw:not(:checked)::after {
+    background: var(--muted);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) input.sw:checked {
+    box-shadow: inset 0 0 0 1px var(--accent-text);
+  }
+
+  /* Secondary actions, even when the light or custom accent is very pale. */
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.btn.ghost, .gm-vbtn, .sidesetup .wp-quick button) {
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.btn.ghost, .gm-vbtn, .sidesetup .wp-quick button):hover:not(:disabled, [aria-disabled=true]) {
+    color: var(--text);
+    background-color: var(--control-hover);
+    box-shadow: inset 0 0 0 1px var(--accent-text);
+  }
+  /* A disabled textual action stays legible, with a dashed rather than
+     accent outline. Preserve native disabled/aria-disabled semantics. */
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .btn:is(:disabled, [aria-disabled=true]) {
+    opacity: 1;
+    color: var(--faint);
+    background: var(--panel-2);
+    outline: 1px dashed var(--control-edge);
+    outline-offset: -2px;
+    box-shadow: none;
+    cursor: default;
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.nav-btn, .side-btn, .tab-plus, .toolbar .nav-btn):is(:disabled, [aria-disabled=true], .nowhere) {
+    opacity: 1;
+    color: var(--disabled-ink);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.field, select):disabled {
+    color: var(--faint);
+    opacity: 1;
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+    cursor: default;
+  }
+  /* Limiter selects are in fact enabled when the switch is off. */
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .limiter:not(.on) select {
+    opacity: 1;
+  }
+
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .toolbar .nav-btn.armed:not(:disabled) {
+    color: var(--danger);
+  }
+
+  /* Selected rows and thumb/handle indicators use the readable accent
+     variant rather than a potentially indistinguishable custom colour. */
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.sg.sel, .ts-row.sel, #command-results [aria-selected=true]) {
+    background-color: var(--panel-3);
+    box-shadow: inset 3px 0 var(--accent-text);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.sg.sel, .ts-row.sel, #command-results [aria-selected=true]):dir(rtl) {
+    box-shadow: inset -3px 0 var(--accent-text);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .ts-row.sel {
+    border-left-color: transparent;
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.sg, .ts-row, .gm-item, #command-results [role=option]):hover {
+    background-color: var(--panel-3);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .tab.active::after,
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .side-btn.active::before,
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .gm-item:hover::before {
+    background: var(--accent-text);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.wp-resize, .split-bar, #tab-grip):focus-visible {
+    background: var(--accent-text);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) ::-webkit-scrollbar-thumb {
+    background: var(--control-edge) padding-box;
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) ::-webkit-scrollbar-thumb:hover,
+  html:is([data-shell-theme=light], [data-shell-theme=dark])[data-rail] body:not(.plain) .tabs::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-text) padding-box;
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark])[data-rail] body:not(.plain) .tabs::-webkit-scrollbar-thumb {
+    background: var(--control-edge);
+  }
+
+  /* Numeric and progress indicators in Control and Downloads. */
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .gauge .track {
+    stroke: var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.gauge .bar, .spark .line) {
+    stroke: var(--accent-text);
+    filter: none;
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .ctl-tile.high .gauge .bar {
+    stroke: var(--danger);
+    filter: none;
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .prog {
+    background: var(--panel-3);
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .prog i {
+    background: var(--accent-text);
+    box-shadow: none;
+  }
+
+  /* Empty host surfaces are shell chrome, not guest page colours. */
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.views, .wp-views, #tabpreview .tp-img) {
+    background: var(--panel-2);
+  }
+
+  /* Light mode used the dark artwork's translucent black panels and white
+     icon hovers. Set solid light shell surfaces; preserve actual thumbnails,
+     wallpaper previews, colour swatches and context-specific brand marks. */
+  html[data-shell-theme=light] body:not(.plain) :is(.drawer, .quick, .sidesetup, .gxmenu, .webpanel, .suggest) {
+    background-color: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--control-edge), 0 12px 30px rgba(0, 0, 0, .16);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-shell-theme=light] body:not(.plain) .stage.wp-pinned .webpanel {
+    box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  html[data-shell-theme=light] body:not(.plain) :is(#tabsearch, #tabpreview, #site-info, .palette, .snapshot:not(.snip)) {
+    border-color: var(--control-edge);
+    background-color: var(--panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-shell-theme=light] body:not(.plain) .nav-btn:not(.toolbar .nav-btn, .on, .armed, .active, :hover, :focus-visible, :disabled, [aria-disabled=true], [aria-pressed=true]) {
+    color: var(--muted);
+  }
+  html[data-shell-theme=light] body:not(.plain) :is(.tab .close, .tab .audio, .url-act):hover {
+    background-color: var(--control-hover);
+    color: var(--text);
   }
 }
 
