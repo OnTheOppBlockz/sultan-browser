@@ -316,8 +316,12 @@ function tick() {
 let clockTimer = null;
 function syncClock() {
   const visible = pageVisible() && data.c;
-  if (!visible && clockTimer !== null) { clearInterval(clockTimer); clockTimer = null; }
-  if (visible && clockTimer === null) { tick(); clockTimer = setInterval(tick, 10000); }
+  if (!visible && clockTimer !== null) { clearTimeout(clockTimer); clockTimer = null; }
+  if (visible && clockTimer === null) {
+    tick();
+    // Refresh on the next minute boundary, not six times for the same text.
+    clockTimer = setTimeout(() => { clockTimer = null; syncClock(); }, 60000 - Date.now() % 60000);
+  }
 }
 
 /* ---------------- living wallpapers ---------------- */
@@ -503,8 +507,11 @@ let dirty = true;
 let needsResize = true;
 let firstPaint = true;
 
+function pageDisplayed() {
+  return pageActive && hostVisible && !document.hidden && window.innerWidth > 0 && window.innerHeight > 0;
+}
 function pageVisible() {
-  return pageActive && !paused && hostVisible && !document.hidden && window.innerWidth > 0 && window.innerHeight > 0;
+  return pageDisplayed() && !paused;
 }
 function canAnimate() {
   return pageVisible() && !still && wallpaper !== 'none'; // also while you type in the address bar
@@ -514,6 +521,15 @@ function stopWallpaper() {
   request = null;
   running = false;
   last = null;
+}
+// The visible canvas and the cached still parts can each hold a large bitmap.
+function releaseWallpaper() {
+  if (canvas.width || canvas.height) canvas.width = canvas.height = 0;
+  if (cache) cache.width = cache.height = 0;
+  cache = null;
+  state = {};
+  w = h = 0;
+  dirty = needsResize = true;
 }
 function paintWallpaper(time) {
   try {
@@ -546,7 +562,7 @@ function kick() {
 function syncWallpaper() {
   syncClock();
   if (!canAnimate()) stopWallpaper();
-  if (!pageVisible()) return;
+  if (!pageDisplayed()) { releaseWallpaper(); return; }
   if (dirty) {
     if (needsResize && document.documentElement.dataset.pattern) {
       // No allocation is needed behind an inline CSS pattern.
@@ -613,7 +629,7 @@ window.addEventListener('sultan-start-visibility', e => {
 });
 window.addEventListener('resize', () => { dirty = needsResize = true; syncWallpaper(); });
 document.addEventListener('visibilitychange', syncWallpaper);
-window.addEventListener('pagehide', () => { pageActive = false; syncClock(); stopWallpaper(); });
+window.addEventListener('pagehide', () => { pageActive = false; syncWallpaper(); });
 window.addEventListener('pageshow', () => { pageActive = true; syncWallpaper(); });
 syncWallpaper();
 
