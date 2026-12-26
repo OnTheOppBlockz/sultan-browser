@@ -5,30 +5,42 @@ const tabsToSave = () => tabs.filter((t) => inWs(t) && !t.pinned && /^https?:/i.
 function openSavedTabs() { closePanel(); openModal('Saved tabs', renderSavedTabs); modalBody.querySelector('.field').focus(); }
 
 function renderSavedTabs(body) {
-  const name = el('input', { className: 'field', type: 'text', maxLength: 60, placeholder: 'Name' });
+  const name = el('input', { className: 'field', type: 'text', maxLength: 60, placeholder: 'Name', dir: 'auto' });
   name.setAttribute('aria-label', 'Name');
   const save = el('button', { className: 'btn' }), saveClose = el('button', { className: 'btn ghost' });
   const list = el('div', { id: 'saved-tabs' });
+  list.setAttribute('role', 'list');
+  list.setAttribute('aria-label', T('Saved tabs'));
+  const searchHost = el('div', { className: 'saved-tabs-search' });
+  const status = el('div', { className: 'empty' });
+  status.setAttribute('role', 'status');
+  status.hidden = true;
+  const queryKey = 'saved-tabs';
+  const number = new Intl.NumberFormat(SULTAN_LANG);
+  let rows = [], search = null, saving = false;
   let replacing = null; // the button that found the name taken: pressing it again replaces
   const label = () => {
     save.textContent = replacing === save ? 'Replace' : 'Save';
     saveClose.textContent = replacing === saveClose ? 'Replace' : 'Save and close tabs';
-    save.disabled = saveClose.disabled = !name.value.trim() || !tabsToSave().length;
+    save.disabled = saveClose.disabled = saving || !name.value.trim() || !tabsToSave().length;
   };
   const keep = async (button) => {
-    if (button.disabled) return;
+    if (saving || button.disabled) return;
     const chosen = tabsToSave(), replace = replacing === button;
-    save.disabled = saveClose.disabled = true;
+    saving = true;
+    label();
     const answer = await window.sultan.savedTabsSave({ name: name.value, tabs: chosen.map((t) => ({ url: tabUrl(t), title: t.title, active: t.id === activeId, tabMuted: !!t.tabMuted, group: t.group || undefined })) }, replace).catch(() => 'failed');
     if (answer === 'saved' && button === saveClose) {
-      closeModal();
+      if (list.isConnected) closeModal();
       closePicked(chosen.filter((t) => tabs.includes(t)));
       return;
     }
+    saving = false;
+    if (!list.isConnected) return;
     replacing = answer === 'exists' ? button : null;
     if (answer === 'saved') { name.value = ''; await draw(); }
     if (answer === 'failed') toast('Could not save');
-    if (!body.isConnected) return;
+    if (!list.isConnected) return;
     label();
     (replacing || name).focus();
   };
@@ -38,26 +50,56 @@ function renderSavedTabs(body) {
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) keep(save); });
 
   const day = new Intl.DateTimeFormat(SULTAN_LANG, { dateStyle: 'medium' });
-  const draw = async () => {
-    const rows = await window.sultan.savedTabsList();
-    list.replaceChildren(...rows.map((s) => {
-      const open = el('button', { className: 'open' }, el('span', { className: 'txt' }, el('span', { dir: 'auto', textContent: s.name }),
-        el('small', { textContent: T('Tabs') + ': ' + s.count + '  \u00b7  ' + day.format(s.at) })));
+  const drawRows = () => {
+    const shown = rows.filter((s) => listMatch(queryKey, { title: s.name, url: '' }));
+    status.hidden = !rows.length || !!shown.length;
+    const message = status.hidden ? '' : T('No matches.');
+    if (status.textContent !== message) status.textContent = message;
+    list.replaceChildren(...shown.map((s, i) => {
+      const title = el('span', { id: 'saved-tabs-name-' + i, dir: 'auto', textContent: s.name });
+      title.setAttribute('translate', 'no');
+      const open = el('button', { className: 'open' }, el('span', { className: 'txt' }, title,
+        el('small', { textContent: T('Tabs') + ': ' + number.format(s.count) + '  \u00b7  ' + day.format(s.at) })));
       open.addEventListener('click', async () => {
-        const saved = await window.sultan.savedTabsOpen(s.name);
+        open.disabled = true;
+        const saved = await window.sultan.savedTabsOpen(s.name).catch(() => null);
+        if (!list.isConnected) return;
         if (saved) { closeModal(); openSavedSet(saved); }
+        else { open.disabled = false; open.focus(); }
       });
-      const del = el('button', { className: 'btn ghost small', textContent: 'Delete' });
+      const action = el('span', { id: 'saved-tabs-delete-' + i, textContent: 'Delete' });
+      const del = el('button', { className: 'btn ghost small' }, action);
+      del.setAttribute('aria-labelledby', action.id + ' ' + title.id);
       del.addEventListener('click', async () => {
-        if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'Click again to delete'; setTimeout(() => { delete del.dataset.sure; del.textContent = 'Delete'; }, 3000); return; }
-        if (!(await window.sultan.savedTabsRemove(s.name))) toast('Could not save');
-        await draw(); name.focus();
+        if (!del.dataset.sure) {
+          del.dataset.sure = '1';
+          action.textContent = 'Click again to delete';
+          setTimeout(() => { delete del.dataset.sure; action.textContent = 'Delete'; }, 3000);
+          return;
+        }
+        del.disabled = true;
+        if (!(await window.sultan.savedTabsRemove(s.name).catch(() => false))) toast('Could not save');
+        if (!list.isConnected) return;
+        await draw();
+        if (list.isConnected) (list.querySelectorAll('.open')[Math.min(i, list.children.length - 1)] || search || name).focus();
       });
-      return el('div', { className: 'fav' }, open, del);
+      const row = el('div', { className: 'fav' }, open, del);
+      row.setAttribute('role', 'listitem');
+      return row;
     }));
   };
+  const draw = async () => {
+    const saved = await window.sultan.savedTabsList().catch(() => null);
+    if (!list.isConnected || !saved) return;
+    rows = saved;
+    if (rows.length <= 6 || !search) {
+      search = listSearch(queryKey, rows.length, 'Search ', drawRows);
+      searchHost.replaceChildren(...(search ? [search] : []));
+    }
+    drawRows();
+  };
   body.append(el('div', { className: 'hint', textContent: 'Keep your open tabs under a name, to open them again later. Encrypted with your password.' }),
-    el('div', { className: 'row' }, name, save, saveClose), list);
+    el('div', { className: 'row saved-tabs-actions' }, name, save, saveClose), searchHost, status, list);
   label(); draw();
 }
 
