@@ -8,6 +8,17 @@ if (hex(params.get('a'))) document.documentElement.style.setProperty('--accent',
 if (hex(params.get('o'))) document.documentElement.style.setProperty('--on-accent', params.get('o'));
 if (['trace', 'light', 'dark'].includes(params.get('look'))) document.documentElement.dataset.look = params.get('look');
 if (params.has('calm')) document.documentElement.dataset.calm = '';
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (!params.has('calm') && !motion.matches) {
+  const root = document.documentElement;
+  const main = document.querySelector('main');
+  root.dataset.entryMotion = '';
+  const stopEntry = () => { delete root.dataset.entryMotion; };
+  main.addEventListener('animationend', e => {
+    if (e.target === main && e.animationName === 'page-arrive') stopEntry();
+  });
+  motion.addEventListener('change', e => { if (e.matches) stopEntry(); });
+}
 
 const MESSAGES = {
   '-105': ['Can’t find this site', 'The address couldn’t be found. Check the spelling, or your internet connection.'],
