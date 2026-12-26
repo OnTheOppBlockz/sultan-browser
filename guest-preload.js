@@ -1,6 +1,7 @@
 // Runs inside every web page, in an isolated world: the page itself can't see or call anything here.
 // It only talks to the Sultan window (never to the page) through sendToHost.
-const { ipcRenderer, contextBridge } = require('electron');
+const { ipcRenderer, contextBridge, webFrame } = require('electron');
+ipcRenderer.on('rest', () => webFrame.clearCache()); // you left this tab a while ago (ui-tab-select.js)
 
 // What Sultan adds (the autofill list) is built piece by piece with a style sheet of its own: strict
 // pages such as YouTube refuse markup and styles given as text.
@@ -402,7 +403,7 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   // Run synchronously in the page's own world, before any of its scripts. The function is rebuilt from its
   // text inside the page by Electron, so the site's script rules (CSP) can't block it.
   try { contextBridge.executeInMainWorld({ func: new Function(code) }); return; } catch { /* fall back below */ }
-  try { require('electron').webFrame.executeJavaScript(code).catch(() => {}); } catch { /* page gone */ }
+  try { webFrame.executeJavaScript(code).catch(() => {}); } catch { /* page gone */ }
 })();
 
 

@@ -206,6 +206,12 @@ jobs:
         if: always()
         shell: bash
         run: node test/page-identity.js || (echo "retrying once"; node test/page-identity.js)
+      - name: Several tabs at once, and parts of Sultan crashing
+        if: always()
+        shell: bash
+        run: |
+          node test/several-tabs.js || (echo "retrying once"; node test/several-tabs.js)
+          node test/faults.js || (echo "retrying once"; node test/faults.js)
       - name: Many tabs cost nothing while you do nothing
         if: always()
         shell: bash

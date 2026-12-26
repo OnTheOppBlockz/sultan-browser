@@ -314,6 +314,8 @@ function closeTab(id, batch = null) {
   announceTab('Close tab');
   if (!batch) sound('closeTab');
   const [t] = tabs.splice(i, 1);
+  clearTimeout(t.restTimer);
+  if (pickedTabs.delete(t)) { if (pickedTabs.size < 2) pickedTabs.clear(); showPicked(); }
   for (const x of tabs) if (x.openedBy === t.id) x.openedBy = t.openedBy; // its link tabs now belong to the page it came from
   scheduleTabSearchRefresh();
   if (previewFor === t) hidePreview();

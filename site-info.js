@@ -35,7 +35,8 @@ function renderSiteInfo() {
   const message = unreached ? 'Can’t reach this page' : host ? (secure ? 'Secure connection' : 'This site has no secure connection') : 'Local page';
   const heading = el('h3', { className: 'notranslate', dir: 'ltr', textContent: host || T('Site information') });
   const state = el('div', { className: 'site-state ' + (host && !unreached ? secure ? 'https' : 'http' : ''), textContent: T(message) });
-  const close = el('button', { type: 'button', className: 'nav-btn', title: T('Close (Esc)'), textContent: '×', autofocus: true });
+  const close = el('button', { type: 'button', className: 'nav-btn', title: T('Close (Esc)'), autofocus: true });
+  close.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   close.onclick = () => { closeSiteInfo(); siteButton.focus(); };
   sitePanel.replaceChildren(el('div', { className: 'site-head' }, heading, close), state);
   positionSiteInfo();

@@ -969,3 +969,7 @@
 969|Rechercher des virus dans les téléchargements
 970|Microsoft Defender vérifie chaque fichier terminé sur ce PC. Sultan n’ouvre pas un fichier contenant une menace.
 971|Conserver à mes risques
+972|Onglets sélectionnés
+973|Déplacer vers l’espace de travail
+974|Fermer les onglets sélectionnés
+975|Copier le lien vers le texte sélectionné

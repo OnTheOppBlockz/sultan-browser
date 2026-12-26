@@ -36,4 +36,15 @@ Hover over the tab or focus it and press **Down**. Press **Esc** to dismiss the 
 
 Choose **Sleep** to unload a background page. Reopening it reloads the address, so save any work first. Playing media and split views are protected from this action. Previewing a sleeping tab leaves it asleep.
 
+## Several tabs at once
+
+- **Ctrl+click** adds a tab to the one you are on, or takes it away again. **Shift+click** takes every tab in between. With the keyboard, move to a tab and press **Shift** with the arrow keys.
+- Right-click one of the selected tabs to reload, mute, pin, group, save, move to another workspace, put to sleep or close all of them.
+- Drag one of them and the others come along, in the same order.
+- A normal click or **Esc** ends the selection. Closed tabs come back with **Ctrl+Shift+T**.
+
+## Memory of tabs you left
+
+Soon after you leave a tab, it gives back memory it only keeps in case, such as pictures of pages you opened there before. The tab does not go to sleep: nothing reloads, and it is there at once when you return. A tab that plays something is left alone.
+
 [Back to the guide](../README.md)

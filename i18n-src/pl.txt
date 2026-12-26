@@ -969,3 +969,7 @@
 969|Sprawdzaj pobrane pliki pod kątem wirusów
 970|Microsoft Defender na tym komputerze sprawdza każdy ukończony plik. Sultan nie otworzy pliku z zagrożeniem.
 971|Zachowaj na własne ryzyko
+972|Zaznaczone karty
+973|Przenieś do obszaru roboczego
+974|Zamknij zaznaczone karty
+975|Kopiuj link do zaznaczonego tekstu

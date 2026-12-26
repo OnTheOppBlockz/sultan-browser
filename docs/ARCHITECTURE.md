@@ -15,7 +15,7 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 | Window | What it holds |
 | --- | --- |
 | [renderer.js](../renderer.js) | Shared state, toasts, sound and mute |
-| [ui-tabs.js](../ui-tabs.js), [ui-tab-tools.js](../ui-tab-tools.js) | Tabs, previews, search in tabs; extension buttons, islands, workspaces, split screen |
+| [ui-tabs.js](../ui-tabs.js), [ui-tab-tools.js](../ui-tab-tools.js), [ui-tab-select.js](../ui-tab-select.js) | Tabs, previews, search in tabs; several tabs at once, memory of tabs you left; extension buttons, islands, workspaces, split screen |
 | [ui-address-bar.js](../ui-address-bar.js), [ui-video-tools.js](../ui-video-tools.js), [ui-logins.js](../ui-logins.js) | Address bar and suggestions; video tools; saved logins |
 | [ui-panels.js](../ui-panels.js), [ui-control.js](../ui-control.js), [ui-sidebar.js](../ui-sidebar.js) | Dialogs and drawers; Sultan Control; sidebar and its sites |
 | [ui-settings.js](../ui-settings.js), [ui-look.js](../ui-look.js), [ui-menu.js](../ui-menu.js) | Settings and welcome guide; theme, cover, shortcuts; Sultan menu and media |

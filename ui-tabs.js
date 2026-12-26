@@ -473,7 +473,7 @@ function enableTabDrag(tab, t) {
     if (cover) { cover.remove(); cover = null; }
     tab.classList.remove('dragging');
     hint().hidden = true;
-    if (moved && e.type === 'pointerup' && target) target.apply();
+    if (moved && e.type === 'pointerup' && target) { const order = pickedTabs.has(t) ? pickedList() : []; target.apply(); bringPicked(t, order); }
     if (moved && e.type === 'pointerup' && splitDrop) {
       // the tab you dragged goes on the right, beside the one you were on
       let base = current();
@@ -534,6 +534,7 @@ function newTab(url = START_PAGE, opts = {}) {
       placeTab(t, next, dest < at);
       selector.focus();
     } else {
+      if (event.shiftKey) pickTab(next, true, t);
       next.tab.querySelector('.tab-select').focus();
     }
   });
@@ -553,7 +554,7 @@ function newTab(url = START_PAGE, opts = {}) {
   tabs.push(t);
 
   // detail 0: chosen with the keyboard, which then stays on the tab strip
-  tab.addEventListener('click', (e) => { if (activeId !== id) sound('tab'); activate(id); if (e.detail) focusPage(); });
+  tab.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) { pickTab(t, e.shiftKey); return; } clearPicked(); if (activeId !== id) sound('tab'); activate(id); if (e.detail) focusPage(); });
   tab.querySelector('.close').setAttribute('aria-label', T('Close tab'));
   updateTabAudio(t);
   tab.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); closeTab(id); if (e.detail && document.activeElement !== urlEl) focusPage(); });
@@ -582,6 +583,8 @@ function newTab(url = START_PAGE, opts = {}) {
   tab.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); closeTab(id); } });
   tab.addEventListener('contextmenu', async (e) => {
     e.preventDefault();
+    if (pickedTabs.has(t)) return pickedMenu(t);
+    clearPicked();
     const host = audioHost(t);
     const menuWs = currentWs;
     const plan = tabClosePlan(t);
@@ -740,7 +743,7 @@ function attachTabView(t, url) {
     page.search = new URLSearchParams({ c: 0, d: 'HTTP ' + code, u: url, ...errorTheme() }).toString();
     go(view, page.href);
   });
-  view.addEventListener('did-stop-loading', () => { t.knownUrl = ''; tab.classList.remove('loading'); if (activeId === id) updateNav(); });
+  view.addEventListener('did-stop-loading', () => { t.knownUrl = ''; tab.classList.remove('loading'); if (activeId === id) updateNav(); else restSoon(t); });
   view.addEventListener('did-fail-load', async (e) => {
     if (!e.isMainFrame || e.errorCode === -3) return; // -3 = cancelled (e.g. a download or a newer click)
     let code = e.errorCode;
@@ -882,6 +885,8 @@ function activate(id) {
   if (activeId !== id) pageFind.close(false);
   if (activeId !== id) pageSnapshot.cancel();
   if (activeId !== id && (document.getElementById('page-translate-target') || document.getElementById('page-qr'))) closeModal();
+  if (activeId !== id && !pickedTabs.has(tabs.find((x) => x.id === id))) clearPicked();
+  { const left = current(); if (left && left.id !== id) restSoon(left); }
   activeId = id;
   const selectedGroup = current()?.group;
   if (selectedGroup && interfaceReady) selectedGroup.folded = false;

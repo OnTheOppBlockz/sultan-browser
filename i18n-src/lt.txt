@@ -969,3 +969,7 @@
 969|Tikrinti atsisiuntimus dėl virusų
 970|Šio kompiuterio „Microsoft Defender“ patikrina kiekvieną baigtą failą. Failo su grėsme „Sultan“ neatidarys.
 971|Palikti savo rizika
+972|Pasirinkti skirtukai
+973|Perkelti į darbo sritį
+974|Uždaryti pasirinktus skirtukus
+975|Kopijuoti nuorodą į pasirinktą tekstą

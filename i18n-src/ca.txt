@@ -969,3 +969,7 @@
 969|Comprova si les baixades tenen virus
 970|El Microsoft Defender d’aquest PC comprova cada fitxer acabat. Sultan no n’obrirà cap amb una amenaça.
 971|Conserva’l sota la meva responsabilitat
+972|Pestanyes seleccionades
+973|Mou a l’espai de treball
+974|Tanca les pestanyes seleccionades
+975|Copia l’enllaç al text seleccionat

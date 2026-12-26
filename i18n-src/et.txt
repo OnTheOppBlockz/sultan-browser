@@ -969,3 +969,7 @@
 969|Kontrolli allalaadimisi viiruste suhtes
 970|Selle arvuti Microsoft Defender kontrollib iga valmis faili. Sultan ei ava ohuga faili.
 971|Jäta alles omal vastutusel
+972|Valitud vahelehed
+973|Teisalda tööruumi
+974|Sule valitud vahelehed
+975|Kopeeri link valitud tekstile

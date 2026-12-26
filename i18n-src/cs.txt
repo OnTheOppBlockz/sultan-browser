@@ -969,3 +969,7 @@
 969|Kontrolovat stažené soubory na viry
 970|Microsoft Defender v tomto počítači zkontroluje každý dokončený soubor. Soubor s hrozbou Sultan neotevře.
 971|Ponechat na vlastní riziko
+972|Vybrané karty
+973|Přesunout do pracovního prostoru
+974|Zavřít vybrané karty
+975|Kopírovat odkaz na vybraný text

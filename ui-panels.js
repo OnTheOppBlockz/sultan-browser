@@ -116,7 +116,11 @@ const downloadsList = new Map(); // id -> latest state (memory only)
 const dlBadge = document.getElementById('dl-badge');
 
 function refreshBadge() {
-  dlBadge.hidden = ![...downloadsList.values()].some(x => x.state === 'progressing');
+  // A thin bar under the button: how far everything that is loading has come
+  const now = [...downloadsList.values()].filter(x => x.state === 'progressing');
+  const known = now.filter(x => x.total > 0), sum = key => known.reduce((n, x) => n + x[key], 0);
+  dlBadge.hidden = !now.length;
+  dlBadge.style.setProperty('--done', (known.length ? Math.min(100, 100 * sum('received') / sum('total')) : 100).toFixed(1) + '%');
 }
 
 // Clear finished and a row's Remove action can overlap. Share one native

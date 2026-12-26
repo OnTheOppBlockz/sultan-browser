@@ -957,3 +957,7 @@
 969|Kagua virusi kwenye vipakuliwa
 970|Microsoft Defender kwenye kompyuta hii hukagua kila faili iliyokamilika. Sultan haitafungua faili yenye tishio.
 971|Hifadhi kwa hatari yangu mwenyewe
+972|Vichupo vilivyochaguliwa
+973|Hamishia kwenye nafasi ya kazi
+974|Funga vichupo vilivyochaguliwa
+975|Nakili kiungo cha maandishi yaliyochaguliwa

@@ -74,7 +74,7 @@ body.boss #tabpreview, body.covered #tabpreview, body.modal #tabpreview { displa
   clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
 #tabsearch .ts-box { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid rgba(var(--accent-rgb), .3); }
 #tabsearch .ts-box svg { color: var(--accent-text); }
-#tabsearch-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--text); font: 15px var(--ui); }
+#tabsearch-input { flex: 1; min-width: 0; padding: 7px 9px; border: 0; outline: none; background: transparent; color: var(--text); font: 15px var(--ui); }
 #tabsearch-list { max-height: min(360px, calc(100dvh - 150px)); overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
 .ts-row { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; cursor: pointer; border-left: 2px solid transparent; }
 .ts-row .ts-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

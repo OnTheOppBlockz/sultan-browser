@@ -969,3 +969,7 @@
 969|Provjeri ima li virusa u preuzimanjima
 970|Microsoft Defender na ovom računalu provjerava svaku dovršenu datoteku. Sultan neće otvoriti datoteku s prijetnjom.
 971|Zadrži na vlastitu odgovornost
+972|Odabrane kartice
+973|Premjesti u radni prostor
+974|Zatvori odabrane kartice
+975|Kopiraj vezu na odabrani tekst

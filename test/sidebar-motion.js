@@ -35,8 +35,8 @@ const puppeteer = require('puppeteer-core');
         '<button class="side-btn on" id="shield">Shield</button></aside><main class="main"></main></body></html>');
       await page.addStyleTag({ content: require('./source')('styles.css') });
       await page.mouse.move(400,400);
-      for (const p of panels.slice(0,4)) assert.equal(await property(p),'transform, background-color');
-      for (const p of [...panels.slice(4),'disabled','settings','shield']) assert.equal(await property(p),'transform');
+      for (const p of panels.slice(0,3)) assert.equal(await property(p),'transform, background-color');
+      for (const p of [...panels.slice(3),'disabled','settings','shield']) assert.equal(await property(p),'transform');
       const before = await geometry();
       await page.hover('#favs');
       const hoverFill = await page.$eval('#favs', async el => {

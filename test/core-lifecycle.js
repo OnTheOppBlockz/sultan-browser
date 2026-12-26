@@ -35,6 +35,7 @@ function fixture(count) {
   const views = new Set(), scripts = [];
   const ctx = {
     URL, URLSearchParams, location:{href:'file:///fixture/index.html'},
+    clearTimeout() {}, pickedTabs:new Set(), showPicked() {}, clearPicked() {}, restSoon() {},
     document:{activeElement:null, getElementById: name => name === 'webpanel' ? {hidden:true} : node(),
       querySelectorAll: () => [], querySelector: () => null,
       head:{append(script) {scripts.push(script);}},

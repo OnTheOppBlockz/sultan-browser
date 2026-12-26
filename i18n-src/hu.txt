@@ -969,3 +969,7 @@
 969|Letöltések víruskeresése
 970|A számítógép Microsoft Defender programja minden kész fájlt ellenőriz. A Sultan nem nyit meg fenyegetést tartalmazó fájlt.
 971|Megtartás saját felelősségre
+972|Kijelölt lapok
+973|Áthelyezés munkaterületre
+974|Kijelölt lapok bezárása
+975|A kijelölt szövegre mutató link másolása

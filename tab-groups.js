@@ -16,7 +16,7 @@ function groupAction(t, action) {
   if (target) moveToGroup(t, target.group);
 }
 
-function editGroup(t, group = null) {
+function editGroup(t, group = null, also = []) {
   let name;
   openModal(T(group ? 'Rename' : 'Add to new group'), body => {
     const form = el('form', { className: 'group-editor' });
@@ -43,7 +43,8 @@ function editGroup(t, group = null) {
       if (group) { Object.assign(group, fields); refreshGroups(); }
       else if (tabs.includes(t) && !t.pinned) {
         const id = 1 + Math.max(0, ...tabs.map(x => x.group?.id || 0));
-        moveToGroup(t, { ...fields, id, folded: false });
+        const made = { ...fields, id, folded: false };
+        for (const x of [t, ...also]) if (tabs.includes(x) && x.ws === t.ws) moveToGroup(x, made);
       }
     };
     body.append(form);

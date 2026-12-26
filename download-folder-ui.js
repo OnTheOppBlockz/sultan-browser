@@ -7,7 +7,7 @@ function downloadLocationControls() {
   controls.setAttribute('aria-label', T('Folder'));
   const choose = el('button', { className:'btn small', textContent:T('Folder') + '…' });
   const reset = el('button', { className:'btn small ghost', textContent:T('Reset to default') });
-  const ask = el('input', { type:'checkbox', checked:true });
+  const ask = el('input', { type:'checkbox', className:'sw', checked:true });
   const label = el('label', {}, ask, ' ', T('Ask each time'));
   const status = el('div', { role:'status', className:'hint', dir:'auto', translate:false });
   status.style.overflowWrap = 'anywhere';

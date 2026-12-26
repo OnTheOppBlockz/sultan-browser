@@ -969,3 +969,7 @@
 969|Sjekk nedlastinger for virus
 970|Microsoft Defender på denne PC-en sjekker hver ferdige fil. Sultan åpner ikke en fil med en trussel.
 971|Behold på eget ansvar
+972|Valgte faner
+973|Flytt til arbeidsområde
+974|Lukk valgte faner
+975|Kopier lenke til merket tekst

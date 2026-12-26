@@ -969,3 +969,7 @@
 969|Periksa virus dalam muat turun
 970|Microsoft Defender pada PC ini memeriksa setiap fail yang siap. Sultan tidak akan membuka fail yang mengandungi ancaman.
 971|Simpan atas risiko sendiri
+972|Tab yang dipilih
+973|Alih ke ruang kerja
+974|Tutup tab yang dipilih
+975|Salin pautan ke teks yang dipilih

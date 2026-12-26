@@ -969,3 +969,7 @@
 969|Kiểm tra vi-rút trong tệp tải xuống
 970|Microsoft Defender trên PC này kiểm tra mọi tệp đã tải xong. Sultan sẽ không mở tệp có mối đe dọa.
 971|Giữ lại và tự chịu rủi ro
+972|Các thẻ đã chọn
+973|Chuyển sang không gian làm việc
+974|Đóng các thẻ đã chọn
+975|Sao chép liên kết đến văn bản đã chọn

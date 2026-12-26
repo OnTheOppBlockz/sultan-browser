@@ -202,7 +202,8 @@ body .stage #drawer.download-page { left: auto; right: 0; bottom: auto; width: 4
 body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
 #btn-downloads { position: relative; margin-inline-start: 4px; }
 #btn-downloads.active { color: var(--accent-text); background: var(--tint); }
-#dl-badge { right: 3px; top: 3px; }
+#dl-badge { left: 5px; right: 5px; top: auto; bottom: 2px; min-width: 0; height: 3px; border-radius: 2px; box-shadow: none; background: linear-gradient(90deg, var(--accent) var(--done, 100%), color-mix(in srgb, var(--text) 26%, transparent) 0); }
+#dl-badge:dir(rtl) { background: linear-gradient(-90deg, var(--accent) var(--done, 100%), color-mix(in srgb, var(--text) 26%, transparent) 0); }
 /* The list should not slide or scale its controls on entry. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @keyframes download-page-in { from { opacity: .85; } }
@@ -210,6 +211,9 @@ body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
     animation: download-page-in .16s ease-out;
   }
 }
+/* "Clear finished" shares a line with the date */
+.download-list { display: flow-root; }
+.download-list > .row.end { float: inline-end; border: 0; padding: 0; margin-top: 12px; }
 .download-page .dl { padding-inline-start: 44px; position: relative; }
 .download-page .dl::before {
   content: ''; position: absolute; inset-inline-start: 4px; top: 14px; width: 23px; height: 29px;

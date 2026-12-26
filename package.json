@@ -83,6 +83,7 @@
       "renderer.js",
       "ui-tabs.js",
       "ui-tab-tools.js",
+      "ui-tab-select.js",
       "ui-address-bar.js",
       "ui-video-tools.js",
       "ui-logins.js",

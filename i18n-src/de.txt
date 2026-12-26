@@ -969,3 +969,7 @@
 969|Downloads auf Viren prüfen
 970|Microsoft Defender auf diesem PC prüft jede fertige Datei. Eine Datei mit einer Bedrohung öffnet Sultan nicht.
 971|Auf eigene Gefahr behalten
+972|Ausgewählte Tabs
+973|In Arbeitsbereich verschieben
+974|Ausgewählte Tabs schließen
+975|Link zum markierten Text kopieren

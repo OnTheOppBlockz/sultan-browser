@@ -969,3 +969,7 @@
 969|İndirilenlerde virüs ara
 970|Bu bilgisayardaki Microsoft Defender, tamamlanan her dosyayı denetler. Sultan, tehdit içeren bir dosyayı açmaz.
 971|Riski üstlenerek sakla
+972|Seçili sekmeler
+973|Çalışma alanına taşı
+974|Seçili sekmeleri kapat
+975|Seçili metnin bağlantısını kopyala

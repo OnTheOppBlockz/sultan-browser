@@ -52,7 +52,7 @@ html[data-shell-theme=light] {
   --tint: rgba(var(--accent-rgb), .08);
   --tint-2: rgba(var(--accent-rgb), .14);
 }
-html[data-shell-theme=light] ::-webkit-scrollbar-thumb { background: #b9c0cf; border-color: var(--panel); }
+html[data-shell-theme=light] ::-webkit-scrollbar-thumb { background: #b0b8c9 padding-box; }
 /* Pastel group colors remain the background and border identity, not low-contrast text. */
 html[data-shell-theme=light] .group-label {
   color: var(--text); border-color: color-mix(in srgb, var(--gc) 44%, var(--text));
@@ -93,3 +93,4 @@ body > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
 #modal .card { max-width: 94%; max-height: 92%; }
 #modal .card:has(.settings-layout) { width: min(990px, 94%); height: min(740px, 90%); max-height: 92%; }
 
+html[data-shell-theme=light] .prog { background: #ccd2df; }

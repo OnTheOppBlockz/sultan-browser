@@ -73,9 +73,10 @@ select {
 }
 [dir=rtl] select { background-position: left 12px center, left 17px center; }
 @media (forced-colors: active) { select { appearance: auto; } }
-.download-location { display: grid; gap: 7px; margin-bottom: 12px; }
-.download-location label { display: flex; align-items: center; gap: 6px; }
-.download-location input { margin: 0; accent-color: var(--accent); }
+.download-location { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; margin-bottom: 4px; }
+.download-location .hint { order: -1; padding-block: var(--row-gap); font-size: 13px; color: var(--text); }
+.download-location .row { justify-content: flex-end; border: 0; }
+.download-location label { grid-column: 1 / -1; display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding-block: var(--row-gap); border-block: 1px solid var(--edge); }
 
 input.sw { /* toggle switch, angular */
   appearance: none; flex: none; width: 40px; height: 20px; margin: 0; position: relative; cursor: pointer;
@@ -93,3 +94,12 @@ input.sw:checked::after { transform: translateX(20px); background: var(--on-acce
 .volume-value { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
 input[type=range] { accent-color: var(--accent); width: 140px; }
 
+
+/* A longer explanation gets the full width, its button goes below */
+.drawer-body > .row:has(> .label.hint) { flex-wrap: wrap; justify-content: flex-end; }
+.drawer-body > .row > .label.hint { flex: 1 0 100%; }
+/* The small windows that used to appear at once */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @keyframes drop-in { from { translate: 0 -7px; opacity: 0; } }
+  html[data-motion=full] :is(.palette[open], #tabsearch:not([hidden]), #site-info:popover-open) { animation: drop-in .15s cubic-bezier(.18,.78,.28,1); }
+}

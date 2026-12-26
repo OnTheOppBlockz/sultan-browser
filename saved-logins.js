@@ -163,6 +163,31 @@ ipcMain.handle('tab-menu', (e, info) => new Promise((resolve) => {
   ]).popup({ window: ctx.mainWin, callback: () => resolve(null) });
 }));
 
+// The same for several selected tabs
+ipcMain.handle('tabs-menu', (e, info) => new Promise((resolve) => {
+  if (!info) { resolve(null); return; }
+  const pick = (action) => () => resolve(action);
+  const named = (list, prefix) => (Array.isArray(list) ? list : []).filter((x) => x && Number.isInteger(x.id) && typeof x.name === 'string')
+    .map((x, i) => ({ label: (i + 1) + '. ' + x.name.slice(0, 40).replace(/&/g, '&&'), click: pick(prefix + x.id) }));
+  const groups = named(info.groups, 'group-'), spaces = named(info.workspaces, 'ws-');
+  ctx.buildMenu([
+    { label: ctx.T('Selected tabs') + ': ' + (Number(info.count) || 0), enabled: false },
+    { type: 'separator' },
+    { label: 'Reload', click: pick('reload') },
+    { label: info.muted ? 'Unmute tab' : 'Mute tab', click: pick(info.muted ? 'unmute' : 'mute') },
+    { label: info.pinned ? 'Unpin tab' : 'Pin tab', enabled: !!(info.web || info.pinned), click: pick(info.pinned ? 'unpin' : 'pin') },
+    ...(info.canGroup ? [{ label: 'Add to new group', click: pick('group-new') }] : []),
+    ...(info.canGroup && groups.length ? [{ label: 'Add to existing group', submenu: groups }] : []),
+    ...(info.grouped ? [{ label: 'Remove from group', click: pick('group-remove') }] : []),
+    ...(spaces.length ? [{ label: 'Move to workspace', submenu: spaces }] : []),
+    { label: 'Put tab to sleep', enabled: !!info.canSleep, click: pick('sleep') },
+    { label: 'Save to Watch later', enabled: !!info.web, click: pick('later') },
+    { label: 'Add to favorites', enabled: !!info.web, click: pick('favorite') },
+    { type: 'separator' },
+    { label: 'Close selected tabs', click: pick('close') },
+  ]).popup({ window: ctx.mainWin, callback: () => resolve(null) });
+}));
+
 // Tab icons are fetched here, through the private session (never from the window itself)
 const faviconCache = new Map();
 ipcMain.handle('favicon', async (e, url) => {

@@ -969,3 +969,7 @@
 969|Procurar vírus nas transferências
 970|O Microsoft Defender neste PC verifica cada ficheiro concluído. O Sultan não abre um ficheiro com uma ameaça.
 971|Manter por minha conta e risco
+972|Separadores selecionados
+973|Mover para a área de trabalho
+974|Fechar separadores selecionados
+975|Copiar ligação para o texto selecionado

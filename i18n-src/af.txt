@@ -957,3 +957,7 @@
 969|Gaan aflaaie vir virusse na
 970|Microsoft Defender op hierdie rekenaar gaan elke voltooide lêer na. Sultan maak nie een met ’n bedreiging oop nie.
 971|Hou op my eie risiko
+972|Gekose oortjies
+973|Skuif na werkruimte
+974|Maak gekose oortjies toe
+975|Kopieer skakel na gekose teks

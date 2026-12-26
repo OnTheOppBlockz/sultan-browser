@@ -1726,6 +1726,11 @@ function tellUpdateReady() {
   if (updateReady && mode === 'real' && vaultKey && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('update-ready', updateReady);
 }
 // "Reload page" on a frozen tab: end its stuck page process; the window then loads the page again
+ipcMain.on('tab:rest', (e, wcId) => {
+  const wc = fromUI(e) && webContents.fromId(Number(wcId));
+  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return;
+  for (const f of wc.mainFrame.framesInSubtree) { try { f.send('rest'); } catch { /* frame gone */ } }
+});
 ipcMain.handle('tab:end-hung', (e, wcId) => {
   if (!fromUI(e)) return false;
   const wc = webContents.fromId(Number(wcId));

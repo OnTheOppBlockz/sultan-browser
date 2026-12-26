@@ -126,10 +126,11 @@ body.boss > :not(#boss), body.covered > :not(#cover):not(#boss) { visibility: hi
 #boss p { line-height: 1.5; color: #444; }
 
 /* ------------------------------------------------------------------ scrollbars */
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-button { display: none; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #2c2638; border: 2px solid var(--panel); }
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+::-webkit-scrollbar-thumb { background: #4a4160 padding-box; border: 3px solid transparent; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent) padding-box; }
 
 /* ------------------------------------------------------------------ decoy browser: plain, no gaming look */
 body.plain { --ink: #1b1b22; --chrome: #23232b; --panel: #26262f; --panel-2: #2d2d37; --edge: #383844; }
