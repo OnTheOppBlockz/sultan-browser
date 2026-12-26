@@ -51,8 +51,8 @@ test('download folder accepts only a native-selected directory and safe normal f
   const owner = {};
   const chooser = async () => ({ canceled: false, filePaths: [root] });
   assert.equal(await controller.change(owner, { folder: root }, chooser, () => true), null);
-  assert.deepEqual(await controller.change(owner, 'choose', chooser, () => true), { folder: root, ask: true });
-  assert.deepEqual(await controller.change(owner, 'automatic', chooser, () => true), { folder: root, ask: false });
+  assert.deepEqual(await controller.change(owner, 'choose', chooser, () => true), { folder: root, ask: true, available: true });
+  assert.deepEqual(await controller.change(owner, 'automatic', chooser, () => true), { folder: root, ask: false, available: true });
   const calls = [];
   const item = { setSaveDialogOptions: v => calls.push(v), setSavePath: v => calls.push(v), once() {} };
   for (const name of ['', '../outside.txt', 'folder/file.txt', 'folder\\file.txt', 'CON.txt', 'trailing.txt ', 'bad\u0001.txt', 'hidden\u202emark.txt', '.hidden.txt']) {
@@ -61,7 +61,7 @@ test('download folder accepts only a native-selected directory and safe normal f
   assert.deepEqual(calls, []);
   controller.apply(owner, item, '日本語.txt');
   assert.deepEqual(calls, [{ defaultPath: path.join(root, '日本語.txt') }, path.join(root, '日本語.txt')]);
-  assert.deepEqual(await controller.change({}, 'read', chooser, () => true), { folder: '', ask: true });
+  assert.deepEqual(await controller.change({}, 'read', chooser, () => true), { folder: '', ask: true, available: false });
 });
 
 test('search template keeps arbitrary query data in exactly one value', () => {

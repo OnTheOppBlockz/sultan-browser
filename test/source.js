@@ -11,7 +11,7 @@ function parts(name, root = ROOT) {
 }
 const MODULE = /^.*require\('\.\/([\w-]+)'\)\(ctx\);\n/gm;
 function mainProcess(root) {
-  const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  const read = (f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n'); // (a checkout on Windows)
   return read('main.js').replace(MODULE, (line, f) => read(f + '.js').split('module.exports = (ctx) => {\n')[1]
     .replace(/(\nreturn \{.*\};\n)?\};\n$/, '').replace(/\bctx\./g, ''));
 }
