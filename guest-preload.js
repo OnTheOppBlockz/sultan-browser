@@ -581,16 +581,19 @@ document.addEventListener('submit', (e) => {
   intent((e.submitter && e.submitter.getAttribute('formaction')) || form.getAttribute('action') || location.href);
 }, true);
 
-// Has this page anything to show, or does it only pass you on? (click-trail.js) And does it carry the adult label?
+// Has this page anything to show, or does it only pass you on? (click-trail.js) Asked at the moment it leads somewhere,
+// which comes before Sultan decides. And does it carry the adult label? That counts before the page's players load.
 if (isTop() && /^https?:$/.test(location.protocol)) {
-  let shown = false, adult = false;
-  const look = () => {
-    if (!adult && document.head && document.head.querySelector('meta[name="rating" i]:is([content*="adult" i], [content*="mature" i], [content*="RTA-5042" i])')) { adult = true; ipcRenderer.sendSync('page-adult'); }
-    if (!shown && document.body && document.querySelectorAll('p, li, article, h2, h3, td, img, video, input:not([type=hidden])').length > 15) { shown = true; head.disconnect(); ipcRenderer.sendSync('page-shown'); }
-  };
-  const head = new MutationObserver(look); // the label counts before the page's players load
+  window.addEventListener('beforeunload', () => {
+    if (document.body && document.querySelectorAll('p, li, article, h2, h3, td, img, video, input:not([type=hidden])').length > 15) ipcRenderer.sendSync('page-shown');
+  }, true);
+  const head = new MutationObserver(() => {
+    if (!document.head) return;
+    const adult = document.head.querySelector('meta[name="rating" i]:is([content*="adult" i], [content*="mature" i], [content*="RTA-5042" i])');
+    if (adult) ipcRenderer.sendSync('page-adult');
+    if (adult || document.body) head.disconnect();
+  });
   head.observe(document, { childList: true, subtree: true });
-  document.addEventListener('DOMContentLoaded', () => { head.disconnect(); look(); for (const ms of [600, 2000, 5000]) setTimeout(look, ms); });
 }
 
 /* ---------- remember speed and volume per site ---------- */
