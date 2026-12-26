@@ -398,7 +398,13 @@ ipcMain.handle('videos:export', async (e, id) => {
     file = destination(file);
     const soundFile = v.sound ? file.replace(/\.[^.\\/]+$/, '') + ' (sound).m4a' : null;
     const targets = soundFile ? [file, soundFile] : [file];
+    const storedDir = fs.realpathSync(videoDir());
     for (const out of targets) {
+      // The chooser is for a normal copy, not a way to replace a stored video.
+      const relative = path.relative(storedDir, out);
+      if (!relative || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep))) {
+        throw failure('DESTINATION_UNAVAILABLE');
+      }
       const key = reservationKey(out);
       if (exporting.has(key)) throw failure('DESTINATION_CHANGED');
       exporting.add(key); reservations.push(key);
