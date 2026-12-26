@@ -5,6 +5,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const MAX_BYTES = 400 * 1024 * 1024, MAX_FILES = 30000;
+const MAX_METADATA = 16 * 1024 * 1024; // manifest and locale JSON, not extension assets
 class PackageError extends Error {}
 const bad = () => { throw new PackageError('That isn\u2019t an extension Sultan can read.'); };
 
@@ -68,7 +69,22 @@ function unpack(buf, target) {
   }
 }
 
-function readJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\ufeff/, '')); }
+function readJson(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.size > MAX_METADATA) bad();
+    const data = Buffer.alloc(stat.size + 1);
+    let at = 0;
+    while (at < data.length) {
+      const n = fs.readSync(fd, data, at, data.length - at, null);
+      if (!n) break;
+      at += n;
+    }
+    if (at !== stat.size) bad(); // file changed while being read
+    return JSON.parse(data.subarray(0, at).toString('utf8').replace(/^\ufeff/, ''));
+  } finally { fs.closeSync(fd); }
+}
 function readManifest(dir) {
   let m;
   try { m = readJson(path.join(dir, 'manifest.json')); } catch { bad(); }
@@ -106,3 +122,4 @@ function reach(m) {
   return [...new Set(all.map(p => (/^[^:]+:\/\/([^/]+)/.exec(p) || [])[1]).filter(Boolean))];
 }
 module.exports = { unpack, unzip, readManifest, hostPatterns, allowsHost, matches, reach, PackageError };
+
