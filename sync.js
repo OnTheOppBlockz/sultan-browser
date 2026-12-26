@@ -85,6 +85,15 @@ function merge(state, peer, joining) {
   return next;
 }
 
+// A joining PC preserves only what it already had locally. Reconcile all
+// peer snapshots with one another first so the result does not depend on
+// their iteration order or mistake a peer entry for a local one.
+function mergePeers(state, peers, joining) {
+  if (!joining) return peers.reduce((next, peer) => merge(next, peer, false), state);
+  const remote = peers.reduce((next, peer) => merge(next, peer, false), {});
+  return merge(state, remote, true);
+}
+
 // Turns the state back into lists. Local extras (thumbnails, order) stay as they are.
 function apply(state, { favorites, logins, watchLater, ownRules = [], ownLists = [] }) {
   const deferred = [];
@@ -138,4 +147,4 @@ function open(code, file) {
   d.setAuthTag(file.subarray(m + 12, m + 28));
   return JSON.parse(Buffer.concat([d.update(file.subarray(m + 28)), d.final()]));
 }
-module.exports = { stamp, merge, apply, seal, open };
+module.exports = { stamp, merge, mergePeers, apply, seal, open };
