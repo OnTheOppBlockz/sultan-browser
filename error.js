@@ -28,7 +28,7 @@ const MESSAGES = {
   '-118': ['Connection timed out', 'The site took too long to respond.'],
   '-100': ['Connection closed', 'The connection was closed unexpectedly.'],
   '-101': ['Connection reset', 'The connection was reset while loading.'],
-  '-20': ['Blocked', 'This was blocked by the content blocker. You can switch it off with the shield button.'],
+  '-20': ['Blocked', 'Something went wrong while loading the page.'],
   '-202': ['Connection isn’t private', 'The site’s security certificate can’t be trusted, so Sultan won’t load it.'],
   '-200': ['Connection isn’t private', 'The site’s security certificate doesn’t match its address, so it won’t be loaded.'],
   '-201': ['Connection isn’t private', 'Your device’s clock may be wrong, or the site’s certificate has a problem.'],
@@ -36,18 +36,28 @@ const MESSAGES = {
   '2002': ['This site is on a scam list', 'It was reported for scams, phishing or malware. Don’t enter passwords or card details there, and don’t download anything.'],
   '2003': ['Sultan stopped an ad for an adult site', 'A page tried to send you to an adult site, so it was stopped.'],
   '1001': ['This page crashed', 'The page stopped working, usually because it ran out of memory. Try again, or close some tabs first.'],
-  '-501': ['Connection isn’t private', 'The site’s security certificate is invalid, so it won’t be loaded.'],
+  '-501': ['Connection isn’t private', 'Something went wrong while loading the page.'],
   '3001': ['This site has no secure connection', 'Sultan tried to open it securely (https), but the site doesn’t offer that. If you continue, what you see and type there can be read or changed by others on the network.'],
 };
 
-// Other codes that mean the same to people (Chromium's net_error_list.h)
-const SAME = { '-7': '-118', '-324': '-100', '-103': '-100', '-104': '-100', '-21': '-101', '-137': '-105', '-802': '-105', '-803': '-105' };
-const known = MESSAGES[SAME[code] || String(code)] || (code <= -200 && code > -220 ? MESSAGES['-501'] : null); // the rest of that range: certificates
-const [title, detail] = known || ['Can’t reach this page', 'Something went wrong while loading the page.'];
+// Only use a specific explanation when Chromium's code establishes the cause.
+const genericDetail = 'Something went wrong while loading the page.';
+const generic = ['Can’t reach this page', genericDetail];
+const blocked = ['Blocked', genericDetail];
+const certificate = ['Connection isn’t private', 'The site’s security certificate can’t be trusted, so Sultan won’t load it.'];
+const timedOut = ['Connection timed out', genericDetail];
+// These failures establish a block, but not who blocked it. Never recommend
+// switching the content blocker off for a browser, network or policy decision.
+const BLOCKED = new Set([-22, -27, -29, -30, -32, -33, -34, -35, -36, -138, -311, -312, -384, -385]);
+const SAME = { '-137': '-105' };
+const known = MESSAGES[SAME[code] || String(code)] ||
+  (code <= -200 && code > -220 ? certificate :
+    BLOCKED.has(code) ? blocked : code === -7 ? timedOut : generic);
+const [title, detail] = known;
 document.getElementById('title').textContent = title;
 document.getElementById('detail').textContent = detail;
 document.getElementById('url').textContent = target;
-document.getElementById('code').textContent = params.get('d') ? params.get('d') : '';
+document.getElementById('code').textContent = params.get('d') || (Number.isInteger(code) && code < 0 ? String(code) : '');
 document.title = title;
 
 const retry = document.getElementById('retry');
