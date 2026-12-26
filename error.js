@@ -20,7 +20,28 @@ if (!params.has('calm') && !motion.matches) {
   motion.addEventListener('change', e => { if (e.matches) stopEntry(); });
 }
 
+// Chromium net/base/net_error_list.h; user-facing descriptions are deliberately plain.
 const MESSAGES = {
+  '-7': ['Connection timed out', 'The site took too long to respond.'],
+  '-21': ['Your connection changed', 'Your network changed while the page was loading. Try again when it is connected.'],
+  '-22': ['Access is restricted', 'Your network or device administrator has blocked this address.'],
+  '-103': ['Connection interrupted', 'The connection stopped before the page finished loading.'],
+  '-104': ['Can’t reach this page', 'The connection to the site failed. Check your internet connection.'],
+  '-107': ['Secure connection failed', 'Sultan could not establish a secure connection with this site.'],
+  '-108': ['Invalid address', 'Check that the web address is correct.'],
+  '-111': ['Can’t reach the proxy', 'The proxy could not connect to the site. Check your proxy settings.'],
+  '-113': ['Secure connection failed', 'The site and Sultan could not agree on a secure connection.'],
+  '-120': ['Can’t reach the proxy', 'The proxy could not connect to the site. Check your proxy settings.'],
+  '-127': ['Proxy sign-in required', 'Your proxy requires authentication. Check your proxy settings.'],
+  '-130': ['Can’t reach the proxy', 'The proxy could not connect to the site. Check your proxy settings.'],
+  '-137': ['Can’t find this site', 'The address couldn’t be found. Check the spelling, or your internet connection.'],
+  '-138': ['Access is restricted', 'Your network or device administrator has blocked this address.'],
+  '-300': ['Invalid address', 'Check that the web address is correct.'],
+  '-310': ['Too many redirects', 'The site kept sending you to another address. Try again later.'],
+  '-320': ['Invalid response', 'The site sent a response that Sultan could not read.'],
+  '-324': ['No response from the site', 'The site closed the connection without sending a page.'],
+  '-802': ['Can’t find this site', 'The address couldn’t be found. Check the spelling, or your internet connection.'],
+  '-803': ['Can’t find this site', 'Looking up the site took too long. Check your internet connection.'],
   '-105': ['Can’t find this site', 'The address couldn’t be found. Check the spelling, or your internet connection.'],
   '-106': ['You’re offline', 'Your device isn’t connected to the internet.'],
   '-102': ['Connection refused', 'The site didn’t accept the connection.'],
@@ -40,7 +61,22 @@ const MESSAGES = {
   '3001': ['This site has no secure connection', 'Sultan tried to open it securely (https), but the site doesn’t offer that. If you continue, what you see and type there can be read or changed by others on the network.'],
 };
 
-const [title, detail] = MESSAGES[String(code)] || ['Can’t reach this page', 'Something went wrong while loading the page.'];
+const httpStatus = code === 0 ? /^HTTP ([45]\d{2})$/.exec(params.get('d') || '') : null;
+const HTTP = {
+  '401': ['Sign-in required', 'This page needs you to sign in.'],
+  '403': ['Access denied', 'The site did not allow access to this page.'],
+  '404': ['Page not found', 'This page may have moved or been removed. Check the address.'],
+  '429': ['Too many requests', 'The site has asked you to wait before trying again.'],
+  '500': ['Site error', 'The site had a problem while preparing the page. Try again later.'],
+  '502': ['Site error', 'The site had a problem while preparing the page. Try again later.'],
+  '503': ['Site unavailable', 'The site is temporarily unavailable. Try again later.'],
+  '504': ['Site unavailable', 'The site is temporarily unavailable. Try again later.'],
+};
+const httpMessage = httpStatus && (HTTP[httpStatus[1]] || (httpStatus[1][0] === '5'
+  ? ['Site error', 'The site had a problem while preparing the page. Try again later.']
+  : ['Can’t reach this page', 'The site could not provide this page.']));
+const certificateMessage = code <= -200 && code > -220 ? ['Connection isn’t private', 'The site’s security certificate has a problem, so it won’t be loaded.'] : null;
+const [title, detail] = MESSAGES[String(code)] || certificateMessage || httpMessage || ['Can’t reach this page', 'Something went wrong while loading the page.'];
 document.getElementById('title').textContent = title;
 document.getElementById('detail').textContent = detail;
 document.getElementById('url').textContent = target;
@@ -78,4 +114,16 @@ if (code >= 2001 && code <= 2003) {
   back.textContent = 'Go back';
   back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
   retry.before(back);
+}
+
+
+// Ordinary errors also need an escape route, even when there is no valid retry address.
+// Keep the existing action order and consent behavior on special warning pages.
+if (!document.getElementById('back')) {
+  const back = document.createElement('button');
+  back.id = 'back';
+  back.textContent = 'Go back';
+  back.classList.add('ghost');
+  back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
+  retry.after(back);
 }
