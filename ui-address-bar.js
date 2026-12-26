@@ -5,6 +5,9 @@ function siteShortcut(text) {
 }
 
 // File names, not sites
+const BARE_DOMAIN = /^[^\s/?#:@]+\.(?:xn--[a-z0-9-]+|\p{L}[\p{L}\p{M}]+)\.?(?::\d+)?(?:[/?#]|$)/iu;
+const LOCAL_ADDRESS = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[\da-f:]+\])(:\d+)?([/?#]|$)/i;
+const LOCAL_NAME = /^[\w-]+(:\d{2,5}(\/\S*)?|\/)$/;
 const NOT_SITES = /^[^/?#]+\.(js|ts|jsx|tsx|json|html?|css|txt|pdf|exe|msi|dll|png|jpe?g|gif|webp|svg|docx?|xlsx?|pptx?|csv|xml|php|cpp|java|jar|mp3|mp4|mkv|rar|bat|ini|log)$/i;
 function toUrl(input) {
   const text = input.trim();
@@ -12,11 +15,14 @@ function toUrl(input) {
   const match = siteShortcut(text);
   if (match !== undefined) return match ? SultanSearch.url(match.provider, match.query) : null;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) || /^(about:blank$|view-source:https?:\/\/)/i.test(text)) return text;
-  if (/^[a-z]:[\\/]/i.test(text)) return 'file:///' + encodeURI(text.replace(/\\/g, '/')).replace(/[#?]/g, encodeURIComponent); // a file on this PC
+  if (/^[a-z]:[\\/]/i.test(text)) { // a file on this PC
+    if (!text.isWellFormed()) return null; // do not open a different local file
+    return 'file:///' + encodeURI(text.replace(/\\/g, '/')).replace(/[#?]/g, encodeURIComponent);
+  }
   const search = SultanSearch.url(engine(), text);
-  if (/^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[\da-f:]+\])(:\d+)?([/?#]|$)/i.test(text) || /^[\w-]+(:\d{2,5}(\/\S*)?|\/)$/.test(text)) return 'http://' + text; // also nas:5000 and router/
+  if (LOCAL_ADDRESS.test(text) || LOCAL_NAME.test(text)) return 'http://' + text; // also nas:5000 and router/
   if (/^[^\s@/]+@[^\s@/]+$/.test(text) || NOT_SITES.test(text)) return search;
-  if (/^[^\s/?#:]+\.\p{L}{2,}(:\d+)?([/?#]|$)/u.test(text) && !/\s/.test(text)) return 'https://' + text;
+  if (BARE_DOMAIN.test(text) && !/\s/.test(text)) return 'https://' + text;
   return search;
 }
 
@@ -25,7 +31,7 @@ function toUrl(input) {
 function pasteTarget(value) {
   const text = value.trim();
   if (!text || text.length > 8192) return null;
-  const hostPort = /^(?:localhost|[\w.-]+\.[a-z]{2,}):\d+(?:[/?#]|$)/i.test(text);
+  const hostPort = LOCAL_ADDRESS.test(text) || LOCAL_NAME.test(text) || BARE_DOMAIN.test(text);
   if (!hostPort && /^[a-z][a-z0-9+.-]*:/i.test(text) && !/^https?:\/\//i.test(text)) return null;
   try {
     const target = toUrl(text);
@@ -34,7 +40,7 @@ function pasteTarget(value) {
     // A configured search may have query parameters after the user's terms.
     // Show the actual destination host, including for site-specific shortcuts.
     const provider = engine();
-    const search = text.startsWith('@') || target === provider.q + encodeURIComponent(text) + (provider.suffix || '');
+    const search = text.startsWith('@') || target === SultanSearch.url(provider, text);
     return { href: url.href, host: url.host, search };
   } catch { return null; }
 }
@@ -164,6 +170,7 @@ function buildSuggestions(text) {
   const calculation = calculationRow(text);
   if (calculation) return [calculation];
   const target = toUrl(text);
+  if (!target) return [];
   const primary = target.startsWith(engine().q)
     ? { kind: 'search', label: text.trim(), detail: engine().name, url: target }
     : { kind: 'go', label: target, detail: '', url: target };
