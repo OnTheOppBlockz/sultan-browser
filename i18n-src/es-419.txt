@@ -9,7 +9,7 @@
 9|Aún no tienes clave de recuperación. Si olvidas tu contraseña, perderás tus favoritos e inicios de sesión para siempre.
 10|Crear una
 11|No volver a preguntar
-12|Suelta para verlo en paralelo
+12|Suelta para ver las pestañas una al lado de la otra
 13|Ajustes rápidos
 14|Revisión de presupuesto T3
 15|Departamento
@@ -52,7 +52,7 @@
 52|Busca en Google o escribe una dirección
 53|Traducir esta página
 54|Pausa
-55|Ir a ella
+55|Ir a la pestaña
 56|Sonido (Alt+M)
 57|Más lento (Alt+[)
 58|Más rápido (Alt+])
@@ -90,9 +90,9 @@
 90|No se puede acceder a esta página
 91|Reintentar
 92|Buscar en la Web
-93|Pestaña dormida
-94|Esta pestaña está dormida
-95|Se pausó para ahorrar memoria. Haz clic en la pestaña para despertarla.
+93|Pestaña en suspensión
+94|Esta pestaña está en suspensión
+95|Se puso en pausa para ahorrar memoria. Haz clic en la pestaña para reactivarla.
 96|Conservar historial
 97|Sonido desactivado
 98|Sonido activado
@@ -102,7 +102,7 @@
 102|· reabrir
 103|· dormida
 104|Ninguna pestaña abierta coincide
-105|La página se bloqueó
+105|La página falló
 106|Reproduciendo sin sonido
 107|Reproduciendo
 108|· clic para pausar
@@ -214,7 +214,7 @@
 214|Haz clic otra vez para eliminar
 215|Haz clic otra vez para eliminar «
 216|Videos privados
-217|días
+217|días atrás
 218|Guardado para más tarde
 219|Cifrado con tu contraseña. Haz clic derecho en un enlace y elige «Guardar enlace en Ver más tarde».
 220|Aún no hay nada guardado. Presiona Alt+W en un video o haz clic derecho en un enlace.
@@ -240,10 +240,10 @@
 240|Elige algo para limpiar.
 241|Limpio. Tus favoritos, inicios de sesión guardados y videos privados están intactos.
 242|No se puede limpiar ahora.
-243|Limpiador
+243|Limpieza
 244|Memoria
 245|Uso en directo de Sultan en este PC. Pon límites y duerme las pestañas que no usas.
-246|Pestañas calientes
+246|Pestañas con alto consumo de recursos
 247|Limitador de RAM
 248|Cuando Sultan usa más que esto, las pestañas usadas hace más tiempo se duermen (nunca la que estás viendo, nunca una que reproduce sonido).
 249|Desactivado
@@ -257,8 +257,8 @@
 257|5 minutos
 258|10 minutos
 259|30 minutos
-260|Dormida
-261|Dormir
+260|En suspensión
+261|Suspender
 262|Cerrar
 263|% CPU ·
 264|Sultan Control
@@ -268,9 +268,9 @@
 268|El limitador de CPU durmió «
 269|Las descargas de esta sesión. La lista se olvida al bloquear; los archivos se quedan donde los guardaste (los videos privados se quedan en Videos privados).
 270|Aún no hay descargas.
-271|Borrar terminadas
+271|Quitar descargas finalizadas de la lista
 272|En pausa ·
-273|Hecho ·
+273|Finalizada ·
 274|Cancelada
 275|Fallida
 276|Reanudar

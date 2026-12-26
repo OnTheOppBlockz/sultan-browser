@@ -9,7 +9,7 @@
 9|Noch kein Wiederherstellungsschlüssel. Wenn du dein Passwort vergisst, sind deine Favoriten und Logins für immer verloren.
 10|Jetzt erstellen
 11|Nicht mehr fragen
-12|Loslassen, um sie nebeneinander zu zeigen
+12|Loslassen, um beide Tabs nebeneinander anzuzeigen
 13|Schnelleinstellungen
 14|Budgetprüfung Q3
 15|Abteilung
@@ -90,9 +90,9 @@
 90|Diese Seite ist nicht erreichbar
 91|Erneut versuchen
 92|Im Web suchen
-93|Schlafender Tab
-94|Dieser Tab schläft
-95|Er wurde pausiert, um Arbeitsspeicher zu sparen. Klick auf den Tab, um ihn aufzuwecken.
+93|Tab im Ruhemodus
+94|Dieser Tab ist im Ruhemodus
+95|Er wurde pausiert, um Arbeitsspeicher zu sparen. Klicke auf den Tab, um ihn wieder zu aktivieren.
 96|Verlauf behalten
 97|Ton aus
 98|Ton an
@@ -101,7 +101,7 @@
 101|Kürzlich geschlossen
 102|· wieder öffnen
 103|· schläft
-104|Kein offener Tab passt
+104|Keine passenden offenen Tabs
 105|Die Seite ist abgestürzt
 106|Wiedergabe stummgeschaltet
 107|Wiedergabe läuft
@@ -214,7 +214,7 @@
 214|Zum Löschen nochmal klicken
 215|Zum Löschen nochmal klicken: „
 216|Private Videos
-217|Tagen
+217|Tage zuvor
 218|Für später gespeichert
 219|Verschlüsselt mit deinem Passwort. Rechtsklick auf einen Link und „Link in Später ansehen speichern“ wählen.
 220|Noch nichts gespeichert. Drück Alt+W bei einem Video oder klick mit rechts auf einen Link.
@@ -243,7 +243,7 @@
 243|Bereinigung
 244|Arbeitsspeicher
 245|Sultans aktuelle Nutzung auf diesem PC. Setze Grenzen und lege ungenutzte Tabs schlafen.
-246|Heiße Tabs
+246|Tabs mit hoher Auslastung
 247|RAM-Begrenzer
 248|Wenn Sultan mehr als das nutzt, schlafen die am längsten unbenutzten Tabs ein (nie der, den du ansiehst, nie einer, der Ton abspielt).
 249|Aus
@@ -251,14 +251,14 @@
 251|Wenn Sultan dauerhaft mehr Prozessor als das nutzt, schläft der aktivste Tab im Hintergrund ein (nie der, den du ansiehst, nie einer, der Ton abspielt).
 252|Netzwerk-Begrenzer
 253|Begrenzt Download- und Upload-Geschwindigkeit für jeden Tab.
-254|Tab-Schlaf
+254|Tab-Ruhemodus
 255|Tabs, die du so lange nicht angesehen hast, werden entladen, um Speicher zu sparen.
 256|Nie
 257|5 Minuten
 258|10 Minuten
 259|30 Minuten
-260|Schläft
-261|Schlafen legen
+260|Im Ruhemodus
+261|In den Ruhemodus versetzen
 262|Schließen
 263|% CPU ·
 264|Sultan Control
@@ -268,7 +268,7 @@
 268|CPU-Begrenzer hat „
 269|Die Downloads dieser Sitzung. Die Liste wird beim Sperren vergessen; die Dateien bleiben, wo du sie gespeichert hast (private Videos bleiben in Private Videos).
 270|Noch keine Downloads.
-271|Fertige entfernen
+271|Abgeschlossene Downloads aus der Liste entfernen
 272|Pausiert ·
 273|Fertig ·
 274|Abgebrochen
