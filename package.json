@@ -65,6 +65,7 @@
       "list-work.js",
       "url-skip.js",
       "replace-file.js",
+      "key-file.js",
       "update-check.js",
       "sounds.js",
       "history-ui.js",

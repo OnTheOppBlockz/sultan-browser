@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const os = require('os');
 const i18n = require('./i18n-core.js');
 const replaceFile = require('./replace-file');
+const keyFile = require('./key-file');
 
 // A released Sultan takes no orders from whoever starts it (a changed shortcut, another program): no debugger, no
 // records of your connections, no switched-off protection, and none of the settings that only the tests use. The Node
@@ -439,9 +440,9 @@ function applySettings() {
 /* ====================== password + vault ====================== */
 
 function readAuth() {
-  try { return JSON.parse(fs.readFileSync(userFile('auth.json'), 'utf8')); } catch { return null; }
+  return keyFile.read(userFile('auth.json'));
 }
-function writeAuth(auth) { writeFileSafe(userFile('auth.json'), JSON.stringify(auth)); }
+function writeAuth(auth) { keyFile.write(userFile('auth.json'), auth, writeFileSafe); }
 
 /* ---- wrong attempts and the wipe ---- */
 const WIPE_AFTER = 5;
@@ -469,7 +470,7 @@ const attemptsLeft = () => (settings.wipeOnFailures ? Math.max(0, WIPE_AFTER - r
 function wipeEverything() {
   exportSession = null; unlocked = null;
   unfinished.clean();
-  for (const f of ['auth.json', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
+  for (const f of ['auth.json', 'auth.copy.json', 'auth.copy.json.tmp', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   // the previous vault copy, any damaged copies and the prepared ad lists (they name your own lists) go too
@@ -499,7 +500,7 @@ const attemptDelay = () => new Promise((r) => setTimeout(r, Math.min(readFailure
 // Favorites and logins are stored encrypted (AES-256-GCM) with a key derived from your password.
 // The previous copy is kept too (vault.prev.bin): if the newest one is ever damaged (a power cut mid-write),
 // the previous one opens instead. If neither opens, Sultan never writes over them (so nothing is lost for good).
-let vaultBroken = false;
+let vaultBroken = false, vaultFrom = '';
 function readVaultFile(name) {
   const buf = fs.readFileSync(userFile(name));
   const decipher = crypto.createDecipheriv('aes-256-gcm', vaultKey, buf.subarray(0, 12));
@@ -514,13 +515,14 @@ function loadVault() {
   watchLater = [];
   videoPrefs = {}; ownRules = [];
   privateVideos = []; autofillData = { addresses: [], cards: [] };
-  vaultBroken = false;
+  vaultBroken = false; vaultFrom = '';
   if (!vaultKey) return;
   let data = null;
   const exists = (n) => { try { return fs.statSync(userFile(n)).size > 0; } catch { return false; } };
-  for (const name of ['vault.bin', 'vault.prev.bin']) {
+  // (vault.bin.tmp: written in full, but the cut came before it took its place)
+  for (const name of ['vault.bin', 'vault.bin.tmp', 'vault.prev.bin']) {
     if (!exists(name)) continue;
-    try { data = readVaultFile(name); if (name !== 'vault.bin') console.error('vault.bin could not be opened; using the previous copy'); break; } catch { /* try the previous copy */ }
+    try { data = readVaultFile(name); vaultFrom = name; if (name !== 'vault.bin') console.error('vault.bin could not be opened; using the previous copy'); break; } catch { /* try the previous copy */ }
   }
   if (!data) {
     if (exists('vault.bin') || exists('vault.prev.bin')) {
@@ -570,8 +572,9 @@ function writeVault() {
   // written in full and flushed to the disk before it replaces the old one; the old one becomes the previous copy
   const fd = fs.openSync(tmp, 'w');
   try { fs.writeFileSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-  try { if (fs.existsSync(file)) replaceFile(file, userFile('vault.prev.bin')); } catch { /* keep going */ }
-  replaceFile(tmp, file); // (a crash right between the two leaves the previous copy, which opens instead)
+  // (a damaged vault.bin must not take the place of the previous copy that just opened)
+  try { if (fs.existsSync(file) && !/prev|tmp/.test(vaultFrom)) replaceFile(file, userFile('vault.prev.bin')); } catch { /* keep going */ }
+  replaceFile(tmp, file); vaultFrom = 'vault.bin'; // (a crash right between the two leaves the previous copy, which opens instead)
   syncSoon();
 }
 
@@ -1416,6 +1419,8 @@ ipcMain.handle('auth:setup', (e, password) => {
   if (readAuth()) return { ok: false, error: 'Password already set.' };
   if (typeof password !== 'string' || password.length < MIN_PASSWORD) return { ok: false, error: 'Use at least 10 characters.' };
   const key = crypto.randomBytes(32);
+  // A vault whose key file is gone can't be opened with a new password. Set aside, or nothing new would ever be saved over it.
+  for (const f of ['vault.bin', 'vault.prev.bin', 'vault.bin.tmp']) try { if (fs.existsSync(userFile(f))) replaceFile(userFile(f), userFile('vault.damaged-' + Date.now() + f.length + '.bin')); } catch { /* reported when it is opened */ }
   writeAuth(passwordRecord(password, key));
   writeFailures(0);
   mode = 'real';
@@ -1452,6 +1457,7 @@ async function verifyLock(e, password) {
       writeAuth({ ...auth, ...passwordRecord(pw, key) });
     }
     noteIntrusion();
+    try { keyFile.repair(userFile('auth.json'), writeFileSafe); } catch { /* next unlock */ }
     writeFailures(0);
     mode = 'real';
     vaultKey = key;

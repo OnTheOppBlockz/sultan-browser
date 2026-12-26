@@ -83,12 +83,19 @@ const server = http.createServer((req, res) => {
   const damage = async (file, how) => { await sleep(500); await s.kill(); const f = path.join(ud, file), b = fs.readFileSync(f); fs.writeFileSync(f, how(b)); s = await start(ud); m = await s.unlock(PW); };
   await step('a half-written data file: the copy before it opens', async () => { await damage('vault.bin', (b) => b.subarray(0, b.length >> 1)); return (await names(m)).includes('one') || 'lost'; });
   await step('and saving works again afterwards', async () => { await add(m, 'three'); await sleep(500); await s.kill(); s = await start(ud); m = await s.unlock(PW); const n = await names(m); return (n.includes('three') && n.includes('one')) || n.slice(-3); });
+  await step('the damaged file never takes the place of the good copy', async () => { await damage('vault.bin', (b) => b.subarray(0, b.length >> 1)); await add(m, 'four'); await damage('vault.bin', () => Buffer.alloc(0)); return (await names(m)).includes('three') || 'lost'; });
+  await step('cut after writing, before it took its place', async () => { await sleep(500); await s.kill(); fs.renameSync(path.join(ud, 'vault.bin'), path.join(ud, 'vault.bin.tmp')); fs.rmSync(path.join(ud, 'vault.prev.bin'), { force: true }); s = await start(ud); m = await s.unlock(PW); return (await names(m)).includes('three') || 'lost'; });
+  for (const [what, how] of [['emptied', () => Buffer.alloc(0)], ['full of zeros', (b) => Buffer.alloc(b.length)], ['changed by one letter', (b) => Buffer.from(b.toString().replace(/("hash":")(.)/, (_, a, c) => a + (c === '0' ? '1' : '0')))]]) await step('the key file is ' + what + ': your password still opens everything', async () => { await damage('auth.json', how); return (await names(m)).includes('three') || 'lost'; });
+  await step('both key files are there and the same again', () => fs.readFileSync(path.join(ud, 'auth.json'), 'utf8') === fs.readFileSync(path.join(ud, 'auth.copy.json'), 'utf8'));
   await step('an empty settings file: Sultan starts with its normal settings', async () => { await damage('settings.json', () => Buffer.alloc(0)); return (await names(m)).includes('three') || 'lost'; });
   await step('closing the window normally keeps everything too', async () => {
     await m.evaluate(async () => { await saveSetting({ restoreTabs: true }); }); await m.evaluate((u) => { newTab(u); }, SITE + '/closing'); await sleep(2000);
     const closed = await s.quit(); s = await start(ud); m = await s.unlock(PW); const u = await urls(m);
     return (closed && u.some((x) => x.endsWith('/closing'))) || { closed, u };
   });
+  await step('both key files are gone: a new start that saves, and the old vault is set aside', async () => {
+    await s.kill(); for (const f of ['auth.json', 'auth.copy.json']) fs.rmSync(path.join(ud, f)); s = await start(ud); m = await s.unlock('recovery-new-22', true); await add(m, 'fresh'); await sleep(500);
+    await s.kill(); s = await start(ud); m = await s.unlock('recovery-new-22'); const n = await names(m); return (n.join() === 'fresh' && fs.readdirSync(ud).some((f) => /^vault\.damaged-/.test(f))) || n; });
   ok(!s.errors.length, 'no script errors in Sultan ' + s.errors.slice(0, 3).join(' / '));
   await s.kill(); server.close(); try { fs.rmSync(ud, { recursive: true, force: true }); } catch { /* left behind */ }
   done();
