@@ -235,6 +235,7 @@ function parseCsv(text) {
 let lastImportedCsv = null;
 ipcMain.handle('logins:import', async (e) => {
   if (!ctx.loginsAllowed(e)) return { error: 'Not available.' };
+  const session = ctx.unlocked;
   let file;
   if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
   else {
@@ -244,6 +245,7 @@ ipcMain.handle('logins:import', async (e) => {
   }
   let rows;
   try { rows = parseCsv(await fs.promises.readFile(file, 'utf8')); } catch { return { error: 'That file couldn’t be read.' }; }
+  if (!session || ctx.unlocked !== session) return { error: 'Not available.' }; // locked meanwhile
   const head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
   const col = (...names) => head.findIndex((h) => names.includes(h));
   const iUrl = col('url', 'login_uri', 'website', 'origin');
@@ -261,13 +263,13 @@ ipcMain.handle('logins:import', async (e) => {
     added++;
   }
   if (added) ctx.saveVault();
-  lastImportedCsv = file;
+  lastImportedCsv = { file, session };
   return { ok: true, added, list: loginSummary() };
 });
 // The exported file holds your passwords in plain text: offer to delete it
 ipcMain.handle('logins:delete-csv', (e) => {
-  if (!ctx.loginsAllowed(e) || !lastImportedCsv) return false;
-  try { fs.unlinkSync(lastImportedCsv); lastImportedCsv = null; return true; } catch { return false; }
+  if (!ctx.loginsAllowed(e) || !lastImportedCsv || lastImportedCsv.session !== ctx.unlocked) return false;
+  try { fs.unlinkSync(lastImportedCsv.file); lastImportedCsv = null; return true; } catch { return false; }
 });
 
 ipcMain.handle('logins:reveal', (e, { origin, username }) => {

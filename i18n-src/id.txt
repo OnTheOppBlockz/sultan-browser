@@ -960,3 +960,5 @@
 960|Sama seperti Windows
 961|Cadangan juga mencakup alamat, kartu, ruang kerja, tab yang disematkan, dan situs bilah sisi Anda.
 962|Cadangan Anda telah dipulihkan.
+963|Ekstensi ini meminta akses tambahan:
+964|Terenkripsi, tetapi belum diverifikasi

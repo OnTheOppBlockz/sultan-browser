@@ -948,3 +948,5 @@
 960|Kapareho ng Windows
 961|Kasama rin sa mga backup ang iyong mga address, card, workspace, naka-pin na tab at site sa sidebar.
 962|Naibalik na ang iyong backup.
+963|Humihingi ang extension na ito ng dagdag na access:
+964|Naka-encrypt, pero hindi na-verify

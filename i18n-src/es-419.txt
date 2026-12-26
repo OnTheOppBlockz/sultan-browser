@@ -960,3 +960,5 @@
 960|Igual que Windows
 961|Las copias de seguridad también incluyen tus direcciones, tarjetas, espacios de trabajo, pestañas fijadas y sitios de la barra lateral.
 962|Se restauró tu copia de seguridad.
+963|Esta extensión pide más acceso:
+964|Cifrada, pero no verificada

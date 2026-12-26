@@ -52,6 +52,14 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
       await open();
       assert.equal(await text('.site-head h3'), 'www.alpha.test');
       assert.equal(await text('.site-state'), t('Secure connection'));
+      await close();
+      await page.evaluate(() => { window.sultan.ownCertificate = async () => true; });
+      await open();
+      assert.equal(await text('.site-state'), t('Encrypted, but not verified'));
+      await close();
+      await page.evaluate(() => { window.sultan.ownCertificate = async () => false; });
+      await open();
+      assert.equal(await text('.site-state'), t('Secure connection'));
       assert.equal(await page.$eval('#site-info strong', e => e.parentNode.hidden), true);
       await page.evaluate(() => testEvents.onBlockedCounts({ 1: 17, 7: 6 }));
       assert.equal(await text('strong'), '17');

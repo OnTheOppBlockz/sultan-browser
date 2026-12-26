@@ -29,6 +29,7 @@
       "web-session.js",
       "ad-hiding.js",
       "private-videos.js",
+      "unfinished.js",
       "page-menu.js",
       "page-guard.js",
       "saved-logins.js",

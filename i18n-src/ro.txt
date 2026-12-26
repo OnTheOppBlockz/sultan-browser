@@ -960,3 +960,5 @@
 960|La fel ca Windows
 961|Copiile de rezervă includ și adresele, cardurile, spațiile de lucru, filele fixate și site-urile din bara laterală.
 962|Copia de rezervă a fost restaurată.
+963|Această extensie cere acces suplimentar:
+964|Criptată, dar neverificată

@@ -960,3 +960,5 @@
 960|Stejně jako Windows
 961|Zálohy obsahují i vaše adresy, karty, pracovní prostory, připnuté karty a weby v postranním panelu.
 962|Záloha byla obnovena.
+963|Toto rozšíření žádá o další přístup:
+964|Šifrováno, ale neověřeno

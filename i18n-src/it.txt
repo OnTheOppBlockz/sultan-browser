@@ -960,3 +960,5 @@
 960|Come Windows
 961|I backup includono anche indirizzi, carte, spazi di lavoro, schede bloccate e siti della barra laterale.
 962|Il backup è stato ripristinato.
+963|Questa estensione chiede altri permessi:
+964|Crittografata, ma non verificata

@@ -173,7 +173,7 @@ The panic and boss keys can be changed in **Settings > Shortcuts**, where you'll
 
 Windows Settings > Apps > Sultan > Uninstall.
 
-Uninstalling (or installing Sultan again over itself) keeps your data: password, favorites, logins, sign-ins, history and private videos, all encrypted. To erase it for good as well, delete the folder `%APPDATA%\Sultan` afterwards (type that into the Explorer address bar).
+Uninstalling (or installing Sultan again over itself) keeps your data: password, favorites, logins, sign-ins, history and private videos, all encrypted. To remove it as well, delete the folder `%APPDATA%\Sultan` afterwards (type that into the Explorer address bar).
 
 ---
 
@@ -232,7 +232,7 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - **HTTPS-first browsing** tries to upgrade public HTTP pages. If the secure connection fails, you can go back or choose to continue over HTTP.
 - **Site permissions** let you allow or block camera, microphone, location, notifications, clipboard reading and MIDI on eligible HTTPS or local pages. Review saved choices under **Settings > Privacy and blocking > Site permissions**.
 - **Scam sites and adult ads** are stopped even where ad blocking is paused: scam, phishing and malware sites with a warning, adult sites whenever a page, pop-up or redirect brings you there. An adult site you type yourself or pick from search results opens. The lists come from [HaGeZi's DNS Blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0) and are checked on your PC.
-- **Chrome extensions** are off by default. Turn them on under **Settings > Tabs and interface > Extensions**, restart, and add the .zip or .crx file from the extension maker's own page. While they are on, website data is on the disk instead of only in memory; it is erased when Sultan locks, and the last traces at the next start. Tested with uBlock Origin Lite, Dark Reader and Bitwarden (up to its login screen). Not every extension works: rules that change headers, side panels and keyboard shortcuts of extensions are not supported.
+- **Chrome extensions** are off by default. Turn them on under **Settings > Tabs and interface > Extensions**, restart, and add the .zip or .crx file from the extension maker's own page. If an extension wants more access later, Sultan asks you first. While they are on, website data is on the disk instead of only in memory; it is erased when Sultan locks, and the last traces at the next start. Tested with uBlock Origin Lite, Dark Reader and Bitwarden (up to its login screen). Not every extension works: rules that change headers, side panels and keyboard shortcuts of extensions are not supported.
 - **Sync** favorites, logins, Watch later and your own filter lists and rules between your PCs through a folder of your own cloud app (**Settings > Lock and wipe**). The files are encrypted on your PC. Sultan has no server.
 - **Address lookups (DNS)** go to Cloudflare over an encrypted connection. Choose Quad9 or the setting of your PC under **Settings > Privacy and blocking**. Whoever answers these lookups can see which sites you visit.
 - **Tracking tags** (fbclid, gclid, msclkid and others) are taken off links before the page opens.
@@ -328,7 +328,7 @@ Sultan generates these cues locally with Web Audio. Loss of focus, the privacy c
 - When available, **Search image with Google Lens** in the image menu sends the image’s address to Google.
 
 **Private videos**
-- Private videos are encrypted with your password (AES-256-GCM, in 1 MB pieces) and kept in Sultan's own folder. Other people using your PC can't find or play them, not even with another video player: they only play inside Sultan, and only while it's unlocked. The list of titles is encrypted too.
+- Private videos are encrypted with your password (AES-256-GCM, in 1 MB pieces) and kept in Sultan's own folder. Other people using your PC can see that there are files, but can't play them, not even with another video player: they only play inside Sultan, and only while it's unlocked. The list of titles is encrypted too.
 - The film icon in the sidebar lists them: click to play (with seeking; it carries on where you stopped), pencil to rename, arrow to export a normal copy (for example to a USB stick), X twice to delete.
 - The search box finds videos by title.
 - **Add from your PC…** copies videos you already have (MP4, M4V, WebM, MOV) into Private videos. The originals stay where they were, so delete them yourself if you only want the private copy.

@@ -960,3 +960,5 @@
 960|Enako kot Windows
 961|Varnostne kopije vključujejo tudi vaše naslove, kartice, delovne prostore, pripete zavihke in spletna mesta v stranski vrstici.
 962|Varnostna kopija je obnovljena.
+963|Ta razširitev prosi za dodaten dostop:
+964|Šifrirano, vendar nepreverjeno

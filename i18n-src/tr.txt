@@ -960,3 +960,5 @@
 960|Windows ile aynı
 961|Yedekler adreslerinizi, kartlarınızı, çalışma alanlarınızı, sabitlenmiş sekmelerinizi ve kenar çubuğu sitelerinizi de içerir.
 962|Yedeğiniz geri yüklendi.
+963|Bu uzantı daha fazla erişim istiyor:
+964|Şifreli, ancak doğrulanmamış

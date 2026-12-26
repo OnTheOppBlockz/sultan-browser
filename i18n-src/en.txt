@@ -960,3 +960,5 @@ Strength of the light
 Same as Windows
 Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.
 Your backup was restored.
+This extension asks for more access:
+Encrypted, but not verified

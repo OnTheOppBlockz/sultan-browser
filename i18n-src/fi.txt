@@ -960,3 +960,5 @@
 960|Sama kuin Windowsissa
 961|Varmuuskopiot sisältävät myös osoitteesi, korttisi, työtilasi, kiinnitetyt välilehdet ja sivupalkin sivustot.
 962|Varmuuskopio on palautettu.
+963|Tämä laajennus pyytää lisää käyttöoikeuksia:
+964|Salattu, mutta ei vahvistettu

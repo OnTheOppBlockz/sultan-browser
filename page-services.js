@@ -70,6 +70,7 @@ ipcMain.handle('page:print', (e, wcId, request = {}) => {
 
 require('./page-export').install({
   session:() => ctx.exportSession,
+  unfinished:ctx.unfinished,
   ipcMain, dialog, owner:() => ctx.mainWin, tabContents,
   allowed:e => ctx.fromUI(e) && e.senderFrame === e.sender.mainFrame &&
     ctx.mode === 'real' && !!ctx.vaultKey && !ctx.bossActive,

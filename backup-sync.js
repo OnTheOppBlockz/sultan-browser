@@ -80,8 +80,9 @@ ipcMain.handle('backup:export', async (e, password) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return { ok: false, error: 'Not available.' };
   const auth = ctx.readAuth();
   if (!auth || !matches(auth, String(password || ''))) return { ok: false, error: 'That isn\u2019t your Sultan password.' };
-  const file = await pickFile(true);
+  const session = ctx.unlocked, file = await pickFile(true);
   if (!file) return { ok: false, cancelled: true };
+  if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' }; // locked meanwhile: there is nothing to save, and an older backup must stay
   try {
     ctx.writeFileSafe(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs, workspaces: ctx.workspaceList }));
   } catch { return { ok: false, error: 'The backup couldn\u2019t be saved there. Try another folder.' }; }
@@ -89,8 +90,9 @@ ipcMain.handle('backup:export', async (e, password) => {
 });
 ipcMain.handle('backup:import', async (e, password) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return { ok: false, error: 'Not available.' };
-  const file = await pickFile(false);
+  const session = ctx.unlocked, file = await pickFile(false);
   if (!file) return { ok: false, cancelled: true };
+  if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' };
   let raw;
   try { raw = fs.readFileSync(file); } catch { return { ok: false, error: 'That file couldn\u2019t be opened.' }; }
   if (raw.length > 50 * 1024 * 1024) return { ok: false, error: 'That isn\u2019t a Sultan backup.' };

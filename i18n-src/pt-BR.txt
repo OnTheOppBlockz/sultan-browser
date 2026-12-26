@@ -960,3 +960,5 @@
 960|Igual ao Windows
 961|Os backups também incluem seus endereços, cartões, espaços de trabalho, guias fixadas e sites da barra lateral.
 962|Seu backup foi restaurado.
+963|Esta extensão pede mais acesso:
+964|Criptografada, mas não verificada

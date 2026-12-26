@@ -48,6 +48,7 @@ contextBridge.exposeInMainWorld('sultan', {
   snapshot: (id, action, data) => ipcRenderer.invoke('page:snapshot', id, action, data),
   capture: (id) => ipcRenderer.invoke('capture', id),
   loginsFor: (origin) => ipcRenderer.invoke('logins:for', origin),
+  ownCertificate: (url) => ipcRenderer.invoke('site:own-certificate', url),
   loginsList: () => ipcRenderer.invoke('logins:list'),
   loginsSave: (login) => ipcRenderer.invoke('logins:save', login),
   loginsReveal: (ref) => ipcRenderer.invoke('logins:reveal', ref),

@@ -20,7 +20,7 @@ function pdfOptions(request) {
   return result;
 }
 
-function install({ ipcMain, dialog, owner, allowed, session, tabContents }) {
+function install({ ipcMain, dialog, owner, allowed, session, tabContents, unfinished }) {
   let busySession = null;
   ipcMain.handle('page:export', async (event, id, format, request) => {
     const token = session();
@@ -51,6 +51,7 @@ function install({ ipcMain, dialog, owner, allowed, session, tabContents }) {
       if (!current() || !filePath || path.extname(filePath).toLowerCase() !== '.' + format) return false;
       // Stage on the destination volume. Keep an existing file intact on failure.
       dir = await fs.mkdtemp(path.join(path.dirname(filePath), '.sultan-export-'));
+      unfinished?.begin(dir);
       if (!current()) return false;
       const temp = path.join(dir,'page.' + format);
       if (format === 'pdf') {
@@ -67,7 +68,7 @@ function install({ ipcMain, dialog, owner, allowed, session, tabContents }) {
     } catch { return false; }
     finally {
       wc.removeListener('did-start-navigation', invalidate);
-      if (dir) await fs.rm(dir,{ recursive:true, force:true }).catch(() => {});
+      if (dir) await fs.rm(dir,{ recursive:true, force:true }).then(() => unfinished?.end(dir), () => {});
       if (busySession === token) busySession = null;
     }
   });

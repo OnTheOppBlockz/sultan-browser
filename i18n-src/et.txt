@@ -960,3 +960,5 @@
 960|Sama mis Windowsis
 961|Varukoopiad sisaldavad ka sinu aadresse, kaarte, tööruume, kinnitatud vahelehti ja külgriba saite.
 962|Sinu varukoopia on taastatud.
+963|See laiendus küsib rohkem juurdepääsu:
+964|Krüptitud, kuid kontrollimata

@@ -269,6 +269,10 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   const windowOut = async (x, more) => { const w = win(); const b = w.getBounds(); return { id: WINDOW, focused: w.isFocused(), top: b.y, left: b.x, width: b.width, height: b.height, incognito: false, type: 'normal', state: w.isMaximized() ? 'maximized' : 'normal', alwaysOnTop: false, ...(more && more.populate ? { tabs: await allTabs(x) } : {}) }; };
 
   /* ---- the calls ---- */
+  // Extra access an extension may ask for later. Everything it lists as "optional" waits until you say yes
+  const has = (x, name) => (x.m.permissions || []).includes(name) || (list[x.dir].allowed || []).includes(name);
+  const mayAsk = (x, name) => Object.values(NEEDS).includes(name) && (x.m.optional_permissions || []).includes(name);
+  const names = (p, key) => (p && Array.isArray(p[key]) ? p[key].map(String) : []);
   const NEEDS = { cookies: 'cookies', webNavigation: 'webNavigation', contextMenus: 'contextMenus', notifications: 'notifications' };
   const calls = {
     'tabs.query': async (x, q) => {
@@ -391,6 +395,33 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     'webNavigation.getAllFrames': async (x, d) => { const wc = await target(x, d.tabId); return wc.mainFrame.framesInSubtree.map(frameOut).filter((f) => files.allowsHost(x.m, f.url) || f.url === 'about:blank'); },
     'webNavigation.getFrame': async (x, d) => (await calls['webNavigation.getAllFrames'](x, d)).find((f) => f.frameId === d.frameId) || null,
 
+    'permissions.getAll': async (x) => ({ permissions: [...new Set([...(x.m.permissions || []).filter((p) => !/:|^<all_urls>$/.test(p)), ...(list[x.dir].allowed || [])])], origins: files.hostPatterns(x.m) }),
+    'permissions.contains': async (x, p) => names(p, 'permissions').every((n) => has(x, n)) && names(p, 'origins').every((o) => files.hostPatterns(x.m).some((h) => h === o || h === '<all_urls>' || h === '*://*/*')),
+    'permissions.request': async (x, p) => {
+      if (await calls['permissions.contains'](x, p)) return true;
+      const extra = names(p, 'permissions').filter((n) => !has(x, n));
+      if (!extra.length || !extra.every((n) => mayAsk(x, n)) || !await calls['permissions.contains'](x, { origins: names(p, 'origins') }) || x.asking || x.refused) return false;
+      x.asking = true;
+      try {
+        const yes = process.env.SULTAN_EXTENSION_PATH ? 0 : (await dialog.showMessageBox(win(), { type: 'question', buttons: [T('Allow'), T('Block')], defaultId: 1, cancelId: 1, noLink: true,
+          message: x.m.name.slice(0, 80), detail: T('This extension asks for more access:') + ' ' + extra.join(', ') })).response;
+        if (yes !== 0) { x.refused = true; return false; } // it can't keep asking until Sultan locks
+        if (!real() || running.get(x.ext.id) !== x) return false;
+        list[x.dir].allowed = [...(list[x.dir].allowed || []), ...extra];
+        saveList();
+        emit('permissions.onAdded', () => [{ permissions: extra, origins: [] }], x);
+        return true;
+      } finally { x.asking = false; }
+    },
+    'permissions.remove': async (x, p) => {
+      const gone = names(p, 'permissions').filter((n) => (list[x.dir].allowed || []).includes(n));
+      if (!gone.length) return false;
+      list[x.dir].allowed = list[x.dir].allowed.filter((n) => !gone.includes(n));
+      saveList();
+      emit('permissions.onRemoved', () => [{ permissions: gone, origins: [] }], x);
+      return true;
+    },
+
     'notifications.create': async (x, id, o) => { if (id && typeof id === 'object') { o = id; id = null; } notify(x.ext.name + ': ' + [o && o.title, o && o.message].filter(Boolean).join(' \u2013 ').slice(0, 200)); return id || crypto.randomUUID(); },
     'notifications.update': async () => true,
     'notifications.clear': async () => true,
@@ -401,7 +432,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     try {
       const need = NEEDS[String(name).split('.')[0]];
       if (!x || !real() || !Object.hasOwn(calls, name)) fail('Not supported in Sultan: ' + name);
-      if (need && !(x.m.permissions || []).includes(need) && !(x.m.optional_permissions || []).includes(need)) fail('The extension has no permission for ' + need + '.');
+      if (need && !has(x, need)) fail('The extension has no permission for ' + need + '.');
       const list = Array.isArray(args) ? args : [];
       return { value: await (name === 'tabs.getCurrent' ? calls[name](x, null, from) : calls[name](x, ...list)) };
     } catch (e) { return { error: String((e && e.message) || e) }; }
@@ -572,7 +603,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         const it = standIns.get(request.url);
         return it ? new Response(await fs.promises.readFile(it.file), { headers: { 'content-type': it.type, 'access-control-allow-origin': '*' } }) : Response.error();
       });
-      ses.cookies.on('changed', (_e, cookie, cause, removed) => emit('cookies.onChanged', (x) => ((x.m.permissions || []).includes('cookies') && files.allowsHost(x.m, cookieUrl(cookie)) ? [{ cookie: cookieOut(cookie), cause: cause === 'inserted' ? 'explicit' : cause, removed }] : null)));
+      ses.cookies.on('changed', (_e, cookie, cause, removed) => emit('cookies.onChanged', (x) => (has(x, 'cookies') && files.allowsHost(x.m, cookieUrl(cookie)) ? [{ cookie: cookieOut(cookie), cause: cause === 'inserted' ? 'explicit' : cause, removed }] : null)));
       app.on('web-contents-created', (_e, wc) => { if (wc.getType() === 'webview') watchTab(wc); });
     },
     async start() {

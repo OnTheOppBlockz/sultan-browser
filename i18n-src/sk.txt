@@ -960,3 +960,5 @@
 960|Rovnako ako Windows
 961|Zálohy obsahujú aj vaše adresy, platobné karty, pracovné priestory, pripnuté karty a stránky na bočnom paneli.
 962|Vaša záloha bola obnovená.
+963|Toto rozšírenie žiada o ďalší prístup:
+964|Šifrované, ale neoverené

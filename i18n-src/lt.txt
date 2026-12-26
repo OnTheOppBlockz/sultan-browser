@@ -960,3 +960,5 @@
 960|Kaip „Windows“
 961|Atsarginėse kopijose taip pat yra jūsų adresai, kortelės, darbo sritys, prisegti skirtukai ir šoninės juostos svetainės.
 962|Atsarginė kopija atkurta.
+963|Šis plėtinys prašo daugiau prieigos:
+964|Šifruota, bet nepatikrinta

@@ -118,6 +118,7 @@ let mainWin = null;
 let settings = { ...DEFAULT_SETTINGS };
 let mode = 'real';            // 'real' or 'decoy' (duress password)
 let bossActive = false;
+let unlocked = null; // a new token every time Sultan opens, null while locked: tells work that waited whether it is still the same session
 let exportSession = null; // Opaque identity only, never hold a vault key across a picker.
 let vaultKey = null;          // only in memory, only while unlocked
 let favorites = [];
@@ -149,6 +150,7 @@ const downloads = new Map();   // this session's downloads (memory only)
 let downloadSeq = 0;
 
 const userFile = (name) => path.join(app.getPath('userData'), name);
+const unfinished = require('./unfinished')(() => userFile('unfinished.json'));
 
 // Write to a temporary file, then swap it in: a crash or power cut mid-save can't leave a half-written file
 function writeFileSafe(file, data) {
@@ -189,6 +191,8 @@ const ctx = {
   get ElectronBlocker() { return ElectronBlocker; },
   get engine() { return engine; },
   get exportSession() { return exportSession; },
+  get unlocked() { return unlocked; },
+  get unfinished() { return unfinished; },
   get filterKeys() { return filterKeys; },
   get fpSecret() { return fpSecret; },
   get fromUI() { return fromUI; },
@@ -437,12 +441,13 @@ function noteIntrusion() {
 const attemptsLeft = () => (settings.wipeOnFailures ? Math.max(0, WIPE_AFTER - readFailures()) : null);
 
 function wipeEverything() {
-  exportSession = null;
+  exportSession = null; unlocked = null;
+  unfinished.clean();
   for (const f of ['auth.json', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
-  // the previous vault copy and any damaged copies go too
-  try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
+  // the previous vault copy, any damaged copies and the prepared ad lists (they name your own lists) go too
+  try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$|^adblock-[\w-]+\.(json|bin)(\.tmp)?$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
   vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; ownRules = []; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
@@ -577,6 +582,9 @@ app.on('certificate-error', (e, _wc, url, _error, certificate, cb) => {
   if (!localAddress(host)) return;
   if (certAllowed.get(host) === certificate.fingerprint) { e.preventDefault(); cb(true); } else certSeen.set(host, certificate.fingerprint);
 });
+// Only Sultan's own windows may ask for things here; websites reach just the few made for them
+const FOR_PAGES = /^(sultan:|start:|ext:call$)/, handle = ipcMain.handle.bind(ipcMain);
+ipcMain.handle = (name, answer) => handle(name, (e, ...args) => (FOR_PAGES.test(name) || fromUI(e) || fromLock(e) ? answer(e, ...args) : null));
 const ERROR_PAGE = pathToFileURL(path.join(__dirname, 'error.html')).href + '?';
 const fromErrorPage = (e) => e.sender.getType() === 'webview' && (e.senderFrame ? e.senderFrame.url : e.sender.getURL()).startsWith(ERROR_PAGE);
 ipcMain.on('sultan:cert', (e, url, allow) => {
@@ -585,6 +593,8 @@ ipcMain.on('sultan:cert', (e, url, allow) => {
   if (allow && certSeen.has(host)) certAllowed.set(host, certSeen.get(host));
   e.returnValue = certSeen.has(host);
 });
+// For the site information: https, but with a certificate you accepted yourself
+ipcMain.handle('site:own-certificate', (_e, url) => { try { const u = new URL(String(url)); return u.protocol === 'https:' && certAllowed.has(u.hostname.toLowerCase()); } catch { return false; } });
 const httpAllowed = new Set();      // hosts you chose "Continue to the insecure site" for (until Sultan locks)
 const httpsUpgraded = new Map();    // webContents id -> { https, http } of the page last upgraded there
 // This PC, your router and other devices at home stay on http (they rarely have certificates)
@@ -1180,6 +1190,7 @@ async function openAfterAuth() {
     applyOwnRules();
     startKeepTimer();
     exportSession = mode === 'real' && vaultKey ? Symbol() : null;
+    unlocked = exportSession && Symbol();
     createMainWindow();
     remindIfEngineOld();
     tellUpdateReady();
@@ -1252,6 +1263,7 @@ function rememberTabs(panic) {
 }
 
 async function lockNow(opts = {}) {
+  unlocked = null;
   exportSession = null; // Stop exports before the first await, including during sign-in persistence.
   // the panic key hides Sultan at once, before anything else happens
   if (opts.panic && mainWin && !mainWin.isDestroyed()) { try { mainWin.hide(); } catch { /* closing */ } }
@@ -2124,6 +2136,7 @@ if (!gotLock) {
     if (extensions) extensions.attach();
     applySpellcheck();
     registerVideoProtocol();
+    unfinished.clean();
     applyNetworkLimit();
     blockerReady = refreshLists();
     setInterval(refreshLists, 6 * 60 * 60 * 1000);

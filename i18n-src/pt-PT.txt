@@ -960,3 +960,5 @@
 960|Igual ao Windows
 961|As cópias de segurança incluem também as suas moradas, cartões, espaços de trabalho, separadores fixados e sites da barra lateral.
 962|A sua cópia de segurança foi restaurada.
+963|Esta extensão pede mais acesso:
+964|Encriptada, mas não verificada

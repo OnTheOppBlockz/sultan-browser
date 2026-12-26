@@ -960,3 +960,5 @@
 960|Tak jak w Windows
 961|Kopie zapasowe zawierają też adresy, karty płatnicze, obszary robocze, przypięte karty i witryny z paska bocznego.
 962|Kopia zapasowa została przywrócona.
+963|To rozszerzenie prosi o dodatkowy dostęp:
+964|Szyfrowane, ale niezweryfikowane

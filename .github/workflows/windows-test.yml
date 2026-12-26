@@ -192,6 +192,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/look-choices.js || (echo "retrying once"; node test/look-choices.js)
+      - name: Locking or stopping halfway loses nothing and leaves nothing behind
+        if: always()
+        shell: bash
+        run: node test/locked-meanwhile.js || (echo "retrying once"; node test/locked-meanwhile.js)
       - name: The address bar and saved logins belong to the open page
         if: always()
         shell: bash

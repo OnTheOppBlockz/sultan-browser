@@ -46,10 +46,10 @@ class VaultSink {
   abort() { try { fs.unlinkSync(this.tmp); } catch { /* not there */ } }
 }
 class FileSink {
-  constructor(file) { this.file = file; this.tmp = file + '.part'; fs.writeFileSync(this.tmp, Buffer.alloc(0)); }
+  constructor(file) { this.file = file; this.tmp = file + '.sultan-part'; ctx.unfinished.begin(this.tmp); fs.writeFileSync(this.tmp, Buffer.alloc(0)); }
   async append(data) { await fs.promises.appendFile(this.tmp, data); }
-  async close() { fs.renameSync(this.tmp, this.file); }
-  abort() { try { fs.unlinkSync(this.tmp); } catch { /* not there */ } }
+  async close() { fs.renameSync(this.tmp, this.file); ctx.unfinished.end(this.tmp); }
+  abort() { try { fs.rmSync(this.tmp, { force: true }); ctx.unfinished.end(this.tmp); } catch { /* in use: the next start removes it */ } }
 }
 
 // Reads bytes [start, end] of a private video, decrypting only the pieces needed
@@ -73,6 +73,8 @@ async function readVideoRange(entry, start, end, fd, key) { // entry: { id, size
 const VIDEO_TYPES = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska' };
 function registerVideoProtocol() {
   const ses = session.fromPartition(ctx.PARTITION);
+  // pieces of a video that was being added when Sultan was cut off
+  try { for (const f of fs.readdirSync(videoDir())) if (f.endsWith('.part')) fs.rmSync(path.join(videoDir(), f), { force: true }); } catch { /* no videos yet */ }
   ses.protocol.handle('sultan-video', async (req) => {
     const notFound = () => new Response('Not available', { status: 404 });
     if (ctx.mode !== 'real' || !ctx.vaultKey) return notFound(); // locked or decoy: nothing plays
@@ -82,7 +84,11 @@ function registerVideoProtocol() {
     const entry = ctx.privateVideos.find((v) => v.id === id);
     if (!entry) return notFound();
     const page = (body, type) => new Response(body, { status: 200, headers: { 'Content-Type': type, 'Cache-Control': 'no-store' } });
-    if (what === 'play') return page(playerPage(entry), 'text/html; charset=utf-8');
+    if (what === 'play') {
+      const nonce = crypto.randomBytes(12).toString('base64');
+      return new Response(playerPage(entry, nonce), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+        'Content-Security-Policy': `default-src 'none'; script-src 'self' 'nonce-${nonce}'; style-src 'nonce-${nonce}'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'` } });
+    }
     if (what === 'player.js') {
       try { return page(await fs.promises.readFile(require.resolve('hls.js/dist/hls.min.js')), 'text/javascript'); } catch { return notFound(); }
     }
@@ -102,6 +108,7 @@ function registerVideoProtocol() {
       lines.push('#EXT-X-ENDLIST');
       return page(lines.join('\n') + '\n', 'application/vnd.apple.mpegurl');
     }
+    if (what !== 'data' && !(what === 'adata' && entry.sound)) return notFound();
     const file = what === 'adata' && entry.sound ? { id: entry.id + '-a', size: entry.sound.size } : { id: entry.id, size: entry.size };
     const size = file.size;
     let start = 0; let end = size - 1; let partial = false;
@@ -126,13 +133,13 @@ function registerVideoProtocol() {
 }
 
 // The page a private video plays in (served from the same private address, so nothing else can read it)
-function playerPage(entry) {
+function playerPage(entry, nonce) {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(entry.title)}</title>
-<style>html,body{margin:0;height:100%;background:#000}video{width:100%;height:100%;object-fit:contain;background:#000;outline:none}</style></head>
+<style nonce="${nonce}">html,body{margin:0;height:100%;background:#000}video{width:100%;height:100%;object-fit:contain;background:#000;outline:none}</style></head>
 <body><video id="v" controls autoplay></video>
 ${entry.hls ? '<script src="player.js"></script>' : ''}
-<script>
+<script nonce="${nonce}">
 const v = document.getElementById('v');
 ${entry.hls
     ? "if (window.Hls && Hls.isSupported()) { const h = new Hls({ enableWorker: false }); h.loadSource('" + (entry.sound ? 'master' : 'index') + ".m3u8'); h.attachMedia(v); } else { v.src = 'index.m3u8'; }"
@@ -165,6 +172,7 @@ ipcMain.handle('videos:position', (e, p) => {
 const IMPORTABLE = ['.mp4', '.m4v', '.webm', '.mov'];
 ipcMain.handle('videos:import', async (e) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return { error: 'Not available.' };
+  const opened = ctx.unlocked;
   let files;
   if (process.env.SULTAN_DIALOG_PATH) files = [process.env.SULTAN_DIALOG_PATH];
   else {
@@ -177,9 +185,11 @@ ipcMain.handle('videos:import', async (e) => {
     const ext = path.extname(file).toLowerCase();
     if (!IMPORTABLE.includes(ext)) continue;
     const id = crypto.randomBytes(12).toString('hex');
+    if (!opened || ctx.unlocked !== opened) return { error: 'Not available.' }; // locked meanwhile
     const sink = new VaultSink(id);
     try {
-      for await (const chunk of fs.createReadStream(file, { highWaterMark: PIECE })) await sink.append(chunk);
+      for await (const chunk of fs.createReadStream(file, { highWaterMark: PIECE })) { if (ctx.unlocked !== opened) throw new Error('locked'); await sink.append(chunk); }
+      if (ctx.unlocked !== opened) throw new Error('locked');
       await sink.close();
       addPrivateVideo({ id, title: cleanTitle(path.basename(file, ext)), ext, mime: VIDEO_TYPES[ext] || 'video/mp4', size: sink.size, added: Date.now() });
       added++;
@@ -209,6 +219,7 @@ ipcMain.handle('videos:export', async (e, id) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return { error: 'Not available.' };
   const v = ctx.privateVideos.find((x) => x.id === id);
   if (!v) return { error: 'That video is gone.' };
+  const opened = ctx.unlocked;
   let file;
   if (process.env.SULTAN_DOWNLOAD_DIR) file = path.join(process.env.SULTAN_DOWNLOAD_DIR, v.title + v.ext);
   else {
@@ -217,14 +228,18 @@ ipcMain.handle('videos:export', async (e, id) => {
     file = r.filePath;
   }
   const copyOut = async (stored, out) => {
-    let fd;
+    let fd, sink;
     try {
       fd = await fs.promises.open(videoFile(stored.id), 'r');
       const key = videoKey(stored.id);
-      const sink = new FileSink(out);
-      for (let pos = 0; pos < stored.size; pos += 8 * PIECE) await sink.append(await readVideoRange(stored, pos, Math.min(stored.size, pos + 8 * PIECE) - 1, fd, key));
+      sink = new FileSink(out);
+      for (let pos = 0; pos < stored.size; pos += 8 * PIECE) {
+        if (!opened || ctx.unlocked !== opened) throw new Error('locked'); // nothing readable is written once Sultan is locked
+        await sink.append(await readVideoRange(stored, pos, Math.min(stored.size, pos + 8 * PIECE) - 1, fd, key));
+      }
+      if (ctx.unlocked !== opened) throw new Error('locked');
       await sink.close();
-    } finally { if (fd) await fd.close().catch(() => {}); }
+    } catch (err) { if (sink) sink.abort(); throw err; } finally { if (fd) await fd.close().catch(() => {}); }
   };
   try {
     await copyOut({ id: v.id, size: v.size }, file);

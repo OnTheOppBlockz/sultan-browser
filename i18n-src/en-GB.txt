@@ -109,3 +109,5 @@
 960|Same as Windows
 961|Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.
 962|Your backup was restored.
+963|This extension asks for more access:
+964|Encrypted, but not verified

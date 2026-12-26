@@ -960,3 +960,5 @@
 960|Wie Windows
 961|Sicherungen enthalten auch deine Adressen, Karten, Arbeitsbereiche, angehefteten Tabs und Seitenleisten-Seiten.
 962|Deine Sicherung wurde wiederhergestellt.
+963|Diese Erweiterung möchte mehr Zugriff:
+964|Verschlüsselt, aber nicht überprüft

@@ -26,7 +26,7 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 | [ad-blocking.js](../ad-blocking.js), [ad-hiding.js](../ad-hiding.js) | Lists, fingerprint protection, pop-up rules, scam sites; hiding leftover ad boxes |
 | [web-session.js](../web-session.js), [page-guard.js](../page-guard.js) | What each request may do, downloads; redirects, pop-ups and sign-in windows |
 | [page-menu.js](../page-menu.js), [page-services.js](../page-services.js) | Right-click menu; spell check, printing, translation, reader, autofill |
-| [saved-logins.js](../saved-logins.js), [backup-sync.js](../backup-sync.js), [private-videos.js](../private-videos.js) | Logins and bookmark import; backup, extensions and sync; encrypted videos |
+| [saved-logins.js](../saved-logins.js), [backup-sync.js](../backup-sync.js), [private-videos.js](../private-videos.js), [unfinished.js](../unfinished.js) | Logins and bookmark import; backup, extensions and sync; encrypted videos |
 
 The styles load in order from [styles.css](../styles.css) to [styles-pages.css](../styles-pages.css), then trace.css and glow.css. A new file goes into index.html (or a `require`) and into `build.files` in package.json. `node test/file-layout.js` fails if one is missing or a file grows too big. Tests that read source use `require('./source')('main.js')`, which joins the parts.
 

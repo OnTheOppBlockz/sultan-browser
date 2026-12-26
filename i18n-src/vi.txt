@@ -960,3 +960,5 @@
 960|Giống Windows
 961|Bản sao lưu cũng bao gồm địa chỉ, thẻ, không gian làm việc, thẻ trình duyệt đã ghim và các trang ở thanh bên của bạn.
 962|Đã khôi phục bản sao lưu của bạn.
+963|Tiện ích này yêu cầu thêm quyền truy cập:
+964|Đã mã hóa nhưng chưa được xác minh

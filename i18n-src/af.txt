@@ -948,3 +948,5 @@
 960|Dieselfde as Windows
 961|Rugsteune sluit ook jou adresse, kaarte, werkruimtes, vasgespelde oortjies en kantbalkwebwerwe in.
 962|Jou rugsteun is herstel.
+963|Hierdie uitbreiding vra meer toegang:
+964|Geënkripteer, maar nie geverifieer nie

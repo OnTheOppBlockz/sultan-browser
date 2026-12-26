@@ -89,6 +89,8 @@ if (process.type === 'service-worker' || location.protocol === 'chrome-extension
         return all.filter((c) => Object.entries(filter || {}).every(([key, values]) => !Array.isArray(values) || values.includes(c[{ contextTypes: 'contextType', contextIds: 'contextId', tabIds: 'tabId', windowIds: 'windowId', frameIds: 'frameId', documentUrls: 'documentUrl', documentOrigins: 'documentOrigin', documentIds: 'documentId' }[key]])));
       })(), callback),
     });
+    // The engine knows these too, but always answers no
+    put('permissions', ['getAll', 'contains', 'request', 'remove'], ['onAdded', 'onRemoved']);
     put('commands', ['getAll'], ['onCommand']);
     if (may.has('cookies')) put('cookies', ['get', 'getAll', 'set', 'remove', 'getAllCookieStores'], ['onChanged']);
     if (may.has('webNavigation')) {

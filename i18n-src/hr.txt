@@ -960,3 +960,5 @@
 960|Isto kao Windows
 961|Sigurnosne kopije sadrže i vaše adrese, kartice, radne prostore, prikvačene kartice i web-mjesta na bočnoj traci.
 962|Vaša je sigurnosna kopija vraćena.
+963|Ovo proširenje traži dodatni pristup:
+964|Šifrirano, ali nije provjereno

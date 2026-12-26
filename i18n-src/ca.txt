@@ -960,3 +960,5 @@
 960|Igual que el Windows
 961|Les còpies de seguretat també inclouen les adreces, les targetes, els espais de treball, les pestanyes fixades i els llocs de la barra lateral.
 962|S’ha restaurat la còpia de seguretat.
+963|Aquesta extensió demana més accés:
+964|Xifrada, però no verificada

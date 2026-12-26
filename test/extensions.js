@@ -29,7 +29,7 @@ function zip(files, front = Buffer.alloc(0)) {
   return Buffer.concat([...parts, dir, end]);
 }
 const FILES = {
-  'manifest.json': JSON.stringify({ manifest_version: 3, name: '__MSG_name__', default_locale: 'en', version: '1.0', permissions: ['storage', 'scripting', 'cookies', 'webNavigation', 'contextMenus', 'declarativeNetRequest'],
+  'manifest.json': JSON.stringify({ manifest_version: 3, name: '__MSG_name__', default_locale: 'en', version: '1.0', optional_permissions: ['notifications', 'bookmarks'], permissions: ['storage', 'scripting', 'cookies', 'webNavigation', 'contextMenus', 'declarativeNetRequest'],
     host_permissions: [SITE + '/*'], background: { service_worker: 'worker.js' }, action: { default_popup: 'popup.html', default_title: 'Test button' }, options_page: 'options.html',
     content_scripts: [{ matches: [SITE + '/*'], js: ['content.js'] }], declarative_net_request: { rule_resources: [{ id: 'list', enabled: true, path: 'rules.json' }] } }),
   '_locales/en/messages.json': JSON.stringify({ name: { message: 'Test extension' } }),
@@ -140,7 +140,15 @@ const server = http.createServer((req, res) => {
   const seen = await popup.evaluate(() => window.log());
   ok(/installed:install/.test(seen) && seen.includes('committed:' + SITE + '/page') && seen.includes('updated:' + SITE + '/page'), 'events arrive (' + seen + ')');
   await main.evaluate((dir) => window.sultan.extSet(dir, 'options'), res.list[0].dir);
-  ok(await until(() => page('options.html')), 'its options page opens');
+  const options = await until(() => page('options.html'));
+  ok(options, 'its options page opens');
+  const more = await options.evaluate(async () => {
+    const p = chrome.permissions, want = { permissions: ['notifications'] }, note = () => chrome.notifications.getAll().then(() => 'works', () => 'refused'), out = [];
+    out.push(await note(), await p.contains(want), await p.request({ permissions: ['bookmarks'] }), await p.request({ permissions: ['history'] }), await p.request({ origins: ['https://other.test/*'] }));
+    out.push(await p.request(want), await note(), await p.contains(want), await p.remove(want), await note());
+    return out.join();
+  });
+  ok(more === 'refused,false,false,false,false,true,works,true,true,refused', 'optional access waits until you allow it (' + more + ')');
 
   await inTab(main, 'localStorage.setItem("WEBSITE_TRACE", "1"); 0');
   await main.evaluate(() => window.sultan.lock()); await sleep(3000);

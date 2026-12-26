@@ -960,3 +960,5 @@
 960|Samme som Windows
 961|Sikkerhedskopier indeholder også dine adresser, kort, arbejdsområder, fastgjorte faner og websteder i sidebjælken.
 962|Din sikkerhedskopi er gendannet.
+963|Denne udvidelse beder om mere adgang:
+964|Krypteret, men ikke bekræftet

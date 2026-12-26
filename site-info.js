@@ -40,6 +40,9 @@ function renderSiteInfo() {
   sitePanel.replaceChildren(el('div', { className: 'site-head' }, heading, close), state);
   positionSiteInfo();
   if (!host) return;
+  if (secure && window.sultan.ownCertificate) window.sultan.ownCertificate(url).then((own) => {
+    if (own && ctx === siteContext) { state.className = 'site-state http'; state.textContent = T('Encrypted, but not verified'); }
+  }, () => {});
 
   addSiteZoom(ctx);
   ctx.counter = el('div', { className: 'row' }, el('span', { textContent: T('Ads and trackers blocked') }), el('strong'));

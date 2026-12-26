@@ -960,3 +960,5 @@
 960|Hetzelfde als Windows
 961|Back-ups bevatten ook je adressen, kaarten, werkruimten, vastgezette tabbladen en sites in de zijbalk.
 962|Je back-up is teruggezet.
+963|Deze extensie vraagt om meer toegang:
+964|Versleuteld, maar niet geverifieerd

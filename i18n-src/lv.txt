@@ -960,3 +960,5 @@
 960|Tāpat kā sistēmā Windows
 961|Dublējumos ir arī jūsu adreses, kartes, darbvietas, piespraustās cilnes un sānjoslas vietnes.
 962|Jūsu dublējums ir atjaunots.
+963|Šis paplašinājums lūdz papildu piekļuvi:
+964|Šifrēts, bet nav pārbaudīts
