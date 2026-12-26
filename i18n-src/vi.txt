@@ -973,3 +973,4 @@
 973|Chuyển sang không gian làm việc
 974|Đóng các thẻ đã chọn
 975|Sao chép liên kết đến văn bản đã chọn
+976|Giấy phép nguồn mở

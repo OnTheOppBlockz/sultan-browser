@@ -973,3 +973,4 @@
 973|Mover para a área de trabalho
 974|Fechar separadores selecionados
 975|Copiar ligação para o texto selecionado
+976|Licenças de código aberto

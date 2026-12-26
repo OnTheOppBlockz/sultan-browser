@@ -973,3 +973,4 @@ Selected tabs
 Move to workspace
 Close selected tabs
 Copy link to selected text
+Open-source licenses

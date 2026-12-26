@@ -973,3 +973,4 @@
 973|Çalışma alanına taşı
 974|Seçili sekmeleri kapat
 975|Seçili metnin bağlantısını kopyala
+976|Açık kaynak lisansları

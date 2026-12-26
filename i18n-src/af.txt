@@ -961,3 +961,4 @@
 973|Skuif na werkruimte
 974|Maak gekose oortjies toe
 975|Kopieer skakel na gekose teks
+976|Oopbronlisensies

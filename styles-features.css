@@ -256,4 +256,4 @@ body.plain .workspaces { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .url-act.busy svg { animation: none; } }
 .url-wrap:has(.url-act:not([hidden])) #url { padding-right: 40px; }
 .af-form .field { margin-bottom: 6px; }
-
+.notices { display: block; width: 100%; height: min(62vh, 620px); border: 1px solid var(--line, #3a3a3a); background: #0b0a0f; }

@@ -973,3 +973,4 @@
 973|Siirrä työtilaan
 974|Sulje valitut välilehdet
 975|Kopioi linkki valittuun tekstiin
+976|Avoimen lähdekoodin lisenssit

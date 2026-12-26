@@ -973,3 +973,4 @@
 973|Přesunout do pracovního prostoru
 974|Zavřít vybrané karty
 975|Kopírovat odkaz na vybraný text
+976|Licence open source

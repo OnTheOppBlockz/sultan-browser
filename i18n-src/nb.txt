@@ -973,3 +973,4 @@
 973|Flytt til arbeidsområde
 974|Lukk valgte faner
 975|Kopier lenke til merket tekst
+976|Lisenser for åpen kildekode

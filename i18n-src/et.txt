@@ -973,3 +973,4 @@
 973|Teisalda tööruumi
 974|Sule valitud vahelehed
 975|Kopeeri link valitud tekstile
+976|Avatud lähtekoodi litsentsid

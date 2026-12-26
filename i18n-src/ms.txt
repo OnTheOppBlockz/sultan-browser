@@ -973,3 +973,4 @@
 973|Alih ke ruang kerja
 974|Tutup tab yang dipilih
 975|Salin pautan ke teks yang dipilih
+976|Lesen sumber terbuka

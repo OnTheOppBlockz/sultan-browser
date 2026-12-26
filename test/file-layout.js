@@ -15,3 +15,5 @@ const LIMIT = { 'main.js': 130000 };
 const big = [...scripts, ...packed.filter((f) => f.endsWith('.css'))].map((f) => [f, fs.statSync(path.join(ROOT, f)).size]).filter(([f, n]) => n > (LIMIT[f] || 60000));
 assert.deepEqual(big, [], 'split these files by topic instead of raising the limit');
 console.log('PASS  every file is in the installer and none is too big');
+// the licenses of everything inside Sultan have to ship with it
+require('node:child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'notices.js'), '--check'], { stdio: 'inherit' });

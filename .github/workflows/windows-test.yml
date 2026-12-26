@@ -212,6 +212,7 @@ jobs:
         run: |
           node test/several-tabs.js || (echo "retrying once"; node test/several-tabs.js)
           node test/faults.js || (echo "retrying once"; node test/faults.js)
+          node test/notices.js || (echo "retrying once"; node test/notices.js)
       - name: Many tabs cost nothing while you do nothing
         if: always()
         shell: bash

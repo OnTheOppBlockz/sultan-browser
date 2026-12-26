@@ -122,3 +122,4 @@
 973|Move to workspace
 974|Close selected tabs
 975|Copy link to selected text
+976|Open-source licences

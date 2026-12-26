@@ -575,6 +575,10 @@ function renderSettings(root) {
              : 'Security fixes arrive with Sultan updates, which install by themselves.');
     about.classList.toggle('warn', !!a.old);
   });
+  // The licenses of the parts Sultan is made of have to come with it (notices.html, made by tools/notices.js)
+  const parts = el('button', { className: 'btn ghost', textContent: 'Open-source licenses' });
+  parts.addEventListener('click', () => openModal('Open-source licenses', (body) => body.append(el('iframe', { className: 'notices', src: 'notices.html', title: 'Open-source licenses' }))));
+  pages.about.append(el('div', { className: 'row' }, el('div', { className: 'label' }), parts));
   // whether Netflix & co. can play here
   const drm = el('div', { className: 'hint about' });
   pages.about.append(drm);

@@ -973,3 +973,4 @@
 973|Premjesti u radni prostor
 974|Zatvori odabrane kartice
 975|Kopiraj vezu na odabrani tekst
+976|Licence otvorenog koda

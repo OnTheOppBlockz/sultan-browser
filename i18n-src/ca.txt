@@ -973,3 +973,4 @@
 973|Mou a l’espai de treball
 974|Tanca les pestanyes seleccionades
 975|Copia l’enllaç al text seleccionat
+976|Llicències de codi obert

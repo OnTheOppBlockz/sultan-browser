@@ -973,3 +973,4 @@
 973|Verplaatsen naar werkruimte
 974|Geselecteerde tabbladen sluiten
 975|Link naar geselecteerde tekst kopiëren
+976|Opensourcelicenties

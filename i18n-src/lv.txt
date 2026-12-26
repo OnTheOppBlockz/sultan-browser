@@ -973,3 +973,4 @@
 973|Pārvietot uz darbvietu
 974|Aizvērt atlasītās cilnes
 975|Kopēt saiti uz atlasīto tekstu
+976|Atvērtā pirmkoda licences

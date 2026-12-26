@@ -973,3 +973,4 @@
 973|Déplacer vers un espace de travail
 974|Fermer les onglets sélectionnés
 975|Copier le lien vers le texte sélectionné
+976|Licences open source

@@ -973,3 +973,4 @@
 973|Mută în spațiul de lucru
 974|Închide filele selectate
 975|Copiază linkul către textul selectat
+976|Licențe open source

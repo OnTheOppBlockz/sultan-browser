@@ -973,3 +973,4 @@
 973|Flytta till arbetsyta
 974|Stäng markerade flikar
 975|Kopiera länk till markerad text
+976|Licenser för öppen källkod

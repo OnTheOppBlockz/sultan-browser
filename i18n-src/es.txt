@@ -973,3 +973,4 @@
 973|Mover a un espacio de trabajo
 974|Cerrar las pestañas seleccionadas
 975|Copiar enlace al texto seleccionado
+976|Licencias de código abierto

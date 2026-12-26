@@ -973,3 +973,4 @@
 973|Przenieś do obszaru roboczego
 974|Zamknij zaznaczone karty
 975|Kopiuj link do zaznaczonego tekstu
+976|Licencje open source

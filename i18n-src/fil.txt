@@ -961,3 +961,4 @@
 973|Ilipat sa workspace
 974|Isara ang mga napiling tab
 975|Kopyahin ang link sa napiling text
+976|Mga lisensya ng open source

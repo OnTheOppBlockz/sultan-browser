@@ -961,3 +961,4 @@
 973|Hamishia kwenye nafasi ya kazi
 974|Funga vichupo vilivyochaguliwa
 975|Nakili kiungo cha maandishi yaliyochaguliwa
+976|Leseni za programu huria

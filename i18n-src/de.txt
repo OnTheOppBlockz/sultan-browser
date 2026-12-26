@@ -973,3 +973,4 @@
 973|In einen Arbeitsbereich verschieben
 974|Ausgewählte Tabs schließen
 975|Link zum markierten Text kopieren
+976|Open-Source-Lizenzen

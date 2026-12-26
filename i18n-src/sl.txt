@@ -973,3 +973,4 @@
 973|Premakni v delovni prostor
 974|Zapri izbrane zavihke
 975|Kopiraj povezavo do izbranega besedila
+976|Licence odprte kode

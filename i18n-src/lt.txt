@@ -973,3 +973,4 @@
 973|Perkelti į darbo sritį
 974|Uždaryti pasirinktus skirtukus
 975|Kopijuoti nuorodą į pasirinktą tekstą
+976|Atvirojo kodo licencijos
