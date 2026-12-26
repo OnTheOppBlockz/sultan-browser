@@ -12,16 +12,36 @@
   const CALM_AFTER = 20000;
   let x = 0, y = 0, tailX = 0, tailY = 0, toX = 0, toY = 0, frame = 0, timer = 0;
 
-  const lively = () => root.dataset.motion === 'full' && root.dataset.light !== '0' && !reduced.matches && !document.body.classList.contains('plain') &&
+  let suspended = false, pageActive = true;
+  const effects = new Map();
+  const lively = () => pageActive && !suspended && !document.hidden && root.dataset.motion === 'full' && root.dataset.light !== '0' && !reduced.matches && !document.body.classList.contains('plain') &&
     (root.dataset.shellTheme === 'trace' || root.dataset.look === 'trace');
-  function calm() { clearTimeout(timer); timer = 0; root.classList.add('calm'); }
-  function wake() {
+  function stopPointer() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    spot.classList.remove('on');
+  }
+  function stop() {
+    clearTimeout(timer); timer = 0;
+    stopPointer();
+    for (const [node, id] of effects) { clearTimeout(id); node.remove(); }
+    effects.clear();
+    root.classList.add('calm');
+  }
+  function calm() { suspended = true; stop(); }
+  function activity() {
+    if (!lively()) { stop(); return; }
     clearTimeout(timer);
-    timer = setTimeout(calm, CALM_AFTER);
+    timer = setTimeout(stop, CALM_AFTER);
     root.classList.remove('calm');
+  }
+  function wake() { suspended = false; activity(); }
+  function expire(node, delay) {
+    effects.set(node, setTimeout(() => { effects.delete(node); node.remove(); }, delay));
   }
   function step() {
     frame = 0;
+    if (!lively()) { stop(); return; }
     const dx = toX - x, dy = toY - y, fast = Math.min(Math.hypot(dx, dy) / 260, .7); // it stretches the way it flies
     x += dx * .2; y += dy * .2;
     tailX += (x - tailX) * .09; tailY += (y - tailY) * .09;
@@ -37,9 +57,9 @@
   }
   // null: the mouse has left the window
   function aim(point) {
-    if (!point || !lively() || covered(point)) { spot.classList.remove('on'); return; }
+    if (!point || !lively() || covered(point)) { stopPointer(); return; }
     if (root.dataset.sidebar === 'right') point = { x: innerWidth - point.x, y: point.y }; // the whole layer is mirrored then
-    wake();
+    activity();
     if (!spot.classList.contains('on')) { x = tailX = point.x; y = tailY = point.y; spot.classList.add('on'); }
     toX = point.x; toY = point.y;
     if (!frame) frame = requestAnimationFrame(step);
@@ -52,29 +72,37 @@
     ring.style.left = e.clientX + 'px';
     ring.style.top = e.clientY + 'px';
     document.body.append(ring);
-    setTimeout(() => ring.remove(), 450);
+    expire(ring, 450);
     if (aura.querySelectorAll('.wave').length > 2) return; // fast clicking doesn't pile up
     const wave = document.createElement('i');
     wave.className = 'wave';
     wave.style.left = (root.dataset.sidebar === 'right' ? innerWidth - e.clientX : e.clientX) + 'px';
     wave.style.top = e.clientY + 'px';
     aura.append(wave);
-    setTimeout(() => wave.remove(), 900);
+    expire(wave, 900);
   }
   // One flash of light along the top bar and down the sidebar: when you unlock, or choose this look
   function sweep() {
     if (!lively()) return;
-    wake();
+    activity();
     const light = document.createElement('div');
     light.className = 'sweep';
     light.innerHTML = '<i></i><i></i>';
     aura.append(light);
-    setTimeout(() => light.remove(), 1400);
+    expire(light, 1400);
   }
   addEventListener('pointermove', (e) => aim({ x: e.clientX, y: e.clientY }), { passive: true });
   document.addEventListener('mouseleave', () => aim(null));
   addEventListener('pointerdown', press, { passive: true, capture: true });
-  addEventListener('keydown', () => { if (lively()) wake(); }, { passive: true });
+  addEventListener('keydown', () => { if (lively()) activity(); }, { passive: true });
+  document.addEventListener('visibilitychange', activity);
+  addEventListener('pagehide', () => { pageActive = false; stop(); });
+  addEventListener('pageshow', () => { pageActive = true; activity(); });
+  // Lock/local pages do not receive the shell's window focus callbacks.
+  if (document.getElementById('pw')) { addEventListener('blur', calm); addEventListener('focus', wake); }
+  reduced.addEventListener('change', activity);
+  new MutationObserver(activity).observe(root, { attributes: true, attributeFilter: ['data-motion', 'data-light', 'data-look', 'data-shell-theme'] });
   window.SultanGlow = { aim, calm, wake, lively, sweep };
   wake();
 })();
+
