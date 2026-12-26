@@ -974,3 +974,8 @@
 974|Sulje valitut välilehdet
 975|Kopioi linkki valittuun tekstiin
 976|Avoimen lähdekoodin lisenssit
+977|Vapaata tilaa ei ole tarpeeksi.
+978|Sultan ei voi tallentaa sinne. Valitse toinen kansio tai nimi.
+979|Alkuperäinen tiedosto on täällä:
+980|Korvataanko myös äänitiedosto?
+981|Korvaa

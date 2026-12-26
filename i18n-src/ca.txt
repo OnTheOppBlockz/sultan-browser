@@ -974,3 +974,8 @@
 974|Tanca les pestanyes seleccionades
 975|Copia l’enllaç al text seleccionat
 976|Llicències de codi obert
+977|No hi ha prou espai lliure.
+978|Sultan no pot desar-ho aquí. Trieu una altra carpeta o un altre nom.
+979|El fitxer original és aquí:
+980|Voleu substituir també el fitxer de so?
+981|Substitueix

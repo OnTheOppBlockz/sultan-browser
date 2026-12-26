@@ -974,3 +974,8 @@
 974|Zamknij zaznaczone karty
 975|Kopiuj link do zaznaczonego tekstu
 976|Licencje open source
+977|Za mało wolnego miejsca.
+978|Sultan nie może tam zapisać. Wybierz inny folder lub nazwę.
+979|Oryginalny plik jest tutaj:
+980|Zastąpić także plik dźwiękowy?
+981|Zastąp

@@ -89,7 +89,7 @@ test('failed save restores every backup list and previous persisted settings', a
     sidePanels:[link('sidebar')],pinnedTabs:[link('pinned')],workspaces:[{name:'dummy'}],videoPrefs:{'https://video.test':{volume:10}}});
   f.ctx.saveVault=()=>{throw fail('ENOSPC');};
   const result = await f.restore();
-  assert.equal(result.ok,false); assert.match(result.error,/saved/i);
+  assert.equal(result.ok,false); assert.match(result.error,/could not save/i);
   assert.deepEqual(f.ctx.favorites,[link('old')]); assert.deepEqual(f.ctx.watchLater,[later(1)]);
   assert.deepEqual(f.ctx.logins,[]); assert.deepEqual(f.ctx.ownRules,[]); assert.deepEqual(f.ctx.settings.filterLists,[]);
   assert.deepEqual(f.ctx.autofillData,{addresses:[],cards:[]});

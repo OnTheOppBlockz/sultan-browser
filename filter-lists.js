@@ -77,9 +77,72 @@ function addresses(text) {
     try { const u = new URL(l); return u.protocol === 'https:' && !u.username && l.length <= 2048; } catch { return false; }
   }).slice(0, MAX_LISTS);
 }
-const rules = (text) => linesOf(clean(Array.isArray(text) ? text.join('\n') : text || '')).filter((l) => l.length <= 2000).slice(0, MAX_RULES);
-// A web page (an error, a sign-in, a wrong address) is not a list
-const looksLikeList = (text) => !!String(text).trim() && !/^\s*(<!doctype|<html|<\?xml|<head)/i.test(text);
+// Incomplete option lists can turn a partially typed condition into a broader rule.
+// Leave cosmetic selectors, comments and regular expressions alone.
+const rules = (text) => linesOf(clean(Array.isArray(text) ? text.join('\n') : text || '')).filter((l) =>
+  l.length <= 2000 && (/^[!\[]|##|#@#/.test(l) || !/\$([\w~-]+,)*$/.test(l))).slice(0, MAX_RULES);
+
+const MAX_BYTES = 16 * 1024 * 1024;
+function looksLikeList(text) {
+  return typeof text === 'string' && !/^\s*(?:<|[{])/.test(text) &&
+    /^[ \t]*[^!\[<\s]/m.test(text);
+}
+
+// Enforce the limit on the decoded response as well as a declared length.
+// A partial or failed core list must leave the previous engine in use.
+async function readList(response) {
+  if (!response.ok || response.status === 206 || Number(response.headers.get('content-length')) > MAX_BYTES) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error('incomplete list or size limit');
+  }
+  if (!response.body) throw new Error('empty list');
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let bytes = 0, text = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_BYTES) {
+        await reader.cancel().catch(() => {});
+        throw new Error('list size limit');
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+  } finally { reader.releaseLock(); }
+  if (!looksLikeList(text)) throw new Error('not a list');
+  return text;
+}
+
+// The desktop Chromium engine does not apply uAssets preprocessor directives.
+// Resolve simple platform conditions before both network and popup parsing.
+const environment = new Map([
+  ['env_chromium', true], ['env_firefox', false], ['env_safari', false], ['env_mobile', false],
+  ['env_mv3', false], ['ext_ubol', false], ['ext_devbuild', false], ['cap_html_filtering', false], ['cap_ipaddress', false],
+]);
+function desktopRules(lines) {
+  const stack = [];
+  let active = true;
+  const kept = [];
+  for (const line of lines) {
+    if (!line.startsWith('!#')) { if (active) kept.push(line); continue; }
+    const token = line.trim();
+    if (token.startsWith('!#if ')) {
+      const name = token.slice(5).trim(), key = name.replace(/^!/, '');
+      const match = environment.has(key) ? environment.get(key) !== name.startsWith('!') : null;
+      stack.push({ parent: active, match });
+      active = active && match !== false;
+    } else if (token === '!#else' && stack.length) {
+      const { parent, match } = stack.at(-1);
+      active = parent && match !== true;
+    } else if (token === '!#endif' && stack.length) active = stack.pop().parent;
+    else if (active) kept.push(line);
+  }
+  if (stack.length) return lines; // a condition without its end: one broken list must not stop all the others from updating
+  return kept;
+}
+
 // Conditions the blocking engine doesn't know. It misreads some of these rules ("only from this server address") as "block nearly everything"
 const UNKNOWN = /[$,]~?(?:ipaddress|header|requestheader|responseheader|method|top|cname|strict[13]p|permissions|urlskip|uritransform|reason)(?:=|,|$)/;
 // uBlock Origin lets only its own lists use its strongest scripts (they can click, set any cookie and rewrite a page). So does Sultan.
@@ -89,7 +152,10 @@ const STRONG = /#\+js\(\s*(?:trusted-|rpnt|replace-node-text)/i;
 const HOSTS = /^(?:(?:0\.0\.0\.0|127\.0\.0\.1|::1?)[ \t]+)?((?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?\.)+[a-z][a-z0-9-]*[a-z0-9])(?:[ \t]+#.*|[ \t]*)$/i;
 const LOCAL = /(?:^|\.)(?:localdomain|local|localhost)$/i, FILE = /\.(?:js|css|php|aspx?|jsp|cgi|html?|png|jpe?g|gif|svg|webp|swf|mp[34]|json|xml|txt)$/i; // "ad.js" is a file
 const wholeSite = (line) => { const m = HOSTS.exec(line); return m && !FILE.test(m[1]) ? (LOCAL.test(m[1]) ? '' : '||' + m[1].toLowerCase() + '^') : line; };
-const clean = (text, url = '') => String(text).split(/\r?\n/).map(wholeSite)
-  .filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
+const clean = (text, url = '') => {
+  const lines = String(text).split(/\r?\n/);
+  const selected = CORE.includes(url) && url.startsWith(UBO) ? desktopRules(lines) : lines;
+  return selected.map(wholeSite).filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
+};
 
-module.exports = { clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };
+module.exports = { readList, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };

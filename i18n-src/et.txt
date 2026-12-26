@@ -974,3 +974,8 @@
 974|Sule valitud vahelehed
 975|Kopeeri link valitud tekstile
 976|Avatud lähtekoodi litsentsid
+977|Vaba ruumi pole piisavalt.
+978|Sultan ei saa sinna salvestada. Vali teine kaust või nimi.
+979|Algne fail on siin:
+980|Kas asendada ka helifail?
+981|Asenda

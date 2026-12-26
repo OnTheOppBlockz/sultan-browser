@@ -974,3 +974,8 @@
 974|Luk valgte faner
 975|Kopiér link til markeret tekst
 976|Open source-licenser
+977|Der er ikke nok ledig plads.
+978|Sultan kan ikke gemme der. Vælg en anden mappe eller et andet navn.
+979|Den oprindelige fil er her:
+980|Vil du også erstatte lydfilen?
+981|Erstat

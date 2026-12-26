@@ -32,7 +32,7 @@ function downloadLocationControls() {
       const result = await window.sultan.downloadLocation(command);
       if (!result) throw Error();
       pref = result; known = true;
-      status.textContent = (pref.folder || T('Default')) + (pref.available === false ? ' — ' + T('The download folder is not available.') : '');
+      status.textContent = (pref.folder || T('Default')) + (pref.available === false ? ' — ' + T('Not available.') : '');
       if (command !== 'read' && !controls.isConnected) {
         const live = document.querySelector('.download-location');
         if (live) downloadLocationRefreshers.get(live)?.();
@@ -40,7 +40,7 @@ function downloadLocationControls() {
     } catch {
       // Keep the last confirmed folder and checkbox visible, not the failed choice.
       status.textContent = known && command !== 'read'
-        ? (pref.folder || T('Default')) + ' — ' + T('The download preference could not be saved.')
+        ? (pref.folder || T('Default')) + ' — ' + T('Could not save')
         : T('Not available.');
       if (command !== 'read' && !controls.isConnected) {
         const live = document.querySelector('.download-location');

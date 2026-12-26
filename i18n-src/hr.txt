@@ -974,3 +974,8 @@
 974|Zatvori odabrane kartice
 975|Kopiraj vezu na odabrani tekst
 976|Licence otvorenog koda
+977|Nema dovoljno slobodnog prostora.
+978|Sultan ne može spremati ondje. Odaberite drugu mapu ili naziv.
+979|Izvorna datoteka nalazi se ovdje:
+980|Zamijeniti i zvučnu datoteku?
+981|Zamijeni

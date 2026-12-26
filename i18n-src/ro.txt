@@ -974,3 +974,8 @@
 974|Închide filele selectate
 975|Copiază linkul către textul selectat
 976|Licențe open source
+977|Nu este suficient spațiu liber.
+978|Sultan nu poate salva acolo. Alege alt dosar sau alt nume.
+979|Fișierul original este aici:
+980|Înlocuiești și fișierul audio?
+981|Înlocuiește

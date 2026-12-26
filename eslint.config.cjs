@@ -24,7 +24,7 @@ module.exports = [
   {
     // A name that is used but no longer exists only fails when that line runs, so catch it here
     files: MAIN,
-    languageOptions: { globals: Object.fromEntries(['process', 'Buffer', '__dirname', 'console', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'URL', 'URLSearchParams', 'fetch', 'Response', 'AbortController', 'AbortSignal'].map((name) => [name, 'readonly'])) },
+    languageOptions: { globals: Object.fromEntries(['process', 'Buffer', '__dirname', 'console', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'URL', 'URLSearchParams', 'fetch', 'Response', 'AbortController', 'AbortSignal', 'structuredClone'].map((name) => [name, 'readonly'])) },
     rules: { 'no-undef': 'error' }
   }
 ];

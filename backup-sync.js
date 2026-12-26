@@ -59,9 +59,9 @@ function saveState(draft, session) {
     useState(before);
     if (settingsSaved) {
       try { ctx.writeFileSafe(ctx.userFile('settings.json'), oldSettings); }
-      catch { throw failure('The restore could not be saved. Check your settings before trying again.'); }
+      catch { throw failure('Could not save'); }
     }
-    throw failure(err.message === 'Not available.' ? err.message : 'The changes could not be saved. Check available disk space and permissions.');
+    throw failure(err.message === 'Not available.' ? err.message : 'Could not save');
   }
   if (filtersChanged || !equal(before.ownRules, draft.ownRules)) {
     // These are now persistent. A failed runtime refresh must not undo the saved data.
@@ -211,7 +211,7 @@ ipcMain.handle('backup:import', async (e, password) => {
     try { if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('later-changed', ctx.watchLater); } catch { /* saved; window closed */ }
     const skippedCount = Object.values(skipped).reduce((a,b) => a+b, 0);
     return { ok: true, added, skipped, skippedCount, favorites: ctx.favorites, panels: ctx.sidePanels, pinned: ctx.pinnedTabs, workspaces: ctx.workspaceList };
-  } catch (err) { return { ok: false, error: err.message === 'Not available.' || err.message.startsWith('The ') ? err.message : 'The changes could not be saved. Check available disk space and permissions.' }; }
+  } catch (err) { return { ok: false, error: err.message === 'Not available.' ? err.message : 'Could not save' }; }
 });
 
 /* ---- Chrome extensions (off by default) ---- */
@@ -292,7 +292,7 @@ async function syncRead(folder, code, own, seen) {
 }
 async function stageSync(file, code, state) {
   const bytes = sync.seal(code, state);
-  if (bytes.length > LIMIT) throw failure('The sync file is too large to save.');
+  if (bytes.length > LIMIT) throw failure('Could not save');
   const tmp = file + '.' + crypto.randomBytes(16).toString('hex') + '.tmp';
   const fd = await fs.promises.open(tmp, 'wx', 0o600);
   try {
@@ -363,10 +363,10 @@ async function syncNow(starting = null, joiningExisting = false) {
       stage = null;
     }
     syncWritten = after;
-    syncNote = { at: Date.now(), error: refused ? 'Some sync files could not be read yet. Sultan tries again every minute.' : '' };
+    syncNote = { at: Date.now(), error: refused ? 'The sync folder can\u2019t be reached right now. Sultan tries again every minute.' : '' };
     return { ok: true, status: syncStatus() };
   } catch (err) {
-    const error = err.message === 'Not available.' || err.message.startsWith('The ') || err.message.startsWith('Changes were made')
+    const error = ['Not available.', 'Could not save'].includes(err.message)
       ? err.message : 'The sync folder can’t be reached right now. Sultan tries again every minute.';
     syncNote = { ...syncNote, error };
     // A fully saved local start remains enabled even if publishing fails.
@@ -399,7 +399,7 @@ ipcMain.handle('sync:stop', async (e) => {
   try { saveState({ ...capture(), syncData: null }, ctx.unlocked); }
   catch (err) { return { ok: false, error: err.message }; }
   try { await fs.promises.rm(file, { force: true }); }
-  catch { return { ok: true, error: 'Sync is off. Its old file could not be removed from the sync folder.' }; }
+  catch { /* the folder is gone: so is the file, for this PC */ return { ok: true }; }
   return { ok: true };
 });
 

@@ -974,3 +974,8 @@
 974|Cerrar las pestañas seleccionadas
 975|Copiar vínculo al texto seleccionado
 976|Licencias de código abierto
+977|No hay suficiente espacio libre.
+978|Sultan no puede guardar ahí. Elige otra carpeta u otro nombre.
+979|El archivo original está aquí:
+980|¿Reemplazar también el archivo de sonido?
+981|Reemplazar

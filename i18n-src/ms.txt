@@ -974,3 +974,8 @@
 974|Tutup tab yang dipilih
 975|Salin pautan ke teks yang dipilih
 976|Lesen sumber terbuka
+977|Ruang kosong tidak mencukupi.
+978|Sultan tidak dapat menyimpan di situ. Pilih folder atau nama lain.
+979|Fail asal ada di sini:
+980|Gantikan fail bunyi juga?
+981|Gantikan

@@ -962,3 +962,8 @@
 974|Isara ang mga napiling tab
 975|Kopyahin ang link sa napiling text
 976|Mga lisensya ng open source
+977|Kulang ang libreng espasyo.
+978|Hindi makapag-save ang Sultan doon. Pumili ng ibang folder o pangalan.
+979|Narito ang orihinal na file:
+980|Palitan din ang sound file?
+981|Palitan

@@ -974,3 +974,8 @@
 974|Tutup tab yang dipilih
 975|Salin link ke teks yang dipilih
 976|Lisensi sumber terbuka
+977|Ruang kosong tidak cukup.
+978|Sultan tidak dapat menyimpan di sana. Pilih folder atau nama lain.
+979|File aslinya ada di sini:
+980|Ganti juga file suaranya?
+981|Ganti

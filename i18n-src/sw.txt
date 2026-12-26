@@ -962,3 +962,8 @@
 974|Funga vichupo vilivyochaguliwa
 975|Nakili kiungo cha maandishi yaliyochaguliwa
 976|Leseni za programu huria
+977|Hakuna nafasi ya kutosha.
+978|Sultan haiwezi kuhifadhi hapo. Chagua folda au jina lingine.
+979|Faili asili iko hapa:
+980|Ubadilishe faili ya sauti pia?
+981|Badilisha

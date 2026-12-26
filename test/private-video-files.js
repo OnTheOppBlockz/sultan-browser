@@ -82,7 +82,7 @@ test('an unavailable vault is reported rather than silently accepting a new item
   const f = fixture(t), src = f.input('a.mp4', 'dummy');
   f.ctx.vaultBroken = true;
   const result = await f.importVideo(src);
-  assert.match(result.error, /vault/i);
+  assert.match(result.error, /could not save/i);
   assert.deepEqual(f.ctx.privateVideos, []);
 });
 test('paired export asks before replacing sound; cancelling leaves both files intact', async (t) => {
@@ -171,7 +171,7 @@ test('a session ending during a pending read leaves the chosen destination uncha
   assert.equal(fs.readFileSync(dest,'utf8'),'old');
   assert.deepEqual(f.stages(), []);
 });
-test('verified journal removes owned files, not a later replacement or nonempty folder', (t) => {
+test('verified journal removes what Sultan made, not a later replacement', (t) => {
   const f = fixture(t), a = f.input('.sultan-part-' + 'a'.repeat(32),'owned');
   const b = f.input('.sultan-part-' + 'b'.repeat(32),'original');
   const dir = fs.mkdtempSync(path.join(f.root,'.sultan-export-'));
@@ -181,16 +181,18 @@ test('verified journal removes owned files, not a later replacement or nonempty 
   unfinished(() => path.join(f.root,'unfinished.json')).clean();
   assert.equal(fs.existsSync(a),false);
   assert.equal(fs.readFileSync(path.join(b,'keep'),'utf8'),'dummy');
-  assert.equal(fs.readFileSync(path.join(dir,'not-registered'),'utf8'),'dummy');
+  assert.equal(fs.existsSync(dir),false,'the readable page in our own folder goes with it');
   assert.equal(fs.readFileSync(b+'.moved','utf8'),'original');
 });
-test('legacy journal entries are not treated as proof of ownership', (t) => {
+test('leftovers noted by 2.8.5 are removed, other names are not', (t) => {
   const f = fixture(t), a = f.input('out.mp4.sultan-part','keep');
   const note = path.join(f.root,'unfinished.json');
   fs.writeFileSync(note,JSON.stringify([a]));
   unfinished(() => note).clean();
-  assert.equal(fs.readFileSync(a,'utf8'),'keep');
-  assert.deepEqual(JSON.parse(fs.readFileSync(note,'utf8')),[a]);
+  assert.equal(fs.existsSync(a),false);
+  const other = f.input('mine.mp4','keep'); fs.writeFileSync(note,JSON.stringify([other]));
+  unfinished(() => note).clean();
+  assert.equal(fs.readFileSync(other,'utf8'),'keep');
 });
 test('session ending during import leaves the source, stored files and list untouched', async (t) => {
   const f = fixture(t), src = f.input('a.mp4', 'video');
@@ -216,7 +218,7 @@ test('a file appearing while an export is staged is not replaced', async (t) => 
     return fd;
   });
   const result = await f.exportVideo(id,dest);
-  assert.match(result.error,/changed/i);
+  assert.match(result.error,/another folder or name/i);
   assert.equal(fs.readFileSync(dest,'utf8'),'new unrelated file');
   assert.deepEqual(f.stages(), []);
 });
@@ -247,7 +249,7 @@ test('a chosen destination inside the stored video directory cannot replace a st
   const f = fixture(t), src = f.input('a.mp4', 'video');
   await f.importVideo(src); const { id } = f.ctx.privateVideos[0];
   const stored = path.join(f.root,'videos',id+'.svid'), before = fs.readFileSync(stored);
-  assert.match((await f.exportVideo(id,stored)).error,/location/i);
+  assert.match((await f.exportVideo(id,stored)).error,/another folder or name/i);
   assert.deepEqual(fs.readFileSync(stored),before);
   assert.equal(f.ctx.privateVideos.length,1);
 });

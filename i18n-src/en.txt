@@ -974,3 +974,8 @@ Move to workspace
 Close selected tabs
 Copy link to selected text
 Open-source licenses
+There isn’t enough free space.
+Sultan can’t save there. Choose another folder or name.
+The original file is here:
+Replace the sound file too?
+Replace

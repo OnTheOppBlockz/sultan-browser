@@ -974,3 +974,8 @@
 974|Aizvērt atlasītās cilnes
 975|Kopēt saiti uz atlasīto tekstu
 976|Atvērtā pirmkoda licences
+977|Nepietiek brīvas vietas.
+978|Sultan nevar tur saglabāt. Izvēlieties citu mapi vai nosaukumu.
+979|Sākotnējais fails ir šeit:
+980|Vai aizstāt arī skaņas failu?
+981|Aizstāt

@@ -974,3 +974,8 @@
 974|Fechar guias selecionadas
 975|Copiar link para o texto selecionado
 976|Licenças de código aberto
+977|Não há espaço livre suficiente.
+978|O Sultan não pode salvar aí. Escolha outra pasta ou outro nome.
+979|O arquivo original está aqui:
+980|Substituir também o arquivo de som?
+981|Substituir

@@ -284,7 +284,7 @@ function setupSession() {
       if (ctx.downloads.get(id) !== item) return;
       const result = downloadActions.finished(item, state);
       const checked = state === 'completed' && ctx.settings.virusCheck ? virusCheck.check(result.getSavePath()) : null;
-      if (checked) result.check = 'checking';
+      if (state === 'completed') result.check = checked ? 'checking' : 'unchecked'; // never silent: no answer is not a good answer
       ctx.downloads.set(id, result);
       report(state, result);
       taskbarProgress();

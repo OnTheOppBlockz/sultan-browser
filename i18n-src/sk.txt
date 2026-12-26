@@ -974,3 +974,8 @@
 974|Zavrieť vybrané karty
 975|Kopírovať odkaz na vybraný text
 976|Licencie open source
+977|Nie je dosť voľného miesta.
+978|Sultan tam nemôže ukladať. Vyberte iný priečinok alebo názov.
+979|Pôvodný súbor je tu:
+980|Nahradiť aj zvukový súbor?
+981|Nahradiť

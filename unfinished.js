@@ -51,15 +51,18 @@ module.exports = (note) => {
     clean() {
       try { load(); } catch { return; } // leave an unreadable journal untouched
       const next = open.filter((record) => {
-        // Older notes contain only names. Keep them for manual recovery; ownership is unknown.
-        if (typeof record === 'string') return true;
+        // Sultan 2.8.5 noted only names, all of them its own kind. What it left there can be read by anyone: it goes too.
+        if (typeof record === 'string') {
+          if (!path.isAbsolute(record) || !/^\.sultan-export-\w{6}$|\.sultan-part$/.test(path.basename(record))) return false;
+          try { const stat = inspect(record); if (!stat) return !fs.existsSync(path.dirname(record)); fs.rmSync(record, { recursive: !record.endsWith('.sultan-part') }); return false; } catch { return true; }
+        }
         if (!record || !recognized(record.file) || !record.identity) return true;
         const file = record.file;
         try {
           const stat = inspect(file);
           if (!stat) return !fs.existsSync(path.dirname(file)); // e.g. disconnected drive
           if (!same(record.identity, identity(stat))) return true;
-          if (stat.isDirectory()) fs.rmdirSync(file); // never recursively remove an unverified child
+          if (stat.isDirectory()) fs.rmSync(file, { recursive: true }); // the very folder Sultan made: the readable page in it must go too
           else fs.unlinkSync(file);
           return false;
         } catch { return true; }

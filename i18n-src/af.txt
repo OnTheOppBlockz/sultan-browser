@@ -962,3 +962,8 @@
 974|Maak gekose oortjies toe
 975|Kopieer skakel na gekose teks
 976|Oopbronlisensies
+977|Daar is nie genoeg vrye spasie nie.
+978|Sultan kan nie daar stoor nie. Kies ’n ander vouer of naam.
+979|Die oorspronklike lêer is hier:
+980|Vervang ook die klanklêer?
+981|Vervang

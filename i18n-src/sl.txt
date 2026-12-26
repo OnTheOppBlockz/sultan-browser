@@ -974,3 +974,8 @@
 974|Zapri izbrane zavihke
 975|Kopiraj povezavo do izbranega besedila
 976|Licence odprte kode
+977|Ni dovolj prostora.
+978|Sultan tja ne more shraniti. Izberite drugo mapo ali ime.
+979|Izvirna datoteka je tukaj:
+980|Želite zamenjati tudi zvočno datoteko?
+981|Zamenjaj

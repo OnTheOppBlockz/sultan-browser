@@ -974,3 +974,8 @@
 974|Seçili sekmeleri kapat
 975|Seçili metnin bağlantısını kopyala
 976|Açık kaynak lisansları
+977|Yeterli boş alan yok.
+978|Sultan oraya kaydedemiyor. Başka bir klasör veya ad seçin.
+979|Özgün dosya burada:
+980|Ses dosyası da değiştirilsin mi?
+981|Değiştir

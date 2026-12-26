@@ -974,3 +974,8 @@
 974|Ausgewählte Tabs schließen
 975|Link zum markierten Text kopieren
 976|Open-Source-Lizenzen
+977|Es ist nicht genug Speicherplatz frei.
+978|Sultan kann dort nicht speichern. Wähle einen anderen Ordner oder Namen.
+979|Die Originaldatei ist hier:
+980|Auch die Tondatei ersetzen?
+981|Ersetzen

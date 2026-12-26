@@ -974,3 +974,8 @@
 974|Uždaryti pasirinktus skirtukus
 975|Kopijuoti nuorodą į pasirinktą tekstą
 976|Atvirojo kodo licencijos
+977|Nepakanka laisvos vietos.
+978|Sultan negali ten išsaugoti. Pasirinkite kitą aplanką arba pavadinimą.
+979|Pradinis failas yra čia:
+980|Pakeisti ir garso failą?
+981|Pakeisti

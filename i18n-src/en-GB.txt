@@ -123,3 +123,8 @@
 974|Close selected tabs
 975|Copy link to selected text
 976|Open-source licences
+977|There isn’t enough free space.
+978|Sultan can’t save there. Choose another folder or name.
+979|The original file is here:
+980|Replace the sound file too?
+981|Replace

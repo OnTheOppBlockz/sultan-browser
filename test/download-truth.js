@@ -133,5 +133,5 @@ test('renderer keeps the confirmed path and checkbox after refusal',async()=>{
   const ask=nodes.find(n=>n.tag==='input'), status=nodes.find(n=>n.role==='status');
   assert.equal(status.textContent,'confirmed'); assert.equal(ask.checked,true);
   ask.checked=false; await ask.onchange();
-  assert.equal(ask.checked,true); assert.match(status.textContent,/confirmed.*could not be saved/i); assert.equal(calls,2);
+  assert.equal(ask.checked,true); assert.match(status.textContent,/confirmed.*could not save/i); assert.equal(calls,2);
 });

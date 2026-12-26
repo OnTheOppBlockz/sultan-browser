@@ -163,7 +163,8 @@ let opening = false;           // an unlock is in progress (stops a double Enter
 const downloadActions = require('./download-actions');
 const downloadLocations = downloadActions.locationController({
   load: () => (mode === 'real' ? { folder: settings.downloadFolder, ask: settings.downloadAsk } : { folder: '', ask: false }),
-  save: (pref) => { settings.downloadFolder = pref.folder; settings.downloadAsk = pref.ask; saveSettings(); },
+  // a choice only counts once it is on the disk
+  save: (pref) => { const next = { ...settings, downloadFolder: pref.folder, downloadAsk: pref.ask }; writeFileSafe(userFile('settings.json'), JSON.stringify(next)); settings.downloadFolder = pref.folder; settings.downloadAsk = pref.ask; },
   standard: () => { try { return app.getPath('downloads'); } catch { return ''; } },
 });
 const downloads = new Map();   // this session's downloads (memory only)

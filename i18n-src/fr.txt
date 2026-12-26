@@ -974,3 +974,8 @@
 974|Fermer les onglets sélectionnés
 975|Copier le lien vers le texte sélectionné
 976|Licences open source
+977|Il n’y a pas assez d’espace libre.
+978|Sultan ne peut pas enregistrer à cet endroit. Choisissez un autre dossier ou un autre nom.
+979|Le fichier d’origine est ici :
+980|Remplacer aussi le fichier audio ?
+981|Remplacer

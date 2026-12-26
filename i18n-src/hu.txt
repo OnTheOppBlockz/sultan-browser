@@ -974,3 +974,8 @@
 974|Kijelölt lapok bezárása
 975|A kijelölt szövegre mutató link másolása
 976|Nyílt forráskódú licencek
+977|Nincs elég szabad hely.
+978|A Sultan nem tud oda menteni. Válasszon másik mappát vagy nevet.
+979|Az eredeti fájl itt van:
+980|A hangfájlt is lecseréli?
+981|Csere

@@ -974,3 +974,8 @@
 974|Geselecteerde tabbladen sluiten
 975|Link naar geselecteerde tekst kopiëren
 976|Opensourcelicenties
+977|Er is niet genoeg vrije ruimte.
+978|Sultan kan daar niet opslaan. Kies een andere map of naam.
+979|Het oorspronkelijke bestand staat hier:
+980|Ook het geluidsbestand vervangen?
+981|Vervangen

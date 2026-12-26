@@ -17,19 +17,22 @@ async function applyCosmetics(wc) {
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
   const pref = ctx.videoPrefs[ctx.siteKey(u.hostname)];
   if (pref && pref.noBlock) return;
+  const page = wc.mainFrame;
+  const current = () => !wc.isDestroyed() && wc.mainFrame === page && wc.getURL() === u.href;
   let dom;
   try {
     dom = await wc.executeJavaScript(`(() => {
       const c = new Set(), i = new Set(), h = new Set();
       for (const e of document.querySelectorAll('[class], [id], a[href]')) {
-        if (c.size > 4000) break;
-        if (e.id) i.add(e.id);
-        for (const x of e.classList) c.add(x);
+        if (c.size >= 4000 && i.size >= 4000 && h.size >= 500) break;
+        if (i.size < 4000 && e.id) i.add(e.id);
+        for (const x of e.classList) { if (c.size >= 4000) break; c.add(x); }
         if (e.tagName === 'A' && h.size < 500) h.add(e.href);
       }
       return { classes: [...c], ids: [...i], hrefs: [...h] };
     })()`);
   } catch { return; }
+  if (!current()) return;
   let styles = '';
   let extended = [];
   try {
@@ -45,8 +48,10 @@ async function applyCosmetics(wc) {
   try {
     const old = cosmeticsKey.get(wc.id);
     if (old && old.url === u.href) await wc.removeInsertedCSS(old.key).catch(() => {});
+    if (!current()) return;
     const key = await wc.insertCSS(styles, { cssOrigin: 'user' });
-    cosmeticsKey.set(wc.id, { key, url: u.href });
+    if (current()) cosmeticsKey.set(wc.id, { key, url: u.href });
+    else if (!wc.isDestroyed()) await wc.removeInsertedCSS(key).catch(() => {});
   } catch { /* page went away */ }
 }
 

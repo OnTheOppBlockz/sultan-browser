@@ -49,8 +49,9 @@ class FileSink {
     } catch (err) { this.abort(); throw err; }
   }
   append(data) { fs.writeFileSync(this.fd, data); }
-  close() {
-    try { fs.fsyncSync(this.fd); } finally { this.closeHandle(); }
+  // (not fsyncSync: a slow USB stick can take minutes for a big video, and Sultan would freeze meanwhile)
+  async close() {
+    try { await new Promise((resolve, reject) => { fs.fsync(this.fd, (err) => (err ? reject(err) : resolve())); }); } finally { this.closeHandle(); }
   }
   closeHandle() {
     if (this.fd !== undefined) { const fd = this.fd; this.fd = undefined; fs.closeSync(fd); }
@@ -84,10 +85,10 @@ class VaultSink extends FileSink {
     while (all.length >= PIECE) { this.writePiece(all.subarray(0, PIECE)); all = all.subarray(PIECE); }
     this.buf = all.length ? [Buffer.from(all)] : []; this.bufLen = all.length;
   }
-  close() {
+  async close() {
     if (this.bufLen) this.writePiece(Buffer.concat(this.buf));
     this.buf = []; this.bufLen = 0;
-    try { super.close(); } finally { this.key.fill(0); }
+    try { await super.close(); } finally { this.key.fill(0); }
   }
   abort() {
     if (this.key) this.key.fill(0);
@@ -165,24 +166,10 @@ function commitStages(items, opened) {
 }
 
 function fileError(err, exporting) {
-  const messages = {
-    SESSION_ENDED: 'Not available.',
-    ENOSPC: 'There is not enough space to save the video.',
-    EDQUOT: 'There is not enough space to save the video.',
-    EACCES: 'Permission to save the video was denied.',
-    EPERM: 'Permission to save the video was denied.',
-    EROFS: 'Permission to save the video was denied.',
-    DESTINATION_CHANGED: 'The chosen file changed. Choose a different name and try again.',
-    EEXIST: 'The chosen file already exists. Choose a different name.',
-    DESTINATION_UNAVAILABLE: 'The chosen location is not available.',
-    ENOENT: 'The chosen file or folder is no longer available.',
-    ENOTDIR: 'The chosen location is not available.',
-    EIO: 'The video could not be read or saved.',
-    VAULT_UNAVAILABLE: 'The vault could not be saved.',
-    EMPTY_VIDEO: 'The selected video is empty.',
-  };
-  const error = messages[err.code] || (exporting ? 'The video couldn’t be exported.' : 'The video couldn’t be added.');
-  return { error: err.recovery?.length ? error + ' ' + ctx.T('Recover the original from:') + ' ' + err.recovery.join('; ') : error };
+  const full = ['ENOSPC', 'EDQUOT'], place = ['EACCES', 'EPERM', 'EROFS', 'ENOTDIR', 'EEXIST', 'DESTINATION_CHANGED', 'DESTINATION_UNAVAILABLE'];
+  const error = err.code === 'SESSION_ENDED' ? 'Not available.' : full.includes(err.code) ? 'There isn\u2019t enough free space.'
+    : exporting && place.includes(err.code) ? 'Sultan can\u2019t save there. Choose another folder or name.' : exporting ? 'The video couldn\u2019t be exported.' : 'Could not save';
+  return { error: err.recovery?.length ? ctx.T(error) + ' ' + ctx.T('The original file is here:') + ' ' + err.recovery.join('; ') : error };
 }
 const exporting = new Set();
 const destination = (file) => path.join(fs.realpathSync(path.dirname(path.resolve(file))), path.basename(file));
@@ -214,7 +201,8 @@ async function readVideoRange(entry, start, end, fd, key) { // entry: { id, size
 const VIDEO_TYPES = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska' };
 function registerVideoProtocol() {
   const ses = session.fromPartition(ctx.PARTITION);
-  // The unfinished journal cleans verified staging artifacts at startup.
+  // The unfinished journal cleans verified staging artifacts at startup. Encrypted leftovers of Sultan 2.8.5 and older end in .part
+  try { for (const f of fs.readdirSync(videoDir())) if (f.endsWith('.part')) fs.rmSync(path.join(videoDir(), f), { force: true }); } catch { /* no videos yet */ }
   ses.protocol.handle('sultan-video', async (req) => {
     const notFound = () => new Response('Not available', { status: 404 });
     if (ctx.mode !== 'real' || !ctx.vaultKey) return notFound(); // locked or decoy: nothing plays
@@ -344,7 +332,7 @@ ipcMain.handle('videos:import', async (e) => {
       }
       requireCurrent(opened);
       if (!sink.size) throw failure('EMPTY_VIDEO');
-      sink.close();
+      await sink.close();
       entries.push({ id, title: cleanTitle(path.basename(file, ext)), ext, mime: VIDEO_TYPES[ext] || 'video/mp4', size: sink.size, added: Date.now() });
     }
     if (!entries.length) return { error: 'Only MP4, M4V, WebM and MOV videos can be added (those are the ones Sultan can play).' };
@@ -413,7 +401,7 @@ ipcMain.handle('videos:export', async (e, id) => {
     if (process.env.SULTAN_DOWNLOAD_DIR && before[0]) throw failure('EEXIST');
     if (soundFile && before[1]) {
       const answer = await dialog.showMessageBox(ctx.mainWin, { type: 'question',
-        message: ctx.T('Replace the separate sound file?'), detail: soundFile,
+        message: ctx.T('Replace the sound file too?'), detail: soundFile,
         buttons: [ctx.T('Replace'), ctx.T('Cancel')], defaultId: 1, cancelId: 1, noLink: true });
       requireCurrent(opened);
       if (answer.response !== 0) return { cancelled: true };
@@ -434,7 +422,7 @@ ipcMain.handle('videos:export', async (e, id) => {
           try { requireCurrent(opened); sink.append(data); } finally { data.fill(0); }
         }
         requireCurrent(opened);
-        sink.close();
+        await sink.close();
       } finally {
         if (key) key.fill(0);
         if (fd) await fd.close().catch(() => {});

@@ -974,3 +974,8 @@
 974|Đóng các thẻ đã chọn
 975|Sao chép liên kết đến văn bản đã chọn
 976|Giấy phép nguồn mở
+977|Không đủ dung lượng trống.
+978|Sultan không thể lưu vào đó. Hãy chọn thư mục hoặc tên khác.
+979|Tệp gốc nằm ở đây:
+980|Thay cả tệp âm thanh?
+981|Thay thế
