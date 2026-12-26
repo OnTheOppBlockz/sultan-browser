@@ -333,8 +333,8 @@ async function syncNow(starting = null, joiningExisting = false) {
     const before = capture(), fingerprint = json(before);
     const prior = s.state && typeof s.state === 'object' && !Array.isArray(s.state) ? s.state : {};
     const joining = !Object.keys(prior).length;
-    let state = sync.stamp(prior, mergeLists(before), Date.now());
-    for (const peer of peers) state = sync.merge(state, peer, joining);
+    const localState = sync.stamp(prior, mergeLists(before), Date.now());
+    const state = sync.mergePeers(localState, peers, joining);
     const got = sync.apply(state, mergeLists(before));
     const next = { ...s, state, deferred: got.deferred };
     const draft = { ...before, favorites: got.favorites, logins: got.logins, watchLater: got.watchLater,
