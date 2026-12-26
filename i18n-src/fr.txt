@@ -944,11 +944,11 @@
 944|Cette page est le résultat de l’envoi d’un formulaire. Si vous la rechargez, le formulaire sera envoyé de nouveau, ce qui pourrait déclencher une nouvelle commande ou un nouveau paiement.
 945|Renvoyer
 946|Animation de démarrage
-947|Deux épées s’entrechoquent, avec du son, au démarrage de Sultan.
+947|Deux épées s’entrechoquent dans une animation sonore au démarrage de Sultan.
 948|Mes listes de filtres
-949|Adresses de listes anti-publicité supplémentaires, une par ligne. Les listes pour vos langues se chargent toutes seules.
+949|Adresses de listes de blocage des publicités supplémentaires, une par ligne. Les listes correspondant à vos langues se chargent automatiquement.
 950|Mes règles de filtrage
-951|Une par ligne, écrites comme pour uBlock Origin. Elles sont conservées chiffrées.
+951|Une règle par ligne, au format uBlock Origin. Les règles sont stockées sous forme chiffrée.
 952|Ces adresses ne mènent pas à une liste :
 953|Filtres enregistrés
 954|La sauvegarde et la synchronisation incluent aussi vos listes et règles de filtrage.
@@ -958,17 +958,17 @@
 958|Sur le côté
 959|Intensité de la lumière
 960|Comme Windows
-961|Les sauvegardes comprennent aussi vos adresses, cartes, espaces de travail, onglets épinglés et sites de la barre latérale.
+961|Les sauvegardes comprennent aussi vos adresses, cartes de paiement, espaces de travail, onglets épinglés et sites de la barre latérale.
 962|Votre sauvegarde a été restaurée.
-963|Cette extension demande un accès supplémentaire :
+963|Cette extension demande des autorisations supplémentaires :
 964|Chiffrée, mais non vérifiée
 965|Recherche de virus…
 966|Aucune menace trouvée
-967|Non vérifié (virus)
+967|Analyse antivirus non effectuée
 968|Microsoft Defender a trouvé une menace
 969|Rechercher des virus dans les téléchargements
-970|Microsoft Defender vérifie chaque fichier terminé sur ce PC. Sultan n’ouvre pas un fichier contenant une menace.
-971|Conserver à mes risques
+970|Microsoft Defender analyse chaque fichier une fois le téléchargement terminé sur ce PC. Sultan n’ouvre pas les fichiers dans lesquels une menace a été détectée.
+971|Conserver à mes risques et périls
 972|Onglets sélectionnés
 973|Déplacer vers l’espace de travail
 974|Fermer les onglets sélectionnés

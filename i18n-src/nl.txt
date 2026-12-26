@@ -944,9 +944,9 @@
 944|Deze pagina is het resultaat van een verzonden formulier. Als je de pagina vernieuwt, wordt het formulier opnieuw verzonden. Daardoor kan een bestelling of betaling dubbel worden uitgevoerd.
 945|Opnieuw verzenden
 946|Opstartanimatie
-947|Twee zwaarden slaan met geluid tegen elkaar wanneer Sultan start.
+947|Bij het opstarten van Sultan kletteren twee zwaarden tegen elkaar.
 948|Mijn filterlijsten
-949|Adressen van extra lijsten om advertenties te blokkeren, één per regel. Lijsten voor je talen laden vanzelf.
+949|Adressen van extra lijsten voor het blokkeren van advertenties, één per regel. Lijsten voor je talen worden automatisch geladen.
 950|Mijn filterregels
 951|Eén per regel, geschreven zoals voor uBlock Origin. Ze worden versleuteld bewaard.
 952|Deze adressen leiden niet naar een lijst:
@@ -956,18 +956,18 @@
 956|Positie van tabbladen
 957|Bovenaan
 958|Aan de zijkant
-959|Sterkte van het licht
+959|Lichtsterkte
 960|Hetzelfde als Windows
-961|Back-ups bevatten ook je adressen, kaarten, werkruimten, vastgezette tabbladen en sites in de zijbalk.
+961|Back-ups bevatten ook je adressen, betaalkaarten, werkruimten, vastgezette tabbladen en websites in de zijbalk.
 962|Je back-up is teruggezet.
-963|Deze extensie vraagt om meer toegang:
+963|Deze extensie vraagt om extra machtigingen:
 964|Versleuteld, maar niet geverifieerd
 965|Zoeken naar virussen…
 966|Geen bedreigingen gevonden
 967|Niet op virussen gecontroleerd
 968|Microsoft Defender heeft een bedreiging gevonden
 969|Downloads op virussen controleren
-970|Microsoft Defender op deze pc controleert elk voltooid bestand. Sultan opent geen bestand met een bedreiging.
+970|Microsoft Defender op deze pc controleert elk bestand zodra de download is voltooid. Sultan opent geen bestanden waarin een bedreiging is gevonden.
 971|Op eigen risico bewaren
 972|Geselecteerde tabbladen
 973|Verplaatsen naar werkruimte

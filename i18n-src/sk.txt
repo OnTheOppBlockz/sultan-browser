@@ -944,9 +944,9 @@
 944|Táto stránka je odpoveďou na formulár. Opätovným načítaním sa odošle znova, čo môže zopakovať objednávku alebo platbu.
 945|Odoslať znova
 946|Animácia pri spustení
-947|Pri spustení Sultanu sa so zvukom zrazia dva meče.
+947|Pri spustení Sultanu sa s rinčaním zrazia dva meče.
 948|Moje zoznamy filtrov
-949|Adresy ďalších zoznamov na blokovanie reklám, jedna na riadok. Zoznamy pre vaše jazyky sa načítajú samy.
+949|Adresy ďalších zoznamov na blokovanie reklám, jedna na riadok. Zoznamy pre vaše jazyky sa načítajú automaticky.
 950|Moje pravidlá filtrov
 951|Jedno na riadok, zapísané ako pre uBlock Origin. Ukladajú sa šifrovane.
 952|Tieto adresy nevedú na zoznam:
@@ -956,18 +956,18 @@
 956|Umiestnenie kariet
 957|Hore
 958|Na boku
-959|Sila svetla
+959|Intenzita svetla
 960|Rovnako ako Windows
 961|Zálohy obsahujú aj vaše adresy, platobné karty, pracovné priestory, pripnuté karty a stránky na bočnom paneli.
 962|Vaša záloha bola obnovená.
-963|Toto rozšírenie žiada o ďalší prístup:
+963|Toto rozšírenie žiada o ďalšie povolenia:
 964|Šifrované, ale neoverené
 965|Hľadajú sa vírusy…
 966|Nenašli sa žiadne hrozby
 967|Neskontrolované na vírusy
 968|Microsoft Defender našiel hrozbu
 969|Kontrolovať stiahnuté súbory na vírusy
-970|Microsoft Defender v tomto počítači skontroluje každý dokončený súbor. Súbor s hrozbou Sultan neotvorí.
+970|Microsoft Defender v tomto počítači skontroluje každý súbor po dokončení sťahovania. Sultan neotvorí súbor, v ktorom bola zistená hrozba.
 971|Ponechať na vlastné riziko
 972|Vybrané karty
 973|Presunúť do pracovného priestoru

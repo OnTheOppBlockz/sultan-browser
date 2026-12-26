@@ -946,7 +946,7 @@
 946|Hoạt ảnh khởi động
 947|Hai thanh kiếm va vào nhau, kèm âm thanh, khi Sultan khởi động.
 948|Danh sách bộ lọc của tôi
-949|Địa chỉ các danh sách chặn quảng cáo bổ sung, mỗi dòng một địa chỉ. Danh sách cho ngôn ngữ của bạn tự tải.
+949|Địa chỉ các danh sách chặn quảng cáo bổ sung, mỗi dòng một địa chỉ. Danh sách phù hợp với ngôn ngữ của bạn được tải tự động.
 950|Quy tắc lọc của tôi
 951|Mỗi dòng một quy tắc, viết như cho uBlock Origin. Chúng được lưu dưới dạng mã hóa.
 952|Các địa chỉ này không dẫn đến danh sách:
@@ -956,9 +956,9 @@
 956|Vị trí thẻ
 957|Ở trên cùng
 958|Ở bên cạnh
-959|Độ mạnh của ánh sáng
+959|Cường độ ánh sáng
 960|Giống Windows
-961|Bản sao lưu cũng bao gồm địa chỉ, thẻ, không gian làm việc, thẻ trình duyệt đã ghim và các trang ở thanh bên của bạn.
+961|Bản sao lưu còn bao gồm địa chỉ, thẻ thanh toán, không gian làm việc, thẻ trình duyệt đã ghim và các trang trong thanh bên của bạn.
 962|Đã khôi phục bản sao lưu của bạn.
 963|Tiện ích này yêu cầu thêm quyền truy cập:
 964|Đã mã hóa nhưng chưa được xác minh
@@ -967,7 +967,7 @@
 967|Chưa kiểm tra vi-rút
 968|Microsoft Defender đã tìm thấy mối đe dọa
 969|Kiểm tra vi-rút trong tệp tải xuống
-970|Microsoft Defender trên PC này kiểm tra mọi tệp đã tải xong. Sultan sẽ không mở tệp có mối đe dọa.
+970|Microsoft Defender trên PC này kiểm tra từng tệp sau khi tải xuống xong. Sultan sẽ không mở tệp nếu phát hiện có mối đe dọa.
 971|Giữ lại và tự chịu rủi ro
 972|Các thẻ đã chọn
 973|Chuyển sang không gian làm việc

@@ -946,7 +946,7 @@
 946|Startanimation
 947|To sværd slår mod hinanden med lyd, når Sultan starter.
 948|Mine filterlister
-949|Adresser på ekstra reklameblokeringslister, én pr. linje. Lister til dine sprog indlæses af sig selv.
+949|Adresser på ekstra reklameblokeringslister, én pr. linje. Lister til dine sprog indlæses automatisk.
 950|Mine filterregler
 951|Én pr. linje, skrevet som til uBlock Origin. De gemmes krypteret.
 952|Disse adresser fører ikke til en liste:
@@ -958,16 +958,16 @@
 958|I siden
 959|Lysets styrke
 960|Samme som Windows
-961|Sikkerhedskopier indeholder også dine adresser, kort, arbejdsområder, fastgjorte faner og websteder i sidebjælken.
+961|Sikkerhedskopier indeholder også dine adresser, betalingskort, arbejdsområder, fastgjorte faner og websteder i sidepanelet.
 962|Din sikkerhedskopi er gendannet.
-963|Denne udvidelse beder om mere adgang:
+963|Denne udvidelse beder om yderligere tilladelser:
 964|Krypteret, men ikke bekræftet
 965|Søger efter virus…
 966|Ingen trusler fundet
 967|Ikke kontrolleret for virus
 968|Microsoft Defender fandt en trussel
 969|Kontrollér downloads for virus
-970|Microsoft Defender på denne pc kontrollerer hver færdig fil. Sultan åbner ikke en fil med en trussel.
+970|Microsoft Defender på denne pc kontrollerer hver fil, når den er downloadet. Sultan åbner ikke filer, hvor der er fundet en trussel.
 971|Behold på eget ansvar
 972|Valgte faner
 973|Flyt til arbejdsområde

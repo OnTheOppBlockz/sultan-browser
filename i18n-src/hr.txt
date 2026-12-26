@@ -946,9 +946,9 @@
 946|Animacija pri pokretanju
 947|Dva se mača sudaraju uz zvuk kad se Sultan pokrene.
 948|Moji popisi filtara
-949|Adrese dodatnih popisa za blokiranje oglasa, jedna po retku. Popisi za vaše jezike učitavaju se sami.
+949|Adrese dodatnih popisa za blokiranje oglasa, jedna po retku. Popisi za vaše jezike učitavaju se automatski.
 950|Moja pravila filtriranja
-951|Jedno po retku, napisano kao za uBlock Origin. Čuvaju se šifrirana.
+951|Jedno pravilo po retku, zapisano u formatu uBlock Origin. Pravila se spremaju u šifriranom obliku.
 952|Ove adrese ne vode do popisa:
 953|Filtri spremljeni
 954|Sigurnosna kopija i sinkronizacija uključuju i vaše popise i pravila filtriranja.
@@ -958,16 +958,16 @@
 958|Sa strane
 959|Jačina svjetla
 960|Isto kao Windows
-961|Sigurnosne kopije sadrže i vaše adrese, kartice, radne prostore, prikvačene kartice i web-mjesta na bočnoj traci.
+961|Sigurnosne kopije sadrže i vaše adrese, platne kartice, radne prostore, prikvačene kartice i web-mjesta na bočnoj traci.
 962|Vaša je sigurnosna kopija vraćena.
-963|Ovo proširenje traži dodatni pristup:
+963|Ovo proširenje traži dodatna dopuštenja:
 964|Šifrirano, ali nije provjereno
 965|Traženje virusa…
 966|Nema pronađenih prijetnji
 967|Nije provjereno na viruse
 968|Microsoft Defender pronašao je prijetnju
 969|Provjeri ima li virusa u preuzimanjima
-970|Microsoft Defender na ovom računalu provjerava svaku dovršenu datoteku. Sultan neće otvoriti datoteku s prijetnjom.
+970|Microsoft Defender na ovom računalu provjerava svaku datoteku nakon dovršetka preuzimanja. Sultan neće otvoriti datoteku u kojoj je otkrivena prijetnja.
 971|Zadrži na vlastitu odgovornost
 972|Odabrane kartice
 973|Premjesti u radni prostor
