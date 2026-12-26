@@ -24,9 +24,18 @@ function keyword(filter) {
   return best.toLowerCase();
 }
 
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const stringLists = ['resourceTypes', 'excludedResourceTypes', 'requestDomains', 'domains', 'excludedRequestDomains',
+  'initiatorDomains', 'excludedInitiatorDomains', 'excludedDomains', 'requestMethods', 'excludedRequestMethods'];
 function compile(raw) {
   const c = raw && raw.condition, action = raw && raw.action;
-  if (!c || !action || !ORDER[action.type] || c.responseHeaders || c.excludedResponseHeaders) return null;
+  if (!record(c) || !record(action) || typeof action.type !== 'string' || !Object.hasOwn(ORDER, action.type) || c.responseHeaders || c.excludedResponseHeaders) return null;
+  if (raw.priority !== undefined && (!Number.isSafeInteger(raw.priority) || raw.priority < 1)) return null;
+  for (const key of stringLists) if (c[key] !== undefined && (!Array.isArray(c[key]) || c[key].some(x => typeof x !== 'string'))) return null;
+  for (const key of ['tabIds', 'excludedTabIds']) if (c[key] !== undefined && (!Array.isArray(c[key]) || c[key].some(x => !Number.isSafeInteger(x)))) return null;
+  for (const key of ['urlFilter', 'regexFilter']) if (c[key] !== undefined && typeof c[key] !== 'string') return null;
+  if (c.urlFilter !== undefined && c.regexFilter !== undefined) return null;
+  if (c.domainType !== undefined && !['firstParty', 'thirdParty'].includes(c.domainType)) return null;
   return { id: raw.id, priority: Number(raw.priority) || 1, action, filter: typeof c.urlFilter === 'string' ? c.urlFilter : '', regex: typeof c.regexFilter === 'string' ? c.regexFilter : '', cased: c.isUrlFilterCaseSensitive === true,
     types: lower(c.resourceTypes), noTypes: lower(c.excludedResourceTypes), hosts: lower(c.requestDomains || c.domains), noHosts: lower(c.excludedRequestDomains),
     from: lower(c.initiatorDomains), noFrom: lower(c.excludedInitiatorDomains || c.excludedDomains), methods: lower(c.requestMethods), noMethods: lower(c.excludedRequestMethods), party: c.domainType,
@@ -114,3 +123,4 @@ function decide(sets, r, sameSite, base) {
   return to && to !== r.url ? { redirectURL: to } : null;
 }
 module.exports = { build, decide, urlPattern };
+
