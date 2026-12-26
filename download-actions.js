@@ -1,5 +1,8 @@
 // DownloadItem objects can disappear after 'done'. Keep only the final path
 // or a retry URL in memory. The renderer can only refer to an existing id.
+const { markOfWeb } = require('./mark-of-web');
+const markings = new WeakMap();
+const waitForMark = item => markings.get(item) || Promise.resolve();
 const pendingRetries = new WeakSet();
 const cancelledItems = new WeakSet();
 const cancellingItems = new WeakSet();
@@ -17,7 +20,13 @@ function finished(item, state) {
           !url.username && !url.password)) retry = urls[0].href;
     } catch { /* Missing or non-replayable addresses leave retry unavailable. */ }
   }
-  return { getState: () => state, getSavePath: () => file, retry };
+  const record = { getState: () => state, getSavePath: () => file, retry };
+  if (file) {
+    const marked = markOfWeb(file);
+    markings.set(item, marked);
+    markings.set(record, marked);
+  }
+  return record;
 }
 
 async function act(items, id, action, services) {
@@ -69,6 +78,10 @@ async function act(items, id, action, services) {
     item.check = 'kept';
     return true;
   }
+  if (['open', 'drag', 'show'].includes(action) && markings.has(item)) {
+    await waitForMark(item);
+    if (items.get(id) !== item) return false;
+  }
   if ((action === 'open' || action === 'drag') && ['checking', 'threat'].includes(item.check)) return false;
   if (action === 'open') return !(await services.open(file));
   if (action === 'show') services.show(file);
@@ -77,7 +90,7 @@ async function act(items, id, action, services) {
   return true;
 }
 
-module.exports = { finished, act };
+module.exports = { finished, act, waitForMark };
 
 // Files go straight to one folder: Windows' own Downloads folder, or the one you chose. Only the native chooser
 // supplies a path. An existing file is never overwritten: the new one gets a number.
@@ -184,6 +197,7 @@ async function openCompletedImage(item, state, current, open) {
   if (!openRequests.delete(item) || state !== 'completed' || !eligibleImage(item) || !current()) return;
   const file = item.getSavePath();
   if (file !== selected) return;
+  if (markings.has(item)) { await waitForMark(item); if (!current()) return; }
   const png = item.getMimeType() === 'image/png';
   const fs = require('node:fs/promises');
   const stat = await fs.lstat(file);
@@ -200,3 +214,4 @@ async function openCompletedImage(item, state, current, open) {
   if (await open(file)) throw Error('Open failed');
 }
 Object.assign(module.exports, { eligibleImage, requestOpen, openCompletedImage, requested:item => openRequests.has(item) });
+
