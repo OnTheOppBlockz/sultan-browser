@@ -35,7 +35,7 @@ function compile(raw) {
 function build(raws) {
   const byHost = new Map(), byWord = new Map(), rest = [];
   const add = (map, key, rule) => { const list = map.get(key); if (list) list.push(rule); else map.set(key, [rule]); };
-  for (const raw of raws) {
+  for (const raw of Array.isArray(raws) ? raws : []) {
     const rule = compile(raw);
     if (!rule) continue;
     const word = rule.filter && keyword(rule.filter);
