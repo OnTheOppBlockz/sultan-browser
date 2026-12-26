@@ -170,7 +170,7 @@
       {
         "provider": "github",
         "owner": "OnTheOppBlockz",
-        "repo": "sultan-browser",
+        "repo": "sultan-releases",
         "releaseType": "draft"
       }
     ]

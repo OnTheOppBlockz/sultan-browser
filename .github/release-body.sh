@@ -11,4 +11,4 @@ echo "1. Under **Assets** below, download **Sultan-Setup-$n.exe** and open it."
 echo "2. If Windows says *\"Windows protected your PC\"*, click **More info**, then **Run anyway** (only on the first install)."
 echo "3. Start Sultan from the desktop icon, create your password, then make a recovery key in Settings."
 echo
-echo "Full guide: see the README on the repository's front page."
+echo "Full guide: https://github.com/OnTheOppBlockz/sultan-releases#readme"

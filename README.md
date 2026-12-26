@@ -2,7 +2,7 @@
 
 Sultan is a private, password-locked browser for Windows. It filters ads and trackers, tries HTTPS first and lets you control which sites may use your camera, microphone or location. Saved favorites, history and logins are encrypted in your local vault. Sultan has no usage telemetry. Sites and services you use, such as your search and DNS providers, still receive requests.
 
-**[Download the newest version](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest)** for Windows. Automatic updates are on by default.
+**[Download the newest version](https://github.com/OnTheOppBlockz/sultan-releases/releases/latest)** for Windows. Automatic updates are on by default.
 
 ![Sultan's start page with a clock, a search field and speed dials](docs/images/start-page.png)
 
@@ -37,7 +37,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 ## What’s new
 
-**Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
+**Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-releases/releases) has the full list.
 
 - **3.1.3** keeps you signed in on sites that use Firebase, finds your logins on more sites and for each of your accounts, and keeps paused blocking to the site you paused it for.
 - **3.1.2** fills in your saved login on pages that never stand still, and checks every internal channel for who is asking.
@@ -62,7 +62,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 ## 1. Install Sultan
 
-1. Go to the **[Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest)**.
+1. Go to the **[Releases page](https://github.com/OnTheOppBlockz/sultan-releases/releases/latest)**.
 2. Under **Assets**, click **Sultan-Setup-x.y.z.exe** to download it (x.y.z is the newest version number).
 3. Open the downloaded file.
 4. If Windows displays an unexpected publisher warning, stop and check the download source before continuing.
@@ -87,7 +87,7 @@ You don't need to do anything.
 - When you see Sultan x.y.z is ready, choose **Restart now** or let the update install the next time you quit.
 - Updates normally keep your profile. Keep a separate encrypted backup of important data.
 - Find **Update Sultan automatically** under **Settings > About**. If you turn it off, check for updates yourself so you get security fixes.
-- Compare the version in **Settings > About** with the [latest release](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest).
+- Compare the version in **Settings > About** with the [latest release](https://github.com/OnTheOppBlockz/sultan-releases/releases/latest).
 
 ## Tabs, sidebar and video tools
 

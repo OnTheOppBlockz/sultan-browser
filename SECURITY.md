@@ -21,7 +21,7 @@ Sultan is a browser with a password-protected vault and privacy controls. These 
 
 Please do not post security-sensitive details, exploit demonstrations, credentials, vault files, browsing history or personal data in a public issue or pull request.
 
-1. Open the [Sultan Security page](https://github.com/OnTheOppBlockz/sultan-browser/security). If private vulnerability reporting is enabled, choose **Report a vulnerability** and send your report privately.
+1. Open the [Security page](https://github.com/OnTheOppBlockz/sultan-releases/security) of the public repository. If private vulnerability reporting is enabled, choose **Report a vulnerability** and send your report privately.
 2. If that option is unavailable, contact a maintainer through an established private channel. If you have no private contact, open a public issue asking for one, without describing the vulnerability.
 3. Include the Sultan and engine versions (from **Settings > About**), Windows version, a brief description of the affected feature, what you expected, what happened, and the safest way to reproduce the problem using dummy data. Share only information needed to investigate.
 4. Give the maintainers time to investigate and coordinate a fix before publishing technical details. Please test only systems and data you own or have permission to test.

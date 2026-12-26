@@ -21,7 +21,7 @@ ipcMain.handle('app:about', (e) => (ctx.fromUI(e) ? {
 // Once every 2 weeks at most, after unlocking, if the engine is getting old
 /* ====================== automatic updates ====================== */
 // Only the installed Sultan updates itself (not `npm start`). New versions come from the GitHub
-// releases of OnTheOppBlockz/sultan-browser: downloaded quietly, installed when Sultan restarts or quits.
+// releases of OnTheOppBlockz/sultan-releases: downloaded quietly, installed when Sultan restarts or quits.
 let updater = null;
 let updateReady = null; // version waiting to be installed
 function setupUpdater() {

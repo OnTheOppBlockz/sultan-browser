@@ -1,5 +1,6 @@
 # Builds the Windows installer on every push to main and publishes it as a GitHub release.
-# The installed Sultan checks these releases and updates itself.
+# Every release goes to two places: OnTheOppBlockz/sultan-releases (public, installers only), where Sultan looks for updates,
+# and this repository, where versions up to 3.1.3 look.
 # A release is only made when the version in package.json is new. If the "release" environment has a required
 # reviewer (Settings > Environments), nothing is tagged, built or published until that person approves it.
 name: Build and release
@@ -11,6 +12,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  RELEASES: OnTheOppBlockz/sultan-releases
 
 jobs:
   check:
@@ -46,6 +50,17 @@ jobs:
         with:
           persist-credentials: false # npm packages must not find a key that can write to the repository
 
+      # First, and before the tag: if the token is missing or has run out, nothing is tagged and the run can simply be repeated
+      - name: Draft in the public place for updates
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SULTAN_RELEASES_TOKEN }}
+          v: ${{ needs.check.outputs.version }}
+        run: |
+          n="${v#v}"
+          bash .github/release-body.sh "$n" "release-notes/$n.md" > notes.md
+          gh release view "$v" --repo "$RELEASES" >/dev/null 2>&1 || gh release create "$v" --repo "$RELEASES" --draft --title "Sultan $n" --notes-file notes.md
+
       - name: Tag this version
         shell: bash
         env:
@@ -56,8 +71,6 @@ jobs:
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" "$v"
           # Create the release first (as a draft), so the uploads below can't race each other creating it
           n="${v#v}"
-          # What's new comes from release-notes/<version>.md when that file exists
-          bash .github/release-body.sh "$n" "release-notes/$n.md" > notes.md
           gh release create "$v" --draft --title "Sultan $n" --notes-file notes.md
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -94,6 +107,11 @@ jobs:
           EVS_ACCOUNT_NAME: ${{ secrets.EVS_ACCOUNT_NAME }}
           EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
 
+      - name: The installer looks for updates in the public place
+        shell: bash
+        run: |
+          grep -x "repo: ${RELEASES#*/}" dist/win-unpacked/resources/app-update.yml
+
       - name: A released Sultan can't be opened with a debugger
         run: node test/hardened.js dist/win-unpacked/Sultan.exe
 
@@ -112,15 +130,18 @@ jobs:
           n="${v#v}"
           gh release upload "$v" "dist/Sultan-Setup-$n.exe" "dist/Sultan-Setup-$n.exe.blockmap" dist/latest.yml
 
+      - name: Publish in the public place for updates
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SULTAN_RELEASES_TOKEN }}
+          v: ${{ needs.check.outputs.version }}
+        run: |
+          n="${v#v}"
+          gh release upload "$v" --repo "$RELEASES" --clobber "dist/Sultan-Setup-$n.exe" "dist/Sultan-Setup-$n.exe.blockmap" dist/latest.yml
+          gh release edit "$v" --repo "$RELEASES" --draft=false --latest
+
       - name: Publish the release (installed copies see it from now on)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release edit "${{ needs.check.outputs.version }}" --draft=false --latest
-
-      - name: Keep the installer as a download on this run too
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: Sultan-Setup
-          path: dist/*.exe
-          if-no-files-found: error

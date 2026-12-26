@@ -1,9 +1,9 @@
-# Starts the real app on Windows and checks it after every change to main. Publishes nothing.
+# Starts the real app on Windows and checks it after every change on a test branch. Publishes nothing.
 name: Windows test
 
 on:
   push:
-    branches: [main, 'test/**']
+    branches: ['test/**'] # main only gets what passed here
   workflow_dispatch:
 
 permissions:
