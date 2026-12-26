@@ -471,7 +471,7 @@ function wipeEverything() {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   // the previous vault copy, any damaged copies and the prepared ad lists (they name your own lists) go too
-  try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$|^adblock-[\w-]+\.(json|bin)(\.tmp)?$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
+  try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$|^adblock-[\w-]+\.(json|bin)(\.tmp)?$|^sites-\w+\.bin(\.tmp)?$|^\.updaterId$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
   vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; ownRules = []; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
@@ -1730,6 +1730,10 @@ function setupUpdater() {
   if (process.env.SULTAN_FAKE_UPDATE) { updateReady = process.env.SULTAN_FAKE_UPDATE; return; } // tests only
   if (!app.isPackaged || updater) return;
   try { updater = require('electron-updater').autoUpdater; } catch { return; }
+  // The updater would send GitHub a number that stays the same for this PC for good (made for releases that go out bit by bit,
+  // which Sultan doesn't use). Nobody needs it: every check gets the same empty one, and the saved number goes.
+  updater.getOrCreateStagingUserId = async () => '00000000-0000-0000-0000-000000000000';
+  fs.rm(userFile('.updaterId'), { force: true }, () => {});
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
   updater.allowDowngrade = false;

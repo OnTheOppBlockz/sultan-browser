@@ -223,13 +223,13 @@ test('capacity deferral never creates a deletion of a peer item; it returns when
   assert.ok(got.watchLater.some(v=>v.url===later(501).url));
   assert.deepEqual(got.deferred,[]);
 });
-test('observed changes use monotonic revisions even if a PC clock jumps backwards or forwards', () => {
+test('a change to something seen before always wins, even if a PC clock jumps backwards or forwards', () => {
   const lists={favorites:[link('a')],logins:[],watchLater:[]};
   let state=sync.stamp({},lists,1000);
   lists.favorites[0].title='first';
   state=sync.stamp(state,lists,8e15);
   const revision=state['b:'+lists.favorites[0].url][0];
-  assert.ok(revision<1000);
+  assert.equal(revision,8e15);
   lists.favorites[0].title='second';
   const next=sync.stamp(state,lists,1);
   assert.equal(next['b:'+lists.favorites[0].url][0],revision+1);

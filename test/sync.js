@@ -41,6 +41,17 @@ test('changes made on both PCs at the same time all survive, and a stale file ch
   round(b, old); assert.equal(urls(b), 'fromA,fromB');
 });
 
+test('the same password changed on two PCs: the one changed later wins on both, even if the other PC was offline', () => {
+  const login = (password, updated) => ({ origin: 'https://shop.test', username: 'jo', password, updated });
+  for (const [first, second] of [['older', 'newer'], ['zzz', 'aaa']]) for (const offline of [false, true]) {
+    let a = sync.stamp({}, { favorites: [], watchLater: [], logins: [login('start', 1000)] }, 2000), b = { ...a };
+    const la = { favorites: [], watchLater: [], logins: [login(first, 5000)] }, lb = { favorites: [], watchLater: [], logins: [login(second, 6000)] };
+    b = sync.stamp(b, lb, 6100); a = sync.stamp(a, la, offline ? 90000 : 5100); // offline: it syncs long after the other one
+    const both = [sync.merge(a, b, false), sync.merge(b, a, false)];
+    assert.deepEqual(both.map((s, i) => sync.apply(s, i ? lb : la).logins.map((l) => l.password)), [[second], [second]]);
+  }
+});
+
 test('a PC that joins keeps entries another PC deleted earlier', () => {
   const a = pc([link('one'), link('two')]); round(a);
   a.lists.favorites.pop(); round(a);

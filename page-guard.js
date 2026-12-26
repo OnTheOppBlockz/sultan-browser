@@ -240,7 +240,9 @@ app.on('web-contents-created', (_e, contents) => {
     }
     if (ctx.mainWin && !ctx.mainWin.isDestroyed()) {
       if (link || (allowed && ctx.sameSite(contents.getURL(), url))) {
-        ctx.tabOpeners.set(new URL(url).href, { from: contents.getURL(), at: Date.now() });
+        const href = new URL(url).href, opener = { from: contents.getURL(), at: Date.now() };
+        ctx.tabOpeners.set(href, opener);
+        setTimeout(() => { if (ctx.tabOpeners.get(href) === opener) ctx.tabOpeners.delete(href); }, 15000).unref?.(); // the tab never started
         if (!link && ctx.settings.redirectGuard) scriptTabs.set(new URL(url).href, Date.now());
         const form = postBody ? crypto.randomUUID() : '';
         if (form) { formPosts.set(form, { url, postBody, referrer }); setTimeout(() => formPosts.delete(form), 30000); }
@@ -280,7 +282,7 @@ app.on('web-contents-created', (_e, contents) => {
     wc.on('will-redirect', (ev) => { if (ev && ev.isMainFrame) ctx.matchUserAgent(wc, ev.url); });
     // The sign-in window can't open more windows or wander off to unrelated sites
     wc.setWindowOpenHandler(({ url }) => {
-      if (isSignIn(url)) { setImmediate(() => { try { wc.loadURL(url); } catch { /* closed */ } }); }
+      if (isSignIn(url)) { setImmediate(() => { if (!win.isDestroyed()) wc.loadURL(url).catch(() => { /* cancelled or closed meanwhile */ }); }); }
       return { action: 'deny' };
     });
     wc.on('will-navigate', (ev) => { if (ev.url && !/^https:/i.test(ev.url) && !/^about:blank/.test(ev.url)) ev.preventDefault(); });

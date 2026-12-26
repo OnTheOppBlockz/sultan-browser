@@ -1,8 +1,8 @@
 'use strict';
 // Sync between PCs through a folder the user already syncs (OneDrive, Google Drive, Dropbox, a USB stick).
 // Every PC writes only its own encrypted file and reads the others, so two PCs never overwrite each other.
-// State: { key: [revision, value or null when deleted] }. Existing timestamp revisions remain readable.
-// Changes after a sync use the next observed revision, rather than relying on the PC's wall clock.
+// State: { key: [time of the last change, value or null when deleted] }. The latest change wins. A change to something that
+// was synced before is always later than what was seen, so a wrong clock can't undo it.
 // shortcut: deletions are remembered for good, prune them if sync files ever get large.
 const crypto = require('node:crypto');
 const { address } = require('./bookmarks.js');
@@ -38,30 +38,29 @@ function collect({ favorites, logins, watchLater, ownRules = [], ownLists = [] }
 }
 
 // Notes what changed on this PC since the last sync.
-function stamp(state, lists, _now) {
+function stamp(state, lists, now) {
   const joining = !Object.keys(state).length;
   const current = collect(lists), next = {};
   const deferred = new Set(lists.deferred || []);
-  // The format is unchanged. An edit that follows an observed revision must
-  // win even on a machine whose date is far behind (or far ahead).
-  let revision = 1;
-  for (const old of Object.values(state)) if (validRevision(old?.[0])) revision = Math.max(revision, old[0]);
-  const advance = () => {
-    if (!validRevision(revision + 1)) throw new Error('Sync revision exhausted');
-    return ++revision;
+  // (a plain counter instead of the time would tie when two PCs change the same password between two syncs, and the older one could win)
+  // A login knows when it was changed. That counts, not when this PC found the folder again: otherwise an old password from a PC that was offline would win
+  const after = (seen, changed) => {
+    const time = Math.max(changed ? Math.min(changed, now) : now, seen + 1);
+    if (!validRevision(time)) throw new Error('Sync revision exhausted');
+    return time;
   };
   for (const [key, value] of current) {
     const old = state[key];
     if (old && same(old[1], value)) next[key] = old;
     else {
       const initial = value.updated || value.added || 1;
-      next[key] = [joining ? (validRevision(initial) ? initial : 1) : advance(), value];
+      next[key] = [old || !joining ? after(old ? old[0] : 0, value.updated) : validRevision(initial) ? initial : 1, value];
     }
   }
   for (const [key, old] of Object.entries(state)) {
     if (!current.has(key)) {
       // An item deferred because the local list was full was not deleted.
-      next[key] = old[1] && !deferred.has(key) ? [advance(), null] : old;
+      next[key] = old[1] && !deferred.has(key) ? [after(old[0]), null] : old;
     }
   }
   return next;
