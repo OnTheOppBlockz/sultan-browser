@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 const SultanSearch = require('../search-engines');
 const text = fs.readFileSync(path.join(__dirname, '../ui-address-bar.js'), 'utf8');
-const code = text.slice(text.indexOf('function siteShortcut('), text.indexOf('// The menu and palette')) + '\n' + text.slice(text.indexOf('function buildSuggestions('), text.indexOf('const KIND_LABEL'));
+const code = text.slice(text.indexOf('function siteShortcut('), text.indexOf('// The menu and palette')) + '\n' + text.slice(text.indexOf('const suggestionIndex ='), text.indexOf('const KIND_LABEL'));
 const provider = SultanSearch.selected({});
 function fixture(favorites, history = [], tabs = []) {
   const ctx = vm.createContext({ URL, mode:'real', settings:{}, SultanSearch, engine:()=>provider, START_PAGE:'about:blank', calculationRow:()=>null,
