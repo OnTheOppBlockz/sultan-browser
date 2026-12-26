@@ -1,7 +1,8 @@
 'use strict';
 // Sync between PCs through a folder the user already syncs (OneDrive, Google Drive, Dropbox, a USB stick).
 // Every PC writes only its own encrypted file and reads the others, so two PCs never overwrite each other.
-// State: { key: [time of the last change, value or null when deleted] }. The latest change wins.
+// State: { key: [revision, value or null when deleted] }. Existing timestamp revisions remain readable.
+// Changes after a sync use the next observed revision, rather than relying on the PC's wall clock.
 // shortcut: deletions are remembered for good, prune them if sync files ever get large.
 const crypto = require('node:crypto');
 const { address } = require('./bookmarks.js');
@@ -10,6 +11,7 @@ const filterLists = require('./filter-lists');
 const MAGIC = Buffer.from('SULTANSYNC1');
 const text = (value, max) => String(value ?? '').slice(0, max);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const validRevision = (n) => Number.isSafeInteger(n) && n > 0 && n < Number.MAX_SAFE_INTEGER;
 
 // Rebuilds an entry from known fields only. Anything invalid gives null.
 const shape = {
@@ -26,8 +28,8 @@ const keyOf = (kind, x) => kind + ':' + id[kind](x);
 
 function collect({ favorites, logins, watchLater, ownRules = [], ownLists = [] }) {
   const out = new Map();
-  const add = (kind, x) => { const v = shape[kind](x); if (v) out.set(keyOf(kind, v), v); };
-  for (const f of favorites) add(f.type === 'folder' ? 'd' : 'b', f);
+  const add = (kind, x) => { if (!x || typeof x !== 'object') return; const v = shape[kind](x); if (v) out.set(keyOf(kind, v), v); };
+  for (const f of favorites) add(f?.type === 'folder' ? 'd' : 'b', f);
   for (const l of logins) add('l', l);
   for (const w of watchLater) add('w', w);
   for (const line of ownRules) add('r', { line });
@@ -36,16 +38,31 @@ function collect({ favorites, logins, watchLater, ownRules = [], ownLists = [] }
 }
 
 // Notes what changed on this PC since the last sync.
-function stamp(state, lists, now) {
+function stamp(state, lists, _now) {
   const joining = !Object.keys(state).length;
   const current = collect(lists), next = {};
+  const deferred = new Set(lists.deferred || []);
+  // The format is unchanged. An edit that follows an observed revision must
+  // win even on a machine whose date is far behind (or far ahead).
+  let revision = 1;
+  for (const old of Object.values(state)) if (validRevision(old?.[0])) revision = Math.max(revision, old[0]);
+  const advance = () => {
+    if (!validRevision(revision + 1)) throw new Error('Sync revision exhausted');
+    return ++revision;
+  };
   for (const [key, value] of current) {
     const old = state[key];
     if (old && same(old[1], value)) next[key] = old;
-    else next[key] = [old ? Math.max(now, old[0] + 1) : joining ? value.updated || value.added || 1 : now, value];
+    else {
+      const initial = value.updated || value.added || 1;
+      next[key] = [joining ? (validRevision(initial) ? initial : 1) : advance(), value];
+    }
   }
   for (const [key, old] of Object.entries(state)) {
-    if (!current.has(key)) next[key] = old[1] ? [Math.max(now, old[0] + 1), null] : old;
+    if (!current.has(key)) {
+      // An item deferred because the local list was full was not deleted.
+      next[key] = old[1] && !deferred.has(key) ? [advance(), null] : old;
+    }
   }
   return next;
 }
@@ -54,12 +71,16 @@ function stamp(state, lists, now) {
 function merge(state, peer, joining) {
   const next = { ...state };
   for (const [key, entry] of Object.entries(peer && typeof peer === 'object' ? peer : {})) {
-    if (!/^[bdlwrf]:/.test(key) || !Array.isArray(entry) || !Number.isSafeInteger(entry[0])) continue;
+    if (!/^[bdlwrf]:/.test(key) || !Array.isArray(entry) || !validRevision(entry[0])) continue;
     const time = entry[0];
     const value = entry[1] && typeof entry[1] === 'object' ? shape[key[0]](entry[1]) : null;
     if (entry[1] !== null && (!value || keyOf(key[0], value) !== key)) continue;
     const own = next[key];
-    if (joining && !value && own?.[1]) next[key] = [Math.max(own[0], time + 1), own[1]];
+    if (joining && !value && own?.[1]) {
+      const revived = Math.max(own[0], time + 1);
+      if (!validRevision(revived)) throw new Error('Sync revision exhausted');
+      next[key] = [revived, own[1]];
+    }
     else if (!own || time > own[0] || (time === own[0] && JSON.stringify(value) > JSON.stringify(own[1]))) next[key] = [time, value];
   }
   return next;
@@ -67,15 +88,20 @@ function merge(state, peer, joining) {
 
 // Turns the state back into lists. Local extras (thumbnails, order) stay as they are.
 function apply(state, { favorites, logins, watchLater, ownRules = [], ownLists = [] }) {
-  const update = (list, kinds, kindOf, newFirst) => {
+  const deferred = [];
+  const update = (list, kinds, kindOf, newFirst = false, limit = Infinity) => {
     const left = new Map(Object.entries(state).filter(([key, entry]) => kinds.includes(key[0]) && entry[1]));
     const kept = [];
     for (const x of list) {
       const key = keyOf(kindOf(x), x);
       if (left.has(key)) { kept.push({ ...x, ...left.get(key)[1] }); left.delete(key); }
-      else if (!state[key]) kept.push(x); // not something sync handles
+      else if (!state[key]) kept.push({ ...x }); // not something sync handles
     }
-    const added = [...left.values()].map(entry => ({ ...entry[1] }));
+    const added = [];
+    for (const [key, entry] of left) {
+      if (kept.length + added.length >= limit) deferred.push(key);
+      else added.push({ ...entry[1] });
+    }
     return newFirst ? [...added, ...kept] : [...kept, ...added];
   };
   const next = update(favorites, 'bd', f => (f.type === 'folder' ? 'd' : 'b'));
@@ -88,8 +114,12 @@ function apply(state, { favorites, logins, watchLater, ownRules = [], ownLists =
       seen.add(at);
     }
   }
-  return { favorites: next, logins: update(logins, 'l', () => 'l'), watchLater: update(watchLater, 'w', () => 'w', true).slice(0, 500),
-    ownRules: update(ownRules.map(line => ({ line })), 'r', () => 'r').map(x => x.line), ownLists: update(ownLists.map(url => ({ url })), 'f', () => 'f').map(x => x.url) };
+  // Existing local items are not displaced just because incoming lists exceed
+  // their capacity. Deferred entries remain in the encrypted sync state.
+  const result = { favorites: next, logins: update(logins, 'l', () => 'l'), watchLater: update(watchLater, 'w', () => 'w', true, 500),
+    ownRules: update(ownRules.map(line => ({ line })), 'r', () => 'r', false, 5000).map(x => x.line),
+    ownLists: update(ownLists.map(url => ({ url })), 'f', () => 'f', false, 20).map(x => x.url), deferred };
+  return result;
 }
 
 // The code has 160 random bits, so it needs no slow password hashing.
