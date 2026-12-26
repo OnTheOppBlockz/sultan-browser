@@ -225,6 +225,7 @@ const ctx = {
   get isPopupAd() { return isPopupAd; },
   get isSignInHost() { return isSignInHost; },
   get isThirdParty() { return isThirdParty; },
+  get judge() { return judge; }, get extraPolicy() { return extraPolicy; }, get sendQuiet() { return sendQuiet; },
   get isWebUrl() { return isWebUrl; },
   get keptPrograms() { return keptPrograms; },
   get localAddress() { return localAddress; },
@@ -763,7 +764,7 @@ ipcMain.handle('perm:set', (e, site, kind, value) => {
 });
 
 /* ad-blocking.js: ad and tracker blocking: the filter lists, fingerprint protection, pop-up rules, ad pages and scam sites */
-const { isThirdParty, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
+const { isThirdParty, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
 
 /* web-session.js: the session web pages run in: address lookups, what each request may do, and downloads */
 const { dnsLookup, applyDns, download, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);
@@ -2157,6 +2158,7 @@ try {
 
 // sultan-video://v/<id>/<name> plays a private video, decrypted on the fly (see "private videos")
 protocol.registerSchemesAsPrivileged([{ scheme: 'sultan-video', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true } },
+  { scheme: 'sultan-quiet', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, bypassCSP: true } }, // (ad-blocking.js)
   { scheme: require('./extensions.js').STAND_IN, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
 // Links from other programs wait until Sultan is unlocked

@@ -1,6 +1,6 @@
 // Hides the boxes ads leave behind.
 // main.js shares its state and helpers through ctx.
-const { app } = require('electron');
+const { app, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -72,11 +72,11 @@ function extendedLibrary() {
   }
   return extendedLib;
 }
-function applyExtended(wc, rules) {
+function extendedCode(rules) {
   const lib = extendedLibrary();
-  if (!lib) return;
-  const list = rules.slice(0, 500).map((r) => ({ ast: r.ast, attribute: r.attribute, remove: !!r.remove }));
-  const code = `(() => {
+  if (!lib) return '';
+  const list = rules.slice(0, 500).map((r) => ({ ast: r.ast, attribute: r.attribute, directive: r.directive })); // directive: :remove(), :remove-attr(), :remove-class()
+  return `(() => {
     if (!globalThis.__sultanSX) { ${lib}\n; globalThis.__sultanSX = globalThis.adblocker; }
     const sx = globalThis.__sultanSX;
     if (!sx || !sx.querySelectorAll) return;
@@ -85,7 +85,7 @@ function applyExtended(wc, rules) {
       for (const r of globalThis.__sultanSXRules) {
         let found = [];
         try { found = sx.querySelectorAll(document.documentElement, r.ast); } catch (e) { continue; }
-        for (const el of found) { if (r.remove) el.remove(); else if (r.attribute && !el.hasAttribute(r.attribute)) el.setAttribute(r.attribute, ''); }
+        for (const el of found) { if (r.directive) sx.handlePseudoDirective(el, r.directive); else if (r.attribute && !el.hasAttribute(r.attribute)) el.setAttribute(r.attribute, ''); }
       }
     };
     run();
@@ -95,8 +95,26 @@ function applyExtended(wc, rules) {
       globalThis.__sultanSXObs.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     }
   })();`;
-  try { wc.executeJavaScriptInIsolatedWorld(1999, [{ code }]).catch(() => {}); } catch { /* page gone */ }
 }
+function applyExtended(wc, rules) {
+  const code = extendedCode(rules);
+  if (code) try { wc.executeJavaScriptInIsolatedWorld(1999, [{ code }]).catch(() => {}); } catch { /* page gone */ }
+}
+
+// Frames in a page, and what a page adds later: the page script reports the new names, and gets back what to hide
+const words = (list) => (Array.isArray(list) ? list.slice(0, 4000).filter((x) => typeof x === 'string' && x.length < 2000) : []);
+ipcMain.handle('sultan:hide', (e, dom, whole) => {
+  try {
+    if (e.sender.getType() !== 'webview' || !ctx.settings.adblock || !ctx.blocker || !dom || ctx.blockingPausedFor({ resourceType: 'mainFrame', url: e.sender.getURL() })) return null;
+    const u = new URL(e.senderFrame.url);
+    if (!/^https?:$/.test(u.protocol)) return null;
+    let domain = u.hostname;
+    try { domain = ctx.siteOf(u.href); } catch { /* keep host */ }
+    const { styles, extended } = ctx.blocker.getCosmeticsFilters({ url: u.href, hostname: u.hostname, domain, classes: words(dom.classes), ids: words(dom.ids), hrefs: words(dom.hrefs),
+      getBaseRules: !!whole, getRulesFromHostname: !!whole, getInjectionRules: false, getExtendedRules: !!whole });
+    return { styles, code: extended && extended.length ? extendedCode(extended) : '' };
+  } catch { return null; }
+});
 
 // The engine holds back every script Sultan runs in a page until the whole page has loaded, and one picture that never
 // arrives makes that forever. Sultan's scripts only need the page's content, so from then on they run at once.

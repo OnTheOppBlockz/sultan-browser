@@ -136,10 +136,16 @@ function setupSession() {
   ses.setDevicePermissionHandler(() => false);
   ctx.asks.watchSession(ses);
 
+  ses.protocol.handle('sultan-quiet', ctx.sendQuiet);
   ses.webRequest.onBeforeRequest((details, cb) => {
     if (details.resourceType === 'mainFrame') ctx.noteForm(details);
     let url;
     try { url = new URL(details.url); } catch { return cb({}); }
+    if (url.protocol === 'ws:' || url.protocol === 'wss:') { // ads and trackers also come over a standing connection
+      const stop = ctx.settings.adblock && !blockingPausedFor(details) && (ctx.isBlockedHost(url.hostname) || (ctx.blocker && ctx.judge(details)));
+      if (stop) ctx.countBlocked(details);
+      return cb(stop ? { cancel: true } : {});
+    }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return cb({});
 
     const harm = ctx.harmful(details, url); // also where ad blocking is paused
@@ -175,25 +181,19 @@ function setupSession() {
       ctx.stopPage(details, 2001);
       return cb({ cancel: true });
     }
+    const byLists = () => {
+      const answer = adblockOn && ctx.blocker ? ctx.judge(details) : null;
+      if (!answer) return upgrade();
+      ctx.countBlocked(details); cb(answer);
+    };
     if (adblockOn && ctx.blocker && maybeCloaked(details, url)) {
       // waits at most a moment for the answer: a slow lookup never holds the page up
       return Promise.race([cloakedTracker(details, url).catch(() => false), new Promise((r) => setTimeout(() => r(false), 350))]).then((cloaked) => {
         if (cloaked) { ctx.countBlocked(details); return cb({ cancel: true }); }
-        ctx.blocker.onBeforeRequest(details, (result) => {
-          if (result && result.cancel) ctx.countBlocked(details);
-          if (result && (result.cancel || result.redirectURL)) return cb(result);
-          upgrade();
-        });
+        byLists();
       });
     }
-    if (adblockOn && ctx.blocker) {
-      return ctx.blocker.onBeforeRequest(details, (result) => {
-        if (result && result.cancel) ctx.countBlocked(details);
-        if (result && (result.cancel || result.redirectURL)) return cb(result);
-        upgrade();
-      });
-    }
-    upgrade();
+    byLists();
   });
 
   // Third-party cookies: never sent, never stored
@@ -234,12 +234,19 @@ function setupSession() {
   });
 
   ses.webRequest.onHeadersReceived((details, cb) => {
+    let headers = null;
     if (ctx.settings.blockThirdPartyCookies && ctx.isThirdParty(details)) {
-      const headers = { ...details.responseHeaders };
+      headers = { ...details.responseHeaders };
       for (const k of Object.keys(headers)) if (k.toLowerCase() === 'set-cookie') delete headers[k];
-      return cb({ responseHeaders: headers });
     }
-    cb({});
+    // Some lists stop a site's ads by telling the page what it may load. It comes on top of what the site itself says.
+    const policy = ctx.settings.adblock && ctx.blocker && !blockingPausedFor(details) ? ctx.extraPolicy(details) : '';
+    if (policy) {
+      headers = headers || { ...details.responseHeaders };
+      const name = Object.keys(headers).find((k) => k.toLowerCase() === 'content-security-policy') || 'Content-Security-Policy';
+      headers[name] = [...(headers[name] || []), policy];
+    }
+    cb(headers ? { responseHeaders: headers } : {});
   });
 
   // Download guard: block programs and scripts (the usual "update your player" malware)

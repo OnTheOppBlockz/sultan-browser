@@ -36,6 +36,42 @@ function isThirdParty(details) {
 }
 
 const urlSkip = require('./url-skip');
+const ownPage = require('./own-page');
+
+// The page or frame that asks for something. Not the referrer: many sites, those with videos above all, leave that empty,
+// and then no rule for "other sites" or for "this site only" would ever fit.
+function askedBy(details) {
+  try {
+    for (let f = details.resourceType === 'subFrame' ? details.frame && details.frame.parent : details.frame; f; f = f.parent) if (/^https?:/.test(f.url)) return f.url;
+  } catch { /* the frame is gone */ }
+  if (/^https?:/.test(details.referrer || '')) return details.referrer;
+  try { return details.webContents ? details.webContents.getURL() : ''; } catch { return ''; }
+}
+const requestOf = (details) => require('@ghostery/adblocker').Request.fromRawDetails({ requestId: String(details.id), sourceUrl: askedBy(details), tabId: details.webContentsId, type: details.resourceType || 'other', url: details.url });
+// What the lists say about a request: { cancel }, { redirectURL } or null
+function judge(details) {
+  if (details.resourceType === 'mainFrame') return null;
+  const { redirect, match } = ctx.blocker.match(requestOf(details));
+  return redirect ? { redirectURL: quiet(redirect) } : match ? { cancel: true } : null;
+}
+const extraPolicy = (details) => (/^(main|sub)Frame$/.test(details.resourceType) && ctx.blocker.getCSPDirectives(requestOf(details))) || '';
+
+// Quiet stand-ins for ad scripts, from uBlock's library: a player that waits for Google's ad script gets one that says "no ads"
+// and starts the film. The engine can't send a request to a data: address, so they have addresses of their own, which no page can guess.
+const QUIET = 'sultan-quiet';
+const quietAt = new Map(), quietFiles = new Map(); // name -> address, address -> file
+function quiet({ filename, dataUrl }) {
+  let address = quietAt.get(filename);
+  if (!address) { address = QUIET + '://' + crypto.randomBytes(12).toString('hex') + '/'; quietAt.set(filename, address); }
+  quietFiles.set(address, dataUrl);
+  return address;
+}
+async function sendQuiet(request) {
+  const file = quietFiles.get(request.url);
+  if (!file) return Response.error();
+  const [, type, base64, body] = /^data:([^;,]*)[^,]*?(;base64)?,([^]*)$/.exec(file), origin = request.headers.get('origin');
+  return new Response(base64 ? Buffer.from(body, 'base64') : body, { headers: { 'content-type': type || 'text/plain', 'access-control-allow-origin': origin || '*', ...(origin ? { 'access-control-allow-credentials': 'true' } : {}) } });
+}
 const LIST_MAX_AGE = 24 * 3600 * 1000; // uBlock repairs sites like YouTube within hours of a change there
 // The tracking tags Brave takes off links (its "query filter" list)
 const TRACKING_PARAMS = new Set(['__hsfp', '__hssc', '__hstc', '__s', '_hsenc', '_openstat', 'dclid', 'fbclid', 'gbraid', 'gclid', 'hsCtaTracking',
@@ -280,7 +316,7 @@ function openedAnyway(details, u) {
   // "Open anyway" / "Try again" on Sultan's own notice for this very address
   try {
     const from = details.resourceType === 'mainFrame' && details.webContents ? details.webContents.getURL() : '';
-    if (/^file:.*\/error\.html\?/.test(from) && new URL(from).searchParams.get('u') === details.url) {
+    if (ownPage(from) === 'error.html' && new URL(from).searchParams.get('u') === details.url) {
       strictBypass.add(u.hostname);
       const stop = strictBlocked.get(details.webContentsId); // from here on this page may take you to such sites
       if (stop && stop.code === 2003 && stop.url === details.url && stop.from) { ctx.trail.learn(stop.from, stop.url); stop.from = ''; }
@@ -341,5 +377,5 @@ function strictAdPage(details) {
   } catch { return false; }
 }
 
-return { isThirdParty, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
+return { isThirdParty, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
 };

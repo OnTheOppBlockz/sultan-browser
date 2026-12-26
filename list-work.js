@@ -28,12 +28,17 @@ function parsePopupRules(texts) {
   return { block, allow, third };
 }
 
+// Players and pages that wait for one of these get uBlock's quiet copy wherever the lists stop the real one (redirect-rule
+// never stops anything by itself). Without it a film may never start.
+const QUIET = ['||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect-rule=google-ima.js', '||securepubads.g.doubleclick.net/tag/js/gpt.js$script,redirect-rule=googletagservices_gpt.js',
+  '||googletagservices.com/tag/js/gpt.js$script,redirect-rule=googletagservices_gpt.js', '||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$script,redirect-rule=googlesyndication_adsbygoogle.js'];
+
 const jobs = {
   // texts: [[address, text]], resources: uBlock Origin's script library
   ads({ texts, resources }) {
     const { FiltersEngine } = require('@ghostery/adblocker');
     const clean = texts.map(([url, text]) => filterLists.clean(text, url));
-    const engine = FiltersEngine.parse(clean.join('\n'), { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
+    const engine = FiltersEngine.parse([...clean, ...(resources ? QUIET : [])].join('\n'), { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
     if (resources) engine.updateResources(resources, '' + resources.length);
     const { block, allow, third } = parsePopupRules(clean);
     return { engine: engine.serialize(), popups: { block: [...block], allow: [...allow], third: [...third], skip: urlSkip.parse(texts.map((t) => t[1])) } }; // (clean leaves those rules out: the engine would misread them)
