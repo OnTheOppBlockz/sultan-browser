@@ -944,11 +944,11 @@
 944|Questa pagina è il risultato dell’invio di un modulo. Se la ricarichi, il modulo verrà inviato di nuovo e potresti ripetere un ordine o un pagamento.
 945|Invia di nuovo
 946|Animazione di avvio
-947|Due spade si scontrano, con un suono, all’avvio di Sultan.
+947|All’avvio di Sultan, due spade si scontrano con un effetto sonoro.
 948|Le mie liste di filtri
-949|Indirizzi di altre liste per bloccare la pubblicità, uno per riga. Le liste per le tue lingue si caricano da sole.
+949|Indirizzi di altre liste per bloccare la pubblicità, uno per riga. Le liste per le tue lingue si caricano automaticamente.
 950|Le mie regole di filtro
-951|Una per riga, scritte come per uBlock Origin. Vengono conservate cifrate.
+951|Una regola per riga, nel formato di uBlock Origin. Le regole vengono salvate in forma cifrata.
 952|Questi indirizzi non portano a una lista:
 953|Filtri salvati
 954|Il backup e la sincronizzazione includono anche le tue liste e regole di filtro.
@@ -958,17 +958,17 @@
 958|Di lato
 959|Intensità della luce
 960|Come Windows
-961|I backup includono anche indirizzi, carte, spazi di lavoro, schede bloccate e siti della barra laterale.
+961|I backup includono anche indirizzi, carte di pagamento, spazi di lavoro, schede fissate e siti della barra laterale.
 962|Il backup è stato ripristinato.
 963|Questa estensione chiede altri permessi:
 964|Crittografata, ma non verificata
 965|Ricerca di virus…
 966|Nessuna minaccia trovata
-967|Virus non controllati
+967|Non analizzato alla ricerca di virus
 968|Microsoft Defender ha trovato una minaccia
 969|Cerca virus nei download
-970|Microsoft Defender su questo PC controlla ogni file completato. Sultan non apre un file con una minaccia.
-971|Conserva a mio rischio
+970|Microsoft Defender su questo PC controlla ogni file dopo il download. Sultan non apre i file in cui viene rilevata una minaccia.
+971|Conserva a mio rischio e pericolo
 972|Schede selezionate
 973|Sposta nell’area di lavoro
 974|Chiudi le schede selezionate

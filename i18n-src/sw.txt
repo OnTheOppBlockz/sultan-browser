@@ -934,7 +934,7 @@
 946|Uhuishaji wa kuanza
 947|Panga mbili hugongana, kwa sauti, Sultan inapoanza.
 948|Orodha zangu za vichujio
-949|Anwani za orodha za ziada za kuzuia matangazo, moja kwa kila mstari. Orodha za lugha zako hupakiwa zenyewe.
+949|Anwani za orodha za ziada za kuzuia matangazo, moja kwa kila mstari. Orodha zinazolingana na lugha zako hupakiwa kiotomatiki.
 950|Kanuni zangu za vichujio
 951|Moja kwa kila mstari, iandikwe kama kwa uBlock Origin. Huhifadhiwa kwa usimbaji fiche.
 952|Anwani hizi hazielekezi kwenye orodha:
@@ -948,14 +948,14 @@
 960|Sawa na Windows
 961|Nakala rudufu pia zinajumuisha anwani, kadi, nafasi za kazi, vichupo vilivyobandikwa na tovuti za upau wa kando.
 962|Nakala yako rudufu imerejeshwa.
-963|Kiendelezi hiki kinaomba ufikiaji zaidi:
+963|Kiendelezi hiki kinaomba ruhusa zaidi:
 964|Imesimbwa, lakini haijathibitishwa
 965|Inatafuta virusi…
 966|Hakuna tishio lililopatikana
 967|Haijakaguliwa virusi
 968|Microsoft Defender imepata tishio
 969|Kagua virusi kwenye vipakuliwa
-970|Microsoft Defender kwenye kompyuta hii hukagua kila faili iliyokamilika. Sultan haitafungua faili yenye tishio.
+970|Microsoft Defender kwenye kompyuta hii hukagua kila faili baada ya upakuaji kukamilika. Sultan haitafungua faili ambamo tishio limegunduliwa.
 971|Hifadhi kwa hatari yangu mwenyewe
 972|Vichupo vilivyochaguliwa
 973|Hamishia kwenye nafasi ya kazi

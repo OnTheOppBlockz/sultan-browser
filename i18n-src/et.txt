@@ -946,7 +946,7 @@
 946|Käivitusanimatsioon
 947|Sultani käivitumisel löövad kaks mõõka heliga kokku.
 948|Minu filtriloendid
-949|Täiendavate reklaamiblokeerimise loendite aadressid, üks rea kohta. Sinu keelte loendid laaditakse ise.
+949|Täiendavate reklaamiblokeerimisloendite aadressid, üks rea kohta. Sinu keeltele sobivad loendid laaditakse automaatselt.
 950|Minu filtrireeglid
 951|Üks rea kohta, kirjutatud nagu uBlock Origini jaoks. Neid hoitakse krüpteeritult.
 952|Need aadressid ei vii loendini:
@@ -958,16 +958,16 @@
 958|Küljel
 959|Valguse tugevus
 960|Sama mis Windowsis
-961|Varukoopiad sisaldavad ka sinu aadresse, kaarte, tööruume, kinnitatud vahelehti ja külgriba saite.
+961|Varukoopiad sisaldavad ka sinu aadresse, maksekaarte, tööruume, kinnitatud vahelehti ja külgriba veebisaite.
 962|Sinu varukoopia on taastatud.
 963|See laiendus küsib rohkem juurdepääsu:
 964|Krüptitud, kuid kontrollimata
 965|Viiruste otsimine…
 966|Ohte ei leitud
-967|Viiruseid pole kontrollitud
+967|Viiruste suhtes kontrollimata
 968|Microsoft Defender leidis ohu
 969|Kontrolli allalaadimisi viiruste suhtes
-970|Selle arvuti Microsoft Defender kontrollib iga valmis faili. Sultan ei ava ohuga faili.
+970|Selle arvuti Microsoft Defender kontrollib iga faili pärast allalaadimise lõppu. Sultan ei ava faile, milles on tuvastatud oht.
 971|Jäta alles omal vastutusel
 972|Valitud vahelehed
 973|Teisalda tööruumi

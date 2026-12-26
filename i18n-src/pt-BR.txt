@@ -944,9 +944,9 @@
 944|Esta página foi exibida em resposta ao envio de um formulário. Recarregá-la enviará o formulário novamente, o que pode repetir um pedido ou um pagamento.
 945|Enviar de novo
 946|Animação de inicialização
-947|Duas espadas se chocam, com som, quando o Sultan inicia.
+947|Duas espadas se chocam com um efeito sonoro ao iniciar o Sultan.
 948|Minhas listas de filtros
-949|Endereços de listas extras para bloquear anúncios, um por linha. As listas dos seus idiomas são carregadas sozinhas.
+949|Endereços de listas adicionais de bloqueio de anúncios, um por linha. As listas dos seus idiomas são carregadas automaticamente.
 950|Minhas regras de filtro
 951|Uma por linha, escritas como no uBlock Origin. Elas são guardadas criptografadas.
 952|Estes endereços não levam a uma lista:
@@ -960,14 +960,14 @@
 960|Igual ao Windows
 961|Os backups também incluem seus endereços, cartões, espaços de trabalho, guias fixadas e sites da barra lateral.
 962|Seu backup foi restaurado.
-963|Esta extensão pede mais acesso:
+963|Esta extensão solicita permissões adicionais:
 964|Criptografada, mas não verificada
 965|Procurando vírus…
 966|Nenhuma ameaça encontrada
-967|Não verificado quanto a vírus
+967|Não analisado em busca de vírus
 968|O Microsoft Defender encontrou uma ameaça
 969|Verificar vírus nos downloads
-970|O Microsoft Defender neste PC verifica cada arquivo concluído. O Sultan não abre um arquivo com ameaça.
+970|O Microsoft Defender neste PC verifica cada arquivo após o download. O Sultan não abre arquivos em que uma ameaça foi detectada.
 971|Manter por minha conta e risco
 972|Guias selecionadas
 973|Mover para o espaço de trabalho

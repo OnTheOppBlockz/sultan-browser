@@ -944,11 +944,11 @@
 944|Ez az oldal egy űrlapra adott válasz. Az újratöltés ismét elküldi, ami megismételhet egy rendelést vagy fizetést.
 945|Küldés újra
 946|Indítási animáció
-947|A Sultan indításakor két kard hanggal összecsap.
+947|A Sultan indításakor két kard csattan egymáson.
 948|Saját szűrőlistáim
-949|További reklámblokkoló listák címei, soronként egy. A nyelveidhez tartozó listák maguktól betöltődnek.
+949|További reklámblokkoló listák címei, soronként egy. A nyelveidhez tartozó listák automatikusan betöltődnek.
 950|Saját szűrőszabályaim
-951|Soronként egy, úgy írva, mint a uBlock Originben. Titkosítva tároljuk őket.
+951|Soronként egy szabály, a uBlock Origin formátumában. A szabályokat titkosítva tároljuk.
 952|Ezek a címek nem listára mutatnak:
 953|Szűrők mentve
 954|A biztonsági mentés és a szinkronizálás a szűrőlistáidat és szűrőszabályaidat is tartalmazza.
@@ -958,16 +958,16 @@
 958|Oldalt
 959|A fény erőssége
 960|Ugyanaz, mint a Windowsban
-961|A biztonsági mentések a címeket, a kártyákat, a munkaterületeket, a rögzített lapokat és az oldalsáv webhelyeit is tartalmazzák.
+961|A biztonsági mentések a címeidet, fizetési kártyáidat, munkaterületeidet, rögzített lapjaidat és az oldalsávon lévő webhelyeidet is tartalmazzák.
 962|A biztonsági mentés visszaállítva.
-963|Ez a bővítmény további hozzáférést kér:
+963|Ez a bővítmény további engedélyeket kér:
 964|Titkosított, de nem ellenőrzött
 965|Víruskeresés…
 966|Nem található fenyegetés
 967|Vírusellenőrzés nem történt
 968|A Microsoft Defender fenyegetést talált
 969|Letöltések víruskeresése
-970|A számítógép Microsoft Defender programja minden kész fájlt ellenőriz. A Sultan nem nyit meg fenyegetést tartalmazó fájlt.
+970|A számítógépen futó Microsoft Defender minden fájlt ellenőriz a letöltés befejezése után. A Sultan nem nyit meg olyan fájlt, amelyben fenyegetést észlelt.
 971|Megtartás saját felelősségre
 972|Kijelölt lapok
 973|Áthelyezés munkaterületre

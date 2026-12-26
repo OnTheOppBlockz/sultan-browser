@@ -944,9 +944,9 @@
 944|Tato stránka se zobrazila po odeslání formuláře. Pokud ji znovu načtete, formulář se odešle znovu, což může vést k opakování objednávky nebo platby.
 945|Odeslat znovu
 946|Animace při spuštění
-947|Při spuštění Sultanu se se zvukem střetnou dva meče.
+947|Při spuštění Sultanu se s řinčením střetnou dva meče.
 948|Moje seznamy filtrů
-949|Adresy dalších seznamů pro blokování reklam, jedna na řádek. Seznamy pro vaše jazyky se načítají samy.
+949|Adresy dalších seznamů pro blokování reklam, jedna na řádek. Seznamy pro vaše jazyky se načítají automaticky.
 950|Moje pravidla filtrů
 951|Jedno na řádek, zapsané jako pro uBlock Origin. Ukládají se šifrovaně.
 952|Tyto adresy nevedou na seznam:
@@ -956,18 +956,18 @@
 956|Umístění karet
 957|Nahoře
 958|Na straně
-959|Síla světla
+959|Intenzita světla
 960|Stejně jako Windows
-961|Zálohy obsahují i vaše adresy, karty, pracovní prostory, připnuté karty a weby v postranním panelu.
+961|Zálohy obsahují i vaše adresy, platební karty, pracovní prostory, připnuté karty a weby v postranním panelu.
 962|Záloha byla obnovena.
-963|Toto rozšíření žádá o další přístup:
+963|Toto rozšíření žádá o další oprávnění:
 964|Šifrováno, ale neověřeno
 965|Hledání virů…
 966|Nenalezeny žádné hrozby
 967|Nezkontrolováno na viry
 968|Microsoft Defender našel hrozbu
 969|Kontrolovat stažené soubory na viry
-970|Microsoft Defender v tomto počítači zkontroluje každý dokončený soubor. Soubor s hrozbou Sultan neotevře.
+970|Microsoft Defender v tomto počítači zkontroluje každý soubor po dokončení stahování. Sultan neotevře soubor, ve kterém byla nalezena hrozba.
 971|Ponechat na vlastní riziko
 972|Vybrané karty
 973|Přesunout do pracovního prostoru

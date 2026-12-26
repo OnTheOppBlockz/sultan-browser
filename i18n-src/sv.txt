@@ -946,7 +946,7 @@
 946|Startanimering
 947|Två svärd slår ihop med ljud när Sultan startar.
 948|Mina filterlistor
-949|Adresser till extra listor för annonsblockering, en per rad. Listor för dina språk läses in av sig själva.
+949|Adresser till extra listor för annonsblockering, en per rad. Listor för dina språk läses in automatiskt.
 950|Mina filterregler
 951|En per rad, skrivna som för uBlock Origin. De sparas krypterade.
 952|De här adresserna leder inte till en lista:
@@ -958,16 +958,16 @@
 958|På sidan
 959|Ljusets styrka
 960|Samma som Windows
-961|Säkerhetskopior innehåller också dina adresser, kort, arbetsytor, fästa flikar och webbplatser i sidofältet.
+961|Säkerhetskopior innehåller också dina adresser, betalkort, arbetsytor, fästa flikar och webbplatser i sidofältet.
 962|Säkerhetskopian har återställts.
-963|Det här tillägget ber om mer åtkomst:
+963|Det här tillägget begär ytterligare behörigheter:
 964|Krypterad, men inte verifierad
 965|Söker efter virus…
 966|Inga hot hittades
 967|Inte kontrollerad för virus
 968|Microsoft Defender hittade ett hot
 969|Kontrollera nedladdningar för virus
-970|Microsoft Defender på den här datorn kontrollerar varje färdig fil. Sultan öppnar inte en fil med ett hot.
+970|Microsoft Defender på den här datorn kontrollerar varje fil när nedladdningen är klar. Sultan öppnar inte filer där ett hot har upptäckts.
 971|Behåll på egen risk
 972|Markerade flikar
 973|Flytta till arbetsyta
