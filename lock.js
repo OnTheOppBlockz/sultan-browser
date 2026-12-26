@@ -142,7 +142,9 @@ for (const [a, b] of eyePairs) {
     a.type = b.type = show ? 'text' : 'password';
     eye.classList.toggle('on', show);
     eye.title = eye.ariaLabel = show ? 'Hide password' : 'Show password';
-    a.focus();
+    // Pointer activation keeps the current input; keyboard activation keeps
+    // the eye focused so Tab advances instead of returning to it.
+    if (document.activeElement !== eye) a.focus();
   });
 }
 function hideAllPasswords() {
@@ -192,3 +194,4 @@ pw.addEventListener('input', rateStrength);
 window.sultan.authState().then((st) => {
   if (st && st.panicKey) document.getElementById('foot').textContent = st.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
 }).catch(() => {});
+
