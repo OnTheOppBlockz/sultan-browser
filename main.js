@@ -1038,8 +1038,7 @@ ipcMain.on('page-key', (e, code, used) => { const entry = keysAtPage.find((x) =>
 
 function createLockWindow(starting = false) {
   lockWin = new BrowserWindow({
-    width: 420,
-    height: 540,
+    ...room(420, 540),
     resizable: false,
     maximizable: false,
     title: titleNow(),
@@ -1073,7 +1072,10 @@ function savedBounds() {
     const a = d.workArea;
     return b.x + 100 <= a.x + a.width && b.y + 60 <= a.y + a.height && b.x + b.width - 100 >= a.x && b.y >= a.y - 20;
   });
-  return visible ? b : null;
+  if (!visible) return null;
+  // The screen may be smaller than last time (a laptop without its monitor): all of the window has to fit, its buttons above all
+  const a = screen.getDisplayMatching(b).workArea, width = Math.min(b.width, a.width), height = Math.min(b.height, a.height), within = (v, from, size, whole) => Math.max(from, Math.min(v, from + whole - size));
+  return a.width >= b.width && a.height >= b.height && b.x + b.width <= a.x + a.width + 100 ? b : { ...b, width, height, x: within(b.x, a.x, width, a.width), y: within(b.y, a.y, height, a.height) };
 }
 
 function saveBounds() {
@@ -1115,14 +1117,15 @@ ipcMain.on('shell-look', (e, look, follow) => {
   followCursor();
 });
 
+// A small screen with large scaling has less room than Sultan likes: then it takes what there is
+const room = (width, height) => { const a = screen.getPrimaryDisplay().workAreaSize; return { width: Math.min(width, a.width), height: Math.min(height, a.height) }; };
 function createMainWindow() {
-  const bounds = savedBounds();
+  const bounds = savedBounds(), least = room(860, 520);
   mainWin = new BrowserWindow({
-    width: bounds ? bounds.width : 1280,
-    height: bounds ? bounds.height : 800,
+    ...(bounds ? { width: bounds.width, height: bounds.height } : room(1280, 800)),
     ...(bounds ? { x: bounds.x, y: bounds.y } : {}),
-    minWidth: 860,
-    minHeight: 520,
+    minWidth: least.width,
+    minHeight: least.height,
     title: titleNow(),
     icon: iconNow(),
     backgroundColor: '#000000',
