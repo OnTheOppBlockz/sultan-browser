@@ -21,12 +21,22 @@ const EVERYDAY = ['www.google.com/', 'www.youtube.com/watch?v=abc', 'github.com/
 const everyday = () => EVERYDAY.flatMap((u) => ['script', 'image', 'xhr', 'stylesheet', 'sub_frame'].map((type) => Request.fromRawDetails({ url: 'https://' + u, type, sourceUrl: 'https://www.news-site.com/' })));
 const requests = (text) => text.split(/[|\n]/).map((l) => { const [url, type] = l.trim().split(' '); return Request.fromRawDetails({ url, type, sourceUrl: 'https://www.news-site.com/' }); });
 function blocking(texts) {
-  const engine = FiltersEngine.parse(texts.map((t) => clean(t, CORE[2])).join('\n'), { loadExtendedSelectors: true }), ads = requests(ADS), needed = [...requests(NEEDED), ...everyday()];
+  const engine = FiltersEngine.parse(texts.map((t, i) => clean(t, CORE[i])).join('\n'), { loadExtendedSelectors: true });
+  const pages = require('./score-pages');
+  const extra = (kind) => pages.flatMap((p) => p[kind].map((r) => Request.fromRawDetails(r)));
+  const ads = [...requests(ADS), ...extra('ads')], necessary = extra('needed');
+  const needed = [...requests(NEEDED), ...everyday(), ...necessary];
   const caught = (r) => { const m = engine.match(r); return m.match || !!m.redirect; };
   const missed = ads.filter((r) => !caught(r)).map((r) => r.url), broken = needed.filter(caught).map((r) => r.type + ' ' + r.url);
   const all = [...ads, ...needed], a = performance.now(); for (let i = 0; i < 400; i++) for (const r of all) engine.match(r);
+  const micros = (performance.now() - a) * 1000 / 400 / all.length;
+  // Time the six resources per fixture separately from the mixed single-request sample.
+  const visits = pages.map((p) => [...p.needed, ...p.ads].map((r) => Request.fromRawDetails(r)));
+  const pageStart = performance.now();
+  for (let i = 0; i < 400; i++) for (const visit of visits) for (const r of visit) engine.match(r);
+  const pageMicros = (performance.now() - pageStart) * 1000 / 400 / visits.length;
   const { networkFilters, cosmeticFilters } = engine.getFilters();
-  return { ads: ads.length, needed: needed.length, missed, broken, micros: (performance.now() - a) * 1000 / 400 / all.length, network: networkFilters.length, cosmetic: cosmeticFilters.length, scripts: cosmeticFilters.filter((f) => f.isScriptInject()).length };
+  return { ads: ads.length, needed: needed.length, missed, broken, micros, pageMicros, network: networkFilters.length, cosmetic: cosmeticFilters.length, scripts: cosmeticFilters.filter((f) => f.isScriptInject()).length };
 }
 
 // Memory only this program uses (shared parts counted once), for it and everything it started
@@ -90,8 +100,13 @@ async function other(name, exe, site) {
   say('### Ad blocker\n'); say('| | |\n|---|---|');
   say(`| Everyday ads and trackers caught | ${b.ads - b.missed.length} of ${b.ads} |`); say(`| Needed things wrongly blocked | ${b.broken.length} of ${b.needed} |`);
   say(`| Rules | ${b.network} blocking, ${b.cosmetic} for pages (${b.scripts} of them scripts) |`); say(`| Time per request | ${b.micros.toFixed(1)} \u00b5s |`);
+  say(`| Match time per six-request page (no loading) | ${b.pageMicros.toFixed(1)} µs |`);
   if (b.missed.length) say('\nMissed: ' + b.missed.join(', ')); if (b.broken.length) say('\nWrongly blocked: ' + b.broken.join(', '));
 
+  if (process.argv.includes('--blocking-only')) {
+    if (b.missed.length > b.ads * 0.1 || b.broken.length) process.exitCode = 1;
+    return;
+  }
   const server = http.createServer((q, r) => {
     const n = q.url.slice(1);
     if (/^(speed|tab)\d+$/.test(n)) { r.setHeader('Content-Type', 'text/html'); return r.end(`<title>${n}</title>` + Array.from({ length: 40 }, (_, i) => `<script src="/s${i}-${n}.js"></script><img src="/i${i}-${n}.svg" width="60"><p style="background:linear-gradient(#123,#456)">${'some ordinary text to lay out '.repeat(20)}</p>`).join('')); }

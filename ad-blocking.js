@@ -66,7 +66,8 @@ function useBlocker(fresh) { ctx.blocker = fresh; ownOn = []; applyOwnRules(); }
 function applyOwnRules() {
   if (!ctx.blocker) return;
   const want = ctx.mode === 'real' && ctx.vaultKey ? ctx.ownRules : [];
-  const added = want.filter((l) => !ownOn.includes(l)), removed = ownOn.filter((l) => !want.includes(l));
+  const current = new Set(ownOn), next = new Set(want);
+  const added = want.filter((l) => !current.has(l)), removed = ownOn.filter((l) => !next.has(l));
   // shortcut: taking out a rule that a downloaded list has too takes out both until the next start, keep a second engine if that ever matters
   if (added.length || removed.length) ctx.blocker.updateFromDiff({ added, removed });
   ownOn = want;
@@ -77,7 +78,7 @@ ipcMain.handle('filters:save', async (e, data) => {
   const before = filterLists.addresses(ctx.settings.filterLists), typed = String(data.lists || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const lists = filterLists.addresses(data.lists), bad = typed.filter((l) => !lists.includes(l));
   await Promise.all(lists.filter((l) => !before.includes(l)).map(async (l) => {
-    try { const res = await net.fetch(l, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20000) }); if (!res.ok || !filterLists.looksLikeList(await res.text())) bad.push(l); } catch { bad.push(l); }
+    try { const res = await net.fetch(l, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20000) }); await filterLists.readList(res); } catch { bad.push(l); }
   }));
   if (ctx.mode !== 'real' || !ctx.vaultKey) return null; // locked meanwhile
   takeFilters(data.rules, lists.filter((l) => !bad.includes(l)));
@@ -122,9 +123,8 @@ async function initBlocker() {
         try {
           const res = await baseFetch(u, o);
           if (!res.ok) throw new Error('HTTP ' + res.status); // an error page is not a list
-          const text = await res.text();
+          const text = isList ? await filterLists.readList(res) : await res.text();
           if (!isList) resources = text;
-          else if (!must.includes(url) && !filterLists.looksLikeList(text)) throw new Error('not a list');
           else texts.push([url, text]);
           return new Response(isList ? '' : text); // the lists themselves are read in list-work.js
         } catch (err) {
@@ -217,6 +217,7 @@ function queueCollapse(details) {
   let set = collapseQueue.get(details.webContentsId);
   if (!set) collapseQueue.set(details.webContentsId, set = new Set());
   set.add(details.url);
+  if (set.size > 200) set.delete(set.values().next().value);
   if (!collapseTimer) collapseTimer = setTimeout(runCollapse, 250);
 }
 function runCollapse() {
@@ -224,7 +225,7 @@ function runCollapse() {
   for (const [id, set] of collapseQueue) {
     const wc = webContents.fromId(id);
     if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') continue;
-    const js = COLLAPSE_JS([...set].slice(-200));
+    const js = COLLAPSE_JS([...set]);
     const run = () => { try { if (!wc.isDestroyed()) wc.executeJavaScriptInIsolatedWorld(1999, [{ code: js }]).catch(() => {}); } catch { /* gone */ } };
     run();
     setTimeout(run, 1200); // again once late layouts have settled
