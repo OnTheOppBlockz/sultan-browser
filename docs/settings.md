@@ -10,13 +10,23 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 | Privacy and blocking | Site permissions, ad blocking, sign-ins, saved history, addresses and cards |
 | Lock and wipe | Automatic lock, passwords, recovery key, backup and erase options |
 | Hiding | Screen capture protection, disguise and what happens when you switch apps |
-| Tabs and interface | Restored tabs, start page and search engine |
+| Tabs and interface | Restored tabs, compact tabs, start page, search engines, search shortcuts and extensions |
 | Shortcuts | Search keyboard commands and change the panic and boss keys |
 | Language and writing | App language, translation, spelling and filling in forms |
 | Video and sound | Protected streaming, headphone behaviour, volume limit, saved zoom and reader settings |
-| Downloads | Ask before risky downloads |
+| [Downloads](downloads.md) | Destination folder, Ask each time, Ask before risky downloads and Check downloads for viruses |
 | Bookmarks | The bookmarks bar under the address bar |
 | About | Updates, welcome guide, browser version and streaming status |
+
+## Search a site from the address bar
+
+In **Tabs and interface > My search shortcuts**, choose **Add**. Give the site a unique name such as `docs` and enter its HTTPS search address with one `%s` in a query value, for example `https://example.org/search?q=%s`. Choose **Save**, then type `@docs maps` in the address bar to search that site for “maps”. You can save up to 20 shortcuts. Type `@@` at the start to search for a literal @ with your default provider.
+
+## Manage extension access
+
+**Chrome extensions** starts off. Change it in **Tabs and interface > Extensions** and restart Sultan. Enabling extensions uses a disk-backed browsing session. Extension data can persist between sessions.
+
+If an extension requests supported optional permissions, Sultan shows its name and the access it wants. Choose **Allow** only if you trust it. **Block** refuses the request and prevents repeated prompts from that running extension.
 
 ## Look up a shortcut
 
@@ -26,7 +36,7 @@ Focus a tab or speed dial tile before pressing **Ctrl+Shift+Left** or **Ctrl+Shi
 
 ## Read an article
 
-On a web article, open the Sultan menu and choose **Reader mode**. Use **A−** or **A+** to adjust the type size. Choose Georgia, Arial or Consolas, change the text width and line spacing, or switch between light, sepia and dark. Sultan uses local fonts and falls back to the corresponding system font if one is missing. **Esc** returns to the page.
+On a web article, open the Sultan menu and choose **Reader mode**. Use **A−** or **A+** to adjust the type size. Choose Georgia, Arial or Consolas, change the text width and line spacing, or choose **Light**, **Sepia**, **Dark** or **Trace**. Sultan uses local fonts and falls back to the corresponding system font if one is missing. **Esc** returns to the page.
 
 In **Settings > Video and sound**, the switch for remembered site settings applies to the reader as well. When it is on, changing the controls saves your preferences for that site. Turning it off uses the defaults on the next article. **Forget** clears the saved choices for all sites, including video speed, volume and zoom.
 

@@ -1,10 +1,10 @@
 # Capture a page
 
-Open a website, then press **Ctrl+Shift+S** or select the snapshot button on the toolbar. The page stands still and turns darker.
+In your unlocked browser, open an HTTP or HTTPS page, then press **Ctrl+Shift+S** or select the snapshot button on the toolbar. Sultan shows a darkened still image of the visible page.
 
-- **Drag** over the part you want. It is copied as soon as you let go. Paste it anywhere with **Ctrl+V**.
-- **Visible area** copies everything you see of the page. **Full page** scrolls down and copies all of it.
-- **Esc** or **Close** stops without copying.
+- **Drag** over the part you want. Sultan tries to copy the selection as soon as you let go. Paste with **Ctrl+V** in an app that accepts images. If you see **Copy failed**, the editor stays open so you can retry **Copy** or choose **Save**.
+- **Visible area** copies everything you see of the page. **Full page** scrolls through the page and joins the pictures, up to the limits below.
+- Before confirming a selection, press **Esc** or choose **Close** to cancel.
 
 After copying, a small picture appears in the corner for a few seconds. Click it to draw with **Pen** or **Arrow**, then choose **Copy** again or **Save** it as a PNG file. **Undo** removes the most recent mark.
 
@@ -16,10 +16,10 @@ After copying, a small picture appears in the corner for a few seconds. Click it
 
 ## Good to know
 
-Sultan captures the web page and leaves its own controls out. It does not upload the image. Check for private details before sharing it. A saved PNG is outside the encrypted vault. If **Clear the clipboard when locking** is on, a copied picture is gone after Sultan locks.
+Sultan captures the web page and leaves its own controls out. It does not upload the image. Check for private details before sharing it. A saved PNG is outside the encrypted vault. With **Clear the clipboard when locking** on, Sultan tries to clear the current clipboard if it detects a change made while it was in front. Check clipboard history separately.
 
-Windows' own Snipping Tool shows Sultan as a black window while **Block screenshots and screen sharing** is on. This tool works either way.
+**Block screenshots and screen sharing** can hide the browser window from supported Windows capture tools. Sultan’s own snapshot tool captures page content directly.
 
-Full-page capture scrolls down the page. A fixed header can appear more than once, and live content can move between captures. If you see **Height limit reached**, capture the remaining part separately.
+Full-page capture scrolls down the page. A fixed header can appear more than once, and live content can move between captures. Full-page capture covers up to 20,000 page pixels vertically and limits the output to 2,000 pixels wide and 20,000 pixels high. If you see **Height limit reached**, scroll to the remaining section and use **Visible area** or drag over it.
 
 [Back to the guide](../README.md)
