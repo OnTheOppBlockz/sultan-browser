@@ -307,7 +307,7 @@ if (!still) {
     if (e.target === main && e.animationName === 'page-arrive') delete root.dataset.entryMotion;
   });
 }
-motionPreference.addEventListener('change', () => { updateMotion(); kick(); });
+motionPreference.addEventListener('change', () => { updateMotion(); syncWallpaper(); });
 const css = (name) => cssCache[name] || (cssCache[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#fa1e4e');
 const rgba = (hex, a) => {
   const n = parseInt(hex.slice(1), 16);
@@ -315,7 +315,6 @@ const rgba = (hex, a) => {
 };
 let w = 0;
 let h = 0;
-let t0 = performance.now();
 let state = {};
 
 // Soft wallpapers don't need full sharpness: fewer pixels = far less work per frame
@@ -389,9 +388,13 @@ const PAINT = {
     const c1 = css('--accent');
     const c2 = css('--accent-2');
     ctx.fillStyle = ground('#07060a'); ctx.fillRect(0, 0, w, h);
-    const glow = ctx.createRadialGradient(w * 0.15, h, 0, w * 0.15, h, w * 0.7);
-    glow.addColorStop(0, rgba(c1, 0.18)); glow.addColorStop(1, rgba(c1, 0));
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+    if (!state.particleGlow) {
+      // The gradient doesn't move; reuse it until a resize or accent change.
+      const glow = ctx.createRadialGradient(w * 0.15, h, 0, w * 0.15, h, w * 0.7);
+      glow.addColorStop(0, rgba(c1, 0.18)); glow.addColorStop(1, rgba(c1, 0));
+      state.particleGlow = glow;
+    }
+    ctx.fillStyle = state.particleGlow; ctx.fillRect(0, 0, w, h);
     const dots = state.dots || [];
     ctx.lineWidth = 1;
     for (let i = 0; i < dots.length; i++) {
@@ -399,7 +402,11 @@ const PAINT = {
       if (!still) { a.x += a.vx * 2; a.y += a.vy * 2; if (a.x < 0 || a.x > w) a.vx *= -1; if (a.y < 0 || a.y > h) a.vy *= -1; } // x2: same speed at 30 fps
       for (let j = i + 1; j < dots.length; j++) {
         const b = dots[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const dx = a.x - b.x, dy = a.y - b.y;
+        // Reject distant pairs without a square root; keep the original
+        // distance/opacity calculation for every visible connecting line.
+        if (dx * dx + dy * dy >= 130 * 130) continue;
+        const dist = Math.hypot(dx, dy);
         if (dist < 130) { ctx.strokeStyle = rgba(c1, (1 - dist / 130) * 0.35); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
       }
       ctx.fillStyle = i % 2 ? c1 : c2; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.2832); ctx.fill();
@@ -417,9 +424,16 @@ const PAINT = {
     ];
     ctx.globalCompositeOperation = lightGround() ? 'source-over' : 'lighter';
     for (const [x, y, r, color, a] of blobs) {
-      const g = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * Math.max(w, h));
+      const cx = x * w, cy = y * h, radius = r * Math.max(w, h);
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
       g.addColorStop(0, rgba(color, a)); g.addColorStop(1, rgba(color, 0));
-      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // The gradient is transparent outside this circle, so don't submit
+      // those pixels to the compositor. Leave a pixel of antialias margin.
+      const x0 = Math.max(0, Math.floor(cx - radius - 1));
+      const y0 = Math.max(0, Math.floor(cy - radius - 1));
+      const x1 = Math.min(w, Math.ceil(cx + radius + 1));
+      const y1 = Math.min(h, Math.ceil(cy + radius + 1));
+      ctx.fillStyle = g; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
     ctx.globalCompositeOperation = 'source-over';
   },
@@ -441,21 +455,90 @@ const PAINT = {
   none() { ctx.fillStyle = ground(document.documentElement.dataset.look === 'trace' ? '#000' : '#0b0a0f'); ctx.fillRect(0, 0, w, h); },
 };
 
-// 30 frames a second is smooth for a background and halves the work; paused while Sultan isn't in front
+// 30 frames a second is smooth for a background and halves the work.
+// Keep a single cancellable frame, and advance time only while painting.
 const FRAME_MS = 1000 / 30;
-let last = 0;
+let last = null;
+let elapsed = 0;
 let paused = false;
+let hostVisible = true;
+let pageActive = true;
+let guestFocused = document.hasFocus();
+let request = null;
 let running = false;
-function frame(now) {
-  running = false;
-  if (paused || document.hidden) return;
-  if (now - last >= FRAME_MS - 2) {
-    last = now;
-    try { PAINT[wallpaper](now - t0); } catch { cache = null; } // never let one bad frame stop the animation
-  }
-  if (!still && wallpaper !== 'none') { running = true; requestAnimationFrame(frame); }
+let dirty = true;
+let needsResize = true;
+let firstPaint = true;
+
+function pageVisible() {
+  return pageActive && !paused && hostVisible && !document.hidden && window.innerWidth > 0 && window.innerHeight > 0;
 }
-function kick() { if (!running && !paused && !document.hidden && !still && wallpaper !== 'none') { running = true; requestAnimationFrame(frame); } }
+function canAnimate() {
+  return pageVisible() && guestFocused && document.hasFocus() && !still && wallpaper !== 'none';
+}
+function stopWallpaper() {
+  if (request !== null) cancelAnimationFrame(request);
+  request = null;
+  running = false;
+  last = null;
+}
+function paintWallpaper(time) {
+  try {
+    PAINT[wallpaper](time);
+    return true;
+  } catch {
+    cache = null;
+    state.drawnSky = false;
+    state.particleGlow = null;
+    return false;
+  }
+}
+function frame(now) {
+  request = null;
+  running = false;
+  if (!canAnimate()) { stopWallpaper(); return; }
+  if (now - last >= FRAME_MS - 2) {
+    elapsed += now - last;
+    last = now;
+    dirty = !paintWallpaper(elapsed);
+  }
+  kick();
+}
+function kick() {
+  if (running || !canAnimate()) return;
+  if (last === null) last = performance.now();
+  running = true;
+  request = requestAnimationFrame(frame);
+}
+function syncWallpaper() {
+  if (!canAnimate()) stopWallpaper();
+  // Give a newly opened, visible tab one still picture even when the address
+  // bar has focus. Later changes are deferred until the guest is focused.
+  if (!pageVisible() || (!firstPaint && (!guestFocused || !document.hasFocus()))) return;
+  if (dirty) {
+    if (needsResize && document.documentElement.dataset.pattern) {
+      // No allocation is needed behind an inline CSS pattern.
+      w = h = 0;
+      canvas.width = canvas.height = 0;
+      state = {};
+      cache = null;
+      needsResize = false;
+    }
+    if (needsResize) {
+      resize();
+      if (wallpaper === 'rain') { ctx.fillStyle = ground('#060509'); ctx.fillRect(0, 0, w, h); }
+      needsResize = false;
+    }
+    // CSS patterns have no canvas. A photo keeps its still fallback ground.
+    if (document.documentElement.dataset.pattern) {
+      dirty = false;
+    } else {
+      dirty = !paintWallpaper(still || firstPaint ? 0 : elapsed);
+    }
+    firstPaint = false;
+  }
+  kick();
+}
 window.addEventListener('sultan-appearance', ({ detail }) => {
   if (!isRecord(detail)) return;
   data.motion = detail.motion;
@@ -463,32 +546,50 @@ window.addEventListener('sultan-appearance', ({ detail }) => {
   if (typeof detail.c === 'boolean') document.body.classList.toggle('no-clock', !detail.c);
   const recolor = applyAccent(detail.a);
   // A personal picture is supplied only at page load by the existing local preload.
+  const previousWallpaper = lastWallpaper;
   if (detail.w !== 'mine' || data.w === 'mine') lastWallpaper = detail.w;
   const previousLook = document.documentElement.dataset.look;
   const next = applyLook({ ...detail, w: lastWallpaper });
   const lookChanged = previousLook !== document.documentElement.dataset.look;
   document.body.classList.toggle('my-wallpaper', lastWallpaper === 'mine');
-  if (next !== wallpaper || lookChanged) {
+  if (next !== wallpaper || lookChanged || previousWallpaper !== lastWallpaper) {
+    if (next !== wallpaper) elapsed = 0;
     wallpaper = next;
-    resize();
-    if (wallpaper === 'rain') { ctx.fillStyle = ground('#060509'); ctx.fillRect(0, 0, w, h); }
-    PAINT[wallpaper](0);
+    dirty = needsResize = true;
   } else if (recolor && wallpaper !== 'none') {
     // Repaint even when motion is off. Keep existing particle positions.
     cache = null;
     state.drawnSky = false;
-    PAINT[wallpaper](still ? 0 : performance.now() - t0);
+    state.particleGlow = null;
+    dirty = true;
   }
-  kick();
+  syncWallpaper();
 });
-// Sultan tells the page when its window loses or regains focus
-window.addEventListener('sultan-window-focus', (e) => { paused = !e.detail; if (paused) window.SultanGlow?.calm(); else { window.SultanGlow?.wake(); kick(); } });
-window.addEventListener('resize', () => { resize(); try { PAINT[wallpaper](performance.now() - t0); } catch { /* next frame retries */ } kick(); });
-document.addEventListener('visibilitychange', kick);
-resize();
-if (wallpaper === 'rain') { ctx.fillStyle = ground('#060509'); ctx.fillRect(0, 0, w, h); }
-try { PAINT[wallpaper](0); } catch { /* drawn on the first frame instead */ }
-kick();
+// The shell already reports window focus. Guest focus/visibility cover
+// switches to other tabs, the address bar and many shell overlays.
+window.addEventListener('sultan-window-focus', (e) => {
+  paused = !e.detail;
+  if (paused) window.SultanGlow?.calm(); else window.SultanGlow?.wake();
+  guestFocused = document.hasFocus();
+  syncWallpaper();
+});
+// A host can also explicitly report a covered/hidden webview (for example
+// the boss cover), independently of the OS window focus.
+window.addEventListener('sultan-start-visibility', e => {
+  if (typeof e.detail !== 'boolean') return;
+  hostVisible = e.detail;
+  syncWallpaper();
+});
+window.addEventListener('blur', () => { guestFocused = false; stopWallpaper(); });
+window.addEventListener('focus', () => { guestFocused = true; syncWallpaper(); });
+window.addEventListener('resize', () => { dirty = needsResize = true; syncWallpaper(); });
+document.addEventListener('visibilitychange', () => {
+  guestFocused = document.hasFocus();
+  syncWallpaper();
+});
+window.addEventListener('pagehide', () => { pageActive = false; stopWallpaper(); });
+window.addEventListener('pageshow', () => { pageActive = true; guestFocused = document.hasFocus(); syncWallpaper(); });
+syncWallpaper();
 
 /* GX search effect: the bar under the search field shows while there is text in it */
 (() => {
