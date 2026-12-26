@@ -114,3 +114,25 @@ input[type=range] { accent-color: var(--accent); width: 140px; }
 @media (forced-colors: active), (prefers-contrast: more) { .history-list .hist > .btn { opacity: 1; } }
 .hist-day .btn:is(:hover, :focus-visible) { opacity: 1; }
 :is(.field, select, .sw):disabled { opacity: .5; cursor: default; } /* switched off must look switched off */
+
+/* Saved tabs: keep the name field and both actions within the dialog, even at narrow scale. */
+#modal-body .saved-tabs-actions {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+.saved-tabs-actions > .field { grid-column: 1 / -1; min-inline-size: 0; }
+.saved-tabs-actions > .btn { min-inline-size: 0; min-height: 34px; padding-inline: 8px; }
+.saved-tabs-search:not(:empty) { margin-block: 8px; }
+#saved-tabs .fav { align-items: start; gap: 6px; min-inline-size: 0; }
+#saved-tabs .open { text-align: start; min-inline-size: 0; }
+#saved-tabs .open .txt span, #saved-tabs .open small {
+  white-space: normal; overflow-wrap: anywhere; overflow: visible;
+}
+#saved-tabs .fav > .btn { flex: 0 1 auto; max-inline-size: 44%; min-height: 32px; padding-inline: 8px; }
+#saved-tabs .fav > .btn > span { min-inline-size: 0; overflow-wrap: anywhere; }
+#saved-tabs :is(.open, .btn):focus-visible, .saved-tabs-actions :is(.field, .btn):focus-visible,
+.saved-tabs-search .field:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+@media (forced-colors: active) {
+  #saved-tabs :is(.open, .btn), .saved-tabs-actions :is(.field, .btn), .saved-tabs-search .field { border: 1px solid ButtonText; }
+  #saved-tabs :is(.open, .btn):focus-visible, .saved-tabs-actions :is(.field, .btn):focus-visible,
+  .saved-tabs-search .field:focus-visible { outline-color: Highlight; }
+}
