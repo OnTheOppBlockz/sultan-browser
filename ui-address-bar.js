@@ -206,7 +206,7 @@ function buildSuggestions(text) {
       duplicate.rank = Math.min(duplicate.rank, rank);
       return;
     }
-    matches.set(href, { kind, label: name || href, detail: name ? href : '', url: href, tabId, rank });
+    matches.set(href, { kind, name, href, tabId, rank });
   }
   for (const t of tabs) {
     if (t.id !== activeId) add('tab', t, t.title, knownTabUrl(t), t.id); // the known address: asking 100 tabs would stop the typing
@@ -217,14 +217,18 @@ function buildSuggestions(text) {
     for (const h of history) add('hist', h, h.title, h.url);
   }
   // Stable ties retain tab order, bookmark order and newest-first history.
-  // Only seven suggestions are rendered; the six ranks are stable buckets.
-  // Traverse stable buckets rather than sorting/allocating the entire match set.
+  // A single traversal of the de-duplicated results; retain only seven
+  // entries per rank, then construct the at-most-seven display rows.
+  const buckets = Array.from({ length: 6 }, () => []);
+  for (const candidate of matches.values()) {
+    const bucket = buckets[candidate.rank];
+    if (bucket.length < 7) bucket.push(candidate);
+  }
   const ranked = [primary];
-  for (let rank = 0; rank <= 5 && ranked.length < 8; rank++) {
-    for (const candidate of matches.values()) {
-      if (candidate.rank === rank) ranked.push(candidate);
-      if (ranked.length === 8) break;
-    }
+  for (const bucket of buckets) for (const candidate of bucket) {
+    const {kind, name, href, tabId, rank} = candidate;
+    ranked.push({kind, label: name || href, detail: name ? href : '', url: href, tabId, rank});
+    if (ranked.length === 8) return ranked;
   }
   return ranked;
 }
@@ -265,7 +269,15 @@ function openSuggestion(sg) {
   if (t) { go(t.view, sg.url); t.view.focus(); }
 }
 
-urlEl.addEventListener('input', () => { suggestions = buildSuggestions(urlEl.value); suggestSel = suggestions.length ? 0 : -1; drawSuggest(); });
+urlEl.addEventListener('input', () => {
+  // Arrow-picked entries follow their identity across query edits, not their old row.
+  const previous = suggestSel > 0 ? suggestions[suggestSel] : null;
+  suggestions = buildSuggestions(urlEl.value);
+  const same = previous && suggestions.findIndex(sg =>
+    sg.kind === previous.kind && sg.url === previous.url && sg.tabId === previous.tabId);
+  suggestSel = suggestions.length ? (same > 0 ? same : 0) : -1;
+  drawSuggest();
+});
 urlEl.addEventListener('keydown', (e) => {
   if (suggestEl.hidden) {
     // Esc puts the page's own address back and returns to the page
