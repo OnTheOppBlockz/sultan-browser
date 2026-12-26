@@ -90,7 +90,7 @@ html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
 
 /* Settings > Privacy and blocking: your own ad-block lists and rules */
 .filter-field { padding: 8px 0; }
-.filter-field textarea { width: 100%; height: auto; min-height: 5em; line-height: 1.5; box-sizing: border-box; margin-top: 6px; resize: vertical; font-family: Consolas, monospace; }
+.filter-field textarea { width: 100%; height: auto; padding-block: 8px; min-height: 5em; line-height: 1.5; box-sizing: border-box; margin-top: 6px; resize: vertical; font-family: Consolas, monospace; }
 #my-filters [role="status"] { overflow-wrap: anywhere; }
 
 /* ------------------------------------------------------------------ tabs in a column beside the page */

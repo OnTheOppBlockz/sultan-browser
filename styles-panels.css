@@ -104,7 +104,7 @@ input[type=range] { accent-color: var(--accent); width: 140px; }
   html[data-motion=full] :is(.palette[open], #tabsearch:not([hidden]), #site-info:popover-open) { animation: drop-in .15s cubic-bezier(.18,.78,.28,1); }
 }
 /* Long lists: rows outside the view cost nothing until they are scrolled to */
-.hist, .bm-items > .fav, .palette [role=option] { content-visibility: auto; contain-intrinsic-block-size: auto 50px; }
+.hist, .login-row, .bm-items > .fav, .palette [role=option] { content-visibility: auto; contain-intrinsic-block-size: auto 50px; }
 .hist-day { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hist-day .btn { opacity: .75; }
 .hist-day .btn:is(:hover, :focus-visible) { opacity: 1; }
