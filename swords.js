@@ -3,7 +3,7 @@
 (() => {
   const level = new URLSearchParams(location.search).get('swords');
   const crest = document.querySelector('.crest');
-  if (level === null || document.documentElement.dataset.motion !== 'full' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (level === null || document.hidden || document.documentElement.dataset.motion !== 'full' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Milliseconds: the swords are drawn back, swing, hit, spring apart and come to rest, then one flies home
   const DRAWN = 230, HIT = 600, HOME = 1330, END = 1850;
@@ -159,22 +159,40 @@
     }
   }
 
-  let ended = false, begun = 0;
-  function end() {
-    if (ended) return;
+  let ended = false, begun = 0, pendingFrame = null, resumeTimer = null, audioTimer = null;
+  function closeAudio() {
+    clearTimeout(audioTimer); audioTimer = null;
+    if (audio) { try { audio.close().catch(() => {}); } catch { /* already closed */ } audio = null; }
+    document.removeEventListener('visibilitychange', onVisibility);
+    removeEventListener('pagehide', stop);
+    removeEventListener('blur', stop);
+  }
+  function stop() { end(true); }
+  function onVisibility() { if (document.hidden) stop(); }
+  function end(force = false) {
+    if (ended) { if (force === true) closeAudio(); return; }
     ended = true;
+    if (pendingFrame !== null) cancelAnimationFrame(pendingFrame);
+    pendingFrame = null;
+    clearTimeout(resumeTimer); resumeTimer = null;
     for (const type of ['keydown', 'pointerdown']) removeEventListener(type, end, true);
     canvas.remove();
-    // ended before the hit: no sound either. Otherwise the blades may ring out.
-    if (audio) { if (!begun || performance.now() - begun < HIT) audio.close(); else setTimeout(() => audio.close(), 1500); }
+    // A visible, completed clash may ring out. Hidden/closed pages stop immediately.
+    if (force === true || !audio || !begun || performance.now() - begun < HIT) closeAudio();
+    else audioTimer = setTimeout(closeAudio, 1500);
   }
   for (const type of ['keydown', 'pointerdown']) addEventListener(type, end, true);
+  document.addEventListener('visibilitychange', onVisibility);
+  addEventListener('pagehide', stop);
+  addEventListener('blur', stop);
   function frame() {
+    pendingFrame = null;
     if (ended) return;
+    if (document.hidden) return stop();
     const t = performance.now() - begun;
     if (t >= END) return end();
     draw(t);
-    requestAnimationFrame(frame);
+    pendingFrame = requestAnimationFrame(frame);
   }
   draw(0);
   (async () => {
@@ -182,11 +200,13 @@
     try {
       if (Number(level) > 0) {
         audio = new AudioContext();
-        await Promise.race([audio.resume(), new Promise((r) => setTimeout(r, 200))]);
+        await Promise.race([audio.resume(), new Promise((r) => { resumeTimer = setTimeout(r, 200); })]);
+        clearTimeout(resumeTimer); resumeTimer = null;
       }
       if (ended) return;
       if (audio) sound(Math.min(1, Number(level) / 100), audio.currentTime + HIT / 1000 - Math.min(.1, audio.outputLatency || 0));
     } catch { /* sound is optional */ }
-    requestAnimationFrame(() => { begun = performance.now(); frame(); });
+    if (!ended && !document.hidden) pendingFrame = requestAnimationFrame(() => { begun = performance.now(); frame(); });
+    else stop();
   })();
 })();
