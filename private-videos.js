@@ -215,11 +215,22 @@ ipcMain.handle('videos:import', async (e) => {
       if (!IMPORTABLE.includes(ext)) continue;
       requireCurrent(opened);
       const id = crypto.randomBytes(12).toString('hex');
-      const sink = new VaultSink(id);
-      stages.push(sink);
-      for await (const chunk of fs.createReadStream(file, { highWaterMark: PIECE })) {
-        requireCurrent(opened); sink.append(chunk);
-      }
+      const source = await fs.promises.open(file, 'r');
+      let sink;
+      try {
+        requireCurrent(opened);
+        const before = await source.stat({ bigint: true });
+        if (!before.isFile() || before.size <= 0n || before.size > BigInt(Number.MAX_SAFE_INTEGER)) throw failure('EMPTY_VIDEO');
+        requireCurrent(opened);
+        sink = new VaultSink(id);
+        stages.push(sink);
+        for await (const chunk of source.createReadStream({ highWaterMark: PIECE, autoClose: false })) {
+          requireCurrent(opened); sink.append(chunk);
+        }
+        const after = await source.stat({ bigint: true });
+        if (BigInt(sink.size) !== before.size || after.size !== before.size ||
+            after.mtimeNs !== before.mtimeNs || after.ctimeNs !== before.ctimeNs) throw failure('SOURCE_CHANGED');
+      } finally { await source.close(); }
       requireCurrent(opened);
       if (!sink.size) throw failure('EMPTY_VIDEO');
       await sink.close();
@@ -336,3 +347,4 @@ ipcMain.handle('videos:export', async (e, id) => {
 
 return { registerVideoProtocol };
 };
+
