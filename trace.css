@@ -126,8 +126,7 @@ html[data-shell-theme=trace] body:not(.plain) :is(#savebar, #nagbar, #updatebar,
 html[data-shell-theme=trace] body:not(.plain) .gxmenu::before { height: 1px; }
 html[data-shell-theme=trace] #modal { background: rgba(0, 0, 0, .8); }
 html[data-shell-theme=trace] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 45%, #2a2a2a) padding-box; }
-/* The keyboard focus ring stays two pixels strong; light violet is far brighter than needed on black. */
-html[data-shell-theme=trace] body:not(.plain) :focus-visible { outline-color: var(--accent-text) !important; }
+/* Keyboard focus uses the shared styles-look.css frame, including forced colours. */
 
 /* ---------------------------------------------------------------- motion */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
