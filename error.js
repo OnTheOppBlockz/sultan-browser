@@ -60,7 +60,15 @@ const timedOut = ['Connection timed out', genericDetail];
 // switching the content blocker off for a browser, network or policy decision.
 const BLOCKED = new Set([-22, -27, -29, -30, -32, -33, -34, -35, -36, -138, -311, -312, -384, -385]);
 const SAME = { '-137': '-105' };
-const known = MESSAGES[SAME[code] || String(code)] ||
+const HTTP_DETAILS = new Map([
+  ['HTTP 403', 'The site refused access to this page.'],
+  ['HTTP 404', 'The site could not find this page. Check the address.'],
+  ['HTTP 429', 'The site received too many requests. Wait a while before trying again.'],
+  ['HTTP 500', 'The site had an internal error. Try again later.'],
+  ['HTTP 503', 'The site is temporarily unavailable. Try again later.'],
+]);
+const httpDetail = code === 0 && HTTP_DETAILS.get(params.get('d'));
+const known = httpDetail ? [generic[0], httpDetail] : MESSAGES[SAME[code] || String(code)] ||
   (code <= -200 && code > -220 ? certificate :
     BLOCKED.has(code) ? blocked : code === -7 ? timedOut : generic);
 const [title, detail] = known;
