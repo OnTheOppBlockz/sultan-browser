@@ -505,12 +505,11 @@ function renderSettings(root) {
       workspaces = res.workspaces; drawWorkspaces();
       // they load when you open them
       for (const p of res.pinned) if (!tabs.some((t) => t.pinned && tabUrl(t) === p.url)) setPinned(newTab(p.url, { quiet: true, ws: 0, restored: { title: p.title } }), true);
-      const a = res.added;
-      bkNote.textContent = a.rules && !(a.favorites + a.logins + a.watchLater) ? 'Your filter lists and rules were restored.'
-        : a.favorites + a.logins + a.watchLater ? 'Restored ' + plural(a.favorites, 'favorite') + ', ' + plural(a.logins, 'login') + ' and ' + plural(a.watchLater, 'Watch later item') + '.'
-        : a.more || a.rules ? 'Your backup was restored.'
-        : res.skippedCount ? '' : 'Nothing new to restore: you already have everything in that backup.';
-      if (res.skippedCount) bkNote.textContent = [T(bkNote.textContent), T('Could not save') + ': ' + res.skippedCount].filter(Boolean).join(' '); // a list was full
+      const summary = res.summary;
+      bkNote.textContent = summary
+        ? T('Restored: {new}. Already there: {same}. Kept your version: {different}. Did not fit: {full}. Invalid items: {invalid}.')
+          .replace(/\{(new|same|different|full|invalid)\}/g, (_, key) => summary[key] ?? 0)
+        : T('Your backup was restored.') + (res.skippedCount ? ' ' + T('Could not save') + ': ' + res.skippedCount : '');
     } else {
       const c = res.counts;
       bkNote.textContent = 'Backup saved: ' + plural(c.favorites, 'favorite') + ', ' + plural(c.logins, 'login') + ', ' + plural(c.watchLater, 'Watch later item') + '. Keep the file somewhere safe, like a USB stick.';
