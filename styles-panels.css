@@ -92,7 +92,7 @@ input.sw::after {
   border-radius: 3px 0; corner-shape: bevel;
   transition: transform .14s;
 }
-input.sw::before { content: ""; position: absolute; inset: -6px; } /* easier to hit than it looks */
+input.sw::before { content: ""; position: absolute; inset: -6px 0; } /* easier to hit than it looks */
 input.sw:checked { background: var(--accent); }
 input.sw:checked::after { transform: translateX(20px); background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); } /* the edge keeps it visible on pale colours */
 #modal-body.settings-layout .row:has(> .volume-value) { flex-wrap: nowrap; }
