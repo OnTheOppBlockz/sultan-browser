@@ -252,7 +252,11 @@ function writeBackup(file, bytes) {
   const fd = fs.openSync(tmp, 'wx', 0o600);
   try {
     try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    // Reopen the finished file before publication, and the published path before
+    // acknowledging it. Compare the encrypted bytes, without another KDF.
+    if (!readBackup(tmp).equals(bytes)) throw failure('format');
     replaceFile(tmp, file);
+    if (!readBackup(file).equals(bytes)) throw failure('format');
   } finally { try { fs.unlinkSync(tmp); } catch { /* moved or already absent */ } }
 }
 // Tests can set SULTAN_DIALOG_PATH to skip the file picker (the picker can't be driven automatically)
@@ -309,3 +313,4 @@ const { syncSoon, syncNow } = require('./folder-sync')(ctx, { LIMIT, failure, cu
 
 return { startExtensions, syncSoon, syncNow };
 };
+
