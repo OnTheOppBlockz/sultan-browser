@@ -83,6 +83,12 @@ const SultanBookmarks = (() => {
   }
 
   function manager(body) {
+    // A sync notification can rebuild this drawer during typing. Restore only
+    // the focused search, not an unrelated editor or a button outside it.
+    const previousSearch = body.querySelector('.bm-manager input[type=search]');
+    const typing = previousSearch && document.activeElement === previousSearch && previousSearch.value === query;
+    const selection = typing ? [previousSearch.selectionStart, previousSearch.selectionEnd, previousSearch.selectionDirection] : null;
+    const scrollBefore = body.scrollTop;
     stopWatchingPage();
     const folders = new Map(favorites.filter(isFolder).map(f => [f.id, f]));
     if (!folders.has(activeFolder)) activeFolder = '';
@@ -368,6 +374,11 @@ const SultanBookmarks = (() => {
     transfer.append(el('div', { className: 'bm-actions' }, file, exportBtn),
       el('small', { className: 'hint', textContent: 'HTML' + T(' (this copy is a normal, unencrypted file)') }), sources);
     root.insertBefore(transfer, list);
+    if (typing) {
+      body.scrollTop = scrollBefore;
+      search.focus({ preventScroll: true });
+      if (selection[0] !== null && selection[1] !== null) search.setSelectionRange(...selection);
+    }
   }
   // The start page uses the same editor and delete confirmation, even for nested links.
   function dialAction(item, action) {
