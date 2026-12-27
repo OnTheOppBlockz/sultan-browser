@@ -2,23 +2,36 @@ const params = new URLSearchParams(location.search);
 const code = Number(params.get('c'));
 const target = params.get('u') || '';
 
-// Theme colour from Sultan (checked to be a plain #rrggbb colour)
-const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null);
-if (hex(params.get('a'))) document.documentElement.style.setProperty('--accent', params.get('a'));
-if (hex(params.get('o'))) document.documentElement.style.setProperty('--on-accent', params.get('o'));
-if (['trace', 'light', 'dark'].includes(params.get('look'))) document.documentElement.dataset.look = params.get('look');
-if (params.has('calm')) document.documentElement.dataset.calm = '';
+// Initial query and live appearance use the same validated values. A live
+// change must not change the failed address, error code, or available actions.
+const hex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+const root = document.documentElement;
+const looks = ['trace', 'light', 'dark'];
+function applyErrorAppearance(a, o, look, calm) {
+  if (hex(a)) root.style.setProperty('--accent', a);
+  if (hex(o)) root.style.setProperty('--on-accent', o);
+  if (looks.includes(look)) root.dataset.look = look;
+  if (typeof calm === 'boolean') root.toggleAttribute('data-calm', calm);
+}
+applyErrorAppearance(params.get('a'), params.get('o'), params.get('look'), params.has('calm'));
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const stopEntry = () => { delete root.dataset.entryMotion; };
 if (!params.has('calm') && !motion.matches) {
-  const root = document.documentElement;
   const main = document.querySelector('main');
   root.dataset.entryMotion = '';
-  const stopEntry = () => { delete root.dataset.entryMotion; };
   main.addEventListener('animationend', e => {
-    if (e.target === main && e.animationName === 'page-arrive') stopEntry();
+    if ((e.target === main && e.animationName === 'page-arrive') ||
+        (e.target === main.querySelector('.icon') && e.animationName === 'ring')) stopEntry();
   });
   motion.addEventListener('change', e => { if (e.matches) stopEntry(); });
 }
+// The shell sends its existing startAppearance payload to its own local page.
+window.addEventListener('sultan-appearance', ({ detail }) => {
+  if (!detail || !Array.isArray(detail.a) || !hex(detail.a[0]) || !hex(detail.a[2]) ||
+      !looks.includes(detail.look) || !['full', 'reduced', 'off'].includes(detail.motion)) return;
+  stopEntry();
+  applyErrorAppearance(detail.a[0], detail.a[2], detail.look, detail.motion !== 'full');
+});
 
 // Pause only the recurring decorative glow; entry effects are not replayed.
 let errorPageActive = true;
@@ -120,3 +133,4 @@ if (!document.getElementById('back')) {
   back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
   retry.after(back);
 }
+
