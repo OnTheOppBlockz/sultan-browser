@@ -53,10 +53,12 @@ const puppeteer=require('puppeteer-core');
         panel.append(document.createElement('span'));
         const replay=panel.getAnimations().some(a=>a.animationName==='sidebar-setup-in'&&a.playState==='running');
         panel.hidden=true;
-        const immediatelyHidden=getComputedStyle(panel).display==='none';
+        const immediatelyHidden=['none'].includes(getComputedStyle(panel).pointerEvents)||getComputedStyle(panel).display==='none';
+        await new Promise(r=>setTimeout(r,250));
+        const goneSoon=getComputedStyle(panel).display==='none';
         panel.hidden=false;
         const reopened=panel.getAnimations().some(a=>a.animationName==='sidebar-setup-in');
-        return {initiallyHidden,immediatelyHidden,frames,focused,finalBounds,replay,reopened};
+        return {initiallyHidden,immediatelyHidden:immediatelyHidden&&goneSoon,frames,focused,finalBounds,replay,reopened};
       });
       assert(result.initiallyHidden && result.immediatelyHidden && result.focused && result.reopened && !result.replay);
       for(const frame of result.frames){

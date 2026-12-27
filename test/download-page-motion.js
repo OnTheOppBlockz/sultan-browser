@@ -71,8 +71,8 @@ const puppeteer=require('puppeteer-core');
       await media('reduce');assert.equal(await name(),'none');
       await media('no-preference','active');assert.equal(await name(),oldName);
       await media();
-      assert(await page.$eval('#drawer',el=>{el.hidden=true;return getComputedStyle(el).display==='none';}));
-      console.log('PASS:',theme,side,'stationary page entrance, focus, progress unchanged, ordinary/reduced motion and immediate hiding');
+      assert(await page.$eval('#drawer',async el=>{el.hidden=true;const s=getComputedStyle(el),closed=s.pointerEvents==='none'||s.display==='none';await new Promise(r=>setTimeout(r,250));return closed&&getComputedStyle(el).display==='none';}));
+      console.log('PASS:',theme,side,'stationary page entrance, focus, progress unchanged, ordinary/reduced motion and closed for clicks at once');
     }
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

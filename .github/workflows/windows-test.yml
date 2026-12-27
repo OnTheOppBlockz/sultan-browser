@@ -167,6 +167,53 @@ jobs:
         run: node test/recovery.js || (echo "retrying once"; node test/recovery.js)
 
   # Installs the last releases and then this version over the same data, with the real installers. Publishes nothing.
+  features:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025] # close to Windows 10 and to the newest Windows 11
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - name: Several tabs at once, and parts of Sultan crashing
+        if: always()
+        shell: bash
+        run: |
+          node test/several-tabs.js || (echo "retrying once"; node test/several-tabs.js)
+          node test/saved-tabs.js || (echo "retrying once"; node test/saved-tabs.js)
+          node test/sign-in-forms.js || (echo "retrying once"; node test/sign-in-forms.js)
+          node test/sign-in-forms-2.js || (echo "retrying once"; node test/sign-in-forms-2.js)
+          node test/ad-20-local.js --native || (echo "retrying once"; node test/ad-20-local.js --native)
+          node test/saved-tabs-rename.js --native || (echo "retrying once"; node test/saved-tabs-rename.js --native)
+          node test/file-pages.js || (echo "retrying once"; node test/file-pages.js)
+          DAY_OS_PANIC=1 node test/one-day.js || (echo "retrying once"; DAY_OS_PANIC=1 node test/one-day.js)
+          for k in 1 2 3 4 5 6 7 8 9 10; do PART=$k/10 node test/address-card-forms.js || (echo "retrying once"; PART=$k/10 node test/address-card-forms.js) || exit 1; done
+          node test/faults.js || (echo "retrying once"; node test/faults.js)
+          node test/notices.js || (echo "retrying once"; node test/notices.js)
+          node test/login-fill.js || (echo "retrying once"; node test/login-fill.js)
+          node test/restore-tabs.js || (echo "retrying once"; node test/restore-tabs.js)
+          node test/redirects.js || (echo "retrying once"; node test/redirects.js)
+          node test/taken-over.js || (echo "retrying once"; node test/taken-over.js)
+          node test/fits-window.js || (echo "retrying once"; node test/fits-window.js)
+          node test/ad-tricks.js || (echo "retrying once"; node test/ad-tricks.js)
+          node test/click-traps.js || (echo "retrying once"; node test/click-traps.js)
+          node test/home-network.js || (echo "retrying once"; node test/home-network.js)
+          node test/home-workers.js || (echo "retrying once"; node test/home-workers.js)
+          node test/pages-apart.js || (echo "retrying once"; node test/pages-apart.js)
+          node test/way-back-in.js || (echo "retrying once"; node test/way-back-in.js)
+          node test/restless-page.js || (echo "retrying once"; node test/restless-page.js)
+          node test/shown-password.js || (echo "retrying once"; node test/shown-password.js)
+          node test/firebase-signin.js || (echo "retrying once"; node test/firebase-signin.js)
+          node test/first-requests.js || (echo "retrying once"; node test/first-requests.js)
   update:
     strategy:
       fail-fast: false
@@ -240,36 +287,6 @@ jobs:
         if: always()
         shell: bash
         run: node test/page-identity.js || (echo "retrying once"; node test/page-identity.js)
-      - name: Several tabs at once, and parts of Sultan crashing
-        if: always()
-        shell: bash
-        run: |
-          node test/several-tabs.js || (echo "retrying once"; node test/several-tabs.js)
-          node test/saved-tabs.js || (echo "retrying once"; node test/saved-tabs.js)
-          node test/sign-in-forms.js || (echo "retrying once"; node test/sign-in-forms.js)
-          node test/sign-in-forms-2.js || (echo "retrying once"; node test/sign-in-forms-2.js)
-          node test/ad-20-local.js --native || (echo "retrying once"; node test/ad-20-local.js --native)
-          node test/saved-tabs-rename.js --native || (echo "retrying once"; node test/saved-tabs-rename.js --native)
-          node test/file-pages.js || (echo "retrying once"; node test/file-pages.js)
-          DAY_OS_PANIC=1 node test/one-day.js || (echo "retrying once"; DAY_OS_PANIC=1 node test/one-day.js)
-          for k in 1 2 3 4 5 6 7 8 9 10; do PART=$k/10 node test/address-card-forms.js || (echo "retrying once"; PART=$k/10 node test/address-card-forms.js) || exit 1; done
-          node test/faults.js || (echo "retrying once"; node test/faults.js)
-          node test/notices.js || (echo "retrying once"; node test/notices.js)
-          node test/login-fill.js || (echo "retrying once"; node test/login-fill.js)
-          node test/restore-tabs.js || (echo "retrying once"; node test/restore-tabs.js)
-          node test/redirects.js || (echo "retrying once"; node test/redirects.js)
-          node test/taken-over.js || (echo "retrying once"; node test/taken-over.js)
-          node test/fits-window.js || (echo "retrying once"; node test/fits-window.js)
-          node test/ad-tricks.js || (echo "retrying once"; node test/ad-tricks.js)
-          node test/click-traps.js || (echo "retrying once"; node test/click-traps.js)
-          node test/home-network.js || (echo "retrying once"; node test/home-network.js)
-          node test/home-workers.js || (echo "retrying once"; node test/home-workers.js)
-          node test/pages-apart.js || (echo "retrying once"; node test/pages-apart.js)
-          node test/way-back-in.js || (echo "retrying once"; node test/way-back-in.js)
-          node test/restless-page.js || (echo "retrying once"; node test/restless-page.js)
-          node test/shown-password.js || (echo "retrying once"; node test/shown-password.js)
-          node test/firebase-signin.js || (echo "retrying once"; node test/firebase-signin.js)
-          node test/first-requests.js || (echo "retrying once"; node test/first-requests.js)
       - name: Many tabs cost nothing while you do nothing
         if: always()
         shell: bash

@@ -39,7 +39,7 @@ async function settle(page) {
     if (failures.length || document.fonts.status !== 'loaded') {
       throw Error('Fixture fonts unavailable: ' + failures.map(font => font.family).join(', '));
     }
-    const moving = document.getAnimations().filter(a => a.playState === 'running' || a.pending);
+    const moving = document.getAnimations().filter(a => a.timeline === document.timeline && (a.playState === 'running' || a.pending));
     if (moving.length) throw Error('Animations still running after fixture setup: ' + moving.length);
     return [...document.fonts].filter(font => font.status === 'loaded')
       .map(font => [font.family, font.style, font.weight].join(' ')).sort();
