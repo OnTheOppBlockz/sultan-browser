@@ -27,7 +27,10 @@ const cleanSaved = value => {
   if (!validRevision(value?.at) || value.at > 8640000000000000) return null;
   try {
     const clean = cleanSet(value);
-    return clean && cleanSet(clean); // normalize an edge-of-length name consistently
+    const normalized = clean && cleanSet(clean); // normalize an edge-of-length name consistently
+    // A sync revision is not a displayed backup date. Keep the validated
+    // sender revision exactly, even when the receiving PC's clock is behind.
+    return normalized && { ...normalized, at: value.at };
   } catch { return null; }
 };
 const validSavedKey = key => key.length > 2 && key.length <= 122 && key === key.toLowerCase();
@@ -101,7 +104,17 @@ function stamp(state, lists, now) {
       const key = savedKey(clean.name);
       present.add(key);
       // The collection's own time counts, not the time an offline PC synced.
-      next[key] = savedWinner(next[key] || known[key], [clean.at, clean]);
+      // A genuine edit to an already-known live set must be causally newer,
+      // even with a slow clock. Do not treat a normalized date alone as an
+      // edit, or revive a tombstone with an older copy of a deleted set.
+      const old = known[key];
+      let revision = clean.at;
+      if (old?.[1] && revision <= old[0] &&
+          (old[1].name !== clean.name || !same(old[1].tabs, clean.tabs))) {
+        revision = old[0] + 1;
+        if (!validRevision(revision) || revision > 8640000000000000) throw new Error('Sync revision exhausted');
+      }
+      next[key] = savedWinner(next[key] || old, [revision, { ...clean, at: revision }]);
     }
     for (const [key, old] of Object.entries(known)) {
       if (!isSaved(key) || present.has(key)) continue;
