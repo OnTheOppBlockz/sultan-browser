@@ -16,7 +16,10 @@ module.exports = (ctx) => {
 // addresses and cards, workspaces, pinned tabs, saved tabs and sidebar sites, encrypted
 // with your Sultan password (AES-256-GCM, key from scrypt). Nothing else (no history, no settings).
 // Merges a backup into what you have: nothing you already saved is overwritten
+// Keep export and import limits identical. The decoder uses several full
+// copies of the encrypted file and JSON in the main process.
 const LIMIT = 50 * 1024 * 1024;
+const TOO_LARGE = 'The backup is too large to restore.';
 const failure = (message) => new Error(message);
 const current = (session) => !!session && ctx.unlocked === session && ctx.mode === 'real' && !!ctx.vaultKey && !ctx.vaultBroken;
 const json = JSON.stringify;
@@ -168,7 +171,8 @@ function readBackup(file) {
   const fd = fs.openSync(file, 'r');
   try {
     const stat = fs.fstatSync(fd);
-    if (!stat.isFile() || stat.size > LIMIT) throw failure('format');
+    if (!stat.isFile()) throw failure('format');
+    if (stat.size > LIMIT) throw failure('backup-size');
     const data = Buffer.alloc(stat.size);
     for (let at = 0; at < data.length;) {
       const n = fs.readSync(fd, data, at, data.length - at, at);
@@ -181,6 +185,9 @@ function readBackup(file) {
   } finally { fs.closeSync(fd); }
 }
 function writeBackup(file, bytes) {
+  // Check the finished encrypted file, before opening even a staging file.
+  // Never replace a readable backup with one our reader would refuse.
+  if (bytes.length > LIMIT) throw failure('backup-size');
   const tmp = file + '.' + crypto.randomBytes(16).toString('hex') + '.tmp';
   const fd = fs.openSync(tmp, 'wx', 0o600);
   try {
@@ -208,7 +215,7 @@ ipcMain.handle('backup:export', async (e, password) => {
   if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' }; // locked meanwhile: there is nothing to save, and an older backup must stay
   try {
     writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs, workspaces: ctx.workspaceList, savedTabs: ctx.savedTabs }));
-  } catch { return { ok: false, error: 'The backup couldn\u2019t be saved there. Try another folder.' }; }
+  } catch (err) { return { ok: false, error: err.message === 'backup-size' ? TOO_LARGE : 'The backup couldn\u2019t be saved there. Try another folder.' }; }
   return { ok: true, counts: { favorites: ctx.favorites.filter(f => f.url).length, logins: ctx.logins.length, watchLater: ctx.watchLater.length } };
 });
 ipcMain.handle('backup:import', async (e, password) => {
@@ -218,7 +225,7 @@ ipcMain.handle('backup:import', async (e, password) => {
   if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' };
   let raw;
   try { raw = readBackup(file); }
-  catch (err) { return { ok: false, error: err.message === 'format' ? 'That isn’t a Sultan backup.' : 'That file couldn’t be opened.' }; }
+  catch (err) { return { ok: false, error: err.message === 'backup-size' ? TOO_LARGE : err.message === 'format' ? 'That isn’t a Sultan backup.' : 'That file couldn’t be opened.' }; }
   let data;
   try { data = openBackup(String(password || ''), raw); } catch (err) {
     return { ok: false, error: err.message === 'format' ? 'That isn’t a Sultan backup.' : 'Wrong password for this backup.' };
