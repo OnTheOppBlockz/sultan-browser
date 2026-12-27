@@ -6,11 +6,13 @@ function siteShortcut(text) {
 
 // File names, not sites
 const BARE_DOMAIN = /^[^\s/?#:@]+\.(?:xn--[a-z0-9-]+|\p{L}[\p{L}\p{M}]+)\.?(?::\d+)?(?:[/?#]|$)/iu;
-const LOCAL_ADDRESS = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[\da-f:]+\])(:\d+)?([/?#]|$)/i;
+const LOCAL_ADDRESS = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[\da-f:.]+\])(:\d+)?([/?#]|$)/i;
 const LOCAL_NAME = /^[\w-]+(:\d{2,5}(\/\S*)?|\/)$/;
 const NOT_SITES = /^[^/?#]+\.(js|ts|jsx|tsx|json|html?|css|txt|pdf|exe|msi|dll|png|jpe?g|gif|webp|svg|docx?|xlsx?|pptx?|csv|xml|php|cpp|java|jar|mp3|mp4|mkv|rar|bat|ini|log)$/i;
 // Do not turn a malformed, clearly intended address into a web search.
 function checkedWebAddress(target) {
+  // WHATWG URL silently removes tabs and newlines; never open a different address.
+  if (/[\u0000-\u001f\u007f]/u.test(target)) return null;
   try {
     const url = new URL(target);
     const host = url.hostname.replace(/\.$/, '');
@@ -32,7 +34,8 @@ function toUrl(input) {
   const search = SultanSearch.url(engine(), text);
   if (LOCAL_ADDRESS.test(text) || LOCAL_NAME.test(text)) return checkedWebAddress('http://' + text); // also nas:5000 and router/
   if (/^[^\s@/]+@[^\s@/]+$/.test(text) || NOT_SITES.test(text)) return search;
-  if (BARE_DOMAIN.test(text) && !/\s/.test(text)) return checkedWebAddress('https://' + text);
+  // BARE_DOMAIN excludes whitespace in the host; a path/query/fragment can contain spaces.
+  if (BARE_DOMAIN.test(text)) return checkedWebAddress('https://' + text);
   return search;
 }
 
@@ -93,7 +96,7 @@ async function pasteAndGo() {
   try {
     const text = await navigator.clipboard.readText();
     if (!active() || edited) return;
-    field.value = text.trim().replace(/\s+/gu, ' ');
+    field.value = text.trim().replace(/[\t\r\n]+/gu, ' ');
     refresh();
     field.select();
   } catch {
