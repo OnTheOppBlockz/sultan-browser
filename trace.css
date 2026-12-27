@@ -31,6 +31,7 @@ html[data-shell-theme=trace] body:not(.plain) :is(
   .cut, .btn, .field, select, .card, .drawer, .quick, .suggest, .ctl-tile, .swatch, .wp, .tile-card, .nav-btn, .tab-plus,
   .url-frame, .letter, .webpanel, .sidesetup, .gxmenu, .limiter, .shader, .wn-card, .tour-card, .ws-btn, .side-btn, .sw,
   .miniplayer, #toast, #url, #tabsearch, #tabpreview) { corner-shape: round; border-radius: var(--radius, 0); }
+html[data-shell-theme=trace][data-sidebar=right] body:not(.plain) .drawer:not(.history-page, .download-page) { corner-shape: round; border-radius: var(--radius, 0); }
 html[data-shell-theme=trace] body:not(.plain) .sw::after { corner-shape: round; border-radius: var(--radius, 0); }
 html[data-shell-theme=trace] body:not(.plain) .tab { clip-path: none; margin-right: 0; padding-right: 10px; }
 html[data-shell-theme=trace] body:not(.plain) .tabs::after { content: none; }
@@ -94,6 +95,7 @@ html[data-shell-theme=trace] body:not(.plain) .tab.active::after {
 html[data-shell-theme=trace] body:not(.plain) .ph:not(.home), html[data-shell-theme=trace] body:not(.plain) :is(.letter, .ws-btn) {
   background-color: #080808 !important; color: var(--text); corner-shape: round; border-radius: 0; box-shadow: inset 0 0 0 1px var(--control-edge);
 }
+html[data-shell-theme=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) .ws-btn { border-radius: var(--radius); }
 html[data-shell-theme=trace] body:not(.plain) .ws-btn.active { box-shadow: inset 0 0 0 1px var(--accent-text); }
 
 /* ---------------------------------------------------------------- address bar */
@@ -142,8 +144,13 @@ html[data-shell-theme=trace] ::-webkit-scrollbar-thumb { background: color-mix(i
   }
   html[data-shell-theme=trace][data-motion=full] body:not(.plain) #modal .card { animation: trace-open .32s ease-out; }
 }
+/* Keep a visible rim when Windows replaces backgrounds and removes shadows. */
 @media (forced-colors: active) {
   html[data-shell-theme=trace] body:not(.plain) :is(.btn, .field, select, .sw) { border: 1px solid ButtonText; }
+  html[data-shell-theme=trace] body:not(.plain) :is(.drawer, .quick, .card, .gxmenu, .suggest, .webpanel, .sidesetup, #site-info, #tabsearch, #tabpreview, .palette, .snapshot, #toast:not(:empty)) {
+    background: Canvas; outline: 1px solid CanvasText; box-shadow: none;
+  }
+  html[data-shell-theme=trace] body:not(.plain) .tab.active { border: 1px solid Highlight; }
 }
 
 /* ---------------------------------------------------------------- the light behind everything (glow.js) */

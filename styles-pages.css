@@ -84,9 +84,21 @@ html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
 @media (prefers-reduced-motion: reduce) { #link-hint { transition: none; } }
 
 /* ---------- alert, confirm, prompt of a page ---------- */
-.talk-text { max-height: calc(46vh / var(--shell-scale)); overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; user-select: text; }
+.talk-text { max-height: calc(46vh / var(--shell-scale) + 1lh); overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; user-select: text; }
 #talk-field { width: 100%; margin-top: 12px; }
-.talk-quiet { display: flex; gap: var(--panel-control-gap); align-items: center; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.talk-quiet { display: flex; gap: var(--panel-control-gap); align-items: center; min-height: 24px; margin-top: 14px; color: var(--muted); font-size: 13px; cursor: pointer; }
+#talk-quiet { flex: none; inline-size: 24px; block-size: 24px; margin: 0; cursor: pointer; }
+.talk-quiet span { min-inline-size: 0; overflow-wrap: anywhere; }
+/* The modal itself scrolls. A sticky action row overlays list entries and
+   their focus frames in short windows; keep it in the document flow. */
+#modal .card .toolbar-actions {
+  position: static; margin-inline: 0; padding-inline: 0 !important;
+  padding-bottom: var(--row-gap) !important; animation: none !important;
+  flex-wrap: wrap;
+}
+#modal .card .toolbar-actions > button { white-space: normal; max-inline-size: 100%; overflow-wrap: anywhere; }
+/* Keep the actual close control accessible, not just its painted icon. */
+body:not(.plain) .tab .close { width: 24px; height: 24px; }
 
 /* Settings > Privacy and blocking: your own ad-block lists and rules */
 .filter-field { padding: 8px 0; }
@@ -117,8 +129,8 @@ html[data-rail] .tabs::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; 
 html[data-rail] .tabs::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 html[data-shell-theme=trace][data-rail] body:not(.plain) .tabs { background: transparent; border-color: rgba(var(--accent-rgb), .22); }
 html[data-rail] body:not(.plain) .tabs::after { content: none; }
-html[data-rail] body:not(.plain) .tabs .tab { flex: none; width: 100%; min-width: 0; margin: 0; padding: 0 6px 0 11px; clip-path: none; border-radius: min(var(--radius, 0px), 6px); }
-html[data-rail] body:not(.plain) .tabs .tab.grouped { border-start-end-radius: 0; border-end-end-radius: 0; }
+html[data-rail] body:not(.plain) .tabs .tab { flex: none; width: 100%; min-width: 0; margin: 0; padding: 0 6px 0 11px; clip-path: none; border-radius: var(--radius, 0px); corner-shape: round; }
+html[data-rail] body:not(.plain) .tabs .tab.grouped { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 html[data-rail] body:not(.plain) .tabs .tab.pinned { width: 38px; padding: 0; }
 html[data-rail=slim] body:not(.plain) .tabs .tab { width: 100% !important; padding: 0; gap: 2px; justify-content: center; }
 html[data-rail=slim] .tabs .tab:not(:hover, :focus-within) .close, html[data-rail=slim] .tabs .tab:is(:hover, :focus-within):not(.pinned) :is(.fav, .ph) { display: none; }
@@ -133,6 +145,9 @@ html[data-rail] .tab.arriving { transform-origin: left; }
 :root[data-sidebar=right][data-rail] .main > :not(.top) { margin-left: 0; margin-right: var(--rail); }
 :root[data-sidebar=right][data-rail] .main > .stage { margin-right: calc(var(--rail) * var(--shell-scale)); }
 :root[data-sidebar=right][data-rail] .tabs { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--edge); }
+:root[data-sidebar=right][data-rail] body:not(.plain) .tabs .tab.active::after { left: auto; right: 0; }
+:root[data-sidebar=right][data-rail] body:not(.plain) .tab.grouped { box-shadow: inset 3px 0 var(--group-color); }
+:root[data-sidebar=right][data-rail] body:not(.plain) .tabs .tab.grouped { border-top-right-radius: var(--radius, 0px); border-bottom-right-radius: var(--radius, 0px); border-top-left-radius: 0; border-bottom-left-radius: 0; }
 
 
 /* The side rail uses shell units, while the stage is unscaled. Limit the

@@ -5,6 +5,11 @@
   animation: slide-in .19s cubic-bezier(.18,.78,.28,1);
 }
 .drawer { left: 0; border-radius: 0 0 var(--c) 0; corner-shape: bevel; }
+/* Mirror the free bevel when the ordinary drawer opens from the right.
+   Full-page history/downloads and rounded themes keep their own shapes. */
+:root[data-sidebar=right]:not([data-corners=soft], [data-corners=round]) body:not(.plain) .drawer:not(.history-page, .download-page) {
+  border-radius: 0 0 0 var(--c);
+}
 .quick { right: 0; width: 340px; border-radius: 0 0 0 var(--c); corner-shape: bevel; box-shadow: 0 0 0 1px var(--edge), -24px 0 60px rgba(0,0,0,.55); animation-name: slide-in-r; }
 @keyframes slide-in { from { transform: translateX(-18px) scale(.99); opacity: 0; } }
 @keyframes slide-in-r { from { transform: translateX(18px) scale(.99); opacity: 0; } }
