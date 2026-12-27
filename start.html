@@ -78,9 +78,14 @@
   body.no-clock .frame { background: color-mix(in srgb, var(--accent) 38%, transparent); }
   body.no-clock form { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 22%, transparent)); }
   body.no-clock form.typing { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 45%, transparent)); }
-  .still *, .still *::after { transition: none !important; }
+  .still *, .still *::before, .still *::after { transition: none !important; animation: none !important; }
   .still .tile .card { transform: none !important; }
-  @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
+  .still :is(.spark, #aura .wave, #aura .spot, #aura .tail, #aura .sweep) { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .tile .card { transform: none !important; }
+    :is(.spark, #aura .wave, #aura .spot, #aura .tail, #aura .sweep) { display: none !important; }
+  }
   #mywp { position: fixed; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .2s ease; }
   #mywp.on { opacity: 1; }
   body.my-wallpaper .vignette { background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,.15) 30%, rgba(0,0,0,.7)); }

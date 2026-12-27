@@ -121,6 +121,16 @@
     :root.calm #aura i, :root.calm body::before, :root.calm .opening :is(#go, .crest) { animation-play-state: paused !important; }
   }
 
+  /* Suppress transient effects even if motion changes while one is already alive. */
+  :root:is([data-motion=reduced], [data-motion=off]) *,
+  :root:is([data-motion=reduced], [data-motion=off]) *::before,
+  :root:is([data-motion=reduced], [data-motion=off]) *::after { animation: none !important; transition: none !important; }
+  :root:is([data-motion=reduced], [data-motion=off]) :is(.spark, #aura .wave, #aura .spot, #aura .tail, #aura .sweep) { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    :is(.spark, #aura .wave, #aura .spot, #aura .tail, #aura .sweep) { display: none !important; }
+  }
+
   /* The lock script currently exposes trace or an empty look. In the latter
      case use the OS scheme; also accept explicit light/dark if provided by
      the shell later. Keep initial/Trace black until the look is known. */

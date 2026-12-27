@@ -88,10 +88,19 @@ function showRecover() {
   go.disabled = false;
 })().catch(() => { error.textContent = 'Something went wrong while loading the page.'; });
 
+let failureShake;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+reducedMotion.addEventListener('change', (event) => { if (event.matches) failureShake?.cancel(); });
 function handleFailure(res) {
   if (res.wiped) { hasRecovery = false; showSetup(res.error); return; }
   error.textContent = res.error;
-  if (SultanGlow.lively()) document.querySelector('.card').animate({ transform: [0, -9, 8, -5, 3, 0].map((n) => 'translateX(' + n + 'px)') }, { duration: 340, easing: 'ease-out' });
+  failureShake?.cancel();
+  if (SultanGlow.lively()) {
+    const animation = document.querySelector('.card').animate({ transform: [0, -9, 8, -5, 3, 0].map((n) => 'translateX(' + n + 'px)') }, { duration: 340, easing: 'ease-out' });
+    failureShake = animation;
+    const clear = () => { if (failureShake === animation) failureShake = null; };
+    animation.finished.then(clear, clear);
+  }
   showRemaining(res.remaining);
 }
 

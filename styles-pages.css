@@ -85,6 +85,19 @@ body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }
 }
 :root[data-sidebar=right] .stage.wp-pinned #link-hint { left: 0; }
 html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
+/* Keep sticky controls opaque without scroll-timeline changes in calm modes. */
+html:is([data-motion=reduced], [data-motion=off]) body :is(.sidebar #btn-settings, .sidebar #btn-lock, #modal .toolbar-actions) {
+  animation: none !important; animation-timeline: auto !important;
+}
+html:is([data-motion=reduced], [data-motion=off]) body .sidebar :is(#btn-settings, #btn-lock) { background: var(--ink); }
+html:is([data-motion=reduced], [data-motion=off]) body #modal .toolbar-actions { background: var(--panel); box-shadow: 0 -1px var(--edge); }
+html:is([data-motion=reduced], [data-motion=off]) body #toast.leaving { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion] body :is(.sidebar #btn-settings, .sidebar #btn-lock, #modal .toolbar-actions) { animation: none !important; animation-timeline: auto !important; }
+  html[data-motion] body .sidebar :is(#btn-settings, #btn-lock) { background: var(--ink); }
+  html[data-motion] body #modal .toolbar-actions { background: var(--panel); box-shadow: 0 -1px var(--edge); }
+  html[data-motion] body #toast.leaving { visibility: hidden; }
+}
 @media (prefers-reduced-motion: reduce) { #link-hint { transition: none; } }
 
 /* ---------- alert, confirm, prompt of a page ---------- */
