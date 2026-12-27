@@ -1,6 +1,6 @@
 # Sultan
 
-Sultan is a password-locked browser for Windows. Its local vault encrypts saved favorites, retained history and logins. It filters ads and trackers, tries HTTPS first and manages site permissions. Sultan has no built-in usage analytics; websites, search and DNS services still receive requests.
+Sultan is a password-locked browser for Windows. Its local vault encrypts favorites, retained history and saved logins. It filters ads and trackers, tries HTTPS first and manages site permissions. Sultan has no built-in usage analytics; websites, search and DNS services still receive requests.
 
 **[Download the newest version](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest)** for Windows. Installed copies check for updates by default.
 
@@ -8,11 +8,11 @@ Sultan is a password-locked browser for Windows. Its local vault encrypts saved 
 
 ## Highlights
 
-- **Locked and encrypted.** A password at startup, a panic shortcut to lock, a boss key to hide the window, a decoy password and encrypted backups.
+- **Locked and encrypted.** A password at startup, a panic key to lock, a boss key to hide the window, a decoy password and encrypted backups.
 - **Strong blocking.** The EasyList, EasyPrivacy and uBlock Origin lists, lists for your languages, your own lists and rules, and protection against scam sites. Websites also can't reach your router or other devices at home unless you open them yourself or pause blocking for that site.
-- **Made for many tabs.** Every tab keeps its name, at the top or in a column on the side. Add groups, workspaces, split screen and search across tabs.
+- **Made for many tabs.** Every tab keeps its name, at the top or in a column on the side. Use tab groups, workspaces, split screen and search across tabs.
 - **Yours to shape.** The black and violet Trace look, light and dark themes, any accent colour, your own font, wallpaper and toolbar.
-- **Everyday tools.** Snapshots you drag, copy and paste, reader mode, page translation, PDFs, printing, saved logins, addresses and cards, and sync through your own cloud folder.
+- **Everyday tools.** Page snapshots you drag, copy and paste, reader mode, page translation, PDFs, printing, saved logins, addresses and cards, and sync through your own cloud folder.
 - **55 interface languages**, including right-to-left ones.
 
 ![Sultan with its tabs in a column on the side](docs/images/tabs-on-the-side.png)
@@ -23,7 +23,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 | I want to… | Start here |
 | --- | --- |
-| [Save a page or import bookmarks](docs/bookmarks.md) | Press **Ctrl+D** or open **Favorites** |
+| [Save favorites or import bookmarks](docs/bookmarks.md) | Press **Ctrl+D** or open **Favorites** |
 | [Group tabs and restore them later](docs/tabs.md) | Right-click an unpinned tab |
 | [Find a setting, change sounds or reduce motion](docs/settings.md) | Open **Settings** and type in the search box |
 | [Check a site, change permissions or zoom](docs/site-info.md) | Select the icon to the left of the address |
@@ -78,7 +78,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 1. **Create your password.** Use at least 10 characters. You'll need it each time you open Sultan.
 2. **Create a recovery key.** Open **Settings > Lock and wipe** > Recovery key > Create recovery key. Store the key somewhere safe away from this PC. You'll need it to reset a forgotten password.
 3. Optional: set a **decoy password** in Settings. Typing it on the lock screen opens a plain, harmless-looking browser instead of the real one.
-4. To bring over bookmarks, open **Favorites** in the sidebar. Choose a browser or an exported file under **Import bookmarks**.
+4. To bring bookmarks from another browser into your favorites, open **Favorites** in the sidebar. Choose a browser or an exported file under **Import bookmarks**.
 
 On the first start a short **welcome guide** shows the panic key, boss key, privacy protection and recovery key. You can open it again any time from **Settings > About > Help**.
 
@@ -111,7 +111,7 @@ You don't need to do anything.
 - **Link to selected text:** select text on a page, right-click it and choose *Copy link to selected text*. The link opens the page at that place.
 - **Split screen:** drag a tab down onto the right half of the page, or right-click a tab > *Split screen with this tab*: it shows beside the tab you're on. Click a side to use it (the address bar follows), drag the divider to resize, double-click the divider or right-click a tab > *Exit split screen* to go back.
 - **Link tabs open next to their page, as tab islands:** a link that opens a new tab opens it behind the page you're reading, right after that page's tab and in the order you clicked. A coloured line under them shows which tabs belong together. Right-click one > *Fold tab island into one tab* tidies them away; the *+N* badge unfolds them again.
-- **Search in tabs:** Ctrl+Space or the magnifier next to the + opens a search box over your open tabs: type part of a title or address, arrow keys, Enter.
+- **Search in open tabs:** Ctrl+Space or the magnifier next to the + opens a search box over your open tabs: type part of a title or address, arrow keys, Enter.
 - **Tab previews:** hover a tab to see a small picture of its page (how it looked when you last had it in front), its title and site. Pictures stay in memory only. Switch: Quick setup > *Tab previews when you hover*.
 - **CPU limiter**: in Sultan Control. While Sultan keeps using more of the processor than you allow, the busiest tab in the background goes to sleep (never the one you're watching or one playing sound). Next to it are the RAM and network limiters.
 - **Cleaner**: at the bottom of Sultan Control, tick what to clear (cache, cookies and sign-ins, site storage, history, recently closed tabs) and click *Clean*. Favorites, saved logins and private videos are never touched.
@@ -141,7 +141,7 @@ Some services also check the build's production signature (VMP). Even with Widev
 
 | Key | What it does |
 |---|---|
-| **Ctrl+Shift+X** | **Panic** hides and locks Sultan and skips ordinary tab restore |
+| **Ctrl+Shift+X** | **Panic key:** hides and locks Sultan and skips ordinary tab restore |
 | **Ctrl+Shift+B** | **Boss key:** swaps to a harmless-looking document and mutes sound. Press again to come back |
 | Ctrl+T / Ctrl+W or Ctrl+F4 | New tab / close tab |
 | Ctrl+D | Add the page to favorites |
@@ -162,7 +162,7 @@ Some services also check the build's production signature (VMP). Even with Widev
 | Ctrl+U / F12 | Page source / developer tools |
 | Alt+Home | Start page |
 | F11 | Full screen; move the mouse to the top or sidebar edge to reveal the bars |
-| Alt+O | Open the popup or redirect Sultan just blocked (if you wanted it) |
+| Alt+O | Open the pop-up or redirect Sultan just blocked (if you wanted it) |
 
 Change the panic and boss keys in **Settings > Shortcuts**. Test them with another application in front. Windows may already have assigned a shortcut elsewhere. A focused page can handle **Ctrl+K** or **Ctrl+S** first. Use the Sultan menu to open the command palette if the page uses **Ctrl+K**.
 
@@ -170,7 +170,7 @@ Change the panic and boss keys in **Settings > Shortcuts**. Test them with anoth
 
 - **A site won't play a video or log in:** click the **shield** in the address bar and choose to pause blocking for that site, then reload.
 - **"Sign in with Google" says the browser isn't secure** ("Couldn't sign you in"): close the sign-in window and try once more. If it keeps happening, open **Settings > Privacy and blocking > Google sign-in shows Sultan as**, switch it (Google Chrome / Firefox), and try again. As a last resort, sign in to that site with email and password.
-- **A popup you wanted was blocked:** press **Alt+O**.
+- **A pop-up you wanted was blocked:** press **Alt+O**.
 - **An empty gap where an ad was:** most are folded away automatically. If one stays, it does no harm; send a screenshot of the site so it can be added.
 - **Theater mode doesn't fit a player well:** press **Esc** and use the player's own fullscreen button instead.
 - **The update bar never appears:** check that **Settings > About > Update Sultan automatically** is on, and that you installed Sultan from the Releases page (a copy started with `npm start` doesn't update itself).
@@ -201,13 +201,13 @@ Sultan's own look is called **Trace**: everything is black, and a thin violet li
 | Setting | What it changes |
 | --- | --- |
 | **Startup animation** | **On** by default. Two of the logo's swords clash, with sparks and sound, when Sultan starts. Any key or click ends it, and you can type your password straight away. It uses **Sound volume** (0% is silent) and stays away after locking, with **Animations** on Reduced or Off, and while Sultan shows as “Documents”. |
-| **Interface sounds** | **Off** by default. Enable quiet cues for tabs, controls, completed downloads, loading errors, blocked popups and manual locking from the button or menu. |
+| **Interface sounds** | **Off** by default. Enable quiet cues for tabs, controls, completed downloads, loading errors, blocked pop-ups and manual locking from the button or menu. |
 | **Sound volume** | **35%** by default. Choose 0–100% independently of the video volume limit. Invalid updates leave the previous level in place. |
 | **Animations** | **Full** by default. **Reduced** keeps short fades and stills the living wallpapers. **Off** removes motion. The system’s reduced-motion preference takes priority even in Full. |
 | **Size of buttons and menus** | Choose 90%, 100%, 110%, 125% or 150% for the browser controls, not the zoom of the web page. |
 | **Size of site shortcuts on the start page** | Choose **Default**, **Compact**, **Normal** or **Roomy** for your start-page tiles. |
 | **Corner shape** | **Sharp** by default. **Soft** and **Round** smooth the corners of tabs, controls and cards. |
-| **Spacing between controls** | **Normal** by default. **Compact** fits more controls and **Roomy** gives you larger targets. The optional bookmarks bar follows this choice. |
+| **Spacing between controls** | **Normal** by default. **Compact** fits more controls and **Roomy** gives you larger targets. The optional **Bookmarks bar** for your favorites follows this choice. |
 | **Sidebar position** | **Left** by default. Choose **Right** to move the menu, drawers and pinned sites to the opposite edge. |
 | **Tab position** | **At the top** by default. **On the side** puts the tabs in a column beside the page, so titles stay readable with many tabs open. Drag the column's edge to make it wider. With **Compact tabs** it becomes a slim column of icons. |
 | **Colours** | **Trace**, **Dark** or **Light**. **Same as Windows** switches between Light and Trace together with Windows. |
@@ -248,7 +248,7 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 - **Site permissions** let you allow or block camera, microphone, location, notifications, clipboard reading and MIDI on eligible HTTPS or local pages. Review saved choices under **Settings > Privacy and blocking > Site permissions**.
 - The **Scam sites and adult ads** setting uses local matches from [HaGeZi's DNS Blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0). Sultan can warn about listed scam and malware sites and stop unwanted redirects to adult sites. These checks can miss new or unlisted sites.
 - **Chrome extensions** are off by default. Change **Settings > Tabs and interface > Extensions** and restart Sultan. Install only trusted `.zip` or `.crx` files. If an extension asks for supported optional access, review the request and choose **Allow** or **Block**. Some features, including extension side panels, are unsupported. See [Manage extension access](docs/settings.md#manage-extension-access) for storage and permission details.
-- Sync favorites, saved logins, Watch later, named saved-tab sets and your own filter lists and rules through a folder managed by your cloud app. Choose the folder in **Settings > Lock and wipe**. Sultan encrypts the sync files locally. Your cloud provider handles transfer and retention. Keep the original sync code safely outside that folder. Changes and deletions follow between enrolled PCs; sync is not a dated backup. The status shows the last known successful local folder pass and entries waiting for room in a full list, not confirmation that the cloud provider has delivered every file.
+- Sync favorites, saved logins, Watch later, named collections from **Saved tabs** and your own filter lists and rules through a folder managed by your cloud app. Choose the folder in **Settings > Lock and wipe**. Sultan encrypts the sync files locally. Your cloud provider handles transfer and retention. Keep the original sync code safely outside that folder. Changes and deletions follow between enrolled PCs; sync is not a dated backup. The status shows the last known successful local folder pass and entries waiting for room in a full list, not confirmation that the cloud provider has delivered every file.
 - Address lookups (DNS) use Cloudflare over HTTPS by default. Choose Quad9 or Windows under **Settings > Privacy and blocking** to change the provider or use the system settings.
 - Sultan removes recognised tracking parameters such as `fbclid`, `gclid` and `msclkid` from eligible links. Sites can still use other ways to recognise a visit.
 - For WebRTC calls, Sultan limits which network interfaces the browser uses and restricts direct UDP when it detects a proxy. A call may still reveal your public IP address.
@@ -256,30 +256,30 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 
 **Lock and privacy**
 - New passwords require at least 10 characters. Sultan uses a salted password verifier and encrypts the vault separately.
-- **Ctrl+Shift+X** hides and locks Sultan. Panic skips ordinary session restore. Saved favorites, retained history, pinned tabs and files on disk can remain.
-- Choose 5, 10, 20 or 60 minutes of inactivity, or disable idle lock. The default is 10 minutes. A warning appears about 15 seconds before locking. Fullscreen and audible pages delay idle lock.
+- **Panic key (Ctrl+Shift+X)** hides and locks Sultan and skips ordinary session restore. The **Lock now** button and **Lock Sultan** menu item perform an ordinary lock instead. Saved favorites, retained history, pinned tabs and files on disk can remain.
+- Choose 5, 10, 20 or 60 minutes of inactivity, or disable idle lock. The default is 10 minutes. A warning appears about 15 seconds before locking. Full screen and audible pages delay idle lock.
 - When enabled, Sultan locks when Windows locks or the PC enters sleep. Closing a laptop lid depends on the Windows power settings.
-- **Stay signed in to sites** is on by default. Sultan can restore eligible cookies and some HTTPS site storage from the encrypted vault when you unlock. It cannot keep every login active. Turn it off to clear remembered sign-ins on lock, or choose **Forget me on this site** in the shield menu for an individual site.
-- **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, logins and Watch later stay.
+- **Stay signed in to sites** is on by default. Sultan can restore eligible cookies and some HTTPS site storage from the encrypted vault when you unlock. It cannot keep every site sign-in active; this is separate from your saved logins. Turn it off to clear remembered sign-ins on lock, or choose **Forget me on this site** in the shield menu for an individual site.
+- **Fresh start** (Ctrl+Shift+Delete): closes every tab and clears cookies, cache and history right away, without locking. Favorites, saved logins and Watch later stay.
 - Decoy password: set one in Settings > Lock and wipe. Entering it on the lock screen opens a plain browser with none of your favorites or settings.
 - Sultan encrypts favorites with AES-256-GCM using a key derived from your password. The first 12 saved links appear as speed dials on the Sultan start page. Links inside folders count too. Folders themselves take up no slots.
 - Open **Favorites** and choose **New folder**, enter a name, choose a parent folder and save. Open a folder and choose **Add this page** to save the current page there. Use the pencil to change a name, web address or parent folder. Deleting a folder moves its contents up one level.
 - Search looks through names and web addresses across all folders. Clear the search to reorder items in the current folder by dragging or with **Ctrl+Shift+Up/Down**.
 - **Settings > Bookmarks > Bookmarks bar** shows top-level links and folders under the address bar. It starts off and follows the selected UI density.
 - **Import bookmarks** accepts a Chrome or Edge `Bookmarks` file or a bookmarks HTML export up to 64 MiB. You can also choose a detected browser. **Browser (O)** means Opera and **Browser (OG)** means Opera GX.
-- New links go under **Imported**. Sultan skips duplicate addresses and keeps your existing titles and order. If you delete the automatic **Imported** folder, future imports go to the top level and keep their own subfolders. Sultan remembers this choice across restarts while you have bookmarks or folders saved.
+- New links go under **Imported**. Sultan skips duplicate addresses and keeps your existing titles and order. If you delete the automatic **Imported** folder, future imports go to the top level and keep their own subfolders. Sultan remembers this choice across restarts while you have favorites or folders saved.
 - **Export bookmarks** saves a standard **unencrypted HTML file** with folder names, titles and addresses. Use **Encrypted backup** for a protected copy.
 - Change your password in Settings at any time.
 - The lock screen has a show-password eye, warns you when Caps Lock is on, and rates a new password's strength while you create it.
 - **Erase Sultan** under **Settings > Lock and wipe** asks for your password and confirmation before resetting local data. Make and verify a separate backup, and preserve originals or export needed private videos separately before erasing. Check external backups, sync folders, exported files and downloads separately; ordinary files saved outside its profile can remain.
-- **Encrypted backup** under **Settings > Lock and wipe** > Backup saves favorites, saved logins, Watch later, named saved-tab sets, remembered per-site settings, your own filter lists and rules, saved addresses and cards, workspace names, pinned tabs and sidebar sites in a `.sultanbackup` file. Store it separately. The backup excludes history, ordinary open tabs and workspace membership, cookies and live sign-ins, general settings, extensions and their data, downloads and private videos.
+- **Encrypted backup** under **Settings > Lock and wipe** > Backup saves favorites, saved logins, Watch later, named collections from **Saved tabs**, remembered per-site settings, your own filter lists and rules, saved addresses and cards, workspace names, pinned tabs and sidebar sites in a `.sultanbackup` file. Store it separately. The backup excludes history, ordinary open tabs and workspace membership, cookies and live sign-ins, general settings, extensions and their data, downloads and private videos.
   Restoring requires the password used when the backup was made, even if you have changed it. New exports are limited to 50 MiB of finished encrypted data; restore accepts valid legacy backups up to 100 MiB. Oversized exports are refused before replacing an older backup. Restoration merges supported entries, preserving differing local records and respecting list limits. Stay unlocked until it finishes. See [Backup, sync and recovery](docs/backup-and-recovery.md) for what each method can restore and what you must save separately.
 - With pause on unplug enabled, Sultan pauses videos when Windows reports a headphone disconnect. See **Honest limits** for devices that share an audio output.
 - **Clear the clipboard when locking** tries to clear the current clipboard if Sultan detects a change while in front. Check clipboard history separately.
 - Optional: lock when the window is minimised (off by default, switch in Settings).
-- Recovery key is under **Settings > Lock and wipe**. **Save** the key when it appears. Creating a new one replaces the previous key. Use Forgot password? on the lock screen to set a new password for the original vault with it. The recovery key does not open exported backups and cannot recover erased files. Keep the password from the time of each backup safely, and make a fresh backup after a password change.
+- Recovery key is under **Settings > Lock and wipe**. Store the key safely when it appears, then select **I’ve saved it**. Creating a new one replaces the previous key. Use Forgot password? on the lock screen to set a new password for the original vault with it. The recovery key does not open exported backups and cannot recover erased files. Keep the password from the time of each backup safely, and make a fresh backup after a password change.
 - **Know if someone tried to get in:** if wrong passwords were typed on the lock screen while you were away, Sultan tells you after you unlock: how many, and when the last one was. (A typo you make yourself right before unlocking isn't reported.)
-- **Erase after 5 wrong attempts** starts on. Five consecutive failed password or recovery key checks trigger a local reset. An incomplete recovery key is rejected before that check. The count survives restarts. Store your recovery key and an encrypted backup separately.
+- **Erase everything after 5 wrong passwords** starts on. Five consecutive failed password or recovery key checks trigger a local reset. An incomplete recovery key is rejected before that check. The count survives restarts. Store your recovery key and an encrypted backup separately.
 - Sultan writes replacement data before swapping files. Keep an encrypted backup in case of disk failure or interrupted updates.
 - Screen capture protection can hide the Sultan window from supported Windows capture tools. Check it with the tools you use.
 - The browser denies direct device permission requests such as USB access. Site permissions for the camera and microphone are managed separately.
@@ -293,7 +293,7 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 - Sultan looks for signs that the login succeeded, including the password field disappearing. A site may skip the prompt or trigger one too early. Check the account before saving.
 - Sultan encrypts saved logins in the vault and leaves them out of the decoy browser.
 - Open the key icon in the sidebar to search, show, add or delete logins. Turn the feature off in Settings.
-- **Import your logins** from Chrome, Edge, Opera GX or Brave: export your passwords there (Settings > Passwords > Export), then choose "Import from a CSV file" in the key panel. Afterwards Sultan offers to delete that file, since it holds your passwords in plain text.
+- **Import your logins** from Chrome, Edge, Opera GX or Brave: export your passwords there (Settings > Passwords > Export), then choose **Import from a CSV file…** in **Saved logins** (the key icon). Afterwards Sultan offers to delete that file, since it holds your passwords in plain text.
 - Automatic filling requires HTTPS and the same origin (scheme, host and port) as the saved login. Some forms need manual entry.
 
 **Quick hide**
@@ -349,7 +349,7 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 - The search box finds videos by title.
 - **Add from your PC…** copies videos you already have (MP4, M4V, WebM, MOV) into Private videos. The originals stay where they were, so delete them yourself if you only want the private copy.
 - Exporting a video whose sound came separately gives two files, the picture and the sound (VLC can play them together).
-- Private video files, their metadata and playback positions are not included in backup or sync. Erase Sultan and the 5-wrong-passwords wipe delete Sultan's private copies. Preserve the originals or export the videos separately to storage you protect; exported media is no longer protected by Sultan's vault.
+- Private video files, their metadata and playback positions are not included in backup or sync. **Erase Sultan** and automatic erasure after five counted wrong password or recovery key attempts delete Sultan's private copies. Preserve the originals or export the videos separately to storage you protect; exported media is no longer protected by Sultan's vault.
 
 **Downloads**
 - Open **Downloads** at the top right or press **Ctrl+J**. Ordinary files save directly to the Windows Downloads folder. Change the folder or turn on **Ask each time** in **Settings > Downloads**.
@@ -359,14 +359,14 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 
 **Browsing**
 - Under **Settings > Tabs and interface**, choose Google (the default), DuckDuckGo, Brave Search, Bing, Startpage, Ecosia or a custom HTTPS search address. Add up to 20 [site search shortcuts](docs/settings.md#search-a-site-from-the-address-bar) to search with `@name`.
-- New tabs and the Home button open your search engine's home page (google.com by default). Quick setup switches new tabs to the Sultan page instead.
+- New tabs and the Home button open your search engine's home page (google.com by default). In **Quick setup**, choose **Sultan page** to use Sultan's own start page instead.
 - Address-bar suggestions can include a search, open tabs, favorites, Watch later and retained history. Use the arrow keys and **Enter** to choose one.
 - Favorites searches across folders. Watch later offers a search box for longer lists.
 - **Ctrl+H** opens History. Search titles and addresses or filter by local date. Confirm before deleting a visit or matching results. **Keep history** starts on and stores up to 2,000 visits encrypted between unlocks. With it off, locking forgets this session’s history.
 - Every tab keeps its name, however many are open. When they no longer fit, the mouse wheel scrolls the strip. Drag tabs to reorder them, and hold one at either end to scroll to places out of view. **Settings > Look and feel > Tab position** puts them in a column on the side.
-- Right-click an unpinned tab to group it. Name, colour, fold or reopen the group. Use **Compact tabs** in Settings to show icons only. Right-click a tab to close duplicates or tabs to its left or right in the current workspace.
+- Right-click an unpinned tab to group it. Name, colour, fold or reopen the tab group. A tab group is a named collection within one workspace; a tab island instead links related tabs opened from a page. Use **Compact tabs** in Settings to show icons only. Right-click a tab to close duplicates or tabs to its left or right in the current workspace.
 - **Ctrl+F** offers case matching, whole words and highlighting. The icon beside the address opens site information, permissions and zoom.
-- **Reopen my tabs after unlocking** is off by default under **Settings > Tabs and interface**. When enabled, Sultan periodically saves up to 500 web tabs and saves on normal lock. A crash or power cut can lose the latest changes. The selected tab loads and the rest wait until needed. Pinned tabs are stored separately. Panic skips regular session recovery.
+- **Reopen my tabs after unlocking** is off by default under **Settings > Tabs and interface**. When enabled, Sultan periodically saves up to 500 web tabs and saves on normal lock. A crash or power cut can lose the latest changes. The selected tab loads and the rest wait until needed. Pinned tabs are stored separately. The panic key skips ordinary session restore.
 - Right-click a tab to reload, duplicate, sleep, save it to Watch later, add it to favorites, or close it (and others).
 - Find in page, zoom, tab icons, right-click menus for pages and tabs, reopen closed tab, and Sultan remembers its window size.
 - Settings remembers the last of eleven categories you opened. Search for a word such as “clipboard” or “backup” across categories and press Enter to reach the first match.

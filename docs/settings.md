@@ -15,7 +15,7 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 | Language and writing | App language, translation, spelling and filling in forms |
 | Video and sound | Protected streaming, headphone behaviour, volume limit, saved zoom and reader settings |
 | [Downloads](downloads.md) | Destination folder, Ask each time, Ask before risky downloads and Check downloads for viruses |
-| Bookmarks | The bookmarks bar under the address bar |
+| Bookmarks | The **Bookmarks bar** for your favorites under the address bar |
 | About | Updates, welcome guide, browser version and streaming status |
 
 ## Keep Sultan up to date
@@ -38,13 +38,13 @@ If an extension requests supported optional permissions, Sultan shows its name a
 
 Choose **Shortcuts** and type a command, category or combination such as **Ctrl+P**. You can change the panic and boss keys. Select the current combination, then press the new keys. **Esc** cancels. **Default** restores the original combination.
 
-Focus a tab or speed dial tile before pressing **Ctrl+Shift+Left** or **Ctrl+Shift+Right** to move it. In a reorderable list, use **Ctrl+Shift+Up** or **Ctrl+Shift+Down**. **Ctrl+9** selects the last tab.
+Focus a tab or speed-dial tile before pressing **Ctrl+Shift+Left** or **Ctrl+Shift+Right** to move it. In a reorderable list, use **Ctrl+Shift+Up** or **Ctrl+Shift+Down**. **Ctrl+9** selects the last tab.
 
 ## Read an article
 
 On a web article, open the Sultan menu and choose **Reader mode**. Use **A−** or **A+** to adjust the type size. Choose Georgia, Arial or Consolas, change the text width and line spacing, or choose **Light**, **Sepia**, **Dark** or **Trace**. Sultan uses local fonts and falls back to the corresponding system font if one is missing. **Esc** returns to the page.
 
-In **Settings > Video and sound**, the switch for remembered site settings applies to the reader as well. When it is on, changing the controls saves your preferences for that site. Turning it off uses the defaults on the next article. **Forget** clears the saved choices for all sites, including video speed, volume and zoom.
+In **Settings > Video and sound**, **Remember video, zoom and reader settings per site** applies to the reader as well. When it is on, changing the controls saves your preferences for that site. Turning it off uses the defaults on the next article. **Forget** in **Saved site settings** clears the saved choices for all sites, including video speed, volume and zoom.
 
 ## Choose the look and size of the interface
 

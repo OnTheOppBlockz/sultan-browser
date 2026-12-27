@@ -23,6 +23,6 @@ With the keyboard, focus **Site information** beside the address and press **Ent
 
 To resize Sultan’s own controls, open **Settings > Look and feel > Size of buttons and menus**. Choose 90%, 100%, 110%, 125% or 150%. The web page keeps its own zoom level.
 
-To reuse your choice on the next visit, turn on **Settings > Video and sound > Remember video, zoom and reader settings per site**. The same switch controls video preferences. **Forget** under **Remembered site settings** clears the saved speed, volume, zoom and reader settings for all sites.
+To reuse your choice on the next visit, turn on **Settings > Video and sound > Remember video, zoom and reader settings per site**. The same switch controls video preferences. **Forget** under **Saved site settings** clears the saved speed, volume, zoom and reader settings for all sites.
 
 [Back to the guide](../README.md)
