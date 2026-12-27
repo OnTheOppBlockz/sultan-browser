@@ -51,11 +51,11 @@
     background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 55%, transparent), transparent); }
   @media (prefers-reduced-motion: no-preference) {
     :root[data-look=trace]:not([data-calm]) body::before { animation: breathe 7s steps(28) infinite alternate; }
-    :root[data-look=trace]:not([data-calm]) main > * { animation: arrive .42s cubic-bezier(.2, .8, .3, 1) both; }
-    :root[data-look=trace]:not([data-calm]) main > h1 { animation-delay: .05s; }
-    :root[data-look=trace]:not([data-calm]) main > :is(p, .url, .code) { animation-delay: .1s; }
-    :root[data-look=trace]:not([data-calm]) main > .actions { animation-delay: .16s; }
-    :root[data-look=trace]:not([data-calm]) .icon { animation: arrive .42s cubic-bezier(.2, .8, .3, 1) both, ring 1.1s .3s ease-out; }
+    :root[data-look=trace][data-entry-motion]:not([data-calm]) main > * { animation: arrive .42s cubic-bezier(.2, .8, .3, 1) both; }
+    :root[data-look=trace][data-entry-motion]:not([data-calm]) main > h1 { animation-delay: .05s; }
+    :root[data-look=trace][data-entry-motion]:not([data-calm]) main > :is(p, .url, .code) { animation-delay: .1s; }
+    :root[data-look=trace][data-entry-motion]:not([data-calm]) main > .actions { animation-delay: .16s; }
+    :root[data-look=trace][data-entry-motion]:not([data-calm]) .icon { animation: arrive .42s cubic-bezier(.2, .8, .3, 1) both, ring 1.1s .3s ease-out; }
     :root:not([data-calm]) button { transition: box-shadow .16s, transform .12s; }
     :root:not([data-calm]) button:active { transform: scale(.97); }
     :root:not([data-calm], [data-look=trace])[data-entry-motion] main { animation: page-arrive 200ms ease-out; }
@@ -98,3 +98,4 @@
   <script src="error.js"></script>
 </body>
 </html>
+
