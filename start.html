@@ -141,7 +141,7 @@
   #recent :is(span, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #recent small { color: #c4bcd3; margin-top: 3px; }
   :is(#recent, #dial-actions) button:hover { border-color: var(--accent); background: #2b2636; }
-  :is(#recent, #dial-actions) button:focus-visible { outline: 2px solid white; }
+  :is(#recent, #dial-actions) button:focus-visible { outline: 2px solid var(--control-accent); outline-offset: -2px; }
   .time-block { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
   .no-clock .time-block { display: none; }
   .time-block #clock { font-size: min(76px, 11vw, 11vh); letter-spacing: .025em; }
@@ -184,14 +184,14 @@
   :root[data-look=trace]:not([data-corners=soft], [data-corners=round]) :is(form, .frame, input, .tile, .card, .bar, .empty) { corner-shape: round; border-radius: 0; }
   :root[data-look=trace] :is(#clock, #date, #later h2, .hint, #recent h2) { background: none; text-shadow: none; }
   :root[data-look=trace] body.my-wallpaper :is(#clock, #date, #later h2, .hint, #recent h2) { background: rgba(0,0,0,.72); }
-  :root[data-look=trace] :is(#recent button, #dial-actions button):focus-visible { outline: 2px solid white; box-shadow: 0 0 0 5px #060509; }
+  :root[data-look=trace] :is(#recent button, #dial-actions button):focus-visible { outline: 2px solid var(--control-accent); box-shadow: 0 0 0 5px #060509; }
   :root[data-look=trace] :is(#date, .bar small, .hint, input::placeholder, #later a small) { color: #b4b4b4; }
   :root[data-look=trace] form, :root[data-look=trace] body.no-clock form { filter: none; }
   :root[data-look=trace] .frame, :root[data-look=trace] body.no-clock .frame { background: #6b6b6b; }
   :root[data-look=trace] form:is(:hover, :focus-within, .typing) .frame { background: var(--control-accent); }
   :root[data-look=trace] form::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: var(--lit) 0 0 / 22px 1px, var(--lit) 0 0 / 1px 22px, var(--lit) 100% 100% / 22px 1px, var(--lit) 100% 100% / 1px 22px; background-repeat: no-repeat; }
-  :root[data-look=trace] form:focus-within { outline: 1px solid var(--control-accent); outline-offset: 0; box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 50%, transparent); } /* violet and glowing: Sultan's own */
+  :root[data-look=trace] form:focus-within { outline: 2px solid var(--control-accent); outline-offset: 1px; box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 50%, transparent); } /* violet and glowing: Sultan's own */
   :root[data-look=trace] input { background: #000; }
   :root[data-look=trace] .tile { box-shadow: 0 0 0 1px #6b6b6b; }
   :root[data-look=trace] .tile:not(.pic) .card { background: #000; outline: 0; }
