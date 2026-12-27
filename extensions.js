@@ -65,8 +65,8 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     removeTree(folder);
   }
   function recover() {
-    let names = [];
-    try { names = fs.readdirSync(home); } catch (e) { if (e.code !== 'ENOENT') console.error('Extension recovery unavailable'); return; }
+    let names = [], complete = true;
+    try { names = fs.readdirSync(home); } catch (e) { if (e.code !== 'ENOENT') console.error('Extension recovery unavailable'); return e.code === 'ENOENT'; }
     for (const name of names) {
       const folder = path.join(home, name);
       try {
@@ -76,8 +76,9 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
           if (!list[dir]) removeTree(folder);
           else if (!fs.existsSync(root)) replaceFile(folder, root);
         }
-      } catch { console.error('Extension recovery incomplete'); }
+      } catch { complete = false; console.error('Extension recovery incomplete'); }
     }
+    return complete;
   }
 
   /* ---- website data never outlives the session ---- */
@@ -476,7 +477,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       try {
         if (journaled) recoverInstall(folder); else removeTree(folder);
         if (old && stopped && list[old] && list[old].on && ticket === generation) await load(old);
-      } catch { console.error('Extension rollback incomplete'); }
+      } catch { readable = false; console.error('Extension rollback incomplete'); }
       return { ok: false, error: e instanceof files.PackageError ? e.message : T('The extension couldn\u2019t be added:') + ' ' + String(e.message).slice(0, 200) };
     }
   }
@@ -546,7 +547,8 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         if (ticket !== generation) return;
         readList();
         if (!readable) return;
-        recover();
+        // Never load a package until the on-disk list and journal agree.
+        if (!recover()) { readable = false; return; }
         for (const dir of Object.keys(list)) {
           if (ticket !== generation) break;
           if (list[dir].on && !byDir(dir)) await load(dir).catch(() => console.error('Extension not loaded'));
@@ -561,3 +563,4 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   };
 };
 module.exports.STAND_IN = STAND_IN;
+
