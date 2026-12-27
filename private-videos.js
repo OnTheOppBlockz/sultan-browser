@@ -180,7 +180,7 @@ function notifyVideos() {
     if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('videos-changed', ctx.privateVideos);
   } catch { /* a closing window does not undo a saved video */ }
 }
-const cleanTitle = (t) => String(t || 'video').replace(/[<>:"/\\|?*\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'video';
+const cleanTitle = (t) => String(t || 'video').replace(/[<>:"/\\|?*\x00-\x1f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'video';
 
 ipcMain.handle('videos:list', (e) => (ctx.fromUI(e) && ctx.mode === 'real' ? ctx.privateVideos : []));
 // Where you stopped watching (saved a few seconds after it changes, encrypted with the list)

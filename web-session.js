@@ -181,6 +181,13 @@ function setupSession() {
     if (!home) return decide(details, cb);
     home.then((yes) => { if (yes) { ctx.countBlocked(details); cb({ cancel: true }); } else decide(details, cb); });
   });
+  // A page saved on this PC shows what lies in its own folder. Everything else on the disk is closed to it: the engine would let it
+  // read any file. (The switch grantFileProtocolExtraPrivileges would take localStorage from Sultan's own pages.)
+  function besideItsPage(details, url) {
+    let from = ''; try { from = details.frame?.url || ''; } catch { /* the frame is gone */ }
+    return from.startsWith('file:') && ['image', 'stylesheet', 'script', 'font', 'media'].includes(details.resourceType)
+      && url.href.startsWith(new URL('.', from).href) && !/%2f|%5c/i.test(url.pathname);
+  }
   function decide(details, cb) {
     if (details.resourceType === 'mainFrame') ctx.noteForm(details);
     let url;
@@ -191,6 +198,7 @@ function setupSession() {
       if (stop) ctx.countBlocked(details);
       return cb(stop ? { cancel: true } : {});
     }
+    if (url.protocol === 'file:') return cb(details.resourceType === 'mainFrame' || besideItsPage(details, url) ? {} : { cancel: true });
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return cb({});
 
     const harm = ctx.harmful(details, url); // also where ad blocking is paused

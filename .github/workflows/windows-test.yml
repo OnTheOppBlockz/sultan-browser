@@ -250,6 +250,7 @@ jobs:
           node test/sign-in-forms-2.js || (echo "retrying once"; node test/sign-in-forms-2.js)
           node test/ad-20-local.js --native || (echo "retrying once"; node test/ad-20-local.js --native)
           node test/saved-tabs-rename.js --native || (echo "retrying once"; node test/saved-tabs-rename.js --native)
+          node test/file-pages.js || (echo "retrying once"; node test/file-pages.js)
           DAY_OS_PANIC=1 node test/one-day.js || (echo "retrying once"; DAY_OS_PANIC=1 node test/one-day.js)
           for k in 1 2 3 4 5 6 7 8 9 10; do PART=$k/10 node test/address-card-forms.js || (echo "retrying once"; PART=$k/10 node test/address-card-forms.js) || exit 1; done
           node test/faults.js || (echo "retrying once"; node test/faults.js)
