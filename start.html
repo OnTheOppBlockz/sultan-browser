@@ -309,6 +309,11 @@
     .empty { margin-top: 12px; }
     #later, #recent { margin-top: 16px; }
   }
+  /* Exact still-canvas fallback colours, without a second viewport bitmap. */
+  body.my-wallpaper { background-color: #0b0a0f; }
+  body.my-wallpaper #bg { display: none; }
+  :root[data-look=trace] body.my-wallpaper { background-color: #000; }
+  :root[data-look=light] body.my-wallpaper { background-color: #edf1f8; }
 </style>
 <link rel="stylesheet" href="glow.css">
 </head>
@@ -343,4 +348,3 @@
   <script src="glow.js"></script>
 </body>
 </html>
-

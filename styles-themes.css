@@ -381,4 +381,3 @@ body:not(.plain) .toolbar { container: toolbar / inline-size; }
 body:not(.plain) .toolbar .url-wrap {
   margin-inline: 0; min-width: min(220px, 100%);
 }
-

@@ -235,4 +235,3 @@ function rateStrength() {
   announceLock('strength-live', T('Password strength: ') + T(word));
 }
 pw.addEventListener('input', rateStrength);
-

@@ -175,4 +175,3 @@ html[data-shell-theme] body:not(.plain) #toast[data-popup-action]:not(:empty) {
     background: Canvas; color: CanvasText; border: 1px solid CanvasText; border-inline-start: 3px solid Highlight;
   }
 }
-
