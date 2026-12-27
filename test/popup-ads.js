@@ -2,7 +2,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { parse, matcher } = require('../popup-ads'), filterLists = require('../filter-lists');
-const { start, sleep, ok, step, done } = require('./app');
+const assert = require('node:assert/strict');
 const site = (u) => { try { return new URL(u).hostname.split('.').slice(-2).join('.'); } catch { return ''; } };
 const LIST = ['||ads.example^$popup', '||net.example^$all', '||track.example^$popup,third-party', '@@||good.net.example^$popup', '/apop/zone/*$doc,popup', '/?z=*&synced=true$popup',
   '$popup,third-party,domain=films.example', '||pay.example/r?$popup,domain=~shop.example', '$popup', '||late.example^$popup,header=x', '||half.example^$popup,to=com', 'x.example##.popup$popup'];
@@ -14,8 +14,70 @@ for (const [url, from, want] of [
   ['https://any.example/', 'https://films.example/v', 'site'], ['https://films.example/v2', 'https://films.example/v', ''], ['https://any.example/', 'https://x.example/', ''],
   ['https://pay.example/r?1', 'https://x.example/', 'listed'], ['https://pay.example/r?1', 'https://shop.example/', ''],
   ['https://late.example/', 'https://x.example/', ''], ['https://half.example/', 'https://x.example/', ''], ['about:blank', 'https://films.example/', ''],
-]) { const got = kind(url, from); ok(got === want, `${url} from ${from}: ${want || 'opens'}` + (got === want ? '' : ' -> ' + got)); }
-ok(filterLists.clean('a.test#?#.x:has-text(Ad)\na.test#@?#.y:has(b)\n! a#?#b\n||a.test/#?#x^') === 'a.test##.x:has-text(Ad)\na.test#@#.y:has(b)\n! a#?#b\n||a.test/#?#x^', 'extended hiding rules are written the way the engine reads them');
+]) assert.equal(kind(url, from), want, url + ' from ' + from);
+assert.equal(filterLists.clean('a.test#?#.x:has-text(Ad)\na.test#@?#.y:has(b)\n! a#?#b\n||a.test/#?#x^'), 'a.test##.x:has-text(Ad)\na.test#@#.y:has(b)\n! a#?#b\n||a.test/#?#x^', 'extended hiding syntax');
+
+const DESTINATIONS = [
+  '*$popup,3p,from=films.example,to=~com|~net|~pay.example',
+  '/offer/*$popup,to=com|net',
+  '/special/*$popup,to=good.example|~safe.good.example',
+  '*$popup,denyallow=pay.example|auth.example,domain=shop.example',
+  '*$popup,to=target.example',
+  '@@||allowed.example^$popup,to=allowed.example,domain=films.example',
+  '@@||auth.net^$popup,domain=shop.example',
+  '||always.example^$popup',
+  '@@||always.example^$popup,to=always.example,from=films.example',
+  '/mixed/*$popup,to=~com|net|org',
+  '/bad/*$popup,to=bad.example|', '/bad/*$popup,to=bad.*',
+  '/bad/*$popup,to=/bad/', '/bad/*$popup,to=bad.example,to=other.example',
+  '/bad/*$popup,denyallow=~safe.example,domain=shop.example',
+  '/bad/*$popup,denyallow=safe.example',
+  '*$popup,to=~safe.example', '*$popup,to=com',
+];
+const parsed = parse([DESTINATIONS.join('\n')]);
+assert.equal((parsed.destinations || []).length, 8);
+const destKind = matcher(JSON.parse(JSON.stringify(parsed)), (a,b) => site(a) === site(b));
+for (const [url, from, want] of [
+  ['https://outside.org/', 'https://films.example/', 'site'],
+  ['https://www.outside.COM./', 'https://films.example/', ''],
+  ['https://cdn.foo.net/', 'https://films.example/', ''],
+  ['https://auth.pay.example/', 'https://films.example/', ''],
+  ['https://notpay.example/', 'https://films.example/', 'site'],
+  ['https://pay.example.evil.org/', 'https://films.example/', 'site'],
+  ['https://films.example/next', 'https://films.example/', ''],
+  ['https://unrelated.org/', 'https://unrelated.example/', ''],
+  ['https://example.com/offer/1', 'https://unrelated.example/', 'listed'],
+  ['https://example.net/offer/1', 'https://unrelated.example/', 'listed'],
+  ['https://example.org/offer/1', 'https://unrelated.example/', ''],
+  ['https://example.org/offer/?goto=example.com', 'https://unrelated.example/', ''],
+  ['https://good.example/special/x', 'https://unrelated.example/', 'listed'],
+  ['https://sub.good.example/special/x', 'https://unrelated.example/', 'listed'],
+  ['https://safe.good.example/special/x', 'https://unrelated.example/', ''],
+  ['https://good.example.evil.org/special/x', 'https://unrelated.example/', ''],
+  ['https://new.example/', 'https://shop.example/', 'site'],
+  ['https://sub.pay.example/', 'https://shop.example/', ''],
+  ['https://auth.example/', 'https://shop.example/', ''],
+  ['https://auth.net/', 'https://shop.example/', ''],
+  ['https://target.example/', 'https://unrelated.example/', 'listed'],
+  ['https://sub.allowed.example/', 'https://films.example/', ''],
+  ['https://always.example/', 'https://films.example/', ''],
+  ['https://always.example/', 'https://unrelated.example/', 'listed'],
+  ['https://test.net/mixed/x', 'https://unrelated.example/', 'listed'],
+  ['https://test.org/mixed/x', 'https://unrelated.example/', 'listed'],
+  ['https://test.com/mixed/x', 'https://unrelated.example/', ''],
+  ['https://bad.example/bad/x', 'https://unrelated.example/', ''],
+  ['https://bad.example/bad/x', 'https://shop.example/', 'site'],
+  ['https://target.example/', '', ''],
+  ['https://target.example/', 'about:blank', ''],
+  ['https://127.0.0.1/', 'https://films.example/', ''],
+  ['about:blank', 'https://films.example/', ''],
+]) assert.equal(destKind(url, from), want, url + ' from ' + from);
+const legacy = parse([LIST.join('\n')]);
+delete legacy.destinations;
+assert.equal(matcher(legacy, (a,b) => site(a) === site(b))('https://ads.example/', 'https://x.example/'), 'listed');
+console.log('PASS popup baseline and 33 destination/exception/open controls; legacy cache');
+if (process.argv.includes('--model-only')) process.exit(0);
+const { start, sleep, step, done } = require('./app');
 
 const PAGE = (other) => `<!doctype html><title>Film</title><style>a{position:absolute;left:0;top:0;width:300px;height:200px}</style><div style="width:300px;height:200px;background:#456">player</div>
   <a id="cover" href="${other}/landing" target="_blank" rel="noopener"></a><p style="margin-top:20px"><a id="zone" style="top:230px;height:20px" href="${other}/apop/zone/1" target="_blank">x</a><a id="own" style="top:260px;height:20px" href="/next" target="_blank">next part</a></p>
