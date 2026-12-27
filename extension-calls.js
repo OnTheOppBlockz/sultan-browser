@@ -139,7 +139,7 @@ module.exports = function extensionCalls(h) {
     'webNavigation.getFrame': async (x, d) => (await calls['webNavigation.getAllFrames'](x, d)).find((f) => f.frameId === d.frameId) || null,
 
     'permissions.getAll': async (x) => ({ permissions: [...new Set([...(x.m.permissions || []).filter((p) => !/:|^<all_urls>$/.test(p)), ...given(x)])], origins: files.hostPatterns(x.m) }),
-    'permissions.contains': async (x, p) => names(p, 'permissions').every((n) => has(x, n)) && names(p, 'origins').every((o) => files.hostPatterns(x.m).some((h) => h === o || h === '<all_urls>' || h === '*://*/*')),
+    'permissions.contains': async (x, p) => names(p, 'permissions').every((n) => has(x, n)) && names(p, 'origins').every((o) => files.coversSites(files.hostPatterns(x.m), o)),
     'permissions.request': async (x, p) => {
       if (await calls['permissions.contains'](x, p)) return true;
       const extra = names(p, 'permissions').filter((n) => !has(x, n));

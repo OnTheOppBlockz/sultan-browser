@@ -104,21 +104,51 @@ function readManifest(dir) {
 
 const list = x => (Array.isArray(x) ? x.filter(p => typeof p === 'string') : []);
 const hostPatterns = m => [...list(m.host_permissions), ...list(m.permissions).filter(p => p.includes(':') || p === '<all_urls>')];
+// Host permission paths and ports do not restrict Sultan's HTTP(S) host access.
+function siteScope(pattern) {
+  if (pattern === '<all_urls>') return { schemes: ['http', 'https'], host: '*' };
+  if (typeof pattern !== 'string') return null;
+  const p = /^(\*|https?):\/\/(\*|(?:\*\.)?[^/*]+)(\/.*)$/.exec(pattern);
+  if (!p) return null;
+  const host = p[2].replace(/:\d+$/, '');
+  if (host !== '*') {
+    const name = host.startsWith('*.') ? host.slice(2) : host;
+    try {
+      // Only a valid canonical hostname, not a credential, extra wildcard or port.
+      if (!name || name.includes('*') || new URL('http://' + name + '/').hostname !== name) return null;
+    } catch { return null; }
+  }
+  return { schemes: p[1] === '*' ? ['http', 'https'] : [p[1]], host };
+}
+function coversHost(granted, requested) {
+  if (granted === '*' || granted === requested) return true;
+  if (!granted.startsWith('*.') || requested === '*') return false;
+  const name = requested.startsWith('*.') ? requested.slice(2) : requested;
+  return name === granted.slice(2) || name.endsWith(granted.slice(1));
+}
+function coversSites(patterns, requested) {
+  const want = siteScope(requested);
+  if (!want) return false;
+  const grants = patterns.map(siteScope).filter(Boolean);
+  return want.schemes.every(scheme => grants.some(g => g.schemes.includes(scheme) && coversHost(g.host, want.host)));
+}
 function matches(pattern, url) {
   let u;
   try { u = new URL(url); } catch { return false; }
-  if (!/^https?:$/.test(u.protocol)) return false;
-  if (pattern === '<all_urls>') return true;
-  const p = /^(\*|https?):\/\/(\*|(?:\*\.)?[^/*]+)(\/.*)$/.exec(pattern);
-  if (!p || (p[1] !== '*' && p[1] + ':' !== u.protocol)) return false;
-  const host = p[2].replace(/:\d+$/, '');
-  return host === '*' || u.hostname === host || (host.startsWith('*.') && (u.hostname === host.slice(2) || u.hostname.endsWith(host.slice(1))));
+  const scope = siteScope(pattern);
+  return !!scope && scope.schemes.includes(u.protocol.slice(0, -1)) && coversHost(scope.host, u.hostname);
 }
 const allowsHost = (m, url) => hostPatterns(m).some(p => matches(p, url));
-// Every site, or the list of sites whose pages the extension can read
+// Potential declared access, including content scripts and optional hosts. Keep unsupported
+// declarations visible in the install warning; they do not confer access in the wrapper.
 function reach(m) {
   const all = [...hostPatterns(m), ...list(m.optional_host_permissions), ...(Array.isArray(m.content_scripts) ? m.content_scripts : []).flatMap(c => list(c && c.matches))];
-  if (all.some(p => p === '<all_urls>' || /^[^:]+:\/\/\*\//.test(p))) return 'all';
-  return [...new Set(all.map(p => (/^[^:]+:\/\/([^/]+)/.exec(p) || [])[1]).filter(Boolean))];
+  if (coversSites(all, '*://*/*')) return 'all';
+  return [...new Set(all.map(p => {
+    const scope = siteScope(p);
+    if (!scope) return p;
+    const scheme = scope.schemes.length === 2 ? '*' : scope.schemes[0];
+    return scheme + '://' + scope.host;
+  }))];
 }
-module.exports = { unpack, unzip, readManifest, hostPatterns, allowsHost, matches, reach, PackageError };
+module.exports = { unpack, unzip, readManifest, hostPatterns, allowsHost, matches, coversSites, reach, PackageError };
