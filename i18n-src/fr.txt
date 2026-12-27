@@ -984,3 +984,11 @@
 984|Gardez vos onglets ouverts sous un nom pour les rouvrir plus tard. Chiffrés avec votre mot de passe.
 985|Onglets
 986|Retenez-le bien : 5 mots de passe incorrects de suite effacent tout dans Sultan.
+987|La sauvegarde est trop volumineuse pour être restaurée.
+988|Restaurés : {new}. Déjà présents : {same}. Votre version conservée : {different}. Pas de place : {full}. Éléments non valides : {invalid}.
+989|Non inclus dans la sauvegarde :
+990|Paramètres généraux
+991|Utilisez le mot de passe ayant servi à créer la sauvegarde. Une clé de récupération ne peut ni ouvrir une sauvegarde ni restaurer des données effacées. La synchronisation n'est pas une sauvegarde.
+992|Effacer Sultan supprime votre mot de passe et les données locales du navigateur. Cette action est irréversible.
+993|Dernière synchronisation réussie : {time}
+994|En attente de place : {count}

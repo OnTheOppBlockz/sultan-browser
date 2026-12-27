@@ -984,3 +984,11 @@
 984|Saglabājiet atvērtās cilnes ar nosaukumu, lai vēlāk tās atkal atvērtu. Šifrēts ar jūsu paroli.
 985|Cilnes
 986|Labi to iegaumējiet: 5 nepareizas paroles pēc kārtas izdzēš visu Sultan pārlūkā.
+987|Dublējums ir pārāk liels, lai to atjaunotu.
+988|Atjaunots: {new}. Jau ir: {same}. Saglabāta jūsu versija: {different}. Nepietika vietas: {full}. Nederīgi vienumi: {invalid}.
+989|Dublējumā nav iekļauts:
+990|Vispārīgie iestatījumi
+991|Izmantojiet paroli, ar kuru izveidojāt dublējumu. Atkopšanas atslēga nevar atvērt dublējumu vai atjaunot dzēstos datus. Sinhronizācija nav dublējums.
+992|Dzēšot Sultan, tiek izdzēsta jūsu parole un pārlūka vietējie dati. To nevar atsaukt.
+993|Pēdējā veiksmīgā sinhronizācija: {time}
+994|Gaida vietu: {count}

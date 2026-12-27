@@ -984,3 +984,11 @@
 984|Tallenna avoimet välilehdet nimellä, niin voit avata ne myöhemmin uudelleen. Salattu salasanallasi.
 985|Välilehdet
 986|Muista se hyvin: 5 väärää salasanaa peräkkäin poistaa kaiken Sultanista.
+987|Varmuuskopio on liian suuri palautettavaksi.
+988|Palautettu: {new}. Jo olemassa: {same}. Oma versiosi säilytettiin: {different}. Ei tilaa: {full}. Virheelliset kohteet: {invalid}.
+989|Varmuuskopio ei sisällä:
+990|Yleiset asetukset
+991|Käytä salasanaa, jolla loit varmuuskopion. Palautusavaimella ei voi avata varmuuskopiota tai palauttaa poistettuja tietoja. Synkronointi ei ole varmuuskopio.
+992|Sultanin tyhjentäminen poistaa salasanasi ja paikalliset selaintiedot. Toimintoa ei voi perua.
+993|Viimeisin onnistunut synkronointi: {time}
+994|Odottaa tilaa: {count}

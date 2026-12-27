@@ -984,3 +984,11 @@
 984|Mentsd el a megnyitott lapokat egy néven, hogy később újra megnyithasd őket. A jelszavaddal titkosítva.
 985|Lapok
 986|Jól jegyezd meg: 5 egymás utáni hibás jelszó mindent töröl a Sultanban.
+987|A biztonsági mentés túl nagy a visszaállításhoz.
+988|Visszaállítva: {new}. Már megvan: {same}. Saját verzió megtartva: {different}. Nem fért el: {full}. Érvénytelen elemek: {invalid}.
+989|A biztonsági mentés nem tartalmazza:
+990|Általános beállítások
+991|A biztonsági mentés készítésekor használt jelszót adja meg. A helyreállítási kulcs nem nyit meg mentést és nem állít vissza törölt adatokat. A szinkronizálás nem biztonsági mentés.
+992|A Sultan törlése eltávolítja a jelszavát és a helyi böngészőadatokat. Ez nem vonható vissza.
+993|Utolsó sikeres szinkronizálás: {time}
+994|Helyre vár: {count}

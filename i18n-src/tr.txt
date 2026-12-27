@@ -984,3 +984,11 @@
 984|Açık sekmelerinizi bir adla saklayın, sonra yeniden açın. Parolanızla şifrelenir.
 985|Sekmeler
 986|İyi hatırlayın: Üst üste 5 yanlış parola Sultan’daki her şeyi siler.
+987|Yedek, geri yüklenemeyecek kadar büyük.
+988|Geri yüklenen: {new}. Zaten mevcut: {same}. Sizin sürümünüz korundu: {different}. Yer yok: {full}. Geçersiz öğeler: {invalid}.
+989|Yedeğe dahil olmayanlar:
+990|Genel ayarlar
+991|Yedeği oluşturduğunuz parolayı kullanın. Kurtarma anahtarı yedeği açamaz veya silinen verileri geri getiremez. Senkronizasyon yedek değildir.
+992|Sultan'ı silmek parolanızı ve yerel tarayıcı verilerinizi siler. Bu işlem geri alınamaz.
+993|Son başarılı senkronizasyon: {time}
+994|Yer bekleyen: {count}

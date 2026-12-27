@@ -984,3 +984,11 @@
 984|Guarde os separadores abertos com um nome para os voltar a abrir mais tarde. Encriptados com a sua palavra-passe.
 985|Separadores
 986|Memorize-a bem: 5 palavras-passe erradas seguidas apagam tudo no Sultan.
+987|A cópia de segurança é demasiado grande para ser restaurada.
+988|Restaurados: {new}. Já existentes: {same}. Mantida a sua versão: {different}. Sem espaço: {full}. Itens inválidos: {invalid}.
+989|Não incluído na cópia de segurança:
+990|Definições gerais
+991|Utilize a palavra-passe com que criou a cópia de segurança. Uma chave de recuperação não pode abrir uma cópia de segurança nem restaurar dados apagados. A sincronização não é uma cópia de segurança.
+992|Apagar o Sultan elimina a sua palavra-passe e os dados locais do navegador. Não pode ser anulado.
+993|Última sincronização bem-sucedida: {time}
+994|À espera de espaço: {count}

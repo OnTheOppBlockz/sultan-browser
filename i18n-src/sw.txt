@@ -972,3 +972,11 @@
 984|Hifadhi vichupo vyako vilivyo wazi kwa jina, uvifungue tena baadaye. Vimesimbwa kwa nenosiri lako.
 985|Vichupo
 986|Likumbuke vizuri: manenosiri 5 yasiyo sahihi mfululizo hufuta kila kitu katika Sultan.
+987|Nakala rudufu ni kubwa mno kurejeshwa.
+988|Zimerejeshwa: {new}. Tayari zipo: {same}. Toleo lako limehifadhiwa: {different}. Hazikutoshea: {full}. Vipengee batili: {invalid}.
+989|Hazijajumuishwa katika nakala rudufu:
+990|Mipangilio ya jumla
+991|Tumia nenosiri ulilotumia kutengeneza nakala rudufu. Ufunguo wa urejeshaji hauwezi kufungua nakala rudufu au kurejesha data iliyofutwa. Usawazishaji si nakala rudufu.
+992|Kufuta Sultan kunafuta nenosiri lako na data ya kivinjari ya ndani. Huwezi kutendua kitendo hiki.
+993|Usawazishaji wa mwisho uliofanikiwa: {time}
+994|Zinasubiri nafasi: {count}

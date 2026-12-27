@@ -984,3 +984,11 @@
 984|Guarde suas guias abertas com um nome para abri-las de novo mais tarde. Criptografadas com sua senha.
 985|Guias
 986|Lembre-se bem dela: 5 senhas erradas seguidas apagam tudo no Sultan.
+987|O backup é grande demais para ser restaurado.
+988|Restaurados: {new}. Já existentes: {same}. Sua versão foi mantida: {different}. Sem espaço: {full}. Itens inválidos: {invalid}.
+989|Não incluído no backup:
+990|Configurações gerais
+991|Use a senha com que você criou o backup. Uma chave de recuperação não pode abrir um backup nem restaurar dados apagados. A sincronização não é um backup.
+992|Apagar o Sultan exclui sua senha e os dados locais do navegador. Isso não pode ser desfeito.
+993|Última sincronização bem-sucedida: {time}
+994|Aguardando espaço: {count}

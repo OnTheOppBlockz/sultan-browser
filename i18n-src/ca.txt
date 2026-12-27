@@ -984,3 +984,11 @@
 984|Desa les pestanyes obertes amb un nom per tornar-les a obrir més tard. Xifrades amb la teva contrasenya.
 985|Pestanyes
 986|Recorda-la bé: 5 contrasenyes incorrectes seguides ho esborren tot a Sultan.
+987|La còpia de seguretat és massa gran per restaurar-la.
+988|Restaurats: {new}. Ja hi eren: {same}. S'ha conservat la teva versió: {different}. Sense espai: {full}. Elements no vàlids: {invalid}.
+989|No s'inclou a la còpia de seguretat:
+990|Configuració general
+991|Fes servir la contrasenya amb què vas fer la còpia de seguretat. Una clau de recuperació no pot obrir una còpia de seguretat ni recuperar dades esborrades. La sincronització no és una còpia de seguretat.
+992|Esborrar Sultan elimina la contrasenya i les dades locals del navegador. No es pot desfer.
+993|Darrera sincronització correcta: {time}
+994|Esperant espai: {count}

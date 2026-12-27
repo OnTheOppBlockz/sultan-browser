@@ -984,3 +984,11 @@
 984|Shranite odprte zavihke pod imenom, da jih pozneje znova odprete. Šifrirano z vašim geslom.
 985|Zavihki
 986|Dobro si ga zapomnite: 5 napačnih gesel zapored izbriše vse v Sultanu.
+987|Varnostna kopija je prevelika za obnovitev.
+988|Obnovljeno: {new}. Že obstaja: {same}. Ohranjena vaša različica: {different}. Ni prostora: {full}. Neveljavni elementi: {invalid}.
+989|V varnostni kopiji ni:
+990|Splošne nastavitve
+991|Uporabite geslo, s katerim ste ustvarili varnostno kopijo. Obnovitveni ključ ne more odpreti varnostne kopije ali obnoviti izbrisanih podatkov. Sinhronizacija ni varnostna kopija.
+992|Brisanje Sultan izbriše vaše geslo in lokalne podatke brskalnika. Tega ni mogoče razveljaviti.
+993|Zadnja uspešna sinhronizacija: {time}
+994|Čaka na prostor: {count}

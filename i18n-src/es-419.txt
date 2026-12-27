@@ -984,3 +984,11 @@
 984|Guarda tus pestañas abiertas con un nombre para volver a abrirlas más tarde. Cifradas con tu contraseña.
 985|Pestañas
 986|Recuérdala bien: 5 contraseñas incorrectas seguidas borran todo en Sultan.
+987|La copia de seguridad es demasiado grande para restaurarla.
+988|Restaurados: {new}. Ya existentes: {same}. Se conservó tu versión: {different}. Sin espacio: {full}. Elementos no válidos: {invalid}.
+989|No se incluye en la copia de seguridad:
+990|Configuración general
+991|Usa la contraseña con la que creaste la copia de seguridad. Una clave de recuperación no puede abrir una copia de seguridad ni restaurar datos eliminados. La sincronización no es una copia de seguridad.
+992|Borrar Sultan elimina tu contraseña y los datos locales del navegador. No se puede deshacer.
+993|Última sincronización exitosa: {time}
+994|Esperando espacio: {count}

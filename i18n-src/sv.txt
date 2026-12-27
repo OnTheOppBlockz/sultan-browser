@@ -984,3 +984,11 @@
 984|Spara dina öppna flikar under ett namn och öppna dem igen senare. Krypterat med ditt lösenord.
 985|Flikar
 986|Kom ihåg det väl: 5 fel lösenord i rad raderar allt i Sultan.
+987|Säkerhetskopian är för stor för att återställa.
+988|Återställda: {new}. Finns redan: {same}. Din version behölls: {different}. Fick inte plats: {full}. Ogiltiga objekt: {invalid}.
+989|Ingår inte i säkerhetskopian:
+990|Allmänna inställningar
+991|Använd lösenordet som du skapade säkerhetskopian med. En återställningsnyckel kan inte öppna en säkerhetskopia eller återställa raderade data. Synkronisering är inte en säkerhetskopia.
+992|Att radera Sultan tar bort ditt lösenord och lokala webbläsardata. Det går inte att ångra.
+993|Senaste lyckade synkronisering: {time}
+994|Väntar på plats: {count}

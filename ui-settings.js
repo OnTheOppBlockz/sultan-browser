@@ -484,6 +484,27 @@ function renderSettings(root) {
   drawSync();
   pages.lock.append(syncBox);
 
+  // The exclusions remain visible even after an export/restore result replaces its status note.
+  const excludedBackup = el('div', { className: 'hint', translate: false });
+  const excludedWipe = el('div', { className: 'hint', translate: false });
+  const showBackupExclusions = (count) => {
+    const videos = T('Private videos') + ' (' + (Number.isInteger(count) ? count : T('Not available.')) + ')';
+    const excluded = T('Not included in a backup:') + ' ' + [videos, T('Extensions'), T('History'),
+      T('Cookies and sign-ins (signs you out)').replace(/\s*[(（][^()（）]*[)）]$/, ''), T('Downloads'), T('General settings')].join(' · ');
+    excludedBackup.textContent = excludedWipe.textContent = excluded;
+  };
+  let exclusionRequest = 0;
+  const refreshBackupExclusions = async () => {
+    const request = ++exclusionRequest;
+    try {
+      const list = await window.sultan.videosList();
+      if (request === exclusionRequest) showBackupExclusions(Array.isArray(list) ? list.length : undefined);
+    } catch { if (request === exclusionRequest) showBackupExclusions(); } // never claim zero when the count is unknown
+  };
+  showBackupExclusions();
+  refreshBackupExclusions();
+  const backupAdvice = 'Use the password you made the backup with. A recovery key cannot open a backup or restore erased data. Sync is not a backup.';
+
   // Encrypted backup of favorites, logins, Watch later and video settings
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Backup' }));
   const bkPw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
@@ -517,6 +538,7 @@ function renderSettings(root) {
   };
   bkSave.addEventListener('click', () => runBackup(false));
   bkLoad.addEventListener('click', () => runBackup(true));
+  pages.lock.append(excludedBackup, el('div', { className: 'hint', textContent: backupAdvice }));
   pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote, el('div', { className: 'hint', textContent: 'Backups and sync include your filter lists and rules too.' }),
     el('div', { className: 'hint', textContent: 'Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.' }));
 
@@ -578,11 +600,17 @@ function renderSettings(root) {
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Erase Sultan' }));
   const wipePw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
   const wipeBtn = el('button', { className: 'btn danger', textContent: 'Erase everything' });
-  const wipeNote = el('div', { className: 'hint', role: 'status', textContent: 'Deletes your password, favorites, logins, Watch later list, private videos, saved tabs, settings and recovery key from this PC, then starts fresh. Make a backup first if you want to keep anything. This can\u2019t be undone.' });
+  const wipeNote = el('div', { className: 'hint', role: 'status', textContent: 'Erasing Sultan deletes your password and local browser data. It cannot be undone.' });
   let wipeArmed = false;
   wipeBtn.addEventListener('click', async () => {
     if (!wipePw.value) { wipeNote.textContent = 'Enter your password first.'; wipePw.focus(); return; }
     if (!wipeArmed) {
+      // Refresh the count at the confirmation step; the second click cannot
+      // run while the count request is pending.
+      wipeBtn.disabled = true;
+      await refreshBackupExclusions();
+      wipeBtn.disabled = false;
+      if (!wipePw.value || !root.isConnected) return;
       wipeArmed = true; wipeBtn.textContent = 'Click again to erase';
       setTimeout(() => { wipeArmed = false; wipeBtn.textContent = 'Erase everything'; }, 4000);
       return;
@@ -591,6 +619,7 @@ function renderSettings(root) {
     const res = await window.sultan.wipeNow(wipePw.value);
     if (!res.ok) { wipeBtn.disabled = false; wipeArmed = false; wipeBtn.textContent = 'Erase everything'; wipeNote.textContent = res.error; }
   });
+  pages.lock.append(excludedWipe, el('div', { className: 'hint', textContent: backupAdvice }));
   pages.lock.append(el('div', { className: 'add-login' }, wipePw, el('div', {}, wipeBtn)), wipeNote);
 
   // About: which engine Sultan runs on (security fixes arrive with newer versions)

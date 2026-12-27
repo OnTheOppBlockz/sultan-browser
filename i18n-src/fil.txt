@@ -972,3 +972,11 @@
 984|Itago ang mga bukas mong tab sa isang pangalan, para mabuksan ulit mamaya. Naka-encrypt gamit ang iyong password.
 985|Mga tab
 986|Tandaan itong mabuti: binubura ng 5 sunod-sunod na maling password ang lahat sa Sultan.
+987|Masyadong malaki ang backup para ma-restore.
+988|Na-restore: {new}. Nariyan na: {same}. Pinanatili ang iyong bersyon: {different}. Walang puwang: {full}. Di-wastong item: {invalid}.
+989|Hindi kasama sa backup:
+990|Pangkalahatang setting
+991|Gamitin ang password na ginamit mo sa paggawa ng backup. Hindi mabubuksan ng recovery key ang backup o maibabalik ang naburang data. Hindi backup ang sync.
+992|Buburahin ng pag-erase sa Sultan ang password at lokal na data ng browser. Hindi na ito mababawi.
+993|Huling matagumpay na sync: {time}
+994|Naghihintay ng puwang: {count}
