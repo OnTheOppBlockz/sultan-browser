@@ -246,6 +246,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     if (params.frameURL && params.frameURL !== params.pageURL) kinds.add('frame');
     const out = [];
     for (const x of running.values()) {
+      if (!has(x, 'contextMenus')) continue;
       const all = menusOf(x);
       const build = (parentId) => all.filter((m) => m.parentId === parentId && m.visible && m.contexts.some((c) => kinds.has(c))
         && (!m.documentUrlPatterns || m.documentUrlPatterns.some((p) => files.matches(p, params.pageURL)))).map((m) => {
@@ -253,6 +254,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         const inner = build(m.id);
         return { label: m.title.replace('%s', params.selectionText.trim().slice(0, 30)).replace(/&(?!&)/g, ''), type: inner.length ? 'submenu' : m.type, checked: m.checked, enabled: m.enabled,
           ...(inner.length ? { submenu: inner } : { click: async () => {
+            if (running.get(x.ext.id) !== x || !has(x, 'contextMenus')) return;
             grant(x, wc.id);
             const was = m.checked;
             if (m.type === 'checkbox') m.checked = !m.checked;
@@ -365,7 +367,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       const t = ((await main('extensionTabs()')) || []).find((o) => o.wc === id);
       if (t) emit('tabs.onUpdated', (x) => { const tab = shape(x, t); const seen = { ...info }; if (!tab.url) { delete seen.url; delete seen.title; } return Object.keys(seen).length ? [id, seen, tab] : null; });
     };
-    const nav = (name, frame, url, more) => emit('webNavigation.' + name, (x) => (sees(x, url) ? [{ tabId: id, url, frameId: frame ? frameId(frame) : 0, parentFrameId: frame && frame.parent ? frameId(frame.parent) : -1, timeStamp: Date.now(), processId: -1, documentLifecycle: 'active', frameType: frame && frame.parent ? 'sub_frame' : 'outermost_frame', ...more }] : null));
+    const nav = (name, frame, url, more) => emit('webNavigation.' + name, (x) => (has(x, 'webNavigation') && sees(x, url) ? [{ tabId: id, url, frameId: frame ? frameId(frame) : 0, parentFrameId: frame && frame.parent ? frameId(frame.parent) : -1, timeStamp: Date.now(), processId: -1, documentLifecycle: 'active', frameType: frame && frame.parent ? 'sub_frame' : 'outermost_frame', ...more }] : null));
     wc.on('did-start-navigation', (e) => {
       if (e.isSameDocument || !/^https?:/.test(e.url)) return;
       nav('onBeforeNavigate', e.frame, e.url);
@@ -467,7 +469,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         replaceFile(root, path.join(folder, 'previous'));
       }
       replaceFile(temp, root);
-      await load(to, { ...list[to], on: true, installToken: token });
+      await load(to, { ...list[to], allowed: [], on: true, installToken: token }); // a new package asks for its extra access again
       try { removeTree(folder); } catch { /* committed: recovered on next start */ }
       return { ok: true, list: overview() };
     } catch (e) {

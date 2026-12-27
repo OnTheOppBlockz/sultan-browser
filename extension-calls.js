@@ -9,7 +9,11 @@ module.exports = function extensionCalls(h) {
     enabledLists, statics, saveList, emit, menusOf, cleanMenu, findCookie, cookieOut, cookieUrl, needHost, frameOut, real,
     running, dialog, win, T, notify, pages, WINDOW } = h;
   // Extra access an extension may ask for later. Everything it lists as "optional" waits until you say yes
-  const has = (x, name) => (x.m.permissions || []).includes(name) || (h.list[x.dir].allowed || []).includes(name);
+  // (a yes counts only as long as the extension still lists it, so a newer version can't live on an old answer)
+  const given = (x) => (h.list[x.dir].allowed || []).filter((n) => (x.m.optional_permissions || []).includes(n));
+  const has = (x, name) => (x.m.permissions || []).includes(name) || given(x).includes(name);
+  // Saved first: when the disk is full, nothing changes
+  const allow = (x, next) => { const entry = h.list[x.dir], was = entry.allowed; entry.allowed = next; try { saveList(); } catch (e) { entry.allowed = was; throw e; } };
   const mayAsk = (x, name) => Object.values(NEEDS).includes(name) && (x.m.optional_permissions || []).includes(name);
   const names = (p, key) => (p && Array.isArray(p[key]) ? p[key].map(String) : []);
   const NEEDS = { cookies: 'cookies', webNavigation: 'webNavigation', contextMenus: 'contextMenus', notifications: 'notifications' };
@@ -134,7 +138,7 @@ module.exports = function extensionCalls(h) {
     'webNavigation.getAllFrames': async (x, d) => { const wc = await target(x, d.tabId); return wc.mainFrame.framesInSubtree.map(frameOut).filter((f) => files.allowsHost(x.m, f.url) || f.url === 'about:blank'); },
     'webNavigation.getFrame': async (x, d) => (await calls['webNavigation.getAllFrames'](x, d)).find((f) => f.frameId === d.frameId) || null,
 
-    'permissions.getAll': async (x) => ({ permissions: [...new Set([...(x.m.permissions || []).filter((p) => !/:|^<all_urls>$/.test(p)), ...(h.list[x.dir].allowed || [])])], origins: files.hostPatterns(x.m) }),
+    'permissions.getAll': async (x) => ({ permissions: [...new Set([...(x.m.permissions || []).filter((p) => !/:|^<all_urls>$/.test(p)), ...given(x)])], origins: files.hostPatterns(x.m) }),
     'permissions.contains': async (x, p) => names(p, 'permissions').every((n) => has(x, n)) && names(p, 'origins').every((o) => files.hostPatterns(x.m).some((h) => h === o || h === '<all_urls>' || h === '*://*/*')),
     'permissions.request': async (x, p) => {
       if (await calls['permissions.contains'](x, p)) return true;
@@ -146,8 +150,7 @@ module.exports = function extensionCalls(h) {
           message: x.m.name.slice(0, 80), detail: T('This extension asks for more access:') + ' ' + extra.join(', ') })).response;
         if (yes !== 0) { x.refused = true; return false; } // it can't keep asking until Sultan locks
         if (!real() || running.get(x.ext.id) !== x) return false;
-        h.list[x.dir].allowed = [...(h.list[x.dir].allowed || []), ...extra];
-        saveList();
+        allow(x, [...given(x), ...extra]);
         emit('permissions.onAdded', () => [{ permissions: extra, origins: [] }], x);
         return true;
       } finally { x.asking = false; }
@@ -155,8 +158,7 @@ module.exports = function extensionCalls(h) {
     'permissions.remove': async (x, p) => {
       const gone = names(p, 'permissions').filter((n) => (h.list[x.dir].allowed || []).includes(n));
       if (!gone.length) return false;
-      h.list[x.dir].allowed = h.list[x.dir].allowed.filter((n) => !gone.includes(n));
-      saveList();
+      allow(x, given(x).filter((n) => !gone.includes(n)));
       emit('permissions.onRemoved', () => [{ permissions: gone, origins: [] }], x);
       return true;
     },
