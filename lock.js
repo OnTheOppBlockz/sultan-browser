@@ -12,6 +12,7 @@ const rkey = document.getElementById('rkey');
 const rpw = document.getElementById('rpw');
 const rpw2 = document.getElementById('rpw2');
 const rgo = document.getElementById('rgo');
+const back = document.getElementById('back');
 const unlockParts = [pw.parentElement, go];
 let setupMode = false;
 let hasRecovery = false;
@@ -42,6 +43,8 @@ function showSetup(message, keepTyped = false) {
   document.getElementById('pw2-wrap').hidden = false;
   forgot.hidden = true;
   recoverBox.hidden = true;
+  back.hidden = true;
+  go.before(document.getElementById('caps'));
   unlockParts.forEach((el) => { el.hidden = false; });
   // Said before it is too late: nobody expects it
   const rules = [T('Use at least 10 characters.'), T('Remember it well: 5 wrong passwords in a row erase everything in Sultan.')];
@@ -62,6 +65,8 @@ function showUnlock() {
   go.textContent = 'Unlock';
   document.getElementById('pw2-wrap').hidden = true;
   recoverBox.hidden = true;
+  back.hidden = true;
+  go.before(document.getElementById('caps'));
   unlockParts.forEach((el) => { el.hidden = false; });
   forgot.hidden = !hasRecovery;
   error.textContent = '';
@@ -75,6 +80,8 @@ function showRecover() {
   unlockParts.forEach((el) => { el.hidden = true; });
   forgot.hidden = true;
   recoverBox.hidden = false;
+  back.hidden = false;
+  rgo.before(document.getElementById('caps'));
   error.textContent = '';
   rkey.focus();
 }
@@ -101,48 +108,53 @@ function handleFailure(res) {
     const clear = () => { if (failureShake === animation) failureShake = null; };
     animation.finished.then(clear, clear);
   }
-  showRemaining(res.remaining);
+  // A format/length or temporary error can omit the count. Keep the last
+  // authoritative warning until main sends another one.
+  if (res.remaining !== undefined) showRemaining(res.remaining);
 }
 
 let busy = false;
+function setBusy(on) {
+  busy = on;
+  go.disabled = rgo.disabled = on;
+  for (const link of [forgot, back]) link.setAttribute('aria-disabled', String(on));
+  for (const field of [pw, pw2, rkey, rpw, rpw2]) field.readOnly = on;
+  document.body.classList.toggle('opening', on);
+  announceLock('operation-status', on ? T('Loading…') : '');
+}
+function showOpening(message) {
+  subtitle.hidden = true;
+  announceLock('operation-status', T(message));
+  // Remain busy until the window closes; a successful request is not repeated.
+}
 async function submit() {
-  if (!authReady || busy) return; // wait for the real lock mode; a second Enter while unlocking must not start another unlock
-  busy = true;
+  if (!authReady || busy) return;
   error.textContent = '';
-  document.body.classList.add('opening');
-  go.disabled = true;
+  if (setupMode && pw.value !== pw2.value) { error.textContent = 'Passwords don’t match.'; return; }
+  setBusy(true);
+  let opening = false;
   try {
-    if (setupMode) {
-      if (pw.value !== pw2.value) { error.textContent = 'Passwords don’t match.'; return; }
-      const res = await window.sultan.setupPassword(pw.value);
-      if (!res.ok) error.textContent = res.error;
-      else subtitle.textContent = 'Opening…';
-    } else {
-      const res = await window.sultan.verifyPassword(pw.value);
-      if (!res.ok) { handleFailure(res); pw.select(); }
-      else subtitle.textContent = 'Opening…';
-    }
-  } finally {
-    busy = false;
-    go.disabled = false;
-    if (subtitle.textContent !== T('Opening…') && subtitle.textContent !== 'Opening…') document.body.classList.remove('opening');
-  }
+    const res = setupMode ? await window.sultan.setupPassword(pw.value) : await window.sultan.verifyPassword(pw.value);
+    if (!res.ok) {
+      if (setupMode) error.textContent = res.error;
+      else { handleFailure(res); pw.select(); }
+    } else { opening = true; showOpening('Opening…'); }
+  } catch { error.textContent = T('Try again'); }
+  finally { if (!opening) setBusy(false); }
 }
 
 async function recover() {
   if (!authReady || busy) return;
   error.textContent = '';
   if (rpw.value !== rpw2.value) { error.textContent = 'The new passwords don’t match.'; return; }
-  busy = true;
-  rgo.disabled = true;
+  setBusy(true);
+  let opening = false;
   try {
     const res = await window.sultan.recoverPassword(rkey.value, rpw.value);
-    if (res.ok) subtitle.textContent = 'Password changed. Opening…';
+    if (res.ok) { opening = true; showOpening('Password changed. Opening…'); }
     else handleFailure(res);
-  } finally {
-    busy = false;
-    rgo.disabled = false;
-  }
+  } catch { error.textContent = T('Try again'); }
+  finally { if (!opening) setBusy(false); }
 }
 
 const isSubmitKey = e => e.key === 'Enter' && !e.repeat && !e.isComposing && !e.defaultPrevented;
@@ -153,8 +165,8 @@ pw.addEventListener('keydown', (e) => {
   else submit();
 });
 pw2.addEventListener('keydown', (e) => { if (isSubmitKey(e)) submit(); });
-forgot.addEventListener('click', (e) => { e.preventDefault(); showRecover(); });
-document.getElementById('back').addEventListener('click', (e) => { e.preventDefault(); showUnlock(); });
+forgot.addEventListener('click', (e) => { e.preventDefault(); if (!busy) showRecover(); });
+back.addEventListener('click', (e) => { e.preventDefault(); if (!busy) showUnlock(); });
 rgo.addEventListener('click', recover);
 [rkey, rpw].forEach((el, i) => el.addEventListener('keydown', (e) => { if (isSubmitKey(e)) [rpw, rpw2][i].focus(); }));
 rpw2.addEventListener('keydown', (e) => { if (isSubmitKey(e)) recover(); });
@@ -223,3 +235,4 @@ function rateStrength() {
   announceLock('strength-live', T('Password strength: ') + T(word));
 }
 pw.addEventListener('input', rateStrength);
+
