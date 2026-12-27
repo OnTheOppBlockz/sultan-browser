@@ -116,17 +116,10 @@ else{
     assert.ok(c.request||c.expression);
   });
   test('actual list-work popup parser keeps the three popup rules distinct',()=>{
-    const vm=require('node:vm');const mod={exports:{}};
-    const source=fs.readFileSync(path.join(__dirname,'../list-work.js'),'utf8');
-    // No real list engine is needed for this pure popup parser; load original
-    // implementation and expose its private function only in this test VM.
-    vm.runInNewContext(source+'\nmodule.exports.parsePopupRules=parsePopupRules;',{
-      module:mod,process:{},require(name){if(name==='./site-lists')return {build(){}};if(name==='./filter-lists')return listClean;if(name==='./url-skip')return {};throw Error(name);}
-    });
-    const parsed=mod.exports.parsePopupRules([list]);
+    const parsed=require('../popup-ads').parse([list]);
     assert.deepEqual([...parsed.block].sort(),['click-popup.localhost','timer-popup.localhost']);
     assert.deepEqual([...parsed.third],['popunder.localhost']);
-    assert.equal(parsed.allow.size,0);
+    assert.equal(parsed.allow.length,0);
   });
   test('fixture list and benign control actually served',async()=>{
     assert.equal(await (await fetch(f.url('127.0.0.1')+'/list.txt')).text(),list);

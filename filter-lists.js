@@ -152,10 +152,12 @@ const STRONG = /#\+js\(\s*(?:trusted-|rpnt|replace-node-text)/i;
 const HOSTS = /^(?:(?:0\.0\.0\.0|127\.0\.0\.1|::1?)[ \t]+)?((?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?\.)+[a-z][a-z0-9-]*[a-z0-9])(?:[ \t]+#.*|[ \t]*)$/i;
 const LOCAL = /(?:^|\.)(?:localdomain|local|localhost)$/i, FILE = /\.(?:js|css|php|aspx?|jsp|cgi|html?|png|jpe?g|gif|svg|webp|swf|mp[34]|json|xml|txt)$/i; // "ad.js" is a file
 const wholeSite = (line) => { const m = HOSTS.exec(line); return m && !FILE.test(m[1]) ? (LOCAL.test(m[1]) ? '' : '||' + m[1].toLowerCase() + '^') : line; };
+// Adblock Plus writes its extended hiding rules with "#?#". The engine knows them as ordinary ones and would misread this as an address
+const plainHiding = (line) => (line[0] !== '!' ? line.replace(/^([^#/]*)#(@?)\?#(?=\S)/, '$1#$2#') : line);
 const clean = (text, url = '') => {
   const lines = String(text).split(/\r?\n/);
   const selected = CORE.includes(url) && url.startsWith(UBO) ? desktopRules(lines) : lines;
-  return selected.map(wholeSite).filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
+  return selected.map(plainHiding).map(wholeSite).filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
 };
 
 module.exports = { readList, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };

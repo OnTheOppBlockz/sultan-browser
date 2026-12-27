@@ -53,7 +53,7 @@ function harness() {
   }
   const mainWin = { isDestroyed: () => false, webContents: { send: (...args) => sent.push(args) } };
   const siteOf = value => new URL(value).hostname; // fixtures use distinct hosts; not a PSL test
-  const ctx = { mainWin, siteOf, sameSite: (a, b) => siteOf(a) === siteOf(b), siteKind: () => '', isPopupAd: () => false,
+  const ctx = { mainWin, siteOf, sameSite: (a, b) => siteOf(a) === siteOf(b), siteKind: () => '', isPopupAd: () => false, popupKind: () => '',
     fromUI: e => e.trusted === true, localAddress: () => false, T: s => s, notify() {},
     settings: { redirectGuard: true }, tabOpeners: new Map(), cameFrom: new Map(), filterKeys: new Map(),
     adultAd: () => false, blockingPausedFor: () => false, watchMedia() {}, matchUserAgent() {} };

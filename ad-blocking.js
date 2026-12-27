@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const os = require('os');
 const filterLists = require('./filter-lists');
 const listWork = require('./list-work');
+const popupAds = require('./popup-ads');
 const SultanSearch = require('./search-engines');
 
 module.exports = (ctx) => {
@@ -185,7 +186,7 @@ async function initBlocker() {
       useBlocker(fresh);
       ctx.writeFileSafe(ctx.userFile('adblock-lists.json'), listKey);
       listTry = 0;
-      popupBlock = new Set(popups.block); popupAllow = new Set(popups.allow); popupThird = new Set(popups.third); skipRules = urlSkip.load(popups.skip); popupRulesLoaded = true;
+      usePopupRules(popups);
       ctx.writeFileSafe(ctx.userFile('adblock-popups-2.json'), JSON.stringify(popups));
     } catch (err) {
       console.error('Ad-block lists could not be refreshed' + (ctx.blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
@@ -196,31 +197,22 @@ async function initBlocker() {
 }
 
 /* ---------- pop-up ad rules, as uBlock Origin and Brave use them ---------- */
-// (read from the lists in list-work.js)
-let popupBlock = new Set();
-let popupAllow = new Set();
-let popupThird = new Set(); // rules marked third-party: the ad site's own pages may still open its pop-ups
+// (popup-ads.js; read from the lists in list-work.js)
+let popupKindOf = () => '';
 let popupRulesLoaded = false;
 let skipRules = urlSkip.load([]); // ways around links that only count your click (url-skip.js)
+function usePopupRules(d) {
+  popupKindOf = popupAds.matcher(d, ctx.sameSite);
+  skipRules = urlSkip.load(d.skip);
+  popupRulesLoaded = true;
+}
 function loadPopupRules() {
   if (popupRulesLoaded) return;
-  try {
-    const d = JSON.parse(fs.readFileSync(ctx.userFile('adblock-popups-2.json'), 'utf8'));
-    popupBlock = new Set(d.block || []); popupAllow = new Set(d.allow || []); popupThird = new Set(d.third || []); skipRules = urlSkip.load(d.skip); popupRulesLoaded = true;
-  } catch { /* fetched with the next list refresh */ }
+  try { usePopupRules(JSON.parse(fs.readFileSync(ctx.userFile('adblock-popups-2.json'), 'utf8'))); } catch { /* fetched with the next list refresh */ }
 }
-function hostRuleMatch(set, host) {
-  for (let h = host; h; h = h.slice(h.indexOf('.') + 1)) { if (set.has(h)) return true; if (!h.includes('.')) break; }
-  return false;
-}
-function isPopupAd(url, opener) {
-  if (!ctx.settings.adblock || (!popupBlock.size && !popupThird.size)) return false;
-  let host;
-  try { const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return false; host = u.hostname.toLowerCase().replace(/\.$/, ''); } catch { return false; }
-  if (hostRuleMatch(popupAllow, host)) return false;
-  if (hostRuleMatch(popupBlock, host)) return true;
-  return hostRuleMatch(popupThird, host) && !ctx.sameSite(opener || '', url);
-}
+// 'listed': the address belongs to an ad. 'site': on this site every pop-up is one, say the lists. Otherwise ''
+const popupKind = (url, opener) => (ctx.settings.adblock ? popupKindOf(url, opener) : '');
+const isPopupAd = (url, opener) => popupKind(url, opener) === 'listed';
 
 function notify(message) {
   if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('toast', message);
@@ -385,5 +377,5 @@ function strictAdPage(details) {
   } catch { return false; }
 }
 
-return { isThirdParty, askedBy, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
+return { isThirdParty, askedBy, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, popupKind, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage };
 };

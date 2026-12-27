@@ -22,7 +22,7 @@ function shell() {
     Date: { now: () => time }, setTimeout(fn, ms) { timers.set(fn, time + ms); return fn; }, clearTimeout: fn => timers.delete(fn),
     require: id => id === 'electron' ? electron : id === './page-asks.js' ? () => prompts : id === './click-trail' ? trail.exports : require(id.startsWith('./') ? '.' + id : id) });
   const ctx = { settings: { redirectGuard: true }, fromUI: () => true, siteOf: u => new URL(u).hostname,
-    sameSite: (a, b) => new URL(a).hostname === new URL(b).hostname, siteKind: () => null, isPopupAd: () => false,
+    sameSite: (a, b) => new URL(a).hostname === new URL(b).hostname, siteKind: () => null, isPopupAd: () => false, popupKind: () => '',
     adultAd: () => false, iconNow() {}, videoPrefs: {}, siteKey: h => h, tabOpeners: new Map(), cameFrom: new Map(), filterKeys: new Map(),
     mainWin: { isDestroyed: () => false, webContents: { send: (...args) => out.push(args) }, focus() {} },
     watchMedia() {}, matchUserAgent() {}, tidyHistory() {} };

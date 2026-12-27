@@ -12,6 +12,7 @@ function fixture() {
   let created = 0, selectedUrl = '';
   let doc;
   class Node {
+  get firstElementChild() { return this.children[0]; }
     constructor(tag, props = {}, ...children) {
       this.tagName = tag;
       this.children = [];

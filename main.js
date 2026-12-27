@@ -226,7 +226,7 @@ const ctx = {
   get httpsUpgraded() { return httpsUpgraded; },
   get iconNow() { return iconNow; },
   get isBlockedHost() { return isBlockedHost; },
-  get isPopupAd() { return isPopupAd; },
+  get isPopupAd() { return isPopupAd; }, get popupKind() { return popupKind; },
   get isSignInHost() { return isSignInHost; },
   get isThirdParty() { return isThirdParty; },
   get askedBy() { return askedBy; }, get intrudes() { return intrudes; }, get judge() { return judge; }, get extraPolicy() { return extraPolicy; }, get sendQuiet() { return sendQuiet; },
@@ -677,7 +677,7 @@ const keptPrograms = new Set(), refusedPrograms = new Set(); // addresses of pro
 const { permissionRequest, permissionCheck, forgetAsks } = require('./site-permissions')(ctx);
 
 /* ad-blocking.js: ad and tracker blocking: the filter lists, fingerprint protection, pop-up rules, ad pages and scam sites */
-const { isThirdParty, askedBy, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
+const { isThirdParty, askedBy, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, popupKind, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
 
 /* web-session.js: the session web pages run in: address lookups, what each request may do, and downloads */
 const { pageOf, dnsLookup, applyDns, download, downloadsBack, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);

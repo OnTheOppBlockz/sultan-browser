@@ -253,6 +253,14 @@ app.on('web-contents-created', (_e, contents) => {
     }
     // A pop-up ad on the lists stays shut, even after a real click (Brave and uBlock do the same)
     if (ctx.isPopupAd(url, contents.getURL()) && !ctx.blockingPausedFor({ resourceType: 'popup', webContents: contents })) { ctx.countBlocked({ webContentsId: contents.id, resourceType: 'popup', url }); return { action: 'deny' }; }
+    // On some sites, say the lists, every tab that opens is an ad: often a see-through link over the player. It may be what you
+    // wanted all the same, so you can open it, and from then on this site may do that.
+    if (!known && ctx.popupKind(url, contents.getURL()) === 'site' && !ctx.blockingPausedFor({ resourceType: 'popup', webContents: contents })) {
+      ctx.countBlocked({ webContentsId: contents.id, resourceType: 'popup', url });
+      stopped(contents.getURL(), url);
+      if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('popup-blocked', url);
+      return { action: 'deny' };
+    }
     // Pages that keep working with the window they opened (an invoice written into it, a chat, a payment step) get a
     // real one. Everything else opens as a tab.
     const own = /^(about:blank|blob:|$)/.test(url);

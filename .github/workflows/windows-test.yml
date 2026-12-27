@@ -191,6 +191,7 @@ jobs:
           node test/several-tabs.js || (echo "retrying once"; node test/several-tabs.js)
           node test/saved-tabs.js || (echo "retrying once"; node test/saved-tabs.js)
           node test/safe-answers.js || (echo "retrying once"; node test/safe-answers.js)
+          node test/popup-ads.js || (echo "retrying once"; node test/popup-ads.js)
           node test/sign-in-forms.js || (echo "retrying once"; node test/sign-in-forms.js)
           node test/sign-in-forms-2.js || (echo "retrying once"; node test/sign-in-forms-2.js)
           node test/ad-20-local.js --native || (echo "retrying once"; node test/ad-20-local.js --native)
