@@ -154,10 +154,71 @@ const LOCAL = /(?:^|\.)(?:localdomain|local|localhost)$/i, FILE = /\.(?:js|css|p
 const wholeSite = (line) => { const m = HOSTS.exec(line); return m && !FILE.test(m[1]) ? (LOCAL.test(m[1]) ? '' : '||' + m[1].toLowerCase() + '^') : line; };
 // Adblock Plus writes its extended hiding rules with "#?#". The engine knows them as ordinary ones and would misread this as an address
 const plainHiding = (line) => (line[0] !== '!' ? line.replace(/^([^#/]*)#(@?)\?#(?=\S)/, '$1#$2#') : line);
+// ABP and AdGuard name a few hiding operators differently. Translate only scoped
+// cosmetic selectors where the engine's equivalent has the same meaning.
+// In particular, textContent is trimmed by Ghostery: regexes, quoted/escaped
+// arguments and edge whitespace need separate semantics checks, not a rename.
+// Attribute values, scriptlets, injection markers and unknown functions are untouched.
+function hidingAliases(line) {
+  if (!/:(?:-abp-has|-abp-contains|contains)\(/.test(line)) return line;
+  const m = /^([^#\/\s]+)#(@?)#(.+)$/.exec(line);
+  if (!m || !/^(?:~?[a-z0-9.-]+)(?:,~?[a-z0-9.-]+)*$/i.test(m[1]) || !m[1].split(',').some(h => !h.startsWith('~'))) return line;
+  const selector = m[3];
+  if (selector.length > 4096 || /^(?:\^|\+js\(|\/\/)/.test(selector) || selector.includes('/*')) return line;
+  let pos = 0;
+  // A quoted CSS attribute may contain text that looks like a pseudo-class.
+  function attribute() {
+    const start = pos++;
+    let quote = '';
+    while (pos < selector.length) {
+      const c = selector[pos++];
+      if (c === '\\') { if (pos === selector.length) return null; pos++; }
+      else if (quote) { if (c === quote) quote = ''; }
+      else if (c === '"' || c === "'") quote = c;
+      else if (c === ']') return selector.slice(start, pos);
+    }
+    return null;
+  }
+  // Restrict :has to one relative selector with no nested :has (native CSS
+  // disallows the latter). Do not reinterpret a selector list as OR.
+  function walk(depth = 0, inHas = false) {
+    if (depth > 16) return null;
+    let out = '';
+    while (pos < selector.length) {
+      const c = selector[pos];
+      if (c === ')') { if (!depth) return null; pos++; return out; }
+      if (c === '[') { const a = attribute(); if (a === null) return null; out += a; continue; }
+      if (c === '\\') { if (pos + 1 >= selector.length) return null; out += selector.slice(pos, pos + 2); pos += 2; continue; }
+      if (selector.startsWith('::', pos) || c === ',' || c === '(' || c === '"' || c === "'" || c === ']' || c === '{' || c === '}') return null;
+      const fn = c === ':' && /^:([-a-z]+)\(/i.exec(selector.slice(pos));
+      if (!fn) { out += c; pos++; continue; }
+      const name = fn[1]; pos += fn[0].length;
+      if (name === 'contains' || name === '-abp-contains' || name === 'has-text') {
+        const end = selector.indexOf(')', pos);
+        if (end < 0) return null;
+        const text = selector.slice(pos, end);
+        if (!text || text !== text.trim() || /[\/"'\\(),]/.test(text)) return null;
+        out += ':has-text(' + text + ')'; pos = end + 1;
+      } else if (name === 'has' || name === '-abp-has' || name === 'not') {
+        const has = name !== 'not';
+        if (inHas && has) return null;
+        const inner = walk(depth + 1, inHas || has);
+        if (inner === null || !inner.trim()) return null;
+        out += ':' + (has ? 'has' : 'not') + '(' + inner + ')';
+      } else {
+        // Leave other functional syntax to its original parser.
+        return null;
+      }
+    }
+    return depth ? null : out;
+  }
+  const translated = walk();
+  return translated === null ? line : m[1] + '#' + m[2] + '#' + translated;
+}
 const clean = (text, url = '') => {
   const lines = String(text).split(/\r?\n/);
   const selected = CORE.includes(url) && url.startsWith(UBO) ? desktopRules(lines) : lines;
-  return selected.map(plainHiding).map(wholeSite).filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
+  return selected.map(plainHiding).map(hidingAliases).map(wholeSite).filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
 };
 
 module.exports = { readList, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };
