@@ -35,8 +35,9 @@ const SultanSearch = (() => {
   }
 
   const limit = 20;
-  const keyOf = value => typeof value === 'string' ? value.trim().normalize('NFKC').toLowerCase() : '';
-  const validKey = key => /^[\p{L}\p{N}][\p{L}\p{N}\p{M}_-]{0,31}$/u.test(key);
+  const invisible = /\p{Default_Ignorable_Code_Point}/u;
+  const keyOf = value => typeof value === 'string' && !invisible.test(value) ? value.trim().normalize('NFKC').toLowerCase() : '';
+  const validKey = key => !invisible.test(key) && /^[\p{L}\p{N}][\p{L}\p{N}\p{M}_-]{0,31}$/u.test(key);
   function shortcuts(list) {
     if (!Array.isArray(list) || list.length > limit) return null;
     const seen = new Set();
