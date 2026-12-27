@@ -295,7 +295,7 @@ function menuEntries(collect) {
       item('Settings', '', () => document.getElementById('btn-settings').click()),
       item('Welcome guide', '', () => openTour()),
       sep()] : []),
-    item('Lock Sultan', prettyKey(settings.panicKey || 'CommandOrControl+Shift+X'), manualLock),
+    item('Lock Sultan', '', manualLock),
     item('Close Sultan', 'Alt+F4', () => window.sultan.quit(), { danger: true }),
   ];
 }
