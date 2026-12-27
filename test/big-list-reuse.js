@@ -72,6 +72,7 @@ function fixture() {
   doc.body = new Node('body');
   doc.getElementById = id => new Node('div', { id });
   const body = new Node('main');
+  body.querySelector = () => null;
   doc.body.append(body);
   const el = (tag, props, ...children) => new Node(tag, props, ...children);
   const favorites = Array.from({ length: 200 }, (_, i) => ({ type:'folder', id:'f'+i, title:'Folder '+i }));

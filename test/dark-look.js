@@ -43,7 +43,7 @@ for (const color of ['#000000','#ffffff','#ff0000','#00ff00','#0000ff','#8b5cf6'
 const startScript = read('start.js');
 const first = startScript.indexOf('function applyLook('), last = startScript.indexOf('let wallpaper =', first);
 assert(first >= 0 && last > first);
-const doc = { addEventListener() {}, documentElement: { toggleAttribute() {}, dataset: {}, style: { setProperty() {} } } };
+const doc = { addEventListener() {}, documentElement: { toggleAttribute(name, on) { if (name === 'data-calm' && on) this.dataset.calm = ''; }, dataset: {}, style: { setProperty() {} } } };
 const look = vm.createContext({ document: doc });
 vm.runInContext(startScript.slice(first, last)+'\nthis.apply = applyLook;', look);
 assert.equal(look.apply({ look: 'dark', w: 'particles' }), 'particles');
