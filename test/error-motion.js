@@ -1,0 +1,22 @@
+'use strict';
+// Execute the actual visibility helper with synthetic lifecycle events.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const js=read('error.js'),css=read('error.html');
+const docEvents={}, winEvents={}; let paused;
+const document={hidden:false,documentElement:{toggleAttribute(key,on){assert.equal(key,'data-motion-hidden');paused=on;}},addEventListener(key,fn){docEvents[key]=fn;}};
+const window={addEventListener(key,fn){winEvents[key]=fn;}};
+const start=js.indexOf('let errorPageActive = true;'),end=js.indexOf('const MESSAGES',start);
+assert(start>=0&&end>start);
+vm.runInNewContext(js.slice(start,end),{document,window});
+assert.equal(paused,false);
+document.hidden=true;docEvents.visibilitychange();assert.equal(paused,true);
+document.hidden=false;docEvents.visibilitychange();assert.equal(paused,false);
+winEvents.pagehide();assert.equal(paused,true);
+docEvents.visibilitychange();assert.equal(paused,true);
+winEvents.pageshow();assert.equal(paused,false);
+document.hidden=true;winEvents.pageshow();assert.equal(paused,true);
+assert.match(css,/:root\[data-motion-hidden\] body::before\s*\{ animation-play-state: paused; \}/);
+assert.match(css,/:root:not\(\[data-calm\]\) button:active/);
+assert.match(css,/:root:not\(\[data-calm\]\) button\s*\{ transition/);
+console.log('PASS 10 error-motion source/lifecycle checks; native rendering not measured');
