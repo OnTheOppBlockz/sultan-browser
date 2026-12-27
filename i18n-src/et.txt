@@ -992,3 +992,7 @@
 992|Sultani kustutamine eemaldab sinu parooli ja kohalikud brauseriandmed. Seda ei saa tagasi võtta.
 993|Viimane edukas sünkroonimine: {time}
 994|Ootab ruumi: {count}
+995|Range režiim veebisaitidele
+996|Lülitab välja brauserimootori osa, mida enamik ründeid kasutab. Turvalisem, kuid mängud ja väga rasked saidid töötavad aeglasemalt. Jõustub pärast taaskäivitamist.
+997|Sama parool {n} saidil
+998|Lühike parool, kergesti äraarvatav

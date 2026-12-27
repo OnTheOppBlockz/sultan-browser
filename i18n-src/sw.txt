@@ -980,3 +980,7 @@
 992|Kufuta Sultan kunafuta nenosiri lako na data ya kivinjari ya ndani. Huwezi kutendua kitendo hiki.
 993|Usawazishaji wa mwisho uliofanikiwa: {time}
 994|Zinasubiri nafasi: {count}
+995|Hali kali kwa tovuti
+996|Huzima sehemu ya injini ya kivinjari inayotumiwa na mashambulizi mengi. Salama zaidi, lakini michezo na tovuti nzito sana huenda polepole. Huanza kutumika baada ya kuwasha upya.
+997|Nenosiri sawa kwenye tovuti {n}
+998|Nenosiri fupi, rahisi kukisia

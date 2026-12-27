@@ -992,3 +992,7 @@
 992|Brisanje Sultana briše vašu lozinku i lokalne podatke preglednika. To se ne može poništiti.
 993|Posljednja uspješna sinkronizacija: {time}
 994|Čeka mjesto: {count}
+995|Strogi način za web-stranice
+996|Isključuje dio pogona preglednika koji koristi većina napada. Sigurnije, ali igre i vrlo zahtjevne stranice rade sporije. Primjenjuje se nakon ponovnog pokretanja.
+997|Ista lozinka na {n} stranica
+998|Kratka lozinka, lako ju je pogoditi

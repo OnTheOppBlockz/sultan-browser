@@ -980,3 +980,7 @@
 992|Om Sultan uit te vee, verwyder jou wagwoord en plaaslike blaaierdata. Dit kan nie ongedaan gemaak word nie.
 993|Laaste suksesvolle sinkronisering: {time}
 994|Wag vir plek: {count}
+995|Streng modus vir webwerwe
+996|Skakel die deel van die blaaierenjin af wat die meeste aanvalle gebruik. Veiliger, maar speletjies en baie swaar webwerwe loop stadiger. Tree in werking ná ’n herbegin.
+997|Dieselfde wagwoord op {n} werwe
+998|Kort wagwoord, maklik om te raai

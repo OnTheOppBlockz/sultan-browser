@@ -216,9 +216,13 @@ function originOf(value) {
   } catch { return null; }
 }
 
-const loginSummary = () => ctx.logins
-  .map(({ origin, username, updated }) => ({ origin, username, updated }))
+// Worked out here, on this PC: the window learns only on how many sites a password is used and whether it is short
+function loginSummary() {
+  const sites = new Map();
+  for (const l of ctx.logins) sites.set(l.password, (sites.get(l.password) || new Set()).add(l.origin));
+  return ctx.logins.map(({ origin, username, updated, password }) => ({ origin, username, updated, sites: sites.get(password).size, short: password.length < 8 }))
   .sort((a, b) => a.origin.localeCompare(b.origin) || a.username.localeCompare(b.username));
+}
 
 ipcMain.handle('logins:for', (e, origin) => {
   if (!ctx.loginsAllowed(e)) return [];

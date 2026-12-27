@@ -992,3 +992,7 @@ Use the password you made the backup with. A recovery key cannot open a backup o
 Erasing Sultan deletes your password and local browser data. It cannot be undone.
 Last successful sync: {time}
 Waiting for space: {count}
+Strict mode for websites
+Switches off the part of the browser engine that most attacks use. Safer, but games and very heavy websites run slower. Takes effect after a restart.
+Same password on {n} sites
+Short password, easy to guess

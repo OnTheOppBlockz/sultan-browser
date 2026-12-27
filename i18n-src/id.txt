@@ -992,3 +992,7 @@
 992|Menghapus Sultan akan menghapus sandi dan data browser lokal Anda. Tindakan ini tidak dapat dibatalkan.
 993|Sinkronisasi terakhir yang berhasil: {time}
 994|Menunggu ruang: {count}
+995|Mode ketat untuk situs web
+996|Mematikan bagian mesin browser yang dipakai kebanyakan serangan. Lebih aman, tetapi gim dan situs yang sangat berat berjalan lebih lambat. Berlaku setelah dimulai ulang.
+997|Kata sandi sama di {n} situs
+998|Kata sandi pendek, mudah ditebak

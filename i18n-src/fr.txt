@@ -992,3 +992,7 @@
 992|Effacer Sultan supprime votre mot de passe et les données locales du navigateur. Cette action est irréversible.
 993|Dernière synchronisation réussie : {time}
 994|En attente de place : {count}
+995|Mode strict pour les sites web
+996|Désactive la partie du moteur du navigateur que la plupart des attaques utilisent. Plus sûr, mais les jeux et les sites très lourds sont plus lents. Prend effet après un redémarrage.
+997|Même mot de passe sur {n} sites
+998|Mot de passe court, facile à deviner

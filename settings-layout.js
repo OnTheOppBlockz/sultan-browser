@@ -67,6 +67,7 @@ const EVERYDAY_WORDS = [
   [/^Block screenshots/, 'prevent screen recording block screen capture'],
   [/^Show as .*Documents/, 'change taskbar icon hide browser name'],
   [/^Always use secure connections/, 'https only secure website'],
+  [/^Strict mode/, 'maximum security hardening exploit attacks jit safest'],
   [/^Block fingerprinting/, 'device tracking browser fingerprint'],
   [/^Block ads and trackers/, 'too many ads remove adverts ad blocker'],
   [/^Block scam sites/, 'phishing protection adult ads'],

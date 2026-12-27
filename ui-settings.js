@@ -16,6 +16,7 @@ const TOGGLES = [
   ['disguise', 'Show as \u201cDocuments\u201d in the taskbar', 'Changes the window title and icon.'],
   'privacy',
   ['httpsOnly', 'Always use secure connections', 'Opens every site over https. If a site has no secure version, Sultan asks before opening it unprotected. Your router and other devices at home are left as they are.'],
+  ['strictScripts', 'Strict mode for websites', 'Switches off the part of the browser engine that most attacks use. Safer, but games and very heavy websites run slower. Takes effect after a restart.'],
   ['fingerprintGuard', 'Block fingerprinting', 'Sites can recognise a PC without cookies by reading how it draws pictures and plays sound. Sultan changes these readouts slightly for every site, as Brave does.'],
   ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed daily.'],
   ['blockHarmful', 'Block scam sites and adult ads', 'Stops scam, phishing and malware sites with a warning, and always stops ads, pop-ups and redirects to adult sites, even where ad blocking is paused. The lists are checked on this PC, so nobody learns which sites you visit.'],

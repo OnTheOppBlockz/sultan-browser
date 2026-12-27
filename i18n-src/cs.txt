@@ -992,3 +992,7 @@
 992|Vymazáním Sultan odstraníte heslo a místní data prohlížeče. Tuto akci nelze vrátit.
 993|Poslední úspěšná synchronizace: {time}
 994|Čeká na místo: {count}
+995|Přísný režim pro weby
+996|Vypne část jádra prohlížeče, kterou využívá většina útoků. Bezpečnější, ale hry a velmi náročné weby běží pomaleji. Projeví se po restartu.
+997|Stejné heslo na {n} webech
+998|Krátké heslo, snadno uhodnutelné

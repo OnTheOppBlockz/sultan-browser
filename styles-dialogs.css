@@ -34,6 +34,8 @@ body .stage #drawer.history-page { width: 100%; background: var(--panel); corner
 .login-row .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .login-row .who b, .login-row .who small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .login-row .who small { color: var(--muted); }
+.login-row .who .risk { color: var(--warn-text, #ffc274); white-space: normal; }
+html[data-shell-theme=light] .login-row .who .risk { --warn-text: #774500; }
 .login-row code { color: var(--accent-text); font: 12px Consolas, monospace; word-break: break-all; }
 .add-login { display: grid; gap: 8px; }
 #modal-body .hint + .add-login { margin-top: 10px; }

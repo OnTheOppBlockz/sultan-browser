@@ -992,3 +992,7 @@
 992|Xóa Sultan sẽ xóa mật khẩu và dữ liệu trình duyệt cục bộ của bạn. Không thể hoàn tác.
 993|Lần đồng bộ thành công gần nhất: {time}
 994|Đang chờ chỗ trống: {count}
+995|Chế độ nghiêm ngặt cho trang web
+996|Tắt phần của nhân trình duyệt mà hầu hết các cuộc tấn công lợi dụng. An toàn hơn, nhưng trò chơi và các trang web rất nặng chạy chậm hơn. Có hiệu lực sau khi khởi động lại.
+997|Cùng một mật khẩu trên {n} trang
+998|Mật khẩu ngắn, dễ đoán

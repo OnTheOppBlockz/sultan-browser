@@ -179,7 +179,8 @@ async function renderLogins(body) {
       let entry = visibleRows.get(key);
       if (!entry) {
         const secret = el('code', { hidden: true });
-        const who = el('div', { className: 'who' }, el('b', { textContent: host, title: l.origin }), el('small', { textContent: l.username }), secret);
+        const risk = el('small', { className: 'risk', hidden: true });
+        const who = el('div', { className: 'who' }, el('b', { textContent: host, title: l.origin }), el('small', { textContent: l.username }), risk, secret);
         const show = el('button', { className: 'btn ghost', textContent: T('Show') });
         let generation = 0;
         const hide = () => {
@@ -205,8 +206,10 @@ async function renderLogins(body) {
           updateList(next);
         });
         const row = el('div', { className: 'login-row' }, who, show, edit, del);
-        entry = { row, hide };
+        entry = { row, hide, risk };
       }
+      const warn = l.short ? T('Short password, easy to guess') : l.sites > 1 ? T('Same password on {n} sites').replace('{n}', l.sites) : '';
+      if (entry.risk.textContent !== warn) { entry.risk.textContent = warn; entry.risk.hidden = !warn; }
       nextRows.set(key, entry); children.push(entry.row);
     }
     const keep = new Set(children);

@@ -99,6 +99,7 @@ const DEFAULT_SETTINGS = {
   dnsProvider: 'cloudflare', // who turns site names into addresses: cloudflare or quad9 (encrypted), or system (this PC's setting)
   blockHarmful: true,     // scam sites, and ads for adult sites
   cnameUncloak: true,     // look through a site's own addresses that really point to a tracker (Brave's "CNAME uncloaking")
+  strictScripts: false,   // the engine's optimizing compilers off (most attacks on browsers go through them); read before the engine starts
   widevine: true,         // protected streaming (Netflix, Disney+, Prime Video): Google's Widevine module is fetched and kept up to date
   pageFilter: 'none',     // "shaders" like GX's: a look laid over web pages (none, night, mono, vivid, retro)
   seenVersion: '',        // the last Sultan version whose "What's new" you saw
@@ -120,7 +121,7 @@ const DEFAULT_SETTINGS = {
   autofill: true,         // fill in saved addresses and cards on forms (kept in your encrypted vault)
 };
 const BOOLEAN_SETTINGS = [
-  'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'virusCheck', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'startupSwords', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
+  'strictScripts', 'blurOnFocusLoss', 'captureProtection', 'disguise', 'adblock', 'downloadGuard', 'virusCheck', 'blockThirdPartyCookies', 'saveLogins', 'uiSounds', 'startupSwords', 'bookmarksBar', 'redirectGuard', 'lockOnSleep', 'wipeOnFailures', 'rememberVideo', 'clearClipboard', 'lockOnMinimize', 'pauseOnUnplug', 'restoreTabs', 'recoveryNagOff', 'autoUpdate', 'tourDone', 'startClock', 'darkSites', 'tabPreviews', 'compactTabs', 'widevine', 'cnameUncloak', 'panelPinned', 'keepSignedIn', 'keepHistory', 'dialPictures', 'translateOffer', 'spellcheck', 'autofill', 'httpsOnly', 'fingerprintGuard', 'extensions', 'blockHarmful',
 ];
 
 const DECOY_FAVORITES = [
@@ -1993,6 +1994,8 @@ try {
   try { early = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings.json'), 'utf8')) || {}; } catch { early = {}; }
   const lang = !early.langV && (!early.language || early.language === 'auto') ? 'en-US' : early.language; // English unless you chose otherwise
   if (i18n.CODES.includes(lang)) app.commandLine.appendSwitch('lang', lang);
+  // Websites only: this process has started its own engine already, so ad blocking stays as fast as it was
+  if (early.strictScripts === true) app.commandLine.appendSwitch('js-flags', '--no-turbofan --no-maglev');
 } catch { /* first start: Windows' language */ }
 
 // sultan-video://v/<id>/<name> plays a private video, decrypted on the fly (see "private videos")

@@ -992,3 +992,7 @@
 992|Dzēšot Sultan, tiek izdzēsta jūsu parole un pārlūka vietējie dati. To nevar atsaukt.
 993|Pēdējā veiksmīgā sinhronizācija: {time}
 994|Gaida vietu: {count}
+995|Stingrais režīms vietnēm
+996|Izslēdz pārlūka dzinēja daļu, ko izmanto lielākā daļa uzbrukumu. Drošāk, bet spēles un ļoti smagas vietnes darbojas lēnāk. Stājas spēkā pēc restartēšanas.
+997|Viena parole {n} vietnēs
+998|Īsa parole, viegli uzminama

@@ -992,3 +992,7 @@
 992|Apagar o Sultan elimina a sua palavra-passe e os dados locais do navegador. Não pode ser anulado.
 993|Última sincronização bem-sucedida: {time}
 994|À espera de espaço: {count}
+995|Modo rigoroso para sites
+996|Desativa a parte do motor do navegador que a maioria dos ataques utiliza. Mais seguro, mas os jogos e os sites muito pesados ficam mais lentos. Tem efeito após reiniciar.
+997|A mesma palavra-passe em {n} sites
+998|Palavra-passe curta, fácil de adivinhar

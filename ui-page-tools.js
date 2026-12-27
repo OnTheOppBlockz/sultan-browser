@@ -237,6 +237,10 @@ function openAddressesAndCards() {
 const PERM_NAMES = { camera: 'camera', microphone: 'microphone', geolocation: 'your location', notifications: 'notifications', 'clipboard-read': 'your clipboard', midi: 'MIDI devices' };
 const permQueue = []; // { id, wcId, host, kinds }
 const permbar = document.getElementById('permbar');
+// A page can make you double-click, or press Enter again and again, just where a question is about to appear. A yes counts only
+// once you have had a moment to see what it says yes to.
+const tooSoon = (shown) => performance.now() - shown < 600;
+let permShown = 0;
 function permText(req) {
   if (req.file) return [el('b', { className: 'notranslate', textContent: req.host }), ' ' + T('wants to change the file') + ' ', el('b', { className: 'notranslate', textContent: req.file })];
   const list = req.kinds.map((k) => T(PERM_NAMES[k] || k));
@@ -247,11 +251,13 @@ function showPermbar() {
   const t = current();
   const req = t && permQueue.find((r) => { try { return r.wcId === t.view.getWebContentsId(); } catch { return false; } });
   if (!req) { permbar.hidden = true; permbar.dataset.id = ''; return; }
+  if (permbar.hidden || permbar.dataset.id !== String(req.id)) permShown = performance.now();
   permbar.dataset.id = String(req.id);
   document.getElementById('permbar-text').replaceChildren(...permText(req));
   permbar.hidden = false;
 }
 function answerPerm(allow) {
+  if (allow && tooSoon(permShown)) return;
   const id = Number(permbar.dataset.id);
   const i = permQueue.findIndex((r) => r.id === id);
   if (i < 0) return;
@@ -335,6 +341,7 @@ function nextAsk() {
   asking = true;
   const token = activeAsk = {}, wasMode = mode;
   const view = q.wcId ? viewOf(q.wcId) : null;
+  const shown = performance.now();
   let result = null, left = false;
   const currentQuestion = () => activeAsk === token && !left && mode === wasMode &&
     (!q.wcId || (!bossOn && view?.isConnected && viewOf(q.wcId) === view));
@@ -344,7 +351,7 @@ function nextAsk() {
     if (activeAsk === token) closeModal();
   };
   const [title, parts] = ASKS[q.kind](q, (value) => {
-    if (activeAsk !== token) return;
+    if (activeAsk !== token || (value && q.kind !== 'talk' && tooSoon(shown))) return;
     result = currentQuestion() ? value : null;
     closeModal();
   });

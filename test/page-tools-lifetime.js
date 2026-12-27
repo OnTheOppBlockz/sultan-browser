@@ -17,7 +17,7 @@ function setup(){
  }
  const a={view:new View(1),translated:''},b={view:new View(2),translated:''};
  const modalEl={hidden:true,querySelector:()=>({setAttribute(){},removeAttribute(){}})};
- const ctx=vm.createContext({panelViews:new Map(),tabs:[a,b],active:a,mode:'real',bossOn:false,asking:false,askQueue:[],modalEl,modalCleanup:null,console,
+ const ctx=vm.createContext({performance,tooSoon:()=>false,panelViews:new Map(),tabs:[a,b],active:a,mode:'real',bossOn:false,asking:false,askQueue:[],modalEl,modalCleanup:null,console,
   current:()=>ctx.active,guestId:t=>t?.view?.id||0,safeUrl:view=>view.url,toast:v=>toasts.push(v),T:x=>x,
   updateTranslateBtn(){},setTimeout:f=>{timers.push(f);return timers.length},clearTimeout(){},
   window:{sultan:{readerToggle:id=>{const d=deferred();reads.push({id,...d});return d.promise},translateInfo:()=>{const d=deferred();targets.push(d);return d.promise},askAnswer:(id,value)=>answers.push([id,value]),onAsk:f=>ctx.receive=f}},

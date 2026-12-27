@@ -992,3 +992,7 @@
 992|Beim Löschen von Sultan werden dein Passwort und lokale Browserdaten gelöscht. Das kann nicht rückgängig gemacht werden.
 993|Letzte erfolgreiche Synchronisierung: {time}
 994|Warten auf Platz: {count}
+995|Strenger Modus für Websites
+996|Schaltet den Teil der Browser-Engine ab, den die meisten Angriffe nutzen. Sicherer, aber Spiele und sehr aufwendige Websites laufen langsamer. Gilt nach einem Neustart.
+997|Gleiches Passwort auf {n} Websites
+998|Kurzes Passwort, leicht zu erraten

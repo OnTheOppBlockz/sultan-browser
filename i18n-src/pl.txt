@@ -992,3 +992,7 @@
 992|Wyczyszczenie Sultan usuwa hasło i lokalne dane przeglądarki. Tej czynności nie można cofnąć.
 993|Ostatnia udana synchronizacja: {time}
 994|Oczekujące na miejsce: {count}
+995|Tryb ścisły dla stron
+996|Wyłącza część silnika przeglądarki, z której korzysta większość ataków. Bezpieczniej, ale gry i bardzo ciężkie strony działają wolniej. Działa po ponownym uruchomieniu.
+997|To samo hasło na {n} stronach
+998|Krótkie hasło, łatwe do odgadnięcia

@@ -992,3 +992,7 @@
 992|Ștergerea Sultan elimină parola și datele locale ale browserului. Acțiunea nu poate fi anulată.
 993|Ultima sincronizare reușită: {time}
 994|În așteptarea spațiului: {count}
+995|Mod strict pentru site-uri
+996|Oprește partea din motorul browserului pe care o folosesc cele mai multe atacuri. Mai sigur, dar jocurile și site-urile foarte grele merg mai încet. Se aplică după repornire.
+997|Aceeași parolă pe {n} site-uri
+998|Parolă scurtă, ușor de ghicit

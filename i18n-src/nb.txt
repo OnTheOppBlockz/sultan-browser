@@ -992,3 +992,7 @@
 992|Sletting av Sultan fjerner passordet ditt og lokale nettleserdata. Dette kan ikke angres.
 993|Siste vellykkede synkronisering: {time}
 994|Venter på plass: {count}
+995|Streng modus for nettsteder
+996|Slår av den delen av nettlesermotoren som de fleste angrep bruker. Tryggere, men spill og svært tunge nettsteder går saktere. Trer i kraft etter omstart.
+997|Samme passord på {n} nettsteder
+998|Kort passord, lett å gjette

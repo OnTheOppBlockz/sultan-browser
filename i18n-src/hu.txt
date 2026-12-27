@@ -992,3 +992,7 @@
 992|A Sultan törlése eltávolítja a jelszavát és a helyi böngészőadatokat. Ez nem vonható vissza.
 993|Utolsó sikeres szinkronizálás: {time}
 994|Helyre vár: {count}
+995|Szigorú mód webhelyekhez
+996|Kikapcsolja a böngészőmotornak azt a részét, amelyet a legtöbb támadás kihasznál. Biztonságosabb, de a játékok és a nagyon nehéz webhelyek lassabban futnak. Újraindítás után lép életbe.
+997|Ugyanaz a jelszó {n} webhelyen
+998|Rövid jelszó, könnyű kitalálni

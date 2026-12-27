@@ -108,7 +108,7 @@ test('appearance and restore choices survive a fresh settings load from disk', t
   ].join('\n');
   // Each launch starts with fresh globals and only the temporary directory in common.
   function launch(patch) {
-    const context = { fs, createPreferences: modular ? require('../main-preferences.js') : undefined,
+    const context = { fs, path, replaceFile: fs.renameSync, createPreferences: modular ? require('../main-preferences.js') : undefined,
       userFile: name => path.join(dir, name), toolbar, dnsLookup,
       LOCK_KEY: '', BOSS_KEY: '', patch: patch && clean(patch) };
     return structuredClone(vm.runInNewContext(storage + `

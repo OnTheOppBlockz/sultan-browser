@@ -992,3 +992,7 @@
 992|Apagar o Sultan exclui sua senha e os dados locais do navegador. Isso não pode ser desfeito.
 993|Última sincronização bem-sucedida: {time}
 994|Aguardando espaço: {count}
+995|Modo rigoroso para sites
+996|Desativa a parte do motor do navegador que a maioria dos ataques usa. Mais seguro, mas jogos e sites muito pesados ficam mais lentos. Vale após reiniciar.
+997|A mesma senha em {n} sites
+998|Senha curta, fácil de adivinhar
