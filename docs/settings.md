@@ -8,7 +8,7 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 | --- | --- |
 | Look and feel | Interface sounds, sound volume, colours, animations, control and tile size, corners, spacing, sidebar side, tab position, strength of the light, font and wallpaper |
 | Privacy and blocking | Site permissions, ad blocking, sign-ins, saved history, addresses and cards |
-| Lock and wipe | Automatic lock, passwords, recovery key, backup and erase options |
+| Lock and wipe | Automatic lock, passwords, [recovery key, backup, sync and erase options](backup-and-recovery.md) |
 | Hiding | Screen capture protection, disguise and what happens when you switch apps |
 | Tabs and interface | Restored tabs, compact tabs, start page, search engines, search shortcuts and extensions |
 | Shortcuts | Search keyboard commands and change the panic and boss keys |
