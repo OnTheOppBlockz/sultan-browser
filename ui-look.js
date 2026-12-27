@@ -272,6 +272,7 @@ function closePictureInPicture() {
 async function freshStart() {
   dismissedSuggestions.clear();
   hideSuggest();
+  lastBlockedPopup = ''; closeNotice(); // a stopped page belongs to what is cleared
   pageFind.close(false); pageSnapshot.cancel(); commandPalette.close();
   const old = tabs.slice();
   mutedSites.clear();

@@ -88,7 +88,8 @@ const PAGE = (other) => `<!doctype html><title>Film</title><style>a{position:abs
     r.end(q.url === '/list' ? '! test\n$popup,third-party,domain=localhost\n/apop/zone/*$doc,popup\nlocalhost,127.0.0.1#?#.promo:has-text(Sponsored)\n' : q.url === '/film' ? PAGE('http://' + (q.headers.host.startsWith('localhost') ? '127.0.0.1:' : 'localhost:') + port) : '<title>Other</title>other'); });
   await new Promise((r) => srv.listen(0, '0.0.0.0', r)); port = srv.address().port;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-popads-'));
-  const s = await start(dir, { env: { SULTAN_FILTER_LISTS: 'http://localhost:' + port + '/list', SULTAN_RESOURCES: '' } }), m = await s.unlock('popup-ads-1234', true);
+  const env = { SULTAN_FILTER_LISTS: 'http://localhost:' + port + '/list', SULTAN_RESOURCES: '' };
+  let s = await start(dir, { env }), m = await s.unlock('popup-ads-1234', true);
   await sleep(2500);
   const open = async (host) => { await m.evaluate((u) => { for (const t of [...tabs]) if (tabs.length > 1) closeTab(t.id); newTab(u); }, 'http://' + host + ':' + port + '/film'); await sleep(1800); return m.evaluate(() => tabs.length); };
   const click = async (x, y) => { const b = await m.evaluate(() => { const r = current().view.getBoundingClientRect(); return [r.x, r.y]; }); await sleep(300); await m.mouse.click(b[0] + x, b[1] + y); await sleep(1500); return m.evaluate(() => tabs.map((t) => tabUrl(t)).join(' ')); };
@@ -103,6 +104,18 @@ const PAGE = (other) => `<!doctype html><title>Film</title><style>a{position:abs
   await step('the site itself may always open its own pages', async () => { await open('localhost'); const r = await click(20, 270); return r.includes('/next') || r; });
   await step('an ad address that changes its site every day stays shut', async () => { await open('127.0.0.1'); const r = await click(5, 240); return !r.includes('/apop/') || r; });
   await step('other sites open links as usual', async () => { const r = await click(120, 100); return r.includes('/landing') || r; });
+  await step('Fresh start takes the note about a stopped page along', async () => {
+    await m.evaluate(() => { lastBlockedPopup = 'https://x.example/'; stoppedNotice(lastBlockedPopup, 'x.example', 'Blocked a popup to '); }); await m.evaluate(() => freshStart()); await sleep(800);
+    const r = await m.evaluate(() => [lastBlockedPopup, !!document.querySelector('.popup-notice-actions')].join()); return r === ',false' || r; });
   await step('no errors', () => s.errors.length === 0 || s.errors);
+  // What an older Sultan left behind: the same lists, read without the newer rules, an hour ago
+  await s.quit();
+  const file = (n) => path.join(dir, n), popups = JSON.parse(fs.readFileSync(file('adblock-popups-2.json'), 'utf8')); delete popups.more; delete popups.any; delete popups.destinations;
+  fs.writeFileSync(file('adblock-popups-2.json'), JSON.stringify(popups)); fs.writeFileSync(file('adblock-lists.json'), JSON.stringify([env.SULTAN_FILTER_LISTS]));
+  let asked = 0; srv.on('request', (q) => { if (q.url === '/list') asked++; });
+  s = await start(dir, { env }); m = await s.unlock('popup-ads-1234'); await sleep(2500);
+  await step('after an update the new rules are there at once, fetched one time', async () => { await open('127.0.0.1'); const r = await click(5, 240); return (!r.includes('/apop/') && asked === 1) || [r, asked]; });
+  await s.quit(); s = await start(dir, { env }); m = await s.unlock('popup-ads-1234'); await sleep(1500);
+  await step('... and not again at the next start', async () => { await open('127.0.0.1'); const r = await click(5, 240); return (!r.includes('/apop/') && asked === 1) || [r, asked]; });
   await s.kill(); srv.close(); fs.rmSync(dir, { recursive: true, force: true }); done();
 })().catch((e) => { console.log('FAIL ', e); process.exit(1); });

@@ -140,6 +140,8 @@ function takeFilters(rules, lists) {
   applyOwnRules();
   initBlocker(); // fetches lists that are new
 }
+const RULE_FORMAT = 2; // raise it when Sultan reads the lists differently: an update then fetches them once, right away
+const keyOf = (lists) => JSON.stringify([RULE_FORMAT, ...lists]);
 async function initBlocker() {
   if (!ctx.ElectronBlocker) return;
   const cache = ctx.userFile('adblock-engine-3.bin'); // -3: more lists, anti-ad scripts and extended hiding rules (refetched once)
@@ -151,7 +153,7 @@ async function initBlocker() {
   loadPopupRules();
   // a new Sultan that uses more (or other) lists fetches them once, in the background
   const lists = wantedLists();
-  const listKey = JSON.stringify(lists);
+  const listKey = keyOf(lists);
   let sameLists = false;
   try { sameLists = fs.readFileSync(ctx.userFile('adblock-lists.json'), 'utf8') === listKey; } catch { /* not noted yet */ }
   if (ctx.blocker && age <= LIST_MAX_AGE && popupRulesLoaded && sameLists) return;
@@ -180,14 +182,14 @@ async function initBlocker() {
       };
       await ctx.ElectronBlocker.fromLists(fetchFn, lists); // fetches everything, trying each address a few times
       const { engine: made, popups } = await listWork.run('ads', { texts, resources });
-      if (JSON.stringify(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
+      if (keyOf(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
       const fresh = ctx.ElectronBlocker.deserialize(made);
       ctx.writeFileSafe(cache, made); // before your own rules go in: those stay in the vault
       useBlocker(fresh);
-      ctx.writeFileSafe(ctx.userFile('adblock-lists.json'), listKey);
       listTry = 0;
       usePopupRules(popups);
       ctx.writeFileSafe(ctx.userFile('adblock-popups-2.json'), JSON.stringify(popups));
+      ctx.writeFileSafe(ctx.userFile('adblock-lists.json'), listKey); // last: it says that all of it is there
     } catch (err) {
       console.error('Ad-block lists could not be refreshed' + (ctx.blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
       retryLists();

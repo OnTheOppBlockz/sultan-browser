@@ -72,7 +72,7 @@ module.exports = (note) => {
         const file = record.file;
         try {
           const stat = inspect(file);
-          if (!stat) return record.parent ? !same(record.parent, parentIdentity(file)) : !fs.existsSync(path.dirname(file)); // absent on a different volume is not proof of removal
+          if (!stat) return Object.hasOwn(record, 'parent') ? !same(record.parent, parentIdentity(file)) : !fs.existsSync(path.dirname(file)); // absent on a different volume is not proof of removal
           if (!same(record.identity, identity(stat))) return true;
           if (stat.isDirectory()) fs.rmSync(file, { recursive: true }); // the very folder Sultan made: the readable page in it must go too
           else fs.unlinkSync(file);
