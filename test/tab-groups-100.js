@@ -192,3 +192,25 @@ test('lock clears recently closed state, reopening saved strip in a fresh contex
   const restored = fixture(saved); invariant(restored, 99); assert.deepEqual(snapshot(restored), before);
   assert.equal(restored.closed().length, 0); assert.equal(restored.stats.loads, 1); assert(!by(restored, 7));
 });
+
+test('folding a group with picked tabs ends the selection before hidden tabs can be acted on', () => {
+  const f = fixture();
+  f.ctx.pickTab(by(f, 9), true, by(f, 7));
+  assert.deepEqual(numbers(f.selected()), [7, 8, 9]);
+  const group = by(f, 7).group;
+  f.run('groupLabels').get(group).onclick();
+  assert(group.folded);
+  assert.equal(by(f, 7).tab.offsetWidth, 0);
+  assert.equal(f.selected().length, 0, 'folding must not leave a hidden bulk selection');
+  assert(f.ctx.tabs.every(t => !t.tab.classList.contains('picked')));
+  assert.equal(f.run('pickAnchor'), null);
+  // Unfolding does not reconstruct the old selection. Folding a different
+  // group must not discard a wholly visible selection.
+  f.run('groupLabels').get(group).onclick();
+  assert.equal(f.selected().length, 0);
+  f.ctx.pickTab(by(f, 10), true, by(f, 9));
+  assert.deepEqual(numbers(f.selected()), [9, 10]);
+  f.run('groupLabels').get(group).onclick();
+  assert.deepEqual(numbers(f.selected()), [9, 10]);
+  invariant(f);
+});
