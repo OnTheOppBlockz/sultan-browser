@@ -83,12 +83,26 @@ function printPage() {
   pages.focus();
 }
 async function toggleReader() {
-  const t = current();
-  if (!t || t.sleeping || !/^https?:/.test(safeUrl(t.view))) { toast('Reader mode works on articles on websites'); return; }
+  const t = current(), view = t?.view;
+  if (bossOn) return;
+  if (!t || !view || t.sleeping || !/^https?:/.test(safeUrl(view))) { toast('Reader mode works on articles on websites'); return; }
   let id = 0;
-  try { id = t.view.getWebContentsId(); } catch { return; }
-  const r = await window.sultan.readerToggle(id);
-  if (r && r.none) toast('No article found on this page for reader mode');
+  try { id = view.getWebContentsId(); } catch { return; }
+  const url = safeUrl(view), wasMode = mode;
+  let left = false;
+  const depart = e => { if (e.isMainFrame !== false) left = true; };
+  view.addEventListener('did-start-navigation', depart);
+  view.addEventListener('render-process-gone', depart);
+  const stillHere = () => !left && !bossOn && mode === wasMode && current() === t &&
+    t.view === view && !t.sleeping && view.isConnected && safeUrl(view) === url && guestId(t) === id;
+  try {
+    const r = await window.sultan.readerToggle(id);
+    if (r?.none && stillHere()) toast('No article found on this page for reader mode');
+  } catch { if (stillHere()) toast('Not available.'); }
+  finally {
+    view.removeEventListener('did-start-navigation', depart);
+    view.removeEventListener('render-process-gone', depart);
+  }
 }
 
 /* ---------- translating pages (like Chrome's translate button) ---------- */
@@ -97,13 +111,16 @@ const langBase = (l) => String(l || '').toLowerCase().split(/[-_]/)[0];
 let trTarget = { to: 'en-US', name: 'English' };
 // Remember picker choices for this window only. No page text leaves on language detection.
 const sessionTargets = new Map();
+let targetRead = 0;
 async function refreshTranslateTarget() {
+  const read = ++targetRead;
   try {
     const next = await window.sultan.translateInfo();
+    if (read !== targetRead) return;
     if (next && next.to !== trTarget.to) sessionTargets.clear();
     if (next) trTarget = next;
   } catch { /* keep */ }
-  updateTranslateBtn();
+  if (read === targetRead) updateTranslateBtn();
 }
 function updateTranslateBtn() {
   if (!trBtn) return;
@@ -168,8 +185,8 @@ function onTranslateMessage(view, channel, arg) {
   const t = tabs.find((x) => x.view === view);
   if (!t) return;
   if (channel === 'page-lang') t.pageLang = typeof arg === 'string' ? arg : '';
-  else if (arg && arg.state === 'done') t.translated = 'done';
-  else if (arg && arg.state === 'failed') { t.translated = ''; if (t === current()) toast('Translation didn\u2019t work. Check the internet connection and try again.'); }
+  else if (arg && arg.state === 'done' && t.translated === 'working') t.translated = 'done';
+  else if (arg && arg.state === 'failed' && t.translated === 'working') { t.translated = ''; if (t === current()) toast('Translation didn\u2019t work. Check the internet connection and try again.'); }
   else if (arg && arg.state === 'off') t.translated = '';
   if (t === current()) updateTranslateBtn();
 }
@@ -285,7 +302,7 @@ const ASKS = {
     const user = el('input', { className: 'field', id: 'auth-user', placeholder: T('Username'), ariaLabel: T('Username'), autocomplete: 'off', spellcheck: false }), pass = el('input', { className: 'field', id: 'auth-pass', type: 'password', placeholder: T('Password'), ariaLabel: T('Password'), autocomplete: 'off' });
     const form = el('form', { className: 'add-login' }, user, pass, el('div', { className: 'ask-buttons' }, el('button', { className: 'btn', id: 'auth-ok', textContent: 'Sign in' }), askButton('btn ghost', 'Cancel', () => answer(null), { type: 'button' })));
     form.addEventListener('submit', (e) => { e.preventDefault(); answer({ user: user.value, password: pass.value }); });
-    setTimeout(() => user.focus(), 0);
+    setTimeout(() => { if (form.isConnected) user.focus(); }, 0);
     return ['Sign in', [el('div', { translate: false, textContent: q.host }), ...(q.plain ? [el('div', { className: 'hint', textContent: 'This connection isn\u2019t encrypted, so others on the network could read the password.' })] : []), form]];
   },
   share: (q, answer) => ['Share your screen', [el('div', { translate: false, textContent: q.site }), el('div', { className: 'hint', textContent: 'Choose what this site can see. Sultan itself stays black in the picture while \u201cBlock screenshots and screen sharing\u201d is on.' }),
@@ -293,27 +310,53 @@ const ASKS = {
     ...(q.sources.length ? [] : [el('div', { textContent: 'Nothing on this PC can be shared right now.' })])]],
   passkey: (q, answer) => ['Choose an account', [el('div', { className: 'hint', translate: false, textContent: q.site }), ...q.accounts.map((a) => askButton('btn ghost passkey-choice', a.name, () => answer(a.id), { translate: false }))]],
 };
-let askTimer = null;
+let askTimer = null, activeAsk = null;
 function nextAsk() {
   if (asking || !askQueue.length) return;
+  // A question can outlive a closed guest while waiting behind another.
+  for (let i = askQueue.length - 1; i >= 0; i--) {
+    const q = askQueue[i];
+    if (q.wcId && !tabs.some(t => !t.sleeping && guestId(t) === q.wcId))
+      window.sultan.askAnswer(askQueue.splice(i, 1)[0].id, null);
+  }
+  if (!askQueue.length) { clearTimeout(askTimer); return; }
   // What a page says waits until you look at that page, and until your own open window is closed
   const now = current() && !current().sleeping ? guestId(current()) : 0;
   const at = askQueue.findIndex((q) => q.kind !== 'talk' || (q.wcId === now && modalEl.hidden && !bossOn));
   clearTimeout(askTimer);
   if (at < 0) { askTimer = setTimeout(nextAsk, 400); return; }
   const [q] = askQueue.splice(at, 1);
-  if (!Object.hasOwn(ASKS, q.kind)) { window.sultan.askAnswer(q.id, null); return; }
+  if (!Object.hasOwn(ASKS, q.kind)) { window.sultan.askAnswer(q.id, null); setTimeout(nextAsk, 0); return; }
   asking = true;
-  let result = null;
-  const [title, parts] = ASKS[q.kind](q, (value) => { result = value; closeModal(); });
+  const token = activeAsk = {}, wasMode = mode;
+  const tab = q.wcId ? tabs.find(t => !t.sleeping && guestId(t) === q.wcId) : null;
+  const view = tab?.view;
+  let result = null, left = false;
+  const currentQuestion = () => activeAsk === token && !left && mode === wasMode &&
+    (!q.wcId || (!bossOn && tabs.includes(tab) && tab.view === view && view.isConnected && guestId(tab) === q.wcId));
+  const depart = e => {
+    if (e.isMainFrame === false || e.isSameDocument) return;
+    left = true;
+    if (activeAsk === token) closeModal();
+  };
+  const [title, parts] = ASKS[q.kind](q, (value) => {
+    if (activeAsk !== token) return;
+    result = currentQuestion() ? value : null;
+    closeModal();
+  });
   openModal(q.kind === 'talk' ? title : T(title), (body) => {
     body.append(...parts);
     const dialog = modalEl.querySelector('.card');
     const described = body.querySelector('#page-ask-detail');
     if (described) dialog.setAttribute('aria-describedby', q.kind === 'program' ? 'page-ask-source page-ask-detail' : 'page-ask-detail');
+    view?.addEventListener('did-start-navigation', depart);
+    view?.addEventListener('render-process-gone', depart);
     modalCleanup = () => {
       if (described) dialog.removeAttribute('aria-describedby');
-      asking = false; window.sultan.askAnswer(q.id, result); setTimeout(nextAsk, 0);
+      view?.removeEventListener('did-start-navigation', depart);
+      view?.removeEventListener('render-process-gone', depart);
+      const answer = currentQuestion() ? result : null;
+      activeAsk = null; asking = false; window.sultan.askAnswer(q.id, answer); setTimeout(nextAsk, 0);
     }; // closing it any other way means no
   });
 }
@@ -446,3 +489,4 @@ async function offerAutofillSave(offer) {
   clearTimeout(savebarTimer);
   savebarTimer = setTimeout(hideSavebar, 60000);
 }
+
