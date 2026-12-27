@@ -15,7 +15,7 @@ const make=(rows=[clean(entry('Old')),clean(entry('Taken'))])=>{
  let writes=0,fail=false;
  const ctx={savedTabs:rows,unlocked:true,mode:'real',vaultKey:true,vaultBroken:false,fromUI:e=>e===1,saveVault(){writes++;if(fail)throw Error('disk')}};
  try{register(ctx)}finally{Module._load=orig}
- return {ctx,rename:(newName,replace=false,opts={})=>handles.get('savedtabs:save')(opts.sender??1,{name:newName,renameFrom:opts.from??'Old',renameAt:opts.at??oldDate,tabs:[{url:'https://wrong.test'}]},replace),writes:()=>writes,fail:()=>fail=true};
+ return {ctx,rename:(newName,replace=false,opts={})=>handles.get('savedtabs:save')(opts.sender??1,{name:newName,renameFrom:opts.from??'Old',renameAt:opts.at??oldDate,tabs:[{url:'https://wrong.test'}]},replace),save:name=>handles.get('savedtabs:save')(1,{name,tabs:[{url:'https://example.test/new'}]},false),writes:()=>writes,fail:()=>fail=true};
 };
 check('rename preserves tabs and changes name in one write',()=>{let m=make(),tabs=m.ctx.savedTabs[0].tabs;assert.equal(m.rename('New'),'saved');assert.deepEqual(m.ctx.savedTabs.map(x=>x.name),['New','Taken']);assert.deepEqual(m.ctx.savedTabs[0].tabs,tabs);assert.equal(m.writes(),1)});
 check('taken name asks first, case insensitive',()=>{let m=make();assert.equal(m.rename('taken'),'exists');assert.equal(m.writes(),0);assert.deepEqual(m.ctx.savedTabs.map(x=>x.name),['Old','Taken'])});
@@ -27,6 +27,14 @@ check('case-only change does not require confirmation',()=>{let m=make();assert.
 check('missing or stale source rejected',()=>{let m=make();assert.equal(m.rename('New',false,{from:'Gone'}),'failed');assert.equal(m.rename('New',false,{at:oldDate-1}),'failed');assert.equal(m.writes(),0)});
 check('failed disk write rolls back both names',()=>{let m=make();let before=m.ctx.savedTabs;m.fail();assert.equal(m.rename('Taken',true),'failed');assert.equal(m.ctx.savedTabs,before)});
 check('capacity stays at 100 when renaming',()=>{let m=make([clean(entry('Old')),...Array.from({length:99},(_,i)=>clean(entry('Set '+i)))]);assert.equal(m.rename('New'),'saved');assert.equal(m.ctx.savedTabs.length,100)});
+check('saved or renamed again after a deletion by a PC whose clock is ahead',()=>{
+  const lists=savedTabs=>({favorites:[],logins:[],watchLater:[],savedTabs}),ahead=Date.now()+365*864e5;
+  const state=stamp({},lists([clean(entry('Other'))]),1);state['s:work']=[ahead,null];
+  for(const row of ['Old','Work']){const m=make([clean(entry('Old'))]);m.ctx.syncData={state};
+    assert.equal(row==='Old'?m.rename('Work'):m.save('Work'),'saved');
+    const next=stamp(state,lists(m.ctx.savedTabs),Date.now());assert.equal(next['s:work'][1]?.name,'Work');assert(next['s:work'][0]>ahead);
+    assert.equal(merge(next,state,false)['s:work'][1]?.name,'Work');}
+});
 check('sync old name deletion and new name addition',()=>{let m=make(),lists=savedTabs=>({favorites:[],logins:[],watchLater:[],savedTabs});let original=m.ctx.savedTabs,base=stamp({},lists(original),oldDate);assert.equal(m.rename('New'),'saved');let changed=stamp(base,lists(m.ctx.savedTabs),Date.now());assert.equal(changed['s:old'][1],null);assert.equal(changed['s:new'][1].name,'New');let peer=merge(base,changed,false);let applied=apply(peer,lists(original)).savedTabs;assert.deepEqual(applied.map(x=>x.name).sort(),['New','Taken']);assert.deepEqual(applied.find(x=>x.name==='New').tabs,original[0].tabs)});
 check('sync replacement converges old and target identities',()=>{let target=entry('Taken');target.tabs=[{url:'https://different.test'}];let m=make([clean(entry('Old')),clean(target)]),lists=savedTabs=>({favorites:[],logins:[],watchLater:[],savedTabs});let original=m.ctx.savedTabs,base=stamp({},lists(original),oldDate);assert.equal(m.rename('Taken',true),'saved');let changed=stamp(base,lists(m.ctx.savedTabs),Date.now());let applied=apply(merge(base,changed,false),lists(original)).savedTabs;assert.deepEqual(applied.map(x=>x.name),['Taken']);assert.deepEqual(applied[0].tabs,original[0].tabs)});
 console.log(passed+' Node checks passed; native UI separate.');

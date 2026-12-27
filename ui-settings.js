@@ -541,7 +541,7 @@ function renderSettings(root) {
     const onKey = async (e) => {
       e.preventDefault(); e.stopPropagation();
       if (e.key === 'Escape') { await stop(); btn.textContent = prettyKey(settings[which]); return; }
-      if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return; // wait for the actual key
+      if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(e.key) || e.getModifierState('AltGraph')) return; // wait for the actual key; AltGr types @ or \u20ac and is no shortcut
       const named = { ' ': 'Space', ArrowUp: null, ArrowDown: null, ArrowLeft: null, ArrowRight: null };
       // Use the physical key for letters, digits and F-keys (Alt/Shift can change e.key)
       let k = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : /^Digit[0-9]$/.test(e.code) ? e.code.slice(5) : /^F\d{1,2}$/.test(e.code) ? e.code
