@@ -111,12 +111,14 @@ const SultanBookmarks = (() => {
     }
     function show(id, focusKey, index = -1) {
       if (!root.isConnected || panelName !== 'favs') return;
+      const scroll = body.scrollTop, preserve = !!query.trim() || id === activeFolder;
       activeFolder = id;
       manager(body);
+      if (preserve) body.scrollTop = scroll;
       const rows = [...body.querySelectorAll('.bm-items .fav')];
       const row = rows.find(r => r.dataset.url === focusKey) || rows[Math.min(index, rows.length - 1)];
-      const fallback = index < 0 ? '.bm-location select' : query ? '.bm-manager input[type=search]' : '.bm-manager > .bm-actions button:last-child';
-      (row?.querySelector('.open') || body.querySelector(fallback)).focus();
+      const fallback = query.trim() ? '.bm-manager input[type=search]' : index < 0 ? '.bm-location select' : '.bm-manager > .bm-actions button:last-child';
+      (row?.querySelector('.open') || body.querySelector(fallback))?.focus({ preventScroll: preserve });
     }
     async function apply(request, after, focusKey, index) {
       const result = await window.sultan.changeBookmark(request).catch(() => null);
@@ -130,8 +132,21 @@ const SultanBookmarks = (() => {
       if (request.op === 'folder') {
         focusKey = favorites.find(f => isFolder(f) && !folders.has(f.id) && parent(f) === after)?.id;
       }
-      if (root.isConnected && (request.op === 'folder' || request.op === 'edit')) query = '';
-      if (after !== undefined) show(after, focusKey, index);
+      // Keep a global search and its scroll position when an existing item is
+      // edited or moved. A newly created folder still opens its destination.
+      if (root.isConnected && request.op === 'folder') query = '';
+      const linkChange = (request.op === 'edit' || request.op === 'delete') && !folders.has(request.target);
+      if (linkChange && root.isConnected && panelName === 'favs' && (after === activeFolder || query.trim())) {
+        const scroll = body.scrollTop;
+        editor.hidden = true;
+        editor.replaceChildren();
+        draw();
+        body.scrollTop = scroll;
+        const rows = [...list.querySelectorAll('.fav')];
+        const row = rows.find(r => r.dataset.url === focusKey) || rows[Math.min(index, rows.length - 1)];
+        (row?.querySelector('.open') || search).focus({ preventScroll: true });
+        syncAdd();
+      } else if (after !== undefined) show(request.op === 'edit' && query.trim() ? activeFolder : after, focusKey, index);
     }
     const pickerNav = picker(activeFolder);
     pickerNav.addEventListener('change', () => { query = ''; show(pickerNav.value); });
@@ -161,7 +176,7 @@ const SultanBookmarks = (() => {
           const raw = address.value.trim();
           url = normalizeUrl(/^[a-z][\w+.-]*:/i.test(raw) ? raw : 'https://' + raw);
           if (!url) { error.textContent = T('That doesn’t look like a web address.'); address.focus(); return; }
-          if (favorites.some(f => f !== item && normalizeUrl(f.url) === url)) {
+          if (favorites.some(f => key(f) !== key(item) && normalizeUrl(f.url) === url)) {
             error.textContent = T('This address is already saved.');
             address.focus();
             return;
@@ -237,18 +252,34 @@ const SultanBookmarks = (() => {
     // Keep only currently displayed rows: no off-screen DOM cache survives searches.
     let previousRows = new Map();
     function draw() {
+      const q = query.trim().toLowerCase(), matches = favorites.filter(item =>
+        q ? (item.title + ' ' + (item.url || '')).toLowerCase().includes(q) : parent(item) === activeFolder);
+      const paths = new Map();
+      const infoFor = item => {
+        if (!q || !parent(item)) return '';
+        const id = parent(item);
+        if (!paths.has(id)) paths.set(id, path(id));
+        return paths.get(id);
+      };
+      // Typing a longer query often leaves the same results. Don't detach and
+      // reattach thousands of already identical rows, or lose their focus.
+      const prior = [...previousRows.values()];
+      if (matches.length && matches.length === prior.length && matches.every((item, i) => {
+        const old = previousRows.get(key(item)), folder = isFolder(item);
+        const sub = [folder ? T('Folder') : item.url, infoFor(item)].filter(Boolean).join(' · ');
+        return old === prior[i] && old.title === item.title && old.url === item.url &&
+          old.sub === sub && old.parent === parent(item) && old.searching === !!q && old.folder === folder;
+      })) return;
       const fragment = document.createDocumentFragment(), nextRows = new Map();
-      const q = query.trim().toLowerCase();
-      for (const item of favorites) {
-        if (q ? !(item.title + ' ' + (item.url || '')).toLowerCase().includes(q) : parent(item) !== activeFolder) continue;
+      for (const item of matches) {
         const folder = isFolder(item);
-        const info = q && parent(item) ? path(parent(item)) : '';
+        const info = infoFor(item);
         const sub = [folder ? T('Folder') : item.url, info].filter(Boolean).join(' · ');
-        const old = previousRows.get(item);
-        previousRows.delete(item);
+        const identity = key(item), old = previousRows.get(identity);
+        previousRows.delete(identity);
         if (old && old.title === item.title && old.url === item.url &&
-            old.sub === sub && old.searching === !!q && old.folder === folder) {
-          nextRows.set(item, old);
+            old.sub === sub && old.parent === parent(item) && old.searching === !!q && old.folder === folder) {
+          nextRows.set(identity, old);
           fragment.append(old.row);
           continue;
         }
@@ -282,7 +313,7 @@ const SultanBookmarks = (() => {
         del.dataset.action = 'remove';
         row.dataset.url = key(item);
         if (!q) open.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowUp Control+Shift+ArrowDown');
-        nextRows.set(item, { row, title: item.title, url: item.url, sub, searching: !!q, folder });
+        nextRows.set(identity, { row, title: item.title, url: item.url, sub, parent: parent(item), searching: !!q, folder });
         fragment.append(row);
       }
       if (!fragment.childElementCount) fragment.append(!q && !favorites.length
@@ -346,3 +377,4 @@ const SultanBookmarks = (() => {
   }
   return { manager, updateBar, dialAction };
 })();
+
