@@ -312,8 +312,27 @@ urlEl.addEventListener('blur', () => { urlWrap.classList.remove('focus'); setTim
 
 // Back and Forward look faint when there is nowhere to go; right-click lists the pages, middle-click opens one in a new tab
 const navButtons = [[document.getElementById('btn-back'), -1, 'canGoBack'], [document.getElementById('btn-forward'), 1, 'canGoForward']];
+let tooltipTab;
+const reloadControl = document.getElementById('btn-reload');
+function updateLoadTooltip() {
+  const t = current();
+  const loading = t && !t.sleeping && t.tab.classList.contains('loading');
+  reloadControl.title = loading ? T('Cancel') + ' · ' + T('Loading…') : T('Reload (F5)');
+}
+const loadTooltipObserver = new MutationObserver(updateLoadTooltip);
 function updateNav() {
-  const view = current()?.view;
+  const t = current();
+  const view = t?.view;
+  if (tooltipTab !== t?.tab) {
+    loadTooltipObserver.disconnect();
+    if (tooltipTab) tooltipTab.querySelector('.close').title = T('Close tab');
+    tooltipTab = t?.tab;
+    if (tooltipTab) {
+      tooltipTab.querySelector('.close').title = T('Close tab') + ' (Ctrl+W)';
+      loadTooltipObserver.observe(tooltipTab, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+  updateLoadTooltip();
   for (const [button, , can] of navButtons) {
     let on = false;
     try { on = !!view && view[can](); } catch { /* the page isn't ready yet */ }
