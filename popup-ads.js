@@ -33,8 +33,11 @@ function parse(texts) {
       if (!line || line[0] === '!' || line[0] === '[' || /#@?[?$^]*#/.test(line)) continue;
       const at = line.lastIndexOf('$');
       if (at < 0) continue;
-      const opts = line.slice(at + 1).split(',').map((o) => o.trim()), names = opts.map((o) => o.toLowerCase());
-      if (!names.some((o) => o === 'popup' || o === 'popunder' || o === 'all')) continue;
+      // Almost every network rule has options but does not govern pop-ups.
+      // Check complete option tokens before allocating the two option arrays.
+      const options = line.slice(at + 1);
+      if (!/(?:^|,)\s*(?:popup|popunder|all)\s*(?=,|$)/i.test(options)) continue;
+      const opts = options.split(',').map((o) => o.trim()), names = opts.map((o) => o.toLowerCase());
       const except = line.startsWith('@@'), address = line.slice(except ? 2 : 0, at);
       if (!opts.every((o, i) => KEEP.test(names[i]) || OTHER.test(names[i]) || DEST.test(names[i]))) continue; // a condition that can't be checked here
       const kept = opts.filter((_, i) => KEEP.test(names[i])), site = (/^\|\|([^/^$*|]+)\^?\|?$/.exec(address) || [])[1];
