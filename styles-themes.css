@@ -5,12 +5,12 @@ html[data-shell-theme=dark] body:not(.plain) :is(
   #site-info, #tabsearch, #tabpreview, .palette, .snapshot:not(.snip), #toast:not(:empty)) {
   background-color: var(--panel);
   border-color: var(--control-edge, color-mix(in srgb, var(--accent) 25%, var(--edge)));
-  box-shadow: inset 0 0 0 1px var(--control-edge, var(--edge)), inset 0 28px 48px -36px rgba(var(--accent-rgb), .26),
+  box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge, var(--edge)), inset 0 28px 48px -36px rgba(var(--accent-rgb), .26),
     0 12px 30px rgba(0, 0, 0, .38);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html[data-shell-theme=dark] body:not(.plain) .stage.wp-pinned .webpanel {
-  box-shadow: inset 0 0 0 1px var(--control-edge, var(--edge));
+  box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge, var(--edge));
 }
 html[data-shell-theme=dark] body:not(.plain) :is(.drawer-head, .card-head) h2::before {
   background: var(--accent-text); box-shadow: none;
@@ -95,14 +95,14 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   /* Inputs in Settings, drawers, quick setup, search, dialogs and menus. */
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.field, select) {
     background-color: var(--panel-2);
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.field, select):focus {
     box-shadow: inset 0 0 0 2px var(--accent-text);
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(#find-input, #tabsearch-input) {
     background-color: var(--panel-2);
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .url-wrap:not(.focus) .url-frame {
     background: var(--control-edge);
@@ -126,7 +126,7 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   /* Switches: the thumb and outer boundary must remain visible on both
      surfaces. Keep the chosen accent and the position difference when on (the thumb's dark edge keeps it visible on pale colours). */
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) input.sw {
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) input.sw:not(:checked) {
     background: var(--panel-3);
@@ -135,24 +135,24 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
     background: var(--muted);
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) input.sw:checked {
-    box-shadow: inset 0 0 0 1px var(--accent-text);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text);
   }
 
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .btn:not(.ghost, .danger, :disabled, [aria-disabled=true]) {
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .btn:not(.ghost, .danger, :disabled, [aria-disabled=true]):hover {
-    box-shadow: inset 0 0 0 1px var(--control-edge), inset 0 0 0 2px var(--on-accent);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge), inset 0 0 0 2px var(--on-accent);
   }
 
   /* Secondary actions, even when the light or custom accent is very pale. */
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.btn.ghost, .gm-vbtn, .sidesetup .wp-quick button) {
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.btn.ghost, .gm-vbtn, .sidesetup .wp-quick button):hover:not(:disabled, [aria-disabled=true]) {
     color: var(--text);
     background-color: var(--control-hover);
-    box-shadow: inset 0 0 0 1px var(--accent-text);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text);
   }
   /* A disabled textual action stays legible, with a plain thin
      edge instead of the accent. Preserve native disabled/aria-disabled semantics. */
@@ -160,7 +160,7 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
     opacity: 1;
     color: var(--faint);
     background: var(--panel-2);
-    box-shadow: inset 0 0 0 1px var(--edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--edge);
     cursor: default;
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.nav-btn, .side-btn, .tab-plus, .toolbar .nav-btn):is(:disabled, [aria-disabled=true], .nowhere) {
@@ -170,7 +170,7 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.field, select):disabled {
     color: var(--faint);
     opacity: 1;
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
     cursor: default;
   }
   /* Limiter selects are in fact enabled when the switch is off. */
@@ -230,7 +230,7 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .prog {
     background: var(--panel-3);
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .prog i {
     background: var(--accent-text);
@@ -247,12 +247,12 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
      wallpaper previews, colour swatches and context-specific brand marks. */
   html[data-shell-theme=light] body:not(.plain) :is(.drawer, .quick, .sidesetup, .gxmenu, .webpanel, .suggest) {
     background-color: var(--panel);
-    box-shadow: inset 0 0 0 1px var(--control-edge), 0 12px 30px rgba(0, 0, 0, .16);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge), 0 12px 30px rgba(0, 0, 0, .16);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   html[data-shell-theme=light] body:not(.plain) .stage.wp-pinned .webpanel {
-    box-shadow: inset 0 0 0 1px var(--control-edge);
+    box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
   }
   html[data-shell-theme=light] body:not(.plain) :is(#tabsearch, #tabpreview, #site-info, .palette, .snapshot:not(.snip)) {
     border-color: var(--control-edge);
@@ -266,6 +266,27 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   html[data-shell-theme=light] body:not(.plain) :is(.tab .close, .tab .audio, .url-act):hover {
     background-color: var(--control-hover);
     color: var(--text);
+  }
+}
+
+/* Snap decorative rim thickness (not its position) to a whole device pixel
+   at common fractional display scales. Keep the 1px fallback and leave true
+   borders, focus outlines and SVG geometry untouched. The shell's zoom is
+   independent from the display resolution; compensate only zoomed regions. */
+@supports (width: round(nearest, 1px, 1px)) {
+  @media (resolution: 1.25dppx) { :root { --shell-device-pixel: .8px; } }
+  @media (resolution: 1.5dppx) { :root { --shell-device-pixel: .66666666px; } }
+  @media (resolution: 1.75dppx) { :root { --shell-device-pixel: .57142857px; } }
+  @media (forced-colors: none) and (resolution: 1.25dppx),
+         (forced-colors: none) and (resolution: 1.5dppx),
+         (forced-colors: none) and (resolution: 1.75dppx) {
+    body:not(.plain) { --shell-rim: round(nearest, 1px, var(--shell-device-pixel)); }
+    body:not(.plain) > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
+    body:not(.plain) .main > :is(.top, .toolbar, #bookmark-bar, #findbar, #savebar, #permbar, #hangbar, #updatebar, #nagbar),
+    body:not(.plain) .stage > :is(.quick, .drawer), body:not(.plain) .webpanel > .drawer-head,
+    body:not(.plain) .palette {
+      --shell-rim: round(nearest, 1px, calc(var(--shell-device-pixel) / var(--shell-scale, 1)));
+    }
   }
 }
 
@@ -360,3 +381,4 @@ body:not(.plain) .toolbar { container: toolbar / inline-size; }
 body:not(.plain) .toolbar .url-wrap {
   margin-inline: 0; min-width: min(220px, 100%);
 }
+
