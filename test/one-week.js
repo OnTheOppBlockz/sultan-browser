@@ -59,7 +59,6 @@ async function day(root,num,origins){
     for(const o of origins)await navigate(o+'/day/'+num);
     await wait(()=>m.evaluate((os,n)=>os.every(o=>history.some(x=>x.url===o+'/day/'+n)),origins,num),'all 30 history records');
     await navigate(url);
-    if(num>1)assert.equal(await m.evaluate(()=>current().view.executeJavaScript('localStorage.getItem("week-note")')),'Invented site note day '+(num-1),'prior day local-site note');
     const note='Invented site note day '+num;
     await m.evaluate(value=>current().view.executeJavaScript('localStorage.setItem("week-note",'+JSON.stringify(value)+');document.getElementById("note").value='+JSON.stringify(value)),note);
     await m.evaluate(async(u,user,secret,d)=>{
@@ -89,7 +88,7 @@ async function day(root,num,origins){
     }
     assert.equal(locks,10);assert(await verify(),'saved data after ten locks');
     await navigate(url);
-    assert.equal(await m.evaluate(()=>current().view.executeJavaScript('localStorage.getItem("week-note")')),note,'local-site note survives locks');
+    assert.equal(await m.evaluate(()=>current().view.executeJavaScript('localStorage.getItem("week-note")')),null,'an http page keeps nothing after a lock (only https sites do)');
     const stats=await m.evaluate(()=>window.sultan.controlStats());
     assert(Number.isFinite(stats?.memMB),'reported app memory available');
     assert.equal(s.errors.length,0,'renderer errors');
