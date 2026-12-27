@@ -71,6 +71,9 @@ function renderSavedTabs(body) {
         if (saved) { closeModal(); openSavedSet(saved); }
         else { open.disabled = false; open.focus(); }
       });
+      const renameLabel = el('span', { id: 'saved-tabs-rename-' + i, textContent: T('Rename') });
+      const rename = el('button', { className: 'btn ghost small' }, renameLabel);
+      rename.setAttribute('aria-labelledby', renameLabel.id + ' ' + title.id);
       const action = el('span', { id: 'saved-tabs-delete-' + i, textContent: 'Delete' });
       const del = el('button', { className: 'btn ghost small' }, action);
       del.setAttribute('aria-labelledby', action.id + ' ' + title.id);
@@ -87,7 +90,60 @@ function renderSavedTabs(body) {
         await draw();
         if (list.isConnected) (list.querySelectorAll('.open')[Math.min(i, list.children.length - 1)] || search || name).focus();
       });
-      const row = el('div', { className: 'fav' }, open, del);
+      const row = el('div', { className: 'fav' }, open, rename, del);
+      row.dataset.name = s.name;
+      rename.addEventListener('click', () => {
+        const input = el('input', { className: 'field', type: 'text', maxLength: 60, value: s.name, dir: 'auto' });
+        input.setAttribute('aria-label', T('Rename') + ': ' + s.name);
+        const confirm = el('button', { className: 'btn small', textContent: T('Save') });
+        const cancel = el('button', { className: 'btn ghost small', textContent: T('Cancel') });
+        let replace = false, busy = false;
+        const label = () => {
+          confirm.textContent = T(replace ? 'Replace' : 'Save');
+          confirm.disabled = busy || !input.value.trim();
+          input.disabled = cancel.disabled = busy;
+        };
+        const restore = () => {
+          if (busy || !row.isConnected) return;
+          row.replaceChildren(open, rename, del);
+          rename.focus();
+        };
+        const submit = async () => {
+          if (busy || confirm.disabled) return;
+          const wanted = input.value;
+          busy = true; label();
+          const answer = await window.sultan.savedTabsSave({ name: wanted, renameFrom: s.name, renameAt: s.at }, replace).catch(() => 'failed');
+          busy = false;
+          if (!row.isConnected) return;
+          if (answer === 'saved') {
+            await draw();
+            if (!list.isConnected) return;
+            const key = wanted.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 60).trim().toLowerCase();
+            const updated = [...list.children].find(r => r.dataset.name?.toLowerCase() === key);
+            (updated?.querySelector('.open') || search || name).focus();
+            return;
+          }
+          replace = answer === 'exists';
+          label();
+          if (answer === 'failed') { toast('Could not save'); input.focus(); }
+          else confirm.focus();
+        };
+        input.addEventListener('input', () => { replace = false; label(); });
+        input.addEventListener('keydown', e => {
+          if (e.isComposing || e.repeat) return;
+          if (e.key === 'Enter') { e.preventDefault(); submit(); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); restore(); }
+        });
+        for (const control of [confirm, cancel]) control.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && !e.isComposing) { e.stopPropagation(); e.preventDefault(); restore(); }
+        });
+        confirm.addEventListener('click', submit);
+        cancel.addEventListener('click', restore);
+        row.replaceChildren(input, confirm, cancel);
+        label();
+        input.focus();
+        input.select();
+      });
       row.setAttribute('role', 'listitem');
       return row;
     }));
