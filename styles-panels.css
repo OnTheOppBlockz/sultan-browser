@@ -147,3 +147,30 @@ input[type=range] { accent-color: var(--accent); width: 140px; height: 24px; }
   #saved-tabs :is(.open, .btn):focus-visible, .saved-tabs-actions :is(.field, .btn):focus-visible,
   .saved-tabs-search .field:focus-visible { outline-color: Highlight; }
 }
+
+/* Actionable stopped-page notice: same toast and palette, sized in shell
+   units. The renderer opts in only for a user-actionable blocked address. */
+html[data-shell-theme] body:not(.plain) #toast[data-popup-action]:not(:empty) {
+  pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  box-sizing: border-box; max-inline-size: min(420px, calc((100vw - 24px) / var(--shell-scale, 1)));
+  bottom: calc(16px / var(--shell-scale, 1)); padding: 10px 12px;
+  background-color: var(--panel); color: var(--text); font-size: 13px; line-height: 1.45;
+  border: 1px solid var(--control-edge, var(--edge)); border-inline-start: 3px solid var(--accent-text);
+}
+#toast[data-popup-action] .popup-notice-text {
+  flex: 1 1 180px; min-inline-size: 0; max-block-size: calc(40vh / var(--shell-scale, 1));
+  overflow: auto; overflow-wrap: anywhere;
+}
+#toast[data-popup-action] .popup-notice-actions {
+  display: flex; flex: 0 1 auto; flex-wrap: wrap; max-inline-size: 100%; gap: 6px;
+}
+#toast[data-popup-action] .popup-notice-actions .btn {
+  min-block-size: 34px; min-inline-size: 34px; max-inline-size: 100%; white-space: normal;
+  overflow-wrap: anywhere; padding-inline: 8px;
+}
+#toast[data-popup-action] .popup-notice-actions .btn:focus-visible { outline-offset: -2px !important; }
+@media (forced-colors: active) {
+  html[data-shell-theme] body:not(.plain) #toast[data-popup-action]:not(:empty) {
+    background: Canvas; color: CanvasText; border: 1px solid CanvasText; border-inline-start: 3px solid Highlight;
+  }
+}
