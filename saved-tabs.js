@@ -28,6 +28,20 @@ module.exports = (ctx) => {
   ipcMain.handle('savedtabs:list', (e) => (ctx.fromUI(e) && open() ? summary() : []));
   // 'saved', 'exists' (nothing was changed: ask first) or 'failed'
   ipcMain.handle('savedtabs:save', (e, set, replace) => {
+    // Rename uses the existing shell-only save method, but never trusts tabs
+    // supplied by the renderer. Replace the whole list in one vault write.
+    if (set && Object.prototype.hasOwnProperty.call(set, 'renameFrom')) {
+      if (!ctx.fromUI(e) || !open() || typeof set.renameFrom !== 'string') return 'failed';
+      const source = ctx.savedTabs.find(s => s.name === set.renameFrom && s.at === set.renameAt);
+      const name = nameOf(set.name);
+      if (!source || !name) return 'failed';
+      if (source.name === name) return 'saved';
+      const others = ctx.savedTabs.filter(s => s !== source);
+      const remaining = others.filter(s => !sameName(s.name, name));
+      if (remaining.length !== others.length && replace !== true) return 'exists';
+      const renamed = cleanSet({ ...source, name, at: Date.now() });
+      return renamed && keep([renamed, ...remaining]) ? 'saved' : 'failed';
+    }
     const clean = ctx.fromUI(e) && open() && cleanSet({ ...set, at: Date.now() });
     if (!clean) return 'failed';
     const others = ctx.savedTabs.filter((s) => !sameName(s.name, clean.name));
