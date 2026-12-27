@@ -296,6 +296,19 @@
   :root[data-look=light][data-pattern=dunes] body {
     background: radial-gradient(ellipse 93% 59% at 83% 108%, #e1e6f0 75%, color-mix(in srgb, var(--accent) 32%, #e1e6f0) 75.4%, transparent 76%), radial-gradient(ellipse 107% 82% at 10% 126%, #f5f7fb 80%, color-mix(in srgb, var(--accent-2) 32%, #f5f7fb) 81%, transparent 82%), var(--paper);
   }
+  /* A wide, short window can use its spare horizontal room before it scrolls.
+     Keep explicit tile-size/density preferences and the 12-favorite limit. */
+  #dials, body.no-clock #dials { width: min(1360px, 100%); }
+  @media (max-height: 640px) {
+    main, body.no-clock main { padding-block-start: 16px; padding-block-end: 16px; }
+    .time-block #date { margin-block-end: 12px; }
+    [data-clock-layout=inline] .time-block { margin-bottom: 12px; }
+    [data-clock-layout=inline] #date { margin: 0; }
+    :root[data-density=normal] #dials, :root[data-density=normal] body.no-clock #dials { margin-top: 16px; gap: 12px; }
+    :root[data-density=normal][data-tile-size=auto] #dials .tile .card { height: 80px; }
+    .empty { margin-top: 12px; }
+    #later, #recent { margin-top: 16px; }
+  }
 </style>
 <link rel="stylesheet" href="glow.css">
 </head>
@@ -330,3 +343,4 @@
   <script src="glow.js"></script>
 </body>
 </html>
+
