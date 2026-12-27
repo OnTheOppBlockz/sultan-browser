@@ -106,8 +106,32 @@ const EVERYDAY_WORDS = [
 
 ];
 
+
+// Search-only vocabulary, indexed by existing control IDs and data-setting keys.
+// It is not shown as interface copy, and does not depend on translating a label.
+const LOCAL_SEARCH_WORDS = {
+  'look-shellScale': { de: 'schrift größer text vergrößern zoom', ar: 'تكبير الخط حجم النص', ja: '文字を大きく 拡大 文字サイズ', fi: 'suurempi teksti suurenna fonttikoko' },
+  'look-shellTheme': { de: 'nachtmodus dunkelmodus hellmodus', ar: 'الوضع الليلي الوضع الداكن المظهر', ja: 'ダークモード 夜間モード ライトモード', fi: 'yötila tumma tila vaalea tila' },
+  'look-shellFont': { de: 'schriftart schrift ändern', ar: 'نوع الخط تغيير الخط', ja: 'フォント変更 書体', fi: 'vaihda fontti kirjasinlaji' },
+  'look-uiDensity': { de: 'abstand kompakt zeilen', ar: 'تباعد كثافة الصفوف', ja: '行間 余白 コンパクト', fi: 'riviväli tiivis välit' },
+  'look-sidebarPosition': { de: 'seitenleiste rechts links', ar: 'الشريط الجانبي يمين يسار', ja: 'サイドバー 右 左', fi: 'sivupalkki oikealle vasemmalle' },
+  'look-tabPosition': { de: 'vertikale tabs seitliche tabs', ar: 'علامات تبويب عمودية جانبية', ja: '縦型タブ 垂直タブ', fi: 'pystysuuntaiset välilehdet sivuvälilehdet' },
+  'ui-volume': { de: 'klickgeräusche leiser lautstärke', ar: 'خفض صوت النقر مستوى الصوت', ja: 'クリック音 音量 小さく', fi: 'napsautusäänet hiljennä äänenvoimakkuus' },
+  'customise-toolbar': { de: 'werkzeugleiste anpassen schaltflächen', ar: 'تخصيص شريط الأدوات الأزرار', ja: 'ツールバー カスタマイズ ボタン', fi: 'muokkaa työkalurivi painikkeet' },
+  'search-engine': { de: 'standardsuche suchanbieter wechseln', ar: 'تغيير محرك البحث الافتراضي', ja: '既定の検索 検索エンジン変更', fi: 'vaihda oletushakukone hakupalvelu' },
+  'site-search': { de: 'suchkürzel suchschlüsselwort', ar: 'اختصارات البحث كلمات البحث', ja: '検索ショートカット 検索キーワード', fi: 'haun pikavalinnat hakusanat' },
+  'settings-new-password': { de: 'hauptpasswort ändern', ar: 'تغيير كلمة المرور الرئيسية', ja: 'マスターパスワード変更', fi: 'vaihda pääsalasana' },
+  adblock: { de: 'werbung blockieren werbeblocker', ar: 'حظر الإعلانات مانع الإعلانات', ja: '広告ブロック 広告を消す', fi: 'mainosten esto mainosesto' },
+  wipeOnFailures: { de: 'falsche passwortversuche löschgrenze', ar: 'محاولات كلمة المرور الخاطئة حد المسح', ja: 'パスワード失敗回数 消去制限', fi: 'väärät salasanayritykset poistamisraja' },
+  saveLogins: { de: 'passwortmanager passwörter speichern', ar: 'مدير كلمات المرور حفظ تسجيل الدخول', ja: 'パスワード管理 保存したログイン', fi: 'salasananhallinta tallenna kirjautumiset' },
+  restoreTabs: { de: 'sitzung wiederherstellen alte tabs', ar: 'استعادة الجلسة علامات التبويب السابقة', ja: 'セッション復元 前のタブ', fi: 'palauta istunto vanhat välilehdet' },
+  translateOffer: { de: 'webseite übersetzen seitenübersetzung', ar: 'ترجمة الموقع ترجمة الصفحات', ja: 'ウェブページ翻訳 サイト翻訳', fi: 'käännä verkkosivu sivun käännös' },
+  virusCheck: { de: 'virenscanner downloads prüfen', ar: 'فحص التنزيلات مكافحة الفيروسات', ja: 'ウイルススキャン ダウンロード検査', fi: 'virustarkistus tarkista lataukset' },
+};
+
 function settingsSearchText(node) {
   const parts = [node.textContent];
+  const locale = SULTAN_LANG.toLowerCase().split('-')[0];
   for (const [about, words] of EVERYDAY_WORDS) if (about.test(node.textContent.trim())) parts.push(words);
   for (const child of [node, ...node.querySelectorAll('[aria-label],[placeholder],[title],[data-setting],[id]')]) {
     for (const attribute of ['aria-label', 'placeholder', 'title']) {
@@ -117,6 +141,10 @@ function settingsSearchText(node) {
     const key = child.dataset.setting || (child.id.startsWith('look-') ? child.id.slice(5) : '');
     if (key) parts.push(key.replace(/([a-z0-9])([A-Z])/g, '$1 $2'));
     if (Object.hasOwn(SETTINGS_SEARCH_ALIASES, child.id)) parts.push(SETTINGS_SEARCH_ALIASES[child.id]);
+    for (const stable of [child.id, child.dataset.setting]) {
+      if (stable && Object.hasOwn(LOCAL_SEARCH_WORDS, stable) && Object.hasOwn(LOCAL_SEARCH_WORDS[stable], locale))
+        parts.push(LOCAL_SEARCH_WORDS[stable][locale]);
+    }
   }
   return parts.join(' ');
 }

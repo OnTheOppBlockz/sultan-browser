@@ -265,11 +265,16 @@ for (const w of later) {
   try { url = new URL(String(w.url)); } catch { continue; }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
   const a = document.createElement('a');
+  a.translate = false; // website titles are data, not interface strings
   a.href = url.href;
   bindBackgroundLink(a, w.url);
+  const title = String(w.title || url.hostname).slice(0, 500);
+  a.title = title;
   const name = document.createElement('span');
-  name.textContent = String(w.title || url.hostname).slice(0, 80);
+  name.textContent = title; // CSS clips visually; assistive technology retains the title
+  name.dir = 'auto';
   const small = document.createElement('small');
+  small.dir = 'ltr';
   small.textContent = url.hostname.replace(/^www\./, '');
   a.append(name, small);
   laterBox.append(a);
