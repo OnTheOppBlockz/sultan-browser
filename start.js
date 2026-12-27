@@ -184,6 +184,7 @@ function tileFor({ key, href, host, title }) {
   });
   return a;
 }
+const dialMotion = new Set();
 function moveDial(from, to) {
   const tiles = [...dials.querySelectorAll('a')];
   const before = tiles.map(tile => tile.getBoundingClientRect());
@@ -194,8 +195,13 @@ function moveDial(from, to) {
   if (!still) tiles.forEach((tile, i) => {
     const after = tile.getBoundingClientRect();
     const x = before[i].left - after.left, y = before[i].top - after.top;
-    if (x || y) tile.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }],
-      { duration: 180, easing: 'ease-out' });
+    if (x || y) {
+      const animation = tile.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }],
+        { duration: 180, easing: 'ease-out' });
+      dialMotion.add(animation);
+      const clear = () => dialMotion.delete(animation);
+      animation.finished.then(clear, clear);
+    }
   });
   sendStart('order', [...dials.querySelectorAll('a')].map(a => a.dataset.key));
 }
@@ -339,7 +345,11 @@ function updateMotion() {
   still = motionPreference.matches || data.motion === 'off' || data.motion === 'reduced';
   document.documentElement.classList.toggle('still', still);
   document.documentElement.dataset.motion = still ? 'off' : 'full';
-  if (still) delete document.documentElement.dataset.entryMotion;
+  if (still) {
+    delete document.documentElement.dataset.entryMotion;
+    for (const animation of dialMotion) animation.cancel();
+    dialMotion.clear();
+  }
 }
 updateMotion();
 // This opt-in belongs to the initial page only; live appearance updates cannot replay it.
