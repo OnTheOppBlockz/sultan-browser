@@ -4,7 +4,7 @@
 2. Show or hide individual buttons. Drag a row or use its arrow buttons to change the order.
 3. Choose **Save** to keep your layout or **Cancel** to discard changes.
 
-To bring missing buttons back, choose **Reset to default** and then **Save**. Some controls, such as the mini player, only appear when needed.
+To bring missing buttons back, choose **Reset to default** and then **Save**. Some controls, such as the mini player, only appear when needed. The Downloads button stays at the top right; **Ctrl+J** also opens the [download list](downloads.md).
 
 ## Command palette
 

@@ -18,10 +18,10 @@ Under **Settings > Downloads**, choose **Folder…** to change the destination o
 | --- | --- |
 | **Checking for viruses…** | Wait for the result. Sultan disables opening and dragging the file while it checks. |
 | **No threats found** | Defender reported no threat. Only open files you trust. |
-| **Microsoft Defender found a threat** | Sultan blocks opening and dragging. **Delete** removes the file. **Keep at my own risk** lets you open it despite the warning. It does not remove a threat. |
-| **Not checked for viruses** | The check did not produce a verdict. |
+| **Microsoft Defender found a threat** | Do not open the file. Sultan blocks opening and dragging it and offers **Delete**. The **Keep at my own risk** choice does not remove a threat; the warning remains. |
+| **Not checked for viruses** | Defender was unavailable or the check did not produce a verdict. |
 
-If checks are off or Sultan cannot find Defender, there may be **no status**. A missing status does not mean the file passed. **Show in folder** can still reveal the file.
+If checks are off, there may be **no status**. Neither an absent verdict nor **No threats found** proves that a file is safe. **Show in folder** can still reveal the file; leave suspicious files unopened.
 
 ## Manage transfers
 
