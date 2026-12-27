@@ -170,6 +170,7 @@ async function native(part, root) {
   async function rename(id, name) {
     await clickGroup(id, 'right');
     await page.waitForSelector('.group-editor .field', { visible: true, timeout: 5000 });
+    await sleep(400); // on Windows a click in the first moments still reaches the page behind the new window
     await page.click('.group-editor .field');
     await page.keyboard.down('Control'); await page.keyboard.press('A'); await page.keyboard.up('Control');
     await page.keyboard.type(name); await page.click('.group-editor button[type="submit"]');
