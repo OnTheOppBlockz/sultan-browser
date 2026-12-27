@@ -67,9 +67,9 @@ html[data-motion=reduced] .tab.departing { animation: fade-out .08s ease-in forw
 .sidebar .crest { position: sticky; top: 0; z-index: 1; background: var(--ink); }
 .side-btn { width: var(--side-size); height: var(--side-size); }
 /* Settings and Lock stay in reach when the sidebar has more buttons than room */
-.sidebar :is(#btn-settings, #btn-lock) { position: sticky; bottom: 10px; z-index: 1; animation: side-foot linear both !important; animation-timeline: scroll(nearest) !important; animation-range: calc(100% - 6px) 100% !important; }
-.sidebar #btn-settings { bottom: calc(12px + var(--side-size)); }
-@keyframes side-foot { from { background: var(--ink); box-shadow: 0 0 0 6px var(--ink), 0 6px 0 6px var(--ink); } }
+.sidebar :is(#btn-settings, #btn-lock) { position: sticky; bottom: 0; z-index: 1; animation: side-foot linear both !important; animation-timeline: scroll(nearest) !important; animation-range: calc(100% - 6px) 100% !important; }
+.sidebar #btn-settings { bottom: calc(2px + var(--side-size)); }
+@keyframes side-foot { from { background: var(--ink); box-shadow: 0 0 0 6px var(--ink), 0 8px 0 6px var(--ink); } }
 .toolbar .nav-btn { width: var(--nav-size); height: var(--nav-size); }
 .tab { height: var(--tab-size); }
 #modal-body > .row, .drawer-body > .row { padding-block: var(--row-gap); }
