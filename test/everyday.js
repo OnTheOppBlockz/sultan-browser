@@ -122,7 +122,8 @@ const server = http.createServer((req, res) => {
     const p = await fresh();
     await p.mouse.click(300, 300);
     const shared = p.evaluate(() => navigator.mediaDevices.getDisplayMedia({ video: true }).then((s) => s.getVideoTracks().length, (e) => 'ERR ' + e.name + ' ' + e.message));
-    let seen = false; for (let i = 0; i < 24 && !seen; i++) { await sleep(500); seen = await dialog('.share-source'); }
+    let seen = false; for (let i = 0; i < 24 && !seen; i++) { await sleep(500); seen = await main.evaluate(() => !!document.querySelector('.share-source')?.offsetParent); }
+    await sleep(700); await dialog('.share-source'); // a yes counts after a moment (ui-page-tools.js)
     const r = await Promise.race([shared, sleep(4000).then(() => 'no answer')]); return (seen && r === 1) || { seen, r };
   });
   await step('and saying no to it', async () => {

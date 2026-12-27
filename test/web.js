@@ -36,7 +36,7 @@ server.on('upgrade', (req, socket) => {
   await m.bringToFront(); await m.evaluate((u) => { newTab(u); }, site + '/'); await sleep(2000);
   const page = await (await s.browser.targets()).find((t) => t.type() === 'webview' && t.url() === site + '/').page();
   const run = (name, fn, arg) => step(name, () => page.evaluate(fn, arg), 20000);
-  const asked = async (part, button) => { for (let i = 0; i < 30; i++) { const t = await m.evaluate(() => { const b = document.getElementById('permbar'); return b && !b.hidden && b.getBoundingClientRect().height > 5 ? b.innerText : ''; }); if (t) { if (part && !t.toLowerCase().includes(part)) return 'asked: ' + t; await m.evaluate((x) => [...document.querySelectorAll('#permbar button')].find((b) => new RegExp(x, 'i').test(b.textContent)).click(), button); return true; } await sleep(200); } return 'never asked'; };
+  const asked = async (part, button) => { for (let i = 0; i < 30; i++) { const t = await m.evaluate(() => { const b = document.getElementById('permbar'); return b && !b.hidden && b.getBoundingClientRect().height > 5 ? b.innerText : ''; }); if (t) { if (part && !t.toLowerCase().includes(part)) return 'asked: ' + t; await sleep(700); /* a yes counts after a moment (ui-page-tools.js) */ await m.evaluate((x) => [...document.querySelectorAll('#permbar button')].find((b) => new RegExp(x, 'i').test(b.textContent)).click(), button); return true; } await sleep(200); } return 'never asked'; };
 
   await run('kept data: localStorage, IndexedDB, cache', async () => {
     localStorage.setItem('a', '1');
@@ -100,7 +100,7 @@ server.on('upgrade', (req, socket) => {
   await run('a call names no address of your home network by itself', () => { const own = window.ways.filter((w) => / typ host/.test(w) && !/\.local /.test(w)); return own.length === 0 || own; });
   await step('a program is only downloaded after you say so', async () => {
     await page.evaluate(() => { const a = document.createElement('a'); a.href = '/setup.exe'; a.id = 'exe'; a.textContent = 'program'; document.body.prepend(a); scrollTo(0, 0); });
-    const answer = async (button) => { await page.click('#exe'); for (let i = 0; i < 25; i++) { await sleep(200); const t = await m.evaluate((b) => { const x = [...document.querySelectorAll('#modal .ask-buttons button')].find((e) => e.textContent === b), t = document.getElementById('modal').innerText; if (x) x.click(); return x ? t : ''; }, button); if (t) { await sleep(900); return t; } } return ''; };
+    const answer = async (button) => { await page.click('#exe'); for (let i = 0; i < 25; i++) { await sleep(200); const t = await m.evaluate((b) => { const x = [...document.querySelectorAll('#modal .ask-buttons button')].find((e) => e.textContent === b), t = document.getElementById('modal').innerText; return x ? t : ''; }, button); if (t) { await sleep(700); await m.evaluate((b) => [...document.querySelectorAll('#modal .ask-buttons button')].find((e) => e.textContent === b).click(), button); await sleep(900); return t; } } return ''; };
     const there = () => fs.existsSync(path.join(downloads, 'setup.exe')); const first = await answer('Cancel'), no = there(), second = await answer('Keep'); await sleep(800);
     const from = [...visited].filter((x) => x.startsWith('exe from')); return (first.includes('setup.exe') && !no && !!second && there() && from.length === 1 && from[0].includes(site)) || [first, no, second, there(), from];
   });
