@@ -108,7 +108,13 @@ function refreshGroups() {
     let label = groupLabels.get(g);
     if (!label) {
       label = el('button', { className: 'group-label notranslate', type: 'button', dir: 'auto' });
-      label.onclick = () => { g.folded = !g.folded; refreshGroups(); };
+      label.onclick = () => {
+        // A folded member cannot be seen in a bulk selection. End the
+        // selection before hiding any of its picked tabs.
+        if (!g.folded && pickedList().some(t => t.group === g)) clearPicked();
+        g.folded = !g.folded;
+        refreshGroups();
+      };
       label.oncontextmenu = e => {
         e.preventDefault();
         editGroup(tabs.find(x => x.group === g), g);
