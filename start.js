@@ -579,6 +579,13 @@ function syncWallpaper() {
   syncClock();
   if (!canAnimate()) stopWallpaper();
   if (!pageDisplayed()) { releaseWallpaper(); return; }
+  // Personal wallpaper already has a CSS fallback ground and a separate image.
+  // Never allocate/paint a viewport-sized canvas behind that still picture.
+  if (lastWallpaper === 'mine') {
+    if (canvas.width || canvas.height || cache || w || h) releaseWallpaper();
+    dirty = needsResize = firstPaint = false;
+    return;
+  }
   if (dirty) {
     if (needsResize && document.documentElement.dataset.pattern) {
       // No allocation is needed behind an inline CSS pattern.
@@ -658,3 +665,4 @@ syncWallpaper();
   input.addEventListener('input', sync);
   sync();
 })();
+
