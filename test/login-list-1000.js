@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { performance } = require('node:perf_hooks');
 const source = fs.readFileSync(process.env.LOGIN_UI_SOURCE || path.join(__dirname, '../ui-logins.js'), 'utf8');
-function fixture() {
+function fixture({ blank = false } = {}) {
   const count = { formats:0, writes:0, moves:0, created:0 };
   const doc = {};
   class Node {
@@ -39,6 +39,7 @@ function fixture() {
     closest(q){return this.matches(q)?this:this.parent?.closest(q)||null;}
     setAttribute(k,v){this.attrs[k]=String(v);}
     removeAttribute(k){delete this.attrs[k];}
+    reportValidity(){return !this.required || !!this.value;}
     addEventListener(k,f){this.listeners[k]=f;}
   }
   doc.body=new Node('body');doc.activeElement=doc.body;
@@ -46,11 +47,12 @@ function fixture() {
   const container=new Node('main');doc.body.append(container);
   const list=Array.from({length:1000},(_,i)=>({origin:'https://site'+(i+1)+'.test',username:'demo-'+(i+1),updated:1}));
   list.push({origin:'http://site2.test',username:'demo-2',updated:1},{origin:'https://unicode.test',username:'Cafe\u0301',updated:1});
+  if (blank) list.push({origin:'https://site2.test',username:'',updated:1});
   list.sort((a,b)=>a.origin.localeCompare(b.origin));
   const calls=[];
   const data={document:doc,URL,SULTAN_LANG:'en-US',mode:'real',T:x=>x,el:(...a)=>new Node(...a),
     panelEmpty:()=>new Node('div'), window:{sultan:{loginsList:async()=>list.slice(),
-      loginsSave:async r=>{calls.push(r);return list.slice();},loginsReveal:async()=> 'dummy'}}};
+      loginsSave:async r=>{calls.push(r);if (!list.some(l=>l.origin===r.url&&l.username===r.username)) list.push({origin:r.url,username:r.username,updated:1});return list.slice();},loginsReveal:async()=> 'dummy'}}};
   vm.runInNewContext(source+'\nthis.draw=renderLogins',data);
   const measure=fn=>{const before={...count};const t=performance.now();fn();return {...Object.fromEntries(Object.keys(count).map(k=>[k,count[k]-before[k]])),ms:+(performance.now()-t).toFixed(2)};};
   return {data,doc,container,list,calls,measure,draw:()=>data.draw(container),rows:()=>container.querySelectorAll('.login-row'),
@@ -74,7 +76,7 @@ test('natural order and stable 1000-record broad search; normalized Unicode matc
 });
 test('editing selects exact account, leaves other origin alone, and requires a new password',async()=>{
   const f=fixture();await f.draw();
-  const site=f.input('Site address (https://...)'),user=f.input('Username or email'),pass=f.input('Password');
+  const site=f.input('Site address (https://...)'),user=f.input('Username or email (optional)'),pass=f.input('Password');
   f.search('site2.test');
   const https=f.rows().find(n=>n.querySelector('b').title==='https://site2.test');
   assert(https,'exact origin available in site tooltip');
@@ -91,5 +93,28 @@ test('cancel password edit clears form without saving',async()=>{
   const f=fixture();await f.draw();f.search('site1.test');
   const edit=f.rows()[0].querySelectorAll('button').find(n=>n.textContent==='Edit');assert(edit);edit.listeners.click();
   f.input('Password').value='dummy';f.byText('Cancel').listeners.click();
-  assert.equal(f.input('Password').value,'');assert.equal(f.input('Username or email').readOnly,false);assert.equal(f.calls.length,0);
+  assert.equal(f.input('Password').value,'');assert.equal(f.input('Username or email (optional)').readOnly,false);assert.equal(f.calls.length,0);
+});
+
+test('password-only entries can be added and edited independently of named accounts',async()=>{
+  const f=fixture({blank:true});await f.draw();
+  const site=f.input('Site address (https://...)'),user=f.input('Username or email (optional)'),pass=f.input('Password');
+  assert.equal(user.attrs['aria-label'],'Username or email (optional)');
+  f.search('site2.test');
+  assert.equal(f.rows().length,3);
+  const blank=f.rows().find(n=>n.querySelector('b').title==='https://site2.test'&&n.querySelector('small').textContent==='Username or email: —');
+  assert(blank);
+  assert(f.rows().some(n=>n.querySelector('b').title==='https://site2.test'&&n.querySelector('small').textContent==='demo-2'));
+  blank.querySelectorAll('button').find(n=>n.textContent==='Edit').listeners.click();
+  assert.equal(user.value,'');assert.equal(user.readOnly,true);
+  await f.byText('Update').listeners.click();assert.equal(f.calls.length,0);
+  pass.value='dummy replacement';await f.byText('Update').listeners.click();
+  assert.equal(f.calls[0].username,'');assert.equal(f.calls[0].url,'https://site2.test');
+  assert.equal(f.rows().length,3);
+  f.search('');site.value='new.test';pass.value='dummy new password';
+  await f.byText('Add login').listeners.click();
+  assert.equal(f.calls[1].username,'');assert.equal(f.calls[1].url,'https://new.test');
+  f.search('new.test');assert.equal(f.rows().length,1);
+  assert.equal(f.rows()[0].querySelector('small').textContent,'Username or email: —');
+  assert.equal(pass.value,'');
 });
