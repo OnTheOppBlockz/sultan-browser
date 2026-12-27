@@ -18,6 +18,12 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 | Bookmarks | The bookmarks bar under the address bar |
 | About | Updates, welcome guide, browser version and streaming status |
 
+## Keep Sultan up to date
+
+Under **Settings > About**, leave **Update Sultan automatically** on to receive fixes. The installed browser checks for new releases in the background. It checks the maker's signature on an update before installing it and refuses an unsigned or invalid update. If a check or download fails, Sultan may simply try again later.
+
+When a new version is ready, choose **Restart now** or let it install when you quit. Keep a separate encrypted backup of important data. A signed update confirms its origin and integrity, not that it is free of bugs.
+
 ## Search a site from the address bar
 
 In **Tabs and interface > My search shortcuts**, choose **Add**. Give the site a unique name such as `docs` and enter its HTTPS search address with one `%s` in a query value, for example `https://example.org/search?q=%s`. Choose **Save**, then type `@docs maps` in the address bar to search that site for “maps”. You can save up to 20 shortcuts. Type `@@` at the start to search for a literal @ with your default provider.

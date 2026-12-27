@@ -7,6 +7,10 @@ Click the sliders immediately to the left of the address. Check the site name at
 - **Ads and trackers blocked** appears when Sultan has a count for that page. It changes as the page loads.
 - If a page breaks, try **Pause blocking on this site**. The page reloads. Turn the switch off again to restore blocking.
 
+## When Sultan stops a popup or redirect
+
+A notice shows the destination site of a stopped popup or redirect. An expected sign-in or other legitimate page can be stopped too. **Close** dismisses the notice. **Open anyway** is a deliberate decision to open the stopped destination, not a safety verdict; only trust destinations you independently recognize and expect. If in doubt, leave it closed. This notice is separate from the [download virus check](downloads.md).
+
 ## Permissions
 
 For a website, choose **Allow** or **Block** next to a permission. Sultan groups the host with its `www.` form. Choose **Default** to clear that decision. Only allow a site to use devices or read the clipboard if you trust it. To review saved choices across sites, open **Settings > Privacy and blocking > Site permissions**.

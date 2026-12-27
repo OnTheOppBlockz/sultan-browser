@@ -11,7 +11,15 @@ To take one tab out, right-click it and choose **Remove from group**, or drag it
 
 Groups stay in their workspace. Pinned tabs appear in every workspace and cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
 
-To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan periodically saves up to 500 regular web tabs. After an unexpected shutdown, the latest changes may be missing. Pinned tabs are saved separately. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore. To keep intentional collections across PCs, save them by name using **Sultan menu > Saved tabs**. Named sets are included in encrypted backups and supported by folder sync; ordinary open tabs and workspace membership are not. See [Backup, sync and recovery](backup-and-recovery.md).
+To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan periodically saves up to 500 regular web tabs. After an unexpected shutdown, the latest changes may be missing. Pinned tabs are saved separately. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore. To keep a collection for later, use Saved tabs instead.
+
+## Save a collection by name
+
+Open **Sultan menu > Saved tabs**, enter a name, then choose **Save** or **Save and close tabs**. This saves the regular web tabs of your current workspace, including their groups. Pinned tabs and empty start pages are left out. A set contains addresses and titles, not page copies, site sign-ins or unsaved form edits.
+
+Select a saved set to open it beside your current tabs. The selected page loads first; the others load as you visit them. Use **Rename** to change the set's name. If the name is already in use, Sultan asks for confirmation before replacing the existing set.
+
+You can keep up to 100 sets, each with up to 1,000 web tabs. Sets are encrypted with your password and included in encrypted backups. Folder sync on supported versions also shares their changes and deletions. Ordinary open tabs and workspace membership do not sync. See [Backup, sync and recovery](backup-and-recovery.md).
 
 ## Keyboard
 
