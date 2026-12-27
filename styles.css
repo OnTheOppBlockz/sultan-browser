@@ -151,7 +151,8 @@ img { -webkit-user-drag: none; } /* a tab or panel button dragged by its icon mo
 .tab .ph.home { background: url(assets/sultan-logo.svg) center / contain no-repeat; clip-path: none; color: transparent; }
 body.plain .tab .ph.home { background: hsl(220 12% 34%); color: #fff; clip-path: none; border-radius: 4px; } /* the decoy browser never shows Sultan's mark */
 .tab .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tab .close { width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--muted); }
+.tab .close { position: relative; width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--muted); }
+.tab .close::before { content: ""; position: absolute; inset: -5px -3px; } /* easier to hit than it looks */
 .tab .close svg { width: 12px; height: 12px; stroke-width: 2; }
 .tab .close:hover { color: var(--text); background: rgba(255,255,255,.08); }
 /* Keep tab titles readable while loading; pulse only the visible page icon. */
@@ -221,7 +222,9 @@ body.boss .custom-toolbar :is(#mp-play, #mp-title, #mp-next) { display: none !im
 .toolbar-options button[aria-disabled="true"] { cursor: default; opacity: .65; }
 .toolbar-options li[data-drop=before] { border-top-color: var(--accent); }
 .toolbar-options li[data-drop=after] { border-bottom-color: var(--accent); }
-.toolbar-actions { position: sticky; bottom: -24px; padding-bottom: 24px !important; background: var(--panel); z-index: 1; } /* reaches the card's edge, so no row peeks out below */
+#modal .toolbar-actions { position: sticky; bottom: -24px; margin-inline: -24px; padding-inline: 24px !important; padding-bottom: 24px !important; z-index: 1; animation: foot-clear linear both !important; animation-timeline: scroll(nearest) !important; animation-range: calc(100% - 6px) 100% !important; }
+/* Solid only while there is more below: at the end the window's own light shows through again */
+@keyframes foot-clear { from { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: 0 -1px var(--edge); } }
 .toolbar-actions button:first-child { margin-inline-end: auto; }
 .toolbar-actions button[aria-disabled="true"] { cursor: default; opacity: .65; }
 .tools { display: flex; align-items: center; gap: 1px; margin-left: 6px; }

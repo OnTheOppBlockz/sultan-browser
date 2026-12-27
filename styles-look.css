@@ -4,6 +4,7 @@
 @keyframes tab-out { to { transform: translateY(-7px) scale(.93); opacity: 0; } }
 @keyframes card-in { from { transform: translateY(9px) scale(.985); opacity: 0; } }
 @keyframes section-in { from { transform: translateX(-6px); opacity: .5; } }
+@keyframes toast-out { to { transform: translate(-50%, 6px); opacity: 0; } }
 @keyframes toast-in { from { transform: translate(-50%, 9px); opacity: 0; } }
 @keyframes crest-in {
   from { transform: scale(.74) rotate(-12deg); opacity: 0; }
@@ -21,7 +22,20 @@ body:is(.covered, .boss) .departing { display: none; }
 #modal .card { animation: card-in .19s cubic-bezier(.18,.78,.28,1); }
 .visited-section { animation: section-in .16s ease-out; }
 #toast:not(:empty) { animation: toast-in .17s ease-out; }
+#toast.leaving:not(:empty) { animation: toast-out .15s ease-in forwards; }
 .crest .logo.unlocked { animation: crest-in .44s ease-out; }
+/* Panels and menus leave as softly as they come. Hidden means hidden at once for clicks, keys and screen readers; only the picture lingers.
+   What a window shows is cleared at once, so just its dark ground fades. Panic, boss key and lock never wait for this. */
+html[data-motion=full][data-shell-theme] body:not(.covered, .boss) {
+  :is(#drawer, #quick, #gxmenu, #tabsearch, #sidesetup) { --out: -10px; transition: opacity .12s ease-in, translate .12s ease-in, display .12s allow-discrete, background-color .18s ease; }
+  :is(#drawer, #quick, #gxmenu, #tabsearch, #sidesetup)[hidden] { opacity: 0; translate: var(--out) 0; pointer-events: none; }
+  #quick { --out: 10px; }
+  #tabsearch[hidden] { translate: 0 -6px; }
+  #modal { transition: background-color .14s ease-out, display .14s allow-discrete; }
+  #modal[hidden] { background-color: transparent; pointer-events: none; }
+  #modal[hidden] .card { visibility: hidden; }
+}
+html[data-sidebar=right] body :is(#drawer, #gxmenu, #sidesetup) { --out: 10px !important; }
 :where(button:not(.url-act)) { transition: transform .11s ease-out; }
 html[data-motion=full] button:enabled:not(.url-act):active { transform: scale(.95); }
 html[data-motion=full] .url-act:active svg { transform: scale(.92); }
@@ -52,6 +66,10 @@ html[data-motion=reduced] .tab.departing { animation: fade-out .08s ease-in forw
 .sidebar > :not(.spacer), .side-btn { flex-shrink: 0; }
 .sidebar .crest { position: sticky; top: 0; z-index: 1; background: var(--ink); }
 .side-btn { width: var(--side-size); height: var(--side-size); }
+/* Settings and Lock stay in reach when the sidebar has more buttons than room */
+.sidebar :is(#btn-settings, #btn-lock) { position: sticky; bottom: 10px; z-index: 1; animation: side-foot linear both !important; animation-timeline: scroll(nearest) !important; animation-range: calc(100% - 6px) 100% !important; }
+.sidebar #btn-settings { bottom: calc(12px + var(--side-size)); }
+@keyframes side-foot { from { background: var(--ink); box-shadow: 0 0 0 6px var(--ink), 0 6px 0 6px var(--ink); } }
 .toolbar .nav-btn { width: var(--nav-size); height: var(--nav-size); }
 .tab { height: var(--tab-size); }
 #modal-body > .row, .drawer-body > .row { padding-block: var(--row-gap); }

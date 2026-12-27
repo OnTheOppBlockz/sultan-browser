@@ -105,7 +105,11 @@ let toastTimer;
 function toast(message) {
   toastEl.replaceChildren(document.createTextNode(T(message)));
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.replaceChildren(); }, 2400);
+  toastEl.classList.remove('leaving');
+  toastTimer = setTimeout(() => {
+    toastEl.classList.add('leaving');
+    toastTimer = setTimeout(() => { toastEl.replaceChildren(); toastEl.classList.remove('leaving'); }, 150);
+  }, 2400);
 }
 
 /* ====================== audio (mute, boss, focus loss, volume cap) ====================== */
