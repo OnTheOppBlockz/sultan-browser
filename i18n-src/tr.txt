@@ -280,7 +280,7 @@
 280|Listeden kaldır
 281|Kilitle ve sil
 282|5 yanlış şifreden sonra her şeyi sil
-283|Yanlış kurtarma anahtarları da sayılır. Kilit ekranı üçüncü yanlış denemeden itibaren uyarır. Tuzak şifren asla yanlış sayılmaz.
+283|Yanlış kurtarma anahtarları da sayılır. Tuzak şifren asla yanlış sayılmaz.
 284|Bilgisayar uyuyunca veya Windows kilitlenince kilitle
 285|Kapağı kapatmak, uyku veya Win+L Sultan’ı hemen kilitler.
 286|Simge durumuna küçültünce kilitle
@@ -983,3 +983,4 @@
 983|Kaydet ve sekmeleri kapat
 984|Açık sekmelerinizi bir adla saklayın, sonra yeniden açın. Parolanızla şifrelenir.
 985|Sekmeler
+986|İyi hatırlayın: Üst üste 5 yanlış parola Sultan’daki her şeyi siler.

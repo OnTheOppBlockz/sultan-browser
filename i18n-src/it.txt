@@ -280,7 +280,7 @@
 280|Rimuovi dall’elenco
 281|Blocco e cancellazione
 282|Cancella tutto dopo 5 password errate
-283|Contano anche le chiavi di recupero errate. La schermata di blocco ti avvisa dal terzo tentativo sbagliato. La password esca non conta mai come errata.
+283|Contano anche le chiavi di recupero errate. La password esca non conta mai come errata.
 284|Blocca quando il PC va in sospensione o Windows si blocca
 285|Chiudere il coperchio, la sospensione o Win+L bloccano subito Sultan.
 286|Blocca quando ridotto a icona
@@ -983,3 +983,4 @@
 983|Salva e chiudi le schede
 984|Conserva le schede aperte con un nome per riaprirle più tardi. Crittografate con la tua password.
 985|Schede
+986|Ricordala bene: 5 password errate di fila cancellano tutto in Sultan.

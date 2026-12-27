@@ -132,3 +132,4 @@
 983|Save and close tabs
 984|Keep your open tabs under a name, to open them again later. Encrypted with your password.
 985|Tabs
+986|Remember it well: 5 wrong passwords in a row erase everything in Sultan.

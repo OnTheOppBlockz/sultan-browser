@@ -280,7 +280,7 @@
 280|Eltávolítás a listáról
 281|Zárolás és törlés
 282|Minden törlése 5 hibás jelszó után
-283|A hibás helyreállítási kulcsok is számítanak. A zárolási képernyő a harmadik hibás próbálkozástól figyelmeztet. A csalijelszó sosem számít hibásnak.
+283|A hibás helyreállítási kulcsok is számítanak. A csalijelszó sosem számít hibásnak.
 284|Zárolás, amikor a gép alvó módba lép vagy a Windows zárol
 285|A fedél lecsukása, az alvó mód vagy a Win+L azonnal zárolja a Sultant.
 286|Zárolás kis méretre állításkor
@@ -983,3 +983,4 @@
 983|Mentés és a lapok bezárása
 984|Mentsd el a megnyitott lapokat egy néven, hogy később újra megnyithasd őket. A jelszavaddal titkosítva.
 985|Lapok
+986|Jól jegyezd meg: 5 egymás utáni hibás jelszó mindent töröl a Sultanban.

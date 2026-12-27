@@ -280,7 +280,7 @@
 280|Remover da lista
 281|Bloquear e apagar
 282|Apagar tudo após 5 palavras-passe erradas
-283|Chaves de recuperação erradas também contam. O ecrã de bloqueio avisa a partir da terceira tentativa errada. Sua palavra-passe de disfarce nunca conta como errada.
+283|Chaves de recuperação erradas também contam. Sua palavra-passe de disfarce nunca conta como errada.
 284|Bloquear quando o PC suspender ou o Windows bloquear
 285|Fechar a tampa, suspender ou Win+L bloqueia o Sultan na hora.
 286|Bloquear ao minimizar
@@ -983,3 +983,4 @@
 983|Guardar e fechar separadores
 984|Guarde os separadores abertos com um nome para os voltar a abrir mais tarde. Encriptados com a sua palavra-passe.
 985|Separadores
+986|Memorize-a bem: 5 palavras-passe erradas seguidas apagam tudo no Sultan.

@@ -275,7 +275,7 @@
 280|Verwyder uit lys
 281|Sluit en vee uit
 282|Vee alles uit ná 5 verkeerde wagwoorde
-283|Verkeerde herstelsleutels tel ook. Die sluitskerm waarsku jou vanaf die derde verkeerde poging. Jou lokwagwoord tel nooit as verkeerd nie.
+283|Verkeerde herstelsleutels tel ook. Jou lokwagwoord tel nooit as verkeerd nie.
 284|Sluit wanneer die rekenaar slaap of Windows sluit
 285|Die deksel toemaak, slaap of Win+L sluit Sultan dadelik.
 286|Sluit wanneer geminimeer
@@ -971,3 +971,4 @@
 983|Stoor en maak oortjies toe
 984|Bêre jou oop oortjies onder ’n naam om hulle later weer oop te maak. Met jou wagwoord geënkripteer.
 985|Oortjies
+986|Onthou dit goed: 5 verkeerde wagwoorde ná mekaar vee alles in Sultan uit.

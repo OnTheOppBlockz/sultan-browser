@@ -25,9 +25,9 @@ function announceLock(id, text) {
   if (region.textContent !== text) region.textContent = text;
 }
 
-// From the third wrong attempt on, say how many are left before the wipe
+// From the first wrong attempt on, say how many are left before the wipe
 function showRemaining(remaining) {
-  if (remaining == null || remaining > 3) { warn.hidden = true; announceLock('warn-live', ''); return; }
+  if (remaining == null || remaining >= 5) { warn.hidden = true; announceLock('warn-live', ''); return; }
   warn.textContent = remaining === 1
     ? 'Last attempt. One more wrong password or recovery key erases everything in Sultan.'
     : remaining + ' attempts left before Sultan erases everything.';
@@ -43,8 +43,11 @@ function showSetup(message, keepTyped = false) {
   forgot.hidden = true;
   recoverBox.hidden = true;
   unlockParts.forEach((el) => { el.hidden = false; });
-  warn.hidden = true;
-  announceLock('warn-live', '');
+  // Said before it is too late: nobody expects it
+  const rules = [T('Use at least 10 characters.'), T('Remember it well: 5 wrong passwords in a row erase everything in Sultan.')];
+  warn.replaceChildren(rules[0], document.createElement('br'), rules[1]);
+  warn.hidden = false;
+  announceLock('warn-live', rules.join(' '));
   if (message) error.textContent = message;
   if (!keepTyped) pw.value = '';
   pw2.value = '';
@@ -79,8 +82,7 @@ function showRecover() {
 (async () => {
   const state = await window.sultan.authState();
   hasRecovery = !!state.recovery;
-  if (!state.hasPassword) { showSetup(undefined, true); rateStrength(); } else showUnlock();
-  showRemaining(state.remaining);
+  if (!state.hasPassword) { showSetup(undefined, true); rateStrength(); } else { showUnlock(); showRemaining(state.remaining); }
   if (state.panicKey) document.getElementById('foot').textContent = state.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
   authReady = true;
   go.disabled = false;

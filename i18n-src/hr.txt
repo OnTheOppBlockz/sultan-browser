@@ -280,7 +280,7 @@
 280|Ukloni s popisa
 281|Zaključavanje i brisanje
 282|Izbriši sve nakon 5 pogrešnih lozinki
-283|Pogrešni ključevi za oporavak također se broje. Zaključani zaslon upozorava od trećeg pogrešnog pokušaja. Vaša lozinka-mamac nikad se ne broji kao pogrešna.
+283|Pogrešni ključevi za oporavak također se broje. Vaša lozinka-mamac nikad se ne broji kao pogrešna.
 284|Zaključaj kad računalo prijeđe u stanje mirovanja ili se Windows zaključa
 285|Zatvaranje poklopca, mirovanje ili Win+L odmah zaključavaju Sultan.
 286|Zaključaj pri minimiziranju
@@ -983,3 +983,4 @@
 983|Spremi i zatvori kartice
 984|Spremite otvorene kartice pod nazivom kako biste ih kasnije ponovno otvorili. Šifrirano vašom lozinkom.
 985|Kartice
+986|Dobro je zapamtite: 5 pogrešnih lozinki zaredom briše sve u Sultanu.

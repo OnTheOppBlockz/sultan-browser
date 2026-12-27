@@ -280,7 +280,7 @@
 280|Poista listalta
 281|Lukitus ja tyhjennys
 282|Poista kaikki 5 väärän salasanan jälkeen
-283|Väärät palautusavaimet lasketaan myös. Lukitusnäyttö varoittaa kolmannesta väärästä yrityksestä alkaen. Harhautussalasanaasi ei koskaan lasketa vääräksi.
+283|Väärät palautusavaimet lasketaan myös. Harhautussalasanaasi ei koskaan lasketa vääräksi.
 284|Lukitse, kun tietokone menee lepotilaan tai Windows lukittuu
 285|Kannen sulkeminen, lepotila tai Win+L lukitsee Sultanin heti.
 286|Lukitse pienennettäessä
@@ -983,3 +983,4 @@
 983|Tallenna ja sulje välilehdet
 984|Tallenna avoimet välilehdet nimellä, niin voit avata ne myöhemmin uudelleen. Salattu salasanallasi.
 985|Välilehdet
+986|Muista se hyvin: 5 väärää salasanaa peräkkäin poistaa kaiken Sultanista.

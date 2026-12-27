@@ -280,7 +280,7 @@
 280|Retirer de la liste
 281|Verrouiller et effacer
 282|Tout effacer après 5 mots de passe erronés
-283|Les mauvaises clés de récupération comptent aussi. L’écran de verrouillage vous prévient dès la troisième erreur. Votre mot de passe leurre ne compte jamais comme erroné.
+283|Les mauvaises clés de récupération comptent aussi. Votre mot de passe leurre ne compte jamais comme erroné.
 284|Verrouiller quand le PC se met en veille ou que Windows se verrouille
 285|Fermer le capot, la veille ou Win+L verrouille Sultan immédiatement.
 286|Verrouiller à la réduction
@@ -983,3 +983,4 @@
 983|Enregistrer et fermer les onglets
 984|Gardez vos onglets ouverts sous un nom pour les rouvrir plus tard. Chiffrés avec votre mot de passe.
 985|Onglets
+986|Retenez-le bien : 5 mots de passe incorrects de suite effacent tout dans Sultan.

@@ -280,7 +280,7 @@
 280|Usuń z listy
 281|Blokowanie i czyszczenie
 282|Usuń wszystko po 5 błędnych hasłach
-283|Błędne klucze odzyskiwania też się liczą. Ekran blokady ostrzega od trzeciej błędnej próby. Hasło pozorne nigdy nie liczy się jako błędne.
+283|Błędne klucze odzyskiwania też się liczą. Hasło pozorne nigdy nie liczy się jako błędne.
 284|Blokuj, gdy komputer usypia lub Windows się blokuje
 285|Zamknięcie pokrywy, uśpienie lub Win+L od razu blokuje Sultana.
 286|Blokuj po zminimalizowaniu
@@ -983,3 +983,4 @@
 983|Zapisz i zamknij karty
 984|Zapisz otwarte karty pod nazwą, aby później otworzyć je ponownie. Zaszyfrowane Twoim hasłem.
 985|Karty
+986|Dobrze je zapamiętaj: 5 błędnych haseł z rzędu usuwa wszystko w Sultanie.

@@ -280,7 +280,7 @@
 280|Fjern fra listen
 281|Lås og slet
 282|Slet alt efter 5 forkerte adgangskoder
-283|Forkerte gendannelsesnøgler tæller også. Låseskærmen advarer fra tredje forkerte forsøg. Din lokkeadgangskode tæller aldrig som forkert.
+283|Forkerte gendannelsesnøgler tæller også. Din lokkeadgangskode tæller aldrig som forkert.
 284|Lås, når pc'en går i dvale, eller Windows låses
 285|Lukket låg, dvale eller Win+L låser Sultan med det samme.
 286|Lås ved minimering
@@ -983,3 +983,4 @@
 983|Gem og luk faner
 984|Gem dine åbne faner under et navn, så du kan åbne dem igen senere. Krypteret med din adgangskode.
 985|Faner
+986|Husk den godt: 5 forkerte adgangskoder i træk sletter alt i Sultan.

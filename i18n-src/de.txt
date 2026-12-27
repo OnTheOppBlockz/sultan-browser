@@ -280,7 +280,7 @@
 280|Aus Liste entfernen
 281|Sperren und löschen
 282|Alles löschen nach 5 falschen Passwörtern
-283|Falsche Wiederherstellungsschlüssel zählen auch. Der Sperrbildschirm warnt dich ab dem dritten Fehlversuch. Dein Tarnpasswort zählt nie als falsch.
+283|Falsche Wiederherstellungsschlüssel zählen auch. Dein Tarnpasswort zählt nie als falsch.
 284|Sperren, wenn der PC schläft oder Windows sperrt
 285|Deckel zu, Energiesparmodus oder Win+L sperrt Sultan sofort.
 286|Beim Minimieren sperren
@@ -983,3 +983,4 @@
 983|Speichern und Tabs schließen
 984|Speichere deine offenen Tabs unter einem Namen, um sie später wieder zu öffnen. Mit deinem Passwort verschlüsselt.
 985|Tabs
+986|Merke es dir gut: 5 falsche Passwörter hintereinander löschen alles in Sultan.

@@ -39,6 +39,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 **Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.1.4** saves your open tabs under a name, fills in logins on many more kinds of sign-in pages, keeps downloads going while Sultan is locked, and closes several security gaps.
 - **3.1.3** keeps you signed in on sites that use Firebase, finds your logins on more sites and for each of your accounts, and keeps paused blocking to the site you paused it for.
 - **3.1.2** fills in your saved login on pages that never stand still, and checks every internal channel for who is asking.
 - **3.1.1** always locks, even when the disk is full, keeps websites away from your home network, protects pop-up windows like tabs, opens faster after your password, and imports passwords from more programs.

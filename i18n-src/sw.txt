@@ -275,7 +275,7 @@
 280|Ondoa kwenye orodha
 281|Kufunga na kufuta
 282|Futa kila kitu baada ya manenosiri 5 yasiyo sahihi
-283|Funguo za kurejesha zisizo sahihi pia huhesabiwa. Skrini ya kufunga hukuonya kuanzia jaribio la tatu lisilo sahihi. Nenosiri lako la udanganyifu halihesabiwi kamwe kuwa si sahihi.
+283|Funguo za kurejesha zisizo sahihi pia huhesabiwa. Nenosiri lako la udanganyifu halihesabiwi kamwe kuwa si sahihi.
 284|Funga kompyuta inapolala au Windows inapofungwa
 285|Kufunga mfuniko, kulala au Win+L hufunga Sultan papo hapo.
 286|Funga inapopunguzwa
@@ -971,3 +971,4 @@
 983|Hifadhi na ufunge vichupo
 984|Hifadhi vichupo vyako vilivyo wazi kwa jina, uvifungue tena baadaye. Vimesimbwa kwa nenosiri lako.
 985|Vichupo
+986|Likumbuke vizuri: manenosiri 5 yasiyo sahihi mfululizo hufuta kila kitu katika Sultan.

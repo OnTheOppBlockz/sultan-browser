@@ -280,7 +280,7 @@
 280|Noņemt no saraksta
 281|Bloķēšana un dzēšana
 282|Dzēst visu pēc 5 nepareizām parolēm
-283|Nepareizas atkopšanas atslēgas arī tiek skaitītas. Bloķēšanas ekrāns brīdina no trešā nepareizā mēģinājuma. Jūsu māņu parole nekad netiek skaitīta kā nepareiza.
+283|Nepareizas atkopšanas atslēgas arī tiek skaitītas. Jūsu māņu parole nekad netiek skaitīta kā nepareiza.
 284|Bloķēt, kad dators aizmieg vai Windows tiek bloķēts
 285|Aizvērts vāks, miega režīms vai Win+L uzreiz bloķē Sultan.
 286|Bloķēt minimizējot
@@ -983,3 +983,4 @@
 983|Saglabāt un aizvērt cilnes
 984|Saglabājiet atvērtās cilnes ar nosaukumu, lai vēlāk tās atkal atvērtu. Šifrēts ar jūsu paroli.
 985|Cilnes
+986|Labi to iegaumējiet: 5 nepareizas paroles pēc kārtas izdzēš visu Sultan pārlūkā.

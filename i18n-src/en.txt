@@ -280,7 +280,7 @@ Show in folder
 Remove from list
 Lock and wipe
 Erase everything after 5 wrong passwords
-Wrong recovery keys count too. The lock screen warns you from the third wrong attempt. Your decoy password never counts as wrong.
+Wrong recovery keys count too. Your decoy password never counts as wrong.
 Lock when the PC sleeps or Windows locks
 Closing the lid, sleep, or Win+L locks Sultan straight away.
 Lock when minimised
@@ -983,3 +983,4 @@ Saved tabs
 Save and close tabs
 Keep your open tabs under a name, to open them again later. Encrypted with your password.
 Tabs
+Remember it well: 5 wrong passwords in a row erase everything in Sultan.

@@ -280,7 +280,7 @@
 280|Odstrániť zo zoznamu
 281|Zamknutie a vymazanie
 282|Po 5 nesprávnych heslách všetko vymazať
-283|Počítajú sa aj nesprávne kľúče na obnovenie. Uzamknutá obrazovka varuje od tretieho nesprávneho pokusu. Návnadové heslo sa nikdy nepočíta ako nesprávne.
+283|Počítajú sa aj nesprávne kľúče na obnovenie. Návnadové heslo sa nikdy nepočíta ako nesprávne.
 284|Zamknúť, keď počítač prejde do režimu spánku alebo sa Windows zamkne
 285|Zatvorenie veka, spánok alebo Win+L Sultan okamžite zamkne.
 286|Zamknúť pri minimalizácii
@@ -983,3 +983,4 @@
 983|Uložiť a zavrieť karty
 984|Uložte si otvorené karty pod názvom a otvorte ich znova neskôr. Zašifrované vaším heslom.
 985|Karty
+986|Dobre si ho zapamätajte: 5 nesprávnych hesiel po sebe vymaže v Sultane všetko.

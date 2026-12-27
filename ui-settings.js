@@ -6,7 +6,7 @@ const TOGGLES = [
   ['startupSwords', 'Startup animation', 'Two swords clash, with sound, when Sultan starts.'],
   ['uiSounds', 'Interface sounds', 'Soft clicks and blips when you use Sultan\u2019s buttons, panels and tabs.'],
   'lock',
-  ['wipeOnFailures', 'Erase everything after 5 wrong passwords', 'Wrong recovery keys count too. The lock screen warns you from the third wrong attempt. Your decoy password never counts as wrong.'],
+  ['wipeOnFailures', 'Erase everything after 5 wrong passwords', 'Wrong recovery keys count too. Your decoy password never counts as wrong.'],
   ['lockOnSleep', 'Lock when the PC sleeps or Windows locks', 'Closing the lid, sleep, or Win+L locks Sultan straight away.'],
   ['lockOnMinimize', 'Lock when minimised', 'Minimising the window locks Sultan.'],
   ['clearClipboard', 'Clear the clipboard when locking', 'Removes a copied link or text so it can\u2019t be pasted somewhere else later.'],
@@ -661,15 +661,6 @@ function openTour() {
     const kbd = (k) => el('kbd', { className: 'tour-key', textContent: prettyKey(k) });
     const I = (d) => '<svg viewBox="0 0 24 24">' + d + '</svg>';
     body.append(el('div', { className: 'hint tour-intro', textContent: 'Five things worth knowing. You can open this again any time from Settings > Help.' }));
-    body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),
-      el('span', {}, 'Panic key: ', kbd(settings.panicKey || 'CommandOrControl+Shift+X')),
-      'Locks Sultan instantly and wipes the session, from any app, even when Sultan is in the background.'));
-    body.append(card(I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
-      el('span', {}, 'Boss key: ', kbd(settings.bossKey || 'CommandOrControl+Shift+B')),
-      'Swaps to a harmless-looking document and mutes sound. Press it again to come back.'));
-    body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8 12h8"/>'),
-      'Private by default',
-      'Ads, trackers, disguised trackers and fingerprinting are blocked from the start, and every connection uses HTTPS when the site offers it.'));
     const rec = el('button', { className: 'btn', textContent: recoverySet ? 'Recovery key: done' : 'Create recovery key' });
     rec.disabled = !!recoverySet;
     rec.addEventListener('click', () => {
@@ -680,6 +671,15 @@ function openTour() {
     body.append(card(I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>'),
       'Make a recovery key',
       'It is the only way back in if you forget your password. Write it on paper and keep it away from this PC.', el('div', { className: 'tour-action' }, rec)));
+    body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),
+      el('span', {}, 'Panic key: ', kbd(settings.panicKey || 'CommandOrControl+Shift+X')),
+      'Locks Sultan instantly and wipes the session, from any app, even when Sultan is in the background.'));
+    body.append(card(I('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+      el('span', {}, 'Boss key: ', kbd(settings.bossKey || 'CommandOrControl+Shift+B')),
+      'Swaps to a harmless-looking document and mutes sound. Press it again to come back.'));
+    body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8 12h8"/>'),
+      'Private by default',
+      'Ads, trackers, disguised trackers and fingerprinting are blocked from the start, and every connection uses HTTPS when the site offers it.'));
     body.append(card(I('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
       'Updates install themselves',
       'When a new version is ready you\u2019ll see \u201cSultan x.y.z is ready\u201d. Click Restart now, or it installs next time you close Sultan.'));

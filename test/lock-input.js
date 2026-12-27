@@ -17,13 +17,15 @@ async function lock(verify = async () => ({ ok: false, error: 'Test failure' }),
     if (elements[id]) return elements[id];
     const n = emitter({ id, tagName: ['pw','pw2','rpw','rpw2','rkey'].includes(id) ? 'INPUT' : 'BUTTON',
       value: '', type: 'password', hidden: false, dataset: {}, querySelector: () => node(id + '-b'), classList: { add() {}, remove() {}, toggle() {} },
-      focus() { document.activeElement = n; document.fire('focusin'); }, select() { n.focus(); }
+      focus() { document.activeElement = n; document.fire('focusin'); }, select() { n.focus(); },
+      replaceChildren(...parts) { n.textContent = parts.map(p => (typeof p === 'string' ? p : '\n')).join(''); }
     });
     elements[id] = n;
     n.parentElement = { querySelector: () => node(id + '-eye') };
     return n;
   }
   document.getElementById = node;
+  document.createElement = (tag) => ({ tag });
   document.body = node('body');
   const calls = [], setupCalls = [];
   const window = emitter({ sultan: { authState,
@@ -111,7 +113,8 @@ test('repeated wrong responses use only returned remaining / wiped state, then c
     if(i===5) {
       assert.equal(node('pw').value,'');
       assert.equal(node('pw2').value,'');
-      assert.equal(node('warn').hidden,true);
+      assert.equal(node('warn').hidden,false);
+      assert.match(node('warn').textContent,/^Use at least 10 characters\.\nRemember it well: 5 wrong/); // the rules for the new one
       assert.equal(node('go').textContent,'Create password');
     }
   }

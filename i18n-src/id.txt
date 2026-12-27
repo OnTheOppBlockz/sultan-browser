@@ -280,7 +280,7 @@
 280|Hapus dari daftar
 281|Kunci dan hapus
 282|Hapus semuanya setelah 5 kali salah sandi
-283|Kunci pemulihan yang salah juga dihitung. Layar kunci memperingatkan Anda mulai percobaan salah ketiga. Sandi umpan Anda tidak pernah dihitung salah.
+283|Kunci pemulihan yang salah juga dihitung. Sandi umpan Anda tidak pernah dihitung salah.
 284|Kunci saat PC tidur atau Windows terkunci
 285|Menutup laptop, mode tidur, atau Win+L langsung mengunci Sultan.
 286|Kunci saat diminimalkan
@@ -983,3 +983,4 @@
 983|Simpan dan tutup tab
 984|Simpan tab yang terbuka dengan sebuah nama untuk dibuka lagi nanti. Dienkripsi dengan kata sandi Anda.
 985|Tab
+986|Ingat baik-baik: 5 kata sandi salah berturut-turut menghapus semuanya di Sultan.

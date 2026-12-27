@@ -280,7 +280,7 @@
 280|Odstrani s seznama
 281|Zaklep in brisanje
 282|Po 5 napačnih geslih izbriši vse
-283|Štejejo tudi napačni ključi za obnovitev. Zaklenjeni zaslon opozori od tretjega napačnega poskusa. Vaše vabno geslo nikoli ne šteje kot napačno.
+283|Štejejo tudi napačni ključi za obnovitev. Vaše vabno geslo nikoli ne šteje kot napačno.
 284|Zakleni, ko računalnik preide v spanje ali se Windows zaklene
 285|Zaprt pokrov, spanje ali Win+L takoj zaklene Sultan.
 286|Zakleni ob pomanjšanju
@@ -983,3 +983,4 @@
 983|Shrani in zapri zavihke
 984|Shranite odprte zavihke pod imenom, da jih pozneje znova odprete. Šifrirano z vašim geslom.
 985|Zavihki
+986|Dobro si ga zapomnite: 5 napačnih gesel zapored izbriše vse v Sultanu.

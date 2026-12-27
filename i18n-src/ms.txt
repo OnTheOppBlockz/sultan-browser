@@ -280,7 +280,7 @@
 280|Alih keluar daripada senarai
 281|Kunci dan padam
 282|Padam semua selepas 5 kata laluan salah
-283|Kunci pemulihan yang salah juga dikira. Skrin kunci memberi amaran mulai cubaan salah ketiga. Kata laluan umpan anda tidak pernah dikira sebagai salah.
+283|Kunci pemulihan yang salah juga dikira. Kata laluan umpan anda tidak pernah dikira sebagai salah.
 284|Kunci apabila PC tidur atau Windows dikunci
 285|Menutup penutup, mod tidur atau Win+L mengunci Sultan serta-merta.
 286|Kunci apabila diminimumkan
@@ -983,3 +983,4 @@
 983|Simpan dan tutup tab
 984|Simpan tab yang terbuka di bawah satu nama untuk dibuka semula kemudian. Disulitkan dengan kata laluan anda.
 985|Tab
+986|Ingat betul-betul: 5 kata laluan salah berturut-turut memadamkan semuanya dalam Sultan.

@@ -280,7 +280,7 @@
 280|Pašalinti iš sąrašo
 281|Užrakinimas ir ištrynimas
 282|Ištrinti viską po 5 neteisingų slaptažodžių
-283|Neteisingi atkūrimo raktai taip pat skaičiuojami. Užrakinimo ekranas įspėja nuo trečio neteisingo bandymo. Jūsų jaukų slaptažodis niekada neskaičiuojamas kaip neteisingas.
+283|Neteisingi atkūrimo raktai taip pat skaičiuojami. Jūsų jaukų slaptažodis niekada neskaičiuojamas kaip neteisingas.
 284|Užrakinti, kai kompiuteris užmiega arba „Windows“ užrakinama
 285|Uždarytas dangtis, miego režimas arba Win+L iškart užrakina Sultan.
 286|Užrakinti sumažinus
@@ -983,3 +983,4 @@
 983|Įrašyti ir užverti skirtukus
 984|Įrašykite atvertus skirtukus tam tikru pavadinimu, kad vėliau vėl juos atvertumėte. Užšifruota jūsų slaptažodžiu.
 985|Skirtukai
+986|Gerai jį įsiminkite: 5 neteisingi slaptažodžiai iš eilės ištrina viską „Sultan“ naršyklėje.

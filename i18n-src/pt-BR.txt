@@ -280,7 +280,7 @@
 280|Remover da lista
 281|Bloquear e apagar
 282|Apagar tudo após 5 senhas erradas
-283|Chaves de recuperação erradas também contam. A tela de bloqueio avisa a partir da terceira tentativa errada. Sua senha de disfarce nunca conta como errada.
+283|Chaves de recuperação erradas também contam. Sua senha de disfarce nunca conta como errada.
 284|Bloquear quando o PC suspender ou o Windows bloquear
 285|Fechar a tampa, suspender ou Win+L bloqueia o Sultan na hora.
 286|Bloquear ao minimizar
@@ -983,3 +983,4 @@
 983|Salvar e fechar guias
 984|Guarde suas guias abertas com um nome para abri-las de novo mais tarde. Criptografadas com sua senha.
 985|Guias
+986|Lembre-se bem dela: 5 senhas erradas seguidas apagam tudo no Sultan.

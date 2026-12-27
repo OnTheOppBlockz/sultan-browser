@@ -280,7 +280,7 @@
 280|Uit lijst verwijderen
 281|Vergrendelen en wissen
 282|Alles wissen na 5 verkeerde wachtwoorden
-283|Verkeerde herstelsleutels tellen ook. Het vergrendelscherm waarschuwt je vanaf de derde foute poging. Je lokwachtwoord telt nooit als fout.
+283|Verkeerde herstelsleutels tellen ook. Je lokwachtwoord telt nooit als fout.
 284|Vergrendelen als de pc slaapt of Windows vergrendelt
 285|Klep dicht, slaapstand of Win+L vergrendelt Sultan meteen.
 286|Vergrendelen bij minimaliseren
@@ -983,3 +983,4 @@
 983|Opslaan en tabbladen sluiten
 984|Bewaar je open tabbladen onder een naam om ze later weer te openen. Versleuteld met je wachtwoord.
 985|Tabbladen
+986|Onthoud het goed: 5 verkeerde wachtwoorden achter elkaar wissen alles in Sultan.

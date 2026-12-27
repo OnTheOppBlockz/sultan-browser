@@ -280,7 +280,7 @@
 280|Elimină din listă
 281|Blocare și ștergere
 282|Șterge tot după 5 parole greșite
-283|Se numără și cheile de recuperare greșite. Ecranul de blocare te avertizează de la a treia încercare greșită. Parola ta momeală nu se numără niciodată ca greșită.
+283|Se numără și cheile de recuperare greșite. Parola ta momeală nu se numără niciodată ca greșită.
 284|Blochează când PC-ul intră în repaus sau Windows se blochează
 285|Închiderea capacului, repausul sau Win+L blochează Sultan imediat.
 286|Blochează la minimizare
@@ -983,3 +983,4 @@
 983|Salvează și închide filele
 984|Păstrează filele deschise sub un nume, ca să le deschizi din nou mai târziu. Criptate cu parola ta.
 985|File
+986|Ține-o bine minte: 5 parole greșite la rând șterg totul din Sultan.

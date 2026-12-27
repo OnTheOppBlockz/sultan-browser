@@ -209,7 +209,9 @@ jobs:
       - name: Two PCs that sync
         if: always()
         shell: bash
-        run: node test/two-pcs.js || (echo "retrying once"; node test/two-pcs.js)
+        run: |
+          node test/two-pcs.js || (echo "retrying once"; node test/two-pcs.js)
+          node test/saved-tabs-two-pcs.js || (echo "retrying once"; node test/saved-tabs-two-pcs.js)
       - name: Theater mode
         if: always()
         shell: bash
@@ -228,6 +230,7 @@ jobs:
         run: |
           node test/download-folder.js || (echo "retrying once"; node test/download-folder.js)
           node test/download-locked.js || (echo "retrying once"; node test/download-locked.js)
+          node test/download-resume.js || (echo "retrying once"; node test/download-resume.js)
           node test/virus-check.js || (echo "retrying once"; node test/virus-check.js)
       - name: Locking or stopping halfway loses nothing and leaves nothing behind
         if: always()

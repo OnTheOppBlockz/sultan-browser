@@ -327,7 +327,7 @@ function setupSession() {
         canOpenAfter: !result && ctx.mode === 'real' && downloadActions.eligibleImage(item),
         openAfter: !result && downloadActions.requested(item),
         id, started, retryable: !!result?.retry, speed: item.getCurrentBytesPerSecond(),
-        name: item.getFilename(), state: result ? state : 'progressing', paused: item.isPaused(),
+        name: item.getFilename(), state: result ? state : 'progressing', paused: result ? false : downloadActions.progressPaused(item, state), // (also when the connection broke and it can go on)
         received: item.getReceivedBytes(), total: item.getTotalBytes(), path: item.getSavePath() ? path.basename(item.getSavePath()) : '',
       });
     };

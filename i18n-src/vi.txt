@@ -280,7 +280,7 @@
 280|Gỡ khỏi danh sách
 281|Khóa và xóa
 282|Xóa mọi thứ sau 5 lần nhập sai mật khẩu
-283|Khóa khôi phục sai cũng được tính. Màn hình khóa cảnh báo bạn từ lần sai thứ ba. Mật khẩu mồi của bạn không bao giờ bị tính là sai.
+283|Khóa khôi phục sai cũng được tính. Mật khẩu mồi của bạn không bao giờ bị tính là sai.
 284|Khóa khi máy tính ngủ hoặc Windows khóa
 285|Gập máy, chế độ ngủ hoặc Win+L sẽ khóa Sultan ngay lập tức.
 286|Khóa khi thu nhỏ
@@ -983,3 +983,4 @@
 983|Lưu và đóng các thẻ
 984|Lưu các thẻ đang mở dưới một tên để mở lại sau. Được mã hóa bằng mật khẩu của bạn.
 985|Thẻ
+986|Hãy nhớ kỹ: 5 mật khẩu sai liên tiếp sẽ xóa mọi thứ trong Sultan.

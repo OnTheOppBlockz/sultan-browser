@@ -280,7 +280,7 @@
 280|Elimina de la llista
 281|Bloqueig i esborrat
 282|Esborra-ho tot després de 5 contrasenyes incorrectes
-283|Les claus de recuperació incorrectes també compten. La pantalla de bloqueig t'avisa a partir del tercer intent erroni. La teva contrasenya esquer mai no compta com a incorrecta.
+283|Les claus de recuperació incorrectes també compten. La teva contrasenya esquer mai no compta com a incorrecta.
 284|Bloqueja quan el PC entra en repòs o Windows es bloqueja
 285|Tancar la tapa, el repòs o Win+L bloquegen Sultan a l'instant.
 286|Bloqueja en minimitzar
@@ -983,3 +983,4 @@
 983|Desa i tanca les pestanyes
 984|Desa les pestanyes obertes amb un nom per tornar-les a obrir més tard. Xifrades amb la teva contrasenya.
 985|Pestanyes
+986|Recorda-la bé: 5 contrasenyes incorrectes seguides ho esborren tot a Sultan.

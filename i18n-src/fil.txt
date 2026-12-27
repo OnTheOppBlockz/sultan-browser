@@ -275,7 +275,7 @@
 280|Alisin sa listahan
 281|Lock at pagbura
 282|Burahin ang lahat pagkatapos ng 5 maling password
-283|Kasama sa bilang ang maling recovery key. Nagbababala ang lock screen mula sa ikatlong maling subok. Hindi kailanman binibilang na mali ang iyong decoy password.
+283|Kasama sa bilang ang maling recovery key. Hindi kailanman binibilang na mali ang iyong decoy password.
 284|I-lock kapag natulog ang PC o na-lock ang Windows
 285|Agad na nila-lock ng pagsara ng takip, sleep o Win+L ang Sultan.
 286|I-lock kapag na-minimize
@@ -971,3 +971,4 @@
 983|I-save at isara ang mga tab
 984|Itago ang mga bukas mong tab sa isang pangalan, para mabuksan ulit mamaya. Naka-encrypt gamit ang iyong password.
 985|Mga tab
+986|Tandaan itong mabuti: binubura ng 5 sunod-sunod na maling password ang lahat sa Sultan.

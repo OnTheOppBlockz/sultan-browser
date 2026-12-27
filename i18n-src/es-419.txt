@@ -280,7 +280,7 @@
 280|Quitar de la lista
 281|Bloquear y borrar
 282|Borrar todo tras 5 contraseñas incorrectas
-283|Las claves de recuperación incorrectas también cuentan. La pantalla de bloqueo te avisa desde el tercer intento fallido. Tu contraseña señuelo nunca cuenta como incorrecta.
+283|Las claves de recuperación incorrectas también cuentan. Tu contraseña señuelo nunca cuenta como incorrecta.
 284|Bloquear cuando el PC se suspende o Windows se bloquea
 285|Cerrar la tapa, suspender o Win+L bloquea Sultan al instante.
 286|Bloquear al minimizar
@@ -983,3 +983,4 @@
 983|Guardar y cerrar pestañas
 984|Guarda tus pestañas abiertas con un nombre para volver a abrirlas más tarde. Cifradas con tu contraseña.
 985|Pestañas
+986|Recuérdala bien: 5 contraseñas incorrectas seguidas borran todo en Sultan.

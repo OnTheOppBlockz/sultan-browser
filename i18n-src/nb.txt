@@ -280,7 +280,7 @@
 280|Fjern fra listen
 281|Lås og slett
 282|Slett alt etter 5 feil passord
-283|Feil gjenopprettingsnøkler teller også. Låseskjermen advarer fra tredje feilforsøk. Lokkepassordet ditt teller aldri som feil.
+283|Feil gjenopprettingsnøkler teller også. Lokkepassordet ditt teller aldri som feil.
 284|Lås når PC-en går i dvale eller Windows låses
 285|Lukket lokk, dvale eller Win+L låser Sultan med en gang.
 286|Lås ved minimering
@@ -983,3 +983,4 @@
 983|Lagre og lukk faner
 984|Lagre de åpne fanene under et navn, så du kan åpne dem igjen senere. Kryptert med passordet ditt.
 985|Faner
+986|Husk det godt: 5 feil passord på rad sletter alt i Sultan.
