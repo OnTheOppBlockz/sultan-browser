@@ -6,7 +6,7 @@ const MAX_BYTES = 32 * 1024 * 1024, MAX_ROWS = 100000, MAX_COLUMNS = 128, MAX_FI
 const invalid = () => { throw new Error('Invalid password CSV'); };
 const aliases = [
   new Set(['url','website','origin','login_uri','web_site','login_url']),
-  new Set(['username','user_name','login_username','user','email']),
+  new Set(['username','user_name','login_username','login_name','user','email']),
   new Set(['password','login_password'])
 ];
 const normal = value => value.trim().toLowerCase().replace(/[\s-]+/g,'_');
@@ -65,8 +65,22 @@ function parse(text, delimiter, firstOnly=false) {
 function columns(head) {
   const names=head.map(normal);
   const indexes=aliases.map(set=>names.map((n,i)=>set.has(n)?i:-1).filter(i=>i!==-1));
+  // Proton Pass CSV has two distinct identifier columns, not two aliases
+  // for the same column. Recognize its typed export signature before allowing
+  // the pair; generic CSVs with conflicting column names remain ambiguous.
+  const protonFields=['type','name','url','username','password','note','createtime','modifytime','vault'];
+  const proton=protonFields.every(n=>names.includes(n));
+  let email=-1;
+  if(proton){
+    if(protonFields.some(n=>names.filter(v=>v===n).length!==1))return null;
+    const user=names.indexOf('username');
+    email=names.indexOf('email');
+    if(names.filter(n=>n==='email').length>1 || indexes[1].some(i=>i!==user&&i!==email))return null;
+    indexes[1]=[user];
+  }
   if(indexes.some(a=>a.length!==1))return null;
-  return {indexes:indexes.map(a=>a[0]),type:names.includes('login_uri')?names.indexOf('type'):-1};
+  const type=proton||names.includes('login_uri')?names.indexOf('type'):-1;
+  return {indexes:indexes.map(a=>a[0]),type,email};
 }
 function parseCsv(input) {
   let text=decode(input);
@@ -84,7 +98,9 @@ function parseCsv(input) {
   for(const row of rows){
     if(row.length!==width)invalid();
     if(selected.type>=0 && normal(row[selected.type])!=='login')continue;
-    result.push(selected.indexes.map(i=>row[i]));
+    const entry=selected.indexes.map(i=>row[i]);
+    if(selected.email>=0 && entry[1]==='')entry[1]=row[selected.email];
+    result.push(entry);
   }
   return result;
 }
