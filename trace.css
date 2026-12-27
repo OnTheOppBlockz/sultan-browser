@@ -213,6 +213,16 @@ html[data-shell-theme=trace] body:not(.plain) :is(.fav, .hist) .open:hover,
 html[data-shell-theme=trace] body:not(.plain) :is(.sg.sel, .sg:hover, .ts-row.sel, .ts-row:hover, #command-results [role=option]:hover, #command-results [aria-selected=true]) {
   background: linear-gradient(90deg, rgba(var(--accent-rgb), .22), transparent 80%);
 }
+/* A dark custom colour must not make keyboard selection indistinguishable from hover. */
+@media (forced-colors: none) {
+  html[data-shell-theme=trace] body:not(.plain) :is(.sg.sel, .ts-row.sel, #command-results [aria-selected=true]) {
+    box-shadow: inset 3px 0 var(--accent-text);
+  }
+  html[data-shell-theme=trace] body:not(.plain) :is(.sg.sel, .ts-row.sel, #command-results [aria-selected=true]):dir(rtl) {
+    box-shadow: inset -3px 0 var(--accent-text);
+  }
+  html[data-shell-theme=trace] body:not(.plain) .ts-row.sel { border-left-color: transparent; }
+}
 html[data-shell-theme=trace] body:not(.plain) .prog i { box-shadow: 0 0 10px var(--accent); }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @keyframes underline-in { from { transform: scaleX(0); opacity: .3; } }
