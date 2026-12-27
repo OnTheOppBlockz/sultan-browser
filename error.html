@@ -57,10 +57,12 @@
     :root[data-look=trace]:not([data-calm]) main > :is(p, .url, .code) { animation-delay: .1s; }
     :root[data-look=trace]:not([data-calm]) main > .actions { animation-delay: .16s; }
     :root[data-look=trace]:not([data-calm]) .icon { animation: arrive .42s cubic-bezier(.2, .8, .3, 1) both, ring 1.1s .3s ease-out; }
-    button { transition: box-shadow .16s, transform .12s; }
-    button:active { transform: scale(.97); }
+    :root:not([data-calm]) button { transition: box-shadow .16s, transform .12s; }
+    :root:not([data-calm]) button:active { transform: scale(.97); }
     :root:not([data-calm], [data-look=trace])[data-entry-motion] main { animation: page-arrive 200ms ease-out; }
   }
+  /* Keep the same static glow while the page is not being shown. */
+  :root[data-motion-hidden] body::before { animation-play-state: paused; }
   @keyframes breathe { from { opacity: .28; transform: translateY(5vh); } to { opacity: .62; } }
   @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
   @keyframes ring { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 26px transparent; } }
@@ -99,3 +101,4 @@
   <script src="error.js"></script>
 </body>
 </html>
+
