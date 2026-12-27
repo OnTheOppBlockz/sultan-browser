@@ -131,13 +131,18 @@ test('exact encrypted size limit saves and restores; a larger prior file explain
   assert.equal(other.savedTabs.length, 1);
   assert.equal(other.savedTabs[0].tabs.length, 550);
   assert.equal(other.saved, 1);
-  // An old oversized file may exist from a previous version. The import
-  // must refuse it without interpreting or rewriting it, and explain why.
-  fs.truncateSync(f.file, LIMIT + 1);
+  // Versions up to 3.1.4 could save more than the limit: such a backup still opens
+  fs.writeFileSync(f.file, sealBackup(PW, { app: 'Sultan', version: 1, savedTabs: tabsForSize(LIMIT + 1000) }));
+  assert(fs.statSync(f.file).size > LIMIT);
+  const late = ctxOf(f.root), big = await f.bind(late).import();
+  assert.equal(big.ok, true, big.error);
+  assert.equal(late.savedTabs[0].tabs.length, 550);
+  // Beyond what memory allows: refused with the reason, the file untouched
+  fs.truncateSync(f.file, 2 * LIMIT + 1);
   const result = await restore.import();
   assert.equal(result.ok, false);
   assert.match(result.error, /too large/i);
-  assert.equal(fs.statSync(f.file).size, LIMIT + 1);
+  assert.equal(fs.statSync(f.file).size, 2 * LIMIT + 1);
   assert.equal(other.saved, 1);
 });
 

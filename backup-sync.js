@@ -16,8 +16,7 @@ module.exports = (ctx) => {
 // addresses and cards, workspaces, pinned tabs, saved tabs and sidebar sites, encrypted
 // with your Sultan password (AES-256-GCM, key from scrypt). Nothing else (no history, no settings).
 // Merges a backup into what you have: nothing you already saved is overwritten
-// Keep export and import limits identical. The decoder uses several full
-// copies of the encrypted file and JSON in the main process.
+// Opening needs several copies of the file in memory (about 730 MB for one of 100 MB).
 const LIMIT = 50 * 1024 * 1024;
 const TOO_LARGE = 'The backup is too large to restore.';
 const failure = (message) => new Error(message);
@@ -172,7 +171,7 @@ function readBackup(file) {
   try {
     const stat = fs.fstatSync(fd);
     if (!stat.isFile()) throw failure('format');
-    if (stat.size > LIMIT) throw failure('backup-size');
+    if (stat.size > 2 * LIMIT) throw failure('backup-size'); // versions up to 3.1.4 could save more than LIMIT
     const data = Buffer.alloc(stat.size);
     for (let at = 0; at < data.length;) {
       const n = fs.readSync(fd, data, at, data.length - at, at);
