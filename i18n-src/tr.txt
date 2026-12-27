@@ -321,7 +321,7 @@
 321|Sitelerindeki oturumlar şifrenle şifrelenmiş olarak saklanır, böylece kilitledikten sonra yeniden giriş yapman gerekmez. Kapalı: her kilitleme seni her yerden çıkarır.
 322|Geçmiş şifrenle şifrelenmiş olarak saklanır. Kapalı: her kilitlemede unutulur.
 323|Girişleri kaydetmeyi ve doldurmayı öner
-324|Kayıtlı girişler şifrenle şifrelenir ve kilitlediğinde bellekten silinir.
+324|Kayıtlı giriş bilgileri şifrelidir ve Sultan kilitliyken kullanılamaz.
 325|Arayüz sesleri
 326|Sultan’ın düğmelerini, panellerini ve sekmelerini kullanırken yumuşak tıklamalar ve bipler.
 327|Sultan’ı otomatik güncelle
@@ -882,7 +882,7 @@
 882|Bu klasör açılamıyor.
 883|Uzantılar
 884|Chrome uzantıları
-885|Bu açıkken site verileri yalnızca bellekte değil, diskinizde de bulunur. Sultan kilitlendiğinde, son izler de bir sonraki açılışta silinir. Bir uzantının kendisi için kaydettikleri bu bilgisayarda kalır. Yeniden başlatınca geçerli olur.
+885|Uzantılar açıkken site verileri diskte saklanabilir. Sultan kilitlenince bunları silmeye çalışır; uzantı verileri kalabilir. Yeniden başlatma gerekir.
 886|Her web sitesini okuyup değiştirebilir
 887|Seçenekler
 888|Kapat

@@ -16,7 +16,7 @@ async function lock(verify = async () => ({ ok: false, error: 'Test failure' }),
   function node(id) {
     if (elements[id]) return elements[id];
     const n = emitter({ id, tagName: ['pw','pw2','rpw','rpw2','rkey'].includes(id) ? 'INPUT' : 'BUTTON',
-      value: '', type: 'password', hidden: false, dataset: {}, querySelector: () => node(id + '-b'), classList: { add() {}, remove() {}, toggle() {} },
+      value: '', type: 'password', hidden: false, dataset: {}, querySelector: () => node(id + '-b'), before() {}, setAttribute() {}, classList: { add() {}, remove() {}, toggle() {} },
       focus() { document.activeElement = n; document.fire('focusin'); }, select() { n.focus(); },
       replaceChildren(...parts) { n.textContent = parts.map(p => (typeof p === 'string' ? p : '\n')).join(''); }
     });

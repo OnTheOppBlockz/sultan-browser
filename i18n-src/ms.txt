@@ -321,7 +321,7 @@
 321|Log masuk laman anda disimpan secara disulitkan dengan kata laluan anda, jadi anda tidak perlu log masuk semula selepas mengunci. Mati: setiap kunci melog keluar anda di semua tempat.
 322|Sejarah disimpan secara disulitkan dengan kata laluan anda. Mati: ia dilupakan setiap kali anda mengunci.
 323|Tawarkan untuk menyimpan dan mengisi log masuk
-324|Log masuk tersimpan disulitkan dengan kata laluan anda dan dipadam daripada memori apabila mengunci.
+324|Maklumat log masuk tersimpan disulitkan dan tidak tersedia dalam Sultan apabila dikunci.
 325|Bunyi antara muka
 326|Klik dan bip lembut apabila anda menggunakan butang, panel dan tab Sultan.
 327|Kemas kini Sultan secara automatik
@@ -882,7 +882,7 @@
 882|Folder itu tidak dapat dibuka.
 883|Sambungan
 884|Sambungan Chrome
-885|Semasa ini dihidupkan, data laman web berada pada cakera anda dan bukan hanya dalam memori. Data dipadamkan apabila Sultan dikunci, dan kesan terakhir pada permulaan seterusnya. Apa yang disimpan oleh sambungan untuk dirinya sendiri kekal pada PC ini. Berkuat kuasa selepas dimulakan semula.
+885|Apabila sambungan aktif, data laman mungkin disimpan pada cakera. Sultan cuba memadamnya apabila dikunci; data sambungan mungkin kekal. Perlu mula semula.
 886|Boleh membaca dan mengubah setiap laman web
 887|Pilihan
 888|Matikan

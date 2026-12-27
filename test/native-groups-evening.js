@@ -299,4 +299,4 @@ async function main() {
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 200 });
   }
 }
-main().catch(e => { console.error('FAIL ' + (process.env.PART || 'self-check') + ': ' + e.message); process.exitCode = 1; });
+main().catch(e => { console.error('FAIL ' + (process.env.PART || 'self-check') + ': ' + e.stack); process.exitCode = 1; });

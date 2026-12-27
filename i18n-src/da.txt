@@ -321,7 +321,7 @@
 321|Dine websteders logins gemmes krypteret med din adgangskode, så du ikke skal logge ind igen efter låsning. Fra: hver låsning logger dig ud overalt.
 322|Historikken gemmes krypteret med din adgangskode. Fra: den glemmes ved hver låsning.
 323|Tilbyd at gemme og udfylde logins
-324|Gemte logins er krypteret med din adgangskode og slettes fra hukommelsen, når du låser.
+324|Gemte loginoplysninger er krypteret og utilgængelige i Sultan, mens det er låst.
 325|Lyde i brugerfladen
 326|Bløde klik og bip, når du bruger Sultans knapper, paneler og faner.
 327|Opdater Sultan automatisk
@@ -882,7 +882,7 @@
 882|Mappen kan ikke åbnes.
 883|Udvidelser
 884|Chrome-udvidelser
-885|Mens dette er slået til, ligger webstedsdata på din disk i stedet for kun i hukommelsen. De slettes, når Sultan låser, og de sidste spor ved næste start. Det, en udvidelse gemmer til sig selv, bliver på denne pc. Træder i kraft efter en genstart.
+885|Med udvidelser slået til kan webstedsdata ligge på disken. Sultan forsøger at rydde dem ved låsning; udvidelsesdata kan blive. Genstart kræves.
 886|Kan læse og ændre alle websteder
 887|Indstillinger
 888|Slå fra

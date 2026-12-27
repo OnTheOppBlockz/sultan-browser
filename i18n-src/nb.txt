@@ -321,7 +321,7 @@
 321|Påloggingene til nettstedene dine lagres kryptert med passordet ditt, så du slipper å logge på igjen etter låsing. Av: hver låsing logger deg av overalt.
 322|Loggen lagres kryptert med passordet ditt. Av: den glemmes ved hver låsing.
 323|Tilby å lagre og fylle ut pålogginger
-324|Lagrede pålogginger er kryptert med passordet ditt og slettes fra minnet når du låser.
+324|Lagrede innloggingsopplysninger er kryptert og utilgjengelige i Sultan når det er låst.
 325|Grensesnittlyder
 326|Myke klikk og pip når du bruker Sultans knapper, paneler og faner.
 327|Oppdater Sultan automatisk
@@ -882,7 +882,7 @@
 882|Mappen kan ikke åpnes.
 883|Utvidelser
 884|Chrome-utvidelser
-885|Mens dette er på, ligger nettstedsdata på disken i stedet for bare i minnet. De slettes når Sultan låses, og de siste sporene ved neste start. Det en utvidelse lagrer for seg selv, blir på denne PC-en. Trer i kraft etter omstart.
+885|Med utvidelser på kan nettstedsdata ligge på disk. Sultan prøver å slette dem ved låsing; utvidelsesdata kan bli igjen. Omstart kreves.
 886|Kan lese og endre alle nettsteder
 887|Alternativer
 888|Slå av

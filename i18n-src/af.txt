@@ -316,7 +316,7 @@
 321|Jou webwerwe se aanmeldings word geënkripteer met jou wagwoord gehou, sodat jy nie ná sluiting weer hoef aan te meld nie. Af: elke sluiting meld jou oral af.
 322|Geskiedenis word geënkripteer met jou wagwoord gehou. Af: dit word vergeet elke keer as jy sluit.
 323|Bied aan om aanmeldings te stoor en in te vul
-324|Gestoorde aanmeldings is met jou wagwoord geënkripteer en word uit geheue gevee wanneer gesluit word.
+324|Gestoorde aanmeldbesonderhede is geënkripteer en ontoeganklik in Sultan wanneer dit gesluit is.
 325|Koppelvlakklanke
 326|Sagte klikke en piepies wanneer jy Sultan se knoppies, panele en oortjies gebruik.
 327|Werk Sultan outomaties by
@@ -870,7 +870,7 @@
 882|Daardie vouer kan nie oopgemaak word nie.
 883|Uitbreidings
 884|Chrome-uitbreidings
-885|Terwyl dit aan is, is webwerfdata op jou skyf in plaas van net in die geheue. Dit word uitgevee wanneer Sultan sluit, en die laaste spore met die volgende begin. Wat 'n uitbreiding vir homself stoor, bly op hierdie rekenaar. Tree in werking ná 'n herbegin.
+885|Met uitbreidings aan kan werfdata op skyf wees. Sultan probeer dit uitvee wanneer dit sluit; uitbreidingsdata kan bly. Herbegin vereis.
 886|Kan elke webwerf lees en verander
 887|Opsies
 888|Skakel af

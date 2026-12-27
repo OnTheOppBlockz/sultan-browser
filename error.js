@@ -84,7 +84,11 @@ const httpDetail = code === 0 && HTTP_DETAILS.get(params.get('d'));
 const known = httpDetail ? [generic[0], httpDetail] : MESSAGES[SAME[code] || String(code)] ||
   (code <= -200 && code > -220 ? certificate :
     BLOCKED.has(code) ? blocked : code === -7 ? timedOut : generic);
-const [title, detail] = known;
+// The decoy browser looks like any browser: no name, in any language
+const plain = params.has('plain'), en = String(root.lang).startsWith('en');
+if (plain) root.dataset.plain = '';
+const say = (s) => (plain && window.T ? T(s).replace(/^Sultan/, 'Browser').replace(/Sultan/g, en ? 'the browser' : 'Browser') : s);
+const [title, detail] = known.map(say);
 document.getElementById('title').textContent = title;
 document.getElementById('detail').textContent = detail;
 document.getElementById('url').textContent = target;

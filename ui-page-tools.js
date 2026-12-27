@@ -241,6 +241,13 @@ const permbar = document.getElementById('permbar');
 // once you have had a moment to see what it says yes to.
 const tooSoon = (shown) => performance.now() - shown < 600;
 let permShown = 0;
+const permAllow = document.getElementById('permbar-allow');
+// Greyed out for as long as a click on it would not count
+function permReady() {
+  const left = 600 - (performance.now() - permShown);
+  permAllow.disabled = left > 0;
+  if (left > 0) setTimeout(permReady, left + 1);
+}
 function permText(req) {
   if (req.file) return [el('b', { className: 'notranslate', textContent: req.host }), ' ' + T('wants to change the file') + ' ', el('b', { className: 'notranslate', textContent: req.file })];
   const list = req.kinds.map((k) => T(PERM_NAMES[k] || k));
@@ -251,7 +258,7 @@ function showPermbar() {
   const t = current();
   const req = t && permQueue.find((r) => { try { return r.wcId === t.view.getWebContentsId(); } catch { return false; } });
   if (!req) { permbar.hidden = true; permbar.dataset.id = ''; return; }
-  if (permbar.hidden || permbar.dataset.id !== String(req.id)) permShown = performance.now();
+  if (permbar.hidden || permbar.dataset.id !== String(req.id)) { permShown = performance.now(); permReady(); }
   permbar.dataset.id = String(req.id);
   document.getElementById('permbar-text').replaceChildren(...permText(req));
   permbar.hidden = false;
@@ -265,7 +272,7 @@ function answerPerm(allow) {
   window.sultan.permAnswer(id, allow, true);
   showPermbar();
 }
-document.getElementById('permbar-allow').addEventListener('click', () => answerPerm(true));
+permAllow.addEventListener('click', () => answerPerm(true));
 document.getElementById('permbar-block').addEventListener('click', () => answerPerm(false));
 /* ---------- questions from pages (page-asks.js) ---------- */
 const askQueue = [];

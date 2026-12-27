@@ -321,7 +321,7 @@
 321|Els inicis de sessió dels teus llocs es guarden xifrats amb la teva contrasenya, així no has de tornar a iniciar la sessió després de bloquejar. Desactivat: cada bloqueig tanca totes les sessions.
 322|L'historial es guarda xifrat amb la teva contrasenya. Desactivat: s'oblida cada vegada que bloqueges.
 323|Ofereix desar i emplenar inicis de sessió
-324|Els inicis de sessió desats estan xifrats amb la teva contrasenya i s'esborren de la memòria en bloquejar.
+324|Les credencials desades estan xifrades i no estan disponibles al Sultan mentre està bloquejat.
 325|Sons de la interfície
 326|Clics i xiulets suaus quan fas servir els botons, plafons i pestanyes de Sultan.
 327|Actualitza Sultan automàticament
@@ -882,7 +882,7 @@
 882|Aquesta carpeta no es pot obrir.
 883|Extensions
 884|Extensions de Chrome
-885|Mentre estigui activat, les dades dels llocs web són al disc i no només a la memòria. S’esborren quan Sultan es bloqueja, i els últims rastres a l’inici següent. El que una extensió desa per a ella mateixa es queda en aquest PC. S’aplica després de reiniciar.
+885|Amb les extensions actives, les dades dels llocs poden desar-se al disc. Sultan intenta esborrar-les en bloquejar; les dades de les extensions poden romandre. Cal reiniciar.
 886|Pot llegir i canviar tots els llocs web
 887|Opcions
 888|Desactiva

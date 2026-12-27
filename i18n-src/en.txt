@@ -321,7 +321,7 @@ Stay signed in to sites
 Your sites’ sign-ins are kept encrypted with your password, so you don’t have to sign in again after locking. Off: every lock signs you out everywhere.
 History is kept encrypted with your password. Off: it’s forgotten every time you lock.
 Offer to save and fill logins
-Saved logins are encrypted with your password and wiped from memory when you lock.
+Saved logins are encrypted and unavailable in Sultan while locked.
 Interface sounds
 Soft clicks and blips when you use Sultan’s buttons, panels and tabs.
 Update Sultan automatically
@@ -882,7 +882,7 @@ No sync with this code was found in that folder. Check the code, or wait until y
 That folder can’t be opened.
 Extensions
 Chrome extensions
-While this is on, website data is on your disk instead of only in memory. It is erased when Sultan locks, and the last traces at the next start. What an extension saves for itself stays on this PC. Takes effect after a restart.
+With extensions on, site data can be stored on disk. Sultan tries to clear it on lock; extension data can remain. Restart required.
 Can read and change every website
 Options
 Turn off

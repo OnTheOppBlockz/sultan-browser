@@ -35,7 +35,7 @@ const TOGGLES = [
   ['restoreTabs', 'Reopen my tabs after unlocking', 'Remembers your open tabs, encrypted with your password, and reopens them next time. The panic key never saves them.'],
   ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
   ['keepHistory', 'Keep history', 'History is kept encrypted with your password. Off: it\u2019s forgotten every time you lock.'],
-  ['saveLogins', 'Offer to save and fill logins', 'Saved logins are encrypted with your password and wiped from memory when you lock.'],
+  ['saveLogins', 'Offer to save and fill logins', 'Saved logins are encrypted and unavailable in Sultan while locked.'],
   ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
   'video',
   ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
@@ -768,12 +768,13 @@ function refreshOpenStartPages() {
   const look = JSON.stringify(startAppearance());
   if (lastLook === look) return;
   lastLook = look;
-  const localStart = new URL('start.html', location.href).href;
+  const localStart = new URL('start.html', location.href).href, localError = new URL('error.html', location.href).href;
   for (const { view } of tabs) {
-    // Limit live previews to the app's local start page. No titles or addresses in this event.
-    if (safeUrl(view).split('#')[0] !== localStart) continue;
+    // Limit live previews to the app's own start and error pages. No titles or addresses in this event.
+    const at = safeUrl(view).split(/[?#]/)[0];
+    if (at !== localStart && at !== localError) continue;
     try {
-      view.executeJavaScript(`if (location.href.split('#')[0] === ${JSON.stringify(localStart)}) {
+      view.executeJavaScript(`if (location.href.split(/[?#]/)[0] === ${JSON.stringify(at)}) {
         dispatchEvent(new CustomEvent('sultan-appearance', { detail: ${look} }));
       }`).catch(() => {});
     } catch { /* navigating away */ }

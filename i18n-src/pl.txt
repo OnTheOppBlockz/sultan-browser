@@ -321,7 +321,7 @@
 321|Logowania Twoich witryn są przechowywane w postaci zaszyfrowanej Twoim hasłem, więc nie musisz logować się ponownie po zablokowaniu. Wył.: każde zablokowanie wylogowuje Cię wszędzie.
 322|Historia jest przechowywana w postaci zaszyfrowanej Twoim hasłem. Wył.: jest zapominana przy każdym zablokowaniu.
 323|Proponuj zapisywanie i wypełnianie danych logowania
-324|Zapisane dane logowania są zaszyfrowane Twoim hasłem i usuwane z pamięci przy blokowaniu.
+324|Zapisane dane logowania są zaszyfrowane i niedostępne w zablokowanym Sultanie.
 325|Dźwięki interfejsu
 326|Delikatne kliknięcia i sygnały przy używaniu przycisków, paneli i kart Sultana.
 327|Aktualizuj Sultana automatycznie
@@ -882,7 +882,7 @@
 882|Nie można otworzyć tego folderu.
 883|Rozszerzenia
 884|Rozszerzenia Chrome
-885|Gdy ta opcja jest włączona, dane witryn są na dysku, a nie tylko w pamięci. Są usuwane, gdy Sultan się blokuje, a ostatnie ślady przy następnym uruchomieniu. To, co rozszerzenie zapisuje dla siebie, pozostaje na tym komputerze. Działa po ponownym uruchomieniu.
+885|Gdy rozszerzenia są włączone, dane witryn mogą trafiać na dysk. Sultan próbuje je usuwać przy blokadzie; dane rozszerzeń mogą pozostać. Wymagany restart.
 886|Może odczytywać i zmieniać każdą witrynę
 887|Opcje
 888|Wyłącz

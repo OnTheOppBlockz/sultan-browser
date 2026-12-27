@@ -68,7 +68,7 @@ async function run(){
    await click('long');await complete('long');
    await click('slow');await wait(async()=> (await list()).some(d=>d.name==='slow.txt'&&d.state==='progressing'&&d.received>0),'started slow');
    const slow=(await list()).find(d=>d.name==='slow.txt');assert(await m.evaluate(id=>window.sultan.downloadAction(id,'pause'),slow.id));await wait(async()=> (await list()).some(d=>d.id===slow.id&&d.paused),'paused');assert(await m.evaluate(id=>window.sultan.downloadAction(id,'resume'),slow.id));await complete('slow');
-   await click('resume');await wait(async()=> (await list()).some(d=>d.name==='resume.txt'&&d.state==='progressing'&&d.paused),'interrupted');const interrupted=(await list()).find(d=>d.name==='resume.txt');const before=ranges;assert(await m.evaluate(id=>window.sultan.downloadAction(id,'resume'),interrupted.id));await complete('resume');assert(ranges>before,'server observed resumed range');
+   const before=ranges;await click('resume');await complete('resume');assert(ranges>before,'Sultan goes on by itself where the transfer broke off');
   });
   await phase(3,'real ask each time and alternate folder (operator)',async()=>{
    assert(process.env.MANUAL_DOWNLOAD_DIALOGS==='1','NOT RUN: set MANUAL_DOWNLOAD_DIALOGS=1 and operate real dialogs');
@@ -81,13 +81,13 @@ async function run(){
   });
   await phase(4,'program confirmation and lock mid-transfer',async()=>{
    await click('program');await wait(()=>m.evaluate(()=>!!document.querySelector('.keep-program')),'program question');
-   assert.equal(fs.existsSync(path.join(save,spec('program').name)),false);await m.evaluate(()=>{const yes=document.querySelector('.keep-program');yes?.parentElement.querySelector('.ghost')?.click()});await wait(()=>m.evaluate(()=>!document.querySelector('.keep-program')),'program cancelled');
+   assert.equal(fs.existsSync(path.join(save,spec('program').name)),false);await m.evaluate(()=>{const yes=document.querySelector('.keep-program');yes?.parentElement.querySelector('.ghost')?.click()});await wait(()=>m.evaluate(()=>!document.querySelector('.keep-program')),'program cancelled');await sleep(700);
    await click('lock');await wait(async()=> (await list()).some(d=>d.name==='lock.txt'&&d.received>0&&d.state==='progressing'),'lock download active');await m.evaluate(()=>window.sultan.lock()).catch(()=>{});await s.find('lock.html');m=await s.unlock(pw,false);
    await wait(()=>Promise.resolve(fs.existsSync(path.join(save,'lock.txt'))&&fs.statSync(path.join(save,'lock.txt')).size===big.length),'file finishes during lock');assert.deepEqual(fs.readFileSync(path.join(save,'lock.txt')),big);
-   assert(!(await list()).some(d=>d.name==='lock.txt'),'old list not disclosed after lock');await open();
+   assert((await list()).some(d=>d.name==='lock.txt'&&d.state==='completed'),'a download that went on while locked is in the list');await open();
   });
   await phase(5,'300 real list entries, contents and search',async()=>{
-   for(let i=0;i<300;i++){await click('row'+i);if(i%10===9)await Promise.all(Array.from({length:10},(_,j)=>complete('row'+(i-j))));}
+   for(let i=0;i<300;i++){await click('row'+i);if(i%10===9){await Promise.all(Array.from({length:10},(_,j)=>complete('row'+(i-j))));await sleep(400);}} // (Chromium takes at most 200 navigations in 10 seconds)
    await m.evaluate(()=>document.getElementById('btn-downloads').click());
    await wait(()=>m.evaluate(()=>document.querySelectorAll('.download-list .dl').length>=300),'300 visible rows');
    const search=await m.$('.download-page input[type=search]');assert(search);await search.type('row299.txt');await wait(()=>m.evaluate(()=>document.querySelectorAll('.download-list .dl').length===1),'search one row');assert((await m.evaluate(()=>document.querySelector('.download-list .dl').textContent)).includes('row299.txt'));

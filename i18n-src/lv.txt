@@ -321,7 +321,7 @@
 321|Jūsu vietņu pieteikšanās tiek glabāta šifrēta ar jūsu paroli, tāpēc pēc bloķēšanas nav jāpiesakās atkārtoti. Izslēgts: katra bloķēšana jūs izraksta visur.
 322|Vēsture tiek glabāta šifrēta ar jūsu paroli. Izslēgts: tā tiek aizmirsta katrā bloķēšanā.
 323|Piedāvāt saglabāt un aizpildīt pieteikšanās datus
-324|Saglabātie pieteikšanās dati ir šifrēti ar jūsu paroli un tiek dzēsti no atmiņas bloķējot.
+324|Saglabātie pieteikšanās dati ir šifrēti un bloķētā Sultan nav pieejami.
 325|Saskarnes skaņas
 326|Klusi klikšķi un signāli, lietojot Sultan pogas, paneļus un cilnes.
 327|Atjaunināt Sultan automātiski
@@ -882,7 +882,7 @@
 882|Šo mapi nevar atvērt.
 883|Paplašinājumi
 884|Chrome paplašinājumi
-885|Kamēr tas ir ieslēgts, vietņu dati atrodas diskā, nevis tikai atmiņā. Tie tiek dzēsti, kad Sultan tiek bloķēts, un pēdējās pēdas — nākamajā palaišanas reizē. Tas, ko paplašinājums saglabā sev, paliek šajā datorā. Stājas spēkā pēc restartēšanas.
+885|Ar ieslēgtiem paplašinājumiem vietņu dati var atrasties diskā. Bloķējot Sultan mēģina tos dzēst; paplašinājumu dati var palikt. Jāpārstartē.
 886|Var lasīt un mainīt visas vietnes
 887|Opcijas
 888|Izslēgt

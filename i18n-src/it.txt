@@ -321,7 +321,7 @@
 321|Gli accessi dei tuoi siti sono conservati crittografati con la tua password, così non devi accedere di nuovo dopo il blocco. Disattivato: ogni blocco ti disconnette ovunque.
 322|La cronologia è conservata crittografata con la tua password. Disattivato: viene dimenticata a ogni blocco.
 323|Proponi di salvare e compilare gli accessi
-324|Gli accessi salvati sono crittografati con la tua password e cancellati dalla memoria al blocco.
+324|Le credenziali salvate sono cifrate e non disponibili in Sultan mentre è bloccato.
 325|Suoni dell’interfaccia
 326|Clic e segnali leggeri quando usi pulsanti, pannelli e schede di Sultan.
 327|Aggiorna Sultan automaticamente
@@ -882,7 +882,7 @@
 882|Impossibile aprire quella cartella.
 883|Estensioni
 884|Estensioni di Chrome
-885|Finché è attivo, i dati dei siti sono sul disco e non solo in memoria. Vengono cancellati quando Sultan si blocca, e le ultime tracce al prossimo avvio. Ciò che un’estensione salva per sé resta su questo PC. Ha effetto dopo il riavvio.
+885|Con le estensioni attive, i dati dei siti possono essere sul disco. Sultan tenta di cancellarli al blocco; i dati delle estensioni possono restare. Riavvio necessario.
 886|Può leggere e modificare ogni sito web
 887|Opzioni
 888|Disattiva

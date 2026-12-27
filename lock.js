@@ -125,7 +125,8 @@ function setBusy(on) {
 function showOpening(message) {
   subtitle.hidden = true;
   announceLock('operation-status', T(message));
-  // Remain busy until the window closes; a successful request is not repeated.
+  // Busy until this window closes. Should Sultan's window not appear, you can try again.
+  setTimeout(() => setBusy(false), 25000);
 }
 async function submit() {
   if (!authReady || busy) return;

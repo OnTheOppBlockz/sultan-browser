@@ -321,7 +321,7 @@
 321|Conectările pe site-urile tale sunt păstrate criptate cu parola ta, așa că nu trebuie să te conectezi din nou după blocare. Oprit: fiecare blocare te deconectează peste tot.
 322|Istoricul este păstrat criptat cu parola ta. Oprit: se uită la fiecare blocare.
 323|Oferă salvarea și completarea datelor de conectare
-324|Datele de conectare salvate sunt criptate cu parola ta și șterse din memorie la blocare.
+324|Datele de autentificare salvate sunt criptate și indisponibile în Sultan cât timp este blocat.
 325|Sunete ale interfeței
 326|Clicuri și semnale discrete când folosești butoanele, panourile și filele lui Sultan.
 327|Actualizează Sultan automat
@@ -882,7 +882,7 @@
 882|Acel dosar nu poate fi deschis.
 883|Extensii
 884|Extensii Chrome
-885|Cât timp este activat, datele site-urilor sunt pe disc, nu doar în memorie. Sunt șterse când Sultan se blochează, iar ultimele urme la următoarea pornire. Ce salvează o extensie pentru ea însăși rămâne pe acest PC. Se aplică după repornire.
+885|Cu extensiile active, datele site-urilor pot fi pe disc. Sultan încearcă să le șteargă la blocare; datele extensiilor pot rămâne. Necesită repornire.
 886|Poate citi și modifica orice site
 887|Opțiuni
 888|Dezactivează

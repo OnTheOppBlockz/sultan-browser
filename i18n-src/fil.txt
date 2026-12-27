@@ -316,7 +316,7 @@
 321|Itinatago nang naka-encrypt ang mga sign-in mo sa mga site, kaya hindi mo kailangang mag-sign in muli pagkatapos mag-lock. Off: bawat lock ay nagsa-sign out sa iyo kahit saan.
 322|Itinatago nang naka-encrypt ang history gamit ang iyong password. Off: nakakalimutan ito tuwing nagla-lock ka.
 323|Mag-alok na i-save at punan ang mga login
-324|Naka-encrypt gamit ang iyong password ang mga naka-save na login at binubura sa memory kapag nagla-lock.
+324|Naka-encrypt ang naka-save na mga detalye sa pag-login at hindi magagamit sa Sultan habang naka-lock.
 325|Mga tunog ng interface
 326|Malalambot na click at tunog kapag ginagamit mo ang mga button, panel at tab ng Sultan.
 327|Awtomatikong i-update ang Sultan
@@ -870,7 +870,7 @@
 882|Hindi mabuksan ang folder na iyon.
 883|Mga extension
 884|Mga extension ng Chrome
-885|Habang naka-on ito, nasa disk mo ang data ng mga website at hindi lang sa memory. Binubura ito kapag nag-lock ang Sultan, at ang mga huling bakas sa susunod na pagbukas. Ang sine-save ng extension para sa sarili nito ay nananatili sa PC na ito. Magkakabisa pagkatapos mag-restart.
+885|Kapag naka-on ang mga extension, maaaring nasa disk ang data ng site. Sinusubukan itong burahin ng Sultan sa pag-lock; maaaring manatili ang data ng extension. Kailangang i-restart.
 886|Kayang basahin at baguhin ang bawat website
 887|Mga opsyon
 888|I-off

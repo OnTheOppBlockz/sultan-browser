@@ -321,7 +321,7 @@
 321|Prijave vaših spletnih mest se hranijo šifrirane z vašim geslom, zato se po zaklepu ni treba znova prijaviti. Izkl.: vsak zaklep vas povsod odjavi.
 322|Zgodovina se hrani šifrirana z vašim geslom. Izkl.: ob vsakem zaklepu se pozabi.
 323|Ponudi shranjevanje in izpolnjevanje prijav
-324|Shranjene prijave so šifrirane z vašim geslom in se ob zaklepu izbrišejo iz pomnilnika.
+324|Shranjeni prijavni podatki so šifrirani in v zaklenjenem Sultanu nedostopni.
 325|Zvoki vmesnika
 326|Mehki kliki in piski, ko uporabljate Sultanove gumbe, plošče in zavihke.
 327|Samodejno posodabljaj Sultan
@@ -882,7 +882,7 @@
 882|Te mape ni mogoče odpreti.
 883|Razširitve
 884|Razširitve za Chrome
-885|Ko je to vklopljeno, so podatki spletnih mest na disku in ne le v pomnilniku. Izbrišejo se, ko se Sultan zaklene, zadnje sledi pa ob naslednjem zagonu. Kar razširitev shrani zase, ostane v tem računalniku. Začne veljati po vnovičnem zagonu.
+885|Z vklopljenimi razširitvami so podatki spletišč lahko na disku. Sultan jih skuša izbrisati ob zaklepu; podatki razširitev lahko ostanejo. Potreben je ponovni zagon.
 886|Lahko bere in spreminja vsa spletna mesta
 887|Možnosti
 888|Izklopi

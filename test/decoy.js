@@ -26,6 +26,14 @@ const PW = 'decoy-real-12', DECOY = 'decoy-pass-12';
   await step('a new tab', async () => { await m.evaluate(() => newTab()); await sleep(900); const x = await clean(); return x !== true ? x : (await page()) === '' || await page(); });
   await step('an ordinary page', async () => { await m.evaluate((u) => { newTab(u); }, site); await sleep(900); return clean(); });
   await step('an error page', async () => { await m.evaluate(() => { newTab('http://localhost:8/x'); }); await sleep(1300); const x = await clean(); return x !== true ? x : (await page()) === '' || await page(); });
+  await step('every error page', async () => {
+    const bad = [];
+    for (const c of [-202, -105, -7, 0, 1001, 2001, 2002, 2003, 3001]) {
+      await m.evaluate((c) => { const u = new URL('error.html', location.href); u.search = new URLSearchParams({ c, d: '', u: 'http://a.test/', ...errorTheme() }); newTab(u.href); }, c); await sleep(350);
+      const x = await page(); if (x) bad.push([c, x]);
+    }
+    return bad.length === 0 || bad;
+  });
   for (const p of ['favs', 'later', 'downloads', 'history']) await step('panel: ' + p, async () => { if (!(await m.evaluate((p) => { const b = document.querySelector('[data-panel=' + p + ']'); if (!b || b.hidden) return false; b.click(); return true; }, p))) return true; const x = await clean(); await m.evaluate(() => closePanel()); return x; });
   await step('tabs you saved are not there, and can\'t be asked for', () => m.evaluate(async () => { crestEl.click(); const shown = /saved tabs/i.test(gxMenu.textContent); closeGxMenu(); return !shown && !(await window.sultan.savedTabsList()).length && !(await window.sultan.savedTabsOpen('Private evening')) && (await window.sultan.savedTabsSave({ name: 'x', tabs: [{ url: 'https://example.com/' }] })) === 'failed'; }));
   await step('the menu', async () => { await m.evaluate(() => crestEl.click()); const x = await clean(); await m.evaluate(() => closeGxMenu()); return x; });

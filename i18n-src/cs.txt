@@ -321,7 +321,7 @@
 321|Přihlášení na vašich webech se uchovávají šifrovaná vaším heslem, takže se po zamčení nemusíte znovu přihlašovat. Vyp.: každé zamčení vás všude odhlásí.
 322|Historie se uchovává šifrovaná vaším heslem. Vyp.: při každém zamčení se zapomene.
 323|Nabízet uložení a vyplnění přihlášení
-324|Uložená přihlášení jsou šifrovaná vaším heslem a při zamčení se vymažou z paměti.
+324|Uložené přihlašovací údaje jsou šifrované a v uzamčeném Sultanu nedostupné.
 325|Zvuky rozhraní
 326|Jemná cvaknutí a pípnutí při používání tlačítek, panelů a karet Sultanu.
 327|Aktualizovat Sultan automaticky
@@ -882,7 +882,7 @@
 882|Tuto složku nelze otevřít.
 883|Rozšíření
 884|Rozšíření Chrome
-885|Když je to zapnuté, jsou data webů na disku, a ne jen v paměti. Smažou se, když se Sultan zamkne, a poslední stopy při příštím spuštění. Co si rozšíření uloží pro sebe, zůstává v tomto počítači. Projeví se po restartu.
+885|Při zapnutých rozšířeních mohou data webů být na disku. Sultan se je při uzamčení pokusí vymazat; data rozšíření mohou zůstat. Nutný restart.
 886|Může číst a měnit všechny weby
 887|Možnosti
 888|Vypnout

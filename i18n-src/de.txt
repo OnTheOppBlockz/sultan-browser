@@ -321,7 +321,7 @@
 321|Die Anmeldungen deiner Seiten werden verschlüsselt mit deinem Passwort aufbewahrt, sodass du dich nach dem Sperren nicht neu anmelden musst. Aus: Jedes Sperren meldet dich überall ab.
 322|Der Verlauf wird verschlüsselt mit deinem Passwort aufbewahrt. Aus: Er wird bei jedem Sperren vergessen.
 323|Speichern und Ausfüllen von Logins anbieten
-324|Gespeicherte Logins sind mit deinem Passwort verschlüsselt und werden beim Sperren aus dem Speicher gelöscht.
+324|Gespeicherte Zugangsdaten sind verschlüsselt und in Sultan bei Sperrung nicht verfügbar.
 325|Töne der Benutzeroberfläche
 326|Sultan gibt leise Klicks und kurze Töne aus, wenn du Schaltflächen, Seitenleisten und Tabs benutzt.
 327|Sultan automatisch aktualisieren
@@ -882,7 +882,7 @@
 882|Dieser Ordner lässt sich nicht öffnen.
 883|Erweiterungen
 884|Chrome-Erweiterungen
-885|Solange das an ist, liegen Websitedaten auf deiner Festplatte statt nur im Arbeitsspeicher. Sie werden gelöscht, wenn Sultan sperrt, und die letzten Spuren beim nächsten Start. Was eine Erweiterung für sich speichert, bleibt auf diesem PC. Wirkt nach einem Neustart.
+885|Bei aktiven Erweiterungen können Websitedaten auf dem Datenträger liegen. Sultan versucht sie beim Sperren zu löschen; Erweiterungsdaten können bleiben. Neustart nötig.
 886|Kann jede Website lesen und verändern
 887|Optionen
 888|Ausschalten

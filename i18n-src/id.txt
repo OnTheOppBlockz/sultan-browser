@@ -321,7 +321,7 @@
 321|Info login situs Anda disimpan terenkripsi dengan sandi Anda, jadi Anda tidak perlu login lagi setelah mengunci. Mati: setiap penguncian membuat Anda logout di mana saja.
 322|Riwayat disimpan terenkripsi dengan sandi Anda. Mati: dilupakan setiap kali Anda mengunci.
 323|Tawarkan untuk menyimpan dan mengisi info login
-324|Info login tersimpan dienkripsi dengan sandi Anda dan dihapus dari memori saat mengunci.
+324|Informasi login tersimpan dienkripsi dan tidak tersedia di Sultan saat terkunci.
 325|Suara antarmuka
 326|Klik dan bunyi lembut saat Anda menggunakan tombol, panel, dan tab Sultan.
 327|Perbarui Sultan secara otomatis
@@ -882,7 +882,7 @@
 882|Folder itu tidak dapat dibuka.
 883|Ekstensi
 884|Ekstensi Chrome
-885|Selama ini aktif, data situs ada di disk Anda, bukan hanya di memori. Data dihapus saat Sultan terkunci, dan jejak terakhir pada mulai berikutnya. Yang disimpan ekstensi untuk dirinya sendiri tetap ada di PC ini. Berlaku setelah dimulai ulang.
+885|Saat ekstensi aktif, data situs dapat disimpan di disk. Sultan mencoba menghapusnya saat dikunci; data ekstensi dapat tetap ada. Perlu mulai ulang.
 886|Dapat membaca dan mengubah setiap situs web
 887|Opsi
 888|Matikan

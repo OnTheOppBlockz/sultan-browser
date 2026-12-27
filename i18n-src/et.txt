@@ -321,7 +321,7 @@
 321|Sinu saitide sisselogimised hoitakse krüptituna sinu parooliga, nii et pärast lukustamist ei pea uuesti sisse logima. Väljas: iga lukustamine logib sind kõikjalt välja.
 322|Ajalugu hoitakse krüptituna sinu parooliga. Väljas: see unustatakse iga lukustamisega.
 323|Paku sisselogimiste salvestamist ja täitmist
-324|Salvestatud sisselogimised on krüptitud sinu parooliga ja kustutatakse lukustamisel mälust.
+324|Salvestatud sisselogimisandmed on krüpteeritud ja lukustatud Sultanis kättesaamatud.
 325|Liidese helid
 326|Pehmed klõpsud ja piiksud, kui kasutad Sultani nuppe, paneele ja vahekaarte.
 327|Uuenda Sultanit automaatselt
@@ -882,7 +882,7 @@
 882|Seda kausta ei saa avada.
 883|Laiendused
 884|Chrome’i laiendused
-885|Kui see on sees, on saitide andmed kettal, mitte ainult mälus. Need kustutatakse, kui Sultan lukustub, ja viimased jäljed järgmisel käivitamisel. See, mida laiendus enda jaoks salvestab, jääb sellesse arvutisse. Jõustub pärast taaskäivitamist.
+885|Laienduste korral võivad saidiandmed olla kettal. Sultan püüab need lukustamisel kustutada; laienduste andmed võivad jääda. Vajalik taaskäivitus.
 886|Saab lugeda ja muuta kõiki saite
 887|Valikud
 888|Lülita välja

@@ -321,7 +321,7 @@
 321|Sivustojesi kirjautumiset säilytetään salasanallasi salattuina, joten sinun ei tarvitse kirjautua uudelleen lukituksen jälkeen. Pois: jokainen lukitus kirjaa sinut ulos kaikkialta.
 322|Historia säilytetään salasanallasi salattuna. Pois: se unohdetaan joka lukituksessa.
 323|Tarjoa kirjautumisten tallentamista ja täyttämistä
-324|Tallennetut kirjautumiset on salattu salasanallasi ja poistetaan muistista lukittaessa.
+324|Tallennetut kirjautumistiedot on salattu, eivätkä ne ole Sultanissa käytettävissä sen ollessa lukittu.
 325|Käyttöliittymän äänet
 326|Pehmeitä napsahduksia ja piippauksia, kun käytät Sultanin painikkeita, paneeleja ja välilehtiä.
 327|Päivitä Sultan automaattisesti
@@ -882,7 +882,7 @@
 882|Kansiota ei voi avata.
 883|Laajennukset
 884|Chrome-laajennukset
-885|Kun tämä on käytössä, sivustojen tiedot ovat levyllä eivätkä vain muistissa. Ne poistetaan, kun Sultan lukittuu, ja viimeiset jäljet seuraavassa käynnistyksessä. Laajennuksen itselleen tallentamat tiedot jäävät tälle tietokoneelle. Tulee voimaan uudelleenkäynnistyksen jälkeen.
+885|Kun laajennukset ovat käytössä, sivustotietoja voi tallentua levylle. Sultan yrittää poistaa ne lukittaessa; laajennustiedot voivat jäädä. Käynnistä uudelleen.
 886|Voi lukea ja muuttaa kaikkia sivustoja
 887|Asetukset
 888|Poista käytöstä

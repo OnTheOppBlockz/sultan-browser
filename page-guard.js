@@ -67,6 +67,9 @@ function closeSignInWindows() {
 }
 
 // Pure decision (easy to test): should a page-made navigation from `from` to `to` be stopped?
+// A download button often fetches its file from another address by script: right after a click on it, that is no redirect
+const FILE = /\.(?:pdf|zip|rar|7z|gz|bz2|xz|tar|iso|img|exe|msi|msix|apk|dmg|docx?|xlsx?|pptx?|od[tsp]|rtf|csv|txt|epub|mobi|torrent|srt|vtt|mp3|m4a|wav|flac|ogg|mp4|m4v|mkv|webm|mov|avi|jpe?g|png|gif|webp)$/i;
+const isFile = (url) => { try { return FILE.test(new URL(url).pathname); } catch { return false; } };
 function redirectBlocked({ from, to, intended, enabled }) {
   if (!enabled || intended) return false;
   // Going to a sign-in page, and the sign-in page sending you back to the site, are never hijacks
@@ -355,7 +358,7 @@ app.on('web-contents-created', (_e, contents) => {
     // Pages can't send you to local files (except our own start pages)
     if ((url.startsWith('file:') && !START_PAGES.includes(ownPage(url))) || /^sultan-/i.test(url)) { e.preventDefault(); return; } // (sultan-video: and the like are Sultan's own)
     // Redirect guard: stop scripts and ads hijacking the tab to another site
-    const at = contents.getURL(), fine = hasIntent(contents, url) || !!step && step !== at || (recentGesture(contents) && trail.maySendAway(at));
+    const at = contents.getURL(), fine = hasIntent(contents, url) || !!step && step !== at || (recentGesture(contents) && (isFile(url) || trail.maySendAway(at)));
     if (redirectBlocked({ from: at, to: url, intended: fine, enabled: ctx.settings.redirectGuard })) {
       e.preventDefault(); trail.stopped(contents.id); stopped(at, url);
       if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('redirect-blocked', url);

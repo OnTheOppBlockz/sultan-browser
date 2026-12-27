@@ -15,6 +15,7 @@ const HEAVY = '(() => { const t = performance.now(); let x = 0; for (let i = 0; 
     await ask();
     await m.waitForSelector('#permbar', { visible: true, timeout: 5000 });
     await m.evaluate(() => document.getElementById('permbar-allow').click());
+    if (!(await m.evaluate(() => performance.now() - permShown > 600 || permAllow.disabled))) return 'looks ready too early';
     const r = [await page('got'), await m.evaluate(() => document.getElementById('permbar').hidden), (await m.evaluate(() => window.sultan.permList())).length].join();
     return r === 'waiting,false,0' || r;
   });

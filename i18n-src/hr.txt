@@ -321,7 +321,7 @@
 321|Prijave vaših web-mjesta čuvaju se šifrirane vašom lozinkom, pa se nakon zaključavanja ne morate ponovno prijavljivati. Isklj.: svako zaključavanje odjavljuje vas posvuda.
 322|Povijest se čuva šifrirana vašom lozinkom. Isklj.: zaboravlja se pri svakom zaključavanju.
 323|Ponudi spremanje i ispunjavanje prijava
-324|Spremljene prijave šifrirane su vašom lozinkom i brišu se iz memorije pri zaključavanju.
+324|Spremljeni podaci za prijavu šifrirani su i nedostupni u zaključanom Sultanu.
 325|Zvukovi sučelja
 326|Tihi klikovi i zvučni signali kad koristite Sultanove gumbe, ploče i kartice.
 327|Automatski ažuriraj Sultan
@@ -882,7 +882,7 @@
 882|Tu mapu nije moguće otvoriti.
 883|Proširenja
 884|Proširenja za Chrome
-885|Dok je ovo uključeno, podaci web-mjesta nalaze se na disku, a ne samo u memoriji. Brišu se kad se Sultan zaključa, a posljednji tragovi pri sljedećem pokretanju. Ono što proširenje sprema za sebe ostaje na ovom računalu. Primjenjuje se nakon ponovnog pokretanja.
+885|Uz uključena proširenja podaci web-mjesta mogu biti na disku. Sultan ih pokušava izbrisati pri zaključavanju; podaci proširenja mogu ostati. Potrebno ponovno pokretanje.
 886|Može čitati i mijenjati svako web-mjesto
 887|Opcije
 888|Isključi

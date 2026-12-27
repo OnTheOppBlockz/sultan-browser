@@ -321,7 +321,7 @@
 321|Thông tin đăng nhập trang web được lưu mã hóa bằng mật khẩu của bạn, nên bạn không cần đăng nhập lại sau khi khóa. Tắt: mỗi lần khóa sẽ đăng xuất bạn khỏi mọi nơi.
 322|Lịch sử được lưu mã hóa bằng mật khẩu của bạn. Tắt: lịch sử bị quên mỗi lần bạn khóa.
 323|Đề nghị lưu và điền thông tin đăng nhập
-324|Thông tin đăng nhập đã lưu được mã hóa bằng mật khẩu của bạn và bị xóa khỏi bộ nhớ khi khóa.
+324|Thông tin đăng nhập đã lưu được mã hóa và không khả dụng khi Sultan bị khóa.
 325|Âm thanh giao diện
 326|Tiếng nhấp và tiếng bíp nhẹ khi bạn dùng các nút, bảng và thẻ của Sultan.
 327|Tự động cập nhật Sultan
@@ -882,7 +882,7 @@
 882|Không mở được thư mục đó.
 883|Tiện ích
 884|Tiện ích Chrome
-885|Khi mục này bật, dữ liệu trang web nằm trên ổ đĩa chứ không chỉ trong bộ nhớ. Dữ liệu bị xóa khi Sultan khóa, và những dấu vết cuối cùng ở lần khởi động kế tiếp. Những gì tiện ích tự lưu cho nó vẫn ở trên máy tính này. Có hiệu lực sau khi khởi động lại.
+885|Khi bật tiện ích mở rộng, dữ liệu trang web có thể được lưu trên đĩa. Sultan cố xóa khi khóa; dữ liệu tiện ích có thể còn. Cần khởi động lại.
 886|Có thể đọc và thay đổi mọi trang web
 887|Tùy chọn
 888|Tắt

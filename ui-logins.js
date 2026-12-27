@@ -156,7 +156,7 @@ async function renderLogins(body) {
   const collator = new Intl.Collator(SULTAN_LANG, { numeric: true, sensitivity: 'base' });
   const normalize = value => value.normalize('NFC').toLocaleLowerCase(SULTAN_LANG).normalize('NFC');
   const keyOf = l => JSON.stringify([l.origin, l.username]);
-  const warningOf = l => l.short ? T('Short password, easy to guess') : l.sites > 1 ? T('Same password on {n} sites').replace('{n}', l.sites) : '';
+  const warningOf = l => [l.short && T('Short password, easy to guess'), l.sites > 1 && T('Same password on {n} sites').replace('{n}', l.sites)].filter(Boolean).join(' · ');
   let indexed = [];
   function index() {
     indexed = list.map(l => ({ l, key: keyOf(l), host: hostOf(l.origin), warn: warningOf(l), search: normalize([l.origin, l.username, warningOf(l)].join(' ')) }))

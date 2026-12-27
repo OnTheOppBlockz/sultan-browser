@@ -67,7 +67,7 @@ function computeStartPage() {
 // The error page follows your theme colour (plain blue in the decoy browser)
 function errorTheme() {
   const a = mode === 'decoy' ? SultanTheme.PLAIN : SultanTheme.ACCENTS[accentIndex];
-  return { a: a.color, o: a.on, look: mode === 'decoy' ? '' : shellLook(), ...(document.documentElement.dataset.motion === 'full' ? {} : { calm: 1 }) };
+  return { a: a.color, o: a.on, look: mode === 'decoy' ? '' : shellLook(), ...(document.documentElement.dataset.motion === 'full' ? {} : { calm: 1 }), ...(mode === 'decoy' ? { plain: 1 } : {}) };
 }
 // call whenever favorites, theme or settings change, so new tabs show the current speed dial
 let lastDialItems;

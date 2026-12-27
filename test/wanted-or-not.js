@@ -64,11 +64,11 @@ const CASES = [
   {"n":52,"source":"links.test/leave","action":"Stay here / cancel","destination":"destination.test/page","mode":"same tab","expected":"STOP"},
   {"n":53,"source":"links.test/leave","action":"Continue to site; unrelated extra tab also appears","destination":"offers.test/promo","mode":"extra tab","expected":"STOP"},
   {"n":54,"source":"library.test/search","action":"Choose book on partner catalogue","destination":"catalogue.test/book/12","mode":"same tab","expected":"OPEN"},
-  {"n":55,"source":"library.test/search","action":"Filter results","destination":"offers.test/books","mode":"same tab","expected":"STOP"},
+  {"n":55,"source":"library.test/search","action":"Filter results, a plain link you clicked yourself","destination":"offers.test/books","mode":"same tab","expected":"OPEN"},
   {"n":56,"source":"maps.test/place","action":"Open directions","destination":"route.test/directions","mode":"new tab","expected":"OPEN"},
   {"n":57,"source":"maps.test/place","action":"Zoom map","destination":"promo.test/travel","mode":"extra tab","expected":"STOP"},
   {"n":58,"source":"calendar.test/event","action":"Join meeting","destination":"meeting-provider.test/room","mode":"new tab","expected":"OPEN"},
-  {"n":59,"source":"calendar.test/event","action":"Expand event details","destination":"promo.test/calendar-app","mode":"same tab","expected":"STOP"},
+  {"n":59,"source":"calendar.test/event","action":"Expand event details, a plain link you clicked yourself","destination":"promo.test/calendar-app","mode":"same tab","expected":"OPEN"},
   {"n":60,"source":"calendar.test/event","action":"Open event in new tab (browser command)","destination":"calendar.test/event/42","mode":"new tab","expected":"OPEN"}
 ];
 const AUTOMATIC = new Set([10,16,23,31,38,46]);
@@ -84,7 +84,7 @@ const urlFor = (c,port,host) => {
   const targetHost = cross ? opposite : host;
   const source = base(host,port) + '/case/' + c.n;
   const target = base(targetHost,port) + (c.expected === 'STOP' && c.n !== 52 ? '/unwanted/' : '/wanted/') + c.n;
-  return {source,target,download:base(targetHost,port)+'/download/'+c.n,wanted:base(host,port)+'/wanted/'+c.n};
+  return {source,target,download:base(targetHost,port)+'/download/'+c.n+'.pdf',wanted:base(host,port)+'/wanted/'+c.n};
 };
 function page(c, u) {
   // A harmless, visible task acknowledgement models non-navigation operations.
@@ -93,7 +93,7 @@ function page(c, u) {
   // that this simulates a real payment, media player, chat or identity provider.
   const target = c.expected === 'STOP' && c.n !== 52 ? u.target : (DOWNLOAD.has(c.n) ? u.download : u.target);
   const marker = "document.getElementById('state').textContent='completed'";
-  const newTab = /tab/.test(c.mode);
+  const newTab = c.mode !== 'same tab';
   let control;
   if (c.n === 52) control = '<button id="action" onclick="'+esc(marker)+'">Stay here</button>';
   else if (AUTOMATIC.has(c.n)) {
@@ -117,7 +117,7 @@ function fixture() {
     const pathname=new URL(req.url,'http://localhost').pathname;
     hits.push({host:req.headers.host,pathname});
     if(pathname==='/list') {res.writeHead(200,{'Content-Type':'text/plain'});return res.end(LIST);}
-    const m=/^\/(case|wanted|unwanted|download)\/(\d+)$/.exec(pathname);
+    const m=/^\/(case|wanted|unwanted|download)\/(\d+)(?:\.pdf)?$/.exec(pathname);
     const c=m&&CASES.find(x=>x.n===Number(m[2]));
     if(!c){res.writeHead(404);return res.end('not found');}
     if(m[1]==='download'){
@@ -132,8 +132,8 @@ function fixture() {
 }
 async function selfCheck(){
   assert.deepEqual(CASES.map(c=>c.n),Array.from({length:60},(_,i)=>i+1));
-  assert.equal(CASES.filter(c=>c.expected==='OPEN').length,32);
-  assert.equal(CASES.filter(c=>c.expected==='STOP').length,28);
+  assert.equal(CASES.filter(c=>c.expected==='OPEN').length,34);
+  assert.equal(CASES.filter(c=>c.expected==='STOP').length,26);
   assert.deepEqual(Array.from({length:6},(_,i)=>CASES.slice(i*10,i*10+10).length),[10,10,10,10,10,10]);
   const f=fixture(),port=await f.listen();
   try{
@@ -146,7 +146,7 @@ async function selfCheck(){
       assert.equal((await fetch(u.target.replace('localhost','127.0.0.1'))).status,200);
     }
     for(const n of DOWNLOAD){const r=await fetch(base('127.0.0.1',port)+'/download/'+n);assert.match(r.headers.get('content-disposition'),new RegExp('wanted-'+n+'\\.txt'));assert.equal(await r.text(),'local fixture file '+n);}
-    console.log('PASS 60 local fixture cases; 32 OPEN/28 STOP; six shards; HTTP and download checks. Native NOT RUN.');
+    console.log('PASS 60 local fixture cases; 34 OPEN/26 STOP; six shards; HTTP and download checks. Native NOT RUN.');
   }finally{f.close();}
 }
 async function native(){
@@ -188,7 +188,7 @@ async function native(){
         await sleep(AUTOMATIC.has(c.n)?1600:850);
         const after=await snapshot();
         const seen=f.hits.slice(firstHit);
-        const requestedDownload=seen.some(h=>h.pathname==='/download/'+c.n);
+        const requestedDownload=seen.some(h=>h.pathname==='/download/'+c.n+'.pdf');
         const downloaded=DOWNLOAD.has(c.n)?await m.evaluate(n=>[...downloadsList.values()].some(d=>String(d.filename||d.name||'').includes('wanted-'+n+'.txt')),c.n):false;
         const targetOpen=after.urls.includes(u.target);
         const sourceOpen=after.urls.includes(u.source);

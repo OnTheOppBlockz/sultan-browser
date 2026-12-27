@@ -321,7 +321,7 @@
 321|Los inicios de sesión de tus sitios se guardan cifrados con tu contraseña, así no tienes que volver a iniciar sesión tras bloquear. Desactivado: cada bloqueo cierra tus sesiones en todas partes.
 322|El historial se guarda cifrado con tu contraseña. Desactivado: se olvida cada vez que bloqueas.
 323|Ofrecer guardar y rellenar inicios de sesión
-324|Los inicios de sesión guardados están cifrados con tu contraseña y se borran de la memoria al bloquear.
+324|Las credenciales guardadas están cifradas y no están disponibles en Sultan mientras esté bloqueado.
 325|Sonidos de la interfaz
 326|Clics y tonos suaves al usar los botones, paneles y pestañas de Sultan.
 327|Actualizar Sultan automáticamente
@@ -882,7 +882,7 @@
 882|Esa carpeta no se puede abrir.
 883|Extensiones
 884|Extensiones de Chrome
-885|Mientras esté activado, los datos de los sitios están en tu disco y no solo en la memoria. Se borran cuando Sultan se bloquea, y los últimos rastros en el siguiente inicio. Lo que una extensión guarda para sí misma se queda en este PC. Se aplica después de reiniciar.
+885|Con extensiones activas, los datos de sitios pueden guardarse en disco. Sultan intenta borrarlos al bloquear; los de extensiones pueden permanecer. Requiere reinicio.
 886|Puede leer y cambiar todos los sitios web
 887|Opciones
 888|Desactivar

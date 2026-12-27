@@ -321,7 +321,7 @@
 321|A webhelyekre való bejelentkezéseid a jelszavaddal titkosítva maradnak meg, így zárolás után nem kell újra bejelentkezned. Ki: minden zárolás mindenhonnan kijelentkeztet.
 322|Az előzmények a jelszavaddal titkosítva maradnak meg. Ki: minden zároláskor elvesznek.
 323|Bejelentkezések mentésének és kitöltésének felajánlása
-324|A mentett bejelentkezések a jelszavaddal titkosítva vannak, és zároláskor törlődnek a memóriából.
+324|A mentett bejelentkezési adatok titkosítottak, a zárolt Sultanban nem érhetők el.
 325|Felületi hangok
 326|Halk kattanások és csippanások, amikor a Sultan gombjait, paneljeit és lapjait használod.
 327|A Sultan automatikus frissítése
@@ -882,7 +882,7 @@
 882|Ez a mappa nem nyitható meg.
 883|Bővítmények
 884|Chrome-bővítmények
-885|Amíg ez be van kapcsolva, a webhelyek adatai a lemezen vannak, nem csak a memóriában. Törlődnek, amikor a Sultan zárol, az utolsó nyomok pedig a következő indításkor. Amit egy bővítmény magának ment, ezen a számítógépen marad. Újraindítás után lép életbe.
+885|Bővítményekkel a webhelyadatok lemezre kerülhetnek. A Sultan zároláskor megpróbálja törölni őket; a bővítményadatok megmaradhatnak. Újraindítás kell.
 886|Minden webhelyet olvashat és módosíthat
 887|Beállítások
 888|Kikapcsolás

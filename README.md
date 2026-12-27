@@ -39,6 +39,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 **Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.1.8** lets download buttons that fetch their file from another address work, keeps the decoy browser neutral on every error page, and makes updates and the lock screen safer.
 - **3.1.7** stops far more pop-ups and ads, lets you open a stopped page with one click, checks every backup after writing it, and explains errors in plain words.
 - **3.1.6** only installs updates signed by its maker, adds a strict mode for websites, ignores accidental "Allow" clicks, marks reused and short passwords, and polishes all three looks.
 - **3.1.5** keeps saved web pages away from the other files on your PC, makes backups you can rely on, renames saved tabs, understands everyday words in the settings search, and lets panels and menus fade out softly.

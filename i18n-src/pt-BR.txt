@@ -321,7 +321,7 @@
 321|Os logins dos seus sites ficam guardados criptografados com sua senha, então você não precisa entrar de novo depois de bloquear. Desligado: cada bloqueio desconecta você de tudo.
 322|O histórico é guardado criptografado com sua senha. Desligado: ele é esquecido toda vez que você bloqueia.
 323|Oferecer salvar e preencher logins
-324|Os logins salvos são criptografados com sua senha e apagados da memória quando você bloqueia.
+324|As credenciais salvas são criptografadas e ficam indisponíveis no Sultan enquanto ele está bloqueado.
 325|Sons da interface
 326|Cliques e bipes suaves quando você usa os botões, painéis e abas do Sultan.
 327|Atualizar o Sultan automaticamente
@@ -882,7 +882,7 @@
 882|Não é possível abrir essa pasta.
 883|Extensões
 884|Extensões do Chrome
-885|Enquanto isto estiver ativado, os dados dos sites ficam no seu disco, e não só na memória. Eles são apagados quando o Sultan bloqueia, e os últimos vestígios na próxima inicialização. O que uma extensão salva para si mesma fica neste PC. Vale depois de reiniciar.
+885|Com extensões ativas, dados de sites podem ficar no disco. O Sultan tenta apagá-los ao bloquear; dados de extensões podem permanecer. Reinício necessário.
 886|Pode ler e alterar todos os sites
 887|Opções
 888|Desativar

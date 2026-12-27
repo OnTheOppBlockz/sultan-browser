@@ -316,7 +316,7 @@
 321|Kuingia kwako kwenye tovuti huhifadhiwa kukiwa kumesimbwa kwa nenosiri lako, hivyo huhitaji kuingia tena baada ya kufunga. Imezimwa: kila kufunga hukutoa kila mahali.
 322|Historia huhifadhiwa ikiwa imesimbwa kwa nenosiri lako. Imezimwa: husahaulika kila unapofunga.
 323|Jitolee kuhifadhi na kujaza kumbukumbu za kuingia
-324|Kumbukumbu za kuingia zilizohifadhiwa zimesimbwa kwa nenosiri lako na hufutwa kwenye kumbukumbu unapofunga.
+324|Taarifa za kuingia zilizohifadhiwa zimesimbwa na hazipatikani Sultan ikiwa imefungwa.
 325|Sauti za kiolesura
 326|Mibofyo na milio laini unapotumia vitufe, paneli na vichupo vya Sultan.
 327|Sasisha Sultan kiotomatiki
@@ -870,7 +870,7 @@
 882|Folda hiyo haiwezi kufunguliwa.
 883|Viendelezi
 884|Viendelezi vya Chrome
-885|Hii ikiwa imewashwa, data ya tovuti huwa kwenye diski yako badala ya kwenye kumbukumbu pekee. Hufutwa Sultan inapojifunga, na mabaki ya mwisho inapoanza tena. Kinachohifadhiwa na kiendelezi kwa ajili yake chenyewe husalia kwenye Kompyuta hii. Hutekelezwa baada ya kuwasha upya.
+885|Viendelezi vikiwashwa, data ya tovuti inaweza kuhifadhiwa kwenye diski. Sultan hujaribu kuifuta inapofungwa; data ya viendelezi inaweza kubaki. Anzisha upya.
 886|Kinaweza kusoma na kubadilisha kila tovuti
 887|Chaguo
 888|Zima
