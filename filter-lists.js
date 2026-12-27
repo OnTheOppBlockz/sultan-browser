@@ -90,8 +90,8 @@ function looksLikeList(text) {
 
 // Enforce the limit on the decoded response as well as a declared length.
 // A partial or failed core list must leave the previous engine in use.
-async function readList(response) {
-  if (!response.ok || response.status === 206 || Number(response.headers.get('content-length')) > MAX_BYTES) {
+async function readList(response, maxBytes = MAX_BYTES, onBytes = () => {}) {
+  if (!response.ok || response.status === 206 || Number(response.headers.get('content-length')) > maxBytes) {
     await response.body?.cancel().catch(() => {});
     throw new Error('incomplete list or size limit');
   }
@@ -103,7 +103,8 @@ async function readList(response) {
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > MAX_BYTES) {
+      onBytes(value.byteLength);
+      if (bytes > maxBytes) {
         await reader.cancel().catch(() => {});
         throw new Error('list size limit');
       }
@@ -141,6 +142,74 @@ function desktopRules(lines) {
   }
   if (stack.length) return lines; // a condition without its end: one broken list must not stop all the others from updating
   return kept;
+}
+
+// Includes are available only for Sultan's configured lists, not user-supplied
+// addresses. Unknown platform conditions never activate an additional part.
+function knownDesktop(lines) {
+  const stack = [], active = [];
+  let on = true;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.startsWith('!#if ')) {
+      const term = line.slice(5).trim(), key = term.replace(/^!/, '');
+      const match = environment.has(key) ? environment.get(key) !== term.startsWith('!') : null;
+      stack.push({ parent: on, match, elseSeen: false });
+      on = on && match === true;
+    } else if (line === '!#else') {
+      const x = stack.at(-1);
+      if (!x || x.elseSeen) return null;
+      x.elseSeen = true; on = x.parent && x.match === false;
+    } else if (line === '!#endif') {
+      const x = stack.pop(); if (!x) return null; on = x.parent;
+    } else if (on) active.push(raw);
+  }
+  return stack.length ? null : active;
+}
+const builtin = new Set([...CORE, ...EXTRA, ...REGIONS.map(([, url]) => url)]);
+function partAddress(parent, name) {
+  // Literal path relative to the list's directory: no host, absolute path,
+  // query, fragment, credentials or encoded traversal.
+  try {
+    const decoded = decodeURIComponent(name);
+    if (!/^[a-z0-9._% /-]+$/i.test(name) || !/^[a-z0-9._ /-]+$/i.test(decoded) ||
+        /%2f|%5c/i.test(name) || decoded.split('/').some(s => !s || s === '.' || s === '..')) return null;
+    const base = new URL(parent), target = new URL(name, base);
+    if (base.protocol !== 'https:' || target.origin !== base.origin || target.username || target.password ||
+        !target.pathname.startsWith(base.pathname.slice(0, base.pathname.lastIndexOf('/') + 1))) return null;
+    return target.href;
+  } catch { return null; }
+}
+async function readListWithIncludes(response, url, fetchPart) {
+  const text = await readList(response);
+  if (!builtin.has(url) || typeof fetchPart !== 'function') return text;
+  const lines = text.split(/\r?\n/), active = knownDesktop(lines);
+  if (!active) return text; // malformed or ambiguous structure
+  // Only a known active, relative include may add rules. Parent text is left
+  // unchanged. Read at most ten distinct parts, no recursive fetches, no redirect.
+  const seen = new Set(), parts = [];
+  let bytes = Buffer.byteLength(text);
+  const signal = AbortSignal.timeout(20000);
+  for (const line of active) {
+    const match = /^!#include[ \t]+([^\s]+)[ \t]*$/.exec(line.trim());
+    if (!match) continue;
+    const target = partAddress(url, match[1]);
+    if (!target || target === url || seen.has(target)) continue;
+    if (seen.size >= 10 || bytes >= MAX_BYTES || signal.aborted) break;
+    seen.add(target);
+    try {
+      const res = await fetchPart(target, { redirect: 'error', credentials: 'omit', cache: 'no-store', signal });
+      if (res.redirected || (res.url && res.url !== target)) { await res.body?.cancel().catch(() => {}); continue; }
+      const child = await readList(res, MAX_BYTES - bytes, n => { bytes += n; });
+      if (bytes >= MAX_BYTES) break;
+      const selected = knownDesktop(child.split(/\r?\n/));
+      if (!selected) continue;
+      const part = selected.filter(l => !l.trim().startsWith('!#include')).join('\n');
+      parts.push(part);
+    } catch { /* an unavailable optional part must not discard the parent */ }
+  }
+  const combined = [text, ...parts].join('\n');
+  return Buffer.byteLength(combined) <= MAX_BYTES ? combined : text;
 }
 
 // Conditions the blocking engine doesn't know. It misreads some of these rules ("only from this server address") as "block nearly everything"
@@ -221,4 +290,4 @@ const clean = (text, url = '') => {
   return selected.map(plainHiding).map(hidingAliases).map(wholeSite).filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
 };
 
-module.exports = { readList, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };
+module.exports = { readList, readListWithIncludes, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };
