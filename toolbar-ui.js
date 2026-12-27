@@ -12,6 +12,16 @@ const toolbarEditor = (() => {
     const title = id.startsWith('mp-') ? T('Mini player') + ' · ' + T(button.title) : T(button.title);
     return [id, { button, slot, title }];
   }));
+  for (const [id, label, keys, shortcut] of [
+    ['btn-home', 'Start page', 'Alt+Home', 'Alt+Home'],
+    ['btn-history', 'History', 'Ctrl+H', 'Control+H'],
+    ['btn-downloads', 'Downloads', 'Ctrl+J', 'Control+J'],
+    ['btn-snapshot', 'Page snapshot', 'Ctrl+Shift+S', 'Control+Shift+S'],
+  ]) {
+    const button = document.getElementById(id);
+    button.title = T(label) + ' (' + keys + ')';
+    button.setAttribute('aria-keyshortcuts', shortcut);
+  }
   let last = '';
   function apply(value) {
     const order = valid(value) ? value : ids;
@@ -87,6 +97,10 @@ const toolbarEditor = (() => {
           const [up, down] = row.querySelectorAll('button');
           step(up, row.previousElementSibling);
           step(down, row.nextElementSibling);
+          const index = [...list.children].indexOf(row);
+          const name = T('Move list item') + ' · ' + nodes.get(row.dataset.id).title;
+          up.setAttribute('aria-label', name + ' · ↑ ' + Math.max(1, index) + ' / ' + list.children.length);
+          down.setAttribute('aria-label', name + ' · ↓ ' + Math.min(list.children.length, index + 2) + ' / ' + list.children.length);
         }
       }
       function move(row, target, after) {
@@ -107,7 +121,7 @@ const toolbarEditor = (() => {
           const row = el('li', { draggable: true }, el('span', { ariaHidden: 'true', textContent: '⠿' }), label);
           row.dataset.id = id;
           for (const [direction, arrow] of [[-1, '↑'], [1, '↓']]) {
-            const step = el('button', { className: 'btn ghost small', textContent: arrow, ariaLabel: arrow + ' ' + title });
+            const step = el('button', { className: 'btn ghost small', textContent: arrow, ariaLabel: T('Move list item') + ' · ' + arrow + ' ' + title });
             step.onclick = () => move(row, direction < 0 ? row.previousElementSibling : row.nextElementSibling, direction > 0);
             row.append(step);
           }
