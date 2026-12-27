@@ -286,8 +286,17 @@ function hidingAliases(line) {
 }
 const clean = (text, url = '') => {
   const lines = String(text).split(/\r?\n/);
-  const selected = CORE.includes(url) && url.startsWith(UBO) ? desktopRules(lines) : lines;
-  return selected.map(plainHiding).map(hidingAliases).map(wholeSite).filter((l) => (/#@?#|#@?\$?\?#/.test(l) ? url.startsWith(UBO) || !STRONG.test(l) : !UNKNOWN.test(l.trimEnd()))).join('\n');
+  const trusted = url.startsWith(UBO), selected = CORE.includes(url) && trusted ? desktopRules(lines) : lines;
+  const kept = [];
+  for (let line of selected) {
+    // Preserve the same transformations and their order without allocating a full
+    // intermediate list for each pass. Most lines need no cosmetic normalization.
+    if (line.includes('?#')) line = plainHiding(line);
+    if (line.includes(':-abp-') || line.includes(':contains(')) line = hidingAliases(line);
+    line = wholeSite(line);
+    if (/#@?#|#@?\$?\?#/.test(line) ? trusted || !STRONG.test(line) : !UNKNOWN.test(line.trimEnd())) kept.push(line);
+  }
+  return kept.join('\n');
 };
 
 module.exports = { readList, readListWithIncludes, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };
