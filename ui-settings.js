@@ -451,9 +451,13 @@ function renderSettings(root) {
   // Sync between PCs through the user's own cloud folder
   pages.lock.append(el('div', { className: 'section-title', textContent: 'Sync between your PCs' }));
   const syncBox = el('div');
+  let syncDraw = 0, syncRefresh = null, syncClosed = false;
   const drawSync = async (code = '') => {
+    const generation = ++syncDraw;
+    syncRefresh = null;
     const st = await window.sultan.syncStatus();
-    const note = el('div', { className: 'hint', role: 'status' });
+    if (syncClosed || generation !== syncDraw) return;
+    const note = el('div', { className: 'hint', role: 'status', translate: false });
     if (!st.on) {
       const field = el('input', { className: 'field', placeholder: 'Sync code from your other PC', autocomplete: 'off', spellcheck: false });
       const first = el('button', { className: 'btn', textContent: 'Set up on the first PC\u2026' });
@@ -463,7 +467,7 @@ function renderSettings(root) {
         const res = await window.sultan.syncStart(typed);
         first.disabled = join.disabled = false;
         if (res.cancelled) return;
-        if (!res.ok) { note.textContent = res.error; return; }
+        if (!res.ok) { note.textContent = T(res.error); return; }
         drawSync(typed === undefined ? await window.sultan.syncCode() : '');
       };
       first.addEventListener('click', () => start());
@@ -472,17 +476,49 @@ function renderSettings(root) {
         el('div', { className: 'add-login' }, field, el('div', {}, first, ' ', join)), note);
       return;
     }
-    note.textContent = st.error;
+    const progress = el('div', { className: 'hint', role: 'status', translate: false });
+    const display = (status) => {
+      const time = Number.isFinite(status.at) && status.at > 0
+        ? new Date(status.at).toLocaleString(SULTAN_LANG) : T('Not available.');
+      const waiting = Number.isInteger(status.deferred) && status.deferred >= 0
+        ? status.deferred.toLocaleString(SULTAN_LANG) : T('Not available.');
+      const text = T('Last successful sync: {time}').replace('{time}', () => time) + ' · ' +
+        T('Waiting for space: {count}').replace('{count}', () => waiting);
+      const error = status.error ? T(status.error) : '';
+      // Keep focus and the live region quiet when nothing has changed.
+      if (progress.textContent !== text) progress.textContent = text;
+      if (note.textContent !== error) note.textContent = error;
+    };
+    display(st);
+    let refreshing = false;
+    syncRefresh = async () => {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const status = await window.sultan.syncStatus();
+        if (!syncClosed && generation === syncDraw && status.on) display(status);
+      } catch { /* a later refresh can retry */ }
+      finally { refreshing = false; }
+    };
     const show = el('button', { className: 'btn ghost', textContent: 'Show sync code' });
     show.addEventListener('click', async () => drawSync(await window.sultan.syncCode()));
     const stop = el('button', { className: 'btn ghost', textContent: 'Turn off sync' });
     stop.addEventListener('click', async () => { await window.sultan.syncStop(); drawSync(); });
-    syncBox.replaceChildren(el('div', { className: 'row sync-actions' }, el('div', { className: 'label' }, 'Sync is on', el('div', { className: 'hint', translate: false, textContent: st.folder })), show, stop), note);
+    syncBox.replaceChildren(el('div', { className: 'row sync-actions' }, el('div', { className: 'label' }, 'Sync is on', el('div', { className: 'hint', translate: false, textContent: st.folder })), show, stop), progress, note);
     if (code) syncBox.append(el('div', { className: 'recovery-key', translate: false, textContent: code }),
       el('div', { className: 'hint', textContent: 'Type this code into Sultan on your other PC. Anyone who has the code and the files can read your logins, so don\u2019t keep the code in the sync folder.' }));
   };
   drawSync();
   pages.lock.append(syncBox);
+  const syncPoll = setInterval(() => {
+    if (syncBox.isConnected && !pages.lock.hidden && !syncBox.hidden) syncRefresh?.();
+  }, 15000);
+  const previousCleanup = modalCleanup;
+  modalCleanup = () => {
+    syncClosed = true;
+    clearInterval(syncPoll);
+    previousCleanup?.();
+  };
 
   // The exclusions remain visible even after an export/restore result replaces its status note.
   const excludedBackup = el('div', { className: 'hint', translate: false });
