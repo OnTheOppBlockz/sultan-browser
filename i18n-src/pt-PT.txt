@@ -996,3 +996,8 @@
 996|Desativa a parte do motor do navegador que a maioria dos ataques utiliza. Mais seguro, mas os jogos e os sites muito pesados ficam mais lentos. Tem efeito após reiniciar.
 997|A mesma palavra-passe em {n} sites
 998|Palavra-passe curta, fácil de adivinhar
+999|O site recusou o acesso a esta página.
+1000|O site não encontrou esta página. Verifique o endereço.
+1001|O site recebeu demasiados pedidos. Aguarde um pouco antes de tentar novamente.
+1002|Ocorreu um erro interno no site. Tente novamente mais tarde.
+1003|O site está temporariamente indisponível. Tente novamente mais tarde.

@@ -31,7 +31,7 @@ async function lock(verify = async () => ({ ok: false, error: 'Test failure' }),
   const window = emitter({ sultan: { authState,
     verifyPassword: value => { calls.push(value); return verify(value); },
     setupPassword: async value => { setupCalls.push(value); return { ok: true }; } } });
-  vm.runInNewContext(source, { document, window, localStorage: { getItem: () => null }, SultanTheme: { traceLook: () => true }, SultanGlow: { lively: () => false }, T: s => s });
+  vm.runInNewContext(source, { document, window, localStorage: { getItem: () => null }, SultanTheme: { traceLook: () => true }, SultanGlow: { lively: () => false }, T: s => s, matchMedia: () => ({ matches: false, addEventListener() {} }) });
   await new Promise(setImmediate);
   return { node, document, window, calls, setupCalls };
 }

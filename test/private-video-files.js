@@ -196,12 +196,14 @@ test('leftovers noted by 2.8.5 are removed, other names are not', (t) => {
 });
 test('session ending during import leaves the source, stored files and list untouched', async (t) => {
   const f = fixture(t), src = f.input('a.mp4', 'video');
-  replace(t, fs, 'createReadStream', () => function () {
-    return (async function* () {
+  replace(t, fs.promises, 'open', (old) => async function (file, ...args) {
+    const handle = await old.call(this, file, ...args);
+    if (file === src) handle.createReadStream = () => (async function* () {
       yield Buffer.alloc(PIECE, 7);
       f.ctx.unlocked = null; f.ctx.mode = 'locked'; f.ctx.vaultKey = null;
       yield Buffer.from('later');
     })();
+    return handle;
   });
   assert.equal((await f.importVideo(src)).error,'Not available.');
   assert.deepEqual(f.ctx.privateVideos, []);

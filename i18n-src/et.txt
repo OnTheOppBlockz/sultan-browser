@@ -996,3 +996,8 @@
 996|Lülitab välja brauserimootori osa, mida enamik ründeid kasutab. Turvalisem, kuid mängud ja väga rasked saidid töötavad aeglasemalt. Jõustub pärast taaskäivitamist.
 997|Sama parool {n} saidil
 998|Lühike parool, kergesti äraarvatav
+999|Sait keelas juurdepääsu sellele lehele.
+1000|Sait ei leidnud seda lehte. Kontrolli aadressi.
+1001|Sait sai liiga palju päringuid. Oota veidi, enne kui uuesti proovid.
+1002|Saidil tekkis sisemine viga. Proovi hiljem uuesti.
+1003|Sait pole ajutiselt kättesaadav. Proovi hiljem uuesti.

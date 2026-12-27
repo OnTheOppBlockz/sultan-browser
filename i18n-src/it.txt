@@ -996,3 +996,8 @@
 996|Disattiva la parte del motore del browser usata dalla maggior parte degli attacchi. Più sicuro, ma i giochi e i siti molto pesanti sono più lenti. Ha effetto dopo il riavvio.
 997|Stessa password su {n} siti
 998|Password corta, facile da indovinare
+999|Il sito ha negato l’accesso a questa pagina.
+1000|Il sito non ha trovato questa pagina. Controlla l’indirizzo.
+1001|Il sito ha ricevuto troppe richieste. Aspetta un po’ prima di riprovare.
+1002|Si è verificato un errore interno al sito. Riprova più tardi.
+1003|Il sito è temporaneamente non disponibile. Riprova più tardi.

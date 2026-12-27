@@ -996,3 +996,8 @@
 996|Slår den del af browsermotoren fra, som de fleste angreb bruger. Mere sikkert, men spil og meget tunge websteder kører langsommere. Træder i kraft efter en genstart.
 997|Samme adgangskode på {n} websteder
 998|Kort adgangskode, let at gætte
+999|Webstedet nægtede adgang til denne side.
+1000|Webstedet kunne ikke finde denne side. Tjek adressen.
+1001|Webstedet modtog for mange forespørgsler. Vent lidt, før du prøver igen.
+1002|Der opstod en intern fejl på webstedet. Prøv igen senere.
+1003|Webstedet er midlertidigt utilgængeligt. Prøv igen senere.

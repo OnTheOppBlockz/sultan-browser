@@ -381,13 +381,13 @@ window.sultan.onPopupBlocked((url, wcId) => {
   lastBlockedPopup = url;
   let host = url;
   try { host = new URL(url).hostname; } catch { /* keep raw */ }
-  toast('Blocked a popup to ' + host + ' (Alt+O opens it)');
+  stoppedNotice(url, host, 'Blocked a popup to ');
 });
 window.sultan.onRedirectBlocked((url) => {
   lastBlockedPopup = url;
   let host = url;
   try { host = new URL(url).hostname; } catch { /* keep raw */ }
-  toast('Stopped this page sending you to ' + host + ' (Alt+O opens it)');
+  stoppedNotice(url, host, 'Stopped this page sending you to ');
 });
 
 

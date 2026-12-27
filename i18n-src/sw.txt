@@ -984,3 +984,8 @@
 996|Huzima sehemu ya injini ya kivinjari inayotumiwa na mashambulizi mengi. Salama zaidi, lakini michezo na tovuti nzito sana huenda polepole. Huanza kutumika baada ya kuwasha upya.
 997|Nenosiri sawa kwenye tovuti {n}
 998|Nenosiri fupi, rahisi kukisia
+999|Tovuti imekataa ufikiaji wa ukurasa huu.
+1000|Tovuti haikuweza kupata ukurasa huu. Angalia anwani.
+1001|Tovuti imepokea maombi mengi mno. Subiri kidogo kabla ya kujaribu tena.
+1002|Hitilafu ya ndani imetokea kwenye tovuti. Jaribu tena baadaye.
+1003|Tovuti haipatikani kwa muda. Jaribu tena baadaye.

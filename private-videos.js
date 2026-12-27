@@ -228,8 +228,7 @@ ipcMain.handle('videos:import', async (e) => {
           requireCurrent(opened); sink.append(chunk);
         }
         const after = await source.stat({ bigint: true });
-        if (BigInt(sink.size) !== before.size || after.size !== before.size ||
-            after.mtimeNs !== before.mtimeNs || after.ctimeNs !== before.ctimeNs) throw failure('SOURCE_CHANGED');
+        if (BigInt(sink.size) !== before.size || after.size !== before.size || after.mtimeNs !== before.mtimeNs) throw failure('SOURCE_CHANGED');
       } finally { await source.close(); }
       requireCurrent(opened);
       if (!sink.size) throw failure('EMPTY_VIDEO');

@@ -996,3 +996,8 @@
 996|Vypne část jádra prohlížeče, kterou využívá většina útoků. Bezpečnější, ale hry a velmi náročné weby běží pomaleji. Projeví se po restartu.
 997|Stejné heslo na {n} webech
 998|Krátké heslo, snadno uhodnutelné
+999|Web odmítl přístup k této stránce.
+1000|Web tuto stránku nenašel. Zkontrolujte adresu.
+1001|Web obdržel příliš mnoho požadavků. Než to zkusíte znovu, chvíli počkejte.
+1002|Na webu došlo k vnitřní chybě. Zkuste to znovu později.
+1003|Web je dočasně nedostupný. Zkuste to znovu později.

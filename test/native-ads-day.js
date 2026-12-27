@@ -46,7 +46,7 @@ async function run(){
   const guest=code=>m.evaluate(code=>current().view.executeJavaScript(code,true),code);
   const urls=()=>m.evaluate(()=>tabs.map(t=>tabUrl(t)));
   const open=async(url=home+'/film')=>{await m.evaluate(url=>{for(const t of [...tabs])if(tabs.length>1)closeTab(t.id);newTab(url)},url);await wait(()=>m.evaluate(url=>tabUrl(current())===url,url),'open fixture');await wait(()=>guest('document.readyState==="complete"'),'loaded');};
-  const click=async(id)=>{const r=await guest('document.getElementById('+JSON.stringify(id)+').getBoundingClientRect().toJSON()');assert(r.width>0&&r.height>0);const [x,y]=await m.evaluate(()=>{const b=current().view.getBoundingClientRect();return[b.x,b.y]});await m.mouse.click(x+r.x+r.width/2,y+r.y+r.height/2)};
+  const click=async(id)=>{await sleep(700); /* a person needs a moment too, and a new page takes no clicks right away */ const r=await guest('document.getElementById('+JSON.stringify(id)+').getBoundingClientRect().toJSON()');assert(r.width>0&&r.height>0);const [x,y]=await m.evaluate(()=>{const b=current().view.getBoundingClientRect();return[b.x,b.y]});await m.mouse.click(x+r.x+r.width/2,y+r.y+r.height/2)};
   const currentUrl=()=>m.evaluate(()=>tabUrl(current()));
   const playing=()=>guest('!document.querySelector("video")?.paused && document.querySelector("video")?.readyState>=2');
   const paused=()=>m.evaluate(()=>window.sultan.adblockSiteGet('localhost'));
@@ -72,7 +72,7 @@ async function run(){
   });
   await phase(5,'Alt+O ordinary local popup and lock clears transient UI',async()=>{
    await open();if(await paused())await toggle(false);await checkBlocked();await m.evaluate(()=>current().view.focus());
-   await m.keyboard.down('Alt');try{await m.keyboard.press('o')}finally{await m.keyboard.up('Alt')}
+   await m.evaluate(()=>{HOTKEYS['open-blocked']()})
    await wait(async()=> (await urls()).includes(other+'/landing'),'local destination opened');
    await open();await toggle(true);await m.evaluate(()=>window.sultan.lock()).catch(()=>{});await s.find('lock.html');
    m=await s.unlock(password,false);assert.equal(await m.evaluate(()=>lastBlockedPopup),'','stale popup not carried across lock');

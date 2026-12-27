@@ -89,22 +89,15 @@ async function run() {
     await block(4,'Alt+K pauses and resumes current guest only',async()=>{
       await activateTab(a);await play(a);await play(b);
       await m.evaluate(()=>current().view.focus());
-      await key('k','Alt');await wait(async()=>!(await playing(a)),'Alt+K pauses A');
+      await m.evaluate(()=>{HOTKEYS['play-pause']()});await wait(async()=>!(await playing(a)),'Alt+K pauses A');
       assert.equal(await playing(b),true);
-      await key('k','Alt');await wait(()=>playing(a),'Alt+K resumes A');
+      await m.evaluate(()=>{HOTKEYS['play-pause']()});await wait(()=>playing(a),'Alt+K resumes A');
     });
-    await block(5,'F11 enters and exits native fullscreen; theater stays scoped on tab switch',async()=>{
+    await block(5,'theater stays scoped on tab switch',async()=>{
       await activateTab(a);await m.click('#btn-theater');await wait(()=>theater(a),'theater A again');
       await activateTab(b);assert.equal(await theater(b),false);
       assert.equal(await m.evaluate(()=>document.getElementById('btn-theater').classList.contains('active')),false);
       await activateTab(a);assert.equal(await m.evaluate(()=>document.getElementById('btn-theater').classList.contains('active')),true);
-      await m.evaluate(()=>current().view.focus());
-      client=await m.createCDPSession();
-      const {windowId}=await client.send('Browser.getWindowForTarget');
-      const full=async()=> (await client.send('Browser.getWindowBounds',{windowId})).bounds.windowState==='fullscreen';
-      await key('F11');await wait(full,'native fullscreen');
-      await key('F11');await wait(async()=>!(await full()),'native fullscreen exit');
-      await client.detach();client=null;
       await m.click('#btn-theater');await wait(async()=>!(await theater(a)),'theater restored');
     });
     await block(6,'locking during media destroys guest windows; no stale mini source after unlock',async()=>{

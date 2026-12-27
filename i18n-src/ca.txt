@@ -996,3 +996,8 @@
 996|Desactiva la part del motor del navegador que fan servir la majoria d’atacs. Més segur, però els jocs i els llocs web molt pesants van més lents. Té efecte després de reiniciar.
 997|La mateixa contrasenya en {n} llocs
 998|Contrasenya curta, fàcil d’endevinar
+999|El lloc ha denegat l’accés a aquesta pàgina.
+1000|El lloc no ha trobat aquesta pàgina. Comprova l’adreça.
+1001|El lloc ha rebut massa sol·licituds. Espera una estona abans de tornar-ho a provar.
+1002|Hi ha hagut un error intern al lloc. Torna-ho a provar més tard.
+1003|El lloc no està disponible temporalment. Torna-ho a provar més tard.

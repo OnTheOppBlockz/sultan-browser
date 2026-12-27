@@ -996,3 +996,8 @@
 996|Kikapcsolja a böngészőmotornak azt a részét, amelyet a legtöbb támadás kihasznál. Biztonságosabb, de a játékok és a nagyon nehéz webhelyek lassabban futnak. Újraindítás után lép életbe.
 997|Ugyanaz a jelszó {n} webhelyen
 998|Rövid jelszó, könnyű kitalálni
+999|A webhely megtagadta a hozzáférést ehhez az oldalhoz.
+1000|A webhely nem találta ezt az oldalt. Ellenőrizd a címet.
+1001|A webhely túl sok kérést kapott. Várj egy kicsit, mielőtt újra próbálkozol.
+1002|Belső hiba történt a webhelyen. Próbáld újra később.
+1003|A webhely átmenetileg nem érhető el. Próbáld újra később.

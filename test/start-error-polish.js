@@ -37,7 +37,7 @@ function startMotion(mode, reduced) {
   const begin = start.indexOf('const motionPreference =');
   const end = start.indexOf('const css =', begin);
   assert(begin >= 0 && end > begin);
-  const scope = vm.createContext({ ...e, data: { motion: mode }, kick() {} });
+  const scope = vm.createContext({ ...e, data: { motion: mode }, dialMotion: new Set(), kick() {} });
   scope.syncWallpaper = () => {};
   vm.runInContext(start.slice(begin, end), scope);
   e.setMotion = value => vm.runInContext('data.motion = ' + JSON.stringify(value) + '; updateMotion()', scope);
@@ -138,8 +138,8 @@ for (const source of [startHtml, errorHtml]) {
   assert.match(source, /@media \(forced-colors: active\)/);
   assert.match(source, /outline: 2px solid Highlight/);
 }
-assert.match(startHtml, /padding-inline-start: 3\.25rem/);
-assert.match(startHtml, /inset-inline-start: 1\.1875rem/);
+assert.match(startHtml, /padding-left: 3\.25rem/);
+assert.match(startHtml, /left: 1\.1875rem/);
 assert.match(startHtml, /-webkit-line-clamp: 2/);
 assert.match(startHtml, /overflow-wrap: anywhere/);
 assert.match(startHtml, /grid-template-columns: repeat\(auto-fit/);

@@ -169,7 +169,7 @@ async function initBlocker() {
         try {
           const res = await baseFetch(u, o);
           if (!res.ok) throw new Error('HTTP ' + res.status); // an error page is not a list
-          const text = isList ? await filterLists.readList(res) : await res.text();
+          const text = isList ? await filterLists.readListWithIncludes(res, url, (part, options) => net.fetch(part, options)) : await res.text();
           if (!isList) resources = text;
           else texts.push([url, text]);
           return new Response(isList ? '' : text); // the lists themselves are read in list-work.js
@@ -229,13 +229,14 @@ let collapseTimer = null;
 const COLLAPSE_JS = (urls) => `(() => {
   const urls = new Set(${JSON.stringify(urls)});
   const fold = (el) => { el.style.setProperty('display', 'none', 'important'); el.setAttribute('data-sultan-blocked', ''); };
-  const shown = (el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed';
+  const shown = (el) => el.getClientRects().length > 0 || el.offsetParent !== null || getComputedStyle(el).position === 'fixed';
   for (const el of document.querySelectorAll('iframe, frame, img, embed, object, video, source')) {
     let src = '';
     try { src = el.currentSrc || el.src || el.data || ''; } catch (e) { continue; }
     if (!src || !urls.has(src)) continue;
-    let box = el.tagName === 'SOURCE' ? el.parentElement : el;
-    if (!box) continue;
+    // One blocked source of several: the film may still play from another one
+    if (el.tagName === 'SOURCE' || (el.tagName === 'VIDEO' && [...el.querySelectorAll('source[src]')].some((s) => !urls.has(s.src)))) continue;
+    const box = el;
     const r = box.getBoundingClientRect();
     fold(box);
     // Climb through wrappers that only held this ad (no visible text, nothing else shown, not much bigger)

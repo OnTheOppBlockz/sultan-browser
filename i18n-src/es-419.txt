@@ -996,3 +996,8 @@
 996|Desactiva la parte del motor del navegador que usan la mayoría de los ataques. Más seguro, pero los juegos y los sitios muy pesados funcionan más lento. Se aplica después de reiniciar.
 997|La misma contraseña en {n} sitios
 998|Contraseña corta, fácil de adivinar
+999|El sitio negó el acceso a esta página.
+1000|El sitio no encontró esta página. Revisa la dirección.
+1001|El sitio recibió demasiadas solicitudes. Espera un momento antes de volver a intentarlo.
+1002|Ocurrió un error interno en el sitio. Inténtalo de nuevo más tarde.
+1003|El sitio no está disponible temporalmente. Inténtalo de nuevo más tarde.

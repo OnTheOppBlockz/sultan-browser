@@ -996,3 +996,8 @@
 996|Tarayıcı motorunun çoğu saldırının kullandığı bölümünü kapatır. Daha güvenlidir, ancak oyunlar ve çok ağır siteler daha yavaş çalışır. Yeniden başlattıktan sonra geçerli olur.
 997|{n} sitede aynı şifre
 998|Kısa şifre, tahmin etmesi kolay
+999|Site bu sayfaya erişimi reddetti.
+1000|Site bu sayfayı bulamadı. Adresi kontrol et.
+1001|Site çok fazla istek aldı. Tekrar denemeden önce biraz bekle.
+1002|Sitede bir iç hata oluştu. Daha sonra tekrar dene.
+1003|Site geçici olarak kullanılamıyor. Daha sonra tekrar dene.

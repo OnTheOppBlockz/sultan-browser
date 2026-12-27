@@ -101,8 +101,9 @@ let focusLost = false;
 
 /* ====================== toast ====================== */
 
-let toastTimer;
+let toastTimer, notice = null; // notice: { url, other }: Sultan stopped a page, and you may open it all the same
 function toast(message) {
+  if (notice) { notice.other.textContent = T(message); return; } // what you are about to click stays where it is
   toastEl.replaceChildren(document.createTextNode(T(message)));
   clearTimeout(toastTimer);
   toastEl.classList.remove('leaving');
@@ -110,6 +111,35 @@ function toast(message) {
     toastEl.classList.add('leaving');
     toastTimer = setTimeout(() => { toastEl.replaceChildren(); toastEl.classList.remove('leaving'); }, 150);
   }, 2400);
+}
+function closeNotice() {
+  if (!notice) return;
+  const had = toastEl.contains(document.activeElement);
+  clearTimeout(toastTimer);
+  notice = null;
+  delete toastEl.dataset.popupAction;
+  toastEl.replaceChildren();
+  if (had) document.getElementById('url').focus({ preventScroll: true });
+}
+// Ten seconds, and as long as you point at it or are in it with the keyboard
+function keepNotice() {
+  if (!notice) return;
+  clearTimeout(toastTimer);
+  if (!toastEl.matches(':hover') && !toastEl.contains(document.activeElement)) toastTimer = setTimeout(closeNotice, 10000);
+}
+for (const event of ['pointerenter', 'pointerleave', 'focusin']) toastEl.addEventListener(event, keepNotice);
+toastEl.addEventListener('focusout', () => setTimeout(keepNotice, 0));
+function stoppedNotice(url, host, words) {
+  closeNotice();
+  if (document.body.matches('.plain, .boss, .covered')) { toast(words + host + ' (Alt+O opens it)'); return; }
+  clearTimeout(toastTimer);
+  toastEl.classList.remove('leaving');
+  const other = el('div'), button = (label, run) => { const b = el('button', { type: 'button', className: 'btn ghost', textContent: T(label) }); b.addEventListener('click', run); return b; };
+  toastEl.dataset.popupAction = '';
+  toastEl.replaceChildren(el('div', { className: 'popup-notice-text' }, T(words), el('bdi', { dir: 'ltr', translate: false, textContent: host }), T(' (Alt+O opens it)'), other),
+    el('div', { className: 'popup-notice-actions' }, button('Open anyway', () => HOTKEYS['open-blocked']()), button('Close', closeNotice)));
+  notice = { url, other };
+  keepNotice();
 }
 
 /* ====================== audio (mute, boss, focus loss, volume cap) ====================== */

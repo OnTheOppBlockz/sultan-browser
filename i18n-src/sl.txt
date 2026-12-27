@@ -996,3 +996,8 @@
 996|Izklopi del pogona brskalnika, ki ga uporablja večina napadov. Varneje, vendar igre in zelo zahtevna spletna mesta delujejo počasneje. Velja po ponovnem zagonu.
 997|Isto geslo na {n} spletnih mestih
 998|Kratko geslo, ki ga je lahko uganiti
+999|Spletno mesto je zavrnilo dostop do te strani.
+1000|Spletno mesto ni našlo te strani. Preverite naslov.
+1001|Spletno mesto je prejelo preveč zahtev. Malo počakajte, preden poskusite znova.
+1002|Na spletnem mestu je prišlo do notranje napake. Poskusite znova pozneje.
+1003|Spletno mesto začasno ni na voljo. Poskusite znova pozneje.

@@ -13,7 +13,7 @@ if (process.argv[2] === '--self-check') {
   console.log('PASS three independent parts (no native app run)');
 } else if (!process.argv.includes('--child')) {
   assert(PARTS.includes(part), 'Set PART=move, lock or restart');
-  const child = spawn(process.execPath, [__filename, '--child'], { stdio: 'inherit', env: { ...process.env, TEST_SANDBOX: '1' }, detached: process.platform !== 'win32' });
+  const child = spawn(process.execPath, [__filename, '--child'], { stdio: 'inherit', env: { ...process.env }, detached: process.platform !== 'win32' });
   const watchdog = setTimeout(() => {
     console.error('FAIL native part exceeded 57s');
     if (process.platform === 'win32') require('node:child_process').spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F']);

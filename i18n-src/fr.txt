@@ -996,3 +996,8 @@
 996|Désactive la partie du moteur du navigateur que la plupart des attaques utilisent. Plus sûr, mais les jeux et les sites très lourds sont plus lents. Prend effet après un redémarrage.
 997|Même mot de passe sur {n} sites
 998|Mot de passe court, facile à deviner
+999|Le site a refusé l’accès à cette page.
+1000|Le site n’a pas trouvé cette page. Vérifiez l’adresse.
+1001|Le site a reçu trop de requêtes. Attendez un peu avant de réessayer.
+1002|Une erreur interne est survenue sur le site. Réessayez plus tard.
+1003|Le site est temporairement indisponible. Réessayez plus tard.

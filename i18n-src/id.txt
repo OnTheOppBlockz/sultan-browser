@@ -996,3 +996,8 @@
 996|Mematikan bagian mesin browser yang dipakai kebanyakan serangan. Lebih aman, tetapi gim dan situs yang sangat berat berjalan lebih lambat. Berlaku setelah dimulai ulang.
 997|Kata sandi sama di {n} situs
 998|Kata sandi pendek, mudah ditebak
+999|Situs menolak akses ke halaman ini.
+1000|Situs tidak dapat menemukan halaman ini. Periksa alamatnya.
+1001|Situs menerima terlalu banyak permintaan. Tunggu sebentar sebelum mencoba lagi.
+1002|Terjadi kesalahan internal pada situs. Coba lagi nanti.
+1003|Situs untuk sementara tidak tersedia. Coba lagi nanti.

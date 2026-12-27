@@ -996,3 +996,8 @@
 996|Tắt phần của nhân trình duyệt mà hầu hết các cuộc tấn công lợi dụng. An toàn hơn, nhưng trò chơi và các trang web rất nặng chạy chậm hơn. Có hiệu lực sau khi khởi động lại.
 997|Cùng một mật khẩu trên {n} trang
 998|Mật khẩu ngắn, dễ đoán
+999|Trang web từ chối quyền truy cập vào trang này.
+1000|Trang web không tìm thấy trang này. Hãy kiểm tra địa chỉ.
+1001|Trang web nhận được quá nhiều yêu cầu. Hãy đợi một lúc rồi thử lại.
+1002|Trang web gặp lỗi nội bộ. Hãy thử lại sau.
+1003|Trang web tạm thời không hoạt động. Hãy thử lại sau.

@@ -145,3 +145,8 @@
 996|Switches off the part of the browser engine that most attacks use. Safer, but games and very heavy websites run slower. Takes effect after a restart.
 997|Same password on {n} sites
 998|Short password, easy to guess
+999|The site refused access to this page.
+1000|The site could not find this page. Check the address.
+1001|The site received too many requests. Wait a while before trying again.
+1002|The site had an internal error. Try again later.
+1003|The site is temporarily unavailable. Try again later.

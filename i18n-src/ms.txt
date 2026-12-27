@@ -996,3 +996,8 @@
 996|Mematikan bahagian enjin pelayar yang digunakan oleh kebanyakan serangan. Lebih selamat, tetapi permainan dan laman web yang sangat berat berjalan lebih perlahan. Berkuat kuasa selepas dimulakan semula.
 997|Kata laluan sama di {n} laman
 998|Kata laluan pendek, mudah diteka
+999|Laman menolak akses ke halaman ini.
+1000|Laman tidak dapat mencari halaman ini. Semak alamatnya.
+1001|Laman menerima terlalu banyak permintaan. Tunggu sebentar sebelum mencuba lagi.
+1002|Ralat dalaman berlaku pada laman. Cuba lagi kemudian.
+1003|Laman tidak tersedia buat sementara waktu. Cuba lagi kemudian.

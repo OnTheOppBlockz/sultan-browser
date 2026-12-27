@@ -996,3 +996,8 @@
 996|Slår av den delen av nettlesermotoren som de fleste angrep bruker. Tryggere, men spill og svært tunge nettsteder går saktere. Trer i kraft etter omstart.
 997|Samme passord på {n} nettsteder
 998|Kort passord, lett å gjette
+999|Nettstedet nektet tilgang til denne siden.
+1000|Nettstedet fant ikke denne siden. Sjekk adressen.
+1001|Nettstedet mottok for mange forespørsler. Vent litt før du prøver igjen.
+1002|Det oppstod en intern feil på nettstedet. Prøv igjen senere.
+1003|Nettstedet er midlertidig utilgjengelig. Prøv igjen senere.

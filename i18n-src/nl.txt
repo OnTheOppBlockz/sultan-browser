@@ -996,3 +996,8 @@
 996|Schakelt het deel van de browserengine uit dat de meeste aanvallen gebruiken. Veiliger, maar games en zeer zware websites werken trager. Gaat in na opnieuw starten.
 997|Zelfde wachtwoord op {n} sites
 998|Kort wachtwoord, makkelijk te raden
+999|De site heeft de toegang tot deze pagina geweigerd.
+1000|De site kon deze pagina niet vinden. Controleer het adres.
+1001|De site heeft te veel verzoeken ontvangen. Wacht even voordat je het opnieuw probeert.
+1002|Er is een interne fout opgetreden op de site. Probeer het later opnieuw.
+1003|De site is tijdelijk niet beschikbaar. Probeer het later opnieuw.

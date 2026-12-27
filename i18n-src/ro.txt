@@ -996,3 +996,8 @@
 996|Oprește partea din motorul browserului pe care o folosesc cele mai multe atacuri. Mai sigur, dar jocurile și site-urile foarte grele merg mai încet. Se aplică după repornire.
 997|Aceeași parolă pe {n} site-uri
 998|Parolă scurtă, ușor de ghicit
+999|Site-ul a refuzat accesul la această pagină.
+1000|Site-ul nu a găsit această pagină. Verifică adresa.
+1001|Site-ul a primit prea multe cereri. Așteaptă puțin înainte de a încerca din nou.
+1002|A apărut o eroare internă pe site. Încearcă din nou mai târziu.
+1003|Site-ul este temporar indisponibil. Încearcă din nou mai târziu.

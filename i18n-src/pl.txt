@@ -996,3 +996,8 @@
 996|Wyłącza część silnika przeglądarki, z której korzysta większość ataków. Bezpieczniej, ale gry i bardzo ciężkie strony działają wolniej. Działa po ponownym uruchomieniu.
 997|To samo hasło na {n} stronach
 998|Krótkie hasło, łatwe do odgadnięcia
+999|Witryna odmówiła dostępu do tej strony.
+1000|Witryna nie znalazła tej strony. Sprawdź adres.
+1001|Witryna otrzymała za dużo żądań. Poczekaj chwilę, zanim spróbujesz ponownie.
+1002|W witrynie wystąpił błąd wewnętrzny. Spróbuj ponownie później.
+1003|Witryna jest chwilowo niedostępna. Spróbuj ponownie później.

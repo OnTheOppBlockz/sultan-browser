@@ -19,7 +19,7 @@ function page() {
     addEventListener:(name,fn)=>events[name]=fn};
   const schedule = (fn, delay, repeat) => {const token=++id; timers.set(token,{fn,at:now+delay,delay,repeat}); return token;};
   class Clock extends Date { constructor(...params){super(...(params.length?params:[now]));} static now(){return now;} }
-  const context = vm.createContext({window:win, document:doc, Date:Clock, Intl, data:{c:true,motion:'full'},
+  const context = vm.createContext({dialMotion:new Set(),window:win, document:doc, Date:Clock, Intl, data:{c:true,motion:'full'},
     wallpaper:'grid',lastWallpaper:'grid',cssCache:{'--accent':'#8822ff','--accent-2':'#aa77ff'},isRecord:x=>!!x,
     applyAccent:()=>false,applyLook:x=>x.w,performance:{now:()=>now},getComputedStyle:()=>({getPropertyValue:()=> '#8822ff'}),
     setTimeout:(f,n)=>schedule(f,n,false),clearTimeout:t=>timers.delete(t),setInterval:(f,n)=>schedule(f,n,true),clearInterval:t=>timers.delete(t),

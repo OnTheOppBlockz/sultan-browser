@@ -996,3 +996,8 @@
 996|Schaltet den Teil der Browser-Engine ab, den die meisten Angriffe nutzen. Sicherer, aber Spiele und sehr aufwendige Websites laufen langsamer. Gilt nach einem Neustart.
 997|Gleiches Passwort auf {n} Websites
 998|Kurzes Passwort, leicht zu erraten
+999|Die Website hat den Zugriff auf diese Seite verweigert.
+1000|Die Website konnte diese Seite nicht finden. Prüf die Adresse.
+1001|Die Website hat zu viele Anfragen erhalten. Warte kurz, bevor du es nochmal versuchst.
+1002|Auf der Website ist ein interner Fehler aufgetreten. Versuch es später nochmal.
+1003|Die Website ist vorübergehend nicht erreichbar. Versuch es später nochmal.

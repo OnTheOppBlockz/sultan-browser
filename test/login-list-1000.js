@@ -76,7 +76,7 @@ test('natural order and stable 1000-record broad search; normalized Unicode matc
 });
 test('editing selects exact account, leaves other origin alone, and requires a new password',async()=>{
   const f=fixture();await f.draw();
-  const site=f.input('Site address (https://...)'),user=f.input('Username or email (optional)'),pass=f.input('Password');
+  const site=f.input('Site address (https://...)'),user=f.input('Username or email'),pass=f.input('Password');
   f.search('site2.test');
   const https=f.rows().find(n=>n.querySelector('b').title==='https://site2.test');
   assert(https,'exact origin available in site tooltip');
@@ -93,16 +93,15 @@ test('cancel password edit clears form without saving',async()=>{
   const f=fixture();await f.draw();f.search('site1.test');
   const edit=f.rows()[0].querySelectorAll('button').find(n=>n.textContent==='Edit');assert(edit);edit.listeners.click();
   f.input('Password').value='dummy';f.byText('Cancel').listeners.click();
-  assert.equal(f.input('Password').value,'');assert.equal(f.input('Username or email (optional)').readOnly,false);assert.equal(f.calls.length,0);
+  assert.equal(f.input('Password').value,'');assert.equal(f.input('Username or email').readOnly,false);assert.equal(f.calls.length,0);
 });
 
 test('password-only entries can be added and edited independently of named accounts',async()=>{
   const f=fixture({blank:true});await f.draw();
-  const site=f.input('Site address (https://...)'),user=f.input('Username or email (optional)'),pass=f.input('Password');
-  assert.equal(user.attrs['aria-label'],'Username or email (optional)');
+  const site=f.input('Site address (https://...)'),user=f.input('Username or email'),pass=f.input('Password');
   f.search('site2.test');
   assert.equal(f.rows().length,3);
-  const blank=f.rows().find(n=>n.querySelector('b').title==='https://site2.test'&&n.querySelector('small').textContent==='Username or email: —');
+  const blank=f.rows().find(n=>n.querySelector('b').title==='https://site2.test'&&n.querySelector('small').textContent==='—');
   assert(blank);
   assert(f.rows().some(n=>n.querySelector('b').title==='https://site2.test'&&n.querySelector('small').textContent==='demo-2'));
   blank.querySelectorAll('button').find(n=>n.textContent==='Edit').listeners.click();
@@ -115,6 +114,6 @@ test('password-only entries can be added and edited independently of named accou
   await f.byText('Add login').listeners.click();
   assert.equal(f.calls[1].username,'');assert.equal(f.calls[1].url,'https://new.test');
   f.search('new.test');assert.equal(f.rows().length,1);
-  assert.equal(f.rows()[0].querySelector('small').textContent,'Username or email: —');
+  assert.equal(f.rows()[0].querySelector('small').textContent,'—');
   assert.equal(pass.value,'');
 });

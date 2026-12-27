@@ -996,3 +996,8 @@
 996|Stänger av den del av webbläsarmotorn som de flesta attacker använder. Säkrare, men spel och mycket tunga webbplatser går långsammare. Gäller efter omstart.
 997|Samma lösenord på {n} webbplatser
 998|Kort lösenord, lätt att gissa
+999|Webbplatsen nekade åtkomst till den här sidan.
+1000|Webbplatsen hittade inte den här sidan. Kontrollera adressen.
+1001|Webbplatsen har fått för många förfrågningar. Vänta en stund innan du försöker igen.
+1002|Ett internt fel uppstod på webbplatsen. Försök igen senare.
+1003|Webbplatsen är tillfälligt otillgänglig. Försök igen senare.

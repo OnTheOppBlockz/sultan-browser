@@ -8,11 +8,11 @@ Sultan is a password-locked browser for Windows. Its local vault encrypts saved 
 
 ## Highlights
 
-- **Lock and vault.** Password, panic lock, boss key, decoy password and encrypted backups. Downloads and exports need separate protection.
-- **Privacy controls.** Ad, tracker and scam-site lists, custom rules and limits on local-network access. Filters can miss threats or block legitimate pages.
-- **Many tabs.** Top or side tabs, groups, workspaces, split screen and tab search.
-- **Make it yours.** Light, dark and Trace themes, custom accent, font, wallpaper and toolbar.
-- **Everyday tools.** Snapshots, reader mode, translation, PDFs, printing, saved logins, addresses and cards, plus folder sync. Sync is not a backup.
+- **Locked and encrypted.** A password at startup, a panic shortcut to lock, a boss key to hide the window, a decoy password and encrypted backups.
+- **Strong blocking.** The EasyList, EasyPrivacy and uBlock Origin lists, lists for your languages, your own lists and rules, and protection against scam sites. Websites also can't reach your router or other devices at home unless you open them yourself or pause blocking for that site.
+- **Made for many tabs.** Every tab keeps its name, at the top or in a column on the side. Add groups, workspaces, split screen and search across tabs.
+- **Yours to shape.** The black and violet Trace look, light and dark themes, any accent colour, your own font, wallpaper and toolbar.
+- **Everyday tools.** Snapshots you drag, copy and paste, reader mode, page translation, PDFs, printing, saved logins, addresses and cards, and sync through your own cloud folder.
 - **55 interface languages**, including right-to-left ones.
 
 ![Sultan with its tabs in a column on the side](docs/images/tabs-on-the-side.png)

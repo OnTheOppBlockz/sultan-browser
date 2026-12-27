@@ -996,3 +996,8 @@
 996|Izslēdz pārlūka dzinēja daļu, ko izmanto lielākā daļa uzbrukumu. Drošāk, bet spēles un ļoti smagas vietnes darbojas lēnāk. Stājas spēkā pēc restartēšanas.
 997|Viena parole {n} vietnēs
 998|Īsa parole, viegli uzminama
+999|Vietne liedza piekļuvi šai lapai.
+1000|Vietne nevarēja atrast šo lapu. Pārbaudiet adresi.
+1001|Vietne saņēma pārāk daudz pieprasījumu. Nedaudz uzgaidiet, pirms mēģināt vēlreiz.
+1002|Vietnē radās iekšēja kļūda. Mēģiniet vēlreiz vēlāk.
+1003|Vietne īslaicīgi nav pieejama. Mēģiniet vēlreiz vēlāk.

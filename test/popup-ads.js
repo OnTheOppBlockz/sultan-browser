@@ -96,7 +96,7 @@ const PAGE = (other) => `<!doctype html><title>Film</title><style>a{position:abs
   await step('a "#?#" rule hides the ad and nothing else', async () => { const r = await m.evaluate(() => current().view.executeJavaScript('[...document.querySelectorAll(".promo")].map((e) => getComputedStyle(e).display).join()')); return r === 'none,block' || r; });
   await step('an invisible link over the player opens nothing', async () => { const r = await click(120, 100); return !r.includes('/landing') || r; });
   await step('... Sultan says so, and you can open it all the same', async () => {
-    const said = await m.evaluate(() => document.getElementById('toast').textContent); await m.evaluate(() => { HOTKEYS['open-blocked'](); }); /* what Alt+O does (main.js) */ await sleep(1500);
+    const said = await m.evaluate(() => document.getElementById('toast').textContent); await m.click('#toast .popup-notice-actions .btn'); // "Open anyway"; Alt+O does the same (main.js) await sleep(1500);
     const r = await m.evaluate(() => tabs.map((t) => tabUrl(t)).join(' ')); return (r.includes('/landing') && said.length > 5) || [said, r]; });
   await open('localhost');
   await step('... and from then on the site may', async () => { const r = await click(120, 100); return r.includes('/landing') || r; });

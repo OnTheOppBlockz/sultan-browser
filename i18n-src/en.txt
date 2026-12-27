@@ -996,3 +996,8 @@ Strict mode for websites
 Switches off the part of the browser engine that most attacks use. Safer, but games and very heavy websites run slower. Takes effect after a restart.
 Same password on {n} sites
 Short password, easy to guess
+The site refused access to this page.
+The site could not find this page. Check the address.
+The site received too many requests. Wait a while before trying again.
+The site had an internal error. Try again later.
+The site is temporarily unavailable. Try again later.
