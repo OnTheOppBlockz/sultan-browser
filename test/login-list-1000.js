@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { performance } = require('node:perf_hooks');
 const source = fs.readFileSync(process.env.LOGIN_UI_SOURCE || path.join(__dirname, '../ui-logins.js'), 'utf8');
-function fixture() {
+function fixture({extras=true,lang="en-US"}={}) {
   const count = { formats:0, writes:0, moves:0, created:0 };
   const doc = {};
   class Node {
@@ -44,11 +44,11 @@ function fixture() {
   doc.body=new Node('body');doc.activeElement=doc.body;
   const ids=new Map();doc.getElementById=id=>{if(!ids.has(id))ids.set(id,new Node('button'));return ids.get(id);};
   const container=new Node('main');doc.body.append(container);
-  const list=Array.from({length:1000},(_,i)=>({origin:'https://site'+(i+1)+'.test',username:'demo-'+(i+1),updated:1}));
-  list.push({origin:'http://site2.test',username:'demo-2',updated:1},{origin:'https://unicode.test',username:'Cafe\u0301',updated:1});
+  const list=Array.from({length:1000},(_,i)=>({origin:'https://site'+(i+1)+'.test',username:'demo-'+(i+1),updated:1, sites:i<300?300:1, short:i===900}));
+  if(extras) list.push({origin:'http://site2.test',username:'demo-2',updated:1},{origin:'https://unicode.test',username:'Cafe\u0301',updated:1});
   list.sort((a,b)=>a.origin.localeCompare(b.origin));
   const calls=[];
-  const data={document:doc,URL,SULTAN_LANG:'en-US',mode:'real',T:x=>x,el:(...a)=>new Node(...a),
+  const data={document:doc,URL,SULTAN_LANG:lang,mode:'real',T:x=>x,el:(...a)=>new Node(...a),
     panelEmpty:()=>new Node('div'), window:{sultan:{loginsList:async()=>list.slice(),
       loginsSave:async r=>{calls.push(r);return list.slice();},loginsReveal:async()=> 'dummy'}}};
   vm.runInNewContext(source+'\nthis.draw=renderLogins',data);
@@ -92,4 +92,20 @@ test('cancel password edit clears form without saving',async()=>{
   const edit=f.rows()[0].querySelectorAll('button').find(n=>n.textContent==='Edit');assert(edit);edit.listeners.click();
   f.input('Password').value='dummy';f.byText('Cancel').listeners.click();
   assert.equal(f.input('Password').value,'');assert.equal(f.input('Username or email').readOnly,false);assert.equal(f.calls.length,0);
+});
+
+
+test('risk search uses 300 reused plus one short summary, keeps normal search and reuses rows',async()=>{
+  const f=fixture({extras:false,lang:'tr'}); const start=performance.now(); await f.draw(); const openMs=performance.now()-start;
+  const risk=f.measure(()=>f.search(':risk'));
+  assert.equal(f.rows().length,301);
+  assert(f.rows().every(row=>!row.querySelector('.risk').hidden));
+  assert.equal(f.rows().filter(row=>row.querySelector('.risk').textContent==='Same password on 300 sites').length,300);
+  assert.equal(f.rows().filter(row=>row.querySelector('.risk').textContent==='Short password, easy to guess').length,1);
+  const repeated=f.measure(()=>f.search(':RISK'));
+  assert.equal(repeated.created,0);
+  assert.equal(f.rows().length,301);
+  f.search('site901');assert.equal(f.rows().length,1);
+  f.search('');assert.equal(f.rows().length,1000);
+  console.log({openMs:+openMs.toFixed(2),risk,repeated});
 });
