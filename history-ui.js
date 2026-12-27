@@ -105,19 +105,28 @@ function drawHistory(body) {
     const [start, end] = historyBounds(ranges.value);
     const query = filter.value.trim().toLocaleLowerCase(SULTAN_LANG);
     shown = history.filter(h => h.at >= start && h.at < end && Number.isFinite(new Date(h.at).getTime()) &&
-      (h.title + ' ' + h.url + ' ' + readable(h.url)).toLocaleLowerCase(SULTAN_LANG).includes(query)).sort((a, b) => b.at - a.at);
+      (!query || (h.title + ' ' + h.url + ' ' + readable(h.url)).toLocaleLowerCase(SULTAN_LANG).includes(query))).sort((a, b) => b.at - a.at);
     remove.disabled = !shown.length;
     remove.textContent = T('Delete') + ' (' + count.format(shown.length) + ')';
     status.textContent = shown.length ? T('History') + ' · ' + count.format(shown.length) :
       history.length ? T('No matches.') : T('History') + ' · 0';
     const fragment = document.createDocumentFragment();
     let day;
+    // A sorted run of visits on the same local calendar day needs one date label.
+    // Locale calendar formatting is considerably more expensive than comparing a day key.
+    let lastDayKey, dayLabel;
+    const labelOf = at => {
+      const d = new Date(at);
+      const key = d.getFullYear() + '/' + d.getMonth() + '/' + d.getDate();
+      if (key !== lastDayKey) { lastDayKey = key; dayLabel = date.format(d); }
+      return dayLabel;
+    };
     const nextRows = new Map();
     for (const h of shown) {
       const old = previousRows.get(h);
       previousRows.delete(h); // even duplicate references get their own row
       const same = old && old.at === h.at && old.title === h.title && old.url === h.url;
-      const label = same ? old.label : date.format(h.at);
+      const label = same ? old.label : labelOf(h.at);
       if (day !== label) {
         day = label;
         const wipe = el('button', { className: 'btn ghost small', textContent: T('Delete'), ariaLabel: T('Delete') + ' · ' + day });
