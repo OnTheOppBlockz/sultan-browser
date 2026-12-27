@@ -318,6 +318,8 @@ body:not(.plain) .gxmenu {
 html[data-sidebar=right] body:not(.plain) .gxmenu {
   max-inline-size: max(0px, calc(100vw / var(--shell-scale) - var(--sidebar) - 12px));
 }
+:root[data-sidebar=right]:not([data-corners=soft], [data-corners=round], [data-shell-theme=trace]) body:not(.plain) .gxmenu { border-radius: 0 0 0 14px; }
+:root[data-sidebar=right] body:not(.plain) .gxmenu::before { background: linear-gradient(270deg, var(--accent), transparent); }
 body:not(.plain) .gxmenu .gm-item { flex-wrap: wrap; text-align: start; }
 body:not(.plain) .gxmenu .gm-item kbd { min-inline-size: 0; overflow-wrap: anywhere; }
 
