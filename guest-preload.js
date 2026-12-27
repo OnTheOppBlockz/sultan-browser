@@ -727,6 +727,7 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
     ['first', /first.?name|given.?name|vorname|fname|pr[eé]nom|nombre(?!.*apellido)/i],
     ['last', /last.?name|surname|family.?name|nachname|lname|apellido|cognome/i],
     ['org', /company|organi[sz]ation|firma|unternehmen|empresa|soci[eé]t[eé]/i],
+    ['house', /house.?(n|\b)|haus.?n|\bhnr\b|street.?num|huisnummer|num[eé]ro.?(de.?)?(rue|calle|maison)|num.?civico/i],
     ['street', /street|address|addr|stra(ss|ß)e|anschrift|adresse|direcci[oó]n|indirizzo|line.?1/i],
     ['name', /full.?name|your.?name|\bname\b|vollst[aä]ndiger.?name/i],
   ];
@@ -777,17 +778,29 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
     if (el.value) return; // never overwrite what's already there
     setValue(el, v);
   };
-  const fill = (kind, rec, scope) => {
-    const parts = String(rec.name || '').trim().split(/\s+/);
-    for (const { el, kind: k } of fieldsIn(scope)) {
+  // "section-a shipping street-address": which of several addresses on the page a field belongs to
+  const partOf = (el) => (el.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/).filter((t) => /^section-|^(shipping|billing)$/.test(t)).join(' ');
+  const fill = (kind, rec, scope, target) => {
+    const parts = String(rec.name || '').trim().split(/\s+/), part = partOf(target);
+    const fields = fieldsIn(scope).filter(({ el }) => !partOf(el) || partOf(el) === part);
+    // The house number has a box of its own on some pages: "Main Street 42" or "42 Main Street"
+    let street = rec.street, house = '';
+    if (fields.some((f) => f.kind === 'house')) {
+      const no = /^(.*\S)[\s,]+(\d+\s?[a-z]?(?:\s?[-/]\s?\d+\s?[a-z]?)?)$/i.exec(street || ''), first = /^(\d+\s?[a-z]?(?:[-/]\d+)?),?\s+(\D.*)$/i.exec(street || '');
+      if (no) [, street, house] = no; else if (first) [, house, street] = first;
+    }
+    // A card number over several small boxes: each gets its piece
+    const pieces = new Map(), boxes = fields.filter((f) => f.kind === 'cc-number').map((f) => [f.el, Number(f.el.getAttribute('maxlength'))]);
+    if (kind === 'card' && boxes.length > 1 && boxes.every(([, n]) => n > 0 && n <= 6)) { let at = 0; for (const [el, n] of boxes) { pieces.set(el, String(rec.number || '').slice(at, at + n)); at += n; } }
+    for (const { el, kind: k } of fields) {
       if (kind === 'card') {
         const mm = rec.expMonth ? String(rec.expMonth).padStart(2, '0') : '', yy = rec.expYear ? String(rec.expYear) : '';
         const max = Number(el.getAttribute('maxlength')) || 0;
-        const val = { 'cc-name': rec.name, 'cc-number': rec.number, 'cc-month': el.tagName === 'SELECT' ? String(rec.expMonth || '') : mm,
+        const val = { 'cc-name': rec.name, 'cc-number': pieces.size ? pieces.get(el) : rec.number, 'cc-month': el.tagName === 'SELECT' ? String(rec.expMonth || '') : mm,
           'cc-year': el.tagName === 'SELECT' ? yy : (max === 2 ? yy.slice(-2) : yy), 'cc-exp': mm && yy ? mm + '/' + (max && max >= 7 ? yy : yy.slice(-2)) : '' }[k];
         setField(el, val);
       } else {
-        const val = { name: rec.name, first: parts[0], last: parts.slice(1).join(' '), org: rec.org, street: rec.street, zip: rec.zip, city: rec.city, state: rec.state, country: rec.country, email: rec.email, phone: rec.phone }[k];
+        const val = { name: rec.name, first: parts[0], last: parts.slice(1).join(' '), org: rec.org, street, house, zip: rec.zip, city: rec.city, state: rec.state, country: rec.country, email: rec.email, phone: rec.phone }[k];
         setField(el, val);
       }
     }
@@ -823,7 +836,7 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
         hide();
         let rec = null;
         try { rec = await ipcRenderer.invoke('sultan:autofill-get', kind, it.id); } catch { rec = null; }
-        if (rec && target) fill(kind, rec, scopeOf(target));
+        if (rec && target) fill(kind, rec, scopeOf(target), target);
       });
       box.append(b);
     }
@@ -872,7 +885,9 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
     for (const { el, kind } of fieldsIn(scope)) {
       const v = el.tagName === 'SELECT' ? (el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : '') : el.value.trim();
       if (v && !got[kind]) got[kind] = v;
+      else if (v && kind === 'cc-number' && /^\d{2,6}$/.test(v)) got[kind] += v; // a number over several boxes
     }
+    if (got.street && got.house) got.street += ' ' + got.house;
     let offer = null;
     const digits = (got['cc-number'] || '').replace(/[\s-]/g, '');
     if (/^\d{12,19}$/.test(digits)) {
