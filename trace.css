@@ -162,13 +162,7 @@ html[data-shell-theme=trace] body:not(.plain) .sidebar .crest { background: tran
 @supports (animation-timeline: scroll()) {
   /* solid only once the sidebar is scrolled, so buttons don't show through the logo */
   @keyframes crest-solid { to { background: #000; } }
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-shell-theme=trace][data-motion=full] body:not(.plain) .sidebar .crest { animation: crest-solid linear both !important; animation-timeline: scroll(nearest) !important; animation-range: 0 6px !important; }
-  }
-  html[data-shell-theme=trace]:is([data-motion=off], [data-motion=reduced]) body:not(.plain) .sidebar .crest { background: #000; }
-  @media (prefers-reduced-motion: reduce) {
-    html[data-shell-theme=trace] body:not(.plain) .sidebar .crest { background: #000; }
-  }
+  html[data-shell-theme=trace] body:not(.plain) .sidebar .crest { animation: crest-solid linear both !important; animation-timeline: scroll(nearest) !important; animation-range: 0 6px !important; }
 }
 #aura i { position: absolute; display: block; }
 #aura .wash { inset: 0; opacity: .85;
