@@ -154,15 +154,13 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
     background-color: var(--control-hover);
     box-shadow: inset 0 0 0 1px var(--accent-text);
   }
-  /* A disabled textual action stays legible, with a dashed rather than
-     accent outline. Preserve native disabled/aria-disabled semantics. */
+  /* A disabled textual action stays legible, with a plain thin
+     edge instead of the accent. Preserve native disabled/aria-disabled semantics. */
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .btn:is(:disabled, [aria-disabled=true]) {
     opacity: 1;
     color: var(--faint);
     background: var(--panel-2);
-    outline: 1px dashed var(--control-edge);
-    outline-offset: -2px;
-    box-shadow: none;
+    box-shadow: inset 0 0 0 1px var(--edge);
     cursor: default;
   }
   html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.nav-btn, .side-btn, .tab-plus, .toolbar .nav-btn):is(:disabled, [aria-disabled=true], .nowhere) {

@@ -15,7 +15,7 @@
   main { width: min(33rem, 100%); min-inline-size: 0; overflow-wrap: anywhere; }
   .icon {
     width: 3.5rem; height: 3.5rem; border-radius: 0; display: grid; place-items: center; margin-bottom: 20px;
-    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    border-radius: 12px 0; corner-shape: bevel;
     background: #17121f; border: 1px solid #30263f; color: var(--accent); font-size: 1.75rem; font-weight: 700;
   }
   h1 { margin: 0 0 10px; font-size: 1.625rem; line-height: 1.25; font-weight: 600; }
@@ -27,11 +27,10 @@
     max-inline-size: 100%; min-inline-size: 0; padding: .75rem 1.5rem; overflow-wrap: anywhere; white-space: normal; border: 0; border-radius: 0; cursor: pointer;
     background: var(--accent); color: var(--on-accent, #0d0a14); font-weight: 700; font-size: .8125rem; line-height: 1.4;
     text-transform: uppercase; letter-spacing: .08em;
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    border-radius: 10px 0; corner-shape: bevel;
   }
   button:not(.ghost):not(:focus-visible) { box-shadow: inset 0 0 0 1px #a098ad; }
   button:hover { text-decoration: underline; }
-  button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; box-shadow: inset 0 0 0 5px #090711; }
   button.ghost { background: transparent; color: #b6adc9; box-shadow: inset 0 0 0 1px #a098ad; }
   /* Dark: retain the page's actions and use a quiet glow of the chosen accent. */
   :root[data-look=dark] body {
@@ -41,7 +40,7 @@
   /* Trace: all black, the accent only on edges */
   :root[data-look=trace] body { background: #000; color: #f5f5f5; }
   :root[data-look=trace] :is(p, .url, .code) { color: #b4b4b4; }
-  :root[data-look=trace] :is(.icon, button) { clip-path: none; background: #000; border: 1px solid color-mix(in srgb, var(--accent) 40%, white); color: #f5f5f5; }
+  :root[data-look=trace] :is(.icon, button) { corner-shape: round; border-radius: var(--radius, 0); background: #000; border: 1px solid color-mix(in srgb, var(--accent) 40%, white); color: #f5f5f5; }
   :root[data-look=trace] button:not(.ghost):not(:focus-visible) { box-shadow: none; }
   :root[data-look=trace] button:hover:not(:focus-visible) { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
   :root[data-look=trace] button.ghost { border-color: #6b6b6b; }
@@ -75,10 +74,8 @@
   :root[data-look=light] .icon { background: white; border-color: #a4abba; color: var(--light-accent); }
   :root[data-look=light] button:not(.ghost):not(:focus-visible) { box-shadow: inset 0 0 0 1px #687384; }
   :root[data-look=light] button.ghost { background: white; color: #171b2a; box-shadow: inset 0 0 0 1px #687384; }
-  :root[data-look=light] button:focus-visible { outline: 2px solid var(--light-accent); outline-offset: -3px; box-shadow: inset 0 0 0 5px white; }
-  /* Unclip focused controls so the two-tone ring remains visible for every accent. */
-  :root button:focus-visible { clip-path: none; outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #090711; }
-  :root[data-look=light] button:focus-visible { outline: 2px solid #171b2a; outline-offset: 2px; box-shadow: 0 0 0 5px white; }
+  :root button:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 40%, white); outline-offset: 2px; }
+  :root[data-look=light] button:focus-visible { outline-color: var(--light-accent); }
   @media (forced-colors: active) {
     :root button:focus-visible { outline: 2px solid Highlight !important; box-shadow: none !important; }
   }

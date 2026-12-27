@@ -4,8 +4,8 @@
   background: var(--panel); box-shadow: 0 0 0 1px var(--edge), 24px 0 60px rgba(0,0,0,.55);
   animation: slide-in .19s cubic-bezier(.18,.78,.28,1);
 }
-.drawer { left: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%); }
-.quick { right: 0; width: 340px; clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); box-shadow: 0 0 0 1px var(--edge), -24px 0 60px rgba(0,0,0,.55); animation-name: slide-in-r; }
+.drawer { left: 0; border-radius: 0 0 var(--c) 0; corner-shape: bevel; }
+.quick { right: 0; width: 340px; border-radius: 0 0 0 var(--c); corner-shape: bevel; box-shadow: 0 0 0 1px var(--edge), -24px 0 60px rgba(0,0,0,.55); animation-name: slide-in-r; }
 @keyframes slide-in { from { transform: translateX(-18px) scale(.99); opacity: 0; } }
 @keyframes slide-in-r { from { transform: translateX(18px) scale(.99); opacity: 0; } }
 .drawer-head {
@@ -85,15 +85,15 @@ select {
 
 input.sw { /* toggle switch, angular */
   appearance: none; flex: none; width: 40px; height: 20px; margin: 0; position: relative; cursor: pointer;
-  background: #2c2638; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  background: #2c2638; border-radius: 5px 0; corner-shape: bevel;
 }
 input.sw::after {
-  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: #b9b3c8;
-  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+  content: ""; position: absolute; top: 4px; left: 4px; width: 12px; height: 12px; background: #b9b3c8;
+  border-radius: 3px 0; corner-shape: bevel;
   transition: transform .14s;
 }
 input.sw:checked { background: var(--accent); }
-input.sw:checked::after { transform: translateX(20px); background: var(--on-accent); }
+input.sw:checked::after { transform: translateX(20px); background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); } /* the edge keeps it visible on pale colours */
 #modal-body.settings-layout .row:has(> .volume-value) { flex-wrap: nowrap; }
 #modal-body.settings-layout .row:has(> .volume-value) input { flex: 0 1 140px; min-width: 60px; }
 .volume-value { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
