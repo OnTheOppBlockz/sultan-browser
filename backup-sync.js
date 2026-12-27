@@ -5,6 +5,7 @@ const path = require('path');
 const replaceFile = require('./replace-file');
 const fs = require('fs');
 const crypto = require('crypto');
+const { isDeepStrictEqual } = require('node:util');
 const filterLists = require('./filter-lists');
 const { matches, sealBackup, openBackup } = require('./password');
 const bookmarks = require('./bookmarks.js');
@@ -76,38 +77,91 @@ function saveState(draft, session) {
 function mergeBackup(data, draft) {
   const n = { favorites: 0, logins: 0, watchLater: 0, rules: 0, more: 0 };
   const skipped = { watchLater: 0, rules: 0, lists: 0, addresses: 0, cards: 0, sidePanels: 0, pinnedTabs: 0, workspaces: 0, savedTabs: 0 };
+  // Each input record gets one outcome. Ignore generated IDs and timestamps
+  // when comparing the user-visible content of a matching entry.
+  const summary = { new: 0, same: 0, different: 0, full: 0, invalid: 0 };
+  const existing = (same) => { summary[same ? 'same' : 'different']++; };
+  // The detailed result counts each input record; legacy skipped counts
+  // retain their former unique-entry behavior for lists with deduplication.
+  const full = (kind, first = true) => { if (first) skipped[kind]++; summary.full++; };
+  const fullOnce = (kind, rejected, key) => {
+    full(kind, !rejected.has(key));
+    rejected.add(key);
+  };
   const okUrl = (u) => typeof u === 'string' && ctx.isWebUrl(u);
   if (Array.isArray(data.favorites)) {
-    const restored = bookmarks.merge(draft.favorites, bookmarks.tree(data.favorites.filter(Boolean)));
+    const nodes = bookmarks.tree(data.favorites.filter(Boolean)), before = draft.favorites;
+    const restored = bookmarks.merge(before, nodes);
+    // Match folders by the same parent/name/occurrence as bookmarks.merge.
+    // Count empty folders and distinguish a duplicate URL at another location.
+    const oldFolders = new Set(before.filter(f => f.type === 'folder').map(f => f.id));
+    const links = new Map(before.filter(f => f.type !== 'folder').map(f => [bookmarks.address(f.url), f]));
+    const allLinks = new Map(), folders = new Map(), occurrences = new Map();
+    const keyOf = (parent, name) => json([parent, name]);
+    const titleOf = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    for (const f of restored.items) {
+      if (f.type !== 'folder') { allLinks.set(bookmarks.address(f.url), f); continue; }
+      const key = keyOf(f.folderId || '', f.title), list = folders.get(key) || [];
+      list.push(f); folders.set(key, list);
+    }
+    let visited = 0;
+    const account = (children, parent) => {
+      for (const child of children) {
+        visited++;
+        const title = titleOf(child.name);
+        if (child.type === 'folder') {
+          if (!title) { summary.invalid++; account(child.children, parent); continue; }
+          const key = keyOf(parent, title), ordinal = occurrences.get(key) || 0;
+          occurrences.set(key, ordinal + 1);
+          const f = folders.get(key)?.[ordinal];
+          if (!f) { summary.invalid++; continue; }
+          summary[oldFolders.has(f.id) ? 'same' : 'new']++;
+          account(child.children, f.id);
+        } else {
+          const url = bookmarks.address(child.url), old = links.get(url);
+          if (!url || !allLinks.has(url)) { summary.invalid++; continue; }
+          if (old) existing(titleOf(old.title) === (title || url) && (old.folderId || '') === parent);
+          else { summary.new++; links.set(url, allLinks.get(url)); }
+        }
+      }
+    };
+    account(nodes, '');
+    summary.invalid += Math.max(0, data.favorites.length - visited);
     draft.favorites = restored.items; n.favorites = restored.added;
   }
-  const loginKeys = new Set(draft.logins.map((l) => json([l.origin, l.username])));
+  const loginKeys = new Map(draft.logins.map((l) => [json([l.origin, l.username]), l]));
   for (const l of Array.isArray(data.logins) ? data.logins : []) {
-    if (!l || typeof l.origin !== 'string' || !/^https?:\/\//.test(l.origin) || typeof l.password !== 'string') continue;
+    if (!l || typeof l.origin !== 'string' || !/^https?:\/\//.test(l.origin) || typeof l.password !== 'string') { summary.invalid++; continue; }
     const username = String(l.username || ''), key = json([l.origin, username]);
-    if (loginKeys.has(key)) continue;
-    loginKeys.add(key);
-    draft.logins.push({ origin: l.origin, username, password: l.password, updated: Number(l.updated) || Date.now() }); n.logins++;
+    if (loginKeys.has(key)) { existing(loginKeys.get(key).password === l.password); continue; }
+    const clean = { origin: l.origin, username, password: l.password, updated: Number(l.updated) || Date.now() };
+    loginKeys.set(key, clean); draft.logins.push(clean); n.logins++; summary.new++;
   }
-  const laterKeys = new Set(draft.watchLater.map(w => w.url));
+  const laterKeys = new Map(draft.watchLater.map(w => [w.url, w]));
+  const laterRejected = new Set();
   for (const w of Array.isArray(data.watchLater) ? data.watchLater : []) {
-    if (!w || !okUrl(w.url) || laterKeys.has(w.url)) continue;
-    laterKeys.add(w.url);
-    if (draft.watchLater.length >= 500) { skipped.watchLater++; continue; }
-    draft.watchLater.push({ title: String(w.title || w.url).slice(0, 140), url: w.url, added: Number(w.added) || Date.now() }); n.watchLater++;
+    if (!w || !okUrl(w.url)) { summary.invalid++; continue; }
+    const clean = { title: String(w.title || w.url).slice(0, 140), url: w.url, added: Number(w.added) || Date.now() };
+    if (laterKeys.has(w.url)) { existing(laterKeys.get(w.url).title === clean.title); continue; }
+    if (draft.watchLater.length >= 500) { fullOnce('watchLater', laterRejected, w.url); continue; }
+    laterKeys.set(w.url, clean); draft.watchLater.push(clean); n.watchLater++; summary.new++;
   }
   if (data.videoPrefs && typeof data.videoPrefs === 'object') {
-    for (const [k, v] of Object.entries(data.videoPrefs)) if (!draft.videoPrefs[k] && v && typeof v === 'object') draft.videoPrefs[k] = v;
+    for (const [k, v] of Object.entries(data.videoPrefs)) {
+      if (!v || typeof v !== 'object') { summary.invalid++; continue; }
+      if (draft.videoPrefs[k]) { existing(isDeepStrictEqual(draft.videoPrefs[k], v)); continue; }
+      draft.videoPrefs[k] = v; n.more++; summary.new++;
+    }
   }
   const addFilters = (old, from, validate, max, kind) => {
-    const next = validate(old), seen = new Set(next);
+    const next = validate(old), seen = new Set(next), rejected = new Set();
     for (const value of Array.isArray(from) ? from : []) {
-      if (typeof value !== 'string') continue;
-      for (const clean of validate([value])) {
-        if (seen.has(clean)) continue;
-        seen.add(clean);
-        if (next.length >= max) skipped[kind]++;
-        else { next.push(clean); n.rules++; }
+      const values = typeof value === 'string' ? validate([value]) : [];
+      if (!values.length) { summary.invalid++; continue; }
+      for (const clean of values) {
+        if (seen.has(clean)) { summary.same++; continue; }
+        if (next.length >= max) fullOnce(kind, rejected, clean);
+        else { seen.add(clean); next.push(clean); n.rules++; summary.new++; }
       }
     }
     return next;
@@ -117,23 +171,28 @@ function mergeBackup(data, draft) {
   const af = data.autofill && typeof data.autofill === 'object' ? data.autofill : {};
   const same = (kind, a, b) => (kind === 'card' ? a.number === b.number : ctx.AF_ADDRESS.every((k) => (a[k] || '') === (b[k] || '')));
   for (const [kind, key] of [['address', 'addresses'], ['card', 'cards']]) {
-    const list = draft.autofill[key], seen = list.slice();
+    const list = draft.autofill[key], rejected = new Set();
     for (const rec of Array.isArray(af[key]) ? af[key] : []) {
       const clean = ctx.cleanAutofill(kind, rec);
-      if (!clean || seen.some((x) => same(kind, x, clean))) continue;
-      seen.push(clean);
-      if (list.length >= 30) { skipped[key]++; continue; }
+      if (!clean) { summary.invalid++; continue; }
+      const old = list.find(x => same(kind, x, clean));
+      if (old) { existing(kind === 'address' || ['name','expMonth','expYear'].every(k => old[k] === clean[k])); continue; }
+      if (list.length >= 30) {
+        const identity = kind === 'card' ? clean.number : json(ctx.AF_ADDRESS.map(k => clean[k] || ''));
+        fullOnce(key, rejected, identity); continue;
+      }
       if (list.some((x) => x.id === clean.id)) clean.id = crypto.randomBytes(6).toString('hex');
-      list.push(clean); n.more++;
+      list.push(clean); n.more++; summary.new++;
     }
   }
   const addSites = (key, from, max, chars) => {
-    const list = draft[key], seen = new Set(list.map(t => t.url));
+    const list = draft[key], seen = new Map(list.map(t => [t.url, t])), rejected = new Set();
     for (const t of Array.isArray(from) ? from : []) {
-      if (!t || !okUrl(t.url) || seen.has(t.url)) continue;
-      seen.add(t.url);
-      if (list.length >= max) { skipped[key]++; continue; }
-      list.push({ url: t.url, title: String(t.title || '').slice(0, chars) }); n.more++;
+      if (!t || !okUrl(t.url)) { summary.invalid++; continue; }
+      const clean = { url: t.url, title: String(t.title || '').slice(0, chars) };
+      if (seen.has(t.url)) { existing(seen.get(t.url).title === clean.title); continue; }
+      if (list.length >= max) { fullOnce(key, rejected, t.url); continue; }
+      seen.set(t.url, clean); list.push(clean); n.more++; summary.new++;
     }
   };
   addSites('sidePanels', data.sidePanels, 8, 80);
@@ -144,27 +203,29 @@ function mergeBackup(data, draft) {
   for (const w of draft.workspaces) names.set(w.name, (names.get(w.name) || 0) + 1);
   for (const w of Array.isArray(data.workspaces) ? data.workspaces : []) {
     const name = w && typeof w.name === 'string' ? w.name.slice(0, 30) : '';
-    if (!name) continue;
-    if (names.get(name)) { names.set(name, names.get(name) - 1); continue; }
-    if (draft.workspaces.length >= 7) { skipped.workspaces++; continue; }
+    if (!name) { summary.invalid++; continue; }
+    if (names.get(name)) { names.set(name, names.get(name) - 1); summary.same++; continue; }
+    if (draft.workspaces.length >= 7) { full('workspaces'); continue; }
     let id = Math.max(0, ...ids) + 1;
     // The main process accepts workspace IDs 1–999; reuse an unused ID
     // when an existing workspace has reached that upper limit.
     if (!Number.isInteger(id) || id >= 1000) {
       id = 1; while (ids.has(id) && id < 1000) id++;
     }
-    if (id >= 1000) { skipped.workspaces++; continue; }
+    if (id >= 1000) { full('workspaces'); continue; }
     ids.add(id);
-    draft.workspaces.push({ id, name }); n.more++;
+    draft.workspaces.push({ id, name }); n.more++; summary.new++;
   }
   // A name you already use keeps your own tabs
   for (const set of Array.isArray(data.savedTabs) ? data.savedTabs : []) {
     const clean = cleanSet(set);
-    if (clean && draft.savedTabs.some((s) => sameName(s.name, clean.name))) continue;
-    if (!clean || draft.savedTabs.length >= MOST) { skipped.savedTabs++; continue; }
-    draft.savedTabs.push(clean); n.more++;
+    if (!clean) { skipped.savedTabs++; summary.invalid++; continue; }
+    const old = draft.savedTabs.find(s => sameName(s.name, clean.name));
+    if (old) { existing(old.name === clean.name && isDeepStrictEqual(old.tabs, clean.tabs)); continue; }
+    if (draft.savedTabs.length >= MOST) { full('savedTabs'); continue; }
+    draft.savedTabs.push(clean); n.more++; summary.new++;
   }
-  return { added: n, skipped };
+  return { added: n, skipped, summary };
 }
 function readBackup(file) {
   const fd = fs.openSync(file, 'r');
@@ -232,11 +293,11 @@ ipcMain.handle('backup:import', async (e, password) => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: 'That isn’t a Sultan backup.' };
   try {
     const draft = structuredClone(capture());
-    const { added, skipped } = mergeBackup(data, draft);
+    const { added, skipped, summary } = mergeBackup(data, draft);
     saveState(draft, session);
     try { if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('later-changed', ctx.watchLater); } catch { /* saved; window closed */ }
     const skippedCount = Object.values(skipped).reduce((a,b) => a+b, 0);
-    return { ok: true, added, skipped, skippedCount, favorites: ctx.favorites, panels: ctx.sidePanels, pinned: ctx.pinnedTabs, workspaces: ctx.workspaceList };
+    return { ok: true, added, skipped, skippedCount, summary, favorites: ctx.favorites, panels: ctx.sidePanels, pinned: ctx.pinnedTabs, workspaces: ctx.workspaceList };
   } catch (err) { return { ok: false, error: err.message === 'Not available.' ? err.message : 'Could not save' }; }
 });
 
