@@ -24,6 +24,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   let active = null, ses = null;
 
   let queue = Promise.resolve(), generation = 0, readable = true;
+  const unavailable = new Set(); // a package whose recovery has not completed this start
   const serial = (job) => {
     const current = queue.then(job);
     queue = current.catch(() => {});
@@ -51,33 +52,109 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       replaceFile(temp, listFile);
     } catch (e) { try { fs.rmSync(temp, { force: true }); } catch {} throw e; }
   }
+  // Unlike existsSync, do not treat an inaccessible path as missing.
+  function present(file) {
+    try { fs.lstatSync(file); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; }
+  }
+  // Old transaction folders did not identify an update target in their name.
+  // If the journal is unreadable, use an unambiguous old manifest name, if any.
+  function legacyTarget(folder, token) {
+    if (Object.hasOwn(list, token)) return token;
+    try {
+      const previous = files.readManifest(path.join(folder, 'previous'));
+      const matches = Object.keys(list).filter(dir => {
+        try { return files.readManifest(path.join(home, dir)).name === previous.name; } catch { return false; }
+      });
+      if (matches.length === 1) return matches[0];
+    } catch { /* the old folder may be unavailable too */ }
+    return null;
+  }
   // An install stages its files here before moving the old version. The list rename is the commit.
   // Recovery repeats safely if the process exits again during cleanup.
-  function recoverInstall(folder) {
+  function clearTarget(token, dir) {
+    if (entryName(token) && entryName(dir)) try { fs.rmSync(path.join(home, '.install-target-' + token + '-' + dir), { force: true }); } catch { /* harmless hint */ }
+  }
+  function recoverInstall(folder, expected = null) {
+    const token = path.basename(folder).slice('.install-'.length);
+    let dir = expected;
     const journal = path.join(folder, 'journal.json');
-    if (!fs.existsSync(journal)) { removeTree(folder); return; }
-    const { dir, token, update } = JSON.parse(fs.readFileSync(journal, 'utf8'));
-    if (!entryName(dir) || typeof token !== 'string' || typeof update !== 'boolean') throw new Error('Invalid install journal');
-    const root = path.join(home, dir), old = path.join(folder, 'previous');
-    if (list[dir] && list[dir].installToken === token) { removeTree(folder); return; }
-    if (update && fs.existsSync(old)) { removeTree(root); replaceFile(old, root); }
-    else if (!update) removeTree(root);
-    removeTree(folder);
+    let raw;
+    try { raw = fs.readFileSync(journal, 'utf8'); }
+    catch (e) {
+      // No published journal means no package was moved. A locked staging
+      // leftover must not prevent any otherwise healthy package from loading.
+      if (e.code === 'ENOENT') {
+        try { removeTree(folder); clearTarget(token, dir); } catch { console.error('Extension staging cleanup incomplete'); }
+        return true;
+      }
+      dir ||= legacyTarget(folder, token);
+      if (dir) unavailable.add(dir);
+      console.error('Extension recovery incomplete');
+      return false;
+    }
+    try {
+      const state = JSON.parse(raw);
+      if (!dir && entryName(state?.dir)) dir = state.dir;
+      if (!entryName(dir) || state.dir !== dir || state.token !== token || typeof state.update !== 'boolean' ||
+          (!state.update && dir !== token) || (state.update && !Object.hasOwn(list, dir))) throw new Error('Invalid install journal');
+      const root = path.join(home, dir), old = path.join(folder, 'previous');
+      if (list[dir] && list[dir].installToken === token) {
+        if (files.readManifest(root).version !== list[dir].version) throw new Error('Extension package unavailable');
+        removeTree(folder); clearTarget(token, dir); return true;
+      }
+      if (state.update && present(old)) { removeTree(root); replaceFile(old, root); }
+      else if (!state.update) removeTree(root);
+      else if (!present(root) || (list[dir].version && files.readManifest(root).version !== list[dir].version)) throw new Error('Extension package unavailable');
+      removeTree(folder); clearTarget(token, dir);
+      return true;
+    } catch {
+      dir ||= legacyTarget(folder, token);
+      if (dir) unavailable.add(dir);
+      console.error('Extension recovery incomplete');
+      return false;
+    }
   }
   function recover() {
+    unavailable.clear();
     let names = [];
-    try { names = fs.readdirSync(home); } catch (e) { if (e.code !== 'ENOENT') console.error('Extension recovery unavailable'); return; }
+    try { names = fs.readdirSync(home); } catch (e) {
+      if (e.code !== 'ENOENT') { console.error('Extension recovery unavailable'); return false; }
+      return true;
+    }
+    const hints = new Map(), namesSet = new Set(names);
+    for (const name of names) {
+      const match = /^\.install-target-([a-f0-9]{12})-([a-f0-9]{12})$/.exec(name);
+      if (!match) continue;
+      const [, token, dir] = match;
+      if (!namesSet.has('.install-' + token)) { clearTarget(token, dir); continue; }
+      if (!hints.has(token)) hints.set(token, []);
+      hints.get(token).push(dir);
+    }
     for (const name of names) {
       const folder = path.join(home, name);
-      try {
-        if (/^\.install-[a-f0-9]{12}$/.test(name)) recoverInstall(folder);
-        else if (/^\.removed-[a-f0-9]{12}$/.test(name)) {
-          const dir = name.slice('.removed-'.length), root = path.join(home, dir);
+      if (/^\.install-[a-f0-9]{12}$/.test(name)) {
+        const dirs = hints.get(name.slice('.install-'.length)) || [];
+        if (dirs.length > 1) { for (const dir of dirs) unavailable.add(dir); continue; }
+        recoverInstall(folder, dirs[0]);
+      }
+      else if (/^\.removed-[a-f0-9]{12}$/.test(name)) {
+        const dir = name.slice('.removed-'.length), root = path.join(home, dir);
+        try {
           if (!list[dir]) removeTree(folder);
-          else if (!fs.existsSync(root)) replaceFile(folder, root);
-        }
-      } catch { console.error('Extension recovery incomplete'); }
+          else if (!present(root)) replaceFile(folder, root);
+          else unavailable.add(dir); // both versions exist: leave both intact
+        } catch { if (list[dir]) unavailable.add(dir); console.error('Extension recovery incomplete'); }
+      }
     }
+    // Never adopt a different version or forget an unreadable/missing entry.
+    // In particular, an old unidentifiable journal must not silently update it.
+    for (const [dir, entry] of Object.entries(list)) {
+      try {
+        const manifest = files.readManifest(path.join(home, dir));
+        if (entry.version && manifest.version !== entry.version) unavailable.add(dir);
+      } catch { unavailable.add(dir); }
+    }
+    return true;
   }
 
   /* ---- website data never outlives the session ---- */
@@ -392,6 +469,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   }
   async function load(dir, entry = list[dir]) {
     const ticket = generation, root = path.join(home, dir);
+    if (unavailable.has(dir)) throw new Error('Not available.');
     const m = files.readManifest(root), previous = list[dir], next = { ...entry };
     const was = next.version;
     let ext;
@@ -443,7 +521,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     }
     const token = crypto.randomBytes(6).toString('hex');
     const folder = path.join(home, '.install-' + token), temp = path.join(folder, 'package');
-    let old, stopped = false, journaled = false;
+    let old, to, stopped = false, journaled = false;
     try {
       if (!readable || ticket !== generation || (await fs.promises.stat(file)).size > 200 * 1024 * 1024) throw new files.PackageError('That isn\u2019t an extension Sultan can read.');
       fs.mkdirSync(temp, { recursive: true });
@@ -459,7 +537,12 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       }
       if (!real() || w !== win() || ticket !== generation) throw new files.PackageError('Not available.');
       old = Object.keys(list).find((d) => { try { return files.readManifest(path.join(home, d)).name === m.name; } catch { return false; } });
-      const to = old || token, root = path.join(home, to);
+      to = old || token;
+      if (unavailable.has(to)) throw new files.PackageError('Not available.');
+      const root = path.join(home, to);
+      // A separate target hint identifies this journal even if its folder
+      // cannot be read. Keep the existing journal path for older releases.
+      fs.writeFileSync(path.join(home, '.install-target-' + token + '-' + to), '', { flag: 'wx', flush: true });
       fs.writeFileSync(path.join(folder, 'journal.tmp'), JSON.stringify({ dir: to, token, update: !!old }), { flush: true });
       replaceFile(path.join(folder, 'journal.tmp'), path.join(folder, 'journal.json'));
       journaled = true;
@@ -470,11 +553,12 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       }
       replaceFile(temp, root);
       await load(to, { ...list[to], allowed: [], on: true, installToken: token }); // a new package asks for its extra access again
-      try { removeTree(folder); } catch { /* committed: recovered on next start */ }
+      try { removeTree(folder); clearTarget(token, to); } catch { /* committed: recovered on next start */ }
       return { ok: true, list: overview() };
     } catch (e) {
       try {
-        if (journaled) recoverInstall(folder); else removeTree(folder);
+        if (journaled && !recoverInstall(folder, to)) throw new Error('Extension recovery incomplete');
+        if (!journaled) { removeTree(folder); clearTarget(token, to); }
         if (old && stopped && list[old] && list[old].on && ticket === generation) await load(old);
       } catch { console.error('Extension rollback incomplete'); }
       return { ok: false, error: e instanceof files.PackageError ? e.message : T('The extension couldn\u2019t be added:') + ' ' + String(e.message).slice(0, 200) };
@@ -489,7 +573,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     });
   }
   async function set(dir, action, ticket) {
-    if (!readable || ticket !== generation || !real() || !Object.hasOwn(list, dir)) return overview();
+    if (!readable || ticket !== generation || !real() || !Object.hasOwn(list, dir) || unavailable.has(dir)) return overview();
     const x = byDir(dir), entry = list[dir];
     try {
       if (action === 'options') { if (x) options(x); }
@@ -501,13 +585,14 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         try {
           if (action === 'off') list[dir] = { ...entry, on: false };
           else {
-            if (fs.existsSync(root)) { replaceFile(root, removed); moved = true; }
+            if (!present(root) || present(removed)) throw new Error('Not available.');
+            replaceFile(root, removed); moved = true;
             delete list[dir];
           }
           saveList();
         } catch (e) {
           list[dir] = entry;
-          if (moved) replaceFile(removed, root);
+          if (moved) try { replaceFile(removed, root); } catch (err) { unavailable.add(dir); throw err; }
           if (x && ticket === generation) await load(dir);
           throw e;
         }
@@ -546,10 +631,11 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         if (ticket !== generation) return;
         readList();
         if (!readable) return;
-        recover();
+        if (!recover()) { readable = false; return; }
         for (const dir of Object.keys(list)) {
           if (ticket !== generation) break;
-          if (list[dir].on && !byDir(dir)) await load(dir).catch(() => console.error('Extension not loaded'));
+          if (unavailable.has(dir)) { const x = byDir(dir); if (x) try { unload(x); } catch { console.error('Extension could not be unloaded'); } }
+          else if (list[dir].on && !byDir(dir)) await load(dir).catch(() => console.error('Extension not loaded'));
         }
       });
     },
