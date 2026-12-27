@@ -51,7 +51,7 @@ async function fixture(t) {
   const put = async (name, state) => fs.writeFile(path.join(folder, name), sync.seal(code, state));
   const run = async () => { const result = await control.syncNow(); assert.equal(result.ok, true, result.error); return result.status; };
   const readOwn = async () => sync.open(code, await fs.readFile(own));
-  return { root, folder, own, ctx, put, run, readOwn, control };
+  return { root, folder, own, ctx, put, run, readOwn, control, status: () => handlers.get('sync:status')({}) };
 }
 
 test('conflicted copies before the extension and duplicate ciphertext merge once', async t => {
@@ -199,4 +199,44 @@ test('future revision acceptance retains exact validation and legacy capability 
   const own = sync.merge({}, { ...marker, 's:work': [future, valid] }, false);
   assert.deepEqual(sync.merge(own, { 's:work': [future + 1, null] }, false), own);
   assert.equal(sync.merge(own, { ...marker, 's:work': [future, null] }, false)['s:work'][1], null);
+});
+
+
+test('last successful sync does not advance for refused peer files or folder failure', async t => {
+  const f = await fixture(t), name = 'sultan-peer.sultansync';
+  assert.equal(f.status().at, 0);
+  await fs.writeFile(path.join(f.folder, name), Buffer.alloc(0));
+  const initialError = await f.run();
+  assert.equal(initialError.at, 0); assert.notEqual(initialError.error, '');
+  await f.put(name, peer([fav('safe')]));
+  const good = await f.run();
+  assert.ok(good.at > 0); assert.equal(good.error, '');
+  await new Promise(resolve => setTimeout(resolve, 12));
+  await fs.writeFile(path.join(f.folder, name), Buffer.alloc(0));
+  const refused = await f.run();
+  assert.equal(refused.at, good.at); assert.notEqual(refused.error, '');
+  const moved = path.join(f.root, 'offline');
+  await fs.rename(f.folder, moved);
+  assert.equal((await f.control.syncNow()).ok, false);
+  assert.equal(f.status().at, good.at); assert.notEqual(f.status().error, '');
+  await fs.rename(moved, f.folder);
+  await f.put(name, peer([fav('safe')]));
+  const recovered = await f.run();
+  assert.ok(recovered.at > good.at); assert.equal(recovered.error, '');
+  f.ctx.syncData = { ...f.ctx.syncData, id: 'another-enrollment' };
+  assert.equal(f.status().at, 0); assert.equal(f.status().error, '');
+});
+
+test('status shows real deferred counts, which drop when a local slot opens', async t => {
+  const f = await fixture(t);
+  const item = n => ({ title: String(n), url: 'https://fixture.test/video-' + n, added: n + 1 });
+  f.ctx.watchLater = Array.from({length: 500}, (_, i) => item(i));
+  await f.run();
+  const remote = sync.stamp({}, { ...views(), watchLater: [item(501)] }, Date.now());
+  await f.put('sultan-peer.sultansync', remote);
+  assert.equal((await f.run()).deferred, 1);
+  assert.equal(f.status().deferred, 1);
+  f.ctx.watchLater.pop();
+  assert.equal((await f.run()).deferred, 0);
+  assert.ok(f.ctx.watchLater.some(v => v.url === item(501).url));
 });

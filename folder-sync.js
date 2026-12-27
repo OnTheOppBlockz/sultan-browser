@@ -14,13 +14,18 @@ const sync = require('./sync.js');
 const SYNC_FILE = /\.sultansync(?: \(\d{1,6}\)|-[\w-]{1,64} conflict)?$/i;
 let syncTimer = null;
 let syncRunning = false;
-let syncNote = { at: 0, error: '' };
+let syncNote = null; // in-memory last result, scoped to this PC's sync enrollment
 let syncScope = null; // never reuse a read cache after changing session or folder
 let syncSeen = new Map(); // file name -> content hash of the successfully applied file
 let syncWritten = '';
 let syncWrittenHash = '';
 const syncReady = () => current(ctx.unlocked) && !!ctx.syncData;
-const syncStatus = () => (syncReady() ? { on: true, folder: ctx.syncData.folder, ...syncNote, deferred: (ctx.syncData.deferred || []).length } : { on: false });
+const noteFor = (s) => (syncNote && syncNote.id === s.id && syncNote.folder === s.folder
+  ? { at: syncNote.at, error: syncNote.error } : { at: 0, error: '' });
+const recordSync = (s, error) => {
+  syncNote = { id: s.id, folder: s.folder, at: error ? noteFor(s).at : Date.now(), error };
+};
+const syncStatus = () => (syncReady() ? { on: true, folder: ctx.syncData.folder, ...noteFor(ctx.syncData), deferred: (ctx.syncData.deferred || []).length } : { on: false });
 const syncOwnFile = (s) => path.join(s.folder, 'sultan-' + s.id + '.sultansync');
 function syncSoon(ms = 3000) {
   if (syncTimer || !syncReady()) return;
@@ -137,12 +142,12 @@ async function syncNow(starting = null, joiningExisting = false) {
       stage = null;
     }
     syncWritten = after;
-    syncNote = { at: Date.now(), error: refused ? 'The sync folder can\u2019t be reached right now. Sultan tries again every minute.' : '' };
+    recordSync(s, refused ? 'The sync folder can\u2019t be reached right now. Sultan tries again every minute.' : '');
     return { ok: true, status: syncStatus() };
   } catch (err) {
     const error = ['Not available.', 'Could not save'].includes(err.message)
       ? err.message : 'The sync folder can’t be reached right now. Sultan tries again every minute.';
-    syncNote = { ...syncNote, error };
+    recordSync(s, error);
     // A fully saved local start remains enabled even if publishing fails.
     return starting && persisted ? { ok: true, status: syncStatus() } : { ok: false, error };
   } finally {
@@ -162,7 +167,7 @@ ipcMain.handle('sync:start', async (e, code) => {
     folder = r.filePaths[0];
   }
   if (!current(token) || ctx.syncData) return { ok: false, error: 'Not available.' };
-  syncSeen = new Map(); syncWritten = ''; syncWrittenHash = ''; syncScope = null; syncNote = { at: 0, error: '' };
+  syncSeen = new Map(); syncWritten = ''; syncWrittenHash = ''; syncScope = null; syncNote = null;
   return syncNow({ folder, code: typed || base32Encode(crypto.randomBytes(20)), id: crypto.randomBytes(8).toString('hex'), state: {} }, !!typed);
 });
 ipcMain.handle('sync:status', (e) => (ctx.fromUI(e) ? syncStatus() : { on: false }));
