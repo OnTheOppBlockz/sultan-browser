@@ -39,6 +39,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 **Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.1.6** only installs updates signed by its maker, adds a strict mode for websites, ignores accidental "Allow" clicks, marks reused and short passwords, and polishes all three looks.
 - **3.1.5** keeps saved web pages away from the other files on your PC, makes backups you can rely on, renames saved tabs, understands everyday words in the settings search, and lets panels and menus fade out softly.
 - **3.1.4** saves your open tabs under a name, fills in logins on many more kinds of sign-in pages, keeps downloads going while Sultan is locked, and closes several security gaps.
 - **3.1.3** keeps you signed in on sites that use Firebase, finds your logins on more sites and for each of your accounts, and keeps paused blocking to the site you paused it for.
@@ -87,6 +88,7 @@ You don't need to do anything.
 - With automatic updates on, the installed app first checks about 15 seconds after startup, then every four hours. It downloads available updates in the background.
 - Chromium fixes reach you through new Sultan releases. A daily check for new engine builds and Windows smoke tests are part of the release process. The timing depends on when a compatible build passes testing and a release is published.
 - When you see Sultan x.y.z is ready, choose **Restart now** or let the update install the next time you quit.
+- Since 3.1.6, the installed app refuses updates that don't carry the maker's signature.
 - Updates normally keep your profile. Keep a separate encrypted backup of important data.
 - Find **Update Sultan automatically** under **Settings > About**. If you turn it off, check for updates yourself so you get security fixes.
 - Compare the version in **Settings > About** with the [latest release](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest).

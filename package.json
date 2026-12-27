@@ -10,7 +10,7 @@
     "dist:portable": "electron-builder --win portable",
     "release": "electron-builder --win nsis --publish always"
   },
-  "updateKeys": [],
+  "updateKeys": ["epeDHhGFxnTfsYLqmv3rk5QOPL9Nc5r8HE8oDQ78LLU=", "WapUyN+rN7Z5YA4DFwegmJqjHHsSSQsKdLmuK6U4V0U="],
   "devDependencies": {
     "electron": "github:castlabs/electron-releases#v45.5.0+wvcus",
     "electron-builder": "^26.0.0",
