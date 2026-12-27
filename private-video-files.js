@@ -55,8 +55,10 @@ class FileSink {
   abort() {
     try { this.closeHandle(); } catch { /* still try cleanup */ }
     try {
-      if (owned(this.tmp, this.identity)) fs.unlinkSync(this.tmp);
-      if (!inspect(this.tmp) && fs.existsSync(path.dirname(this.tmp))) ctx.unfinished.end(this.tmp); // (a stick pulled out: the note stays, so the half file goes when it is back)
+      if (owned(this.tmp, this.identity)) {
+        fs.unlinkSync(this.tmp);
+        ctx.unfinished.end(this.tmp);
+      } // Leave uncertain absence to the identity-aware journal on next start.
     } catch { /* identity-tagged journal retries next start */ }
   }
 }
@@ -170,3 +172,4 @@ function fileError(err, exporting) {
 
 return { PIECE, PIECE_STORED, videoDir, videoFile, videoKey, pieceAad, failure, requireCurrent, snapshot, FileSink, VaultSink, commitStages, fileError, same };
 };
+

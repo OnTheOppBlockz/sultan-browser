@@ -18,6 +18,14 @@ const inspect = (file) => {
   catch (err) { if (err.code === 'ENOENT') return null; throw err; }
 };
 
+// The same mountpoint can name an empty directory on a different volume.
+const parentIdentity = (file) => {
+  try {
+    const stat = fs.statSync(path.dirname(file), { bigint: true });
+    return stat.isDirectory() ? identity(stat) : null;
+  } catch { return null; }
+};
+
 module.exports = (note) => {
   let open;
   const load = () => {
@@ -43,7 +51,8 @@ module.exports = (note) => {
       load();
       const stat = recognized(file) && inspect(file);
       if (!stat || !same(identity(stat), identity(stat))) throw new Error('Could not identify temporary file');
-      const record = { file, identity: identity(stat) };
+      const parent = parentIdentity(file);
+      const record = { file, identity: identity(stat), parent };
       const next = open.filter((r) => !(r && r.file === file)).concat(record);
       save(next); open = next;
     },
@@ -63,7 +72,7 @@ module.exports = (note) => {
         const file = record.file;
         try {
           const stat = inspect(file);
-          if (!stat) return !fs.existsSync(path.dirname(file)); // e.g. disconnected drive
+          if (!stat) return !same(record.parent, parentIdentity(file)); // absent on a different volume is not proof of removal
           if (!same(record.identity, identity(stat))) return true;
           if (stat.isDirectory()) fs.rmSync(file, { recursive: true }); // the very folder Sultan made: the readable page in it must go too
           else fs.unlinkSync(file);
@@ -77,3 +86,4 @@ module.exports = (note) => {
 module.exports.identity = identity;
 module.exports.same = same;
 module.exports.inspect = inspect;
+
