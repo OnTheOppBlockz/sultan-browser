@@ -68,19 +68,21 @@ function columns(head) {
   // Proton Pass CSV has two distinct identifier columns, not two aliases
   // for the same column. Recognize its typed export signature before allowing
   // the pair; generic CSVs with conflicting column names remain ambiguous.
-  const protonFields=['type','name','url','username','password','note','createtime','modifytime','vault'];
+  const protonFields=['type','name','url','password','note','createtime','modifytime','vault'];
   const proton=protonFields.every(n=>names.includes(n));
   let email=-1;
   if(proton){
-    if(protonFields.some(n=>names.filter(v=>v===n).length!==1))return null;
+    if(protonFields.some(n=>names.filter(v=>v===n).length!==1) || names.filter(n=>n==='username').length>1)return null;
     const user=names.indexOf('username');
     email=names.indexOf('email');
     if(names.filter(n=>n==='email').length>1 || indexes[1].some(i=>i!==user&&i!==email))return null;
     indexes[1]=[user];
   }
-  if(indexes.some(a=>a.length!==1))return null;
+  // A password-only login needs a site and a password, not an identifier.
+  // Keep the canonical username column even if the source omitted it entirely.
+  if(indexes[0].length!==1 || indexes[2].length!==1 || indexes[1].length>1)return null;
   const type=proton||names.includes('login_uri')?names.indexOf('type'):-1;
-  return {indexes:indexes.map(a=>a[0]),type,email};
+  return {indexes:indexes.map(a=>a[0]??-1),type,email};
 }
 function parseCsv(input) {
   let text=decode(input);
@@ -98,7 +100,7 @@ function parseCsv(input) {
   for(const row of rows){
     if(row.length!==width)invalid();
     if(selected.type>=0 && normal(row[selected.type])!=='login')continue;
-    const entry=selected.indexes.map(i=>row[i]);
+    const entry=selected.indexes.map(i=>i<0?'':row[i]);
     if(selected.email>=0 && entry[1]==='')entry[1]=row[selected.email];
     result.push(entry);
   }
@@ -122,3 +124,4 @@ async function readLoginCsvFile(file) {
   } finally {if(bytes)bytes.fill(0);await handle.close();}
 }
 module.exports={parseCsv,readLoginCsvFile};
+

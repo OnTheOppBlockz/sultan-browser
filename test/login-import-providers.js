@@ -85,3 +85,25 @@ test('actual main import handler maps 5000 invented Proton rows, preserves exist
  const again=await handlers['logins:import']({});assert.equal(again.added,0);assert.equal(ctx.saves,1);
  console.log('5000 main import + repeat in '+Math.round(performance.now()-started)+'ms; local persistence mocked');
 });
+
+test('password-only CSV has the same canonical username field, with or without a source column',()=>{
+ const url='https://password-only.example.test/';
+ assert.deepEqual(parseCsv(csv([['url','password'],[url,'  a secret  ']])),[top,[url,'','  a secret  ']]);
+ assert.deepEqual(parseCsv(csv([['password','website','note'],['a secret',url,'other']],';')),[top,[url,'','a secret']]);
+ assert.deepEqual(parseCsv(csv([['url','username','password'],[url,'','a secret'],[url,' ','other']])),[top,[url,'','a secret'],[url,' ','other']]);
+ assert.deepEqual(parseCsv('url,username,user,password\na,b,c,d'),[]);
+ assert.deepEqual(parseCsv('username,password\na,b'),[]);
+ assert.deepEqual(parseCsv('url,username\na,b'),[]);
+});
+test('typed exports without an identifier still skip non-login rows',()=>{
+ const url='https://password-only.example.test/';
+ const h=fields['Proton Pass'].split(',').filter(x=>x!=='username');
+ const row=Object.fromEntries(h.map(x=>[x,'']));
+ Object.assign(row,{type:'login',url,email:'',password:'first'});
+ const line=patch=>h.map(x=>({...row,...patch})[x]);
+ assert.deepEqual(parseCsv(csv([h,line({}),line({email:'mail@example.test',password:'second'}),line({type:'note',password:'ignored'})])),
+   [top,[url,'','first'],[url,'mail@example.test','second']]);
+ const h2=h.filter(x=>x!=='email');
+ assert.deepEqual(parseCsv(csv([h2,h2.map(x=>row[x])])),[top,[url,'','first']]);
+ assert.deepEqual(parseCsv('type,login_uri,login_password\nnote,'+url+',ignore\nlogin,'+url+',actual'),[top,[url,'','actual']]);
+});
