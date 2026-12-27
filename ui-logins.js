@@ -181,7 +181,7 @@ async function renderLogins(body) {
       if (!entry) {
         const secret = el('code', { hidden: true });
         const risk = el('small', { className: 'risk', hidden: true });
-        const who = el('div', { className: 'who' }, el('b', { textContent: host, title: l.origin }), el('small', { textContent: l.username }), risk, secret);
+        const who = el('div', { className: 'who' }, el('b', { textContent: host, title: l.origin }), el('small', { textContent: l.username || T('Username or email') + ': —' }), risk, secret);
         const show = el('button', { className: 'btn ghost', textContent: T('Show') });
         let generation = 0;
         const hide = () => {
@@ -226,8 +226,9 @@ async function renderLogins(body) {
 
   // Add a login by hand (for accounts you already have)
   const site = el('input', { className: 'field', placeholder: 'Site address (https://...)', autocomplete: 'off' });
-  const user = el('input', { className: 'field', placeholder: 'Username or email', autocomplete: 'off' });
-  const pass = el('input', { className: 'field', placeholder: 'Password', type: 'password', autocomplete: 'off' });
+  const user = el('input', { className: 'field', placeholder: T('Username or email (optional)'), autocomplete: 'off' });
+  user.setAttribute('aria-label', T('Username or email (optional)'));
+  const pass = el('input', { className: 'field', placeholder: 'Password', type: 'password', autocomplete: 'off', required: true });
   const add = el('button', { className: 'btn', textContent: 'Add login' });
   const note = el('div', { className: 'hint' });
   let editing = null;
@@ -259,9 +260,9 @@ async function renderLogins(body) {
     try { const u = new URL(url); if (/^https?:$/.test(u.protocol)) origin = u.origin; } catch {}
     const username = editing ? editing.username : user.value, password = pass.value;
     if (editing) origin = editing.origin;
-    if (!origin || !username || username.length > 200 || !password || password.length > 500) {
-      note.textContent = T('Enter a site, username and password.'); return;
-    }
+    if (!origin) { note.textContent = url ? T('That doesn’t look like a web address.') : T('Type the site’s address.'); site.focus(); return; }
+    if (!password) { note.textContent = ''; pass.focus(); pass.reportValidity(); return; }
+    if (username.length > 200 || password.length > 500) { note.textContent = T('Could not save'); return; }
     add.disabled = cancel.disabled = true;
     try {
       const wasEditing = !!editing;
