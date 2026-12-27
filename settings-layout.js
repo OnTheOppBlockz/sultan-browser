@@ -111,6 +111,22 @@ const EVERYDAY_WORDS = [
 // Search-only vocabulary, indexed by existing control IDs and data-setting keys.
 // It is not shown as interface copy, and does not depend on translating a label.
 const LOCAL_SEARCH_WORDS = {
+  // The strictScripts key survives translations and future copy changes.
+  strictScripts: {
+    en: 'safer safest safe slow slower game games gaming hacker hackers hacking security hardening exploit attacks jit',
+    zh: '更安全 安全 慢 变慢 遊戲 游戏 黑客 駭客 黑客攻击 駭客攻擊',
+    es: 'más seguro segura seguridad lento lenta lentos juegos juego hacker hackers pirata informático',
+    hi: 'ज़्यादा सुरक्षित ज्यादा सुरक्षित अधिक सुरक्षित सुरक्षा धीमा धीमी गेम खेल हैकर हैकिंग',
+    ar: 'أكثر أمانا أكثر أمانًا امن أمان بطيء بطء ألعاب لعبة العاب هاكر مخترق اختراق',
+    bn: 'বেশি নিরাপদ নিরাপত্তা ধীর ধীরে গেম খেলা হ্যাকার হ্যাকিং',
+    pt: 'mais seguro segura segurança lento lenta jogos jogo hacker hackers pirata informático',
+    ru: 'безопаснее безопасный безопасность медленно медленный игры игра хакер хакеры взлом',
+    fr: 'plus sûr plus sécurisé sécurité lent lente jeux jeu hacker pirate piratage',
+    ur: 'زیادہ محفوظ حفاظت سست آہستہ گیم کھیل ہیکر ہیکنگ',
+    id: 'lebih aman keamanan lambat pelan gim game permainan peretas hacker',
+    de: 'sicherer sicher sicherheit langsam langsamer spiel spiele hacker hacken',
+    ja: 'より安全 安全 遅い 遅く ゲーム ハッカー ハッキング',
+  },
   'look-shellScale': { de: 'schrift größer text vergrößern zoom', ar: 'تكبير الخط حجم النص', ja: '文字を大きく 拡大 文字サイズ', fi: 'suurempi teksti suurenna fonttikoko' },
   'look-shellTheme': { de: 'nachtmodus dunkelmodus hellmodus', ar: 'الوضع الليلي الوضع الداكن المظهر', ja: 'ダークモード 夜間モード ライトモード', fi: 'yötila tumma tila vaalea tila' },
   'look-shellFont': { de: 'schriftart schrift ändern', ar: 'نوع الخط تغيير الخط', ja: 'フォント変更 書体', fi: 'vaihda fontti kirjasinlaji' },
