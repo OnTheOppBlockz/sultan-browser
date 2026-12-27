@@ -184,12 +184,20 @@ const commandPaletteImpl = (() => {
     const entries = commands();
     let matches, selected = 0, busy = false;
     let previousRows = new Map();
+    let expandedTitle;
     function select(i) {
       list.children[selected]?.setAttribute('aria-selected', 'false');
+      if (expandedTitle) {
+        Object.assign(expandedTitle.style, { whiteSpace: '', overflowWrap: '', gridColumn: '' });
+        expandedTitle = null;
+      }
       selected = i;
       const row = list.children[i];
       if (!row) return input.removeAttribute('aria-activedescendant');
       row.setAttribute('aria-selected', 'true');
+      // Keep the full selected command readable even in narrow windows and long locales.
+      expandedTitle = row.firstElementChild;
+      Object.assign(expandedTitle.style, { whiteSpace: 'normal', overflowWrap: 'anywhere', gridColumn: '1 / -1' });
       input.setAttribute('aria-activedescendant', row.id);
       row.scrollIntoView({ block: 'nearest' });
     }
