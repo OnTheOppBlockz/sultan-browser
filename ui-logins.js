@@ -150,8 +150,10 @@ async function renderLogins(body) {
   body.replaceChildren();
   const list = await window.sultan.loginsList();
 
-  const filter = el('input', { className: 'field', placeholder: T('Search saved logins'), type: 'search' });
-  filter.setAttribute('aria-label', T('Search saved logins'));
+  const riskHint = ':risk — ' + T('Short password, easy to guess') + ' / ' + T('Same password on {n} sites').replace('{n}', '…');
+  const filter = el('input', { className: 'field', placeholder: T('Search saved logins') + ' (:risk)', type: 'search', title: riskHint });
+  filter.setAttribute('aria-label', T('Search saved logins') + ' (:risk)');
+  filter.setAttribute('aria-description', riskHint);
   const rows = el('div');
   const collator = new Intl.Collator(SULTAN_LANG, { numeric: true, sensitivity: 'base' });
   const normalize = value => value.normalize('NFC').toLocaleLowerCase(SULTAN_LANG).normalize('NFC');
@@ -166,7 +168,8 @@ async function renderLogins(body) {
   let visibleRows = new Map();
   const draw = () => {
     const q = normalize(filter.value.trim());
-    const shown = indexed.filter(item => !q || item.search.includes(q));
+    const riskyOnly = filter.value.trim().toLowerCase() === ':risk';
+    const shown = indexed.filter(item => riskyOnly ? item.l.short || item.l.sites > 1 : !q || item.search.includes(q));
     const nextRows = new Map();
     const children = [];
     // Like a fresh redraw, searching or updating the list hides revealed values.
