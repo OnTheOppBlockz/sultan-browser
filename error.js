@@ -20,6 +20,16 @@ if (!params.has('calm') && !motion.matches) {
   motion.addEventListener('change', e => { if (e.matches) stopEntry(); });
 }
 
+// Pause only the recurring decorative glow; entry effects are not replayed.
+let errorPageActive = true;
+function syncErrorMotionVisibility() {
+  document.documentElement.toggleAttribute('data-motion-hidden', !errorPageActive || document.hidden);
+}
+document.addEventListener('visibilitychange', syncErrorMotionVisibility);
+window.addEventListener('pagehide', () => { errorPageActive = false; syncErrorMotionVisibility(); });
+window.addEventListener('pageshow', () => { errorPageActive = true; syncErrorMotionVisibility(); });
+syncErrorMotionVisibility();
+
 const MESSAGES = {
   '-105': ['Can’t find this site', 'The address couldn’t be found. Check the spelling, or your internet connection.'],
   '-106': ['You’re offline', 'Your device isn’t connected to the internet.'],
@@ -102,3 +112,4 @@ if (!document.getElementById('back')) {
   back.addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; });
   retry.after(back);
 }
+
