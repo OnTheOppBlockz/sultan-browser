@@ -19,13 +19,13 @@ function eventTarget() {
   };
 }
 function motionEnv(reduced) {
-  const root = { dataset: {}, style: { setProperty() {} }, classList: { toggle() {} } };
+  const root = { toggleAttribute() {}, dataset: {}, style: { setProperty() {} }, classList: { toggle() {} } };
   const main = eventTarget();
   const preference = { ...eventTarget(), matches: reduced };
   return {
     root, main, preference,
-    document: { documentElement: root, querySelector: name => name === 'main' ? main : null },
-    window: { matchMedia: () => preference },
+    document: { addEventListener() {}, documentElement: root, querySelector: name => name === 'main' ? main : null },
+    window: { addEventListener() {}, matchMedia: () => preference },
     hasEntry: () => Object.hasOwn(root.dataset, 'entryMotion'),
     finish() { main.emit('animationend', { target: main, animationName: 'page-arrive' }); },
     changeOS(matches) { preference.matches = matches; preference.emit('change', { matches }); }

@@ -13,8 +13,8 @@ const section = (file, first, last) => {
   assert(a >= 0 && b > a, 'source section exists: ' + first);
   return file.slice(a, b);
 };
-const element = { dataset: {}, style: { setProperty() {} } };
-const document = { documentElement: element };
+const element = { toggleAttribute() {}, dataset: {}, style: { setProperty() {} } };
+const document = { addEventListener() {}, documentElement: element };
 const sandbox = vm.createContext({ document, ctx: { fillRect() {} }, w: 10, h: 10 });
 vm.runInContext(section(start, 'function applyLook(', 'let wallpaper =') + '\nthis.apply = applyLook;', sandbox);
 sandbox.apply({ look: 'light', w: 'none' });
@@ -34,7 +34,7 @@ for (const look of ['light', 'dark', 'trace', 'unknown']) {
   }
   element.dataset = {};
   vm.runInNewContext(section(error, 'const params =', 'const MESSAGES ='), {
-    document, URLSearchParams, window: { matchMedia: () => ({ matches: false }) }, location: { search: '?look=' + look + '&calm=1' },
+    document, URLSearchParams, window: { addEventListener() {}, matchMedia: () => ({ matches: false }) }, location: { search: '?look=' + look + '&calm=1' },
   });
   assert.equal(element.dataset.look || '', look === 'unknown' ? '' : look);
   assert.equal(element.dataset.calm, '');

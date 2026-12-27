@@ -43,13 +43,13 @@ for (const color of ['#000000','#ffffff','#ff0000','#00ff00','#0000ff','#8b5cf6'
 const startScript = read('start.js');
 const first = startScript.indexOf('function applyLook('), last = startScript.indexOf('let wallpaper =', first);
 assert(first >= 0 && last > first);
-const doc = { documentElement: { dataset: {}, style: { setProperty() {} } } };
+const doc = { addEventListener() {}, documentElement: { toggleAttribute() {}, dataset: {}, style: { setProperty() {} } } };
 const look = vm.createContext({ document: doc });
 vm.runInContext(startScript.slice(first, last)+'\nthis.apply = applyLook;', look);
 assert.equal(look.apply({ look: 'dark', w: 'particles' }), 'particles');
 assert.equal(doc.documentElement.dataset.look, 'dark');
 const error = read('error.js');
-vm.runInNewContext(error.slice(0,error.indexOf('const MESSAGES =')), { document: doc, URLSearchParams, window: { matchMedia: () => ({ matches: false }) }, location:{search:'?look=dark&calm=1'} });
+vm.runInNewContext(error.slice(0,error.indexOf('const MESSAGES =')), { document: doc, URLSearchParams, window: { addEventListener() {}, matchMedia: () => ({ matches: false }) }, location:{search:'?look=dark&calm=1'} });
 assert.equal(doc.documentElement.dataset.look, 'dark');
 assert.equal(doc.documentElement.dataset.calm, '');
 assert(read('start.html').includes(':root[data-look=dark] .tile:not(.pic) .card'));
