@@ -106,12 +106,14 @@ test('full lists do not call a rejected duplicate already present; invalid separ
   const res=await restore(f,dst,{
     favorites:[{url:'not a URL'}],logins:[null],
     watchLater:[title('later0'),title('extra'),title('extra'),null],
-    ownRules:['||new.fixture.test^',null],ownLists:[url('new-list.txt')],
-    autofill:{addresses:[address('Extra'),null],cards:[card,{number:'invalid'}]},
-    sidePanels:[title('extra')],pinnedTabs:[title('extra')],workspaces:[{name:'Extra'}],
+    ownRules:['||new.fixture.test^','||new.fixture.test^',null],ownLists:[url('new-list.txt'),url('new-list.txt')],
+    autofill:{addresses:[address('Extra'),address('Extra'),null],cards:[card,card,{number:'invalid'}]},
+    sidePanels:[title('extra'),title('extra')],pinnedTabs:[title('extra'),title('extra')],workspaces:[{name:'Extra'}],
     savedTabs:[named('Extra'),{name:'bad',tabs:[]}],videoPrefs:{'bad':null}
   });
-  assert.deepEqual(res.summary,counts(0,1,0,10,8));
+  assert.deepEqual(res.summary,counts(0,1,0,16,8));
+  assert.deepEqual(res.skipped,{watchLater:1,rules:1,lists:1,addresses:1,cards:1,sidePanels:1,pinnedTabs:1,workspaces:1,savedTabs:2});
+  assert.equal(res.skippedCount,10);
   assert.equal(dst.watchLater.length,500);assert.equal(dst.savedTabs.length,100);assert.equal(dst.autofillData.cards.length,30);
 });
 test('site-preference-only import reports one new item, then one already there; UI renders all counts',async t=>{

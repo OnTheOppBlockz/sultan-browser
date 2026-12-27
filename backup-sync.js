@@ -79,7 +79,13 @@ function mergeBackup(data, draft) {
   // when comparing the user-visible content of a matching entry.
   const summary = { new: 0, same: 0, different: 0, full: 0, invalid: 0 };
   const existing = (same) => { summary[same ? 'same' : 'different']++; };
-  const full = kind => { skipped[kind]++; summary.full++; };
+  // The detailed result counts each input record; legacy skipped counts
+  // retain their former unique-entry behavior for lists with deduplication.
+  const full = (kind, first = true) => { if (first) skipped[kind]++; summary.full++; };
+  const fullOnce = (kind, rejected, key) => {
+    full(kind, !rejected.has(key));
+    rejected.add(key);
+  };
   const okUrl = (u) => typeof u === 'string' && ctx.isWebUrl(u);
   if (Array.isArray(data.favorites)) {
     const nodes = bookmarks.tree(data.favorites.filter(Boolean)), before = draft.favorites;
@@ -130,11 +136,12 @@ function mergeBackup(data, draft) {
     loginKeys.set(key, clean); draft.logins.push(clean); n.logins++; summary.new++;
   }
   const laterKeys = new Map(draft.watchLater.map(w => [w.url, w]));
+  const laterRejected = new Set();
   for (const w of Array.isArray(data.watchLater) ? data.watchLater : []) {
     if (!w || !okUrl(w.url)) { summary.invalid++; continue; }
     const clean = { title: String(w.title || w.url).slice(0, 140), url: w.url, added: Number(w.added) || Date.now() };
     if (laterKeys.has(w.url)) { existing(laterKeys.get(w.url).title === clean.title); continue; }
-    if (draft.watchLater.length >= 500) { full('watchLater'); continue; }
+    if (draft.watchLater.length >= 500) { fullOnce('watchLater', laterRejected, w.url); continue; }
     laterKeys.set(w.url, clean); draft.watchLater.push(clean); n.watchLater++; summary.new++;
   }
   if (data.videoPrefs && typeof data.videoPrefs === 'object') {
@@ -145,13 +152,13 @@ function mergeBackup(data, draft) {
     }
   }
   const addFilters = (old, from, validate, max, kind) => {
-    const next = validate(old), seen = new Set(next);
+    const next = validate(old), seen = new Set(next), rejected = new Set();
     for (const value of Array.isArray(from) ? from : []) {
       const values = typeof value === 'string' ? validate([value]) : [];
       if (!values.length) { summary.invalid++; continue; }
       for (const clean of values) {
         if (seen.has(clean)) { summary.same++; continue; }
-        if (next.length >= max) full(kind);
+        if (next.length >= max) fullOnce(kind, rejected, clean);
         else { seen.add(clean); next.push(clean); n.rules++; summary.new++; }
       }
     }
@@ -162,24 +169,27 @@ function mergeBackup(data, draft) {
   const af = data.autofill && typeof data.autofill === 'object' ? data.autofill : {};
   const same = (kind, a, b) => (kind === 'card' ? a.number === b.number : ctx.AF_ADDRESS.every((k) => (a[k] || '') === (b[k] || '')));
   for (const [kind, key] of [['address', 'addresses'], ['card', 'cards']]) {
-    const list = draft.autofill[key];
+    const list = draft.autofill[key], rejected = new Set();
     for (const rec of Array.isArray(af[key]) ? af[key] : []) {
       const clean = ctx.cleanAutofill(kind, rec);
       if (!clean) { summary.invalid++; continue; }
       const old = list.find(x => same(kind, x, clean));
       if (old) { existing(kind === 'address' || ['name','expMonth','expYear'].every(k => old[k] === clean[k])); continue; }
-      if (list.length >= 30) { full(key); continue; }
+      if (list.length >= 30) {
+        const identity = kind === 'card' ? clean.number : json(ctx.AF_ADDRESS.map(k => clean[k] || ''));
+        fullOnce(key, rejected, identity); continue;
+      }
       if (list.some((x) => x.id === clean.id)) clean.id = crypto.randomBytes(6).toString('hex');
       list.push(clean); n.more++; summary.new++;
     }
   }
   const addSites = (key, from, max, chars) => {
-    const list = draft[key], seen = new Map(list.map(t => [t.url, t]));
+    const list = draft[key], seen = new Map(list.map(t => [t.url, t])), rejected = new Set();
     for (const t of Array.isArray(from) ? from : []) {
       if (!t || !okUrl(t.url)) { summary.invalid++; continue; }
       const clean = { url: t.url, title: String(t.title || '').slice(0, chars) };
       if (seen.has(t.url)) { existing(seen.get(t.url).title === clean.title); continue; }
-      if (list.length >= max) { full(key); continue; }
+      if (list.length >= max) { fullOnce(key, rejected, t.url); continue; }
       seen.set(t.url, clean); list.push(clean); n.more++; summary.new++;
     }
   };
