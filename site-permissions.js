@@ -46,12 +46,36 @@ function setSitePerm(host, kind, value) {
 const popUp = (wc) => { try { return ctx.signInWins.has(BrowserWindow.fromWebContents(wc)); } catch { return false; } };
 // A question belongs to the page that asked. Once the tab shows another page, an answer must not count for the old one any more
 const watchedTabs = new WeakSet();
+function finishQuestion(id, allow, remember = false, notify = false) {
+  const p = pendingPerms.get(id);
+  if (!p) return;
+  pendingPerms.delete(id); clearTimeout(p.timer); p.release();
+  if (remember) for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block');
+  try { p.cb(!!allow); } catch { /* gone */ }
+  if (notify && ctx.mainWin && !ctx.mainWin.isDestroyed()) {
+    try { ctx.mainWin.webContents.send('perm-over', id); } catch { /* window gone */ }
+  }
+}
 function watchMoves(wc) {
   if (watchedTabs.has(wc)) return;
   watchedTabs.add(wc);
-  wc.on('did-navigate', () => {
-    for (const [id, p] of pendingPerms) if (p.wc === wc) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('perm-over', id); }
-  });
+  const departed = () => {
+    for (const [id, p] of pendingPerms) if (p.wc === wc) finishQuestion(id, false, false, true);
+  };
+  wc.on('did-start-navigation', (e) => { if (e.isMainFrame && !e.isSameDocument) departed(); });
+  wc.on('did-navigate', departed);
+  wc.on('render-process-gone', departed);
+  wc.once('destroyed', departed);
+}
+function enqueueQuestion(wc, cb, host, site, kinds, file) {
+  const release = ctx.asks.claimQuestion(wc, 'permission', file ? 'file' : [...kinds].sort().join(','));
+  if (!release) { cb(false); return; }
+  const id = ++permSeq;
+  const timer = setTimeout(() => finishQuestion(id, false, false, true), 120000);
+  pendingPerms.set(id, { cb, timer, host, kinds, wc, release });
+  watchMoves(wc);
+  try { ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host: site, kinds, ...(file ? { file } : {}) }); }
+  catch { finishQuestion(id, false); }
 }
 function permissionRequest(wc, permission, cb, details = {}) {
   // An email address or a link for another app: Sultan ctx.asks and opens it itself
@@ -60,18 +84,14 @@ function permissionRequest(wc, permission, cb, details = {}) {
   if (permission === 'display-capture') return cb(!!wc && !wc.isDestroyed() && ctx.mode === 'real'); // the picker is the question (page-asks.js)
   if (!ASKABLE[permission] || ctx.mode !== 'real' || !wc || wc.isDestroyed() || wc.getType() !== 'webview') return cb(false);
   const origin = details.requestingUrl || wc.getURL();
-  let host = '';
-  try { const u = new URL(origin); if (u.protocol !== 'https:' && !ctx.localAddress(u.hostname)) return cb(false); host = u.hostname; } catch { return cb(false); }
+  let host = '', site = '';
+  try { const u = new URL(origin); if (u.protocol !== 'https:' && !ctx.localAddress(u.hostname)) return cb(false); host = u.hostname; site = u.origin === 'null' ? host : u.origin; } catch { return cb(false); }
   const kinds = permKinds(permission, details);
   const answers = kinds.map((k) => sitePerm(origin, k));
   if (answers.every((a) => a === 'allow')) return cb(true);
   if (answers.some((a) => a === 'block')) return cb(false);
   if (!ctx.mainWin || ctx.mainWin.isDestroyed()) return cb(false);
-  const id = ++permSeq;
-  const timer = setTimeout(() => { if (pendingPerms.has(id)) { pendingPerms.delete(id); cb(false); } }, 120000);
-  pendingPerms.set(id, { cb, timer, host, kinds, wc });
-  watchMoves(wc);
-  ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds });
+  enqueueQuestion(wc, cb, host, site, kinds);
 }
 // Files you give a page (photo and text editors): reading one you picked or dropped is fine, changing it is asked once per
 // file. The engine doesn't wait for an answer here, so the page ctx.asks through guest-preload.js and then tries again.
@@ -89,11 +109,9 @@ ipcMain.handle('sultan:file-ask', (e) => {
   if (!origin || !file || ctx.mode !== 'real' || wc.getType() !== 'webview' || !ctx.recentGesture(wc) || !ctx.mainWin || ctx.mainWin.isDestroyed()) return false;
   wantsChange.delete(origin);
   return new Promise((resolve) => {
-    const id = ++permSeq, host = new URL(origin).hostname;
+    const host = new URL(origin).hostname;
     const cb = (yes) => { if (yes) mayChange.add(origin + file); resolve(!!yes); };
-    pendingPerms.set(id, { cb, timer: setTimeout(() => { if (pendingPerms.delete(id)) cb(false); }, 120000), host, kinds: [], wc });
-    watchMoves(wc);
-    ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host, kinds: [], file: path.basename(file) });
+    enqueueQuestion(wc, cb, host, origin, [], path.basename(file));
   });
 });
 function permissionCheck(wc, permission, requestingOrigin, details = {}) {
@@ -106,11 +124,7 @@ function permissionCheck(wc, permission, requestingOrigin, details = {}) {
 }
 ipcMain.on('perm:answer', (e, id, allow, remember) => {
   if (!ctx.fromUI(e)) return;
-  const p = pendingPerms.get(Number(id));
-  if (!p) return;
-  pendingPerms.delete(Number(id)); clearTimeout(p.timer);
-  if (remember) for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block');
-  p.cb(!!allow);
+  finishQuestion(Number(id), !!allow, !!remember);
 });
 ipcMain.handle('perm:list', (e) => {
   if (!ctx.fromUI(e)) return [];
@@ -125,7 +139,7 @@ ipcMain.handle('perm:set', (e, site, kind, value) => {
 // Locking: nobody is asked any more, and what files a page may change is forgotten
 function forgetAsks() {
   mayChange.clear(); wantsChange.clear();
-  for (const [id, p] of pendingPerms) { pendingPerms.delete(id); clearTimeout(p.timer); try { p.cb(false); } catch { /* gone */ } }
+  for (const id of pendingPerms.keys()) finishQuestion(id, false, false, true);
 }
 
 return { permissionRequest, permissionCheck, forgetAsks };

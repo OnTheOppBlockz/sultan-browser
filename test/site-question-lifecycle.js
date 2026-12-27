@@ -8,11 +8,11 @@ const settle = () => new Promise(setImmediate);
 function setup() {
   const app = new EventEmitter(), ipcMain = new EventEmitter(), calls = [], mod = {}, opened = [], frames = new Map();
   const ses = Object.assign(new EventEmitter(), { setDisplayMediaRequestHandler(fn) { this.share = fn; } });
-  let getSources = async () => [];
+  let getSources = async () => [], clock = 100000;
   vm.runInNewContext(fs.readFileSync(require.resolve('../page-asks'), 'utf8'), {
     require: id => id === 'electron' ? { ipcMain, webContents: { fromFrame: f => frames.get(f) },
       desktopCapturer: { getSources: (...args) => getSources(...args) },
-      shell: { openExternal: async url => opened.push(url) } } : require(id), module: mod, URL, setTimeout, clearTimeout, process: { env: {} },
+      shell: { openExternal: async url => opened.push(url) } } : require(id), module: mod, URL, Date: { now: () => clock }, setTimeout, clearTimeout, process: { env: {} },
 
   });
   const window = { isDestroyed: () => false, webContents: { send(name, msg) { calls.push(msg); } } };
@@ -34,14 +34,14 @@ function setup() {
     return e;
   }
   const answer = (n, value) => ipcMain.emit('ask-answer', { sender: window.webContents }, calls[n].id, { value });
-  return { tab, ask, answer, calls, prompts, app, ses, opened, window, sources: fn => { getSources = fn; }, reply: (n, value) => ipcMain.emit('ask-answer', { sender: window.webContents }, calls[n].id, value) };
+  return { tab, ask, answer, calls, prompts, app, ses, opened, window, ipcMain, advance: ms => { clock += ms; }, sources: fn => { getSources = fn; }, reply: (n, value) => ipcMain.emit('ask-answer', { sender: window.webContents }, calls[n].id, value) };
 }
 
 test('simultaneous questions from different tabs keep their own sites and answers', async () => {
   const { tab, ask, answer, calls } = setup();
   const first = ask(tab(1, 'https://alpha.example/path'));
   const second = ask(tab(2, 'https://bücher.example/'));
-  assert.deepEqual(calls.map(c => [c.wcId, c.site]), [[1, 'alpha.example'], [2, 'xn--bcher-kva.example']]);
+  assert.deepEqual(calls.map(c => [c.wcId, c.site]), [[1, 'https://alpha.example'], [2, 'https://xn--bcher-kva.example']]);
   answer(1, 'second'); answer(0, 'first');
   await settle();
   assert.equal(first.returnValue, 'first');
@@ -80,7 +80,7 @@ test('a navigation starts a fresh page dialog state', async () => {
   wc.emit('did-navigate');
   assert.equal(prompts.talking(wc), false);
   const second = ask(wc);
-  assert.equal(calls[1].site, 'second.example');
+  assert.equal(calls[1].site, 'https://second.example');
   answer(0, 'first');
   await settle();
   assert.equal(second.returnValue, undefined);
@@ -232,4 +232,88 @@ test('renderer failure settles old questions without affecting other tabs', asyn
   reply(1, { value: 'new' });
   await settle();
   assert.equal(second.returnValue, 'new');
+});
+
+test('duplicate questions do not add another modal; ordinary later questions still work', async () => {
+  const { tab, ask, answer, calls } = setup();
+  const a = tab(30, 'https://docs.example:8443/path');
+  const first = ask(a), duplicate = ask(a);
+  await settle();
+  assert.equal(duplicate.returnValue, null);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].site, 'https://docs.example:8443');
+  answer(0, 'first');
+  await settle();
+  const later = ask(a);
+  assert.equal(calls.length, 2);
+  answer(1, 'later');
+  await settle();
+  assert.equal(first.returnValue, 'first');
+  assert.equal(later.returnValue, 'later');
+});
+
+test('a busy page gets a bounded number of new questions and recovers after the window', async () => {
+  const { tab, ask, answer, calls, advance } = setup();
+  const a = tab(31, 'https://docs.example/');
+  for (let i = 0; i < 6; i++) {
+    const message = ask(a);
+    answer(i, 'okay');
+    await settle();
+    assert.equal(message.returnValue, 'okay');
+  }
+  const declined = ask(a);
+  await settle();
+  assert.equal(declined.returnValue, null);
+  assert.equal(calls.length, 6);
+  advance(30000);
+  const resumed = ask(a);
+  answer(6, 'resumed');
+  await settle();
+  assert.equal(resumed.returnValue, 'resumed');
+});
+
+test('permission questions share tab admission with modal questions and display a full origin', async () => {
+  const f = setup(), mod = {}, events = [], answers = [];
+  const handlers = {};
+  f.ipcMain.handle = (name, fn) => { handlers[name] = fn; };
+  const send = f.window.webContents.send;
+  f.window.webContents.send = (name, msg) => { events.push([name,msg]); send(name,msg); };
+  vm.runInNewContext(fs.readFileSync(require.resolve('../site-permissions'), 'utf8'), {
+    require: id => id === 'electron' ? { ipcMain: f.ipcMain, BrowserWindow: {} } : require(id),
+    module: mod, URL, setTimeout, clearTimeout
+  });
+  const ctx = { asks: f.prompts, mainWin: f.window, mode: 'real', signInWins: new Set(), videoPrefs: {},
+    siteKey: host => host, saveVault() {}, localAddress: () => false, fromUI: e => e.sender === f.window.webContents };
+  const perms = mod.exports(ctx);
+  const a = f.tab(32,'https://docs.example:8443/path'), b = f.tab(33, 'https://music.example/');
+  const request = (wc, permission) => perms.permissionRequest(wc, permission, v => answers.push(v));
+  try {
+    const modal = f.ask(a);
+    request(a, 'notifications');
+    assert.deepEqual(answers, [false]);
+    request(b, 'notifications');
+    assert.equal(events.at(-1)[1].host,'https://music.example');
+    const before = events.length;
+    request(b, 'notifications');
+    assert.equal(events.length,before);
+    assert.deepEqual(answers,[false,false]);
+    f.answer(0,'okay');
+    await settle();
+    assert.equal(modal.returnValue,'okay');
+    request(a,'geolocation');
+    assert.equal(events.at(-1)[1].host,'https://docs.example:8443');
+    const hidden = f.ask(a);
+    await settle();
+    assert.equal(hidden.returnValue,null);
+    const id = events.at(-1)[1].id;
+    f.ipcMain.emit('perm:answer', { sender: f.window.webContents }, id, true, true);
+    assert.equal(ctx.videoPrefs['docs.example'].perms.geolocation,'allow');
+    const resumed = f.ask(a);
+    f.answer(f.calls.length-1,'back');
+    await settle();
+    assert.equal(resumed.returnValue,'back');
+    b.emit('did-navigate');
+    assert.equal(events.at(-1)[0],'perm-over');
+    assert.deepEqual(answers,[false,false,true,false]);
+  } finally { perms.forgetAsks(); f.prompts.forget(); }
 });

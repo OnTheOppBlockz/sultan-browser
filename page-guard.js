@@ -109,7 +109,7 @@ function noteForm({ webContentsId: id, method, url, uploadData }) {
 ipcMain.handle('tab:form-reload', async (e, wcId) => { // true: this page came from a form, and the question has been put
   const wc = ctx.fromUI(e) && webContents.fromId(Number(wcId)), form = wc && shownForms.get(wc.id);
   if (!form) return false;
-  if (await asks.sendAgain() && !wc.isDestroyed() && shownForms.get(wc.id) === form) wc.loadURL(form.url, { postData: form.data, extraHeaders: form.type ? 'Content-Type: ' + form.type : '' }).catch(() => {});
+  if (await asks.sendAgain(wc) && !wc.isDestroyed() && shownForms.get(wc.id) === form) wc.loadURL(form.url, { postData: form.data, extraHeaders: form.type ? 'Content-Type: ' + form.type : '' }).catch(() => {});
   return true;
 });
 // A form that answers in a new tab (invoices, tickets): what was filled in is sent once that tab exists

@@ -12,6 +12,27 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   const generations = new WeakMap(); // each page has a new token when it leaves
   const watched = new WeakSet();
   let session = {};
+  let admissions = new WeakMap();
+  const recentQuestions = 6, questionWindowMs = 30000;
+  function siteLabel(value) {
+    try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.origin : ''; }
+    catch { return ''; }
+  }
+  // Keep the modal queue and permission bar from competing for attention on one tab.
+  // Distinct questions of one type may queue; duplicate questions and excessive repeats are declined.
+  function claimQuestion(contents, group, kind) {
+    if (!contents) return () => {};
+    if (!current(ownerOf(contents))) return null;
+    let state = admissions.get(contents);
+    if (!state) { state = { active: new Map(), recent: [] }; admissions.set(contents, state); }
+    const now = Date.now();
+    state.recent = state.recent.filter(t => now - t < questionWindowMs);
+    if (state.active.size >= 3 || state.active.has(kind) || [...state.active.values()].some(g => g !== group) || state.recent.length >= recentQuestions) return null;
+    state.recent.push(now);
+    state.active.set(kind, group);
+    let released = false;
+    return () => { if (!released) { released = true; state.active.delete(kind); } };
+  }
   function ownerOf(contents) {
     if (contents?.on && !watched.has(contents)) watchTab(contents);
     if (contents && !generations.has(contents)) generations.set(contents, {});
@@ -24,22 +45,25 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
   function cancel(contents) {
     generations.set(contents, {});
+    admissions.delete(contents);
     for (const [id, pending] of waiting) if (pending.owner.contents === contents) {
-      waiting.delete(id); pending.resolve(null);
+      waiting.delete(id); pending.release(); pending.resolve(null);
     }
   }
   function ask(kind, data, owner = ownerOf()) {
     if (!current(owner)) return Promise.resolve(null);
+    const release = claimQuestion(owner.contents, 'modal', kind);
+    if (!release) return Promise.resolve(null);
     const id = crypto.randomUUID();
     return new Promise((resolve) => {
-      waiting.set(id, { resolve, owner });
+      waiting.set(id, { resolve, owner, release });
       try { owner.window.webContents.send('ask', { id, kind, ...data, ...(owner.contents ? { wcId: owner.contents.id } : {}) }); }
-      catch { waiting.delete(id); resolve(null); }
+      catch { waiting.delete(id); release(); resolve(null); }
     }).then((answer) => current(owner) ? answer : null);
   }
   ipcMain.on('ask-answer', (e, id, answer) => {
     if (!fromUI(e) || !waiting.has(id)) return;
-    const pending = waiting.get(id); waiting.delete(id);
+    const pending = waiting.get(id); waiting.delete(id); pending.release();
     pending.resolve(current(pending.owner) ? answer ?? null : null);
   });
 
@@ -53,7 +77,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     const owner = ownerOf(contents);
     leaving.set(contents.id, owner);
     const link = lastLink(contents);
-    ask('leave', {}, owner).then((leave) => {
+    ask('leave', { site: siteLabel(contents.getURL()) }, owner).then((leave) => {
       if (leaving.get(contents.id) === owner) leaving.delete(contents.id);
       if (!leave || !current(owner)) return;
       mayLeave.set(contents.id, Date.now());
@@ -69,8 +93,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     const owner = ownerOf(contents);
     if (!current(owner)) return;
     if (!/^(mailto|tel):/i.test(url)) {
-      let site = '';
-      try { site = new URL(contents.getURL()).hostname; } catch { /* a page of its own */ }
+      const site = siteLabel(contents.getURL());
       const name = app.getApplicationNameForProtocol(url) || url.split(':')[0];
       if (!(await ask('app', { site, name: name.slice(0, 80) }, owner))) return;
     }
@@ -80,7 +103,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
 
   // A download that is a program
-  const keepProgram = (page, name, contents) => { let site = ''; try { site = new URL(page).hostname; } catch { /* a page of its own */ } return ask('program', { site, name: name.slice(0, 120) }, ownerOf(contents)); };
+  const keepProgram = (page, name, contents) => ask('program', { site: siteLabel(page), name: name.slice(0, 120) }, ownerOf(contents));
 
   /* ---- login boxes (routers, company sites, proxies) ---- */
   const goingTo = new Map(); // tab id -> address of the page being opened
@@ -91,7 +114,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     // Pictures and frames from another site can't ask for a password
     if (!info.isProxy && !sameSite(page, details.url)) return callback();
     const owner = ownerOf(contents);
-    ask('login', { host: info.host + (info.port && ![80, 443].includes(info.port) ? ':' + info.port : ''), proxy: !!info.isProxy, plain: !info.isProxy && /^http:/.test(details.url) && !isLocal(info.host) }, owner)
+    ask('login', { host: info.isProxy ? info.host + (info.port ? ':' + info.port : '') : siteLabel(details.url), proxy: !!info.isProxy, plain: !info.isProxy && /^http:/.test(details.url) && !isLocal(info.host) }, owner)
       .then((a) => (a && current(owner) ? callback(String(a.user), String(a.password)) : callback()));
   });
 
@@ -112,7 +135,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     const sources = [...screens, ...await get('window')];
     if (!current(owner)) return callback(null);
     const shown = sources.slice(0, 40).map((s) => ({ id: s.id, name: s.name.slice(0, 80), picture: s.thumbnail.isEmpty() ? '' : s.thumbnail.toDataURL() }));
-    const id = await ask('share', { site: new URL(contents.getURL()).hostname, sources: shown }, owner);
+    const id = await ask('share', { site: siteLabel(contents.getURL()), sources: shown }, owner);
     const source = current(owner) && sources.find((s) => s.id === id);
     callback(source ? { video: source } : null);
   }
@@ -129,7 +152,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     if (!own || talk.quiet || !['alert', 'confirm', 'prompt'].includes(kind)) { e.returnValue = null; return; }
     const owner = ownerOf(contents);
     talk.open++; talk.count++;
-    let site = ''; try { site = new URL(contents.getURL()).hostname; } catch { /* a page of its own */ }
+    const site = siteLabel(contents.getURL());
     ask('talk', { wcId: contents.id, site, type: kind, text: String(text), value: String(value), again: talk.count > 1 }, owner).then((a) => {
       talk.open--; if (!current(owner)) a = null;
       if (a && a.quiet) talk.quiet = true;
@@ -155,7 +178,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     const url = 'https://' + host; // it comes as host:port
     if (!contents || contents.isDestroyed() || !sameSite(goingTo.get(contents.id) || contents.getURL(), url)) return callback();
     const owner = ownerOf(contents);
-    ask('passkey', { site: new URL(url).hostname, accounts: list.map((c) => ({ id: c.fingerprint, name: c.subjectName + ' (' + c.issuerName + ')' })) }, owner)
+    ask('passkey', { site: siteLabel(url), accounts: list.map((c) => ({ id: c.fingerprint, name: c.subjectName + ' (' + c.issuerName + ')' })) }, owner)
       .then((id) => { const c = current(owner) && list.find((x) => x.fingerprint === id); if (c) callback(c); else callback(); });
   });
 
@@ -178,12 +201,12 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
 
   return {
-    talking: (contents) => !!talks.get(contents.id)?.open, external, keepProgram, closeAnyway: () => ask('close', {}), sendAgain: (contents) => ask('again', {}, ownerOf(contents)),
+    talking: (contents) => !!talks.get(contents.id)?.open, external, keepProgram, closeAnyway: () => ask('close', {}), sendAgain: (contents) => ask('again', { site: siteLabel(contents?.getURL()) }, ownerOf(contents)), claimQuestion,
     watchSession(ses) { ses.on('select-webauthn-account', passkey); ses.setDisplayMediaRequestHandler((request, callback) => { share(request, callback).catch(() => callback(null)); }); },
     watchTab,
     forget() {
-      session = {};
-      for (const pending of waiting.values()) pending.resolve(null);
+      session = {}; admissions = new WeakMap();
+      for (const pending of waiting.values()) { pending.release(); pending.resolve(null); }
       waiting.clear(); talks.clear(); goingTo.clear(); mayLeave.clear(); leaving.clear();
     },
   };
