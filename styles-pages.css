@@ -81,6 +81,19 @@ body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }
 #link-hint.aside { left: auto !important; right: 0; border-width: 1px 0 0 1px; border-radius: 7px 0 0 0; }
 .stage.wp-pinned #link-hint { left: min(var(--wpw, 420px), 100% - 120px); }
 html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
+/* Keep sticky controls opaque without scroll-timeline changes in calm modes. */
+html:is([data-motion=reduced], [data-motion=off]) body :is(.sidebar #btn-settings, .sidebar #btn-lock, #modal .toolbar-actions) {
+  animation: none !important; animation-timeline: auto !important;
+}
+html:is([data-motion=reduced], [data-motion=off]) body .sidebar :is(#btn-settings, #btn-lock) { background: var(--ink); }
+html:is([data-motion=reduced], [data-motion=off]) body #modal .toolbar-actions { background: var(--panel); box-shadow: 0 -1px var(--edge); }
+html:is([data-motion=reduced], [data-motion=off]) body #toast.leaving { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion] body :is(.sidebar #btn-settings, .sidebar #btn-lock, #modal .toolbar-actions) { animation: none !important; animation-timeline: auto !important; }
+  html[data-motion] body .sidebar :is(#btn-settings, #btn-lock) { background: var(--ink); }
+  html[data-motion] body #modal .toolbar-actions { background: var(--panel); box-shadow: 0 -1px var(--edge); }
+  html[data-motion] body #toast.leaving { visibility: hidden; }
+}
 @media (prefers-reduced-motion: reduce) { #link-hint { transition: none; } }
 
 /* ---------- alert, confirm, prompt of a page ---------- */
