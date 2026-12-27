@@ -6,7 +6,7 @@
 6|Hi ha una nova versió de Sultan a punt.
 7|Reinicia ara
 8|Més tard
-9|Encara no tens clau de recuperació. Si oblides la contrasenya, perdràs per sempre les adreces d'interès i els inicis de sessió.
+9|Sense una clau de recuperació, oblidar la contrasenya pot fer-te perdre l’accés a les dades desades.
 10|Crea'n una
 11|No ho tornis a preguntar
 12|Deixa anar per mostrar-ho al costat
@@ -321,7 +321,7 @@
 321|Els inicis de sessió dels teus llocs es guarden xifrats amb la teva contrasenya, així no has de tornar a iniciar la sessió després de bloquejar. Desactivat: cada bloqueig tanca totes les sessions.
 322|L'historial es guarda xifrat amb la teva contrasenya. Desactivat: s'oblida cada vegada que bloqueges.
 323|Ofereix desar i emplenar inicis de sessió
-324|Els inicis de sessió desats estan xifrats amb la teva contrasenya i s'esborren de la memòria en bloquejar.
+324|Les credencials desades estan xifrades i no estan disponibles al Sultan mentre està bloquejat.
 325|Sons de la interfície
 326|Clics i xiulets suaus quan fas servir els botons, plafons i pestanyes de Sultan.
 327|Actualitza Sultan automàticament
@@ -761,7 +761,7 @@
 761|Auriculars desconnectats: en pausa.
 762|Privadesa i bloqueig
 763|Fes servir sempre connexions segures
-764|Obre cada lloc per https. Si un lloc no té versió segura, Sultan pregunta abans d'obrir-lo sense protecció. El teu router i altres dispositius de casa es queden com estan.
+764|Sultan prova primer HTTPS als llocs adequats i avisa abans d’HTTP. Els dispositius locals es tracten per separat.
 765|Bloqueja l'empremta digital
 766|Els llocs poden reconèixer un PC sense galetes llegint com dibuixa imatges i reprodueix so. Sultan canvia lleugerament aquests valors per a cada lloc, com Brave.
 767|Posa en pausa els vídeos quan desconnectes els auriculars o es desconnecten els Bluetooth, perquè no soni res pels altaveus. Funciona quan Windows mostra els auriculars com a dispositiu propi.
@@ -882,7 +882,7 @@
 882|Aquesta carpeta no es pot obrir.
 883|Extensions
 884|Extensions de Chrome
-885|Mentre estigui activat, les dades dels llocs web són al disc i no només a la memòria. S’esborren quan Sultan es bloqueja, i els últims rastres a l’inici següent. El que una extensió desa per a ella mateixa es queda en aquest PC. S’aplica després de reiniciar.
+885|Amb les extensions actives, les dades dels llocs poden desar-se al disc. Sultan intenta esborrar-les en bloquejar; les dades de les extensions poden romandre. Cal reiniciar.
 886|Pot llegir i canviar tots els llocs web
 887|Opcions
 888|Desactiva

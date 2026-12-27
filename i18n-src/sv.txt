@@ -6,7 +6,7 @@
 6|En ny version av Sultan är klar.
 7|Starta om nu
 8|Senare
-9|Ingen återställningsnyckel än. Om du glömmer lösenordet förlorar du dina favoriter och inloggningar för gott.
+9|Utan återställningsnyckel kan ett glömt lösenord innebära att du förlorar åtkomst till sparade data.
 10|Skapa en
 11|Fråga inte igen
 12|Släpp för att visa sida vid sida
@@ -321,7 +321,7 @@
 321|Dina webbplatsers inloggningar sparas krypterade med ditt lösenord, så du behöver inte logga in igen efter låsning. Av: varje låsning loggar ut dig överallt.
 322|Historiken sparas krypterad med ditt lösenord. Av: den glöms vid varje låsning.
 323|Erbjud att spara och fylla i inloggningar
-324|Sparade inloggningar är krypterade med ditt lösenord och raderas från minnet när du låser.
+324|Sparade inloggningsuppgifter är krypterade och otillgängliga i Sultan när det är låst.
 325|Gränssnittsljud
 326|Mjuka klick och pip när du använder Sultans knappar, paneler och flikar.
 327|Uppdatera Sultan automatiskt
@@ -761,7 +761,7 @@
 761|Hörlurar frånkopplade: pausad.
 762|Integritet och blockering
 763|Använd alltid säkra anslutningar
-764|Öppnar varje webbplats över https. Om en webbplats saknar säker version frågar Sultan innan den öppnas oskyddad. Din router och andra enheter hemma lämnas som de är.
+764|Sultan försöker först med HTTPS på lämpliga webbplatser och varnar före HTTP. Lokala enheter behandlas separat.
 765|Blockera fingeravtryck
 766|Webbplatser kan känna igen en dator utan kakor genom att läsa av hur den ritar bilder och spelar ljud. Sultan ändrar värdena lite för varje webbplats, som Brave.
 767|Pausar videor när hörlurarna kopplas ur eller Bluetooth-hörlurar kopplas från, så att inget spelas i högtalarna. Fungerar när Windows visar hörlurarna som en egen enhet.
@@ -882,7 +882,7 @@
 882|Mappen går inte att öppna.
 883|Tillägg
 884|Chrome-tillägg
-885|När detta är på ligger webbplatsdata på disken i stället för bara i minnet. De raderas när Sultan låses, och de sista spåren vid nästa start. Det ett tillägg sparar åt sig självt stannar på den här datorn. Börjar gälla efter omstart.
+885|Med tillägg aktiverade kan webbplatsdata lagras på disk. Sultan försöker rensa dem vid låsning; tilläggsdata kan finnas kvar. Omstart krävs.
 886|Kan läsa och ändra alla webbplatser
 887|Alternativ
 888|Stäng av

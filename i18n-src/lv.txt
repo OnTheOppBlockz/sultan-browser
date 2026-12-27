@@ -6,7 +6,7 @@
 6|Ir gatava jauna Sultan versija.
 7|Restartēt tūlīt
 8|Vēlāk
-9|Jums vēl nav atkopšanas atslēgas. Ja aizmirsīsiet paroli, izlase un pieteikšanās dati pazudīs uz visiem laikiem.
+9|Bez atkopšanas atslēgas aizmirsta parole var nozīmēt piekļuves zaudēšanu saglabātajiem datiem.
 10|Izveidot
 11|Vairs nejautāt
 12|Atlaidiet, lai rādītu blakus
@@ -321,7 +321,7 @@
 321|Jūsu vietņu pieteikšanās tiek glabāta šifrēta ar jūsu paroli, tāpēc pēc bloķēšanas nav jāpiesakās atkārtoti. Izslēgts: katra bloķēšana jūs izraksta visur.
 322|Vēsture tiek glabāta šifrēta ar jūsu paroli. Izslēgts: tā tiek aizmirsta katrā bloķēšanā.
 323|Piedāvāt saglabāt un aizpildīt pieteikšanās datus
-324|Saglabātie pieteikšanās dati ir šifrēti ar jūsu paroli un tiek dzēsti no atmiņas bloķējot.
+324|Saglabātie pieteikšanās dati ir šifrēti un bloķētā Sultan nav pieejami.
 325|Saskarnes skaņas
 326|Klusi klikšķi un signāli, lietojot Sultan pogas, paneļus un cilnes.
 327|Atjaunināt Sultan automātiski
@@ -761,7 +761,7 @@
 761|Austiņas atvienotas: apturēts.
 762|Privātums un bloķēšana
 763|Vienmēr izmantot drošus savienojumus
-764|Atver katru vietni ar https. Ja vietnei nav drošas versijas, Sultan jautā, pirms to atvērt bez aizsardzības. Maršrutētājs un citas mājas ierīces paliek kā ir.
+764|Sultan piemērotās vietnēs vispirms mēģina HTTPS un brīdina pirms HTTP. Vietējās ierīces apstrādā atsevišķi.
 765|Bloķēt pirkstu nospiedumu izsekošanu
 766|Vietnes var atpazīt datoru bez sīkfailiem, nolasot, kā tas zīmē attēlus un atskaņo skaņu. Sultan katrai vietnei šīs vērtības nedaudz maina, kā Brave.
 767|Aptur video, kad austiņas tiek atvienotas vai Bluetooth austiņas zaudē savienojumu, lai nekas neskanētu caur skaļruņiem. Darbojas, ja Windows rāda austiņas kā atsevišķu ierīci.
@@ -882,7 +882,7 @@
 882|Šo mapi nevar atvērt.
 883|Paplašinājumi
 884|Chrome paplašinājumi
-885|Kamēr tas ir ieslēgts, vietņu dati atrodas diskā, nevis tikai atmiņā. Tie tiek dzēsti, kad Sultan tiek bloķēts, un pēdējās pēdas — nākamajā palaišanas reizē. Tas, ko paplašinājums saglabā sev, paliek šajā datorā. Stājas spēkā pēc restartēšanas.
+885|Ar ieslēgtiem paplašinājumiem vietņu dati var atrasties diskā. Bloķējot Sultan mēģina tos dzēst; paplašinājumu dati var palikt. Jāpārstartē.
 886|Var lasīt un mainīt visas vietnes
 887|Opcijas
 888|Izslēgt

@@ -6,7 +6,7 @@
 6|Nova različica Sultana je pripravljena.
 7|Znova zaženi zdaj
 8|Pozneje
-9|Ključa za obnovitev še nimate. Če pozabite geslo, boste priljubljene in prijave izgubili za vedno.
+9|Brez obnovitvenega ključa lahko pozabljeno geslo pomeni izgubo dostopa do shranjenih podatkov.
 10|Ustvari ga
 11|Ne sprašuj več
 12|Spustite za prikaz drug ob drugem
@@ -321,7 +321,7 @@
 321|Prijave vaših spletnih mest se hranijo šifrirane z vašim geslom, zato se po zaklepu ni treba znova prijaviti. Izkl.: vsak zaklep vas povsod odjavi.
 322|Zgodovina se hrani šifrirana z vašim geslom. Izkl.: ob vsakem zaklepu se pozabi.
 323|Ponudi shranjevanje in izpolnjevanje prijav
-324|Shranjene prijave so šifrirane z vašim geslom in se ob zaklepu izbrišejo iz pomnilnika.
+324|Shranjeni prijavni podatki so šifrirani in v zaklenjenem Sultanu nedostopni.
 325|Zvoki vmesnika
 326|Mehki kliki in piski, ko uporabljate Sultanove gumbe, plošče in zavihke.
 327|Samodejno posodabljaj Sultan
@@ -761,7 +761,7 @@
 761|Slušalke odklopljene: zaustavljeno.
 762|Zasebnost in blokiranje
 763|Vedno uporabljaj varne povezave
-764|Vsako spletno mesto odpre prek https. Če mesto nima varne različice, Sultan vpraša, preden ga odpre brez zaščite. Usmerjevalnik in druge naprave doma ostanejo, kot so.
+764|Sultan na primernih spletiščih najprej poskusi HTTPS in opozori pred HTTP. Lokalne naprave obravnava ločeno.
 765|Blokiraj prstne odtise
 766|Spletna mesta lahko prepoznajo računalnik brez piškotkov, tako da preberejo, kako riše slike in predvaja zvok. Sultan te vrednosti za vsako mesto rahlo spremeni, kot Brave.
 767|Zaustavi videe, ko izklopite slušalke ali se slušalke Bluetooth odklopijo, da nič ne igra skozi zvočnike. Deluje, ko Windows prikaže slušalke kot samostojno napravo.
@@ -882,7 +882,7 @@
 882|Te mape ni mogoče odpreti.
 883|Razširitve
 884|Razširitve za Chrome
-885|Ko je to vklopljeno, so podatki spletnih mest na disku in ne le v pomnilniku. Izbrišejo se, ko se Sultan zaklene, zadnje sledi pa ob naslednjem zagonu. Kar razširitev shrani zase, ostane v tem računalniku. Začne veljati po vnovičnem zagonu.
+885|Z vklopljenimi razširitvami so podatki spletišč lahko na disku. Sultan jih skuša izbrisati ob zaklepu; podatki razširitev lahko ostanejo. Potreben je ponovni zagon.
 886|Lahko bere in spreminja vsa spletna mesta
 887|Možnosti
 888|Izklopi

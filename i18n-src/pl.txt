@@ -6,7 +6,7 @@
 6|Nowa wersja Sultana jest gotowa.
 7|Uruchom ponownie teraz
 8|Później
-9|Nie masz jeszcze klucza odzyskiwania. Jeśli zapomnisz hasła, stracisz ulubione i dane logowania na zawsze.
+9|Bez klucza odzyskiwania zapomnienie hasła może oznaczać utratę dostępu do zapisanych danych.
 10|Utwórz
 11|Nie pytaj więcej
 12|Upuść, aby pokazać obok siebie
@@ -321,7 +321,7 @@
 321|Logowania Twoich witryn są przechowywane w postaci zaszyfrowanej Twoim hasłem, więc nie musisz logować się ponownie po zablokowaniu. Wył.: każde zablokowanie wylogowuje Cię wszędzie.
 322|Historia jest przechowywana w postaci zaszyfrowanej Twoim hasłem. Wył.: jest zapominana przy każdym zablokowaniu.
 323|Proponuj zapisywanie i wypełnianie danych logowania
-324|Zapisane dane logowania są zaszyfrowane Twoim hasłem i usuwane z pamięci przy blokowaniu.
+324|Zapisane dane logowania są zaszyfrowane i niedostępne w zablokowanym Sultanie.
 325|Dźwięki interfejsu
 326|Delikatne kliknięcia i sygnały przy używaniu przycisków, paneli i kart Sultana.
 327|Aktualizuj Sultana automatycznie
@@ -761,7 +761,7 @@
 761|Słuchawki odłączone: wstrzymano.
 762|Prywatność i blokowanie
 763|Zawsze używaj bezpiecznych połączeń
-764|Otwiera każdą stronę przez https. Jeśli strona nie ma bezpiecznej wersji, Sultan zapyta, zanim otworzy ją bez ochrony. Router i inne urządzenia w domu pozostają bez zmian.
+764|Sultan najpierw próbuje HTTPS w odpowiednich witrynach i ostrzega przed HTTP. Urządzenia lokalne traktuje osobno.
 765|Blokuj fingerprinting
 766|Strony mogą rozpoznać komputer bez plików cookie, odczytując, jak rysuje obrazy i odtwarza dźwięk. Sultan lekko zmienia te odczyty dla każdej strony, tak jak Brave.
 767|Wstrzymuje filmy po odłączeniu słuchawek lub rozłączeniu słuchawek Bluetooth, aby nic nie grało przez głośniki. Działa, gdy Windows pokazuje słuchawki jako osobne urządzenie.
@@ -882,7 +882,7 @@
 882|Nie można otworzyć tego folderu.
 883|Rozszerzenia
 884|Rozszerzenia Chrome
-885|Gdy ta opcja jest włączona, dane witryn są na dysku, a nie tylko w pamięci. Są usuwane, gdy Sultan się blokuje, a ostatnie ślady przy następnym uruchomieniu. To, co rozszerzenie zapisuje dla siebie, pozostaje na tym komputerze. Działa po ponownym uruchomieniu.
+885|Gdy rozszerzenia są włączone, dane witryn mogą trafiać na dysk. Sultan próbuje je usuwać przy blokadzie; dane rozszerzeń mogą pozostać. Wymagany restart.
 886|Może odczytywać i zmieniać każdą witrynę
 887|Opcje
 888|Wyłącz

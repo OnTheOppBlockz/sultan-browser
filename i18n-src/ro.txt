@@ -6,7 +6,7 @@
 6|O versiune nouă de Sultan este gata.
 7|Repornește acum
 8|Mai târziu
-9|Încă nu ai o cheie de recuperare. Dacă îți uiți parola, pierzi pentru totdeauna favoritele și datele de conectare.
+9|Fără o cheie de recuperare, uitarea parolei poate duce la pierderea accesului la datele salvate.
 10|Creează una
 11|Nu mai întreba
 12|Eliberează pentru a le afișa una lângă alta
@@ -321,7 +321,7 @@
 321|Conectările pe site-urile tale sunt păstrate criptate cu parola ta, așa că nu trebuie să te conectezi din nou după blocare. Oprit: fiecare blocare te deconectează peste tot.
 322|Istoricul este păstrat criptat cu parola ta. Oprit: se uită la fiecare blocare.
 323|Oferă salvarea și completarea datelor de conectare
-324|Datele de conectare salvate sunt criptate cu parola ta și șterse din memorie la blocare.
+324|Datele de autentificare salvate sunt criptate și indisponibile în Sultan cât timp este blocat.
 325|Sunete ale interfeței
 326|Clicuri și semnale discrete când folosești butoanele, panourile și filele lui Sultan.
 327|Actualizează Sultan automat
@@ -761,7 +761,7 @@
 761|Căști deconectate: pus pe pauză.
 762|Confidențialitate și blocare
 763|Folosește mereu conexiuni securizate
-764|Deschide fiecare site prin https. Dacă un site nu are o versiune securizată, Sultan întreabă înainte de a-l deschide neprotejat. Routerul și celelalte dispozitive de acasă rămân așa cum sunt.
+764|Sultan încearcă mai întâi HTTPS pe site-urile potrivite și avertizează înainte de HTTP. Dispozitivele locale sunt tratate separat.
 765|Blochează amprentarea
 766|Site-urile pot recunoaște un PC fără cookie-uri citind cum desenează imagini și redă sunet. Sultan modifică ușor aceste valori pentru fiecare site, ca Brave.
 767|Pune videoclipurile pe pauză când căștile sunt scoase sau căștile Bluetooth se deconectează, ca nimic să nu se audă în difuzoare. Funcționează când Windows afișează căștile ca dispozitiv separat.
@@ -882,7 +882,7 @@
 882|Acel dosar nu poate fi deschis.
 883|Extensii
 884|Extensii Chrome
-885|Cât timp este activat, datele site-urilor sunt pe disc, nu doar în memorie. Sunt șterse când Sultan se blochează, iar ultimele urme la următoarea pornire. Ce salvează o extensie pentru ea însăși rămâne pe acest PC. Se aplică după repornire.
+885|Cu extensiile active, datele site-urilor pot fi pe disc. Sultan încearcă să le șteargă la blocare; datele extensiilor pot rămâne. Necesită repornire.
 886|Poate citi și modifica orice site
 887|Opțiuni
 888|Dezactivează

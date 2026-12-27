@@ -6,7 +6,7 @@
 6|Nova verzija Sultana je spremna.
 7|Ponovno pokreni sada
 8|Kasnije
-9|Još nemate ključ za oporavak. Ako zaboravite lozinku, zauvijek ćete izgubiti favorite i prijave.
+9|Bez ključa za oporavak zaboravljena lozinka može značiti gubitak pristupa spremljenim podacima.
 10|Izradi ga
 11|Ne pitaj ponovno
 12|Ispustite za prikaz jedno pokraj drugog
@@ -321,7 +321,7 @@
 321|Prijave vaših web-mjesta čuvaju se šifrirane vašom lozinkom, pa se nakon zaključavanja ne morate ponovno prijavljivati. Isklj.: svako zaključavanje odjavljuje vas posvuda.
 322|Povijest se čuva šifrirana vašom lozinkom. Isklj.: zaboravlja se pri svakom zaključavanju.
 323|Ponudi spremanje i ispunjavanje prijava
-324|Spremljene prijave šifrirane su vašom lozinkom i brišu se iz memorije pri zaključavanju.
+324|Spremljeni podaci za prijavu šifrirani su i nedostupni u zaključanom Sultanu.
 325|Zvukovi sučelja
 326|Tihi klikovi i zvučni signali kad koristite Sultanove gumbe, ploče i kartice.
 327|Automatski ažuriraj Sultan
@@ -761,7 +761,7 @@
 761|Slušalice odspojene: pauzirano.
 762|Privatnost i blokiranje
 763|Uvijek koristi sigurne veze
-764|Otvara svako web-mjesto preko https. Ako mjesto nema sigurnu verziju, Sultan pita prije nego što ga otvori bez zaštite. Vaš usmjerivač i ostali uređaji kod kuće ostaju kakvi jesu.
+764|Sultan na prikladnim web-mjestima prvo pokušava HTTPS i upozorava prije HTTP-a. Lokalne uređaje obrađuje odvojeno.
 765|Blokiraj otiske prstiju
 766|Web-mjesta mogu prepoznati računalo bez kolačića čitajući kako crta slike i reproducira zvuk. Sultan te vrijednosti malo mijenja za svako mjesto, kao Brave.
 767|Pauzira videozapise kad isključite slušalice ili se Bluetooth slušalice odspoje, da ništa ne svira kroz zvučnike. Radi kad Windows prikazuje slušalice kao zaseban uređaj.
@@ -882,7 +882,7 @@
 882|Tu mapu nije moguće otvoriti.
 883|Proširenja
 884|Proširenja za Chrome
-885|Dok je ovo uključeno, podaci web-mjesta nalaze se na disku, a ne samo u memoriji. Brišu se kad se Sultan zaključa, a posljednji tragovi pri sljedećem pokretanju. Ono što proširenje sprema za sebe ostaje na ovom računalu. Primjenjuje se nakon ponovnog pokretanja.
+885|Uz uključena proširenja podaci web-mjesta mogu biti na disku. Sultan ih pokušava izbrisati pri zaključavanju; podaci proširenja mogu ostati. Potrebno ponovno pokretanje.
 886|Može čitati i mijenjati svako web-mjesto
 887|Opcije
 888|Isključi

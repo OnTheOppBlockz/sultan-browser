@@ -6,7 +6,7 @@
 6|Versi baru Sultan sudah siap.
 7|Mulai ulang sekarang
 8|Nanti
-9|Anda belum punya kunci pemulihan. Jika lupa sandi, bookmark dan info login Anda akan hilang selamanya.
+9|Tanpa kunci pemulihan, lupa kata sandi dapat menyebabkan hilangnya akses ke data tersimpan.
 10|Buat sekarang
 11|Jangan tanya lagi
 12|Lepaskan untuk menampilkan berdampingan
@@ -321,7 +321,7 @@
 321|Info login situs Anda disimpan terenkripsi dengan sandi Anda, jadi Anda tidak perlu login lagi setelah mengunci. Mati: setiap penguncian membuat Anda logout di mana saja.
 322|Riwayat disimpan terenkripsi dengan sandi Anda. Mati: dilupakan setiap kali Anda mengunci.
 323|Tawarkan untuk menyimpan dan mengisi info login
-324|Info login tersimpan dienkripsi dengan sandi Anda dan dihapus dari memori saat mengunci.
+324|Informasi login tersimpan dienkripsi dan tidak tersedia di Sultan saat terkunci.
 325|Suara antarmuka
 326|Klik dan bunyi lembut saat Anda menggunakan tombol, panel, dan tab Sultan.
 327|Perbarui Sultan secara otomatis
@@ -761,7 +761,7 @@
 761|Headphone terputus: dijeda.
 762|Privasi dan pemblokiran
 763|Selalu gunakan koneksi aman
-764|Membuka setiap situs melalui https. Jika situs tidak punya versi aman, Sultan bertanya sebelum membukanya tanpa perlindungan. Router dan perangkat lain di rumah dibiarkan apa adanya.
+764|Sultan mencoba HTTPS terlebih dahulu pada situs yang sesuai dan memperingatkan sebelum HTTP. Perangkat lokal ditangani terpisah.
 765|Blokir fingerprinting
 766|Situs dapat mengenali PC tanpa cookie dengan membaca cara PC menggambar dan memutar suara. Sultan sedikit mengubah nilai ini untuk setiap situs, seperti Brave.
 767|Menjeda video saat headphone dicabut atau headphone Bluetooth terputus, agar tidak ada yang terdengar dari speaker. Berfungsi saat Windows menampilkan headphone sebagai perangkat tersendiri.
@@ -882,7 +882,7 @@
 882|Folder itu tidak dapat dibuka.
 883|Ekstensi
 884|Ekstensi Chrome
-885|Selama ini aktif, data situs ada di disk Anda, bukan hanya di memori. Data dihapus saat Sultan terkunci, dan jejak terakhir pada mulai berikutnya. Yang disimpan ekstensi untuk dirinya sendiri tetap ada di PC ini. Berlaku setelah dimulai ulang.
+885|Saat ekstensi aktif, data situs dapat disimpan di disk. Sultan mencoba menghapusnya saat dikunci; data ekstensi dapat tetap ada. Perlu mulai ulang.
 886|Dapat membaca dan mengubah setiap situs web
 887|Opsi
 888|Matikan

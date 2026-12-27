@@ -6,7 +6,7 @@
 6|Phiên bản Sultan mới đã sẵn sàng.
 7|Khởi động lại ngay
 8|Để sau
-9|Bạn chưa có khóa khôi phục. Nếu quên mật khẩu, bạn sẽ mất vĩnh viễn dấu trang và thông tin đăng nhập.
+9|Không có khóa khôi phục, việc quên mật khẩu có thể khiến bạn mất quyền truy cập dữ liệu đã lưu.
 10|Tạo ngay
 11|Không hỏi lại
 12|Thả để hiển thị cạnh nhau
@@ -321,7 +321,7 @@
 321|Thông tin đăng nhập trang web được lưu mã hóa bằng mật khẩu của bạn, nên bạn không cần đăng nhập lại sau khi khóa. Tắt: mỗi lần khóa sẽ đăng xuất bạn khỏi mọi nơi.
 322|Lịch sử được lưu mã hóa bằng mật khẩu của bạn. Tắt: lịch sử bị quên mỗi lần bạn khóa.
 323|Đề nghị lưu và điền thông tin đăng nhập
-324|Thông tin đăng nhập đã lưu được mã hóa bằng mật khẩu của bạn và bị xóa khỏi bộ nhớ khi khóa.
+324|Thông tin đăng nhập đã lưu được mã hóa và không khả dụng khi Sultan bị khóa.
 325|Âm thanh giao diện
 326|Tiếng nhấp và tiếng bíp nhẹ khi bạn dùng các nút, bảng và thẻ của Sultan.
 327|Tự động cập nhật Sultan
@@ -761,7 +761,7 @@
 761|Đã ngắt tai nghe: đã tạm dừng.
 762|Quyền riêng tư và chặn
 763|Luôn dùng kết nối an toàn
-764|Mở mọi trang web qua https. Nếu trang web không có phiên bản an toàn, Sultan sẽ hỏi trước khi mở mà không có bảo vệ. Bộ định tuyến và các thiết bị khác trong nhà được giữ nguyên.
+764|Sultan thử HTTPS trước trên các trang phù hợp và cảnh báo trước HTTP. Thiết bị cục bộ được xử lý riêng.
 765|Chặn dấu vân tay trình duyệt
 766|Các trang web có thể nhận ra máy tính mà không cần cookie bằng cách đọc cách nó vẽ hình ảnh và phát âm thanh. Sultan thay đổi nhẹ các giá trị này cho từng trang, giống Brave.
 767|Tạm dừng video khi rút tai nghe hoặc tai nghe Bluetooth ngắt kết nối, để không có gì phát ra loa. Hoạt động khi Windows hiển thị tai nghe là thiết bị riêng.
@@ -882,7 +882,7 @@
 882|Không mở được thư mục đó.
 883|Tiện ích
 884|Tiện ích Chrome
-885|Khi mục này bật, dữ liệu trang web nằm trên ổ đĩa chứ không chỉ trong bộ nhớ. Dữ liệu bị xóa khi Sultan khóa, và những dấu vết cuối cùng ở lần khởi động kế tiếp. Những gì tiện ích tự lưu cho nó vẫn ở trên máy tính này. Có hiệu lực sau khi khởi động lại.
+885|Khi bật tiện ích mở rộng, dữ liệu trang web có thể được lưu trên đĩa. Sultan cố xóa khi khóa; dữ liệu tiện ích có thể còn. Cần khởi động lại.
 886|Có thể đọc và thay đổi mọi trang web
 887|Tùy chọn
 888|Tắt

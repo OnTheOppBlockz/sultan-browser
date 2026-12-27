@@ -6,7 +6,7 @@
 6|Elkészült a Sultan új verziója.
 7|Újraindítás most
 8|Később
-9|Még nincs helyreállítási kulcsod. Ha elfelejted a jelszavad, a kedvenceid és a bejelentkezési adataid végleg elvesznek.
+9|Helyreállítási kulcs nélkül az elfelejtett jelszó a mentett adatokhoz való hozzáférés elvesztését jelentheti.
 10|Létrehozás
 11|Ne kérdezze újra
 12|Engedd el a kettő egymás melletti megjelenítéséhez
@@ -321,7 +321,7 @@
 321|A webhelyekre való bejelentkezéseid a jelszavaddal titkosítva maradnak meg, így zárolás után nem kell újra bejelentkezned. Ki: minden zárolás mindenhonnan kijelentkeztet.
 322|Az előzmények a jelszavaddal titkosítva maradnak meg. Ki: minden zároláskor elvesznek.
 323|Bejelentkezések mentésének és kitöltésének felajánlása
-324|A mentett bejelentkezések a jelszavaddal titkosítva vannak, és zároláskor törlődnek a memóriából.
+324|A mentett bejelentkezési adatok titkosítottak, a zárolt Sultanban nem érhetők el.
 325|Felületi hangok
 326|Halk kattanások és csippanások, amikor a Sultan gombjait, paneljeit és lapjait használod.
 327|A Sultan automatikus frissítése
@@ -761,7 +761,7 @@
 761|Fejhallgató leválasztva: szüneteltetve.
 762|Adatvédelem és letiltás
 763|Mindig biztonságos kapcsolat használata
-764|Minden webhelyet https-en nyit meg. Ha egy webhelynek nincs biztonságos változata, a Sultan rákérdez, mielőtt védelem nélkül megnyitná. A router és az otthoni eszközök változatlanok maradnak.
+764|A Sultan a megfelelő webhelyeken először HTTPS-t próbál, és HTTP előtt figyelmeztet. A helyi eszközöket külön kezeli.
 765|Ujjlenyomat-követés letiltása
 766|A webhelyek sütik nélkül is felismerhetnek egy gépet abból, ahogyan képeket rajzol és hangot játszik le. A Sultan ezeket az értékeket minden webhelynél kissé megváltoztatja, ahogy a Brave.
 767|Szünetelteti a videókat, ha kihúzzák a fejhallgatót, vagy a Bluetooth-fejhallgató kapcsolata megszakad, így semmi sem szól a hangszórókból. Akkor működik, ha a Windows külön eszközként jeleníti meg a fejhallgatót.
@@ -882,7 +882,7 @@
 882|Ez a mappa nem nyitható meg.
 883|Bővítmények
 884|Chrome-bővítmények
-885|Amíg ez be van kapcsolva, a webhelyek adatai a lemezen vannak, nem csak a memóriában. Törlődnek, amikor a Sultan zárol, az utolsó nyomok pedig a következő indításkor. Amit egy bővítmény magának ment, ezen a számítógépen marad. Újraindítás után lép életbe.
+885|Bővítményekkel a webhelyadatok lemezre kerülhetnek. A Sultan zároláskor megpróbálja törölni őket; a bővítményadatok megmaradhatnak. Újraindítás kell.
 886|Minden webhelyet olvashat és módosíthat
 887|Beállítások
 888|Kikapcsolás

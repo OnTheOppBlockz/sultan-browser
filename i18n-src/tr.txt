@@ -6,7 +6,7 @@
 6|Sultan’ın yeni sürümü hazır.
 7|Şimdi yeniden başlat
 8|Sonra
-9|Henüz kurtarma anahtarı yok. Şifreni unutursan favorilerin ve girişlerin kalıcı olarak kaybolur.
+9|Kurtarma anahtarı olmadan parolayı unutmak, kayıtlı verilere erişimi kaybetmenize yol açabilir.
 10|Oluştur
 11|Bir daha sorma
 12|Yan yana göstermek için bırak
@@ -321,7 +321,7 @@
 321|Sitelerindeki oturumlar şifrenle şifrelenmiş olarak saklanır, böylece kilitledikten sonra yeniden giriş yapman gerekmez. Kapalı: her kilitleme seni her yerden çıkarır.
 322|Geçmiş şifrenle şifrelenmiş olarak saklanır. Kapalı: her kilitlemede unutulur.
 323|Girişleri kaydetmeyi ve doldurmayı öner
-324|Kayıtlı girişler şifrenle şifrelenir ve kilitlediğinde bellekten silinir.
+324|Kayıtlı giriş bilgileri şifrelidir ve Sultan kilitliyken kullanılamaz.
 325|Arayüz sesleri
 326|Sultan’ın düğmelerini, panellerini ve sekmelerini kullanırken yumuşak tıklamalar ve bipler.
 327|Sultan’ı otomatik güncelle
@@ -761,7 +761,7 @@
 761|Kulaklık bağlantısı kesildi: duraklatıldı.
 762|Gizlilik ve engelleme
 763|Her zaman güvenli bağlantı kullan
-764|Her siteyi https ile açar. Bir sitenin güvenli sürümü yoksa Sultan onu korumasız açmadan önce sorar. Modeminiz ve evdeki diğer cihazlar olduğu gibi kalır.
+764|Sultan uygun sitelerde önce HTTPS'yi dener, HTTP öncesi uyarır. Yerel cihazlar ayrı ele alınır.
 765|Parmak izi takibini engelle
 766|Siteler, bir bilgisayarın resimleri nasıl çizdiğini ve sesi nasıl çaldığını okuyarak onu çerezsiz tanıyabilir. Sultan bu değerleri her site için biraz değiştirir, Brave gibi.
 767|Kulaklığınız çıkarıldığında veya Bluetooth kulaklığın bağlantısı kesildiğinde videoları duraklatır, böylece hoparlörden hiçbir şey çalmaz. Windows kulaklığı ayrı bir cihaz olarak gösterdiğinde çalışır.
@@ -882,7 +882,7 @@
 882|Bu klasör açılamıyor.
 883|Uzantılar
 884|Chrome uzantıları
-885|Bu açıkken site verileri yalnızca bellekte değil, diskinizde de bulunur. Sultan kilitlendiğinde, son izler de bir sonraki açılışta silinir. Bir uzantının kendisi için kaydettikleri bu bilgisayarda kalır. Yeniden başlatınca geçerli olur.
+885|Uzantılar açıkken site verileri diskte saklanabilir. Sultan kilitlenince bunları silmeye çalışır; uzantı verileri kalabilir. Yeniden başlatma gerekir.
 886|Her web sitesini okuyup değiştirebilir
 887|Seçenekler
 888|Kapat

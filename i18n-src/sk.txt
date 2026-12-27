@@ -6,7 +6,7 @@
 6|Nová verzia Sultanu je pripravená.
 7|Reštartovať
 8|Neskôr
-9|Zatiaľ nemáte kľúč na obnovenie. Ak zabudnete heslo, prídete o obľúbené a prihlasovacie údaje navždy.
+9|Bez obnovovacieho kľúča môže zabudnuté heslo znamenať stratu prístupu k uloženým údajom.
 10|Vytvoriť
 11|Už sa nepýtať
 12|Pustite na zobrazenie vedľa seba
@@ -321,7 +321,7 @@
 321|Prihlásenia na vašich weboch sa uchovávajú šifrované vaším heslom, takže sa po zamknutí nemusíte znova prihlasovať. Vyp.: každé zamknutie vás všade odhlási.
 322|História sa uchováva šifrovaná vaším heslom. Vyp.: pri každom zamknutí sa zabudne.
 323|Ponúkať uloženie a vyplnenie prihlásení
-324|Uložené prihlásenia sú šifrované vaším heslom a pri zamknutí sa vymažú z pamäte.
+324|Uložené prihlasovacie údaje sú šifrované a v zamknutom Sultane nedostupné.
 325|Zvuky rozhrania
 326|Jemné cvaknutia a pípnutia pri používaní tlačidiel, panelov a kariet Sultanu.
 327|Aktualizovať Sultan automaticky
@@ -761,7 +761,7 @@
 761|Slúchadlá odpojené: pozastavené.
 762|Súkromie a blokovanie
 763|Vždy používať zabezpečené pripojenia
-764|Otvára každý web cez https. Ak web nemá zabezpečenú verziu, Sultan sa spýta, než ho otvorí bez ochrany. Váš router a ďalšie zariadenia doma zostanú bez zmeny.
+764|Sultan na vhodných weboch najprv skúsi HTTPS a pred HTTP varuje. Miestne zariadenia rieši osobitne.
 765|Blokovať fingerprinting
 766|Weby dokážu rozpoznať počítač bez cookies tak, že čítajú, ako kreslí obrázky a prehráva zvuk. Sultan tieto hodnoty pre každý web mierne mení, rovnako ako Brave.
 767|Pozastaví videá, keď odpojíte slúchadlá alebo sa odpoja slúchadlá Bluetooth, aby nič nehralo z reproduktorov. Funguje, keď Windows zobrazuje slúchadlá ako samostatné zariadenie.
@@ -882,7 +882,7 @@
 882|Tento priečinok sa nedá otvoriť.
 883|Rozšírenia
 884|Rozšírenia Chrome
-885|Keď je to zapnuté, údaje webov sú na disku, nie iba v pamäti. Vymažú sa, keď sa Sultan zamkne, a posledné stopy pri ďalšom spustení. Čo si rozšírenie uloží pre seba, zostáva v tomto počítači. Prejaví sa po reštarte.
+885|Pri zapnutých rozšíreniach môžu byť dáta webov na disku. Sultan sa ich pri zamknutí pokúsi vymazať; dáta rozšírení môžu zostať. Nutný reštart.
 886|Môže čítať a meniť všetky weby
 887|Možnosti
 888|Vypnúť
