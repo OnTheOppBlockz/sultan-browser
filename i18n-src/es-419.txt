@@ -6,7 +6,7 @@
 6|Hay una nueva versión de Sultan lista.
 7|Reiniciar ahora
 8|Más tarde
-9|Aún no tienes clave de recuperación. Si olvidas tu contraseña, perderás tus favoritos e inicios de sesión para siempre.
+9|Sin clave de recuperación, olvidar tu contraseña puede hacerte perder el acceso a los datos guardados.
 10|Crear una
 11|No volver a preguntar
 12|Suelta para ver las pestañas una al lado de la otra
@@ -321,7 +321,7 @@
 321|Los inicios de sesión de tus sitios se guardan cifrados con tu contraseña, así no tienes que volver a iniciar sesión tras bloquear. Desactivado: cada bloqueo cierra tus sesiones en todas partes.
 322|El historial se guarda cifrado con tu contraseña. Desactivado: se olvida cada vez que bloqueas.
 323|Ofrecer guardar y rellenar inicios de sesión
-324|Los inicios de sesión guardados están cifrados con tu contraseña y se borran de la memoria al bloquear.
+324|Las credenciales guardadas están cifradas y no están disponibles en Sultan mientras esté bloqueado.
 325|Sonidos de la interfaz
 326|Clics y tonos suaves al usar los botones, paneles y pestañas de Sultan.
 327|Actualizar Sultan automáticamente
@@ -761,7 +761,7 @@
 761|Auriculares desconectados: en pausa.
 762|Privacidad y bloqueo
 763|Usar siempre conexiones seguras
-764|Abre cada sitio por https. Si un sitio no tiene versión segura, Sultan pregunta antes de abrirlo sin protección. Tu router y otros dispositivos de casa se quedan como están.
+764|Sultan intenta HTTPS primero en sitios aptos y advierte antes de HTTP. Los dispositivos locales se tratan por separado.
 765|Bloquear la huella digital
 766|Los sitios pueden reconocer un PC sin cookies leyendo cómo dibuja imágenes y reproduce sonido. Sultan cambia ligeramente estos valores para cada sitio, como Brave.
 767|Pausa los videos cuando desconectas los auriculares o se desconectan los auriculares Bluetooth, para que nada suene por los altavoces. Funciona cuando Windows muestra los auriculares como un dispositivo propio.
@@ -882,7 +882,7 @@
 882|Esa carpeta no se puede abrir.
 883|Extensiones
 884|Extensiones de Chrome
-885|Mientras esté activado, los datos de los sitios están en tu disco y no solo en la memoria. Se borran cuando Sultan se bloquea, y los últimos rastros en el siguiente inicio. Lo que una extensión guarda para sí misma se queda en esta computadora. Se aplica después de reiniciar.
+885|Con extensiones activas, los datos de sitios pueden guardarse en disco. Sultan intenta borrarlos al bloquear; los datos de extensiones pueden quedar. Requiere reiniciar.
 886|Puede leer y cambiar todos los sitios web
 887|Opciones
 888|Desactivar

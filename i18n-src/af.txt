@@ -6,7 +6,7 @@
 6|’n Nuwe weergawe van Sultan is gereed.
 7|Herbegin nou
 8|Later
-9|Jy het nog nie ’n herstelsleutel nie. As jy jou wagwoord vergeet, is jou boekmerke en aanmeldings vir altyd weg.
+9|Sonder ’n herstelsleutel kan ’n vergete wagwoord toegang tot gestoorde data kos.
 10|Skep nou
 11|Moenie weer vra nie
 12|Los om langs mekaar te wys
@@ -316,7 +316,7 @@
 321|Jou webwerwe se aanmeldings word geënkripteer met jou wagwoord gehou, sodat jy nie ná sluiting weer hoef aan te meld nie. Af: elke sluiting meld jou oral af.
 322|Geskiedenis word geënkripteer met jou wagwoord gehou. Af: dit word vergeet elke keer as jy sluit.
 323|Bied aan om aanmeldings te stoor en in te vul
-324|Gestoorde aanmeldings is met jou wagwoord geënkripteer en word uit geheue gevee wanneer gesluit word.
+324|Gestoorde aanmeldbesonderhede is geënkripteer en ontoeganklik in Sultan wanneer dit gesluit is.
 325|Koppelvlakklanke
 326|Sagte klikke en piepies wanneer jy Sultan se knoppies, panele en oortjies gebruik.
 327|Werk Sultan outomaties by
@@ -749,7 +749,7 @@
 761|Oorfone ontkoppel: gepouseer.
 762|Privaatheid en blokkering
 763|Gebruik altyd veilige verbindings
-764|Maak elke webwerf oor https oop. As ’n webwerf geen veilige weergawe het nie, vra Sultan voordat dit onbeskermd oopgemaak word. Jou router en ander toestelle by die huis bly soos hulle is.
+764|Sultan probeer HTTPS eerste op geskikte werwe en waarsku voor HTTP. Plaaslike toestelle word apart hanteer.
 765|Blokkeer vingerafdrukke
 766|Webwerwe kan ’n rekenaar sonder koekies herken deur te lees hoe dit prente teken en klank speel. Sultan verander dié waardes effens vir elke webwerf, soos Brave.
 767|Pouseer video’s wanneer jou oorfone uitgetrek word of Bluetooth-oorfone ontkoppel, sodat niks deur die luidsprekers speel nie. Werk wanneer Windows die oorfone as ’n eie toestel wys.
@@ -870,7 +870,7 @@
 882|Daardie vouer kan nie oopgemaak word nie.
 883|Uitbreidings
 884|Chrome-uitbreidings
-885|Terwyl dit aan is, is webwerfdata op jou skyf in plaas van net in die geheue. Dit word uitgevee wanneer Sultan sluit, en die laaste spore met die volgende begin. Wat 'n uitbreiding vir homself stoor, bly op hierdie rekenaar. Tree in werking ná 'n herbegin.
+885|Met uitbreidings aan kan werfdata op skyf wees. Sultan probeer dit uitvee wanneer dit sluit; uitbreidingsdata kan bly. Herbegin vereis.
 886|Kan elke webwerf lees en verander
 887|Opsies
 888|Skakel af

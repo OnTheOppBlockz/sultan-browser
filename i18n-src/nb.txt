@@ -6,7 +6,7 @@
 6|En ny versjon av Sultan er klar.
 7|Start på nytt nå
 8|Senere
-9|Ingen gjenopprettingsnøkkel ennå. Hvis du glemmer passordet, mister du favorittene og påloggingene dine for godt.
+9|Uten gjenopprettingsnøkkel kan et glemt passord føre til at du mister tilgang til lagrede data.
 10|Opprett en
 11|Ikke spør igjen
 12|Slipp for å vise side om side
@@ -321,7 +321,7 @@
 321|Påloggingene til nettstedene dine lagres kryptert med passordet ditt, så du slipper å logge på igjen etter låsing. Av: hver låsing logger deg av overalt.
 322|Loggen lagres kryptert med passordet ditt. Av: den glemmes ved hver låsing.
 323|Tilby å lagre og fylle ut pålogginger
-324|Lagrede pålogginger er kryptert med passordet ditt og slettes fra minnet når du låser.
+324|Lagrede innloggingsopplysninger er kryptert og utilgjengelige i Sultan når det er låst.
 325|Grensesnittlyder
 326|Myke klikk og pip når du bruker Sultans knapper, paneler og faner.
 327|Oppdater Sultan automatisk
@@ -761,7 +761,7 @@
 761|Hodetelefoner frakoblet: satt på pause.
 762|Personvern og blokkering
 763|Bruk alltid sikre tilkoblinger
-764|Åpner alle nettsteder over https. Hvis et nettsted ikke har en sikker versjon, spør Sultan før det åpnes ubeskyttet. Ruteren din og andre enheter hjemme blir som de er.
+764|Sultan prøver HTTPS først på egnede nettsteder og varsler før HTTP. Lokale enheter behandles separat.
 765|Blokker fingeravtrykk
 766|Nettsteder kan kjenne igjen en PC uten informasjonskapsler ved å lese hvordan den tegner bilder og spiller av lyd. Sultan endrer disse verdiene litt for hvert nettsted, som Brave.
 767|Setter videoer på pause når hodetelefonene kobles fra eller Bluetooth-hodetelefoner mister forbindelsen, så ingenting spilles i høyttalerne. Virker når Windows viser hodetelefonene som en egen enhet.
@@ -882,7 +882,7 @@
 882|Mappen kan ikke åpnes.
 883|Utvidelser
 884|Chrome-utvidelser
-885|Mens dette er på, ligger nettstedsdata på disken i stedet for bare i minnet. De slettes når Sultan låses, og de siste sporene ved neste start. Det en utvidelse lagrer for seg selv, blir på denne PC-en. Trer i kraft etter omstart.
+885|Med utvidelser på kan nettstedsdata ligge på disk. Sultan prøver å slette dem ved låsing; utvidelsesdata kan bli igjen. Omstart kreves.
 886|Kan lese og endre alle nettsteder
 887|Alternativer
 888|Slå av

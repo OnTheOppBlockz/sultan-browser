@@ -1,4 +1,3 @@
-9|No recovery key yet. If you forget your password, your favourites and logins are lost for good.
 36|Favourites (Ctrl+D adds the page)
 62|Theatre mode (Alt+T)
 115|Added to favourites

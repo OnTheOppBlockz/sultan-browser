@@ -6,7 +6,7 @@
 6|Toleo jipya la Sultan liko tayari.
 7|Zima na uwashe sasa
 8|Baadaye
-9|Bado huna ufunguo wa kurejesha. Ukisahau nenosiri lako, alamisho na kumbukumbu zako za kuingia zitapotea milele.
+9|Bila ufunguo wa urejeshaji, kusahau nenosiri kunaweza kukunyima ufikiaji wa data iliyohifadhiwa.
 10|Unda sasa
 11|Usiulize tena
 12|Achilia ili kuonyesha kando kwa kando
@@ -316,7 +316,7 @@
 321|Kuingia kwako kwenye tovuti huhifadhiwa kukiwa kumesimbwa kwa nenosiri lako, hivyo huhitaji kuingia tena baada ya kufunga. Imezimwa: kila kufunga hukutoa kila mahali.
 322|Historia huhifadhiwa ikiwa imesimbwa kwa nenosiri lako. Imezimwa: husahaulika kila unapofunga.
 323|Jitolee kuhifadhi na kujaza kumbukumbu za kuingia
-324|Kumbukumbu za kuingia zilizohifadhiwa zimesimbwa kwa nenosiri lako na hufutwa kwenye kumbukumbu unapofunga.
+324|Taarifa za kuingia zilizohifadhiwa zimesimbwa na hazipatikani Sultan ikiwa imefungwa.
 325|Sauti za kiolesura
 326|Mibofyo na milio laini unapotumia vitufe, paneli na vichupo vya Sultan.
 327|Sasisha Sultan kiotomatiki
@@ -749,7 +749,7 @@
 761|Vipokea sauti vimetenganishwa: imesitishwa.
 762|Faragha na kuzuia
 763|Tumia miunganisho salama kila mara
-764|Hufungua kila tovuti kupitia https. Ikiwa tovuti haina toleo salama, Sultan huuliza kabla ya kuifungua bila ulinzi. Ruta yako na vifaa vingine vya nyumbani vinabaki kama vilivyo.
+764|Sultan hujaribu HTTPS kwanza kwenye tovuti zinazofaa na kuonya kabla ya HTTP. Vifaa vya ndani hushughulikiwa kando.
 765|Zuia ufuatiliaji wa alama za vidole
 766|Tovuti zinaweza kutambua kompyuta bila vidakuzi kwa kusoma jinsi inavyochora picha na kucheza sauti. Sultan hubadilisha thamani hizi kidogo kwa kila tovuti, kama Brave.
 767|Husitisha video vipokea sauti vinapochomolewa au vipokea sauti vya Bluetooth vinapotenganishwa, ili kisichezwe chochote kupitia spika. Hufanya kazi Windows inapoonyesha vipokea sauti kama kifaa chake.
@@ -870,7 +870,7 @@
 882|Folda hiyo haiwezi kufunguliwa.
 883|Viendelezi
 884|Viendelezi vya Chrome
-885|Hii ikiwa imewashwa, data ya tovuti huwa kwenye diski yako badala ya kwenye kumbukumbu pekee. Hufutwa Sultan inapojifunga, na mabaki ya mwisho inapoanza tena. Kinachohifadhiwa na kiendelezi kwa ajili yake chenyewe husalia kwenye Kompyuta hii. Hutekelezwa baada ya kuwasha upya.
+885|Viendelezi vikiwashwa, data ya tovuti inaweza kuhifadhiwa kwenye diski. Sultan hujaribu kuifuta inapofungwa; data ya viendelezi inaweza kubaki. Anzisha upya.
 886|Kinaweza kusoma na kubadilisha kila tovuti
 887|Chaguo
 888|Zima

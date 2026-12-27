@@ -6,7 +6,7 @@
 6|Handa na ang bagong bersyon ng Sultan.
 7|I-restart ngayon
 8|Mamaya
-9|Wala ka pang recovery key. Kapag nakalimutan mo ang password, mawawala nang tuluyan ang iyong mga bookmark at login.
+9|Kung walang recovery key, ang pagkalimot sa password ay maaaring mag-alis ng access sa naka-save na data.
 10|Gumawa ngayon
 11|Huwag nang itanong
 12|Bitawan para ipakita nang magkatabi
@@ -316,7 +316,7 @@
 321|Itinatago nang naka-encrypt ang mga sign-in mo sa mga site, kaya hindi mo kailangang mag-sign in muli pagkatapos mag-lock. Off: bawat lock ay nagsa-sign out sa iyo kahit saan.
 322|Itinatago nang naka-encrypt ang history gamit ang iyong password. Off: nakakalimutan ito tuwing nagla-lock ka.
 323|Mag-alok na i-save at punan ang mga login
-324|Naka-encrypt gamit ang iyong password ang mga naka-save na login at binubura sa memory kapag nagla-lock.
+324|Naka-encrypt ang naka-save na mga detalye sa pag-login at hindi magagamit sa Sultan habang naka-lock.
 325|Mga tunog ng interface
 326|Malalambot na click at tunog kapag ginagamit mo ang mga button, panel at tab ng Sultan.
 327|Awtomatikong i-update ang Sultan
@@ -749,7 +749,7 @@
 761|Natanggal ang headphones: naka-pause.
 762|Privacy at pag-block
 763|Palaging gumamit ng secure na koneksyon
-764|Binubuksan ang bawat site sa https. Kung walang secure na bersyon ang site, magtatanong ang Sultan bago ito buksan nang walang proteksyon. Hindi ginagalaw ang iyong router at iba pang device sa bahay.
+764|Sinusubukan muna ng Sultan ang HTTPS sa angkop na mga site at nagbababala bago ang HTTP. Hiwalay ang paghawak sa mga lokal na device.
 765|I-block ang fingerprinting
 766|Makikilala ng mga site ang PC kahit walang cookies sa pagbasa kung paano ito gumuguhit ng larawan at nagpapatugtog ng tunog. Bahagyang binabago ng Sultan ang mga ito para sa bawat site, gaya ng Brave.
 767|Pino-pause ang mga video kapag tinanggal ang headphones o nadiskonekta ang Bluetooth headphones, para walang tumunog sa speaker. Gumagana kapag ipinapakita ng Windows ang headphones bilang sariling device.
@@ -870,7 +870,7 @@
 882|Hindi mabuksan ang folder na iyon.
 883|Mga extension
 884|Mga extension ng Chrome
-885|Habang naka-on ito, nasa disk mo ang data ng mga website at hindi lang sa memory. Binubura ito kapag nag-lock ang Sultan, at ang mga huling bakas sa susunod na pagbukas. Ang sine-save ng extension para sa sarili nito ay nananatili sa PC na ito. Magkakabisa pagkatapos mag-restart.
+885|Kapag naka-on ang mga extension, maaaring nasa disk ang data ng site. Sinusubukan itong burahin ng Sultan sa pag-lock; maaaring manatili ang data ng extension. Kailangang i-restart.
 886|Kayang basahin at baguhin ang bawat website
 887|Mga opsyon
 888|I-off

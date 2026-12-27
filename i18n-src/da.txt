@@ -6,7 +6,7 @@
 6|En ny version af Sultan er klar.
 7|Genstart nu
 8|Senere
-9|Ingen gendannelsesnøgle endnu. Hvis du glemmer din adgangskode, mister du dine favoritter og logins for altid.
+9|Uden en gendannelsesnøgle kan en glemt adgangskode betyde, at du mister adgangen til gemte data.
 10|Opret en
 11|Spørg ikke igen
 12|Slip for at vise side om side
@@ -321,7 +321,7 @@
 321|Dine websteders logins gemmes krypteret med din adgangskode, så du ikke skal logge ind igen efter låsning. Fra: hver låsning logger dig ud overalt.
 322|Historikken gemmes krypteret med din adgangskode. Fra: den glemmes ved hver låsning.
 323|Tilbyd at gemme og udfylde logins
-324|Gemte logins er krypteret med din adgangskode og slettes fra hukommelsen, når du låser.
+324|Gemte loginoplysninger er krypteret og utilgængelige i Sultan, mens det er låst.
 325|Lyde i brugerfladen
 326|Bløde klik og bip, når du bruger Sultans knapper, paneler og faner.
 327|Opdater Sultan automatisk
@@ -761,7 +761,7 @@
 761|Hovedtelefoner frakoblet: sat på pause.
 762|Privatliv og blokering
 763|Brug altid sikre forbindelser
-764|Åbner alle websites via https. Hvis et website ikke har en sikker version, spørger Sultan, før det åbnes ubeskyttet. Din router og andre enheder derhjemme forbliver som de er.
+764|Sultan prøver først HTTPS på egnede websteder og advarer før HTTP. Lokale enheder behandles separat.
 765|Bloker fingerprinting
 766|Websites kan genkende en pc uden cookies ved at aflæse, hvordan den tegner billeder og afspiller lyd. Sultan ændrer disse værdier en smule for hvert website, ligesom Brave.
 767|Sætter videoer på pause, når hovedtelefonerne tages ud eller Bluetooth-hovedtelefoner afbrydes, så intet spiller i højttalerne. Virker, når Windows viser hovedtelefonerne som en selvstændig enhed.
@@ -882,7 +882,7 @@
 882|Mappen kan ikke åbnes.
 883|Udvidelser
 884|Chrome-udvidelser
-885|Mens dette er slået til, ligger webstedsdata på din disk i stedet for kun i hukommelsen. De slettes, når Sultan låser, og de sidste spor ved næste start. Det, en udvidelse gemmer til sig selv, bliver på denne pc. Træder i kraft efter en genstart.
+885|Med udvidelser slået til kan webstedsdata ligge på disken. Sultan forsøger at rydde dem ved låsning; udvidelsesdata kan blive. Genstart kræves.
 886|Kan læse og ændre alle websteder
 887|Indstillinger
 888|Slå fra

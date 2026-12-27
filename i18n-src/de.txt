@@ -6,7 +6,7 @@
 6|Eine neue Version von Sultan ist bereit.
 7|Jetzt neu starten
 8|Später
-9|Noch kein Wiederherstellungsschlüssel. Wenn du dein Passwort vergisst, sind deine Favoriten und Logins für immer verloren.
+9|Ohne Wiederherstellungsschlüssel kann ein vergessenes Passwort den Zugriff auf gespeicherte Daten kosten.
 10|Jetzt erstellen
 11|Nicht mehr fragen
 12|Loslassen, um beide Tabs nebeneinander anzuzeigen
@@ -321,7 +321,7 @@
 321|Die Anmeldungen deiner Seiten werden verschlüsselt mit deinem Passwort aufbewahrt, sodass du dich nach dem Sperren nicht neu anmelden musst. Aus: Jedes Sperren meldet dich überall ab.
 322|Der Verlauf wird verschlüsselt mit deinem Passwort aufbewahrt. Aus: Er wird bei jedem Sperren vergessen.
 323|Speichern und Ausfüllen von Logins anbieten
-324|Gespeicherte Logins sind mit deinem Passwort verschlüsselt und werden beim Sperren aus dem Speicher gelöscht.
+324|Gespeicherte Zugangsdaten sind verschlüsselt und in Sultan bei Sperrung nicht verfügbar.
 325|Töne der Benutzeroberfläche
 326|Sultan gibt leise Klicks und kurze Töne aus, wenn du Schaltflächen, Seitenleisten und Tabs benutzt.
 327|Sultan automatisch aktualisieren
@@ -761,7 +761,7 @@
 761|Kopfhörer getrennt: angehalten.
 762|Datenschutz und Blockieren
 763|Immer sichere Verbindungen verwenden
-764|Öffnet jede Website über https. Hat eine Website keine sichere Version, fragt Sultan, bevor sie ungeschützt geöffnet wird. Dein Router und andere Geräte zu Hause bleiben, wie sie sind.
+764|Sultan versucht bei geeigneten Seiten zuerst HTTPS und warnt vor HTTP. Lokale Geräte werden getrennt behandelt.
 765|Fingerprinting blockieren
 766|Websites können einen PC ohne Cookies erkennen, indem sie auslesen, wie er Bilder zeichnet und Töne abspielt. Sultan verändert diese Werte für jede Website leicht, wie Brave.
 767|Hält Videos an, wenn die Kopfhörer abgezogen werden oder Bluetooth-Kopfhörer sich trennen, damit nichts über die Lautsprecher läuft. Funktioniert, wenn Windows die Kopfhörer als eigenes Gerät führt.
@@ -882,7 +882,7 @@
 882|Dieser Ordner lässt sich nicht öffnen.
 883|Erweiterungen
 884|Chrome-Erweiterungen
-885|Solange das an ist, liegen Websitedaten auf deiner Festplatte statt nur im Arbeitsspeicher. Sie werden gelöscht, wenn Sultan sperrt, und die letzten Spuren beim nächsten Start. Was eine Erweiterung für sich speichert, bleibt auf diesem PC. Wirkt nach einem Neustart.
+885|Bei aktiven Erweiterungen können Websitedaten auf dem Datenträger liegen. Sultan versucht sie beim Sperren zu löschen; Erweiterungsdaten können bleiben. Neustart nötig.
 886|Kann jede Website lesen und verändern
 887|Optionen
 888|Ausschalten

@@ -6,7 +6,7 @@
 6|Paruošta nauja Sultan versija.
 7|Paleisti iš naujo dabar
 8|Vėliau
-9|Dar neturite atkūrimo rakto. Jei pamiršite slaptažodį, adresyną ir prisijungimo duomenis prarasite visam laikui.
+9|Be atkūrimo rakto pamiršus slaptažodį galima prarasti prieigą prie išsaugotų duomenų.
 10|Sukurti
 11|Daugiau neklausti
 12|Atleiskite, kad būtų rodoma greta
@@ -321,7 +321,7 @@
 321|Jūsų svetainių prisijungimai saugomi užšifruoti jūsų slaptažodžiu, todėl užrakinus nereikia jungtis iš naujo. Išj.: kiekvienas užrakinimas jus atjungia visur.
 322|Istorija saugoma užšifruota jūsų slaptažodžiu. Išj.: ji pamirštama kiekvieną kartą užrakinant.
 323|Siūlyti išsaugoti ir įvesti prisijungimus
-324|Išsaugoti prisijungimai užšifruoti jūsų slaptažodžiu ir ištrinami iš atminties užrakinant.
+324|Išsaugoti prisijungimo duomenys užšifruoti ir nepasiekiami užrakintame Sultan.
 325|Sąsajos garsai
 326|Švelnūs spragtelėjimai ir signalai naudojant Sultan mygtukus, skydelius ir skirtukus.
 327|Atnaujinti Sultan automatiškai
@@ -761,7 +761,7 @@
 761|Ausinės atjungtos: pristabdyta.
 762|Privatumas ir blokavimas
 763|Visada naudoti saugius ryšius
-764|Kiekvieną svetainę atidaro per https. Jei svetainė neturi saugios versijos, Sultan paklausia prieš atidarydamas ją be apsaugos. Maršrutizatorius ir kiti namų įrenginiai paliekami kaip yra.
+764|Tinkamose svetainėse Sultan pirmiausia bando HTTPS ir įspėja prieš HTTP. Vietiniai įrenginiai tvarkomi atskirai.
 765|Blokuoti skaitmeninius pirštų atspaudus
 766|Svetainės gali atpažinti kompiuterį be slapukų, nuskaitydamos, kaip jis piešia vaizdus ir groja garsą. Sultan kiekvienai svetainei šias reikšmes šiek tiek pakeičia, kaip „Brave“.
 767|Pristabdo vaizdo įrašus, kai ausinės ištraukiamos arba „Bluetooth“ ausinės atsijungia, kad niekas negrotų per garsiakalbius. Veikia, kai „Windows“ rodo ausines kaip atskirą įrenginį.
@@ -882,7 +882,7 @@
 882|Šio aplanko atidaryti nepavyksta.
 883|Plėtiniai
 884|Chrome plėtiniai
-885|Kol tai įjungta, svetainių duomenys yra diske, o ne tik atmintyje. Jie ištrinami, kai Sultan užrakinama, o paskutiniai pėdsakai – kitą kartą paleidžiant. Tai, ką plėtinys įrašo sau, lieka šiame kompiuteryje. Įsigalioja paleidus iš naujo.
+885|Įjungus plėtinius svetainių duomenys gali būti diske. Užrakinus Sultan bando juos ištrinti; plėtinių duomenys gali likti. Reikia paleisti iš naujo.
 886|Gali skaityti ir keisti visas svetaines
 887|Parinktys
 888|Išjungti

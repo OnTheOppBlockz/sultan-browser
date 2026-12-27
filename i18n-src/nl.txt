@@ -6,7 +6,7 @@
 6|Er staat een nieuwe versie van Sultan klaar.
 7|Nu opnieuw starten
 8|Later
-9|Nog geen herstelsleutel. Als je je wachtwoord vergeet, ben je je favorieten en logins voorgoed kwijt.
+9|Zonder herstelsleutel kun je bij een vergeten wachtwoord de toegang tot opgeslagen gegevens verliezen.
 10|Er een maken
 11|Niet meer vragen
 12|Loslaten om ze naast elkaar te tonen
@@ -321,7 +321,7 @@
 321|De aanmeldingen van je sites worden versleuteld met je wachtwoord bewaard, zodat je na vergrendelen niet opnieuw hoeft in te loggen. Uit: elke vergrendeling meldt je overal af.
 322|Geschiedenis wordt versleuteld met je wachtwoord bewaard. Uit: ze wordt bij elke vergrendeling vergeten.
 323|Aanbieden om logins op te slaan en in te vullen
-324|Opgeslagen logins zijn versleuteld met je wachtwoord en worden bij vergrendelen uit het geheugen gewist.
+324|Opgeslagen inloggegevens zijn versleuteld en in Sultan niet beschikbaar zolang het vergrendeld is.
 325|Interfacegeluiden
 326|Zachte klikjes en piepjes als je de knoppen, panelen en tabbladen van Sultan gebruikt.
 327|Sultan automatisch bijwerken
@@ -761,7 +761,7 @@
 761|Koptelefoon losgekoppeld: gepauzeerd.
 762|Privacy en blokkeren
 763|Altijd beveiligde verbindingen gebruiken
-764|Opent elke site via https. Heeft een site geen beveiligde versie, dan vraagt Sultan het eerst voordat die onbeveiligd opent. Je router en andere apparaten thuis blijven zoals ze zijn.
+764|Sultan probeert eerst HTTPS op geschikte sites en waarschuwt vóór HTTP. Lokale apparaten worden apart behandeld.
 765|Fingerprinting blokkeren
 766|Sites kunnen een pc zonder cookies herkennen door uit te lezen hoe die afbeeldingen tekent en geluid afspeelt. Sultan verandert deze waarden per site een beetje, zoals Brave.
 767|Pauzeert video’s als je koptelefoon wordt losgekoppeld of een bluetooth-koptelefoon de verbinding verbreekt, zodat er niets via de speakers speelt. Werkt als Windows de koptelefoon als eigen apparaat toont.
@@ -882,7 +882,7 @@
 882|Die map kan niet worden geopend.
 883|Extensies
 884|Chrome-extensies
-885|Zolang dit aan staat, staan websitegegevens op je schijf in plaats van alleen in het geheugen. Ze worden gewist als Sultan vergrendelt, en de laatste sporen bij de volgende start. Wat een extensie voor zichzelf opslaat, blijft op deze pc. Werkt na een herstart.
+885|Met extensies aan kunnen sitegegevens op schijf staan. Sultan probeert ze bij vergrendeling te wissen; extensiegegevens kunnen blijven. Herstart vereist.
 886|Kan elke website lezen en wijzigen
 887|Opties
 888|Uitschakelen

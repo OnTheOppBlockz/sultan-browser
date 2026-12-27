@@ -6,7 +6,7 @@
 6|Nová verze Sultanu je připravena.
 7|Restartovat
 8|Později
-9|Zatím nemáte klíč pro obnovení. Pokud zapomenete heslo, přijdete o oblíbené a přihlašovací údaje navždy.
+9|Bez obnovovacího klíče může zapomenuté heslo znamenat ztrátu přístupu k uloženým datům.
 10|Vytvořit
 11|Už se neptat
 12|Pusťte pro zobrazení vedle sebe
@@ -321,7 +321,7 @@
 321|Přihlášení na vašich webech se uchovávají šifrovaná vaším heslem, takže se po zamčení nemusíte znovu přihlašovat. Vyp.: každé zamčení vás všude odhlásí.
 322|Historie se uchovává šifrovaná vaším heslem. Vyp.: při každém zamčení se zapomene.
 323|Nabízet uložení a vyplnění přihlášení
-324|Uložená přihlášení jsou šifrovaná vaším heslem a při zamčení se vymažou z paměti.
+324|Uložené přihlašovací údaje jsou šifrované a v uzamčeném Sultanu nedostupné.
 325|Zvuky rozhraní
 326|Jemná cvaknutí a pípnutí při používání tlačítek, panelů a karet Sultanu.
 327|Aktualizovat Sultan automaticky
@@ -761,7 +761,7 @@
 761|Sluchátka odpojena: pozastaveno.
 762|Soukromí a blokování
 763|Vždy používat zabezpečená připojení
-764|Otevírá každý web přes https. Pokud web nemá zabezpečenou verzi, Sultan se zeptá, než ho otevře bez ochrany. Váš router a další zařízení doma zůstanou beze změny.
+764|Sultan na vhodných webech nejprve zkusí HTTPS a před HTTP varuje. Místní zařízení se řeší zvlášť.
 765|Blokovat fingerprinting
 766|Weby mohou poznat počítač bez cookies tím, že čtou, jak kreslí obrázky a přehrává zvuk. Sultan tyto hodnoty pro každý web mírně mění, stejně jako Brave.
 767|Pozastaví videa, když odpojíte sluchátka nebo se odpojí sluchátka Bluetooth, aby nic nehrálo z reproduktorů. Funguje, když Windows zobrazuje sluchátka jako samostatné zařízení.
@@ -882,7 +882,7 @@
 882|Tuto složku nelze otevřít.
 883|Rozšíření
 884|Rozšíření Chrome
-885|Když je to zapnuté, jsou data webů na disku, a ne jen v paměti. Smažou se, když se Sultan zamkne, a poslední stopy při příštím spuštění. Co si rozšíření uloží pro sebe, zůstává v tomto počítači. Projeví se po restartu.
+885|Při zapnutých rozšířeních mohou data webů být na disku. Sultan se je při uzamčení pokusí vymazat; data rozšíření mohou zůstat. Nutný restart.
 886|Může číst a měnit všechny weby
 887|Možnosti
 888|Vypnout

@@ -6,7 +6,7 @@
 6|Sultanin uusi versio on valmis.
 7|Käynnistä uudelleen nyt
 8|Myöhemmin
-9|Palautusavainta ei ole vielä. Jos unohdat salasanan, suosikit ja kirjautumistiedot katoavat lopullisesti.
+9|Ilman palautusavainta salasanan unohtaminen voi estää pääsyn tallennettuihin tietoihin.
 10|Luo nyt
 11|Älä kysy uudelleen
 12|Pudota näyttääksesi rinnakkain
@@ -321,7 +321,7 @@
 321|Sivustojesi kirjautumiset säilytetään salasanallasi salattuina, joten sinun ei tarvitse kirjautua uudelleen lukituksen jälkeen. Pois: jokainen lukitus kirjaa sinut ulos kaikkialta.
 322|Historia säilytetään salasanallasi salattuna. Pois: se unohdetaan joka lukituksessa.
 323|Tarjoa kirjautumisten tallentamista ja täyttämistä
-324|Tallennetut kirjautumiset on salattu salasanallasi ja poistetaan muistista lukittaessa.
+324|Tallennetut kirjautumistiedot on salattu, eivätkä ne ole Sultanissa käytettävissä sen ollessa lukittu.
 325|Käyttöliittymän äänet
 326|Pehmeitä napsahduksia ja piippauksia, kun käytät Sultanin painikkeita, paneeleja ja välilehtiä.
 327|Päivitä Sultan automaattisesti
@@ -761,7 +761,7 @@
 761|Kuulokkeet irrotettu: tauotettu.
 762|Yksityisyys ja esto
 763|Käytä aina suojattuja yhteyksiä
-764|Avaa jokaisen sivuston https-yhteydellä. Jos sivustolla ei ole suojattua versiota, Sultan kysyy ennen kuin avaa sen suojaamattomana. Reititin ja muut kodin laitteet jätetään ennalleen.
+764|Sultan yrittää ensin HTTPS:ää sopivilla sivustoilla ja varoittaa ennen HTTP:tä. Paikalliset laitteet käsitellään erikseen.
 765|Estä sormenjälkitunnistus
 766|Sivustot voivat tunnistaa tietokoneen ilman evästeitä lukemalla, miten se piirtää kuvia ja toistaa ääntä. Sultan muuttaa näitä arvoja hieman jokaiselle sivustolle, kuten Brave.
 767|Tauottaa videot, kun kuulokkeet irrotetaan tai Bluetooth-kuulokkeiden yhteys katkeaa, jotta kaiuttimista ei kuulu mitään. Toimii, kun Windows näyttää kuulokkeet omana laitteenaan.
@@ -882,7 +882,7 @@
 882|Kansiota ei voi avata.
 883|Laajennukset
 884|Chrome-laajennukset
-885|Kun tämä on käytössä, sivustojen tiedot ovat levyllä eivätkä vain muistissa. Ne poistetaan, kun Sultan lukittuu, ja viimeiset jäljet seuraavassa käynnistyksessä. Laajennuksen itselleen tallentamat tiedot jäävät tälle tietokoneelle. Tulee voimaan uudelleenkäynnistyksen jälkeen.
+885|Kun laajennukset ovat käytössä, sivustotietoja voi tallentua levylle. Sultan yrittää poistaa ne lukittaessa; laajennustiedot voivat jäädä. Käynnistä uudelleen.
 886|Voi lukea ja muuttaa kaikkia sivustoja
 887|Asetukset
 888|Poista käytöstä

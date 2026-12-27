@@ -32,7 +32,7 @@ function renderExtensions(body) {
   const restart = el('button', { className: 'btn small', textContent: 'Restart now', hidden: !!settings.extensions === extensionsOn });
   box.addEventListener('change', () => { restart.hidden = box.checked === extensionsOn; });
   restart.addEventListener('click', () => window.sultan.restart());
-  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Chrome extensions', el('div', { className: 'hint', textContent: 'While this is on, website data is on your disk instead of only in memory. It is erased when Sultan locks, and the last traces at the next start. What an extension saves for itself stays on this PC. Takes effect after a restart.' })), restart, box));
+  body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Chrome extensions', el('div', { className: 'hint', textContent: 'With extensions on, site data can be stored on disk. Sultan tries to clear it on lock; extension data can remain. Restart required.' })), restart, box));
   if (!extensionsOn) return;
   const rows = el('div'), note = el('div', { className: 'hint', role: 'status' });
   const draw = (list) => rows.replaceChildren(...list.map((x) => {

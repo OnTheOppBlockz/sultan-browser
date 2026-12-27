@@ -6,7 +6,7 @@
 6|Une nouvelle version de Sultan est prête.
 7|Redémarrer maintenant
 8|Plus tard
-9|Pas encore de clé de récupération. Si vous oubliez votre mot de passe, vos favoris et identifiants seront perdus pour de bon.
+9|Sans clé de récupération, oublier votre mot de passe peut vous priver de vos données enregistrées.
 10|En créer une
 11|Ne plus demander
 12|Déposez pour l’afficher côte à côte
@@ -321,7 +321,7 @@
 321|Les connexions de vos sites sont conservées chiffrées avec votre mot de passe, vous n’avez donc pas à vous reconnecter après le verrouillage. Désactivé : chaque verrouillage vous déconnecte partout.
 322|L’historique est conservé chiffré avec votre mot de passe. Désactivé : il est oublié à chaque verrouillage.
 323|Proposer d’enregistrer et remplir les identifiants
-324|Les identifiants enregistrés sont chiffrés avec votre mot de passe et effacés de la mémoire au verrouillage.
+324|Les identifiants enregistrés sont chiffrés et indisponibles dans Sultan lorsqu’il est verrouillé.
 325|Sons de l’interface
 326|Des clics et des sons discrets accompagnent l’utilisation des boutons, des panneaux et des onglets de Sultan.
 327|Mettre à jour Sultan automatiquement
@@ -761,7 +761,7 @@
 761|Écouteurs déconnectés : mis en pause.
 762|Confidentialité et blocage
 763|Toujours utiliser des connexions sécurisées
-764|Ouvre chaque site en https. Si un site n’a pas de version sécurisée, Sultan demande avant de l’ouvrir sans protection. Votre box et vos autres appareils à la maison restent tels quels.
+764|Sultan essaie HTTPS en priorité sur les sites compatibles et avertit avant HTTP. Les appareils locaux sont traités à part.
 765|Bloquer l’empreinte numérique
 766|Les sites peuvent reconnaître un PC sans cookies en lisant sa façon de dessiner les images et de jouer le son. Sultan modifie légèrement ces valeurs pour chaque site, comme Brave.
 767|Met les vidéos en pause quand vos écouteurs sont débranchés ou que des écouteurs Bluetooth se déconnectent, pour que rien ne passe par les haut-parleurs. Fonctionne quand Windows affiche les écouteurs comme un appareil distinct.
@@ -882,7 +882,7 @@
 882|Impossible d’ouvrir ce dossier.
 883|Extensions
 884|Extensions Chrome
-885|Tant que cette option est activée, les données des sites sont sur votre disque et non plus seulement en mémoire. Elles sont effacées quand Sultan se verrouille, et les dernières traces au démarrage suivant. Ce qu’une extension enregistre pour elle-même reste sur ce PC. Prend effet après un redémarrage.
+885|Avec les extensions, les données des sites peuvent être stockées sur disque. Sultan tente de les effacer au verrouillage ; les données des extensions peuvent rester. Redémarrage requis.
 886|Peut lire et modifier tous les sites web
 887|Options
 888|Désactiver
