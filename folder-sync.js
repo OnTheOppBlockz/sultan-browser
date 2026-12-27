@@ -9,7 +9,9 @@ const { base32Encode, normalizeRecoveryKey } = require('./password');
 
 module.exports = (ctx, { LIMIT, failure, current, json, equal, capture, mergeLists, saveState }) => {
 const sync = require('./sync.js');
-const SYNC_FILE = /\.sultansync$/;
+// Cloud clients can append a copy/conflict suffix after the extension.
+// Only these bounded forms are accepted; staged .tmp files stay excluded.
+const SYNC_FILE = /\.sultansync(?: \(\d{1,6}\)|-[\w-]{1,64} conflict)?$/i;
 let syncTimer = null;
 let syncRunning = false;
 let syncNote = { at: 0, error: '' };
