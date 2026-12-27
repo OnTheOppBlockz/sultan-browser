@@ -8,11 +8,11 @@
 #modal-body #print-form .row .label { min-width: 0; overflow-wrap: anywhere; }
 #print-form .field {
   width: 100%; min-width: 0; max-width: 100%; height: auto;
-  min-height: 34px; padding-block: 7px;
+  min-height: var(--panel-control-height); padding-block: 7px;
 }
 #print-form .print-actions {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-  gap: 8px; align-items: stretch;
+  gap: var(--panel-control-gap); align-items: stretch;
 }
 #print-form .print-actions .btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 #print-error { color: var(--danger); overflow-wrap: anywhere; }
@@ -37,7 +37,7 @@
 .ext-row { gap: 10px; }
 .ext-row img { width: 24px; height: 24px; }
 .passkey-choice { display: block; width: 100%; margin-top: 8px; text-align: start; }
-.ask-buttons { display: flex; gap: 10px; margin-top: 14px; }
+.ask-buttons { display: flex; gap: var(--panel-control-gap); margin-top: 14px; }
 /* Page alert/confirm/prompt and the three download/form questions. Keep other
    security and account dialogs untouched; wrap long localized actions and names. */
 .page-dialog-actions { flex-wrap: wrap; }
@@ -75,7 +75,7 @@ body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }
   position: absolute; left: 0; bottom: 0; z-index: 6; max-width: min(62%, 900px); padding: 4px 12px 4px 9px;
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis; direction: ltr; pointer-events: none;
   color: var(--muted); background: var(--panel); border: 1px solid var(--edge); border-width: 1px 1px 0 0; border-top-right-radius: 7px;
-  font-size: 12px; opacity: 0; transform: translateY(100%); transition: opacity .14s, transform .14s ease-out; visibility: hidden;
+  font-size: var(--panel-small-text); opacity: 0; transform: translateY(100%); transition: opacity .14s, transform .14s ease-out; visibility: hidden;
 }
 #link-hint.on { opacity: 1; transform: none; visibility: visible; }
 #link-hint.aside { left: auto !important; right: 0; border-width: 1px 0 0 1px; border-radius: 7px 0 0 0; }
@@ -86,7 +86,7 @@ html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
 /* ---------- alert, confirm, prompt of a page ---------- */
 .talk-text { max-height: calc(46vh / var(--shell-scale)); overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; user-select: text; }
 #talk-field { width: 100%; margin-top: 12px; }
-.talk-quiet { display: flex; gap: 8px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.talk-quiet { display: flex; gap: var(--panel-control-gap); align-items: center; margin-top: 14px; color: var(--muted); font-size: 13px; }
 
 /* Settings > Privacy and blocking: your own ad-block lists and rules */
 .filter-field { padding: 8px 0; }
@@ -168,3 +168,4 @@ body:not(.plain) .stage { container: page-stage / inline-size; }
 /* Dragging across Sultan's own window marks nothing, as in any program. What you may want to copy can still be marked. */
 body { user-select: none; }
 :is(input, textarea, [contenteditable], code, pre, .talk-text, .login-row .who, .dl .name, #settings-about .hint, .settings-status) { user-select: text; }
+
