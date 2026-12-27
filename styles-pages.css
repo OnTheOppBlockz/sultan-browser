@@ -79,7 +79,11 @@ body:has(.tab.active.loading) #btn-reload .ic-stop { display: block; }
 }
 #link-hint.on { opacity: 1; transform: none; visibility: visible; }
 #link-hint.aside { left: auto !important; right: 0; border-width: 1px 0 0 1px; border-radius: 7px 0 0 0; }
-.stage.wp-pinned #link-hint { left: min(var(--wpw, 420px), 100% - 120px); }
+.stage.wp-pinned #link-hint {
+  --hint-reserve: min(var(--wpw, 420px), 100% - 120px);
+  left: var(--hint-reserve); max-width: min(62%, 900px, calc(100% - var(--hint-reserve)));
+}
+:root[data-sidebar=right] .stage.wp-pinned #link-hint { left: 0; }
 html[data-motion]:not([data-motion=full]) #link-hint { transition: none; }
 @media (prefers-reduced-motion: reduce) { #link-hint { transition: none; } }
 
@@ -171,7 +175,7 @@ body:not(.plain) .stage { container: page-stage / inline-size; }
   body:not(.plain) .stage .webpanel { max-width: 100%; }
   html[data-sidebar] body:not(.plain) .stage.wp-pinned .views,
   body:not(.plain) .stage.wp-pinned .views { left: 0; right: 0; }
-  body:not(.plain) .stage.wp-pinned #link-hint { left: 0; right: auto; }
+  body:not(.plain) .stage.wp-pinned #link-hint { --hint-reserve: 0px; left: 0; right: auto; }
   body:not(.plain) .stage .webpanel .drawer-head { flex-wrap: wrap; gap: 4px; }
   body:not(.plain) .stage .webpanel .drawer-head h2 { flex: 1 0 100%; }
   body:not(.plain) .stage .webpanel .wp-actions {
