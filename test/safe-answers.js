@@ -40,6 +40,7 @@ const HEAVY = '(() => { const t = performance.now(); let x = 0; for (let i = 0; 
     const r = await m.evaluate(async () => { const f = document.querySelector('#drawer-body input[type=search]'), out = []; for (const q of ['same pass', 'short', 'c.test']) { f.value = q; f.dispatchEvent(new Event('input')); await new Promise((r) => setTimeout(r, 300)); out.push(document.querySelectorAll('.login-row').length); } return out.join(); });
     return r === '2,1,1' || r;
   });
+  await step('a login with only a password is kept too', async () => m.evaluate(async () => { await window.sultan.loginsSave({ url: 'https://router.test/', username: '', password: 'only-a-password' }); const [l] = await window.sultan.loginsFor('https://router.test'); return (l?.password === 'only-a-password' && l.username === '') || JSON.stringify(l); }));
   const fast = (await page(HEAVY)).split(',');
   await m.evaluate(() => saveSetting({ strictScripts: true })); await sleep(400); await s.quit();
   s = await start(dir); m = await s.unlock('safe-answers-123'); await sleep(1200); await m.evaluate((u) => { newTab(u); }, site); await sleep(1500);

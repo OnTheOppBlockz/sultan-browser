@@ -28,22 +28,22 @@ test('a full disk changes nothing, in both directions', async () => {
 
 const { matches, coversSites, allowsHost, reach } = require('../extension-files');
 const scopes = [
-  [['https://a.test/*'], 'https://a.test/x', true, 'https://a.test/other/*', true, ['https://a.test']],
-  [['https://a.test/*'], 'http://a.test/x', false, '*://a.test/*', false, ['https://a.test']],
-  [['*://*.a.test/*'], 'https://x.a.test/', true, 'http://*.x.a.test/*', true, ['*://*.a.test']],
-  [['*://*.a.test/*'], 'https://a.test/', true, 'https://a.test/*', true, ['*://*.a.test']],
-  [['*://*.a.test/*'], 'https://ba.test/', false, 'https://ba.test/*', false, ['*://*.a.test']],
-  [['https://a.test/*'], 'https://x.a.test/', false, 'https://*.a.test/*', false, ['https://a.test']],
-  [['https://*/*'], 'https://z.test/', true, 'https://*.z.test/*', true, ['https://*']],
-  [['https://*/*'], 'http://z.test/', false, '*://*/*', false, ['https://*']],
+  [['https://a.test/*'], 'https://a.test/x', true, 'https://a.test/other/*', true, ['a.test']],
+  [['https://a.test/*'], 'http://a.test/x', false, '*://a.test/*', false, ['a.test']],
+  [['*://*.a.test/*'], 'https://x.a.test/', true, 'http://*.x.a.test/*', true, ['*.a.test']],
+  [['*://*.a.test/*'], 'https://a.test/', true, 'https://a.test/*', true, ['*.a.test']],
+  [['*://*.a.test/*'], 'https://ba.test/', false, 'https://ba.test/*', false, ['*.a.test']],
+  [['https://a.test/*'], 'https://x.a.test/', false, 'https://*.a.test/*', false, ['a.test']],
+  [['https://*/*'], 'https://z.test/', true, 'https://*.z.test/*', true, 'all'],
+  [['https://*/*'], 'http://z.test/', false, '*://*/*', false, 'all'],
   [['http://*/*', 'https://*/*'], 'http://z.test/', true, '*://*/*', true, 'all'],
-  [['http://a.test/*', 'https://a.test/*'], 'https://a.test/', true, '*://a.test/*', true, ['http://a.test', 'https://a.test']],
+  [['http://a.test/*', 'https://a.test/*'], 'https://a.test/', true, '*://a.test/*', true, ['a.test']],
   [['<all_urls>'], 'https://z.test/', true, 'file:///*', false, 'all'],
   [['<all_urls>'], 'file:///local', false, 'not a pattern', false, 'all'],
   [['ftp://a.test/*'], 'ftp://a.test/', false, 'ftp://a.test/*', false, ['ftp://a.test/*']],
-  [['http://localhost:9000/*'], 'http://localhost:9001/', true, 'http://localhost/*', true, ['http://localhost']],
-  [['https://*.a.test/*'], 'https://a.test.evil.test/', false, 'https://a.test.evil.test/*', false, ['https://*.a.test']],
-  [['http://[::1]:8000/*'], 'http://[::1]:8001/', true, 'http://[::1]/*', true, ['http://[::1]']],
+  [['http://localhost:9000/*'], 'http://localhost:9001/', true, 'http://localhost/*', true, ['localhost']],
+  [['https://*.a.test/*'], 'https://a.test.evil.test/', false, 'https://a.test.evil.test/*', false, ['*.a.test']],
+  [['http://[::1]:8000/*'], 'http://[::1]:8001/', true, 'http://[::1]/*', true, ['[::1]']],
 ];
 for (const [grants, url, access, requested, contained, warning] of scopes) {
   test(grants.join(' + ') + ' / ' + requested + ' / ' + url, async () => {
@@ -62,5 +62,5 @@ test('legacy declarations, optional sites and content scripts in the warning', a
   const e = setup(m, []);
   assert.equal(allowsHost(m, 'https://b.test/'), false);
   assert.equal((await e.call('permissions.contains', { origins: ['http://c.test/*'] })).value, false);
-  assert.deepEqual(reach(m), ['https://a.test', 'https://b.test', 'http://c.test']);
+  assert.deepEqual(reach(m), ['a.test', 'b.test', 'c.test']);
 });

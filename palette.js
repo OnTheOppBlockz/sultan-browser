@@ -195,9 +195,12 @@ const commandPaletteImpl = (() => {
       const row = list.children[i];
       if (!row) return input.removeAttribute('aria-activedescendant');
       row.setAttribute('aria-selected', 'true');
-      // Keep the full selected command readable even in narrow windows and long locales.
-      expandedTitle = row.firstElementChild;
-      Object.assign(expandedTitle.style, { whiteSpace: 'normal', overflowWrap: 'anywhere', gridColumn: '1 / -1' });
+      // A name that is cut off (narrow window, long language) is shown whole while it is selected
+      const title = row.firstElementChild;
+      if (title.scrollWidth > title.clientWidth) {
+        expandedTitle = title;
+        Object.assign(title.style, { whiteSpace: 'normal', overflowWrap: 'anywhere', gridColumn: '1 / -1' });
+      }
       input.setAttribute('aria-activedescendant', row.id);
       row.scrollIntoView({ block: 'nearest' });
     }

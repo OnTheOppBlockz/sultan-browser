@@ -239,7 +239,7 @@ ipcMain.handle('logins:save', (e, login) => {
   const origin = originOf(login.origin || login.url);
   const username = String(login.username || '').slice(0, 200);
   const password = String(login.password || '').slice(0, 500);
-  if (!origin || !username || !password) return loginSummary();
+  if (!origin || !password) return loginSummary(); // some sites ask for a password only
   ctx.logins = ctx.logins.filter((l) => !(l.origin === origin && l.username === username));
   ctx.logins.push({ origin, username, password, updated: Date.now() });
   ctx.saveVault();
@@ -272,7 +272,7 @@ ipcMain.handle('logins:import', async (e) => {
     const origin = originOf(r[iUrl]);
     const username = String(r[iUser] || '').slice(0, 200);
     const password = String(r[iPass] || '').slice(0, 500);
-    if (!origin || !username || !password) continue;
+    if (!origin || !password) continue;
     if (ctx.logins.some((l) => l.origin === origin && l.username === username)) continue;
     ctx.logins.push({ origin, username, password, updated: Date.now() });
     added++;

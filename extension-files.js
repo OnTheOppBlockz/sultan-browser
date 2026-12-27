@@ -143,12 +143,7 @@ const allowsHost = (m, url) => hostPatterns(m).some(p => matches(p, url));
 // declarations visible in the install warning; they do not confer access in the wrapper.
 function reach(m) {
   const all = [...hostPatterns(m), ...list(m.optional_host_permissions), ...(Array.isArray(m.content_scripts) ? m.content_scripts : []).flatMap(c => list(c && c.matches))];
-  if (coversSites(all, '*://*/*')) return 'all';
-  return [...new Set(all.map(p => {
-    const scope = siteScope(p);
-    if (!scope) return p;
-    const scheme = scope.schemes.length === 2 ? '*' : scope.schemes[0];
-    return scheme + '://' + scope.host;
-  }))];
+  if (all.some(p => siteScope(p)?.host === '*')) return 'all';
+  return [...new Set(all.map(p => siteScope(p)?.host ?? p))];
 }
 module.exports = { unpack, unzip, readManifest, hostPatterns, allowsHost, matches, coversSites, reach, PackageError };
