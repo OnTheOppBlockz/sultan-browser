@@ -984,3 +984,11 @@
 984|Uložte si otvorené karty pod názvom a otvorte ich znova neskôr. Zašifrované vaším heslom.
 985|Karty
 986|Dobre si ho zapamätajte: 5 nesprávnych hesiel po sebe vymaže v Sultane všetko.
+987|Záloha je príliš veľká na obnovenie.
+988|Obnovené: {new}. Už existujú: {same}. Ponechaná vaša verzia: {different}. Nedostatok miesta: {full}. Neplatné položky: {invalid}.
+989|Záloha neobsahuje:
+990|Všeobecné nastavenia
+991|Použite heslo, s ktorým ste vytvorili zálohu. Kľúč na obnovenie nemôže otvoriť zálohu ani obnoviť vymazané údaje. Synchronizácia nie je záloha.
+992|Vymazaním Sultan odstránite heslo a miestne údaje prehliadača. Túto akciu nemožno vrátiť späť.
+993|Posledná úspešná synchronizácia: {time}
+994|Čaká na miesto: {count}

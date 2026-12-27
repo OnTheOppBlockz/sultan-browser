@@ -133,3 +133,11 @@
 984|Keep your open tabs under a name, to open them again later. Encrypted with your password.
 985|Tabs
 986|Remember it well: 5 wrong passwords in a row erase everything in Sultan.
+987|The backup is too large to restore.
+988|Restored: {new}. Already there: {same}. Kept your version: {different}. Did not fit: {full}. Invalid items: {invalid}.
+989|Not included in a backup:
+990|General settings
+991|Use the password you made the backup with. A recovery key cannot open a backup or restore erased data. Sync is not a backup.
+992|Erasing Sultan deletes your password and local browser data. It cannot be undone.
+993|Last successful sync: {time}
+994|Waiting for space: {count}

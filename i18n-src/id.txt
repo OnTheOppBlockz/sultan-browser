@@ -984,3 +984,11 @@
 984|Simpan tab yang terbuka dengan sebuah nama untuk dibuka lagi nanti. Dienkripsi dengan kata sandi Anda.
 985|Tab
 986|Ingat baik-baik: 5 kata sandi salah berturut-turut menghapus semuanya di Sultan.
+987|Cadangan terlalu besar untuk dipulihkan.
+988|Dipulihkan: {new}. Sudah ada: {same}. Versi Anda dipertahankan: {different}. Tidak muat: {full}. Item tidak valid: {invalid}.
+989|Tidak termasuk dalam cadangan:
+990|Setelan umum
+991|Gunakan sandi yang dipakai saat membuat cadangan. Kunci pemulihan tidak dapat membuka cadangan atau memulihkan data yang dihapus. Sinkronisasi bukan cadangan.
+992|Menghapus Sultan akan menghapus sandi dan data browser lokal Anda. Tindakan ini tidak dapat dibatalkan.
+993|Sinkronisasi terakhir yang berhasil: {time}
+994|Menunggu ruang: {count}

@@ -984,3 +984,11 @@
 984|Zapisz otwarte karty pod nazwą, aby później otworzyć je ponownie. Zaszyfrowane Twoim hasłem.
 985|Karty
 986|Dobrze je zapamiętaj: 5 błędnych haseł z rzędu usuwa wszystko w Sultanie.
+987|Kopia zapasowa jest zbyt duża, aby ją przywrócić.
+988|Przywrócono: {new}. Już istnieją: {same}. Zachowano Twoją wersję: {different}. Brak miejsca: {full}. Nieprawidłowe elementy: {invalid}.
+989|Kopia zapasowa nie obejmuje:
+990|Ustawienia ogólne
+991|Użyj hasła, którym utworzono kopię zapasową. Klucz odzyskiwania nie może otworzyć kopii zapasowej ani odzyskać usuniętych danych. Synchronizacja nie jest kopią zapasową.
+992|Wyczyszczenie Sultan usuwa hasło i lokalne dane przeglądarki. Tej czynności nie można cofnąć.
+993|Ostatnia udana synchronizacja: {time}
+994|Oczekujące na miejsce: {count}

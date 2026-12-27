@@ -984,3 +984,11 @@
 984|Păstrează filele deschise sub un nume, ca să le deschizi din nou mai târziu. Criptate cu parola ta.
 985|File
 986|Ține-o bine minte: 5 parole greșite la rând șterg totul din Sultan.
+987|Copia de rezervă este prea mare pentru a fi restaurată.
+988|Restaurate: {new}. Deja existente: {same}. Versiunea dvs. a fost păstrată: {different}. Fără spațiu: {full}. Elemente nevalide: {invalid}.
+989|Nu sunt incluse în copia de rezervă:
+990|Setări generale
+991|Folosiți parola cu care ați creat copia de rezervă. O cheie de recuperare nu poate deschide copia de rezervă sau restaura datele șterse. Sincronizarea nu este o copie de rezervă.
+992|Ștergerea Sultan elimină parola și datele locale ale browserului. Acțiunea nu poate fi anulată.
+993|Ultima sincronizare reușită: {time}
+994|În așteptarea spațiului: {count}

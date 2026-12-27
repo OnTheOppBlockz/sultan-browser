@@ -984,3 +984,11 @@
 984|Bewaar je open tabbladen onder een naam om ze later weer te openen. Versleuteld met je wachtwoord.
 985|Tabbladen
 986|Onthoud het goed: 5 verkeerde wachtwoorden achter elkaar wissen alles in Sultan.
+987|De back-up is te groot om te herstellen.
+988|Hersteld: {new}. Al aanwezig: {same}. Jouw versie behouden: {different}. Geen ruimte: {full}. Ongeldige items: {invalid}.
+989|Niet opgenomen in een back-up:
+990|Algemene instellingen
+991|Gebruik het wachtwoord waarmee je de back-up hebt gemaakt. Een herstelsleutel kan geen back-up openen of gewiste gegevens herstellen. Synchronisatie is geen back-up.
+992|Als je Sultan wist, worden je wachtwoord en lokale browsergegevens verwijderd. Dit kan niet ongedaan worden gemaakt.
+993|Laatste geslaagde synchronisatie: {time}
+994|Wacht op ruimte: {count}

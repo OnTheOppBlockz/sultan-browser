@@ -984,3 +984,11 @@
 984|Lagre de åpne fanene under et navn, så du kan åpne dem igjen senere. Kryptert med passordet ditt.
 985|Faner
 986|Husk det godt: 5 feil passord på rad sletter alt i Sultan.
+987|Sikkerhetskopien er for stor til å gjenopprettes.
+988|Gjenopprettet: {new}. Finnes allerede: {same}. Din versjon beholdt: {different}. Ikke plass: {full}. Ugyldige elementer: {invalid}.
+989|Ikke inkludert i sikkerhetskopien:
+990|Generelle innstillinger
+991|Bruk passordet du opprettet sikkerhetskopien med. En gjenopprettingsnøkkel kan ikke åpne en sikkerhetskopi eller gjenopprette slettede data. Synkronisering er ikke en sikkerhetskopi.
+992|Sletting av Sultan fjerner passordet ditt og lokale nettleserdata. Dette kan ikke angres.
+993|Siste vellykkede synkronisering: {time}
+994|Venter på plass: {count}

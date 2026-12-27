@@ -984,3 +984,11 @@
 984|Speichere deine offenen Tabs unter einem Namen, um sie später wieder zu öffnen. Mit deinem Passwort verschlüsselt.
 985|Tabs
 986|Merke es dir gut: 5 falsche Passwörter hintereinander löschen alles in Sultan.
+987|Die Sicherung ist zu groß, um sie wiederherzustellen.
+988|Wiederhergestellt: {new}. Bereits vorhanden: {same}. Deine Version beibehalten: {different}. Kein Platz: {full}. Ungültige Einträge: {invalid}.
+989|Nicht in der Sicherung enthalten:
+990|Allgemeine Einstellungen
+991|Verwende das Passwort, mit dem du die Sicherung erstellt hast. Ein Wiederherstellungsschlüssel kann keine Sicherung öffnen oder gelöschte Daten wiederherstellen. Synchronisierung ist keine Sicherung.
+992|Beim Löschen von Sultan werden dein Passwort und lokale Browserdaten gelöscht. Das kann nicht rückgängig gemacht werden.
+993|Letzte erfolgreiche Synchronisierung: {time}
+994|Warten auf Platz: {count}

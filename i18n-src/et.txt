@@ -984,3 +984,11 @@
 984|Salvesta avatud kaardid nime all, et need hiljem uuesti avada. Krüpteeritud sinu parooliga.
 985|Kaardid
 986|Jäta see hästi meelde: 5 järjestikust vale parooli kustutavad Sultanis kõik.
+987|Varukoopia on taastamiseks liiga suur.
+988|Taastatud: {new}. Juba olemas: {same}. Sinu versioon säilitati: {different}. Ei mahtunud: {full}. Kehtetud üksused: {invalid}.
+989|Varukoopia ei sisalda:
+990|Üldseaded
+991|Kasuta parooli, millega varukoopia tegid. Taastevõti ei saa avada varukoopiat ega taastada kustutatud andmeid. Sünkroonimine ei ole varukoopia.
+992|Sultani kustutamine eemaldab sinu parooli ja kohalikud brauseriandmed. Seda ei saa tagasi võtta.
+993|Viimane edukas sünkroonimine: {time}
+994|Ootab ruumi: {count}

@@ -972,3 +972,11 @@
 984|Bêre jou oop oortjies onder ’n naam om hulle later weer oop te maak. Met jou wagwoord geënkripteer.
 985|Oortjies
 986|Onthou dit goed: 5 verkeerde wagwoorde ná mekaar vee alles in Sultan uit.
+987|Die rugsteun is te groot om te herstel.
+988|Herstel: {new}. Reeds daar: {same}. Jou weergawe behou: {different}. Geen plek: {full}. Ongeldige items: {invalid}.
+989|Nie by 'n rugsteun ingesluit nie:
+990|Algemene instellings
+991|Gebruik die wagwoord waarmee jy die rugsteun gemaak het. 'n Herstelsleutel kan nie 'n rugsteun oopmaak of uitgeveegde data herstel nie. Sinkronisering is nie 'n rugsteun nie.
+992|Om Sultan uit te vee, verwyder jou wagwoord en plaaslike blaaierdata. Dit kan nie ongedaan gemaak word nie.
+993|Laaste suksesvolle sinkronisering: {time}
+994|Wag vir plek: {count}

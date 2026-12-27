@@ -984,3 +984,11 @@
 984|Įrašykite atvertus skirtukus tam tikru pavadinimu, kad vėliau vėl juos atvertumėte. Užšifruota jūsų slaptažodžiu.
 985|Skirtukai
 986|Gerai jį įsiminkite: 5 neteisingi slaptažodžiai iš eilės ištrina viską „Sultan“ naršyklėje.
+987|Atsarginė kopija per didelė, kad ją būtų galima atkurti.
+988|Atkurta: {new}. Jau yra: {same}. Palikta jūsų versija: {different}. Netilpo: {full}. Netinkami elementai: {invalid}.
+989|Į atsarginę kopiją neįtraukta:
+990|Bendrieji nustatymai
+991|Naudokite slaptažodį, su kuriuo sukūrėte atsarginę kopiją. Atkūrimo raktas negali atidaryti atsarginės kopijos ar atkurti ištrintų duomenų. Sinchronizavimas nėra atsarginė kopija.
+992|Ištrynus Sultan pašalinamas slaptažodis ir vietiniai naršyklės duomenys. Šio veiksmo atšaukti negalima.
+993|Paskutinis sėkmingas sinchronizavimas: {time}
+994|Laukia vietos: {count}

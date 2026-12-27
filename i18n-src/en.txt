@@ -984,3 +984,11 @@ Save and close tabs
 Keep your open tabs under a name, to open them again later. Encrypted with your password.
 Tabs
 Remember it well: 5 wrong passwords in a row erase everything in Sultan.
+The backup is too large to restore.
+Restored: {new}. Already there: {same}. Kept your version: {different}. Did not fit: {full}. Invalid items: {invalid}.
+Not included in a backup:
+General settings
+Use the password you made the backup with. A recovery key cannot open a backup or restore erased data. Sync is not a backup.
+Erasing Sultan deletes your password and local browser data. It cannot be undone.
+Last successful sync: {time}
+Waiting for space: {count}

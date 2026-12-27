@@ -984,3 +984,11 @@
 984|Lưu các thẻ đang mở dưới một tên để mở lại sau. Được mã hóa bằng mật khẩu của bạn.
 985|Thẻ
 986|Hãy nhớ kỹ: 5 mật khẩu sai liên tiếp sẽ xóa mọi thứ trong Sultan.
+987|Bản sao lưu quá lớn để khôi phục.
+988|Đã khôi phục: {new}. Đã có: {same}. Giữ phiên bản của bạn: {different}. Không đủ chỗ: {full}. Mục không hợp lệ: {invalid}.
+989|Không có trong bản sao lưu:
+990|Cài đặt chung
+991|Hãy dùng mật khẩu đã dùng để tạo bản sao lưu. Khóa khôi phục không thể mở bản sao lưu hoặc khôi phục dữ liệu đã xóa. Đồng bộ hóa không phải là sao lưu.
+992|Xóa Sultan sẽ xóa mật khẩu và dữ liệu trình duyệt cục bộ của bạn. Không thể hoàn tác.
+993|Lần đồng bộ thành công gần nhất: {time}
+994|Đang chờ chỗ trống: {count}

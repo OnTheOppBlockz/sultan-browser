@@ -984,3 +984,11 @@
 984|Conserva le schede aperte con un nome per riaprirle più tardi. Crittografate con la tua password.
 985|Schede
 986|Ricordala bene: 5 password errate di fila cancellano tutto in Sultan.
+987|Il backup è troppo grande per essere ripristinato.
+988|Ripristinati: {new}. Già presenti: {same}. La tua versione è stata mantenuta: {different}. Spazio insufficiente: {full}. Elementi non validi: {invalid}.
+989|Non inclusi nel backup:
+990|Impostazioni generali
+991|Usa la password con cui hai creato il backup. Una chiave di recupero non può aprire un backup né ripristinare dati cancellati. La sincronizzazione non è un backup.
+992|Cancellare Sultan elimina la password e i dati locali del browser. L'operazione non può essere annullata.
+993|Ultima sincronizzazione riuscita: {time}
+994|In attesa di spazio: {count}

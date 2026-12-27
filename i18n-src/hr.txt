@@ -984,3 +984,11 @@
 984|Spremite otvorene kartice pod nazivom kako biste ih kasnije ponovno otvorili. Šifrirano vašom lozinkom.
 985|Kartice
 986|Dobro je zapamtite: 5 pogrešnih lozinki zaredom briše sve u Sultanu.
+987|Sigurnosna kopija je prevelika za vraćanje.
+988|Vraćeno: {new}. Već postoji: {same}. Zadržana vaša verzija: {different}. Nema mjesta: {full}. Nevažeće stavke: {invalid}.
+989|Sigurnosna kopija ne uključuje:
+990|Opće postavke
+991|Upotrijebite lozinku kojom ste izradili sigurnosnu kopiju. Ključ za oporavak ne može otvoriti sigurnosnu kopiju ni vratiti izbrisane podatke. Sinkronizacija nije sigurnosna kopija.
+992|Brisanje Sultana briše vašu lozinku i lokalne podatke preglednika. To se ne može poništiti.
+993|Posljednja uspješna sinkronizacija: {time}
+994|Čeka mjesto: {count}

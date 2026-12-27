@@ -984,3 +984,11 @@
 984|Simpan tab yang terbuka di bawah satu nama untuk dibuka semula kemudian. Disulitkan dengan kata laluan anda.
 985|Tab
 986|Ingat betul-betul: 5 kata laluan salah berturut-turut memadamkan semuanya dalam Sultan.
+987|Sandaran terlalu besar untuk dipulihkan.
+988|Dipulihkan: {new}. Sudah ada: {same}. Versi anda dikekalkan: {different}. Tiada ruang: {full}. Item tidak sah: {invalid}.
+989|Tidak disertakan dalam sandaran:
+990|Tetapan umum
+991|Gunakan kata laluan yang digunakan semasa membuat sandaran. Kunci pemulihan tidak dapat membuka sandaran atau memulihkan data yang dipadam. Penyegerakan bukan sandaran.
+992|Memadam Sultan akan memadam kata laluan dan data pelayar setempat anda. Tindakan ini tidak boleh dibuat asal.
+993|Penyegerakan terakhir yang berjaya: {time}
+994|Menunggu ruang: {count}
