@@ -36,6 +36,9 @@ body .stage #drawer.history-page { width: 100%; background: var(--panel); clip-p
 .login-row .who small { color: var(--muted); }
 .login-row code { color: var(--accent-text); font: 12px Consolas, monospace; word-break: break-all; }
 .add-login { display: grid; gap: 8px; }
+.add-login > div:has(> .btn) { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings-results section > .hint + .hint { margin-top: 6px; }
+.settings-results :is(.hint + .add-login, .add-login + .hint:not(:empty)) { margin-top: 10px; }
 #drawer-body > .field[type=search] { margin-bottom: 6px; }
 
 /* ------------------------------------------------------------------ Sultan Control */

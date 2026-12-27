@@ -28,7 +28,7 @@ test('backup and erase preview report a current count, not false zero or stale r
   calls[3].resolve([]); await empty;
   assert.match(text(), /Private videos \(0\)/);
   assert.match(ui, /pages\.lock\.append\(excludedBackup/);
-  assert.match(ui, /pages\.lock\.append\(excludedWipe/);
+  assert.match(ui, /pages\.lock\.append\(wipeNote, excludedWipe\)/);
   assert.match(ui, /await refreshBackupExclusions\(\);[\s\S]*?wipeArmed = true/);
 });
 test('all 55 language dictionaries cover the eight new texts and preserve arguments', () => {

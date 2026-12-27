@@ -546,7 +546,7 @@ function renderSettings(root) {
   const bkPw = el('input', { type: 'password', className: 'field', placeholder: 'Your Sultan password', autocomplete: 'off' });
   const bkSave = el('button', { className: 'btn', textContent: 'Export backup\u2026' });
   const bkLoad = el('button', { className: 'btn ghost', textContent: 'Restore from backup\u2026' });
-  const bkNote = el('div', { className: 'hint', role: 'status', textContent: 'Saves your favorites, logins, Watch later list and video settings to one file, encrypted with your Sultan password. To restore, enter the password the backup was made with. Restoring adds to what you have and never overwrites it.' });
+  const bkNote = el('div', { className: 'hint', role: 'status' });
   const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
   const runBackup = async (restore) => {
     if (!bkPw.value) { bkNote.textContent = 'Enter your password first.'; bkPw.focus(); return; }
@@ -574,9 +574,11 @@ function renderSettings(root) {
   };
   bkSave.addEventListener('click', () => runBackup(false));
   bkLoad.addEventListener('click', () => runBackup(true));
+  // What is in it, what isn't, then the buttons; the result stands below them
+  for (const text of ['Saves your favorites, logins, Watch later list and video settings to one file, encrypted with your Sultan password. To restore, enter the password the backup was made with. Restoring adds to what you have and never overwrites it.',
+    'Backups and sync include your filter lists and rules too.', 'Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.']) pages.lock.append(el('div', { className: 'hint', textContent: text }));
   pages.lock.append(excludedBackup, el('div', { className: 'hint', textContent: backupAdvice }));
-  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, ' ', bkLoad)), bkNote, el('div', { className: 'hint', textContent: 'Backups and sync include your filter lists and rules too.' }),
-    el('div', { className: 'hint', textContent: 'Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.' }));
+  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, bkLoad)), bkNote);
 
   // Help: the welcome guide again
   pages.about.append(el('div', { className: 'section-title', textContent: 'Help' }));
@@ -655,8 +657,8 @@ function renderSettings(root) {
     const res = await window.sultan.wipeNow(wipePw.value);
     if (!res.ok) { wipeBtn.disabled = false; wipeArmed = false; wipeBtn.textContent = 'Erase everything'; wipeNote.textContent = res.error; }
   });
-  pages.lock.append(excludedWipe, el('div', { className: 'hint', textContent: backupAdvice }));
-  pages.lock.append(el('div', { className: 'add-login' }, wipePw, el('div', {}, wipeBtn)), wipeNote);
+  pages.lock.append(wipeNote, excludedWipe);
+  pages.lock.append(el('div', { className: 'add-login' }, wipePw, el('div', {}, wipeBtn)));
 
   // About: which engine Sultan runs on (security fixes arrive with newer versions)
   const about = el('div', { className: 'hint about', textContent: 'Sultan' });
