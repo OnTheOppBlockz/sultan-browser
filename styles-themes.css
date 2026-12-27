@@ -156,7 +156,7 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   }
   /* A disabled textual action stays legible, with a plain thin
      edge instead of the accent. Preserve native disabled/aria-disabled semantics. */
-  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) .btn:is(:disabled, [aria-disabled=true]) {
+  html:is([data-shell-theme=light], [data-shell-theme=dark]) body:not(.plain) :is(.btn, .btn.ghost):is(:disabled, [aria-disabled=true]) {
     opacity: 1;
     color: var(--faint);
     background: var(--panel-2);
