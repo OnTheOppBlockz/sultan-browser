@@ -1,6 +1,6 @@
 # Manage downloads
 
-Press **Ctrl+J** or select **Downloads** at the top right. Search by file name or browse by day. The list covers this unlocked session. Locking Sultan clears the finished ones from the list and leaves saved files on disk. A download that is still running goes on while Sultan is locked and is in the list again when you unlock; the decoy browser never shows it. Closing Sultan or **Erase everything** ends it.
+Press **Ctrl+J** or select **Downloads** at the top right. Search by file name or browse by day. The list covers this unlocked session. Locking Sultan clears the finished ones from the list and leaves saved files on disk. A download that is still running goes on while Sultan is locked and is in the list again when you unlock; the decoy browser never shows it. Closing Sultan or confirming **Erase everything** in **Erase Sultan** ends it.
 
 ## Where files go
 

@@ -1,17 +1,17 @@
-# Organize tabs into groups
+# Organize tab groups
 
 1. Right-click an unpinned tab and choose **Add to new group**. Type a name, pick one of eight colours and choose **Save**.
 2. Drag another tab onto the label or a tab inside the group. You can also right-click the tab and choose **Add to existing group**.
 3. Click the group label to hide its tabs. Click it again to see them. Collapsing a group keeps an open page or split view running.
 4. Right-click the label to change its name or colour.
 
-To take one tab out, right-click it and choose **Remove from group**, or drag it onto a tab outside any group. Taking out the last tab removes the label. The pages stay open.
+To take one tab out of a group, right-click it and choose **Remove from group**, or drag it onto a tab outside any group. Taking out the last tab removes the label. The pages stay open.
 
 ## Where did my group go?
 
-Groups stay in their workspace. Pinned tabs appear in every workspace and cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
+A tab group is a named collection of tabs in one workspace. A workspace is a separate set of tabs that can contain groups. Pinned tabs appear in every workspace and cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
 
-To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan periodically saves up to 500 regular web tabs. After an unexpected shutdown, the latest changes may be missing. Pinned tabs are saved separately. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore. To keep intentional collections across PCs, save them by name using **Sultan menu > Saved tabs**. Named sets are included in encrypted backups and supported by folder sync; ordinary open tabs and workspace membership are not. See [Backup, sync and recovery](backup-and-recovery.md).
+To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan periodically saves up to 500 regular web tabs. After an unexpected shutdown, the latest changes may be missing. Pinned tabs are saved separately. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore. To keep intentional collections across PCs, save them by name using **Sultan menu > Saved tabs**. Named collections from **Saved tabs** are included in encrypted backups and supported by folder sync; ordinary open tabs and workspace membership are not. See [Backup, sync and recovery](backup-and-recovery.md).
 
 ## Keyboard
 
@@ -28,7 +28,7 @@ When tabs overflow, open **Search in open tabs** at the end of the strip. Use th
 - Right-click a tab and choose **Duplicate tab** to open its address again. A sleeping source stays asleep. Unsaved form edits are not copied.
 - Use **Close tabs to the left** or **Close duplicate tabs** to clean up the current workspace. Pins and other workspaces stay open. Duplicate matching includes the query and the part after `#`.
 - Use **Close group**, then **Ctrl+Shift+T** to reopen the last closed group. For an older group, press **Ctrl+Space** and search for the group or one of its pages. Locking Sultan or using Fresh start clears this list.
-- To keep your current page in front, hold **Ctrl** while clicking a bookmark or history entry, or use the middle mouse button. Both gestures also work on matching links in the command palette.
+- To keep your current page in front, hold **Ctrl** while clicking a favorite or history entry, or use the middle mouse button. Both gestures also work on matching links in the command palette.
 
 ## Check a background tab
 
