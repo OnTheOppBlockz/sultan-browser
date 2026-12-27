@@ -296,6 +296,11 @@
   :root[data-look=light][data-pattern=dunes] body {
     background: radial-gradient(ellipse 93% 59% at 83% 108%, #e1e6f0 75%, color-mix(in srgb, var(--accent) 32%, #e1e6f0) 75.4%, transparent 76%), radial-gradient(ellipse 107% 82% at 10% 126%, #f5f7fb 80%, color-mix(in srgb, var(--accent-2) 32%, #f5f7fb) 81%, transparent 82%), var(--paper);
   }
+  /* Exact still-canvas fallback colours, without a second viewport bitmap. */
+  body.my-wallpaper { background-color: #0b0a0f; }
+  body.my-wallpaper #bg { display: none; }
+  :root[data-look=trace] body.my-wallpaper { background-color: #000; }
+  :root[data-look=light] body.my-wallpaper { background-color: #edf1f8; }
 </style>
 <link rel="stylesheet" href="glow.css">
 </head>
@@ -330,3 +335,4 @@
   <script src="glow.js"></script>
 </body>
 </html>
+
