@@ -126,7 +126,6 @@ html[data-shell-theme=trace] body:not(.plain) :is(.drawer-head, .card) { border-
 html[data-shell-theme=trace] body:not(.plain) :is(.drawer-head, .card-head) h2::before { width: 9px; height: 9px; background: none; box-shadow: none; border: solid var(--accent); border-width: 1px 0 0 1px; transform: none; }
 html[data-shell-theme=trace] body:not(.plain) :is(#savebar, #nagbar, #updatebar, #hangbar, #permbar) { border-left-width: 1px; }
 html[data-shell-theme=trace] body:not(.plain) .gxmenu::before { height: 1px; }
-html[data-shell-theme=trace] #modal { background: rgba(0, 0, 0, .8); }
 html[data-shell-theme=trace] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 45%, #2a2a2a) padding-box; }
 /* Keyboard focus uses the shared styles-look.css frame, including forced colours. */
 
