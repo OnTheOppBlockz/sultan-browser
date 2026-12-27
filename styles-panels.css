@@ -132,6 +132,7 @@ input[type=range] { accent-color: var(--accent); width: 140px; }
   white-space: normal; overflow-wrap: anywhere; overflow: visible;
 }
 #saved-tabs .fav > .btn { flex: 0 1 auto; max-inline-size: 44%; min-height: var(--panel-control-height); padding-inline: 8px; }
+#saved-tabs .fav > .field { flex: 1 1 0; }
 #saved-tabs .fav > .btn > span { min-inline-size: 0; overflow-wrap: anywhere; }
 #saved-tabs :is(.open, .btn):focus-visible, .saved-tabs-actions :is(.field, .btn):focus-visible,
 .saved-tabs-search .field:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
@@ -140,4 +141,3 @@ input[type=range] { accent-color: var(--accent); width: 140px; }
   #saved-tabs :is(.open, .btn):focus-visible, .saved-tabs-actions :is(.field, .btn):focus-visible,
   .saved-tabs-search .field:focus-visible { outline-color: Highlight; }
 }
-

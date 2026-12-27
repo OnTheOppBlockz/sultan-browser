@@ -311,12 +311,17 @@ const ASKS = {
   passkey: (q, answer) => ['Choose an account', [el('div', { className: 'hint', translate: false, textContent: q.site }), ...q.accounts.map((a) => askButton('btn ghost passkey-choice', a.name, () => answer(a.id), { translate: false }))]],
 };
 let askTimer = null, activeAsk = null;
+// The page that asks: a tab or a site in the sidebar
+function viewOf(wcId) {
+  const tab = tabs.find((t) => !t.sleeping && guestId(t) === wcId);
+  return tab ? tab.view : [...panelViews.values()].find((view) => guestId({ view }) === wcId);
+}
 function nextAsk() {
   if (asking || !askQueue.length) return;
   // A question can outlive a closed guest while waiting behind another.
   for (let i = askQueue.length - 1; i >= 0; i--) {
     const q = askQueue[i];
-    if (q.wcId && !tabs.some(t => !t.sleeping && guestId(t) === q.wcId))
+    if (q.wcId && !viewOf(q.wcId))
       window.sultan.askAnswer(askQueue.splice(i, 1)[0].id, null);
   }
   if (!askQueue.length) { clearTimeout(askTimer); return; }
@@ -329,13 +334,12 @@ function nextAsk() {
   if (!Object.hasOwn(ASKS, q.kind)) { window.sultan.askAnswer(q.id, null); setTimeout(nextAsk, 0); return; }
   asking = true;
   const token = activeAsk = {}, wasMode = mode;
-  const tab = q.wcId ? tabs.find(t => !t.sleeping && guestId(t) === q.wcId) : null;
-  const view = tab?.view;
+  const view = q.wcId ? viewOf(q.wcId) : null;
   let result = null, left = false;
   const currentQuestion = () => activeAsk === token && !left && mode === wasMode &&
-    (!q.wcId || (!bossOn && tabs.includes(tab) && tab.view === view && view.isConnected && guestId(tab) === q.wcId));
+    (!q.wcId || (!bossOn && view?.isConnected && viewOf(q.wcId) === view));
   const depart = e => {
-    if (e.isMainFrame === false || e.isSameDocument) return;
+    if (e.isMainFrame === false || e.isInPlace || e.isSameDocument) return;
     left = true;
     if (activeAsk === token) closeModal();
   };
@@ -489,4 +493,3 @@ async function offerAutofillSave(offer) {
   clearTimeout(savebarTimer);
   savebarTimer = setTimeout(hideSavebar, 60000);
 }
-

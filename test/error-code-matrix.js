@@ -289,8 +289,8 @@ function render(code, target = 'https://example.test/', description = '') {
   });
   for (const id of ['title','detail','url','code','retry']) elements[id] = { ...node(), id };
   elements.retry.textContent = 'Try again'; actions.push(elements.retry);
-  const document = { documentElement: { dataset: {}, style: { setProperty() {} } }, getElementById: id => elements[id], createElement: node };
-  const window = { matchMedia: () => ({ matches: true }), sultanPage: {
+  const document = { hidden: false, addEventListener() {}, documentElement: { toggleAttribute() {}, dataset: {}, style: { setProperty() {} } }, getElementById: id => elements[id], createElement: node };
+  const window = { addEventListener() {}, matchMedia: () => ({ matches: true }), sultanPage: {
     cert: (...args) => { calls.push(['cert', ...args]); return false; },
     allowHttp: url => { calls.push(['http', url]); return false; },
   }};

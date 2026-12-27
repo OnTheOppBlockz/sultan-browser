@@ -49,7 +49,7 @@ const watchedTabs = new WeakSet();
 function finishQuestion(id, allow, remember = false, notify = false) {
   const p = pendingPerms.get(id);
   if (!p) return;
-  pendingPerms.delete(id); clearTimeout(p.timer); p.release();
+  pendingPerms.delete(id); clearTimeout(p.timer);
   if (remember) for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block');
   try { p.cb(!!allow); } catch { /* gone */ }
   if (notify && ctx.mainWin && !ctx.mainWin.isDestroyed()) {
@@ -67,12 +67,19 @@ function watchMoves(wc) {
   wc.on('render-process-gone', departed);
   wc.once('destroyed', departed);
 }
+// A page that keeps asking is told no: six permission questions in half a minute are enough
+const asked = new WeakMap();
+function asksTooOften(wc) {
+  const recent = (asked.get(wc) || []).filter((t) => Date.now() - t < 30000);
+  if (recent.length < 6) recent.push(Date.now()); else return true;
+  asked.set(wc, recent);
+  return false;
+}
 function enqueueQuestion(wc, cb, host, site, kinds, file) {
-  const release = ctx.asks.claimQuestion(wc, 'permission', file ? 'file' : [...kinds].sort().join(','));
-  if (!release) { cb(false); return; }
+  if (asksTooOften(wc)) { cb(false); return; }
   const id = ++permSeq;
   const timer = setTimeout(() => finishQuestion(id, false, false, true), 120000);
-  pendingPerms.set(id, { cb, timer, host, kinds, wc, release });
+  pendingPerms.set(id, { cb, timer, host, kinds, wc });
   watchMoves(wc);
   try { ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host: site, kinds, ...(file ? { file } : {}) }); }
   catch { finishQuestion(id, false); }

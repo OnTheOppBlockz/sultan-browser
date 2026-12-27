@@ -12,26 +12,9 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   const generations = new WeakMap(); // each page has a new token when it leaves
   const watched = new WeakSet();
   let session = {};
-  let admissions = new WeakMap();
-  const recentQuestions = 6, questionWindowMs = 30000;
   function siteLabel(value) {
     try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.origin : ''; }
     catch { return ''; }
-  }
-  // Keep the modal queue and permission bar from competing for attention on one tab.
-  // Distinct questions of one type may queue; duplicate questions and excessive repeats are declined.
-  function claimQuestion(contents, group, kind) {
-    if (!contents) return () => {};
-    if (!current(ownerOf(contents))) return null;
-    let state = admissions.get(contents);
-    if (!state) { state = { active: new Map(), recent: [] }; admissions.set(contents, state); }
-    const now = Date.now();
-    state.recent = state.recent.filter(t => now - t < questionWindowMs);
-    if (state.active.size >= 3 || state.active.has(kind) || [...state.active.values()].some(g => g !== group) || state.recent.length >= recentQuestions) return null;
-    state.recent.push(now);
-    state.active.set(kind, group);
-    let released = false;
-    return () => { if (!released) { released = true; state.active.delete(kind); } };
   }
   function ownerOf(contents) {
     if (contents?.on && !watched.has(contents)) watchTab(contents);
@@ -45,25 +28,22 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
   function cancel(contents) {
     generations.set(contents, {});
-    admissions.delete(contents);
     for (const [id, pending] of waiting) if (pending.owner.contents === contents) {
-      waiting.delete(id); pending.release(); pending.resolve(null);
+      waiting.delete(id); pending.resolve(null);
     }
   }
   function ask(kind, data, owner = ownerOf()) {
     if (!current(owner)) return Promise.resolve(null);
-    const release = claimQuestion(owner.contents, 'modal', kind);
-    if (!release) return Promise.resolve(null);
     const id = crypto.randomUUID();
     return new Promise((resolve) => {
-      waiting.set(id, { resolve, owner, release });
+      waiting.set(id, { resolve, owner });
       try { owner.window.webContents.send('ask', { id, kind, ...data, ...(owner.contents ? { wcId: owner.contents.id } : {}) }); }
-      catch { waiting.delete(id); release(); resolve(null); }
+      catch { waiting.delete(id); resolve(null); }
     }).then((answer) => current(owner) ? answer : null);
   }
   ipcMain.on('ask-answer', (e, id, answer) => {
     if (!fromUI(e) || !waiting.has(id)) return;
-    const pending = waiting.get(id); waiting.delete(id); pending.release();
+    const pending = waiting.get(id); waiting.delete(id);
     pending.resolve(current(pending.owner) ? answer ?? null : null);
   });
 
@@ -201,12 +181,12 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
 
   return {
-    talking: (contents) => !!talks.get(contents.id)?.open, external, keepProgram, closeAnyway: () => ask('close', {}), sendAgain: (contents) => ask('again', { site: siteLabel(contents?.getURL()) }, ownerOf(contents)), claimQuestion,
+    talking: (contents) => !!talks.get(contents.id)?.open, external, keepProgram, closeAnyway: () => ask('close', {}), sendAgain: (contents) => ask('again', { site: siteLabel(contents?.getURL()) }, ownerOf(contents)),
     watchSession(ses) { ses.on('select-webauthn-account', passkey); ses.setDisplayMediaRequestHandler((request, callback) => { share(request, callback).catch(() => callback(null)); }); },
     watchTab,
     forget() {
-      session = {}; admissions = new WeakMap();
-      for (const pending of waiting.values()) { pending.release(); pending.resolve(null); }
+      session = {};
+      for (const pending of waiting.values()) pending.resolve(null);
       waiting.clear(); talks.clear(); goingTo.clear(); mayLeave.clear(); leaving.clear();
     },
   };

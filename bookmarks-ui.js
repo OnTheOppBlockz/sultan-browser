@@ -377,4 +377,3 @@ const SultanBookmarks = (() => {
   }
   return { manager, updateBar, dialAction };
 })();
-

@@ -168,4 +168,3 @@ body:not(.plain) .stage { container: page-stage / inline-size; }
 /* Dragging across Sultan's own window marks nothing, as in any program. What you may want to copy can still be marked. */
 body { user-select: none; }
 :is(input, textarea, [contenteditable], code, pre, .talk-text, .login-row .who, .dl .name, #settings-about .hint, .settings-status) { user-select: text; }
-

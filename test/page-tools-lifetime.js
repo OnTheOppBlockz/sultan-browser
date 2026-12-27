@@ -17,7 +17,7 @@ function setup(){
  }
  const a={view:new View(1),translated:''},b={view:new View(2),translated:''};
  const modalEl={hidden:true,querySelector:()=>({setAttribute(){},removeAttribute(){}})};
- const ctx=vm.createContext({tabs:[a,b],active:a,mode:'real',bossOn:false,asking:false,askQueue:[],modalEl,modalCleanup:null,console,
+ const ctx=vm.createContext({panelViews:new Map(),tabs:[a,b],active:a,mode:'real',bossOn:false,asking:false,askQueue:[],modalEl,modalCleanup:null,console,
   current:()=>ctx.active,guestId:t=>t?.view?.id||0,safeUrl:view=>view.url,toast:v=>toasts.push(v),T:x=>x,
   updateTranslateBtn(){},setTimeout:f=>{timers.push(f);return timers.length},clearTimeout(){},
   window:{sultan:{readerToggle:id=>{const d=deferred();reads.push({id,...d});return d.promise},translateInfo:()=>{const d=deferred();targets.push(d);return d.promise},askAnswer:(id,value)=>answers.push([id,value]),onAsk:f=>ctx.receive=f}},
@@ -44,6 +44,7 @@ async function test(name,fn){try{await fn();passed++;console.log('PASS '+name)}c
  await test('Navigation dismisses stale page question',()=>{let f=setup();f.ctx.receive({id:'a',kind:'talk',wcId:1});f.a.view.emit('did-start-navigation',{isMainFrame:true});assert.deepEqual(f.answers,[['a',null]]);assert.equal(f.a.view.count(),0)});
  await test('Subframe navigation leaves current question intact',()=>{let f=setup();f.ctx.receive({id:'a',kind:'talk',wcId:1});f.a.view.emit('did-start-navigation',{isMainFrame:false});f.callbacks[0](true);assert.deepEqual(f.answers,[['a',true]])});
  await test('Dismissed dialog callback cannot dismiss replacement dialog',()=>{let f=setup();f.ctx.receive({id:'a',kind:'talk',wcId:1});f.ctx.receive({id:'b',kind:'again',wcId:2});let old=f.callbacks[0];f.ctx.closeModal();f.flush();old(true);f.callbacks[1](true);assert.deepEqual(f.answers,[['a',null],['b',true]])});
+ await test('A site in the sidebar can ask, and an address that changes in place keeps the question',()=>{let f=setup(),v=Object.assign(Object.create(Object.getPrototypeOf(f.a.view)),{id:9,url:'https://chat.test/',isConnected:true,events:new Map()});f.ctx.panelViews.set('x',v);f.ctx.receive({id:'p',kind:'again',wcId:9});v.emit('did-start-navigation',{isMainFrame:true,isInPlace:true});f.callbacks[0](true);assert.deepEqual(f.answers,[['p',true]])});
  await test('Mode change does not carry old question response',()=>{let f=setup();f.ctx.receive({id:'a',kind:'talk',wcId:1});f.ctx.mode='decoy';f.callbacks[0](true);assert.deepEqual(f.answers,[['a',null]])});
  console.log(passed+'/'+(passed+failed)+' source model checks passed; no native results claimed.');process.exitCode=failed?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1});
