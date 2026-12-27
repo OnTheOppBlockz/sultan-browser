@@ -70,7 +70,7 @@ add.innerHTML = '<div class="card"><b>+</b></div><div class="bar"><span>Add a si
 add.addEventListener('click', () => sendStart('add-site'));
 const empty = document.createElement('div');
 empty.className = 'empty';
-empty.innerHTML = 'Your favorites show up here. Press <b>Ctrl+D</b> on any page to add one.';
+empty.textContent = T('No favorites yet. Press Ctrl+D on any page to add it.');
 dials.after(empty);
 
 const menu = document.getElementById('dial-actions');
@@ -294,7 +294,8 @@ const form = document.querySelector('form');
 const searchField = form.querySelector('input');
 guardSearchForm(searchField);
 function showProvider(name) {
-  const label = T('Search ') + String(name || 'Google').slice(0, 100);
+  const provider = String(name || 'Google').slice(0, 100);
+  const label = provider === 'Google' ? T('Search Google') : T('Search ') + provider;
   searchField.placeholder = label;
   searchField.setAttribute('aria-label', label);
 }
