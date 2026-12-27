@@ -73,7 +73,7 @@ function checkPackages() {
   ok(refused({ 'manifest.json': '{}', '../evil.js': 'x' }) && refused({ 'manifest.json': '{}', 'a\\..\\b': 'x' }) && refused({ 'manifest.json': '{}', '/etc/x': 'x' }) && refused({ 'x.js': '' }) && !fs.existsSync(path.join(os.tmpdir(), 'sultan-never')),
     'packages that try to write outside their folder are refused');
   ok(matches('*://*.a.test/*', 'https://x.a.test/') && matches('<all_urls>', 'http://b.test/') && !matches('https://a.test/*', 'http://a.test/') && !matches('*://*.a.test/*', 'https://ba.test/') && !matches('<all_urls>', 'file:///x'), 'site permissions are matched');
-  ok(reach({ content_scripts: [{ matches: ['*://*/*'] }] }) === 'all' && reach({ host_permissions: ['https://a.test/*'] }).join() === 'a.test', 'the permission question names what an extension can reach');
+  ok(reach({ content_scripts: [{ matches: ['*://*/*'] }] }) === 'all' && reach({ host_permissions: ['https://a.test/*'] }).join() === 'https://a.test', 'the permission question names what an extension can reach');
 }
 
 const server = http.createServer((req, res) => {
@@ -118,7 +118,7 @@ const server = http.createServer((req, res) => {
   let main = await unlock();
   if (!main) { console.log(log.slice(-3000)); ok(false, 'Sultan opens'); return finish(1); }
   const res = await main.evaluate(() => window.sultan.extInstall());
-  ok(res.ok && res.list[0].name === 'Test extension' && res.list[0].reach.join() === 'localhost:' + PORT, 'an extension is added, with its name and sites');
+  ok(res.ok && res.list[0].name === 'Test extension' && res.list[0].reach.join() === 'http://localhost', 'an extension is added, with its name and sites');
   await visit(main, '/page');
   ok(await inTab(main, 'document.documentElement.dataset.ext') === 'yes', 'its script runs on the sites it asked for');
   ok(await until(() => main.evaluate(() => document.querySelector('#ext-buttons button .badge').textContent === '7')), 'its button and badge are in the toolbar');
