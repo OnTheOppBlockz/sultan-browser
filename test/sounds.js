@@ -103,7 +103,7 @@ async function silentLock(reason) {
     storageSaveTimer: null, keepSignIns: async () => {}, crypto: { randomBytes: noop },
     app: { clearRecentDocuments: noop }, clearSultanClipboard: noop, applyOwnRules: noop, flushVideoPrefs: noop, mediaKeys: noop,
     rememberTabs(value) { panic = value; }, saveBounds: noop, applyIdentity: noop, wipeSession: noop,
-    SultanSounds: ui.sounds, forgetAsks() {}, stopNote() {}, downloads: new Map(),
+    SultanSounds: ui.sounds, forgetAsks() {}, stopNote() {}, downloads: new Map(), awayDownloads: new Map(), mode: 'real',
   };
   for (const key of ['strictBypass','strictBlocked','httpAllowed','certAllowed','certSeen','keptPrograms','refusedPrograms','httpsUpgraded','dialPicTaken',
     'trCache','faviconCache']) host[key] = new Set();

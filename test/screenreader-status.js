@@ -17,7 +17,7 @@ vm.runInContext(slice(lock,'function announceLock','function showSetup'),ctx);
 vm.runInContext('showRemaining(3);showRemaining(3);showRemaining(2);showRemaining(2)',ctx);
 assert.equal(region('warn-live').writes,2);
 assert.equal(region('warn-live').textContent,'2 attempts left before Sultan erases everything.');
-vm.runInContext('showRemaining(1);showRemaining(4);showRemaining(4)',ctx);
+vm.runInContext('showRemaining(1);showRemaining(5);showRemaining(5)',ctx);
 assert.equal(region('warn-live').writes,4);assert.equal(region('warn-live').textContent,'');
 vm.runInContext("announceLock('caps-live','Caps Lock is on');announceLock('caps-live','Caps Lock is on')",ctx);
 assert.equal(region('caps-live').writes,1);
