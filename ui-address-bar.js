@@ -31,6 +31,10 @@ function toUrl(input) {
     if (!text.isWellFormed()) return null; // do not open a different local file
     return 'file:///' + encodeURI(text.replace(/\\/g, '/')).replace(/[#?]/g, encodeURIComponent);
   }
+  if (text.startsWith('/') && !text.startsWith('//')) { // absolute local path on macOS/Linux
+    if (!text.isWellFormed()) return null;
+    return 'file://' + encodeURI(text).replace(/[#?]/g, encodeURIComponent);
+  }
   const search = SultanSearch.url(engine(), text);
   if (LOCAL_ADDRESS.test(text) || LOCAL_NAME.test(text)) return checkedWebAddress('http://' + text); // also nas:5000 and router/
   if (/^[^\s@/]+@[^\s@/]+$/.test(text) || NOT_SITES.test(text)) return search;
