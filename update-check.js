@@ -18,17 +18,22 @@ const sign = async (file, version, privateKey) => crypto.sign(null, message(vers
 async function problem(file, info, keys) {
   if (!keys.length) return ''; // no key made yet
   if (!info || typeof info.version !== 'string' || typeof info.sultanSignature !== 'string') return 'not signed';
+  if (info.packages) return 'an extra package'; // the signature covers the installer alone
   const text = message(info.version, await hashOf(file)), signature = Buffer.from(info.sultanSignature, 'base64');
   return keys.some((k) => { try { return crypto.verify(null, text, publicKey(k), signature); } catch { return false; } }) ? '' : 'wrong signature';
 }
 
 // Puts the check into electron-updater: before a download counts as finished, and again before it may be installed
 function guard(updater, keys) {
-  let offered = null;
+  let offered = null, checked = null; // checked: the only file that may be started
+  const install = updater.install.bind(updater);
+  updater.install = (...how) => !!checked && updater.installerPath === checked && install(...how);
   updater.on('update-available', (info) => { offered = info; });
   updater.verifySignature = async (file) => (await problem(file, offered, keys)) || null;
   return async (info) => {
+    checked = null; // one that lay there already comes here unchecked, and Sultan may be closed at any moment
     const wrong = await problem(info.downloadedFile, info, keys).catch(() => 'not readable');
+    if (!wrong) checked = info.downloadedFile;
     updater.autoInstallOnAppQuit = !wrong;
     return !wrong;
   };
