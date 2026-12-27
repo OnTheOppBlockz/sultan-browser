@@ -156,9 +156,10 @@ async function renderLogins(body) {
   const collator = new Intl.Collator(SULTAN_LANG, { numeric: true, sensitivity: 'base' });
   const normalize = value => value.normalize('NFC').toLocaleLowerCase(SULTAN_LANG).normalize('NFC');
   const keyOf = l => JSON.stringify([l.origin, l.username]);
+  const warningOf = l => l.short ? T('Short password, easy to guess') : l.sites > 1 ? T('Same password on {n} sites').replace('{n}', l.sites) : '';
   let indexed = [];
   function index() {
-    indexed = list.map(l => ({ l, key: keyOf(l), host: hostOf(l.origin), search: normalize(l.origin + ' ' + l.username) }))
+    indexed = list.map(l => ({ l, key: keyOf(l), host: hostOf(l.origin), warn: warningOf(l), search: normalize([l.origin, l.username, warningOf(l)].join(' ')) }))
       .sort((a, b) => collator.compare(a.host, b.host) || collator.compare(a.l.origin, b.l.origin) ||
         collator.compare(a.l.username, b.l.username) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   }
@@ -175,7 +176,7 @@ async function renderLogins(body) {
       ? el('div', { className: 'empty', textContent: T('No matches.') })
       : mode === 'real' ? panelEmpty('logins', T('No saved logins yet. Sign in to a site and Sultan will offer to save it.'))
         : el('div', { className: 'empty', textContent: T('No saved logins yet. Sign in to a site and Sultan will offer to save it.') }));
-    for (const { l, key, host } of shown) {
+    for (const { l, key, host, warn } of shown) {
       let entry = visibleRows.get(key);
       if (!entry) {
         const secret = el('code', { hidden: true });
@@ -208,7 +209,6 @@ async function renderLogins(body) {
         const row = el('div', { className: 'login-row' }, who, show, edit, del);
         entry = { row, hide, risk };
       }
-      const warn = l.short ? T('Short password, easy to guess') : l.sites > 1 ? T('Same password on {n} sites').replace('{n}', l.sites) : '';
       if (entry.risk.textContent !== warn) { entry.risk.textContent = warn; entry.risk.hidden = !warn; }
       nextRows.set(key, entry); children.push(entry.row);
     }

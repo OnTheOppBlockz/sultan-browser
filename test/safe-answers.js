@@ -36,6 +36,10 @@ const HEAVY = '(() => { const t = performance.now(); let x = 0; for (let i = 0; 
     });
     return r === JSON.stringify([[[2, false], [2, false], [1, false], [1, true]], false, ['Same password on 2 sites', 'Same password on 2 sites', '', 'Short password, easy to guess']]) || r;
   });
+  await step('... and typing part of the warning finds them', async () => {
+    const r = await m.evaluate(async () => { const f = document.querySelector('#drawer-body input[type=search]'), out = []; for (const q of ['same pass', 'short', 'c.test']) { f.value = q; f.dispatchEvent(new Event('input')); await new Promise((r) => setTimeout(r, 300)); out.push(document.querySelectorAll('.login-row').length); } return out.join(); });
+    return r === '2,1,1' || r;
+  });
   const fast = (await page(HEAVY)).split(',');
   await m.evaluate(() => saveSetting({ strictScripts: true })); await sleep(400); await s.quit();
   s = await start(dir); m = await s.unlock('safe-answers-123'); await sleep(1200); await m.evaluate((u) => { newTab(u); }, site); await sleep(1500);

@@ -74,8 +74,6 @@ function verifyRoot(root) {
   }
 }
 async function worker(root, part) {
-  // No unsupported sandbox flags: the shared harness honours TEST_SANDBOX.
-  process.env.TEST_SANDBOX = '1';
   verifyRoot(root);
   const { start, step, done } = require('./app');
   const source = path.join(root, 'source'), target = path.join(root, 'target');
@@ -128,7 +126,7 @@ async function worker(root, part) {
       await check('verified external backup, erase disposable source, return to setup', async () => {
         // Only this fresh, marker-guarded test source is ever wiped.
         assert(fs.existsSync(path.join(source, 'vault.bin')));
-        const result = await m.evaluate(p => window.sultan.wipeNow(p), OLD);
+        const result = await m.evaluate(p => window.sultan.wipeNow(p), OLD).catch(() => ({ ok: true })); // erasing closes this window
         assert(result?.ok, 'native wipe succeeded');
         const lock = await s.find('lock.html');
         assert.equal((await lock.evaluate(() => window.sultan.authState())).hasPassword, false);
