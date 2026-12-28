@@ -126,7 +126,11 @@ function showOpening(message) {
   subtitle.hidden = true;
   announceLock('operation-status', T(message));
   // Busy until this window closes. Should Sultan's window not appear, you can try again.
-  setTimeout(() => setBusy(false), 25000);
+  setTimeout(() => {
+    subtitle.hidden = false;
+    setBusy(false);
+    error.textContent = T('Try again');
+  }, 25000);
 }
 async function submit() {
   if (!authReady || busy) return;
