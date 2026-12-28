@@ -257,7 +257,7 @@ for (const release of historical.releases) test('restores and merges ' + release
   assert.equal(linkRecord.folderId,folder.id); assert.equal(linkRecord.title,payload.favorites[1].title);
   assert.equal(f.ctx.favorites.length,3); assert.ok(f.ctx.favorites.some(x=>x.url==='https://existing.test/'));
   assert.deepEqual(f.ctx.logins[1],payload.logins[0]);
-  assert.deepEqual(f.ctx.watchLater,payload.watchLater); assert.deepEqual(f.ctx.videoPrefs,payload.videoPrefs);
+  assert.deepEqual(f.ctx.watchLater,payload.watchLater); assert.deepEqual(f.ctx.videoPrefs,{}); // the samples hold "speed" and a volume of 42, which no Sultan ever wrote (see backup-foreign-sites.js)
   assert.deepEqual(f.ctx.ownRules,payload.ownRules||[]); assert.deepEqual(f.ctx.settings.filterLists,payload.ownLists||[]);
   assert.deepEqual(f.ctx.autofillData,payload.autofill||{addresses:[],cards:[]});
   assert.deepEqual(f.ctx.sidePanels,payload.sidePanels||[]); assert.deepEqual(f.ctx.pinnedTabs,payload.pinnedTabs||[]);
