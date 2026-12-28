@@ -14,6 +14,8 @@ assert.deepEqual(missing, []);
 const LIMIT = { 'main.js': 120000 };
 const big = [...scripts, ...packed.filter((f) => f.endsWith('.css'))].map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r/g, '').length] /* the same on Windows */).filter(([f, n]) => n > (LIMIT[f] || 60000));
 assert.deepEqual(big, [], 'split these files by topic instead of raising the limit');
+// One character beyond Latin-1 and the engine keeps the whole script at double size, in every page and every frame
+for (const f of scripts.filter((f) => /-preload\.js$/.test(f))) assert.ok(!/[^\x00-\xff]/.test(read(f)), f + ': write such characters as \\u escapes');
 console.log('PASS  every file is in the installer and none is too big');
 // the licenses of everything inside Sultan have to ship with it
 require('node:child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'notices.js'), '--check'], { stdio: 'inherit' });
