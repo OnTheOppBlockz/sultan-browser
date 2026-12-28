@@ -29,7 +29,7 @@ const look = () => {
   for (let e = document.elementFromPoint(W / 2, H / 2); e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (getComputedStyle(e).position === 'fixed' && size(e) > W * H * 0.12) cover = e;
   const before = scrollY; scrollTo(0, before + 400); const moved = scrollY !== before; scrollTo(0, before);
   const nav = performance.getEntriesByType('navigation')[0] || {};
-  return JSON.stringify({ title: document.title.slice(0, 90), url: location.href.slice(0, 160), text: text.length, links: all('a[href]').length, buttons: all('button, [role=button]').length,
+  return JSON.stringify({ title: document.title.slice(0, 90), state: document.visibilityState, focus: document.hasFocus(), url: location.href.slice(0, 160), text: text.length, links: all('a[href]').length, buttons: all('button, [role=button]').length,
     images: all('img').filter((e) => e.complete && e.naturalWidth > 1 && size(e) > 2500).length, videos: all('video').length, inputs: all('input:not([type=hidden]), textarea').length,
     height: Math.round(document.documentElement.scrollHeight), moved, menu: all('header, nav, [role=navigation], [role=banner]').length, main: all('main, article, [role=main]').length,
     ads: ads.slice(0, 8).map((e) => name(e) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + (e.src ? ' ' + e.src.slice(0, 60) : '')), adCount: ads.length,
@@ -75,7 +75,8 @@ function compare(s, c) {
 (async () => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-real-')), cd = fs.mkdtempSync(path.join(os.tmpdir(), 'chrome-real-'));
   const s = await start(ud, { env: { SULTAN_FILTER_LISTS: '', SULTAN_SITE_LISTS: '' } }), m = await s.unlock('real-sites-test', true);
-  await m.evaluate(() => { document.getElementById('nagbar').hidden = true; });
+  // Chrome beside it takes the focus, and we want pictures: without Sultan's cover and its protection against screenshots
+  await m.evaluate(async () => { document.getElementById('nagbar').hidden = true; await saveSetting({ blurOnFocusLoss: false, captureProtection: false }); });
   for (let i = 0; i < (Number(process.env.WAIT) || 60) && !fs.existsSync(path.join(ud, 'adblock-lists.json')); i++) await sleep(2000);
   console.log('INFO lists ' + (fs.existsSync(path.join(ud, 'adblock-lists.json')) ? 'ready' : 'NOT READY: ' + s.log.split('\n').filter((l) => /list/i.test(l)).slice(-2).join(' | ')));
   const chrome = await puppeteer.launch({ executablePath: CHROME, headless: false, userDataDir: cd, defaultViewport: null, args: ['--no-first-run', '--no-default-browser-check', '--window-position=2600,0', '--window-size=1100,800', // beside the screen, so Sultan is never covered and never rests
@@ -107,7 +108,7 @@ function compare(s, c) {
     const missing = notes.some((x) => /LESS|FEWER|NO /.test(x)) ? (b?.blocks || []).filter((x) => !known.has(x[0])).slice(0, 10) : [];
     for (const x of [a, b]) if (x) delete x.blocks;
     rows.push({ url, kind, notes, missing, blocked, sultan: a, chrome: b });
-    console.log('SITE ' + JSON.stringify({ n, url, notes, missing, s: a && { t: a.text, l: a.links, i: a.images, v: a.videos, ads: a.ads.slice(0, 3), holes: a.holes.slice(0, 3), ms: a.loaded, title: a.title }, c: b && { t: b.text, l: b.links, i: b.images, v: b.videos, ads: b.adCount, ms: b.loaded, cover: b.cover.slice(0, 60) } }));
+    console.log('SITE ' + JSON.stringify({ n, url, notes, missing, s: a && { t: a.text, l: a.links, i: a.images, v: a.videos, ads: a.ads.slice(0, 3), holes: a.holes.slice(0, 3), ms: a.loaded, title: a.title, state: a.state, focus: a.focus }, c: b && { t: b.text, l: b.links, i: b.images, v: b.videos, ads: b.adCount, ms: b.loaded, cover: b.cover.slice(0, 60) } }));
     if (process.env.PICTURES && notes.some((x) => !/robot check in both|only in Chrome/.test(x))) {
       const pic = (who) => { try { return fs.readFileSync(file(who)).toString('base64'); } catch { return ''; } };
       const small = await within(9000, painter.evaluate(async (a, b) => { // Sultan on the left, Chrome on the right
