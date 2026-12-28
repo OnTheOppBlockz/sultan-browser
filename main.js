@@ -1817,13 +1817,12 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
 });
 // Video tools: run in the frame that really holds the video (the page, or an embedded player from another site)
 ipcMain.handle('video:all-frames', async (e, wcId, code) => {
-  if (!fromUI(e) || typeof code !== 'string' || code.length > 20000) return false;
+  if (!fromUI(e) || typeof code !== 'string' || code.length > 20000) return 0;
   const wc = webContents.fromId(Number(wcId));
-  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return false;
+  if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return 0;
   let frames = [];
-  try { frames = wc.mainFrame.framesInSubtree.filter((f) => f !== wc.mainFrame); } catch { return false; }
-  await Promise.all(frames.slice(0, 40).map((f) => f.executeJavaScript(code, false).catch(() => {})));
-  return true;
+  try { frames = wc.mainFrame.framesInSubtree.filter((f) => f !== wc.mainFrame); } catch { return 0; }
+  return (await Promise.all(frames.slice(0, 40).map((f) => f.executeJavaScript(code, false).catch(() => 0)))).reduce((n, x) => n + (Number(x) || 0), 0); // code that counts gets its sum
 });
 ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
   if (!fromUI(e) || typeof scoreCode !== 'string' || typeof code !== 'string') return null;

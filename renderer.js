@@ -197,15 +197,17 @@ let audioOutputs = null;
 async function countAudioOutputs() {
   try { return (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput').length; } catch { return null; }
 }
+const PAUSE = `(() => { let n = 0; document.querySelectorAll('video, audio').forEach((m) => { if (!m.paused) { m.pause(); n++; } }); return n; })()`;
+// All pages at once, with the players embedded in them. Silence comes first: a busy page may take a while to pause.
 async function pauseAllMedia() {
-  let paused = 0;
-  for (const t of tabs) {
-    if (t.sleeping) continue;
-    try {
-      paused += await t.view.executeJavaScript(`(() => { let n = 0; document.querySelectorAll('video, audio').forEach((m) => { if (!m.paused) { m.pause(); n++; } }); return n; })()`) || 0;
-    } catch { /* page busy */ }
-  }
-  return paused;
+  const views = [...tabs.filter((t) => t.view && !t.sleeping).map((t) => t.view), ...panelViews.values()];
+  const loud = views.filter((v) => { try { return v.isCurrentlyAudible(); } catch { return false; } });
+  for (const v of loud) try { v.setAudioMuted(true); } catch { /* gone */ }
+  const within = (work) => Promise.race([Promise.resolve().then(work).catch(() => 0), new Promise((r) => setTimeout(r, 1500, 0))]);
+  const paused = await Promise.all(views.flatMap((v) => [within(() => v.executeJavaScript(PAUSE)), within(() => window.sultan.videoAllFrames(v.getWebContentsId(), PAUSE))]));
+  for (const t of tabs) if (loud.includes(t.view)) t.appliedMute = undefined;
+  applyAudio(); // the sound is back as it was; nothing plays any more
+  return paused.reduce((n, x) => n + (Number(x) || 0), 0);
 }
 // Only from the first sound on: asking for the devices starts the engine's sound and camera processes
 let outputsWatched = false;
@@ -244,5 +246,7 @@ const capScript = (percent) => `(() => {
 })()`;
 
 function injectCap(view) {
-  try { view.executeJavaScript(capScript(settings.volumeCap || 60)).catch(() => {}); } catch { /* not ready */ }
+  const code = capScript(settings.volumeCap || 60);
+  try { view.executeJavaScript(code).catch(() => {}); } catch { /* not ready */ }
+  try { window.sultan.videoAllFrames(view.getWebContentsId(), code).catch(() => {}); } catch { /* not ready */ } // embedded players too
 }

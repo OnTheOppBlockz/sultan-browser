@@ -361,7 +361,7 @@ jobs:
             for k in 1 2 3 4 5; do go $k native-find-day; done ;;
           everyday)
             for k in bookmarks logins error cancel small; do go $k native-welcome-import; done
-            for k in native-save-refused native-list-refresh copy-login; do go 1 $k; done
+            for k in native-save-refused native-list-refresh copy-login headphones; do go 1 $k; done
             for k in 1 2 4 5; do go $k native-downloads-evening; done
             for k in drag undo restart; do go $k native-groups-evening; done
             for k in onboard browse-signin download second-pc; do go $k native-first-hour; done ;;

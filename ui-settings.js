@@ -707,7 +707,7 @@ function renderSettings(root) {
 
 }
 
-document.getElementById('btn-settings').addEventListener('click', () => { closePanel(); closeQuick(); openModal('Settings', renderSettings); });
+document.getElementById('btn-settings').addEventListener('click', () => { if (mode !== 'real') return; closePanel(); closeQuick(); openModal('Settings', renderSettings); });
 
 // "CommandOrControl+Shift+X" -> "Ctrl+Shift+X"
 /* ====================== welcome guide ====================== */

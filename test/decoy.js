@@ -24,6 +24,10 @@ const PW = 'decoy-real-12', DECOY = 'decoy-pass-12';
   const page = () => m.evaluate(() => current().view.executeJavaScript('(document.title + " " + document.body.innerText).match(/[^\\n]{0,30}sultan[^\\n]{0,30}/i)?.[0] || ""'));
   await step('the window itself', clean);
   await step('a new tab', async () => { await m.evaluate(() => newTab()); await sleep(900); const x = await clean(); return x !== true ? x : (await page()) === '' || await page(); });
+  await step('settings can\u2019t be opened by any route', () => m.evaluate(() => { document.getElementById('btn-settings').click(); openQuick(); const x = [document.getElementById('modal').hidden, document.getElementById('quick').hidden]; return (x[0] && x[1]) || x; }));
+  await step('its own start page really searches', async () => { await m.evaluate(() => { newTab(new URL('start-decoy.html', location.href).href); }); await sleep(900);
+    await m.evaluate(() => current().view.executeJavaScript('document.querySelector("input").value = "cats"; document.querySelector("form").requestSubmit()', true).catch(() => {})); await sleep(1500);
+    const at = await m.evaluate(() => safeUrl(current().view)); return /google\.com\/search\?q=cats/.test(decodeURIComponent(at)) || at; });
   await step('an ordinary page', async () => { await m.evaluate((u) => { newTab(u); }, site); await sleep(900); return clean(); });
   await step('an error page', async () => { await m.evaluate(() => { newTab('http://localhost:8/x'); }); await sleep(1300); const x = await clean(); return x !== true ? x : (await page()) === '' || await page(); });
   await step('every error page', async () => {

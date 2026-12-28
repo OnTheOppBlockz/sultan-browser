@@ -685,7 +685,7 @@ function attachTabView(t, url) {
   view.src = extra?.form ? 'about:blank' : url;
 
   t.knownUrl = ''; // cleared whenever the page may have moved: see knownTabUrl
-  view.addEventListener('media-started-playing', () => { watchAudioOutputs(); holdUnseen(t); t.playing = true; updateTabAudio(t); });
+  view.addEventListener('media-started-playing', () => { watchAudioOutputs(); injectCap(view); holdUnseen(t); t.playing = true; updateTabAudio(t); });
   view.addEventListener('media-paused', async () => {
     let still = false;
     try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }
