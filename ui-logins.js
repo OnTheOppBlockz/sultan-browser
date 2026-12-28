@@ -25,9 +25,25 @@ async function offerSave(login) {
 }
 
 savebarSave.addEventListener('click', async () => {
-  if (pendingLogin) { await window.sultan.loginsSave(pendingLogin); toast('Login saved'); }
-  else if (pendingAutofill) { const r = await window.sultan.autofillSave(pendingAutofill.kind, pendingAutofill.rec); toast(r && r.ok ? (pendingAutofill.kind === 'card' ? 'Card saved' : 'Address saved') : ((r && r.error) || 'Could not save')); }
-  hideSavebar();
+  if (savebarSave.disabled) return;
+  const login = pendingLogin, autofill = pendingAutofill;
+  const same = () => pendingLogin === login && pendingAutofill === autofill;
+  savebarSave.disabled = true;
+  try {
+    if (login) {
+      const next = await window.sultan.loginsSave(login);
+      if (!same()) return;
+      if (!next?.some(l => l.origin === login.origin && l.username === login.username)) throw Error('Could not save');
+      toast(T('Login saved'));
+    } else if (autofill) {
+      const r = await window.sultan.autofillSave(autofill.kind, autofill.rec);
+      if (!same()) return;
+      if (!r?.ok) { toast(r?.error || T('Could not save')); return; }
+      toast(autofill.kind === 'card' ? 'Card saved' : 'Address saved');
+    }
+    if (same()) hideSavebar();
+  } catch { if (same()) toast(T('Could not save')); }
+  finally { savebarSave.disabled = false; }
 });
 document.getElementById('savebar-no').addEventListener('click', hideSavebar);
 
@@ -201,7 +217,9 @@ async function renderLogins(body) {
         del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
         del.addEventListener('click', async () => {
           if (add.disabled) return;
-          const next = await window.sultan.loginsRemove(l);
+          let next;
+          try { next = await window.sultan.loginsRemove(l); }
+          catch { if (rows.isConnected) toast(T('Could not save')); return; }
           if (!rows.isConnected) return;
           if (editing && keyOf(editing) === key) cancelEdit();
           updateList(next);
