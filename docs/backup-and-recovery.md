@@ -25,8 +25,8 @@ This table describes a clean replacement PC using an intact, authenticated backu
 | Own ad-block rules and filter-list URLs | Up to 5,000 rules and 20 list addresses. | Same rules and addresses; capacity deferral applies. Downloaded list contents are rebuilt. |
 | Saved addresses and cards | Up to 30 of each; saved address fields and cardholder name, card number and expiration, not the card security code. | Not included. |
 | Remembered site settings | Missing site entries, including video/zoom/reader preferences and saved site decisions; an existing site entry stays local. Review transferred permission and blocking exceptions. | Not included. |
-| Sidebar sites, pinned tabs, workspace names | Up to 8 sidebar sites, 20 pinned tabs and 7 workspace names. No ordinary live tabs or workspace membership. | Not included. |
-| Ordinary history, cookies, live sign-ins and site storage | Not included. Sign in again. | Not included. |
+| Sidebar sites, pinned tabs, workspaces | Up to 8 sidebar sites, 20 pinned tab addresses and 7 workspace names. Newly added workspaces retain their Own sign-ins setting on supported versions; matching local workspaces stay local. Ordinary live tabs, their workspace membership, and workspace-specific pin placement are not restored. | Not included. |
+| Ordinary history, cookies, live sign-ins and site storage (including workspaces with Own sign-ins) | Not included. Sign in again in each sign-in space. | Not included. |
 | Extensions, extension state, custom wallpaper and general browser settings | Not included. Reinstall trusted extensions and reconfigure UI/privacy/security settings. Your own filter-list addresses are covered above. | Not included. |
 | Private videos, titles, thumbnails and viewing positions | Not included. Keep originals or separately export the video files to protected storage. | Not included. |
 | Downloaded/exported files, snapshots, PDFs and unfinished transfers | Not included. Copy files independently. | Not included. |

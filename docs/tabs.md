@@ -9,9 +9,19 @@ To take one tab out of a group, right-click it and choose **Remove from group**,
 
 ## Where did my group go?
 
-A tab group is a named collection of tabs in one workspace. A workspace is a separate set of tabs that can contain groups. Pinned tabs appear in every workspace (one with its own sign-ins has its own pinned tabs) and cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
+A tab group is a named collection of tabs in one workspace. A workspace is a separate set of tabs that can contain groups. Pinned tabs appear in Main and ordinary workspaces that share its sign-ins. A workspace with **Own sign-ins** has its own pinned tabs. Pinned tabs cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
 
 To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan periodically saves up to 500 regular web tabs. After an unexpected shutdown, the latest changes may be missing. Pinned tabs are saved separately. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore. To keep a collection for later, use Saved tabs instead.
+
+## Workspaces and sign-ins
+
+1. Open the sidebar's **…** menu and add a workspace. Select its button above the sidebar to switch to it. A workspace separates tabs, not accounts, unless you turn on **Own sign-ins** beneath its name in the menu.
+2. Turn on **Own sign-ins** if you need a separate account on the same website. Sign in there separately. The workspace button is marked and its accessible name includes *Own sign-ins*. Ad blocking, permissions and download checks apply there too; extensions do not run there.
+3. Favorites, saved logins, history and settings are shared. Sites opened from sidebar site buttons use Main's sign-ins. This is not a separate browser profile or vault.
+4. A tab moved between different sign-in spaces reopens with the destination's sign-ins. Save unfinished forms, edits or media work first; they are not transferred with the address. Switching between workspaces without changing a tab's sign-in space does not itself reopen that tab.
+5. Turning off **Own sign-ins** or removing such a workspace asks first. If you confirm, its remembered sign-ins are discarded and the affected pages use Main's sign-ins. Removing a workspace moves its tabs to Main, reopening those whose sign-in space changes.
+
+**Stay signed in to sites** under **Settings > Privacy and blocking** applies to all workspaces. Sultan can restore eligible cookies and some HTTPS site storage after unlocking, not every kind of sign-in. Sites can still expire a session or demand a new sign-in. **Forget me on this site** excludes that site from remembered sign-ins across workspaces. Fresh start clears browsing data and signs you out across workspaces. For backup limits, see [Backup, sync and recovery](backup-and-recovery.md#what-comes-back).
 
 ## Save a collection by name
 
