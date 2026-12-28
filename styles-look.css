@@ -356,7 +356,7 @@ html:is([data-motion=reduced], [data-motion=off]) .shot-card { animation: none; 
 .settings-nav button { flex: none; padding: 10px 12px; text-align: start; font-weight: 600; color: var(--muted); line-height: 1.35; border-inline-start: 3px solid transparent; }
 .settings-nav button:hover { color: var(--text); background: var(--panel-3); }
 .settings-nav button[aria-current] { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-inline-start-color: var(--accent-text); }
-.settings-results { padding: 4px 10px 16px 4px; }
+.settings-results { padding-block: 4px 16px; padding-inline: 4px 10px; }
 .settings-results h3 { margin: 6px 0 10px; font-size: 18px; line-height: 1.4; }
 .settings-results section + section { padding-top: 6px; }
 .settings-results section > .row { padding-block: var(--row-gap); }
@@ -384,3 +384,4 @@ html:is([data-motion=reduced], [data-motion=off]) .shot-card { animation: none; 
 #settings-shortcuts .key-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
 #settings-shortcuts kbd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #settings-shortcuts .keycap { min-width: 0; }
+
