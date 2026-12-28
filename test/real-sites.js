@@ -87,6 +87,24 @@ function compare(s, c) {
   const size = await m.evaluate(() => { const r = current().view.getBoundingClientRect(); return { width: Math.round(r.width), height: Math.round(r.height) }; }); // both pages get the same room
   console.log('INFO page size ' + size.width + 'x' + size.height);
   const file = (who) => path.join(out, String(n).padStart(3, '0') + '-' + new URL(sites[n - 1][0]).hostname + '-' + who + '.jpg');
+  // DETAIL=1: what was refused or never answered in Sultan's page, to find out why a site misbehaves
+  let net = null;
+  const watch = async (url) => {
+    const seen = net = { open: new Map(), failed: [], began: Date.now(), says: [] }, host = new URL(url).hostname.replace(/^www\./, '');
+    for (let i = 0; i < 100; i++) {
+      const t = s.browser.targets().find((x) => x.type() === 'webview' && x.url().includes(host));
+      if (!t) { await sleep(50); continue; }
+      const c = await t.createCDPSession(), at = () => Date.now() - seen.began;
+      c.on('Network.requestWillBeSent', (e) => seen.open.set(e.requestId, at() + ' ' + e.type + ' ' + e.request.url.slice(0, 150)));
+      c.on('Network.loadingFinished', (e) => seen.open.delete(e.requestId));
+      c.on('Network.loadingFailed', (e) => { seen.failed.push((seen.open.get(e.requestId) || '?') + ' => ' + (e.blockedReason || e.errorText)); seen.open.delete(e.requestId); });
+      c.on('Runtime.exceptionThrown', (e) => seen.says.push(at() + ' ' + (e.exceptionDetails.exception?.description || e.exceptionDetails.text).slice(0, 220)));
+      c.on('Page.lifecycleEvent', (e) => { if (/^(DOMContentLoaded|load|networkIdle)$/.test(e.name)) seen.says.push(at() + ' ' + e.name); });
+      await Promise.all([c.send('Network.enable'), c.send('Runtime.enable'), c.send('Page.enable')]); await c.send('Page.setLifecycleEventsEnabled', { enabled: true });
+      return;
+    }
+    seen.says.push('page not found');
+  };
   const sultan = {
     open: (url) => m.evaluate((u) => { closeModal(); newTab(u); while (tabs.length > 1) closeTab(tabs[0].id, []); }, url),
     loaded: async () => { await sleep(1200); while (await m.evaluate(() => { try { return current().view.isLoading(); } catch { return true; } })) await sleep(300); },
@@ -102,6 +120,7 @@ function compare(s, c) {
   const rows = [];
   for (const [url, kind] of sites) {
     n++;
+    if (process.env.DETAIL) setTimeout(() => watch(url).catch((e) => net.says.push(String(e))), 30);
     const [a, b] = await Promise.all([within(75000, visit(sultan, url)), within(75000, visit(other, url))]);
     const blocked = await within(3000, m.evaluate(() => { const t = current(); return Number(document.getElementById('shield-count')?.textContent || t.blocked || 0) || 0; }), 0);
     const notes = compare(a, b), known = new Set((a?.blocks || []).map((x) => x[0]));
@@ -109,6 +128,7 @@ function compare(s, c) {
     for (const x of [a, b]) if (x) delete x.blocks;
     rows.push({ url, kind, notes, missing, blocked, sultan: a, chrome: b });
     console.log('SITE ' + JSON.stringify({ n, url, notes, missing, s: a && { t: a.text, l: a.links, i: a.images, v: a.videos, ads: a.ads.slice(0, 3), holes: a.holes.slice(0, 3), ms: a.loaded, title: a.title, state: a.state, focus: a.focus }, c: b && { t: b.text, l: b.links, i: b.images, v: b.videos, ads: b.adCount, ms: b.loaded, cover: b.cover.slice(0, 60) } }));
+    if (net) for (const [k, list] of Object.entries({ open: [...net.open.values()], failed: net.failed, says: net.says })) console.log('DETAIL ' + new URL(url).hostname + ' ' + k + ' ' + JSON.stringify(list.slice(0, 60)));
     if (process.env.PICTURES && notes.some((x) => !/robot check in both|only in Chrome/.test(x))) {
       const pic = (who) => { try { return fs.readFileSync(file(who)).toString('base64'); } catch { return ''; } };
       const small = await within(9000, painter.evaluate(async (a, b) => { // Sultan on the left, Chrome on the right
