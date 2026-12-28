@@ -158,6 +158,7 @@ jobs:
         run: |
           node test/list-retry.js || (echo "retrying once"; node test/list-retry.js)
           node test/library-late.js || (echo "retrying once"; node test/library-late.js)
+          node test/video-memory.js || (echo "retrying once"; node test/video-memory.js)
       - name: The promises in the README
         if: always()
         shell: bash
