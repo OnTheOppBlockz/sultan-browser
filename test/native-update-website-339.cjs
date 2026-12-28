@@ -61,6 +61,8 @@ async function native(){
   // Synthetic shell/IPC only; the updater itself and signature guard are real.
   const calls=new Map(),notices=[],errors=[],seen=[];let attempted=0;u.doInstall=()=>{attempted++;return false};u.on('error',e=>errors.push(String(e.message)));u.on('update-downloaded',i=>seen.push(i));
   const installed=app.getVersion();let download=null;const check=u.checkForUpdates.bind(u);u.checkForUpdates=async()=>{const r=await check();download=r?.downloadPromise||null;download?.catch(()=>{});return r};
+  // Sultan asks its places in turn: here the last of them is the local one, the others do not exist
+  const feed=u.setFeedURL.bind(u),asked=[];u.setFeedURL=(o)=>{asked.push(o.provider);feed({provider:'generic',url:o.provider==='github'?f.base:'http://127.0.0.1:9'})};
   const source=fs.readFileSync(path.join(__dirname,'..','updates.js'),'utf8'),mod={exports:{}};
   const req=n=>n==='electron'?{app:{isPackaged:true,getVersion:()=>app.getVersion()},ipcMain:{handle:(name,fn)=>calls.set(name,fn)}}:n==='electron-updater'?{autoUpdater:u}:n==='./package.json'?{updateKeys:[f.key.public]}:n==='./update-check'?require('../update-check'):n==='fs'?fs:assert.fail('unexpected import '+n);
   vm.runInNewContext(source,{module:mod,require:req,process:{env:{},versions:process.versions},setTimeout:()=>0,setInterval:()=>0,setImmediate});const ctx={settings:{autoUpdate:true},fromUI:()=>true,mode:'real',vaultKey:Buffer.from('fixture'),mainWin:{isDestroyed:()=>false,webContents:{send:(...a)=>notices.push(a)}},userFile:n=>path.join(root,n),downloadsRunning:()=>false};

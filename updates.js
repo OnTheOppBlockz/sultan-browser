@@ -20,15 +20,41 @@ ipcMain.handle('app:about', (e) => (ctx.fromUI(e) ? {
 } : null));
 // Once every 2 weeks at most, after unlocking, if the engine is getting old
 /* ====================== automatic updates ====================== */
-// Only the installed Sultan updates itself (not `npm start`). New versions come from the GitHub
-// releases of OnTheOppBlockz/sultan-browser: downloaded quietly, installed when Sultan restarts or quits.
+// Only the installed Sultan updates itself (not `npm start`): downloaded quietly, installed when Sultan restarts or quits.
+// The places are asked one after the other. One that is gone, has nothing newer or offers something that isn't signed is
+// passed over, so Sultan can move house without losing anybody. Only add an address that the owner already has.
+const SOURCES = [
+  { provider: 'generic', url: 'https://sultanbrowser.speicherscout.com/download' },
+  { provider: 'github', owner: 'OnTheOppBlockz', repo: 'sultan-browser' },
+];
+let looking = null; // one search at a time, its download included
+// 'found' (it is being downloaded), 'newest' or 'failed' (nobody answered)
+function lookForUpdate() {
+  return looking ||= new Promise((tell) => {
+    (async () => {
+      let answered = false;
+      for (const source of SOURCES) {
+        try {
+          updater.setFeedURL(source);
+          const found = await updater.checkForUpdates();
+          answered = true;
+          if (!found?.isUpdateAvailable) continue;
+          tell('found');
+          await found.downloadPromise;
+          return;
+        } catch { /* the next one */ }
+      }
+      tell(answered ? 'newest' : 'failed');
+    })().finally(() => { looking = null; });
+  });
+}
 let updater = null;
 let updateReady = null; // version waiting to be installed
 function setupUpdater() {
   if (process.env.SULTAN_FAKE_UPDATE) { updateReady = process.env.SULTAN_FAKE_UPDATE; return; } // tests only
   if (!app.isPackaged || updater) return;
   try { updater = require('electron-updater').autoUpdater; } catch { return; }
-  // The updater would send GitHub a number that stays the same for this PC for good (made for releases that go out bit by bit,
+  // The updater would send along a number that stays the same for this PC for good (made for releases that go out bit by bit,
   // which Sultan doesn't use). Nobody needs it: every check gets the same empty one, and the saved number goes.
   updater.getOrCreateStagingUserId = async () => '00000000-0000-0000-0000-000000000000';
   fs.rm(ctx.userFile('.updaterId'), { force: true }, () => {});
@@ -38,8 +64,8 @@ function setupUpdater() {
   updater.logger = null;
   const genuine = require('./update-check').guard(updater, require('./package.json').updateKeys);
   updater.on('update-downloaded', async (info) => { if (!(await genuine(info))) return; updateReady = info.version; tellUpdateReady(); });
-  updater.on('error', () => { /* offline or GitHub unreachable: try again later */ });
-  const check = () => { if (ctx.settings.autoUpdate) updater.checkForUpdates().catch(() => {}); };
+  updater.on('error', () => { /* offline, or a place doesn't answer: the next one, or later */ });
+  const check = () => { if (ctx.settings.autoUpdate && !updateReady) lookForUpdate(); };
   setTimeout(check, 15000);
   setInterval(check, 4 * 3600 * 1000);
 }
@@ -53,7 +79,7 @@ ipcMain.handle('update:check', async (e) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return null;
   if (updateReady) { tellUpdateReady(); return 'ready'; }
   if (!updater) return 'failed';
-  try { return (await updater.checkForUpdates())?.isUpdateAvailable ? 'found' : 'newest'; } catch { return 'failed'; }
+  return lookForUpdate();
 });
 ipcMain.handle('update:install', (e) => {
   if (!ctx.fromUI(e) || !updater || !updateReady) return false;
