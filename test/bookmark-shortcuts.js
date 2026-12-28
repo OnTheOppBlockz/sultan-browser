@@ -1,0 +1,23 @@
+'use strict';
+// Model checks for bookmark-only moves and preserving the existing palette toggle.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {change}=require('../bookmarks');
+const favorite={url:'https://example.invalid/',title:'Original',pic:'local-metadata',folderId:'',importToRoot:true};
+const folder={type:'folder',id:'f',title:'Folder',folderId:''};
+const items=[favorite,folder];
+const moved=change(items,{op:'move',target:favorite.url,folderId:'f',title:'stale',url:'https://wrong.invalid/'});
+assert.deepEqual(moved,[{...favorite,folderId:'f'},folder]);
+assert.equal(items[0],favorite);
+assert.deepEqual(change(moved,{op:'move',target:favorite.url,folderId:''}),items);
+assert.equal(change(items,{op:'move',target:'f',folderId:''}),null);
+assert.equal(change(items,{op:'move',target:favorite.url,folderId:'missing'}),null);
+assert.equal(change(items,{op:'move',target:'missing',folderId:'f'}),null);
+const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+const palette=read('palette.js'),ui=read('bookmarks-ui.js');
+assert.match(palette,/key === 'bookmarksBar' \? ' show hide toggle favorites bar'/);
+assert.match(palette,/if \(seen.has\(key\)\) continue/);
+assert.match(palette,/saveSetting\(\{ \[key\]: !settings\[key\] \}\)/);
+assert.match(ui,/row.addEventListener\('contextmenu'/);
+assert.match(ui,/e.key === 'ContextMenu' \|\| \(e.shiftKey && e.key === 'F10'\)/);
+assert.match(ui,/op: 'move', target: key\(currentItem\), folderId: dest.value/);
+console.log('PASS bookmark move model and source-level palette/context bindings; native UI NOT RUN.');
