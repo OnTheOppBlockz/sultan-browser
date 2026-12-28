@@ -27,10 +27,11 @@ const MINI_MEDIA = `const media = [];
   };
   walk(document, 0);
   const playing = media.filter(x => !x.paused && !x.ended);
-  const back = media.filter(x => x.paused && !x.ended && window.__sultanMiniPaused?.some(entry => entry.node === x && entry.src === x.currentSrc));`;
+  const back = media.filter(x => x.paused && !x.ended && window.__sultanMiniPaused?.some(entry => entry.node === x && entry.src === x.currentSrc));
+  const manual = media.filter(x => x.paused && x.currentTime > 0 && !x.ended && !window.__sultanMiniPaused?.some(entry => entry.node === x));`;
 const MEDIA_SCORE = (resume) => `(() => {
   ${MINI_MEDIA}
-  return ${resume} ? (back.length ? 1e6 + back.length : -1) :
+  return ${resume} ? (back.length ? 1e6 + back.length : manual.length ? 1 : -1) :
     (playing.length || -1);
 })()`;
 const MEDIA_TOGGLE = (resume) => `(async () => {
@@ -41,7 +42,7 @@ const MEDIA_TOGGLE = (resume) => `(async () => {
     window.__sultanMiniPaused = playing.map(node => ({ node, src: node.currentSrc }));
     return playing.every(x => x.paused) ? 'paused' : 'playing';
   }
-  const pick = back;
+  const pick = back.length ? back : manual.slice(0, 1);
   await Promise.allSettled(pick.map(x => x.play()));
   return pick.some(x => !x.paused && !x.ended) ? 'playing' : 'none';
 })()`;

@@ -218,7 +218,7 @@ const skip = (seconds) => runInPage(`(() => {
   if (!v) return 'No video found';
   ${fmtTime}
   const ranges = v.seekable;
-  if (!ranges.length) return 'Seeking not available';
+  if (!ranges.length) return 'No video found';
   const desired = v.currentTime + (${seconds});
   let target = null;
   for (let i = 0; i < ranges.length; ++i) {
@@ -226,16 +226,17 @@ const skip = (seconds) => runInPage(`(() => {
     const candidate = Math.max(start, Math.min(end, desired));
     if (target === null || Math.abs(candidate - desired) < Math.abs(target - desired)) target = candidate;
   }
-  try { v.currentTime = target; } catch { return 'Seeking not available'; }
-  return 'Seeked to ' + fmt(v.currentTime);
+  if (target === null || target === v.currentTime) return 'No video found';
+  try { v.currentTime = target; } catch { return 'No video found'; }
+  return '${seconds > 0 ? 'Forward' : 'Back'} ${Math.abs(seconds)} s  \u00b7  ' + fmt(v.currentTime);
 })()`);
 
 const playPause = () => runInPage(`(async () => {
   const v = ${FIND_VIDEO};
   if (!v) return 'No video found';
   if (v.paused || v.ended) {
-    try { await v.play(); } catch { return 'Playback could not start'; }
-    return v.paused ? 'Playback could not start' : 'Playing';
+    try { await v.play(); } catch { return ''; }
+    return v.paused ? '' : 'Playing';
   }
   v.pause();
   return 'Paused';
