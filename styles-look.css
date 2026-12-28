@@ -201,6 +201,7 @@ body #toast:empty { clip-path: inset(50%) !important; background: none; }
 .bm-manager .btn { max-width: 100%; }
 .bm-location select { flex: 1; min-width: 0; }
 .bm-editor, .bm-transfer { display: grid; gap: 8px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.bm-editor[popover]:not(:popover-open) { display: none; } /* the right-click menu, closed */
 .bm-editor { padding: 14px; background: var(--tint); border: 1px solid var(--edge); border-radius: 8px; }
 .bm-editor :is(select, input), .bm-manager > input { width: 100%; min-width: 0; }
 .bm-editor select { margin-top: 5px; }

@@ -109,10 +109,11 @@
   // Tell Sultan which tabs are open, so they can be reopened next time (only used with the switch on)
   if (mode === 'real') {
     let lastReport = '';
-    setInterval(() => {
+    reportOpenTabs = () => {
       const list = tabs.map((t) => ({ url: knownTabUrl(t), title: t.title, active: t.id === activeId, pinned: !!t.pinned, group: t.group || undefined, ws: t.ws || 0, tabMuted: !!t.tabMuted }));
       const sig = JSON.stringify(list);
       if (sig !== lastReport) { lastReport = sig; window.sultan.reportTabs(list); }
-    }, 1000);
+    };
+    setInterval(reportOpenTabs, 1000);
   }
 })();

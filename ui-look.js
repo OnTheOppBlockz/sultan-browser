@@ -158,7 +158,9 @@ function sound(kind) {
   const level = soundLevel();
   if (level > 0) SultanSounds.play(kind, level);
 }
+let reportOpenTabs = () => {}; // set once Sultan is open (ui-start.js)
 function manualLock() {
+  reportOpenTabs(); // what you opened or closed in the last second counts too
   dismissedSuggestions.clear();
   hideSuggest();
   mutedSites.clear();

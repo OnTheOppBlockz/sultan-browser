@@ -126,7 +126,7 @@ async function native(){
     try{await fn();await check(name,opts);const metrics=await measure(); records.push({name,status:'PASS',elapsedMs:Math.round(performance.now()-at),...metrics});console.log(JSON.stringify(records.at(-1)));}
     catch(e){records.push({name,status:'FAIL',reason:require('./error-detail').errorDetail(e,160)});console.log(JSON.stringify(records.at(-1)));throw e}
   }
-  async function lock(unlock=pass){m.evaluate(()=>window.sultan.lock()).catch(()=>{});await s.find('lock.html');m=await s.unlock(unlock);locks++;}
+  async function lock(unlock=pass){m.evaluate(()=>manualLock()).catch(()=>{});await s.find('lock.html');m=await s.unlock(unlock);locks++;}
   const download=async(name)=>{await m.evaluate(url=>{newTab(url)},origin(servers[0])+'/download/'+name);await wait(()=>m.evaluate(n=>[...downloadsList.values()].some(d=>d.name===n),name),'download listed');};
   const dlState=(name,status)=>m.evaluate((n,state)=>[...downloadsList.values()].some(x=>x.name===n&&x.state===state),name,status);
   try{
