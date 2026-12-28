@@ -317,6 +317,21 @@ crestEl.addEventListener('click', (e) => { e.stopPropagation(); if (gxMenu.hidde
 document.addEventListener('mousedown', (e) => { if (!gxMenu.hidden && !gxMenu.contains(e.target) && !crestEl.contains(e.target)) closeGxMenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !gxMenu.hidden) { e.preventDefault(); closeGxMenu(); } });
 window.addEventListener('blur', closeGxMenu);
+// Called by the extension host, not by a page's link handler. A separate
+// workspace never supplies the opener or the sign-ins for an extension tab.
+async function openExtensionTab(url, focus) {
+  const ws = spaceOf(currentWs) ? 0 : currentWs;
+  const t = newTab(url || START_PAGE, { ws, background: !focus });
+  const view = t.view;
+  // Wait only for this exact guest, even if other tabs open in the meantime.
+  for (let n = 0; n < 100; n++) {
+    if (!tabs.includes(t) || t.space || t.view !== view) return null;
+    const id = guestId(t);
+    if (id) return id;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  return null;
+}
 window.sultan.onOpenTab((url) => newTab(url || START_PAGE, { opener: current() }));
 // `from` is the page the link was on: you may have switched tabs since the click
 window.sultan.onTabWasDownload((id) => { const t = tabs.find((x) => guestId(x) === id); if (t && tabs.length > 1) closeTab(t.id, []); });

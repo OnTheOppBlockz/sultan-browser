@@ -7,7 +7,11 @@ function startExtensions() {
   const createExtensions = require('./extensions.js');
   const partition = 'persist:sultan-extensions';
   const host = createExtensions({ app, ipcMain, BrowserWindow, dialog, partition, session: () => session.fromPartition(ctx.PARTITION), win: () => ctx.mainWin, real: () => ctx.mode === 'real' && !!ctx.vaultKey, T: ctx.T, notify: ctx.notify, icon: ctx.iconNow,
-    openTab: (url, focus) => { if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send(focus ? 'open-tab' : 'open-tab-behind', url); },
+    openTab: (url, focus) => {
+      const w = ctx.mainWin;
+      if (!w || w.isDestroyed() || ctx.mode !== 'real' || !ctx.vaultKey) return Promise.resolve(null);
+      return w.webContents.executeJavaScript('openExtensionTab(' + JSON.stringify(url) + ',' + (focus !== false) + ')').catch(() => null);
+    },
     adopt: (w) => { ctx.signInWins.add(w); w.once('closed', () => ctx.signInWins.delete(w)); },
     protect: (w) => { try { w.setContentProtection(!!ctx.settings.captureProtection); w.removeMenu(); w.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch { /* closing */ } },
     sameSite: ctx.sameSite, isInternal: (url) => !/^(https?|chrome-extension):/.test(url) });

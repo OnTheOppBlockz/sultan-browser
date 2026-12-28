@@ -148,8 +148,10 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     if (t.own || seesUrl(x, t.wc, t.url)) { out.url = isInternal(t.url) ? 'chrome://newtab/' : t.url; out.title = t.title; if (t.fav) out.favIconUrl = t.fav; }
     return out;
   }
+  // Expose an index in the shared-session strip, independent of separate spaces.
+  const shellTabs = async () => ((await main('extensionTabs()')) || []).filter(t => guest(t.wc)).map((t, index) => ({ ...t, index }));
   async function allTabs(x) {
-    const tabs = (await main('extensionTabs()')) || [];
+    const tabs = await shellTabs();
     for (const [id, p] of pages) {
       if (p.popup || p.id !== x.ext.id || p.win.isDestroyed()) continue;
       tabs.push({ wc: id, index: tabs.length, active: false, url: p.win.webContents.getURL(), title: p.win.getTitle(), own: true });
@@ -203,10 +205,9 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     let full;
     try { full = new URL(url || 'chrome://newtab/', own).href; } catch { return null; }
     if (full.startsWith(own)) return openPage(x, full);
-    if (/^https?:/.test(full)) openTab(full, focus);
-    else if (/^(chrome:\/\/newtab|about:blank)/.test(full)) openTab('', focus);
+    if (/^https?:/.test(full)) return openTab(full, focus);
+    else if (/^(chrome:\/\/newtab|about:blank)/.test(full)) return openTab('', focus);
     else fail('Not allowed to open this address.');
-    return null;
   }
 
   /* ---- events ---- */
@@ -252,6 +253,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   // A click lets it see that one tab, if it asked for that
   const grant = (x, id) => { if ((x.m.permissions || []).includes('activeTab')) x.granted = id; };
   async function press(x, at) {
+    if (!guest(active)) return;
     grant(x, active);
     const a = look(x);
     if (a.enabled === false) return;
@@ -266,7 +268,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     contexts: Array.isArray(m.contexts) ? m.contexts.map(String) : ['page'], parentId: m.parentId, enabled: m.enabled !== false, visible: m.visible !== false,
     documentUrlPatterns: Array.isArray(m.documentUrlPatterns) ? m.documentUrlPatterns.map(String) : undefined });
   function menuFor(wc, params) {
-    if (!real()) return [];
+    if (!real() || !guest(wc.id)) return [];
     const kinds = new Set(['all', params.linkURL && 'link', params.selectionText && 'selection', params.isEditable && 'editable', params.mediaType !== 'none' && params.mediaType].filter(Boolean));
     if (kinds.size === 1) kinds.add('page');
     if (params.frameURL && params.frameURL !== params.pageURL) kinds.add('frame');
@@ -280,7 +282,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         const inner = build(m.id);
         return { label: m.title.replace('%s', params.selectionText.trim().slice(0, 30)).replace(/&(?!&)/g, ''), type: inner.length ? 'submenu' : m.type, checked: m.checked, enabled: m.enabled,
           ...(inner.length ? { submenu: inner } : { click: async () => {
-            if (running.get(x.ext.id) !== x || !has(x, 'contextMenus')) return;
+            if (running.get(x.ext.id) !== x || !has(x, 'contextMenus') || !guest(wc.id)) return;
             grant(x, wc.id);
             const was = m.checked;
             if (m.type === 'checkbox') m.checked = !m.checked;
@@ -351,10 +353,25 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   const windowOut = async (x, more) => { const w = win(); const b = w.getBounds(); return { id: WINDOW, focused: w.isFocused(), top: b.y, left: b.x, width: b.width, height: b.height, incognito: false, type: 'normal', state: w.isMaximized() ? 'maximized' : 'normal', alwaysOnTop: false, ...(more && more.populate ? { tabs: await allTabs(x) } : {}) }; };
 
   /* ---- the calls (extension-calls.js) ---- */
-  const { answer, has } = require('./extension-calls')({ allTabs, oneTab, fail, target, guest, go, main, openTab, windowOut, openPage, options, change, picture, look, color, compileRules,
+  const { answer: otherAnswer, has } = require('./extension-calls')({ allTabs, oneTab, fail, target, guest, go, main, openTab, windowOut, openPage, options, change, picture, look, color, compileRules,
     enabledLists, statics, saveList, emit, menusOf, cleanMenu, findCookie, cookieOut, cookieUrl, needHost, frameOut, real,
     running, dialog, win, T, notify, pages, WINDOW,
     get list() { return list; }, get active() { return active; }, get ses() { return ses; } });
+  // tabs.create must resolve the guest returned by the shell, not infer an
+  // identity from the strip. Keep all other API calls on the existing dispatcher.
+  async function answer(x, name, args, from) {
+    if (name !== 'tabs.create') return otherAnswer(x, name, args, from);
+    try {
+      if (!x || !real()) fail('Not supported in Sultan: ' + name);
+      const p = Array.isArray(args) ? args[0] : null;
+      const opened = await go(x, p && p.url, !p || p.active !== false);
+      const id = typeof opened === 'number' ? opened : opened?.webContents?.id;
+      if (!real() || running.get(x.ext.id) !== x || !id) fail('Could not create tab.');
+      const tab = await oneTab(x, id);
+      if (!tab || !real() || running.get(x.ext.id) !== x) fail('Could not create tab.');
+      return { value: tab };
+    } catch (e) { return { error: String((e && e.message) || e) }; }
+  }
   // Pages: only an extension's own pages, in Sultan's own windows or offscreen, and never a website
   const owner = (e) => { const id = e.senderFrame && e.sender.session === ses && (PAGE.exec(e.senderFrame.url) || [])[1]; return running.get(id); };
   ipcMain.handle('ext:call', (e, name, args) => answer(owner(e), name, args, e.sender.id));
@@ -389,11 +406,11 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     const id = wc.id;
     const sees = (x, url) => files.allowsHost(x.m, url) || (x.m.permissions || []).includes('tabs');
     const updated = async (info) => {
-      if (!running.size) return;
-      const t = ((await main('extensionTabs()')) || []).find((o) => o.wc === id);
-      if (t) emit('tabs.onUpdated', (x) => { const tab = shape(x, t); const seen = { ...info }; if (!tab.url) { delete seen.url; delete seen.title; } return Object.keys(seen).length ? [id, seen, tab] : null; });
+      if (!running.size || !guest(id)) return;
+      const t = (await shellTabs()).find(o => o.wc === id);
+      if (t && guest(id)) emit('tabs.onUpdated', (x) => { const tab = shape(x, t); const seen = { ...info }; if (!tab.url) { delete seen.url; delete seen.title; } return Object.keys(seen).length ? [id, seen, tab] : null; });
     };
-    const nav = (name, frame, url, more) => emit('webNavigation.' + name, (x) => (has(x, 'webNavigation') && sees(x, url) ? [{ tabId: id, url, frameId: frame ? frameId(frame) : 0, parentFrameId: frame && frame.parent ? frameId(frame.parent) : -1, timeStamp: Date.now(), processId: -1, documentLifecycle: 'active', frameType: frame && frame.parent ? 'sub_frame' : 'outermost_frame', ...more }] : null));
+    const nav = (name, frame, url, more) => guest(id) && emit('webNavigation.' + name, (x) => (has(x, 'webNavigation') && sees(x, url) ? [{ tabId: id, url, frameId: frame ? frameId(frame) : 0, parentFrameId: frame && frame.parent ? frameId(frame.parent) : -1, timeStamp: Date.now(), processId: -1, documentLifecycle: 'active', frameType: frame && frame.parent ? 'sub_frame' : 'outermost_frame', ...more }] : null));
     wc.on('did-start-navigation', (e) => {
       if (e.isSameDocument || !/^https?:/.test(e.url)) return;
       nav('onBeforeNavigate', e.frame, e.url);
@@ -406,8 +423,8 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     wc.on('did-fail-load', (_e, code, text, url, isMain) => { if (isMain && /^https?:/.test(url)) nav('onErrorOccurred', null, url, { error: text || 'net::ERR_' + code }); });
     wc.on('page-title-updated', (_e, title) => updated({ title }));
     wc.on('audio-state-changed', (e) => updated({ audible: e.audible }));
-    setTimeout(async () => { const t = ((await main('extensionTabs()')) || []).find((o) => o.wc === id); if (t) emit('tabs.onCreated', (x) => [shape(x, t)]); }, 100);
-    wc.once('destroyed', () => { for (const x of running.values()) x.tabAction.delete(id); emit('tabs.onRemoved', () => [id, { windowId: WINDOW, isWindowClosing: false }]); });
+    setTimeout(async () => { const t = (await shellTabs()).find(o => o.wc === id); if (t && guest(id)) emit('tabs.onCreated', (x) => [shape(x, t)]); }, 100);
+    wc.once('destroyed', () => { if (active === id) { active = null; draw(); } for (const x of running.values()) x.tabAction.delete(id); emit('tabs.onRemoved', () => [id, { windowId: WINDOW, isWindowClosing: false }]); });
   }
 
   /* ---- load, install, remove ---- */
@@ -570,7 +587,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         return it ? new Response(await fs.promises.readFile(it.file), { headers: { 'content-type': it.type, 'access-control-allow-origin': '*' } }) : Response.error();
       });
       ses.cookies.on('changed', (_e, cookie, cause, removed) => emit('cookies.onChanged', (x) => (has(x, 'cookies') && files.allowsHost(x.m, cookieUrl(cookie)) ? [{ cookie: cookieOut(cookie), cause: cause === 'inserted' ? 'explicit' : cause, removed }] : null)));
-      app.on('web-contents-created', (_e, wc) => { if (wc.getType() === 'webview') watchTab(wc); });
+      app.on('web-contents-created', (_e, wc) => { if (wc.getType() === 'webview' && wc.session === ses) watchTab(wc); });
     },
     start() {
       const ticket = generation;
@@ -586,7 +603,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       });
     },
     stop() { generation++; for (const x of [...running.values()]) try { unload(x); } catch { console.error('Extension could not be unloaded'); } active = null; },
-    activated(id) { active = id; draw(); emit('tabs.onActivated', () => [{ tabId: id, windowId: WINDOW }]); },
+    activated(id) { active = guest(id) ? id : null; draw(); if (active !== null) emit('tabs.onActivated', () => [{ tabId: id, windowId: WINDOW }]); },
     press(id, at) { const x = running.get(id); if (x) press(x, at); },
     // "Erase everything": the extensions, their settings and the session folder (what is still open goes at the next start)
     erase() { this.stop(); list = {}; fs.rmSync(home, { recursive: true, force: true }); for (const kind of ['Local Extension Settings', 'Sync Extension Settings', 'IndexedDB']) try { fs.rmSync(path.join(sessionDir, kind), { recursive: true, force: true }); } catch { /* in use */ } },
