@@ -196,15 +196,20 @@ function mergeBackup(data, draft) {
     }
   };
   addSites('sidePanels', data.sidePanels, 8, 80);
-  addSites('pinnedTabs', data.pinnedTabs, 20, 140);
   // Separate workspaces may share a name. Match each existing occurrence once
   // so restoring the same backup twice is idempotent without losing duplicates.
-  const names = new Map(), ids = new Set(draft.workspaces.map(w => w.id));
-  for (const w of draft.workspaces) names.set(w.name, (names.get(w.name) || 0) + 1);
-  for (const w of Array.isArray(data.workspaces) ? data.workspaces : []) {
+  const names = new Map(), ids = new Set(draft.workspaces.map(w => w.id)), mapped = new Map();
+  const spaceKey = w => json([w.name, w.own === true]);
+  for (const w of draft.workspaces) { const key = spaceKey(w); names.set(key, [...(names.get(key) || []), w.id]); }
+  const sources = Array.isArray(data.workspaces) ? data.workspaces : [];
+  const counts = new Map();
+  for (const w of sources) if (w) counts.set(w.id, (counts.get(w.id) || 0) + 1);
+  const remember = (w, id) => { if (w.own === true && Number.isInteger(w.id) && w.id > 0 && counts.get(w.id) === 1) mapped.set(w.id, id); };
+  for (const w of sources) {
     const name = w && typeof w.name === 'string' ? w.name.slice(0, 30) : '';
     if (!name) { summary.invalid++; continue; }
-    if (names.get(name)) { names.set(name, names.get(name) - 1); summary.same++; continue; }
+    const matches = names.get(spaceKey({ name, own: w.own }));
+    if (matches?.length) { remember(w, matches.shift()); summary.same++; continue; }
     if (draft.workspaces.length >= 7) { full('workspaces'); continue; }
     let id = Math.max(0, ...ids) + 1;
     // The main process accepts workspace IDs 1–999; reuse an unused ID
@@ -213,8 +218,24 @@ function mergeBackup(data, draft) {
       id = 1; while (ids.has(id) && id < 1000) id++;
     }
     if (id >= 1000) { full('workspaces'); continue; }
-    ids.add(id);
+    ids.add(id); remember(w, id);
     draft.workspaces.push({ id, name, ...(w.own === true ? { own: true } : {}) }); n.more++; summary.new++;
+  }
+  // Legacy readers ignore workspacePins rather than opening those links in Main.
+  const pins = draft.pinnedTabs, pinKey = t => json([t.ws || 0, t.url]);
+  const seenPins = new Map(pins.map(t => [pinKey(t), t])), rejectedPins = new Set();
+  for (const [from, scoped] of [[data.pinnedTabs, false], [data.workspacePins, true]]) {
+    for (const t of Array.isArray(from) ? from : []) {
+      if (!t || !okUrl(t.url)) { summary.invalid++; continue; }
+      const isolated = scoped || (t.ws !== undefined && t.ws !== 0);
+      const ws = isolated ? mapped.get(t.ws) : 0;
+      if (isolated && !ws) { skipped.pinnedTabs++; summary.invalid++; continue; }
+      const clean = { url: t.url, title: String(t.title || '').slice(0, 140), ...(ws ? { ws } : {}) };
+      const key = pinKey(clean);
+      if (seenPins.has(key)) { existing(seenPins.get(key).title === clean.title); continue; }
+      if (pins.length >= 20) { fullOnce('pinnedTabs', rejectedPins, key); continue; }
+      seenPins.set(key, clean); pins.push(clean); n.more++; summary.new++;
+    }
   }
   // A name you already use keeps your own tabs
   for (const set of Array.isArray(data.savedTabs) ? data.savedTabs : []) {
@@ -278,7 +299,7 @@ ipcMain.handle('backup:export', async (e, password) => {
   if (!file) return { ok: false, cancelled: true };
   if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' }; // locked meanwhile: there is nothing to save, and an older backup must stay
   try {
-    writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs, workspaces: ctx.workspaceList, savedTabs: ctx.savedTabs }));
+    writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs.filter(t => t.ws === undefined || t.ws === 0), workspacePins: ctx.pinnedTabs.filter(t => t.ws !== undefined && t.ws !== 0), workspaces: ctx.workspaceList, savedTabs: ctx.savedTabs }));
   } catch (err) { return { ok: false, error: err.message === 'backup-size' ? TOO_LARGE : 'The backup couldn\u2019t be saved there. Try another folder.' }; }
   return { ok: true, counts: { favorites: ctx.favorites.filter(f => f.url).length, logins: ctx.logins.length, watchLater: ctx.watchLater.length } };
 });
