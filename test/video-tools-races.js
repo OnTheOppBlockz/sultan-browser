@@ -9,7 +9,8 @@ const root = process.argv[2] || resolve(__dirname, '..');
 const source = name => readFileSync(resolve(root, name), 'utf8');
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 const playing = (size = 320, paused = false, ended = false) => ({
-  paused, ended, readyState: 2, clientWidth: size, clientHeight: size,
+  paused, ended, readyState: 2, clientWidth: size, clientHeight: size, parentElement: null,
+  getRootNode: () => ({}), getBoundingClientRect: () => ({ width: size, height: size }),
   currentTime: 8, pause() { this.paused = true; }, async play() { this.paused = false; }
 });
 const rootNode = (media, hosts = []) => ({ querySelectorAll: sel => sel === '*' ? hosts : media });
@@ -22,7 +23,7 @@ function fixture() {
     videoPrefGet: async () => ({ rate: 1.5, volume: 0.6 }),
     videoPrefSet: () => {}
   };
-  const ctx = vm.createContext({ window: { sultan }, document: { getElementById: () => ({ addEventListener() {}, classList: { toggle() {} } }) },
+  const ctx = vm.createContext({ window: { sultan }, getComputedStyle: () => ({ visibility: 'visible' }), document: { getElementById: () => ({ addEventListener() {}, classList: { toggle() {} } }) },
     current: () => active, safeUrl: view => view.url, toast: msg => toasts.push(msg),
     settings: { rememberVideo: true }, mode: 'real', zoomChanges: new Map(), siteContext: null,
     setTimeout: fn => { timers.set(++timerId, fn); return timerId; },
@@ -44,7 +45,7 @@ test('video selection includes shadow players next to ordinary video and ignores
   const ordinary = playing(800, true), ended = playing(1000, false, true), shadow = playing(360);
   f.ctx.document = rootNode([ordinary, ended], [{ shadowRoot: rootNode([shadow]) }]);
   assert.equal(f.run('eval(FIND_VIDEO)'), shadow);
-  assert.equal(f.run("eval(VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO))"), 1e9 + 1e6 + 360 * 360);
+  assert.equal(f.run("eval(VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO))"), 1e11 + 1e9 + 1e6 + 360 * 360);
 });
 test('pending theater toggle stays on original tab, and repeated click cannot toggle twice', async () => {
   const f = fixture(), a = f.tab(1), b = f.tab(2), gate = deferred();

@@ -7,6 +7,7 @@ const fs = require('fs');
 // Runs only in the existing isolated world, on a top-level page. Match a
 // directly hidden cover before and after Sultan's own user-origin stylesheet.
 // Never change a site's content, click a control, or remove a backdrop.
+/* global CSSStyleSheet, MutationObserver, document, getComputedStyle, innerHeight, innerWidth -- this one runs in the page */
 function scrollRepair(phase, css, serial) {
   const prior = globalThis.__sultanScrollRepair;
   if (phase === 'before') {
@@ -245,7 +246,11 @@ app.on('web-contents-created', (_e, wc) => {
 app.on('web-contents-created', (_e, wc) => {
   wc.once('destroyed', () => { cosmeticsKey.delete(wc.id); ctx.blockedCount.delete(wc.id); });
   let pending = Promise.resolve();
-  const hide = () => { if (ctx.isPage(wc)) pending = pending.then(() => ctx.isPage(wc) && applyCosmetics(wc)).catch(() => {}); };
+  const hide = () => {
+    if (!ctx.isPage(wc)) return;
+    const frame = wc.mainFrame; // one after the other, and never for a page that has gone
+    pending = pending.then(() => ctx.isPage(wc) && wc.mainFrame === frame && applyCosmetics(wc)).catch(() => {});
+  };
   wc.on('dom-ready', hide);
   wc.on('did-finish-load', hide); // again once ads that load late are in
   wc.on('did-start-navigation', (e) => {

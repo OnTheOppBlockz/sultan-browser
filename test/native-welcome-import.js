@@ -34,9 +34,7 @@ async function run(){
    try{assert(h.asElement());await h.asElement().click();}finally{await h.dispose();}
   }
   if(part==='small'){
-   const session=await m.createCDPSession();const {windowId}=await session.send('Browser.getWindowForTarget');
-   await session.send('Browser.setWindowBounds',{windowId,bounds:{windowState:'normal'}});
-   await session.send('Browser.setWindowBounds',{windowId,bounds:{width:512,height:364}});await sleep(700);
+   await m.setViewport({width:512,height:364});await sleep(700);
   }
   await m.click('#btn-settings');await m.waitForSelector('[data-category="about"]',{visible:true});await sleep(400);await m.click('[data-category="about"]');await button('Show the welcome guide');
   await m.waitForSelector('.tour-import-actions',{visible:true});await sleep(400);
