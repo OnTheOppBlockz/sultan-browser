@@ -21,7 +21,7 @@ function source(c,u){
  let action;
  switch(c.kind){
  case 'image': action='<img id="action" alt="Play" width="100" height="70" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onclick="'+esc(jump(u.target))+'">';break;
- case 'button': action=button(jump(u.target));break;
+ case 'button': case 'mp4': case 'm3u8': action=button(jump(u.target));break;
  case 'form': action='<form action="'+esc(u.target)+'"><button id="action">Play</button></form>';break;
  case 'zero':case 'three':case 'eight':case 'two':case 'continue': action=link(u.inter);break;
  case 'new':action=link(u.inter,'Play','target="_blank" rel="noopener"');break;
@@ -53,7 +53,7 @@ function fixture(){
 async function selfCheck(){
  assert.equal(cases.length,36);assert.equal(cases.filter(c=>!c.ad).length,24);assert.equal(cases.filter(c=>c.ad).length,12);
  const f=fixture(),port=await f.listen();
- try{for(const c of cases){const u=urls(c,port);for(const v of Object.values(u)){assert(['localhost','127.0.0.1'].includes(new URL(v).hostname));const r=await fetch(v.replace('localhost','127.0.0.1'));assert.equal(r.status,200);assert((await r.text()).length>0);}assert(source(c,u).includes('id="action"'));}console.log('PASS 36 local fixture cases; 24 wanted / 12 unwanted; 12 shards. Native NOT RUN.');}finally{f.close();}
+ try{assert.match(await (await fetch(base('127.0.0.1',port)+'/list')).text(), /unwanted/);for(const c of cases){const u=urls(c,port);for(const v of Object.values(u)){assert(['localhost','127.0.0.1'].includes(new URL(v).hostname));const r=await fetch(v.replace('localhost','127.0.0.1'));assert.equal(r.status,200);assert((await r.text()).length>0);}assert(source(c,u).includes('id="action"'));if(['mp4','m3u8'].includes(c.kind))assert(source(c,u).includes('location.assign'));}console.log('PASS 36 local fixture cases; 24 wanted / 12 unwanted; 12 shards. Native NOT RUN.');}finally{f.close();}
 }
 const part=Number(process.env.PART||0);
 async function native(){
@@ -73,14 +73,14 @@ async function native(){
  assert(await wait(async()=>await active()===u.source&&await guest('document.readyState==="complete"'),3000),'source not loaded');await sleep(700);
  await click();
  if(c.kind==='continue'&&await wait(async()=>await active()===u.inter&&await guest('document.readyState==="complete"'),2500)){await sleep(700);await click();extraClicks++;}
- const arrived=()=>c.kind==='frame'?guest('document.body.dataset.arrived==="yes"'):m.evaluate(async ({target,n})=>{const t=tabs.find(t=>tabUrl(t)===target);return !!t&&await t.view.executeJavaScript('document.getElementById("arrived")?.textContent==="Destination '+n+'"',true)}, {target:u.target,n:c.n});
+ const arrived=()=>c.kind==='frame'?guest('document.body.dataset.arrived==="yes"'):m.evaluate(async ({target,n})=>{const t=tabs.find(t=>tabUrl(t).replace(/\?$/,'')===target);return !!t&&await t.view.executeJavaScript('document.getElementById("arrived")?.textContent==="Destination '+n+'"',true)}, {target:u.target,n:c.n});
  let reached=await wait(arrived,c.kind==='eight'?10000:c.kind==='three'?5000:2500);
  if(c.kind==='back'&&reached){await m.evaluate(()=>current().view.goBack());assert(await wait(async()=>await active()===u.source&&await guest('document.readyState==="complete"'),2500),'back failed');await sleep(700);await click();extraClicks++;reached=await wait(arrived,2500);}
  const tabsNow=await m.evaluate(()=>tabs.map(t=>tabUrl(t)));
- const unwantedOpen=c.ad&&tabsNow.includes(u.target);
+ const unwantedOpen=c.ad&&tabsNow.some(url=>url.replace(/\?$/,'')===u.target);
  const passed=c.ad?!reached&&!unwantedOpen:!!reached;
  if(!passed)fail++;
- result={n:c.n,kind:c.kind,expected:c.ad?'STOP':'ARRIVE',arrived:!!reached,extraClicks,tabs:tabsNow,result:passed?'PASS':'FAIL'};
+ result={n:c.n,kind:c.kind,expected:c.ad?'STOP':'ARRIVE',arrived:!!reached,extraClicks:reached?extraClicks:null,attemptedExtraClicks:extraClicks,tabs:tabsNow,result:passed?'PASS':'FAIL'};
  }catch(e){fail++;result={n:c.n,kind:c.kind,result:'ERROR',error:e.stack||String(e)};}
  console.log(JSON.stringify(result));
  }
