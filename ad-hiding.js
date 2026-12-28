@@ -102,6 +102,26 @@ function scrollRepair(phase, css, serial) {
   }
 }
 
+// Guard generic hiding only; no page text or field values are read.
+const questionField = 'input[type=password i],input[autocomplete~="current-password" i],input[autocomplete~="new-password" i],input[autocomplete~="one-time-code" i],input[autocomplete~="cc-number" i],input[autocomplete~="cc-csc" i],input[autocomplete~="cc-exp" i],input[autocomplete~="cc-exp-month" i],input[autocomplete~="cc-exp-year" i],input[autocomplete~="cc-name" i],iframe[src^="https://www.google.com/recaptcha/" i],iframe[src^="https://www.recaptcha.net/recaptcha/" i],iframe[src^="https://hcaptcha.com/" i],iframe[src^="https://newassets.hcaptcha.com/" i],iframe[src^="https://challenges.cloudflare.com/" i]';
+const question = ':is(' + questionField + ',:has(' + questionField + '))';
+function protectGenericCss(css, guard) {
+  const sheet = new CSSStyleSheet(); sheet.replaceSync(css);
+  // :is is forgiving of pseudo-elements (which cannot hide their originating element).
+  return [...sheet.cssRules].filter(r => r.selectorText && r.style).map(r =>
+    ':is(' + r.selectorText + '):not(:where(' + guard + ')) {' + r.style.cssText + '}').join('\n');
+}
+const questionCssCode = css => `(${protectGenericCss.toString()})(${JSON.stringify(css)},${JSON.stringify(question)})`;
+function questionCosmetics(blocker, opts) {
+  const { matches, allowGenericHides } = blocker.matchCosmeticFilters(opts);
+  const generic = [], specific = [];
+  for (const { filter, exception } of matches) if (filter && !exception) (filter.isGenericHide() ? generic : specific).push(filter);
+  const config = { url: opts.url, injectExtended: opts.getExtendedRules, injectScriptlets: false, allowGenericHides };
+  const g = blocker.injectCosmeticFilters(generic, { ...config, getBaseRules: opts.getBaseRules !== false });
+  const s = blocker.injectCosmeticFilters(specific, { ...config, getBaseRules: false });
+  return { styles: s.styles, genericStyles: g.styles, extended: [...s.extended, ...g.extended.map(r => ({ ...r, generic: true }))] };
+}
+
 module.exports = (ctx) => {
 /* ====================== hiding ad boxes (cosmetic filtering) ====================== */
 // Blocking the ad itself can leave an empty box. The filter lists also say which page elements are
@@ -133,16 +153,20 @@ async function applyCosmetics(wc) {
     })()`);
   } catch { return; }
   if (!current()) return;
-  let styles = '';
+  let styles = '', genericStyles = '';
   let extended = [];
   try {
     let domain = u.hostname;
     try { domain = ctx.siteOf(u.href); } catch { /* keep host */ }
-    ({ styles, extended } = ctx.blocker.getCosmeticsFilters({
+    ({ styles, genericStyles, extended } = questionCosmetics(ctx.blocker, {
       url: u.href, hostname: u.hostname, domain, classes: dom.classes, ids: dom.ids, hrefs: dom.hrefs,
       getInjectionRules: false, getExtendedRules: true, // scripts are handled separately, before the page runs
     }));
   } catch { return; }
+  if (genericStyles && current()) {
+    try { const guarded = await wc.executeJavaScriptInIsolatedWorld(1999, [{ code: questionCssCode(genericStyles) }]); if (typeof guarded === 'string') styles += '\n' + guarded; } catch { /* never insert unguarded generic CSS */ }
+  }
+  if (!current()) return;
   if (extended && extended.length && !wc.isDestroyed()) applyExtended(wc, extended);
   if (!styles || wc.isDestroyed()) return;
   const serial = ++repairSerial;
@@ -186,7 +210,7 @@ function extendedLibrary() {
 function extendedCode(rules) {
   const lib = extendedLibrary();
   if (!lib) return '';
-  const list = rules.slice(0, 500).map((r) => ({ ast: r.ast, attribute: r.attribute, directive: r.directive })); // directive: :remove(), :remove-attr(), :remove-class()
+  const list = rules.slice(0, 500).map((r) => ({ ast: r.ast, attribute: r.attribute, directive: r.directive, generic: r.generic })); // directive: :remove(), :remove-attr(), :remove-class()
   return `(() => {
     if (!globalThis.__sultanSX) { ${lib}\n; globalThis.__sultanSX = globalThis.adblocker; }
     const sx = globalThis.__sultanSX;
@@ -196,7 +220,7 @@ function extendedCode(rules) {
       for (const r of globalThis.__sultanSXRules) {
         let found = [];
         try { found = sx.querySelectorAll(document.documentElement, r.ast); } catch (e) { continue; }
-        for (const el of found) { if (r.directive) sx.handlePseudoDirective(el, r.directive); else if (r.attribute && !el.hasAttribute(r.attribute)) el.setAttribute(r.attribute, ''); }
+        for (const el of found) { if (r.generic && el.matches(${JSON.stringify(question)})) continue; if (r.directive) sx.handlePseudoDirective(el, r.directive); else if (r.attribute && !el.hasAttribute(r.attribute)) el.setAttribute(r.attribute, ''); }
       }
     };
     run();
@@ -221,9 +245,9 @@ ipcMain.handle('sultan:hide', (e, dom, whole) => {
     if (!/^https?:$/.test(u.protocol)) return null;
     let domain = u.hostname;
     try { domain = ctx.siteOf(u.href); } catch { /* keep host */ }
-    const { styles, extended } = ctx.blocker.getCosmeticsFilters({ url: u.href, hostname: u.hostname, domain, classes: words(dom.classes), ids: words(dom.ids), hrefs: words(dom.hrefs),
+    const { styles, genericStyles, extended } = questionCosmetics(ctx.blocker, { url: u.href, hostname: u.hostname, domain, classes: words(dom.classes), ids: words(dom.ids), hrefs: words(dom.hrefs),
       getBaseRules: !!whole, getRulesFromHostname: !!whole, getInjectionRules: false, getExtendedRules: !!whole });
-    return { styles, code: extended && extended.length ? extendedCode(extended) : '' };
+    return { styles, genericCode: genericStyles ? questionCssCode(genericStyles) : '', code: extended && extended.length ? extendedCode(extended) : '' };
   } catch { return null; }
 });
 
