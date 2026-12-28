@@ -999,7 +999,7 @@ function saveBounds() {
 
 // See-through, so the light of the top bar shows behind the window buttons
 let shellLook = 'trace';
-const windowButtons = () => ({ color: bossActive ? '#185abd' : '#00000000', symbolColor: bossActive ? '#ffffff' : shellLook === 'light' ? '#171b2a' : '#d9d4e4', height: 40 });
+const windowButtons = () => ({ color: bossActive ? '#185abd' : '#00000000', symbolColor: bossActive ? '#ffffff' : shellLook.endsWith('light') ? '#171b2a' : '#d9d4e4', height: 40 });
 
 // The light follows the mouse everywhere in the window. Pages and the empty part of the title bar don't report
 // the mouse to the shell, so its position is read here: only while Sultan is in front, and it goes nowhere else.
@@ -1024,7 +1024,7 @@ function followCursor(on = lightFollows || !!(mainWin && !mainWin.isDestroyed() 
 }
 ipcMain.on('shell-look', (e, look, follow) => {
   if (!mainWin || mainWin.isDestroyed() || e.sender !== mainWin.webContents) return;
-  shellLook = look === 'light' || look === 'trace' ? look : 'dark';
+  shellLook = ['light', 'trace', 'trace light'].includes(look) ? look : 'dark';
   try { mainWin.setTitleBarOverlay(windowButtons()); } catch { /* not on this system */ }
   lightFollows = follow === true;
   followCursor();

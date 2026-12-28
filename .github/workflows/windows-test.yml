@@ -96,6 +96,10 @@ jobs:
         if: always()
         shell: bash
         run: node test/glow.js || (echo "retrying once"; node test/glow.js)
+      - name: The white look
+        if: always()
+        shell: bash
+        run: node test/white-look.js || (echo "retrying once"; node test/white-look.js)
       - name: Swords at startup
         if: always()
         shell: bash

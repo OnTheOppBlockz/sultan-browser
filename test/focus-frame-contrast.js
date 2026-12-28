@@ -12,19 +12,19 @@ function accentMix(spec,accent){const m=spec.match(/color-mix\(in srgb, var\(--a
 function lum(s){return rgb(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);}
 function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
 const shell=read('styles.css'),themes=read('styles-themes.css'),trace=read('trace.css'),look=read('styles-look.css'),lock=read('lock.html'),start=read('start.html'),error=read('error.html');
-const dark=rule(shell,':root'),light=rule(themes,'html[data-shell-theme=light]'),tr=rule(trace,'html[data-shell-theme=trace]');
+const dark=rule(shell,':root'),light=rule(themes,'html[data-shell-theme~=light]'),tr=rule(trace,'html[data-shell-theme~=trace]');
 const props=new Map(),storage=new Map(),ctx={window:{},document:{documentElement:{style:{setProperty:(k,v)=>props.set(k,v)}}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
 vm.runInNewContext(read('theme.js'),ctx);const theme=ctx.window.SultanTheme;
 assert.equal(theme.ACCENTS.length,14);let failures=[],checks=0,worst=Infinity;
 function check(name,fg,bg){let r=ratio(fg,bg);checks++;worst=Math.min(worst,r);if(r<3)failures.push(name+' '+fg+' against '+bg+': '+r.toFixed(2));}
 const surfaceKeys=['--ink','--chrome','--panel','--panel-2','--panel-3'];
-const lockLight=rule(lock,':root[data-look=light]');
-const startDark=rule(start,':root[data-look=dark]'),startLight=rule(start,':root[data-look=light]');
-const startRoot=rule(start,':root'),errLight=rule(error,':root[data-look=light]');
+const lockLight=rule(lock,':root[data-look~=light]');
+const startDark=rule(start,':root[data-look=dark]'),startLight=rule(start,':root[data-look~=light]');
+const startRoot=rule(start,':root'),errLight=rule(error,':root[data-look~=light]');
 const errFocus=rule(error,':root button:focus-visible');
 const startSpec=val(startRoot,'--control-accent');
 const errSpec=val(errFocus,'outline').slice('2px solid '.length);
-const lockDark=rule(lock,':root'),lockTr=rule(lock,':root[data-look=trace]');
+const lockDark=rule(lock,':root'),lockTr=rule(lock,':root[data-look~=trace]');
 for(const a of theme.ACCENTS){
  theme.apply(a);const color=a.color,accentText=props.get('--accent-text');
  for(const [name,b,fg] of [['Dark',dark,accentText],['Trace',tr,accentText],['Light',light,accentMix(val(light,'--accent-text'),color)]])for(const k of surfaceKeys)check(a.name+' Shell '+name+' '+k,fg,val(b,k));
@@ -40,5 +40,5 @@ assert.match(look,/outline-color:\s*Highlight !important/);
 assert.doesNotMatch(trace,/[^{}]*:focus-visible[^{}]*\{[^{}]*outline-color:\s*var\(--accent-text\) !important/);
 assert.match(lock,/:root\[data-look=""\]\s*\{\s*--accent-text:\s*color-mix\(in srgb, var\(--accent\) 30%, #121322\)/);
 assert.match(lock,/\.field:focus-within:has\(:focus-visible\)\s*\{\s*background:\s*var\(--edge\); box-shadow:\s*none/);
-assert.match(start,/:root\[data-look=trace\] form:focus-within\s*\{\s*outline:\s*2px solid var\(--control-accent\)/);
+assert.match(start,/:root\[data-look~=trace\] form:focus-within\s*\{\s*outline:\s*2px solid var\(--control-accent\)/);
 console.log('PASS '+checks+' static focus contrast pairs across 14 accent entries, lowest '+worst.toFixed(2)+':1; source focus guards. Wallpaper/gradient, rendered cascade, clipping and OS forced colors require native verification.');

@@ -23,12 +23,12 @@ function ratio(a,b){
 function resolve(value,tokens){const name=value.match(/^var\((--[\w-]+)\)$/)?.[1];return name?resolve(tokens[name],tokens):rgb(value);}
 function staticChecks(){
   const root=rule(':root');const failures=[];
-  for(const [theme,tokens] of Object.entries({dark:root,light:{...root,...rule('html[data-shell-theme=light]')}})){
+  for(const [theme,tokens] of Object.entries({dark:root,light:{...root,...rule('html[data-shell-theme~=light]')}})){
     const panel=resolve(tokens['--panel'],tokens);
     // These are actual authored panel color / hover alpha. Use the default and
     // both extreme custom accents so arbitrarily chosen accents remain safe.
     const alpha=Number(rule('.gm-item:hover').background.match(/,\s*(\.[\d]+)\)/)[1]);
-    const value=(selector,prop)=>resolve((theme==='light'&&rule('html[data-shell-theme=light] '+selector)[prop])||rule(selector)[prop],tokens);
+    const value=(selector,prop)=>resolve((theme==='light'&&rule('html[data-shell-theme~=light] '+selector)[prop])||rule(selector)[prop],tokens);
     const alert=value('#nagbar.alert .savebar-icon','color');
     const border=value('#nagbar.alert','border-left-color');
     const armed=value('.nav-btn.armed','color');

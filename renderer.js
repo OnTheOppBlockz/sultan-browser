@@ -25,7 +25,7 @@ const visualOptions = {
   clockLayout: [['classic', 'Normal'], ['inline', 'Roomy'], ['compact', 'Compact']],
   tileSize: [['auto', 'Default'], ['small', 'Compact'], ['medium', 'Normal'], ['large', 'Roomy']],
   shellScale: [100, 90, 110, 125, 150].map(n => [String(n), n + '%']),
-  shellTheme: [['trace', 'Trace'], ['dark', 'Dark'], ['light', 'Light'], ['auto', 'Same as Windows']],
+  shellTheme: [['trace', 'Trace'], ['white', 'Trace \u00b7 Light'], ['dark', 'Dark'], ['light', 'Light'], ['auto', 'Same as Windows']],
   lightLevel: [['100', '100%'], ['75', '75%'], ['50', '50%'], ['25', '25%'], ['0', 'Off']],
   // fonts that come with Windows; a missing one falls back to Sultan's own
   shellFont: [['', 'Default'], ...['Segoe UI', 'Bahnschrift', 'Calibri', 'Cascadia Code', 'Comic Sans MS', 'Consolas', 'Georgia', 'Trebuchet MS', 'Verdana'].map(n => [n, n])],
@@ -38,7 +38,8 @@ for (const [key, choices] of Object.entries(visualOptions)) {
 }
 // 'Same as Windows' is Light or Trace, whichever Windows uses for apps
 const windowsLight = matchMedia('(prefers-color-scheme: light)');
-const shellLook = () => (visual.shellTheme === 'auto' ? (windowsLight.matches ? 'light' : 'trace') : visual.shellTheme);
+// The white Trace is both: the shapes and the light of Trace, the dark-on-white rules of Light
+const shellLook = () => ({ auto: windowsLight.matches ? 'light' : 'trace', white: 'trace light' })[visual.shellTheme] || visual.shellTheme;
 function startAppearance() {
   const { clockLayout, tileSize } = visual;
   const a = SultanTheme.ACCENTS[accentIndex];

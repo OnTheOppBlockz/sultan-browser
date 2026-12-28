@@ -94,7 +94,7 @@
     try {
       if (localStorage.getItem('sultan-trace')) return;
       localStorage.setItem('sultan-trace', 'new');
-      if (localStorage.getItem('sultan-shellTheme') === 'light') return;
+      if (['light', 'white'].includes(localStorage.getItem('sultan-shellTheme'))) return;
       localStorage.removeItem('sultan-shellTheme');
       save(TRACE_INDEX);
     } catch { /* the defaults are Trace anyway */ }

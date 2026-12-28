@@ -30,7 +30,7 @@ function resolve(value, tokens) {
 }
 function staticChecks() {
   const dark = declarations(':root');
-  const light = { ...dark, ...declarations('html[data-shell-theme=light]') };
+  const light = { ...dark, ...declarations('html[data-shell-theme~=light]') };
   const failures = [];
   for (const [theme, tokens] of Object.entries({ dark, light })) {
     for (const selector of ['.side-btn', '.side-btn.paused']) {

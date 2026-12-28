@@ -13,5 +13,5 @@ check('dirty=needsResize=true;syncWallpaper()');assert.equal(ctx.resizes,0);asse
 check("lastWallpaper='grid';wallpaper='grid';dirty=needsResize=true;syncWallpaper()");assert.equal(ctx.resizes,1);assert.equal(ctx.paints,1);
 check("lastWallpaper='mine';wallpaper='none';dirty=needsResize=true;syncWallpaper()");assert.equal(ctx.canvas.width,0);assert.equal(ctx.resizes,1);
 check('displayed=false;syncWallpaper();displayed=true;syncWallpaper()');assert.equal(ctx.canvas.width,0);assert.equal(ctx.paints,1);
-for(const line of ['body.my-wallpaper { background-color: #0b0a0f; }','body.my-wallpaper #bg { display: none; }',':root[data-look=trace] body.my-wallpaper { background-color: #000; }',':root[data-look=light] body.my-wallpaper { background-color: #edf1f8; }'])assert(css.includes(line));
+for(const line of ['body.my-wallpaper { background-color: #0b0a0f; }','body.my-wallpaper #bg { display: none; }',':root[data-look~=trace] body.my-wallpaper { background-color: #000; }',':root[data-look~=light] body.my-wallpaper { background-color: #edf1f8; }'])assert(css.includes(line));
 console.log('PASS personal still-picture canvas lifecycle: initial, resize, switching both ways, visibility, 4 fallback CSS rules');

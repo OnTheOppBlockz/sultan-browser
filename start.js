@@ -38,7 +38,7 @@ function applyLook(look) {
   root.dataset.density = ['compact', 'roomy'].includes(look.density) ? look.density : 'normal';
   root.dataset.clockLayout = ['inline', 'compact'].includes(look.clockLayout) ? look.clockLayout : 'classic';
   root.dataset.tileSize = ['small', 'medium', 'large'].includes(look.tileSize) ? look.tileSize : 'auto';
-  root.dataset.look = ['trace', 'light', 'dark'].includes(look.look) ? look.look : '';
+  root.dataset.look = ['trace', 'light', 'dark', 'trace light'].includes(look.look) ? look.look : '';
   root.dataset.wall = look.w === 'none' ? 'none' : '';
   root.dataset.pattern = ['orbit', 'weave', 'dunes'].includes(look.w) ? look.w : '';
   if (root.dataset.pattern || look.w === 'mine') return 'none';
@@ -395,7 +395,7 @@ function resize() {
 
 // The selected wallpaper stays selected in Light; use a pale ground rather than
 // hiding the picture or painting a dark canvas over the light page.
-const lightGround = () => document.documentElement.dataset.look === 'light';
+const lightGround = () => document.documentElement.dataset.look?.endsWith('light');
 const ground = dark => lightGround() ? '#edf1f8' : dark;
 const PAINT = {
   // Synthwave-style perspective grid with a horizon glow
@@ -506,7 +506,7 @@ const PAINT = {
       ctx.drawImage(cache, i * 18 + 8, d.y - d.len, 1.5, d.len);
     });
   },
-  none() { ctx.fillStyle = ground(document.documentElement.dataset.look === 'trace' ? '#000' : '#0b0a0f'); ctx.fillRect(0, 0, w, h); },
+  none() { ctx.fillStyle = ground(document.documentElement.dataset.look?.startsWith('trace') ? '#000' : '#0b0a0f'); ctx.fillRect(0, 0, w, h); },
 };
 
 // 30 frames a second is smooth for a background and halves the work.

@@ -15,7 +15,7 @@
   let pageActive = true;
   const effects = new Map();
   const lively = () => pageActive && !document.hidden && root.dataset.motion === 'full' && root.dataset.light !== '0' && !reduced.matches && !document.body.classList.contains('plain') &&
-    (root.dataset.shellTheme === 'trace' || root.dataset.look === 'trace');
+    /^trace/.test(root.dataset.shellTheme || root.dataset.look || '');
   function stopPointer() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;

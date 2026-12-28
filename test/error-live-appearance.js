@@ -26,5 +26,5 @@ for(const c of [-105,-202,2001,2002,2003,3001,1001,0]){
 }
 let t=run(-105,'trace');check('entryMotion'in t.root.dataset,'initial trace entry');t.mainEvents.animationend({target:t.icon,animationName:'ring'});check(!('entryMotion'in t.root.dataset),'trace entry clears');
 t=run(-105,'dark',true);check(!('entryMotion'in t.root.dataset),'initial calm skips entry');t=run(-105,'dark',false,true);check(!('entryMotion'in t.root.dataset),'OS reduced skips entry');
-check(/\[data-look=trace\]\[data-entry-motion\]:not\(\[data-calm\]\) \.icon/.test(css),'trace animation guarded');
+check(/\[data-look~=trace\]\[data-entry-motion\]:not\(\[data-calm\]\) \.icon/.test(css),'trace animation guarded');
 console.log(`PASS ${count} executed JS model checks; no rendered/native claim`);

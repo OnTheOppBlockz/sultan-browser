@@ -7,7 +7,7 @@
 @property --rim { syntax: '<color>'; inherits: false; initial-value: transparent; }
 @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
-html[data-shell-theme=trace] {
+html[data-shell-theme~=trace] {
   --ink: #000;
   --chrome: #000;
   --panel: #000;
@@ -21,24 +21,30 @@ html[data-shell-theme=trace] {
   --sidebar-icon: #a6a6a6;
   --tint: #0c0c0c;
   --tint-2: #121212;
+  --fall: #000;                       /* shadows */
+  --veil: rgba(0, 0, 0, .35);         /* under a tab or button, over the light */
+  --veil-2: rgba(0, 0, 0, .6);
+  --shade: rgba(0, 0, 0, .72);        /* behind a dialog */
+  --alarm: #ff8b99;
+  --glint: #fff;
   /* Lit corners, top left and bottom right. --mark is their length; 0 hides them.
      --rim is the thin line all the way round, drawn below the lit corners. */
   --lit: linear-gradient(var(--accent-text), var(--accent-text));
 }
 
 /* ---------------------------------------------------------------- shapes: straight edges, no cut corners */
-html[data-shell-theme=trace] body:not(.plain) :is(
+html[data-shell-theme~=trace] body:not(.plain) :is(
   .cut, .btn, .field, select, .card, .drawer, .quick, .suggest, .ctl-tile, .swatch, .wp, .tile-card, .nav-btn, .tab-plus,
   .url-frame, .letter, .webpanel, .sidesetup, .gxmenu, .limiter, .shader, .wn-card, .tour-card, .ws-btn, .side-btn, .sw,
   .miniplayer, #toast, #url, #tabsearch, #tabpreview) { corner-shape: round; border-radius: var(--radius, 0); }
-html[data-shell-theme=trace][data-sidebar=right] body:not(.plain) .drawer:not(.history-page, .download-page) { corner-shape: round; border-radius: var(--radius, 0); }
-html[data-shell-theme=trace] body:not(.plain) .sw::after { corner-shape: round; border-radius: var(--radius, 0); }
-html[data-shell-theme=trace] body:not(.plain) .tab { clip-path: none; margin-right: 0; padding-right: 10px; }
-html[data-shell-theme=trace] body:not(.plain) .tabs::after { content: none; }
-html[data-shell-theme=trace] body:not(.plain) .tab::before { transform: none; right: 0; }
+html[data-shell-theme~=trace][data-sidebar=right] body:not(.plain) .drawer:not(.history-page, .download-page) { corner-shape: round; border-radius: var(--radius, 0); }
+html[data-shell-theme~=trace] body:not(.plain) .sw::after { corner-shape: round; border-radius: var(--radius, 0); }
+html[data-shell-theme~=trace] body:not(.plain) .tab { clip-path: none; margin-right: 0; padding-right: 10px; }
+html[data-shell-theme~=trace] body:not(.plain) .tabs::after { content: none; }
+html[data-shell-theme~=trace] body:not(.plain) .tab::before { transform: none; right: 0; }
 
 /* ---------------------------------------------------------------- corners that light up */
-html[data-shell-theme=trace] body:not(.plain) :is(
+html[data-shell-theme~=trace] body:not(.plain) :is(
   .drawer, .quick, .card, .gxmenu, .suggest, .webpanel, .sidesetup, #site-info, #toast, #tabsearch, #tabpreview, .palette, .snapshot,
   .btn, .side-btn, .nav-btn, .tab-plus, .tab, .ctl-tile, .ws-btn, .settings-nav button) {
   background-image: var(--lit), var(--lit), var(--lit), var(--lit),
@@ -48,86 +54,86 @@ html[data-shell-theme=trace] body:not(.plain) :is(
     100% var(--shell-rim, 1px), var(--shell-rim, 1px) 100%, 100% var(--shell-rim, 1px), var(--shell-rim, 1px) 100%;
   background-position: 0 0, 0 0, 100% 100%, 100% 100%, 0 0, 0 0, 100% 100%, 100% 100%;
 }
-html[data-shell-theme=trace] body:not(.plain) :is(
+html[data-shell-theme~=trace] body:not(.plain) :is(
   .drawer, .quick, .card, .gxmenu, .suggest, .webpanel, .sidesetup, #site-info, #toast, #tabsearch, #tabpreview, .palette, .snapshot) {
-  --mark: 22px; background-color: #000; -webkit-backdrop-filter: none; backdrop-filter: none;
+  --mark: 22px; background-color: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-html[data-shell-theme=trace] body:not(.plain) :is(.drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card, .suggest, #toast) {
-  --rim: #202020; border: 0; box-shadow: 0 18px 50px #000;
+html[data-shell-theme~=trace] body:not(.plain) :is(.drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card, .suggest, #toast) {
+  --rim: var(--edge); border: 0; box-shadow: 0 18px 50px var(--fall);
 }
-html[data-shell-theme=trace] body:not(.plain) :is(#site-info, #tabsearch, #tabpreview, .palette, .snapshot) {
-  --rim: #202020; border-color: transparent; corner-shape: round; border-radius: var(--radius, 0); background-origin: border-box; box-shadow: 0 18px 50px #000;
+html[data-shell-theme~=trace] body:not(.plain) :is(#site-info, #tabsearch, #tabpreview, .palette, .snapshot) {
+  --rim: var(--edge); border-color: transparent; corner-shape: round; border-radius: var(--radius, 0); background-origin: border-box; box-shadow: 0 18px 50px var(--fall);
 }
-html[data-shell-theme=trace] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus, .tab:not(.active), .ctl-tile, .ws-btn, .settings-nav button):is(:hover, .active, [aria-current]) { --mark: 8px; }
-html[data-shell-theme=trace] body:not(.plain) .btn:hover:not(:disabled) { --mark: 12px; }
-html[data-shell-theme=trace] body:not(.plain) #toast:empty { background: none; box-shadow: none; }
+html[data-shell-theme~=trace] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus, .tab:not(.active), .ctl-tile, .ws-btn, .settings-nav button):is(:hover, .active, [aria-current]) { --mark: 8px; }
+html[data-shell-theme~=trace] body:not(.plain) .btn:hover:not(:disabled) { --mark: 12px; }
+html[data-shell-theme~=trace] body:not(.plain) #toast:empty { background: none; box-shadow: none; }
 /* Rounded corners would cut the marks off, so those styles light the whole edge instead. */
-html[data-shell-theme=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) :is(
+html[data-shell-theme~=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) :is(
   .drawer, .quick, .card, .gxmenu, .suggest, .webpanel, .sidesetup, #site-info, #toast, #tabsearch, #tabpreview, .palette, .snapshot,
   .btn, .side-btn, .nav-btn, .tab-plus, .tab, .ctl-tile, .ws-btn, .settings-nav button) { background-image: none; }
-html[data-shell-theme=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) :is(
+html[data-shell-theme~=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) :is(
   .drawer, .quick, .card, .gxmenu, .suggest, .webpanel, .sidesetup, #site-info, #toast, #tabsearch, #tabpreview, .palette, .snapshot, .btn) {
   box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--rim);
 }
-html[data-shell-theme=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus, .ws-btn):hover {
+html[data-shell-theme~=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus, .ws-btn):hover {
   box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text);
 }
 
 /* ---------------------------------------------------------------- sidebar and tabs */
-html[data-shell-theme=trace] body:not(.plain) .sidebar {
-  background: #000; border-color: var(--edge);
+html[data-shell-theme~=trace] body:not(.plain) .sidebar {
+  background: var(--panel); border-color: var(--edge);
   border-image: linear-gradient(var(--accent), var(--edge) 22%, var(--edge) 78%, var(--accent)) 1;
 }
-html[data-shell-theme=trace] body:not(.plain) :is(.top, .toolbar) { background: #000; }
-html[data-shell-theme=trace] body:not(.plain) .toolbar::after {
+html[data-shell-theme~=trace] body:not(.plain) :is(.top, .toolbar) { background: var(--panel); }
+html[data-shell-theme~=trace] body:not(.plain) .toolbar::after {
   background: linear-gradient(90deg, var(--accent), var(--edge) 22%, var(--edge) 78%, var(--accent)); box-shadow: none;
 }
-html[data-shell-theme=trace] body:not(.plain) .side-btn::before { width: 2px; box-shadow: 0 0 8px var(--accent-glow); }
-html[data-shell-theme=trace] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus):is(:hover, .active) { background-color: rgba(0, 0, 0, .35); }
-html[data-shell-theme=trace] body:not(.plain) .toolbar .nav-btn:not(:hover, .on, .active, .armed, .attention) { color: var(--sidebar-icon); }
-html[data-shell-theme=trace] body:not(.plain) .crest .logo { filter: none; }
-html[data-shell-theme=trace] body:not(.plain) .crest .logo polygon { fill: #000; stroke: var(--accent); stroke-width: 12; }
-html[data-shell-theme=trace] body:not(.plain) .crest .logo path { fill: var(--accent-2); stroke: none; }
-html[data-shell-theme=trace] body:not(.plain) .tab:hover { background-color: rgba(0, 0, 0, .35); }
-html[data-shell-theme=trace] body:not(.plain) .tab.active { background-color: rgba(0, 0, 0, .6); }
-html[data-shell-theme=trace] body:not(.plain) .tab.active::after {
+html[data-shell-theme~=trace] body:not(.plain) .side-btn::before { width: 2px; box-shadow: 0 0 8px var(--accent-glow); }
+html[data-shell-theme~=trace] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus):is(:hover, .active) { background-color: var(--veil); }
+html[data-shell-theme~=trace] body:not(.plain) .toolbar .nav-btn:not(:hover, .on, .active, .armed, .attention) { color: var(--sidebar-icon); }
+html[data-shell-theme~=trace] body:not(.plain) .crest .logo { filter: none; }
+html[data-shell-theme~=trace] body:not(.plain) .crest .logo polygon { fill: var(--panel); stroke: var(--accent); stroke-width: 12; }
+html[data-shell-theme~=trace] body:not(.plain) .crest .logo path { fill: var(--accent-2); stroke: none; }
+html[data-shell-theme~=trace] body:not(.plain) .tab:hover { background-color: var(--veil); }
+html[data-shell-theme~=trace] body:not(.plain) .tab.active { background-color: var(--veil-2); }
+html[data-shell-theme~=trace] body:not(.plain) .tab.active::after {
   top: auto; bottom: 0; right: 0; height: 2px; box-shadow: 0 0 8px var(--accent-glow);
 }
-html[data-shell-theme=trace] body:not(.plain) .ph:not(.home), html[data-shell-theme=trace] body:not(.plain) :is(.letter, .ws-btn) {
-  background-color: #080808 !important; color: var(--text); corner-shape: round; border-radius: 0; box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
+html[data-shell-theme~=trace] body:not(.plain) .ph:not(.home), html[data-shell-theme~=trace] body:not(.plain) :is(.letter, .ws-btn) {
+  background-color: var(--panel-2) !important; color: var(--text); corner-shape: round; border-radius: 0; box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
 }
-html[data-shell-theme=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) .ws-btn { border-radius: var(--radius); }
-html[data-shell-theme=trace] body:not(.plain) .ws-btn.active { box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text); }
+html[data-shell-theme~=trace]:is([data-corners=soft], [data-corners=round]) body:not(.plain) .ws-btn { border-radius: var(--radius); }
+html[data-shell-theme~=trace] body:not(.plain) .ws-btn.active { box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text); }
 
 /* ---------------------------------------------------------------- address bar */
-html[data-shell-theme=trace] body:not(.plain) .url-wrap .url-frame { background: var(--control-edge); }
-html[data-shell-theme=trace] body:not(.plain) .url-wrap.focus .url-frame { background: var(--accent-text); }
-html[data-shell-theme=trace] body:not(.plain) .url-wrap #url { background: #000; }
-html[data-shell-theme=trace] body:not(.plain) .url-wrap:not(.focus) .url-frame::before,
-html[data-shell-theme=trace] body:not(.plain) .url-wrap:not(.focus) .url-frame::after { content: none; }
-html[data-shell-theme=trace] body:not(.plain) .url-wrap:not(.focus):hover .url-frame { background: var(--accent-text); }
-html[data-shell-theme=trace] body:not(.plain) .url-lock { background: transparent; }
+html[data-shell-theme~=trace] body:not(.plain) .url-wrap .url-frame { background: var(--control-edge); }
+html[data-shell-theme~=trace] body:not(.plain) .url-wrap.focus .url-frame { background: var(--accent-text); }
+html[data-shell-theme~=trace] body:not(.plain) .url-wrap #url { background: var(--panel); }
+html[data-shell-theme~=trace] body:not(.plain) .url-wrap:not(.focus) .url-frame::before,
+html[data-shell-theme~=trace] body:not(.plain) .url-wrap:not(.focus) .url-frame::after { content: none; }
+html[data-shell-theme~=trace] body:not(.plain) .url-wrap:not(.focus):hover .url-frame { background: var(--accent-text); }
+html[data-shell-theme~=trace] body:not(.plain) .url-lock { background: transparent; }
 
 /* ---------------------------------------------------------------- controls: black inside, accent on the edge */
-html[data-shell-theme=trace] body:not(.plain) .btn { --rim: var(--accent-text); background-color: #000; color: var(--text); }
-html[data-shell-theme=trace] body:not(.plain) .btn.ghost { --rim: var(--control-edge); }
-html[data-shell-theme=trace] body:not(.plain) .btn.danger { --rim: #c4203c; color: #ff8b99; }
-html[data-shell-theme=trace] body:not(.plain) .btn:hover:not(:disabled) { background-color: #080808; box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--rim); }
-html[data-shell-theme=trace] body:not(.plain) :is(.field, select, .recovery-key) { background-color: #000; box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge); }
-html[data-shell-theme=trace] body:not(.plain) :is(.field, select):focus { box-shadow: inset 0 0 0 2px var(--accent-text); }
-html[data-shell-theme=trace] body:not(.plain) .sw { background: #000; box-shadow: inset 0 0 0 var(--shell-rim, 1px) #6b6b6b; }
-html[data-shell-theme=trace] body:not(.plain) .sw:checked { box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text), 0 0 8px var(--accent-glow); }
-html[data-shell-theme=trace] body:not(.plain) .sw::after { background: #8f8f8f; }
-html[data-shell-theme=trace] body:not(.plain) .sw:checked::after { background: var(--accent-text); }
-html[data-shell-theme=trace] body:not(.plain) :is(#findbar, .shot-actions) [aria-pressed=true] {
-  background: #000; color: var(--accent-text); box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text);
+html[data-shell-theme~=trace] body:not(.plain) .btn { --rim: var(--accent-text); background-color: var(--panel); color: var(--text); }
+html[data-shell-theme~=trace] body:not(.plain) .btn.ghost { --rim: var(--control-edge); }
+html[data-shell-theme~=trace] body:not(.plain) .btn.danger { --rim: #c4203c; color: var(--alarm); }
+html[data-shell-theme~=trace] body:not(.plain) .btn:hover:not(:disabled) { background-color: var(--panel-2); box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--rim); }
+html[data-shell-theme~=trace] body:not(.plain) :is(.field, select, .recovery-key) { background-color: var(--panel); box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge); }
+html[data-shell-theme~=trace] body:not(.plain) :is(.field, select):focus { box-shadow: inset 0 0 0 2px var(--accent-text); }
+html[data-shell-theme~=trace] body:not(.plain) .sw { background: var(--panel); box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge); }
+html[data-shell-theme~=trace] body:not(.plain) .sw:checked { box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text), 0 0 8px var(--accent-glow); }
+html[data-shell-theme~=trace] body:not(.plain) .sw::after { background: #8f8f8f; }
+html[data-shell-theme~=trace] body:not(.plain) .sw:checked::after { background: var(--accent-text); }
+html[data-shell-theme~=trace] body:not(.plain) :is(#findbar, .shot-actions) [aria-pressed=true] {
+  background: var(--panel); color: var(--accent-text); box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--accent-text);
 }
-html[data-shell-theme=trace] body:not(.plain) .settings-nav button:is(:hover, [aria-current]) { background-color: #000; }
-html[data-shell-theme=trace] body:not(.plain) :is(.drawer-head, .card) { border-top-color: transparent; }
-html[data-shell-theme=trace] body:not(.plain) :is(.drawer-head, .card-head) h2::before { width: 9px; height: 9px; background: none; box-shadow: none; border: solid var(--accent); border-width: 1px 0 0 1px; transform: none; }
-html[data-shell-theme=trace] body:not(.plain) :is(#savebar, #nagbar, #updatebar, #hangbar, #permbar) { border-left-width: 1px; }
-html[data-shell-theme=trace] body:not(.plain) .gxmenu::before { height: 1px; }
-html[data-shell-theme=trace] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 45%, #2a2a2a) padding-box; }
+html[data-shell-theme~=trace] body:not(.plain) .settings-nav button:is(:hover, [aria-current]) { background-color: var(--panel); }
+html[data-shell-theme~=trace] body:not(.plain) :is(.drawer-head, .card) { border-top-color: transparent; }
+html[data-shell-theme~=trace] body:not(.plain) :is(.drawer-head, .card-head) h2::before { width: 9px; height: 9px; background: none; box-shadow: none; border: solid var(--accent); border-width: 1px 0 0 1px; transform: none; }
+html[data-shell-theme~=trace] body:not(.plain) :is(#savebar, #nagbar, #updatebar, #hangbar, #permbar) { border-left-width: 1px; }
+html[data-shell-theme~=trace] body:not(.plain) .gxmenu::before { height: 1px; }
+html[data-shell-theme~=trace] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 45%, #2a2a2a) padding-box; }
 /* Keyboard focus uses the shared styles-look.css frame, including forced colours. */
 
 /* ---------------------------------------------------------------- motion */
@@ -135,34 +141,34 @@ html[data-shell-theme=trace] ::-webkit-scrollbar-thumb { background: color-mix(i
   @keyframes trace-turn { to { --turn: 360deg; } }
   @keyframes trace-open { from { --mark: 0px; } 45% { --mark: 70px; } }
   /* A light runs round the address bar while the page in front loads. It ends by itself on pages that never finish. */
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain):has(.tab.active.loading) .url-wrap .url-frame {
-    background: conic-gradient(from var(--turn), var(--control-edge) 0 70%, var(--accent-text) 88%, #fff 97%, var(--control-edge));
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain):has(.tab.active.loading) .url-wrap .url-frame {
+    background: conic-gradient(from var(--turn), var(--control-edge) 0 70%, var(--accent-text) 88%, var(--glint) 97%, var(--control-edge));
     animation: trace-turn 1.3s linear 12;
   }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.btn, .side-btn, .nav-btn, .tab-plus, .ctl-tile, .settings-nav button):not(:active) {
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.btn, .side-btn, .nav-btn, .tab-plus, .ctl-tile, .settings-nav button):not(:active) {
     transition: --mark .14s ease-out;
   }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) #modal .card { animation: trace-open .32s ease-out; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) #modal .card { animation: trace-open .32s ease-out; }
 }
 /* Keep a visible rim when Windows replaces backgrounds and removes shadows. */
 @media (forced-colors: active) {
-  html[data-shell-theme=trace] body:not(.plain) :is(.btn, .field, select, .sw) { border: 1px solid ButtonText; }
-  html[data-shell-theme=trace] body:not(.plain) :is(.drawer, .quick, .card, .gxmenu, .suggest, .webpanel, .sidesetup, #site-info, #tabsearch, #tabpreview, .palette, .snapshot, #toast:not(:empty)) {
+  html[data-shell-theme~=trace] body:not(.plain) :is(.btn, .field, select, .sw) { border: 1px solid ButtonText; }
+  html[data-shell-theme~=trace] body:not(.plain) :is(.drawer, .quick, .card, .gxmenu, .suggest, .webpanel, .sidesetup, #site-info, #tabsearch, #tabpreview, .palette, .snapshot, #toast:not(:empty)) {
     background: Canvas; outline: 1px solid CanvasText; box-shadow: none;
   }
-  html[data-shell-theme=trace] body:not(.plain) .tab.active { border: 1px solid Highlight; }
+  html[data-shell-theme~=trace] body:not(.plain) .tab.active { border: 1px solid Highlight; }
 }
 
 /* ---------------------------------------------------------------- the light behind everything (glow.js) */
 #aura { display: none; }
-html[data-shell-theme=trace] body:not(.plain) #aura { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-html[data-shell-theme=trace] body:not(.plain) { background: #000; }
-html[data-shell-theme=trace] body:not(.plain) :is(.main, .sidebar, .top, .toolbar, #bookmark-bar) { background: transparent; }
-html[data-shell-theme=trace] body:not(.plain) .sidebar .crest { background: transparent; }
+html[data-shell-theme~=trace] body:not(.plain) #aura { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+html[data-shell-theme~=trace] body:not(.plain) { background: var(--panel); }
+html[data-shell-theme~=trace] body:not(.plain) :is(.main, .sidebar, .top, .toolbar, #bookmark-bar) { background: transparent; }
+html[data-shell-theme~=trace] body:not(.plain) .sidebar .crest { background: transparent; }
 @supports (animation-timeline: scroll()) {
   /* solid only once the sidebar is scrolled, so buttons don't show through the logo */
-  @keyframes crest-solid { to { background: #000; } }
-  html[data-shell-theme=trace] body:not(.plain) .sidebar .crest { animation: crest-solid linear both !important; animation-timeline: scroll(nearest) !important; animation-range: 0 6px !important; }
+  @keyframes crest-solid { to { background: var(--panel); } }
+  html[data-shell-theme~=trace] body:not(.plain) .sidebar .crest { animation: crest-solid linear both !important; animation-timeline: scroll(nearest) !important; animation-range: 0 6px !important; }
 }
 #aura i { position: absolute; display: block; }
 #aura .wash { inset: 0; opacity: .85;
@@ -188,76 +194,76 @@ html[data-shell-theme=trace] body:not(.plain) .sidebar .crest { background: tran
     50% { transform: translate3d(0, 12vh, 0) rotate(90deg); animation-timing-function: steps(94); } 74% { transform: translate3d(0, 100vh, 0) rotate(90deg); animation-timing-function: steps(70); }
     92% { transform: translate3d(0, 0, 0) rotate(90deg); animation-timing-function: steps(31); } 100% { transform: translate3d(0, 0, 0); }
   }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) #aura .wash { animation: breathe 5s steps(50) infinite alternate; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) #aura .drift { animation: drift 26s infinite alternate; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) #aura .wash { animation: breathe 5s steps(50) infinite alternate; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) #aura .drift { animation: drift 26s infinite alternate; }
   html.calm #aura i { animation-play-state: paused !important; }
 }
 html:is([data-motion=reduced], [data-motion=off]) .spark { display: none; }
 @media (forced-colors: active) { html body #aura { display: none !important; } }
 
 /* ---------------------------------------------------------------- small signs of life */
-html[data-shell-theme=trace] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus):is(:hover, .active, .on) svg { filter: drop-shadow(0 0 5px var(--accent)); }
-html[data-shell-theme=trace] body:not(.plain) .crest:is(:hover, [aria-expanded=true]) .logo { filter: drop-shadow(0 0 9px var(--accent)); }
-html[data-shell-theme=trace] body:not(.plain) .tab.active::after { box-shadow: 0 0 10px var(--accent), 0 -2px 16px var(--accent-glow); }
-html[data-shell-theme=trace] body:not(.plain) .toolbar::after { box-shadow: 0 0 10px var(--accent-glow); }
-html[data-shell-theme=trace] body:not(.plain) .btn:hover:not(:disabled) { box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--rim), 0 0 14px var(--accent-glow); }
-html[data-shell-theme=trace] body:not(.plain) .url-wrap.focus { filter: drop-shadow(0 0 10px var(--accent-glow)); }
-html[data-shell-theme=trace] body:not(.plain) .gm-item:hover { background: linear-gradient(90deg, rgba(var(--accent-rgb), .26), transparent 75%); }
-html[data-shell-theme=trace] body:not(.plain) :is(.fav, .hist) .open:hover,
-html[data-shell-theme=trace] body:not(.plain) :is(.sg.sel, .sg:hover, .ts-row.sel, .ts-row:hover, #command-results [role=option]:hover, #command-results [aria-selected=true]) {
+html[data-shell-theme~=trace] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus):is(:hover, .active, .on) svg { filter: drop-shadow(0 0 5px var(--accent)); }
+html[data-shell-theme~=trace] body:not(.plain) .crest:is(:hover, [aria-expanded=true]) .logo { filter: drop-shadow(0 0 9px var(--accent)); }
+html[data-shell-theme~=trace] body:not(.plain) .tab.active::after { box-shadow: 0 0 10px var(--accent), 0 -2px 16px var(--accent-glow); }
+html[data-shell-theme~=trace] body:not(.plain) .toolbar::after { box-shadow: 0 0 10px var(--accent-glow); }
+html[data-shell-theme~=trace] body:not(.plain) .btn:hover:not(:disabled) { box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--rim), 0 0 14px var(--accent-glow); }
+html[data-shell-theme~=trace] body:not(.plain) .url-wrap.focus { filter: drop-shadow(0 0 10px var(--accent-glow)); }
+html[data-shell-theme~=trace] body:not(.plain) .gm-item:hover { background: linear-gradient(90deg, rgba(var(--accent-rgb), .26), transparent 75%); }
+html[data-shell-theme~=trace] body:not(.plain) :is(.fav, .hist) .open:hover,
+html[data-shell-theme~=trace] body:not(.plain) :is(.sg.sel, .sg:hover, .ts-row.sel, .ts-row:hover, #command-results [role=option]:hover, #command-results [aria-selected=true]) {
   background: linear-gradient(90deg, rgba(var(--accent-rgb), .22), transparent 80%);
 }
 /* A dark custom colour must not make keyboard selection indistinguishable from hover. */
 @media (forced-colors: none) {
-  html[data-shell-theme=trace] body:not(.plain) :is(.sg.sel, .ts-row.sel, #command-results [aria-selected=true]) {
+  html[data-shell-theme~=trace] body:not(.plain) :is(.sg.sel, .ts-row.sel, #command-results [aria-selected=true]) {
     box-shadow: inset 3px 0 var(--accent-text);
   }
-  html[data-shell-theme=trace] body:not(.plain) :is(.sg.sel, .ts-row.sel, #command-results [aria-selected=true]):dir(rtl) {
+  html[data-shell-theme~=trace] body:not(.plain) :is(.sg.sel, .ts-row.sel, #command-results [aria-selected=true]):dir(rtl) {
     box-shadow: inset -3px 0 var(--accent-text);
   }
-  html[data-shell-theme=trace] body:not(.plain) .ts-row.sel { border-left-color: transparent; }
+  html[data-shell-theme~=trace] body:not(.plain) .ts-row.sel { border-left-color: transparent; }
 }
-html[data-shell-theme=trace] body:not(.plain) .prog i { box-shadow: 0 0 10px var(--accent); }
+html[data-shell-theme~=trace] body:not(.plain) .prog i { box-shadow: 0 0 10px var(--accent); }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @keyframes underline-in { from { transform: scaleX(0); opacity: .3; } }
   @keyframes glint { 0%, 100% { transform: none; } 35% { transform: rotate(-9deg) scale(1.08); } 65% { transform: rotate(4deg) scale(1.03); } }
   @keyframes bump { 40% { transform: scale(1.35); box-shadow: 0 0 14px var(--accent); } }
   @keyframes row-in { from { opacity: 0; transform: translateX(-10px); } }
   @keyframes flow { from { background-position: 0 0; } to { background-position: 80px 0; } }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) .tab.active::after { animation: underline-in .26s cubic-bezier(.2, .8, .2, 1); }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) .crest:hover .logo { animation: glint .55s ease-in-out; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) .count.bump { animation: bump .32s ease-out; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus) svg { transition: transform .16s cubic-bezier(.2, 1.6, .4, 1), filter .16s; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus):hover:enabled svg { transform: scale(1.12); }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus):active:enabled svg { transform: scale(.9); }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) #btn-settings:hover svg { transform: scale(1.12) rotate(90deg); }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) #btn-newtab:hover svg { transform: scale(1.15) rotate(90deg); }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) #btn-reload:active svg { transform: rotate(180deg); }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) .btn { transition: --mark .14s ease-out, box-shadow .18s, transform .1s; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) .btn:active:not(:disabled) { transform: scale(.97); }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) .tab.active::after { animation: underline-in .26s cubic-bezier(.2, .8, .2, 1); }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) .crest:hover .logo { animation: glint .55s ease-in-out; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) .count.bump { animation: bump .32s ease-out; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus) svg { transition: transform .16s cubic-bezier(.2, 1.6, .4, 1), filter .16s; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus):hover:enabled svg { transform: scale(1.12); }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus):active:enabled svg { transform: scale(.9); }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) #btn-settings:hover svg { transform: scale(1.12) rotate(90deg); }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) #btn-newtab:hover svg { transform: scale(1.15) rotate(90deg); }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) #btn-reload:active svg { transform: rotate(180deg); }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) .btn { transition: --mark .14s ease-out, box-shadow .18s, transform .1s; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) .btn:active:not(:disabled) { transform: scale(.97); }
   /* Menus and panels fill in from the top, one line after the other */
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.gxmenu:not([hidden]) > *, .settings-nav button) { animation: row-in .2s ease-out backwards; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.gxmenu, .settings-nav) > :nth-child(n+3) { animation-delay: 25ms; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.gxmenu, .settings-nav) > :nth-child(n+6) { animation-delay: 50ms; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.gxmenu, .settings-nav) > :nth-child(n+10) { animation-delay: 80ms; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(.gxmenu, .settings-nav) > :nth-child(n+15) { animation-delay: 110ms; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.gxmenu:not([hidden]) > *, .settings-nav button) { animation: row-in .2s ease-out backwards; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.gxmenu, .settings-nav) > :nth-child(n+3) { animation-delay: 25ms; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.gxmenu, .settings-nav) > :nth-child(n+6) { animation-delay: 50ms; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.gxmenu, .settings-nav) > :nth-child(n+10) { animation-delay: 80ms; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(.gxmenu, .settings-nav) > :nth-child(n+15) { animation-delay: 110ms; }
   /* Questions and messages above the page: a light runs through the bar and its words follow */
   @keyframes bar-light { from { background-position: -150% 0; } to { background-position: 250% 0; } }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(#findbar, #savebar, #permbar, #hangbar, #updatebar, #nagbar):not([hidden]) {
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(#findbar, #savebar, #permbar, #hangbar, #updatebar, #nagbar):not([hidden]) {
     background-image: linear-gradient(100deg, transparent 30%, rgba(var(--accent-rgb), .42) 50%, transparent 70%); background-size: 60% 100%; background-repeat: no-repeat; animation: bar-light .9s ease-out both;
   }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) :is(#findbar, #savebar, #permbar, #hangbar, #updatebar, #nagbar):not([hidden]) > * { animation: row-in .24s ease-out backwards; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) :is(#findbar, #savebar, #permbar, #hangbar, #updatebar, #nagbar):not([hidden]) > * { animation: row-in .24s ease-out backwards; }
   /* A running download flows */
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) .prog i {
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) .prog i {
     background-image: linear-gradient(90deg, transparent, var(--accent-text), transparent); background-size: 80px 100%; animation: flow 1.1s linear infinite;
   }
 }
 
 /* ---------------------------------------------------------------- fields inside panels, checkboxes, rows */
-html[data-shell-theme=trace] body:not(.plain) #tabsearch-input { padding: 8px 10px; }
-html[data-shell-theme=trace] body:not(.plain) #find-input { padding: 0 10px; }
-html[data-shell-theme=trace] body:not(.plain) :is(input[type=checkbox]:not(.sw), input[type=radio]) { accent-color: var(--accent); }
-html[data-shell-theme=trace] body:not(.plain) :is(.settings-results, .drawer-body, .quick) .row:hover { background: linear-gradient(90deg, rgba(var(--accent-rgb), .10), transparent 60%); }
+html[data-shell-theme~=trace] body:not(.plain) #tabsearch-input { padding: 8px 10px; }
+html[data-shell-theme~=trace] body:not(.plain) #find-input { padding: 0 10px; }
+html[data-shell-theme~=trace] body:not(.plain) :is(input[type=checkbox]:not(.sw), input[type=radio]) { accent-color: var(--accent); }
+html[data-shell-theme~=trace] body:not(.plain) :is(.settings-results, .drawer-body, .quick) .row:hover { background: linear-gradient(90deg, rgba(var(--accent-rgb), .10), transparent 60%); }
 
 /* ---------------------------------------------------------------- moments: unlocking, a finished download, music in a tab */
 #aura .sweep { position: absolute; inset: 0; }
@@ -269,18 +275,18 @@ html[data-shell-theme=trace] body:not(.plain) :is(.settings-results, .drawer-bod
   @keyframes sound-wave { from { opacity: 1; } to { opacity: .15; } }
   #aura .sweep i:first-child { left: 0; top: 0; width: 40vw; height: 100px; background: linear-gradient(90deg, transparent, var(--accent-text) 78%, transparent); -webkit-mask: linear-gradient(#000, transparent); animation: sweep-x 1.1s cubic-bezier(.3, 0, .3, 1) .1s both; }
   #aura .sweep i:last-child { left: 0; top: 0; width: 64px; height: 40vh; background: linear-gradient(transparent, var(--accent-text) 78%, transparent); animation: sweep-y 1.1s cubic-bezier(.3, 0, .3, 1) .1s both; }
-  html[data-shell-theme=trace][data-motion=full] body:not(.plain) #btn-downloads.arrived { animation: arrived .7s ease-in-out; }
-  html[data-shell-theme=trace][data-motion=full]:not(.calm) body:not(.plain) .tab .audio:not(.silent) .wave { animation: sound-wave .55s steps(4) infinite alternate; }
+  html[data-shell-theme~=trace][data-motion=full] body:not(.plain) #btn-downloads.arrived { animation: arrived .7s ease-in-out; }
+  html[data-shell-theme~=trace][data-motion=full]:not(.calm) body:not(.plain) .tab .audio:not(.silent) .wave { animation: sound-wave .55s steps(4) infinite alternate; }
 }
-html[data-shell-theme=trace] body:not(.plain) #site-info .btn.small { font-size: 14px; line-height: 1; }
-html[data-shell-theme=trace] #modal { background: rgba(0, 0, 0, .72); }
+html[data-shell-theme~=trace] body:not(.plain) #site-info .btn.small { font-size: 14px; line-height: 1; }
+html[data-shell-theme~=trace] #modal { background: var(--shade); }
 
 /* The sidebar on the right: the light moves over with it */
 :root[data-sidebar=right] body #aura { scale: -1 1; }
 
 /* Panels, menus and dialogs catch a little of the light, from the top corner. A shadow, as their backgrounds draw the lit corners. */
-html[data-shell-theme=trace] body:not(.plain) :is(.drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card) {
-  box-shadow: 0 18px 50px #000, inset 130px 110px 170px -120px rgba(var(--accent-rgb), .55), inset -130px -110px 170px -130px rgba(var(--accent-rgb), .34);
+html[data-shell-theme~=trace] body:not(.plain) :is(.drawer, .quick, .webpanel, .sidesetup, .gxmenu, #modal .card) {
+  box-shadow: 0 18px 50px var(--fall), inset 130px 110px 170px -120px rgba(var(--accent-rgb), .55), inset -130px -110px 170px -130px rgba(var(--accent-rgb), .34);
 }
 
 /* Light: opaque paper surfaces, an accent-tinted edge and a restrained shadow.
@@ -321,3 +327,28 @@ html[data-shell-theme=light] body:not(.plain) :focus-visible { outline-color: va
 .tab.picked { background-color: color-mix(in srgb, var(--accent) 26%, var(--chrome)); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent-text); }
 .tab.picked::before { display: none; }
 @media (forced-colors: active) { .tab.picked { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+/* =====================================================================
+   The white Trace (data-shell-theme="trace light"): the same shapes, lit
+   edges and moving light, on white. Only the colours differ.
+   ===================================================================== */
+html[data-shell-theme="trace light"] {
+  --ink: #fff; --chrome: #fff; --panel: #fff; --panel-2: #faf8ff; --panel-3: #f5f1ff;
+  --edge: color-mix(in srgb, var(--accent) 20%, #e9e7ef);
+  --control-edge: #7d738f;
+  --text: #17122a; --muted: #4b4360; --faint: #5f5675; --sidebar-icon: #4f4666;
+  --danger: #a41335; --alarm: #a41335;
+  --accent-text: oklch(from var(--accent) min(l, .47) c h) !important;
+  --accent-glow: rgba(var(--accent-rgb), .4);
+  --tint: color-mix(in srgb, var(--accent) 7%, #fff);
+  --tint-2: color-mix(in srgb, var(--accent) 13%, #fff);
+  --fall: color-mix(in srgb, var(--accent) 24%, transparent);
+  --veil: rgba(255, 255, 255, .55);
+  --veil-2: rgba(255, 255, 255, .85);
+  --shade: color-mix(in srgb, color-mix(in srgb, var(--accent) 12%, #2a2140) 42%, transparent);
+  --glint: var(--accent);
+  --speck: color-mix(in srgb, var(--accent) 60%, #fff);
+}
+html[data-shell-theme="trace light"] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 45%, #c9c4d6) padding-box; }
+html[data-shell-theme="trace light"] body:not(.plain) .sw:not(:checked)::after { background: var(--control-edge); }
+html[data-shell-theme="trace light"] body:not(.plain) .crest .logo path { fill: var(--accent-text); }

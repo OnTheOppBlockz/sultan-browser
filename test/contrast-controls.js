@@ -38,11 +38,11 @@ function check(label, fg, bg, minimum) {
 }
 const shell=css('styles.css'), themes=css('styles-themes.css'), trace=css('trace.css');
 const start=css('start.html'), lock=css('lock.html'), error=css('error.html');
-const dark=rule(shell,':root'), light=rule(themes,'html[data-shell-theme=light]'), tr=rule(trace,'html[data-shell-theme=trace]');
+const dark=rule(shell,':root'), light=rule(themes,'html[data-shell-theme~=light]'), tr=rule(trace,'html[data-shell-theme~=trace]');
 const surfaces=['--ink','--chrome','--panel','--panel-2','--panel-3'];
 for (const [name,block,edge] of [
   ['Dark',dark,value(rule(themes,'html[data-shell-theme=dark] body:not(.plain)'),'--control-edge')],
-  ['Light',light,value(rule(themes,'html[data-shell-theme=light] body:not(.plain)'),'--control-edge')],
+  ['Light',light,value(rule(themes,'html[data-shell-theme~=light] body:not(.plain)'),'--control-edge')],
   ['Trace',tr,value(tr,'--control-edge')]
 ]) {
   for (const surface of surfaces) {
@@ -51,24 +51,24 @@ for (const [name,block,edge] of [
     for(const text of ['--text','--muted','--faint']) check(name+' '+text,value(block,text),bg,4.5);
   }
 }
-const prefix='html[data-shell-theme=trace] body:not(.plain) ';
+const prefix='html[data-shell-theme~=trace] body:not(.plain) ';
 for (const selector of ['.url-wrap .url-frame','.btn.ghost',':is(.field, select, .recovery-key)'])
   assert.match(rule(trace,prefix+selector),/var\(--control-edge\)/);
 for (const selector of ['.url-wrap.focus .url-frame','.btn',':is(.field, select):focus'])
   assert.match(rule(trace,prefix+selector),/var\(--accent-text\)/);
 for (const [name,block,edge,background] of [
   ['Start Dark',rule(start,':root[data-look=dark]'),'--dark-edge','--dark-surface'],
-  ['Start Light',rule(start,':root[data-look=light]'),'--rule','--paper'],
-  ['Lock Trace',rule(lock,':root[data-look=trace]'),'--edge','--panel'],
-  ['Lock Light',rule(lock,':root[data-look=light]'),'--edge','--panel']
+  ['Start Light',rule(start,':root[data-look~=light]'),'--rule','--paper'],
+  ['Lock Trace',rule(lock,':root[data-look~=trace]'),'--edge','--panel'],
+  ['Lock Light',rule(lock,':root[data-look~=light]'),'--edge','--panel']
 ]) check(name,value(block,edge),value(block,background),3);
-check('Start Trace frame',value(rule(start,':root[data-look=trace] body.no-clock .frame'),'background'),'#000',3);
-const tile=value(rule(start,':root[data-look=trace] .tile'),'box-shadow').match(/#[\da-f]{6}/i)[0];
+check('Start Trace frame',value(rule(start,':root[data-look~=trace] body.no-clock .frame'),'background'),'#000',3);
+const tile=value(rule(start,':root[data-look~=trace] .tile'),'box-shadow').match(/#[\da-f]{6}/i)[0];
 check('Start Trace tile',tile,'#000',3);
-check('Error Trace ghost',value(rule(error,':root[data-look=trace] button.ghost'),'border-color'),'#000',3);
+check('Error Trace ghost',value(rule(error,':root[data-look~=trace] button.ghost'),'border-color'),'#000',3);
 for (const [label,selector,bg] of [
   ['Error Dark ghost','button.ghost','#2a1a3d'],
-  ['Error Light ghost',':root[data-look=light] button.ghost','#edf1f8']
+  ['Error Light ghost',':root[data-look~=light] button.ghost','#edf1f8']
 ]) check(label,value(rule(error,selector),'box-shadow').match(/#[\da-f]{6}/i)[0],bg,3);
 const props=new Map(), storage=new Map();
 const ctx={window:{},document:{documentElement:{style:{setProperty:(k,v)=>props.set(k,v)}}},

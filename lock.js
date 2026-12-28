@@ -1,4 +1,4 @@
-document.documentElement.dataset.look = SultanTheme.traceLook() ? 'trace' : localStorage.getItem('sultan-shellTheme') === 'dark' ? 'dark' : 'light';
+document.documentElement.dataset.look = SultanTheme.traceLook() ? (localStorage.getItem('sultan-shellTheme') === 'white' ? 'trace light' : 'trace') : localStorage.getItem('sultan-shellTheme') === 'dark' ? 'dark' : 'light';
 try { document.documentElement.dataset.motion = localStorage.getItem('sultan-motion') || 'full'; } catch { /* follows Windows */ }
 const pw = document.getElementById('pw');
 const pw2 = document.getElementById('pw2');

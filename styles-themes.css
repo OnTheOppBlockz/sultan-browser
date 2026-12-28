@@ -33,7 +33,7 @@ html[data-shell-theme=dark] body:not(.plain) :focus-visible { outline-color: var
 }
 
 /* Shell only. Guest pages and their zoom and colour preferences are independent. */
-html[data-shell-theme=light] {
+html[data-shell-theme~=light] {
   color-scheme: light;
   --ink: #e6e9f2;
   --chrome: #f3f5fa;
@@ -52,25 +52,25 @@ html[data-shell-theme=light] {
   --tint: rgba(var(--accent-rgb), .08);
   --tint-2: rgba(var(--accent-rgb), .14);
 }
-html[data-shell-theme=light] ::-webkit-scrollbar-thumb { background: #b0b8c9 padding-box; }
+html[data-shell-theme~=light] ::-webkit-scrollbar-thumb { background: #b0b8c9 padding-box; }
 /* Pastel group colors remain the background and border identity, not low-contrast text. */
-html[data-shell-theme=light] .group-label {
+html[data-shell-theme~=light] .group-label {
   color: var(--text); border-color: color-mix(in srgb, var(--gc) 44%, var(--text));
 }
-html[data-shell-theme=light] body :is(.drawer, .quick, #tabpreview, #tabsearch) { background: var(--panel); }
-html[data-shell-theme=light] :is(.field, select, .recovery-key),
-html[data-shell-theme=light] #url { background-color: var(--panel); }
-html[data-shell-theme=light] :is(.btn.ghost:hover:not(:disabled), .tab:not(.active):hover) {
+html[data-shell-theme~=light] body :is(.drawer, .quick, #tabpreview, #tabsearch) { background: var(--panel); }
+html[data-shell-theme~=light] :is(.field, select, .recovery-key),
+html[data-shell-theme~=light] #url { background-color: var(--panel); }
+html[data-shell-theme~=light] :is(.btn.ghost:hover:not(:disabled), .tab:not(.active):hover) {
   background-color: var(--panel-3);
 }
-html[data-shell-theme=light] .sidesetup .wp-quick button:hover { color: var(--text); }
+html[data-shell-theme~=light] .sidesetup .wp-quick button:hover { color: var(--text); }
 /* Keep warning and destructive controls readable on pale panels. */
-html[data-shell-theme=light] #nagbar.alert { border-left-color: #774500; }
-html[data-shell-theme=light] #nagbar.alert .savebar-icon { color: #774500; }
-html[data-shell-theme=light] .nav-btn.armed { color: var(--danger); }
-html[data-shell-theme=light] .gm-item.danger:hover { color: var(--danger); }
-html[data-shell-theme=light] body:not(.plain) .toolbar .nav-btn:hover { color: var(--text); }
-html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hover) { color: var(--muted); }
+html[data-shell-theme~=light] #nagbar.alert { border-left-color: #774500; }
+html[data-shell-theme~=light] #nagbar.alert .savebar-icon { color: #774500; }
+html[data-shell-theme~=light] .nav-btn.armed { color: var(--danger); }
+html[data-shell-theme~=light] .gm-item.danger:hover { color: var(--danger); }
+html[data-shell-theme~=light] body:not(.plain) .toolbar .nav-btn:hover { color: var(--text); }
+html[data-shell-theme~=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hover) { color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html[data-motion=full][data-shell-theme] :is(#modal .card, .drawer, .quick, .gxmenu, .webpanel, .toolbar, .sidebar, .top) {
     transition-property: background-color, color;
@@ -86,7 +86,7 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
     --control-hover: #393244;
     --disabled-ink: #5f576d;
   }
-  html[data-shell-theme=light] body:not(.plain) {
+  html[data-shell-theme~=light] body:not(.plain) {
     --control-edge: #687384;
     --control-hover: #d3dae7;
     --disabled-ink: #a3abba;
@@ -245,25 +245,25 @@ html[data-shell-theme=light] #findbar .nav-btn:not([aria-pressed=true]):not(:hov
   /* Light mode used the dark artwork's translucent black panels and white
      icon hovers. Set solid light shell surfaces; preserve actual thumbnails,
      wallpaper previews, colour swatches and context-specific brand marks. */
-  html[data-shell-theme=light] body:not(.plain) :is(.drawer, .quick, .sidesetup, .gxmenu, .webpanel, .suggest) {
+  html[data-shell-theme~=light] body:not(.plain) :is(.drawer, .quick, .sidesetup, .gxmenu, .webpanel, .suggest) {
     background-color: var(--panel);
     box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge), 0 12px 30px rgba(0, 0, 0, .16);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  html[data-shell-theme=light] body:not(.plain) .stage.wp-pinned .webpanel {
+  html[data-shell-theme~=light] body:not(.plain) .stage.wp-pinned .webpanel {
     box-shadow: inset 0 0 0 var(--shell-rim, 1px) var(--control-edge);
   }
-  html[data-shell-theme=light] body:not(.plain) :is(#tabsearch, #tabpreview, #site-info, .palette, .snapshot:not(.snip)) {
+  html[data-shell-theme~=light] body:not(.plain) :is(#tabsearch, #tabpreview, #site-info, .palette, .snapshot:not(.snip)) {
     border-color: var(--control-edge);
     background-color: var(--panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  html[data-shell-theme=light] body:not(.plain) .nav-btn:not(.toolbar .nav-btn, .on, .armed, .active, :hover, :focus-visible, :disabled, [aria-disabled=true], [aria-pressed=true]) {
+  html[data-shell-theme~=light] body:not(.plain) .nav-btn:not(.toolbar .nav-btn, .on, .armed, .active, :hover, :focus-visible, :disabled, [aria-disabled=true], [aria-pressed=true]) {
     color: var(--muted);
   }
-  html[data-shell-theme=light] body:not(.plain) :is(.tab .close, .tab .audio, .url-act):hover {
+  html[data-shell-theme~=light] body:not(.plain) :is(.tab .close, .tab .audio, .url-act):hover {
     background-color: var(--control-hover);
     color: var(--text);
   }
@@ -306,7 +306,7 @@ body > :is(.sidebar, .gxmenu, #modal, #toast, #tabsearch),
 #modal .card { max-width: 94%; max-height: 92%; }
 #modal .card:has(.settings-layout) { width: min(990px, 94%); height: min(740px, 90%); max-height: 92%; }
 
-html[data-shell-theme=light] .prog { background: #ccd2df; }
+html[data-shell-theme~=light] .prog { background: #ccd2df; }
 
 /* Settings are zoomed with the shell. Let controls shrink or wrap rather than
    overflowing their independent scroll pane at high scale or with long labels. */
@@ -339,7 +339,7 @@ body:not(.plain) .gxmenu {
 html[data-sidebar=right] body:not(.plain) .gxmenu {
   max-inline-size: max(0px, calc(100vw / var(--shell-scale) - var(--sidebar) - 12px));
 }
-:root[data-sidebar=right]:not([data-corners=soft], [data-corners=round], [data-shell-theme=trace]) body:not(.plain) .gxmenu { border-radius: 0 0 0 14px; }
+:root[data-sidebar=right]:not([data-corners=soft], [data-corners=round], [data-shell-theme~=trace]) body:not(.plain) .gxmenu { border-radius: 0 0 0 14px; }
 :root[data-sidebar=right] body:not(.plain) .gxmenu::before { background: linear-gradient(270deg, var(--accent), transparent); }
 body:not(.plain) .gxmenu .gm-item { flex-wrap: wrap; text-align: start; }
 body:not(.plain) .gxmenu .gm-item kbd { min-inline-size: 0; overflow-wrap: anywhere; }

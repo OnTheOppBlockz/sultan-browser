@@ -39,10 +39,10 @@ function resolve(value,tokens) {
 }
 function staticChecks() {
   const base = rule('.group-label');
-  const light = rule('html[data-shell-theme=light] .group-label');
+  const light = rule('html[data-shell-theme~=light] .group-label');
   const hover = rule('.group-label:hover, .group-label.selected');
   const root = rule(':root');
-  const tokensByTheme = {dark:root,light:{...root,...rule('html[data-shell-theme=light]')}};
+  const tokensByTheme = {dark:root,light:{...root,...rule('html[data-shell-theme~=light]')}};
   const failures=[];
   for (const [theme,tokens] of Object.entries(tokensByTheme)) {
     const measurements=[];

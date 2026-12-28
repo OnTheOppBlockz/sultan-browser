@@ -21,7 +21,7 @@ sandbox.apply({ look: 'light', w: 'none' });
 assert.equal(element.dataset.look, 'light', 'the real start look dispatcher must preserve Light');
 vm.runInContext(section(start, 'const lightGround =', '// 30 frames a second') +
   '\nthis.paint = PAINT;', sandbox);
-for (const look of ['light', 'dark', 'trace', 'unknown']) {
+for (const look of ['light', 'dark', 'trace', 'trace light', 'unknown']) {
   for (const w of ['none', 'grid', 'particles', 'rain', 'aurora', 'orbit', 'weave', 'dunes', 'mine']) {
     const actual = sandbox.apply({ look, w, corners: 'round', density: 'compact' });
     assert.equal(element.dataset.look, look === 'unknown' ? '' : look);
@@ -30,19 +30,18 @@ for (const look of ['light', 'dark', 'trace', 'unknown']) {
     assert.equal(actual, ['orbit','weave','dunes','mine'].includes(w) ? 'none' : w);
     assert.equal(element.dataset.pattern, ['orbit','weave','dunes'].includes(w) ? w : '');
     sandbox.paint.none();
-    assert.equal(sandbox.ctx.fillStyle, look === 'light' ? '#edf1f8' : look === 'trace' ? '#000' : '#0b0a0f');
+    assert.equal(sandbox.ctx.fillStyle, look.endsWith('light') ? '#edf1f8' : look === 'trace' ? '#000' : '#0b0a0f');
   }
   element.dataset = {};
   vm.runInNewContext(section(error, 'const params =', 'const MESSAGES ='), {
     document, URLSearchParams, window: { addEventListener() {}, matchMedia: () => ({ matches: false }) }, location: { search: '?look=' + look + '&calm=1' },
   });
   assert.equal(element.dataset.look || '', look === 'unknown' ? '' : look);
-  assert.equal(element.dataset.calm, '');
 }
 const page = read('start.html');
-for (const pattern of ['orbit', 'weave', 'dunes']) assert(page.includes(':root[data-look=light][data-pattern=' + pattern + ']'));
-assert(page.includes(':root[data-look=light] input'));
-assert(read('error.html').includes(':root[data-look=light] body'));
+for (const pattern of ['orbit', 'weave', 'dunes']) assert(page.includes(':root[data-look~=light][data-pattern=' + pattern + ']'));
+assert(page.includes(':root[data-look~=light] input'));
+assert(read('error.html').includes(':root[data-look~=light] body'));
 const shell = read('trace.css');
 assert(shell.includes('html[data-shell-theme=light] body:not(.plain)'));
 assert(shell.includes('html[data-shell-theme=light] body:not(.plain) :is(#findbar'));

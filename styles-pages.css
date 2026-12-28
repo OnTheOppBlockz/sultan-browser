@@ -133,7 +133,7 @@ html[data-rail] .tabs::-webkit-scrollbar-button { display: none; }
 html[data-rail] .tabs::-webkit-scrollbar-track { background: transparent; }
 html[data-rail] .tabs::-webkit-scrollbar-thumb { border: 0; border-radius: 3px; background: color-mix(in srgb, var(--text) 24%, transparent); }
 html[data-rail] .tabs::-webkit-scrollbar-thumb:hover { background: var(--accent); }
-html[data-shell-theme=trace][data-rail] body:not(.plain) .tabs { background: transparent; border-color: rgba(var(--accent-rgb), .22); }
+html[data-shell-theme~=trace][data-rail] body:not(.plain) .tabs { background: transparent; border-color: rgba(var(--accent-rgb), .22); }
 html[data-rail] body:not(.plain) .tabs::after { content: none; }
 html[data-rail] body:not(.plain) .tabs .tab { flex: none; width: 100%; min-width: 0; margin: 0; padding: 0 6px 0 11px; clip-path: none; border-radius: var(--radius, 0px); corner-shape: round; }
 html[data-rail] body:not(.plain) .tabs .tab.grouped { border-top-right-radius: 0; border-bottom-right-radius: 0; }

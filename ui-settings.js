@@ -104,7 +104,7 @@ function visualChoice(body, key, label) {
   const options = isClock ? [['off', 'Off'], ...visualOptions[key]] : visualOptions[key];
   const selected = isClock && !settings.startClock ? 'off' : visual[key];
   for (const [value, name] of options) {
-    select.append(el('option', { value, textContent: T(name), selected: selected === value }));
+    select.append(el('option', { value, textContent: name.split(' \u00b7 ').map((part) => T(part)).join(' \u00b7 '), selected: selected === value }));
   }
   select.onchange = () => {
     if (select.value !== 'off') {
@@ -121,7 +121,8 @@ function visualChoice(body, key, label) {
       return;
     }
     if (key === 'shellTheme') { document.documentElement.dataset.shellTheme = shellLook(); reportLook(); SultanGlow.sweep(); }
-    else { refreshStartPage(); refreshOpenStartPages(); }
+    refreshStartPage();
+    refreshOpenStartPages();
   };
   body.append(el('div', { className: 'row appearance-choice' },
     el('label', { className: 'label', htmlFor: select.id, textContent: label }), select));

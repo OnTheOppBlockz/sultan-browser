@@ -78,22 +78,22 @@
     .foot { letter-spacing: .08em; }
   }
   /* Trace: all black, the accent only on edges and corners */
-  :root[data-look=trace] { --ink: #000; --panel: #000; --edge: #6b6b6b; --text: #f5f5f5; --muted: #b4b4b4; }
-  :root[data-look=trace] body { background: #000; }
-  :root[data-look=trace] body::before { content: ""; position: fixed; inset: 18px; pointer-events: none; --lit: linear-gradient(var(--accent), var(--accent));
+  :root[data-look~=trace] { --ink: #000; --panel: #000; --edge: #6b6b6b; --text: #f5f5f5; --muted: #b4b4b4; }
+  :root[data-look~=trace] body { background: #000; }
+  :root[data-look~=trace] body::before { content: ""; position: fixed; inset: 18px; pointer-events: none; --lit: linear-gradient(var(--accent), var(--accent));
     background: var(--lit) 0 0 / 64px 1px, var(--lit) 0 0 / 1px 64px, var(--lit) 100% 100% / 28px 1px, var(--lit) 100% 100% / 1px 64px, /* (short: the hint stands beside it) */
       var(--lit) 100% 0 / 20px 1px, var(--lit) 100% 0 / 1px 20px, var(--lit) 0 100% / 20px 1px, var(--lit) 0 100% / 1px 20px; background-repeat: no-repeat; }
-  :root[data-look=trace] .crest { filter: none; }
-  :root[data-look=trace] .crest polygon { fill: #000; stroke: var(--accent); stroke-width: 6; }
-  :root[data-look=trace] .crest path { fill: var(--accent-2); }
-  :root[data-look=trace] :is(.field, input, button:not(.eye)) { corner-shape: round; border-radius: var(--radius, 0); }
-  :root[data-look=trace] button:not(.eye) { background: #000; color: var(--text); box-shadow: inset 0 0 0 1px var(--accent-text); }
-  :root[data-look=trace] button:not(.eye):hover:not(:disabled):not(:focus-visible) { box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 18px rgba(var(--accent-rgb), .35); }
-  :root[data-look=trace] :is(input, button, a):focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; box-shadow: 0 0 18px rgba(var(--accent-rgb), .45); }
-  :root[data-look=trace] #warn { background: #080808; }
-  :root[data-look=trace] .foot { background: none; color: #a6a6a6; }
+  :root[data-look~=trace] .crest { filter: none; }
+  :root[data-look~=trace] .crest polygon { fill: #000; stroke: var(--accent); stroke-width: 6; }
+  :root[data-look~=trace] .crest path { fill: var(--accent-2); }
+  :root[data-look~=trace] :is(.field, input, button:not(.eye)) { corner-shape: round; border-radius: var(--radius, 0); }
+  :root[data-look~=trace] button:not(.eye) { background: #000; color: var(--text); box-shadow: inset 0 0 0 1px var(--accent-text); }
+  :root[data-look~=trace] button:not(.eye):hover:not(:disabled):not(:focus-visible) { box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 18px rgba(var(--accent-rgb), .35); }
+  :root[data-look~=trace] :is(input, button, a):focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; box-shadow: 0 0 18px rgba(var(--accent-rgb), .45); }
+  :root[data-look~=trace] #warn { background: #080808; }
+  :root[data-look~=trace] .foot { background: none; color: #a6a6a6; }
   #aura { display: none; }
-  :root[data-look=trace] #aura { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  :root[data-look~=trace] #aura { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
   #aura i { position: absolute; display: block; }
   #aura .wash { inset: 0; opacity: .8; background:
     radial-gradient(60% 42% at 50% 112%, rgba(var(--accent-rgb), .55), transparent), radial-gradient(42% 30% at 50% 30%, rgba(var(--accent-rgb), .26), transparent); }
@@ -110,17 +110,17 @@
     /* While the password is checked: a light runs round the button and the sword glows */
     @keyframes turn { to { --turn: 360deg; } }
     @keyframes charge { from { filter: drop-shadow(0 0 4px var(--accent)); } to { filter: drop-shadow(0 0 26px var(--accent)); transform: scale(1.05); } }
-    :root[data-look=trace][data-motion=full] .opening #go { border: 1px solid transparent; box-shadow: 0 0 18px rgba(var(--accent-rgb), .35); filter: none;
+    :root[data-look~=trace][data-motion=full] .opening #go { border: 1px solid transparent; box-shadow: 0 0 18px rgba(var(--accent-rgb), .35); filter: none;
       background: linear-gradient(#000, #000) padding-box, conic-gradient(from var(--turn), var(--edge) 0 60%, var(--accent-text) 85%, #fff 97%, var(--edge)) border-box; animation: turn .9s linear infinite; }
-    :root[data-look=trace][data-motion=full] .opening .crest { animation: charge .45s ease-in-out infinite alternate; }
+    :root[data-look~=trace][data-motion=full] .opening .crest { animation: charge .45s ease-in-out infinite alternate; }
     @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
     @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
-    :root[data-look=trace][data-motion=full] :is(#aura .wash, body::before) { animation: breathe 4s steps(40) infinite alternate; }
-    :root[data-look=trace][data-motion=full] .card > * { animation: arrive .4s cubic-bezier(.2, .8, .2, 1) backwards; }
-    :root[data-look=trace][data-motion=full] .card > :nth-child(2) { animation-delay: .05s; }
-    :root[data-look=trace][data-motion=full] .card > :nth-child(3) { animation-delay: .1s; }
-    :root[data-look=trace][data-motion=full] .card > :nth-child(n+4) { animation-delay: .15s; }
-    :root[data-look=trace][data-motion=full] button:not(.eye) { transition: box-shadow .18s; }
+    :root[data-look~=trace][data-motion=full] :is(#aura .wash, body::before) { animation: breathe 4s steps(40) infinite alternate; }
+    :root[data-look~=trace][data-motion=full] .card > * { animation: arrive .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+    :root[data-look~=trace][data-motion=full] .card > :nth-child(2) { animation-delay: .05s; }
+    :root[data-look~=trace][data-motion=full] .card > :nth-child(3) { animation-delay: .1s; }
+    :root[data-look~=trace][data-motion=full] .card > :nth-child(n+4) { animation-delay: .15s; }
+    :root[data-look~=trace][data-motion=full] button:not(.eye) { transition: box-shadow .18s; }
     :root.calm #aura i, :root.calm body::before, :root.calm .opening :is(#go, .crest) { animation-play-state: paused !important; }
   }
 
@@ -138,7 +138,7 @@
      case use the OS scheme; also accept explicit light/dark if provided by
      the shell later. Keep initial/Trace black until the look is known. */
   :root:is([data-look=""], [data-look=dark]) { --edge: #847a91; }
-  :root[data-look=light] {
+  :root[data-look~=light] {
     --accent-text: color-mix(in srgb, var(--accent) 30%, #121322) !important;
     color-scheme: light;
     --ink: #eef1f7; --panel: #fff; --edge: #687384; --text: #171b2a; --muted: #3e4659;
@@ -156,20 +156,35 @@
       --ground-glow: .12; --ground-tint: .04; --grid-alpha: .025;
     }
   }
-  :root:not([data-look=trace]) .field { background: var(--edge); }
-  :root:not([data-look=trace]) .field:focus-within { background: var(--accent-text); }
-  :root:not([data-look=trace]) button:not(.eye):not(:disabled) { box-shadow: inset 0 0 0 1px var(--edge); }
-  :root:not([data-look=trace]) button:not(.eye):disabled {
+  /* The white Trace: the same light and lit edges, on white */
+  :root[data-look="trace light"] {
+    --ink: #fff; --panel: #fff; --edge: #7d738f; --text: #17122a; --muted: #4b4360; --placeholder: #5f5675;
+    --accent-text: oklch(from var(--accent) min(l, .47) c h) !important;
+  }
+  :root[data-look="trace light"] body { background: #fff; }
+  :root[data-look="trace light"] .crest polygon { fill: #fff; }
+  :root[data-look="trace light"] .crest path { fill: var(--accent-text); }
+  :root[data-look="trace light"] button:not(.eye) { background: #fff; }
+  :root[data-look="trace light"] #warn { background: #faf8ff; }
+  :root[data-look="trace light"] .foot { color: #5f5675; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-look="trace light"][data-motion=full] .opening #go {
+      background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from var(--turn), #d9d2ea 0 60%, var(--accent-text) 85%, var(--accent) 97%, #d9d2ea) border-box; }
+  }
+  :root:not([data-look~=trace]) .field { background: var(--edge); }
+  :root:not([data-look~=trace]) .field:focus-within { background: var(--accent-text); }
+  :root:not([data-look~=trace]) button:not(.eye):not(:disabled) { box-shadow: inset 0 0 0 1px var(--edge); }
+  :root:not([data-look~=trace]) button:not(.eye):disabled {
     filter: none; color: var(--muted); background: var(--panel);
     box-shadow: inset 0 0 0 1px var(--edge);
   }
-  :root:not([data-look=trace]) .field { box-shadow: inset 0 0 0 1px var(--edge); }
-  :root:not([data-look=trace]) .field:focus-within { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .22); }
+  :root:not([data-look~=trace]) .field { box-shadow: inset 0 0 0 1px var(--edge); }
+  :root:not([data-look~=trace]) .field:focus-within { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .22); }
   /* The keyboard outline is the only accent frame; keep the neutral field edge. */
   :root .field:focus-within:has(:focus-visible) { background: var(--edge); box-shadow: none; }
-  :root:not([data-look=trace]) button:not(.eye):focus-visible { box-shadow: none; }
-  :root[data-look=trace] a:focus-visible { outline-offset: 2px; }
-  :root[data-look=trace] button.eye:focus-visible { outline-offset: -2px; }
+  :root:not([data-look~=trace]) button:not(.eye):focus-visible { box-shadow: none; }
+  :root[data-look~=trace] a:focus-visible { outline-offset: 2px; }
+  :root[data-look~=trace] button.eye:focus-visible { outline-offset: -2px; }
   :is(input, button, a) { scroll-margin-block: 12px; }
   :root:is(:lang(ar), :lang(he)) :is(h1, button, .foot) {
     letter-spacing: normal; text-indent: 0; text-transform: none;

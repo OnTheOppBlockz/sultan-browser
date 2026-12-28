@@ -35,7 +35,7 @@ body .stage #drawer.history-page { width: 100%; background: var(--panel); corner
 .login-row .who b, .login-row .who small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .login-row .who small { color: var(--muted); }
 .login-row .who .risk { color: var(--warn-text, #ffc274); white-space: normal; }
-html[data-shell-theme=light] .login-row .who .risk { --warn-text: #774500; }
+html[data-shell-theme~=light] .login-row .who .risk { --warn-text: #774500; }
 .login-row code { color: var(--accent-text); font: 12px Consolas, monospace; word-break: break-all; }
 .add-login { display: grid; gap: 8px; }
 #modal-body .hint + .add-login { margin-top: 10px; }
@@ -81,7 +81,7 @@ html[data-shell-theme=light] .login-row .who .risk { --warn-text: #774500; }
   font: 600 10.5px var(--hud); letter-spacing: .08em; text-transform: uppercase; color: var(--sw-on);
 }
 .swatch.sel { box-shadow: inset 0 0 0 2px #fff; }
-html[data-shell-theme=light] .swatch.sel { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--text); }
+html[data-shell-theme~=light] .swatch.sel { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--text); }
 .swatch.sel::after { content: ""; position: absolute; right: 8px; top: 8px; width: 7px; height: 7px; background: var(--sw-on); transform: rotate(45deg); }
 .wallpapers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .wp { --c: 7px; height: 62px; display: flex; align-items: flex-end; padding: 5px 7px; color: #fff; position: relative;

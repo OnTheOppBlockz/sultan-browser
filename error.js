@@ -6,7 +6,7 @@ const target = params.get('u') || '';
 // change must not change the failed address, error code, or available actions.
 const hex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 const root = document.documentElement;
-const looks = ['trace', 'light', 'dark'];
+const looks = ['trace', 'light', 'dark', 'trace light'];
 function applyErrorAppearance(a, o, look, calm) {
   if (hex(a)) root.style.setProperty('--accent', a);
   if (hex(o)) root.style.setProperty('--on-accent', o);
