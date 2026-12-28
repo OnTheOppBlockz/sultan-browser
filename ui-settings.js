@@ -282,7 +282,7 @@ async function renderFilters(body) {
   const save = el('button', { type: 'button', className: 'btn', textContent: T('Save') });
   save.onclick = async () => {
     save.disabled = true;
-    const res = await window.sultan.saveFilters({ lists: lists.value, rules: rules.value });
+    const res = await window.sultan.saveFilters({ lists: lists.value, rules: rules.value }).catch(() => { status.textContent = T('Could not save'); return null; });
     save.disabled = false;
     if (!res) return;
     rules.value = res.rules.join('\n');

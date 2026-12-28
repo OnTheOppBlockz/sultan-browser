@@ -95,23 +95,26 @@ function listCount(text) {
   return n;
 }
 const looksLikeList = text => listCount(text) > 0;
-const HOLD_MS = 14 * 24 * 60 * 60 * 1000;
-// Metadata only: counts from the installed set, and the start of this failure.
-// Never store list text here. The caller retains the whole installed engine
-// and popup/skip rules when hold is true.
-function refreshDecision({ lists, texts, previous = {}, hasSaved = false, now = Date.now() }) {
-  const prior = new Map(Array.isArray(previous?.counts) ? previous.counts.filter(x => Array.isArray(x) && typeof x[0] === 'string' && Number.isSafeInteger(x[1]) && x[1] > 0) : []);
-  const incoming = new Map(texts.map(([url, text, complete = true]) => [url, { count: listCount(text), complete }]));
-  const counts = [], missing = [];
+const DAY = 24 * 60 * 60 * 1000;
+// Lists that are missing, empty, broken off or suddenly much shorter: take the rest, or keep yesterday's whole set and ask
+// again? Kept: 14 days for the main lists, 2 for any other (an address may be gone for good), and always when nothing came
+// at all. Asked again: three times by the hour, then twice a day. state: numbers and addresses only, never a list.
+function refreshDecision({ lists, texts, previous, hasSaved = false, now = Date.now() }) {
+  const pairs = (x) => new Map((Array.isArray(x) ? x : []).filter((p) => Array.isArray(p) && typeof p[0] === 'string' && Number.isSafeInteger(p[1]) && p[1] > 0));
+  const before = pairs(previous?.counts), since = pairs(previous?.gone), counts = [], gone = [];
+  let waiting = false;
+  const came = new Map(texts.map(([url, text, complete = true]) => [url, { count: listCount(text), complete }]));
   for (const url of new Set(lists)) {
-    const { count = 0, complete = false } = incoming.get(url) || {};
-    if (!complete || !count || (prior.has(url) && count < prior.get(url) * .6)) missing.push(url);
+    const { count = 0, complete = false } = came.get(url) || {};
     if (count) counts.push([url, count]);
+    if (complete && count && !(count < before.get(url) * 0.6)) continue;
+    const first = since.get(url) <= now ? since.get(url) : now;
+    gone.push([url, first]);
+    if (now - first < (CORE.includes(url) ? 14 : 2) * DAY) waiting = true;
   }
-  const old = previous?.since;
-  const since = Number.isFinite(old) && old >= 0 && old <= now ? old : now;
-  const hold = !!(hasSaved && missing.length && now - since < HOLD_MS);
-  return { hold, retry: !!(missing.length && now - since < HOLD_MS), state: hold ? { counts: [...prior], since } : { counts, since: missing.length ? since : null }, missing: missing.length };
+  const hold = hasSaved && (waiting || !counts.length), again = waiting || !counts.length;
+  const tries = again ? (Number(previous?.tries) || 0) + 1 : 0;
+  return { hold, state: { counts: hold ? [...before] : counts, gone, tries, next: again ? now + (tries <= 3 ? 1 : 12) * DAY / 24 : 0 } };
 }
 
 // Enforce the limit on the decoded response as well as a declared length.
@@ -329,4 +332,4 @@ const clean = (text, url = '') => {
   return kept.join('\n');
 };
 
-module.exports = { readList, readListWithIncludes, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList, refreshDecision, HOLD_MS };
+module.exports = { readList, readListWithIncludes, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList, refreshDecision };

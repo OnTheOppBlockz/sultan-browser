@@ -485,7 +485,7 @@ function wipeEverything() {
   try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$|^adblock-[\w-]+\.(json|bin)(\.tmp)?$|^sites-\w+\.bin(\.tmp)?$|^\.updaterId$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
-  vaultKey = null; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; ownRules = []; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; savedTabs = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
+  vaultKey = null; unsaved = false; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; ownRules = []; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; savedTabs = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
   try { fs.rmSync(userFile('videos'), { recursive: true, force: true }); } catch { /* none saved */ }
   if (extensions) extensions.erase(); else try { fs.rmSync(userFile('extensions'), { recursive: true, force: true }); } catch { /* none added */ }
   try { session.defaultSession.clearStorageData({ storages: ['localstorage'] }); } catch { /* ignore */ } // theme choice
@@ -568,9 +568,10 @@ function encryptVault(key) {
 }
 
 let saveWarned = 0;
+let unsaved = false; // the last try failed: what looks unchanged since then still has to be written
 function saveVault() {
   // A full or broken disk must not go unnoticed: you'd believe your things are kept
-  try { writeVault(); } catch (e) { if (Date.now() - saveWarned > 60000) { saveWarned = Date.now(); notify(T('Could not save')); } throw e; }
+  try { writeVault(); unsaved = false; } catch (e) { unsaved = true; if (Date.now() - saveWarned > 60000) { saveWarned = Date.now(); notify(T('Could not save')); } throw e; }
 }
 function writeVault() {
   if (!vaultKey) return; // decoy mode never writes anything
@@ -741,7 +742,7 @@ async function keepSignIns() {
     httpOnly: !!c.httpOnly, sameSite: c.sameSite || 'unspecified', ...(c.session || !c.expirationDate ? {} : { expirationDate: c.expirationDate }),
   }));
   if (!vaultKey || mode !== 'real' || wiping || quitting || crashes !== netCrashes) return; // locked, closed or crashed meanwhile
-  if (JSON.stringify(next) === JSON.stringify(siteCookies)) return;
+  if (!unsaved && JSON.stringify(next) === JSON.stringify(siteCookies)) return;
   siteCookies = next;
   saveVault();
 }
@@ -803,7 +804,7 @@ ipcMain.on('sultan:storage-keep', (e, items) => {
     const had = siteStorage[origin];
     if (!Object.keys(clean).length) { if (!had) return; delete siteStorage[origin]; }
     else {
-      if (had && JSON.stringify(had.items) === JSON.stringify(clean)) return;
+      if (!unsaved && had && JSON.stringify(had.items) === JSON.stringify(clean)) return;
       siteStorage[origin] = { items: clean, at: Date.now() };
       const keys = Object.keys(siteStorage);
       // the sites you used least recently make room when there are too many or it gets too big
@@ -827,7 +828,7 @@ ipcMain.handle('history:keep', (e, list) => {
   const next = settings.keepHistory && Array.isArray(list)
     ? list.filter((h) => { if (!h || !isWebUrl(String(h.url))) return false; try { return !forgetSite(new URL(String(h.url)).hostname); } catch { return false; } }).slice(0, 2000).map((h) => ({ url: String(h.url).slice(0, 2000), title: String(h.title || '').slice(0, 200), at: Number(h.at) || Date.now() }))
     : [];
-  if (JSON.stringify(next) === JSON.stringify(keptHistory)) return true;
+  if (!unsaved && JSON.stringify(next) === JSON.stringify(keptHistory)) return true;
   keptHistory = next;
   saveVault();
   return true;
@@ -1209,7 +1210,7 @@ function flushVideoPrefs() {
 function rememberTabs(panic) {
   if (mode !== 'real' || !vaultKey) return;
   const next = !panic && settings.restoreTabs ? openTabs.slice(0, TABS_KEPT) : [];
-  if (JSON.stringify(next) === JSON.stringify(lastTabs)) return;
+  if (!unsaved && JSON.stringify(next) === JSON.stringify(lastTabs)) return;
   lastTabs = next;
   saveVault();
 }
@@ -1237,7 +1238,7 @@ async function lockNow(opts = {}) {
   bossActive = false;
   mode = 'real';
   if (vaultKey) vaultKey.fill(0); // overwritten, not only let go of
-  vaultKey = null;
+  vaultKey = null; unsaved = false;
   syncData = null;
   dialPicTaken.clear();
   favorites = [];
@@ -1390,7 +1391,7 @@ async function verifyLock(e, password) {
     if (auth.duress.n !== KDF_N) { try { writeAuth({ ...auth, duress: makeRecord(pw) }); } catch { /* next unlock */ } }
     writeFailures(0); // looks exactly like a normal unlock
     mode = 'decoy';
-    vaultKey = null;
+    vaultKey = null; unsaved = false;
     favorites = DECOY_FAVORITES.map((f) => ({ ...f }));
     watchLater = [];
     videoPrefs = {};
@@ -1461,9 +1462,11 @@ ipcMain.handle('init', (e) => {
 ipcMain.handle('settings:set', (e, patch) => {
   if (!fromUI(e) || mode !== 'real' || !patch || typeof patch !== 'object') return shownSettings();
   const beforeLang = settings.language, beforeMotion = settings.animations;
-  settings = { ...settings, ...sanitizeSettings(patch) };
+  // Written first: only what is really kept takes effect, and nothing is deleted for a switch that would be back tomorrow
+  const wanted = { ...settings, ...sanitizeSettings(patch) };
+  writeFileSafe(userFile('settings.json'), JSON.stringify(wanted));
+  settings = wanted;
   if (settings.animations !== beforeMotion) updateReaderMotion();
-  saveSettings();
   if (settings.language !== beforeLang) { refreshTranslator(); initBlocker(); }
   applySettings();
   applySpellcheck();
@@ -1493,6 +1496,7 @@ ipcMain.handle('duress:set', (e, password) => {
 
 ipcMain.handle('vault:add', (e, fav) => {
   if (!fromUI(e) || !fav) return favorites;
+  let kept;
   try {
     const url = new URL(String(fav.url));
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return favorites;
@@ -1500,8 +1504,9 @@ ipcMain.handle('vault:add', (e, fav) => {
     const entry = { ...previous, title: String(fav.title || url.hostname).slice(0, 80), url: url.href };
     if (fav.folderId && favorites.some(f => f.type === 'folder' && f.id === fav.folderId)) entry.folderId = fav.folderId;
     // Keep imported links and folder records when adding another speed dial.
-    storeBookmarks([entry, ...favorites.filter(f => f !== previous && f.url !== url.href)]);
+    kept = storeBookmarks([entry, ...favorites.filter(f => f !== previous && f.url !== url.href)]);
   } catch { /* ignore bad input */ }
+  if (kept?.error) throw new Error(kept.error); // so that nobody says "Added"
   return favorites;
 });
 
@@ -1586,7 +1591,7 @@ ipcMain.handle('panels:set', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
   const next = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 8)
     .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 80) }));
-  if (JSON.stringify(next) === JSON.stringify(sidePanels)) return true;
+  if (!unsaved && JSON.stringify(next) === JSON.stringify(sidePanels)) return true;
   sidePanels = next;
   saveVault();
   return true;
@@ -1596,7 +1601,7 @@ ipcMain.handle('pins:set', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
   const next = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 20)
     .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140) }));
-  if (JSON.stringify(next) === JSON.stringify(pinnedTabs)) return true;
+  if (!unsaved && JSON.stringify(next) === JSON.stringify(pinnedTabs)) return true;
   pinnedTabs = next;
   saveVault();
   return true;
@@ -1660,7 +1665,7 @@ ipcMain.handle('keys:set', (e, which, key) => {
     registerGlobalKeys();
     return { ok: false, error: 'Another app is already using that key. Pick a different one.' };
   }
-  saveSettings();
+  try { writeFileSafe(userFile('settings.json'), JSON.stringify(settings)); } catch { settings[which] = before; registerGlobalKeys(); return { ok: false, error: 'Could not save' }; }
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('settings', shownSettings());
   return { ok: true, key: next };
 });

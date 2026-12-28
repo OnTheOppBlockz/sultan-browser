@@ -16,6 +16,7 @@ const payload=cases.map(c=>{
  const r=make(rules,{classes:c.cls?[c.cls]:[],ids:[c.id]});
  return {name:c.name,id:c.id,expected:c.hidden,late:c.late,html:html(c),specific:r.styles,generic:r.genericStyles};
 });
+assert(fs.readFileSync(path.join(__dirname,'../hiding-preload.js'),'utf8').includes(source.match(/const questionField = ('.*');/)[1]),'both places know the same fields');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'question-guard-330-'));
 try{
  const file=path.join(root,'cases.html');
@@ -23,9 +24,9 @@ try{
  const script=`const rows=${JSON.stringify(payload).replace(/</g,'\\u003c')};let passed=0, checks=[];
  for(const c of rows){
    const doc=new DOMParser().parseFromString(c.html,'text/html');
-   document.body.innerHTML=doc.body.innerHTML;const style=document.createElement('style');style.textContent=c.specific+'\\n'+${code};document.body.append(style);
+   document.body.innerHTML=doc.body.innerHTML;const style=document.createElement('style');style.textContent=c.specific+'\\n'+${code}.css;document.body.append(style);
    const el=document.getElementById(c.id),hidden=getComputedStyle(el).display==='none';let ok=hidden===c.expected;
-   if(c.late){const input=document.createElement('input');input.type='password';el.append(input);ok=ok&&getComputedStyle(el).display!=='none';}
+   if(c.late){const input=document.createElement('input');input.type='password';el.append(input);style.textContent=c.specific+'\\n'+${code}.css;ok=ok&&getComputedStyle(el).display!=='none';}
    if(ok)passed++;checks.push([c.name,ok,hidden]);
  }
  document.body.textContent=JSON.stringify({passed,checks});`;

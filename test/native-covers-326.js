@@ -87,7 +87,7 @@ async function run(){
     out.locked=await locked();
     const [x,y]=await origin();await m.mouse.move(x+150,y+200);await m.mouse.wheel({deltaY:600});await sleep(350);
     out.scroll=await guest('document.scrollingElement.scrollTop');
-    out.pass=out.hidden===c.hide && (c.repair ? !out.locked&&out.scroll>50 : c.lock ? out.locked&&out.scroll===0 : !out.locked&&out.scroll>50);
+    out.pass=out.hidden===(c.hide&&!['signin','payment'].includes(c.kind)) && /* a window with a password or card field stays */ (c.repair ? !out.locked&&out.scroll>50 : c.lock ? out.locked&&out.scroll===0 : !out.locked&&out.scroll>50);
     if(c.late&&out.pass){
      await guest('window.scrollTo(0,0)');await sleep(350);await click('action');await sleep(400);
      out.dialog=await visible('late');out.restored=await locked();out.pass=out.dialog&&out.restored;

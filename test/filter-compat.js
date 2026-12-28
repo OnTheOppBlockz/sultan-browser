@@ -72,8 +72,8 @@ test('large changing pages keep bounded selector samples and ignore a previous d
     classList: ['item-' + i], id: String(i), tagName: 'A', href: 'https://shop.test/' + i,
   }));
   mod.exports({ isPage: (wc) => wc.getType() === 'webview', settings: { adblock: true }, siteKey: (s) => s, videoPrefs: {}, blockedCount: new Map(),
-    blocker: { getCosmeticsFilters(s) { samples.push(s); return {}; } } });
-  Object.assign(wc, { mainFrame: {}, id: 2, getType: () => 'webview', isDestroyed: () => false,
+    blocker: { matchCosmeticFilters(s) { samples.push(s); return { matches: [] }; }, injectCosmeticFilters: () => ({ styles: '', extended: [] }) } });
+  Object.assign(wc, { ipc: new EventEmitter(), mainFrame: {}, id: 2, getType: () => 'webview', isDestroyed: () => false,
     getURL: () => 'https://shop.test/', executeJavaScript: async (code) =>
       vm.runInNewContext(code, { document: { querySelectorAll: () => rows } }) });
   app.emit('web-contents-created', null, wc);
@@ -99,8 +99,9 @@ test('two simulated hours of mutations reuse one observer and one pending scan',
     setTimeout(cb, delay) { assert.equal(delay, 500); assert.ok(!pending); pending = cb; return 1; },
   });
   mod.exports({ isPage: (wc) => wc.getType() === 'webview', settings: { adblock: true }, siteKey: (s) => s, videoPrefs: {}, blockedCount: new Map(),
-    blocker: { getCosmeticsFilters() { return { extended: [{ ast: {}, attribute: 'hidden' }] }; } } });
-  Object.assign(wc, { mainFrame: {}, id: 1, getType: () => 'webview', isDestroyed: () => false,
+    blocker: { matchCosmeticFilters: () => ({ matches: [{ filter: { isGenericHide: () => false } }] }),
+      injectCosmeticFilters: (list) => ({ styles: '', extended: list.map(() => ({ ast: {}, attribute: 'hidden' })) }) } });
+  Object.assign(wc, { ipc: new EventEmitter(), mainFrame: {}, id: 1, getType: () => 'webview', isDestroyed: () => false,
     getURL: () => 'https://news.test/', executeJavaScript: async () => ({}),
     executeJavaScriptInIsolatedWorld: async (_, [script]) => vm.runInContext(script.code, world) });
   app.emit('web-contents-created', null, wc);

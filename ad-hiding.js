@@ -105,13 +105,15 @@ function scrollRepair(phase, css, serial) {
 // Guard generic hiding only; no page text or field values are read.
 const questionField = 'input[type=password i],input[autocomplete~="current-password" i],input[autocomplete~="new-password" i],input[autocomplete~="one-time-code" i],input[autocomplete~="cc-number" i],input[autocomplete~="cc-csc" i],input[autocomplete~="cc-exp" i],input[autocomplete~="cc-exp-month" i],input[autocomplete~="cc-exp-year" i],input[autocomplete~="cc-name" i],iframe[src^="https://www.google.com/recaptcha/" i],iframe[src^="https://www.recaptcha.net/recaptcha/" i],iframe[src^="https://hcaptcha.com/" i],iframe[src^="https://newassets.hcaptcha.com/" i],iframe[src^="https://challenges.cloudflare.com/" i]';
 const question = ':is(' + questionField + ',:has(' + questionField + '))';
-function protectGenericCss(css, guard) {
+// The check costs time on every change of a big page, so only a page with such a field gets it (plain: it has none so far)
+function protectGenericCss(css, guard, field) {
+  if (!document.querySelector(field)) return { css, plain: true };
   const sheet = new CSSStyleSheet(); sheet.replaceSync(css);
   // :is is forgiving of pseudo-elements (which cannot hide their originating element).
-  return [...sheet.cssRules].filter(r => r.selectorText && r.style).map(r =>
-    ':is(' + r.selectorText + '):not(:where(' + guard + ')) {' + r.style.cssText + '}').join('\n');
+  return { css: [...sheet.cssRules].filter(r => r.selectorText && r.style).map(r =>
+    ':is(' + r.selectorText + '):not(:where(' + guard + ')) {' + r.style.cssText + '}').join('\n') };
 }
-const questionCssCode = css => `(${protectGenericCss.toString()})(${JSON.stringify(css)},${JSON.stringify(question)})`;
+const questionCssCode = css => `(${protectGenericCss.toString()})(${JSON.stringify(css)},${JSON.stringify(question)},${JSON.stringify(questionField)})`;
 function questionCosmetics(blocker, opts) {
   const { matches, allowGenericHides } = blocker.matchCosmeticFilters(opts);
   const generic = [], specific = [];
@@ -163,8 +165,9 @@ async function applyCosmetics(wc) {
       getInjectionRules: false, getExtendedRules: true, // scripts are handled separately, before the page runs
     }));
   } catch { return; }
+  let plain = false;
   if (genericStyles && current()) {
-    try { const guarded = await wc.executeJavaScriptInIsolatedWorld(1999, [{ code: questionCssCode(genericStyles) }]); if (typeof guarded === 'string') styles += '\n' + guarded; } catch { /* never insert unguarded generic CSS */ }
+    try { const guarded = await wc.executeJavaScriptInIsolatedWorld(1999, [{ code: questionCssCode(genericStyles) }]); if (typeof guarded?.css === 'string') { styles += '\n' + guarded.css; plain = !!guarded.plain; } } catch { /* never insert unguarded generic CSS */ }
   }
   if (!current()) return;
   if (extended && extended.length && !wc.isDestroyed()) applyExtended(wc, extended);
@@ -182,7 +185,7 @@ async function applyCosmetics(wc) {
     if (!current() || !ctx.settings.adblock || ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) { if (candidate && current()) await repair('stop'); return; }
     const key = await wc.insertCSS(styles, { cssOrigin: 'user' });
     if (current()) {
-      cosmeticsKey.set(wc.id, { key, url: u.href, repaired: !!candidate });
+      cosmeticsKey.set(wc.id, { key, url: u.href, repaired: !!candidate, plain });
       if (ctx.settings.adblock && !ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) { if (candidate) await repair('after'); }
       else { if (candidate) await repair('stop'); await wc.removeInsertedCSS(key).catch(() => {}); }
     }
@@ -275,6 +278,10 @@ app.on('web-contents-created', (_e, wc) => {
     const frame = wc.mainFrame; // one after the other, and never for a page that has gone
     pending = pending.then(() => ctx.isPage(wc) && wc.mainFrame === frame && applyCosmetics(wc)).catch(() => {});
   };
+  // the page has just added a password, card or captcha field: from now on its window must not be hidden
+  wc.ipc.on('sultan:question', (e) => {
+    if (e.senderFrame === wc.mainFrame) pending = pending.then(() => { if (cosmeticsKey.get(wc.id)?.plain) hide(); });
+  });
   wc.on('dom-ready', hide);
   wc.on('did-finish-load', hide); // again once ads that load late are in
   wc.on('did-start-navigation', (e) => {

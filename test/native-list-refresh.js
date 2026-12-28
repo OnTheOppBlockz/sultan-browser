@@ -38,6 +38,7 @@ const server = http.createServer((q, r) => {
 const hash = n => crypto.createHash('sha256').update(fs.readFileSync(n)).digest('hex');
 const cached = () => [hash(engine), hash(popups), hash(key)];
 const state = () => JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+const due = (change = {}) => fs.writeFileSync(stateFile, JSON.stringify({ ...state(), next: Date.now() - 1, ...change })); // the time to ask again has come
 const aged = () => { const t = new Date(Date.now() - 2 * 86400000); fs.utimesSync(engine, t, t); };
 const until = async (fn, description, ms = 15000) => {
   const end = Date.now() + ms;
@@ -88,22 +89,24 @@ async function part(name, run) {
   const retained = cached();
   for (const failure of ['503', 'empty', 'broken', 'all-down']) {
     await part(failure + ': preserve both installed lists', async () => {
-      mode = failure; aged(); const before = requests();
-      await boot(); await until(() => delta(before).every(n => n >= 1) && Number.isFinite(state().since), 'failed refresh');
+      mode = failure; aged(); if (state().next) due(); const before = requests();
+      await boot(); await until(() => delta(before).every(n => n >= 1) && state().gone.length > 0, 'failed refresh');
       await check(true, true); assert.deepEqual(cached(), retained);
       assert.deepEqual(delta(before), [1, 1]); await quit();
     });
   }
+  await part('a restart within the hour asks nobody', async () => {
+    const before = requests(); await boot(); await check(true, true); assert.deepEqual(delta(before), [0, 0]); await quit();
+  });
   await part('15 days: accept available rules', async () => {
-    mode = '503'; aged(); const previous = state();
-    fs.writeFileSync(stateFile, JSON.stringify({ ...previous, since: Date.now() - 15 * 86400000 }));
+    mode = '503'; aged(); due({ gone: state().gone.map(([u]) => [u, Date.now() - 15 * 86400000]) });
     const before = requests(); await boot();
     await until(() => hash(engine) !== retained[0], 'expired hold');
     await check(true, false); assert.deepEqual(delta(before), [1, 1]); await quit();
   });
   await part('everything well again', async () => {
     mode = 'well'; aged(); const before = requests(); await boot();
-    await until(() => state().since === null, 'recovered');
+    await until(() => state().gone.length === 0, 'recovered');
     await check(true, true); assert.deepEqual(delta(before), [1, 1]); await quit();
   });
   let update;
@@ -118,9 +121,9 @@ async function part(name, run) {
   });
   await part('hourly retry (accelerated): recovery without restart', async () => {
     mode = '503'; aged(); const before = requests(); await boot();
-    await until(() => Number.isFinite(state().since), 'hold start');
-    await check(true, true); mode = 'well';
-    await until(() => state().since === null && delta(before).every(n => n >= 2), 'retry recovery', 25000);
+    await until(() => state().gone.length > 0, 'hold start');
+    await check(true, true); mode = 'well'; due();
+    await until(() => state().gone.length === 0 && delta(before).every(n => n >= 2), 'retry recovery', 25000);
     await check(true, true); assert.deepEqual(delta(before), [2, 2]); await quit();
   });
 })().then(() => { server.close(); fs.rmSync(dir, { recursive: true, force: true }); })

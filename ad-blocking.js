@@ -96,9 +96,9 @@ function refreshLists() {
   siteLists.refresh().then((ok) => { if (!ok) retryLists(); });
   return initBlocker();
 }
-function retryLists(hourly = false) {
+function retryLists(wait) {
   if (listTimer) return;
-  listTimer = setTimeout(() => { listTimer = null; refreshLists(); }, Number(process.env.SULTAN_LIST_RETRY) || (hourly ? 60 : [1, 5, 15, 60][Math.min(listTry++, 3)]) * 60000);
+  listTimer = setTimeout(() => { listTimer = null; refreshLists(); }, Number(process.env.SULTAN_LIST_RETRY) || wait || [1, 5, 15, 60][Math.min(listTry++, 3)] * 60000);
   listTimer.unref?.();
 }
 // Sultan's lists, those for the languages of this PC and of Sultan, and your own
@@ -128,8 +128,17 @@ ipcMain.handle('filters:save', async (e, data) => {
     try { const res = await net.fetch(l, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20000) }); await filterLists.readList(res); } catch { bad.push(l); }
   }));
   if (ctx.mode !== 'real' || !ctx.vaultKey) return null; // locked meanwhile
-  takeFilters(data.rules, lists.filter((l) => !bad.includes(l)));
-  ctx.saveVault();
+  const good = lists.filter((l) => !bad.includes(l)), rules = ctx.ownRules, file = ctx.userFile('settings.json');
+  try {
+    ctx.writeFileSafe(file, JSON.stringify({ ...ctx.settings, filterLists: filterLists.addresses(good) }));
+    ctx.ownRules = filterLists.rules(data.rules);
+    ctx.saveVault();
+  } catch (err) { // both or neither
+    ctx.ownRules = rules;
+    try { ctx.writeFileSafe(file, JSON.stringify(ctx.settings)); } catch { /* still full */ }
+    throw err;
+  }
+  takeFilters(data.rules, good);
   return { lists: ctx.settings.filterLists, rules: ctx.ownRules, bad };
 });
 // Your own rules and lists from Settings, a backup or another PC. The caller saves the vault.
@@ -158,11 +167,14 @@ async function initBlocker() {
   const stateFile = ctx.userFile('adblock-refresh.json');
   let previous = {};
   try { previous = JSON.parse(fs.readFileSync(stateFile, 'utf8')) || {}; } catch { /* first refresh */ }
-  const pending = Number.isFinite(previous.since) && previous.since <= Date.now() && Date.now() - previous.since < filterLists.HOLD_MS;
+  const next = Number(previous.next) || 0, wait = next - Date.now(); // some lists did not come last time: when to ask again
   let sameLists = false;
   try { sameLists = fs.readFileSync(ctx.userFile('adblock-lists.json'), 'utf8') === listKey; } catch { /* not noted yet */ }
   if (refreshing) { if (!ctx.blocker) await refreshing; return; }
-  if (ctx.blocker && age <= LIST_MAX_AGE && popupRulesLoaded && sameLists && !pending) return;
+  if (ctx.blocker && popupRulesLoaded && sameLists) {
+    if (next && wait > 0 && wait <= 12 * 3600000) { retryLists(wait); return; }
+    if (!next && age <= LIST_MAX_AGE) return;
+  }
   refreshing = (async () => {
     try {
       // (tests point SULTAN_FILTER_LISTS at local lists: this workspace can't reach the real ones)
@@ -192,7 +204,7 @@ async function initBlocker() {
       if (keyOf(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
       if (decision.hold) {
         ctx.writeFileSafe(stateFile, JSON.stringify(decision.state));
-        retryLists(true);
+        retryLists(decision.state.next - Date.now());
         return; // the binary, popup rules and format key remain exactly as they were
       }
       if (resourceError) throw resourceError; // don't replace working script resources with an empty library
@@ -204,7 +216,7 @@ async function initBlocker() {
       ctx.writeFileSafe(ctx.userFile('adblock-popups-2.json'), JSON.stringify(popups));
       ctx.writeFileSafe(stateFile, JSON.stringify(decision.state));
       ctx.writeFileSafe(ctx.userFile('adblock-lists.json'), listKey); // last: it says that all of it is there
-      if (decision.retry) retryLists(true);
+      if (decision.state.next) retryLists(decision.state.next - Date.now());
     } catch (err) {
       console.error('Ad-block lists could not be refreshed' + (ctx.blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
       retryLists();
