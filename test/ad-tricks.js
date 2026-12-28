@@ -5,7 +5,13 @@ const { sleep, start, step, done } = require('./app');
   let port; const at = (h, p) => `http://${h}.localhost:${port}${p}`, asked = new Set();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ad-tricks-')), res = path.join(dir, 'res.json');
   fs.writeFileSync(res, JSON.stringify({
-    scriptlets: [{ name: 'set-constant.js', aliases: ['set.js'], body: 'function setConstant(k, v) { window[k] = v === "true"; Object.defineProperty(window, k, { get: () => v === "true", set() {} }); }', dependencies: [], requiresTrust: false }],
+    scriptlets: [{ name: 'set-constant.js', aliases: ['set.js'], body: 'function setConstant(k, v) { window[k] = v === "true"; Object.defineProperty(window, k, { get: () => v === "true", set() {} }); }', dependencies: [], requiresTrust: false },
+      // Real sites get many scripts: two with the same helper, one that crashes, one that can't even be read, and text with every awkward character
+      { name: 'one.js', aliases: [], body: 'function one() { window.helpers = (window.helpers || "") + new Helper().name + "1 "; }', dependencies: ['helper.fn'], requiresTrust: false },
+      { name: 'crash.js', aliases: [], body: 'function crash() { throw new Error("broken"); }', dependencies: [], requiresTrust: false },
+      { name: 'unreadable.js', aliases: [], body: 'function unreadable() { let a; let a; }', dependencies: [], requiresTrust: false },
+      { name: 'two.js', aliases: [], body: 'function two(text) { window.helpers += new Helper().name + "2 "; window.passed = text; }', dependencies: ['helper.fn'], requiresTrust: false },
+      { name: 'helper.fn', aliases: [], body: 'class Helper { constructor() { this.name = "h"; } }', dependencies: [], requiresTrust: false }],
     redirects: [{ name: 'noop.js', aliases: ['noopjs'], body: '(function() { window.quiet = 1; })();', contentType: 'application/javascript' }, { name: 'google-ima.js', aliases: [], body: 'window.google = { ima: {} };', contentType: 'application/javascript' }] }));
   const list = `||third.localhost^$third-party
 ||only.localhost^$script,domain=news.localhost
@@ -16,6 +22,10 @@ const { sleep, start, step, done } = require('./app');
 ||good.localhost^$third-party
 @@||good.localhost^$script,domain=news.localhost
 news.localhost##+js(set-constant, adblock, true)
+news.localhost##+js(one)
+news.localhost##+js(crash)
+news.localhost##+js(unreadable)
+news.localhost##+js(two, 100% \`+(window.smuggled=1)+\` $' \${1} \\d)
 frame.localhost##.inner
 news.localhost##.late
 news.localhost##div:has-text(Sponsored now)
@@ -55,6 +65,7 @@ news.localhost##.locked:style(overflow: auto !important)
     await step('what the lists allow still loads' + on, async () => { const v = await look('window.ran'); return v === 'good ' || v; });
     await step('hidden reports and ad connections' + on, async () => { const v = await look('window.beacon'); return (v === 'stopped' && !asked.has('ws/w')) || [v, ...asked]; });
     await step('video ads' + on, () => never('video/vast'));
+    await step('every helper script runs, also beside a broken one, and gets its text exactly' + on, async () => { const v = await look('[window.helpers, window.passed, window.smuggled === undefined, typeof Helper].join("|")'); return v === "h1 h2 |100% `+(window.smuggled=1)+` $' ${1} \\d|true|undefined" || v; });
     await step('the ad blocker check sees nothing' + on, async () => (await look('wall')) === false);
     await step('ad boxes, also by their words and when they come late' + on, async () => { const v = [await shown('.banner-ad'), await shown('#words'), await shown('.late'), await shown('.new-ad-box'), await shown('#text')].join(); return v === 'none,none,none,none,block' || v; });
     await step('"turn off your ad blocker" goes and the page scrolls' + on, async () => { const v = [await look('document.querySelectorAll(".cover").length'), await look('getComputedStyle(document.body).overflowY')].join(); return v === '0,auto' || v; });

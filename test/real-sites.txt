@@ -111,3 +111,5 @@ https://www.tiktok.com/explore | social
 https://www.pinterest.com/ideas/ | social
 https://x.com/ | social
 https://discord.com/ | social
+https://www.facebook.com/ | social
+https://www.deezer.com/ | music

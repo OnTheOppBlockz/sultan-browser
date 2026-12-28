@@ -3,6 +3,7 @@
 const { app, ipcMain, webContents, net } = require('electron');
 const fs = require('fs');
 const crypto = require('crypto');
+const vm = require('vm');
 const os = require('os');
 const filterLists = require('./filter-lists');
 const listWork = require('./list-work');
@@ -320,6 +321,20 @@ function sendBlocked() {
 // The filter lists name small scripts from uBlock's own library for particular sites: they switch off
 // pop-under and redirect scripts, ad loaders and anti-adblock checks before the page's own code runs.
 // The page preload asks for them synchronously at the very start of every page.
+// The library pastes a rule's text into the script as it is, where some of it breaks the script or could run as code.
+// It decodes each text afterwards, so handing it over encoded is exact and safe.
+require('@ghostery/adblocker').CosmeticFilter.prototype.getScript = function getScript(find) {
+  const rule = this.parseScript(), script = rule && find(rule.name);
+  return script && rule.args.reduce((s, text, i) => s.replace(`{{${i + 1}}}`, () => encodeURIComponent(text.toWellFormed())), script);
+};
+// Each runs in a room of its own: many bring the same helpers along, and one that fails must not stop the others.
+// Only scriptletGlobals is shared, as uBlock's library expects.
+const readable = (js) => { try { return !!new vm.Script(js); } catch { return false; } }; // reads it, never runs it
+function joinScripts(scripts) {
+  const join = (all) => 'const scriptletGlobals = {};\n' + all.map((s) => 'try { (function () {' + s.replace("if (typeof scriptletGlobals === 'undefined') { var scriptletGlobals = {}; }", '') + '\n}).call(this); } catch {}').join('\n');
+  const code = join(scripts);
+  return readable('(function () {' + code + '\n})') ? code : join(scripts.filter(readable));
+}
 ipcMain.on('sultan:scriptlets', (e, pageUrl) => {
   // A synchronous answer is sent the moment it is first assigned, so it is assigned exactly once, at the end
   let code = '';
@@ -334,7 +349,7 @@ ipcMain.on('sultan:scriptlets', (e, pageUrl) => {
           getBaseRules: false, getRulesFromDOM: false, getRulesFromHostname: true,
           getInjectionRules: true, getExtendedRules: false,
         });
-        if (scripts && scripts.length) code = scripts.join('\n;\n');
+        if (scripts && scripts.length) code = joinScripts(scripts);
       }
     }
   } catch { /* no scripts for this page */ }
