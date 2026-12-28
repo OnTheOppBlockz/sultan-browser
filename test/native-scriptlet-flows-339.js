@@ -91,6 +91,7 @@ async function native(){
  // One part explicitly proves injection effects, rather than counting a no-op as preservation.
  if(part===1){const before=f.hits.length,c=await p.evaluate(()=>window.control()),network=f.hits.slice(before).map(x=>x.path);assert.equal(c.ordinary,1);assert.equal(c.ordinaryText,'{"viewer":"fixture"}');if(active){assert(!network.includes('/ad-beacon')&&!network.includes('/ad-xhr')&&!network.includes('/ad-window'),'targeted synthetic ad request escaped');assert.equal(c.adTimer,1);assert.equal(c.adListener,0);assert.equal(c.adCookie,false);assert.equal(c.adText,'')}else{assert(network.includes('/ad-beacon')&&network.includes('/ad-xhr')&&network.includes('/ad-window'));assert.equal(c.adTimer,0);assert.equal(c.adListener,1);assert.equal(c.adCookie,true);assert.equal(c.adText,'fixtureAdText')}}
  results.push({done,events});await context.close();}
+ for(const r of results)r.events.sort((a,b)=>String(a)<String(b)?-1:1); // a download and the last report leave at the same moment: either may arrive first
  assert.deepEqual(results[1],results[0],'different result with scripts on');console.log(JSON.stringify({part,kind,result:'PASS',proof:results[1]}));
  }finally{if(browser)await browser.close();f.close();fs.rmSync(tmp,{recursive:true,force:true})}
 }

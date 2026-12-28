@@ -47,7 +47,7 @@ function fixture() {
   const ids=new Map();doc.addEventListener=()=>{};doc.getElementById=id=>{if(!ids.has(id)){const node=new Node(id==='sidesetup'||id==='sidepanels'?'div':'button');node.append(new Node('svg'));ids.set(id,node);doc.body.append(node);}return ids.get(id);};
   const container=new Node('main');doc.body.append(container);
   const saves=[],favicon=[];
-  const data={document:doc,URL,mode:'real',settings:{sidebarHide:[]},workspaces:[{id:'one',name:'Work'}],
+  const data={document:doc,URL,mode:'real',settings:{sidebarHide:[]},currentWs:0,workspaces:[{id:'one',name:'Work'}],
     T:x=>x,interactive:'button,input',el:(...a)=>new Node(...a),
     MutationObserver:class {observe(){}},hueOf:()=>0,window:{addEventListener(){},sultan:{
       favicon:async u=>{favicon.push(u);return '';},panelsSet:async items=>{saves.push(items.map(p=>p.url));}

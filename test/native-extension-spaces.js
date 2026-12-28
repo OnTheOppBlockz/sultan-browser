@@ -46,7 +46,9 @@ const dir = '123456789abc';
     const privateTab=await guest(base+'/login?as=separate'); assert(privateTab?.id && privateTab.space===1);
     await m.evaluate(()=>current().view.executeJavaScript("document.title='Private title'; location.hash='private'")); await sleep(900);
     const privateEvents=await ext.evaluate(()=>events);
-    assert(!privateEvents.some(([,args])=>args.some(v=>v===privateTab.id||v?.id===privateTab.id||v?.tabId===privateTab.id)));
+    // anywhere in what an extension hears, however deep
+    const leaks=list=>{const x=JSON.stringify(list);return x.includes('Private title')||x.includes('as=separate')||x.includes('#private')||new RegExp('(?:Id|"id"|[\\[,:])"?:?'+privateTab.id+'(?=[,}\\]])').test(x);};
+    assert(!leaks(privateEvents),JSON.stringify(privateEvents).slice(0,600));
     assert(!(await ext.evaluate(()=>chrome.tabs.query({}))).some(t=>t.id===privateTab.id||t.url?.includes('private')));
     console.log('PASS separate lifecycle and query');
     const requested=[base+'/first',base+'/second'];
@@ -65,6 +67,7 @@ const dir = '123456789abc';
     console.log('PASS exact concurrent responses, Main sign-ins and ordinary workspace');
     await m.evaluate(id=>{const t=tabs.find(t=>guestId(t)===id); if(t)closeTab(t.id,[]);},privateTab.id); await sleep(900);
     const events=await ext.evaluate(()=>globalThis.events);
+    assert(!JSON.stringify(events).includes('Private title')&&!JSON.stringify(events).includes('as=separate'));
     assert(!events.some(([,a])=>a.some(v=>v===privateTab.id||v?.tabId===privateTab.id||v?.id===privateTab.id)));
     assert(events.some(([n,a])=>n==='onActivated'&&a[0]?.tabId===fore.id));
     console.log('PASS shared activation, separate removal silent');
