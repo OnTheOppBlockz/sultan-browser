@@ -29,7 +29,8 @@ const cases = [
   ['rtl', Array.from({ length:6 }, (_,i) => p('في صباح اليوم رقم ' + (i+1) + ' مشينا بمحاذاة النهر، ثم عبرنا الجسر القديم حتى وصلنا إلى مكتبة المدينة قبل الظهر.')).join('')],
   ['japanese', Array.from({ length:8 }, (_,i) => p('旅の' + (i+1) + '日目、静かな海辺の道を歩いて古い駅に着いた。地図を開くと、山を越える小さな道が見えた。')).join('')],
   ['formula', p(first) + '<p>Area = πr<sup>2</sup>. Water is H<sub>2</sub>O.</p><math><mi>x</mi><mo>=</mo><mn>9</mn></math>' + p(second)],
-  ['notes', p(first + ' <a href="#note">[1]</a>') + chapters(25) + '<p id="note">[1] From the harbour records.</p>'],
+  ['notes', p(first + ' <a id="ref" href="#note">[1]</a>') + chapters(25) +
+    '<p id="note">[1] From the harbour records. <a href="#ref">Back</a></p>'],
   ['caption', p(first) + '<figure>' + photo + '<figcaption>Low tide, looking east.</figcaption></figure>' + p(second)],
   ['video', p(first) + '<video controls preload="none"></video>' + p(second) + p(third)],
   ['late', chapters(5)],
@@ -45,12 +46,14 @@ const cases = [
 function fixture({ name, text, article }) {
   const title = 'Harbour journal about ' + name;
   const story = name === 'late' ? `<template>${text}</template><script>
-    setTimeout(() => { const t = document.querySelector('template'); t.replaceWith(t.content); }, 1000);
+    document.querySelector('button').onclick = () => setTimeout(() => {
+      const t = document.querySelector('template'); t.replaceWith(t.content);
+    }, 500);
   </script>` : text;
   return `<!doctype html><html ${name === 'rtl' ? 'dir="rtl" lang="ar"' : name === 'japanese' ? 'lang="ja"' : ''}>
     <meta charset="utf-8"><title>${title}</title>
     <style>body{min-height:3200px;font:18px/1.5 sans-serif}header{height:400px} @media(min-width:300px){.small-only{display:none}}</style>
-    <header><button>Contents</button></header>
+    <header><button>${name === 'late' ? 'Read full article' : 'Contents'}</button></header>
     ${article ? `<main><article><h1>${title}</h1>${story}</article></main>` :
       '<nav><a href="/map">Map</a><a href="/hours">Hours</a></nav><form><input type="search"></form>'}
     <footer>All rights reserved</footer></html>`;
@@ -99,12 +102,16 @@ async function inspect(page) {
         }
         let jumped = null;
         const note = body.querySelector('#note');
-        const ref = links.find(a => a.hash === '#note');
-        if (note && ref) {
+        const ref = body.querySelector('#ref');
+        const back = links.find(a => a.hash === '#ref');
+        if (note && ref && back) {
           ref.click();
           await new Promise(resolve => setTimeout(resolve, 100));
           const box = note.getBoundingClientRect(), view = main.getBoundingClientRect();
           jumped = main.scrollTop > 0 && box.top >= view.top && box.bottom <= view.bottom + 1;
+          back.click();
+          await new Promise(resolve => setTimeout(resolve, 100));
+          jumped = jumped && this.activeElement === ref && ref.getBoundingClientRect().bottom <= view.bottom;
         }
         main.scrollTop = main.scrollHeight;
         return {
@@ -112,6 +119,7 @@ async function inspect(page) {
           links:links.map(a => a.href), images:images.map(i => i.naturalWidth && i.currentSrc),
           dir:getComputedStyle(this.querySelector('article')).direction, jumped,
           structured:!!body.querySelector('pre code') && !!body.querySelector('table td'),
+          math:!!body.querySelector('math mi') && !!body.querySelector('sup') && !!body.querySelector('sub'),
         };
       }).toString(),
     });
@@ -120,11 +128,14 @@ async function inspect(page) {
   } finally { await session.detach(); }
 }
 
-async function check({ name, article }, page, toggle) {
-  const url = page.url();
-  await wait(() => page.evaluate(() => document.readyState === 'complete'), 'loaded');
+async function check({ name, article }, page, toggle, url) {
+  await wait(() => page.evaluate(u => location.href === u && document.readyState === 'complete', url), 'loaded');
   await sleep(700);
-  if (name === 'late') await wait(() => page.evaluate(() => !!document.querySelector('article p')), 'late article');
+  if (name === 'late') {
+    assert((await toggle())?.none, 'no article before the text loads');
+    await page.click('button');
+    await wait(() => page.evaluate(() => !!document.querySelector('article p')), 'late article');
+  }
   const expected = await page.evaluate(() => {
     document.querySelector('button').focus();
     window.scrollTo(0, 360);
@@ -161,11 +172,15 @@ async function check({ name, article }, page, toggle) {
     for (const href of expected.links) {
       const target = new URL(href);
       assert.equal(target.origin, new URL(url).origin);
-      if (!target.hash) assert.equal((await (await fetch(href)).text()), 'Harbour information');
+      if (!target.hash) {
+        const reply = await fetch(href, { redirect:'error' });
+        assert.equal(await reply.text(), 'Harbour information');
+      }
     }
     if (JSON.stringify(actual.images) !== JSON.stringify(expected.images)) issues.push('image sources');
     if (name === 'notes' && !actual.jumped) issues.push('footnote jump');
     if (name === 'manual' && !actual.structured) issues.push('code/table');
+    if (name === 'formula' && !actual.math) issues.push('math structure');
     if (name === 'rtl' && actual.dir !== 'rtl') issues.push('text direction');
   }
   assert(!issues.length, issues.join(', '));
@@ -212,7 +227,7 @@ async function run() {
           await realm.evaluate(readability);
           toggle = () => realm.evaluate(require('../reader').script(1, page.url(), 'en-US', s => s, null));
         }
-        await check(c, page, toggle);
+        await check(c, page, toggle, url);
         console.log('PASS', c.name);
       } catch (e) {
         failed++;

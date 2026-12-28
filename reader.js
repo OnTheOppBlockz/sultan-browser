@@ -25,7 +25,16 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     await window.__sultanReader.close(motion);
     return { closed: true };
   }
-  const art = new Readability(document.cloneNode(true), { charThreshold: 300, serializer: (el) => el }).parse();
+  const copy = document.cloneNode(true);
+  // Readability sees inline styles, but not a stylesheet's mobile/desktop
+  // variants. Match the two static lists before pruning anything in the copy.
+  const blocks = ':is(main,article,[role="main"]) :is(div,section,p)[class]';
+  const originals = document.querySelectorAll(blocks);
+  copy.querySelectorAll(blocks).forEach((node, i) => {
+    if (originals[i] && getComputedStyle(originals[i]).display === 'none') node.remove();
+  });
+  copy.querySelectorAll(':is(div,aside,ins)[data-ad-slot],ins.adsbygoogle').forEach(node => node.remove());
+  const art = new Readability(copy, { charThreshold: 300, serializer: (el) => el }).parse();
   if (!art?.content || (art.textContent || '').trim().length < 200) return { none: true };
   const host = document.createElement('div');
   host.id = '__sultan_reader';
@@ -87,6 +96,23 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     for (const attr of node.getAttributeNames()) if (attr.startsWith('on')) node.removeAttribute(attr);
   }
   body.append(document.adoptNode(art.content)); // cleaned before it reaches this page
+
+  // A normal fragment jump would scroll the document behind the closed
+  // shadow root. Keep same-page footnotes and backlinks inside Reader.
+  body.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link?.hash || link.hasAttribute('download') || (link.target && link.target !== '_self') ||
+        link.href.split('#')[0] !== location.href.split('#')[0]) return;
+    let id;
+    try { id = decodeURIComponent(link.hash.slice(1)); } catch { return; }
+    const target = root.getElementById(id);
+    if (!target || !body.contains(target)) return;
+    event.preventDefault();
+    target.scrollIntoView({ block: 'start' });
+    if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  });
 
   const paint = () => {
     const [bg, text, secondary] = themes[prefs.theme];
