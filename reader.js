@@ -74,6 +74,7 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
       :host { position:static !important }
       .wrap, main { position:static; display:block; overflow:visible; opacity:1 !important; background:#fff !important; color:#000 !important }
       .bar { display:none }
+      :focus-visible { outline:0 !important }
       main > article { margin:0; padding:0; max-width:none !important; font-size:11.5pt !important; line-height:1.5 !important }
       .by { color:#444 !important }
       a { color:#000 !important }
