@@ -1,6 +1,6 @@
-// JOBS-326-B: 15 original cover types + eight guard cases + separated-backdrop and late-dialog controls.
+// JOBS-326-B / 329: original 25 cases and four named regression pages.
 // node test/native-covers-326.js --fixtures-only (HTTP + pinned Ghostery selector check)
-// PART=1..5 node test/native-covers-326.js (5 native pages per disposable profile).
+// PART=1..6 node test/native-covers-326.js (5 native pages per disposable profile).
 // A safe-to-repair variant has the cover and backdrop together; separate visible backdrops remain locked.
 'use strict';
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
@@ -26,15 +26,20 @@ for(const c of cases){c.repair=c.lock&&c.hide&&['cookie','newsletter','app'].inc
 for(const name of ['menu','photo','video','checkout','map','game','chat','never-scroll'])cases.push({name:'guard-'+name,kind:'cookie',id:'CookieBanner',cls:'',lock:true,hide:true,guard:name,repair:false});
 cases.push({name:'separate-backdrop',kind:'cookie',id:'CookieBanner',cls:'',lock:true,hide:true,guard:'backdrop',repair:false});
 cases.push({name:'late-dialog',kind:'cookie',id:'CookieBanner',cls:'',lock:true,hide:true,repair:true,late:true});
+for(const [name,extra] of [
+ ['fixed-header',{smallFixed:'header'}],['chat-button',{smallFixed:'chat'}],
+ ['german-cookie',{german:true}],['absolute-cover',{guard:'absolute',repair:false}]
+])cases.push({name,kind:'cookie',id:'CookieBanner',cls:'',lock:true,hide:true,repair:true,...extra});
 const rules=['###CookieConsent','###CookieBanner','###NewsletterOverlay','###newsletter-exit-modal','###amp-smart-banner-download','##.android-smart-banner'];
 const question={cookie:'Choose cookie preferences',newsletter:'Join the newsletter',app:'Open in our app',signin:'Sign in to continue',payment:'Confirm test payment',age:'Confirm test age'};
 const essential=c=>['signin','payment','age'].includes(c.kind);
 function html(c){
  return `<!doctype html><meta charset="utf-8"><title>${c.name}</title>
- <style>body{margin:0;min-height:${c.guard==='never-scroll'?'100vh':'2400px'};font:18px sans-serif;overflow:${c.lock?'hidden':'auto'}}#backdrop{position:fixed;inset:0;background:#0004;z-index:2}section{position:fixed;top:15vh;left:15vw;width:60vw;min-height:20vh;background:white;padding:22px;border:2px solid #444;z-index:3}#action{margin:12px}button{padding:10px}</style>
+ <style>body{margin:0;min-height:${c.guard==='never-scroll'?'100vh':'2400px'};font:18px sans-serif;overflow:${c.lock?'hidden':'auto'}}#backdrop{position:fixed;inset:0;background:#0004;z-index:2}#backdrop.absolute{position:absolute}#small-fixed{position:fixed;z-index:4;background:white}#small-fixed.header{top:0;left:0;width:100vw;height:8vh}#small-fixed.chat{bottom:0;right:0;width:60px;height:60px}section{position:fixed;top:15vh;left:15vw;width:60vw;min-height:20vh;background:white;padding:22px;border:2px solid #444;z-index:3}#action{margin:12px}button{padding:10px}</style>
  <body><button id="action">Page action</button><main><p>Local page content</p></main>
- ${c.guard&&c.guard!=='never-scroll'?'<div id="backdrop" role="'+(['checkout','chat'].includes(c.guard)?'dialog':'region')+'">'+c.guard+'</div>':''}
- <section id="${c.id}" class="${c.cls}" role="dialog" aria-label="${question[c.kind]}"><p>${question[c.kind]}</p><button id="answer">${essential(c)?'Continue test':'Dismiss'}</button></section>
+ ${c.guard&&c.guard!=='never-scroll'?'<div id="backdrop" class="'+c.guard+'" role="'+(['checkout','chat'].includes(c.guard)?'dialog':'region')+'">'+c.guard+'</div>':''}
+ ${c.smallFixed?'<div id="small-fixed" class="'+c.smallFixed+'">'+(c.smallFixed==='chat'?'<button>Chat</button>':'Header')+'</div>':''}
+ <section id="${c.id}" class="${c.cls}" role="dialog" aria-label="${c.german?'Cookie-Einstellungen wählen':question[c.kind]}"><p>${c.german?'Cookie-Einstellungen wählen':question[c.kind]}</p>${c.kind==='signin'?'<input type="password" aria-label="Test password">':c.kind==='payment'?'<input autocomplete="cc-number" aria-label="Test card">':c.kind==='age'?'<select aria-label="Test age"><option>18 or older</option></select>':''}<button id="answer">${essential(c)?'Continue test':c.german?'Alle ablehnen':'Dismiss'}</button></section>
  <script>document.getElementById('action').onclick=()=>document.body.dataset.clicked='yes';document.getElementById('answer').onclick=()=>{document.body.dataset.answered='yes';document.getElementById(${JSON.stringify(c.id)}).remove();document.getElementById('backdrop')?.remove();document.body.style.overflow='auto'};${c.late?'document.getElementById("action").onclick=()=>{const d=document.createElement("dialog");d.id="late";d.textContent="A real question";document.body.append(d);d.showModal()}':''}</script></body>`;
 }
 const list='! Local copies of six generic selectors from the default cookie/newsletter/annoyance lists\n'+rules.join('\n')+'\n';
@@ -54,15 +59,15 @@ async function run(){
   const {FiltersEngine}=require('@ghostery/adblocker');
   const engine=FiltersEngine.parse(await(await fetch(home+'/list')).text(),{loadCosmeticFilters:true,loadExtendedSelectors:true});
   for(const c of cases){const r=await fetch(home+'/'+c.name);assert.equal(r.status,200);const h=await r.text();assert.equal(h,html(c));assert.equal(matches(engine,c,home+'/'+c.name),c.hide,c.name)}
-  console.log('25/25 local HTTP fixtures and isolated selector expectations passed');
+  console.log('29/29 local HTTP fixtures and isolated selector expectations passed');
   if(process.argv.includes('--fixtures-only'))return;
-  const part=Number(process.env.PART||1);assert(Number.isInteger(part)&&part>=1&&part<=5);
+  const part=Number(process.env.PART||1);assert(Number.isInteger(part)&&part>=1&&part<=6);
   const {start,sleep}=require('./app');root=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-covers-325-'));
   const resources=path.join(root,'resources.json');fs.writeFileSync(resources,JSON.stringify({scriptlets:[],redirects:[]}));
   s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:home+'/list',SULTAN_RESOURCES:resources}});
   const m=await s.unlock('local-covers-325!',true);await sleep(2500);
   const guest=code=>m.evaluate(code=>current().view.executeJavaScript(code,true),code);
-  const wait=async(fn,label,max=6000)=>{const end=Date.now()+max;while(Date.now()<end){if(await fn().catch(()=>false))return;await sleep(100)}throw new Error('timeout '+label)};
+  const wait=async(fn,label,max=6000)=>{const end=Date.now()+max;while(Date.now()<end){if(await Promise.resolve().then(fn).catch(()=>false))return;await sleep(100)}throw new Error('timeout '+label)};
   await wait(()=>fs.existsSync(path.join(root,'data','adblock-engine-3.bin')),'local filter engine ready',15000);
   const origin=()=>m.evaluate(()=>{const b=current().view.getBoundingClientRect();return[b.x,b.y]});
   const visible=id=>guest(`(()=>{const e=document.getElementById(${JSON.stringify(id)});return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'})()`);
