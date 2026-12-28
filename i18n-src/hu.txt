@@ -991,7 +991,7 @@
 991|A biztonsági mentés készítésekor használt jelszót adja meg. A helyreállítási kulcs nem nyit meg mentést és nem állít vissza törölt adatokat. A szinkronizálás nem biztonsági mentés.
 992|A Sultan törlése eltávolítja a jelszavát és a helyi böngészőadatokat. Ez nem vonható vissza.
 993|Utolsó sikeres szinkronizálás: {time}
-994|Helyre vár: {count}
+994|Lista tele: {count} vár
 995|Szigorú mód webhelyekhez
 996|Kikapcsolja a böngészőmotornak azt a részét, amelyet a legtöbb támadás kihasznál. Biztonságosabb, de a játékok és a nagyon nehéz webhelyek lassabban futnak. Újraindítás után lép életbe.
 997|Ugyanaz a jelszó {n} webhelyen

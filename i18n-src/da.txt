@@ -991,7 +991,7 @@
 991|Brug den adgangskode, du oprettede sikkerhedskopien med. En gendannelsesnøgle kan ikke åbne en sikkerhedskopi eller gendanne slettede data. Synkronisering er ikke en sikkerhedskopi.
 992|Sletning af Sultan fjerner din adgangskode og lokale browserdata. Det kan ikke fortrydes.
 993|Seneste vellykkede synkronisering: {time}
-994|Venter på plads: {count}
+994|Liste fuld: {count} venter
 995|Streng tilstand for websteder
 996|Slår den del af browsermotoren fra, som de fleste angreb bruger. Mere sikkert, men spil og meget tunge websteder kører langsommere. Træder i kraft efter en genstart.
 997|Samme adgangskode på {n} websteder

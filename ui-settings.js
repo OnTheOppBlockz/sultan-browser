@@ -484,7 +484,7 @@ function renderSettings(root) {
       const waiting = Number.isInteger(status.deferred) && status.deferred >= 0
         ? status.deferred.toLocaleString(SULTAN_LANG) : T('Not available.');
       const text = T('Last successful sync: {time}').replace('{time}', () => time) + ' · ' +
-        T('Waiting for space: {count}').replace('{count}', () => waiting);
+        T('List full: {count} queued').replace('{count}', () => waiting);
       const error = status.error ? T(status.error) : '';
       // Keep focus and the live region quiet when nothing has changed.
       if (progress.textContent !== text) progress.textContent = text;

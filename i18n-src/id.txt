@@ -991,7 +991,7 @@
 991|Gunakan sandi yang dipakai saat membuat cadangan. Kunci pemulihan tidak dapat membuka cadangan atau memulihkan data yang dihapus. Sinkronisasi bukan cadangan.
 992|Menghapus Sultan akan menghapus sandi dan data browser lokal Anda. Tindakan ini tidak dapat dibatalkan.
 993|Sinkronisasi terakhir yang berhasil: {time}
-994|Menunggu ruang: {count}
+994|Daftar penuh: {count} antre
 995|Mode ketat untuk situs web
 996|Mematikan bagian mesin browser yang dipakai kebanyakan serangan. Lebih aman, tetapi gim dan situs yang sangat berat berjalan lebih lambat. Berlaku setelah dimulai ulang.
 997|Kata sandi sama di {n} situs

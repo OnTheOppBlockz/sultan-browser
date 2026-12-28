@@ -991,7 +991,7 @@
 991|Gebruik het wachtwoord waarmee je de back-up hebt gemaakt. Een herstelsleutel kan geen back-up openen of gewiste gegevens herstellen. Synchronisatie is geen back-up.
 992|Als je Sultan wist, worden je wachtwoord en lokale browsergegevens verwijderd. Dit kan niet ongedaan worden gemaakt.
 993|Laatste geslaagde synchronisatie: {time}
-994|Wacht op ruimte: {count}
+994|Lijst vol: {count} wachten
 995|Strenge modus voor websites
 996|Schakelt het deel van de browserengine uit dat de meeste aanvallen gebruiken. Veiliger, maar games en zeer zware websites werken trager. Gaat in na opnieuw starten.
 997|Zelfde wachtwoord op {n} sites

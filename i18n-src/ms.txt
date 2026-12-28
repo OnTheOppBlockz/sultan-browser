@@ -991,7 +991,7 @@
 991|Gunakan kata laluan yang digunakan semasa membuat sandaran. Kunci pemulihan tidak dapat membuka sandaran atau memulihkan data yang dipadam. Penyegerakan bukan sandaran.
 992|Memadam Sultan akan memadam kata laluan dan data pelayar setempat anda. Tindakan ini tidak boleh dibuat asal.
 993|Penyegerakan terakhir yang berjaya: {time}
-994|Menunggu ruang: {count}
+994|Senarai penuh: {count} menunggu
 995|Mod ketat untuk laman web
 996|Mematikan bahagian enjin pelayar yang digunakan oleh kebanyakan serangan. Lebih selamat, tetapi permainan dan laman web yang sangat berat berjalan lebih perlahan. Berkuat kuasa selepas dimulakan semula.
 997|Kata laluan sama di {n} laman

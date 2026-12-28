@@ -140,7 +140,7 @@
 991|Use the password you made the backup with. A recovery key cannot open a backup or restore erased data. Sync is not a backup.
 992|Erasing Sultan deletes your password and local browser data. It cannot be undone.
 993|Last successful sync: {time}
-994|Waiting for space: {count}
+994|List full: {count} queued
 995|Strict mode for websites
 996|Switches off the part of the browser engine that most attacks use. Safer, but games and very heavy websites run slower. Takes effect after a restart.
 997|Same password on {n} sites
