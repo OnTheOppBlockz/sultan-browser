@@ -105,10 +105,8 @@ async function native(part, dir) {
   const wait = (fn, ...args) => page.waitForFunction(fn, { timeout: 8500 }, ...args);
   async function open(ud, first, env = {}) {
     console.log('RUN open disposable profile (' + (first ? 'new' : 'existing') + ')');
-    app = await start(ud, { idleLock: true, env });
+    app = await start(ud, { env }); // (without the lock after inactivity: nobody touches a test machine, so Sultan would rightly lock)
     page = await app.unlock(LOCK_PASSWORD, first);
-    await sleep(900); // the window has just opened
-    await page.evaluate(() => saveSetting({ idleMinutes: 0 })); // nobody touches a test machine: Sultan would rightly lock
   }
   async function quit() {
     assert.equal(app.errors.length, 0, 'shell page errors');
