@@ -1004,3 +1004,6 @@
 1004|Ultima oră
 1005|Ultimele 24 de ore
 1006|Modulele cookie și filele deschise rămân neschimbate.
+1007|Lucruri bune de știut. Poți deschide asta oricând din Setări > Ajutor.
+1008|Ia-ți datele cu tine
+1009|Importă marcajele și datele de conectare salvate din alt browser.

@@ -1004,3 +1004,6 @@
 1004|Viime tunti
 1005|Viimeiset 24 tuntia
 1006|Evästeet ja avoimet välilehdet säilyvät ennallaan.
+1007|Asioita, jotka kannattaa tietää. Voit avata tämän milloin tahansa uudelleen kohdasta Asetukset > Ohje.
+1008|Tuo tietosi mukanasi
+1009|Tuo kirjanmerkkisi ja tallennetut kirjautumisesi toisesta selaimesta.

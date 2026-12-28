@@ -189,3 +189,9 @@ body:not(.plain) .stage { container: page-stage / inline-size; }
 /* Dragging across Sultan's own window marks nothing, as in any program. What you may want to copy can still be marked. */
 body { user-select: none; }
 :is(input, textarea, [contenteditable], code, pre, .talk-text, .login-row .who, .dl .name, #settings-about .hint, .settings-status) { user-select: text; }
+
+
+/* Welcome guide: two existing import actions, with their own persistent result rows. */
+.tour-import-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; margin-block-start: 10px; }
+.tour-import-actions > button { justify-self: start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.tour-import-status { overflow-wrap: anywhere; min-width: 0; }

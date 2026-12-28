@@ -1004,3 +1004,6 @@
 1004|Zadnji sat
 1005|Zadnja 24 sata
 1006|Kolačići i otvorene kartice ostaju nepromijenjeni.
+1007|Stvari koje vrijedi znati. Ovo uvijek možete ponovno otvoriti u Postavke > Pomoć.
+1008|Ponesite svoje podatke
+1009|Uvezite svoje oznake i spremljene prijave iz drugog preglednika.

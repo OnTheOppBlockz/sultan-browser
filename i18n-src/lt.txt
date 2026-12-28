@@ -1004,3 +1004,6 @@
 1004|Paskutinė valanda
 1005|Pastarosios 24 valandos
 1006|Slapukai ir atverti skirtukai liks nepakeisti.
+1007|Dalykai, kuriuos verta žinoti. Tai bet kada galite vėl atidaryti skiltyje Nustatymai > Pagalba.
+1008|Pasiimkite savo duomenis
+1009|Importuokite žymes ir išsaugotus prisijungimus iš kitos naršyklės.

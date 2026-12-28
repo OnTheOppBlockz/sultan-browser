@@ -1004,3 +1004,6 @@
 1004|Letzte Stunde
 1005|Letzte 24 Stunden
 1006|Cookies und offene Tabs bleiben unverändert.
+1007|Dinge, die du wissen solltest. Du kannst das jederzeit wieder über Einstellungen > Hilfe öffnen.
+1008|Nimm deine Daten mit
+1009|Importiere deine Lesezeichen und gespeicherten Logins aus einem anderen Browser.

@@ -1004,3 +1004,6 @@
 1004|Elmúlt óra
 1005|Elmúlt 24 óra
 1006|A sütik és a megnyitott lapok változatlanok maradnak.
+1007|Dolgok, amiket érdemes tudni. Ezt bármikor újra megnyithatod a Beállítások > Súgó menüben.
+1008|Hozd magaddal az adataidat
+1009|Importáld könyvjelzőidet és mentett bejelentkezéseidet egy másik böngészőből.

@@ -1004,3 +1004,6 @@
 1004|Son saat
 1005|Son 24 saat
 1006|Çerezler ve açık sekmeler değişmeden kalır.
+1007|Bilmeye değer şeyler. Bunu istediğin zaman Ayarlar > Yardım’dan yeniden açabilirsin.
+1008|Verilerini yanında getir
+1009|Yer imlerini ve kayıtlı girişlerini başka bir tarayıcıdan içe aktar.

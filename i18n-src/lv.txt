@@ -1004,3 +1004,6 @@
 1004|Pēdējā stunda
 1005|Pēdējās 24 stundas
 1006|Sīkfaili un atvērtās cilnes paliek nemainīgas.
+1007|Lietas, ko vērts zināt. To var atkal atvērt jebkurā laikā sadaļā Iestatījumi > Palīdzība.
+1008|Paņemiet līdzi savus datus
+1009|Importējiet grāmatzīmes un saglabātos pieteikšanās datus no citas pārlūkprogrammas.

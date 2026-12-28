@@ -153,3 +153,6 @@
 1004|Last hour
 1005|Last 24 hours
 1006|Cookies and open tabs stay unchanged.
+1007|Things worth knowing. You can open this again any time from Settings > Help.
+1008|Bring your things along
+1009|Import your bookmarks and saved logins from another browser.

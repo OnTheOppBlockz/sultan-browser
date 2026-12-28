@@ -1004,3 +1004,6 @@
 1004|Darrera hora
 1005|Darreres 24 hores
 1006|Les galetes i les pestanyes obertes no canvien.
+1007|Coses que val la pena saber. Pots tornar a obrir això quan vulguis des de Configuració > Ajuda.
+1008|Porta les teves dades amb tu
+1009|Importa les teves adreces d'interès i inicis de sessió desats d'un altre navegador.

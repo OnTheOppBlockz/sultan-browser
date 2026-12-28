@@ -1004,3 +1004,6 @@
 1004|Posledná hodina
 1005|Posledných 24 hodín
 1006|Súbory cookie a otvorené karty zostanú nezmenené.
+1007|Veci, ktoré stojí za to vedieť. Kedykoľvek to znova otvoríte v Nastavenia > Pomocník.
+1008|Preneste svoje údaje
+1009|Importujte záložky a uložené prihlásenia z iného prehliadača.

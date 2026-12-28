@@ -1004,3 +1004,6 @@
 1004|Siste time
 1005|Siste 24 timer
 1006|Informasjonskapsler og åpne faner forblir uendret.
+1007|Ting som er verdt å vite. Du kan åpne dette igjen når som helst under Innstillinger > Hjelp.
+1008|Ta med deg dataene dine
+1009|Importer bokmerkene og de lagrede påloggingene dine fra en annen nettleser.

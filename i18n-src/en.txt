@@ -1004,3 +1004,6 @@ The site is temporarily unavailable. Try again later.
 Last hour
 Last 24 hours
 Cookies and open tabs stay unchanged.
+Things worth knowing. You can open this again any time from Settings > Help.
+Bring your things along
+Import your bookmarks and saved logins from another browser.

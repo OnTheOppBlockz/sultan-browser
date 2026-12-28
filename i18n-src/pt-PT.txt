@@ -1004,3 +1004,6 @@
 1004|Última hora
 1005|Últimas 24 horas
 1006|Os cookies e os separadores abertos mantêm-se inalterados.
+1007|Coisas que vale saber. Você pode abrir isto de novo a qualquer momento em Definições > Ajuda.
+1008|Traga os seus dados consigo
+1009|Importe os seus marcadores e logins guardados de outro navegador.

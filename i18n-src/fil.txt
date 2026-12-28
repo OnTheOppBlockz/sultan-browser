@@ -992,3 +992,6 @@
 1004|Nakaraang oras
 1005|Nakaraang 24 na oras
 1006|Hindi magbabago ang cookies at mga bukas na tab.
+1007|Mga bagay na dapat malaman. Mabubuksan mo ito muli anumang oras mula sa Settings > Tulong.
+1008|Dalhin ang iyong data
+1009|Mag-import ng iyong mga bookmark at mga naka-save na login mula sa ibang browser.

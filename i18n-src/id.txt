@@ -1004,3 +1004,6 @@
 1004|Satu jam terakhir
 1005|24 jam terakhir
 1006|Cookie dan tab yang terbuka tidak berubah.
+1007|Hal yang perlu diketahui. Anda bisa membukanya lagi kapan saja dari Setelan > Bantuan.
+1008|Bawa data Anda
+1009|Impor bookmark dan info login tersimpan Anda dari browser lain.

@@ -992,3 +992,6 @@
 1004|Laaste uur
 1005|Laaste 24 uur
 1006|Koekies en oop oortjies bly onveranderd.
+1007|Dinge wat die moeite werd is om te weet. Jy kan dit enige tyd weer oopmaak by Instellings > Hulp.
+1008|Bring jou data saam
+1009|Voer jou boekmerke en gestoorde aanmeldings uit 'n ander blaaier in.

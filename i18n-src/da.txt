@@ -1004,3 +1004,6 @@
 1004|Seneste time
 1005|Seneste 24 timer
 1006|Cookies og åbne faner forbliver uændrede.
+1007|Ting, der er værd at vide. Du kan altid åbne dette igen under Indstillinger > Hjælp.
+1008|Tag dine data med
+1009|Importér dine bogmærker og gemte logins fra en anden browser.

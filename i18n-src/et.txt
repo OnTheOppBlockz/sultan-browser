@@ -1004,3 +1004,6 @@
 1004|Viimane tund
 1005|Viimased 24 tundi
 1006|Küpsised ja avatud vahelehed jäävad muutmata.
+1007|Asjad, mida tasub teada. Saad selle igal ajal uuesti avada menüüst Seaded > Abi.
+1008|Võta oma andmed kaasa
+1009|Impordi oma järjehoidjad ja salvestatud sisselogimised teisest brauserist.

@@ -1004,3 +1004,6 @@
 1004|Última hora
 1005|Últimas 24 horas
 1006|Os cookies e as abas abertas permanecem inalterados.
+1007|Coisas que vale saber. Você pode abrir isto de novo a qualquer momento em Configurações > Ajuda.
+1008|Traga seus dados com você
+1009|Importe seus marcadores e logins salvos de outro navegador.

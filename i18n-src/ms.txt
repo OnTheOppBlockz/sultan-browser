@@ -1004,3 +1004,6 @@
 1004|Sejam terakhir
 1005|24 jam terakhir
 1006|Kuki dan tab terbuka kekal tidak berubah.
+1007|Perkara yang patut diketahui. Anda boleh membuka ini semula bila-bila masa daripada Tetapan > Bantuan.
+1008|Bawa data anda
+1009|Import penanda halaman dan log masuk tersimpan anda daripada pelayar lain.
