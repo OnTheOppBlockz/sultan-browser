@@ -682,15 +682,47 @@ function renderSettings(root) {
              : 'Security fixes arrive with Sultan updates, which install by themselves.');
     about.classList.toggle('warn', !!a.old);
   });
-  const checked = el('div', { className: 'label', role: 'status' });
+  const checked = el('div', { className: 'label', role: 'status', translate: false });
+  const lastChecked = el('div', { className: 'hint', translate: false });
   const check = el('button', { className: 'btn ghost', textContent: 'Check for updates' });
+  let checkGeneration = 0;
+  function showUpdateStatus(result) {
+    // Older builds return strings. The timestamp and refusal reason belong
+    // to the main-process updater; never invent either in the renderer.
+    const state = typeof result === 'string' ? result : result?.state;
+    const messages = {
+      newest: 'No newer version was reported.',
+      found: 'A new version is downloading.',
+      ready: 'An update is ready to install.',
+      refused: 'Sultan refused an update it could not verify.',
+      failed: 'Couldn’t check for updates. Try again later.',
+      checking: 'Checking for updates…',
+      partial: 'Some update sources could not be checked.',
+    };
+    checked.textContent = Object.hasOwn(messages, state) ? T(messages[state]) : '';
+    const at = typeof result === 'object' && result?.checkedAt;
+    lastChecked.textContent = Number.isFinite(at) && at > 0 && at <= Date.now() ?
+      T('Last checked:') + ' ' + new Date(at).toLocaleString() : '';
+  }
+  if (typeof window.sultan.updateStatus === 'function') {
+    Promise.resolve().then(() => window.sultan.updateStatus()).then(result => {
+      if (!checkGeneration) showUpdateStatus(result);
+    }).catch(() => {});
+  }
   check.addEventListener('click', async () => {
+    const generation = ++checkGeneration;
     check.disabled = true;
-    const state = await window.sultan.updateCheck().catch(() => 'failed');
-    check.disabled = false;
-    checked.textContent = T({ newest: 'You have the newest version.', found: 'A new version is downloading.', failed: 'Couldn\u2019t check for updates. Check the internet connection and try again.' }[state] || '');
+    checked.textContent = T('Checking for updates…');
+    try {
+      const result = await window.sultan.updateCheck();
+      if (generation === checkGeneration) showUpdateStatus(result);
+    } catch {
+      if (generation === checkGeneration) showUpdateStatus('failed');
+    } finally {
+      if (generation === checkGeneration) check.disabled = false;
+    }
   });
-  pages.about.append(el('div', { className: 'row' }, checked, check));
+  pages.about.append(el('div', { className: 'row' }, el('div', {}, checked, lastChecked), check));
   // The licenses of the parts Sultan is made of have to come with it (notices.html, made by tools/notices.js)
   const parts = el('button', { className: 'btn ghost', textContent: 'Open-source licenses' });
   parts.addEventListener('click', () => openModal('Open-source licenses', (body) => body.append(el('iframe', { className: 'notices', src: 'notices.html', title: 'Open-source licenses' }))));
