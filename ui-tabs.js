@@ -685,11 +685,12 @@ function attachTabView(t, url) {
   view.src = extra?.form ? 'about:blank' : url;
 
   t.knownUrl = ''; // cleared whenever the page may have moved: see knownTabUrl
-  view.addEventListener('media-started-playing', () => { watchAudioOutputs(); injectCap(view); holdUnseen(t); t.playing = true; updateTabAudio(t); });
+  view.addEventListener('media-started-playing', () => { watchAudioOutputs(); injectCap(view); holdUnseen(t); t.playing = true; t.mediaTurn = (t.mediaTurn || 0) + 1; updateTabAudio(t); });
   view.addEventListener('media-paused', async () => {
-    let still = false;
-    try { still = await view.executeJavaScript(`[...document.querySelectorAll('video, audio')].some((m) => !m.paused)`); } catch { /* gone */ }
-    t.playing = !!still; updateTabAudio(t);
+    const turn = t.mediaTurn = (t.mediaTurn || 0) + 1;
+    const still = await countPlaying(view); // one of them stopped: the video embedded beside it may go on
+    if (turn !== t.mediaTurn) return; // something started or stopped meanwhile
+    t.playing = still > 0; updateTabAudio(t);
   });
   view.addEventListener('did-start-navigation', (e) => { t.knownUrl = ''; if (e.isMainFrame && !e.isInPlace) { if (activeId === id) closeSiteInfo(); t.playing = false; updateTabAudio(t); } });
 

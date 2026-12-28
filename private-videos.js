@@ -253,11 +253,12 @@ ipcMain.handle('videos:import', async (e) => {
 ipcMain.handle('videos:remove', (e, id) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real') return ctx.privateVideos;
   if (!ctx.privateVideos.some((v) => v.id === id)) return ctx.privateVideos;
-  ctx.privateVideos = ctx.privateVideos.filter((v) => v.id !== id);
+  const before = ctx.privateVideos;
+  ctx.privateVideos = before.filter((v) => v.id !== id);
+  try { ctx.saveVault(); } catch (err) { ctx.privateVideos = before; throw err; } // first the list: a video that is still in it must still play
   const clean = String(id).replace(/[^a-f0-9]/g, '');
   try { fs.unlinkSync(videoFile(clean)); } catch { /* already gone */ }
   try { fs.unlinkSync(videoFile(clean + '-a')); } catch { /* had no separate sound */ }
-  ctx.saveVault();
   return ctx.privateVideos;
 });
 ipcMain.handle('videos:rename', (e, id, title) => {

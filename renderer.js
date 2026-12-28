@@ -197,6 +197,12 @@ let audioOutputs = null;
 async function countAudioOutputs() {
   try { return (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput').length; } catch { return null; }
 }
+// In the page and in the players embedded in it
+const PLAYING = `[...document.querySelectorAll('video, audio')].filter((m) => !m.paused).length`;
+const countPlaying = async (view) => (await Promise.all([
+  view.executeJavaScript(PLAYING).catch(() => 0),
+  Promise.resolve().then(() => window.sultan.videoAllFrames(view.getWebContentsId(), PLAYING)).catch(() => 0),
+])).reduce((n, x) => n + (Number(x) || 0), 0);
 const PAUSE = `(() => { let n = 0; document.querySelectorAll('video, audio').forEach((m) => { if (!m.paused) { m.pause(); n++; } }); return n; })()`;
 // All pages at once, with the players embedded in them. Silence comes first: a busy page may take a while to pause.
 async function pauseAllMedia() {

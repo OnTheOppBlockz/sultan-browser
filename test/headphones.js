@@ -19,6 +19,7 @@ const wav = (() => { const n = 8000 * 20, b = Buffer.alloc(44 + n); b.write('RIF
   const embedded = (x) => m.evaluate((y) => tabs.find((t) => t.title === 'frame').view.executeJavaScript('ask("' + y + '")', true), x);
   await step('an embedded player plays', async () => { await embedded('go'); await sleep(900); const x = await embedded('?'); return x.p === false || x; });
   await step('the volume limit reaches it', async () => { const x = await embedded('?'); return x.v <= .61 || x; });
+  await step('a clip beside it ends: the tab still counts as playing', async () => { await m.evaluate(() => { const v = tabs.find((t) => t.title === 'frame').view; return v.executeJavaScript('(async()=>{const c=new Audio("/a.wav");document.body.append(c);await c.play();setTimeout(()=>c.pause(),400)})()', true); }); await sleep(1600); return m.evaluate(() => { const t = tabs.find((x) => x.title === 'frame'); return t.playing === true || String(t.playing); }); });
   await m.evaluate((u) => newTab(u), site + '/hang'); await sleep(1200);
   await m.evaluate(() => { current().view.executeJavaScript('a.play()', true); }); await sleep(900);
   await m.evaluate(() => { current().view.executeJavaScript('const t=Date.now();while(Date.now()-t<4000);').catch(() => {}); }); await sleep(200);
