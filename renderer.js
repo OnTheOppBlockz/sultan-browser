@@ -162,15 +162,17 @@ function tabSilent(t) {
 // A video in a tab opened behind waits until you first look at it, so a dozen new tabs don't all start talking
 const HOLD = `(() => { for (const m of document.querySelectorAll('video, audio')) if (!m.paused) { m.pause(); m.__sh = 1; } })()`;
 const RELEASE = `(() => { for (const m of document.querySelectorAll('video, audio')) if (m.__sh) { delete m.__sh; m.play().catch(() => {}); } })()`;
+const inPlayers = (view, code) => Promise.resolve().then(() => window.sultan.videoAllFrames(view.getWebContentsId(), code)).catch(() => 0); // the players embedded in a page
 function holdUnseen(t) {
   if (t.seen || (t.holds = (t.holds || 0) + 1) > 3) return; // a page that insists stays silent instead
   t.view.executeJavaScript(HOLD).catch(() => {});
+  inPlayers(t.view, HOLD);
 }
 function markSeen() {
   for (const t of tabs) {
     if (t.seen || !(t.id === activeId || (splitPair && splitPair.includes(activeId) && splitPair.includes(t.id)))) continue;
     t.seen = true;
-    if (t.holds) t.view?.executeJavaScript(RELEASE, true).catch(() => {});
+    if (t.holds && t.view) { t.view.executeJavaScript(RELEASE, true).catch(() => {}); inPlayers(t.view, RELEASE); }
   }
 }
 function applyAudio() {
@@ -201,7 +203,7 @@ async function countAudioOutputs() {
 const PLAYING = `[...document.querySelectorAll('video, audio')].filter((m) => !m.paused).length`;
 const countPlaying = async (view) => (await Promise.all([
   view.executeJavaScript(PLAYING).catch(() => 0),
-  Promise.resolve().then(() => window.sultan.videoAllFrames(view.getWebContentsId(), PLAYING)).catch(() => 0),
+  inPlayers(view, PLAYING),
 ])).reduce((n, x) => n + (Number(x) || 0), 0);
 const PAUSE = `(() => { let n = 0; document.querySelectorAll('video, audio').forEach((m) => { if (!m.paused) { m.pause(); n++; } }); return n; })()`;
 // All pages at once, with the players embedded in them. Silence comes first: a busy page may take a while to pause.
@@ -254,5 +256,5 @@ const capScript = (percent) => `(() => {
 function injectCap(view) {
   const code = capScript(settings.volumeCap || 60);
   try { view.executeJavaScript(code).catch(() => {}); } catch { /* not ready */ }
-  try { window.sultan.videoAllFrames(view.getWebContentsId(), code).catch(() => {}); } catch { /* not ready */ } // embedded players too
+  inPlayers(view, code);
 }

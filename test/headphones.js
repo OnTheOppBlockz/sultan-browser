@@ -9,6 +9,8 @@ const wav = (() => { const n = 8000 * 20, b = Buffer.alloc(44 + n); b.write('RIF
     r.setHeader('Content-Type', 'text/html'); const port = server.address().port;
     if (q.url === '/player') return r.end('<audio id="a" loop src="/a.wav"></audio><script>onmessage=(e)=>{if(e.data==="go")a.play();parent.postMessage({p:a.paused,v:a.volume},"*")}</script>');
     if (q.url === '/hang') return r.end('<title>hang</title><audio id="a" loop src="/a.wav"></audio>');
+    if (q.url === '/behind') return r.end('<title>behind</title><iframe allow="autoplay" src="http://127.0.0.1:' + port + '/auto"></iframe><script>let last;onmessage=(e)=>last=e.data;const ask=(x)=>new Promise(r=>{frames[0].postMessage(x,"*");setTimeout(()=>r(last),400)})</script>');
+    if (q.url === '/auto') return r.end('<audio id="a" autoplay src="/a.wav"></audio><script>onmessage=()=>parent.postMessage({p:a.paused,t:a.currentTime},"*")</script>');
     r.end('<title>frame</title><iframe allow="autoplay" src="http://127.0.0.1:' + port + '/player"></iframe><script>let last;onmessage=(e)=>last=e.data;const ask=(x)=>new Promise(r=>{frames[0].postMessage(x,"*");setTimeout(()=>r(last),400)})</script>');
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r)); const site = 'http://localhost:' + server.address().port;
@@ -19,6 +21,12 @@ const wav = (() => { const n = 8000 * 20, b = Buffer.alloc(44 + n); b.write('RIF
   const embedded = (x) => m.evaluate((y) => tabs.find((t) => t.title === 'frame').view.executeJavaScript('ask("' + y + '")', true), x);
   await step('an embedded player plays', async () => { await embedded('go'); await sleep(900); const x = await embedded('?'); return x.p === false || x; });
   await step('the volume limit reaches it', async () => { const x = await embedded('?'); return x.v <= .61 || x; });
+  await step('an embedded video in a tab opened behind waits until you look at it', async () => {
+    await m.evaluate((u) => { newTab(u, { background: true }); }, site + '/behind'); await sleep(2600);
+    const ask = () => m.evaluate(() => tabs.find((t) => t.title === 'behind').view.executeJavaScript('ask("?")', true));
+    const before = await ask(); await m.evaluate(() => activate(tabs.find((t) => t.title === 'behind').id)); await sleep(1200); const after = await ask();
+    await m.evaluate(() => closeTab(tabs.find((t) => t.title === 'behind').id)); await sleep(300);
+    return (before.p && before.t < 1.2 && !after.p) || [before, after]; });
   await step('a clip beside it ends: the tab still counts as playing', async () => { await m.evaluate(() => { const v = tabs.find((t) => t.title === 'frame').view; return v.executeJavaScript('(async()=>{const c=new Audio("/a.wav");document.body.append(c);await c.play();setTimeout(()=>c.pause(),400)})()', true); }); await sleep(1600); return m.evaluate(() => { const t = tabs.find((x) => x.title === 'frame'); return t.playing === true || String(t.playing); }); });
   await m.evaluate((u) => newTab(u), site + '/hang'); await sleep(1200);
   await m.evaluate(() => { current().view.executeJavaScript('a.play()', true); }); await sleep(900);
