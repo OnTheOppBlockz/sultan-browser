@@ -14,6 +14,7 @@ if (/^https?:$/.test(location.protocol)) window.addEventListener('DOMContentLoad
   };
   const hide = (dom, whole) => (whole || dom.classes.length || dom.ids.length || dom.hrefs.length) && ipcRenderer.invoke('sultan:hide', dom, whole).then((r) => {
     if (r && r.styles) webFrame.insertCSS(r.styles, { cssOrigin: 'user' });
+    if (r && r.genericCode) webFrame.executeJavaScriptInIsolatedWorld(1999, [{ code: r.genericCode }]).then(css => { if (typeof css === 'string' && css) return webFrame.insertCSS(css, { cssOrigin: 'user' }); }).catch(() => {});
     if (r && r.code) webFrame.executeJavaScriptInIsolatedWorld(1999, [{ code: r.code }]).catch(() => {});
   }).catch(() => {});
   if (window.top !== window) hide(names([document.documentElement]), true); // the page itself is looked at by Sultan
