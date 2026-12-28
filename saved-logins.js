@@ -1,6 +1,7 @@
 // Importing bookmarks, and the saved logins.
 // main.js shares its state and helpers through ctx.
-const { app, ipcMain, session, webContents, dialog } = require('electron');
+const { app, ipcMain, session, webContents, dialog, clipboard } = require('electron');
+const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -297,6 +298,21 @@ ipcMain.handle('logins:reveal', (e, { origin, username }) => {
   if (!ctx.loginsAllowed(e)) return '';
   const found = ctx.logins.find((l) => l.origin === origin && l.username === username);
   return found ? found.password : '';
+});
+
+// Copied without showing it, and gone from the clipboard after a minute unless something newer was copied since
+let copiedTimer = null;
+ipcMain.handle('logins:copy', (e, { origin, username }) => {
+  if (!ctx.loginsAllowed(e)) return false;
+  const found = ctx.logins.find((l) => l.origin === origin && l.username === username);
+  if (!found) return false;
+  clipboard.writeText(found.password);
+  const mark = crypto.createHash('sha256').update(found.password).digest('hex');
+  clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(async () => {
+    try { if (crypto.createHash('sha256').update(await clipboard.readText()).digest('hex') === mark) clipboard.clear(); } catch { /* the clipboard is busy: locking clears it */ }
+  }, Number(process.env.SULTAN_CLIP_MS) || 60000);
+  return true;
 });
 
 ipcMain.handle('logins:remove', (e, { origin, username }) => {

@@ -1007,3 +1007,7 @@
 1007|Coses que val la pena saber. Pots tornar a obrir això quan vulguis des de Configuració > Ajuda.
 1008|Porta les teves dades amb tu
 1009|Importa les teves adreces d'interès i inicis de sessió desats d'un altre navegador.
+1010|Cerca actualitzacions
+1011|Tens la versió més recent.
+1012|S’està baixant una versió nova.
+1013|No s’han pogut cercar actualitzacions. Comprova la connexió a internet i torna-ho a provar.

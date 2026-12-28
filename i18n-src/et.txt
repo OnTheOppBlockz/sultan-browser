@@ -1007,3 +1007,7 @@
 1007|Asjad, mida tasub teada. Saad selle igal ajal uuesti avada menüüst Seaded > Abi.
 1008|Võta oma andmed kaasa
 1009|Impordi oma järjehoidjad ja salvestatud sisselogimised teisest brauserist.
+1010|Otsi uuendusi
+1011|Sul on uusim versioon.
+1012|Uut versiooni laaditakse alla.
+1013|Uuendusi ei saanud otsida. Kontrolli internetiühendust ja proovi uuesti.

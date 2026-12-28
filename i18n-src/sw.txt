@@ -995,3 +995,7 @@
 1007|Mambo ya kujua. Unaweza kufungua hii tena wakati wowote kutoka Mipangilio > Msaada.
 1008|Leta data yako
 1009|Leta alamisho na kumbukumbu zako za kuingia zilizohifadhiwa kutoka kivinjari kingine.
+1010|Tafuta masasisho
+1011|Una toleo jipya zaidi.
+1012|Toleo jipya linapakuliwa.
+1013|Imeshindwa kutafuta masasisho. Angalia muunganisho wa intaneti kisha ujaribu tena.

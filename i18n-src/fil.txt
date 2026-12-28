@@ -995,3 +995,7 @@
 1007|Mga bagay na dapat malaman. Mabubuksan mo ito muli anumang oras mula sa Settings > Tulong.
 1008|Dalhin ang iyong data
 1009|Mag-import ng iyong mga bookmark at mga naka-save na login mula sa ibang browser.
+1010|Tingnan kung may update
+1011|Nasa iyo ang pinakabagong bersyon.
+1012|Dina-download ang bagong bersyon.
+1013|Hindi matingnan kung may update. Suriin ang koneksyon sa internet at subukang muli.

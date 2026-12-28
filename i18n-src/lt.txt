@@ -1007,3 +1007,7 @@
 1007|Dalykai, kuriuos verta žinoti. Tai bet kada galite vėl atidaryti skiltyje Nustatymai > Pagalba.
 1008|Pasiimkite savo duomenis
 1009|Importuokite žymes ir išsaugotus prisijungimus iš kitos naršyklės.
+1010|Ieškoti naujinimų
+1011|Turite naujausią versiją.
+1012|Atsisiunčiama nauja versija.
+1013|Nepavyko ieškoti naujinimų. Patikrinkite interneto ryšį ir bandykite dar kartą.

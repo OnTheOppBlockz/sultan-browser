@@ -1007,3 +1007,7 @@
 1007|Cose da sapere. Puoi riaprire questa guida quando vuoi da Impostazioni > Aiuto.
 1008|Porta con te i tuoi dati
 1009|Importa i tuoi segnalibri e accessi salvati da un altro browser.
+1010|Cerca aggiornamenti
+1011|Hai la versione più recente.
+1012|È in corso il download di una nuova versione.
+1013|Impossibile cercare aggiornamenti. Controlla la connessione a internet e riprova.

@@ -1007,3 +1007,7 @@
 1007|Lietas, ko vērts zināt. To var atkal atvērt jebkurā laikā sadaļā Iestatījumi > Palīdzība.
 1008|Paņemiet līdzi savus datus
 1009|Importējiet grāmatzīmes un saglabātos pieteikšanās datus no citas pārlūkprogrammas.
+1010|Meklēt atjauninājumus
+1011|Jums ir jaunākā versija.
+1012|Tiek lejupielādēta jauna versija.
+1013|Neizdevās meklēt atjauninājumus. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.

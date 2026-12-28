@@ -1007,3 +1007,7 @@
 1007|Dolgok, amiket érdemes tudni. Ezt bármikor újra megnyithatod a Beállítások > Súgó menüben.
 1008|Hozd magaddal az adataidat
 1009|Importáld könyvjelzőidet és mentett bejelentkezéseidet egy másik böngészőből.
+1010|Frissítések keresése
+1011|A legújabb verzióval rendelkezel.
+1012|Új verzió letöltése folyamatban.
+1013|Nem sikerült frissítéseket keresni. Ellenőrizd az internetkapcsolatot, és próbáld újra.

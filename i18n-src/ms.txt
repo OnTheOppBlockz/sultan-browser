@@ -1007,3 +1007,7 @@
 1007|Perkara yang patut diketahui. Anda boleh membuka ini semula bila-bila masa daripada Tetapan > Bantuan.
 1008|Bawa data anda
 1009|Import penanda halaman dan log masuk tersimpan anda daripada pelayar lain.
+1010|Semak kemas kini
+1011|Anda mempunyai versi terbaharu.
+1012|Versi baharu sedang dimuat turun.
+1013|Tidak dapat menyemak kemas kini. Semak sambungan internet dan cuba lagi.

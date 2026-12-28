@@ -1007,3 +1007,7 @@
 1007|Ting, der er værd at vide. Du kan altid åbne dette igen under Indstillinger > Hjælp.
 1008|Tag dine data med
 1009|Importér dine bogmærker og gemte logins fra en anden browser.
+1010|Søg efter opdateringer
+1011|Du har den nyeste version.
+1012|En ny version hentes.
+1013|Kunne ikke søge efter opdateringer. Tjek internetforbindelsen, og prøv igen.

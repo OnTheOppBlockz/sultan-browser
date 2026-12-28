@@ -1007,3 +1007,7 @@
 1007|Dingen die goed zijn om te weten. Je kunt dit altijd weer openen via Instellingen > Help.
 1008|Neem je gegevens mee
 1009|Importeer je bladwijzers en opgeslagen logins uit een andere browser.
+1010|Zoeken naar updates
+1011|Je hebt de nieuwste versie.
+1012|Er wordt een nieuwe versie gedownload.
+1013|Zoeken naar updates is niet gelukt. Controleer de internetverbinding en probeer het opnieuw.

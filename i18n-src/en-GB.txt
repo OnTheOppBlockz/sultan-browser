@@ -156,3 +156,7 @@
 1007|Things worth knowing. You can open this again any time from Settings > Help.
 1008|Bring your things along
 1009|Import your bookmarks and saved logins from another browser.
+1010|Check for updates
+1011|You have the newest version.
+1012|A new version is downloading.
+1013|Couldn’t check for updates. Check the internet connection and try again.

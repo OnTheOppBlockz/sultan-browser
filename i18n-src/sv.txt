@@ -1007,3 +1007,7 @@
 1007|Saker som är bra att veta. Du kan öppna detta igen när som helst under Inställningar > Hjälp.
 1008|Ta med dig dina data
 1009|Importera dina bokmärken och sparade inloggningar från en annan webbläsare.
+1010|Sök efter uppdateringar
+1011|Du har den senaste versionen.
+1012|En ny version laddas ned.
+1013|Det gick inte att söka efter uppdateringar. Kontrollera internetanslutningen och försök igen.

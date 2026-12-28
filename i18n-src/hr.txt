@@ -1007,3 +1007,7 @@
 1007|Stvari koje vrijedi znati. Ovo uvijek možete ponovno otvoriti u Postavke > Pomoć.
 1008|Ponesite svoje podatke
 1009|Uvezite svoje oznake i spremljene prijave iz drugog preglednika.
+1010|Provjeri ažuriranja
+1011|Imate najnoviju verziju.
+1012|Preuzima se nova verzija.
+1013|Provjera ažuriranja nije uspjela. Provjerite internetsku vezu i pokušajte ponovno.

@@ -1007,3 +1007,7 @@
 1007|Hal yang perlu diketahui. Anda bisa membukanya lagi kapan saja dari Setelan > Bantuan.
 1008|Bawa data Anda
 1009|Impor bookmark dan info login tersimpan Anda dari browser lain.
+1010|Periksa pembaruan
+1011|Anda memiliki versi terbaru.
+1012|Versi baru sedang diunduh.
+1013|Tidak dapat memeriksa pembaruan. Periksa koneksi internet, lalu coba lagi.

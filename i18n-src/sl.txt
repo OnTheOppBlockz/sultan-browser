@@ -1007,3 +1007,7 @@
 1007|Stvari, ki jih je vredno vedeti. To lahko kadar koli znova odprete v Nastavitve > Pomoč.
 1008|Prinesite svoje podatke
 1009|Uvozite zaznamke in shranjene prijave iz drugega brskalnika.
+1010|Preveri posodobitve
+1011|Imate najnovejšo različico.
+1012|Prenaša se nova različica.
+1013|Posodobitev ni bilo mogoče preveriti. Preverite internetno povezavo in poskusite znova.

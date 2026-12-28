@@ -1007,3 +1007,7 @@
 1007|Coisas que vale saber. Você pode abrir isto de novo a qualquer momento em Definições > Ajuda.
 1008|Traga os seus dados consigo
 1009|Importe os seus marcadores e logins guardados de outro navegador.
+1010|Procurar atualizações
+1011|Tem a versão mais recente.
+1012|Está a ser transferida uma nova versão.
+1013|Não foi possível procurar atualizações. Verifique a ligação à internet e tente novamente.

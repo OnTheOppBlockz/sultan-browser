@@ -48,6 +48,13 @@ function tellUpdateReady() {
   if (updateReady && ctx.mode === 'real' && ctx.vaultKey && ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('update-ready', updateReady);
 }
 ipcMain.handle('update:state', (e) => (ctx.fromUI(e) && ctx.mode === 'real' && ctx.vaultKey ? updateReady : null));
+// Asked for in Settings > About, also with automatic updates off
+ipcMain.handle('update:check', async (e) => {
+  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return null;
+  if (updateReady) { tellUpdateReady(); return 'ready'; }
+  if (!updater) return 'failed';
+  try { return (await updater.checkForUpdates())?.isUpdateAvailable ? 'found' : 'newest'; } catch { return 'failed'; }
+});
 ipcMain.handle('update:install', (e) => {
   if (!ctx.fromUI(e) || !updater || !updateReady) return false;
   const install = () => setImmediate(() => { try { updater.quitAndInstall(true, true); } catch { /* ignore */ } });

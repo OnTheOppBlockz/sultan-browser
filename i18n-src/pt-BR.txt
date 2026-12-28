@@ -1007,3 +1007,7 @@
 1007|Coisas que vale saber. Você pode abrir isto de novo a qualquer momento em Configurações > Ajuda.
 1008|Traga seus dados com você
 1009|Importe seus marcadores e logins salvos de outro navegador.
+1010|Procurar atualizações
+1011|Você tem a versão mais recente.
+1012|Uma nova versão está sendo baixada.
+1013|Não foi possível procurar atualizações. Verifique a conexão com a internet e tente de novo.

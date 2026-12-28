@@ -211,6 +211,9 @@ async function renderLogins(body) {
           if (request !== generation || !secret.isConnected) return;
           secret.textContent = password; secret.hidden = false; show.textContent = T('Hide');
         });
+        const copy = el('button', { className: 'nav-btn', title: T('Copy') });
+        copy.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>';
+        copy.addEventListener('click', async () => toast(await window.sultan.loginsCopy(l).catch(() => false) ? 'Copied' : 'Copy failed'));
         const edit = el('button', { className: 'btn ghost', textContent: T('Edit') });
         edit.addEventListener('click', () => beginEdit(l));
         const del = el('button', { className: 'nav-btn', title: T('Delete') });
@@ -224,7 +227,7 @@ async function renderLogins(body) {
           if (editing && keyOf(editing) === key) cancelEdit();
           updateList(next);
         });
-        const row = el('div', { className: 'login-row' }, who, show, edit, del);
+        const row = el('div', { className: 'login-row' }, who, copy, show, edit, del);
         entry = { row, hide, risk };
       }
       if (entry.risk.textContent !== warn) { entry.risk.textContent = warn; entry.risk.hidden = !warn; }

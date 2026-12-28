@@ -995,3 +995,7 @@
 1007|Dinge wat die moeite werd is om te weet. Jy kan dit enige tyd weer oopmaak by Instellings > Hulp.
 1008|Bring jou data saam
 1009|Voer jou boekmerke en gestoorde aanmeldings uit 'n ander blaaier in.
+1010|Kyk vir opdaterings
+1011|Jy het die nuutste weergawe.
+1012|’n Nuwe weergawe word afgelaai.
+1013|Kon nie vir opdaterings kyk nie. Gaan die internetverbinding na en probeer weer.

@@ -232,7 +232,7 @@ jobs:
       matrix:
         os: [windows-2022, windows-2025] # close to Windows 10 and to the newest Windows 11
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 70
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -323,20 +323,47 @@ jobs:
         if: always()
         shell: bash
         run: TABS=60 MB=150 node test/heavy.js
-      - name: Wanted or not, an evening of downloads and groups, the first hour
-        if: always()
+  # Whole evenings and many kinds of pages, in the real app; the groups run side by side
+  pages:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+        group: [videos, reading, everyday]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - name: Real pages, step by step
         shell: bash
+        env:
+          GROUP: ${{ matrix.group }}
         run: |
-          go() { PART=$1 node test/$2.js || (echo "retrying once"; PART=$1 node test/$2.js); }
-          for k in 1 2 3 4 5 6; do go $k wanted-or-not || exit 1; done
-          for k in $(seq 12); do go $k way-to-the-video || exit 1; done
-          for k in $(seq 12); do go $k video-starts || exit 1; done
-          for k in 1 2 3 4 5 6; do go $k native-covers-326 || exit 1; done
-          for k in bookmarks logins error cancel small; do go $k native-welcome-import || exit 1; done
-          for k in 1 2 3 4; do go $k native-reader-day || exit 1; done
-          for k in 1 2 3 4 5; do go $k native-find-day || exit 1; done
-          for k in 1 2 3 4 5; do go $k native-real-questions-326 || exit 1; done
-          for k in native-save-refused native-list-refresh; do go 1 $k || exit 1; done
-          for k in 1 2 4 5; do go $k native-downloads-evening || exit 1; done
-          for k in drag undo restart; do go $k native-groups-evening || exit 1; done
-          for k in onboard browse-signin download second-pc; do go $k native-first-hour || exit 1; done
+          failed=0
+          go() { PART=$1 node test/$2.js || { echo "retrying once"; PART=$1 node test/$2.js; } || { echo "FAILED $2 $1"; failed=1; }; }
+          case $GROUP in
+          videos)
+            for k in $(seq 12); do go $k way-to-the-video; done
+            for k in $(seq 12); do go $k video-starts; done
+            for k in 1 2 3 4 5 6; do go $k wanted-or-not; done ;;
+          reading)
+            for k in 1 2 3 4 5 6; do go $k native-covers-326; done
+            for k in 1 2 3 4 5; do go $k native-real-questions-326; done
+            for k in 1 2 3 4; do go $k native-reader-day; done
+            for k in 1 2 3 4 5; do go $k native-find-day; done ;;
+          everyday)
+            for k in bookmarks logins error cancel small; do go $k native-welcome-import; done
+            for k in native-save-refused native-list-refresh copy-login; do go 1 $k; done
+            for k in 1 2 4 5; do go $k native-downloads-evening; done
+            for k in drag undo restart; do go $k native-groups-evening; done
+            for k in onboard browse-signin download second-pc; do go $k native-first-hour; done ;;
+          esac
+          exit $failed

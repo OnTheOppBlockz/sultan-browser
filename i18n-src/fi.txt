@@ -1007,3 +1007,7 @@
 1007|Asioita, jotka kannattaa tietää. Voit avata tämän milloin tahansa uudelleen kohdasta Asetukset > Ohje.
 1008|Tuo tietosi mukanasi
 1009|Tuo kirjanmerkkisi ja tallennetut kirjautumisesi toisesta selaimesta.
+1010|Hae päivityksiä
+1011|Sinulla on uusin versio.
+1012|Uutta versiota ladataan.
+1013|Päivityksiä ei voitu hakea. Tarkista internetyhteys ja yritä uudelleen.

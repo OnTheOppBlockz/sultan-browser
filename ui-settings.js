@@ -682,6 +682,15 @@ function renderSettings(root) {
              : 'Security fixes arrive with Sultan updates, which install by themselves.');
     about.classList.toggle('warn', !!a.old);
   });
+  const checked = el('div', { className: 'label', role: 'status' });
+  const check = el('button', { className: 'btn ghost', textContent: 'Check for updates' });
+  check.addEventListener('click', async () => {
+    check.disabled = true;
+    const state = await window.sultan.updateCheck().catch(() => 'failed');
+    check.disabled = false;
+    checked.textContent = T({ newest: 'You have the newest version.', found: 'A new version is downloading.', failed: 'Couldn\u2019t check for updates. Check the internet connection and try again.' }[state] || '');
+  });
+  pages.about.append(el('div', { className: 'row' }, checked, check));
   // The licenses of the parts Sultan is made of have to come with it (notices.html, made by tools/notices.js)
   const parts = el('button', { className: 'btn ghost', textContent: 'Open-source licenses' });
   parts.addEventListener('click', () => openModal('Open-source licenses', (body) => body.append(el('iframe', { className: 'notices', src: 'notices.html', title: 'Open-source licenses' }))));

@@ -1007,3 +1007,7 @@
 1007|Bilmeye değer şeyler. Bunu istediğin zaman Ayarlar > Yardım’dan yeniden açabilirsin.
 1008|Verilerini yanında getir
 1009|Yer imlerini ve kayıtlı girişlerini başka bir tarayıcıdan içe aktar.
+1010|Güncellemeleri denetle
+1011|En yeni sürümü kullanıyorsunuz.
+1012|Yeni bir sürüm indiriliyor.
+1013|Güncellemeler denetlenemedi. İnternet bağlantısını kontrol edip yeniden deneyin.

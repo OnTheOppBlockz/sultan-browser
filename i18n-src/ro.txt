@@ -1007,3 +1007,7 @@
 1007|Lucruri bune de știut. Poți deschide asta oricând din Setări > Ajutor.
 1008|Ia-ți datele cu tine
 1009|Importă marcajele și datele de conectare salvate din alt browser.
+1010|Caută actualizări
+1011|Ai cea mai nouă versiune.
+1012|Se descarcă o versiune nouă.
+1013|Actualizările nu au putut fi căutate. Verifică conexiunea la internet și încearcă din nou.

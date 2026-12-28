@@ -1007,3 +1007,7 @@
 1007|Rzeczy, które warto wiedzieć. Możesz to otworzyć ponownie w Ustawienia > Pomoc.
 1008|Zabierz swoje dane
 1009|Importuj zakładki i zapisane dane logowania z innej przeglądarki.
+1010|Sprawdź aktualizacje
+1011|Masz najnowszą wersję.
+1012|Trwa pobieranie nowej wersji.
+1013|Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem i spróbuj ponownie.

@@ -1007,3 +1007,7 @@
 1007|Quelques choses à savoir. Vous pouvez rouvrir ceci à tout moment depuis Paramètres > Aide.
 1008|Emportez vos données
 1009|Importez vos signets et identifiants enregistrés depuis un autre navigateur.
+1010|Rechercher des mises à jour
+1011|Vous avez la version la plus récente.
+1012|Une nouvelle version est en cours de téléchargement.
+1013|Impossible de rechercher des mises à jour. Vérifiez la connexion internet et réessayez.

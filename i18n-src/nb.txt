@@ -1007,3 +1007,7 @@
 1007|Ting som er verdt å vite. Du kan åpne dette igjen når som helst under Innstillinger > Hjelp.
 1008|Ta med deg dataene dine
 1009|Importer bokmerkene og de lagrede påloggingene dine fra en annen nettleser.
+1010|Se etter oppdateringer
+1011|Du har den nyeste versjonen.
+1012|En ny versjon lastes ned.
+1013|Kunne ikke se etter oppdateringer. Sjekk internettforbindelsen og prøv igjen.

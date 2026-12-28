@@ -1007,3 +1007,7 @@
 1007|Dinge, die du wissen solltest. Du kannst das jederzeit wieder über Einstellungen > Hilfe öffnen.
 1008|Nimm deine Daten mit
 1009|Importiere deine Lesezeichen und gespeicherten Logins aus einem anderen Browser.
+1010|Nach Updates suchen
+1011|Du hast die neueste Version.
+1012|Eine neue Version wird heruntergeladen.
+1013|Die Suche nach Updates hat nicht geklappt. Prüfe die Internetverbindung und versuche es noch einmal.
