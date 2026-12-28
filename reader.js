@@ -68,8 +68,22 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     .wrap[data-theme=trace] .bar { border-bottom-color:#8b5cf6 }
     .wrap[data-theme=trace] :is(button,select,a) { color:#c4b5fd }
     .wrap[data-theme=trace] :focus-visible { outline-color:#c4b5fd }
-    @media (forced-colors: active) { .wrap[data-theme=trace] :focus-visible { outline-color:Highlight } }`);
+    @media (forced-colors: active) { .wrap[data-theme=trace] :focus-visible { outline-color:Highlight } }
+    /* On paper: the whole article, black on white, without the toolbar */
+    @media print {
+      :host { position:static !important }
+      .wrap, main { position:static; display:block; overflow:visible; opacity:1 !important; background:#fff !important; color:#000 !important }
+      .bar { display:none }
+      main > article { margin:0; padding:0; max-width:none !important; font-size:11.5pt !important; line-height:1.5 !important }
+      .by { color:#444 !important }
+      a { color:#000 !important }
+      h1, h2, h3, h4 { break-after:avoid }
+      img, figure, blockquote, tr { break-inside:avoid }
+    }`);
   root.adoptedStyleSheets = [sheet];
+  const paper = new CSSStyleSheet(); // the page behind stays off the paper
+  paper.replaceSync('@media print { body, :root > :not(head, #__sultan_reader) { display:none !important } :root { overflow:visible !important; height:auto !important; background:#fff !important } }');
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, paper];
   const sizer = (a, text) => { const b = make('button', { textContent: text }); b.dataset.a = a; return b; };
   root.append(make('div', { className: 'wrap', role: 'dialog', ariaModal: 'true' },
     make('div', { className: 'bar' }, make('div', { className: 'size' }, sizer('smaller', 'A\u2212'), make('output'), sizer('bigger', 'A+'))),
@@ -175,6 +189,7 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     closed = true;
     cancelFade();
     host.remove();
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== paper);
     document.documentElement.style.overflow = overflow;
     removeEventListener('keydown', onKey, true);
     removeEventListener('pagehide', finishClose);
