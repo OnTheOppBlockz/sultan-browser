@@ -647,6 +647,19 @@ document.addEventListener('submit', (e) => {
   const form = e.target;
   intent((e.submitter && e.submitter.getAttribute('formaction')) || form.getAttribute('action') || location.href);
 }, true);
+// The engine leaves this script out of a frame that its page touched while it was still empty. Clicks in there have to count
+// too, so the page around it listens for them. (Only once it has loaded: touching it earlier would cause just that.)
+window.sultanHere = true;
+document.addEventListener('load', (e) => {
+  const f = e.target;
+  if (f?.tagName !== 'IFRAME' || !/^https?:/.test(f.src) || f.hasAttribute('srcdoc')) return;
+  try {
+    const inner = f.contentWindow;
+    if (inner.sultanHere) return; // another site's frame ends here: it always has its own
+    inner.sultanHere = true;
+    for (const type of ['pointerdown', 'keydown']) inner.addEventListener(type, gesture, true);
+  } catch { /* another site */ }
+}, true);
 
 // Has this page anything to show, or does it only pass you on? (click-trail.js) Asked at the moment it leads somewhere,
 // which comes before Sultan decides. And does it carry the adult label? That counts before the page's players load.

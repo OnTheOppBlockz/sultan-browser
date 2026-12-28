@@ -13,6 +13,7 @@ const measure = `((pairs) => {
 (async () => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-white-')); fs.writeFileSync(path.join(ud, 'settings.json'), '{"idleMinutes":0,"startupSwords":false,"startPage":"sultan"}');
   const s = await start(ud), m = await s.unlock('white-look-123', true); await sleep(1200);
+  await m.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); // Windows servers have animations switched off
   await m.evaluate(() => { document.getElementById('btn-settings').click(); }); await sleep(600);
   await step('it can be chosen in Settings', async () => { await m.select('#look-shellTheme', 'white'); await sleep(300); const x = await m.evaluate(() => [document.documentElement.dataset.shellTheme, localStorage.getItem('sultan-shellTheme'), getComputedStyle(document.body).backgroundColor, SultanGlow.lively()]); return (x[0] === 'trace light' && x[1] === 'white' && x[2] === 'rgb(255, 255, 255)' && x[3]) || x; });
   const wash = 'color-mix(in srgb, var(--accent) 53%, #fff)'; // the light at its strongest

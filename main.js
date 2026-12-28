@@ -1816,12 +1816,14 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
   return !!pause;
 });
 // Video tools: run in the frame that really holds the video (the page, or an embedded player from another site)
+// Any script run in a frame that is still empty costs its real page Sultan's own script: clicks in it would no longer count
+const arrived = (f) => /^(https?|blob|data|file|about:srcdoc)/.test(f.url);
 ipcMain.handle('video:all-frames', async (e, wcId, code) => {
   if (!fromUI(e) || typeof code !== 'string' || code.length > 20000) return 0;
   const wc = webContents.fromId(Number(wcId));
   if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return 0;
   let frames = [];
-  try { frames = wc.mainFrame.framesInSubtree.filter((f) => f !== wc.mainFrame); } catch { return 0; }
+  try { frames = wc.mainFrame.framesInSubtree.filter((f) => f !== wc.mainFrame && arrived(f)); } catch { return 0; }
   return (await Promise.all(frames.slice(0, 40).map((f) => f.executeJavaScript(code, false).catch(() => 0)))).reduce((n, x) => n + (Number(x) || 0), 0); // code that counts gets its sum
 });
 ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
@@ -1829,7 +1831,7 @@ ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
   const wc = webContents.fromId(Number(wcId));
   if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') return null;
   let frames = [];
-  try { frames = wc.mainFrame.framesInSubtree.filter((f) => f && !f.isDestroyed?.()); } catch { frames = [wc.mainFrame]; }
+  try { frames = wc.mainFrame.framesInSubtree.filter((f) => f && !f.isDestroyed?.() && arrived(f)); } catch { frames = [wc.mainFrame]; }
   const scored = await Promise.all(frames.slice(0, 40).map((f) => Promise.race([
     f.executeJavaScript(scoreCode, false).then((n) => (typeof n === 'number' ? n : -1)).catch(() => -1),
     new Promise((r) => setTimeout(() => r(-1), 1500)),

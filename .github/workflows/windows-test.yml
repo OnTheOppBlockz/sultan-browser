@@ -351,6 +351,7 @@ jobs:
           go() { PART=$1 node test/$2.js || { echo "retrying once"; PART=$1 node test/$2.js; } || { echo "FAILED $2 $1"; failed=1; }; }
           case $GROUP in
           videos)
+            go 1 touched-frame
             for k in $(seq 12); do go $k way-to-the-video; done
             for k in $(seq 12); do go $k video-starts; done
             for k in 1 2 3 4 5 6; do go $k wanted-or-not; done ;;
