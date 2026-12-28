@@ -13,7 +13,7 @@ const VIEW = { width: 1200, height: 800 };
 
 // Runs in the page, the same in both browsers
 const look = () => {
-  const W = innerWidth, H = innerHeight;
+  const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight; // (gmx.net takes innerWidth away)
   const shown = (e) => { const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05; };
   const all = (q) => [...document.querySelectorAll(q)].filter(shown), size = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; };
   const text = (document.body?.innerText || '').replace(/\s+/g, ' ').trim();

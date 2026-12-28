@@ -3,7 +3,7 @@ name: Windows test
 
 on:
   push:
-    branches: [main, 'test/**']
+    branches: [main, 'test/**', '!test/real-sites']
   workflow_dispatch:
 
 permissions:
