@@ -8,11 +8,14 @@ function findRanges({ query, matchCase, whole, all, step }) {
   // A step can arrive before the debounced search for a new query runs.
   // Never apply an ordinal from a different set of matching options.
   const sameSearch = previous?.query === query && previous.matchCase === matchCase && previous.whole === whole;
-  // Highlight All already holds the ranges. Stepping on an unchanged page
-  // should move one highlight, not segment the whole document again.
-  if (step && sameSearch && all && previous.results && previous.body === document.body &&
+  const pendingRecords = globalThis.sultanObserver?.takeRecords?.() || [];
+  const changedText = pendingRecords.some(record => record.type !== 'attributes');
+  // Retain one range per match even in single-highlight mode. Stepping on
+  // a stable page moves only the active mark; edits and resize still rescan.
+  if (step && sameSearch && previous.all === all && previous.results && previous.body === document.body &&
       previous.width === innerWidth && previous.height === innerHeight &&
-      registry.get('sultan-results') === previous.highlights && !globalThis.sultanObserver?.takeRecords?.().length) {
+      registry.get('sultan-results') === previous.highlights &&
+      registry.get('sultan-current') === previous.current && !pendingRecords.length) {
     return select(previous.results, previous.index + step);
   }
   globalThis.sultanObserver?.disconnect();
@@ -38,20 +41,56 @@ function findRanges({ query, matchCase, whole, all, step }) {
   observer.observe(document.documentElement || document.body, {
     childList: true, characterData: true, subtree: true, attributes: true,
   });
-  const expression = new RegExp(RegExp.escape(query), matchCase ? 'gu' : 'giu');
+  const expression = new RegExp(RegExp.escape(query.normalize('NFC')), matchCase ? 'gu' : 'giu');
   const words = whole && new Intl.Segmenter(undefined, { granularity: 'word' });
   const results = [];
-  let nodes = [], text = '', block;
+  let nodes = [], text = '', block, graphemes;
   function flush() {
     if (!text) return;
-    let boundaries, cursor = 0;
-    for (const match of text.matchAll(expression)) {
-      const start = match.index, end = start + match[0].length;
-      if (whole && !boundaries) {
-        boundaries = new Set([0, text.length]);
-        for (const part of words.segment(text)) boundaries.add(part.index);
+    const normalized = text.normalize('NFC');
+    // Most text is already NFC. Only changed runs need offset translation;
+    // a composed grapheme can span several original DOM text nodes.
+    let offsets;
+    if (normalized !== text) {
+      graphemes ||= new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+      offsets = [];
+      let position = 0;
+      for (const part of graphemes.segment(text)) {
+        const n = part.segment.normalize('NFC');
+        if (n !== part.segment) offsets.push({
+          from: position, to: position + n.length,
+          start: part.index, end: part.index + part.segment.length,
+        });
+        position += n.length;
       }
-      if (whole && (!boundaries.has(start) || !boundaries.has(end))) continue;
+    }
+    function original(position) {
+      if (!offsets) return position;
+      // Only changed clusters need mapping, not every code unit.
+      let lo = 0, hi = offsets.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (offsets[mid].from <= position) lo = mid + 1;
+        else hi = mid;
+      }
+      const last = offsets[lo - 1];
+      if (!last) return position;
+      if (position === last.from) return last.start;
+      if (position < last.to) return undefined;
+      return last.end + position - last.to;
+    }
+    let boundaries, cursor = 0;
+    for (const match of normalized.matchAll(expression)) {
+      const from = match.index, to = from + match[0].length;
+      const start = offsets ? original(from) : from;
+      const end = offsets ? original(to) : to;
+      // Do not guess interior offsets in a changed grapheme.
+      if (start === undefined || end === undefined) continue;
+      if (whole && !boundaries) {
+        boundaries = new Set([0, normalized.length]);
+        for (const part of words.segment(normalized)) boundaries.add(part.index);
+      }
+      if (whole && (!boundaries.has(from) || !boundaries.has(to))) continue;
       while (nodes[cursor].end <= start) cursor++;
       const first = nodes[cursor];
       while (nodes[cursor].end < end) cursor++;
@@ -82,22 +121,25 @@ function findRanges({ query, matchCase, whole, all, step }) {
   }
   flush();
   if (!results.length) return { matches: 0 };
-  const state = globalThis.sultanMatch = { query, matchCase, whole };
+  const state = globalThis.sultanMatch = { query, matchCase, whole, all,
+    results: all || results.length <= 10000 ? results : null,
+    body: document.body, width: innerWidth, height: innerHeight };
   if (all) {
     const highlights = new Highlight();
     for (const range of results) highlights.add(range);
     registry.set('sultan-results', highlights);
-    Object.assign(state, { results, highlights, body: document.body, width: innerWidth, height: innerHeight });
+    state.highlights = highlights;
   }
-  return select(results, step && sameSearch ? previous.index + step : step < 0 ? -1 : 0);
+  return select(results, step && sameSearch && !changedText ? previous.index + step : step < 0 ? -1 : 0);
 
   function select(ranges, ordinal) {
-    const index = (ordinal + ranges.length) % ranges.length;
+    const index = ((ordinal % ranges.length) + ranges.length) % ranges.length;
     globalThis.sultanMatch.index = index;
     const active = ranges[index];
     const mark = new Highlight(active);
     mark.priority = 1;
     registry.set('sultan-current', mark);
+    globalThis.sultanMatch.current = mark;
     const rect = active.getBoundingClientRect();
     if (rect.top < 0 || rect.bottom > innerHeight || rect.left < 0 || rect.right > innerWidth) {
       active.startContainer.parentElement.scrollIntoView({ block: 'center', inline: 'nearest' });
