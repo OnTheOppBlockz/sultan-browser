@@ -39,19 +39,58 @@ function findings(s, c) {
   if (s.loaded && c.loaded && s.loaded > c.loaded * 1.6 && s.loaded - c.loaded > 1500) add('slow', s.loaded - c.loaded, 'SLOWER ' + s.loaded + ' ms, Chrome ' + c.loaded, 1500);
   return out;
 }
+// A Chrome-only consent prompt invalidates the cross-browser comparison,
+// not Sultan's own observation. Compare against the last clean Sultan measurement.
+const ordinary = (x) => !!x && !x.robot && !x.cookiePrompt && !x.error;
+function ownFindings(s, prior) {
+  const notes = [];
+  for (const [k, floor, fraction, label] of [['text', 300, 0.55, 'LESS TEXT'], ['links', 15, 0.55, 'FEWER LINKS'], ['images', 5, 0.5, 'FEWER PICTURES']]) {
+    if (Number.isFinite(s[k]) && Number.isFinite(prior[k]) && prior[k] > floor && s[k] < prior[k] * fraction)
+      notes.push(label + ' ' + s[k] + ' of ' + prior[k] + ' (previous Sultan)');
+  }
+  for (const [k, label] of [['menu', 'MENU'], ['videos', 'VIDEO'], ['inputs', 'INPUT FIELD']]) {
+    if (prior[k] > 0 && s[k] === 0) notes.push('NO ' + label + ' (previous Sultan had one)');
+  }
+  if (prior.moved && !s.moved && s.height > VIEW.height * 1.3) notes.push('CANNOT SCROLL (previous Sultan could)');
+  for (const [k, label] of [['adCount', 'ADS'], ['holeCount', 'EMPTY BOXES']]) {
+    if (Number.isFinite(s[k]) && Number.isFinite(prior[k]) && s[k] > prior[k]) notes.push(label + ' ' + s[k] + ' (previous Sultan ' + prior[k] + ')');
+  }
+  return notes;
+}
 function compare(s, c, previous) {
   s = compact(s); c = compact(c);
   const status = classify(s, c), priorStatus = previous ? classify(previous.sultan, previous.chrome) : 'no-baseline';
   const current = status === 'comparable' ? findings(s, c) : {};
   const before = priorStatus === 'comparable' ? findings(previous.sultan, previous.chrome) : {};
-  const observations = Object.values(current).map((x) => x.note);
+  let observations = Object.values(current).map((x) => x.note), comparison = 'none';
   const regressions = [];
-  if (status === 'comparable' && priorStatus === 'comparable') {
+  // Use one comparison mode, never mix Chrome's consent counts into a Sultan-only result.
+  const chromeConsent = (c?.cookiePrompt && !c.robot && !c.error) || priorStatus === 'consent-chrome';
+  if (chromeConsent && ordinary(previous?.sultan) && (!s || s.error || ordinary(s)) && !s?.robot && !s?.cookiePrompt) {
+    comparison = 'sultan-only';
+    observations = [];
+    if (!s || s.error) regressions.push(s ? 'POSSIBLE BREAKAGE: Sultan error page (previous Sultan loaded)' : 'POSSIBLE BREAKAGE: Sultan gave no answer (previous Sultan loaded)');
+    else regressions.push(...ownFindings(s, previous.sultan));
+  } else if (status === 'comparable' && priorStatus === 'comparable') {
+    comparison = 'paired';
     for (const [k, x] of Object.entries(current)) if (!before[k] || x.value - before[k].value >= x.change) regressions.push(x.note);
   } else if (['error-sultan', 'no-answer-sultan'].includes(status) && priorStatus === 'comparable') {
     regressions.push(status === 'error-sultan' ? 'POSSIBLE BREAKAGE: Sultan error page' : 'POSSIBLE BREAKAGE: Sultan gave no answer');
   }
-  return { status, priorStatus, observations, regressions, comparable: status === 'comparable' && priorStatus === 'comparable' };
+  return { status, priorStatus, observations, regressions, comparison, comparable: comparison !== 'none' };
+}
+// Each browser's observation is independent. A consent or robot prompt in one
+// does not stop the other from collecting its late-page metrics.
+async function visit(b, url, { sleep, within, read }) {
+  await b.open(url);
+  await within(20000, b.loaded()); await sleep(3500);
+  const top = await read(b.run);
+  await within(9000, b.shot(top));
+  if (!top || top.robot || consent(top)) return top;
+  for (let i = 0; i < 4; i++) { await within(4000, b.run('scrollBy(0, innerHeight * .9)')); await sleep(700); }
+  const end = await read(b.run);
+  return { ...top, adCount: Math.max(top.adCount, end?.adCount || 0), ads: (end?.adCount || 0) > top.adCount ? end.ads : top.ads, holeCount: Math.max(top.holeCount, end?.holeCount || 0), holes: [...new Set([...top.holes, ...(end?.holes || [])])].slice(0, 6),
+    images: Math.max(top.images, end?.images || 0), text: Math.max(top.text, end?.text || 0), links: Math.max(top.links, end?.links || 0) };
 }
 function makeBaseline(target, runId, reports) {
   if (!runId || !reports.length) throw Error('Provide a run ID and report JSON files');
@@ -62,7 +101,7 @@ function makeBaseline(target, runId, reports) {
   }
   fs.writeFileSync(target, '{"schema":1,"runId":' + JSON.stringify(runId) + ',"sites":{\n' + Object.entries(sites).sort(([a],[b]) => a.localeCompare(b)).map(([k,v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}}\n');
 }
-function selfTest() {
+async function selfTest() {
   const assert = require('node:assert/strict');
   const good = { text:1000, links:100, images:20, videos:1, inputs:1, menu:1, main:1, height:1600, moved:true, adCount:0, holeCount:0, loaded:1000 };
   const prior = (s = good, c = good) => ({ sultan: compact(s), chrome: compact(c) });
@@ -75,7 +114,21 @@ function selfTest() {
     ['improved loss ignored', () => assert.deepEqual(compare({...good,text:450},good,prior({...good,text:300})).regressions,[])],
     ['new site not regression', () => { const d = compare({...good,text:10},good); assert.equal(d.priorStatus,'no-baseline'); assert.equal(d.regressions.length,0); assert.match(d.observations[0],/LESS TEXT/); }],
     ['robot in either browser', () => { for (const [a,b,kind] of [[{...good,robot:true},good,'robot-sultan'],[good,{...good,robot:true},'robot-chrome'],[{robot:true},{robot:true},'robot-both']]) { const d=compare(a,b,prior()); assert.equal(d.status,kind); assert.equal(d.regressions.length,0); } }],
-    ['Chrome consent differing', () => { const d=compare({...good,text:20},{...good,cover:'dialog#gdpr: cookies'},prior()); assert.equal(d.status,'consent-chrome'); assert.equal(d.regressions.length,0); }],
+    ['Chrome consent, Sultan own deterioration', () => { const d=compare({...good,text:20,links:10,images:1,menu:0,moved:false,adCount:2,holeCount:3},{...good,cover:'dialog#gdpr: cookies'},prior()); assert.equal(d.status,'consent-chrome'); assert.equal(d.comparison,'sultan-only'); for(const label of ['LESS TEXT','FEWER LINKS','FEWER PICTURES','NO MENU','CANNOT SCROLL','ADS','EMPTY BOXES']) assert(d.regressions.some(x=>x.startsWith(label)),label); }],
+    ['Chrome consent ignores unrelated Chrome counts', () => { const d=compare(good,{...good,text:1,links:1,images:0,menu:0,cookiePrompt:true},prior()); assert.equal(d.comparison,'sultan-only'); assert.deepEqual(d.regressions,[]); }],
+    ['Chrome consent, prior consent too', () => { const d=compare({...good,adCount:1},{...good,cookiePrompt:true},prior(good,{...good,cookiePrompt:true})); assert.equal(d.comparison,'sultan-only'); assert.match(d.regressions[0],/ADS/); }],
+    ['prior Chrome consent now clear uses Sultan baseline', () => { const d=compare({...good,images:2},good,prior(good,{...good,cookiePrompt:true})); assert.equal(d.comparison,'sultan-only'); assert.match(d.regressions[0],/FEWER PICTURES/); }],
+    ['Chrome consent and Sultan error/no answer', () => { for(const s of [null,{...good,url:'chrome-error://chromewebdata/'}]) { const d=compare(s,{...good,cookiePrompt:true},prior(good,{...good,cookiePrompt:true})); assert.equal(d.comparison,'sultan-only'); assert.match(d.regressions[0],/POSSIBLE BREAKAGE/); } }],
+    ['previous broken Sultan not a clean baseline', () => { for(const p of [null,{...good,cookiePrompt:true},{...good,robot:true},{...good,error:true}]) { const d=compare({...good,text:1},{...good,cookiePrompt:true},prior(p,good)); assert.equal(d.comparison,'none'); assert.deepEqual(d.regressions,[]); } }],
+    ['new site with Chrome consent not a regression', () => { const d=compare(good,{...good,cookiePrompt:true}); assert.equal(d.comparison,'none'); assert.deepEqual(d.regressions,[]); }],
+    ['Sultan prompt never compared', () => { for(const s of [{...good,cookiePrompt:true},{...good,robot:true}]) { const d=compare(s,{...good,cookiePrompt:true},prior()); assert.equal(d.comparison,'none'); assert.deepEqual(d.regressions,[]); } }],
+    ['Sultan late metrics still read while Chrome has consent', async () => {
+      const snap = {...good,ads:[],holes:[]}, late = {...snap,adCount:2,ads:['box'],holeCount:1,holes:['hole'],text:2000,links:120,images:30};
+      const fake = (top,end) => { let reads=0,opens=0,scrolls=0,shots=0; const b={open:async()=>{opens++;},loaded:async()=>{},shot:async()=>{shots++;},run:async(code)=>{if(code==='LOOK')return ++reads===1?top:end; assert.match(code,/^scrollBy/);scrolls++;}}; return {b,stats:()=>[opens,reads,scrolls,shots]}; };
+      const s=fake(snap,late),c=fake({...snap,cookiePrompt:true},null), io={sleep:async()=>{},within:async(_ms,p)=>p,read:async(run)=>run('LOOK')};
+      const [a,b]=await Promise.all([visit(s.b,'https://example.test/',io),visit(c.b,'https://example.test/',io)]);
+      assert.deepEqual(s.stats(),[1,2,4,1]); assert.deepEqual(c.stats(),[1,1,0,1]); assert.equal(b.cookiePrompt,true); assert.equal(a.text,2000); assert.equal(a.links,120); assert.equal(a.images,30); assert.equal(a.adCount,2); assert.equal(a.holeCount,1);
+    }],
     ['both consent', () => assert.equal(compare({...good,cookiePrompt:true},{...good,cookiePrompt:true},prior()).status,'consent-both')],
     ['no answer distinct', () => assert.equal(compare(null,good,prior()).status,'no-answer-sultan')],
     ['known no answer not new', () => assert.deepEqual(compare(null,good,prior(null,good)).regressions,[])],
@@ -86,10 +139,11 @@ function selfTest() {
     ['missing values not zeros', () => assert.equal(compare({},good,prior()).regressions.length,0)],
     ['compact does not retain page text or URL', () => assert.equal(Object.hasOwn(compact({...good,title:'private',url:'https://example.test/'}),'url'),false)],
   ];
-  for (const [name, run] of tests) { run(); console.log('PASS ' + name); }
+  for (const [name, run] of tests) { await run(); console.log('PASS ' + name); }
   console.log(tests.length + ' offline checks passed');
 }
-if (process.argv[2] === '--self-test') { selfTest(); process.exit(0); }
+if (process.argv[2] === '--self-test') { selfTest().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); }); }
+else {
 if (process.argv[2] === '--make-baseline') { makeBaseline(process.argv[3], process.argv[4], process.argv.slice(5)); process.exit(0); }
 const baselinePath = path.resolve(process.env.BASELINE || path.join(__dirname, 'real-sites-baseline.json'));
 const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
@@ -145,17 +199,6 @@ const LOOK = '(' + look + ')()';
 const within = (ms, p, other = null) => Promise.race([Promise.resolve(p).catch(() => other), sleep(ms).then(() => other)]);
 const read = async (run) => { const x = await within(12000, run(LOOK)); try { return JSON.parse(x); } catch { return null; } };
 
-async function visit(b, url) {
-  await b.open(url);
-  await within(20000, b.loaded()); await sleep(3500);
-  const top = await read(b.run);
-  await within(9000, b.shot(top));
-  if (!top || top.robot || consent(top)) return top; // observe the prompt; do not interact or retry
-  for (let i = 0; i < 4; i++) { await within(4000, b.run('scrollBy(0, innerHeight * .9)')); await sleep(700); } // pictures and ads that only load when you get there
-  const end = await read(b.run);
-  return top && { ...top, adCount: Math.max(top.adCount, end?.adCount || 0), ads: (end?.adCount || 0) > top.adCount ? end.ads : top.ads, holeCount: Math.max(top.holeCount, end?.holeCount || 0), holes: [...new Set([...top.holes, ...(end?.holes || [])])].slice(0, 6),
-    images: Math.max(top.images, end?.images || 0), text: Math.max(top.text, end?.text || 0), links: Math.max(top.links, end?.links || 0) };
-}
 (async () => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-real-')), cd = fs.mkdtempSync(path.join(os.tmpdir(), 'chrome-real-'));
   const s = await start(ud, { env: { SULTAN_FILTER_LISTS: '', SULTAN_SITE_LISTS: '' } }), m = await s.unlock('real-sites-test', true);
@@ -205,14 +248,14 @@ async function visit(b, url) {
   for (const [url, kind] of sites) {
     n++;
     if (process.env.DETAIL) setTimeout(() => watch(url).catch((e) => net.says.push(String(e))), 30);
-    const [a, b] = await Promise.all([within(75000, visit(sultan, url)), within(75000, visit(other, url))]);
+    const [a, b] = await Promise.all([within(75000, visit(sultan, url, { sleep, within, read })), within(75000, visit(other, url, { sleep, within, read }))]);
     const blocked = await within(3000, m.evaluate(() => { const t = current(); return Number(document.getElementById('shield-count')?.textContent || t.blocked || 0) || 0; }), 0);
     const delta = compare(a, b, baseline.sites[url]), notes = delta.regressions, known = new Set((a?.blocks || []).map((x) => x[0]));
-    const missing = notes.some((x) => /LESS|FEWER|NO /.test(x)) ? (b?.blocks || []).filter((x) => !known.has(x[0])).slice(0, 10) : [];
+    const missing = delta.comparison === 'paired' && notes.some((x) => /LESS|FEWER|NO /.test(x)) ? (b?.blocks || []).filter((x) => !known.has(x[0])).slice(0, 10) : [];
     for (const x of [a, b]) if (x) delete x.blocks;
     rows.push({ url, kind, baselineRun: baseline.runId, ...delta, notes, missing, blocked, sultan: a, chrome: b });
-    if (notes.length) console.log('SITE ' + JSON.stringify({ n, url, notes, missing, s: a && { t: a.text, l: a.links, i: a.images, v: a.videos, ads: a.ads.slice(0, 3), holes: a.holes.slice(0, 3), ms: a.loaded, title: a.title, state: a.state, focus: a.focus }, c: b && { t: b.text, l: b.links, i: b.images, v: b.videos, ads: b.adCount, ms: b.loaded, cover: b.cover.slice(0, 60) } }));
-    else if (!delta.comparable) console.log('STATUS ' + JSON.stringify({ n, url, status: delta.status, priorStatus: delta.priorStatus, observations: delta.priorStatus === 'no-baseline' ? delta.observations : [] }));
+    if (notes.length) console.log('SITE ' + JSON.stringify({ n, url, status: delta.status, comparison: delta.comparison, notes, missing, s: a && { t: a.text, l: a.links, i: a.images, v: a.videos, ads: a.ads.slice(0, 3), holes: a.holes.slice(0, 3), ms: a.loaded, title: a.title, state: a.state, focus: a.focus }, c: b && { t: b.text, l: b.links, i: b.images, v: b.videos, ads: b.adCount, ms: b.loaded, cover: b.cover.slice(0, 60) } }));
+    else if (!delta.comparable || delta.status !== 'comparable' || delta.comparison === 'sultan-only') console.log('STATUS ' + JSON.stringify({ n, url, status: delta.status, priorStatus: delta.priorStatus, comparison: delta.comparison, observations: delta.priorStatus === 'no-baseline' ? delta.observations : [] }));
     if (net && notes.length) for (const [k, list] of Object.entries({ open: [...net.open.values()], failed: net.failed, says: net.says })) console.log('DETAIL ' + new URL(url).hostname + ' ' + k + ' ' + JSON.stringify(list.slice(0, 60)));
     if (process.env.PICTURES && notes.length) {
       const pic = (who) => { try { return fs.readFileSync(file(who)).toString('base64'); } catch { return ''; } };
@@ -225,7 +268,8 @@ async function visit(b, url) {
     }
     fs.writeFileSync(path.join(out, 'report-' + part + '.json'), JSON.stringify(rows, null, 1));
   }
-  console.log('SUMMARY ' + JSON.stringify({ total: rows.length, regressions: rows.filter((r) => r.regressions.length).length, comparable: rows.filter((r) => r.comparable).length, statuses: rows.reduce((acc,r) => (acc[r.status] = (acc[r.status] || 0) + 1, acc), {}) }));
+  console.log('SUMMARY ' + JSON.stringify({ total: rows.length, regressions: rows.filter((r) => r.regressions.length).length, comparable: rows.filter((r) => r.comparable).length, paired: rows.filter((r) => r.comparison === 'paired').length, sultanOnly: rows.filter((r) => r.comparison === 'sultan-only').length, statuses: rows.reduce((acc,r) => (acc[r.status] = (acc[r.status] || 0) + 1, acc), {}) }));
   console.log('INFO errors in Sultan\u2019s window: ' + JSON.stringify(s.errors.slice(0, 5)));
   await within(8000, chrome.close()); await s.kill(); process.exit(0);
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });
+}
