@@ -68,7 +68,7 @@ async function fixture(t, policies) {
   const ctx={settings:{autoUpdate:true},fromUI:()=>true,mode:'real',vaultKey:'synthetic',mainWin:{isDestroyed:()=>false,webContents:{send:(...a)=>notices.push(a)}},userFile:n=>path.join(dir,n),downloadsRunning:()=>false};
   const parts={electron:{app:{isPackaged:true,getVersion:()=> '1.0.0'},ipcMain:{handle:(n,f)=>calls.set(n,f)}},'electron-updater':{autoUpdater:u},'./package.json':{updateKeys:[publicKey]},'./update-check':{guard},fs};
   const module={exports:{}};
-  vm.runInNewContext(source,{module,require:n=>parts[n],process:{env:{},versions:process.versions},setTimeout:()=>0,setInterval:()=>0,setImmediate});
+  vm.runInNewContext(source,{module,require:n=>parts[n],process:{env:{},versions:process.versions},setTimeout:()=>0,setInterval:()=>0,clearInterval(){},setImmediate});
   module.exports(ctx).setupUpdater();
   const state=()=>calls.get('update:state')({}),check=()=>calls.get('update:check')({});
   const ready=async()=>{for(let i=0;i<100&&!state();i++)await delay(10);assert.equal(state(),'9.0.0');};

@@ -45,7 +45,7 @@ function fixture() {
   const container=new Node('main');doc.body.append(container);
   const items=new Map(Array.from({length:500},(_,i)=>[i+1,{
     id:i+1,name:'File '+(i+1)+'.pdf',state:i===499?'progressing':'completed',
-    started:1700000000000-i*3600000,received:100,total:1000,speed:30,path:'/dummy',check:i===499?'':'clean',
+    started:1700000000000-i*3600000,received:i===499?100:1000,total:1000,speed:30,path:'/dummy',check:i===499?'':'clean',
     canOpenAfter:i===499,openAfter:false
   }]));
   const intl={DateTimeFormat:Intl.DateTimeFormat, RelativeTimeFormat:Intl.RelativeTimeFormat,
@@ -82,7 +82,7 @@ test('500 downloads: one progress update formats only the changed transfer, sear
 test('one state change preserves surviving controls in place, scroll and new check state',()=>{
   const f=fixture();f.draw();const row=f.row(1),btn=row.querySelector('[data-action="show"]');btn.focus();
   f.container.scrollTop=280;
-  f.items.get(500).state='completed';f.items.get(500).check='checking';
+  Object.assign(f.items.get(500),{state:'completed',check:'checking',received:1000});
   const complete=f.measure(f.draw);
   assert.equal(f.row(1),row);assert.equal(f.doc.activeElement,btn);assert.equal(f.container.scrollTop,280);
   assert(!f.row(500).querySelector('[data-action="open"]'));
@@ -93,7 +93,7 @@ test('one state change preserves surviving controls in place, scroll and new che
   f.items.get(500).check='kept';f.draw();
   assert(f.row(500).querySelector('[data-action="open"]'));
   assert.match(f.row(500).querySelector('.meta').textContent,/threat/);
-  f.items.get(1).total=3000;f.draw();
+  Object.assign(f.items.get(1),{total:3000,received:3000});f.draw();
   assert.match(row.querySelector('.meta').textContent,/3 kB/);
   console.log({complete});
   assert(complete.moves<50,'do not detach hundreds of unchanged rows');

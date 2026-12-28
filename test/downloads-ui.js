@@ -26,7 +26,7 @@ async function run(browser) {
         '2026-03-29T00:59:59Z','2026-03-29T01:00:00Z','2026-03-29T21:59:59Z','2026-03-29T22:00:00Z'];
       const kinds = ['completed','cancelled','interrupted','failed','cancelled','interrupted'];
       times.forEach((time,i) => testEvents.onDownload({
-        id:i+1, started:Date.parse(time), state:kinds[i], received:20, total:40,
+        id:i+1, started:Date.parse(time), state:kinds[i], received:kinds[i] === 'completed' ? 40 : 20, total:40,
         name:'file-' + i, pageTitle:i === 1 ? 'Cedar Notes' : undefined,
         retryable:i === 3 ? retryBlob : true, stream:i === 4, private:i === 5,
       }));
