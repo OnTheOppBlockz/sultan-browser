@@ -32,7 +32,7 @@ function harness(seed = {}) {
   function event(ses) { return { sender: { session: ses, getType: () => 'webview' }, senderFrame: { url: 'https://example.test/' } }; }
   function put(ses, items) { handlers['sultan:storage-keep'](event(ses), items); }
   function get(ses) { const e = event(ses); handlers['sultan:storage-get'](e); return copy(e.returnValue); }
-  return { ctx, api, disk, installs, put, get, fail: v => fail = v };
+  return { ctx, api, disk, installs, put, get, fail: v => fail = v, runTimers() { const all = [...timers.values()]; timers.clear(); for (const f of all) f(); } };
 }
 test('legacy vault uses Main cookie and HTTPS site storage fields unchanged', async () => {
   const h = harness({ workspaceList: [], siteCookies: [cookie('main')], siteStorage: { 'https://example.test': { items: { who: 'main' }, at: 1 } } });
@@ -85,4 +85,29 @@ test('retention disabled discards kept data in every workspace', async () => {
   const h = harness(); h.api.sessionOf(0).cookies.fixture([cookie('a')]); h.api.sessionOf(1).cookies.fixture([cookie('b')]); await h.api.keep();
   h.ctx.settings.keepSignedIn=false; await h.api.keep();
   assert.deepEqual(h.disk.at(-1), [[],{},{}]);
+});
+test('a space that could not be emptied is never given to another workspace', async () => {
+  for (const how of ['removed', 'locked']) {
+    const h = harness(), old = h.api.sessionOf(1);
+    old.clearStorageData = async () => { throw Error('engine busy'); };
+    if (how === 'locked') await h.api.wipe(); else { h.ctx.workspaceList = [{ id: 2, own: true }]; h.api.tidy(() => {}); h.runTimers(); await new Promise(setImmediate); h.runTimers(); await new Promise(setImmediate); }
+    h.ctx.workspaceList = [{ id: 5, own: true }];
+    assert.notEqual(h.api.sessionOf(5), old, how);
+  }
+});
+test('nothing is forgotten or emptied when the change could not be saved', async () => {
+  const h = harness(), one = h.api.sessionOf(1); one.cookies.fixture([cookie('one')]); await h.api.keep();
+  h.ctx.workspaceList = [{ id: 2, own: true }];
+  assert.throws(() => h.api.tidy(() => { throw Error('disk full'); }), /disk full/);
+  h.ctx.workspaceList = [{ id: 1, own: true }, { id: 2, own: true }];
+  assert.equal(h.ctx.spaceData[1].cookies[0].value, 'one'); assert.equal(h.api.idOf(one), 1);
+  assert.equal((await one.cookies.get({}))[0].value, 'one');
+});
+test('a download is tried again with the account it began in, or not at all', async () => {
+  const h = harness(), [a, b] = [0, 1].map((id) => h.api.sessionOf(id));
+  h.api.noteDownload(7, b); h.api.noteDownload(8, a); // the same address in both
+  assert.equal(h.api.downloadSession(7), b); assert.equal(h.api.downloadSession(8), a);
+  await h.api.wipe(); assert.equal(h.api.downloadSession(7), h.api.sessionOf(1), 'after unlocking');
+  h.ctx.workspaceList = []; h.api.tidy(() => {}); h.ctx.workspaceList = [{ id: 1, own: true }]; // a new one with the same number
+  assert.equal(h.api.downloadSession(7), null); assert.equal(h.api.downloadSession(8), a);
 });

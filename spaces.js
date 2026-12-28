@@ -61,17 +61,21 @@ module.exports = (ctx, setUp) => {
     }
   }
   // Workspaces were changed: a space that is gone, or no longer has its own sign-ins, is forgotten and emptied
-  function tidy() {
+  // `save` writes the vault. When that fails, nothing here has changed.
+  function tidy(save) {
+    const before = { ...ctx.spaceData };
     for (const id of Object.keys(ctx.spaceData).map(Number)) if (!own(id)) delete ctx.spaceData[id];
+    try { save(); } catch (e) { ctx.spaceData = before; throw e; }
     for (const [id, slot] of [...slots]) if (!own(id)) {
       slots.delete(id); emptying.add(slot);
       const ses = sessions.get(slot);
-      // twice: a page that was just closing may still write something
-      empty(ses).catch(() => {}).then(() => new Promise((r) => setTimeout(r, 1500))).then(() => empty(ses)).catch(() => {}).finally(() => emptying.delete(slot));
+      // twice: a page that was just closing may still write something. A session that can't be emptied is never used again.
+      empty(ses).catch(() => {}).then(() => new Promise((r) => setTimeout(r, 1500))).then(() => empty(ses)).then(() => emptying.delete(slot), () => {});
     }
+    for (const [id, space] of downloadedIn) if (space && !own(space)) downloadedIn.set(id, -1);
   }
   // Locked: every space is emptied (the ordinary one by main.js). The vault keeps what is needed to sign in again.
-  async function wipe() { slots.clear(); await Promise.all([...sessions.values()].map((ses) => empty(ses).catch(() => {}))); }
+  async function wipe() { slots.clear(); await Promise.all([...sessions].map(([slot, ses]) => empty(ses).catch(() => emptying.add(slot)))); }
   function read(data) {
     const out = {};
     if (data && typeof data === 'object' && !Array.isArray(data)) for (const [id, x] of Object.entries(data)) {
@@ -209,8 +213,8 @@ module.exports = (ctx, setUp) => {
 
   // "Try again" on a failed download asks with the sign-ins it was started with
   const downloadedIn = new Map();
-  function noteDownload(url, ses) { downloadedIn.delete(url); downloadedIn.set(url, ses); if (downloadedIn.size > 200) downloadedIn.delete(downloadedIn.keys().next().value); }
-  const downloadSession = (url) => { const ses = downloadedIn.get(url); return ses && idOf(ses) >= 0 ? ses : main(); };
+  function noteDownload(id, ses) { downloadedIn.set(id, idOf(ses)); }
+  const downloadSession = (id) => { const space = downloadedIn.get(id); return space >= 0 ? sessionOf(space) : null; };
   app.on('quit', () => clearInterval(keepTimer));
 
   return { sessionOf, partitionFor, idOf, everySession, tidy, wipe, read, hasKept, forgetKept, forgetSites, bringBack, afterNetCrash, keep, startKeeping, cancelSoon, flushStorage, dropStorageTimer, noteDownload, downloadSession };

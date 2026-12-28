@@ -221,9 +221,9 @@ async function setOwnSignIns(id, on) {
   const w = workspaces.find((x) => x.id === id);
   if (!w || !!w.own === on) return;
   const its = tabs.filter((t) => (t.ws || 0) === id && (!t.pinned || t.space === id || on));
-  if (on) { w.own = true; await saveWorkspaces(); } else delete w.own;
+  if (on) { w.own = true; if (!await saveWorkspaces()) { delete w.own; return; } } else delete w.own;
   moveToWs(on ? its.filter((t) => !t.pinned) : its, id);
-  if (!on) { for (const t of tabs) if (t.space === id) t.space = 0; await saveWorkspaces(); savePins(); } // only now: no page of the old space is left
+  if (!on) { for (const t of tabs) if (t.space === id) t.space = 0; if (!await saveWorkspaces()) w.own = true; savePins(); } // only now: no page of the old space is left
   applyWsVisibility(); drawWorkspaces();
 }
 function addWorkspace(name) {

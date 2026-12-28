@@ -1754,9 +1754,9 @@ ipcMain.handle('video:run', async (e, wcId, scoreCode, code, opts = {}) => {
 });
 ipcMain.handle('workspaces:set', (e, list) => {
   if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
+  const before = workspaceList;
   workspaceList = list.filter((w) => w && Number.isInteger(w.id) && w.id > 0 && w.id < 1000).slice(0, 8).map((w) => ({ id: w.id, name: String(w.name || '').slice(0, 30), ...(w.own === true ? { own: true } : {}) }));
-  spaces.tidy();
-  saveVault();
+  try { spaces.tidy(saveVault); } catch { workspaceList = before; return false; } // it has said "Could not save"
   return true;
 });
 ipcMain.handle('wallpaper:set', (e, pic) => {
@@ -1838,7 +1838,7 @@ ipcMain.handle('download:action', async (e, { id, action } = {}) => {
     }
     return await downloadActions.act(downloads, id, action, {
       // Re-enter will-download, including its risky-file checks and Save dialog.
-      retry: url => spaces.downloadSession(url).downloadURL(url),
+      retry: url => spaces.downloadSession(id).downloadURL(url),
       open: file => shell.openPath(file),
       show: file => shell.showItemInFolder(file),
       remove: file => fs.promises.rm(file, { force: true }),

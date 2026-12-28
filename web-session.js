@@ -305,7 +305,6 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
   // Download guard: block programs and scripts (the usual "update your player" malware)
   ses.on('will-download', (_e, item, from) => {
     const name = item.getFilename(), url = item.getURL();
-    ctx.spaces.noteDownload(url, ses);
     // A download link that opened a new tab: nothing will ever show there, so the tab goes again
     const own = from && !from.isDestroyed() ? from.getURL() : '', empty = !own || own === 'about:blank';
     const page = empty && from ? ctx.cameFrom.get(from.id) || '' : own;
@@ -325,6 +324,7 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
     else if (ctx.mainWin) ctx.downloadLocations.apply(ctx.mainWin, item, name);
     const id = ++ctx.downloadSeq;
     ctx.downloads.set(id, item);
+    ctx.spaces.noteDownload(id, ses);
     const started = Date.now();
     let told = {};
     const send = (more) => { told = { ...told, ...more }; if (ctx.mainWin && !ctx.mainWin.isDestroyed() && ctx.downloads.has(id)) ctx.mainWin.webContents.send('download', told); };

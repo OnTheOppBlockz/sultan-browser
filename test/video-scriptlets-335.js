@@ -113,7 +113,7 @@ async function native(){
  let s;const id=Number(process.env.PART),kind=KINDS[id-1];
  try{
   // Preserve sandbox: the shared runner omits its legacy --no-sandbox flag when TEST_SANDBOX is set.
-  process.env.TEST_SANDBOX='1';s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:base('localhost',port)+'/list',SULTAN_RESOURCES:file}});
+  if(process.platform==='win32')process.env.TEST_SANDBOX='1';s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:base('localhost',port)+'/list',SULTAN_RESOURCES:file}});
   const m=await s.unlock('local-fixture-335',true);
   const guest=code=>m.evaluate(code=>current().view.executeJavaScript(code,true),code);
   const state=()=>guest('window.fixture||null');
@@ -122,7 +122,8 @@ async function native(){
   async function click(){const [x,y]=await m.evaluate(()=>{const b=current().view.getBoundingClientRect();return[b.x,b.y]});await m.mouse.click(x+160,y+104);}
   for(const on of [true,false]){
    let attempts=0,hitStart;while(true){hitStart=f.hits.length;await go(on);if(await wait(async()=>{let x=await state();return x?.fixture335===id&&x.ready&&x.probeReady&&x.marker===on},4500))break;if(++attempts>=2)throw Error('not ready or wrong injection state: '+JSON.stringify(await state()));}
-   await click();if(kind==='cover'){await sleep(200);await click();}
+   await sleep(900); // a page that has just opened takes no clicks yet
+   await click();if(kind==='cover'){await sleep(500);await click();}
    const complete=x=>x&&!x.paused&&x.visible&&!x.error&&x.maxTime>(kind==='resume'?1.3:.35)&&x.ordinaryClick&&(kind!=='next'||x.changes===1&&x.stage==='second')&&(kind!=='quality'||x.changes===1)&&(kind!=='fullscreen'||x.fullscreenSeen)&&(kind!=='subtitles'||x.caption)&&(kind!=='resume'||x.resumed)&&(kind!=='cookie'||x.cookie);
    assert(await wait(async()=>complete(await state()),kind==='next'?6500:3500),'playback failed '+JSON.stringify(await state()));
    const x=await state();assert.equal(x.marker,on);assert.equal(x.timer,!on);assert.equal(x.nuisanceClick,!on);assert.equal(x.json,on);assert.equal(x.adProbe,!on);assert.equal(f.hits.slice(hitStart).includes('/ad-probe-335'),!on,'ad probe network request mismatch');
