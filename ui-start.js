@@ -1,5 +1,73 @@
 /* ====================== start ====================== */
 
+// Reuse the one existing update bar. A downloaded update takes priority over
+// installed-version notes; only the person's explicit action opens the notes.
+function wireUpdateBar(init) {
+  const valid = v => typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v);
+  const newer = (a,b) => {
+    const x=a.split('.').map(Number), y=b.split('.').map(Number);
+    for (let i=0;i<3;i++) if (x[i]!==y[i]) return x[i]>y[i];
+    return false;
+  };
+  const version=valid(init.version) ? init.version : '';
+  releaseNotesVersion = mode === 'real' ? version : '';
+  if (mode !== 'real') return;
+  const bar=document.getElementById('updatebar'), text=document.getElementById('updatebar-text');
+  const go=document.getElementById('updatebar-go'), later=document.getElementById('updatebar-later');
+  text.setAttribute('role','status'); text.setAttribute('aria-atomic','true');
+  const seen=settings.seenVersion;
+  const upgrade=!!(version && valid(seen) && newer(version,seen));
+  let installed=upgrade && settings.tourDone && !init.skipTour && hasWhatsNew(version) ? version : '';
+  let ready='', dismissed='', busy=false, eventCount=0;
+  let kind='';
+  const privateView=()=>mode==='real' && !bossOn && !document.body.matches('.boss, .plain');
+  const render=()=>{
+    kind='';
+    if(!privateView()){bar.hidden=true;return;}
+    if(ready){
+      if(ready===dismissed){bar.hidden=true;return;}
+      kind='ready';
+      text.textContent='Sultan ' + ready + ' is ready. Restart to use it (or it installs next time you close Sultan). You’ll unlock with your usual password.';
+      go.textContent=T('Restart now');
+    }else if(installed){
+      kind='installed';
+      text.textContent=T('Sultan {version} is installed.').replace('{version}',installed);
+      go.textContent=T('What’s new');
+    }else{bar.hidden=true;return;}
+    later.textContent=T('Later');
+    go.disabled=later.disabled=busy;
+    bar.hidden=false;
+  };
+  const received=v=>{if(typeof v==='string' && v && mode==='real'){ready=v;render();}};
+  window.sultan.onUpdateReady(v=>{eventCount++;received(v);});
+  const initialEvents=eventCount;
+  window.sultan.updateState().then(v=>{if(eventCount===initialEvents)received(v);}).catch(()=>{});
+  window.sultan.onBoss(()=>render());
+  const act=async open=>{
+    if(busy || !privateView() || document.body.matches('.covered') || !kind) return;
+    if(kind==='ready'){
+      if(open) window.sultan.installUpdate();
+      else{dismissed=ready;render();}
+      return;
+    }
+    const selected=installed;
+    if(!selected)return;
+    busy=true;render();
+    try{
+      // Do not consume the notice before the visitor chooses. An unsuccessful
+      // save leaves it available for retry, including after a restart.
+      if(await saveSetting({seenVersion:selected}) && settings.seenVersion===selected) installed='';
+      if(open && privateView())openWhatsNew(selected);
+    }finally{busy=false;render();}
+  };
+  go.addEventListener('click',()=>act(true));
+  later.addEventListener('click',()=>act(false));
+  // Establish the installed version on a first install or an upgrade without
+  // notes. Do not turn a downgrade into a fresh upgrade announcement later.
+  if(version && !installed && (!valid(seen) || upgrade) && !init.skipTour) saveSetting({seenVersion:version});
+  render();
+}
+
 (async function boot() {
   const init = await window.sultan.init();
   mode = init.mode;
@@ -69,17 +137,7 @@
     bar.querySelector('#nagbar-later').textContent = 'OK';
     bar.hidden = false;
   }
-  // A new version was downloaded in the background: offer to restart into it
-  const showUpdate = (version) => {
-    if (mode !== 'real' || !version) return;
-    const bar = document.getElementById('updatebar');
-    bar.querySelector('#updatebar-text').textContent = 'Sultan ' + version + ' is ready. Restart to use it (or it installs next time you close Sultan). You\u2019ll unlock with your usual password.';
-    bar.hidden = false;
-  };
-  window.sultan.onUpdateReady(showUpdate);
-  window.sultan.updateState().then(showUpdate).catch(() => {});
-  document.getElementById('updatebar-later').addEventListener('click', () => { document.getElementById('updatebar').hidden = true; });
-  document.getElementById('updatebar-go').addEventListener('click', () => { window.sultan.installUpdate(); });
+  wireUpdateBar(init);
   // Gentle reminder until a recovery key exists (the only way back in after a forgotten password)
   const nag = document.getElementById('nagbar');
   if (mode === 'real' && !recoverySet && !settings.recoveryNagOff && !(init.intrusion && init.intrusion.count)) nag.hidden = false;
@@ -95,14 +153,6 @@
 
   // The welcome guide, once (the decoy never shows it)
   if (mode === 'real' && !settings.tourDone && !init.skipTour) setTimeout(() => { if (!document.body.classList.contains('boss')) openTour(); }, 700);
-  // "What's new" once after a big update (like GX's): new users get the welcome guide instead
-  if (mode === 'real' && init.version && settings.seenVersion !== init.version) {
-    const major = (v) => String(v || '0').split('.')[0];
-    const show = settings.tourDone && !init.skipTour && major(settings.seenVersion || '1.0.0') !== major(init.version) && WHATS_NEW[major(init.version)];
-    saveSetting({ seenVersion: init.version });
-    if (show) setTimeout(() => { if (!document.body.classList.contains('boss')) openWhatsNew(init.version); }, 900);
-  }
-
   // Links you clicked in other programs while Sultan was closed or locked
   for (const url of await window.sultan.linksWaiting() || []) newTab(url);
 
