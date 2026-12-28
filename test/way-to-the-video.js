@@ -73,7 +73,7 @@ async function native(){
  assert(await wait(async()=>await active()===u.source&&await guest('document.readyState==="complete"'),3000),'source not loaded');await sleep(700);
  await click();
  if(c.kind==='continue'&&await wait(async()=>await active()===u.inter&&await guest('document.readyState==="complete"'),2500)){await sleep(700);await click();extraClicks++;}
- const arrived=()=>c.kind==='frame'?guest('document.body.dataset.arrived==="yes"'):Promise.resolve(active()).then(async a=>a===u.target&&await guest('document.getElementById("arrived")?.textContent==="Destination '+c.n+'"'));
+ const arrived=()=>c.kind==='frame'?guest('document.body.dataset.arrived==="yes"'):m.evaluate(async ({target,n})=>{const t=tabs.find(t=>tabUrl(t)===target);return !!t&&await t.view.executeJavaScript('document.getElementById("arrived")?.textContent==="Destination '+n+'"',true)}, {target:u.target,n:c.n});
  let reached=await wait(arrived,c.kind==='eight'?10000:c.kind==='three'?5000:2500);
  if(c.kind==='back'&&reached){await m.evaluate(()=>current().view.goBack());assert(await wait(async()=>await active()===u.source&&await guest('document.readyState==="complete"'),2500),'back failed');await sleep(700);await click();extraClicks++;reached=await wait(arrived,2500);}
  const tabsNow=await m.evaluate(()=>tabs.map(t=>tabUrl(t)));
