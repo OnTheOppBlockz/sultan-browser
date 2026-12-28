@@ -117,6 +117,7 @@ async function native(part, dir) {
     console.log('RUN click: ' + name);
     await wait((name, parent) => [...document.querySelectorAll(parent + ' button')].some(b =>
       b.textContent.trim() === name && !b.disabled && b.getClientRects().length), name, parent);
+    await sleep(400); // a panel that just opened: on Windows a faster click still reaches the page behind it
     const handle = await page.evaluateHandle((name, parent) => [...document.querySelectorAll(parent + ' button')].find(b =>
       b.textContent.trim() === name && !b.disabled && b.getClientRects().length), name, parent);
     const button = handle.asElement();
@@ -135,6 +136,7 @@ async function native(part, dir) {
   async function lockSettings() {
     await page.click('#btn-settings');
     await visible('[data-category="lock"]');
+    await sleep(400);
     await page.click('[data-category="lock"]');
   }
   async function guestTitle(title) {
@@ -277,6 +279,6 @@ async function main() {
 }
 main().catch(error => {
   // Avoid printing test inputs, local key material or complete app logs.
-  console.error('FAIL first-hour ' + (process.env.PART || 'fixture') + ': ' + (error.name || 'Error'));
+  console.error('FAIL first-hour ' + (process.env.PART || 'fixture') + ': ' + (error.name || 'Error') + ' ' + (/first-hour\.js:\d+/.exec((error.stack || '').split('\n').filter((l) => /first-hour/.test(l)).slice(-2).join(' ')) || '') + ' ' + String(error.message).slice(0, 120));
   process.exitCode = 1;
 });
