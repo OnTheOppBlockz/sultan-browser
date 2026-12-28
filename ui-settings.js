@@ -464,12 +464,16 @@ function renderSettings(root) {
       const first = el('button', { className: 'btn', textContent: 'Set up on the first PC\u2026' });
       const join = el('button', { className: 'btn ghost', textContent: 'Join with a code\u2026' });
       const start = async (typed) => {
+        const previous = note.textContent;
         first.disabled = join.disabled = true;
-        const res = await window.sultan.syncStart(typed);
-        first.disabled = join.disabled = false;
-        if (res.cancelled) return;
-        if (!res.ok) { note.textContent = T(res.error); return; }
-        drawSync(typed === undefined ? await window.sultan.syncCode() : '');
+        note.textContent = T('Loading…');
+        try {
+          const res = await window.sultan.syncStart(typed);
+          if (res?.cancelled) { note.textContent = previous; return; }
+          if (!res?.ok) { note.textContent = T(res?.error || 'Try again'); return; }
+          await drawSync(typed === undefined ? await window.sultan.syncCode() : '');
+        } catch { note.textContent = T('Try again'); }
+        finally { first.disabled = join.disabled = false; }
       };
       first.addEventListener('click', () => start());
       join.addEventListener('click', () => start(field.value));
@@ -551,11 +555,16 @@ function renderSettings(root) {
   const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
   const runBackup = async (restore) => {
     if (!bkPw.value) { bkNote.textContent = 'Enter your password first.'; bkPw.focus(); return; }
+    const previous = bkNote.textContent;
     bkSave.disabled = bkLoad.disabled = true;
-    const res = restore ? await window.sultan.backupImport(bkPw.value) : await window.sultan.backupExport(bkPw.value);
-    bkSave.disabled = bkLoad.disabled = false;
-    if (res.cancelled) return;
-    if (!res.ok) { bkNote.textContent = res.error; return; }
+    bkNote.textContent = T('Loading…');
+    let res;
+    try {
+      res = restore ? await window.sultan.backupImport(bkPw.value) : await window.sultan.backupExport(bkPw.value);
+    } catch { bkNote.textContent = T('Try again'); return; }
+    finally { bkSave.disabled = bkLoad.disabled = false; }
+    if (res?.cancelled) { bkNote.textContent = previous; return; }
+    if (!res?.ok) { bkNote.textContent = res?.error || T('Try again'); return; }
     bkPw.value = '';
     if (restore) {
       favorites = res.favorites; refreshStartPage();
@@ -800,3 +809,4 @@ function onSettings() {
   applyAudio();
   for (const t of tabs) if (t.view) injectCap(t.view);
 }
+
