@@ -151,6 +151,8 @@ async function run(){
                 if((b.getAttribute('aria-pressed')==='true')!==value)b.click();
               }
             },[whole,all]);
+            // The default search opens a closed section by itself when it finds something in it
+            await page.evaluate(()=>{const d=document.querySelector('details');if(d)d.open=false;});
             let heapBefore=null;
             if(id==='many') heapBefore=await agent.heap();
             for(const [q,expected] of checks[id]){
