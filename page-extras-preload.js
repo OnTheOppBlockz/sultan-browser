@@ -1,5 +1,19 @@
 'use strict';
-// Runs in every page, in Sultan's isolated world; only does something on Google's own sites.
+// Two small things in every page, in Sultan's isolated world: a pinch zooms, and Google's sites don't push Chrome.
+const { ipcRenderer } = require('electron');
+
+/* ---------- two fingers on a touchpad ---------- */
+// A pinch arrives as small wheel movements with Ctrl (a mouse wheel moves in big steps and is handled by the engine).
+// Pages that use it themselves, like maps, keep it.
+let pinched = 0;
+window.addEventListener('wheel', (e) => {
+  if (!e.isTrusted || !e.ctrlKey || e.defaultPrevented || e.deltaMode !== 0 || Math.abs(e.deltaY) >= 50) return;
+  pinched += e.deltaY;
+  if (Math.abs(pinched) < 25) return;
+  ipcRenderer.sendToHost('pinch', pinched < 0 ? 1 : -1);
+  pinched = 0;
+}, { passive: true });
+
 /* ---------- no "use Chrome instead" prompts from Google inside Sultan ---------- */
 // Google's own sites push their browser with pop-overs ("Entscheide dich für Chrome", "Try Chrome").
 // They are recognised by their download link or buttons and simply hidden; nothing is clicked or sent.

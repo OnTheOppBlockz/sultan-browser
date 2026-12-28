@@ -914,17 +914,5 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
   }, true);
 }
 
-/* ---------- two fingers on a touchpad ---------- */
-// A pinch arrives as small wheel movements with Ctrl (a mouse wheel moves in big steps and is handled by the engine).
-// Pages that use it themselves, like maps, keep it.
-let pinched = 0;
-window.addEventListener('wheel', (e) => {
-  if (!e.isTrusted || !e.ctrlKey || e.defaultPrevented || e.deltaMode !== 0 || Math.abs(e.deltaY) >= 50) return;
-  pinched += e.deltaY;
-  if (Math.abs(pinched) < 25) return;
-  ipcRenderer.sendToHost('pinch', pinched < 0 ? 1 : -1);
-  pinched = 0;
-}, { passive: true });
-
 // Last: pages get the engine's own Proxy (see the identity block)
 try { contextBridge.executeInMainWorld({ func: () => { if (window.Proxy.real) window.Proxy = window.Proxy.real; } }); } catch { /* none was put there */ }
