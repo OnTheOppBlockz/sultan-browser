@@ -1001,3 +1001,6 @@
 1001|Trang web nhận được quá nhiều yêu cầu. Hãy đợi một lúc rồi thử lại.
 1002|Trang web gặp lỗi nội bộ. Hãy thử lại sau.
 1003|Trang web tạm thời không hoạt động. Hãy thử lại sau.
+1004|Một giờ qua
+1005|24 giờ qua
+1006|Cookie và các thẻ đang mở không thay đổi.

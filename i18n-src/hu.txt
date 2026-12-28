@@ -1001,3 +1001,6 @@
 1001|A webhely túl sok kérést kapott. Várj egy kicsit, mielőtt újra próbálkozol.
 1002|Belső hiba történt a webhelyen. Próbáld újra később.
 1003|A webhely átmenetileg nem érhető el. Próbáld újra később.
+1004|Elmúlt óra
+1005|Elmúlt 24 óra
+1006|A sütik és a megnyitott lapok változatlanok maradnak.

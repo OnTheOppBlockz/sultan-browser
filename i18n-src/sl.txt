@@ -1001,3 +1001,6 @@
 1001|Spletno mesto je prejelo preveč zahtev. Malo počakajte, preden poskusite znova.
 1002|Na spletnem mestu je prišlo do notranje napake. Poskusite znova pozneje.
 1003|Spletno mesto začasno ni na voljo. Poskusite znova pozneje.
+1004|Zadnja ura
+1005|Zadnjih 24 ur
+1006|Piškotki in odprti zavihki ostanejo nespremenjeni.

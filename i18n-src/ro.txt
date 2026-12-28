@@ -1001,3 +1001,6 @@
 1001|Site-ul a primit prea multe cereri. Așteaptă puțin înainte de a încerca din nou.
 1002|A apărut o eroare internă pe site. Încearcă din nou mai târziu.
 1003|Site-ul este temporar indisponibil. Încearcă din nou mai târziu.
+1004|Ultima oră
+1005|Ultimele 24 de ore
+1006|Modulele cookie și filele deschise rămân neschimbate.

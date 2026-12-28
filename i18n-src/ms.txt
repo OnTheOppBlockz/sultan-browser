@@ -1001,3 +1001,6 @@
 1001|Laman menerima terlalu banyak permintaan. Tunggu sebentar sebelum mencuba lagi.
 1002|Ralat dalaman berlaku pada laman. Cuba lagi kemudian.
 1003|Laman tidak tersedia buat sementara waktu. Cuba lagi kemudian.
+1004|Sejam terakhir
+1005|24 jam terakhir
+1006|Kuki dan tab terbuka kekal tidak berubah.

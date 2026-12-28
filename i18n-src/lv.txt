@@ -1001,3 +1001,6 @@
 1001|Vietne saņēma pārāk daudz pieprasījumu. Nedaudz uzgaidiet, pirms mēģināt vēlreiz.
 1002|Vietnē radās iekšēja kļūda. Mēģiniet vēlreiz vēlāk.
 1003|Vietne īslaicīgi nav pieejama. Mēģiniet vēlreiz vēlāk.
+1004|Pēdējā stunda
+1005|Pēdējās 24 stundas
+1006|Sīkfaili un atvērtās cilnes paliek nemainīgas.

@@ -1001,3 +1001,6 @@
 1001|Nettstedet mottok for mange forespørsler. Vent litt før du prøver igjen.
 1002|Det oppstod en intern feil på nettstedet. Prøv igjen senere.
 1003|Nettstedet er midlertidig utilgjengelig. Prøv igjen senere.
+1004|Siste time
+1005|Siste 24 timer
+1006|Informasjonskapsler og åpne faner forblir uendret.

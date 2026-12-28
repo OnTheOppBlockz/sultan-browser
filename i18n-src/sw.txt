@@ -989,3 +989,6 @@
 1001|Tovuti imepokea maombi mengi mno. Subiri kidogo kabla ya kujaribu tena.
 1002|Hitilafu ya ndani imetokea kwenye tovuti. Jaribu tena baadaye.
 1003|Tovuti haipatikani kwa muda. Jaribu tena baadaye.
+1004|Saa iliyopita
+1005|Saa 24 zilizopita
+1006|Vidakuzi na vichupo vilivyofunguliwa havitabadilika.

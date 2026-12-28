@@ -1001,3 +1001,6 @@
 1001|Webbplatsen har fått för många förfrågningar. Vänta en stund innan du försöker igen.
 1002|Ett internt fel uppstod på webbplatsen. Försök igen senare.
 1003|Webbplatsen är tillfälligt otillgänglig. Försök igen senare.
+1004|Senaste timmen
+1005|Senaste 24 timmarna
+1006|Cookies och öppna flikar förblir oförändrade.
