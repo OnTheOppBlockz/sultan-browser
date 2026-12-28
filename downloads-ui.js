@@ -78,7 +78,19 @@ function updateDownloadProgress(row, d) {
 // Terminal reports can refine byte totals without changing the controls.
 // Update metadata on reused rows as well as on the initial render.
 const DOWNLOAD_CHECK = { checking: 'Checking for viruses…', clean: 'No threats found', unchecked: 'Not checked for viruses', threat: 'Microsoft Defender found a threat', kept: 'Microsoft Defender found a threat' };
+// Defend the UI as well as the terminal record: an incomplete ordinary file
+// cannot expose Open, Show or drag controls even if a stale report says completed.
+function downloadDisplayRecord(d) {
+  if (['completed', 'interrupted'].includes(d.state) && !d.private && !d.stream &&
+      Number.isSafeInteger(d.total) && d.total > 0 &&
+      Number.isSafeInteger(d.received) && d.received !== d.total) {
+    return { ...d, state: 'interrupted', path: '', check: '', incomplete: true };
+  }
+  return d;
+}
 function downloadTerminalMeta(d) {
+  d = downloadDisplayRecord(d);
+  if (d.incomplete) return T('Download incomplete') + ' · ' + (d.retryable ? T('Try again') : T('Start a new download'));
   if (d.state === 'completed') return T('Done · ') + downloadSize(d.total || d.received) + (DOWNLOAD_CHECK[d.check] ? ' · ' + T(DOWNLOAD_CHECK[d.check]) : '');
   if (d.state === 'cancelled') return T('Cancelled');
   if (d.state !== 'progressing') return T('Failed');
@@ -90,7 +102,7 @@ const downloadRowValues = new WeakMap();
 function refreshDownloadRow(row, d) {
   const values = d.state === 'progressing'
     ? [d.state, d.received, d.total, d.speed, !!d.paused, !!d.openAfter, pendingOpenChoices.get(d.id)]
-    : [d.state, d.received, d.total, d.check];
+    : [d.state, d.received, d.total, d.check, !!d.incomplete, !!d.retryable];
   const previous = downloadRowValues.get(row);
   if (previous && values.every((v, i) => Object.is(v, previous[i]))) return;
   downloadRowValues.set(row, values);
@@ -136,13 +148,13 @@ function drawDownloads(container) {
     search.focus();
   }
   const query = downloadSearchText(container.querySelector('input[type=search]').value.trim());
-  const items = [...downloadsList.values()]
+  const items = [...downloadsList.values()].map(downloadDisplayRecord)
     .filter(d => !query || [d.name, d.filename, d.pageTitle, d.title].some(value =>
       typeof value === 'string' && downloadSearchText(value).includes(query)))
     .sort((a, b) => b.started - a.started || b.id - a.id);
   const rows = [...body.querySelectorAll('.dl')];
   // Byte updates must not detach the button a keyboard user is pressing.
-  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.stream, !!d.retryable, !!d.canOpenAfter, d.started, d.check || '']);
+  const layoutKey = d => JSON.stringify([d.id, !!d.path, d.name, d.state, !!d.paused, !!d.private, !!d.stream, !!d.retryable, !!d.canOpenAfter, d.started, d.check || '', !!d.incomplete]);
   if (items.length && items.length === rows.length && items.every((d, i) => rows[i].dataset.layout === layoutKey(d))) {
     items.forEach((d, i) => refreshDownloadRow(rows[i], d));
     return;
@@ -236,7 +248,7 @@ function drawDownloads(container) {
       name,
       el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' || d.check === 'threat' || d.check === 'kept' ? ' bad' : ''), textContent: '' }),
       d.state === 'progressing' ? el('div', { className: 'prog', role: 'progressbar' }, el('i')) : '', acts);
-    if (d.state === 'completed' && !d.private && d.path && !['checking', 'threat'].includes(d.check)) {
+    if (['completed', 'interrupted'].includes(d.state) && !d.private && d.path && !['checking', 'threat'].includes(d.check)) {
       name.draggable = true;
       name.addEventListener('dragstart', event => {
         event.preventDefault();
