@@ -7,8 +7,8 @@ const { ipcRenderer, contextBridge } = require('electron');
   // doesn't stand out and Google's sign-in doesn't take it for an "embedded" app browser.
   // Optional (Settings): on Google's sign-in pages only, an ordinary Firefox instead.
   let id = { google: 'chrome' };
-  try { id = ipcRenderer.sendSync('sultan:identity') || id; } catch { /* keep the default */ }
   const googleSignIn = location.protocol === 'https:' && /^(accounts\.google\.com|accounts\.youtube\.com)$/i.test(location.hostname);
+  if (googleSignIn) try { id = ipcRenderer.sendSync('sultan:identity') || id; } catch { /* keep the default */ } // no other page waits
   const win = process.platform === 'win32', mac = process.platform === 'darwin';
 
   if (googleSignIn && id.google === 'firefox') {
