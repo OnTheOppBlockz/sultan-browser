@@ -369,15 +369,19 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   if ((!/^(https?|blob):$/.test(location.protocol) && location.href !== 'about:srcdoc') || /^accounts\.(google|youtube)\.com$/.test(location.hostname)) return;
   const cover = () => {
     const SAME = { Navigator: ['hardwareConcurrency', 'deviceMemory'], NavigatorUAData: ['brands', 'getHighEntropyValues', 'toJSON'], Function: ['toString'],
-      CanvasRenderingContext2D: ['getImageData'], HTMLCanvasElement: ['toDataURL', 'toBlob'], WebGLRenderingContext: ['getParameter', 'readPixels'],
-      WebGL2RenderingContext: ['getParameter', 'readPixels'], AudioBuffer: ['getChannelData'], AnalyserNode: ['getFloatFrequencyData'] };
-    const mine = Object.entries(SAME).flatMap(([type, names]) => names.map((name) => [type, name, window[type] && Object.getOwnPropertyDescriptor(window[type].prototype, name)])).filter((x) => x[2]);
+      CanvasRenderingContext2D: ['getImageData'], HTMLCanvasElement: ['toDataURL', 'toBlob'], AudioBuffer: ['getChannelData'], AnalyserNode: ['getFloatFrequencyData'] };
+    // Very large in every frame that has them, so a frame gets these two only once it asks for 3D graphics
+    const LARGE = { WebGLRenderingContext: ['getParameter', 'readPixels'], WebGL2RenderingContext: ['getParameter', 'readPixels'] };
+    const own = (type, name) => window[type] && Object.getOwnPropertyDescriptor(window[type].prototype, name);
+    const give = (w, list) => { for (const type in list) for (const name of list[type]) { const d = own(type, name); if (d && w[type]) define(w[type].prototype, name, d); } };
     const covered = new WeakSet(), chrome = window.chrome, define = Object.defineProperty;
     const dress = (w) => {
       try {
         if (!w || covered.has(w) || w.location.href !== 'about:blank') return;
         covered.add(w);
-        for (const [type, name, own] of mine) if (w[type]) define(w[type].prototype, name, own);
+        give(w, SAME);
+        const canvas = w.HTMLCanvasElement.prototype, open = Object.getOwnPropertyDescriptor(canvas, 'getContext');
+        define(canvas, 'getContext', { ...open, value: new Proxy(open.value, { apply: (get, self, args) => { if (/webgl/i.test(args[0])) give(w, LARGE); return Reflect.apply(get, self, args); } }) });
         for (const name of ['contentWindow', 'contentDocument']) define(w.HTMLIFrameElement.prototype, name, frame[name]);
         if (chrome && !w.chrome) define(w, 'chrome', { value: chrome, writable: true, configurable: true, enumerable: true });
       } catch (e) { /* another site's frame, or closed */ }
