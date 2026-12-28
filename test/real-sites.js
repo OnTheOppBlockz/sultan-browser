@@ -8,7 +8,7 @@ const out = path.resolve(process.argv[2] || 'real-sites-report'); fs.mkdirSync(o
 const win = process.platform === 'win32', [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number);
 const CHROME = process.env.CHROME || (win ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/opt/pw-browsers/chromium');
 const sites = fs.readFileSync(path.join(__dirname, 'real-sites.txt'), 'utf8').split(/\r?\n/).filter((l) => l && !l.startsWith('#')).map((l) => l.split(' | '))
-  .filter(([url], i) => (process.env.ONLY ? url.includes(process.env.ONLY) : i % parts === part - 1));
+  .filter(([url]) => !process.env.ONLY || process.env.ONLY.split(',').some((x) => url.includes(x))).filter((_x, i) => i % parts === part - 1);
 const VIEW = { width: 1200, height: 800 };
 
 // Runs in the page, the same in both browsers
@@ -78,8 +78,13 @@ function compare(s, c) {
   await m.evaluate(() => { document.getElementById('nagbar').hidden = true; });
   for (let i = 0; i < (Number(process.env.WAIT) || 60) && !fs.existsSync(path.join(ud, 'adblock-lists.json')); i++) await sleep(2000);
   console.log('INFO lists ' + (fs.existsSync(path.join(ud, 'adblock-lists.json')) ? 'ready' : 'NOT READY: ' + s.log.split('\n').filter((l) => /list/i.test(l)).slice(-2).join(' | ')));
-  const chrome = await puppeteer.launch({ executablePath: CHROME, headless: false, userDataDir: cd, defaultViewport: null, args: ['--no-first-run', '--no-default-browser-check', '--window-size=1260,900', ...(win ? [] : ['--no-sandbox'])] });
-  let page = (await chrome.pages())[0], n = 0;
+  const chrome = await puppeteer.launch({ executablePath: CHROME, headless: false, userDataDir: cd, defaultViewport: null, args: ['--no-first-run', '--no-default-browser-check', '--window-position=2600,0', '--window-size=1100,800', // beside the screen, so Sultan is never covered and never rests
+    '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', ...(win ? [] : ['--no-sandbox'])] });
+  const painter = (await chrome.pages())[0]; // an empty page: sites may forbid pictures of others
+  let page = await chrome.newPage(), n = 0;
+  await m.bringToFront().catch(() => {});
+  const size = await m.evaluate(() => { const r = current().view.getBoundingClientRect(); return { width: Math.round(r.width), height: Math.round(r.height) }; }); // both pages get the same room
+  console.log('INFO page size ' + size.width + 'x' + size.height);
   const file = (who) => path.join(out, String(n).padStart(3, '0') + '-' + new URL(sites[n - 1][0]).hostname + '-' + who + '.jpg');
   const sultan = {
     open: (url) => m.evaluate((u) => { closeModal(); newTab(u); while (tabs.length > 1) closeTab(tabs[0].id, []); }, url),
@@ -88,7 +93,7 @@ function compare(s, c) {
     shot: () => m.screenshot({ path: file('sultan'), type: 'jpeg', quality: 55 }),
   };
   const other = {
-    open: async (url) => { const old = page; page = await chrome.newPage(); await old.close().catch(() => {}); page.on('dialog', (d) => d.dismiss().catch(() => {})); page.goto(url, { timeout: 25000 }).catch(() => {}); },
+    open: async (url) => { const old = page; page = await chrome.newPage(); await page.setViewport(size); await old.close().catch(() => {}); page.on('dialog', (d) => d.dismiss().catch(() => {})); page.goto(url, { timeout: 25000 }).catch(() => {}); },
     loaded: async () => { await sleep(1200); while ((await page.evaluate(() => document.readyState).catch(() => 'x')) !== 'complete') await sleep(300); },
     run: (code) => page.evaluate(code),
     shot: () => page.screenshot({ path: file('chrome'), type: 'jpeg', quality: 55 }),
@@ -103,6 +108,15 @@ function compare(s, c) {
     for (const x of [a, b]) if (x) delete x.blocks;
     rows.push({ url, kind, notes, missing, blocked, sultan: a, chrome: b });
     console.log('SITE ' + JSON.stringify({ n, url, notes, missing, s: a && { t: a.text, l: a.links, i: a.images, v: a.videos, ads: a.ads.slice(0, 3), holes: a.holes.slice(0, 3), ms: a.loaded, title: a.title }, c: b && { t: b.text, l: b.links, i: b.images, v: b.videos, ads: b.adCount, ms: b.loaded, cover: b.cover.slice(0, 60) } }));
+    if (process.env.PICTURES && notes.some((x) => !/robot check in both|only in Chrome/.test(x))) {
+      const pic = (who) => { try { return fs.readFileSync(file(who)).toString('base64'); } catch { return ''; } };
+      const small = await within(9000, painter.evaluate(async (a, b) => { // Sultan on the left, Chrome on the right
+        const load = (x) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'data:image/jpeg;base64,' + x; });
+        const c = document.createElement('canvas'), W = 460; c.width = W * 2 + 8; c.height = 350; const g = c.getContext('2d'); g.fillStyle = '#777'; g.fillRect(0, 0, c.width, c.height);
+        for (const [k, i] of [await load(a), await load(b)].entries()) if (i) g.drawImage(i, k * (W + 8), 0, W, W * i.height / i.width);
+        return c.toDataURL('image/jpeg', 0.55).split(',')[1]; }, pic('sultan'), pic('chrome')));
+      if (small) console.log('PICTURE ' + new URL(url).hostname + ' ' + small);
+    }
     fs.writeFileSync(path.join(out, 'report-' + part + '.json'), JSON.stringify(rows, null, 1));
   }
   console.log('INFO errors in Sultan\u2019s window: ' + JSON.stringify(s.errors.slice(0, 5)));
