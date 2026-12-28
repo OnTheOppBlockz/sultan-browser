@@ -358,30 +358,44 @@ body:not(.plain) .gxmenu .gm-item kbd { min-inline-size: 0; overflow-wrap: anywh
     gap: 6px;
   }
   .settings-layout .settings-nav {
-    flex-direction: row; overflow: auto hidden; min-height: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+    max-block-size: 7em; overflow-y: auto; overflow-x: hidden; align-content: start; min-height: 0;
     border-inline-end: 0; border-block-end: 1px solid var(--edge);
-    scrollbar-gutter: auto; padding: 4px;
+    scrollbar-gutter: stable; padding: 4px;
   }
   .settings-layout .settings-nav button {
-    max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+    min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; padding: 6px;
   }
   .settings-layout .settings-results { padding-inline: 4px; min-height: 0; }
+  #modal-body.settings-layout .settings-results .row > :is(.label, .hint) { min-inline-size: 0; flex: 1 1 100%; }
+  #modal-body.settings-layout .settings-results .row > :is(.btn, select, .field) {
+    max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+  }
+  #modal-body.settings-layout .settings-results .appearance-choice > select { flex-basis: 100%; inline-size: 100%; }
+  #modal-body.settings-layout .settings-results .row > input[type=range] { min-inline-size: 0; }
 }
 
-/* Keep variable extension/optional tools on one scrollable row instead of
+/* Keep variable extension/optional tools within two scrollable rows rather than
    allowing them to consume unlimited toolbar height. Core navigation and
    the address field remain outside the scroller and in the original order. */
 body:not(.plain) .toolbar { container: toolbar / inline-size; }
 @container toolbar (width < 700px) {
   body:not(.plain) .toolbar .tools {
-    flex: 1 1 min(140px, 100%); flex-wrap: nowrap;
-    overflow: auto hidden; min-inline-size: 0;
-    max-inline-size: 100%; margin-inline: 0; padding: 3px;
+    flex: 1 1 min(140px, 100%); flex-wrap: wrap; overflow: auto; overflow-x: hidden; min-inline-size: 0; max-inline-size: 100%; margin-inline: 0; padding: 3px;
+    max-block-size: calc(2 * var(--nav-size) + 10px); align-content: start;
   }
-  body:not(.plain) .toolbar .tools > * { flex-shrink: 0; }
+  body:not(.plain) .toolbar .tools > * { min-inline-size: 0; max-inline-size: 100%; flex-shrink: 0; }
+  body:not(.plain) .toolbar #ext-buttons { flex-wrap: wrap; max-inline-size: 100%; }
+  body:not(.plain) .toolbar .url-wrap { flex: 1 1 min(180px, 100%); min-inline-size: min(160px, 100%); }
+  body:not(.plain) .toolbar .url-frame > :is(.url-lock, .url-act) { flex-shrink: 0; }
+}
+@container toolbar (width < 350px) {
+  body:not(.plain) .toolbar > .nav-btn { width: min(var(--nav-size), 28px); }
+  body:not(.plain) .toolbar .url-wrap { flex-basis: min(120px, 100%); min-inline-size: min(120px, 100%); }
+  body:not(.plain) .toolbar .tools { flex-basis: 100px; }
 }
 body:not(.plain) .toolbar .url-wrap {
-  margin-inline: 0; min-width: min(220px, 100%);
+  margin-inline: 0;
 }
 
 /* The small dot denotes separate site sign-ins, not workspace selection.
@@ -398,3 +412,22 @@ body:not(.plain) .ws-btn:focus-visible { outline: 2px solid var(--accent-text); 
   body:not(.plain) .ws-btn.own::before { forced-color-adjust: none; background: ButtonText; box-shadow: 0 0 0 1px ButtonFace; }
   body:not(.plain) .ws-btn[aria-pressed=true], body:not(.plain) .ws-btn:focus-visible { outline-color: Highlight; }
 }
+
+/* Narrow shell: keep the original keyboard/DOM order, never hide an action.
+   Tabs remain intentionally horizontally scrollable; the page and controls do not. */
+@media (max-width: 1050px) {
+  body:not(.plain) #findbar { flex-wrap: wrap; }
+  body:not(.plain) #find-input { flex: 1 1 120px; }
+  body:not(.plain) #find-count { min-inline-size: 0; }
+  body:not(.plain) :is(#savebar,#permbar,#hangbar,#updatebar,#nagbar) > span:not(.savebar-icon) {
+    min-inline-size: 0; white-space: normal; overflow-wrap: anywhere;
+  }
+  body:not(.plain) :is(#savebar,#permbar,#hangbar,#updatebar,#nagbar) > button { max-inline-size: 100%; overflow-wrap: anywhere; }
+}
+
+/* The two absolutely positioned address icons mirror together in RTL.
+   Reserve their text space even for a long Arabic URL/search string. */
+body:not(.plain) .url-wrap:dir(rtl) .url-lock { left: auto; right: 4px; }
+body:not(.plain) .url-wrap:dir(rtl) .url-frame > .url-act { right: auto; left: 8px; }
+body:not(.plain) .url-wrap:dir(rtl) #url { padding-left: 14px; padding-right: 37px; }
+body:not(.plain) .url-wrap:dir(rtl):has(.url-frame > .url-act:not([hidden])) #url { padding-left: 40px; }
