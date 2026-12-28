@@ -352,8 +352,14 @@ document.getElementById('wp-tab').addEventListener('click', () => { const v = op
   });
 })();
 
-// Shield: block everywhere, or pause blocking on just this site (for a player that breaks)
+// Shield: site-only repair first; global blocking is a separate choice.
 const hostOfTab = (t) => { try { const u = new URL(tabUrl(t)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
+const shieldHost = (host) => host.replace(/^www\./, '');
+const shieldText = (message, host) => T(message).replace('{site}', shieldHost(host));
+const shieldPauseMark = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+shieldPauseMark.setAttribute('class', 'shield-pause-mark');
+shieldPauseMark.setAttribute('d', 'M10 9v6M14 9v6');
+shield.querySelector('svg').append(shieldPauseMark);
 // Number of ads and trackers stopped on the current tab's page
 let blockedCounts = {};
 window.sultan.onBlockedCounts((c) => { blockedCounts = c || {}; updateShieldCount(); updateSiteCounter(); });
@@ -371,36 +377,68 @@ function updateShieldCount() {
   if (badge.hidden) shield.removeAttribute('aria-labelledby');
   else shield.setAttribute('aria-labelledby', 'btn-shield shield-count');
 }
+let shieldRead = 0;
 async function updateShield() {
+  const read = ++shieldRead, t = current(), host = t ? hostOfTab(t) : '', enabled = !!settings.adblock;
   updateShieldCount();
-  const t = current();
-  const host = t ? hostOfTab(t) : '';
-  const paused = !!(host && settings.adblock && await window.sultan.adblockSiteGet(host));
-  shield.classList.toggle('on', !!settings.adblock && !paused);
+  let paused = false;
+  try { paused = !!(host && enabled && await window.sultan.adblockSiteGet(host)); }
+  catch {
+    // An unavailable status must not be announced as on or off.
+    if (read !== shieldRead || current() !== t || (t && hostOfTab(t) !== host)) return;
+    shield.classList.remove('on', 'paused');
+    shield.title = T('Blocking status unavailable'); shield.setAttribute('aria-label', shield.title);
+    const badge = shield.querySelector('.count'); if (badge) badge.hidden = true;
+    shield.removeAttribute('aria-labelledby');
+    return;
+  }
+  if (read !== shieldRead || current() !== t || (t && hostOfTab(t) !== host) || !!settings.adblock !== enabled) return;
+  shield.classList.toggle('on', enabled && !paused);
   shield.classList.toggle('paused', paused);
-  shield.title = !settings.adblock ? 'Ad & tracker blocker: off' : paused ? 'Ad & tracker blocker: paused on ' + host.replace(/^www\./, '') : 'Ad & tracker blocker: on';
+  shield.title = enabled ? paused ? shieldText('Blocking paused on {site}', host) : T('Ad & tracker blocker: on') : T('Ad & tracker blocker: off');
+  shield.setAttribute('aria-label', shield.title);
   updateShieldCount();
 }
-shield.addEventListener('click', async () => {
-  const t = current();
-  const host = t ? hostOfTab(t) : '';
-  const action = await window.sultan.shieldMenu(host);
-  if (action === 'toggle-all') await saveSetting({ adblock: !settings.adblock });
-  else if (action === 'toggle-site') {
-    const paused = await window.sultan.adblockSite(host, !(await window.sultan.adblockSiteGet(host)));
-    toast(paused ? 'Blocking paused on ' + host.replace(/^www\./, '') : 'Blocking back on for ' + host.replace(/^www\./, ''));
-  } else if (action === 'toggle-forget') {
-    const k = host.replace(/^www\./, '');
-    const on = await window.sultan.siteForget(host, !(await window.sultan.videoPrefGet(host) || {}).forget);
-    if (on) { for (let i = history.length - 1; i >= 0; i--) { try { const h = new URL(history[i].url).hostname.replace(/^www\./, ''); if (h === k || h.endsWith('.' + k)) history.splice(i, 1); } catch { /* skip */ } } keepHistorySoon(); }
-    toast(on ? 'Sultan forgets ' + k + ' every time it locks: no sign-in or history kept' : k + ' is kept like other sites again');
-    return;
-  } else if (action === 'unhide-site') {
-    await window.sultan.adblockUnhide(host);
-    toast('The elements you hid on ' + host.replace(/^www\./, '') + ' show again');
-  } else return;
-  await updateShield();
-  if (t && !t.sleeping) reloadView(t.view);
-});
+let shieldBusy = false;
+async function chooseShieldAction() {
+  if (shieldBusy || bossOn) return;
+  const t = current(), host = t ? hostOfTab(t) : '';
+  const samePage = () => !bossOn && current() === t && !!t && !t.sleeping && hostOfTab(t) === host;
+  shieldBusy = true;
+  try {
+    const action = await window.sultan.shieldMenu(host);
+    if (!action || bossOn) return;
+    // The menu was built for the original tab/host. Do not repair another page.
+    if (action !== 'toggle-all' && (!host || !samePage())) return;
+    if (action === 'toggle-all') {
+      if (!(await saveSetting({ adblock: !settings.adblock }))) return;
+    } else if (action === 'toggle-site') {
+      if (!settings.adblock) return;
+      const wanted = !(await window.sultan.adblockSiteGet(host));
+      if (!samePage() || !settings.adblock) return;
+      const paused = await window.sultan.adblockSite(host, wanted);
+      // The main process must reject a failed save and restore its previous state.
+      if (paused !== wanted || (await window.sultan.adblockSiteGet(host)) !== wanted) throw Error('Site blocking not changed');
+      if (!bossOn) toast(shieldText(wanted
+        ? (mode === 'real' ? 'Blocking paused on {site} until you turn it back on' : 'Blocking paused on {site} for this session')
+        : 'Blocking back on for {site}', host));
+    } else if (action === 'toggle-forget') {
+      const k = shieldHost(host);
+      const on = await window.sultan.siteForget(host, !(await window.sultan.videoPrefGet(host) || {}).forget);
+      if (on) { for (let i = history.length - 1; i >= 0; i--) { try { const h = new URL(history[i].url).hostname.replace(/^www\./, ''); if (h === k || h.endsWith('.' + k)) history.splice(i, 1); } catch { /* skip */ } } keepHistorySoon(); }
+      if (!bossOn) toast(on ? 'Sultan forgets ' + k + ' every time it locks: no sign-in or history kept' : k + ' is kept like other sites again');
+      return;
+    } else if (action === 'unhide-site') {
+      if (!(await window.sultan.adblockUnhide(host))) throw Error('Could not unhide');
+      if (!bossOn) toast('The elements you hid on ' + shieldHost(host) + ' show again');
+    } else return;
+    await updateShield();
+    if (samePage()) reloadView(t.view);
+  } catch {
+    if (!bossOn) toast(T('Could not save'));
+    await updateShield();
+  } finally { shieldBusy = false; }
+}
+shield.addEventListener('click', chooseShieldAction);
 
 window.sultan.onSettings((s) => { settings = s; onSettings(); });
