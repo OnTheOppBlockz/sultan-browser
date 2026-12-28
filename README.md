@@ -1,23 +1,24 @@
 # Sultan
 
-Sultan is a password-locked browser for Windows. Its local vault encrypts favorites, retained history and saved logins. It filters ads and trackers, tries HTTPS first and manages site permissions. Sultan has no built-in usage analytics; websites, search and DNS services still receive requests.
+Sultan is a desktop web browser for Windows, based on Chromium through Electron. It is for people who manage many tabs and want more control over what browsing data stays on their PC.
 
-**[Download the newest version](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest)** for Windows. Installed copies check for updates by default.
+**[Download the newest version for Windows](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest)**. Installed copies check for updates by default.
+
+## What you can do
+
+- Lock the browser with a password and keep favorites, retained history and saved logins in an encrypted local vault.
+- Filter ads and trackers, use HTTPS-first browsing and manage site permissions. Sultan has no built-in usage analytics; sites, search and DNS services still receive requests.
+- Organize many tabs with groups, workspaces, split screen and tab search. Customize the sidebar, toolbar, wallpaper and interface; choose from 55 languages.
+- Use reader mode, page snapshots, translation and encrypted backups. See [what backups and sync actually restore](docs/backup-and-recovery.md).
+
+## Before you install
+
+- The packaged browser is Windows-only. Chromium security fixes arrive through new Sultan releases, so they can reach you later than in Chrome.
+- Video and protected streaming depend on the service and its player; compatibility is not guaranteed. Filtering can also break some pages.
 
 ![Sultan's start page with a clock, a search field and speed dials](docs/images/start-page.png)
 
-## Highlights
-
-- **Locked and encrypted.** A password at startup, a panic key to lock, a boss key to hide the window, a decoy password and encrypted backups.
-- **Strong blocking.** The EasyList, EasyPrivacy and uBlock Origin lists, lists for your languages, your own lists and rules, and protection against scam sites. Websites also can't reach your router or other devices at home unless you open them yourself or pause blocking for that site.
-- **Made for many tabs.** Every tab keeps its name, at the top or in a column on the side. Use tab groups, workspaces, split screen and search across tabs.
-- **Yours to shape.** The Trace look in black or white with its violet light, light and dark themes, any accent colour, your own font, wallpaper and toolbar.
-- **Everyday tools.** Page snapshots you drag, copy and paste, reader mode, page translation, PDFs, printing, saved logins, addresses and cards, and sync through your own cloud folder.
-- **55 interface languages**, including right-to-left ones.
-
-![Sultan with its tabs in a column on the side](docs/images/tabs-on-the-side.png)
-
-These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) at the top right or press Ctrl+J.
+This picture shows an earlier layout. Now open [Downloads](docs/downloads.md) at the top right or press Ctrl+J.
 
 ## Guides
 
