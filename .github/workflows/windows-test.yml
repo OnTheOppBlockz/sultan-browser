@@ -155,7 +155,9 @@ jobs:
       - name: Ad lists that arrive late
         if: always()
         shell: bash
-        run: node test/list-retry.js || (echo "retrying once"; node test/list-retry.js)
+        run: |
+          node test/list-retry.js || (echo "retrying once"; node test/list-retry.js)
+          node test/library-late.js || (echo "retrying once"; node test/library-late.js)
       - name: The promises in the README
         if: always()
         shell: bash

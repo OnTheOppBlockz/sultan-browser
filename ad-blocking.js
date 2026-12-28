@@ -209,7 +209,10 @@ async function initBlocker() {
         retryLists(decision.state.next - Date.now());
         return; // the binary, popup rules and format key remain exactly as they were
       }
-      if (resourceError) throw resourceError; // don't replace working script resources with an empty library
+      if (resourceError) { // working script resources are not replaced with an empty library. A new Sultan blocks with the lists alone until it comes
+        if (!ctx.blocker) { useBlocker(ctx.ElectronBlocker.deserialize(made)); usePopupRules(popups); }
+        throw resourceError;
+      }
       const fresh = ctx.ElectronBlocker.deserialize(made);
       ctx.writeFileSafe(cache, made); // before your own rules go in: those stay in the vault
       useBlocker(fresh);
