@@ -1014,3 +1014,5 @@
 1014|Login tersendiri
 1015|Ini mengeluarkan Anda dari semua situs di ruang kerja ini.
 1016|Login tersendiri: cookie dan data situs tetap terpisah di ruang kerja itu, sehingga Anda bisa memakai akun kedua di sana. Favorit, login tersimpan, dan riwayat dipakai bersama. Ekstensi tidak berjalan di sana.
+1017|Login bersama
+1018|Titik pada tombol ruang kerja berarti ruang itu punya login tersendiri.

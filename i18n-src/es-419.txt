@@ -1014,3 +1014,5 @@
 1014|Sesiones propias
 1015|Esto cierra tu sesión en todos los sitios de este espacio de trabajo.
 1016|Sesiones propias: las cookies y los datos de los sitios se mantienen separados en ese espacio de trabajo, así puedes usar una segunda cuenta ahí. Los favoritos, los inicios de sesión guardados y el historial se comparten. Las extensiones no funcionan ahí.
+1017|Sesiones compartidas
+1018|Un punto en el botón de un espacio de trabajo indica que tiene sesiones propias.

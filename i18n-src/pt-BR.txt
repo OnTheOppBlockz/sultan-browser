@@ -1014,3 +1014,5 @@
 1014|Logins próprios
 1015|Isso encerra sua sessão em todos os sites deste espaço de trabalho.
 1016|Logins próprios: os cookies e os dados dos sites ficam separados nesse espaço de trabalho, então você pode usar uma segunda conta ali. Favoritos, logins salvos e histórico são compartilhados. As extensões não funcionam ali.
+1017|Logins compartilhados
+1018|Um ponto no botão de um espaço de trabalho indica que ele tem logins próprios.

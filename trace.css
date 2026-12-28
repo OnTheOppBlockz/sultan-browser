@@ -336,8 +336,8 @@ html[data-shell-theme="trace light"] {
   --ink: #fff; --chrome: #fff; --panel: #fff; --panel-2: #faf8ff; --panel-3: #f5f1ff;
   --edge: color-mix(in srgb, var(--accent) 20%, #e9e7ef);
   --control-edge: #7d738f;
-  --text: #17122a; --muted: #4b4360; --faint: #5f5675; --sidebar-icon: #4f4666;
-  --danger: #a41335; --alarm: #a41335;
+  --text: #17122a; --muted: #4b4360; --faint: #4b425f; --sidebar-icon: #4f4666;
+  --danger: #95112f; --alarm: #95112f;
   --accent-text: oklch(from var(--accent) min(l, .47) c h) !important;
   --accent-glow: rgba(var(--accent-rgb), .4);
   --tint: color-mix(in srgb, var(--accent) 7%, #fff);
@@ -352,3 +352,45 @@ html[data-shell-theme="trace light"] {
 html[data-shell-theme="trace light"] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 45%, #c9c4d6) padding-box; }
 html[data-shell-theme="trace light"] body:not(.plain) .sw:not(:checked)::after { background: var(--control-edge); }
 html[data-shell-theme="trace light"] body:not(.plain) .crest .logo path { fill: var(--accent-text); }
+
+/* Edges, hover and quiet text stay readable on the violet light */
+@media (forced-colors: none) {
+  html[data-shell-theme="trace light"] body:not(.plain) {
+    --control-edge: #665d79;
+    --control-hover: #e6ddf7;
+  }
+  html[data-shell-theme="trace light"] body:not(.plain) :is(.gm-vbtn, .sidesetup .wp-quick button):hover:not(:disabled) {
+    color: var(--text); background: var(--control-hover); border-color: var(--accent-text);
+  }
+  html[data-shell-theme="trace light"] body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus, .settings-nav button):hover:not(:disabled),
+  html[data-shell-theme="trace light"] body:not(.plain) :is(.tab .close, .tab .audio, .url-act):hover {
+    background-color: var(--control-hover); color: var(--text);
+  }
+  html[data-shell-theme="trace light"] body:not(.plain) .settings-nav button[aria-current] {
+    background-color: var(--panel-3); color: var(--accent-text);
+  }
+  html[data-shell-theme="trace light"] body:not(.plain) .tab.active { background-color: var(--panel-2); }
+  html[data-shell-theme="trace light"] body:not(.plain) .tab.grouped:not(.picked) {
+    box-shadow: inset 0 -3px color-mix(in srgb, var(--group-color) 45%, #24153f);
+  }
+  html[data-shell-theme="trace light"] body:not(.plain) .tab.picked {
+    background-color: var(--control-hover); box-shadow: inset 0 -2px 0 var(--accent-text);
+  }
+  html[data-shell-theme="trace light"] body:not(.plain) .tab.active::after,
+  html[data-shell-theme="trace light"] body:not(.plain) .side-btn.active::before,
+  html[data-shell-theme="trace light"] body:not(.plain) .gm-item:hover::before { background: var(--accent-text); }
+  html[data-shell-theme="trace light"] body:not(.plain) :is(.hist-day .btn, .history-list .hist > .btn, .fav .txt small.people) { opacity: 1; }
+  html[data-shell-theme="trace light"] body:not(.plain) .prog {
+    background: var(--panel-3); box-shadow: inset 0 0 0 1px var(--control-edge);
+  }
+  html[data-shell-theme="trace light"] body:not(.plain) .prog i { background: var(--accent-text); box-shadow: none; }
+  html[data-shell-theme="trace light"] body:not(.plain) .gauge .track { stroke: var(--control-edge); }
+  html[data-shell-theme="trace light"] body:not(.plain) .gauge .bar { stroke: var(--accent-text); filter: none; }
+  html[data-shell-theme="trace light"] body:not(.plain) .ctl-tile.high .gauge .bar { stroke: var(--danger); filter: none; }
+  html[data-shell-theme="trace light"] body:not(.plain) .ws-btn { opacity: 1; }
+  html[data-shell-theme="trace light"] body:not(.plain) .ws-count { background: var(--accent-text); color: #fff; }
+  html[data-shell-theme="trace light"] body:not(.plain) .ws-btn.own::before { background: var(--accent-text); }
+  html[data-shell-theme="trace light"] body:not(.plain) .ws-btn:hover { box-shadow: inset 0 0 0 2px var(--accent-text); }
+  html[data-shell-theme="trace light"] body:not(.plain) .tab.pinned.sleeping .ph { opacity: 1; }
+  html[data-shell-theme="trace light"] body:not(.plain) .download-page .dl::before { border-color: var(--accent-text); }
+}

@@ -74,6 +74,21 @@ function saveState(draft, session) {
   }
 }
 
+// What a site may bring along from a backup, which somebody else may have made: how it looks and sounds, and what you forbade.
+// An "Allow", paused blocking and other permissions are never taken over: Sultan asks again.
+function siteChoices(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const out = {}, number = (k, min, max) => { if (typeof v[k] === 'number' && v[k] >= min && v[k] <= max) out[k] = v[k]; };
+  number('rate', 0.25, 4); number('volume', 0, 1); number('zoom', 0.5, 3);
+  if (v.forget === true) out.forget = true;
+  const hide = Array.isArray(v.hide) ? v.hide.filter((s) => typeof s === 'string' && s && s.length <= 300 && !/[{}<;@]|\/\*/.test(s)).slice(-40) : [];
+  if (hide.length) out.hide = hide;
+  const blocked = Object.entries(v.perms && typeof v.perms === 'object' ? v.perms : {}).filter(([k, x]) => /^[a-zA-Z-]{1,30}$/.test(k) && x === 'block');
+  if (blocked.length) out.perms = Object.fromEntries(blocked);
+  const reader = Object.entries(v.reader && typeof v.reader === 'object' ? v.reader : {}).filter(([, x]) => typeof x === 'number' || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 40)).slice(0, 12);
+  if (reader.length) out.reader = Object.fromEntries(reader);
+  return Object.keys(out).length ? out : null;
+}
 function mergeBackup(data, draft) {
   const n = { favorites: 0, logins: 0, watchLater: 0, rules: 0, more: 0 };
   const skipped = { watchLater: 0, rules: 0, lists: 0, addresses: 0, cards: 0, sidePanels: 0, pinnedTabs: 0, workspaces: 0, savedTabs: 0 };
@@ -147,8 +162,9 @@ function mergeBackup(data, draft) {
     laterKeys.set(w.url, clean); draft.watchLater.push(clean); n.watchLater++; summary.new++;
   }
   if (data.videoPrefs && typeof data.videoPrefs === 'object') {
-    for (const [k, v] of Object.entries(data.videoPrefs)) {
-      if (!v || typeof v !== 'object') { summary.invalid++; continue; }
+    for (const [k, raw] of Object.entries(data.videoPrefs)) {
+      const v = siteChoices(raw);
+      if (!v || !/^[a-z0-9.:[\]-]{1,253}$/i.test(k)) { summary.invalid++; continue; }
       if (draft.videoPrefs[k]) { existing(isDeepStrictEqual(draft.videoPrefs[k], v)); continue; }
       draft.videoPrefs[k] = v; n.more++; summary.new++;
     }

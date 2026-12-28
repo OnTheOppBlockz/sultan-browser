@@ -1014,3 +1014,5 @@
 1014|Log masuk tersendiri
 1015|Ini akan melog keluar anda daripada semua laman dalam ruang kerja ini.
 1016|Log masuk tersendiri: kuki dan data laman kekal berasingan dalam ruang kerja itu, jadi anda boleh menggunakan akaun kedua di sana. Kegemaran, log masuk yang disimpan dan sejarah dikongsi. Sambungan tidak berjalan di sana.
+1017|Log masuk dikongsi
+1018|Titik pada butang ruang kerja bermaksud ruang itu mempunyai log masuk tersendiri.

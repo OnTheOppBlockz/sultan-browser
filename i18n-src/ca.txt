@@ -1014,3 +1014,5 @@
 1014|Inicis de sessió propis
 1015|Això et tanca la sessió de tots els llocs d’aquest espai de treball.
 1016|Inicis de sessió propis: les galetes i les dades dels llocs es mantenen separades en aquell espai de treball, i així hi pots fer servir un segon compte. Els preferits, els inicis de sessió desats i l’historial es comparteixen. Les extensions no hi funcionen.
+1017|Inicis de sessió compartits
+1018|Un punt al botó d'un espai de treball indica que té inicis de sessió propis.

@@ -95,7 +95,7 @@ function fixture(t) {
 function tabsForSize(bytes) {
   const set = { name: 'Large fixture', at: 1700000000000, tabs: Array.from({ length: 550 }, (_, i) => ({ url: url + i + '/', title: 'Tab ' + i })) };
   const payload = { app: 'Sultan', version: 1, created: Date.now(), favorites: [], logins: [], watchLater: [], videoPrefs: {},
-    ownRules: [], ownLists: [], autofill: { addresses: [], cards: [] }, sidePanels: [], pinnedTabs: [], workspaces: [], savedTabs: [set] };
+    ownRules: [], ownLists: [], autofill: { addresses: [], cards: [] }, sidePanels: [], pinnedTabs: [], workspacePins: [], workspaces: [], savedTabs: [set] };
   const overhead = 9 + 16 + 12 + 16; // current SULTANBK2 magic/salt/IV/tag
   let left = bytes - overhead - Buffer.byteLength(JSON.stringify(payload));
   for (const t of set.tabs) { const add = Math.min(100000 - t.url.length, left); t.url += 'x'.repeat(add); left -= add; }

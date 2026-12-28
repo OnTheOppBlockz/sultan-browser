@@ -1014,3 +1014,5 @@
 1014|Vlastite prijave
 1015|Time se odjavljujete sa svih stranica u ovom radnom prostoru.
 1016|Vlastite prijave: kolačići i podaci stranica ostaju odvojeni u tom radnom prostoru, pa ondje možete koristiti drugi račun. Favoriti, spremljene prijave i povijest su zajednički. Proširenja ondje ne rade.
+1017|Zajedničke prijave
+1018|Točka na gumbu radnog prostora znači da ima vlastite prijave.

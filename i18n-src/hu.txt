@@ -1014,3 +1014,5 @@
 1014|Saját bejelentkezések
 1015|Ezzel kijelentkezel a munkaterület összes webhelyéről.
 1016|Saját bejelentkezések: a sütik és a webhelyadatok külön maradnak abban a munkaterületben, így ott egy második fiókot is használhatsz. A kedvencek, a mentett bejelentkezések és az előzmények közösek. A bővítmények ott nem futnak.
+1017|Közös bejelentkezések
+1018|A munkaterület gombján lévő pont azt jelzi, hogy saját bejelentkezései vannak.

@@ -1014,3 +1014,5 @@
 1014|Atsevišķa pierakstīšanās
 1015|Tas jūs izraksta no visām vietnēm šajā darbvietā.
 1016|Atsevišķa pierakstīšanās: sīkfaili un vietņu dati tajā darbvietā paliek nošķirti, tāpēc tur varat izmantot otru kontu. Izlase, saglabātie pieteikšanās dati un vēsture ir kopīgi. Paplašinājumi tur nedarbojas.
+1017|Kopīga pierakstīšanās
+1018|Punkts uz darbvietas pogas nozīmē, ka tai ir atsevišķa pierakstīšanās.

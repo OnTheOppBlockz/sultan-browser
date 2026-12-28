@@ -1014,3 +1014,5 @@
 1014|Ayrı oturumlar
 1015|Bu, bu çalışma alanındaki tüm sitelerden çıkış yapmanızı sağlar.
 1016|Ayrı oturumlar: çerezler ve site verileri o çalışma alanında ayrı kalır, böylece orada ikinci bir hesap kullanabilirsiniz. Sık kullanılanlar, kayıtlı girişler ve geçmiş ortaktır. Uzantılar orada çalışmaz.
+1017|Ortak oturumlar
+1018|Çalışma alanı düğmesindeki nokta, o alanın ayrı oturumları olduğunu gösterir.

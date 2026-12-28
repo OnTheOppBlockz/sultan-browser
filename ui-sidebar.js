@@ -20,7 +20,7 @@ function drawSideSetup() {
     if (focused) {
       const match = controls.find(node => node.dataset.setupKey === focused && !node.disabled);
       const alternate = controls.find(node => focused.startsWith('site:') && node.dataset.setupKey === focused.replace(/:(up|down)$/, (_, direction) => direction === 'up' ? ':down' : ':up') && !node.disabled);
-      (match || alternate || controls.find(node => node.dataset.setupKey === 'site-input') || sideSetupBtn).focus({ preventScroll: true });
+      (match || alternate || controls.find(node => node.dataset.setupKey === (focused.startsWith('workspace') ? 'workspace-input' : 'site-input')) || sideSetupBtn).focus({ preventScroll: true });
     }
     sideSetup.scrollTop = scroll;
   };
@@ -42,23 +42,52 @@ function drawSideSetup() {
   if (mode !== 'real') { restore(); return; }
   // Workspaces, like GX's: separate sets of tabs
   sideSetup.append(el('div', { className: 'section-title', textContent: 'Workspaces' }));
+  if (workspaces.length) {
+    const active = workspaces.find(w => w.id === currentWs);
+    const name = el('bdi', { textContent: active ? active.name : T('Main') });
+    name.setAttribute('translate', 'no');
+    sideSetup.append(el('div', { className: 'ws-current' },
+      name,
+      el('div', { className: 'wp-hint', textContent: active?.own ? 'Own sign-ins' : 'Shared sign-ins' })));
+  }
   for (const w of workspaces) {
     const del = el('button', { className: 'wp-del', title: 'Remove this workspace (its tabs move to Main)', textContent: '\u2715' });
     keyed(del, 'workspace:' + w.id);
+    del.setAttribute('aria-label', T('Remove this workspace (its tabs move to Main)') + ': ' + w.name);
     del.addEventListener('click', (e) => { e.preventDefault(); if (w.own) question(true); else removeWorkspace(w.id); });
     const own = el('input', { type: 'checkbox', className: 'sw', checked: !!w.own });
     keyed(own, 'workspace-own:' + w.id);
     own.setAttribute('aria-label', T('Own sign-ins') + ': ' + w.name);
+    own.setAttribute('role', 'switch');
+    const name = el('bdi', { className: 'label', textContent: w.name });
+    name.setAttribute('translate', 'no');
+    const askName = el('bdi', { textContent: w.name });
+    askName.setAttribute('translate', 'no');
     let leaving = false; // the whole workspace goes, not only its sign-ins
-    const yes = el('button', { className: 'btn small', onclick: () => { if (leaving) removeWorkspace(w.id); else setOwnSignIns(w.id, false).then(() => drawSideSetup()); } });
-    const question = (all) => { leaving = all; yes.textContent = T(all ? 'Remove' : 'Turn off'); ask.hidden = false; ask.querySelector('button').focus(); };
-    const ask = el('div', { className: 'row ws-ask', role: 'group', hidden: true }, el('div', { className: 'label', textContent: 'This signs you out of every site in this workspace.' }),
-      el('button', { className: 'btn ghost small', textContent: 'Cancel', onclick: () => { ask.hidden = true; (leaving ? del : own).focus(); } }), yes);
+    const cancel = () => { ask.hidden = true; (leaving ? del : own).focus(); };
+    const yes = el('button', { className: 'btn small', onclick: () => {
+      // Preserve keyed focus through the redraw (or return to the add field on removal).
+      cancel();
+      if (leaving) removeWorkspace(w.id); else setOwnSignIns(w.id, false).then(() => drawSideSetup());
+    } });
+    const message = el('div', { className: 'label', id: 'ws-ask-text-' + w.id, textContent: 'This signs you out of every site in this workspace.' });
+    const moved = el('div', { className: 'label', id: 'ws-ask-move-' + w.id, textContent: 'Remove this workspace (its tabs move to Main)', hidden: true });
+    const question = (all) => {
+      leaving = all; yes.textContent = T(all ? 'Remove' : 'Turn off'); moved.hidden = !all;
+      ask.setAttribute('aria-describedby', message.id + (all ? ' ' + moved.id : ''));
+      ask.hidden = false; ask.querySelector('button').focus();
+    };
+    const ask = el('div', { className: 'row ws-ask', role: 'group', hidden: true },
+      el('div', { className: 'ws-ask-name', id: 'ws-ask-name-' + w.id }, askName), message, moved,
+      el('button', { className: 'btn ghost small', textContent: 'Cancel', onclick: cancel }), yes);
+    ask.setAttribute('aria-labelledby', 'ws-ask-name-' + w.id);
+    ask.setAttribute('aria-describedby', message.id);
+    ask.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); } });
     own.addEventListener('change', () => {
       if (own.checked) return setOwnSignIns(w.id, true).then(() => drawSideSetup());
       own.checked = true; question(false);
     });
-    sideSetup.append(el('div', { className: 'row wp-row' }, el('div', { className: 'label', textContent: w.name }), del),
+    sideSetup.append(el('div', { className: 'row wp-row ws-row' }, name, del),
       el('label', { className: 'row ws-own' }, el('div', { className: 'label' }, 'Own sign-ins'), own), ask);
   }
   const wsInput = el('input', { className: 'field', type: 'text', placeholder: workspaces.length ? 'Another workspace' : 'e.g. Private, Work, Chill' });
@@ -70,6 +99,7 @@ function drawSideSetup() {
   sideSetup.append(el('div', { className: 'wp-add ws-add' }, wsInput, wsAdd),
     el('div', { className: 'wp-hint', textContent: workspaces.length ? 'Switch at the top of the sidebar. Each workspace keeps its own tabs.' : 'Add one and the sidebar gets workspace buttons at the top: each keeps its own tabs (Main is the one you have now).' }));
   if (workspaces.length) sideSetup.append(el('div', { className: 'wp-hint', textContent: 'Own sign-ins: cookies and site data stay separate in that workspace, so you can use a second account there. Favorites, saved logins and history are shared. Extensions don\u2019t run there.' }));
+  if (workspaces.length) sideSetup.append(el('div', { className: 'wp-hint', textContent: 'A dot on a workspace button means it has its own sign-ins.' }));
   // Sites in the sidebar, like GX's messengers
   sideSetup.append(el('div', { className: 'section-title', textContent: 'Sites in the sidebar' }));
   for (const [i, p] of panelSites.entries()) {

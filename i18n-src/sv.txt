@@ -1014,3 +1014,5 @@
 1014|Egna inloggningar
 1015|Detta loggar ut dig från alla webbplatser i den här arbetsytan.
 1016|Egna inloggningar: kakor och webbplatsdata hålls åtskilda i den arbetsytan, så att du kan använda ett andra konto där. Favoriter, sparade inloggningar och historik delas. Tillägg körs inte där.
+1017|Delade inloggningar
+1018|En prick på en arbetsytas knapp betyder att den har egna inloggningar.

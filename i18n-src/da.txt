@@ -1014,3 +1014,5 @@
 1014|Egne logins
 1015|Det logger dig ud af alle websteder i dette arbejdsområde.
 1016|Egne logins: cookies og webstedsdata holdes adskilt i det arbejdsområde, så du kan bruge en anden konto der. Favoritter, gemte logins og historik er fælles. Udvidelser kører ikke der.
+1017|Fælles logins
+1018|En prik på en arbejdsområdeknap betyder, at det har egne logins.

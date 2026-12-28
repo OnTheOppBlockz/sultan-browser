@@ -1014,3 +1014,5 @@
 1014|Eigen aanmeldingen
 1015|Hiermee word je afgemeld bij alle sites in deze werkruimte.
 1016|Eigen aanmeldingen: cookies en sitegegevens blijven in die werkruimte gescheiden, zodat je daar een tweede account kunt gebruiken. Favorieten, opgeslagen logins en geschiedenis worden gedeeld. Extensies werken daar niet.
+1017|Gedeelde aanmeldingen
+1018|Een stip op de knop van een werkruimte betekent dat die eigen aanmeldingen heeft.

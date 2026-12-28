@@ -1002,3 +1002,5 @@
 1014|Eie aanmeldings
 1015|Dit meld jou by elke werf in hierdie werkruimte af.
 1016|Eie aanmeldings: koekies en werfdata bly in daardie werkruimte apart, sodat jy ’n tweede rekening daar kan gebruik. Gunstelinge, gestoorde aanmeldings en geskiedenis word gedeel. Uitbreidings loop nie daar nie.
+1017|Gedeelde aanmeldings
+1018|'n Kolletjie op 'n werkruimteknoppie beteken dat dit eie aanmeldings het.

@@ -1002,3 +1002,5 @@
 1014|Uingiaji wa pekee
 1015|Hii inakutoa kwenye tovuti zote katika nafasi hii ya kazi.
 1016|Uingiaji wa pekee: vidakuzi na data ya tovuti hukaa kando katika nafasi hiyo ya kazi, kwa hivyo unaweza kutumia akaunti ya pili humo. Vipendwa, maelezo ya kuingia yaliyohifadhiwa na historia hushirikiwa. Viendelezi havifanyi kazi humo.
+1017|Uingiaji wa pamoja
+1018|Nukta kwenye kitufe cha eneo la kazi inamaanisha lina uingiaji wa pekee.

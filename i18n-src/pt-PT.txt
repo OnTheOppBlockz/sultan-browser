@@ -1014,3 +1014,5 @@
 1014|Sessões próprias
 1015|Isto termina a sua sessão em todos os sites deste espaço de trabalho.
 1016|Sessões próprias: os cookies e os dados dos sites ficam separados nesse espaço de trabalho, para poder usar aí uma segunda conta. Os favoritos, os inícios de sessão guardados e o histórico são partilhados. As extensões não funcionam aí.
+1017|Sessões partilhadas
+1018|Um ponto no botão de um espaço de trabalho indica que este tem sessões próprias.

@@ -1014,3 +1014,5 @@
 1014|Egne innlogginger
 1015|Dette logger deg ut av alle nettsteder i dette arbeidsområdet.
 1016|Egne innlogginger: informasjonskapsler og nettstedsdata holdes atskilt i det arbeidsområdet, så du kan bruke en konto til der. Favoritter, lagrede innlogginger og historikk er felles. Utvidelser kjører ikke der.
+1017|Felles innlogginger
+1018|En prikk på en arbeidsområdeknapp betyr at det har egne innlogginger.

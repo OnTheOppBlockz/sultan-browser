@@ -1014,3 +1014,5 @@
 1014|Đăng nhập riêng
 1015|Thao tác này sẽ đăng xuất bạn khỏi mọi trang trong không gian làm việc này.
 1016|Đăng nhập riêng: cookie và dữ liệu trang được giữ riêng trong không gian làm việc đó, nên bạn có thể dùng tài khoản thứ hai ở đó. Mục yêu thích, thông tin đăng nhập đã lưu và lịch sử được dùng chung. Tiện ích mở rộng không chạy ở đó.
+1017|Đăng nhập dùng chung
+1018|Dấu chấm trên nút không gian làm việc nghĩa là không gian đó có đăng nhập riêng.

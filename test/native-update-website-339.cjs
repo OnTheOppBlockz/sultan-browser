@@ -56,7 +56,7 @@ async function native(){
  await app.whenReady();const part=Number(process.env.PART);assert(part>=1&&part<=cases.length);const {NsisUpdater}=require('electron-updater');const f=await site();let index=0;
  try{for(const scenario of cases[part-1]){
   f.set(scenario==='moved'?'older-version':scenario);const u=new NsisUpdater({provider:'generic',url:f.base});u.logger=null;u.forceDevUpdateConfig=true;u.disableDifferentialDownload=true;
-  const cfg=path.join(root,'config-'+index+'.yml');fs.writeFileSync(cfg,'provider: generic\nurl: '+f.base+'\nupdaterCacheDirName: fixture339-'+index+++'\n');u.updateConfigPath=cfg;
+  const cfg=path.join(root,'config-'+index+'.yml');fs.writeFileSync(cfg,'provider: generic\nurl: '+f.base+'\nupdaterCacheDirName: '+path.basename(root)+'-'+index+++'\n');u.updateConfigPath=cfg;
   // Actual production updates.js, with the local real generic updater and throwaway public key.
   // Synthetic shell/IPC only; the updater itself and signature guard are real.
   const calls=new Map(),notices=[],errors=[],seen=[];let attempted=0;u.doInstall=()=>{attempted++;return false};u.on('error',e=>errors.push(String(e.message)));u.on('update-downloaded',i=>seen.push(i));
@@ -69,14 +69,14 @@ async function native(){
   const first=await attempt();const mayAccept=['normal','slow','redirect','size'].includes(scenario);
   if(!mayAccept){assert.equal(first.ready,null,scenario+' unexpected ready');assert.equal(notices.length,0);assert.equal(u.install(true,false),false,'unverified install guard');}
   else if(first.ready){assert.equal(first.ready,goodVersion);assert.equal(await problem(first.downloaded,{version:goodVersion,sultanSignature:f.normal.signature},[f.key.public]),'');}
-  else if(scenario!=='size')assert.fail(scenario+' did not find signed installer: '+JSON.stringify(first));
+  else if(scenario!=='size')assert.fail(scenario+' did not find signed installer: '+JSON.stringify(first)+errors.join(' | ').slice(0,300));
   assert.equal(attempted,0,'must not run installer');assert.equal(app.getVersion(),installed,'installed version unchanged');
   // If first offer succeeded, it should remain ready. Otherwise same updater retries on recovery.
   f.set(scenario==='moved'?'moved':'normal');
   download=null;const second=await attempt();assert.equal(second.ready,goodVersion,scenario+' recovery failed');assert.equal(attempted,0);console.log(JSON.stringify({scenario,first:{status:first.status,ready:first.ready,errors:first.errors,notices:first.notices},retry:{status:second.status,ready:second.ready,errors:second.errors,notices:second.notices},installedUnchanged:true}));
   // Disable auto-install on test process shutdown, even though no windows/installers exist.
   u.autoInstallOnAppQuit=false;
- }}finally{f.close();clearTimeout(watchdog);fs.rmSync(root,{recursive:true,force:true});}
+ }}finally{f.close();clearTimeout(watchdog);fs.rmSync(root,{recursive:true,force:true});for(let i=0;i<index;i++)fs.rmSync(path.join(app.getPath('cache'),path.basename(root)+'-'+i),{recursive:true,force:true});}
  app.exit(0);
 }
 if(process.argv.includes('--fixtures-only'))selfcheck().catch(e=>{console.error(e.stack);process.exitCode=1});

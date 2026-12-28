@@ -1014,3 +1014,5 @@
 1014|Accessi separati
 1015|In questo modo esci da tutti i siti di quest’area di lavoro.
 1016|Accessi separati: i cookie e i dati dei siti restano separati in quell’area di lavoro, così lì puoi usare un secondo account. Preferiti, accessi salvati e cronologia sono condivisi. Lì le estensioni non funzionano.
+1017|Accessi condivisi
+1018|Un punto sul pulsante di uno spazio di lavoro indica che ha accessi separati.

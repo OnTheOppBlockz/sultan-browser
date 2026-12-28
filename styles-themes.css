@@ -383,3 +383,18 @@ body:not(.plain) .toolbar { container: toolbar / inline-size; }
 body:not(.plain) .toolbar .url-wrap {
   margin-inline: 0; min-width: min(220px, 100%);
 }
+
+/* The small dot denotes separate site sign-ins, not workspace selection.
+   Keep it distinguishable from the count and on every workspace hue. */
+body:not(.plain) .ws-btn.own::before {
+  left: auto; right: auto; inset-inline-start: 3px; top: 3px;
+  background: #fff; box-shadow: 0 0 0 1px #17131d;
+}
+body:not(.plain) .ws-btn[aria-pressed=true] {
+  outline: 1px solid var(--accent-text); outline-offset: 1px;
+}
+body:not(.plain) .ws-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (forced-colors: active) {
+  body:not(.plain) .ws-btn.own::before { forced-color-adjust: none; background: ButtonText; box-shadow: 0 0 0 1px ButtonFace; }
+  body:not(.plain) .ws-btn[aria-pressed=true], body:not(.plain) .ws-btn:focus-visible { outline-color: Highlight; }
+}

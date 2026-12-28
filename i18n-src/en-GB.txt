@@ -163,3 +163,5 @@
 1014|Own sign-ins
 1015|This signs you out of every site in this workspace.
 1016|Own sign-ins: cookies and site data stay separate in that workspace, so you can use a second account there. Favourites, saved logins and history are shared. Extensions don’t run there.
+1017|Shared sign-ins
+1018|A dot on a workspace button means it has its own sign-ins.

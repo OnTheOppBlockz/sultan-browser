@@ -1014,3 +1014,5 @@
 1014|Vlastní přihlášení
 1015|Tím se odhlásíte ze všech webů v tomto pracovním prostoru.
 1016|Vlastní přihlášení: soubory cookie a data webů zůstávají v tomto pracovním prostoru oddělené, takže tam můžete používat druhý účet. Oblíbené položky, uložená přihlášení a historie jsou společné. Rozšíření tam neběží.
+1017|Sdílená přihlášení
+1018|Tečka na tlačítku pracovního prostoru znamená, že má vlastní přihlášení.

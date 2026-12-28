@@ -4,12 +4,26 @@
 const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const APACHE = fs.readFileSync(path.join(__dirname, 'licenses', 'Apache-2.0.txt'), 'utf8').trim();
+const MIT = (who) => `MIT License
+
+Copyright (c) ${who}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 const packages = Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8')).packages)
   .filter(([dir, p]) => dir && !p.dev && fs.existsSync(path.join(root, dir)))
   .map(([dir, p]) => {
     const folder = path.join(root, dir), info = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));
     const texts = fs.readdirSync(folder).filter((f) => /^(licen[cs]e|copying|notice)/i.test(f) && fs.statSync(path.join(folder, f)).isFile()).sort()
       .map((f) => fs.readFileSync(path.join(folder, f), 'utf8').trim());
+    // Some packages only name their license, or point to it: the full text belongs to it all the same
+    const license = p.license || String(info.license), who = info.author?.name || String(info.author || '');
+    if (license === 'Apache-2.0' && !texts.some((x) => x.includes('TERMS AND CONDITIONS FOR USE'))) texts.push(APACHE);
+    if (license === 'MIT' && !texts.length) texts.push(MIT(who));
     const repo = String(info.repository?.url || info.repository || info.homepage || '').replace(/^git\+/, '').replace(/^git:/, 'https:').replace(/\.git$/, '');
     return { name: dir.split('node_modules/').pop(), version: p.version, license: p.license || String(info.license), repo, author: info.author?.name || String(info.author || ''), texts };
   }).sort((a, b) => (a.name < b.name ? -1 : 1));

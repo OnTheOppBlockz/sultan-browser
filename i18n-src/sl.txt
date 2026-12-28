@@ -1014,3 +1014,5 @@
 1014|Lastne prijave
 1015|S tem se odjavite z vseh spletnih mest v tem delovnem prostoru.
 1016|Lastne prijave: piškotki in podatki spletnih mest ostanejo v tem delovnem prostoru ločeni, zato lahko tam uporabljate drugi račun. Priljubljene, shranjene prijave in zgodovina so skupne. Razširitve tam ne delujejo.
+1017|Skupne prijave
+1018|Pika na gumbu delovnega prostora pomeni, da ima lastne prijave.

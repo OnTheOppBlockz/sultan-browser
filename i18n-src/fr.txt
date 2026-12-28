@@ -1014,3 +1014,5 @@
 1014|Connexions séparées
 1015|Cela vous déconnecte de tous les sites de cet espace de travail.
 1016|Connexions séparées : les cookies et les données des sites restent à part dans cet espace de travail, vous pouvez donc y utiliser un second compte. Les favoris, les identifiants enregistrés et l’historique sont communs. Les extensions n’y fonctionnent pas.
+1017|Connexions partagées
+1018|Un point sur le bouton d’un espace de travail indique qu’il a des connexions séparées.

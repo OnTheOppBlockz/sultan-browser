@@ -1014,3 +1014,5 @@
 1014|Autentificări proprii
 1015|Astfel vei fi deconectat de la toate site-urile din acest spațiu de lucru.
 1016|Autentificări proprii: cookie-urile și datele site-urilor rămân separate în acel spațiu de lucru, așa că poți folosi acolo un al doilea cont. Favoritele, autentificările salvate și istoricul sunt comune. Extensiile nu rulează acolo.
+1017|Autentificări comune
+1018|Un punct pe butonul unui spațiu de lucru înseamnă că are autentificări proprii.
