@@ -10,12 +10,14 @@ const QUIET = ['||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect-rul
 
 const jobs = {
   // texts: [[address, text]], resources: uBlock Origin's script library
-  ads({ texts, resources }) {
+  ads({ texts, resources, refresh }) {
+    const decision = refresh && filterLists.refreshDecision({ ...refresh, texts });
+    if (decision?.hold) return { decision };
     const { FiltersEngine } = require('@ghostery/adblocker');
     const clean = texts.map(([url, text]) => filterLists.clean(text, url));
     const engine = FiltersEngine.parse([...clean, ...(resources ? QUIET : [])].join('\n'), { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
     if (resources) engine.updateResources(resources, '' + resources.length);
-    return { engine: engine.serialize(), popups: { ...popupAds.parse(clean), skip: urlSkip.parse(texts.map((t) => t[1])) } }; // (clean leaves those rules out: the engine would misread them)
+    return { decision, engine: engine.serialize(), popups: { ...popupAds.parse(clean), skip: urlSkip.parse(texts.map((t) => t[1])) } }; // (clean leaves those rules out: the engine would misread them)
   },
   sites: siteLists.build,
 };

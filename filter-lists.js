@@ -83,9 +83,35 @@ const rules = (text) => linesOf(clean(Array.isArray(text) ? text.join('\n') : te
   l.length <= 2000 && (/^[!\[]|##|#@#/.test(l) || !/\$([\w~-]+,)*$/.test(l))).slice(0, MAX_RULES);
 
 const MAX_BYTES = 16 * 1024 * 1024;
-function looksLikeList(text) {
-  return typeof text === 'string' && !/^\s*(?:<|[{])/.test(text) &&
-    /^[ \t]*[^!\[<\s]/m.test(text);
+function listCount(text) {
+  if (typeof text !== 'string') return 0;
+  let n = 0;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || /^[!\[]/.test(line) || /^#(?:\s|$)/.test(line)) continue;
+    if (!n && /^[<{]/.test(line)) return 0;
+    n++;
+  }
+  return n;
+}
+const looksLikeList = text => listCount(text) > 0;
+const HOLD_MS = 14 * 24 * 60 * 60 * 1000;
+// Metadata only: counts from the installed set, and the start of this failure.
+// Never store list text here. The caller retains the whole installed engine
+// and popup/skip rules when hold is true.
+function refreshDecision({ lists, texts, previous = {}, hasSaved = false, now = Date.now() }) {
+  const prior = new Map(Array.isArray(previous?.counts) ? previous.counts.filter(x => Array.isArray(x) && typeof x[0] === 'string' && Number.isSafeInteger(x[1]) && x[1] > 0) : []);
+  const incoming = new Map(texts.map(([url, text, complete = true]) => [url, { count: listCount(text), complete }]));
+  const counts = [], missing = [];
+  for (const url of new Set(lists)) {
+    const { count = 0, complete = false } = incoming.get(url) || {};
+    if (!complete || !count || (prior.has(url) && count < prior.get(url) * .6)) missing.push(url);
+    if (count) counts.push([url, count]);
+  }
+  const old = previous?.since;
+  const since = Number.isFinite(old) && old >= 0 && old <= now ? old : now;
+  const hold = !!(hasSaved && missing.length && now - since < HOLD_MS);
+  return { hold, retry: !!(missing.length && now - since < HOLD_MS), state: hold ? { counts: [...prior], since } : { counts, since: missing.length ? since : null }, missing: missing.length };
 }
 
 // Enforce the limit on the decoded response as well as a declared length.
@@ -112,6 +138,8 @@ async function readList(response, maxBytes = MAX_BYTES, onBytes = () => {}) {
     }
     text += decoder.decode();
   } finally { reader.releaseLock(); }
+  const declared = response.headers.get('content-length');
+  if (declared !== null && !response.headers.get('content-encoding') && Number(declared) !== bytes) throw new Error('incomplete list');
   if (!looksLikeList(text)) throw new Error('not a list');
   return text;
 }
@@ -180,11 +208,11 @@ function partAddress(parent, name) {
     return target.href;
   } catch { return null; }
 }
-async function readListWithIncludes(response, url, fetchPart) {
+async function readListWithIncludes(response, url, fetchPart, onIncomplete = () => {}) {
   const text = await readList(response);
   if (!builtin.has(url) || typeof fetchPart !== 'function') return text;
   const lines = text.split(/\r?\n/), active = knownDesktop(lines);
-  if (!active) return text; // malformed or ambiguous structure
+  if (!active) { onIncomplete(); return text; } // malformed or ambiguous structure
   // Only a known active, relative include may add rules. Parent text is left
   // unchanged. Read at most ten distinct parts, no recursive fetches, no redirect.
   const seen = new Set(), parts = [];
@@ -195,21 +223,23 @@ async function readListWithIncludes(response, url, fetchPart) {
     if (!match) continue;
     const target = partAddress(url, match[1]);
     if (!target || target === url || seen.has(target)) continue;
-    if (seen.size >= 10 || bytes >= MAX_BYTES || signal.aborted) break;
+    if (seen.size >= 10) break;
+    if (bytes >= MAX_BYTES || signal.aborted) { onIncomplete(); break; }
     seen.add(target);
     try {
       const res = await fetchPart(target, { redirect: 'error', credentials: 'omit', cache: 'no-store', signal });
-      if (res.redirected || (res.url && res.url !== target)) { await res.body?.cancel().catch(() => {}); continue; }
+      if (res.redirected || (res.url && res.url !== target)) { await res.body?.cancel().catch(() => {}); onIncomplete(); continue; }
       const child = await readList(res, MAX_BYTES - bytes, n => { bytes += n; });
-      if (bytes >= MAX_BYTES) break;
+      if (bytes >= MAX_BYTES) { onIncomplete(); break; }
       const selected = knownDesktop(child.split(/\r?\n/));
-      if (!selected) continue;
+      if (!selected) { onIncomplete(); continue; }
       const part = selected.filter(l => !l.trim().startsWith('!#include')).join('\n');
       parts.push(part);
-    } catch { /* an unavailable optional part must not discard the parent */ }
+    } catch { onIncomplete(); /* keep the available parent */ }
   }
   const combined = [text, ...parts].join('\n');
-  return Buffer.byteLength(combined) <= MAX_BYTES ? combined : text;
+  if (Buffer.byteLength(combined) <= MAX_BYTES) return combined;
+  onIncomplete(); return text;
 }
 
 // Conditions the blocking engine doesn't know. It misreads some of these rules ("only from this server address") as "block nearly everything"
@@ -299,4 +329,4 @@ const clean = (text, url = '') => {
   return kept.join('\n');
 };
 
-module.exports = { readList, readListWithIncludes, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList };
+module.exports = { readList, readListWithIncludes, clean, wholeSite, CORE, EXTRA, regional, addresses, rules, looksLikeList, refreshDecision, HOLD_MS };

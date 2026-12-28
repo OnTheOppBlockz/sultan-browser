@@ -96,9 +96,9 @@ function refreshLists() {
   siteLists.refresh().then((ok) => { if (!ok) retryLists(); });
   return initBlocker();
 }
-function retryLists() {
+function retryLists(hourly = false) {
   if (listTimer) return;
-  listTimer = setTimeout(() => { listTimer = null; refreshLists(); }, Number(process.env.SULTAN_LIST_RETRY) || [1, 5, 15, 60][Math.min(listTry++, 3)] * 60000);
+  listTimer = setTimeout(() => { listTimer = null; refreshLists(); }, Number(process.env.SULTAN_LIST_RETRY) || (hourly ? 60 : [1, 5, 15, 60][Math.min(listTry++, 3)]) * 60000);
   listTimer.unref?.();
 }
 // Sultan's lists, those for the languages of this PC and of Sultan, and your own
@@ -142,6 +142,7 @@ function takeFilters(rules, lists) {
 }
 const RULE_FORMAT = 2; // raise it when Sultan reads the lists differently: an update then fetches them once, right away
 const keyOf = (lists) => JSON.stringify([RULE_FORMAT, ...lists]);
+let refreshing = null;
 async function initBlocker() {
   if (!ctx.ElectronBlocker) return;
   const cache = ctx.userFile('adblock-engine-3.bin'); // -3: more lists, anti-ad scripts and extended hiding rules (refetched once)
@@ -154,48 +155,65 @@ async function initBlocker() {
   // a new Sultan that uses more (or other) lists fetches them once, in the background
   const lists = wantedLists();
   const listKey = keyOf(lists);
+  const stateFile = ctx.userFile('adblock-refresh.json');
+  let previous = {};
+  try { previous = JSON.parse(fs.readFileSync(stateFile, 'utf8')) || {}; } catch { /* first refresh */ }
+  const pending = Number.isFinite(previous.since) && previous.since <= Date.now() && Date.now() - previous.since < filterLists.HOLD_MS;
   let sameLists = false;
   try { sameLists = fs.readFileSync(ctx.userFile('adblock-lists.json'), 'utf8') === listKey; } catch { /* not noted yet */ }
-  if (ctx.blocker && age <= LIST_MAX_AGE && popupRulesLoaded && sameLists) return;
-  const refresh = (async () => {
+  if (refreshing) { if (!ctx.blocker) await refreshing; return; }
+  if (ctx.blocker && age <= LIST_MAX_AGE && popupRulesLoaded && sameLists && !pending) return;
+  refreshing = (async () => {
     try {
       // (tests point SULTAN_FILTER_LISTS at local lists: this workspace can't reach the real ones)
       // uBlock Origin's script library comes with the lists; tests use a local copy
       const baseFetch = process.env.SULTAN_RESOURCES
         ? (u, o) => (/resources\.json$/.test(String(u)) ? Promise.resolve(new Response(fs.readFileSync(process.env.SULTAN_RESOURCES))) : ctx.download(u))
         : ctx.download;
-      const texts = []; let resources = '';
-      const must = process.env.SULTAN_FILTER_LISTS ? process.env.SULTAN_FILTER_LISTS.split(',') : filterLists.CORE;
+      const texts = []; let resources = '', resourceError;
       const fetchFn = async (u, o) => {
         const url = String(u), isList = lists.includes(url);
         try {
           const res = await baseFetch(u, o);
           if (!res.ok) throw new Error('HTTP ' + res.status); // an error page is not a list
-          const text = isList ? await filterLists.readListWithIncludes(res, url, (part, options) => net.fetch(part, options)) : await res.text();
+          let complete = true;
+          const text = isList ? await filterLists.readListWithIncludes(res, url, (part, options) => net.fetch(part, options), () => { complete = false; }) : await res.text();
           if (!isList) resources = text;
-          else texts.push([url, text]);
+          else texts.push([url, text, complete]);
           return new Response(isList ? '' : text); // the lists themselves are read in list-work.js
         } catch (err) {
-          if (!isList || must.includes(url)) throw err;
-          return new Response(''); // the rest still loads, and this one is tried again tomorrow
+          if (!isList) { resourceError = err; return new Response('{}'); }
+          return new Response(''); // worker decides whether the whole saved set must be kept
         }
       };
       await ctx.ElectronBlocker.fromLists(fetchFn, lists); // fetches everything, trying each address a few times
-      const { engine: made, popups } = await listWork.run('ads', { texts, resources });
+      const { decision, engine: made, popups } = await listWork.run('ads', { texts, resources,
+        refresh: { lists, previous, hasSaved: !!ctx.blocker } });
       if (keyOf(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
+      if (decision.hold) {
+        ctx.writeFileSafe(stateFile, JSON.stringify(decision.state));
+        retryLists(true);
+        return; // the binary, popup rules and format key remain exactly as they were
+      }
+      if (resourceError) throw resourceError; // don't replace working script resources with an empty library
       const fresh = ctx.ElectronBlocker.deserialize(made);
       ctx.writeFileSafe(cache, made); // before your own rules go in: those stay in the vault
       useBlocker(fresh);
       listTry = 0;
       usePopupRules(popups);
       ctx.writeFileSafe(ctx.userFile('adblock-popups-2.json'), JSON.stringify(popups));
+      ctx.writeFileSafe(stateFile, JSON.stringify(decision.state));
       ctx.writeFileSafe(ctx.userFile('adblock-lists.json'), listKey); // last: it says that all of it is there
+      if (decision.retry) retryLists(true);
     } catch (err) {
       console.error('Ad-block lists could not be refreshed' + (ctx.blocker ? ' (keeping the saved ones)' : ' (using blocklist.txt only)') + ':', err.message);
       retryLists();
     }
-  })();
-  if (!ctx.blocker) await refresh;
+  })().finally(() => {
+    refreshing = null;
+    if (keyOf(wantedLists()) !== listKey) initBlocker();
+  });
+  if (!ctx.blocker) await refreshing;
 }
 
 /* ---------- pop-up ad rules, as uBlock Origin and Brave use them ---------- */
