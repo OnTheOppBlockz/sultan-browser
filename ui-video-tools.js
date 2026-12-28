@@ -3,6 +3,21 @@
 // Picks the playing video, or the biggest one on the page
 // The video on the page: the one playing, else the biggest. Also finds videos inside players built as
 // web components (shadow roots), which plain page searches miss.
+// Use the same ranking inside a frame and across frames. Fullscreen wins;
+// then prefer a visible, playing player rather than a tiny background clip.
+const VIDEO_RANK = `(v) => {
+  const full = v.getRootNode().fullscreenElement || document.fullscreenElement;
+  let node = v, inFull = false;
+  while (node) {
+    if (node === full || full?.contains(node)) { inFull = true; break; }
+    node = node.parentElement || node.getRootNode().host;
+  }
+  const r = v.getBoundingClientRect();
+  const shown = r.width > 0 && r.height > 0 && getComputedStyle(v).visibility !== 'hidden';
+  return (inFull ? 1e13 : 0) + (shown ? 1e11 : 0) +
+    (v.paused || v.ended ? 0 : 1e9) + (v.readyState > 0 ? 1e6 : 0) +
+    Math.min(999999, r.width * r.height);
+}`;
 const FIND_VIDEO = `(() => {
   const vs = [];
   const walk = (root, depth) => {
@@ -13,17 +28,16 @@ const FIND_VIDEO = `(() => {
     }
   };
   try { walk(document, 0); } catch { /* closed roots stay closed */ }
-  const score = (v) => (v.paused || v.ended ? 0 : 1e9) + (v.readyState > 0 ? 1e6 : 0) + v.clientWidth * v.clientHeight;
+  const score = ${VIDEO_RANK};
   return vs.reduce((best, v) => !best || score(v) > score(best) ? v : best, null);
 })()`;
-// How good a candidate this frame's video is (so Sultan can pick the right frame on pages with embedded players)
-const VIDEO_SCORE = `(() => { const v = ${'${FIND_VIDEO}'}; if (!v) return -1; return (v.paused || v.ended ? 0 : 1e9) + (v.readyState > 0 ? 1e6 : 0) + v.clientWidth * v.clientHeight; })()`;
+const VIDEO_SCORE = `(() => { const v = ${FIND_VIDEO}; return v ? (${VIDEO_RANK})(v) : -1; })()`;
 
 // Video tools run where the video really is: on the page itself, or inside an embedded player from another
 // site (most video sites embed their player that way). Sultan asks every frame and uses the best one.
 async function runInVideoFrame(code, opts, t = current()) {
   if (!t || t.sleeping) return null;
-  const score = VIDEO_SCORE.replace('${FIND_VIDEO}', FIND_VIDEO);
+  const score = VIDEO_SCORE;
   try { return await window.sultan.videoRun(t.view.getWebContentsId(), score, code, opts); } catch { return null; }
 }
 async function runInPage(code) {
@@ -203,15 +217,26 @@ const skip = (seconds) => runInPage(`(() => {
   const v = ${FIND_VIDEO};
   if (!v) return 'No video found';
   ${fmtTime}
-  const end = Number.isFinite(v.duration) ? Math.max(0, v.duration - 0.25) : v.currentTime + ${Math.abs(seconds)};
-  v.currentTime = Math.min(end, Math.max(0, v.currentTime + (${seconds})));
-  return '${seconds > 0 ? 'Forward' : 'Back'} ${Math.abs(seconds)} s  \u00b7  ' + fmt(v.currentTime);
+  const ranges = v.seekable;
+  if (!ranges.length) return 'Seeking not available';
+  const desired = v.currentTime + (${seconds});
+  let target = null;
+  for (let i = 0; i < ranges.length; ++i) {
+    const start = ranges.start(i), end = ranges.end(i);
+    const candidate = Math.max(start, Math.min(end, desired));
+    if (target === null || Math.abs(candidate - desired) < Math.abs(target - desired)) target = candidate;
+  }
+  try { v.currentTime = target; } catch { return 'Seeking not available'; }
+  return 'Seeked to ' + fmt(v.currentTime);
 })()`);
 
-const playPause = () => runInPage(`(() => {
+const playPause = () => runInPage(`(async () => {
   const v = ${FIND_VIDEO};
   if (!v) return 'No video found';
-  if (v.paused) { v.play().catch(() => {}); return 'Playing'; }
+  if (v.paused || v.ended) {
+    try { await v.play(); } catch { return 'Playback could not start'; }
+    return v.paused ? 'Playback could not start' : 'Playing';
+  }
   v.pause();
   return 'Paused';
 })()`);

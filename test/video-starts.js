@@ -34,7 +34,7 @@ function player(c,u){
   let clicks=0,progress=0,previous=0,stage='initial',error='',kind=C.kind,adPlayed=false,sourceChanged=false,changing=false,preparing=false;
   v.muted=C.variant===0;v.volume=.1;
   function show(s){msg.textContent=s;}
-  function snapshot(){return {type:'local-video-state',case:C.n,clicks,progress,position:v.currentTime,paused:v.paused,ready:v.readyState,stage,error,message:msg.textContent,sourceChanged,adPlayed,fullscreen:!!document.fullscreenElement,src:v.currentSrc};}
+  function snapshot(){return {type:'local-video-state',case:C.n,clicks,progress,position:v.currentTime,paused:v.paused,ready:v.readyState,stage,error,message:msg.textContent,sourceChanged,adPlayed,visible:!!v.getClientRects().length&&getComputedStyle(v).visibility!=='hidden',fullscreen:!!document.fullscreenElement,src:v.currentSrc};}
   function publish(){const data=window.fixture=snapshot();if(parent!==window)parent.postMessage(data,'*');}
   function play(){v.play().then(()=>{show('Playing');publish();}).catch(e=>{error=e.name;show('Playback could not start: '+e.name);publish();});}
   function readySource(src){v.src=src;previous=0;progress=0;}
@@ -155,7 +155,7 @@ async function native(){
     // A site may intentionally display a message rather than play. Measure
     // both instead of overriding its choice or assuming all routes must pass.
     const expectedBlocked=c.kind==='ad-check'||(c.kind==='cookie'&&c.variant===0);
-    const ok=expectedBlocked?!playing&&['blocked-message','cookie-message'].includes(last?.stage):playing;
+    const ok=expectedBlocked?!playing&&['blocked-message','cookie-message'].includes(last?.stage):playing&&last?.visible&&(c.kind!=='playlist'||!last.adPlayed);
     if(!ok)fail++;
     console.log(JSON.stringify({n:c.n,kind:c.kind,variant:c.variant,playing,clicks,expectedBlocked,observed:last,adRequested:f.hits.slice(before).some(h=>h.path==='/ad-slot.webm'),result:ok?'PASS':'FAIL'}));
     if(c.kind==='fullscreen'){await m.keyboard.press('Escape');await sleep(400);}
