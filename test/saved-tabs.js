@@ -19,7 +19,7 @@ function vaultFilesClear(dir) {
   const is = (a, b) => JSON.stringify(a) === JSON.stringify(b) || a;
   const urls = () => m.evaluate(() => tabs.map((t) => tabUrl(t).replace(/^http:\/\/localhost:\d+\//, '')).filter((u) => !/start\.html|google/.test(u)).join());
   const press = async (text) => { await m.evaluate((text) => [...document.querySelectorAll('#modal button')].find((b) => b.textContent === text).click(), text); await sleep(500); };
-  const name = async (text) => { await m.evaluate(() => { openSavedTabs(); }); await m.type('#modal input', text); };
+  const name = async (text) => { await m.evaluate(() => { openSavedTabs(); }); await sleep(400); await m.type('#modal input', text); };
   const rows = () => m.evaluate(() => [...document.querySelectorAll('#saved-tabs .open')].map((n) => n.textContent.replace(/\s+·.*/, '')));
 
   await m.evaluate(async (site) => {
@@ -29,20 +29,20 @@ function vaultFilesClear(dir) {
   }, site);
   await sleep(700);
   await step('without a name nothing can be saved', async () => {
-    await m.evaluate(() => openSavedTabs());
+    await m.evaluate(() => openSavedTabs()); await sleep(400);
     const disabled = await m.evaluate(saveControls, true);
     await m.type('#modal .saved-tabs-actions input', 'Movies');
     return disabled && await m.evaluate(saveControls, false);
   });
   await step('save and close: only the saved tabs go, a pinned one stays', async () => { await name('Movies'); await press('Save and close tabs'); return is(await urls(), 'pin'); });
-  await step('it is in the list with its number of tabs', async () => { await m.evaluate(() => openSavedTabs()); await sleep(300); return is(await rows(), ['MoviesTabs: 4']); });
+  await step('it is in the list with its number of tabs', async () => { await m.evaluate(() => openSavedTabs()); await sleep(400); return is(await rows(), ['MoviesTabs: 4']); });
   asked.length = 0;
   await step('opening brings them back in order, and only the last one used loads', async () => {
     await m.click('#saved-tabs .open'); await sleep(1200);
     return is([await urls(), await m.evaluate(() => tabUrl(current()).slice(-2)), asked.filter((u) => /^\/\d/.test(u))], ['pin,1,2,2,3', '/3', ['/3']]);
   });
   await step('the group is there too; opening twice gives a second group, not a mixed one', async () => {
-    await m.evaluate(() => openSavedTabs()); await sleep(300); await m.click('#saved-tabs .open'); await sleep(500);
+    await m.evaluate(() => openSavedTabs()); await sleep(400); await m.click('#saved-tabs .open'); await sleep(500);
     return is(await m.evaluate(() => { const g = [...new Set(tabs.map((t) => t.group).filter(Boolean))]; return g.map((x) => x.name + tabs.filter((t) => t.group === x).length).concat(new Set(g.map((x) => x.id)).size); }), ['Film2', 'Film2', 2]);
   });
   await step('a name you already use is only replaced when you say so', async () => {
@@ -52,7 +52,7 @@ function vaultFilesClear(dir) {
   await step('a full disk: it says so, keeps the typed name, and what was saved before stays', async () => {
     await name('Lost'); fs.mkdirSync(path.join(dir, 'vault.bin.tmp')); await press('Save');
     const typed = await m.evaluate(() => document.querySelector('#modal input').value); fs.rmSync(path.join(dir, 'vault.bin.tmp'), { recursive: true });
-    await m.evaluate(() => { closeModal(); openSavedTabs(); }); await sleep(300); return is([typed, await rows()], ['Lost', ['moviesTabs: 1']]);
+    await m.evaluate(() => { closeModal(); openSavedTabs(); }); await sleep(400); return is([typed, await rows()], ['Lost', ['moviesTabs: 1']]);
   });
   await step('the window looks right', async () => { if (process.env.SHOT) await m.screenshot({ path: process.env.SHOT }); return m.evaluate(() => { const c = document.querySelector('#modal .card'); return c.scrollWidth <= c.clientWidth; }); });
   await step('no address or name lies readable on the disk', () => vaultFilesClear(dir));

@@ -88,4 +88,4 @@ async function native(){
  }finally{if(s)await s.kill();for(const server of servers){server.closeAllConnections();server.close()}fs.rmSync(profile,{recursive:true,force:true})}
  done();
 }
-verify();if(!process.argv.includes('--fixtures-only'))native().catch(e=>{console.error('FAIL '+e.message);process.exit(1)});
+verify();if(!process.argv.includes('--fixtures-only'))native().catch(e=>{console.error('FAIL '+require('./error-detail').errorDetail(e));process.exit(1)});

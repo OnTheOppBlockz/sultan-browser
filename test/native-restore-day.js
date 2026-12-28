@@ -151,7 +151,7 @@ async function worker(root, part) {
     await check('no renderer errors', () => assert.equal(s.errors.length, 0));
     if (part !== 2) assert(await s.quit(), 'clean shutdown'); else await s.kill();
     s = null; fs.writeFileSync(stage, String(part));
-  } catch (e) { failed = true; console.error('FAIL  phase ' + part + ': ' + e.message); }
+  } catch (e) { failed = true; console.error('FAIL  phase ' + part + ': ' + require('./error-detail').errorDetail(e)); }
   finally { if (s) await s.kill().catch(() => {}); }
   if (failed) process.exit(1); done();
 }
@@ -182,4 +182,4 @@ async function main() {
   verifyRoot(root); fs.rmSync(root, { recursive: true, force: true });
   console.log('All four native recovery phases passed.');
 }
-main().catch(e => { console.error('FAIL  ' + e.message); process.exit(1); });
+main().catch(e => { console.error('FAIL  ' + require('./error-detail').errorDetail(e)); process.exit(1); });

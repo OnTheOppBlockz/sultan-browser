@@ -105,4 +105,4 @@ async function native() {
   done();
 }
 verifyFixtures();
-if(!process.argv.includes('--fixtures-only')) native().catch(e=>{console.error('FAIL '+e.message);process.exit(1)});
+if(!process.argv.includes('--fixtures-only')) native().catch(e=>{console.error('FAIL '+require('./error-detail').errorDetail(e));process.exit(1)});

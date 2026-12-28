@@ -124,7 +124,7 @@ async function native(){
   async function block(name,fn,opts={}){
     const at=performance.now();
     try{await fn();await check(name,opts);const metrics=await measure(); records.push({name,status:'PASS',elapsedMs:Math.round(performance.now()-at),...metrics});console.log(JSON.stringify(records.at(-1)));}
-    catch(e){records.push({name,status:'FAIL',reason:e.message.slice(0,160)});console.log(JSON.stringify(records.at(-1)));throw e}
+    catch(e){records.push({name,status:'FAIL',reason:require('./error-detail').errorDetail(e,160)});console.log(JSON.stringify(records.at(-1)));throw e}
   }
   async function lock(unlock=pass){m.evaluate(()=>window.sultan.lock()).catch(()=>{});await s.find('lock.html');m=await s.unlock(unlock);locks++;}
   const download=async(name)=>{await m.evaluate(url=>{newTab(url)},origin(servers[0])+'/download/'+name);await wait(()=>m.evaluate(n=>[...downloadsList.values()].some(d=>d.name===n),name),'download listed');};
@@ -164,19 +164,19 @@ async function native(){
       await wait(async()=>(await snapshot()).tabs.filter(t=>t.url.includes('/tab/')).length===40,'40 tabs loaded',60000);await captureTabs();eq(ledger.tabs.length,40,'40 fixture tabs');eq(new Set(ledger.tabs.map(x=>x.group)).size,3,'3 groups');eq(new Set(ledger.tabs.map(x=>x.ws)).size,2,'2 workspaces');
     });
     await block('05 save, close, reopen same named set; lock 2',async()=>{
-      await m.evaluate(()=>openSavedTabs());await m.type('#modal .saved-tabs-actions input','Day set');
+      await m.evaluate(()=>openSavedTabs());await sleep(400);await m.type('#modal .saved-tabs-actions input','Day set');
       await m.evaluate(()=>[...document.querySelectorAll('#modal .saved-tabs-actions button')].find(x=>x.textContent==='Save and close tabs').click());
       await wait(async()=>!(await snapshot()).tabs.some(t=>t.url.includes('/tab/')&&t.ws!==0),'saved workspace tabs closed');
-      await m.evaluate(()=>openSavedTabs());await m.waitForSelector('#saved-tabs .open');await m.click('#saved-tabs .open');
+      await m.evaluate(()=>openSavedTabs());await m.waitForSelector('#saved-tabs .open');await sleep(400);await m.click('#saved-tabs .open');
       await wait(async()=>(await snapshot()).tabs.filter(t=>t.url.includes('/tab/')).length===40,'40 restored from saved set');
       ledger.saved={name:'Day set',count:12};await check('saved set reopened');await lock();
     });
     await block('06 theater, exit, print cancelled, Reader and Find',async()=>{
       await goTab(home+'/film');await wait(()=>guest('document.querySelector("video")?.readyState>=2'),'video decoded');
       await m.evaluate(()=>toggleTheater());await wait(()=>guest('!!document.getElementById("__sultan_theater")'),'theater shown');await m.evaluate(()=>toggleTheater());await wait(async()=>!(await guest('!!document.getElementById("__sultan_theater")')),'theater hidden');
-      await goTab(home+'/article');await m.evaluate(()=>printPage());await m.waitForSelector('#print-form');await m.click('#print-cancel');assert(await m.evaluate(()=>!document.querySelector('#print-form')),'print cancelled');
+      await goTab(home+'/article');await m.evaluate(()=>printPage());await m.waitForSelector('#print-form');await sleep(400);await m.click('#print-cancel');assert(await m.evaluate(()=>!document.querySelector('#print-form')),'print cancelled');
       await m.evaluate(()=>toggleReader());await wait(()=>guest('!!document.getElementById("__sultan_reader")'),'reader shown');await m.evaluate(()=>toggleReader());await wait(async()=>!(await guest('!!document.getElementById("__sultan_reader")')),'reader closed');
-      await m.evaluate(()=>pageFind.open());await m.waitForSelector('#find-input',{visible:true});await m.type('#find-input','dayneedle');await wait(()=>m.evaluate(()=>/\/\s*3$/.test(document.querySelector('#find-count').textContent)),'3 find results');await m.click('#find-close');
+      await m.evaluate(()=>pageFind.open());await m.waitForSelector('#find-input',{visible:true});await sleep(400);await m.type('#find-input','dayneedle');await wait(()=>m.evaluate(()=>/\/\s*3$/.test(document.querySelector('#find-count').textContent)),'3 find results');await m.click('#find-close');
     });
     await block('07 translation via local protocol fixture; lock 3',async()=>{
       await goTab(home+'/foreign');await m.evaluate(()=>toggleTranslate());
@@ -195,7 +195,7 @@ async function native(){
       const urls=Array.from({length:DAY},(_,i)=>home+'/visit/'+i);const initial=await snapshot();assert(urls.every(x=>initial.history.includes(x)),'all 300 recorded');
       // Actual visits; shift the timestamps of half only, to model yesterday without changing OS clock.
       assert(await m.evaluate(async(urls)=>{const old=new Date();old.setDate(old.getDate()-1);old.setHours(12,0,0,0);for(const h of history)if(urls.includes(h.url))h.at=+old;return await window.sultan.historyKeep(history)},urls.slice(0,150)),'calendar fixture saved');
-      await m.evaluate(()=>document.getElementById('btn-history').click());await m.waitForSelector('.history-controls select');await m.select('.history-controls select','yesterday');await m.click('.history-controls button');await m.click('.history-question button:last-child');
+      await m.evaluate(()=>document.getElementById('btn-history').click());await m.waitForSelector('.history-controls select');await sleep(400);await m.select('.history-controls select','yesterday');await m.click('.history-controls button');await m.waitForSelector('.history-question',{visible:true});await sleep(400);await m.click('.history-question button:last-child');
       ledger.history=urls.slice(150);ledger.removed=urls.slice(0,150);
       await wait(async()=>{const q=await snapshot();return ledger.removed.every(x=>!q.history.includes(x))},'yesterday deleted');await lock();
     });
@@ -218,4 +218,4 @@ async function native(){
     console.log(JSON.stringify({summary:records.map(x=>[x.name,x.status]),normalLocks:6,skipped}));
   }finally{if(s)await s.kill().catch(()=>{});for(const server of servers)close(server);fs.rmSync(root,{recursive:true,force:true})}
 }
-selfCheck().then(()=>{if(!process.argv.includes('--fixtures-only'))return native()}).catch(e=>{console.error('FAIL '+e.message);process.exitCode=1});
+selfCheck().then(()=>{if(!process.argv.includes('--fixtures-only'))return native()}).catch(e=>{console.error('FAIL '+require('./error-detail').errorDetail(e));process.exitCode=1});

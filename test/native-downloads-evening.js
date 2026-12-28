@@ -57,7 +57,7 @@ async function run(){
   const list=()=>m.evaluate(()=>[...downloadsList.values()]);
   const complete=async(id,filepath=path.join(save,spec(id).name))=>{await wait(async()=>fs.existsSync(filepath)&&fs.statSync(filepath).size===spec(id).data.length&&(await list()).some(d=>d.state==='completed'&&d.path===path.basename(filepath)),'completed '+id,60000);assert.deepEqual(fs.readFileSync(filepath),spec(id).data)};
   const results=[];
-  const phase=async(n,label,fn)=>{if(part&&part!==n)return;try{await fn();if(!quick)await sleep(1000);results.push({n,label,result:'PASS'})}catch(e){results.push({n,label,result:'FAIL',error:String(e.message)})}console.log(JSON.stringify(results.at(-1)))};
+  const phase=async(n,label,fn)=>{if(part&&part!==n)return;try{await fn();if(!quick)await sleep(1000);results.push({n,label,result:'PASS'})}catch(e){results.push({n,label,result:'FAIL',error:require('./error-detail').errorDetail(e)})}console.log(JSON.stringify(results.at(-1)))};
   await open();
   await phase(1,'ten files and duplicate safe name',async()=>{
    for(let i=0;i<10;i++)await click('ten'+i);
@@ -89,7 +89,7 @@ async function run(){
   await phase(5,'300 real list entries, contents and search',async()=>{
    for(let i=0;i<300;i++){await click('row'+i);if(i%10===9){await Promise.all(Array.from({length:10},(_,j)=>complete('row'+(i-j))));await sleep(400);}} // (Chromium takes at most 200 navigations in 10 seconds)
    await m.evaluate(()=>document.getElementById('btn-downloads').click());
-   await wait(()=>m.evaluate(()=>document.querySelectorAll('.download-list .dl').length>=300),'300 visible rows');
+   await wait(()=>m.evaluate(()=>document.querySelectorAll('.download-list .dl').length>=300),'300 visible rows');await sleep(400);
    const search=await m.$('.download-page input[type=search]');assert(search);await search.type('row299.txt');await wait(()=>m.evaluate(()=>document.querySelectorAll('.download-list .dl').length===1),'search one row');assert((await m.evaluate(()=>document.querySelector('.download-list .dl').textContent)).includes('row299.txt'));
   });
   console.log(JSON.stringify({results,rendererErrors:s.errors},null,2));assert(results.every(x=>x.result==='PASS')&&s.errors.length===0);

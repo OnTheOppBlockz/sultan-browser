@@ -3,6 +3,7 @@ const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
+const { errorDetail } = require('./error-detail');
 
 const ROOT = path.join(__dirname, '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,6 +50,6 @@ const urls = (page) => page.evaluate(() => tabs.map((t) => { try { return t.slee
 
 let failures = 0;
 const ok = (c, m) => { console.log((c ? 'PASS' : 'FAIL') + '  ' + m); if (!c) failures++; };
-const step = async (name, fn, ms = 90000) => { try { const v = await Promise.race([fn(), sleep(ms).then(() => 'no answer in time')]); ok(v === true, name + (v === true ? '' : ' -> ' + JSON.stringify(v))); } catch (e) { ok(false, name + ' -> ' + String(e && e.message).slice(0, 200)); } };
+const step = async (name, fn, ms = 90000) => { try { const v = await Promise.race([fn(), sleep(ms).then(() => 'no answer in time')]); ok(v === true, name + (v === true ? '' : ' -> ' + JSON.stringify(v))); } catch (e) { ok(false, name + ' -> ' + errorDetail(e, 200)); } };
 const done = () => { console.log(failures ? '\n' + failures + ' check(s) failed' : '\nAll checks passed'); process.exit(failures ? 1 : 0); };
 module.exports = { ROOT, sleep, start, urls, ok, step, done };

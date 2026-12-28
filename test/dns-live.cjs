@@ -14,7 +14,7 @@ app.whenReady().then(async () => {
       const good = ip > 0 && alias.includes('github.com') && !none.length;
       console.log((good ? 'PASS' : 'FAIL') + '  ' + id, ip, alias, none);
       failed ||= !good;
-    } catch (e) { console.log('FAIL  ' + id, e.message); failed = true; }
+    } catch (e) { console.log('FAIL  ' + id, require('./error-detail').errorDetail(e)); failed = true; }
   }
   app.exit(failed ? 1 : 0);
 });
