@@ -83,6 +83,10 @@ test('actual main import handler maps 5000 invented Proton rows, preserves exist
  for(let i=0;i<5000;i++){const [url,username,password]=data.expected[i+1], l=ctx.logins[i]; assert.equal(l.origin,new URL(url).origin);assert.equal(l.username,username);assert.equal(l.password,i===0?'local-existing':password);}
  assert(result.list.every(l=>!Object.hasOwn(l,'password')));
  const again=await handlers['logins:import']({});assert.equal(again.added,0);assert.equal(ctx.saves,1);
+ // A full disk: nothing counts as imported, and the next try really saves
+ const kept=ctx.logins, save=ctx.saveVault; ctx.logins=[]; ctx.saveVault=()=>{throw new Error('ENOSPC')};
+ const full=await handlers['logins:import']({});assert.equal(full.error,'Could not save');assert.ok(!full.ok);assert.equal(ctx.logins.length,0);
+ ctx.saveVault=save;const later=await handlers['logins:import']({});assert.equal(later.added,result.added);assert.equal(ctx.saves,2);ctx.logins=kept;
  console.log('5000 main import + repeat in '+Math.round(performance.now()-started)+'ms; local persistence mocked');
 });
 

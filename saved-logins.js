@@ -268,6 +268,7 @@ ipcMain.handle('logins:import', async (e) => {
   const iPass = col('password', 'login_password');
   if (iUrl < 0 || iUser < 0 || iPass < 0) return { error: 'That doesn’t look like a passwords file (it needs url, username and password columns).' };
   let added = 0;
+  const before = ctx.logins.slice();
   for (const r of rows) {
     const origin = originOf(r[iUrl]);
     const username = String(r[iUser] || '').slice(0, 200);
@@ -277,7 +278,8 @@ ipcMain.handle('logins:import', async (e) => {
     ctx.logins.push({ origin, username, password, updated: Date.now() });
     added++;
   }
-  if (added) ctx.saveVault();
+  // Not saved (a full disk): then nothing was imported, and nobody may be told to delete the file
+  if (added) try { ctx.saveVault(); } catch { ctx.logins = before; return { error: 'Could not save' }; }
   lastImportedCsv = { file, session };
   return { ok: true, added, list: loginSummary() };
 });
