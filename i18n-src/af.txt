@@ -989,3 +989,6 @@
 1001|Die webwerf het te veel versoeke ontvang. Wag 'n rukkie voordat jy weer probeer.
 1002|Die webwerf het 'n interne fout ondervind. Probeer later weer.
 1003|Die webwerf is tydelik onbeskikbaar. Probeer later weer.
+1004|Laaste uur
+1005|Laaste 24 uur
+1006|Koekies en oop oortjies bly onveranderd.

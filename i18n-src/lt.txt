@@ -1001,3 +1001,6 @@
 1001|Svetainė gavo per daug užklausų. Prieš bandydami dar kartą šiek tiek palaukite.
 1002|Svetainėje įvyko vidinė klaida. Bandykite dar kartą vėliau.
 1003|Svetainė laikinai nepasiekiama. Bandykite dar kartą vėliau.
+1004|Paskutinė valanda
+1005|Pastarosios 24 valandos
+1006|Slapukai ir atverti skirtukai liks nepakeisti.

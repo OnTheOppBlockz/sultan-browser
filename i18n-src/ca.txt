@@ -1001,3 +1001,6 @@
 1001|El lloc ha rebut massa sol·licituds. Espera una estona abans de tornar-ho a provar.
 1002|Hi ha hagut un error intern al lloc. Torna-ho a provar més tard.
 1003|El lloc no està disponible temporalment. Torna-ho a provar més tard.
+1004|Darrera hora
+1005|Darreres 24 hores
+1006|Les galetes i les pestanyes obertes no canvien.

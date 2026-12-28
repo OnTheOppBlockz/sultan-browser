@@ -1001,3 +1001,6 @@
 1001|Die Website hat zu viele Anfragen erhalten. Warte kurz, bevor du es nochmal versuchst.
 1002|Auf der Website ist ein interner Fehler aufgetreten. Versuch es später nochmal.
 1003|Die Website ist vorübergehend nicht erreichbar. Versuch es später nochmal.
+1004|Letzte Stunde
+1005|Letzte 24 Stunden
+1006|Cookies und offene Tabs bleiben unverändert.

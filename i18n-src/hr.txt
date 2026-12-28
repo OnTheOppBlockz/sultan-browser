@@ -1001,3 +1001,6 @@
 1001|Web-mjesto primilo je previše zahtjeva. Pričekajte malo prije ponovnog pokušaja.
 1002|Došlo je do interne pogreške na web-mjestu. Pokušajte ponovno kasnije.
 1003|Web-mjesto privremeno nije dostupno. Pokušajte ponovno kasnije.
+1004|Zadnji sat
+1005|Zadnja 24 sata
+1006|Kolačići i otvorene kartice ostaju nepromijenjeni.

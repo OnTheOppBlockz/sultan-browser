@@ -1001,3 +1001,6 @@
 1001|De site heeft te veel verzoeken ontvangen. Wacht even voordat je het opnieuw probeert.
 1002|Er is een interne fout opgetreden op de site. Probeer het later opnieuw.
 1003|De site is tijdelijk niet beschikbaar. Probeer het later opnieuw.
+1004|Afgelopen uur
+1005|Afgelopen 24 uur
+1006|Cookies en geopende tabbladen blijven ongewijzigd.

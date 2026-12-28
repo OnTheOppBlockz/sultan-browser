@@ -1001,3 +1001,6 @@
 1001|Web dostal priveľa požiadaviek. Pred ďalším pokusom chvíľu počkajte.
 1002|Na webe nastala interná chyba. Skúste to znova neskôr.
 1003|Web je dočasne nedostupný. Skúste to znova neskôr.
+1004|Posledná hodina
+1005|Posledných 24 hodín
+1006|Súbory cookie a otvorené karty zostanú nezmenené.

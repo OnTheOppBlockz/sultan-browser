@@ -1,6 +1,14 @@
 // The visible drawer may have been replaced while a deletion was saving.
 let refreshOpenHistory = null;
 
+// Rolling ranges use elapsed time, not local calendar boundaries.
+function visibleHistoryBounds(range, now = new Date()) {
+  const hours = range === 'hour' ? 1 : range === '24h' ? 24 : 0;
+  if (!hours) return historyBounds(range, now);
+  const end = now.getTime() + 1; // include visits recorded this millisecond
+  return [now.getTime() - hours * 3600000, end];
+}
+
 function drawHistory(body) {
   drawer.classList.add('history-page');
   const filter = el('input', { className: 'field', type: 'search', placeholder: T('Search history') });
@@ -9,7 +17,7 @@ function drawHistory(body) {
   const time = new Intl.DateTimeFormat(SULTAN_LANG, { timeStyle: 'short' });
   const count = new Intl.NumberFormat(SULTAN_LANG);
   const ranges = el('select', { ariaLabel: T('History') });
-  for (const [value, label] of [['all', T('All')], ['today', relative.format(0, 'day')],
+  for (const [value, label] of [['all', T('All')], ['hour', T('Last hour')], ['24h', T('Last 24 hours')], ['today', relative.format(0, 'day')],
     ['yesterday', relative.format(-1, 'day')], ['week', T('Last 7 days')]]) {
     ranges.append(el('option', { value, textContent: label }));
   }
@@ -43,7 +51,7 @@ function drawHistory(body) {
     whole.onclick = () => { if (busy || !pending) return; pending = new Set(all); confirm.click(); };
     const label = trigger.day ? trigger.day + ' · ' + count.format(entries.length) : one ? entries[0].url :
       [ranges.selectedOptions[0].textContent, filter.value.trim(), count.format(entries.length)].filter(Boolean).join(' · ');
-    question.textContent = T('Delete') + ' · ' + label + '?';
+    question.textContent = T('Delete') + ' · ' + label + '? ' + T('Cookies and open tabs stay unchanged.');
     bar.hidden = false;
     list.inert = controls.inert = true;
     cancel.focus();
@@ -65,7 +73,7 @@ function drawHistory(body) {
       else stops[at < 0 ? (e.shiftKey ? stops.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
     }
   };
-  remove.onclick = () => ask(shown, remove);
+  remove.onclick = () => { draw(); ask(shown, remove); };
   confirm.onclick = async () => {
     if (!pending || busy) return;
     const targets = pending;
@@ -102,7 +110,7 @@ function drawHistory(body) {
   function draw() {
     // Filtering can update the list underneath the confirmation. The
     // question and its captured set of visits stay fixed until dismissed.
-    const [start, end] = historyBounds(ranges.value);
+    const [start, end] = visibleHistoryBounds(ranges.value);
     const query = filter.value.trim().toLocaleLowerCase(SULTAN_LANG);
     shown = history.filter(h => h.at >= start && h.at < end && Number.isFinite(new Date(h.at).getTime()) &&
       (!query || (h.title + ' ' + h.url + ' ' + readable(h.url)).toLocaleLowerCase(SULTAN_LANG).includes(query))).sort((a, b) => b.at - a.at);

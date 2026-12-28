@@ -1001,3 +1001,6 @@
 1001|El sitio recibió demasiadas solicitudes. Espera un momento antes de volver a intentarlo.
 1002|Ocurrió un error interno en el sitio. Inténtalo de nuevo más tarde.
 1003|El sitio no está disponible temporalmente. Inténtalo de nuevo más tarde.
+1004|Última hora
+1005|Últimas 24 horas
+1006|Las cookies y las pestañas abiertas no cambian.

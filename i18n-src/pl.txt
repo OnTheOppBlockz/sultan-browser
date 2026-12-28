@@ -1001,3 +1001,6 @@
 1001|Witryna otrzymała za dużo żądań. Poczekaj chwilę, zanim spróbujesz ponownie.
 1002|W witrynie wystąpił błąd wewnętrzny. Spróbuj ponownie później.
 1003|Witryna jest chwilowo niedostępna. Spróbuj ponownie później.
+1004|Ostatnia godzina
+1005|Ostatnie 24 godziny
+1006|Pliki cookie i otwarte karty pozostaną bez zmian.

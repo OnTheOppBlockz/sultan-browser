@@ -1001,3 +1001,6 @@
 1001|Situs menerima terlalu banyak permintaan. Tunggu sebentar sebelum mencoba lagi.
 1002|Terjadi kesalahan internal pada situs. Coba lagi nanti.
 1003|Situs untuk sementara tidak tersedia. Coba lagi nanti.
+1004|Satu jam terakhir
+1005|24 jam terakhir
+1006|Cookie dan tab yang terbuka tidak berubah.
