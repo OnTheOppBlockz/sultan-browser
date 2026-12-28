@@ -1,0 +1,39 @@
+name: Real sites
+# Opens well-known websites once each in Sultan and in Chrome and compares them (test/real-sites.js). It never blocks a release:
+# sites change and some turn test machines away, so somebody has to read the report. Start it by hand, or push to test/real-sites.
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/real-sites]
+permissions:
+  contents: read
+concurrency:
+  group: real-sites
+  cancel-in-progress: true
+jobs:
+  sites:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: node test/real-sites.js report
+        env:
+          SHARD: ${{ matrix.part }}/4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: report-${{ matrix.part }}
+          path: report
+          retention-days: 3
