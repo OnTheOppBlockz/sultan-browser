@@ -37,7 +37,7 @@ async function run(){
   if(process.argv.includes('--fixtures-only')){console.log('PASS local HTTP fixture; five native phases NOT RUN');return}
   const {start,sleep}=require('./app');
   root=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-ads-day-'));
-  s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:home+'/list',SULTAN_RESOURCES:''}});
+  s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:home+'/list',SULTAN_RESOURCES:path.join(__dirname,'local-test-resources.json')}});
   const password='local-ads-day-123!';
   m=await s.unlock(password,true);
   await sleep(2500);

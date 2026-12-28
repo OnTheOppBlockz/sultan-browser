@@ -142,7 +142,7 @@ async function native(){
  const {start,sleep}=require('./app'),f=fixture(),port=await f.listen(),root=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-video-starts-'));
  let s,fail=0;
  try{
-  s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:base('localhost',port)+'/list',SULTAN_RESOURCES:''}});
+  s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:base('localhost',port)+'/list',SULTAN_RESOURCES:path.join(__dirname,'local-test-resources.json')}});
   const m=await s.unlock('local-video-fixture-only',true);await sleep(2200);
   const guest=code=>m.evaluate(code=>current().view.executeJavaScript(code,true),code);
   const wait=async(fn,ms)=>{const end=Date.now()+ms;while(Date.now()<end){if(await fn().catch(()=>false))return true;await sleep(90);}return false;};

@@ -88,7 +88,7 @@ const PAGE = (other) => `<!doctype html><title>Film</title><style>a{position:abs
     r.end(q.url === '/list' ? '! test\n$popup,third-party,domain=localhost\n/apop/zone/*$doc,popup\nlocalhost,127.0.0.1#?#.promo:has-text(Sponsored)\n' : q.url === '/film' ? PAGE('http://' + (q.headers.host.startsWith('localhost') ? '127.0.0.1:' : 'localhost:') + port) : '<title>Other</title>other'); });
   await new Promise((r) => srv.listen(0, '0.0.0.0', r)); port = srv.address().port;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-popads-'));
-  const env = { SULTAN_FILTER_LISTS: 'http://localhost:' + port + '/list', SULTAN_RESOURCES: '' };
+  const env = { SULTAN_FILTER_LISTS: 'http://localhost:' + port + '/list', SULTAN_RESOURCES: path.join(__dirname, 'local-test-resources.json') };
   let s = await start(dir, { env }), m = await s.unlock('popup-ads-1234', true);
   await sleep(2500);
   const open = async (host) => { await m.evaluate((u) => { for (const t of [...tabs]) if (tabs.length > 1) closeTab(t.id); newTab(u); }, 'http://' + host + ':' + port + '/film'); await sleep(1800); return m.evaluate(() => tabs.length); };

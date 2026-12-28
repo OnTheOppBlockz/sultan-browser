@@ -1,0 +1,12 @@
+{
+  "scriptlets": [
+    {
+      "name": "fixture-mark.js",
+      "aliases": [],
+      "body": "function fixtureMark() { window.__sultanFixtureMark = true; }",
+      "dependencies": [],
+      "requiresTrust": false
+    }
+  ],
+  "redirects": []
+}
