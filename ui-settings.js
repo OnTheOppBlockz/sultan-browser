@@ -572,7 +572,7 @@ function renderSettings(root) {
       panelSites = res.panels; drawPanelButtons();
       workspaces = res.workspaces; drawWorkspaces();
       // they load when you open them
-      for (const p of res.pinned) if (!tabs.some((t) => t.pinned && tabUrl(t) === p.url)) setPinned(newTab(p.url, { quiet: true, ws: 0, restored: { title: p.title } }), true);
+      for (const p of res.pinned) if (!tabs.some((t) => t.pinned && (t.space || 0) === (p.ws || 0) && tabUrl(t) === p.url)) setPinned(newTab(p.url, { quiet: true, ws: p.ws || 0, restored: { title: p.title } }), true);
       const summary = res.summary;
       bkNote.textContent = summary
         ? T('Restored: {new}. Already there: {same}. Kept your version: {different}. Did not fit: {full}. Invalid items: {invalid}.')

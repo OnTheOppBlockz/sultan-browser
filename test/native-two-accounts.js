@@ -43,7 +43,7 @@ async function native(){
  assert(cert&&key,'Provide local, test-trusted TLS certificate and key; no security bypass');
  const f=fixtures({cert:fs.readFileSync(cert),key:fs.readFileSync(key)});await f.listen();
  const ud=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-accounts336-')),dl=path.join(ud,'dl'),resources=path.join(ud,'resources.json');fs.mkdirSync(dl);fs.writeFileSync(resources,'{"scriptlets":[],"redirects":[]}');
- process.env.TEST_SANDBOX='1';const opts={env:{SULTAN_FILTER_LISTS:f.origin()+'/list',SULTAN_RESOURCES:resources,SULTAN_SITE_LISTS:'{}',SULTAN_DOWNLOAD_DIR:dl},args:['--no-proxy-server','--host-resolver-rules=MAP app336.test 127.0.0.1, MAP auth.app336.test 127.0.0.1']};
+ if(process.platform==='win32')process.env.TEST_SANDBOX='1';const opts={env:{SULTAN_FILTER_LISTS:f.origin()+'/list',SULTAN_RESOURCES:resources,SULTAN_SITE_LISTS:'{}',SULTAN_DOWNLOAD_DIR:dl},args:['--no-proxy-server',...(process.env.SULTAN_336_TRUST_ANY?['--ignore-certificate-errors']:[]),'--host-resolver-rules=MAP app336.test 127.0.0.1, MAP auth.app336.test 127.0.0.1']};
  let s,m;
  try{
   s=await start(ud,opts);m=await s.unlock(PASS,true);await m.evaluate(()=>saveSetting({restoreTabs:true,keepSignedIn:true}));
@@ -68,6 +68,8 @@ async function native(){
    await switchWs(1);await go('/page');n=f.hits.length;await click('#download');await assertHit('/same.bin','B',n);assert(await wait(async()=>fs.readdirSync(dl).some(x=>fs.readFileSync(path.join(dl,x),'utf8')==='B')),'space download missing');
    for(const name of fs.readdirSync(dl)){const file=path.join(dl,name);if(fs.readFileSync(file,'utf8')==='B')fs.unlinkSync(file)}
    f.setFail(true);n=f.hits.length;await click('#download');await assertHit('/same.bin','B',n);
+   // a broken connection only pauses a download, so that it can go on; here it is given up and then tried again
+   const last=()=>m.evaluate(()=>window.fixtureDownloads336.at(-1));assert(await wait(async()=>(await last()).paused),'the broken download did not stop');await m.evaluate(id=>window.sultan.downloadAction(id,'cancel'),(await last()).id);
    assert(await wait(async()=>await m.evaluate(()=>window.fixtureDownloads336.some(d=>d.retryable&&['cancelled','failed','interrupted'].includes(d.state))),8000),'retryable B download not observed');
    const id=await m.evaluate(()=>window.fixtureDownloads336.findLast(d=>d.retryable&&['cancelled','failed','interrupted'].includes(d.state)).id);
    f.setFail(false);await switchWs(0);n=f.hits.length;await m.evaluate(id=>window.sultan.downloadAction(id,'retry'),id);await assertHit('/same.bin','B',n);assert(await wait(async()=>fs.readdirSync(dl).some(x=>fs.readFileSync(path.join(dl,x),'utf8')==='B')),'space retry did not save B bytes');

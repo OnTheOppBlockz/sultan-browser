@@ -50,7 +50,7 @@ async function until(fn,label,ms=12000) { const end=Date.now()+ms; let last; do 
 async function getDebugPort(){ const s=net.createServer(); await new Promise((ok,fail)=>{s.once('error',fail);s.listen(0,'127.0.0.1',ok);});const p=s.address().port;await new Promise(ok=>s.close(ok));return p; }
 async function launch(program,profile){
   const port=await getDebugPort();const electron=require(path.join(ROOT,'node_modules','electron'));const puppeteer=require('puppeteer-core');
-  child=spawn(electron,[program,'--disable-gpu','--remote-debugging-port='+port,'--user-data-dir='+profile,'--ignore-certificate-errors-spki-list='+spki],{detached:process.platform!=='win32',env:{...process.env,SULTAN_SKIP_TOUR:'1',SULTAN_FILTER_LISTS:'http://127.0.0.1:1/none',SULTAN_SITE_LISTS:'{}'},stdio:['ignore','ignore','pipe']});
+  child=spawn(electron,[program,...(process.getuid?.()===0?['--no-sandbox']:[]),'--disable-gpu','--remote-debugging-port='+port,'--user-data-dir='+profile,'--ignore-certificate-errors-spki-list='+spki],{detached:process.platform!=='win32',env:{...process.env,SULTAN_SKIP_TOUR:'1',SULTAN_FILTER_LISTS:'http://127.0.0.1:1/none',SULTAN_SITE_LISTS:'{}'},stdio:['ignore','ignore','pipe']});
   let errors='';child.stderr.on('data',d=>{errors=(errors+d).slice(-600);});child.on('error',e=>{errors=e.message;});exitPromise=new Promise(ok=>child.once('exit',ok));
   browser=await until(async()=>{if(child.exitCode!==null)throw new Error(errors);return puppeteer.connect({browserURL:'http://127.0.0.1:'+port,defaultViewport:null,protocolTimeout:8000});},'Electron debug port',16000);
 }
