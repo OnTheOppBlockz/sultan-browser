@@ -141,7 +141,7 @@ const SultanBookmarks = (() => {
       // Keep a global search and its scroll position when an existing item is
       // edited or moved. A newly created folder still opens its destination.
       if (root.isConnected && request.op === 'folder') query = '';
-      const linkChange = (request.op === 'edit' || request.op === 'delete') && !folders.has(request.target);
+      const linkChange = (request.op === 'edit' || request.op === 'move' || request.op === 'delete') && !folders.has(request.target);
       if (linkChange && root.isConnected && panelName === 'favs' && (after === activeFolder || query.trim())) {
         const scroll = body.scrollTop;
         editor.hidden = true;
@@ -205,6 +205,52 @@ const SultanBookmarks = (() => {
       editor.hidden = false;
       title.focus();
       title.select();
+    }
+
+    function move(item, opener) {
+      const currentItem = favorites.find(f => !isFolder(f) && key(f) === key(item));
+      if (!currentItem) return;
+      const dest = picker(parent(currentItem));
+      const cancel = () => { editor.hidden = true; editor.replaceChildren(); opener.focus(); };
+      const save = button('Save', async () => {
+        save.disabled = true;
+        await apply({ op: 'move', target: key(currentItem), folderId: dest.value }, dest.value, key(currentItem),
+          [...list.querySelectorAll('.fav')].findIndex(r => r.dataset.url === key(currentItem)));
+        save.disabled = false;
+      });
+      editor.replaceChildren(el('strong', { textContent: currentItem.title, translate: false }),
+        el('label', {}, T('Folder'), dest),
+        el('div', { className: 'bm-actions' }, button('Cancel', cancel), save));
+      editor.onkeydown = e => {
+        if (e.key === 'Escape' && !e.isComposing) { e.stopPropagation(); cancel(); }
+      };
+      editor.hidden = false;
+      dest.focus();
+    }
+
+    // One browser-owned, light-dismiss context menu in the drawer.
+    const moveMenu = el('div', { className: 'bm-editor', role: 'menu' });
+    moveMenu.setAttribute('popover', 'auto');
+    Object.assign(moveMenu.style, { position: 'fixed', inset: 'auto', margin: '0' });
+    root.append(moveMenu);
+    function folderMenu(e, item, opener) {
+      e.preventDefault();
+      if (moveMenu.matches(':popover-open')) moveMenu.hidePopover();
+      const entry = button('Folder', () => { moveMenu.hidePopover(); move(item, opener); });
+      entry.setAttribute('role', 'menuitem');
+      entry.textContent = T('Move list item') + ' · ' + T('Folder');
+      entry.translate = false;
+      moveMenu.replaceChildren(entry);
+      moveMenu.showPopover();
+      const bounds = opener.getBoundingClientRect();
+      const x = e.clientX || bounds.left, y = e.clientY || bounds.bottom;
+      const size = moveMenu.getBoundingClientRect();
+      moveMenu.style.left = Math.max(0, Math.min(x, innerWidth - size.width)) + 'px';
+      moveMenu.style.top = Math.max(0, Math.min(y, innerHeight - size.height)) + 'px';
+      moveMenu.onkeydown = event => {
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); moveMenu.hidePopover(); opener.focus(); }
+      };
+      entry.focus();
     }
 
     // The drawer can remain open while the active guest changes or navigates.
@@ -318,6 +364,12 @@ const SultanBookmarks = (() => {
         rename.dataset.action = 'edit';
         del.dataset.action = 'remove';
         row.dataset.url = key(item);
+        if (!folder) {
+          row.addEventListener('contextmenu', e => folderMenu(e, item, open));
+          open.addEventListener('keydown', e => {
+            if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) folderMenu(e, item, open);
+          });
+        }
         if (!q) open.setAttribute('aria-keyshortcuts', 'Control+Shift+ArrowUp Control+Shift+ArrowDown');
         nextRows.set(identity, { row, title: item.title, url: item.url, sub, parent: parent(item), searching: !!q, folder });
         fragment.append(row);

@@ -49,6 +49,8 @@ function change(items, action) {
     return items.map(f => parent(f) === folderId ? siblings.get(order[i++]) : f);
   }
   if (!item) return null;
+  // Moving a favorite must not rewrite its title, URL, or preview metadata.
+  if (op === 'move') return folder(item) ? null : items.map(f => f === item ? { ...f, folderId } : f);
   if (op === 'delete') {
     // Deleting a folder lifts its children one level, never discards them.
     const next = items.filter(f => f !== item).map(f =>
