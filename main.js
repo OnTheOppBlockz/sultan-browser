@@ -672,10 +672,12 @@ ipcMain.on('sultan:allow-http', (e, httpUrl) => {
 
 // Many sites only hand a file out if the request says which of their pages it was on. Other sites learn the address of the
 // site only, as with any link.
-function downloadFrom(contents, url, shown = contents.getURL()) {
+// `ses` is the session the download began in: it counts when its tab is closed by now, and then only if that space still exists
+function downloadFrom(contents, url, shown = contents.getURL(), ses = null) {
   let referer = '';
   try { const page = new URL(shown), to = new URL(url); if (isWebUrl(page.href) && isWebUrl(url) && !(page.protocol === 'https:' && to.protocol === 'http:')) referer = page.origin === to.origin ? page.href.split('#')[0] : page.origin + '/'; } catch { /* a page of its own */ }
-  (contents.isDestroyed() ? session.fromPartition(PARTITION) : contents).downloadURL(url, referer ? { headers: { Referer: referer } } : undefined);
+  const by = !contents.isDestroyed() ? contents : ses && spaces.idOf(ses) < 0 ? null : ses || session.fromPartition(PARTITION);
+  if (by) by.downloadURL(url, referer ? { headers: { Referer: referer } } : undefined);
 }
 const keptPrograms = new Set(), refusedPrograms = new Set(); // addresses of programs you chose to keep; tabs you said no to
 

@@ -315,7 +315,7 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
       if (from && !from.isDestroyed() && ctx.mode === 'real' && (ctx.recentGesture(from) || !ctx.refusedPrograms.has(from.id))) {
         ctx.refusedPrograms.add(from.id);
         const id = from.id;
-        ctx.asks.keepProgram(page, name).then((yes) => { if (!yes) return; ctx.refusedPrograms.delete(id); ctx.keptPrograms.add(url); ctx.downloadFrom(from, url, page); });
+        ctx.asks.keepProgram(page, name).then((yes) => { if (!yes) return; ctx.refusedPrograms.delete(id); ctx.keptPrograms.add(url); ctx.downloadFrom(from, url, page, ses); });
       } else ctx.notify('Blocked risky download: ' + name);
       return;
     }
