@@ -23,11 +23,16 @@ function bookmarkSources() {
 }
 const bookmarks = require('./bookmarks.js');
 const canManageBookmarks = e => ctx.fromUI(e) && ctx.mode === 'real' && !!ctx.vaultKey && !ctx.vaultBroken;
+// The caller builds an immutable list; a failed write must never make it current.
+function keepList(key, next) {
+  if (ctx.mode === 'real' && (!ctx.vaultKey || ctx.vaultBroken)) throw Error(ctx.T('Could not save'));
+  const previous = ctx[key];
+  ctx[key] = next;
+  try { ctx.saveVault(); } catch (e) { ctx[key] = previous; throw e; }
+}
 function storeBookmarks(next) {
-  const previous = ctx.favorites;
-  ctx.favorites = next;
-  try { ctx.saveVault(); }
-  catch { ctx.favorites = previous; return { error: ctx.T('Could not save') }; }
+  try { keepList('favorites', next); }
+  catch { return { error: ctx.T('Could not save') }; }
   return { ok: true, favorites: ctx.favorites };
 }
 ipcMain.handle('bookmarks:change', (e, action) => {
@@ -85,15 +90,14 @@ ipcMain.handle('vault:rename', (e, url, title) => {
   if (!ctx.fromUI(e)) return ctx.favorites;
   const clean = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
   const fav = ctx.favorites.find((f) => f.url && f.url === url);
-  if (fav && clean) { fav.title = clean; ctx.saveVault(); }
+  if (fav && clean) keepList('favorites', ctx.favorites.map(f => f === fav ? { ...f, title: clean } : f));
   return ctx.favorites;
 });
 // New order from dragging in the Favorites panel (the first 10 are the start page speed dials)
 ipcMain.handle('vault:order', (e, urls) => {
   if (!ctx.fromUI(e) || !Array.isArray(urls)) return ctx.favorites;
   const rank = new Map(urls.map((u, i) => [u, i]));
-  ctx.favorites = [...ctx.favorites].sort((a, b) => (rank.has(a.url) ? rank.get(a.url) : 1e6) - (rank.has(b.url) ? rank.get(b.url) : 1e6));
-  ctx.saveVault();
+  keepList('favorites', [...ctx.favorites].sort((a, b) => (rank.has(a.url) ? rank.get(a.url) : 1e6) - (rank.has(b.url) ? rank.get(b.url) : 1e6)));
   return ctx.favorites;
 });
 
@@ -240,9 +244,7 @@ ipcMain.handle('logins:save', (e, login) => {
   const username = String(login.username || '').slice(0, 200);
   const password = String(login.password || '').slice(0, 500);
   if (!origin || !password) return loginSummary(); // some sites ask for a password only
-  ctx.logins = ctx.logins.filter((l) => !(l.origin === origin && l.username === username));
-  ctx.logins.push({ origin, username, password, updated: Date.now() });
-  ctx.saveVault();
+  keepList('logins', [...ctx.logins.filter((l) => !(l.origin === origin && l.username === username)), { origin, username, password, updated: Date.now() }]);
   return loginSummary();
 });
 
@@ -250,6 +252,7 @@ ipcMain.handle('logins:save', (e, login) => {
 let lastImportedCsv = null;
 ipcMain.handle('logins:import', async (e) => {
   if (!ctx.loginsAllowed(e)) return { error: 'Not available.' };
+  if (ctx.vaultBroken) return { error: 'Could not save' };
   const session = ctx.unlocked;
   let file;
   if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
@@ -268,18 +271,19 @@ ipcMain.handle('logins:import', async (e) => {
   const iPass = col('password', 'login_password');
   if (iUrl < 0 || iUser < 0 || iPass < 0) return { error: 'That doesn’t look like a passwords file (it needs url, username and password columns).' };
   let added = 0;
-  const before = ctx.logins.slice();
+  const next = ctx.logins.slice();
   for (const r of rows) {
     const origin = originOf(r[iUrl]);
     const username = String(r[iUser] || '').slice(0, 200);
     const password = String(r[iPass] || '').slice(0, 500);
     if (!origin || !password) continue;
-    if (ctx.logins.some((l) => l.origin === origin && l.username === username)) continue;
-    ctx.logins.push({ origin, username, password, updated: Date.now() });
+    if (next.some((l) => l.origin === origin && l.username === username)) continue;
+    next.push({ origin, username, password, updated: Date.now() });
     added++;
   }
   // Not saved (a full disk): then nothing was imported, and nobody may be told to delete the file
-  if (added) try { ctx.saveVault(); } catch { ctx.logins = before; return { error: 'Could not save' }; }
+  if (ctx.vaultBroken) return { error: 'Could not save' };
+  if (added) try { keepList('logins', next); } catch { return { error: 'Could not save' }; }
   lastImportedCsv = { file, session };
   return { ok: true, added, list: loginSummary() };
 });
@@ -297,8 +301,7 @@ ipcMain.handle('logins:reveal', (e, { origin, username }) => {
 
 ipcMain.handle('logins:remove', (e, { origin, username }) => {
   if (!ctx.loginsAllowed(e)) return [];
-  ctx.logins = ctx.logins.filter((l) => !(l.origin === origin && l.username === username));
-  ctx.saveVault();
+  keepList('logins', ctx.logins.filter((l) => !(l.origin === origin && l.username === username)));
   return loginSummary();
 });
 
