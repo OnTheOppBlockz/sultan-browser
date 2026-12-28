@@ -28,12 +28,10 @@ function scrollRepair(phase, css, serial) {
       if (roots.includes(e) || getComputedStyle(e).position !== 'fixed' || !visible(e)) return false;
       const r = e.getBoundingClientRect();
       if (r.width < innerWidth * .5 || r.height < innerHeight * .1) return false;
-      // Only a dismissible cover is a candidate; no form/gate guesses, no
-      // automatically clicked buttons. Ambiguous or unfamiliar covers stay locked.
-      if (e.querySelector('input[type=password],input[autocomplete^=cc-],iframe,form,[inert],[role=alertdialog]')) return false;
-      const buttons = e.querySelectorAll('button,[role=button],a');
-      return buttons.length <= 30 && [...buttons].some(b => visible(b) &&
-        /^(close|dismiss|decline|reject all|not now|no thanks|later|×)$/i.test((b.getAttribute('aria-label') || b.textContent).trim()));
+      // Sultan's own hide rule, not the language of a button, identifies
+      // the cover. Do not repair around form fields, frames or alert dialogs.
+      const fields = 'input,select,textarea,form,iframe,frame,[contenteditable]:not([contenteditable=false]),[inert],[role=alertdialog]';
+      return !e.matches(fields) && !e.querySelector(fields);
     });
     if (!covers.length) return;
     let observer, saved = [];
@@ -50,13 +48,18 @@ function scrollRepair(phase, css, serial) {
     const blocks = e => {
       if (roots.includes(e)) return false;
       const s = getComputedStyle(e);
-      return (s.position === 'fixed' || e.matches('dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]')) && visible(e);
+      if (e.matches('dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]')) return visible(e);
+      if ((s.position !== 'fixed' && s.position !== 'absolute') || !visible(e)) return false;
+      const r = e.getBoundingClientRect();
+      const area = Math.max(0, Math.min(innerWidth, r.right) - Math.max(0, r.left)) *
+        Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
+      return area > innerWidth * innerHeight * (s.position === 'fixed' ? 1/3 : 1/2);
     };
     const state = { serial, stop, finish() {
       if (!covers.every(e => e.isConnected && getComputedStyle(e).display === 'none') ||
           document.fullscreenElement || document.querySelector('[inert]')) return stop();
       // One bounded scan, only after a cover really disappeared. Anything
-      // still fixed/modal (including an unrelated backdrop) wins over repair.
+      // still a large fixed/absolute cover or a visible modal wins over repair.
       const all = document.body.querySelectorAll('*');
       if (all.length > 6000 || [...all].some(blocks)) return stop();
       const change = (e, name, applied) => {
