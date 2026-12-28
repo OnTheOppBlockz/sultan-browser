@@ -32,8 +32,8 @@ function engineCode(text,source=original(),resourceFile=process.env.SULTAN_336_R
  engine.updateResources(bytes,hash(bytes));let handler;const old=G.CosmeticFilter.prototype.getScript;
  // Load the *actual* production code section and synchronous IPC handler, not a copied join/encoding implementation.
  const start=source.indexOf('/* ---------- uBlock Origin\'s anti-ad scripts'),end=source.indexOf('/* ---------- whole ad pages',start);assert(start>=0&&end>start);
- try{vm.runInNewContext(source.slice(start,end),{vm,require:n=>{assert.equal(n,'@ghostery/adblocker');return G},ipcMain:{on:(n,fn)=>{assert.equal(n,'sultan:scriptlets');handler=fn}},ctx:{isPage:()=>true,settings:{adblock:true},blocker:engine,blockingPausedFor:()=>false,siteOf:()=>host+'.com'},URL});
-  assert.equal(typeof handler,'function');let scripts=0;const actual=engine.getCosmeticsFilters.bind(engine);engine.getCosmeticsFilters=o=>{const r=actual(o);scripts=r.scripts?.length||0;return r};const event={sender:{}};handler(event,host==='youtube'?URL_YT:'https://www.'+host+'.com/');assert.equal(typeof event.returnValue,'string');return {code:event.returnValue,scripts,digest:hash(bytes)};
+ try{vm.runInNewContext(source.slice(start,end),{vm,require:n=>{assert.equal(n,'@ghostery/adblocker');return G},ipcMain:{on:(n,fn)=>{assert.equal(n,'sultan:begin');handler=fn}},ctx:{isPage:()=>true,settings:{adblock:true},blocker:engine,blockingPausedFor:()=>false,siteOf:()=>host+'.com'},disguiseFor:()=>null,URL});
+  assert.equal(typeof handler,'function');let scripts=0;const actual=engine.getCosmeticsFilters.bind(engine);engine.getCosmeticsFilters=o=>{const r=actual(o);scripts=r.scripts?.length||0;return r};const event={sender:{}};handler(event,host==='youtube'?URL_YT:'https://www.'+host+'.com/');const {code}=event.returnValue;assert.equal(typeof code,'string');return {code,scripts,digest:hash(bytes)};
  }finally{G.CosmeticFilter.prototype.getScript=old}
 }
 function obj(kind='normal'){

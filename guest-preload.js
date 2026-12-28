@@ -267,10 +267,11 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
 // Canvas pictures, WebGL graphics details, audio processing and the processor count are what sites read to
 // recognise a PC without cookies. Each site gets slightly changed values (the same on that site until Sultan
 // locks, different on every other site), so the readouts can't be used to follow you around.
+// One question per frame, for this part and for the anti-ad scripts below. (blob and srcdoc: frames whose page is part of the page around them)
+let begin = {};
+if (/^(https?|blob):$/.test(location.protocol) || location.href === 'about:srcdoc') try { begin = ipcRenderer.sendSync('sultan:begin', location.href) || {}; } catch { /* closing */ }
 (function sultanFingerprint() {
-  if (!/^(https?|blob):$/.test(location.protocol) && location.href !== 'about:srcdoc') return; // (the last two: frames whose page is part of the page around them)
-  let fp = null;
-  try { fp = ipcRenderer.sendSync('sultan:fp'); } catch { return; }
+  const { fp } = begin;
   if (!fp) return;
   const farble = (seed, cores) => {
     const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -398,11 +399,8 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
 })();
 
 /* ---------- uBlock Origin's anti-ad scripts for this site (as in Brave / uBlock) ---------- */
-// Asked for synchronously and run in the page itself before any of its own scripts.
 (function sultanScriptlets() {
-  if (!/^https?:$/.test(location.protocol)) return;
-  let code = '';
-  try { code = ipcRenderer.sendSync('sultan:scriptlets', location.href) || ''; } catch { return; }
+  const { code } = begin;
   if (!code) return;
   // Run synchronously in the page's own world, before any of its scripts. The function is rebuilt from its
   // text inside the page by Electron, so the site's script rules (CSP) can't block it.
@@ -655,49 +653,6 @@ if (isTop() && /^https?:$/.test(location.protocol)) {
     if (adult || document.body) head.disconnect();
   });
   head.observe(document, { childList: true, subtree: true });
-}
-
-/* ---------- remember speed and volume per site ---------- */
-// Media events don't bubble, so listen in the capture phase. Changes made by the site while a video
-// is starting up, or by Sultan applying your saved values, are ignored: only your own changes count.
-if (isTop()) {
-  const quiet = new WeakMap(); // video -> time until which changes are ignored
-  const hush = (e) => quiet.set(e.target, Date.now() + 1500);
-  for (const type of ['loadstart', 'loadedmetadata', 'play', 'emptied']) document.addEventListener(type, hush, true);
-  let last = '';
-  const report = (e) => {
-    const m = e.target;
-    if (!(m instanceof HTMLMediaElement) || m.tagName !== 'VIDEO') return;
-    if (Date.now() < (quiet.get(m) || 0)) return;
-    const applied = Number(document.documentElement.dataset.sultanApplied || 0);
-    if (Date.now() - applied < 1500) return;
-    if (m.readyState < 2 || m.duration < 20) return; // previews and ad snippets don't count
-    const pref = e.type === 'ratechange' ? { rate: m.playbackRate } : (m.muted || m.volume === 0 ? null : { volume: m.volume });
-    if (!pref) return;
-    const sig = JSON.stringify(pref);
-    if (sig === last) return;
-    last = sig;
-    ipcRenderer.sendToHost('video-pref', pref);
-  };
-  document.addEventListener('ratechange', report, true);
-  document.addEventListener('volumechange', report, true);
-}
-
-/* ---------- private videos: remember where you stopped ---------- */
-if (isTop() && location.protocol === 'sultan-video:') {
-  let lastSent = 0;
-  const send = (v, force) => {
-    if (!v || !Number.isFinite(v.duration) || v.duration < 30) return;
-    if (!force && Date.now() - lastSent < 5000) return;
-    lastSent = Date.now();
-    // Near the end counts as watched: start from the beginning next time
-    const t = v.currentTime > v.duration - 15 ? 0 : v.currentTime;
-    ipcRenderer.sendToHost('private-pos', { id: location.pathname.split('/')[1], t: Math.floor(t) });
-  };
-  document.addEventListener('timeupdate', (e) => { if (e.target.tagName === 'VIDEO') send(e.target, false); }, true);
-  document.addEventListener('pause', (e) => { if (e.target.tagName === 'VIDEO') send(e.target, true); }, true);
-  document.addEventListener('ended', (e) => { if (e.target.tagName === 'VIDEO') send(e.target, true); }, true);
-  window.addEventListener('pagehide', () => send(document.querySelector('video'), true));
 }
 
 /* ---------- Sultan's own pages (start page, error page) in your language ---------- */

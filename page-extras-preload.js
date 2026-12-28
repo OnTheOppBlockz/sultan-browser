@@ -1,5 +1,6 @@
 'use strict';
-// Two small things in every page, in Sultan's isolated world: a pinch zooms, and Google's sites don't push Chrome.
+// Small things in every page, in Sultan's isolated world: a pinch zooms, Google's sites don't push Chrome, and videos keep
+// their speed, their volume and (private ones) the place where you stopped.
 const { ipcRenderer } = require('electron');
 
 /* ---------- two fingers on a touchpad ---------- */
@@ -67,3 +68,46 @@ window.addEventListener('wheel', (e) => {
   const start = () => { scan(); new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();
+
+/* ---------- remember speed and volume per site ---------- */
+// Media events don't bubble, so listen in the capture phase. Changes made by the site while a video
+// is starting up, or by Sultan applying your saved values, are ignored: only your own changes count.
+if (window.top === window) {
+  const quiet = new WeakMap(); // video -> time until which changes are ignored
+  const hush = (e) => quiet.set(e.target, Date.now() + 1500);
+  for (const type of ['loadstart', 'loadedmetadata', 'play', 'emptied']) document.addEventListener(type, hush, true);
+  let last = '';
+  const report = (e) => {
+    const m = e.target;
+    if (!(m instanceof HTMLMediaElement) || m.tagName !== 'VIDEO') return;
+    if (Date.now() < (quiet.get(m) || 0)) return;
+    const applied = Number(document.documentElement.dataset.sultanApplied || 0);
+    if (Date.now() - applied < 1500) return;
+    if (m.readyState < 2 || m.duration < 20) return; // previews and ad snippets don't count
+    const pref = e.type === 'ratechange' ? { rate: m.playbackRate } : (m.muted || m.volume === 0 ? null : { volume: m.volume });
+    if (!pref) return;
+    const sig = JSON.stringify(pref);
+    if (sig === last) return;
+    last = sig;
+    ipcRenderer.sendToHost('video-pref', pref);
+  };
+  document.addEventListener('ratechange', report, true);
+  document.addEventListener('volumechange', report, true);
+}
+
+/* ---------- private videos: remember where you stopped ---------- */
+if (window.top === window && location.protocol === 'sultan-video:') {
+  let lastSent = 0;
+  const send = (v, force) => {
+    if (!v || !Number.isFinite(v.duration) || v.duration < 30) return;
+    if (!force && Date.now() - lastSent < 5000) return;
+    lastSent = Date.now();
+    // Near the end counts as watched: start from the beginning next time
+    const t = v.currentTime > v.duration - 15 ? 0 : v.currentTime;
+    ipcRenderer.sendToHost('private-pos', { id: location.pathname.split('/')[1], t: Math.floor(t) });
+  };
+  document.addEventListener('timeupdate', (e) => { if (e.target.tagName === 'VIDEO') send(e.target, false); }, true);
+  document.addEventListener('pause', (e) => { if (e.target.tagName === 'VIDEO') send(e.target, true); }, true);
+  document.addEventListener('ended', (e) => { if (e.target.tagName === 'VIDEO') send(e.target, true); }, true);
+  window.addEventListener('pagehide', () => send(document.querySelector('video'), true));
+}

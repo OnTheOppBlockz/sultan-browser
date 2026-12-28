@@ -14,10 +14,10 @@ module.exports = (ctx) => {
 /* ---------- fingerprinting protection (like Brave): each site sees slightly different, made-up details ---------- */
 // Canvas, WebGL and audio readouts get a tiny random change that stays the same for one site until Sultan
 // locks, and is different on every other site, so sites can't follow you by the "shape" of your PC.
-ipcMain.on('sultan:fp', (e) => {
+function disguiseFor(e) {
   let out = null;
   try {
-    if (ctx.isPage(e.sender) && ctx.settings.fingerprintGuard !== false) {
+    if (ctx.settings.fingerprintGuard !== false) {
       let top = '';
       try { top = e.senderFrame && e.senderFrame.top ? e.senderFrame.top.url : e.sender.getURL(); } catch { top = e.sender.getURL(); }
       const u = new URL(top);
@@ -27,8 +27,8 @@ ipcMain.on('sultan:fp', (e) => {
       }
     }
   } catch { out = null; }
-  e.returnValue = out;
-});
+  return out;
+}
 
 function isThirdParty(details) {
   if (details.resourceType === 'mainFrame') return false;
@@ -323,7 +323,6 @@ function sendBlocked() {
 /* ---------- uBlock Origin's anti-ad scripts ("scriptlets"), as Brave and uBlock use them ---------- */
 // The filter lists name small scripts from uBlock's own library for particular sites: they switch off
 // pop-under and redirect scripts, ad loaders and anti-adblock checks before the page's own code runs.
-// The page preload asks for them synchronously at the very start of every page.
 // The library pastes a rule's text into the script as it is, where some of it breaks the script or could run as code.
 // It decodes each text afterwards, so handing it over encoded is exact and safe.
 require('@ghostery/adblocker').CosmeticFilter.prototype.getScript = function getScript(find) {
@@ -338,11 +337,10 @@ function joinScripts(scripts) {
   const code = join(scripts);
   return readable('(function () {' + code + '\n})') ? code : join(scripts.filter(readable));
 }
-ipcMain.on('sultan:scriptlets', (e, pageUrl) => {
-  // A synchronous answer is sent the moment it is first assigned, so it is assigned exactly once, at the end
+function scriptsFor(pageUrl) {
   let code = '';
   try {
-    if (ctx.isPage(e.sender) && ctx.settings.adblock && ctx.blocker) {
+    if (ctx.settings.adblock && ctx.blocker) {
       const u = new URL(String(pageUrl));
       if (/^https?:$/.test(u.protocol) && !ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) {
         let domain = u.hostname;
@@ -356,8 +354,10 @@ ipcMain.on('sultan:scriptlets', (e, pageUrl) => {
       }
     }
   } catch { /* no scripts for this page */ }
-  e.returnValue = code;
-});
+  return code;
+}
+// Every frame waits for this one answer before its page starts (guest-preload.js)
+ipcMain.on('sultan:begin', (e, pageUrl) => { e.returnValue = ctx.isPage(e.sender) ? { fp: disguiseFor(e), code: scriptsFor(pageUrl) } : {}; });
 
 /* ---------- whole ad pages ("strict blocking", like uBlock and Brave) ---------- */
 // If a click, redirect or script sends the tab to an address that the lists block as a whole site
