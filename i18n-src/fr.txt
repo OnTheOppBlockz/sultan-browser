@@ -1001,3 +1001,9 @@
 1001|Le site a reçu trop de requêtes. Attendez un peu avant de réessayer.
 1002|Une erreur interne est survenue sur le site. Réessayez plus tard.
 1003|Le site est temporairement indisponible. Réessayez plus tard.
+1004|Dernière heure
+1005|Dernières 24 heures
+1006|Les cookies et les onglets ouverts restent inchangés.
+1007|Quelques choses à savoir. Vous pouvez rouvrir ceci à tout moment depuis Paramètres > Aide.
+1008|Emportez vos données
+1009|Importez vos signets et identifiants enregistrés depuis un autre navigateur.

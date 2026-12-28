@@ -89,8 +89,8 @@ ipcMain.on('nav-intent', (e, url, link) => {
 // reports it from every frame, so a site can't open windows by itself or several at once.
 const GESTURE_MS = 5000;
 const gestures = new Map(); // tab id -> { at, used }
-ipcMain.on('nav-gesture', (e, picture) => {
-  try { if (!e.sender.isDestroyed()) gestures.set(e.sender.id, { at: Date.now(), used: false, picture: picture === true }); } catch { /* closing */ }
+ipcMain.on('nav-gesture', (e, picture, button) => {
+  try { if (!e.sender.isDestroyed()) gestures.set(e.sender.id, { at: Date.now(), used: false, picture: picture === true, button: button === true }); } catch { /* closing */ }
   e.returnValue = true;
 });
 const lastLink = (wc) => { const l = lastLinks.get(wc.id); return l && Date.now() - l.at < 2000 ? l.url : ''; };
@@ -358,8 +358,15 @@ app.on('web-contents-created', (_e, contents) => {
     // Pages can't send you to local files (except our own start pages)
     if ((url.startsWith('file:') && !START_PAGES.includes(ownPage(url))) || /^sultan-/i.test(url)) { e.preventDefault(); return; } // (sultan-video: and the like are Sultan's own)
     // Redirect guard: stop scripts and ads hijacking the tab to another site
-    const at = contents.getURL(), fine = hasIntent(contents, url) || !!step && step !== at || (recentGesture(contents) && (isFile(url) || trail.maySendAway(at)));
-    if (redirectBlocked({ from: at, to: url, intended: fine, enabled: ctx.settings.redirectGuard })) {
+    const at = contents.getURL(), link = hasIntent(contents, url), click = recentGesture(contents) && gestures.get(contents.id);
+    // A click on a picture or a button you can see means where it leads, as long as the page used it for nothing else: opening
+    // the video in a new tab and sending this one to an ad is the oldest trick
+    const meant = !!click && !click.used && (click.picture || click.button);
+    const fine = link || !!step && step !== at || (!!click && (meant || isFile(url) || trail.maySendAway(at)));
+    if (meant && !link && !ctx.sameSite(at, url)) click.used = true;
+    // An address on the pop-up lists stays an ad, whatever led to it (a link you clicked yourself aside)
+    const ad = !link && ctx.settings.redirectGuard && /^https?:/i.test(at) && !ctx.sameSite(step || at, url) && !trail.maySendAway(step || at) && ctx.isPopupAd(url, step || at) && !ctx.blockingPausedFor({ resourceType: 'popup', webContents: contents });
+    if (ad || redirectBlocked({ from: at, to: url, intended: fine, enabled: ctx.settings.redirectGuard })) {
       e.preventDefault(); trail.stopped(contents.id); stopped(at, url);
       if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('redirect-blocked', url);
     }

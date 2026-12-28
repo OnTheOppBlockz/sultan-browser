@@ -1001,3 +1001,9 @@
 1001|De site heeft te veel verzoeken ontvangen. Wacht even voordat je het opnieuw probeert.
 1002|Er is een interne fout opgetreden op de site. Probeer het later opnieuw.
 1003|De site is tijdelijk niet beschikbaar. Probeer het later opnieuw.
+1004|Afgelopen uur
+1005|Afgelopen 24 uur
+1006|Cookies en geopende tabbladen blijven ongewijzigd.
+1007|Dingen die goed zijn om te weten. Je kunt dit altijd weer openen via Instellingen > Help.
+1008|Neem je gegevens mee
+1009|Importeer je bladwijzers en opgeslagen logins uit een andere browser.

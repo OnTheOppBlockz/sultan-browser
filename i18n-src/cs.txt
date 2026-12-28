@@ -1001,3 +1001,9 @@
 1001|Web obdržel příliš mnoho požadavků. Než to zkusíte znovu, chvíli počkejte.
 1002|Na webu došlo k vnitřní chybě. Zkuste to znovu později.
 1003|Web je dočasně nedostupný. Zkuste to znovu později.
+1004|Poslední hodina
+1005|Posledních 24 hodin
+1006|Soubory cookie a otevřené karty zůstanou beze změny.
+1007|Věci, které stojí za to vědět. Kdykoli to znovu otevřete v Nastavení > Nápověda.
+1008|Přeneste svá data
+1009|Importujte záložky a uložená přihlášení z jiného prohlížeče.

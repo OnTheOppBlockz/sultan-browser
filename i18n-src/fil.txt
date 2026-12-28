@@ -989,3 +989,9 @@
 1001|Masyadong maraming request ang natanggap ng site. Maghintay muna bago subukang muli.
 1002|Nagkaroon ng internal na error sa site. Subukan muli mamaya.
 1003|Pansamantalang hindi available ang site. Subukan muli mamaya.
+1004|Nakaraang oras
+1005|Nakaraang 24 na oras
+1006|Hindi magbabago ang cookies at mga bukas na tab.
+1007|Mga bagay na dapat malaman. Mabubuksan mo ito muli anumang oras mula sa Settings > Tulong.
+1008|Dalhin ang iyong data
+1009|Mag-import ng iyong mga bookmark at mga naka-save na login mula sa ibang browser.

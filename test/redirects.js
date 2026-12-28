@@ -14,8 +14,9 @@ const { sleep, start, step, done } = require('./app');
     if (url === '/two') return 'One moment...' + go(at(host, '/hop'), 300);
     if (url === '/hijack') return '<h1>An article</h1>' + TEXT + go(other);
     return `<style>a,div,button{display:block;margin:6px}</style><a id=hop href=/hop>watch</a><a id=two href=/two>watch</a><a id=hijack href=/hijack>read</a><a id=adult href=/hop-adult>watch</a><a id=adult302 href=/302-adult>watch</a><a id=scam href=/hop-scam>watch</a><a id=tab target=_blank href=/hop>watch</a>
-      <div id=thumb onclick="window.open('/302')"><img width=200 height=110 src='${PNG}'><span>A film</span></div><button id=pop onclick="window.open('${other}')">x</button>
-      <iframe id=player width=200 height=60 src="${at('adult.localhost', '/player')}"></iframe>${TEXT}<div id=layer onclick="window.open('/302');this.remove()" style="position:fixed;right:0;bottom:0;width:300px;height:120px;margin:0"></div>`;
+      <div id=thumb onclick="window.open('/302')"><img width=200 height=110 src='${PNG}'><span>A film</span></div><button id=pop onclick="window.open('${other}')">x</button><button id=play onclick="location.href='${other}'">Play</button><button id=under onclick="window.open('/video');location.href='${other}'">Play</button><button id=under2 onclick="location.href='${other}';window.open('/video')">Play</button>
+      <img id=pic width=200 height=110 src='${PNG}' onclick="location.href='${other}'">
+      <iframe id=player width=200 height=60 src="${at('adult.localhost', '/player')}"></iframe>${TEXT}<div id=layer onclick="window.open('/302');this.remove()" style="position:fixed;right:0;bottom:0;width:300px;height:120px;margin:0"></div><button id=ghost onclick="location.href='${other}'" style="position:fixed;left:400px;bottom:0;width:200px;height:80px;margin:0;opacity:0">Play</button>`;
   };
   const server = http.createServer((q, r) => {
     const host = q.headers.host.split(':')[0]; asked.push(host + q.url);
@@ -39,6 +40,9 @@ const { sleep, start, step, done } = require('./app');
   await step('a page nobody clicked on can\'t pass you on either', async () => { await open('localhost'); await m.evaluate((u) => { newTab(u); }, at('localhost', '/hop')); await sleep(2500); return is('localhost/ localhost/hop'); });
   await step('a click on a video\'s picture may lead to another site', async () => { await open('localhost'); await click('localhost', 'thumb'); return is('localhost/ 127.0.0.1/video'); });
   await step('an invisible layer over the page may not', async () => { await open('localhost'); await click('localhost', 'layer'); return is('localhost/'); });
+  for (const [id, what] of [['play', 'a button that leads to another site arrives'], ['pic', 'so does a picture, in the same tab']]) await step(what, async () => { await open('localhost'); await click('localhost', id); return is('127.0.0.1/video'); });
+  for (const id of ['under', 'under2']) await step('one click opens the video in a new tab, but does not send this one away as well: ' + id, async () => { await open('localhost'); await click('localhost', id); const got = await where(); return got.split(' ').filter((x) => x === '127.0.0.1/video').length + got.split(' ').filter((x) => x === 'localhost/video').length === 1 || got; });
+  await step('a button nobody can see leads nowhere', async () => { await open('localhost'); await click('localhost', 'ghost'); return is('localhost/'); });
   await step('a scam site at the end is still stopped', async () => { await open('localhost'); await click('localhost', 'scam'); return is('stopped 2002'); });
   await step('a site for adults that says so may lead to others and show their players', async () => { asked.length = 0; await open('tube.localhost'); await click('tube.localhost', 'adult'); return (asked.includes('adult.localhost/player') || 'no player') && is('adult.localhost/video'); });
   await step('elsewhere that is stopped, and so are its players', async () => { asked.length = 0; await open('localhost'); await click('localhost', 'adult302'); return (!asked.includes('adult.localhost/player') || 'player') && is('stopped 2003'); });

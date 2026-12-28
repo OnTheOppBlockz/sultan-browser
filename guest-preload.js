@@ -506,11 +506,14 @@ ipcRenderer.on('logins-fill', (_e, creds, origin) => {
   if (origin !== location.origin || !isTop() || !secureContext() || !creds || !creds.length) return;
   waiting = creds;
 });
+function seeThrough(node) {
+  let shown = 1;
+  for (let el = node; el; el = el.parentElement || el.getRootNode().host) shown *= Number(getComputedStyle(el).opacity);
+  return shown < 0.2;
+}
 function reallyVisible(input) {
   if (!visible(input)) return false;
-  let shown = 1;
-  for (let el = input; el; el = el.parentElement || el.getRootNode().host) shown *= Number(getComputedStyle(el).opacity);
-  if (shown < 0.2) return false;
+  if (seeThrough(input)) return false;
   const r = input.getBoundingClientRect(), x = (Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2, y = (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
   if (r.width < 20 || r.height < 8 || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return false;
   const root = input.getRootNode(), at = (root.elementFromPoint ? root : document).elementFromPoint(x, y);
@@ -617,8 +620,14 @@ function onPicture(e) {
   }
   return false;
 }
+// ... or on a button you can see: "Play", "Next"
+function onButton(e) {
+  if (!isTop() || !(e.target instanceof Element)) return false;
+  const b = e.target.closest('button, [role="button"], input:is([type="button"], [type="submit"], [type="image"])'), r = b && b.getBoundingClientRect();
+  return !!b && !b.closest('a[href]') && r.width * r.height < innerWidth * innerHeight / 4 && !seeThrough(b) && !!(b.innerText || b.value || b.ariaLabel || b.title || b.querySelector('svg, img') || '').toString().trim();
+}
 // Any real click, tap or key press, in any frame: without one, a page can't open a pop-up
-const gesture = (e) => { if (e.isTrusted && (e.type !== 'keydown' || (!e.repeat && ['Enter', ' '].includes(e.key)))) { try { ipcRenderer.sendSync('nav-gesture', onPicture(e)); } catch { /* closing */ } } };
+const gesture = (e) => { if (e.isTrusted && (e.type !== 'keydown' || (!e.repeat && ['Enter', ' '].includes(e.key)))) { try { ipcRenderer.sendSync('nav-gesture', onPicture(e), onButton(e)); } catch { /* closing */ } } };
 for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, gesture, true);
 // Did the page use this key itself? Asked once all its own handlers have run (main.js, pageKeyHandler)
 window.addEventListener('keydown', (e) => {

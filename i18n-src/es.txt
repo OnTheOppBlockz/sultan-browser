@@ -1001,3 +1001,9 @@
 1001|El sitio ha recibido demasiadas solicitudes. Espera un poco antes de volver a intentarlo.
 1002|Se ha producido un error interno en el sitio. Inténtalo más tarde.
 1003|El sitio no está disponible temporalmente. Inténtalo más tarde.
+1004|Última hora
+1005|Últimas 24 horas
+1006|Las cookies y las pestañas abiertas no cambian.
+1007|Cosas que conviene saber. Puedes volver a abrir esto cuando quieras en Configuración > Ayuda.
+1008|Trae tus datos contigo
+1009|Importa tus marcadores e inicios de sesión guardados desde otro navegador.

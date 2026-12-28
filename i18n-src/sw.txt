@@ -989,3 +989,9 @@
 1001|Tovuti imepokea maombi mengi mno. Subiri kidogo kabla ya kujaribu tena.
 1002|Hitilafu ya ndani imetokea kwenye tovuti. Jaribu tena baadaye.
 1003|Tovuti haipatikani kwa muda. Jaribu tena baadaye.
+1004|Saa iliyopita
+1005|Saa 24 zilizopita
+1006|Vidakuzi na vichupo vilivyofunguliwa havitabadilika.
+1007|Mambo ya kujua. Unaweza kufungua hii tena wakati wowote kutoka Mipangilio > Msaada.
+1008|Leta data yako
+1009|Leta alamisho na kumbukumbu zako za kuingia zilizohifadhiwa kutoka kivinjari kingine.

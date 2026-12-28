@@ -1001,3 +1001,9 @@
 1001|Il sito ha ricevuto troppe richieste. Aspetta un po’ prima di riprovare.
 1002|Si è verificato un errore interno al sito. Riprova più tardi.
 1003|Il sito è temporaneamente non disponibile. Riprova più tardi.
+1004|Ultima ora
+1005|Ultime 24 ore
+1006|I cookie e le schede aperte restano invariati.
+1007|Cose da sapere. Puoi riaprire questa guida quando vuoi da Impostazioni > Aiuto.
+1008|Porta con te i tuoi dati
+1009|Importa i tuoi segnalibri e accessi salvati da un altro browser.
