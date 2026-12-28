@@ -112,7 +112,7 @@ function refreshDecision({ lists, texts, previous, hasSaved = false, now = Date.
     gone.push([url, first]);
     if (now - first < (CORE.includes(url) ? 14 : 2) * DAY) waiting = true;
   }
-  const hold = hasSaved && (waiting || !counts.length), again = waiting || !counts.length;
+  const hold = !counts.length || (hasSaved && waiting), again = waiting || !counts.length;
   const tries = again ? (Number(previous?.tries) || 0) + 1 : 0;
   return { hold, state: { counts: hold ? [...before] : counts, gone, tries, next: again ? now + (tries <= 3 ? 1 : 12) * DAY / 24 : 0 } };
 }

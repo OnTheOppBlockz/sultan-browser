@@ -202,6 +202,7 @@ async function initBlocker() {
       const { decision, engine: made, popups } = await listWork.run('ads', { texts, resources,
         refresh: { lists, previous, hasSaved: !!ctx.blocker } });
       if (keyOf(wantedLists()) !== listKey) return; // changed meanwhile: the newer download counts
+      if (decision.hold && !ctx.blocker) throw new Error('no list arrived'); // a new Sultan asks again within minutes
       if (decision.hold) {
         ctx.writeFileSafe(stateFile, JSON.stringify(decision.state));
         retryLists(decision.state.next - Date.now());

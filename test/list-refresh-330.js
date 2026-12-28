@@ -29,6 +29,7 @@ test('a dead list of your own holds the others back for two days, a main list fo
   d=decide([[other,full]]);assert(decide([[other,full]],d.state,now+14*D-1).hold);assert(!decide([[other,full]],d.state,now+14*D).hold);
 });
 test('no list at all never empties the rules, however long',()=>{
+  assert(decide([],undefined,now,false).hold); // nor does a new install save an empty set
   const d=decide([]);assert(d.hold);const year=decide([],d.state,now+365*D);assert(year.hold);assert.deepEqual(year.state.counts,previous.counts);
 });
 test('a list that stays shorter is accepted in the end; a new install takes what is there; a wrong clock starts again',()=>{
