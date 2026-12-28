@@ -157,7 +157,7 @@ async function native(){
   let s,m,fail=0;
   try{
     const downloads=path.join(root,'downloads');fs.mkdirSync(downloads);
-    s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:base('localhost',port)+'/list',SULTAN_RESOURCES:'',SULTAN_DOWNLOAD_DIR:downloads}});
+    s=await start(path.join(root,'data'),{env:{SULTAN_FILTER_LISTS:base('localhost',port)+'/list',SULTAN_RESOURCES:path.join(__dirname,'local-test-resources.json'),SULTAN_DOWNLOAD_DIR:downloads}});
     m=await s.unlock('local-wanted-fixture-only',true);
     await sleep(2200);
     const guest=code=>m.evaluate(code=>current().view.executeJavaScript(code,true),code);

@@ -8,7 +8,7 @@ async function native(){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-bookmark-shortcuts-'));
  let s;
  try{
-  s=await start(path.join(root,'data'),{env:{SULTAN_RESOURCES:''}});
+  s=await start(path.join(root,'data'),{env:{SULTAN_RESOURCES:path.join(__dirname,'local-test-resources.json')}});
   const m=await s.unlock('local-bookmark-fixture-only',true);
   await m.evaluate(()=>saveSetting({bookmarksBar:false}));await sleep(400);
   const target='http://127.0.0.1:1/local-bookmark-fixture';
