@@ -384,4 +384,3 @@ html:is([data-motion=reduced], [data-motion=off]) .shot-card { animation: none; 
 #settings-shortcuts .key-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
 #settings-shortcuts kbd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #settings-shortcuts .keycap { min-width: 0; }
-

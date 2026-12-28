@@ -254,4 +254,3 @@ body:not(.plain) .url-wrap:not(.focus) .url-frame::after {
 body:not(.plain) .url-wrap:not(.focus) .url-frame::before { left: 0; }
 body:not(.plain) .url-wrap:not(.focus) .url-frame::after { right: 0; }
 body:not(.plain) .url-wrap:not(.focus):hover #url { background: rgba(255, 255, 255, .06); }
-

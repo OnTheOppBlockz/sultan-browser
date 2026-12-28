@@ -62,6 +62,7 @@ function fixture() {
     setAttribute(name, value) { this.attributes[name] = String(value); }
     removeAttribute(name) { delete this.attributes[name]; }
     getAttribute(name) { return this.attributes[name] ?? null; }
+    style = {};
     addEventListener(name, fn) { this.listeners[name] = fn; }
     focus() { doc.activeElement = this; }
     select() {}
