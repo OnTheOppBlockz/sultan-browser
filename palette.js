@@ -113,7 +113,7 @@ const commandPaletteImpl = (() => {
           const ok = await saveSetting({ [key]: !settings[key] });
           if (ok) sound('toggle');
           return ok;
-        }, () => !!settings[key], null, 'toggle:' + key, key.replace(/([a-z])([A-Z])/g, '$1 $2') + ' ' + (hint || '') + (key === 'bookmarksBar' ? ' show hide toggle favorites bar' : ''));
+        }, () => !!settings[key], null, 'toggle:' + key, key.replace(/([a-z])([A-Z])/g, '$1 $2') + ' ' + (hint || '') + (key === 'bookmarksBar' ? ' show bookmarks bar hide bookmarks bar toggle bookmarks bar favorites bar' : ''));
       }
       for (const [key, label, fallback] of [
         ['ramLimitMB', 'RAM limiter', 2048], ['cpuLimit', 'CPU limiter', 50],
