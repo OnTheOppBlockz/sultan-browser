@@ -991,7 +991,7 @@
 991|Folosiți parola cu care ați creat copia de rezervă. O cheie de recuperare nu poate deschide copia de rezervă sau restaura datele șterse. Sincronizarea nu este o copie de rezervă.
 992|Ștergerea Sultan elimină parola și datele locale ale browserului. Acțiunea nu poate fi anulată.
 993|Ultima sincronizare reușită: {time}
-994|În așteptarea spațiului: {count}
+994|Listă plină: {count} în așteptare
 995|Mod strict pentru site-uri
 996|Oprește partea din motorul browserului pe care o folosesc cele mai multe atacuri. Mai sigur, dar jocurile și site-urile foarte grele merg mai încet. Se aplică după repornire.
 997|Aceeași parolă pe {n} site-uri

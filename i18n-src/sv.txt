@@ -991,7 +991,7 @@
 991|Använd lösenordet som du skapade säkerhetskopian med. En återställningsnyckel kan inte öppna en säkerhetskopia eller återställa raderade data. Synkronisering är inte en säkerhetskopia.
 992|Att radera Sultan tar bort ditt lösenord och lokala webbläsardata. Det går inte att ångra.
 993|Senaste lyckade synkronisering: {time}
-994|Väntar på plats: {count}
+994|Listan full: {count} väntar
 995|Strikt läge för webbplatser
 996|Stänger av den del av webbläsarmotorn som de flesta attacker använder. Säkrare, men spel och mycket tunga webbplatser går långsammare. Gäller efter omstart.
 997|Samma lösenord på {n} webbplatser

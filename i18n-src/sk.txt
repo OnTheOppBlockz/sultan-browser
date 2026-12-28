@@ -991,7 +991,7 @@
 991|Použite heslo, s ktorým ste vytvorili zálohu. Kľúč na obnovenie nemôže otvoriť zálohu ani obnoviť vymazané údaje. Synchronizácia nie je záloha.
 992|Vymazaním Sultan odstránite heslo a miestne údaje prehliadača. Túto akciu nemožno vrátiť späť.
 993|Posledná úspešná synchronizácia: {time}
-994|Čaká na miesto: {count}
+994|Plný zoznam: {count} čaká
 995|Prísny režim pre weby
 996|Vypne časť jadra prehliadača, ktorú využíva väčšina útokov. Bezpečnejšie, ale hry a veľmi náročné weby bežia pomalšie. Prejaví sa po reštarte.
 997|Rovnaké heslo na {n} weboch

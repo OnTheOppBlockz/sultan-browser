@@ -991,7 +991,7 @@
 991|Uporabite geslo, s katerim ste ustvarili varnostno kopijo. Obnovitveni ključ ne more odpreti varnostne kopije ali obnoviti izbrisanih podatkov. Sinhronizacija ni varnostna kopija.
 992|Brisanje Sultan izbriše vaše geslo in lokalne podatke brskalnika. Tega ni mogoče razveljaviti.
 993|Zadnja uspešna sinhronizacija: {time}
-994|Čaka na prostor: {count}
+994|Seznam poln: {count} čaka
 995|Strogi način za spletna mesta
 996|Izklopi del pogona brskalnika, ki ga uporablja večina napadov. Varneje, vendar igre in zelo zahtevna spletna mesta delujejo počasneje. Velja po ponovnem zagonu.
 997|Isto geslo na {n} spletnih mestih

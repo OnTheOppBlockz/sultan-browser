@@ -991,7 +991,7 @@
 991|Fes servir la contrasenya amb què vas fer la còpia de seguretat. Una clau de recuperació no pot obrir una còpia de seguretat ni recuperar dades esborrades. La sincronització no és una còpia de seguretat.
 992|Esborrar Sultan elimina la contrasenya i les dades locals del navegador. No es pot desfer.
 993|Darrera sincronització correcta: {time}
-994|Esperant espai: {count}
+994|Llista plena: {count} pendents
 995|Mode estricte per a llocs web
 996|Desactiva la part del motor del navegador que fan servir la majoria d’atacs. Més segur, però els jocs i els llocs web molt pesants van més lents. Té efecte després de reiniciar.
 997|La mateixa contrasenya en {n} llocs

@@ -991,7 +991,7 @@
 991|Käytä salasanaa, jolla loit varmuuskopion. Palautusavaimella ei voi avata varmuuskopiota tai palauttaa poistettuja tietoja. Synkronointi ei ole varmuuskopio.
 992|Sultanin tyhjentäminen poistaa salasanasi ja paikalliset selaintiedot. Toimintoa ei voi perua.
 993|Viimeisin onnistunut synkronointi: {time}
-994|Odottaa tilaa: {count}
+994|Lista täynnä: {count} jonossa
 995|Tiukka tila verkkosivustoille
 996|Poistaa käytöstä selainmoottorin osan, jota useimmat hyökkäykset käyttävät. Turvallisempi, mutta pelit ja hyvin raskaat sivustot toimivat hitaammin. Tulee voimaan uudelleenkäynnistyksen jälkeen.
 997|Sama salasana {n} sivustolla

@@ -991,7 +991,7 @@
 991|Utilisez le mot de passe ayant servi à créer la sauvegarde. Une clé de récupération ne peut ni ouvrir une sauvegarde ni restaurer des données effacées. La synchronisation n'est pas une sauvegarde.
 992|Effacer Sultan supprime votre mot de passe et les données locales du navigateur. Cette action est irréversible.
 993|Dernière synchronisation réussie : {time}
-994|En attente de place : {count}
+994|Liste pleine : {count} en attente
 995|Mode strict pour les sites web
 996|Désactive la partie du moteur du navigateur que la plupart des attaques utilisent. Plus sûr, mais les jeux et les sites très lourds sont plus lents. Prend effet après un redémarrage.
 997|Même mot de passe sur {n} sites

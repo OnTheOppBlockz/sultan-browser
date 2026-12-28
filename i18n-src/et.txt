@@ -991,7 +991,7 @@
 991|Kasuta parooli, millega varukoopia tegid. Taastevõti ei saa avada varukoopiat ega taastada kustutatud andmeid. Sünkroonimine ei ole varukoopia.
 992|Sultani kustutamine eemaldab sinu parooli ja kohalikud brauseriandmed. Seda ei saa tagasi võtta.
 993|Viimane edukas sünkroonimine: {time}
-994|Ootab ruumi: {count}
+994|Loend täis: {count} ootel
 995|Range režiim veebisaitidele
 996|Lülitab välja brauserimootori osa, mida enamik ründeid kasutab. Turvalisem, kuid mängud ja väga rasked saidid töötavad aeglasemalt. Jõustub pärast taaskäivitamist.
 997|Sama parool {n} saidil

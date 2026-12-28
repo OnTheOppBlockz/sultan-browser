@@ -991,7 +991,7 @@
 991|Yedeği oluşturduğunuz parolayı kullanın. Kurtarma anahtarı yedeği açamaz veya silinen verileri geri getiremez. Senkronizasyon yedek değildir.
 992|Sultan'ı silmek parolanızı ve yerel tarayıcı verilerinizi siler. Bu işlem geri alınamaz.
 993|Son başarılı senkronizasyon: {time}
-994|Yer bekleyen: {count}
+994|Liste dolu: {count} sırada
 995|Web siteleri için sıkı mod
 996|Tarayıcı motorunun çoğu saldırının kullandığı bölümünü kapatır. Daha güvenlidir, ancak oyunlar ve çok ağır siteler daha yavaş çalışır. Yeniden başlattıktan sonra geçerli olur.
 997|{n} sitede aynı şifre

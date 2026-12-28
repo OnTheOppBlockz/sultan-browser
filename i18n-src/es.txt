@@ -991,7 +991,7 @@
 991|Usa la contraseña con la que creaste la copia de seguridad. Una clave de recuperación no puede abrir una copia de seguridad ni restaurar datos borrados. La sincronización no es una copia de seguridad.
 992|Borrar Sultan elimina tu contraseña y los datos locales del navegador. No se puede deshacer.
 993|Última sincronización correcta: {time}
-994|Esperando espacio: {count}
+994|Lista llena: {count} pendientes
 995|Modo estricto para sitios web
 996|Desactiva la parte del motor del navegador que usan la mayoría de los ataques. Más seguro, pero los juegos y los sitios web muy pesados van más lentos. Se aplica tras reiniciar.
 997|La misma contraseña en {n} sitios

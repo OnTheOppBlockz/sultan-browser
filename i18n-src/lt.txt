@@ -991,7 +991,7 @@
 991|Naudokite slaptažodį, su kuriuo sukūrėte atsarginę kopiją. Atkūrimo raktas negali atidaryti atsarginės kopijos ar atkurti ištrintų duomenų. Sinchronizavimas nėra atsarginė kopija.
 992|Ištrynus Sultan pašalinamas slaptažodis ir vietiniai naršyklės duomenys. Šio veiksmo atšaukti negalima.
 993|Paskutinis sėkmingas sinchronizavimas: {time}
-994|Laukia vietos: {count}
+994|Sąrašas pilnas: laukia {count}
 995|Griežtas režimas svetainėms
 996|Išjungia naršyklės variklio dalį, kuria naudojasi dauguma atakų. Saugiau, bet žaidimai ir labai sunkios svetainės veikia lėčiau. Įsigalioja paleidus iš naujo.
 997|Tas pats slaptažodis {n} svetainėse

@@ -991,7 +991,7 @@
 991|Utilize a palavra-passe com que criou a cópia de segurança. Uma chave de recuperação não pode abrir uma cópia de segurança nem restaurar dados apagados. A sincronização não é uma cópia de segurança.
 992|Apagar o Sultan elimina a sua palavra-passe e os dados locais do navegador. Não pode ser anulado.
 993|Última sincronização bem-sucedida: {time}
-994|À espera de espaço: {count}
+994|Lista cheia: {count} em fila
 995|Modo rigoroso para sites
 996|Desativa a parte do motor do navegador que a maioria dos ataques utiliza. Mais seguro, mas os jogos e os sites muito pesados ficam mais lentos. Tem efeito após reiniciar.
 997|A mesma palavra-passe em {n} sites

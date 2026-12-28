@@ -991,7 +991,7 @@
 991|Hãy dùng mật khẩu đã dùng để tạo bản sao lưu. Khóa khôi phục không thể mở bản sao lưu hoặc khôi phục dữ liệu đã xóa. Đồng bộ hóa không phải là sao lưu.
 992|Xóa Sultan sẽ xóa mật khẩu và dữ liệu trình duyệt cục bộ của bạn. Không thể hoàn tác.
 993|Lần đồng bộ thành công gần nhất: {time}
-994|Đang chờ chỗ trống: {count}
+994|Danh sách đầy: {count} đang chờ
 995|Chế độ nghiêm ngặt cho trang web
 996|Tắt phần của nhân trình duyệt mà hầu hết các cuộc tấn công lợi dụng. An toàn hơn, nhưng trò chơi và các trang web rất nặng chạy chậm hơn. Có hiệu lực sau khi khởi động lại.
 997|Cùng một mật khẩu trên {n} trang

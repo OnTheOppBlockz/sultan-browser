@@ -991,7 +991,7 @@
 991|Usa la password con cui hai creato il backup. Una chiave di recupero non può aprire un backup né ripristinare dati cancellati. La sincronizzazione non è un backup.
 992|Cancellare Sultan elimina la password e i dati locali del browser. L'operazione non può essere annullata.
 993|Ultima sincronizzazione riuscita: {time}
-994|In attesa di spazio: {count}
+994|Elenco pieno: {count} in coda
 995|Modalità rigorosa per i siti web
 996|Disattiva la parte del motore del browser usata dalla maggior parte degli attacchi. Più sicuro, ma i giochi e i siti molto pesanti sono più lenti. Ha effetto dopo il riavvio.
 997|Stessa password su {n} siti
