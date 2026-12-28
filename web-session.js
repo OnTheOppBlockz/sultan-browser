@@ -175,6 +175,7 @@ function setupSession() {
   ses.protocol.handle('sultan-quiet', ctx.sendQuiet);
   ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'hiding-preload.js') });
   ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'translate-preload.js') });
+  ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'pitch-preload.js') });
   ses.webRequest.onBeforeRequest((details, cb) => {
     const home = leadsHome(ses, details);
     if (home === true) { ctx.countBlocked(details); return cb({ cancel: true }); }

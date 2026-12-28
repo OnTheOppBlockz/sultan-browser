@@ -263,66 +263,12 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', startExtras, { once: true }); else startExtras();
 }
 
-/* ---------- no "use Chrome instead" prompts from Google inside Sultan ---------- */
-// Google's own sites push their browser with pop-overs ("Entscheide dich für Chrome", "Try Chrome").
-// They are recognised by their download link or buttons and simply hidden; nothing is clicked or sent.
-(function sultanNoBrowserPitch() {
-  if (!/(^|\.)(google\.[a-z.]{2,6}|youtube\.com|gmail\.com)$/i.test(location.hostname)) return;
-  if (/^\/(intl\/[^/]+\/)?chrome(\/|$)/i.test(location.pathname)) return; // Google's own Chrome page, if you go there yourself
-  const DOWNLOAD = /\/chrome(\/|\?|$)|chrome\/(download|browser)|dl\.google\.com\/chrome|google\.com\/intl\/[^/]+\/chrome/i;
-  const PITCH = /(chrome (herunterladen|installieren|testen|nutzen|verwenden)|download chrome|get chrome|try chrome|install chrome|use chrome|switch to chrome|f[üu]r chrome|chrome[^.]{0,40}browser von google|browser von google|google['’]s browser|chrome nicht nutzen)/i;
-  const DISMISS = /(chrome nicht nutzen|nicht jetzt|nein,? danke|no,? thanks|not now|maybe later|sp[äa]ter|don['’]t switch)/i;
-  // the pop-over around an element: a dialog, or the first box laid over the page
-  const boxOf = (start) => {
-    let box = start.closest('[role="dialog"],[role="alertdialog"],[aria-modal="true"]');
-    if (!box) {
-      for (let n = start, i = 0; n && n !== document.body && i < 10; n = n.parentElement, i++) {
-        const cs = getComputedStyle(n);
-        if (cs.position === 'fixed' || cs.position === 'absolute' || cs.position === 'sticky') { box = n; break; }
-      }
-    }
-    if (!box) {
-      // a card in the page itself: the biggest box around it that holds little more than the pitch
-      for (let n = start.parentElement, i = 0; n && n !== document.body && i < 12; n = n.parentElement, i++) {
-        if ((n.textContent || '').length > 700) break;
-        box = n;
-      }
-    }
-    if (!box || box === document.body || box === document.documentElement) return null;
-    const r = box.getBoundingClientRect();
-    if (r.width * r.height > innerWidth * innerHeight * 0.85) return null; // never the whole page
-    return box;
-  };
-  // hidden only when that very box is about Chrome
-  const hideIfPitch = (start) => {
-    const box = boxOf(start);
-    if (!box || box.dataset.sultanHidden) return;
-    const text = box.textContent || '';
-    if (!/chrome/i.test(text) || !(PITCH.test(text) || [...box.querySelectorAll('a[href]')].some((a) => DOWNLOAD.test(a.href)))) return;
-    box.dataset.sultanHidden = '1';
-    box.style.setProperty('display', 'none', 'important');
-  };
-  const scan = () => {
-    try {
-      for (const a of document.querySelectorAll('a[href]')) if (DOWNLOAD.test(a.href)) hideIfPitch(a);
-      for (const b of document.querySelectorAll('button, [role="button"]')) {
-        const t = (b.textContent || '').trim();
-        if (t.length <= 60 && (DISMISS.test(t) || PITCH.test(t))) hideIfPitch(b);
-      }
-    } catch { /* page busy */ }
-  };
-  let timer = null;
-  const soon = () => { if (!timer) timer = setTimeout(() => { timer = null; scan(); }, 150); };
-  const start = () => { scan(); new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true }); };
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();
-})();
-
 /* ---------- fingerprinting protection (as in Brave) ---------- */
 // Canvas pictures, WebGL graphics details, audio processing and the processor count are what sites read to
 // recognise a PC without cookies. Each site gets slightly changed values (the same on that site until Sultan
 // locks, different on every other site), so the readouts can't be used to follow you around.
 (function sultanFingerprint() {
-  if (!/^https?:$/.test(location.protocol)) return;
+  if (!/^(https?|blob):$/.test(location.protocol) && location.href !== 'about:srcdoc') return; // (the last two: frames whose page is part of the page around them)
   let fp = null;
   try { fp = ipcRenderer.sendSync('sultan:fp'); } catch { return; }
   if (!fp) return;
@@ -414,6 +360,37 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
     }
   };
   try { contextBridge.executeInMainWorld({ func: farble, args: [fp.seed >>> 0, fp.cores || 4] }); } catch { /* page left as it is */ }
+})();
+
+/* ---------- empty frames ---------- */
+// The engine starts no preload script in a frame that has no page yet, so there a site could read what the two parts above
+// disguise. When a page reaches into such a frame of its own, the frame first gets the page's own (disguised) versions.
+(function sultanEmptyFrames() {
+  if ((!/^(https?|blob):$/.test(location.protocol) && location.href !== 'about:srcdoc') || /^accounts\.(google|youtube)\.com$/.test(location.hostname)) return;
+  const cover = () => {
+    const SAME = { Navigator: ['hardwareConcurrency', 'deviceMemory'], NavigatorUAData: ['brands', 'getHighEntropyValues', 'toJSON'], Function: ['toString'],
+      CanvasRenderingContext2D: ['getImageData'], HTMLCanvasElement: ['toDataURL', 'toBlob'], WebGLRenderingContext: ['getParameter', 'readPixels'],
+      WebGL2RenderingContext: ['getParameter', 'readPixels'], AudioBuffer: ['getChannelData'], AnalyserNode: ['getFloatFrequencyData'] };
+    const mine = Object.entries(SAME).flatMap(([type, names]) => names.map((name) => [type, name, window[type] && Object.getOwnPropertyDescriptor(window[type].prototype, name)])).filter((x) => x[2]);
+    const covered = new WeakSet(), chrome = window.chrome, define = Object.defineProperty;
+    const dress = (w) => {
+      try {
+        if (!w || covered.has(w) || w.location.href !== 'about:blank') return;
+        covered.add(w);
+        for (const [type, name, own] of mine) if (w[type]) define(w[type].prototype, name, own);
+        for (const name of ['contentWindow', 'contentDocument']) define(w.HTMLIFrameElement.prototype, name, frame[name]);
+        if (chrome && !w.chrome) define(w, 'chrome', { value: chrome, writable: true, configurable: true, enumerable: true });
+      } catch (e) { /* another site's frame, or closed */ }
+    };
+    const frame = {};
+    for (const name of ['contentWindow', 'contentDocument']) {
+      const d = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, name);
+      if (!d || !d.get) return;
+      frame[name] = { ...d, get: new Proxy(d.get, { apply: (get, self, args) => { const x = Reflect.apply(get, self, args); dress(name === 'contentWindow' ? x : x && x.defaultView); return x; } }) };
+      define(HTMLIFrameElement.prototype, name, frame[name]);
+    }
+  };
+  try { contextBridge.executeInMainWorld({ func: cover }); } catch { /* page left as it is */ }
 })();
 
 /* ---------- uBlock Origin's anti-ad scripts for this site (as in Brave / uBlock) ---------- */

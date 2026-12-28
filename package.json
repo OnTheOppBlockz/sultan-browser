@@ -52,6 +52,7 @@
       "guest-preload.js",
       "hiding-preload.js",
       "translate-preload.js",
+      "pitch-preload.js",
       "signin-preload.js",
       "start.js",
       "local-math.js",
