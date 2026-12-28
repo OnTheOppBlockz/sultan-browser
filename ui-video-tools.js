@@ -234,7 +234,8 @@ const playPause = () => runInPage(`(async () => {
   const v = ${FIND_VIDEO};
   if (!v) return 'No video found';
   if (v.paused || v.ended) {
-    try { await v.play(); } catch { return ''; }
+    // A refusal comes at once; a video that is still loading may take any time
+    try { await Promise.race([v.play(), new Promise(r => setTimeout(r, 400))]); } catch { return ''; }
     return v.paused ? '' : 'Playing';
   }
   v.pause();

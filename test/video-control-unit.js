@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const source = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 let videos = [], selected;
 const doc = {fullscreenElement:null,querySelectorAll:s=>s==='video'||s==='video, audio'?videos:[]};
-const context = vm.createContext({document:doc,window:{},getComputedStyle:v=>({visibility:v.visibility||'visible'}),runInPage:s=>{selected=s;return vm.runInContext(s,context);}});
+const context = vm.createContext({setTimeout,document:doc,window:{},getComputedStyle:v=>({visibility:v.visibility||'visible'}),runInPage:s=>{selected=s;return vm.runInContext(s,context);}});
 vm.runInContext(source('ui-video-tools.js').split('const videoPrefRuns')[0]+';this.shellRun=runInPage;runInPage=s=>eval(s);this.pick=FIND_VIDEO;this.rank=VIDEO_SCORE;this.skip=skip;this.playPause=playPause;',context);
 const media = props => ({paused:true,ended:false,readyState:2,currentSrc:'local-a',currentTime:20,duration:Infinity,getRootNode:()=>doc,getBoundingClientRect:()=>({width:200,height:100}),contains:()=>false,pause(){this.paused=true;},play(){this.paused=false;return Promise.resolve();},...props});
 (async()=>{
@@ -22,6 +22,7 @@ const media = props => ({paused:true,ended:false,readyState:2,currentSrc:'local-
  const notices=[];context.toast=x=>notices.push(x);context.current=()=>({view:{getWebContentsId:()=>1}});context.window.sultan={videoRun:async()=>({found:true,result:''})};
  await context.shellRun('');assert.deepEqual(notices,[]);context.window.sultan.videoRun=async()=>({found:false});await context.shellRun('');assert.deepEqual(notices,['No video found']);
  b.play=async()=>{b.paused=false;};assert.equal(await context.playPause(),'Playing');
+ b.paused=true;b.play=()=>{b.paused=false;return new Promise(()=>{});};assert.equal(await context.playPause(),'Playing'); // still loading: the answer comes all the same
  const mini=source('ui-menu.js');vm.runInContext(mini.slice(mini.indexOf('const MINI_MEDIA'),mini.indexOf('function drawMini'))+';this.miniToggle=MEDIA_TOGGLE;this.miniScore=MEDIA_SCORE;',context);
  videos=[a,b];a.paused=false;b.paused=false;await vm.runInContext(context.miniToggle(false),context);assert(a.paused&&b.paused);
  b.currentSrc='local-b';assert.equal(await vm.runInContext(context.miniToggle(true),context),'playing');assert(!a.paused&&b.paused);
