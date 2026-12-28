@@ -11,7 +11,7 @@ Sultan is a password-locked browser for Windows. Its local vault encrypts favori
 - **Locked and encrypted.** A password at startup, a panic key to lock, a boss key to hide the window, a decoy password and encrypted backups.
 - **Strong blocking.** The EasyList, EasyPrivacy and uBlock Origin lists, lists for your languages, your own lists and rules, and protection against scam sites. Websites also can't reach your router or other devices at home unless you open them yourself or pause blocking for that site.
 - **Made for many tabs.** Every tab keeps its name, at the top or in a column on the side. Use tab groups, workspaces, split screen and search across tabs.
-- **Yours to shape.** The black and violet Trace look, light and dark themes, any accent colour, your own font, wallpaper and toolbar.
+- **Yours to shape.** The Trace look in black or white with its violet light, light and dark themes, any accent colour, your own font, wallpaper and toolbar.
 - **Everyday tools.** Page snapshots you drag, copy and paste, reader mode, page translation, PDFs, printing, saved logins, addresses and cards, and sync through your own cloud folder.
 - **55 interface languages**, including right-to-left ones.
 
@@ -93,7 +93,7 @@ You don't need to do anything.
 - When you see Sultan x.y.z is ready, choose **Restart now** or let the update install the next time you quit.
 - Since 3.1.6, the installed app refuses updates that don't carry the maker's signature.
 - Updates normally keep your profile. Keep a separate encrypted backup of important data.
-- Find **Update Sultan automatically** under **Settings > About**. If you turn it off, check for updates yourself so you get security fixes.
+- Find **Update Sultan automatically** under **Settings > About**. If you turn it off, use **Check for updates** there so you get security fixes.
 - Compare the version in **Settings > About** with the [latest release](https://github.com/OnTheOppBlockz/sultan-browser/releases/latest).
 
 ## Tabs, sidebar and video tools
@@ -212,7 +212,7 @@ Sultan's own look is called **Trace**: everything is black, and a thin violet li
 | **Spacing between controls** | **Normal** by default. **Compact** fits more controls and **Roomy** gives you larger targets. The optional **Bookmarks bar** for your favorites follows this choice. |
 | **Sidebar position** | **Left** by default. Choose **Right** to move the menu, drawers and pinned sites to the opposite edge. |
 | **Tab position** | **At the top** by default. **On the side** puts the tabs in a column beside the page, so titles stay readable with many tabs open. Drag the column's edge to make it wider. With **Compact tabs** it becomes a slim column of icons. |
-| **Colours** | **Trace**, **Dark** or **Light**. **Same as Windows** switches between Light and Trace together with Windows. |
+| **Colours** | **Trace**, **Trace · Light** (the same violet light on white), **Dark** or **Light**. **Same as Windows** switches between Light and Trace together with Windows. |
 | **Glow brightness** | How bright the moving light in the Trace look is, from 100% down to off. |
 | **Font** | The font of Sultan's own menus and panels, from nine Windows fonts. Web pages keep theirs. |
 | **Start page wallpaper** | **Neon grid** by default on the Sultan page. Choose a design or a personal picture in **Quick setup**. The picture stays in your encrypted vault. |
@@ -276,7 +276,7 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 - **Erase Sultan** under **Settings > Lock and wipe** asks for your password and confirmation before resetting local data. Make and verify a separate backup, and preserve originals or export needed private videos separately before erasing. Check external backups, sync folders, exported files and downloads separately; ordinary files saved outside its profile can remain.
 - **Encrypted backup** under **Settings > Lock and wipe** > Backup saves favorites, saved logins, Watch later, named collections from **Saved tabs**, remembered per-site settings, your own filter lists and rules, saved addresses and cards, workspace names, pinned tabs and sidebar sites in a `.sultanbackup` file. Store it separately. The backup excludes history, ordinary open tabs and workspace membership, cookies and live sign-ins, general settings, extensions and their data, downloads and private videos.
   Restoring requires the password used when the backup was made, even if you have changed it. New exports are limited to 50 MiB of finished encrypted data; restore accepts valid legacy backups up to 100 MiB. Oversized exports are refused before replacing an older backup. Restoration merges supported entries, preserving differing local records and respecting list limits. Stay unlocked until it finishes. See [Backup, sync and recovery](docs/backup-and-recovery.md) for what each method can restore and what you must save separately.
-- With pause on unplug enabled, Sultan pauses videos when Windows reports a headphone disconnect. See **Honest limits** for devices that share an audio output.
+- With pause on unplug enabled, Sultan pauses videos when Windows reports a headphone disconnect, in every tab and also in players embedded in a page. See **Honest limits** for devices that share an audio output.
 - **Clear the clipboard when locking** tries to clear the current clipboard if Sultan detects a change while in front. Check clipboard history separately.
 - Optional: lock when the window is minimised (off by default, switch in Settings).
 - Recovery key is under **Settings > Lock and wipe**. Store the key safely when it appears, then select **I’ve saved it**. Creating a new one replaces the previous key. Use Forgot password? on the lock screen to set a new password for the original vault with it. The recovery key does not open exported backups and cannot recover erased files. Keep the password from the time of each backup safely, and make a fresh backup after a password change.
@@ -340,7 +340,7 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 - **Save a web page** from Ctrl+P in your unlocked profile. **Save PDF** uses the selected pages and margins. **Save HTML** saves the whole HTML document without bundling its resources. Opening it can run scripts and contact websites. Choose a destination with the matching extension. Both formats remain on disk outside Sultan’s encrypted storage after locking.
 - **Spell check** while you type, in your language and English. Right-click a word for suggestions.
 - **Translate pages**: on a page in another language a translate button appears in the address bar. One click translates it (text the page adds later too); click again for the original. For a different language, open the Sultan menu, choose **Translate page**, pick a language and confirm. The picker remembers your choice for that source language until you close the window or change the default translation language. The address bar still uses your default. The page's text goes to Google Translate only when you click.
-- **Reader mode** (Sultan menu): adjust the font, text size, column width, line spacing and colours. The per-site setting under Video and sound controls whether Sultan remembers these choices.
+- **Reader mode** (Sultan menu): adjust the font, text size, column width, line spacing and colours. Printing in it gives you just the article. The per-site setting under Video and sound controls whether Sultan remembers these choices.
 - Under **Settings > Privacy and blocking > Addresses and cards**, save details for supported forms. The card list shows the last four digits. Filling a card can put the full number into the site’s form. Sultan does not save the security code.
 - **55 interface languages**. Sultan starts in English. Choose a language or **Windows language** under **Settings > Language and writing**. Arabic, Persian, Hebrew and Urdu use right-to-left text. Choose the sidebar side independently.
 - When available, **Search image with Google Lens** in the image menu sends the image’s address to Google.
