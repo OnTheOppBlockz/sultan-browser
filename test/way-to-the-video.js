@@ -7,6 +7,8 @@ const kinds=['link','image','button','form','zero','three','eight','two','new','
 const cases=[...kinds.map((kind,i)=>({n:i+1,kind,cross:true,ad:false})),
  ...['link','image','button','form','zero','three','eight','two','new'].map((kind,i)=>({n:i+16,kind,cross:false,ad:false})),
  ...kinds.slice(0,12).map((kind,i)=>({n:i+25,kind,cross:true,ad:true}))];
+// An address you clicked yourself opens, listed or not; what a picture, a button or a page in between leads to does not
+const stop=c=>c.ad&&['image','button','zero','three','eight','two','new'].includes(c.kind);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base=(host,port)=>'http://'+host+':'+port;
 function urls(c,port){
@@ -73,14 +75,14 @@ async function native(){
  assert(await wait(async()=>await active()===u.source&&await guest('document.readyState==="complete"'),3000),'source not loaded');await sleep(700);
  await click();
  if(c.kind==='continue'&&await wait(async()=>await active()===u.inter&&await guest('document.readyState==="complete"'),2500)){await sleep(700);await click();extraClicks++;}
- const arrived=()=>c.kind==='frame'?guest('document.body.dataset.arrived==="yes"'):m.evaluate(async ({target,n})=>{const t=tabs.find(t=>tabUrl(t)===target);return !!t&&await t.view.executeJavaScript('document.getElementById("arrived")?.textContent==="Destination '+n+'"',true)}, {target:u.target,n:c.n});
+ const arrived=()=>c.kind==='frame'?guest('document.body.dataset.arrived==="yes"'):m.evaluate(async ({target,n})=>{const t=tabs.find(t=>tabUrl(t).replace(/\?$/,'')===target);return !!t&&await t.view.executeJavaScript('document.getElementById("arrived")?.textContent==="Destination '+n+'"',true)}, {target:u.target,n:c.n});
  let reached=await wait(arrived,c.kind==='eight'?10000:c.kind==='three'?5000:2500);
  if(c.kind==='back'&&reached){await m.evaluate(()=>current().view.goBack());assert(await wait(async()=>await active()===u.source&&await guest('document.readyState==="complete"'),2500),'back failed');await sleep(700);await click();extraClicks++;reached=await wait(arrived,2500);}
  const tabsNow=await m.evaluate(()=>tabs.map(t=>tabUrl(t)));
- const unwantedOpen=c.ad&&tabsNow.includes(u.target);
- const passed=c.ad?!reached&&!unwantedOpen:!!reached;
+ const unwantedOpen=stop(c)&&tabsNow.includes(u.target);
+ const passed=stop(c)?!reached&&!unwantedOpen:!!reached;
  if(!passed)fail++;
- result={n:c.n,kind:c.kind,expected:c.ad?'STOP':'ARRIVE',arrived:!!reached,extraClicks,tabs:tabsNow,result:passed?'PASS':'FAIL'};
+ result={n:c.n,kind:c.kind,expected:stop(c)?'STOP':'ARRIVE',arrived:!!reached,extraClicks,tabs:tabsNow,result:passed?'PASS':'FAIL'};
  }catch(e){fail++;result={n:c.n,kind:c.kind,result:'ERROR',error:e.stack||String(e)};}
  console.log(JSON.stringify(result));
  }
