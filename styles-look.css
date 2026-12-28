@@ -1,42 +1,41 @@
 /* Motion is decorative. All commands take effect on the first frame. */
+:root { --motion-fast: 120ms; --motion-standard: 160ms; --motion-panel: 180ms; --motion-out: cubic-bezier(.2,.8,.2,1); }
 /* Keep a newly opened tab's target under the pointer for the entire entrance. */
 @keyframes tab-in { from { opacity: .65; } }
 @keyframes tab-out { to { transform: translateY(-7px) scale(.93); opacity: 0; } }
-@keyframes card-in { from { transform: translateY(9px) scale(.985); opacity: 0; } }
-@keyframes section-in { from { transform: translateX(-6px); opacity: .5; } }
+@keyframes card-in { from { opacity: .8; } }
+@keyframes section-in { from { opacity: .8; } }
 @keyframes toast-out { to { transform: translate(-50%, 6px); opacity: 0; } }
 @keyframes toast-in { from { transform: translate(-50%, 9px); opacity: 0; } }
 @keyframes crest-in {
-  from { transform: scale(.74) rotate(-12deg); opacity: 0; }
-  62% { transform: scale(1.09) rotate(2deg); opacity: 1; }
-  to { transform: scale(1); }
+  from { opacity: .65; }
+  to { opacity: 1; }
 }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
-.tab.arriving { animation: tab-in .16s ease-out; transform-origin: bottom left; }
+.tab.arriving { animation: tab-in var(--motion-standard) var(--motion-out); transform-origin: bottom left; }
 .tab.departing {
   position: fixed; z-index: 6; pointer-events: none; transform-origin: bottom;
   animation: tab-out .12s ease-in forwards;
 }
 body:is(.covered, .boss) .departing { display: none; }
-#modal .card { animation: card-in .19s cubic-bezier(.18,.78,.28,1); }
-.visited-section { animation: section-in .16s ease-out; }
-#toast:not(:empty) { animation: toast-in .17s ease-out; }
+#modal .card { animation: card-in var(--motion-panel) var(--motion-out); }
+.visited-section { animation: section-in var(--motion-standard) var(--motion-out); }
+#toast:not(:empty) { animation: toast-in var(--motion-standard) var(--motion-out); }
 #toast.leaving:not(:empty) { animation: toast-out .15s ease-in forwards; }
-.crest .logo.unlocked { animation: crest-in .44s ease-out; }
-/* Panels and menus leave as softly as they come. Hidden means hidden at once for clicks, keys and screen readers; only the picture lingers.
-   What a window shows is cleared at once, so just its dark ground fades. Panic, boss key and lock never wait for this. */
+.crest .logo.unlocked { animation: crest-in var(--motion-panel) var(--motion-out); }
+/* Panels close immediately. Hidden elements must not linger as interactive or accessible nodes. */
 html[data-motion=full][data-shell-theme] body:not(.covered, .boss) {
-  :is(#drawer, #quick, #gxmenu, #tabsearch, #sidesetup) { --out: -10px; transition: opacity .12s ease-in, translate .12s ease-in, display .12s allow-discrete, background-color .18s ease; }
+  :is(#drawer, #quick, #gxmenu, #tabsearch, #sidesetup) { --out: -10px; transition: none; }
   :is(#drawer, #quick, #gxmenu, #tabsearch, #sidesetup)[hidden] { opacity: 0; translate: var(--out) 0; pointer-events: none; }
   #quick { --out: 10px; }
   #tabsearch[hidden] { translate: 0 -6px; }
-  #modal { transition: background-color .14s ease-out, display .14s allow-discrete; }
+  #modal { transition: none; }
   #modal[hidden] { background-color: transparent; pointer-events: none; }
   #modal[hidden] .card { visibility: hidden; }
 }
 html[data-sidebar=right] body :is(#drawer, #gxmenu, #sidesetup) { --out: 10px !important; }
-:where(button:not(.url-act)) { transition: transform .11s ease-out; }
+:where(button:not(.url-act)) { transition: transform var(--motion-fast) var(--motion-out); }
 html[data-motion=full] button:enabled:not(.url-act):active { transform: scale(.95); }
 html[data-motion=full] .url-act:active svg { transform: scale(.92); }
 
@@ -45,12 +44,11 @@ html:is([data-motion=reduced], [data-motion=off]) *::before,
 html:is([data-motion=reduced], [data-motion=off]) *::after {
   transition: none !important; animation: none !important;
 }
-html[data-motion=reduced] :is(#modal .card, #toast:not(:empty), .drawer, .quick, .webpanel, .tab.arriving, .visited-section, .crest .logo.unlocked) {
-  animation: fade-in .09s ease-out !important;
-}
-html[data-motion=reduced] .tab.departing { animation: fade-out .08s ease-in forwards !important; }
+html[data-motion=reduced] .tab.departing { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  html[data-motion] body :is(#modal .card, #toast:not(:empty), .drawer, .quick, .webpanel, .tab, .visited-section, .crest .logo) { animation: none !important; }
+  html[data-motion] body :is(#modal .card, #toast:not(:empty), .drawer, .quick, .webpanel, .gxmenu, .tab, .visited-section, .crest .logo, .miniplayer, #full-note, .palette, #tabsearch, #sidesetup, #tabpreview, #site-info) { animation: none !important; }
+  html[data-motion] body button, html[data-motion] body input.sw::after { transition: none !important; }
+  html[data-motion] .tab.departing { display: none; }
   html[data-motion] button:active, html[data-motion] button:active svg, .crest .logo:hover { transform: none !important; }
 }
 
@@ -189,7 +187,7 @@ body #toast:empty { clip-path: inset(50%) !important; background: none; }
 /* Ease bookmark bar hover fill without moving the scroll strip or manager rows. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html[data-motion=full] #bookmark-bar button[data-bookmark-key]:enabled {
-    transition: transform .11s ease-out, background-color .12s ease-out;
+    transition: transform var(--motion-fast) var(--motion-out);
   }
 }
 #bookmark-bar button:focus-visible { outline-offset: -2px; }
@@ -210,7 +208,7 @@ body #toast:empty { clip-path: inset(50%) !important; background: none; }
 /* Smooth bookmark row hover only outside a native list reorder. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html[data-motion=full] .bm-manager .bm-items:not(:has(.fav.dragging)) .fav .open:enabled {
-    transition: transform .11s ease-out, background-color .12s ease-out;
+    transition: transform var(--motion-fast) var(--motion-out);
   }
 }
 .bm-manager .nav-btn { flex: none; }
@@ -229,7 +227,7 @@ body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @keyframes download-page-in { from { opacity: .85; } }
   html[data-motion=full] body .stage #drawer.download-page:not([hidden]) {
-    animation: download-page-in .16s ease-out;
+    animation: download-page-in var(--motion-standard) var(--motion-out);
   }
 }
 /* "Clear finished" shares a line with the date */
@@ -245,7 +243,7 @@ body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
 /* Ease available secondary actions only; busy/disabled feedback stays immediate. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html[data-motion=full] .download-page .dl .acts .btn.ghost:enabled:not([aria-disabled=true], [aria-busy=true]) {
-    transition: transform .11s ease-out, background-color .12s ease-out;
+    transition: transform var(--motion-fast) var(--motion-out);
   }
 }
 .download-page .dl .name { white-space: normal; overflow-wrap: anywhere; font-weight: 600; }
@@ -281,7 +279,7 @@ body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
   background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 8px 30px #0008; }
 .snip .shot-bar, .snip .shot-actions { display: flex; align-items: center; gap: 8px; margin-block: 0; }
 .shot-card { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: grid; gap: 6px; padding: 8px; font: inherit; color: var(--text); cursor: pointer;
-  background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 10px 34px #0009; animation: toast-in .17s ease-out; }
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 10px 34px #0009; animation: toast-in var(--motion-standard) var(--motion-out); }
 .shot-card:hover, .shot-card:focus-visible { background: var(--panel-3); }
 .shot-card canvas { display: block; border-radius: 5px; }
 html:is([data-motion=reduced], [data-motion=off]) .shot-card { animation: none; }
@@ -385,3 +383,16 @@ html:is([data-motion=reduced], [data-motion=off]) .shot-card { animation: none; 
 #settings-shortcuts .key-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
 #settings-shortcuts kbd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #settings-shortcuts .keycap { min-width: 0; }
+
+/* Same family for real panel openings. Do not animate position under the pointer. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-motion=full] :is(.drawer, .quick, .webpanel, .gxmenu):not([hidden]) {
+    animation: card-in var(--motion-panel) var(--motion-out);
+  }
+  html[data-motion=full] :is(.palette[open], #tabsearch:not([hidden]), #site-info:popover-open) {
+    animation: card-in var(--motion-standard) var(--motion-out);
+  }
+  html[data-motion=full] #modal:not([hidden]) .card { animation: card-in var(--motion-panel) var(--motion-out); }
+  html[data-motion=full] #full-note:not([hidden]) { animation: card-in var(--motion-panel) var(--motion-out); }
+  html[data-motion=full] .stage.wp-pinned .webpanel:not([hidden]) { animation: none; }
+}
