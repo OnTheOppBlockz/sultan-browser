@@ -98,7 +98,7 @@ async function run(browser) {
     const pause = async stillPlaying => {
       t.view.executeJavaScript = async () => stillPlaying;
       t.view.dispatchEvent(new Event('media-paused'));
-      await Promise.resolve();
+      await new Promise((r) => setTimeout(r, 20)); // the embedded players are asked too
       scanMini();
     };
     await pause(true);
