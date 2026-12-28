@@ -157,6 +157,8 @@ function settingsSearchText(node) {
     }
     const key = child.dataset.setting || (child.id.startsWith('look-') ? child.id.slice(5) : '');
     if (key) parts.push(key.replace(/([a-z0-9])([A-Z])/g, '$1 $2'));
+    // Autofill used to live in Language and writing. Keep that search path in every language.
+    if (child.dataset.setting === 'autofill') parts.push(SETTINGS_PAGES.language, T(SETTINGS_PAGES.language));
     if (Object.hasOwn(SETTINGS_SEARCH_ALIASES, child.id)) parts.push(SETTINGS_SEARCH_ALIASES[child.id]);
     for (const stable of [child.id, child.dataset.setting]) {
       if (stable && Object.hasOwn(LOCAL_SEARCH_WORDS, stable) && Object.hasOwn(LOCAL_SEARCH_WORDS[stable], locale))
@@ -189,6 +191,14 @@ function bindSettingsSearch(input, update) {
     composingSettingsInputs.delete(input);
     update();
   });
+}
+
+// Move the existing switch, not a copy: its state and change handler stay intact.
+function placeAutofillSetting(pages) {
+  const section = pages.privacy.querySelector('#af-section');
+  const row = pages.language.querySelector('[data-setting="autofill"]')?.closest('.row');
+  if (section && row && section.parentElement === pages.privacy && row.parentElement === pages.language)
+    pages.privacy.insertBefore(row, section);
 }
 
 function settingsLayout(root) {
@@ -318,6 +328,7 @@ function settingsLayout(root) {
     root.classList.remove('settings-layout');
   };
   return { pages, finish() {
+    placeAutofillSetting(pages);
     for (const heading of results.querySelectorAll('.section-title')) {
       heading.tabIndex = -1;
       heading.setAttribute('role', 'heading');
@@ -416,3 +427,4 @@ function buildShortcuts(page, editable) {
     return search(query || filter.value, !!query);
   };
 }
+
