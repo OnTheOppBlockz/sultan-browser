@@ -4,11 +4,106 @@ const { app, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
+// Runs only in the existing isolated world, on a top-level page. Match a
+// directly hidden cover before and after Sultan's own user-origin stylesheet.
+// Never change a site's content, click a control, or remove a backdrop.
+function scrollRepair(phase, css, serial) {
+  const prior = globalThis.__sultanScrollRepair;
+  if (phase === 'before') {
+    if (prior) prior.stop();
+    const roots = [document.documentElement, document.body].filter(Boolean);
+    const locked = roots.filter(e => { const s = getComputedStyle(e); return /^(hidden|clip)$/.test(s.overflowY) || s.position === 'fixed'; });
+    if (!locked.length || !document.body || document.fullscreenElement ||
+        Math.max(...roots.map(e => e.scrollHeight)) <= innerHeight + 20 || css.length > 100000) return;
+    let matches;
+    try {
+      const sheet = new CSSStyleSheet(); sheet.replaceSync(css);
+      const selectors = [...sheet.cssRules].filter(r => r.style?.getPropertyValue('display') === 'none').map(r => r.selectorText);
+      if (!selectors.length) return;
+      matches = document.querySelectorAll(selectors.join(','));
+    } catch { return; }
+    if (matches.length > 100) return;
+    const visible = e => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility === 'visible' && e.getClientRects().length > 0; };
+    const covers = [...matches].filter(e => {
+      if (roots.includes(e) || getComputedStyle(e).position !== 'fixed' || !visible(e)) return false;
+      const r = e.getBoundingClientRect();
+      if (r.width < innerWidth * .5 || r.height < innerHeight * .1) return false;
+      // Only a dismissible cover is a candidate; no form/gate guesses, no
+      // automatically clicked buttons. Ambiguous or unfamiliar covers stay locked.
+      if (e.querySelector('input[type=password],input[autocomplete^=cc-],iframe,form,[inert],[role=alertdialog]')) return false;
+      const buttons = e.querySelectorAll('button,[role=button],a');
+      return buttons.length <= 30 && [...buttons].some(b => visible(b) &&
+        /^(close|dismiss|decline|reject all|not now|no thanks|later|×)$/i.test((b.getAttribute('aria-label') || b.textContent).trim()));
+    });
+    if (!covers.length) return;
+    let observer, saved = [];
+    const stop = () => {
+      observer?.disconnect(); document.removeEventListener('fullscreenchange', stop);
+      for (const [e, name, value, priority, applied] of saved) {
+        if (e.style.getPropertyValue(name) === applied && e.style.getPropertyPriority(name) === 'important') {
+          if (value) e.style.setProperty(name, value, priority); else e.style.removeProperty(name);
+        }
+      }
+      saved = [];
+      if (globalThis.__sultanScrollRepair === state) delete globalThis.__sultanScrollRepair;
+    };
+    const blocks = e => {
+      if (roots.includes(e)) return false;
+      const s = getComputedStyle(e);
+      return (s.position === 'fixed' || e.matches('dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]')) && visible(e);
+    };
+    const state = { serial, stop, finish() {
+      if (!covers.every(e => e.isConnected && getComputedStyle(e).display === 'none') ||
+          document.fullscreenElement || document.querySelector('[inert]')) return stop();
+      // One bounded scan, only after a cover really disappeared. Anything
+      // still fixed/modal (including an unrelated backdrop) wins over repair.
+      const all = document.body.querySelectorAll('*');
+      if (all.length > 6000 || [...all].some(blocks)) return stop();
+      const change = (e, name, applied) => {
+        saved.push([e, name, e.style.getPropertyValue(name), e.style.getPropertyPriority(name), applied]);
+        e.style.setProperty(name, applied, 'important');
+      };
+      for (const e of locked) {
+        const s = getComputedStyle(e);
+        if (/^(hidden|clip)$/.test(s.overflowY)) change(e, 'overflow-y', 'auto');
+        if (s.position === 'fixed') change(e, 'position', 'static');
+      }
+      if (!saved.length) return stop();
+      // Event-driven and only while repaired. Revoke on a new visible
+      // blocker, stylesheet or root change, or an ambiguous large mutation.
+      observer = new MutationObserver(records => {
+        let checked = 0;
+        for (const r of records) {
+          if (r.type === 'attributes' && roots.includes(r.target) ||
+              r.target === document.head || document.head?.contains(r.target) || covers.some(e => !e.isConnected || visible(e))) return stop();
+          const nodes = r.type === 'attributes' ? [r.target] : [...r.addedNodes];
+          for (const e of nodes) {
+            if (e.nodeType !== 1) continue;
+            const children = e.querySelectorAll('*');
+            if (checked + children.length + 1 > 300) return stop();
+            checked += children.length + 1;
+            if (blocks(e) || e.matches('style,link[rel=stylesheet],[inert]') ||
+                [...children].some(x => blocks(x) || x.matches('style,link[rel=stylesheet],[inert]'))) return stop();
+          }
+        }
+      });
+      observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true,
+        attributeFilter: ['class','id','style','hidden','open','role','aria-modal','inert','rel','href'] });
+      document.addEventListener('fullscreenchange', stop);
+    } };
+    globalThis.__sultanScrollRepair = state;
+    return true;
+  } else if (prior && prior.serial === serial) {
+    if (phase === 'after') prior.finish(); else prior.stop();
+  }
+}
+
 module.exports = (ctx) => {
 /* ====================== hiding ad boxes (cosmetic filtering) ====================== */
 // Blocking the ad itself can leave an empty box. The filter lists also say which page elements are
 // ads, so Sultan hides those too: it reads the page's class and id names (read only) and adds the
 // matching "hide this" styles. Pages with blocking paused are left alone.
+let repairSerial = 0;
 const cosmeticsKey = new Map(); // tab id -> the style sheet added to its current page
 async function applyCosmetics(wc) {
   if (!ctx.settings.adblock || !ctx.blocker || wc.isDestroyed()) return;
@@ -29,7 +124,8 @@ async function applyCosmetics(wc) {
         for (const x of e.classList) { if (c.size >= 4000) break; c.add(x); }
         if (e.tagName === 'A' && h.size < 500) h.add(e.href);
       }
-      return { classes: [...c], ids: [...i], hrefs: [...h] };
+      const locked = [document.documentElement, document.body].some(e => { if (!e) return false; const s = getComputedStyle(e); return /^(hidden|clip)$/.test(s.overflowY) || s.position === 'fixed'; });
+      return { classes: [...c], ids: [...i], hrefs: [...h], locked };
     })()`);
   } catch { return; }
   if (!current()) return;
@@ -45,14 +141,25 @@ async function applyCosmetics(wc) {
   } catch { return; }
   if (extended && extended.length && !wc.isDestroyed()) applyExtended(wc, extended);
   if (!styles || wc.isDestroyed()) return;
+  const serial = ++repairSerial;
+  const repair = (phase, css = '') => wc.executeJavaScriptInIsolatedWorld(1999, [{ code: `(${scrollRepair.toString()})(${JSON.stringify(phase)},${JSON.stringify(css)},${serial})` }]).catch(() => {});
   try {
     const old = cosmeticsKey.get(wc.id);
     if (old && old.url === u.href) await wc.removeInsertedCSS(old.key).catch(() => {});
     if (!current()) return;
+    if (ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) return;
+    // No extra page execution on the common unlocked page. If a previous
+    // scan repaired it, restore that repair before examining new CSS.
+    const candidate = (dom.locked || old?.repaired) && await repair('before', styles);
+    if (!current() || !ctx.settings.adblock || ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) { if (candidate && current()) await repair('stop'); return; }
     const key = await wc.insertCSS(styles, { cssOrigin: 'user' });
-    if (current()) cosmeticsKey.set(wc.id, { key, url: u.href });
+    if (current()) {
+      cosmeticsKey.set(wc.id, { key, url: u.href, repaired: !!candidate });
+      if (ctx.settings.adblock && !ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) { if (candidate) await repair('after'); }
+      else { if (candidate) await repair('stop'); await wc.removeInsertedCSS(key).catch(() => {}); }
+    }
     else if (!wc.isDestroyed()) await wc.removeInsertedCSS(key).catch(() => {});
-  } catch { /* page went away */ }
+  } catch { if (current()) await repair('stop'); /* page went away */ }
 }
 
 /* ---------- extended hiding rules (":has-text(...)", ":upward(...)" etc., as Brave and uBlock support) ---------- */
@@ -134,7 +241,8 @@ app.on('web-contents-created', (_e, wc) => {
 });
 app.on('web-contents-created', (_e, wc) => {
   wc.once('destroyed', () => { cosmeticsKey.delete(wc.id); ctx.blockedCount.delete(wc.id); });
-  const hide = () => { if (ctx.isPage(wc)) applyCosmetics(wc); };
+  let pending = Promise.resolve();
+  const hide = () => { if (ctx.isPage(wc)) pending = pending.then(() => ctx.isPage(wc) && applyCosmetics(wc)).catch(() => {}); };
   wc.on('dom-ready', hide);
   wc.on('did-finish-load', hide); // again once ads that load late are in
   wc.on('did-start-navigation', (e) => {
