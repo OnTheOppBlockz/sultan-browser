@@ -9,6 +9,12 @@ const failed = state => ['cancelled', 'interrupted', 'failed'].includes(state);
 // The session reports an interruption as a still-active row. Use its existing
 // Resume control; Electron owns the partial file, range request and validators.
 // If the server cannot resume, Electron's resume() discards the old bytes.
+// A resumable interrupted native handle is still an active transfer.
+function running(item) {
+  const state = item?.getState?.();
+  return state === 'progressing' || (state === 'interrupted' && !!item.canResume?.());
+}
+
 function progressPaused(item, state) {
   liveItems.add(item);
   return !!(item.isPaused() || (state === 'interrupted' && item.canResume()));
@@ -99,7 +105,7 @@ async function act(items, id, action, services) {
   return true;
 }
 
-module.exports = { finished, act, progressPaused };
+module.exports = { finished, act, progressPaused, running };
 
 // Files go straight to one folder: Windows' own Downloads folder, or the one you chose. Only the native chooser
 // supplies a path. An existing file is never overwritten: the new one gets a number.
