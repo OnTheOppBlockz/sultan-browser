@@ -130,7 +130,7 @@ async function native(part, dir) {
     await label('Import bookmarks');
     await wait((title, url) => favorites.some(b => b.title === title && b.url === url), BOOKMARK, f.site + '/');
     const search = 'input[placeholder="Search favorites"]';
-    await visible(search); await page.type(search, BOOKMARK);
+    await visible(search); await sleep(400); await page.type(search, BOOKMARK);
     await wait(title => document.body.innerText.includes(title), BOOKMARK);
   }
   async function lockSettings() {
@@ -214,6 +214,7 @@ async function native(part, dir) {
       await visible('#updatebar');
       assert(await page.evaluate(v => document.querySelector('#updatebar-text').innerText.includes(v), READY_VERSION));
       await visible('#updatebar-go');
+      await sleep(400);
       await page.click('#updatebar-later');
       await wait(() => document.querySelector('#updatebar').hidden);
       console.log('PASS available-update message, Restart now affordance and Later dismissal');
@@ -234,13 +235,13 @@ async function native(part, dir) {
       await open(path.join(dir, 'second-profile'), true, { SULTAN_DIALOG_PATH: f.syncFolder });
       await lockSettings();
       const field = 'input[placeholder="Sync code from your other PC"]';
-      await visible(field); await page.type(field, code);
+      await visible(field); await sleep(400); await page.type(field, code);
       await label('Join with a code…', '#modal-body');
       await wait(() => document.querySelector('#modal-body').innerText.includes('Sync is on'));
       await page.click('#modal-close');
       await page.click('#btn-favs');
       const search = 'input[placeholder="Search favorites"]';
-      await visible(search); await page.type(search, BOOKMARK);
+      await visible(search); await sleep(400); await page.type(search, BOOKMARK);
       await wait(title => [...document.querySelectorAll('button')].some(b => b.innerText.trim() === title) || document.body.innerText.includes(title), BOOKMARK);
       console.log('PASS first-PC setup, second disposable PC join and visible migrated favorite');
       console.log('MANUAL cloud-provider propagation and separate-machine account setup');

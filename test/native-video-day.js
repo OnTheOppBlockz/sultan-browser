@@ -41,7 +41,7 @@ async function run() {
     const wait=async(fn,label,max=15000)=>{const end=Date.now()+max;while(Date.now()<end){if(await fn().catch(()=>false))return;await sleep(100)}throw new Error('timeout '+label)};
     const active=()=>m.evaluate(()=>current().id);
     const guest=(id,code)=>m.evaluate((id,code)=>tabs.find(t=>t.id===id).view.executeJavaScript(code,true),id,code);
-    const go=async(p)=>{const url=base+p;await m.evaluate(url=>newTab(url),url);await wait(()=>m.evaluate(url=>tabUrl(current())===url,url),'open '+p);return active()};
+    const go=async(p)=>{const url=base+p;await m.evaluate(url=>newTab(url),url);await wait(()=>m.evaluate(url=>tabUrl(current())===url,url),'open '+p);const id=await active();await wait(()=>guest(id,'document.readyState==="complete"'),'page loaded '+p);await sleep(700);return id};
     const activateTab=async(id)=>{await m.evaluate(id=>activate(id),id);await wait(async()=>await active()===id,'activate tab')};
     const pause=id=>guest(id,'document.querySelector("video").pause(); true');
     const play=id=>guest(id,'document.querySelector("video").play().then(()=>true)');
@@ -63,7 +63,7 @@ async function run() {
     });
     await block(2,'mini player selects two background sources and controls the selected one',async()=>{
       quiet=await go('/quiet');
-      await wait(()=>m.evaluate((a,b)=>miniSources.some(s=>s.id===a)&&miniSources.some(s=>s.id===b),a,b),'two mini sources');
+      await wait(()=>m.evaluate((a,b)=>miniSources.some(s=>s.id===a)&&miniSources.some(s=>s.id===b),a,b),'two mini sources');await sleep(400);
       const selected=()=>m.evaluate(()=>miniSrc?.id);
       const first=await selected();assert([a,b].includes(first));await m.click('#mp-next');
       const next=await selected();assert([a,b].includes(next));assert.notEqual(first,next);

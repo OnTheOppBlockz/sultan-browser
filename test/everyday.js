@@ -65,7 +65,7 @@ const server = http.createServer((req, res) => {
     return t && t.page();
   };
   const state = async (ms = 1500) => { await sleep(ms); return main.evaluate(() => tabs.map((t) => { try { return { url: t.view.getURL(), title: t.view.getTitle() }; } catch { return { url: '', title: '' }; } })); };
-  const step = async (name, fn) => { try { const v = await Promise.race([fn(), sleep(25000).then(() => 'no answer in time')]); ok(v === true, name + (v === true ? '' : ' -> ' + JSON.stringify(v))); } catch (e) { ok(false, name + ' -> ' + e.message.slice(0, 150)); } };
+  const step = async (name, fn) => { try { const v = await Promise.race([fn(), sleep(25000).then(() => 'no answer in time')]); ok(v === true, name + (v === true ? '' : ' -> ' + JSON.stringify(v))); } catch (e) { ok(false, name + ' -> ' + require('./error-detail').errorDetail(e, 150)); } };
   const dialog = (selector) => main.evaluate((s) => { const b = [...document.querySelectorAll(s)].find((x) => x.offsetParent); if (b) b.click(); return !!b; }, selector);
 
   await step('a page with unsaved text asks before you leave, and lets you go', async () => {

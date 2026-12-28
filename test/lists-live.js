@@ -15,7 +15,7 @@ const extra = [...EXTRA, ...regional([...codes, 'is', 'mk', 'sq'])], lists = [..
       const good = res.ok && networkFilters.length + cosmeticFilters.length > 20;
       console.log((good ? 'PASS' : extra.includes(url) ? 'WARN' : 'FAIL') + `  ${url}  ${Math.round(text.length / 1024)} KB, ${networkFilters.length} blocking and ${cosmeticFilters.length} hiding rules`);
       failed ||= !good && !extra.includes(url); // Sultan works without the extra ones
-    } catch (e) { const soft = extra.includes(url); console.log((soft ? 'WARN  ' : 'FAIL  ') + url + '  ' + e.message); failed ||= !soft; }
+    } catch (e) { const soft = extra.includes(url); console.log((soft ? 'WARN  ' : 'FAIL  ') + url + '  ' + require('./error-detail').errorDetail(e)); failed ||= !soft; }
   }
   process.exit(failed ? 1 : 0);
 })();

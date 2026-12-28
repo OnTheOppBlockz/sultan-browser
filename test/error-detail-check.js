@@ -1,0 +1,10 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { errorDetail } = require('./error-detail');
+const error = new Error('ordinary fixture failure');
+assert.match(errorDetail(error), /ordinary fixture failure/);
+assert.match(errorDetail(error), /test\/error-detail-check\.js:\d+:\d+/);
+const simulated = { name:'Error', message:'long message', stack:'Error: long message\n    at fixture (C:\\work\\test\\fixture.js:23:4)' };
+assert.equal(errorDetail(simulated, 4), 'Error: long [test/fixture.js:23:4]');
+assert.equal(errorDetail('plain'), 'Error: plain');
+console.log('PASS native diagnostic message and source location');

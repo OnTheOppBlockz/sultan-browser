@@ -185,4 +185,4 @@ async function native(part) {
   const match=/^([1-8])\/8$/.exec(process.env.PART||'');
   if(!match)throw Error('Specify PART=1/8 through 8/8; run in isolated disposable profile');
   await native(Number(match[1]));
-})().catch(e=>{console.error('FAIL '+e.message);process.exitCode=1;});
+})().catch(e=>{console.error('FAIL '+require('./error-detail').errorDetail(e));process.exitCode=1;});

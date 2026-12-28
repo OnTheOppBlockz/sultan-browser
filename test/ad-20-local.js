@@ -97,7 +97,7 @@ function native(){
           const pass=control===true&&f.requested.has('/control.js')&&(!c.request||req===(c.request==='allowed'))&&expr===true&&url===expected&&!popupTarget;
           console.log((pass?'PASS ':'FAIL ')+c.id+' '+JSON.stringify({control,requestObserved:req,expression:expr,url,popupTarget}));
           if(!pass)failures++;
-        }catch(e){failures++;console.log('FAIL '+c.id+' '+e.message);}
+        }catch(e){failures++;console.log('FAIL '+c.id+' '+require('./error-detail').errorDetail(e));}
       }
       if(s.errors.length){console.log('FAIL shell errors',s.errors);failures++;}
     }finally{if(s)await s.kill();await f.close();fs.rmSync(dir,{recursive:true,force:true});}
