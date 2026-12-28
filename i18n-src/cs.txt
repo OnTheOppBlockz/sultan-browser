@@ -325,7 +325,7 @@
 325|Zvuky rozhraní
 326|Jemná cvaknutí a pípnutí při používání tlačítek, panelů a karet Sultanu.
 327|Aktualizovat Sultan automaticky
-328|Nainstalovaný Sultan každých pár hodin hledá na GitHubu nové verze, potichu je stáhne a nainstaluje při restartu. Heslo, oblíbené a přihlášení zůstanou zachované.
+328|Sultan každých pár hodin hledá nové verze na svém webu a na GitHubu a nainstaluje je při restartu. Heslo, oblíbené položky a přihlašovací údaje zůstanou zachovány.
 329|Video a zvuk
 330|Začínat každou relaci ztlumeně
 331|Zvuk je vypnutý, dokud ho nezapnete.
@@ -1016,3 +1016,11 @@
 1016|Vlastní přihlášení: soubory cookie a data webů zůstávají v tomto pracovním prostoru oddělené, takže tam můžete používat druhý účet. Oblíbené položky, uložená přihlášení a historie jsou společné. Rozšíření tam neběží.
 1017|Sdílená přihlášení
 1018|Tečka na tlačítku pracovního prostoru znamená, že má vlastní přihlášení.
+1019|Zkusit tento web bez blokování
+1020|Znovu zapnout blokování zde
+1021|Blokovat reklamy a sledovače všude
+1022|Stahování není úplné
+1023|Spustit nové stahování
+1024|Sultan otevřel starší kopii tvých dat, protože nejnovější byla poškozená. Tvé poslední změny mohou chybět.
+1025|Sultan teď nemůže přečíst soubor s heslem. Nic nebylo smazáno. Restartuj počítač a otevři Sultan znovu.
+1026|Neimportováno: {count}. Soubor si nech, dokud je nepřidáš ručně.

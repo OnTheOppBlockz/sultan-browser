@@ -325,7 +325,7 @@
 325|Âm thanh giao diện
 326|Tiếng nhấp và tiếng bíp nhẹ khi bạn dùng các nút, bảng và thẻ của Sultan.
 327|Tự động cập nhật Sultan
-328|Sultan đã cài đặt kiểm tra GitHub để tìm phiên bản mới vài giờ một lần, tải về âm thầm và cài khi khởi động lại. Mật khẩu, dấu trang và thông tin đăng nhập được giữ nguyên.
+328|Cứ vài giờ, Sultan tìm phiên bản mới trên trang web của mình và trên GitHub, rồi cài đặt khi bạn khởi động lại. Mật khẩu, mục yêu thích và thông tin đăng nhập của bạn được giữ nguyên.
 329|Video và âm thanh
 330|Bắt đầu mỗi phiên với âm thanh tắt
 331|Âm thanh tắt cho đến khi bạn bật.
@@ -1016,3 +1016,11 @@
 1016|Đăng nhập riêng: cookie và dữ liệu trang được giữ riêng trong không gian làm việc đó, nên bạn có thể dùng tài khoản thứ hai ở đó. Mục yêu thích, thông tin đăng nhập đã lưu và lịch sử được dùng chung. Tiện ích mở rộng không chạy ở đó.
 1017|Đăng nhập dùng chung
 1018|Dấu chấm trên nút không gian làm việc nghĩa là không gian đó có đăng nhập riêng.
+1019|Thử trang này không chặn
+1020|Bật lại chặn ở đây
+1021|Chặn quảng cáo và trình theo dõi ở mọi nơi
+1022|Tải xuống chưa hoàn tất
+1023|Bắt đầu tải xuống mới
+1024|Sultan đã mở bản sao dữ liệu cũ hơn vì bản mới nhất bị hỏng. Những thay đổi gần đây của bạn có thể bị thiếu.
+1025|Hiện Sultan không đọc được tệp mật khẩu. Không có gì bị xóa. Hãy khởi động lại máy tính rồi mở lại Sultan.
+1026|Chưa nhập: {count}. Hãy giữ tệp cho đến khi bạn tự thêm các mục này.

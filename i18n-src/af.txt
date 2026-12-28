@@ -320,7 +320,7 @@
 325|Koppelvlakklanke
 326|Sagte klikke en piepies wanneer jy Sultan se knoppies, panele en oortjies gebruik.
 327|Werk Sultan outomaties by
-328|Geïnstalleerde Sultan kyk elke paar uur op GitHub vir nuwe weergawes, laai dit stil af en installeer dit by herbegin. Wagwoord, boekmerke en aanmeldings bly behoue.
+328|Sultan soek elke paar uur op sy eie webwerf en op GitHub na nuwe weergawes en installeer dit wanneer jy herbegin. Jou wagwoord, gunstelinge en aanmeldings bly behoue.
 329|Video en klank
 332|Pouseer wanneer oorfone uitgetrek word
 334|Onthou spoed, volume en zoem per webwerf
@@ -1004,3 +1004,11 @@
 1016|Eie aanmeldings: koekies en werfdata bly in daardie werkruimte apart, sodat jy ’n tweede rekening daar kan gebruik. Gunstelinge, gestoorde aanmeldings en geskiedenis word gedeel. Uitbreidings loop nie daar nie.
 1017|Gedeelde aanmeldings
 1018|'n Kolletjie op 'n werkruimteknoppie beteken dat dit eie aanmeldings het.
+1019|Probeer hierdie werf sonder blokkering
+1020|Skakel blokkering hier weer aan
+1021|Blokkeer advertensies en spoorsnyers oral
+1022|Aflaai onvolledig
+1023|Begin 'n nuwe aflaai
+1024|Sultan het 'n vroeëre kopie van jou data oopgemaak, omdat die nuutste een beskadig was. Jou jongste veranderinge kan ontbreek.
+1025|Sultan kan sy wagwoordlêer nie nou lees nie. Niks is uitgevee nie. Herbegin die rekenaar en maak Sultan weer oop.
+1026|Nie ingevoer nie: {count}. Hou die lêer totdat jy dit self bygevoeg het.

@@ -17,6 +17,10 @@ function readOne(file, other) {
 }
 const isNew = (a, b) => /^[0-9a-f]{32}$/.test(a) && [...a].filter((c, i) => c !== b[i]).length > 16;
 const copyOf = (file) => file.replace(/\.json$/, '.copy.json');
+// It is there but can't be read (another program holds it): not the same as damaged or missing
+exports.blocked = (file) => [file, copyOf(file)].some((f) => { try { fs.readFileSync(f); return false; } catch (e) { return e.code !== 'ENOENT'; } });
+// Before a new password takes the place of one that can't be used any more
+exports.setAside = (file) => { for (const f of [file, copyOf(file)]) try { fs.copyFileSync(f, f.replace(/\.json$/, '.damaged-' + Date.now() + '.json')); } catch { /* there is none */ } };
 exports.read = (file) => { const copy = readOne(copyOf(file)); return readOne(file, copy) || copy; };
 // write: puts a file safely in place. The copy comes second: a password change cut in between has already happened.
 exports.write = (file, auth, write) => {

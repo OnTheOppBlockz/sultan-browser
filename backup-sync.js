@@ -308,22 +308,22 @@ async function pickFile(save) {
   return save ? r.filePath : r.filePaths[0];
 }
 ipcMain.handle('backup:export', async (e, password) => {
-  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return { ok: false, error: 'Not available.' };
+  if (!ctx.fromUI(e) || !current(ctx.unlocked)) return { ok: false, error: 'Not available.' };
   const auth = ctx.readAuth();
   if (!auth || !matches(auth, String(password || ''))) return { ok: false, error: 'That isn\u2019t your Sultan password.' };
   const session = ctx.unlocked, file = await pickFile(true);
   if (!file) return { ok: false, cancelled: true };
-  if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' }; // locked meanwhile: there is nothing to save, and an older backup must stay
+  if (!current(session)) return { ok: false, error: 'Not available.' }; // locked meanwhile: there is nothing to save, and an older backup must stay
   try {
     writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs.filter(t => t.ws === undefined || t.ws === 0), workspacePins: ctx.pinnedTabs.filter(t => t.ws !== undefined && t.ws !== 0), workspaces: ctx.workspaceList, savedTabs: ctx.savedTabs }));
   } catch (err) { return { ok: false, error: err.message === 'backup-size' ? TOO_LARGE : 'The backup couldn\u2019t be saved there. Try another folder.' }; }
   return { ok: true, counts: { favorites: ctx.favorites.filter(f => f.url).length, logins: ctx.logins.length, watchLater: ctx.watchLater.length } };
 });
 ipcMain.handle('backup:import', async (e, password) => {
-  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return { ok: false, error: 'Not available.' };
+  if (!ctx.fromUI(e) || !current(ctx.unlocked)) return { ok: false, error: 'Not available.' };
   const session = ctx.unlocked, file = await pickFile(false);
   if (!file) return { ok: false, cancelled: true };
-  if (!session || ctx.unlocked !== session) return { ok: false, error: 'Not available.' };
+  if (!current(session)) return { ok: false, error: 'Not available.' };
   let raw;
   try { raw = readBackup(file); }
   catch (err) { return { ok: false, error: err.message === 'backup-size' ? TOO_LARGE : err.message === 'format' ? 'That isn’t a Sultan backup.' : 'That file couldn’t be opened.' }; }

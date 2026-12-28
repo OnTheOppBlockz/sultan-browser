@@ -27,6 +27,18 @@ const SOURCES = [
   { provider: 'generic', url: 'https://sultanbrowser.speicherscout.com/download' },
   { provider: 'github', owner: 'OnTheOppBlockz', repo: 'sultan-browser' },
 ];
+let genuineOne = null; // the answer of the signature check for what was downloaded last
+const silence = (ms) => new Promise((_, no) => setTimeout(() => no(Error('no answer')), ms));
+// A download may take as long as it likes, but not stand still: then the next place gets its turn
+function steady(found) {
+  let heard = Date.now();
+  const alive = () => { heard = Date.now(); };
+  updater.on('download-progress', alive);
+  let watch;
+  return Promise.race([found.downloadPromise, new Promise((_, no) => {
+    watch = setInterval(() => { if (Date.now() - heard > 120000) { found.cancellationToken?.cancel(); no(Error('stands still')); } }, 5000);
+  })]).finally(() => { clearInterval(watch); updater.removeListener('download-progress', alive); });
+}
 let looking = null; // one search at a time, its download included
 // 'found' (it is being downloaded), 'newest' or 'failed' (nobody answered)
 function lookForUpdate() {
@@ -35,13 +47,15 @@ function lookForUpdate() {
       let answered = false;
       for (const source of SOURCES) {
         try {
+          updater.checkForUpdatesPromise = null; // one that never got its answer would be handed out again
           updater.setFeedURL(source);
-          const found = await updater.checkForUpdates();
+          const found = await Promise.race([updater.checkForUpdates(), silence(30000)]);
           answered = true;
           if (!found?.isUpdateAvailable) continue;
           tell('found');
-          await found.downloadPromise;
-          return;
+          genuineOne = null;
+          await steady(found);
+          if (await genuineOne) return; // (one that lay there already comes here unchecked)
         } catch { /* the next one */ }
       }
       tell(answered ? 'newest' : 'failed');
@@ -63,7 +77,9 @@ function setupUpdater() {
   updater.allowDowngrade = false;
   updater.logger = null;
   const genuine = require('./update-check').guard(updater, require('./package.json').updateKeys);
-  updater.on('update-downloaded', async (info) => { if (!(await genuine(info))) return; updateReady = info.version; tellUpdateReady(); });
+  updater.on('update-downloaded', (info) => {
+    genuineOne = genuine(info).then((yes) => { if (yes) { updateReady = info.version; tellUpdateReady(); } return yes; });
+  });
   updater.on('error', () => { /* offline, or a place doesn't answer: the next one, or later */ });
   const check = () => { if (ctx.settings.autoUpdate && !updateReady) lookForUpdate(); };
   setTimeout(check, 15000);

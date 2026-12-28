@@ -36,7 +36,7 @@ function fixture(persisted=new Map()){
   let choose;f.waitMenu(new Promise(r=>choose=r));const stale=f.choose();f.setTab(tabB);choose('toggle-site');await stale;assert(!f.persisted.get('two.test'));assert.equal(f.reloads.length,before);
   f.waitMenu(null);f.setTab(tabA);let saved,entered;const started=new Promise(r=>entered=r);f.waitSave(new Promise(r=>saved=r),entered);const pending=f.choose();await started;f.setTab(tabB);saved();await pending;assert.equal(f.reloads.length,before,'never reload another page');
   f.waitSave(null);f.setTab(tabA);f.settings.adblock=false;await f.refresh();await f.choose();assert(!f.shield.classList.contains('on'));assert.equal(f.reloads.length,before);
-  f.settings.adblock=true;f.failRead(true);await f.refresh();assert.equal(f.shield.getAttribute('aria-label'),'Blocking status unavailable');
+  f.settings.adblock=true;f.failRead(true);await f.refresh();assert.equal(f.shield.getAttribute('aria-label'),'Not available.');
   const css=fs.readFileSync(path.join(__dirname,'..','styles-features.css'),'utf8');assert.match(css,/#btn-shield\.paused \.shield-pause-mark \{ display: block/);
   console.log('PASS renderer site state, explicit name/glyph, isolated host, restore, failed write, stale menu, navigation, global-off, unavailable status (mocked persistence).');
 })().catch(e=>{console.error(e);process.exitCode=1;});

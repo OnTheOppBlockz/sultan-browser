@@ -325,7 +325,7 @@
 325|Grensesnittlyder
 326|Myke klikk og pip når du bruker Sultans knapper, paneler og faner.
 327|Oppdater Sultan automatisk
-328|Installerte Sultan sjekker GitHub etter nye versjoner med noen timers mellomrom, laster dem ned stille og installerer dem når du starter på nytt. Passordet, favorittene og påloggingene dine beholdes.
+328|Sultan ser etter nye versjoner på sitt eget nettsted og på GitHub med noen timers mellomrom og installerer dem når du starter på nytt. Passordet, favorittene og påloggingene dine beholdes.
 329|Video og lyd
 330|Start hver økt uten lyd
 331|Lyden er av til du slår den på.
@@ -1016,3 +1016,11 @@
 1016|Egne innlogginger: informasjonskapsler og nettstedsdata holdes atskilt i det arbeidsområdet, så du kan bruke en konto til der. Favoritter, lagrede innlogginger og historikk er felles. Utvidelser kjører ikke der.
 1017|Felles innlogginger
 1018|En prikk på en arbeidsområdeknapp betyr at det har egne innlogginger.
+1019|Prøv dette nettstedet uten blokkering
+1020|Slå på blokkering igjen her
+1021|Blokker annonser og sporere overalt
+1022|Nedlastingen er ufullstendig
+1023|Start en ny nedlasting
+1024|Sultan åpnet en tidligere kopi av dataene dine fordi den nyeste var skadet. De siste endringene dine kan mangle.
+1025|Sultan kan ikke lese passordfilen sin akkurat nå. Ingenting er slettet. Start PC-en på nytt og åpne Sultan igjen.
+1026|Ikke importert: {count}. Behold filen til du har lagt dem til selv.

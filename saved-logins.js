@@ -271,22 +271,23 @@ ipcMain.handle('logins:import', async (e) => {
   const iUser = col('username', 'login_username', 'user', 'email');
   const iPass = col('password', 'login_password');
   if (iUrl < 0 || iUser < 0 || iPass < 0) return { error: 'That doesn’t look like a passwords file (it needs url, username and password columns).' };
-  let added = 0;
+  let added = 0, left = rows.skipped || 0; // left: in the file, but not in Sultan afterwards. Then nobody may be told to delete the file
   const next = ctx.logins.slice();
   for (const r of rows) {
     const origin = originOf(r[iUrl]);
-    const username = String(r[iUser] || '').slice(0, 200);
-    const password = String(r[iPass] || '').slice(0, 500);
-    if (!origin || !password) continue;
-    if (next.some((l) => l.origin === origin && l.username === username)) continue;
+    const username = String(r[iUser] || ''), password = String(r[iPass] || '');
+    if (!r.some((v) => String(v).trim())) continue; // an empty line
+    const same = next.find((l) => l.origin === origin && l.username === username);
+    if (!origin || !password || username.length > 200 || password.length > 500 || (same && same.password !== password)) { left++; continue; }
+    if (same) continue;
     next.push({ origin, username, password, updated: Date.now() });
     added++;
   }
   // Not saved (a full disk): then nothing was imported, and nobody may be told to delete the file
   if (ctx.vaultBroken) return { error: 'Could not save' };
   if (added) try { keepList('logins', next); } catch { return { error: 'Could not save' }; }
-  lastImportedCsv = { file, session };
-  return { ok: true, added, list: loginSummary() };
+  lastImportedCsv = left ? null : { file, session };
+  return { ok: true, added, left, list: loginSummary() };
 });
 // The exported file holds your passwords in plain text: offer to delete it
 ipcMain.handle('logins:delete-csv', (e) => {

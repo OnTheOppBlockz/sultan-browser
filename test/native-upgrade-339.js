@@ -73,7 +73,7 @@ async function open(shell,url,ws=0){
 async function signed(shell,base,ws,account){assert.deepEqual(await open(shell,base+'/read',ws),{cookie:account,storage:account});}
 // Real disposable profile reads, never against a user's profile. Compare the encrypted payload
 // as well as native shell observations, since logins:list deliberately hides the password.
-const tags = {'v2.8.5':false,'v3.1.0':false,'v3.1.3':false,'v3.1.7':true,'v3.1.9':true};
+const tags = {'v2.8.5':false,'v3.1.0':false,'v3.1.3':false,'v3.1.7':true,'v3.1.9': true, 'v3.3.0': true};
 const chosenSettings={startPage:'sultan',keepSignedIn:true,keepHistory:true,restoreTabs:true,autoUpdate:false,idleMinutes:0,dialPictures:false,compactTabs:true,pageFilter:'mono',uiDensity:'compact'};
 const chosenKey='CommandOrControl+Alt+F9';
 const readJSON=file=>JSON.parse(fs.readFileSync(file,'utf8'));

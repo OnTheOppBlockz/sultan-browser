@@ -325,7 +325,7 @@
 325|Sonidos de la interfaz
 326|Clics y tonos suaves al usar los botones, paneles y pestañas de Sultan.
 327|Actualizar Sultan automáticamente
-328|Sultan instalado busca versiones nuevas en GitHub cada pocas horas, las descarga en silencio y las instala al reiniciar. Tu contraseña, favoritos e inicios de sesión se conservan.
+328|Cada pocas horas, Sultan busca versiones nuevas en su propia web y en GitHub, y las instala cuando reinicias. Tu contraseña, tus favoritos y tus inicios de sesión se conservan.
 329|Vídeo y sonido
 330|Empezar cada sesión sin sonido
 331|El sonido está desactivado hasta que lo actives.
@@ -1016,3 +1016,11 @@
 1016|Sesiones propias: las cookies y los datos de los sitios se mantienen separados en ese espacio de trabajo, así puedes usar allí una segunda cuenta. Los favoritos, los inicios de sesión guardados y el historial se comparten. Las extensiones no funcionan allí.
 1017|Sesiones compartidas
 1018|Un punto en el botón de un espacio de trabajo indica que tiene sesiones propias.
+1019|Probar este sitio sin bloqueo
+1020|Volver a activar el bloqueo aquí
+1021|Bloquear anuncios y rastreadores en todas partes
+1022|Descarga incompleta
+1023|Iniciar una descarga nueva
+1024|Sultan ha abierto una copia anterior de tus datos porque la más reciente estaba dañada. Puede que falten tus últimos cambios.
+1025|Sultan no puede leer su archivo de contraseña en este momento. No se ha borrado nada. Reinicia el PC y vuelve a abrir Sultan.
+1026|No importados: {count}. Conserva el archivo hasta que los hayas añadido tú mismo.

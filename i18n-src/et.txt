@@ -325,7 +325,7 @@
 325|Liidese helid
 326|Pehmed klõpsud ja piiksud, kui kasutad Sultani nuppe, paneele ja vahekaarte.
 327|Uuenda Sultanit automaatselt
-328|Installitud Sultan kontrollib iga paari tunni tagant GitHubist uusi versioone, laadib need vaikselt alla ja installib taaskäivitamisel. Sinu parool, lemmikud ja sisselogimised jäävad alles.
+328|Sultan otsib iga paari tunni järel uusi versioone oma veebisaidilt ja GitHubist ning paigaldab need taaskäivitamisel. Sinu parool, lemmikud ja sisselogimised säilivad.
 329|Video ja heli
 330|Alusta iga seanssi vaigistatult
 331|Heli on väljas, kuni selle sisse lülitad.
@@ -1016,3 +1016,11 @@
 1016|Oma sisselogimised: küpsised ja saitide andmed püsivad selles tööruumis eraldi, nii et saad seal kasutada teist kontot. Lemmikud, salvestatud sisselogimised ja ajalugu on ühised. Laiendused seal ei tööta.
 1017|Ühised sisselogimised
 1018|Täpp tööruumi nupul tähendab, et sellel on oma sisselogimised.
+1019|Proovi seda saiti ilma blokeerimiseta
+1020|Lülita blokeerimine siin uuesti sisse
+1021|Blokeeri reklaamid ja jälgijad kõikjal
+1022|Allalaadimine on poolik
+1023|Alusta uut allalaadimist
+1024|Sultan avas sinu andmete varasema koopia, sest uusim oli rikutud. Viimased muudatused võivad puududa.
+1025|Sultan ei saa praegu oma paroolifaili lugeda. Midagi ei kustutatud. Taaskäivita arvuti ja ava Sultan uuesti.
+1026|Importimata: {count}. Hoia fail alles, kuni oled need ise lisanud.

@@ -325,7 +325,7 @@
 325|Suara antarmuka
 326|Klik dan bunyi lembut saat Anda menggunakan tombol, panel, dan tab Sultan.
 327|Perbarui Sultan secara otomatis
-328|Sultan yang terinstal memeriksa GitHub untuk versi baru setiap beberapa jam, mengunduhnya diam-diam, dan memasangnya saat mulai ulang. Sandi, bookmark, dan info login tetap tersimpan.
+328|Setiap beberapa jam Sultan mencari versi baru di situs webnya sendiri dan di GitHub, lalu memasangnya saat Anda memulai ulang. Kata sandi, favorit, dan login Anda tetap tersimpan.
 329|Video dan suara
 330|Mulai setiap sesi tanpa suara
 331|Suara mati sampai Anda menyalakannya.
@@ -1016,3 +1016,11 @@
 1016|Login tersendiri: cookie dan data situs tetap terpisah di ruang kerja itu, sehingga Anda bisa memakai akun kedua di sana. Favorit, login tersimpan, dan riwayat dipakai bersama. Ekstensi tidak berjalan di sana.
 1017|Login bersama
 1018|Titik pada tombol ruang kerja berarti ruang itu punya login tersendiri.
+1019|Coba situs ini tanpa pemblokiran
+1020|Aktifkan lagi pemblokiran di sini
+1021|Blokir iklan dan pelacak di mana saja
+1022|Unduhan tidak lengkap
+1023|Mulai unduhan baru
+1024|Sultan membuka salinan data Anda yang lebih lama karena yang terbaru rusak. Perubahan terakhir Anda mungkin hilang.
+1025|Sultan tidak dapat membaca file kata sandinya saat ini. Tidak ada yang dihapus. Mulai ulang PC dan buka Sultan lagi.
+1026|Tidak diimpor: {count}. Simpan file itu sampai Anda menambahkannya sendiri.

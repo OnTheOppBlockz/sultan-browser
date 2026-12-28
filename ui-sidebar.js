@@ -355,7 +355,6 @@ document.getElementById('wp-tab').addEventListener('click', () => { const v = op
 // Shield: site-only repair first; global blocking is a separate choice.
 const hostOfTab = (t) => { try { const u = new URL(tabUrl(t)); return /^https?:$/.test(u.protocol) ? u.hostname : ''; } catch { return ''; } };
 const shieldHost = (host) => host.replace(/^www\./, '');
-const shieldText = (message, host) => T(message).replace('{site}', shieldHost(host));
 const shieldPauseMark = document.createElementNS('http://www.w3.org/2000/svg', 'path');
 shieldPauseMark.setAttribute('class', 'shield-pause-mark');
 shieldPauseMark.setAttribute('d', 'M10 9v6M14 9v6');
@@ -387,7 +386,7 @@ async function updateShield() {
     // An unavailable status must not be announced as on or off.
     if (read !== shieldRead || current() !== t || (t && hostOfTab(t) !== host)) return;
     shield.classList.remove('on', 'paused');
-    shield.title = T('Blocking status unavailable'); shield.setAttribute('aria-label', shield.title);
+    shield.title = T('Not available.'); shield.setAttribute('aria-label', shield.title);
     const badge = shield.querySelector('.count'); if (badge) badge.hidden = true;
     shield.removeAttribute('aria-labelledby');
     return;
@@ -395,7 +394,7 @@ async function updateShield() {
   if (read !== shieldRead || current() !== t || (t && hostOfTab(t) !== host) || !!settings.adblock !== enabled) return;
   shield.classList.toggle('on', enabled && !paused);
   shield.classList.toggle('paused', paused);
-  shield.title = enabled ? paused ? shieldText('Blocking paused on {site}', host) : T('Ad & tracker blocker: on') : T('Ad & tracker blocker: off');
+  shield.title = enabled ? paused ? T('Ad & tracker blocker: paused on ') + shieldHost(host) : T('Ad & tracker blocker: on') : T('Ad & tracker blocker: off');
   shield.setAttribute('aria-label', shield.title);
   updateShieldCount();
 }
@@ -419,9 +418,7 @@ async function chooseShieldAction() {
       const paused = await window.sultan.adblockSite(host, wanted);
       // The main process must reject a failed save and restore its previous state.
       if (paused !== wanted || (await window.sultan.adblockSiteGet(host)) !== wanted) throw Error('Site blocking not changed');
-      if (!bossOn) toast(shieldText(wanted
-        ? (mode === 'real' ? 'Blocking paused on {site} until you turn it back on' : 'Blocking paused on {site} for this session')
-        : 'Blocking back on for {site}', host));
+      if (!bossOn) toast(T(wanted ? 'Blocking paused on ' : 'Blocking back on for ') + shieldHost(host));
     } else if (action === 'toggle-forget') {
       const k = shieldHost(host);
       const on = await window.sultan.siteForget(host, !(await window.sultan.videoPrefGet(host) || {}).forget);

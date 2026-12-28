@@ -320,7 +320,7 @@
 325|Mga tunog ng interface
 326|Malalambot na click at tunog kapag ginagamit mo ang mga button, panel at tab ng Sultan.
 327|Awtomatikong i-update ang Sultan
-328|Tinitingnan ng naka-install na Sultan ang GitHub para sa mga bagong bersyon kada ilang oras, tahimik na dina-download ang mga ito at ini-install sa pag-restart. Nananatili ang password, mga bookmark at login.
+328|Kada ilang oras, naghahanap ang Sultan ng mga bagong bersyon sa sarili nitong website at sa GitHub, at ini-install ang mga ito kapag nag-restart ka. Mananatili ang password, mga paborito, at mga login mo.
 329|Video at tunog
 332|I-pause kapag natanggal ang headphones
 334|Tandaan ang bilis, volume at zoom kada site
@@ -1004,3 +1004,11 @@
 1016|Sariling mga pag-sign in: nananatiling hiwalay ang cookies at data ng site sa workspace na iyon, kaya makakagamit ka roon ng pangalawang account. Pinagsasaluhan ang mga paborito, naka-save na login at history. Hindi tumatakbo roon ang mga extension.
 1017|Pinagsasaluhang mga pag-sign in
 1018|Ang tuldok sa button ng workspace ay nangangahulugang may sarili itong mga pag-sign in.
+1019|Subukan ang site na ito nang walang pag-block
+1020|I-on ulit ang pag-block dito
+1021|I-block ang mga ad at tracker saanman
+1022|Hindi kumpleto ang download
+1023|Magsimula ng bagong download
+1024|Binuksan ng Sultan ang mas naunang kopya ng data mo dahil sira ang pinakabago. Maaaring wala ang mga huling pagbabago mo.
+1025|Hindi mabasa ng Sultan ang password file nito ngayon. Walang binura. I-restart ang PC at buksan ulit ang Sultan.
+1026|Hindi na-import: {count}. Itago ang file hanggang maidagdag mo ang mga ito.

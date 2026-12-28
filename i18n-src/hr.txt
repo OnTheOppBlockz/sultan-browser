@@ -325,7 +325,7 @@
 325|Zvukovi sučelja
 326|Tihi klikovi i zvučni signali kad koristite Sultanove gumbe, ploče i kartice.
 327|Automatski ažuriraj Sultan
-328|Instalirani Sultan svakih nekoliko sati provjerava nove verzije na GitHubu, tiho ih preuzima i instalira pri ponovnom pokretanju. Lozinka, favoriti i prijave ostaju sačuvani.
+328|Sultan svakih nekoliko sati traži nove verzije na vlastitoj web-stranici i na GitHubu te ih instalira pri ponovnom pokretanju. Lozinka, favoriti i prijave ostaju sačuvani.
 329|Video i zvuk
 330|Svaku sesiju započni bez zvuka
 331|Zvuk je isključen dok ga ne uključite.
@@ -1016,3 +1016,11 @@
 1016|Vlastite prijave: kolačići i podaci stranica ostaju odvojeni u tom radnom prostoru, pa ondje možete koristiti drugi račun. Favoriti, spremljene prijave i povijest su zajednički. Proširenja ondje ne rade.
 1017|Zajedničke prijave
 1018|Točka na gumbu radnog prostora znači da ima vlastite prijave.
+1019|Isprobaj ovu stranicu bez blokiranja
+1020|Ponovno uključi blokiranje ovdje
+1021|Blokiraj oglase i pratitelje svugdje
+1022|Preuzimanje nije potpuno
+1023|Pokreni novo preuzimanje
+1024|Sultan je otvorio raniju kopiju tvojih podataka jer je najnovija bila oštećena. Tvoje zadnje promjene možda nedostaju.
+1025|Sultan trenutno ne može pročitati datoteku s lozinkom. Ništa nije izbrisano. Ponovno pokreni računalo i otvori Sultan.
+1026|Nije uvezeno: {count}. Zadrži datoteku dok ih ne dodaš ručno.

@@ -325,7 +325,7 @@
 325|Sons da interface
 326|Cliques e bipes suaves quando você usa os botões, painéis e abas do Sultan.
 327|Atualizar o Sultan automaticamente
-328|O Sultan instalado procura novas versões no GitHub a cada poucas horas, transfere em silêncio e instala quando você reinicia. Sua palavra-passe, favoritos e logins são mantidos.
+328|De poucas em poucas horas, o Sultan procura novas versões no seu próprio site e no GitHub e instala-as quando reinicia. A palavra-passe, os favoritos e os inícios de sessão são mantidos.
 329|Vídeo e som
 330|Começar toda sessão sem som
 331|O som fica desligado até você ligá-lo.
@@ -1016,3 +1016,11 @@
 1016|Sessões próprias: os cookies e os dados dos sites ficam separados nesse espaço de trabalho, para poder usar aí uma segunda conta. Os favoritos, os inícios de sessão guardados e o histórico são partilhados. As extensões não funcionam aí.
 1017|Sessões partilhadas
 1018|Um ponto no botão de um espaço de trabalho indica que este tem sessões próprias.
+1019|Experimentar este site sem bloqueio
+1020|Voltar a ativar o bloqueio aqui
+1021|Bloquear anúncios e rastreadores em todo o lado
+1022|Transferência incompleta
+1023|Iniciar uma nova transferência
+1024|O Sultan abriu uma cópia anterior dos seus dados porque a mais recente estava danificada. As últimas alterações podem estar em falta.
+1025|O Sultan não consegue ler o ficheiro da palavra-passe neste momento. Nada foi eliminado. Reinicie o PC e abra o Sultan novamente.
+1026|Não importados: {count}. Guarde o ficheiro até os adicionar manualmente.

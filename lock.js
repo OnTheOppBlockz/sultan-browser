@@ -88,6 +88,7 @@ function showRecover() {
 
 (async () => {
   const state = await window.sultan.authState();
+  if (state.unreadable) { showUnlock(); unlockParts.forEach((el) => { el.hidden = true; }); error.textContent = T('Sultan can’t read its password file at the moment. Nothing was deleted. Restart the PC and open Sultan again.'); return; }
   hasRecovery = !!state.recovery;
   if (!state.hasPassword) { showSetup(undefined, true); rateStrength(); } else { showUnlock(); showRemaining(state.remaining); }
   if (state.panicKey) document.getElementById('foot').textContent = state.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';

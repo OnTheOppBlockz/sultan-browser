@@ -325,7 +325,7 @@
 325|Interfacegeluiden
 326|Zachte klikjes en piepjes als je de knoppen, panelen en tabbladen van Sultan gebruikt.
 327|Sultan automatisch bijwerken
-328|De geïnstalleerde Sultan zoekt elke paar uur op GitHub naar nieuwe versies, downloadt ze stil en installeert ze bij opnieuw starten. Je wachtwoord, favorieten en logins blijven behouden.
+328|Sultan zoekt om de paar uur naar nieuwe versies op zijn eigen website en op GitHub en installeert ze wanneer je opnieuw start. Je wachtwoord, favorieten en logins blijven bewaard.
 329|Video en geluid
 330|Elke sessie gedempt starten
 331|Geluid staat uit tot je het aanzet.
@@ -1016,3 +1016,11 @@
 1016|Eigen aanmeldingen: cookies en sitegegevens blijven in die werkruimte gescheiden, zodat je daar een tweede account kunt gebruiken. Favorieten, opgeslagen logins en geschiedenis worden gedeeld. Extensies werken daar niet.
 1017|Gedeelde aanmeldingen
 1018|Een stip op de knop van een werkruimte betekent dat die eigen aanmeldingen heeft.
+1019|Probeer deze site zonder blokkeren
+1020|Blokkeren hier weer aanzetten
+1021|Advertenties en trackers overal blokkeren
+1022|Download onvolledig
+1023|Nieuwe download starten
+1024|Sultan heeft een eerdere kopie van je gegevens geopend, omdat de nieuwste beschadigd was. Je laatste wijzigingen kunnen ontbreken.
+1025|Sultan kan zijn wachtwoordbestand nu niet lezen. Er is niets verwijderd. Start de pc opnieuw op en open Sultan opnieuw.
+1026|Niet geïmporteerd: {count}. Bewaar het bestand tot je deze zelf hebt toegevoegd.

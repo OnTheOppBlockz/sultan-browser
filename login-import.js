@@ -97,13 +97,15 @@ function parseCsv(input) {
   if(!selected)return []; // existing caller reports an unrecognized header
   const rows=parse(text,delimiter);
   const width=rows.shift().length, result=[['url','username','password']];
+  let skipped=0; // notes, cards and the like: the file still holds the only copy
   for(const row of rows){
     if(row.length!==width)invalid();
-    if(selected.type>=0 && normal(row[selected.type])!=='login')continue;
+    if(selected.type>=0 && normal(row[selected.type])!=='login'){skipped++;continue;}
     const entry=selected.indexes.map(i=>i<0?'':row[i]);
     if(selected.email>=0 && entry[1]==='')entry[1]=row[selected.email];
     result.push(entry);
   }
+  Object.defineProperty(result,'skipped',{value:skipped});
   return result;
 }
 async function readLoginCsvFile(file) {

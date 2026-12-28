@@ -325,7 +325,7 @@
 325|Arayüz sesleri
 326|Sultan’ın düğmelerini, panellerini ve sekmelerini kullanırken yumuşak tıklamalar ve bipler.
 327|Sultan’ı otomatik güncelle
-328|Kurulu Sultan birkaç saatte bir GitHub’da yeni sürüm arar, sessizce indirir ve yeniden başlattığında kurar. Şifren, favorilerin ve girişlerin korunur.
+328|Sultan birkaç saatte bir kendi web sitesinde ve GitHub’da yeni sürüm arar ve yeniden başlattığında kurar. Şifren, favorilerin ve girişlerin korunur.
 329|Video ve ses
 330|Her oturumu sessiz başlat
 331|Sen açana kadar ses kapalıdır.
@@ -1016,3 +1016,11 @@
 1016|Ayrı oturumlar: çerezler ve site verileri o çalışma alanında ayrı kalır, böylece orada ikinci bir hesap kullanabilirsiniz. Sık kullanılanlar, kayıtlı girişler ve geçmiş ortaktır. Uzantılar orada çalışmaz.
 1017|Ortak oturumlar
 1018|Çalışma alanı düğmesindeki nokta, o alanın ayrı oturumları olduğunu gösterir.
+1019|Bu siteyi engelleme olmadan dene
+1020|Engellemeyi burada yeniden aç
+1021|Reklamları ve izleyicileri her yerde engelle
+1022|İndirme eksik
+1023|Yeni bir indirme başlat
+1024|En yeni kopya hasarlı olduğu için Sultan verilerinin daha eski bir kopyasını açtı. Son değişikliklerin eksik olabilir.
+1025|Sultan şu anda şifre dosyasını okuyamıyor. Hiçbir şey silinmedi. Bilgisayarı yeniden başlat ve Sultan’ı tekrar aç.
+1026|İçe aktarılmayan: {count}. Bunları kendin ekleyene kadar dosyayı sakla.

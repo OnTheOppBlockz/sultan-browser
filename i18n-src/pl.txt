@@ -325,7 +325,7 @@
 325|Dźwięki interfejsu
 326|Delikatne kliknięcia i sygnały przy używaniu przycisków, paneli i kart Sultana.
 327|Aktualizuj Sultana automatycznie
-328|Zainstalowany Sultan co kilka godzin sprawdza w GitHubie nowe wersje, pobiera je po cichu i instaluje przy ponownym uruchomieniu. Hasło, ulubione i dane logowania zostają zachowane.
+328|Co kilka godzin Sultan szuka nowych wersji na własnej stronie i na GitHubie i instaluje je przy ponownym uruchomieniu. Hasło, ulubione i dane logowania zostają zachowane.
 329|Wideo i dźwięk
 330|Zaczynaj każdą sesję wyciszoną
 331|Dźwięk jest wyłączony, dopóki go nie włączysz.
@@ -1016,3 +1016,11 @@
 1016|Osobne logowania: pliki cookie i dane stron pozostają w tym obszarze roboczym oddzielone, więc możesz tam używać drugiego konta. Ulubione, zapisane loginy i historia są wspólne. Rozszerzenia tam nie działają.
 1017|Wspólne logowania
 1018|Kropka na przycisku obszaru roboczego oznacza, że ma on osobne logowania.
+1019|Wypróbuj tę stronę bez blokowania
+1020|Włącz tu ponownie blokowanie
+1021|Blokuj reklamy i elementy śledzące wszędzie
+1022|Pobieranie niekompletne
+1023|Rozpocznij nowe pobieranie
+1024|Sultan otworzył wcześniejszą kopię twoich danych, ponieważ najnowsza była uszkodzona. Może brakować ostatnich zmian.
+1025|Sultan nie może teraz odczytać pliku z hasłem. Nic nie zostało usunięte. Uruchom ponownie komputer i otwórz Sultan jeszcze raz.
+1026|Nie zaimportowano: {count}. Zachowaj plik, dopóki nie dodasz ich samodzielnie.

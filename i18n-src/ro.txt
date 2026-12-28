@@ -325,7 +325,7 @@
 325|Sunete ale interfeței
 326|Clicuri și semnale discrete când folosești butoanele, panourile și filele lui Sultan.
 327|Actualizează Sultan automat
-328|Sultan instalat verifică pe GitHub la câteva ore dacă există versiuni noi, le descarcă discret și le instalează la repornire. Parola, favoritele și datele de conectare se păstrează.
+328|La câteva ore, Sultan caută versiuni noi pe propriul site și pe GitHub și le instalează când repornești. Parola, favoritele și datele de conectare se păstrează.
 329|Video și sunet
 330|Începe fiecare sesiune fără sunet
 331|Sunetul este oprit până îl pornești.
@@ -1016,3 +1016,11 @@
 1016|Autentificări proprii: cookie-urile și datele site-urilor rămân separate în acel spațiu de lucru, așa că poți folosi acolo un al doilea cont. Favoritele, autentificările salvate și istoricul sunt comune. Extensiile nu rulează acolo.
 1017|Autentificări comune
 1018|Un punct pe butonul unui spațiu de lucru înseamnă că are autentificări proprii.
+1019|Încearcă acest site fără blocare
+1020|Reactivează blocarea aici
+1021|Blochează reclamele și trackerele peste tot
+1022|Descărcare incompletă
+1023|Începe o descărcare nouă
+1024|Sultan a deschis o copie mai veche a datelor tale, deoarece cea mai nouă era deteriorată. Ultimele modificări ar putea lipsi.
+1025|Sultan nu poate citi acum fișierul cu parola. Nu s-a șters nimic. Repornește PC-ul și deschide din nou Sultan.
+1026|Neimportate: {count}. Păstrează fișierul până le adaugi chiar tu.

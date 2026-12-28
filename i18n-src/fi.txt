@@ -325,7 +325,7 @@
 325|Käyttöliittymän äänet
 326|Pehmeitä napsahduksia ja piippauksia, kun käytät Sultanin painikkeita, paneeleja ja välilehtiä.
 327|Päivitä Sultan automaattisesti
-328|Asennettu Sultan tarkistaa muutaman tunnin välein GitHubista uudet versiot, lataa ne hiljaa ja asentaa uudelleenkäynnistyksessä. Salasanasi, suosikkisi ja kirjautumisesi säilyvät.
+328|Sultan etsii muutaman tunnin välein uusia versioita omalta sivustoltaan ja GitHubista ja asentaa ne, kun käynnistät uudelleen. Salasanasi, suosikkisi ja kirjautumistietosi säilyvät.
 329|Video ja ääni
 330|Aloita jokainen istunto mykistettynä
 331|Ääni on pois, kunnes laitat sen päälle.
@@ -1016,3 +1016,11 @@
 1016|Omat kirjautumiset: evästeet ja sivustotiedot pysyvät siinä työtilassa erillään, joten voit käyttää siellä toista tiliä. Suosikit, tallennetut kirjautumiset ja historia ovat yhteisiä. Laajennukset eivät toimi siellä.
 1017|Yhteiset kirjautumiset
 1018|Piste työtilan painikkeessa tarkoittaa, että sillä on omat kirjautumiset.
+1019|Kokeile tätä sivustoa ilman estoa
+1020|Ota esto takaisin käyttöön täällä
+1021|Estä mainokset ja seuraimet kaikkialla
+1022|Lataus jäi kesken
+1023|Aloita uusi lataus
+1024|Sultan avasi aiemman kopion tiedoistasi, koska uusin oli vioittunut. Viimeisimmät muutoksesi voivat puuttua.
+1025|Sultan ei voi juuri nyt lukea salasanatiedostoaan. Mitään ei poistettu. Käynnistä tietokone uudelleen ja avaa Sultan uudestaan.
+1026|Ei tuotu: {count}. Säilytä tiedosto, kunnes olet lisännyt nämä itse.

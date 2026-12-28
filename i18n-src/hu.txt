@@ -325,7 +325,7 @@
 325|Felületi hangok
 326|Halk kattanások és csippanások, amikor a Sultan gombjait, paneljeit és lapjait használod.
 327|A Sultan automatikus frissítése
-328|A telepített Sultan néhány óránként új verziót keres a GitHubon, csendben letölti, és újraindításkor telepíti. A jelszavad, kedvenceid és bejelentkezéseid megmaradnak.
+328|A Sultan néhány óránként új verziókat keres a saját webhelyén és a GitHubon, és újraindításkor telepíti őket. A jelszavad, a kedvenceid és a belépéseid megmaradnak.
 329|Videó és hang
 330|Minden munkamenet némítva indul
 331|A hang ki van kapcsolva, amíg be nem kapcsolod.
@@ -1016,3 +1016,11 @@
 1016|Saját bejelentkezések: a sütik és a webhelyadatok külön maradnak abban a munkaterületben, így ott egy második fiókot is használhatsz. A kedvencek, a mentett bejelentkezések és az előzmények közösek. A bővítmények ott nem futnak.
 1017|Közös bejelentkezések
 1018|A munkaterület gombján lévő pont azt jelzi, hogy saját bejelentkezései vannak.
+1019|Próbáld ki ezt az oldalt blokkolás nélkül
+1020|Blokkolás visszakapcsolása itt
+1021|Hirdetések és követők blokkolása mindenhol
+1022|A letöltés nem teljes
+1023|Új letöltés indítása
+1024|A Sultan az adataid egy korábbi másolatát nyitotta meg, mert a legújabb sérült volt. A legutóbbi módosításaid hiányozhatnak.
+1025|A Sultan most nem tudja beolvasni a jelszófájlját. Semmi sem törlődött. Indítsd újra a gépet, és nyisd meg újra a Sultant.
+1026|Nem importált: {count}. Tartsd meg a fájlt, amíg ezeket magad hozzá nem adod.

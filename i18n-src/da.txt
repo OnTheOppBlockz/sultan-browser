@@ -325,7 +325,7 @@
 325|Lyde i brugerfladen
 326|Bløde klik og bip, når du bruger Sultans knapper, paneler og faner.
 327|Opdater Sultan automatisk
-328|Den installerede Sultan tjekker GitHub for nye versioner med få timers mellemrum, henter dem stille og installerer dem, når du genstarter. Din adgangskode, dine favoritter og logins bevares.
+328|Sultan leder med få timers mellemrum efter nye versioner på sit eget websted og på GitHub og installerer dem, når du genstarter. Din adgangskode, dine favoritter og dine logins bevares.
 329|Video og lyd
 330|Start hver session uden lyd
 331|Lyden er slået fra, indtil du slår den til.
@@ -1016,3 +1016,11 @@
 1016|Egne logins: cookies og webstedsdata holdes adskilt i det arbejdsområde, så du kan bruge en anden konto der. Favoritter, gemte logins og historik er fælles. Udvidelser kører ikke der.
 1017|Fælles logins
 1018|En prik på en arbejdsområdeknap betyder, at det har egne logins.
+1019|Prøv dette websted uden blokering
+1020|Slå blokering til igen her
+1021|Bloker annoncer og trackere overalt
+1022|Download ikke fuldført
+1023|Start en ny download
+1024|Sultan åbnede en tidligere kopi af dine data, fordi den nyeste var beskadiget. Dine seneste ændringer kan mangle.
+1025|Sultan kan ikke læse sin adgangskodefil lige nu. Intet er slettet. Genstart pc'en, og åbn Sultan igen.
+1026|Ikke importeret: {count}. Behold filen, indtil du selv har tilføjet dem.

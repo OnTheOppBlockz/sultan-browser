@@ -325,7 +325,7 @@
 325|Suoni dell’interfaccia
 326|Clic e segnali leggeri quando usi pulsanti, pannelli e schede di Sultan.
 327|Aggiorna Sultan automaticamente
-328|Sultan installato controlla su GitHub ogni poche ore se ci sono nuove versioni, le scarica in silenzio e le installa al riavvio. Password, preferiti e accessi vengono mantenuti.
+328|Ogni poche ore Sultan cerca nuove versioni sul proprio sito e su GitHub e le installa al riavvio. Password, preferiti e accessi vengono conservati.
 329|Video e audio
 330|Avvia ogni sessione senza audio
 331|L’audio resta disattivato finché non lo attivi.
@@ -1016,3 +1016,11 @@
 1016|Accessi separati: i cookie e i dati dei siti restano separati in quell’area di lavoro, così lì puoi usare un secondo account. Preferiti, accessi salvati e cronologia sono condivisi. Lì le estensioni non funzionano.
 1017|Accessi condivisi
 1018|Un punto sul pulsante di uno spazio di lavoro indica che ha accessi separati.
+1019|Prova questo sito senza blocco
+1020|Riattiva il blocco qui
+1021|Blocca annunci e tracker ovunque
+1022|Download incompleto
+1023|Avvia un nuovo download
+1024|Sultan ha aperto una copia precedente dei tuoi dati, perché la più recente era danneggiata. Le ultime modifiche potrebbero mancare.
+1025|Al momento Sultan non riesce a leggere il file della password. Non è stato eliminato nulla. Riavvia il PC e apri di nuovo Sultan.
+1026|Non importati: {count}. Conserva il file finché non li hai aggiunti tu.

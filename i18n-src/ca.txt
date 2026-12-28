@@ -325,7 +325,7 @@
 325|Sons de la interfície
 326|Clics i xiulets suaus quan fas servir els botons, plafons i pestanyes de Sultan.
 327|Actualitza Sultan automàticament
-328|Sultan instal·lat cerca versions noves a GitHub cada poques hores, les baixa en silenci i les instal·la en reiniciar. La contrasenya, els preferits i els inicis de sessió es conserven.
+328|Cada poques hores, Sultan cerca versions noves al seu lloc web i a GitHub i les instal·la quan reinicies. La contrasenya, els preferits i els inicis de sessió es conserven.
 329|Vídeo i so
 330|Comença cada sessió sense so
 331|El so està desactivat fins que l'activis.
@@ -1016,3 +1016,11 @@
 1016|Inicis de sessió propis: les galetes i les dades dels llocs es mantenen separades en aquell espai de treball, i així hi pots fer servir un segon compte. Els preferits, els inicis de sessió desats i l’historial es comparteixen. Les extensions no hi funcionen.
 1017|Inicis de sessió compartits
 1018|Un punt al botó d'un espai de treball indica que té inicis de sessió propis.
+1019|Prova aquest lloc sense bloqueig
+1020|Torna a activar el bloqueig aquí
+1021|Bloqueja anuncis i rastrejadors a tot arreu
+1022|Baixada incompleta
+1023|Comença una baixada nova
+1024|Sultan ha obert una còpia anterior de les teves dades perquè la més nova estava malmesa. És possible que hi faltin els últims canvis.
+1025|Ara mateix Sultan no pot llegir el fitxer de la contrasenya. No s'ha esborrat res. Reinicia el PC i torna a obrir Sultan.
+1026|No importats: {count}. Conserva el fitxer fins que els hagis afegit tu mateix.

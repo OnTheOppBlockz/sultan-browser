@@ -320,7 +320,7 @@
 325|Sauti za kiolesura
 326|Mibofyo na milio laini unapotumia vitufe, paneli na vichupo vya Sultan.
 327|Sasisha Sultan kiotomatiki
-328|Sultan iliyosakinishwa hukagua GitHub kwa matoleo mapya kila baada ya saa chache, huyapakua kimya na kuyasakinisha inapowashwa upya. Nenosiri, alamisho na kumbukumbu za kuingia hubaki.
+328|Kila baada ya saa chache Sultan hutafuta matoleo mapya kwenye tovuti yake na kwenye GitHub na kuyasakinisha unapowasha upya. Nenosiri, vipendwa na taarifa zako za kuingia hubaki.
 329|Video na sauti
 332|Sitisha vipokea sauti vinapochomolewa
 334|Kumbuka kasi, sauti na ukuzaji kwa kila tovuti
@@ -1004,3 +1004,11 @@
 1016|Uingiaji wa pekee: vidakuzi na data ya tovuti hukaa kando katika nafasi hiyo ya kazi, kwa hivyo unaweza kutumia akaunti ya pili humo. Vipendwa, maelezo ya kuingia yaliyohifadhiwa na historia hushirikiwa. Viendelezi havifanyi kazi humo.
 1017|Uingiaji wa pamoja
 1018|Nukta kwenye kitufe cha eneo la kazi inamaanisha lina uingiaji wa pekee.
+1019|Jaribu tovuti hii bila kuzuia
+1020|Washa tena kuzuia hapa
+1021|Zuia matangazo na vifuatiliaji kila mahali
+1022|Upakuaji haujakamilika
+1023|Anza upakuaji mpya
+1024|Sultan ilifungua nakala ya awali ya data yako kwa sababu ya karibuni ilikuwa imeharibika. Mabadiliko yako ya mwisho huenda yasiwepo.
+1025|Sultan haiwezi kusoma faili yake ya nenosiri kwa sasa. Hakuna kilichofutwa. Washa upya kompyuta na ufungue Sultan tena.
+1026|Hazikuingizwa: {count}. Weka faili hadi uziongeze mwenyewe.

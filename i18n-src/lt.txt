@@ -325,7 +325,7 @@
 325|Sąsajos garsai
 326|Švelnūs spragtelėjimai ir signalai naudojant Sultan mygtukus, skydelius ir skirtukus.
 327|Atnaujinti Sultan automatiškai
-328|Įdiegtas Sultan kas kelias valandas tikrina „GitHub“, ar yra naujų versijų, tyliai jas atsisiunčia ir įdiegia paleidus iš naujo. Slaptažodis, adresynas ir prisijungimai išsaugomi.
+328|Sultan kas kelias valandas ieško naujų versijų savo svetainėje ir „GitHub“ ir įdiegia jas paleidus iš naujo. Slaptažodis, mėgstamiausi ir prisijungimai išlieka.
 329|Vaizdo įrašai ir garsas
 330|Kiekvieną sesiją pradėti be garso
 331|Garsas išjungtas, kol jį įjungsite.
@@ -1016,3 +1016,11 @@
 1016|Atskiri prisijungimai: slapukai ir svetainių duomenys toje darbo srityje laikomi atskirai, todėl ten galite naudoti antrą paskyrą. Mėgstami puslapiai, išsaugoti prisijungimai ir istorija yra bendri. Plėtiniai ten neveikia.
 1017|Bendri prisijungimai
 1018|Taškas ant darbo srities mygtuko reiškia, kad ji turi atskirus prisijungimus.
+1019|Išbandyti šią svetainę be blokavimo
+1020|Vėl įjungti blokavimą čia
+1021|Blokuoti reklamas ir sekiklius visur
+1022|Atsisiuntimas nebaigtas
+1023|Pradėti naują atsisiuntimą
+1024|Sultan atidarė ankstesnę tavo duomenų kopiją, nes naujausia buvo sugadinta. Paskutinių pakeitimų gali trūkti.
+1025|Sultan šiuo metu negali perskaityti slaptažodžio failo. Niekas neištrinta. Paleisk kompiuterį iš naujo ir vėl atidaryk Sultan.
+1026|Neimportuota: {count}. Pasilik failą, kol juos pridėsi pats.

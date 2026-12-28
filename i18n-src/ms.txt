@@ -325,7 +325,7 @@
 325|Bunyi antara muka
 326|Klik dan bip lembut apabila anda menggunakan butang, panel dan tab Sultan.
 327|Kemas kini Sultan secara automatik
-328|Sultan yang dipasang menyemak GitHub untuk versi baharu setiap beberapa jam, memuat turunnya secara senyap dan memasangnya apabila dimulakan semula. Kata laluan, penanda halaman dan log masuk dikekalkan.
+328|Setiap beberapa jam Sultan mencari versi baharu di laman webnya sendiri dan di GitHub, dan memasangnya apabila anda memulakan semula. Kata laluan, kegemaran dan log masuk anda dikekalkan.
 329|Video dan bunyi
 330|Mulakan setiap sesi tanpa bunyi
 331|Bunyi mati sehingga anda menghidupkannya.
@@ -1016,3 +1016,11 @@
 1016|Log masuk tersendiri: kuki dan data laman kekal berasingan dalam ruang kerja itu, jadi anda boleh menggunakan akaun kedua di sana. Kegemaran, log masuk yang disimpan dan sejarah dikongsi. Sambungan tidak berjalan di sana.
 1017|Log masuk dikongsi
 1018|Titik pada butang ruang kerja bermaksud ruang itu mempunyai log masuk tersendiri.
+1019|Cuba laman ini tanpa sekatan
+1020|Hidupkan semula sekatan di sini
+1021|Sekat iklan dan penjejak di mana-mana
+1022|Muat turun tidak lengkap
+1023|Mulakan muat turun baharu
+1024|Sultan membuka salinan data anda yang lebih awal kerana yang terbaharu rosak. Perubahan terkini anda mungkin tiada.
+1025|Sultan tidak dapat membaca fail kata laluannya sekarang. Tiada apa-apa dipadam. Mulakan semula PC dan buka Sultan sekali lagi.
+1026|Tidak diimport: {count}. Simpan fail itu sehingga anda menambahnya sendiri.

@@ -14,7 +14,7 @@ const part=Number(process.env.PART||1);assert([1,2].includes(part),'PART=1 behav
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-site-help-344-')),library=path.join(dir,'library.json'),pw='site-help-fixture-344!';
 fs.writeFileSync(library,JSON.stringify({scriptlets:[],redirects:[]}));
 const server=http.createServer((q,r)=>{
-  if(q.url==='/list.txt')return r.end('! local only\n/needed.js?$script\n');
+  if(q.url==='/list.txt')return r.end('! local only\n/needed.js$script\n');
   if(q.url==='/needed.js'){r.setHeader('Content-Type','application/javascript');return r.end("document.querySelector('button').onclick=()=>document.body.dataset.worked='yes';");}
   r.setHeader('Content-Type','text/html');r.end('<title>Local site repair fixture</title><button>Try</button><script src="/needed.js"></script>');
 });
@@ -33,7 +33,7 @@ async function site(host,pause){
 (async()=>{
   try{
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-    const port=server.address().port,a='http://127.0.0.1:'+port+'/',b='http://localhost:'+port+'/';
+    const port=server.address().port,a='http://localhost:'+port+'/',b='http://shop.localhost:'+port+'/';
     const env={SULTAN_FILTER_LISTS:a+'list.txt',SULTAN_RESOURCES:library};
     await boot(true,env);
     if(part===1){
@@ -41,20 +41,20 @@ async function site(host,pause){
       for(let i=0;i<5;i++){if(!(await visit(a))){blocked=true;break;}await sleep(800);}
       assert(blocked,'positive control: needed script really blocked');
       assert.equal(await visit(b),false,'second hostname is blocked');
-      await site('127.0.0.1',true);assert.equal(await visit(a),true,'site paused: button works');
+      await site('localhost',true);assert.equal(await visit(a),true,'site paused: button works');
       assert.equal(await visit(b),false,'other site remains blocked');
-      await site('127.0.0.1',false);assert.equal(await visit(a),false,'site restored');
+      await site('localhost',false);assert.equal(await visit(a),false,'site restored');
     }else{
-      await site('127.0.0.1',true);
+      await site('localhost',true);
       await app.kill();app=null;await boot(false,env);
-      assert.equal(await m.evaluate(()=>window.sultan.adblockSiteGet('127.0.0.1')),true,'pause persisted through restart');
+      assert.equal(await m.evaluate(()=>window.sultan.adblockSiteGet('localhost')),true,'pause persisted through restart');
       const obstruction=path.join(dir,'vault.bin.tmp');fs.mkdirSync(obstruction);
       try{
-        const result=await m.evaluate(async()=>{try{await window.sultan.adblockSite('127.0.0.1',false);return 'resolved';}catch{return 'rejected';}});
+        const result=await m.evaluate(async()=>{try{await window.sultan.adblockSite('localhost',false);return 'resolved';}catch{return 'rejected';}});
         assert.equal(result,'rejected','failed disk save must reject');
-        assert.equal(await m.evaluate(()=>window.sultan.adblockSiteGet('127.0.0.1')),true,'failure keeps former state in memory');
+        assert.equal(await m.evaluate(()=>window.sultan.adblockSiteGet('localhost')),true,'failure keeps former state in memory');
       }finally{fs.rmdirSync(obstruction);}
-      await site('127.0.0.1',false);
+      await site('localhost',false);
     }
     assert.equal(app.errors.length,0,app.errors.join('; '));console.log('PASS native site repair part '+part);
   }finally{if(app)await app.kill().catch(()=>{});server.close();fs.rmSync(dir,{recursive:true,force:true});}

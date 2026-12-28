@@ -325,7 +325,7 @@
 325|Sons de l’interface
 326|Des clics et des sons discrets accompagnent l’utilisation des boutons, des panneaux et des onglets de Sultan.
 327|Mettre à jour Sultan automatiquement
-328|Sultan installé vérifie sur GitHub toutes les quelques heures s’il y a une nouvelle version, la télécharge discrètement et l’installe au redémarrage. Votre mot de passe, vos favoris et identifiants sont conservés.
+328|Toutes les quelques heures, Sultan cherche de nouvelles versions sur son propre site et sur GitHub, et les installe au redémarrage. Votre mot de passe, vos favoris et vos identifiants sont conservés.
 329|Vidéo et son
 330|Démarrer chaque session sans son
 331|Le son reste coupé jusqu’à ce que vous l’activiez.
@@ -1016,3 +1016,11 @@
 1016|Connexions séparées : les cookies et les données des sites restent à part dans cet espace de travail, vous pouvez donc y utiliser un second compte. Les favoris, les identifiants enregistrés et l’historique sont communs. Les extensions n’y fonctionnent pas.
 1017|Connexions partagées
 1018|Un point sur le bouton d’un espace de travail indique qu’il a des connexions séparées.
+1019|Essayer ce site sans blocage
+1020|Réactiver le blocage ici
+1021|Bloquer les publicités et les traqueurs partout
+1022|Téléchargement incomplet
+1023|Lancer un nouveau téléchargement
+1024|Sultan a ouvert une copie antérieure de vos données, car la plus récente était endommagée. Vos dernières modifications peuvent manquer.
+1025|Sultan ne peut pas lire son fichier de mot de passe pour le moment. Rien n’a été supprimé. Redémarrez le PC et rouvrez Sultan.
+1026|Non importés : {count}. Gardez le fichier jusqu’à ce que vous les ayez ajoutés vous-même.

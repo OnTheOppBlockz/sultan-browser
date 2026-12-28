@@ -305,6 +305,7 @@ async function renderLogins(body) {
     if (r.cancelled) return;
     if (r.error) { impNote.textContent = r.error; return; }
     updateList(r.list);
+    if (r.left) { impNote.textContent = importLeft(r); return; }
     impNote.replaceChildren('Imported ' + r.added + (r.added === 1 ? ' login. ' : ' logins. ') + 'That file still has your passwords in plain text: ');
     const del = el('button', { className: 'btn small', textContent: 'Delete the file' });
     del.addEventListener('click', async () => { impNote.textContent = (await window.sultan.loginsDeleteCsv()) ? 'The file was deleted.' : 'The file couldn\u2019t be deleted. Delete it yourself.'; });
@@ -317,5 +318,8 @@ async function renderLogins(body) {
     el('div', { className: 'section-title', textContent: 'Import' }), el('div', { className: 'row end' }, imp), impNote);
   draw();
 }
+
+// Something in the file isn't in Sultan now, so the file must stay
+const importLeft = (r) => T('Imported') + ': ' + r.added + '. ' + T('Not imported: {count}. Keep the file until you have added these yourself.').replace('{count}', r.left);
 
 document.getElementById('btn-logins').addEventListener('click', () => togglePanel('logins', 'Saved logins', renderLogins));

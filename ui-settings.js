@@ -36,7 +36,7 @@ const TOGGLES = [
   ['keepSignedIn', 'Stay signed in to sites', 'Your sites\u2019 sign-ins are kept encrypted with your password, so you don\u2019t have to sign in again after locking. Off: every lock signs you out everywhere.'],
   ['keepHistory', 'Keep history', 'History is kept encrypted with your password. Off: it\u2019s forgotten every time you lock.'],
   ['saveLogins', 'Offer to save and fill logins', 'Saved logins are encrypted and unavailable in Sultan while locked.'],
-  ['autoUpdate', 'Update Sultan automatically', 'The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.'],
+  ['autoUpdate', 'Update Sultan automatically', 'Sultan looks for new versions on its own website and on GitHub every few hours and installs them when you restart. Your password, favorites and logins are kept.'],
   'video',
   ['pauseOnUnplug', 'Pause when headphones disconnect', 'Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.'],
   ['rememberVideo', 'Remember video, zoom and reader settings per site', 'Each site opens at the zoom, and its videos at the speed and volume, you last used there. Stored encrypted.'],
@@ -798,7 +798,8 @@ function openTour() {
             refreshStartPage();
           }
           status.textContent = result.added > 0 ? '✓ ' + T('Imported') + ' · ' + result.added : T('Nothing new to import');
-          if (kind === 'logins') status.append(document.createTextNode(' ' + T('That file still has your passwords in plain text: ') + T('Delete the file') + '.'));
+          if (kind === 'logins' && result.left) status.textContent = importLeft(result);
+          else if (kind === 'logins') status.append(document.createTextNode(' ' + T('That file still has your passwords in plain text: ') + T('Delete the file') + '.'));
         } catch { status.textContent = T('Could not save'); }
         finally {
           importing = false;

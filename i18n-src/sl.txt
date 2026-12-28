@@ -325,7 +325,7 @@
 325|Zvoki vmesnika
 326|Mehki kliki in piski, ko uporabljate Sultanove gumbe, plošče in zavihke.
 327|Samodejno posodabljaj Sultan
-328|Nameščeni Sultan vsakih nekaj ur na GitHubu preveri nove različice, jih tiho prenese in namesti ob ponovnem zagonu. Geslo, priljubljene in prijave ostanejo.
+328|Sultan vsakih nekaj ur išče nove različice na svojem spletnem mestu in na GitHubu ter jih namesti ob ponovnem zagonu. Geslo, priljubljene in prijave se ohranijo.
 329|Video in zvok
 330|Vsako sejo začni utišano
 331|Zvok je izklopljen, dokler ga ne vklopite.
@@ -1016,3 +1016,11 @@
 1016|Lastne prijave: piškotki in podatki spletnih mest ostanejo v tem delovnem prostoru ločeni, zato lahko tam uporabljate drugi račun. Priljubljene, shranjene prijave in zgodovina so skupne. Razširitve tam ne delujejo.
 1017|Skupne prijave
 1018|Pika na gumbu delovnega prostora pomeni, da ima lastne prijave.
+1019|Preizkusi to stran brez blokiranja
+1020|Tukaj znova vklopi blokiranje
+1021|Povsod blokiraj oglase in sledilnike
+1022|Prenos ni popoln
+1023|Začni nov prenos
+1024|Sultan je odprl starejšo kopijo tvojih podatkov, ker je bila najnovejša poškodovana. Zadnje spremembe morda manjkajo.
+1025|Sultan trenutno ne more prebrati datoteke z geslom. Nič ni bilo izbrisano. Znova zaženi računalnik in odpri Sultan.
+1026|Ni uvoženo: {count}. Datoteko obdrži, dokler jih ne dodaš ročno.

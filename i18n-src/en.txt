@@ -325,7 +325,7 @@ Saved logins are encrypted and unavailable in Sultan while locked.
 Interface sounds
 Soft clicks and blips when you use Sultan’s buttons, panels and tabs.
 Update Sultan automatically
-The installed Sultan checks GitHub for new versions every few hours, downloads them quietly and installs them when you restart. Your password, favorites and logins are kept.
+Sultan looks for new versions on its own website and on GitHub every few hours and installs them when you restart. Your password, favorites and logins are kept.
 Video and sound
 Start every session muted
 Sound is off until you turn it on.
@@ -1016,3 +1016,11 @@ This signs you out of every site in this workspace.
 Own sign-ins: cookies and site data stay separate in that workspace, so you can use a second account there. Favorites, saved logins and history are shared. Extensions don’t run there.
 Shared sign-ins
 A dot on a workspace button means it has its own sign-ins.
+Try this site without blocking
+Turn blocking back on here
+Block ads and trackers everywhere
+Download incomplete
+Start a new download
+Sultan opened an earlier copy of your data, because the newest one was damaged. Your latest changes may be missing.
+Sultan can’t read its password file at the moment. Nothing was deleted. Restart the PC and open Sultan again.
+Not imported: {count}. Keep the file until you have added these yourself.

@@ -346,6 +346,7 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
       const list = [ctx.downloads, ctx.awayDownloads].find((l) => l.get(id) === item); // away: Sultan is locked
       if (!list) return;
       const result = downloadActions.finished(item, state);
+      state = result.getState(); // a file that is not whole is no finished download, whatever the engine says
       const checked = state === 'completed' && ctx.settings.virusCheck ? virusCheck.check(result.getSavePath()) : null;
       if (state === 'completed' && ctx.settings.virusCheck) result.check = checked ? 'checking' : 'unchecked'; // no Defender on this PC: say so instead of staying silent
       list.set(id, result);

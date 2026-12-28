@@ -325,7 +325,7 @@
 325|Saskarnes skaņas
 326|Klusi klikšķi un signāli, lietojot Sultan pogas, paneļus un cilnes.
 327|Atjaunināt Sultan automātiski
-328|Instalētais Sultan ik pēc dažām stundām pārbauda GitHub jaunas versijas, klusi tās lejupielādē un instalē restartējot. Jūsu parole, izlase un pieteikšanās dati tiek saglabāti.
+328|Sultan ik pēc dažām stundām meklē jaunas versijas savā vietnē un GitHub un instalē tās pēc restartēšanas. Parole, izlase un pieteikšanās dati tiek saglabāti.
 329|Video un skaņa
 330|Sākt katru sesiju bez skaņas
 331|Skaņa ir izslēgta, līdz jūs to ieslēdzat.
@@ -1016,3 +1016,11 @@
 1016|Atsevišķa pierakstīšanās: sīkfaili un vietņu dati tajā darbvietā paliek nošķirti, tāpēc tur varat izmantot otru kontu. Izlase, saglabātie pieteikšanās dati un vēsture ir kopīgi. Paplašinājumi tur nedarbojas.
 1017|Kopīga pierakstīšanās
 1018|Punkts uz darbvietas pogas nozīmē, ka tai ir atsevišķa pierakstīšanās.
+1019|Izmēģināt šo vietni bez bloķēšanas
+1020|Atkal ieslēgt bloķēšanu šeit
+1021|Bloķēt reklāmas un izsekotājus visur
+1022|Lejupielāde nav pilnīga
+1023|Sākt jaunu lejupielādi
+1024|Sultan atvēra agrāku tavu datu kopiju, jo jaunākā bija bojāta. Pēdējās izmaiņas var trūkt.
+1025|Sultan pašlaik nevar nolasīt paroles failu. Nekas nav izdzēsts. Restartē datoru un atver Sultan vēlreiz.
+1026|Nav importēts: {count}. Saglabā failu, līdz pievieno tos pats.

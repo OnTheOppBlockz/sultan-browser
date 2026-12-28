@@ -320,7 +320,9 @@ function loadSettings() {
     if (old.length) { for (const k of old) delete settings[k]; saveSettings(); }
     // English is the default since 2.4.1: installs that were only following Windows switch to English once
     if (!saved.langV) { if (!saved.language || saved.language === 'auto') settings.language = 'en-US'; settings.langV = 1; saveSettings(); }
-  } catch {
+  } catch (e) {
+    // (damaged, or held by another program: the next save would write over it)
+    if (e.code !== 'ENOENT') try { fs.copyFileSync(userFile('settings.json'), userFile('settings.damaged.json')); } catch { /* best effort */ }
     settings = { ...DEFAULT_SETTINGS };
   }
 }
@@ -512,7 +514,7 @@ const attemptDelay = () => new Promise((r) => setTimeout(r, Math.min(readFailure
 // Favorites and logins are stored encrypted (AES-256-GCM) with a key derived from your password.
 // The previous copy is kept too (vault.prev.bin): if the newest one is ever damaged (a power cut mid-write),
 // the previous one opens instead. If neither opens, Sultan never writes over them (so nothing is lost for good).
-let vaultBroken = false, vaultFrom = '';
+let vaultBroken = false, vaultFrom = '', vaultOlder = false; // vaultOlder: the newest copy was damaged, the one before it opened
 function readVaultFile(name) {
   const buf = fs.readFileSync(userFile(name));
   const decipher = crypto.createDecipheriv('aes-256-gcm', vaultKey, buf.subarray(0, 12));
@@ -520,6 +522,7 @@ function readVaultFile(name) {
   const plain = Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]);
   return JSON.parse(plain.toString('utf8'));
 }
+const keepDamaged = (name) => { try { fs.copyFileSync(userFile(name), userFile('vault.damaged-' + Date.now() + '.bin')); } catch { /* best effort */ } };
 function loadVault() {
   syncData = null;
   favorites = [];
@@ -527,7 +530,7 @@ function loadVault() {
   watchLater = [];
   videoPrefs = {}; ownRules = [];
   privateVideos = []; autofillData = { addresses: [], cards: [] };
-  vaultBroken = false; vaultFrom = '';
+  vaultBroken = false; vaultFrom = ''; vaultOlder = false;
   if (!vaultKey) return;
   let data = null;
   const exists = (n) => { try { return fs.statSync(userFile(n)).size > 0; } catch { return false; } };
@@ -537,12 +540,15 @@ function loadVault() {
     try { data = readVaultFile(name); vaultFrom = name; if (name !== 'vault.bin') console.error('vault.bin could not be opened; using the previous copy'); break; } catch { /* try the previous copy */ }
   }
   if (!data) {
+    // Only a half-written first save: nothing was ever in it but what it still holds, so it is kept and saving goes on
+    if (!exists('vault.bin') && !exists('vault.prev.bin') && exists('vault.bin.tmp')) keepDamaged('vault.bin.tmp');
     if (exists('vault.bin') || exists('vault.prev.bin')) {
       vaultBroken = true; // keep the files untouched; nothing will be written over them this time
-      try { fs.copyFileSync(userFile('vault.bin'), userFile('vault.damaged-' + Date.now() + '.bin')); } catch { /* best effort */ }
+      keepDamaged('vault.bin');
     }
     return;
   }
+  if (vaultFrom === 'vault.prev.bin' && exists('vault.bin')) { vaultOlder = true; keepDamaged('vault.bin'); } // (the next save takes its place)
   if (Array.isArray(data)) { favorites = data; return; } // older format: favorites only
   favorites = Array.isArray(data.favorites) ? data.favorites : [];
   logins = Array.isArray(data.logins) ? data.logins : [];
@@ -1235,16 +1241,19 @@ const loginsAllowed = (e) => fromUI(e) && mode === 'real' && !!vaultKey && !!unl
 ipcMain.handle('auth:state', (e) => {
   if (!fromLock(e)) return { hasPassword: true };
   const auth = readAuth();
-  return { hasPassword: !!auth, recovery: !!(auth && auth.recovery), remaining: attemptsLeft(), panicKey: validKey(settings.panicKey) ? settings.panicKey : LOCK_KEY };
+  return { hasPassword: !!auth, unreadable: !auth && keyFile.blocked(userFile('auth.json')), recovery: !!(auth && auth.recovery), remaining: attemptsLeft(), panicKey: validKey(settings.panicKey) ? settings.panicKey : LOCK_KEY };
 });
 
+const KEY_BLOCKED = 'Sultan can’t read its password file at the moment. Nothing was deleted. Restart the PC and open Sultan again.';
 ipcMain.handle('auth:setup', (e, password) => {
   if (!fromLock(e)) return { ok: false, error: 'Not available.' };
   if (readAuth()) return { ok: false, error: 'Password already set.' };
+  if (keyFile.blocked(userFile('auth.json'))) return { ok: false, error: KEY_BLOCKED }; // another program holds it: it is there, and must stay
   if (typeof password !== 'string' || password.length < MIN_PASSWORD) return { ok: false, error: 'Use at least 10 characters.' };
   const key = crypto.randomBytes(32);
   // A vault whose key file is gone can't be opened with a new password. Set aside, or nothing new would ever be saved over it.
   for (const f of ['vault.bin', 'vault.prev.bin', 'vault.bin.tmp']) try { if (fs.existsSync(userFile(f))) replaceFile(userFile(f), userFile('vault.damaged-' + Date.now() + f.length + '.bin')); } catch { /* reported when it is opened */ }
+  keyFile.setAside(userFile('auth.json'));
   writeAuth(passwordRecord(password, key));
   writeFailures(0);
   mode = 'real';
@@ -1360,7 +1369,7 @@ ipcMain.handle('init', (e) => {
   intrusionNote = null; // shown once
   if (mode === 'real') downloadsBack();
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, version: app.getVersion(), partition: PARTITION, extensionsOn: !!extensions && mode === 'real', settings: shownSettings(), favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, intrusion, skipTour, duressSet: mode === 'real' && !!(auth && auth.duress), recoverySet: mode === 'real' && !!(auth && auth.recovery) };
+  return { mode, version: app.getVersion(), partition: PARTITION, extensionsOn: !!extensions && mode === 'real', settings: shownSettings(), favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, vaultOlder: mode === 'real' && vaultOlder, intrusion, skipTour, duressSet: mode === 'real' && !!(auth && auth.duress), recoverySet: mode === 'real' && !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
@@ -1590,7 +1599,7 @@ ipcMain.handle('tab:end-hung', (e, wcId) => {
 let closeAnyway = false, closeAsked = false;
 function downloadsRunning(go) {
   if (closeAnyway || bossActive || !mainWin || mainWin.isDestroyed()) return false;
-  if (![...downloads.values()].some((d) => typeof d.getState === 'function' && d.getState() === 'progressing')) return false;
+  if (![...downloads.values()].some(downloadActions.running)) return false;
   if (closeAsked) return true;
   closeAsked = true;
   asks.closeAnyway().then((yes) => { closeAsked = false; if (yes) { closeAnyway = true; go(); } });
@@ -1705,8 +1714,10 @@ ipcMain.handle('shield-menu', (e, host) => new Promise((resolve) => {
   const paused = !!(k && videoPrefs[k] && videoPrefs[k].noBlock);
   const pick = (action) => () => resolve(action);
   buildMenu([
-    { label: 'Block ads and trackers', type: 'checkbox', checked: !!settings.adblock, click: pick('toggle-all') },
-    { label: k ? 'Pause blocking on ' + k : 'Pause blocking on this site', type: 'checkbox', checked: paused, enabled: !!k && !!settings.adblock, click: pick('toggle-site') },
+    ...(k ? [{ label: k, enabled: false }] : []),
+    { label: paused ? 'Turn blocking back on here' : 'Try this site without blocking', enabled: !!k && !!settings.adblock, click: pick('toggle-site') },
+    { type: 'separator' },
+    { label: 'Block ads and trackers everywhere', type: 'checkbox', checked: !!settings.adblock, click: pick('toggle-all') },
     { type: 'separator' },
     { label: k ? 'Forget me on ' + k + ' (no sign-in or history kept)' : 'Forget me on this site', type: 'checkbox', checked: !!(k && videoPrefs[k] && videoPrefs[k].forget), enabled: !!k && mode === 'real', click: pick('toggle-forget') },
     ...(k && videoPrefs[k] && Array.isArray(videoPrefs[k].hide) && videoPrefs[k].hide.length
@@ -1717,10 +1728,10 @@ ipcMain.handle('adblock:site', (e, host, pause) => {
   if (!fromUI(e)) return false;
   const k = siteKey(host);
   if (!k) return false;
-  const cur = { ...(videoPrefs[k] || {}) };
+  const before = videoPrefs[k], cur = { ...(before || {}) };
   if (pause) cur.noBlock = true; else delete cur.noBlock;
   if (Object.keys(cur).length) videoPrefs[k] = cur; else delete videoPrefs[k];
-  saveVault();
+  try { saveVault(); } catch (err) { if (before) videoPrefs[k] = before; else delete videoPrefs[k]; throw err; }
   return !!pause;
 });
 // Video tools: run in the frame that really holds the video (the page, or an embedded player from another site)

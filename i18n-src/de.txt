@@ -325,7 +325,7 @@
 325|Töne der Benutzeroberfläche
 326|Sultan gibt leise Klicks und kurze Töne aus, wenn du Schaltflächen, Seitenleisten und Tabs benutzt.
 327|Sultan automatisch aktualisieren
-328|Das installierte Sultan prüft alle paar Stunden auf GitHub nach neuen Versionen, lädt sie leise herunter und installiert sie beim Neustart. Dein Passwort, deine Favoriten und Logins bleiben erhalten.
+328|Sultan sucht alle paar Stunden auf der eigenen Website und auf GitHub nach neuen Versionen und installiert sie beim Neustart. Dein Passwort, deine Favoriten und Logins bleiben erhalten.
 329|Video und Ton
 330|Jede Sitzung stumm starten
 331|Der Ton ist aus, bis du ihn einschaltest.
@@ -1016,3 +1016,11 @@
 1016|Eigene Anmeldungen: Cookies und Websitedaten bleiben in diesem Arbeitsbereich getrennt, damit du dort ein zweites Konto nutzen kannst. Favoriten, gespeicherte Logins und Verlauf sind gemeinsam. Erweiterungen laufen dort nicht.
 1017|Gemeinsame Anmeldungen
 1018|Ein Punkt auf der Schaltfläche eines Arbeitsbereichs bedeutet, dass er eigene Anmeldungen hat.
+1019|Diese Seite ohne Blockieren versuchen
+1020|Blockieren hier wieder einschalten
+1021|Werbung und Tracker überall blockieren
+1022|Download unvollständig
+1023|Neuen Download starten
+1024|Sultan hat eine frühere Kopie deiner Daten geöffnet, weil die neueste beschädigt war. Deine letzten Änderungen fehlen vielleicht.
+1025|Sultan kann seine Passwortdatei gerade nicht lesen. Es wurde nichts gelöscht. Starte den PC neu und öffne Sultan noch einmal.
+1026|Nicht importiert: {count}. Behalte die Datei, bis du diese selbst hinzugefügt hast.

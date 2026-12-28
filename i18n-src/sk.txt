@@ -325,7 +325,7 @@
 325|Zvuky rozhrania
 326|Jemné cvaknutia a pípnutia pri používaní tlačidiel, panelov a kariet Sultanu.
 327|Aktualizovať Sultan automaticky
-328|Nainštalovaný Sultan každých pár hodín hľadá na GitHube nové verzie, potichu ich stiahne a nainštaluje pri reštarte. Heslo, obľúbené a prihlásenia zostanú zachované.
+328|Sultan každých pár hodín hľadá nové verzie na svojej stránke a na GitHube a nainštaluje ich pri reštarte. Heslo, obľúbené položky a prihlasovacie údaje zostanú zachované.
 329|Video a zvuk
 330|Začínať každú reláciu stlmene
 331|Zvuk je vypnutý, kým ho nezapnete.
@@ -1016,3 +1016,11 @@
 1016|Vlastné prihlásenia: súbory cookie a údaje stránok zostávajú v tomto pracovnom priestore oddelené, takže tam môžete používať druhý účet. Obľúbené položky, uložené prihlásenia a história sú spoločné. Rozšírenia tam nefungujú.
 1017|Spoločné prihlásenia
 1018|Bodka na tlačidle pracovného priestoru znamená, že má vlastné prihlásenia.
+1019|Vyskúšať túto stránku bez blokovania
+1020|Znova zapnúť blokovanie tu
+1021|Blokovať reklamy a sledovače všade
+1022|Sťahovanie nie je úplné
+1023|Spustiť nové sťahovanie
+1024|Sultan otvoril staršiu kópiu tvojich údajov, pretože najnovšia bola poškodená. Tvoje posledné zmeny môžu chýbať.
+1025|Sultan teraz nedokáže prečítať súbor s heslom. Nič nebolo vymazané. Reštartuj počítač a otvor Sultan znova.
+1026|Neimportované: {count}. Súbor si nechaj, kým ich nepridáš ručne.

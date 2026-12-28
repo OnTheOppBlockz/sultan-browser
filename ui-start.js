@@ -60,9 +60,9 @@
     bar.hidden = false;
   }
   // The saved data couldn't be opened (damaged file): say so; Sultan leaves the files alone
-  if (init.vaultProblem) {
+  if (init.vaultProblem || init.vaultOlder) {
     const bar = document.getElementById('nagbar');
-    bar.querySelector('#nagbar-text').textContent = 'Your saved favorites and logins couldn\u2019t be opened (the file is damaged). Sultan left it untouched and won\u2019t save over it. Lock and unlock again; if this stays, nothing new is saved until it\u2019s sorted.';
+    bar.querySelector('#nagbar-text').textContent = init.vaultOlder ? T('Sultan opened an earlier copy of your data, because the newest one was damaged. Your latest changes may be missing.') : 'Your saved favorites and logins couldn\u2019t be opened (the file is damaged). Sultan left it untouched and won\u2019t save over it. Lock and unlock again; if this stays, nothing new is saved until it\u2019s sorted.';
     bar.classList.add('alert');
     bar.querySelector('#nagbar-go').hidden = true;
     bar.querySelector('#nagbar-never').hidden = true;
