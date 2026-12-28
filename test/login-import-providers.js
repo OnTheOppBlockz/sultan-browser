@@ -86,7 +86,7 @@ test('actual main import handler maps 5000 invented Proton rows, preserves exist
  // A full disk: nothing counts as imported, and the next try really saves
  const kept=ctx.logins, save=ctx.saveVault; ctx.logins=[]; ctx.saveVault=()=>{throw new Error('ENOSPC')};
  const full=await handlers['logins:import']({});assert.equal(full.error,'Could not save');assert.ok(!full.ok);assert.equal(ctx.logins.length,0);
- ctx.saveVault=save;const later=await handlers['logins:import']({});assert.equal(later.added,result.added);assert.equal(ctx.saves,2);ctx.logins=kept;
+ ctx.saveVault=save;const later=await handlers['logins:import']({});assert.equal(later.added,5000);assert.equal(ctx.saves,2);ctx.logins=kept;
  console.log('5000 main import + repeat in '+Math.round(performance.now()-started)+'ms; local persistence mocked');
 });
 
