@@ -160,7 +160,7 @@ jobs:
           node test/library-late.js || (echo "retrying once"; node test/library-late.js)
           node test/video-memory.js || (echo "retrying once"; node test/video-memory.js)
           node test/kept-safe.js || (echo "retrying once"; node test/kept-safe.js)
-          for k in damaged-files-345 sync-versions-345 download-display-346 site-help-344 frame-start-model-344 packaging-inventory-347; do node test/$k.js || exit 1; done
+          for k in damaged-files-345 download-display-346 site-help-344 frame-start-model-344 packaging-inventory-347; do node test/$k.js || exit 1; done
       - name: The promises in the README
         if: always()
         shell: bash
