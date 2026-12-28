@@ -64,7 +64,7 @@ const pageFindImpl = (() => {
     if (custom !== useRanges) clear();
     custom = useRanges;
     const token = ++revision;
-    if (!step) count.textContent = '';
+    count.textContent = ''; // A new step has no confirmed match count yet.
     try {
       if (!custom) {
         nativeId = null;
