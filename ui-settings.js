@@ -727,7 +727,9 @@ function openTour() {
     };
     const kbd = (k) => el('kbd', { className: 'tour-key', textContent: prettyKey(k) });
     const I = (d) => '<svg viewBox="0 0 24 24">' + d + '</svg>';
-    body.append(el('div', { className: 'hint tour-intro', textContent: 'Five things worth knowing. You can open this again any time from Settings > Help.' }));
+    body.append(el('div', { className: 'hint tour-intro', textContent: mode === 'real'
+      ? 'Things worth knowing. You can open this again any time from Settings > Help.'
+      : 'Five things worth knowing. You can open this again any time from Settings > Help.' }));
     const rec = el('button', { className: 'btn', textContent: recoverySet ? 'Recovery key: done' : 'Create recovery key' });
     rec.disabled = !!recoverySet;
     rec.addEventListener('click', () => {
@@ -750,6 +752,47 @@ function openTour() {
     body.append(card(I('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
       'Updates install themselves',
       'When a new version is ready you\u2019ll see \u201cSultan x.y.z is ready\u201d. Click Restart now, or it installs next time you close Sultan.'));
+    if (mode === 'real') {
+      // The guide uses the same native import entry points as Bookmarks and Saved logins.
+      // No new file parser, permission or persistent state.
+      const actions = el('div', { className: 'tour-import-actions' });
+      const bookmarks = el('button', { type: 'button', className: 'btn ghost', textContent: T('Import bookmarks') });
+      const logins = el('button', { type: 'button', className: 'btn ghost', textContent: T('Import logins (CSV)') });
+      const bookmarkStatus = el('div', { className: 'hint tour-import-status', role: 'status', translate: false });
+      const loginStatus = el('div', { className: 'hint tour-import-status', role: 'status', translate: false });
+      let importing = false;
+      const run = async (kind) => {
+        if (importing || !actions.isConnected || mode !== 'real') return;
+        importing = true;
+        const status = kind === 'bookmarks' ? bookmarkStatus : loginStatus;
+        const button = kind === 'bookmarks' ? bookmarks : logins;
+        const previous = status.textContent;
+        const focused = document.activeElement === button;
+        bookmarks.disabled = logins.disabled = true;
+        status.textContent = T('Loading…');
+        try {
+          const result = kind === 'bookmarks' ? await window.sultan.importBookmarks('file') : await window.sultan.loginsImport();
+          if (result?.cancelled) { status.textContent = previous; return; }
+          if (!result?.ok) { status.textContent = result?.error ? T(result.error) : T('Could not save'); return; }
+          if (kind === 'bookmarks' && result.added > 0) {
+            favorites = result.favorites;
+            refreshStartPage();
+          }
+          status.textContent = result.added > 0 ? '✓ ' + T('Imported') + ' · ' + result.added : T('Nothing new to import');
+          if (kind === 'logins') status.append(document.createTextNode(' ' + T('That file still has your passwords in plain text: ') + T('Delete the file') + '.'));
+        } catch { status.textContent = T('Could not save'); }
+        finally {
+          importing = false;
+          bookmarks.disabled = logins.disabled = false;
+          if (focused && actions.isConnected && document.activeElement === document.body) button.focus();
+        }
+      };
+      bookmarks.addEventListener('click', () => run('bookmarks'));
+      logins.addEventListener('click', () => run('logins'));
+      actions.append(bookmarks, bookmarkStatus, logins, loginStatus);
+      body.append(card(I('<path d="M3 5h18v14H3zM7 12h10M13 8l4 4-4 4"/>'),
+        'Bring your things along', 'Import your bookmarks and saved logins from another browser.', actions));
+    }
     const go = el('button', { className: 'btn', textContent: 'Got it' });
     go.addEventListener('click', closeModal);
     body.append(el('div', { className: 'row tour-end' }, el('div', { className: 'label' }), go));
@@ -800,3 +843,4 @@ function onSettings() {
   applyAudio();
   for (const t of tabs) if (t.view) injectCap(t.view);
 }
+
