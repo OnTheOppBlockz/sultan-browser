@@ -1011,3 +1011,6 @@
 1011|Você tem a versão mais recente.
 1012|Uma nova versão está sendo baixada.
 1013|Não foi possível procurar atualizações. Verifique a conexão com a internet e tente de novo.
+1014|Logins próprios
+1015|Isso encerra sua sessão em todos os sites deste espaço de trabalho.
+1016|Logins próprios: os cookies e os dados dos sites ficam separados nesse espaço de trabalho, então você pode usar uma segunda conta ali. Favoritos, logins salvos e histórico são compartilhados. As extensões não funcionam ali.

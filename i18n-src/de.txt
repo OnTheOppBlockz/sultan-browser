@@ -1011,3 +1011,6 @@
 1011|Du hast die neueste Version.
 1012|Eine neue Version wird heruntergeladen.
 1013|Die Suche nach Updates hat nicht geklappt. Prüfe die Internetverbindung und versuche es noch einmal.
+1014|Eigene Anmeldungen
+1015|Damit wirst du in diesem Arbeitsbereich überall abgemeldet.
+1016|Eigene Anmeldungen: Cookies und Websitedaten bleiben in diesem Arbeitsbereich getrennt, damit du dort ein zweites Konto nutzen kannst. Favoriten, gespeicherte Logins und Verlauf sind gemeinsam. Erweiterungen laufen dort nicht.

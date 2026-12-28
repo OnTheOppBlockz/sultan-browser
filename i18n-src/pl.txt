@@ -1011,3 +1011,6 @@
 1011|Masz najnowszą wersję.
 1012|Trwa pobieranie nowej wersji.
 1013|Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem i spróbuj ponownie.
+1014|Osobne logowania
+1015|To wyloguje cię ze wszystkich stron w tym obszarze roboczym.
+1016|Osobne logowania: pliki cookie i dane stron pozostają w tym obszarze roboczym oddzielone, więc możesz tam używać drugiego konta. Ulubione, zapisane loginy i historia są wspólne. Rozszerzenia tam nie działają.

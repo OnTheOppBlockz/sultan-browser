@@ -1011,3 +1011,6 @@
 1011|En yeni sürümü kullanıyorsunuz.
 1012|Yeni bir sürüm indiriliyor.
 1013|Güncellemeler denetlenemedi. İnternet bağlantısını kontrol edip yeniden deneyin.
+1014|Ayrı oturumlar
+1015|Bu, bu çalışma alanındaki tüm sitelerden çıkış yapmanızı sağlar.
+1016|Ayrı oturumlar: çerezler ve site verileri o çalışma alanında ayrı kalır, böylece orada ikinci bir hesap kullanabilirsiniz. Sık kullanılanlar, kayıtlı girişler ve geçmiş ortaktır. Uzantılar orada çalışmaz.

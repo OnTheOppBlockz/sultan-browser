@@ -1011,3 +1011,6 @@
 1011|Tens la versió més recent.
 1012|S’està baixant una versió nova.
 1013|No s’han pogut cercar actualitzacions. Comprova la connexió a internet i torna-ho a provar.
+1014|Inicis de sessió propis
+1015|Això et tanca la sessió de tots els llocs d’aquest espai de treball.
+1016|Inicis de sessió propis: les galetes i les dades dels llocs es mantenen separades en aquell espai de treball, i així hi pots fer servir un segon compte. Els preferits, els inicis de sessió desats i l’historial es comparteixen. Les extensions no hi funcionen.

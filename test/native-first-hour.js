@@ -107,6 +107,7 @@ async function native(part, dir) {
     console.log('RUN open disposable profile (' + (first ? 'new' : 'existing') + ')');
     app = await start(ud, { idleLock: true, env });
     page = await app.unlock(LOCK_PASSWORD, first);
+    await sleep(900); // the window has just opened
     await page.evaluate(() => saveSetting({ idleMinutes: 0 })); // nobody touches a test machine: Sultan would rightly lock
   }
   async function quit() {

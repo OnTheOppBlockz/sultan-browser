@@ -999,3 +999,6 @@
 1011|Nasa iyo ang pinakabagong bersyon.
 1012|Dina-download ang bagong bersyon.
 1013|Hindi matingnan kung may update. Suriin ang koneksyon sa internet at subukang muli.
+1014|Sariling mga pag-sign in
+1015|Isa-sign out ka nito sa lahat ng site sa workspace na ito.
+1016|Sariling mga pag-sign in: nananatiling hiwalay ang cookies at data ng site sa workspace na iyon, kaya makakagamit ka roon ng pangalawang account. Pinagsasaluhan ang mga paborito, naka-save na login at history. Hindi tumatakbo roon ang mga extension.

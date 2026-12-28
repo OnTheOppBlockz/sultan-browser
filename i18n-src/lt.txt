@@ -1011,3 +1011,6 @@
 1011|Turite naujausią versiją.
 1012|Atsisiunčiama nauja versija.
 1013|Nepavyko ieškoti naujinimų. Patikrinkite interneto ryšį ir bandykite dar kartą.
+1014|Atskiri prisijungimai
+1015|Taip būsite atjungti nuo visų šios darbo srities svetainių.
+1016|Atskiri prisijungimai: slapukai ir svetainių duomenys toje darbo srityje laikomi atskirai, todėl ten galite naudoti antrą paskyrą. Mėgstami puslapiai, išsaugoti prisijungimai ir istorija yra bendri. Plėtiniai ten neveikia.

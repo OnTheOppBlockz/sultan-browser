@@ -1011,3 +1011,6 @@
 1011|A legújabb verzióval rendelkezel.
 1012|Új verzió letöltése folyamatban.
 1013|Nem sikerült frissítéseket keresni. Ellenőrizd az internetkapcsolatot, és próbáld újra.
+1014|Saját bejelentkezések
+1015|Ezzel kijelentkezel a munkaterület összes webhelyéről.
+1016|Saját bejelentkezések: a sütik és a webhelyadatok külön maradnak abban a munkaterületben, így ott egy második fiókot is használhatsz. A kedvencek, a mentett bejelentkezések és az előzmények közösek. A bővítmények ott nem futnak.

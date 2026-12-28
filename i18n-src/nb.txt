@@ -1011,3 +1011,6 @@
 1011|Du har den nyeste versjonen.
 1012|En ny versjon lastes ned.
 1013|Kunne ikke se etter oppdateringer. Sjekk internettforbindelsen og prøv igjen.
+1014|Egne innlogginger
+1015|Dette logger deg ut av alle nettsteder i dette arbeidsområdet.
+1016|Egne innlogginger: informasjonskapsler og nettstedsdata holdes atskilt i det arbeidsområdet, så du kan bruke en konto til der. Favoritter, lagrede innlogginger og historikk er felles. Utvidelser kjører ikke der.

@@ -1011,3 +1011,6 @@
 1011|Imate najnoviju verziju.
 1012|Preuzima se nova verzija.
 1013|Provjera ažuriranja nije uspjela. Provjerite internetsku vezu i pokušajte ponovno.
+1014|Vlastite prijave
+1015|Time se odjavljujete sa svih stranica u ovom radnom prostoru.
+1016|Vlastite prijave: kolačići i podaci stranica ostaju odvojeni u tom radnom prostoru, pa ondje možete koristiti drugi račun. Favoriti, spremljene prijave i povijest su zajednički. Proširenja ondje ne rade.

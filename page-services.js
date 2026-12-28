@@ -24,9 +24,10 @@ function spellLanguages(ses) {
 }
 function applySpellcheck() {
   try {
-    const ses = session.fromPartition(ctx.PARTITION);
-    ses.setSpellCheckerEnabled(!!ctx.settings.spellcheck);
-    if (ctx.settings.spellcheck && process.platform !== 'darwin') ses.setSpellCheckerLanguages(spellLanguages(ses));
+    for (const ses of ctx.spaces.everySession()) {
+      ses.setSpellCheckerEnabled(!!ctx.settings.spellcheck);
+      if (ctx.settings.spellcheck && process.platform !== 'darwin') ses.setSpellCheckerLanguages(spellLanguages(ses));
+    }
   } catch { /* no dictionaries here */ }
 }
 
@@ -162,7 +163,7 @@ async function translateTexts(texts, to, signal, current) {
   return { out: rows.map(row => row.map(([text, gap]) => values.get(text) + gap).join('')), from };
 }
 const guestFrom = (e) => {
-  try { return e.sender.session === session.fromPartition(ctx.PARTITION) && e.sender.hostWebContents === (ctx.mainWin && ctx.mainWin.webContents); } catch { return false; }
+  try { return ctx.spaces.idOf(e.sender.session) >= 0 && e.sender.hostWebContents === (ctx.mainWin && ctx.mainWin.webContents); } catch { return false; }
 };
 ipcMain.handle('sultan:translate-text', async (e, req) => {
   if (!guestFrom(e) || !req || !Array.isArray(req.texts)) return { ok: false };

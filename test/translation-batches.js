@@ -7,7 +7,7 @@ const section = source.slice(source.indexOf('const TRANSLATE_URL'), source.index
 const result = text => ({ ok: true, json: async () => [[[text]], null, 'en'] });
 function setup(answer = text => result(text)) {
   const calls = [], partition = {}, mainWin = { webContents: {} };
-  const ctx = { PARTITION: 'test', settings: {}, mainWin, tLang: 'ar', unlocked: Symbol() };
+  const ctx = { spaces: { idOf: (ses) => (ses === partition ? 0 : -1) }, PARTITION: 'test', settings: {}, mainWin, tLang: 'ar', unlocked: Symbol() };
   const sender = Object.assign(new EventEmitter(), { session: partition, hostWebContents: mainWin.webContents, isDestroyed: () => false });
   let handle;
   const cache = vm.runInNewContext(section + '\ntrCache;', {

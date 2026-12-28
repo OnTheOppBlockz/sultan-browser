@@ -1011,3 +1011,6 @@
 1011|Vous avez la version la plus récente.
 1012|Une nouvelle version est en cours de téléchargement.
 1013|Impossible de rechercher des mises à jour. Vérifiez la connexion internet et réessayez.
+1014|Connexions séparées
+1015|Cela vous déconnecte de tous les sites de cet espace de travail.
+1016|Connexions séparées : les cookies et les données des sites restent à part dans cet espace de travail, vous pouvez donc y utiliser un second compte. Les favoris, les identifiants enregistrés et l’historique sont communs. Les extensions n’y fonctionnent pas.

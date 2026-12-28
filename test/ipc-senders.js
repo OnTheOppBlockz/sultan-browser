@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert/stric
 const ROOT = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
 const files = require('../package.json').build.files.filter((f) => /^[\w-]+\.js$/.test(f) && !/preload/.test(f));
 // The checks there are: Sultan's own window or lock screen, Sultan's own pages, a tab, or an extension's own page
-const CHECK = /\b(fromUI|fromLock|verifyLock|fromErrorPage|ownPage|ownSender|loginsAllowed|canManageBookmarks|autofillAllowed|guestFrom|tabContents|tabOf|extensionsOpen|isPage|owner)\(|\.getType\(\)|e\.senderFrame|e\.sender (===|!==)|e\.sender\.id\b/;
+const CHECK = /\b(fromUI|fromLock|verifyLock|fromErrorPage|ownPage|ownSender|loginsAllowed|canManageBookmarks|autofillAllowed|guestFrom|tabContents|tabOf|storageOf|extensionsOpen|isPage|owner)\(|\.getType\(\)|e\.senderFrame|e\.sender (===|!==)|e\.sender\.id\b/;
 const OPEN = { // these may be asked by any page, and say or do nothing that matters
   'sultan:identity': 'which browser Sultan presents itself as on Google\'s sign-in page, the same for every site',
 };

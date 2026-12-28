@@ -34,7 +34,7 @@ function fixture(n = 200) {
     tabRail:()=>false, getComputedStyle:()=>({direction:'ltr'}), el:(_t,props)=>Object.assign(new StripNode('label'),props),
     inWs:t=>Boolean(t.pinned || (t.ws||0)===ctx.currentWs), current:()=>ctx.tabs.find(t=>t.id===ctx.activeId),
     refreshIslands(){stats.refresh++; ctx.refreshGroups();}, savePins(){stats.pinSaves++;},
-    tabUrl:t=>t.url, wsName:()=> 'Main', window:{addEventListener:(k,fn)=>events[k]=fn,sultan:{tabsMenu:()=>menuAction==='defer'?new Promise(r=>resolveMenu=r):Promise.resolve(menuAction)}},
+    moveToWs(list,id){for(const t of list)t.ws=id;},tabUrl:t=>t.url, wsName:()=> 'Main', window:{addEventListener:(k,fn)=>events[k]=fn,sultan:{tabsMenu:()=>menuAction==='defer'?new Promise(r=>resolveMenu=r):Promise.resolve(menuAction)}},
     modalEl:{hidden:true},drawer:{hidden:true},quickEl:{hidden:true},
     activate(id){const t=ctx.tabs.find(x=>x.id===id);ctx.activeId=id;if(!t.pinned)ctx.currentWs=t.ws;ctx.applyWsVisibility();},
     applyWsVisibility(){for(const t of ctx.tabs)t.tab.classList.toggle('ws-hidden',!ctx.inWs(t));ctx.refreshIslands();},drawWorkspaces(){},

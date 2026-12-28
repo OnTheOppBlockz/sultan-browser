@@ -320,8 +320,12 @@ window.addEventListener('blur', closeGxMenu);
 window.sultan.onOpenTab((url) => newTab(url || START_PAGE, { opener: current() }));
 // `from` is the page the link was on: you may have switched tabs since the click
 window.sultan.onTabWasDownload((id) => { const t = tabs.find((x) => guestId(x) === id); if (t && tabs.length > 1) closeTab(t.id, []); });
-window.sultan.onOpenTabBehind((url, from, extra) => newTab(url || START_PAGE, { extra,
-  opener: tabs.find((x) => { try { return x.view.getWebContentsId() === from; } catch { return false; } }) || current(), background: true }));
+window.sultan.onOpenTabBehind((url, from, extra) => {
+  let opener = tabs.find((x) => { try { return x.view.getWebContentsId() === from; } catch { return false; } }) || current();
+  const space = extra?.space; // the page may have closed meanwhile: its link still only opens with its own sign-ins
+  if (Number.isInteger(space) && (opener?.space || 0) !== space) { if (space < 0 || spaceOf(space) !== space) return; opener = null; }
+  newTab(url || START_PAGE, { extra, background: true, ...(opener ? { opener } : { ws: space }) });
+});
 window.sultan.onToast(toast);
 
 // Popups to other sites are blocked; Alt+O opens the most recent one if it was something you wanted

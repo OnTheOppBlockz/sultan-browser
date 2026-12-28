@@ -1011,3 +1011,6 @@
 1011|Ai cea mai nouă versiune.
 1012|Se descarcă o versiune nouă.
 1013|Actualizările nu au putut fi căutate. Verifică conexiunea la internet și încearcă din nou.
+1014|Autentificări proprii
+1015|Astfel vei fi deconectat de la toate site-urile din acest spațiu de lucru.
+1016|Autentificări proprii: cookie-urile și datele site-urilor rămân separate în acel spațiu de lucru, așa că poți folosi acolo un al doilea cont. Favoritele, autentificările salvate și istoricul sunt comune. Extensiile nu rulează acolo.

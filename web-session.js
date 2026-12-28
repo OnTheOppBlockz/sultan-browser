@@ -160,8 +160,7 @@ function matchUserAgent(wc, url) {
   } catch { /* closed */ }
 }
 
-function setupSession() {
-  const ses = session.fromPartition(ctx.PARTITION);
+function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every space goes through here (spaces.js)
   app.userAgentFallback = cleanUserAgent();
   ses.setUserAgent(app.userAgentFallback);
 
@@ -228,7 +227,7 @@ function setupSession() {
         if (details.resourceType === 'mainFrame') ctx.httpsUpgraded.set(details.webContentsId, { https: url.toString(), http: from });
         return cb({ redirectURL: url.toString() });
       }
-      return cb(ctx.extensions ? ctx.extensions.decide(details) : {});
+      return cb(ctx.extensions && ses === session.fromPartition(ctx.PARTITION) ? ctx.extensions.decide(details) : {}); // extensions only run in the ordinary space
     };
 
     if (adblockOn && ctx.blocker && ctx.strictAdPage(details)) {
@@ -306,6 +305,7 @@ function setupSession() {
   // Download guard: block programs and scripts (the usual "update your player" malware)
   ses.on('will-download', (_e, item, from) => {
     const name = item.getFilename(), url = item.getURL();
+    ctx.spaces.noteDownload(url, ses);
     // A download link that opened a new tab: nothing will ever show there, so the tab goes again
     const own = from && !from.isDestroyed() ? from.getURL() : '', empty = !own || own === 'about:blank';
     const page = empty && from ? ctx.cameFrom.get(from.id) || '' : own;

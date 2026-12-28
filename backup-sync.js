@@ -214,7 +214,7 @@ function mergeBackup(data, draft) {
     }
     if (id >= 1000) { full('workspaces'); continue; }
     ids.add(id);
-    draft.workspaces.push({ id, name }); n.more++; summary.new++;
+    draft.workspaces.push({ id, name, ...(w.own === true ? { own: true } : {}) }); n.more++; summary.new++;
   }
   // A name you already use keeps your own tabs
   for (const set of Array.isArray(data.savedTabs) ? data.savedTabs : []) {

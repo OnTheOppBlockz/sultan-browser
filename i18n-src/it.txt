@@ -1011,3 +1011,6 @@
 1011|Hai la versione più recente.
 1012|È in corso il download di una nuova versione.
 1013|Impossibile cercare aggiornamenti. Controlla la connessione a internet e riprova.
+1014|Accessi separati
+1015|In questo modo esci da tutti i siti di quest’area di lavoro.
+1016|Accessi separati: i cookie e i dati dei siti restano separati in quell’area di lavoro, così lì puoi usare un secondo account. Preferiti, accessi salvati e cronologia sono condivisi. Lì le estensioni non funzionano.

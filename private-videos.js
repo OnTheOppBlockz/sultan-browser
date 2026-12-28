@@ -75,8 +75,7 @@ function streamVideo(file, fd, key, opened) {
 }
 
 const VIDEO_TYPES = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.webm': 'video/webm', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.mkv': 'video/x-matroska' };
-function registerVideoProtocol() {
-  const ses = session.fromPartition(ctx.PARTITION);
+function registerVideoProtocol(ses = session.fromPartition(ctx.PARTITION)) {
   // The unfinished journal cleans verified staging artifacts at startup. Encrypted leftovers of Sultan 2.8.5 and older end in .part
   try { for (const f of fs.readdirSync(videoDir())) if (f.endsWith('.part')) fs.rmSync(path.join(videoDir(), f), { force: true }); } catch { /* no videos yet */ }
   ses.protocol.handle('sultan-video', async (req) => {

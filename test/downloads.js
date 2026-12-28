@@ -156,7 +156,8 @@ test('actual retry IPC uses the tracked id and re-enters the normal will-downloa
   const downloads = new Map(), urls = [];
   const original = 'https://files.test/one';
   let invoke, blocked = 0;
-  const sandbox = { ses, path, downloads, awayDownloads:new Map(), downloadNews:new Map(), mode:'real', downloadActions:require('../download-actions'), PARTITION:'test',
+  const spaces = { noteDownload() {}, downloadSession: () => ses };
+  const sandbox = { ses, spaces, ctx: undefined, path, downloads, awayDownloads:new Map(), downloadNews:new Map(), mode:'real', downloadActions:require('../download-actions'), PARTITION:'test',
     session:{fromPartition: () => ses}, bossActive:false, fromUI:e => e === sender,
     ipcMain:{handle: (key, fn) => { invoke = fn; }}, settings:{downloadGuard:true},
     RISKY_EXT:new Set(['.exe']), notify() {}, mainWin:null, process:{env:{}},

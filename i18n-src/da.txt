@@ -1011,3 +1011,6 @@
 1011|Du har den nyeste version.
 1012|En ny version hentes.
 1013|Kunne ikke søge efter opdateringer. Tjek internetforbindelsen, og prøv igen.
+1014|Egne logins
+1015|Det logger dig ud af alle websteder i dette arbejdsområde.
+1016|Egne logins: cookies og webstedsdata holdes adskilt i det arbejdsområde, så du kan bruge en anden konto der. Favoritter, gemte logins og historik er fælles. Udvidelser kører ikke der.

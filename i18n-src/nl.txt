@@ -1011,3 +1011,6 @@
 1011|Je hebt de nieuwste versie.
 1012|Er wordt een nieuwe versie gedownload.
 1013|Zoeken naar updates is niet gelukt. Controleer de internetverbinding en probeer het opnieuw.
+1014|Eigen aanmeldingen
+1015|Hiermee word je afgemeld bij alle sites in deze werkruimte.
+1016|Eigen aanmeldingen: cookies en sitegegevens blijven in die werkruimte gescheiden, zodat je daar een tweede account kunt gebruiken. Favorieten, opgeslagen logins en geschiedenis worden gedeeld. Extensies werken daar niet.

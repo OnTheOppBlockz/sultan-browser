@@ -116,7 +116,7 @@ function setPinned(t, on) {
 }
 function savePins() {
   if (mode !== 'real') return;
-  const list = tabs.filter((x) => x.pinned).map((x) => ({ url: tabUrl(x), title: x.title }));
+  const list = tabs.filter((x) => x.pinned).map((x) => ({ url: tabUrl(x), title: x.title, ...(x.space ? { ws: x.space } : {}) }));
   window.sultan.pinsSet(list).catch(() => {});
 }
 
@@ -550,7 +550,9 @@ function newTab(url = START_PAGE, opts = {}) {
     tab.title = t.title;
   }
   tab.querySelector('.title').textContent = t.title;
-  t.ws = Number.isInteger(opts.ws) ? opts.ws : opts.opener && !opts.opener.pinned ? opts.opener.ws : currentWs;
+  // A link opens with the sign-ins of the page it is on, also from a pinned tab
+  t.ws = Number.isInteger(opts.ws) ? opts.ws : opts.opener ? (!opts.opener.pinned || opts.opener.space ? opts.opener.ws || 0 : spaceOf(currentWs) ? 0 : currentWs) : currentWs;
+  t.space = spaceOf(t.ws);
   tabs.push(t);
 
   // detail 0: chosen with the keyboard, which then stays on the tab strip
@@ -675,7 +677,7 @@ function attachTabView(t, url) {
   const { id, tab, setBadge } = t;
   const view = document.createElement('webview');
   // Memory-only session, unless extensions are on (see extensions.js)
-  view.setAttribute('partition', guestPartition);
+  view.setAttribute('partition', t.space ? 'space:' + t.space : guestPartition);
   view.setAttribute('preload', new URL('guest-preload.js', location.href).href); // login autofill
   view.setAttribute('allowpopups', '');
   t.view = view;
@@ -881,7 +883,7 @@ function activate(id) {
   linkHint.classList.remove('on');
   if (activeId !== id) announceTab('Switch to tab');
   if (activeId !== id) closeSiteInfo();
-  { const target = tabs.find((x) => x.id === id); if (target && !target.pinned && (target.ws || 0) !== currentWs) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
+  { const target = tabs.find((x) => x.id === id); if (target && !inWs(target)) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
   if (typeof hidePreview === 'function') hidePreview();
   if (activeId !== id) pageFind.close(false);
   if (activeId !== id) pageSnapshot.cancel();

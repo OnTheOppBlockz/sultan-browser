@@ -999,3 +999,6 @@
 1011|Jy het die nuutste weergawe.
 1012|’n Nuwe weergawe word afgelaai.
 1013|Kon nie vir opdaterings kyk nie. Gaan die internetverbinding na en probeer weer.
+1014|Eie aanmeldings
+1015|Dit meld jou by elke werf in hierdie werkruimte af.
+1016|Eie aanmeldings: koekies en werfdata bly in daardie werkruimte apart, sodat jy ’n tweede rekening daar kan gebruik. Gunstelinge, gestoorde aanmeldings en geskiedenis word gedeel. Uitbreidings loop nie daar nie.

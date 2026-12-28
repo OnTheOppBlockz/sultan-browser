@@ -250,7 +250,7 @@ app.on('web-contents-created', (_e, contents) => {
           width: 520, height: 680, parent: ctx.mainWin, modal: false, show: true,
           autoHideMenuBar: true, backgroundColor: '#ffffff', icon: ctx.iconNow(),
           title: 'Sign in',
-          webPreferences: { session: session.fromPartition(ctx.PARTITION), preload: path.join(__dirname, 'signin-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+          webPreferences: { session: contents.session, preload: path.join(__dirname, 'signin-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
         },
       };
     }
@@ -271,7 +271,7 @@ app.on('web-contents-created', (_e, contents) => {
       const size = (name, d, min, max) => Math.min(max, Math.max(min, Number((new RegExp('(?:^|,)\\s*' + name + '\\s*=\\s*(\\d+)').exec(features || '') || [])[1]) || d));
       plainWindow = true;
       return { action: 'allow', overrideBrowserWindowOptions: { width: size('width', 1000, 320, 1600), height: size('height', 720, 240, 1100), parent: ctx.mainWin, modal: false, show: true, autoHideMenuBar: true, backgroundColor: '#ffffff', icon: ctx.iconNow(),
-        webPreferences: { session: session.fromPartition(ctx.PARTITION), preload: path.join(__dirname, 'guest-preload.js'), nodeIntegrationInSubFrames: true, sandbox: true, contextIsolation: true, nodeIntegration: false, plugins: true, spellcheck: false } } };
+        webPreferences: { session: contents.session, preload: path.join(__dirname, 'guest-preload.js'), nodeIntegrationInSubFrames: true, sandbox: true, contextIsolation: true, nodeIntegration: false, plugins: true, spellcheck: false } } };
     }
     if (ctx.mainWin && !ctx.mainWin.isDestroyed()) {
       if (link || known || (allowed && ctx.sameSite(contents.getURL(), url))) {
@@ -289,7 +289,7 @@ app.on('web-contents-created', (_e, contents) => {
         }, OPENED_TAB_MS).unref?.();
         const form = postBody ? crypto.randomUUID() : '';
         if (form) { formPosts.set(form, { url, postBody, referrer }); setTimeout(() => formPosts.delete(form), 30000); }
-        ctx.mainWin.webContents.send('open-tab-behind', url, contents.id, { form, referrer: (referrer && referrer.url) || '' }); // you stay on the page you were reading
+        ctx.mainWin.webContents.send('open-tab-behind', url, contents.id, { form, referrer: (referrer && referrer.url) || '', space: ctx.spaces.idOf(contents.session) }); // you stay on the page you were reading
       }
       else { stopped(contents.getURL(), url); ctx.mainWin.webContents.send('popup-blocked', url); }
     }

@@ -87,9 +87,11 @@ async function pickedMenu(t) {
   else if (action.startsWith('ws-')) {
     const id = Number(action.slice(3));
     if (!Number.isInteger(id) || id === ws || (id !== 0 && !workspaces.some(w => w.id === id))) return;
-    for (const x of loose) { x.group = null; x.ws = id; }
+    const along = loose.some((x) => x.id === activeId); // you go along with the page you are on
+    for (const x of loose) x.group = null;
+    moveToWs(loose, id);
     applyWsVisibility(); drawWorkspaces();
-    if (loose.some((x) => x.id === activeId)) activate(activeId); // you go along with the page you are on
+    if (along) activate(activeId);
     clearPicked();
   } else if (action === 'later') { for (const x of web) watchLater = await window.sultan.laterAdd(x); refreshStartPage(); }
   else if (action === 'favorite') { for (const x of web) favorites = await window.sultan.vaultAdd(x); refreshStartPage(); toast('Added to favorites'); }

@@ -9,7 +9,7 @@ To take one tab out of a group, right-click it and choose **Remove from group**,
 
 ## Where did my group go?
 
-A tab group is a named collection of tabs in one workspace. A workspace is a separate set of tabs that can contain groups. Pinned tabs appear in every workspace and cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
+A tab group is a named collection of tabs in one workspace. A workspace is a separate set of tabs that can contain groups. Pinned tabs appear in every workspace (one with its own sign-ins has its own pinned tabs) and cannot join a group. Unpin a tab first. An automatic line under tabs opened from a link is a separate feature called a tab island.
 
 To restore groups after unlocking, turn on **Settings > Tabs and interface > Reopen my tabs after unlocking**. Sultan periodically saves up to 500 regular web tabs. After an unexpected shutdown, the latest changes may be missing. Pinned tabs are saved separately. The selected page opens first. Background pages load when you select them. Local start pages do not count as saved web pages. Tabs displaying loading errors remain eligible for restore. The panic key skips session restore. To keep a collection for later, use Saved tabs instead.
 

@@ -1011,3 +1011,6 @@
 1011|Jums ir jaunākā versija.
 1012|Tiek lejupielādēta jauna versija.
 1013|Neizdevās meklēt atjauninājumus. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.
+1014|Atsevišķa pierakstīšanās
+1015|Tas jūs izraksta no visām vietnēm šajā darbvietā.
+1016|Atsevišķa pierakstīšanās: sīkfaili un vietņu dati tajā darbvietā paliek nošķirti, tāpēc tur varat izmantot otru kontu. Izlase, saglabātie pieteikšanās dati un vēsture ir kopīgi. Paplašinājumi tur nedarbojas.

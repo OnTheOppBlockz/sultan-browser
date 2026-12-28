@@ -39,6 +39,7 @@ These pictures show an earlier layout. Now open [Downloads](docs/downloads.md) a
 
 **Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.3.0** lets a workspace have its own sign-ins, so you can use two accounts on the same site at once.
 - **3.2.0** adds the Trace look in white, closes a gap in the fingerprint protection, stops embedded players when headphones are unplugged, copies saved passwords without showing them, and prints whole articles from the reader.
 - **3.1.9** takes you to videos on other sites with one click, gives pages back their scrolling after a hidden cookie window, clears just the last hour of your history, and tells you when something could not be saved.
 - **3.1.8** lets download buttons that fetch their file from another address work, keeps the decoy browser neutral on every error page, and makes updates and the lock screen safer.
@@ -102,6 +103,7 @@ You don't need to do anything.
 - **Sidebar setup:** the **…** button in the sidebar chooses which buttons show there.
 - **Saved tabs**: Sultan menu (the logo) > *Saved tabs* keeps the open tabs of this workspace under a name, and closes them if you like. One click opens them again beside your other tabs; each page loads when you go to it. Pinned and empty tabs are left out. Encrypted with your password, included in backups and synced between PCs running versions that support saved-tab sync. This does not sync your ordinary open tabs.
 - **Workspaces**: in the sidebar's **…** menu, add a workspace (e.g. *Private*). The sidebar then shows workspace buttons at the top; each workspace keeps its own tabs, and switching hides the others. The number on a button says how many tabs it holds. Removing a workspace closes nothing: its tabs move to *Main*. Kept encrypted with your password.
+- **Two accounts on one site**: turn on *Own sign-ins* under a workspace in the same menu. That workspace keeps its own cookies, site data and pinned tabs, so you can be signed in to a second account there. Everything that protects you works as in other tabs, and it stays signed in and is erased at every lock in the same way. Favorites, saved logins and history are shared, sidebar sites use Main's sign-ins, and extensions only run in the other workspaces. A tab you move there loads again.
 - Click the **Sultan logo** in the sidebar for new tab, history, Control, settings, lock and close. On a page with a video it also has the video tools (theater).
 - Sultan applies blocking rules inside embedded players on supported pages.
 - Video tools can also work in embedded players and web components. Their availability depends on the site and player.

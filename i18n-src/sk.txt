@@ -1011,3 +1011,6 @@
 1011|Máte najnovšiu verziu.
 1012|Sťahuje sa nová verzia.
 1013|Aktualizácie sa nepodarilo skontrolovať. Skontrolujte pripojenie na internet a skúste to znova.
+1014|Vlastné prihlásenia
+1015|Týmto sa odhlásite zo všetkých stránok v tomto pracovnom priestore.
+1016|Vlastné prihlásenia: súbory cookie a údaje stránok zostávajú v tomto pracovnom priestore oddelené, takže tam môžete používať druhý účet. Obľúbené položky, uložené prihlásenia a história sú spoločné. Rozšírenia tam nefungujú.

@@ -1011,3 +1011,6 @@
 1011|Sinulla on uusin versio.
 1012|Uutta versiota ladataan.
 1013|Päivityksiä ei voitu hakea. Tarkista internetyhteys ja yritä uudelleen.
+1014|Omat kirjautumiset
+1015|Tämä kirjaa sinut ulos kaikilta tämän työtilan sivustoilta.
+1016|Omat kirjautumiset: evästeet ja sivustotiedot pysyvät siinä työtilassa erillään, joten voit käyttää siellä toista tiliä. Suosikit, tallennetut kirjautumiset ja historia ovat yhteisiä. Laajennukset eivät toimi siellä.

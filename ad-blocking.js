@@ -21,7 +21,7 @@ ipcMain.on('sultan:fp', (e) => {
       try { top = e.senderFrame && e.senderFrame.top ? e.senderFrame.top.url : e.sender.getURL(); } catch { top = e.sender.getURL(); }
       const u = new URL(top);
       if (/^https?:$/.test(u.protocol) && !ctx.blockingPausedFor({ resourceType: 'mainFrame', url: u.href })) {
-        const seed = crypto.createHmac('sha256', ctx.fpSecret).update(ctx.siteOf(u.href)).digest().readUInt32LE(0);
+        const seed = crypto.createHmac('sha256', ctx.fpSecret).update(ctx.siteOf(u.href) + (ctx.spaces.idOf(e.sender.session) > 0 ? '\n' + ctx.spaces.idOf(e.sender.session) : '')).digest().readUInt32LE(0);
         out = { seed, cores: Math.min(os.cpus().length || 4, 8) };
       }
     }

@@ -3,7 +3,8 @@
 function restoreTabStrip(init, workspaces, create, select) {
   const pinned = Array.isArray(init.pinned) ? init.pinned : [];
   const saved = Array.isArray(init.restoreTabs) ? init.restoreTabs : [];
-  for (const pin of pinned) create(pin.url, { restored: pin, pinned: true, ws: 0 });
+  const own = new Set(workspaces.filter(space => space.own).map(space => space.id));
+  for (const pin of pinned) create(pin.url, { restored: pin, pinned: true, ws: own.has(pin.ws) ? pin.ws : 0 });
   if (!saved.length) {
     create();
     return;

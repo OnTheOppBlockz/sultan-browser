@@ -27,6 +27,7 @@ Start with the process that owns the change. A drawer filter belongs in the shel
 | [web-session.js](../web-session.js), [page-guard.js](../page-guard.js) | What each request may do, downloads; redirects, pop-ups and sign-in windows |
 | [page-menu.js](../page-menu.js), [page-services.js](../page-services.js) | Right-click menu; spell check, printing, translation, reader, autofill |
 | [saved-tabs.js](../saved-tabs.js) | Tabs saved under a name (window side: [saved-tabs-ui.js](../saved-tabs-ui.js)) |
+| [spaces.js](../spaces.js) | Staying signed in, and workspaces with sign-ins of their own. Every engine session is made here and goes through the same set-up |
 | [saved-logins.js](../saved-logins.js), [login-import.js](../login-import.js) | Logins, reading password files, bookmark import |
 | [backup-sync.js](../backup-sync.js), [folder-sync.js](../folder-sync.js) | Encrypted backup (and how saved things are read and stored); sync through a folder |
 | [private-videos.js](../private-videos.js), [private-video-files.js](../private-video-files.js), [unfinished.js](../unfinished.js) | Encrypted videos: the player and the list; writing the files; cleaning up half-written ones |

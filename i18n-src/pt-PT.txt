@@ -1011,3 +1011,6 @@
 1011|Tem a versão mais recente.
 1012|Está a ser transferida uma nova versão.
 1013|Não foi possível procurar atualizações. Verifique a ligação à internet e tente novamente.
+1014|Sessões próprias
+1015|Isto termina a sua sessão em todos os sites deste espaço de trabalho.
+1016|Sessões próprias: os cookies e os dados dos sites ficam separados nesse espaço de trabalho, para poder usar aí uma segunda conta. Os favoritos, os inícios de sessão guardados e o histórico são partilhados. As extensões não funcionam aí.

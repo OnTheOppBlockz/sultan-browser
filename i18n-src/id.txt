@@ -1011,3 +1011,6 @@
 1011|Anda memiliki versi terbaru.
 1012|Versi baru sedang diunduh.
 1013|Tidak dapat memeriksa pembaruan. Periksa koneksi internet, lalu coba lagi.
+1014|Login tersendiri
+1015|Ini mengeluarkan Anda dari semua situs di ruang kerja ini.
+1016|Login tersendiri: cookie dan data situs tetap terpisah di ruang kerja itu, sehingga Anda bisa memakai akun kedua di sana. Favorit, login tersimpan, dan riwayat dipakai bersama. Ekstensi tidak berjalan di sana.

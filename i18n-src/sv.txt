@@ -1011,3 +1011,6 @@
 1011|Du har den senaste versionen.
 1012|En ny version laddas ned.
 1013|Det gick inte att söka efter uppdateringar. Kontrollera internetanslutningen och försök igen.
+1014|Egna inloggningar
+1015|Detta loggar ut dig från alla webbplatser i den här arbetsytan.
+1016|Egna inloggningar: kakor och webbplatsdata hålls åtskilda i den arbetsytan, så att du kan använda ett andra konto där. Favoriter, sparade inloggningar och historik delas. Tillägg körs inte där.

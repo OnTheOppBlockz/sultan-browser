@@ -3,7 +3,7 @@ const guestId = (t) => { try { return t.view.getWebContentsId(); } catch { retur
 function reportActiveTab() { const id = extensionsOn && current() ? guestId(current()) : 0; if (id) window.sultan.extActive(id); }
 // Called by the main process (extensions.js) when an extension asks about tabs
 function extensionTabs() {
-  return tabs.map((t, index) => ({ t, index, wc: guestId(t) })).filter((x) => x.wc).map(({ t, index, wc }) => ({
+  return tabs.map((t, index) => ({ t, index, wc: guestId(t) })).filter((x) => x.wc && !x.t.space).map(({ t, index, wc }) => ({
     wc, index, active: t.id === activeId, pinned: !!t.pinned, audible: !!t.playing, muted: !!t.tabMuted, loading: t.tab.classList.contains('loading'), url: safeUrl(t.view), title: t.title }));
 }
 function extensionTab(wc, action) {
@@ -161,9 +161,11 @@ new MutationObserver(() => refreshIslands()).observe(tabsEl, { childList: true }
 tabsEl.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.isl-count'); if (!b) return; const t = tabs.find((x) => x.tab.contains(b)); if (t) { collapsedIslands.delete(t.id); refreshIslands(); } });
 
 /* ---------- workspaces (like Opera GX's): separate sets of tabs, switched from the top of the sidebar ---------- */
-var workspaces = [];   // [{ id, name }]; workspace 0 is the main one and always there ("var": used before this line runs)
+var workspaces = [];   // [{ id, name, own }]; workspace 0 is the main one and always there ("var": used before this line runs)
 var currentWs = 0;
-function inWs(t) { return t.pinned || (t.ws || 0) === currentWs; }
+// A workspace with its own sign-ins is a space of its own: its pages never share cookies with others (spaces.js). 0 is the ordinary one
+function spaceOf(ws) { return workspaces.some((w) => w.id === ws && w.own) ? ws : 0; }
+function inWs(t) { return t.pinned ? (t.space || 0) === spaceOf(currentWs) : (t.ws || 0) === currentWs; } // pinned tabs show in every workspace with the same sign-ins
 function applyWsVisibility() {
   for (const t of tabs) t.tab.classList.toggle('ws-hidden', !inWs(t));
   if (typeof refreshIslands === 'function') refreshIslands();
@@ -176,8 +178,9 @@ function drawWorkspaces() {
   if (mode !== 'real' || !workspaces.length) { box.hidden = true; return; }
   box.hidden = false;
   for (const w of [{ id: 0, name: 'Main' }, ...workspaces]) {
-    const b = el('button', { className: 'ws-btn' + (w.id === currentWs ? ' active' : ''), title: w.name + ' (workspace)', textContent: (w.name.trim()[0] || '?').toUpperCase() });
-    b.setAttribute('aria-label', (w.id ? w.name : T('Main')) + T(' (workspace)'));
+    const b = el('button', { className: 'ws-btn' + (w.id === currentWs ? ' active' : '') + (w.own ? ' own' : ''), title: w.name + ' (workspace)', textContent: (w.name.trim()[0] || '?').toUpperCase() });
+    b.setAttribute('aria-label', (w.id ? w.name : T('Main')) + T(' (workspace)') + (w.own ? ' \u00b7 ' + T('Own sign-ins') : ''));
+    if (w.own) b.title = b.getAttribute('aria-label');
     b.setAttribute('aria-pressed', String(w.id === currentWs));
     b.style.setProperty('--h', String((w.id * 137 + 340) % 360));
     const count = tabs.filter((t) => !t.pinned && (t.ws || 0) === w.id).length;
@@ -199,7 +202,30 @@ function switchWorkspace(id) {
   drawWorkspaces();
   toast(wsName(id));
 }
-function saveWorkspaces() { window.sultan.workspacesSet(workspaces).catch(() => {}); }
+function saveWorkspaces() { return window.sultan.workspacesSet(workspaces).catch(() => {}); }
+// An engine session belongs to a page for good, so a tab that goes to a space with other sign-ins is opened again there
+function moveToWs(list, id) {
+  for (const t of list) {
+    if ((t.space || 0) === spaceOf(id)) { t.ws = id; continue; }
+    const url = tabUrl(t), front = t.id === activeId, web = /^https?:/.test(url);
+    const again = newTab(web ? url : START_PAGE, { ws: id, pinned: t.pinned, quiet: true, tabMuted: t.tabMuted, background: true, ...(web ? { restored: { title: t.title, url } } : {}) });
+    again.group = t.group; again.lastActive = t.lastActive;
+    tabsEl.insertBefore(again.tab, t.tab);
+    const order = [...tabsEl.children];
+    tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+    if (front) activate(again.id);
+    closeTab(t.id, []);
+  }
+}
+async function setOwnSignIns(id, on) {
+  const w = workspaces.find((x) => x.id === id);
+  if (!w || !!w.own === on) return;
+  const its = tabs.filter((t) => (t.ws || 0) === id && (!t.pinned || t.space === id || on));
+  if (on) { w.own = true; await saveWorkspaces(); } else delete w.own;
+  moveToWs(on ? its.filter((t) => !t.pinned) : its, id);
+  if (!on) { for (const t of tabs) if (t.space === id) t.space = 0; await saveWorkspaces(); savePins(); } // only now: no page of the old space is left
+  applyWsVisibility(); drawWorkspaces();
+}
 function addWorkspace(name) {
   const n = String(name || '').trim().slice(0, 30);
   if (!n) return false;
@@ -212,10 +238,11 @@ function addWorkspace(name) {
 }
 function removeWorkspace(id) {
   // its tabs move to the main workspace, nothing is closed
-  for (const t of tabs) if ((t.ws || 0) === id) t.ws = 0;
+  moveToWs(tabs.filter((t) => (t.ws || 0) === id), 0);
   // Closed tabs and groups also move to Main before the ID can be reused.
   for (const entry of closedTabs) if (entry.ws === id) entry.ws = 0;
   workspaces = workspaces.filter((w) => w.id !== id);
+  savePins();
   if (currentWs === id) { currentWs = 0; applyWsVisibility(); const t = tabs.find((x) => inWs(x)); if (t) activate(t.id); }
   applyWsVisibility();
   saveWorkspaces(); drawWorkspaces();
@@ -322,7 +349,7 @@ function closeTab(id, batch = null) {
   if (splitPair && splitPair.includes(id)) { const other = splitPair.find((x) => x !== id); splitPair = null; if (activeId === id) { activeId = other; } setTimeout(() => activate(activeId), 0); }
   const lastUrl = tabUrl(t);
   if (/^https?:/.test(lastUrl)) {
-    const entry = { id: t.id, url: lastUrl, title: t.title || lastUrl, ws: t.pinned ? currentWs : t.ws };
+    const entry = { id: t.id, url: lastUrl, title: t.title || lastUrl, ws: t.pinned && !t.space ? currentWs : t.ws };
     if (batch) batch.push(entry);
     else rememberClosed([entry]);
   }

@@ -1011,3 +1011,6 @@
 1011|Sul on uusim versioon.
 1012|Uut versiooni laaditakse alla.
 1013|Uuendusi ei saanud otsida. Kontrolli internetiühendust ja proovi uuesti.
+1014|Oma sisselogimised
+1015|See logib sind selles tööruumis kõigist saitidest välja.
+1016|Oma sisselogimised: küpsised ja saitide andmed püsivad selles tööruumis eraldi, nii et saad seal kasutada teist kontot. Lemmikud, salvestatud sisselogimised ja ajalugu on ühised. Laiendused seal ei tööta.

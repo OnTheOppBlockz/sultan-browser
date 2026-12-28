@@ -217,6 +217,12 @@ body.boss .miniplayer, body.plain .miniplayer { display: none !important; }
 .ws-btn:hover { opacity: .9; }
 .ws-btn.active { opacity: 1; background: hsl(var(--h, 340) 65% 25%); box-shadow: inset 0 -2px 0 var(--accent); }
 .ws-count { position: absolute; right: 1px; bottom: 1px; font: 700 8.5px/1 var(--hud, sans-serif); font-style: normal; color: #fff; background: rgba(0,0,0,.55); padding: 1px 2px; }
+.ws-btn.own::before { content: ""; position: absolute; left: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-text); } /* its own sign-ins */
+html[data-shell-theme=light] .ws-btn.own::before { background: #fff; }
+.sidesetup .ws-own { padding-inline-start: 12px; }
+.sidesetup .ws-ask { flex-wrap: wrap; gap: 8px; }
+.sidesetup .ws-ask .label { flex-basis: 100%; }
+.sidesetup .ws-ask[hidden] { display: none; }
 .tab.ws-hidden { display: none; }
 body.plain .workspaces { display: none !important; }
 .whatsnew { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
