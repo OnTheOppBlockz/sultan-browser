@@ -9,9 +9,8 @@ const path=require('node:path');
 const {performance}=require('node:perf_hooks');
 const {setTimeout:sleep}=require('node:timers/promises');
 const {errorDetail}=require('./error-detail');
-const {start}=require('./app');
 
-const modes=[['default',false,true],['whole',true,true],['single',true,false]];
+const modes=[['default',false,true],['whole',true,true],['single',false,false],['single-whole',true,false]];
 const parts=[
   ['frame-same','frame-other'],
   ['details','form'],
@@ -81,8 +80,24 @@ async function inspector(page){
   };
 }
 async function run(){
-  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'0.0.0.0',ok);});
+  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
   const base='http://127.0.0.1:'+server.address().port;
+  if(process.argv.includes('--fixtures-only')){
+    try{
+      for(const id of parts.flat()){
+        const result=await fetch(base+'/'+id);
+        assert.equal(result.status,200);
+        const html=await result.text();
+        assert(html.includes('Find fixture '+id));
+        if(id==='many')assert.equal(html.match(/<p>orbit<\/p>/g).length,5000);
+        if(id==='frame-other')assert(html.includes('http://localhost:'));
+      }
+      assert.equal((await fetch(base+'/inner')).status,200);
+      console.log('PASS 10 local HTTP fixtures + frame; no Electron launched');
+      return;
+    }finally{server.close();}
+  }
+  const {start}=require('./app');
   const folder=fs.mkdtempSync(path.join(os.tmpdir(),'sultan-find-332-'));
   let app, shell, fail=0;
   const limit=setTimeout(()=>{
