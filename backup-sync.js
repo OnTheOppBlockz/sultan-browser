@@ -22,6 +22,34 @@ const LIMIT = 50 * 1024 * 1024;
 const TOO_LARGE = 'The backup is too large to restore.';
 const failure = (message) => new Error(message);
 const current = (session) => !!session && ctx.unlocked === session && ctx.mode === 'real' && !!ctx.vaultKey && !ctx.vaultBroken;
+// This PC's backup habit is not part of a backup, sync or public settings.
+// A separate authenticated record survives restart, but not a new vault key.
+const STATUS_FILE = 'backup-status.bin';
+const statusKey = () => crypto.hkdfSync('sha256', ctx.vaultKey, Buffer.alloc(0), 'Sultan backup status v1', 32);
+function readBackupStatus() {
+  try {
+    const file = ctx.userFile(STATUS_FILE);
+    if (fs.statSync(file).size !== 36) return null;
+    const bytes = fs.readFileSync(file);
+    if (bytes.length !== 36) return null;
+    const decipher = crypto.createDecipheriv('aes-256-gcm', statusKey(), bytes.subarray(0, 12));
+    decipher.setAuthTag(bytes.subarray(12, 28));
+    const at = Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).readDoubleBE();
+    return Number.isSafeInteger(at) && at > 0 && at <= 8640000000000000 ? at : null;
+  } catch { return null; }
+}
+function recordBackupStatus() {
+  const at = Date.now(), iv = crypto.randomBytes(12), data = Buffer.alloc(8);
+  data.writeDoubleBE(at);
+  const cipher = crypto.createCipheriv('aes-256-gcm', statusKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(data), cipher.final()]);
+  ctx.writeFileSafe(ctx.userFile(STATUS_FILE), Buffer.concat([iv, cipher.getAuthTag(), encrypted]));
+}
+ipcMain.handle('backup:status', e => {
+  if (!ctx.fromUI(e) || !current(ctx.unlocked)) return { ok: false };
+  return { ok: true, at: readBackupStatus() };
+});
+
 const json = JSON.stringify;
 const equal = (a, b) => json(a) === json(b);
 const capture = () => ({
@@ -317,7 +345,11 @@ ipcMain.handle('backup:export', async (e, password) => {
   try {
     writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs.filter(t => t.ws === undefined || t.ws === 0), workspacePins: ctx.pinnedTabs.filter(t => t.ws !== undefined && t.ws !== 0), workspaces: ctx.workspaceList, savedTabs: ctx.savedTabs }));
   } catch (err) { return { ok: false, error: err.message === 'backup-size' ? TOO_LARGE : 'The backup couldn\u2019t be saved there. Try another folder.' }; }
-  return { ok: true, counts: { favorites: ctx.favorites.filter(f => f.url).length, logins: ctx.logins.length, watchLater: ctx.watchLater.length } };
+  // A verified, published backup is successful even if the local reminder
+  // cannot be saved (for example, the profile disk is full).
+  let statusSaved = true;
+  try { recordBackupStatus(); } catch { statusSaved = false; }
+  return { ok: true, statusSaved, counts: { favorites: ctx.favorites.filter(f => f.url).length, logins: ctx.logins.length, watchLater: ctx.watchLater.length } };
 });
 ipcMain.handle('backup:import', async (e, password) => {
   if (!ctx.fromUI(e) || !current(ctx.unlocked)) return { ok: false, error: 'Not available.' };

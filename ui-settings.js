@@ -553,6 +553,25 @@ function renderSettings(root) {
   const bkSave = el('button', { className: 'btn', textContent: 'Export backup\u2026' });
   const bkLoad = el('button', { className: 'btn ghost', textContent: 'Restore from backup\u2026' });
   const bkNote = el('div', { className: 'hint', role: 'status' });
+  const bkHabit = el('div', { className: 'hint', translate: false, hidden: true });
+  let habitRequest = 0;
+  const refreshBackupHabit = async () => {
+    const request = ++habitRequest;
+    bkHabit.hidden = true;
+    bkHabit.textContent = '';
+    if (mode !== 'real' || !window.sultan.backupStatus) return;
+    let status;
+    try { status = await window.sultan.backupStatus(); } catch { return; }
+    if (request !== habitRequest || mode !== 'real' || !bkHabit.isConnected || !status?.ok) return;
+    const at = status.at;
+    if (at === null) bkHabit.textContent = T('No backup saved yet on this PC');
+    else if (Number.isSafeInteger(at) && at > 0) {
+      const date = new Intl.DateTimeFormat(SULTAN_LANG, { dateStyle: 'medium' }).format(new Date(at));
+      bkHabit.textContent = T('Last backup: {date}').replace('{date}', date);
+      if (Date.now() - at >= 30 * 24 * 60 * 60 * 1000) bkHabit.textContent += ' · ' + T('Save a fresh backup.');
+    } else return;
+    bkHabit.hidden = false;
+  };
   const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
   const runBackup = async (restore) => {
     if (!bkPw.value) { bkNote.textContent = 'Enter your password first.'; bkPw.focus(); return; }
@@ -580,7 +599,9 @@ function renderSettings(root) {
         : T('Your backup was restored.') + (res.skippedCount ? ' ' + T('Could not save') + ': ' + res.skippedCount : '');
     } else {
       const c = res.counts;
+      refreshBackupHabit();
       bkNote.textContent = 'Backup saved: ' + plural(c.favorites, 'favorite') + ', ' + plural(c.logins, 'login') + ', ' + plural(c.watchLater, 'Watch later item') + '. Keep the file somewhere safe, like a USB stick.';
+      if (res.statusSaved === false) bkNote.textContent += ' ' + T('Could not save the backup date on this PC.');
     }
   };
   bkSave.addEventListener('click', () => runBackup(false));
@@ -589,7 +610,15 @@ function renderSettings(root) {
   for (const text of ['Saves your favorites, logins, Watch later list and video settings to one file, encrypted with your Sultan password. To restore, enter the password the backup was made with. Restoring adds to what you have and never overwrites it.',
     'Backups and sync include your filter lists and rules too.', 'Backups also include your addresses, cards, workspaces, pinned tabs and sidebar sites.']) pages.lock.append(el('div', { className: 'hint', textContent: text }));
   pages.lock.append(excludedBackup, el('div', { className: 'hint', textContent: backupAdvice }));
-  pages.lock.append(el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, bkLoad)), bkNote);
+  pages.lock.append(bkHabit, el('div', { className: 'add-login' }, bkPw, el('div', {}, bkSave, bkLoad)), bkNote);
+  refreshBackupHabit();
+  const backupCleanup = modalCleanup;
+  modalCleanup = () => {
+    habitRequest++;
+    bkHabit.textContent = '';
+    bkHabit.hidden = true;
+    backupCleanup?.();
+  };
 
   // Help: the welcome guide again
   pages.about.append(el('div', { className: 'section-title', textContent: 'Help' }));
