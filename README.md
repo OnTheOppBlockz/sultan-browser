@@ -38,8 +38,9 @@ This picture shows an earlier layout. Now open [Downloads](docs/downloads.md) at
 
 ## What’s new
 
-**Version 3.3.1** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
+**Version 3.4.0** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.4.0** lets the violet light follow your pointer on the start page and in lists, offers a start without extensions and tabs after trouble, finds more with Ctrl+K, shows when you last made a backup, and asks fewer repeated questions.
 - **3.3.1** reports when an earlier vault copy was opened, handles unreadable password and settings files more carefully, checks backups, reports logins left out of imports, and improves download status and update reliability.
 - **3.3.0** lets a workspace have its own sign-ins, so you can use two accounts on the same site at once.
 - **3.2.0** adds the Trace look in white, closes a gap in the fingerprint protection, stops embedded players when headphones are unplugged, copies saved passwords without showing them, and prints whole articles from the reader.
