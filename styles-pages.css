@@ -206,3 +206,14 @@ body { user-select: none; }
   }
 }
 }
+/* Icon family: consistent optical weights by size, without touching motion,
+   favicons, logos, charts, web content, filled state markers or hit areas. */
+body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus, .url-act, .url-lock) svg[viewBox="0 0 24 24"] {
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+body:not(.plain) .side-btn svg[viewBox="0 0 24 24"] { width: 20px; height: 20px; }
+body:not(.plain) .nav-btn svg[viewBox="0 0 24 24"] { width: 20px; height: 20px; }
+body:not(.plain) :is(.url-act, .url-lock, .tab-plus) svg[viewBox="0 0 24 24"] { width: 16px; height: 16px; }
+body:not(.plain) .tour-icon svg[viewBox="0 0 24 24"] { stroke-width: 1.75; color: var(--accent-text); stroke: currentColor; }
+body:not(.plain) .tab .close svg[viewBox="0 0 24 24"] { stroke-width: 2; }
+body:not(.plain) .tab .audio svg[viewBox="0 0 24 24"] { stroke-width: 1.8; }

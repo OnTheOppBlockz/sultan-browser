@@ -169,7 +169,7 @@ function drawDownloads(container) {
   const headings = new Map([...body.querySelectorAll('.section-title')].map(node => [node.textContent, node]));
   if (!items.length) children.push(!query && mode === 'real'
     ? panelEmpty('downloads', T('No downloads yet.'), null, true)
-    : el('div', { className: 'empty', role: 'status', textContent: query ? T('No matches.') : T('No downloads yet.') }));
+    : el('div', { className: query ? 'empty quiet-empty quiet-empty--search' : 'empty', role: 'status', textContent: query ? T('No matches.') : T('No downloads yet.') }));
   if (items.some((d) => d.state !== 'progressing')) {
     const clear = el('button', { className: 'btn ghost small', textContent: T('Clear finished') });
     if (focused && !previous) nextFocus = clear;
