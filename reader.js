@@ -69,6 +69,26 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     .wrap[data-theme=trace] :is(button,select,a) { color:#c4b5fd }
     .wrap[data-theme=trace] :focus-visible { outline-color:#c4b5fd }
     @media (forced-colors: active) { .wrap[data-theme=trace] :focus-visible { outline-color:Highlight } }
+    /* Static, theme-specific details; no moving light behind article text.
+       Use the existing four reader themes and leave controls and links intact. */
+    .wrap { --reader-edge: #615a70; --reader-light: #c4b5fd; --reader-bar: #201b29 }
+    .wrap[data-theme=trace] { --reader-edge: #535353; --reader-light: #c4b5fd; --reader-bar: #0c0c0c }
+    .wrap[data-theme=light] { --reader-edge: #b7b2c3; --reader-light: #594186; --reader-bar: #f2eff7 }
+    .wrap[data-theme=sepia] { --reader-edge: #b3a58b; --reader-light: #795130; --reader-bar: #ede2ca }
+    @media (forced-colors: none) {
+      .bar { background:var(--reader-bar); border-bottom-color:var(--reader-edge); padding:14px clamp(8px,2vw,24px); }
+      .bar :is(button,select) { border-color:var(--reader-edge); border-radius:6px 0; min-height:40px; }
+      .bar :is(button,select):hover:not(:disabled) { background:color-mix(in srgb,var(--reader-light) 9%,var(--reader-bar)); border-color:var(--reader-light); }
+      .bar button:hover:not(:disabled) { box-shadow:inset 0 -2px var(--reader-light); }
+      .bar :is(button,select):focus-visible { outline-color:var(--reader-light); }
+      main > article { padding-block-start:clamp(28px,5vh,56px); }
+      h1 { overflow-wrap:anywhere; text-wrap:pretty; }
+      .by { padding-block-end:1em; border-block-end:1px solid var(--reader-edge); }
+      .body a { text-decoration:underline; text-decoration-color:var(--reader-light); text-underline-offset:.16em; }
+      .body a:focus-visible { outline-color:var(--reader-light); }
+      .body blockquote { margin-inline:0; padding-inline-start:1em; border-inline-start:2px solid var(--reader-edge); }
+      .body :is(pre,table) { max-inline-size:100%; overflow-wrap:anywhere; }
+    }
     /* On paper: the whole article, black on white, without the toolbar */
     @media print {
       :host { position:static !important }
