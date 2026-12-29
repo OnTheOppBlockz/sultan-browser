@@ -92,14 +92,14 @@ async function silentLock(reason) {
   const noop = () => {};
   let lock, task, panic;
   const host = {
-    exportSession: Symbol(), extensions: null, vaultKey: null, cleanMemory: noop, trail: { forget() {} }, asks: { forget: noop }, tabSaveTimer: null,
+    exportSession: Symbol(), extensions: null, vaultKey: null, cleanMemory: noop, trail: { forget() {} }, asks: { forget: noop }, tabSaveTimer: null, dialSaveTimer: null, unsaved: false,
     settings: { idleMinutes: 1 }, webContents: { getAllWebContents: () => [] },
     powerMonitor: { getSystemIdleTime: () => 61 },
     globalShortcut: { unregisterAll: noop, register: (k, cb) => keys.set(k, cb) },
     validKey: () => false, LOCK_KEY: 'panic', BOSS_KEY: 'boss',
     mainWin: { isDestroyed: () => false, isFullScreen: () => false, hide: noop, destroy: noop },
     lockWin: null, createLockWindow() { lock = f.load('lock.html', false); },
-    closeSignInWindows: noop, setTimeout: noop, clearTimeout: noop, spaces: { cancelSoon: noop, flushStorage: noop, keep: async () => {} }, crypto: { randomBytes: noop },
+    closeSignInWindows: noop, setTimeout: noop, clearTimeout: noop, spaces: { beginLockCollection: () => ({}), finishLockCollection: () => false, cancelSoon: noop, flushStorage: noop, keep: async () => {} }, crypto: { randomBytes: noop },
     app: { clearRecentDocuments: noop }, clearSultanClipboard: noop, applyOwnRules: noop, flushVideoPrefs: noop, mediaKeys: noop,
     rememberTabs(value) { panic = value; }, saveBounds: noop, applyIdentity: noop, wipeSession: noop,
     SultanSounds: ui.sounds, forgetAsks() {}, stopNote() {}, downloads: new Map(), awayDownloads: new Map(), mode: 'real',
@@ -112,7 +112,7 @@ async function silentLock(reason) {
     return main.slice(start, main.indexOf('\n}', start) + 2);
   };
   const handlers = vm.runInNewContext([
-    body('async function lockNow('), body('function idleShouldLock('),
+    'let locking = null, lockGathering = false, lockPanic = false;', body('function lockNow('), body('async function lockOnce('), body('function idleShouldLock('),
     body('function idleCheck('), body('function registerGlobalKeys('),
     '({ lockNow, idleCheck, registerGlobalKeys })',
   ].join('\n'), host);

@@ -93,10 +93,10 @@ const commandPaletteImpl = (() => {
       else if (item.id && extra.split(' ').includes(query)) rank = 3;
       else if (extra.includes(phrase)) rank = item.id ? 6 : 7;
       else if (tokens.length > 1 && tokens.every(word => label.includes(word) || extra.includes(word))) rank = 8;
-      // Only a small fixed command list gets typo matching. No fuzzy scan of history.
-      else if (item.id && query.length >= 4 && tokens.length === 1) {
+      // Typos: commands, open tabs and favorites. No fuzzy scan of the history.
+      else if (item.kind !== 'history' && query.length >= 4 && tokens.length === 1) {
         if (label.replace(/\s+/g, '').includes(query)) rank = 9;
-        else if (item.words.some(word => near(word, query))) rank = 10;
+        else if ((item.words ||= label.split(/[^\p{L}\p{N}]+/u)).some(word => near(word, query))) rank = item.id ? 10 : 11;
       }
       if (Number.isFinite(rank)) found.push({ item, rank });
     }

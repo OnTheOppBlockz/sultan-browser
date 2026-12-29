@@ -42,7 +42,7 @@ function installUIStubs(lang, dict, languages) {
   }, {
     get(object, key) {
       if (key in object) return object[key];
-      if (key.startsWith('on')) return listener => { testEvents[key] = listener; };
+      if (key.startsWith('on')) return listener => { const before = testEvents[key]; testEvents[key] = before ? (...a) => { before(...a); listener(...a); } : listener; };
       return async () => null;
     },
   });

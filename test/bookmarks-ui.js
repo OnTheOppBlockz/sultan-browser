@@ -190,7 +190,7 @@ async function run(browser, languages = ['en-US', 'de', 'ar']) {
       const source = '<dl><dt><h3>研究 · كتب · Мир</h3><dl><dt><a href="https://round.test/">Привет · أهلاً · 東京</a></dl></dl>';
       const imported = model.merge([], model.read(source), t('Imported'));
       await page.evaluate(data => {
-        window.sultan.importBookmarks = async () => ({ ok: true, added: data.added, root: data.root, favorites: data.items });
+        window.sultan.importBookmarks = async () => ({ ok: true, added: data.added, summary: data.summary, root: data.root, favorites: data.items });
         window.sultan.exportBookmarks = async () => { window.savedRows = favorites; return { ok: true }; };
       }, imported);
       await click('.bm-home');

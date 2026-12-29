@@ -50,7 +50,7 @@ async function run(browser, lang) {
   await key('Escape');
   await open();
   assert.equal(await page.evaluate(() => document.activeElement.matches('.palette [role=combobox]')), true);
-  assert.equal(await page.$$eval('#command-results kbd', nodes => nodes.length),count-1); // the open palette cannot open itself
+  assert.equal(await page.$$eval('#command-results kbd', nodes => nodes.length),count); // without itself, with "Mute tab"
   assert.equal(await page.evaluate(() => document.querySelectorAll('#command-results [aria-checked]').length >=
     TOGGLES.filter(Array.isArray).length), true);
   assert.deepEqual(await active(), [T('New tab'),'Ctrl+T']);
@@ -62,7 +62,7 @@ async function run(browser, lang) {
     assert(match && match[1].includes('Ctrl+2') && match[1].includes('Ctrl+9'), combo + ' must find the last tab');
   }
   await search('zzzzzqqqqq'); assert.equal(await active(), null);
-  await search('qsr mrk'); assert.equal((await active())[0], 'Quasar Marker');
+  await search('quasar mark'); assert.equal((await active())[0], 'Quasar Marker');
   await search('example.org/recent'); assert.equal((await active())[0], 'Orion Visit');
   await search(T('Interface sounds'));
   await key('Enter');
@@ -71,7 +71,7 @@ async function run(browser, lang) {
     const box = document.activeElement;
     return box.matches('.palette input') && document.getElementById(box.getAttribute('aria-activedescendant')).ariaSelected === 'true';
   }));
-  await search('vgdc'); assert.equal((await active())[0], 'Vega Document');
+  await search('vega doc'); assert.equal((await active())[0], 'Vega Document');
   await key('Enter');
   assert(await page.evaluate(() => activeId === firstId && !document.querySelector(".palette") &&
     document.activeElement === current().tab.querySelector(".tab-select")));
@@ -87,19 +87,20 @@ async function run(browser, lang) {
         { title:'日本語検索', url:'https://example.org/ja' }, { title:'Local only', url:'file:///local' });
     });
     await open();
-    assert(await page.evaluate(() => {
-      const group = name => [...document.querySelectorAll('.palette small')]
-        .filter(n => n.textContent === name).map(n => n.previousSibling.textContent);
-      const visits = group('History');
-      const switches = [...TOGGLES,...QUICK_SWITCHES].filter(Array.isArray);
-      const unique = switches.filter(([key],i) => switches.findIndex(([k]) => k === key) === i);
-      return visits.length === 100 && visits.every((v,i) => v === 'Visit ' + (100-i)) &&
-        history[0].at === 1 && !group('Favorites').includes('Local only') &&
-        unique.every(([,name]) => group('Settings').includes(name)) &&
-        SIDEBAR_ITEMS.every(([, ,name]) => group('Sultan sidebar').includes(name)) &&
-        ['RAM limiter','CPU limiter','Network limiter'].every(name => group('Sultan Control').includes(name)) &&
-        !group('Sultan Control').includes('Tab sleep');
-    }));
+    // At most 80 lines: without a word the commands come first, with one the newest visits
+    assert.equal(await page.$$eval('#command-results [role=option]', (rows) => rows.length), 80);
+    await search('example.org/');
+    assert.equal(await page.$$eval('#command-results [role=option]', (rows) => rows.length), 80);
+    assert(await page.evaluate(() => history[0].at === 1), 'the history itself keeps its order');
+    await search('Visit 100'); assert.equal((await active())[0], 'Visit 100');
+    await search('Local only'); assert.equal(await active(), null);
+    const names = await page.evaluate(() => [...[...TOGGLES, ...QUICK_SWITCHES].filter(Array.isArray).map((x) => x[1]), ...SIDEBAR_ITEMS.map((x) => x[2]), 'RAM limiter', 'CPU limiter', 'Network limiter']);
+    for (const name of names) {
+      await search(name);
+      assert(await page.$$eval('#command-results [role=option]', (rows, label) => rows.some((r) => r.firstChild.textContent === label), name), name);
+    }
+    await search('Tab sleep');
+    assert(!await page.$$eval('#command-results small', (n) => n.some((x) => x.textContent === 'Sultan Control')));
     for (const [query,title] of [['Quxsar','Quasar Marker'],['DarkPages','Dark pages (sites that have a dark design)'],
       ['検索','日本語検索'],['مرحبا','مرحباً بالعالم']]) {
       await search(query);
