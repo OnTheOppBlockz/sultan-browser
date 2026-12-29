@@ -254,3 +254,25 @@ body:not(.plain) .url-wrap:not(.focus) .url-frame::after {
 body:not(.plain) .url-wrap:not(.focus) .url-frame::before { left: 0; }
 body:not(.plain) .url-wrap:not(.focus) .url-frame::after { right: 0; }
 body:not(.plain) .url-wrap:not(.focus):hover #url { background: rgba(255, 255, 255, .06); }
+
+/* JOBS-351: narrow viewport only; leave wide layout unchanged. */
+@media (width < 1100px) {
+/* No horizontal overflow in zoomed, translated forms. Place actions after the label. */
+#modal-body :is(.add-login,.login-row,.saved-tabs-actions) { min-inline-size: 0; }
+#modal-body .login-row { flex-wrap: wrap; }
+#modal-body .login-row .who { flex: 1 1 145px; }
+#modal-body .login-row .who :is(b,small,code) { white-space: normal; overflow-wrap: anywhere; }
+#modal-body .login-row > :is(button,.field) { min-inline-size: 0; max-inline-size: 100%; }
+#modal-body .add-login :is(input,textarea,select,button) { min-inline-size: 0; max-inline-size: 100%; }
+#modal-body .keycap { min-inline-size: min(130px,100%); overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  body:not(.plain) :is(.toolbar .nav-btn,.url-lock,.url-act,.settings-nav button,.gm-item,#command-results [role=option]):focus-visible {
+    outline: 2px solid Highlight !important; outline-offset: -2px !important; box-shadow: none !important;
+  }
+  body:not(.plain) :is(.nav-btn[aria-pressed=true],.url-lock[aria-expanded=true],.side-btn.active,#command-results [aria-selected=true]) {
+    outline: 1px solid Highlight; outline-offset: -1px;
+  }
+  body:not(.plain) :is(.gm-item,#command-results [role=option]):focus-visible { color: HighlightText; background: Highlight; }
+  body:not(.plain) #url:focus-visible { outline: 2px solid Highlight !important; }
+}
+}
