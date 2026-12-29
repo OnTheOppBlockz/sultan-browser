@@ -238,12 +238,11 @@
     @keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
     @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
     @keyframes page-arrive { from { opacity: .86; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    :root[data-entry-motion]:not(.still, [data-look~=trace]) main { animation: page-arrive 200ms ease-out; }
+    :root[data-entry-motion]:not(.still, [data-look~=trace]) main > :is(.time-block, #dials) { animation: page-arrive 200ms ease-out; }
     :root[data-look~=trace]:not(.still) #aura .wash { animation: breathe 5s steps(50) infinite alternate; }
     :root[data-look~=trace]:not(.still) .tile { transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s; }
     :root[data-look~=trace]:not(.still) .tile:hover { transform: translateY(-4px); }
-    :root[data-look~=trace]:not(.still) main > :is(#clock, #date, form, #dials) { animation: arrive .38s cubic-bezier(.2, .8, .2, 1) backwards; }
-    :root[data-look~=trace]:not(.still) main > form { animation-delay: .06s; }
+    :root[data-look~=trace]:not(.still) main > :is(.time-block, #dials) { animation: arrive .38s cubic-bezier(.2, .8, .2, 1) backwards; }
     :root[data-look~=trace]:not(.still) main > #dials { animation-delay: .12s; }
     :root.calm #aura i { animation-play-state: paused !important; }
   }
@@ -325,6 +324,45 @@
   body.my-wallpaper #bg { display: none; }
   :root[data-look~=trace] body.my-wallpaper { background-color: #000; }
   :root[data-look~=light] body.my-wallpaper { background-color: #edf1f8; }
+
+  /* Pointer events move a fixed-size light, never a repainting gradient.
+     No layer exists on an untouched control; the search text remains legible. */
+  .frame { position: relative; overflow: hidden; }
+  :is(.frame, .card).pointer-lit::before {
+    content: ""; pointer-events: none; position: absolute; z-index: 1;
+    top: 0; left: 0; width: 180px; height: 180px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 80%, transparent), transparent 68%);
+    transform: translate3d(calc(var(--spot-x, 0px) - 90px), calc(var(--spot-y, 0px) - 90px), 0);
+    opacity: .20;
+  }
+  .frame.pointer-lit::before { opacity: .10; }
+  .card b { position: relative; z-index: 2; }
+  .tile .bar, .frame { position: relative; }
+  :is(.tile .bar, .frame)::after {
+    content: ""; position: absolute; pointer-events: none; z-index: 2;
+    inset-inline-start: 10px; inset-block-end: 0; width: 28px; height: 2px;
+    background: var(--accent); opacity: 0; transform: scaleX(.35);
+    transform-origin: center;
+    transition: opacity .12s, transform .12s;
+  }
+  :is(.tile:hover .bar, .tile:focus-visible .bar, form:hover .frame, form:focus-within .frame)::after {
+    opacity: 1; transform: scaleX(1);
+  }
+  :root[data-look~=light] :is(.tile .bar, .frame)::after { background: var(--light-accent); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :root:not(.still) form .frame { transition: transform .15s ease-out; }
+    :root:not(.still) form:hover:not(:focus-within) .frame { transform: translateY(-1px); }
+  }
+  :root.still :is(.frame, .card).pointer-lit::before,
+  :root:not([data-start-visible]) :is(.frame, .card).pointer-lit::before { display: none; }
+  :root.still :is(.tile .bar, .frame)::after { transform: none; }
+  :root:not([data-start-visible]) :is(#aura, #aura *, main, main *) { animation-play-state: paused !important; }
+  :root:not([data-start-visible]) :is(.tile, .tile .bar, .frame, form)::after { transition: none !important; }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    :is(.frame, .card).pointer-lit::before { display: none; }
+    :is(.tile .bar, .frame)::after { transform: none; }
+  }
+
 </style>
 <link rel="stylesheet" href="glow.css">
 </head>

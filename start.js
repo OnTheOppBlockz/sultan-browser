@@ -341,6 +341,38 @@ const canvas = document.getElementById('bg');
 const ctx = canvas.getContext('2d');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 let still = false;
+// Coalesce pointer events in one frame; no tail, interval, or idle loop.
+let spotTarget = null, spotEvent = null, spotFrame = null;
+function clearStartPointer() {
+  if (spotFrame !== null) cancelAnimationFrame(spotFrame);
+  spotFrame = null;
+  spotEvent = null;
+  if (spotTarget) {
+    spotTarget.classList.remove('pointer-lit');
+    spotTarget.style.removeProperty('--spot-x');
+    spotTarget.style.removeProperty('--spot-y');
+    spotTarget = null;
+  }
+}
+function queueStartPointer(event) {
+  if (still || !pageVisible() || event.pointerType !== 'mouse') return;
+  const control = event.target.closest?.('form, #dials .tile');
+  const target = control?.querySelector(control.matches('form') ? '.frame' : '.card');
+  if (!target) { clearStartPointer(); return; }
+  if (spotTarget !== target) { clearStartPointer(); spotTarget = target; }
+  spotEvent = { x: event.clientX, y: event.clientY };
+  if (spotFrame === null) spotFrame = requestAnimationFrame(drawStartPointer);
+}
+function drawStartPointer() {
+  spotFrame = null;
+  if (still || !pageVisible() || !spotTarget?.isConnected || !spotEvent) { clearStartPointer(); return; }
+  const rect = spotTarget.getBoundingClientRect();
+  const x = Math.max(0, Math.min(rect.width, spotEvent.x - rect.left));
+  const y = Math.max(0, Math.min(rect.height, spotEvent.y - rect.top));
+  spotTarget.style.setProperty('--spot-x', x + 'px');
+  spotTarget.style.setProperty('--spot-y', y + 'px');
+  spotTarget.classList.add('pointer-lit');
+}
 function updateMotion() {
   still = motionPreference.matches || data.motion === 'off' || data.motion === 'reduced';
   document.documentElement.classList.toggle('still', still);
@@ -358,7 +390,7 @@ if (!still) {
   const main = document.querySelector('main');
   root.dataset.entryMotion = '';
   main.addEventListener('animationend', e => {
-    if (e.target === main && e.animationName === 'page-arrive') delete root.dataset.entryMotion;
+    if (e.target.parentElement === main && e.animationName === 'page-arrive') delete root.dataset.entryMotion;
   });
 }
 motionPreference.addEventListener('change', () => { updateMotion(); syncWallpaper(); });
@@ -576,6 +608,8 @@ function kick() {
   request = requestAnimationFrame(frame);
 }
 function syncWallpaper() {
+  document.documentElement.toggleAttribute('data-start-visible', pageVisible());
+  if (!pageVisible() || still) clearStartPointer();
   syncClock();
   if (!canAnimate()) stopWallpaper();
   if (!pageDisplayed()) { releaseWallpaper(); return; }
@@ -652,6 +686,14 @@ window.addEventListener('sultan-start-visibility', e => {
 });
 window.addEventListener('resize', () => { dirty = needsResize = true; syncWallpaper(); });
 document.addEventListener('visibilitychange', syncWallpaper);
+document.addEventListener('pointermove', queueStartPointer, { passive: true });
+document.addEventListener('pointerout', e => {
+  const from = e.target.closest?.('form, #dials .tile');
+  const to = e.relatedTarget?.closest?.('form, #dials .tile');
+  if (from && from !== to) clearStartPointer();
+}, { passive: true });
+document.addEventListener('pointercancel', clearStartPointer);
+window.addEventListener('blur', clearStartPointer);
 window.addEventListener('pagehide', () => { pageActive = false; syncWallpaper(); });
 window.addEventListener('pageshow', () => { pageActive = true; syncWallpaper(); });
 syncWallpaper();
