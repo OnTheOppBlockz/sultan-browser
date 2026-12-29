@@ -300,7 +300,7 @@
 300|Gizlenmiş izleyicilerin maskesini düşür
 301|Bazı siteler bir izleyiciyi kendi adreslerinin arkasına saklar. Sultan gerçekte nereye gittiğine bakar (şifreli DNS üzerinden) ve Brave gibi engeller.
 302|Netflix, Disney+ ve diğer korumalı yayınlar
-303|Sultan’ın bir kez indirip güncel tuttuğu Google Widevine modülünü kullanır. Yeniden başlattıktan sonra etkili olur.
+303|Korumalı yayın için Google'ın Widevine modülünü kullanır. Değişiklikler yeniden başlatma gerektirir.
 304|Başka sitelere yönlendirmeleri durdur
 305|Sayfalar seni ancak orada bir bağlantıya tıkladıysan başka bir siteye gönderebilir. Reklamların sekmeyi ele geçirmesini önler. Alt+O durdurulan adresi açar.
 306|Riskli indirmeleri engelle
@@ -309,7 +309,7 @@
 309|Bazı oynatıcılar bunlara ihtiyaç duyar; bir video yüklenmezse kapat.
 310|Dil ve yazım
 311|Yazarken yazım denetimi yap
-312|Kendi dilinde ve İngilizcede kırmızı alt çizgiler ve öneriler (kelimeye sağ tıkla). Sözlükler Google’dan bir kez indirilir; yazdıkların bilgisayarından asla çıkmaz.
+312|Yazım denetimi bilgisayarında yapılır. Sözlükler Google'dan indirilebilir.
 313|Sayfaları çevirmeyi öner
 314|Başka dildeki sayfalarda adres çubuğunda bir çeviri düğmesi belirir. Sayfanın metni yalnızca ona tıkladığında Google Çeviri’ye gönderilir.
 315|Adresleri ve kartları doldur
@@ -431,8 +431,8 @@
 431|aylık
 432|· Chromium
 433|· Electron
-434|Bu motor artık güvenlik düzeltmesi almıyor. Daha yeni motorlu bir Sultan güncellemesi bunu çözer ve yayımlandığı anda kendiliğinden kurulur.
-435|Güvenlik düzeltmeleri, kendiliğinden kurulan Sultan güncellemeleriyle gelir.
+434|Bu motorda güvenlik düzeltmeleri eksik olabilir. Daha yeni motorlu Sultan güncellemesini ara.
+435|Güvenlik düzeltmeleri yeni Sultan sürümleriyle gelir.
 436|Korumalı yayın (Widevine):
 437|, sürüm
 438|kuruluyor…
@@ -548,7 +548,7 @@
 548|sen yokken kilit ekranına yazıldı (en son
 549|Tamam
 550|Kayıtlı favorilerin ve girişlerin açılamadı (dosya bozuk). Sultan ona dokunmadı ve üzerine yazmayacak. Kilitle ve tekrar aç; böyle kalırsa sorun çözülene kadar yeni hiçbir şey kaydedilmez.
-551|hazır. Kullanmak için yeniden başlat (ya da Sultan’ı bir dahaki kapatışında kurulur). Her zamanki şifrenle kilidi açarsın.
+551| hazır. Kurmak için yeniden başlat veya normal şekilde çık.
 552|Okuma modu web sitelerindeki makalelerde çalışır
 553|Bu sayfada okuma modu için makale bulunamadı
 554|Orijinali göster
@@ -766,7 +766,7 @@
 766|Siteler, bir bilgisayarın resimleri nasıl çizdiğini ve sesi nasıl çaldığını okuyarak onu çerezsiz tanıyabilir. Sultan bu değerleri her site için biraz değiştirir, Brave gibi.
 767|Kulaklığınız çıkarıldığında veya Bluetooth kulaklığın bağlantısı kesildiğinde videoları duraklatır, böylece hoparlörden hiçbir şey çalmaz. Windows kulaklığı ayrı bir cihaz olarak gösterdiğinde çalışır.
 768|Baştan gizli
-769|Reklamlar, izleyiciler, gizlenmiş izleyiciler ve parmak izi takibi baştan engellenir; site sunuyorsa her bağlantı HTTPS kullanır.
+769|Engelleme ve parmak izi koruması başlangıçta açık. Sultan önce HTTPS dener.
 770|konumunuzu
 771|panonuzu
 772|MIDI cihazlarını
@@ -1010,7 +1010,7 @@
 1010|Güncellemeleri denetle
 1011|En yeni sürümü kullanıyorsunuz.
 1012|Yeni bir sürüm indiriliyor.
-1013|Güncellemeler denetlenemedi. İnternet bağlantısını kontrol edip yeniden deneyin.
+1013|Güncellemeler kontrol edilemedi. Daha sonra tekrar dene.
 1014|Ayrı oturumlar
 1015|Bu, bu çalışma alanındaki tüm sitelerden çıkış yapmanızı sağlar.
 1016|Ayrı oturumlar: çerezler ve site verileri o çalışma alanında ayrı kalır, böylece orada ikinci bir hesap kullanabilirsiniz. Sık kullanılanlar, kayıtlı girişler ve geçmiş ortaktır. Uzantılar orada çalışmaz.
@@ -1024,3 +1024,27 @@
 1024|En yeni kopya hasarlı olduğu için Sultan verilerinin daha eski bir kopyasını açtı. Son değişikliklerin eksik olabilir.
 1025|Sultan şu anda şifre dosyasını okuyamıyor. Hiçbir şey silinmedi. Bilgisayarı yeniden başlat ve Sultan’ı tekrar aç.
 1026|İçe aktarılmayan: {count}. Bunları kendin ekleyene kadar dosyayı sakla.
+1027|İlk kaynak başarısız olursa güncellemeler başka kaynağı kullanabilir.
+1028|Sultan önceki veri kopyasını kurtarabilir ve sana haber verir.
+1029|Tamamlanmamış indirmeler artık tamamlanmış görünmez.
+1030|Başlangıç sayfası işaretçine tepki verir.
+1031|Denetimler dar pencerelere daha iyi sığar.
+1032|Sultan {version} yenilikleri
+1033|Yenilikler
+1034|Sultan {version} kuruldu.
+1035|Bu bilgisayarda henüz yedek yok
+1036|Son yedek: {date}
+1037|Yeni bir yedek kaydet.
+1038|Bu bilgisayarda yedek tarihi kaydedilemedi.
+1039|Aktarılan {new}, zaten var {same}, okunamayan {invalid}.
+1040|Güncellemeler kontrol ediliyor…
+1041|Daha yeni sürüm bildirilmedi.
+1042|Sultan doğrulayamadığı güncellemeyi reddetti.
+1043|Bazı güncelleme kaynakları kontrol edilemedi.
+1044|Son kontrol:
+1045|Açılamadı.
+1046|Kilit ayarları okunamadı. Tekrar dene veya kapat.
+1047|Pencere açılmadı. Kilidi yeniden yükle veya kapat.
+1048|Kilit hâlâ bekleniyor. Kapat veya isteğin bitmesini bekle.
+1049|Kilit yanıtı okunamadı. Tekrar dene veya kapat.
+1050|İstek tamamlandı. Kilidi yeniden yükle veya kapat.

@@ -42,7 +42,7 @@ This table describes a clean replacement PC using an intact, authenticated backu
 
 ## On a replacement PC
 
-Install Sultan, create a fresh password and recovery key, then choose **Restore from backup**. Enter the password that belonged to the exported file, not necessarily the new profile's password. Restoration preserves existing local records when they differ; capacity and validity rules can leave some items out.
+Install Sultan, create a fresh password and recovery key, then choose **Restore from backup**. Enter the password that belonged to the exported file, not necessarily the new profile's password. Restoration preserves existing local records when they differ; capacity and validity rules can leave some items out. Read the reported restored, already-present, kept-local, did-not-fit and invalid counts before considering the transfer complete.
 
 If you use sync, choose the already copied sync folder and **Join with a code** using the original code. Do not set up a new first PC over your only existing sync folder. Allow the cloud app to finish copying peer files. The **Last successful sync** time describes the latest known error-free local folder pass in this running process; after restarting, it is unknown until another pass succeeds. **Waiting for space** counts deferred records because a supported local list is full, not a measure of available disk space. Read any separate sync error. Free a slot in the relevant list to allow deferred items to come through on a later pass.
 

@@ -300,7 +300,7 @@
 300|Paljasta naamioidut seurantapalvelut
 301|Jotkin sivustot piilottavat seurantapalvelun oman osoitteensa taakse. Sultan tarkistaa, minne se oikeasti johtaa (salatun DNS:n kautta), ja estää sen kuten Brave.
 302|Netflix, Disney+ ja muu suojattu suoratoisto
-303|Käyttää Googlen Widevine-moduulia, jonka Sultan hakee kerran ja pitää ajan tasalla. Tulee voimaan uudelleenkäynnistyksen jälkeen.
+303|Käyttää Googlen Widevineä suojattuun suoratoistoon. Muutokset vaativat uudelleenkäynnistyksen.
 304|Pysäytä uudelleenohjaukset muille sivustoille
 305|Sivut voivat lähettää sinut toiselle sivustolle vain, jos napsautit siellä linkkiä. Estää mainoksia kaappaamasta välilehteä. Alt+O avaa pysäytetyn osoitteen.
 306|Estä vaaralliset lataukset
@@ -309,7 +309,7 @@
 309|Jotkin soittimet tarvitsevat niitä; poista käytöstä, jos video ei lataudu.
 310|Kieli ja kirjoittaminen
 311|Tarkista oikeinkirjoitus kirjoittaessani
-312|Punaiset alleviivaukset ja ehdotukset (napsauta sanaa hiiren oikealla) omalla kielelläsi ja englanniksi. Sanakirjat ladataan kerran Googlelta; kirjoittamasi ei koskaan poistu tietokoneelta.
+312|Oikeinkirjoitus tarkistetaan tietokoneellasi. Sanakirjoja voidaan ladata Googlelta.
 313|Tarjoa sivujen kääntämistä
 314|Toisenkielisillä sivuilla osoitepalkkiin ilmestyy käännöspainike. Vasta kun napsautat sitä, sivun teksti lähetetään Google Kääntäjälle.
 315|Täytä osoitteet ja kortit
@@ -431,8 +431,8 @@
 431|kuukautta vanha
 432|· Chromium
 433|· Electron
-434|Tämä moottori ei enää saa tietoturvakorjauksia. Uudemmalla moottorilla varustettu Sultan-päivitys korjaa tämän ja asentuu itsestään heti julkaisun jälkeen.
-435|Tietoturvakorjaukset tulevat Sultan-päivitysten mukana, ja ne asentuvat itsestään.
+434|Tästä moottorista voi puuttua tietoturvakorjauksia. Etsi Sultan-päivitys uudemmalla moottorilla.
+435|Tietoturvakorjaukset tulevat uudemmissa Sultan-versioissa.
 436|Suojattu suoratoisto (Widevine):
 437|, versio
 438|otetaan käyttöön…
@@ -548,7 +548,7 @@
 548|lukitusnäytössä poissaollessasi (viimeksi
 549|OK
 550|Tallennettuja suosikkejasi ja kirjautumisiasi ei voitu avata (tiedosto on vioittunut). Sultan jätti sen koskematta eikä tallenna sen päälle. Lukitse ja avaa uudelleen; jos ongelma jatkuu, mitään uutta ei tallenneta ennen kuin se on korjattu.
-551|on valmis. Käynnistä uudelleen ottaaksesi sen käyttöön (tai se asentuu, kun seuraavan kerran suljet Sultanin). Avaat lukituksen tavallisella salasanallasi.
+551| on valmis. Asenna käynnistämällä uudelleen tai sulkemalla normaalisti.
 552|Lukutila toimii verkkosivustojen artikkeleissa
 553|Tältä sivulta ei löytynyt artikkelia lukutilaa varten
 554|Näytä alkuperäinen
@@ -766,7 +766,7 @@
 766|Sivustot voivat tunnistaa tietokoneen ilman evästeitä lukemalla, miten se piirtää kuvia ja toistaa ääntä. Sultan muuttaa näitä arvoja hieman jokaiselle sivustolle, kuten Brave.
 767|Tauottaa videot, kun kuulokkeet irrotetaan tai Bluetooth-kuulokkeiden yhteys katkeaa, jotta kaiuttimista ei kuulu mitään. Toimii, kun Windows näyttää kuulokkeet omana laitteenaan.
 768|Yksityinen alusta asti
-769|Mainokset, seurantatyökalut, naamioidut seurantatyökalut ja sormenjälkitunnistus estetään alusta asti, ja jokainen yhteys käyttää HTTPS:ää, kun sivusto tukee sitä.
+769|Esto ja sormenjälkisuojaus ovat aluksi käytössä. Sultan kokeilee ensin HTTPS:ää.
 770|sijaintiasi
 771|leikepöytääsi
 772|MIDI-laitteita
@@ -1010,7 +1010,7 @@
 1010|Hae päivityksiä
 1011|Sinulla on uusin versio.
 1012|Uutta versiota ladataan.
-1013|Päivityksiä ei voitu hakea. Tarkista internetyhteys ja yritä uudelleen.
+1013|Päivityksiä ei voitu tarkistaa. Yritä myöhemmin uudelleen.
 1014|Omat kirjautumiset
 1015|Tämä kirjaa sinut ulos kaikilta tämän työtilan sivustoilta.
 1016|Omat kirjautumiset: evästeet ja sivustotiedot pysyvät siinä työtilassa erillään, joten voit käyttää siellä toista tiliä. Suosikit, tallennetut kirjautumiset ja historia ovat yhteisiä. Laajennukset eivät toimi siellä.
@@ -1024,3 +1024,27 @@
 1024|Sultan avasi aiemman kopion tiedoistasi, koska uusin oli vioittunut. Viimeisimmät muutoksesi voivat puuttua.
 1025|Sultan ei voi juuri nyt lukea salasanatiedostoaan. Mitään ei poistettu. Käynnistä tietokone uudelleen ja avaa Sultan uudestaan.
 1026|Ei tuotu: {count}. Säilytä tiedosto, kunnes olet lisännyt nämä itse.
+1027|Päivitykset voivat käyttää toista lähdettä, jos ensimmäinen epäonnistuu.
+1028|Sultan voi palauttaa aiemman tietokopion ja ilmoittaa siitä.
+1029|Keskeneräisiä latauksia ei enää näytetä valmiina.
+1030|Aloitussivu reagoi osoittimeen.
+1031|Säätimet mahtuvat paremmin kapeisiin ikkunoihin.
+1032|Uutta Sultan {version} -versiossa
+1033|Uutta
+1034|Sultan {version} on asennettu.
+1035|Ei vielä varmuuskopiota tällä koneella
+1036|Viime varmuuskopio: {date}
+1037|Tallenna uusi varmuuskopio.
+1038|Varmuuskopion päivämäärää ei voitu tallentaa tällä koneella.
+1039|Tuotu {new}, oli jo {same}, lukukelvottomia {invalid}.
+1040|Tarkistetaan päivityksiä…
+1041|Uudempaa versiota ei ilmoitettu.
+1042|Sultan hylkäsi päivityksen, jota ei voitu todentaa.
+1043|Joitakin päivityslähteitä ei voitu tarkistaa.
+1044|Viime tarkistus:
+1045|Ei voitu avata.
+1046|Lukituksen asetuksia ei voitu lukea. Yritä uudelleen tai sulje.
+1047|Ikkuna ei avautunut. Lataa lukitus uudelleen tai sulje.
+1048|Odotetaan lukitusta. Sulje tai odota pyynnön päättymistä.
+1049|Lukituksen vastausta ei voitu lukea. Yritä uudelleen tai sulje.
+1050|Pyyntö päättyi. Lataa lukitus uudelleen tai sulje.

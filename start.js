@@ -70,7 +70,7 @@ add.innerHTML = '<div class="card"><b>+</b></div><div class="bar"><span>Add a si
 add.addEventListener('click', () => sendStart('add-site'));
 const empty = document.createElement('div');
 empty.className = 'empty';
-empty.textContent = T('No favorites yet. Press Ctrl+D on any page to add it.');
+empty.textContent = T('Add a favorite here, or press Ctrl+D when visiting a site.');
 dials.after(empty);
 
 const menu = document.getElementById('dial-actions');

@@ -21,13 +21,13 @@ const TOGGLES = [
   ['adblock', 'Block ads and trackers', 'Uses EasyList, EasyPrivacy and uBlock lists, refreshed daily.'],
   ['blockHarmful', 'Block scam sites and adult ads', 'Stops scam, phishing and malware sites with a warning, and always stops ads, pop-ups and redirects to adult sites, even where ad blocking is paused. The lists are checked on this PC, so nobody learns which sites you visit.'],
   ['cnameUncloak', 'Unmask disguised trackers', 'Some sites hide a tracker behind an address of their own. Sultan looks up where it really goes (over encrypted DNS) and blocks it, like Brave.'],
-  ['widevine', 'Netflix, Disney+ and other protected streaming', 'Uses Google\u2019s Widevine module, which Sultan fetches once and keeps up to date. Takes effect after a restart.'],
+  ['widevine', 'Netflix, Disney+ and other protected streaming', 'Uses Google’s Widevine for protected streaming. Changes need a restart.'],
   ['redirectGuard', 'Stop redirects to other sites', 'Pages can only send you to another site when you clicked a link there. Stops ads hijacking the tab. Alt+O opens a stopped address.'],
   ['downloadGuard', 'Ask before risky downloads', 'Asks before .exe, .msi, .bat, .scr and other program files are saved.'],
   ['virusCheck', 'Check downloads for viruses', 'Microsoft Defender on this PC checks every finished file. Sultan won’t open one with a threat.'],
   ['blockThirdPartyCookies', 'Block third-party cookies', 'Some players need these; turn off if a video won\u2019t load.'],
   'language',
-  ['spellcheck', 'Check spelling while I type', 'Red underlines and suggestions (right-click the word) in your language and English. The dictionaries are downloaded once from Google; what you type never leaves your PC.'],
+  ['spellcheck', 'Check spelling while I type', 'Spelling is checked on your PC. Dictionaries may download from Google.'],
   ['translateOffer', 'Offer to translate pages', 'A translate button appears in the address bar on pages in another language. Only when you click it, the page\u2019s text is sent to Google Translate.'],
   ['autofill', 'Fill in addresses and cards', 'Offers your saved addresses and cards on order forms. They are encrypted with your password; card security codes are never saved.'],
   'tabs',
@@ -707,8 +707,8 @@ function renderSettings(root) {
     if (!a) return;
     const age = a.ageDays < 45 ? 'up to date' : Math.round(a.ageDays / 30) + ' months old';
     about.textContent = 'Sultan ' + a.version + '  \u00b7  Chromium ' + a.chrome + '  \u00b7  Electron ' + a.electron + ' (' + age + '). ' +
-      (a.old ? 'This engine no longer gets security fixes. A Sultan update with a newer engine fixes this, and installs by itself once it is published.'
-             : 'Security fixes arrive with Sultan updates, which install by themselves.');
+      (a.old ? 'This engine may lack security fixes. Check for a Sultan update with a newer engine.'
+             : 'Security fixes arrive with newer Sultan versions.');
     about.classList.toggle('warn', !!a.old);
   });
   appendWhatsNewAbout(pages.about);
@@ -717,7 +717,7 @@ function renderSettings(root) {
   const check = el('button', { className: 'btn ghost', textContent: 'Check for updates' });
   const updateWords = {
     checking: 'Checking for updates…', found: 'A new version is downloading.',
-    newest: 'No newer version was reported.', ready: 'An update is ready to install.',
+    newest: 'No newer version was reported.', ready: 'A new version of Sultan is ready.',
     refused: 'Sultan refused an update it could not verify.', partial: 'Some update sources could not be checked.',
     failed: 'Couldn’t check for updates. Try again later.',
   };
@@ -778,13 +778,15 @@ document.getElementById('btn-settings').addEventListener('click', () => { if (mo
 const WHATS_NEW = {
   '3.3.1': [
     'Updates can use another source when the first one fails.',
-    'Use the shield to try one site without blocking.',
+    'Try this site without blocking',
     'Sultan can recover an earlier data copy and tells you when it does.',
     'Incomplete downloads are no longer shown as finished.',
   ],
   '3.4.0': [
     'The start page responds to your pointer.',
     'Controls fit better in narrow windows.',
+    'Find commands and more of your history with Ctrl+K.',
+    'Fewer repeated questions while browsing.',
   ],
 };
 let releaseNotesVersion = '';
@@ -842,7 +844,7 @@ function openTour() {
       'Swaps to a harmless-looking document and mutes sound. Press it again to come back.'));
     body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8 12h8"/>'),
       'Private by default',
-      'Ads, trackers, disguised trackers and fingerprinting are blocked from the start, and every connection uses HTTPS when the site offers it.'));
+      'Blocking and fingerprint protection start on. Sultan tries HTTPS first.'));
     body.append(card(I('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
       T('Automatic updates'),
       T('If automatic updates are on in an installed copy, restart when an update is ready.')));

@@ -300,7 +300,7 @@
 300|Lột mặt nạ trình theo dõi ngụy trang
 301|Một số trang web giấu trình theo dõi sau địa chỉ của chính họ. Sultan kiểm tra nơi nó thực sự trỏ tới (qua DNS mã hóa) và chặn nó, giống Brave.
 302|Netflix, Disney+ và các dịch vụ phát trực tuyến được bảo vệ khác
-303|Dùng mô-đun Widevine của Google, Sultan tải về một lần và luôn cập nhật. Có hiệu lực sau khi khởi động lại.
+303|Dùng Widevine của Google để phát nội dung được bảo vệ. Cần khởi động lại để áp dụng thay đổi.
 304|Chặn chuyển hướng sang trang khác
 305|Trang chỉ có thể đưa bạn sang trang khác nếu bạn nhấp vào liên kết ở đó. Ngăn quảng cáo chiếm thẻ. Alt+O mở địa chỉ đã bị chặn.
 306|Chặn tải xuống nguy hiểm
@@ -309,7 +309,7 @@
 309|Một số trình phát cần chúng; hãy tắt nếu video không tải.
 310|Ngôn ngữ và nhập liệu
 311|Kiểm tra chính tả khi tôi gõ
-312|Gạch chân đỏ và gợi ý (nhấp chuột phải vào từ) bằng ngôn ngữ của bạn và tiếng Anh. Từ điển được tải từ Google một lần; những gì bạn gõ không bao giờ rời khỏi máy tính.
+312|Kiểm tra chính tả trên máy tính của bạn. Từ điển có thể tải từ Google.
 313|Đề nghị dịch trang
 314|Trên các trang bằng ngôn ngữ khác, nút dịch xuất hiện trong thanh địa chỉ. Chỉ khi bạn nhấp vào, văn bản của trang mới được gửi đến Google Dịch.
 315|Điền địa chỉ và thẻ
@@ -431,8 +431,8 @@
 431|tháng tuổi
 432|· Chromium
 433|· Electron
-434|Engine này không còn nhận bản vá bảo mật. Bản cập nhật Sultan có engine mới hơn sẽ khắc phục, và tự cài ngay khi phát hành.
-435|Bản vá bảo mật đi kèm các bản cập nhật Sultan, vốn tự cài đặt.
+434|Bộ máy này có thể thiếu bản vá bảo mật. Tìm bản cập nhật Sultan có bộ máy mới hơn.
+435|Bản vá bảo mật đi kèm các phiên bản Sultan mới hơn.
 436|Phát trực tuyến được bảo vệ (Widevine):
 437|, phiên bản
 438|đang thiết lập…
@@ -548,7 +548,7 @@
 548|trên màn hình khóa khi bạn vắng mặt (lần cuối
 549|OK
 550|Không thể mở dấu trang và thông tin đăng nhập đã lưu (tệp bị hỏng). Sultan không động vào và sẽ không ghi đè lên tệp đó. Hãy khóa rồi mở khóa lại; nếu vẫn vậy, không có gì mới được lưu cho đến khi khắc phục xong.
-551|đã sẵn sàng. Khởi động lại để sử dụng (hoặc sẽ được cài khi bạn đóng Sultan lần tới). Bạn mở khóa bằng mật khẩu thường dùng.
+551| đã sẵn sàng. Khởi động lại hoặc thoát bình thường để cài đặt.
 552|Chế độ đọc hoạt động với bài viết trên trang web
 553|Không tìm thấy bài viết trên trang này cho chế độ đọc
 554|Hiện bản gốc
@@ -766,7 +766,7 @@
 766|Các trang web có thể nhận ra máy tính mà không cần cookie bằng cách đọc cách nó vẽ hình ảnh và phát âm thanh. Sultan thay đổi nhẹ các giá trị này cho từng trang, giống Brave.
 767|Tạm dừng video khi rút tai nghe hoặc tai nghe Bluetooth ngắt kết nối, để không có gì phát ra loa. Hoạt động khi Windows hiển thị tai nghe là thiết bị riêng.
 768|Riêng tư ngay từ đầu
-769|Quảng cáo, trình theo dõi, trình theo dõi ngụy trang và dấu vân tay trình duyệt bị chặn ngay từ đầu, và mọi kết nối đều dùng HTTPS khi trang web hỗ trợ.
+769|Chặn và bảo vệ dấu vân tay bật mặc định. Sultan thử HTTPS trước.
 770|vị trí của bạn
 771|bộ nhớ tạm của bạn
 772|thiết bị MIDI
@@ -1010,7 +1010,7 @@
 1010|Kiểm tra bản cập nhật
 1011|Bạn đang có phiên bản mới nhất.
 1012|Đang tải phiên bản mới.
-1013|Không kiểm tra được bản cập nhật. Hãy kiểm tra kết nối internet rồi thử lại.
+1013|Không thể kiểm tra cập nhật. Hãy thử lại sau.
 1014|Đăng nhập riêng
 1015|Thao tác này sẽ đăng xuất bạn khỏi mọi trang trong không gian làm việc này.
 1016|Đăng nhập riêng: cookie và dữ liệu trang được giữ riêng trong không gian làm việc đó, nên bạn có thể dùng tài khoản thứ hai ở đó. Mục yêu thích, thông tin đăng nhập đã lưu và lịch sử được dùng chung. Tiện ích mở rộng không chạy ở đó.
@@ -1024,3 +1024,27 @@
 1024|Sultan đã mở bản sao dữ liệu cũ hơn vì bản mới nhất bị hỏng. Những thay đổi gần đây của bạn có thể bị thiếu.
 1025|Hiện Sultan không đọc được tệp mật khẩu. Không có gì bị xóa. Hãy khởi động lại máy tính rồi mở lại Sultan.
 1026|Chưa nhập: {count}. Hãy giữ tệp cho đến khi bạn tự thêm các mục này.
+1027|Bản cập nhật có thể dùng nguồn khác nếu nguồn đầu tiên lỗi.
+1028|Sultan có thể khôi phục bản sao dữ liệu trước đó và thông báo cho bạn.
+1029|Tệp tải xuống chưa xong không còn hiển thị là đã xong.
+1030|Trang bắt đầu phản hồi con trỏ của bạn.
+1031|Các nút điều khiển vừa hơn trong cửa sổ hẹp.
+1032|Điểm mới trong Sultan {version}
+1033|Điểm mới
+1034|Đã cài đặt Sultan {version}.
+1035|Chưa có bản sao lưu trên máy tính này
+1036|Sao lưu gần nhất: {date}
+1037|Lưu bản sao lưu mới.
+1038|Không thể lưu ngày sao lưu trên máy tính này.
+1039|Đã nhập {new}, đã có {same}, không đọc được {invalid}.
+1040|Đang kiểm tra cập nhật…
+1041|Không có báo cáo về phiên bản mới hơn.
+1042|Sultan từ chối bản cập nhật không thể xác minh.
+1043|Không thể kiểm tra một số nguồn cập nhật.
+1044|Kiểm tra gần nhất:
+1045|Không thể mở.
+1046|Không đọc được cài đặt khóa. Thử lại hoặc đóng.
+1047|Cửa sổ không mở. Tải lại màn hình khóa hoặc đóng.
+1048|Đang chờ khóa. Đóng hoặc đợi yêu cầu kết thúc.
+1049|Không đọc được phản hồi khóa. Thử lại hoặc đóng.
+1050|Yêu cầu đã xong. Tải lại màn hình khóa hoặc đóng.

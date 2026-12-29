@@ -422,6 +422,9 @@ html[data-shell-theme="trace light"] body:not(.plain) .crest .logo path { fill: 
   html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) .side-btn.wp-btn.live::after,
   html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) :is(.gm-item:hover, .limiter.on, .miniplayer:not(.paused) .mp-title span)::before {
     background: var(--accent-text);
+  }
+}
+
 /* JOBS-352: only the hovered item gets a decorative layer. CSS is the
    centered fallback; the shell owner can supply local pointer coordinates.
    Existing hover backgrounds, selected/focus states and motion survive. */

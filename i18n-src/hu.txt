@@ -300,7 +300,7 @@
 300|Álcázott követők leleplezése
 301|Egyes webhelyek saját cím mögé rejtik a követőt. A Sultan megnézi, valójában hová vezet (titkosított DNS-en át), és blokkolja, ahogy a Brave.
 302|Netflix, Disney+ és más védett streaming
-303|A Google Widevine modulját használja, amelyet a Sultan egyszer letölt és naprakészen tart. Újraindítás után lép életbe.
+303|A Google Widevine modulját használja a védett lejátszáshoz. A változtatáshoz újraindítás kell.
 304|Átirányítások leállítása más webhelyekre
 305|Az oldalak csak akkor küldhetnek másik webhelyre, ha ott egy linkre kattintottál. Megakadályozza, hogy a hirdetések eltérítsék a lapot. Az Alt+O megnyit egy leállított címet.
 306|Kockázatos letöltések tiltása
@@ -309,7 +309,7 @@
 309|Egyes lejátszóknak szükségük van rájuk; kapcsold ki, ha egy videó nem töltődik be.
 310|Nyelv és írás
 311|Helyesírás-ellenőrzés gépelés közben
-312|Piros aláhúzás és javaslatok (jobb kattintás a szóra) a saját nyelveden és angolul. A szótárak egyszer töltődnek le a Google-től; amit gépelsz, sosem hagyja el a gépedet.
+312|A helyesírást a gépeden ellenőrzi. Szótárak letöltődhetnek a Google-től.
 313|Oldalak fordításának felajánlása
 314|Más nyelvű oldalakon fordítás gomb jelenik meg a címsorban. Csak ha rákattintasz, akkor kerül az oldal szövege a Google Fordítóhoz.
 315|Címek és kártyák kitöltése
@@ -431,8 +431,8 @@
 431|hónapos
 432|· Chromium
 433|· Electron
-434|Ez a motor már nem kap biztonsági javításokat. Egy újabb motorral készült Sultan-frissítés megoldja ezt, és megjelenésekor magától települ.
-435|A biztonsági javítások a Sultan-frissítésekkel érkeznek, amelyek maguktól települnek.
+434|Ebből a motorból hiányozhatnak biztonsági javítások. Keress újabb motorral rendelkező Sultan-frissítést.
+435|A biztonsági javítások újabb Sultan-verziókkal érkeznek.
 436|Védett streaming (Widevine):
 437|, verzió:
 438|beállítás folyamatban…
@@ -548,7 +548,7 @@
 548|a zárolási képernyőn, amíg távol voltál (utoljára:
 549|OK
 550|A mentett kedvenceidet és bejelentkezéseidet nem sikerült megnyitni (a fájl sérült). A Sultan nem nyúlt hozzá, és nem írja felül. Zárold, majd oldd fel újra; ha így marad, semmi új nem mentődik, amíg rendbe nem jön.
-551|elkészült. Indítsd újra a használatához (vagy a Sultan következő bezárásakor települ). A szokásos jelszavaddal oldod fel.
+551| készen áll. A telepítéshez indítsd újra vagy zárd be rendesen.
 552|Az olvasó mód webhelyek cikkeinél működik
 553|Ezen az oldalon nem található cikk az olvasó módhoz
 554|Eredeti megjelenítése
@@ -766,7 +766,7 @@
 766|A webhelyek sütik nélkül is felismerhetnek egy gépet abból, ahogyan képeket rajzol és hangot játszik le. A Sultan ezeket az értékeket minden webhelynél kissé megváltoztatja, ahogy a Brave.
 767|Szünetelteti a videókat, ha kihúzzák a fejhallgatót, vagy a Bluetooth-fejhallgató kapcsolata megszakad, így semmi sem szól a hangszórókból. Akkor működik, ha a Windows külön eszközként jeleníti meg a fejhallgatót.
 768|Alapból privát
-769|A hirdetések, nyomkövetők, álcázott nyomkövetők és az ujjlenyomat-követés kezdettől fogva le vannak tiltva, és minden kapcsolat HTTPS-t használ, ha a webhely támogatja.
+769|A blokkolás és ujjlenyomat-védelem alapból be van kapcsolva. A Sultan először HTTPS-t próbál.
 770|a tartózkodási helyedet
 771|a vágólapodat
 772|MIDI-eszközöket
@@ -1010,7 +1010,7 @@
 1010|Frissítések keresése
 1011|A legújabb verzióval rendelkezel.
 1012|Új verzió letöltése folyamatban.
-1013|Nem sikerült frissítéseket keresni. Ellenőrizd az internetkapcsolatot, és próbáld újra.
+1013|Nem sikerült frissítéseket keresni. Próbáld újra később.
 1014|Saját bejelentkezések
 1015|Ezzel kijelentkezel a munkaterület összes webhelyéről.
 1016|Saját bejelentkezések: a sütik és a webhelyadatok külön maradnak abban a munkaterületben, így ott egy második fiókot is használhatsz. A kedvencek, a mentett bejelentkezések és az előzmények közösek. A bővítmények ott nem futnak.
@@ -1024,3 +1024,27 @@
 1024|A Sultan az adataid egy korábbi másolatát nyitotta meg, mert a legújabb sérült volt. A legutóbbi módosításaid hiányozhatnak.
 1025|A Sultan most nem tudja beolvasni a jelszófájlját. Semmi sem törlődött. Indítsd újra a gépet, és nyisd meg újra a Sultant.
 1026|Nem importált: {count}. Tartsd meg a fájlt, amíg ezeket magad hozzá nem adod.
+1027|A frissítés másik forrást is használhat, ha az első nem működik.
+1028|A Sultan visszaállíthat korábbi adatmásolatot, és erről értesít.
+1029|A befejezetlen letöltések már nem látszanak késznek.
+1030|A kezdőlap reagál a mutatódra.
+1031|A vezérlők jobban elférnek keskeny ablakokban.
+1032|Újdonságok a Sultan {version} verzióban
+1033|Újdonságok
+1034|A Sultan {version} telepítve van.
+1035|Ezen a gépen még nincs mentés
+1036|Utolsó mentés: {date}
+1037|Ments új biztonsági másolatot.
+1038|Nem sikerült menteni a mentés dátumát ezen a gépen.
+1039|Importálva {new}, már megvolt {same}, olvashatatlan {invalid}.
+1040|Frissítések keresése…
+1041|Nem jelentettek újabb verziót.
+1042|A Sultan elutasított egy nem ellenőrizhető frissítést.
+1043|Néhány frissítési forrást nem sikerült ellenőrizni.
+1044|Utolsó ellenőrzés:
+1045|Nem nyitható meg.
+1046|Nem olvashatók a zárolás beállításai. Próbáld újra vagy zárd be.
+1047|Az ablak nem nyílt meg. Töltsd újra a zárolást vagy zárd be.
+1048|Várakozás a zárolásra. Zárd be vagy várd meg a kérés végét.
+1049|Nem olvasható a zárolás válasza. Próbáld újra vagy zárd be.
+1050|A kérés befejeződött. Töltsd újra a zárolást vagy zárd be.

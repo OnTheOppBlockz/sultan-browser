@@ -260,6 +260,7 @@ const commandPaletteImpl = (() => {
         try { if (await item.run() !== false) remember(item); } catch { toast(T('Not available.')); }
         return;
       }
+      status.classList.remove('quiet-empty','quiet-empty--search');
       status.textContent = T('Loading…');
       busy = true;
       try {
@@ -269,12 +270,13 @@ const commandPaletteImpl = (() => {
           input.focus();
         }
       } catch {
-        if (dialog === box) status.textContent = T('Not available.');
+        if (dialog === box) { status.classList.remove('quiet-empty','quiet-empty--search'); status.textContent = T('Not available.'); }
       } finally { busy = false; }
     }
     function render(index = 0, keep = null) {
       matches = rankEntries(entries, input.value);
       status.textContent = matches.length ? '' : T('No matches');
+      for (const c of ['quiet-empty', 'quiet-empty--search']) status.classList.toggle(c, mode === 'real' && !!input.value.trim() && !matches.length);
       const fragment = document.createDocumentFragment(), nextRows = new Map();
       matches.forEach((item, i) => {
         let row = previousRows.get(item);

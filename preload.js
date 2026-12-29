@@ -141,6 +141,7 @@ contextBridge.exposeInMainWorld('sultan', {
   videoRun: (wcId, scoreCode, code, opts) => ipcRenderer.invoke('video:run', wcId, scoreCode, code, opts),
   videoAllFrames: (wcId, code) => ipcRenderer.invoke('video:all-frames', wcId, code),
   tabPreview: (wcId) => ipcRenderer.invoke('tab:preview', wcId),
+  backupStatus: () => ipcRenderer.invoke('backup:status'),
   backupExport: (password) => ipcRenderer.invoke('backup:export', password),
   backupImport: (password) => ipcRenderer.invoke('backup:import', password),
   videoPrefGet: (host) => ipcRenderer.invoke('video:pref-get', host),

@@ -12,6 +12,36 @@
   const CALM_AFTER = 20000;
   let x = 0, y = 0, tailX = 0, tailY = 0, toX = 0, toY = 0, frame = 0, timer = 0;
 
+  const rowSelector = '#drawer-body :is(.fav,.hist,.dl,.login-row), #modal-body :is(.fav,.hist,.login-row,.dl,.tour-card,.wn-card), .settings-results :is(.row,.wp,.shader,.swatch), .settings-nav button, #quick-body :is(.row,.wp,.shader,.swatch), #command-results [role=option], .gxmenu .gm-item';
+  let row, rowFrame = 0, rowPoint;
+  const rowActive = () => !document.hidden && !reduced.matches && root.dataset.motion === 'full' &&
+    root.dataset.light !== '0' && !document.body.matches('.plain,.boss,.covered') && !!root.dataset.shellTheme;
+  function clearRow() {
+    if (rowFrame) cancelAnimationFrame(rowFrame);
+    rowFrame = 0; rowPoint = null;
+    if (row) for (const key of ['--row-light-x','--row-light-y','--row-edge-x','--row-edge-angle']) row.style.removeProperty(key);
+    row = null;
+  }
+  function aimRow(e) {
+    if (e.pointerType === 'touch' || !rowActive()) { clearRow(); return; }
+    const next = e.target.closest?.(rowSelector);
+    if (!next || next.matches(':disabled')) { clearRow(); return; }
+    if (row !== next) { clearRow(); row = next; }
+    rowPoint = { x: e.clientX, y: e.clientY };
+    if (!rowFrame) rowFrame = requestAnimationFrame(() => {
+      rowFrame = 0;
+      if (!row?.isConnected || !rowActive() || !row.matches(':hover')) { clearRow(); return; }
+      const r = row.getBoundingClientRect();
+      if (!r.width || !r.height) { clearRow(); return; }
+      const x = Math.max(0, Math.min(100, (rowPoint.x-r.left)/r.width*100));
+      const y = Math.max(0, Math.min(100, (rowPoint.y-r.top)/r.height*100));
+      row.style.setProperty('--row-light-x', x+'%');
+      row.style.setProperty('--row-light-y', y+'%');
+      row.style.setProperty('--row-edge-x', x+'%');
+      row.style.setProperty('--row-edge-angle', x < 50 ? '90deg' : '270deg');
+    });
+  }
+
   let pageActive = true;
   const effects = new Map();
   const lively = () => pageActive && !document.hidden && root.dataset.motion === 'full' && root.dataset.light !== '0' && !reduced.matches && !document.body.classList.contains('plain') &&
@@ -22,6 +52,7 @@
     spot.classList.remove('on');
   }
   function stop() {
+    clearRow();
     clearTimeout(timer); timer = 0;
     stopPointer();
     for (const [node, id] of effects) { clearTimeout(id); node.remove(); }
@@ -91,8 +122,9 @@
     aura.append(light);
     expire(light, 1400);
   }
-  addEventListener('pointermove', (e) => aim({ x: e.clientX, y: e.clientY }), { passive: true });
-  document.addEventListener('mouseleave', () => aim(null));
+  addEventListener('pointermove', (e) => { aim({ x: e.clientX, y: e.clientY }); aimRow(e); }, { passive: true });
+  document.addEventListener('mouseleave', () => { aim(null); clearRow(); });
+  addEventListener('pointercancel', clearRow);
   addEventListener('pointerdown', press, { passive: true, capture: true });
   addEventListener('keydown', () => { if (lively()) activity(); }, { passive: true });
   document.addEventListener('visibilitychange', activity);

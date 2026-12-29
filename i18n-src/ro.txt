@@ -300,7 +300,7 @@
 300|Demască urmăritorii deghizați
 301|Unele site-uri ascund un urmăritor în spatele unei adrese proprii. Sultan verifică unde duce de fapt (prin DNS criptat) și îl blochează, ca Brave.
 302|Netflix, Disney+ și alt streaming protejat
-303|Folosește modulul Widevine de la Google, pe care Sultan îl descarcă o dată și îl ține la zi. Are efect după repornire.
+303|Folosește Widevine de la Google pentru redare protejată. Modificările cer repornire.
 304|Oprește redirecționările către alte site-uri
 305|Paginile te pot trimite pe alt site doar dacă ai făcut clic pe un link acolo. Împiedică reclamele să preia fila. Alt+O deschide o adresă oprită.
 306|Blochează descărcările riscante
@@ -309,7 +309,7 @@
 309|Unele playere au nevoie de ele; dezactivează dacă un videoclip nu se încarcă.
 310|Limbă și scriere
 311|Verifică ortografia când scriu
-312|Sublinieri roșii și sugestii (clic dreapta pe cuvânt) în limba ta și în engleză. Dicționarele se descarcă o dată de la Google; ce scrii nu părăsește niciodată PC-ul.
+312|Ortografia este verificată pe PC-ul tău. Dicționarele se pot descărca de la Google.
 313|Oferă traducerea paginilor
 314|Pe paginile în altă limbă apare un buton de traducere în bara de adrese. Abia când faci clic pe el, textul paginii este trimis la Google Traducere.
 315|Completează adrese și carduri
@@ -431,8 +431,8 @@
 431|luni vechime
 432|· Chromium
 433|· Electron
-434|Acest motor nu mai primește remedieri de securitate. O actualizare Sultan cu un motor mai nou rezolvă asta și se instalează singură imediat ce apare.
-435|Remedierile de securitate vin cu actualizările Sultan, care se instalează singure.
+434|Acest motor poate să nu aibă corecții de securitate. Caută o actualizare Sultan cu motor mai nou.
+435|Corecțiile de securitate vin cu versiuni Sultan mai noi.
 436|Streaming protejat (Widevine):
 437|, versiunea
 438|se configurează…
@@ -548,7 +548,7 @@
 548|pe ecranul de blocare cât ai lipsit (ultima
 549|OK
 550|Favoritele și datele de conectare salvate nu au putut fi deschise (fișierul este deteriorat). Sultan nu l-a atins și nu va scrie peste el. Blochează și deblochează din nou; dacă rămâne așa, nu se salvează nimic nou până se rezolvă.
-551|este gata. Repornește ca să-l folosești (sau se instalează data viitoare când închizi Sultan). Deblochezi cu parola obișnuită.
+551| este gata. Repornește sau închide normal pentru instalare.
 552|Modul citire funcționează pe articolele de pe site-uri
 553|Niciun articol găsit pe această pagină pentru modul citire
 554|Afișează originalul
@@ -766,7 +766,7 @@
 766|Site-urile pot recunoaște un PC fără cookie-uri citind cum desenează imagini și redă sunet. Sultan modifică ușor aceste valori pentru fiecare site, ca Brave.
 767|Pune videoclipurile pe pauză când căștile sunt scoase sau căștile Bluetooth se deconectează, ca nimic să nu se audă în difuzoare. Funcționează când Windows afișează căștile ca dispozitiv separat.
 768|Privat de la început
-769|Reclamele, instrumentele de urmărire, cele deghizate și amprentarea sunt blocate de la început, iar fiecare conexiune folosește HTTPS când site-ul îl oferă.
+769|Blocarea și protecția împotriva amprentării pornesc active. Sultan încearcă mai întâi HTTPS.
 770|locația ta
 771|clipboardul tău
 772|dispozitivele MIDI
@@ -1010,7 +1010,7 @@
 1010|Caută actualizări
 1011|Ai cea mai nouă versiune.
 1012|Se descarcă o versiune nouă.
-1013|Actualizările nu au putut fi căutate. Verifică conexiunea la internet și încearcă din nou.
+1013|Nu s-au putut verifica actualizările. Încearcă mai târziu.
 1014|Autentificări proprii
 1015|Astfel vei fi deconectat de la toate site-urile din acest spațiu de lucru.
 1016|Autentificări proprii: cookie-urile și datele site-urilor rămân separate în acel spațiu de lucru, așa că poți folosi acolo un al doilea cont. Favoritele, autentificările salvate și istoricul sunt comune. Extensiile nu rulează acolo.
@@ -1024,3 +1024,27 @@
 1024|Sultan a deschis o copie mai veche a datelor tale, deoarece cea mai nouă era deteriorată. Ultimele modificări ar putea lipsi.
 1025|Sultan nu poate citi acum fișierul cu parola. Nu s-a șters nimic. Repornește PC-ul și deschide din nou Sultan.
 1026|Neimportate: {count}. Păstrează fișierul până le adaugi chiar tu.
+1027|Actualizările pot folosi altă sursă dacă prima eșuează.
+1028|Sultan poate recupera o copie anterioară a datelor și te anunță.
+1029|Descărcările incomplete nu mai apar ca finalizate.
+1030|Pagina de pornire reacționează la indicator.
+1031|Comenzile încap mai bine în ferestre înguste.
+1032|Noutăți în Sultan {version}
+1033|Noutăți
+1034|Sultan {version} este instalat.
+1035|Nicio copie de rezervă pe acest PC încă
+1036|Ultima copie: {date}
+1037|Salvează o copie nouă.
+1038|Nu s-a putut salva data copiei pe acest PC.
+1039|Importate {new}, existente {same}, ilizibile {invalid}.
+1040|Se verifică actualizările…
+1041|Nu s-a raportat o versiune mai nouă.
+1042|Sultan a refuzat o actualizare pe care nu a putut-o verifica.
+1043|Unele surse de actualizare nu au putut fi verificate.
+1044|Ultima verificare:
+1045|Nu s-a putut deschide.
+1046|Setările blocării nu au putut fi citite. Reîncearcă sau închide.
+1047|Fereastra nu s-a deschis. Reîncarcă blocarea sau închide.
+1048|Se așteaptă blocarea. Închide sau așteaptă finalizarea cererii.
+1049|Răspunsul blocării nu a putut fi citit. Reîncearcă sau închide.
+1050|Cererea s-a încheiat. Reîncarcă blocarea sau închide.

@@ -87,6 +87,7 @@ module.exports = (ctx, setUp) => {
 
   /* ---- cookies ---- */
   let netCrashes = 0, keepTimer = null, keepSoonTimer = null, lastKeep = 0;
+  let collectionEpoch = 0, lockCollection = null;
   let back = Promise.resolve(true); // true once the sign-ins are back. Until then the cookies in the engine are incomplete and are never saved.
   const busy = () => ctx.wiping || ctx.quitting || ctx.mode !== 'real' || !ctx.vaultKey;
   function bringBack(wait = 0) { back = tryBack(wait); return back; }
@@ -100,11 +101,17 @@ module.exports = (ctx, setUp) => {
     return false;
   }
   function afterNetCrash() { netCrashes++; bringBack(100); } // right after the crash the engine may never answer, so it tries again until it does
-  async function keep() {
-    if (!(await back) || busy()) return;
+  async function keep(token = null) {
+    const epoch = collectionEpoch, key = ctx.vaultKey;
+    // Ignore a periodic collection already awaiting the engine when lock starts,
+    // or a lock collection that outlives its time limit or vault session.
+    const current = () => epoch === collectionEpoch && key === ctx.vaultKey &&
+      (token ? lockCollection === token : !lockCollection) && !busy();
+    const commit = () => { if (token) token.dirty = true; else ctx.saveVault(); };
+    if (!(await back) || !current()) return;
     const crashes = netCrashes;
     lastKeep = Date.now();
-    if (!ctx.settings.keepSignedIn) { if (hasKept()) { forgetKept(); ctx.saveVault(); } return; }
+    if (!ctx.settings.keepSignedIn) { if (hasKept()) { forgetKept(); commit(); } return; }
     const now = [];
     for (const [id, ses] of open()) {
       let list = [];
@@ -114,14 +121,14 @@ module.exports = (ctx, setUp) => {
         httpOnly: !!c.httpOnly, sameSite: c.sameSite || 'unspecified', ...(c.session || !c.expirationDate ? {} : { expirationDate: c.expirationDate }),
       }))]);
     }
-    if (busy() || crashes !== netCrashes) return; // locked, closed or crashed meanwhile
+    if (!current() || crashes !== netCrashes) return; // locked, closed or crashed meanwhile
     let changed = ctx.unsaved;
     for (const [id, ses, next] of now) {
       if (idOf(ses) !== id || JSON.stringify(next) === JSON.stringify(kept(id).cookies)) continue; // (the space may be gone by now)
       kept(id).cookies = next;
       changed = true;
     }
-    if (changed) ctx.saveVault();
+    if (changed) commit();
   }
   async function restore() {
     if (ctx.mode !== 'real' || !ctx.vaultKey || !ctx.settings.keepSignedIn) return;
@@ -164,9 +171,22 @@ module.exports = (ctx, setUp) => {
   // The page script hands it over now and then; it's given back before the site's own code runs at the next visit.
   const STORAGE_MAX_SITE = 2 * 1024 * 1024, STORAGE_MAX_SITES = 150, STORAGE_MAX_TOTAL = 16 * 1024 * 1024;
   let storageTimer = null;
-  const saveSoon = () => { storageTimer ||= setTimeout(() => { storageTimer = null; try { if (ctx.vaultKey && ctx.mode === 'real') ctx.saveVault(); } catch { /* next save */ } }, 30000); }; // (and always when Sultan locks or closes)
+  const saveSoon = () => { if (lockCollection) { lockCollection.dirty = true; return; } storageTimer ||= setTimeout(() => { storageTimer = null; try { if (ctx.vaultKey && ctx.mode === 'real') ctx.saveVault(); } catch { /* next save */ } }, 30000); }; // (and always when Sultan locks or closes)
   function flushStorage() { if (!storageTimer) return; dropStorageTimer(); try { ctx.saveVault(); } catch { /* best effort */ } }
   function dropStorageTimer() { clearTimeout(storageTimer); storageTimer = null; }
+  function beginLockCollection() {
+    collectionEpoch++;
+    cancelSoon();
+    const token = lockCollection = { dirty: !!storageTimer };
+    dropStorageTimer();
+    return token;
+  }
+  function finishLockCollection(token) {
+    if (lockCollection !== token) return false;
+    collectionEpoch++;
+    lockCollection = null;
+    return token.dirty;
+  }
   const senderOrigin = (e) => { try { return new URL(e.senderFrame.url).origin; } catch { return ''; } };
   const storageOf = (e) => {
     if (e.sender.getType() !== 'webview' || ctx.mode !== 'real' || !ctx.vaultKey || !ctx.settings.keepSignedIn) return null;
@@ -217,5 +237,5 @@ module.exports = (ctx, setUp) => {
   const downloadSession = (id) => { const space = downloadedIn.get(id); return space >= 0 ? sessionOf(space) : null; };
   app.on('quit', () => clearInterval(keepTimer));
 
-  return { sessionOf, partitionFor, idOf, everySession, tidy, wipe, read, hasKept, forgetKept, forgetSites, bringBack, afterNetCrash, keep, startKeeping, cancelSoon, flushStorage, dropStorageTimer, noteDownload, downloadSession };
+  return { sessionOf, partitionFor, idOf, everySession, tidy, wipe, read, hasKept, forgetKept, forgetSites, bringBack, afterNetCrash, keep, startKeeping, cancelSoon, flushStorage, dropStorageTimer, beginLockCollection, finishLockCollection, noteDownload, downloadSession };
 };

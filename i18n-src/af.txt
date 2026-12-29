@@ -295,7 +295,7 @@
 300|Ontmasker vermomde spoorders
 301|Sommige webwerwe steek ’n spoorder agter ’n eie adres weg. Sultan kyk waarheen dit regtig gaan (oor geënkripteerde DNS) en blokkeer dit, soos Brave.
 302|Netflix, Disney+ en ander beskermde stroming
-303|Gebruik Google se Widevine-module, wat Sultan een keer haal en op datum hou. Tree in werking ná ’n herbegin.
+303|Gebruik Google se Widevine vir beskermde stroming. Herbegin vir veranderinge.
 304|Stop herleidings na ander webwerwe
 305|Bladsye kan jou net na ’n ander webwerf stuur as jy daar op ’n skakel geklik het. Keer dat advertensies die oortjie kaap. Alt+O maak ’n gestopte adres oop.
 306|Blokkeer riskante aflaaie
@@ -304,7 +304,7 @@
 309|Sommige spelers het dit nodig; skakel af as ’n video nie laai nie.
 310|Taal en skryf
 311|Kontroleer spelling terwyl ek tik
-312|Rooi onderstrepings en voorstelle (regsklik op die woord) in jou taal en Engels. Die woordeboeke word een keer van Google afgelaai; wat jy tik, verlaat nooit jou rekenaar nie.
+312|Spelling word op jou rekenaar nagegaan. Woordeboeke kan van Google afgelaai word.
 313|Bied aan om bladsye te vertaal
 314|Op bladsye in ’n ander taal verskyn ’n vertaalknoppie in die adresbalk. Eers wanneer jy daarop klik, word die bladsy se teks na Google Translate gestuur.
 315|Vul adresse en kaarte in
@@ -422,8 +422,8 @@
 431|maande oud
 432|· Chromium
 433|· Electron
-434|Hierdie enjin kry nie meer sekuriteitsregstellings nie. ’n Sultan-bywerking met ’n nuwer enjin los dit op en installeer homself sodra dit vrygestel word.
-435|Sekuriteitsregstellings kom saam met Sultan-bywerkings, wat hulself installeer.
+434|Hierdie enjin het dalk nie sekuriteitsregstellings nie. Soek 'n Sultan-opdatering met 'n nuwer enjin.
+435|Sekuriteitsregstellings kom met nuwer Sultan-weergawes.
 436|Beskermde stroming (Widevine):
 437|, weergawe
 438|word opgestel…
@@ -536,7 +536,7 @@
 548|op die sluitskerm terwyl jy weg was (laaste
 549|OK
 550|Jou gestoorde boekmerke en aanmeldings kon nie oopgemaak word nie (die lêer is beskadig). Sultan het dit nie aangeraak nie en sal dit nie oorskryf nie. Sluit en ontsluit weer; as dit so bly, word niks nuuts gestoor totdat dit opgelos is nie.
-551|is gereed. Herbegin om dit te gebruik (of dit installeer die volgende keer dat jy Sultan toemaak). Jy ontsluit met jou gewone wagwoord.
+551| is gereed. Herbegin of sluit normaalweg af om dit te installeer.
 552|Leesmodus werk met artikels op webwerwe
 553|Geen artikel op hierdie bladsy vir leesmodus gevind nie
 554|Wys oorspronklike
@@ -754,7 +754,7 @@
 766|Webwerwe kan ’n rekenaar sonder koekies herken deur te lees hoe dit prente teken en klank speel. Sultan verander dié waardes effens vir elke webwerf, soos Brave.
 767|Pouseer video’s wanneer jou oorfone uitgetrek word of Bluetooth-oorfone ontkoppel, sodat niks deur die luidsprekers speel nie. Werk wanneer Windows die oorfone as ’n eie toestel wys.
 768|Privaat van die begin af
-769|Advertensies, spoorders, vermomde spoorders en vingerafdrukke word van die begin af geblokkeer, en elke verbinding gebruik HTTPS wanneer die webwerf dit bied.
+769|Blokkering en vingerafdrukbeskerming is aanvanklik aan. Sultan probeer eers HTTPS.
 770|jou ligging
 771|jou knipbord
 772|MIDI-toestelle
@@ -998,7 +998,7 @@
 1010|Kyk vir opdaterings
 1011|Jy het die nuutste weergawe.
 1012|’n Nuwe weergawe word afgelaai.
-1013|Kon nie vir opdaterings kyk nie. Gaan die internetverbinding na en probeer weer.
+1013|Kon nie vir opdaterings kyk nie. Probeer later weer.
 1014|Eie aanmeldings
 1015|Dit meld jou by elke werf in hierdie werkruimte af.
 1016|Eie aanmeldings: koekies en werfdata bly in daardie werkruimte apart, sodat jy ’n tweede rekening daar kan gebruik. Gunstelinge, gestoorde aanmeldings en geskiedenis word gedeel. Uitbreidings loop nie daar nie.
@@ -1012,3 +1012,27 @@
 1024|Sultan het 'n vroeëre kopie van jou data oopgemaak, omdat die nuutste een beskadig was. Jou jongste veranderinge kan ontbreek.
 1025|Sultan kan sy wagwoordlêer nie nou lees nie. Niks is uitgevee nie. Herbegin die rekenaar en maak Sultan weer oop.
 1026|Nie ingevoer nie: {count}. Hou die lêer totdat jy dit self bygevoeg het.
+1027|Opdaterings kan 'n ander bron gebruik as die eerste misluk.
+1028|Sultan kan 'n vroeëre datakopie herstel en laat jou weet wanneer dit gebeur.
+1029|Onvoltooide aflaaie word nie meer as klaar gewys nie.
+1030|Die beginblad reageer op jou wyser.
+1031|Kontroles pas beter in smal vensters.
+1032|Wat is nuut in Sultan {version}
+1033|Wat is nuut
+1034|Sultan {version} is geïnstalleer.
+1035|Nog geen rugsteun op hierdie rekenaar nie
+1036|Laaste rugsteun: {date}
+1037|Stoor 'n nuwe rugsteun.
+1038|Kon nie die rugsteundatum op hierdie rekenaar stoor nie.
+1039|Ingevoer: {new}, reeds daar: {same}, onleesbaar: {invalid}.
+1040|Soek na opdaterings…
+1041|Geen nuwer weergawe is aangemeld nie.
+1042|Sultan het 'n opdatering geweier wat dit nie kon verifieer nie.
+1043|Sommige opdateringsbronne kon nie nagegaan word nie.
+1044|Laas nagegaan:
+1045|Kon nie oopmaak nie.
+1046|Kon nie die slotinstellings lees nie. Probeer weer of sluit.
+1047|Die venster het nie oopgemaak nie. Laai die slot weer of sluit.
+1048|Wag nog vir die slot. Sluit of wag tot die versoek klaar is.
+1049|Kon nie die slot se antwoord lees nie. Probeer weer of sluit.
+1050|Die versoek is klaar. Laai die slot weer of sluit.

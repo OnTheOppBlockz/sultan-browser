@@ -300,7 +300,7 @@
 300|Dedahkan penjejak yang menyamar
 301|Sesetengah laman menyembunyikan penjejak di sebalik alamat mereka sendiri. Sultan menyemak ke mana ia sebenarnya menuju (melalui DNS disulitkan) dan menyekatnya, seperti Brave.
 302|Netflix, Disney+ dan penstriman dilindungi lain
-303|Menggunakan modul Widevine Google, yang dimuat turun Sultan sekali dan sentiasa dikemas kini. Berkuat kuasa selepas dimulakan semula.
+303|Menggunakan Widevine Google untuk penstriman terlindung. Perubahan memerlukan mula semula.
 304|Hentikan ubah hala ke laman lain
 305|Halaman hanya boleh membawa anda ke laman lain jika anda mengklik pautan di situ. Menghalang iklan daripada merampas tab. Alt+O membuka alamat yang dihentikan.
 306|Sekat muat turun berisiko
@@ -309,7 +309,7 @@
 309|Sesetengah pemain memerlukannya; matikan jika video tidak dimuatkan.
 310|Bahasa dan penulisan
 311|Semak ejaan semasa menaip
-312|Garis bawah merah dan cadangan (klik kanan perkataan) dalam bahasa anda dan bahasa Inggeris. Kamus dimuat turun sekali daripada Google; apa yang anda taip tidak pernah meninggalkan PC anda.
+312|Ejaan disemak pada PC anda. Kamus boleh dimuat turun daripada Google.
 313|Tawarkan untuk menterjemah halaman
 314|Pada halaman dalam bahasa lain, butang terjemah muncul dalam bar alamat. Hanya apabila anda mengkliknya, teks halaman dihantar ke Google Translate.
 315|Isikan alamat dan kad
@@ -431,8 +431,8 @@
 431|bulan
 432|· Chromium
 433|· Electron
-434|Enjin ini tidak lagi menerima pembetulan keselamatan. Kemas kini Sultan dengan enjin yang lebih baharu membetulkannya, dan dipasang sendiri sebaik sahaja dikeluarkan.
-435|Pembetulan keselamatan datang bersama kemas kini Sultan, yang dipasang sendiri.
+434|Enjin ini mungkin kekurangan pembaikan keselamatan. Cari kemas kini Sultan dengan enjin lebih baharu.
+435|Pembaikan keselamatan hadir dengan versi Sultan lebih baharu.
 436|Penstriman dilindungi (Widevine):
 437|, versi
 438|sedang disediakan…
@@ -548,7 +548,7 @@
 548|pada skrin kunci semasa anda tiada (terakhir
 549|OK
 550|Penanda halaman dan log masuk tersimpan tidak dapat dibuka (fail rosak). Sultan tidak menyentuhnya dan tidak akan menulis gantinya. Kunci dan buka kunci semula; jika masih begitu, tiada yang baharu akan disimpan sehingga ia diselesaikan.
-551|sudah sedia. Mulakan semula untuk menggunakannya (atau ia dipasang apabila anda menutup Sultan seterusnya). Anda membuka kunci dengan kata laluan biasa.
+551| sedia. Mulakan semula atau keluar seperti biasa untuk memasangnya.
 552|Mod pembaca berfungsi pada artikel di laman web
 553|Tiada artikel ditemui pada halaman ini untuk mod pembaca
 554|Tunjukkan asal
@@ -766,7 +766,7 @@
 766|Laman boleh mengenali PC tanpa kuki dengan membaca cara PC melukis imej dan memainkan bunyi. Sultan mengubah sedikit nilai ini bagi setiap laman, seperti Brave.
 767|Menjeda video apabila fon kepala dicabut atau fon kepala Bluetooth terputus, supaya tiada apa-apa dimainkan melalui pembesar suara. Berfungsi apabila Windows menunjukkan fon kepala sebagai peranti tersendiri.
 768|Peribadi sejak awal
-769|Iklan, penjejak, penjejak yang menyamar dan cap jari digital disekat sejak awal, dan setiap sambungan menggunakan HTTPS apabila laman menawarkannya.
+769|Sekatan dan perlindungan cap jari aktif pada mulanya. Sultan mencuba HTTPS dahulu.
 770|lokasi anda
 771|papan keratan anda
 772|peranti MIDI
@@ -1010,7 +1010,7 @@
 1010|Semak kemas kini
 1011|Anda mempunyai versi terbaharu.
 1012|Versi baharu sedang dimuat turun.
-1013|Tidak dapat menyemak kemas kini. Semak sambungan internet dan cuba lagi.
+1013|Kemas kini tidak dapat disemak. Cuba lagi nanti.
 1014|Log masuk tersendiri
 1015|Ini akan melog keluar anda daripada semua laman dalam ruang kerja ini.
 1016|Log masuk tersendiri: kuki dan data laman kekal berasingan dalam ruang kerja itu, jadi anda boleh menggunakan akaun kedua di sana. Kegemaran, log masuk yang disimpan dan sejarah dikongsi. Sambungan tidak berjalan di sana.
@@ -1024,3 +1024,27 @@
 1024|Sultan membuka salinan data anda yang lebih awal kerana yang terbaharu rosak. Perubahan terkini anda mungkin tiada.
 1025|Sultan tidak dapat membaca fail kata laluannya sekarang. Tiada apa-apa dipadam. Mulakan semula PC dan buka Sultan sekali lagi.
 1026|Tidak diimport: {count}. Simpan fail itu sehingga anda menambahnya sendiri.
+1027|Kemas kini boleh menggunakan sumber lain jika yang pertama gagal.
+1028|Sultan boleh memulihkan salinan data lama dan memberitahu anda.
+1029|Muat turun belum selesai tidak lagi dipaparkan sebagai selesai.
+1030|Halaman mula bertindak balas kepada penuding anda.
+1031|Kawalan lebih muat dalam tetingkap sempit.
+1032|Perkara baharu dalam Sultan {version}
+1033|Perkara baharu
+1034|Sultan {version} dipasang.
+1035|Belum ada sandaran pada PC ini
+1036|Sandaran terakhir: {date}
+1037|Simpan sandaran baharu.
+1038|Tarikh sandaran tidak dapat disimpan pada PC ini.
+1039|Diimport {new}, sudah ada {same}, tidak terbaca {invalid}.
+1040|Menyemak kemas kini…
+1041|Tiada versi lebih baharu dilaporkan.
+1042|Sultan menolak kemas kini yang tidak dapat disahkan.
+1043|Sesetengah sumber kemas kini tidak dapat disemak.
+1044|Semakan terakhir:
+1045|Tidak dapat dibuka.
+1046|Tetapan kunci tidak dapat dibaca. Cuba lagi atau tutup.
+1047|Tetingkap tidak dibuka. Muat semula kunci atau tutup.
+1048|Masih menunggu kunci. Tutup atau tunggu permintaan selesai.
+1049|Respons kunci tidak dapat dibaca. Cuba lagi atau tutup.
+1050|Permintaan selesai. Muat semula kunci atau tutup.

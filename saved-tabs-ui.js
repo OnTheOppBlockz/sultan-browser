@@ -57,6 +57,7 @@ function renderSavedTabs(body) {
   const drawRows = () => {
     const shown = rows.filter((s) => listMatch(queryKey, { title: s.name, url: '' }));
     status.hidden = !rows.length || !!shown.length;
+    for (const c of ['quiet-empty', 'quiet-empty--search']) status.classList.toggle(c, mode === 'real' && !status.hidden);
     const message = status.hidden ? '' : T('No matches.');
     if (status.textContent !== message) status.textContent = message;
     list.replaceChildren(...shown.map((s, i) => {
@@ -148,17 +149,19 @@ function renderSavedTabs(body) {
       return row;
     }));
   };
+  const emptyHelp = el('div', { className: 'hint', textContent: 'Keep your open tabs under a name, to open them again later. Encrypted with your password.' });
   const draw = async () => {
     const saved = await window.sultan.savedTabsList().catch(() => null);
     if (!list.isConnected || !saved) return;
     rows = saved;
+    for (const c of ['quiet-empty', 'quiet-empty--saved']) emptyHelp.classList.toggle(c, mode === 'real' && !rows.length);
     if (rows.length <= 6 || !search) {
       search = listSearch(queryKey, rows.length, 'Search ', drawRows);
       searchHost.replaceChildren(...(search ? [search] : []));
     }
     drawRows();
   };
-  body.append(el('div', { className: 'hint', textContent: 'Keep your open tabs under a name, to open them again later. Encrypted with your password.' }),
+  body.append(emptyHelp,
     el('div', { className: 'row saved-tabs-actions' }, name, save, saveClose), searchHost, status, list);
   label(); draw();
 }

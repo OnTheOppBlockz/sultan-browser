@@ -300,7 +300,7 @@
 300|Desmascarar rastreadores disfarçados
 301|Alguns sites escondem um rastreador atrás de um endereço próprio. O Sultan verifica para onde ele leva de verdade (via DNS criptografado) e o bloqueia, como o Brave.
 302|Netflix, Disney+ e outros streamings protegidos
-303|Usa o módulo Widevine do Google, que o Sultan transfere uma vez e mantém atualizado. Vale após reiniciar.
+303|Usa o Widevine da Google para streaming protegido. As alterações exigem reinício.
 304|Impedir redirecionamentos para outros sites
 305|As páginas só podem mandar você para outro site se você clicou num link lá. Impede que anúncios sequestrem a aba. Alt+O abre um endereço bloqueado.
 306|Bloquear transferências perigosas
@@ -309,7 +309,7 @@
 309|Alguns players precisam deles; desligue se um vídeo não carregar.
 310|Idioma e escrita
 311|Verificar a ortografia enquanto digito
-312|Sublinhados vermelhos e sugestões (clique com o botão direito na palavra) no seu idioma e em inglês. Os dicionários são transferidos uma vez do Google; o que você digita nunca sai do seu PC.
+312|A ortografia é verificada no seu PC. Os dicionários podem ser transferidos da Google.
 313|Oferecer tradução de páginas
 314|Um botão de tradução aparece na barra de endereço em páginas em outro idioma. Só quando você clica nele o texto da página é enviado ao Google Tradutor.
 315|Preencher endereços e cartões
@@ -431,8 +431,8 @@
 431|meses
 432|· Chromium
 433|· Electron
-434|Este motor não recebe mais correções de segurança. Uma atualização do Sultan com um motor mais novo resolve isso, e se instala sozinha assim que for publicada.
-435|As correções de segurança chegam com as atualizações do Sultan, que se instalam sozinhas.
+434|Este motor pode não ter correções de segurança. Procure uma atualização do Sultan com um motor mais recente.
+435|As correções de segurança chegam com versões mais recentes do Sultan.
 436|Streaming protegido (Widevine):
 437|, versão
 438|a ser configurado…
@@ -548,7 +548,7 @@
 548|no ecrã de bloqueio enquanto você estava fora (a última
 549|OK
 550|Não foi possível abrir seus favoritos e logins guardados (o ficheiro está danificado). O Sultan não mexeu nele e não vai gravar por cima. Bloqueie e desbloqueie de novo; se continuar, nada novo será guardado até isso se resolver.
-551|está pronto. Reinicie para usar (ou ele será instalado na próxima vez que você fechar o Sultan). Você desbloqueia com sua palavra-passe de sempre.
+551| está pronta. Reinicie ou saia normalmente para a instalar.
 552|O modo de leitura funciona com artigos em sites
 553|Nenhum artigo encontrado nesta página para o modo de leitura
 554|Mostrar original
@@ -766,7 +766,7 @@
 766|Os sites podem reconhecer um PC sem cookies lendo como ele desenha imagens e reproduz som. O Sultan altera levemente esses valores para cada site, como o Brave.
 767|Pausa os vídeos quando os fones são desconectados ou os fones Bluetooth se desconectam, para que nada toque pelos alto-falantes. Funciona quando o Windows mostra os fones como um dispositivo próprio.
 768|Privado desde o início
-769|Anúncios, rastreadores, rastreadores disfarçados e impressão digital são bloqueados desde o início, e toda conexão usa HTTPS quando o site oferece.
+769|O bloqueio e a proteção contra impressão digital estão ativos de início. Sultan tenta primeiro HTTPS.
 770|sua localização
 771|sua área de transferência
 772|dispositivos MIDI
@@ -1010,7 +1010,7 @@
 1010|Procurar atualizações
 1011|Tem a versão mais recente.
 1012|Está a ser transferida uma nova versão.
-1013|Não foi possível procurar atualizações. Verifique a ligação à internet e tente novamente.
+1013|Não foi possível verificar atualizações. Tente mais tarde.
 1014|Sessões próprias
 1015|Isto termina a sua sessão em todos os sites deste espaço de trabalho.
 1016|Sessões próprias: os cookies e os dados dos sites ficam separados nesse espaço de trabalho, para poder usar aí uma segunda conta. Os favoritos, os inícios de sessão guardados e o histórico são partilhados. As extensões não funcionam aí.
@@ -1024,3 +1024,27 @@
 1024|O Sultan abriu uma cópia anterior dos seus dados porque a mais recente estava danificada. As últimas alterações podem estar em falta.
 1025|O Sultan não consegue ler o ficheiro da palavra-passe neste momento. Nada foi eliminado. Reinicie o PC e abra o Sultan novamente.
 1026|Não importados: {count}. Guarde o ficheiro até os adicionar manualmente.
+1027|As atualizações podem usar outra fonte se a primeira falhar.
+1028|O Sultan pode recuperar uma cópia anterior dos dados e avisa-o.
+1029|As transferências incompletas já não aparecem como concluídas.
+1030|A página inicial responde ao ponteiro.
+1031|Os controlos adaptam-se melhor a janelas estreitas.
+1032|Novidades do Sultan {version}
+1033|Novidades
+1034|Sultan {version} está instalado.
+1035|Ainda não há cópia de segurança neste PC
+1036|Última cópia: {date}
+1037|Guarde uma nova cópia.
+1038|Não foi possível guardar a data da cópia neste PC.
+1039|Importados {new}, já existentes {same}, ilegíveis {invalid}.
+1040|A verificar atualizações…
+1041|Não foi indicada uma versão mais recente.
+1042|O Sultan recusou uma atualização que não pôde verificar.
+1043|Não foi possível verificar algumas fontes de atualização.
+1044|Última verificação:
+1045|Não foi possível abrir
+1046|Não foi possível ler as definições de bloqueio. Tente novamente ou feche.
+1047|A janela não abriu. Volte a carregar o bloqueio ou feche.
+1048|Ainda a aguardar o bloqueio. Feche ou aguarde o fim do pedido.
+1049|Não foi possível ler a resposta do bloqueio. Tente novamente ou feche.
+1050|O pedido terminou. Volte a carregar o bloqueio ou feche.

@@ -211,6 +211,8 @@ body:not(.plain) :is(.drawer, .quick) { container: narrow-panel / inline-size; }
   .drawer-body .dl .acts > .btn { max-inline-size: 100%; }
   .drawer-body .fav .open .txt :is(span,small), .drawer-body .hist .open .txt :is(span,small) { white-space: normal; overflow-wrap: anywhere; }
 }
+}
+
 /* Quiet empty collections and successful searches with no matches.
    Existing text, live regions and controls retain their semantics. */
 body:not(.plain) :is(.panel-empty, .quiet-empty:not([hidden])) {

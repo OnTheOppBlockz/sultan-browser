@@ -300,7 +300,7 @@
 300|Atmaskot maskētus izsekotājus
 301|Dažas vietnes slēpj izsekotāju aiz savas adreses. Sultan pārbauda, kurp tā patiesībā ved (caur šifrētu DNS), un to bloķē, kā Brave.
 302|Netflix, Disney+ un cita aizsargāta straumēšana
-303|Izmanto Google Widevine moduli, ko Sultan lejupielādē vienreiz un uztur atjauninātu. Stājas spēkā pēc restartēšanas.
+303|Izmanto Google Widevine aizsargātai straumēšanai. Izmaiņām vajadzīgs restarts.
 304|Apturēt novirzīšanu uz citām vietnēm
 305|Lapas var jūs nosūtīt uz citu vietni tikai tad, ja tur noklikšķinājāt uz saites. Neļauj reklāmām pārņemt cilni. Alt+O atver apturētu adresi.
 306|Bloķēt riskantas lejupielādes
@@ -309,7 +309,7 @@
 309|Dažiem atskaņotājiem tie ir vajadzīgi; izslēdziet, ja video neielādējas.
 310|Valoda un rakstīšana
 311|Pārbaudīt pareizrakstību rakstot
-312|Sarkanas pasvītras un ieteikumi (labā poga uz vārda) jūsu valodā un angļu valodā. Vārdnīcas tiek lejupielādētas no Google vienreiz; tas, ko rakstāt, nekad nepamet jūsu datoru.
+312|Pareizrakstību pārbauda datorā. Vārdnīcas var lejupielādēt no Google.
 313|Piedāvāt lapu tulkošanu
 314|Lapās citā valodā adreses joslā parādās tulkošanas poga. Tikai tad, kad uz tās noklikšķināt, lapas teksts tiek nosūtīts uz Google tulkotāju.
 315|Aizpildīt adreses un kartes
@@ -431,8 +431,8 @@
 431|mēnešus vecs
 432|· Chromium
 433|· Electron
-434|Šis dzinējs vairs nesaņem drošības labojumus. Sultan atjauninājums ar jaunāku dzinēju to novērš un instalējas pats, tiklīdz tiek publicēts.
-435|Drošības labojumi pienāk ar Sultan atjauninājumiem, kas instalējas paši.
+434|Šim dzinējam var trūkt drošības labojumu. Meklējiet Sultan atjauninājumu ar jaunāku dzinēju.
+435|Drošības labojumi nāk ar jaunākām Sultan versijām.
 436|Aizsargāta straumēšana (Widevine):
 437|, versija
 438|tiek iestatīta…
@@ -548,7 +548,7 @@
 548|bloķēšanas ekrānā, kamēr jūs nebijāt (pēdējā
 549|Labi
 550|Saglabāto izlasi un pieteikšanās datus neizdevās atvērt (fails ir bojāts). Sultan to neaiztika un nepārrakstīs. Bloķējiet un atbloķējiet vēlreiz; ja tā paliek, nekas jauns netiks saglabāts, līdz tas būs atrisināts.
-551|ir gatavs. Restartējiet, lai to izmantotu (vai tas instalēsies nākamreiz, kad aizvērsiet Sultan). Atbloķēsiet ar ierasto paroli.
+551| ir gatava. Lai instalētu, restartējiet vai aizveriet parastā veidā.
 552|Lasīšanas režīms darbojas ar rakstiem vietnēs
 553|Šajā lapā netika atrasts raksts lasīšanas režīmam
 554|Rādīt oriģinālu
@@ -766,7 +766,7 @@
 766|Vietnes var atpazīt datoru bez sīkfailiem, nolasot, kā tas zīmē attēlus un atskaņo skaņu. Sultan katrai vietnei šīs vērtības nedaudz maina, kā Brave.
 767|Aptur video, kad austiņas tiek atvienotas vai Bluetooth austiņas zaudē savienojumu, lai nekas neskanētu caur skaļruņiem. Darbojas, ja Windows rāda austiņas kā atsevišķu ierīci.
 768|Privāts jau no sākuma
-769|Reklāmas, izsekotāji, maskēti izsekotāji un pirkstu nospiedumu izsekošana tiek bloķēti jau no sākuma, un katrs savienojums izmanto HTTPS, ja vietne to piedāvā.
+769|Bloķēšana un digitālo nospiedumu aizsardzība sākumā ir ieslēgta. Sultan vispirms mēģina HTTPS.
 770|jūsu atrašanās vietu
 771|jūsu starpliktuvi
 772|MIDI ierīces
@@ -1010,7 +1010,7 @@
 1010|Meklēt atjauninājumus
 1011|Jums ir jaunākā versija.
 1012|Tiek lejupielādēta jauna versija.
-1013|Neizdevās meklēt atjauninājumus. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.
+1013|Neizdevās pārbaudīt atjauninājumus. Mēģiniet vēlāk.
 1014|Atsevišķa pierakstīšanās
 1015|Tas jūs izraksta no visām vietnēm šajā darbvietā.
 1016|Atsevišķa pierakstīšanās: sīkfaili un vietņu dati tajā darbvietā paliek nošķirti, tāpēc tur varat izmantot otru kontu. Izlase, saglabātie pieteikšanās dati un vēsture ir kopīgi. Paplašinājumi tur nedarbojas.
@@ -1024,3 +1024,27 @@
 1024|Sultan atvēra agrāku tavu datu kopiju, jo jaunākā bija bojāta. Pēdējās izmaiņas var trūkt.
 1025|Sultan pašlaik nevar nolasīt paroles failu. Nekas nav izdzēsts. Restartē datoru un atver Sultan vēlreiz.
 1026|Nav importēts: {count}. Saglabā failu, līdz pievieno tos pats.
+1027|Atjauninājumiem var izmantot citu avotu, ja pirmais nedarbojas.
+1028|Sultan var atjaunot agrāku datu kopiju un par to paziņot.
+1029|Nepabeigtas lejupielādes vairs netiek rādītas kā pabeigtas.
+1030|Sākumlapa reaģē uz rādītāju.
+1031|Vadīklas labāk iederas šauros logos.
+1032|Jaunumi Sultan {version}
+1033|Jaunumi
+1034|Sultan {version} ir instalēts.
+1035|Šajā datorā vēl nav dublējuma
+1036|Pēdējais dublējums: {date}
+1037|Saglabājiet jaunu dublējumu.
+1038|Neizdevās saglabāt dublējuma datumu šajā datorā.
+1039|Importēti {new}, jau bija {same}, nenolasāmi {invalid}.
+1040|Pārbauda atjauninājumus…
+1041|Nav ziņots par jaunāku versiju.
+1042|Sultan noraidīja nepārbaudāmu atjauninājumu.
+1043|Dažus atjauninājumu avotus nevarēja pārbaudīt.
+1044|Pēdējā pārbaude:
+1045|Neizdevās atvērt.
+1046|Neizdevās nolasīt bloķēšanas iestatījumus. Mēģiniet vēlreiz vai aizveriet.
+1047|Logs neatvērās. Pārlādējiet bloķēšanu vai aizveriet.
+1048|Joprojām gaida bloķēšanu. Aizveriet vai gaidiet pieprasījuma beigas.
+1049|Neizdevās nolasīt bloķēšanas atbildi. Mēģiniet vēlreiz vai aizveriet.
+1050|Pieprasījums pabeigts. Pārlādējiet bloķēšanu vai aizveriet.

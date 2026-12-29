@@ -206,6 +206,7 @@ body { user-select: none; }
   }
 }
 }
+
 /* Icon family: consistent optical weights by size, without touching motion,
    favicons, logos, charts, web content, filled state markers or hit areas. */
 body:not(.plain) :is(.side-btn, .nav-btn, .tab-plus, .url-act, .url-lock) svg[viewBox="0 0 24 24"] {

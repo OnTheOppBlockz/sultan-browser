@@ -205,7 +205,7 @@ async function renderLogins(body) {
     // Like a fresh redraw, searching or updating the list hides revealed values.
     for (const entry of visibleRows.values()) entry.hide();
     if (!shown.length) children.push(list.length
-      ? el('div', { className: 'empty', textContent: T('No matches.') })
+      ? el('div', { className: 'empty quiet-empty quiet-empty--search', textContent: T('No matches.') })
       : mode === 'real' ? panelEmpty('logins', T('No saved logins yet. Sign in to a site and Sultan will offer to save it.'))
         : el('div', { className: 'empty', textContent: T('No saved logins yet. Sign in to a site and Sultan will offer to save it.') }));
     for (const { l, key, host, warn } of shown) {

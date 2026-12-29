@@ -300,7 +300,7 @@
 300|Paljasta varjatud jälgijad
 301|Mõned saidid peidavad jälgija oma aadressi taha. Sultan kontrollib, kuhu see tegelikult viib (krüptitud DNS-i kaudu), ja blokeerib selle, nagu Brave.
 302|Netflix, Disney+ ja muu kaitstud voogedastus
-303|Kasutab Google'i Widevine'i moodulit, mille Sultan laadib alla ühe korra ja hoiab ajakohasena. Jõustub pärast taaskäivitamist.
+303|Kasutab kaitstud voogedastuseks Google’i Widevine’i. Muudatused nõuavad taaskäivitust.
 304|Peata ümbersuunamised teistele saitidele
 305|Lehed saavad sind teisele saidile saata ainult siis, kui klõpsasid seal lingil. Takistab reklaamidel vahekaarti kaaperdamast. Alt+O avab peatatud aadressi.
 306|Blokeeri riskantsed allalaadimised
@@ -309,7 +309,7 @@
 309|Mõned mängijad vajavad neid; lülita välja, kui video ei laadi.
 310|Keel ja kirjutamine
 311|Kontrolli kirjutamisel õigekirja
-312|Punased allajoonimised ja soovitused (paremklõps sõnal) sinu keeles ja inglise keeles. Sõnaraamatud laaditakse Google'ist alla ühe korra; see, mida kirjutad, ei lahku kunagi sinu arvutist.
+312|Õigekirja kontrollitakse sinu arvutis. Sõnastikud võivad tulla Google’ist.
 313|Paku lehtede tõlkimist
 314|Teises keeles lehtedel ilmub aadressiribale tõlkenupp. Alles siis, kui sellel klõpsad, saadetakse lehe tekst Google'i tõlkesse.
 315|Täida aadresse ja kaarte
@@ -431,8 +431,8 @@
 431|kuud vana
 432|· Chromium
 433|· Electron
-434|See mootor ei saa enam turvaparandusi. Uuema mootoriga Sultani uuendus parandab selle ja installib end ise kohe, kui see avaldatakse.
-435|Turvaparandused tulevad koos Sultani uuendustega, mis installivad end ise.
+434|Sel mootoril võib puududa turvaparandusi. Otsi uuema mootoriga Sultani uuendust.
+435|Turvaparandused saabuvad uuemate Sultani versioonidega.
 436|Kaitstud voogedastus (Widevine):
 437|, versioon
 438|seadistamine…
@@ -548,7 +548,7 @@
 548|lukustuskuval, kui olid eemal (viimati
 549|OK
 550|Salvestatud lemmikuid ja sisselogimisi ei saanud avada (fail on kahjustatud). Sultan ei puutunud seda ega kirjuta sellele üle. Lukusta ja ava uuesti; kui see jääb nii, ei salvestata midagi uut enne, kui see on lahendatud.
-551|on valmis. Taaskäivita selle kasutamiseks (või see installitakse järgmisel Sultani sulgemisel). Avad luku oma tavalise parooliga.
+551| on valmis. Paigaldamiseks käivita uuesti või välju tavaliselt.
 552|Lugemisrežiim töötab veebisaitide artiklitega
 553|Sellelt lehelt ei leitud lugemisrežiimi jaoks artiklit
 554|Näita originaali
@@ -766,7 +766,7 @@
 766|Saidid võivad arvuti küpsisteta ära tunda, lugedes, kuidas see pilte joonistab ja heli mängib. Sultan muudab neid väärtusi iga saidi jaoks veidi, nagu Brave.
 767|Peatab videod, kui kõrvaklapid lahti ühendatakse või Bluetooth-kõrvaklappide ühendus katkeb, et midagi ei mängiks kõlaritest. Töötab, kui Windows näitab kõrvaklappe eraldi seadmena.
 768|Algusest peale privaatne
-769|Reklaamid, jälgijad, maskeeritud jälgijad ja sõrmejälgede jälgimine blokeeritakse algusest peale ning iga ühendus kasutab HTTPS-i, kui sait seda pakub.
+769|Blokeerimine ja sõrmejäljekaitse on alguses sees. Sultan proovib esmalt HTTPS-i.
 770|sinu asukohta
 771|sinu lõikelauda
 772|MIDI-seadmeid
@@ -1010,7 +1010,7 @@
 1010|Otsi uuendusi
 1011|Sul on uusim versioon.
 1012|Uut versiooni laaditakse alla.
-1013|Uuendusi ei saanud otsida. Kontrolli internetiühendust ja proovi uuesti.
+1013|Uuendusi ei saanud kontrollida. Proovi hiljem uuesti.
 1014|Oma sisselogimised
 1015|See logib sind selles tööruumis kõigist saitidest välja.
 1016|Oma sisselogimised: küpsised ja saitide andmed püsivad selles tööruumis eraldi, nii et saad seal kasutada teist kontot. Lemmikud, salvestatud sisselogimised ja ajalugu on ühised. Laiendused seal ei tööta.
@@ -1024,3 +1024,27 @@
 1024|Sultan avas sinu andmete varasema koopia, sest uusim oli rikutud. Viimased muudatused võivad puududa.
 1025|Sultan ei saa praegu oma paroolifaili lugeda. Midagi ei kustutatud. Taaskäivita arvuti ja ava Sultan uuesti.
 1026|Importimata: {count}. Hoia fail alles, kuni oled need ise lisanud.
+1027|Uuendused võivad kasutada teist allikat, kui esimene ei tööta.
+1028|Sultan saab taastada varasema andmekoopia ja teatab sellest.
+1029|Lõpetamata allalaadimisi ei näidata enam lõpetatuna.
+1030|Avaleht reageerib kursorile.
+1031|Juhtnupud mahuvad paremini kitsastesse akendesse.
+1032|Mis on uut Sultan {version} versioonis
+1033|Mis on uut
+1034|Sultan {version} on paigaldatud.
+1035|Selles arvutis pole veel varukoopiat
+1036|Viimane varukoopia: {date}
+1037|Salvesta uus varukoopia.
+1038|Varukoopia kuupäeva ei saanud selles arvutis salvestada.
+1039|Imporditud {new}, juba olemas {same}, loetamatud {invalid}.
+1040|Uuenduste kontrollimine…
+1041|Uuemast versioonist ei teatatud.
+1042|Sultan keeldus tõendamata uuendusest.
+1043|Mõnda uuendusallikat ei saanud kontrollida.
+1044|Viimane kontroll:
+1045|Ei saanud avada.
+1046|Luku seadeid ei saanud lugeda. Proovi uuesti või sulge.
+1047|Aken ei avanenud. Laadi lukk uuesti või sulge.
+1048|Luku ootel. Sulge või oota päringu lõppu.
+1049|Luku vastust ei saanud lugeda. Proovi uuesti või sulge.
+1050|Päring lõppes. Laadi lukk uuesti või sulge.

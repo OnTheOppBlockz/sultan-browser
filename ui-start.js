@@ -26,7 +26,7 @@ function wireUpdateBar(init) {
     if(!privateView()){bar.hidden=true;return;}
     if(ready && ready!==dismissed){
       kind='ready';
-      text.textContent='Sultan ' + ready + ' is ready. Restart to use it (or it installs next time you close Sultan). You’ll unlock with your usual password.';
+      text.textContent='Sultan ' + ready + T(' is ready. Restart or quit normally to install it.');
       go.textContent=T('Restart now');
     }else if(installed){
       kind='installed';
@@ -82,7 +82,7 @@ function wireUpdateBar(init) {
   recoverySet = !!init.recoverySet;
 
   START_PAGE = computeStartPage();
-  if (mode === 'real') blackStartPageOnce();
+  if (mode === 'real' && !init.reducedStart) blackStartPageOnce();
 
   if (mode === 'decoy') {
     // Plain-browser look: no Sultan branding, no settings
@@ -111,6 +111,7 @@ function wireUpdateBar(init) {
   restoreTabStrip(init, workspaces, newTab, activate);
 
   interfaceReady = true;
+  if (mode === 'real' && init.reducedStart) toast(T('Started without extensions and tabs. Restart to open your saved tabs.'));
   if (mode === 'real') { playEntrance(crestEl.querySelector('.logo'), 'unlocked'); SultanGlow.sweep(); }
   // A fresh window must never disclose an unlock through sound.
 

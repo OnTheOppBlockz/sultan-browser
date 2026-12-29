@@ -5,7 +5,7 @@ Click the sliders immediately to the left of the address. Check the site name at
 - **Secure connection** indicates HTTPS. It does not tell you whether the site is trustworthy. If you accepted a local device’s own certificate, look for **Encrypted, but not verified**.
 - **This site has no secure connection** indicates HTTP. **Can’t reach this page** means the load failed. **Local page** is used for pages without a website address.
 - **Ads and trackers blocked** appears when Sultan has a count for that page. It changes as the page loads.
-- If a page breaks, try **Pause blocking on this site**. The page reloads. Turn the switch off again to restore blocking.
+- If a page breaks and you trust it, use **Pause blocking on this site** in Site information, then turn the switch off again. The page reloads. The separate shield menu calls these actions **Try this site without blocking** and **Turn blocking back on here**.
 
 ## When Sultan stops a popup or redirect
 

@@ -16,13 +16,13 @@ To browse with the keyboard, press **Tab** from the search box. Press **Up** or 
 | Video and sound | Protected streaming, headphone behaviour, volume limit, saved zoom and reader settings |
 | [Downloads](downloads.md) | Destination folder, Ask each time, Ask before risky downloads and Check downloads for viruses |
 | Bookmarks | The **Bookmarks bar** for your favorites under the address bar |
-| About | Updates, welcome guide, browser version and streaming status |
+| About | Updates, welcome guide, browser version, streaming status and **Open-source licenses** |
 
 ## Keep Sultan up to date
 
 Under **Settings > About**, leave **Update Sultan automatically** on to receive fixes. The installed browser checks for new releases in the background. It checks the maker's signature on an update before installing it and refuses an unsigned or invalid update. If a check or download fails, Sultan may simply try again later.
 
-When a new version is ready, choose **Restart now** or let it install when you quit. Keep a separate encrypted backup of important data. A signed update confirms its origin and integrity, not that it is free of bugs.
+Choose **Check for updates** for a manual check. When a new version is ready, choose **Restart now** or let it install when you quit. Keep a separate encrypted backup of important data. A signed update confirms its origin and integrity, not that it is free of bugs.
 
 ## Search a site from the address bar
 
@@ -48,7 +48,7 @@ In **Settings > Video and sound**, **Remember video, zoom and reader settings pe
 
 ## Choose the look and size of the interface
 
-In **Look and feel > Colours**, choose **Trace** for the black and violet shell, **Dark** for dark surfaces or **Light** for light surfaces. **Same as Windows** switches between Light and Trace together with Windows. The accent changes separately in Quick setup. These options style the browser, not the sites themselves.
+In **Look and feel > Colours**, choose **Trace** for the black and violet shell, **Trace · Light** for violet lighting on a light shell, **Dark** for dark surfaces or **Light** for light surfaces. **Same as Windows** switches between Light and Trace together with Windows. The accent changes separately in Quick setup. These options style the browser, not the sites themselves.
 
 Use **Size of buttons and menus** to choose 90%, 100%, 110%, 125% or 150% without changing the zoom of the web page. **Size of site shortcuts on the start page** controls the tiles on Sultan's own start page. **Spacing between controls**, **Corner shape**, **Sidebar position**, **Tab position**, **Glow brightness** and **Font** are separate controls.
 

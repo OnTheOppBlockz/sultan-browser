@@ -173,7 +173,8 @@ function watchPlainWindow(win, opener) {
     if ((ctx.settings.blockHarmful === false || !(ctx.siteKind(e.url) === 'scam' || ctx.adultAd(at, e.url))) && !ctx.isPopupAd(e.url, at)
       && (recentGesture(wc) || !redirectBlocked({ from: at, to: e.url, intended: false, enabled: ctx.settings.redirectGuard }))) return;
     e.preventDefault();
-    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('popup-blocked', e.url);
+    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('popup-blocked', e.url, 0,
+      ctx.siteKind(e.url) !== 'scam' && !ctx.adultAd(at, e.url) && !ctx.isPopupAd(e.url, at) ? { source: at, repeatable: true } : undefined);
     if (!/^https?:/.test(wc.getURL())) setImmediate(() => { if (!win.isDestroyed()) win.destroy(); });
   };
   wc.on('will-navigate', guard);
@@ -216,7 +217,7 @@ app.on('web-contents-created', (_e, contents) => {
     if (!e.isMainFrame || !guarded || !redirectBlocked({ from: guarded, to: e.url, intended: hasIntent(contents, e.url), enabled: ctx.settings.redirectGuard })) return;
     e.preventDefault();
     stopped(ctx.cameFrom.get(contents.id) || contents.getURL(), e.url);
-    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send(opened ? 'popup-blocked' : 'redirect-blocked', e.url, opened ? contents.id : 0);
+    if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send(opened ? 'popup-blocked' : 'redirect-blocked', e.url, opened ? contents.id : 0, { source: ctx.cameFrom.get(contents.id) || contents.getURL(), repeatable: true });
     guarded = null; opened = false; trail.stopped(contents.id);
   });
 
@@ -261,7 +262,7 @@ app.on('web-contents-created', (_e, contents) => {
     if (!known && ctx.popupKind(url, contents.getURL()) === 'site' && !ctx.blockingPausedFor({ resourceType: 'popup', webContents: contents })) {
       ctx.countBlocked({ webContentsId: contents.id, resourceType: 'popup', url });
       stopped(contents.getURL(), url);
-      if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('popup-blocked', url);
+      if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('popup-blocked', url, 0, { source: contents.getURL(), repeatable: true });
       return { action: 'deny' };
     }
     // Pages that keep working with the window they opened (an invoice written into it, a chat, a payment step) get a
@@ -291,7 +292,7 @@ app.on('web-contents-created', (_e, contents) => {
         if (form) { formPosts.set(form, { url, postBody, referrer }); setTimeout(() => formPosts.delete(form), 30000); }
         ctx.mainWin.webContents.send('open-tab-behind', url, contents.id, { form, referrer: (referrer && referrer.url) || '', space: ctx.spaces.idOf(contents.session) }); // you stay on the page you were reading
       }
-      else { stopped(contents.getURL(), url); ctx.mainWin.webContents.send('popup-blocked', url); }
+      else { stopped(contents.getURL(), url); ctx.mainWin.webContents.send('popup-blocked', url, 0, { source: contents.getURL(), repeatable: true }); }
     }
     return { action: 'deny' };
   });
@@ -368,7 +369,7 @@ app.on('web-contents-created', (_e, contents) => {
     const ad = !link && ctx.settings.redirectGuard && /^https?:/i.test(at) && !ctx.sameSite(step || at, url) && !trail.maySendAway(step || at) && ctx.isPopupAd(url, step || at) && !ctx.blockingPausedFor({ resourceType: 'popup', webContents: contents });
     if (ad || redirectBlocked({ from: at, to: url, intended: fine, enabled: ctx.settings.redirectGuard })) {
       e.preventDefault(); trail.stopped(contents.id); stopped(at, url);
-      if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('redirect-blocked', url);
+      if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('redirect-blocked', url, 0, { source: at, repeatable: true });
     }
   });
 });

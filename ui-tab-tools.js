@@ -35,12 +35,13 @@ function renderExtensions(body) {
   body.append(el('div', { className: 'row' }, el('div', { className: 'label' }, 'Chrome extensions', el('div', { className: 'hint', textContent: 'With extensions on, site data can be stored on disk. Sultan tries to clear it on lock; extension data can remain. Restart required.' })), restart, box));
   if (!extensionsOn) return;
   const rows = el('div'), note = el('div', { className: 'hint', role: 'status' });
-  const draw = (list) => rows.replaceChildren(...list.map((x) => {
+  const emptyHelp = el('div', { className: 'hint', textContent: 'Choose the .zip or .crx file from the extension maker\u2019s own download page. Adding a newer file updates an extension. Not every Chrome extension works in Sultan.' });
+  const draw = (list) => { if (!Array.isArray(list)) return; rows.replaceChildren(...list.map((x) => {
     const act = (text, action) => { const b = el('button', { className: 'btn ghost small', textContent: text }); b.addEventListener('click', async () => draw(await window.sultan.extSet(x.dir, action))); return b; };
     const sites = x.reach === 'all' ? el('div', { className: 'hint', textContent: 'Can read and change every website' }) : el('div', { className: 'hint', translate: false, textContent: x.reach.slice(0, 6).join(', ') });
     return el('div', { className: 'row ext-row' }, x.icon ? el('img', { src: x.icon, alt: '' }) : '', el('div', { className: 'label' }, el('span', { translate: false, textContent: x.name + ' ' + x.version }), sites),
       ...(x.options ? [act('Options', 'options')] : []), act(x.on ? 'Turn off' : 'Turn on', x.on ? 'off' : 'on'), act('Remove', 'remove'));
-  }));
+  })); for (const c of ['quiet-empty', 'quiet-empty--extensions']) emptyHelp.classList.toggle(c, mode === 'real' && !list.length); };
   const add = el('button', { className: 'btn', textContent: 'Add extension\u2026' });
   add.addEventListener('click', async () => {
     add.disabled = true;
@@ -50,7 +51,7 @@ function renderExtensions(body) {
     if (res.ok) draw(res.list);
   });
   window.sultan.extList().then(draw);
-  body.append(rows, el('div', { className: 'row' }, el('div', { className: 'label' }, el('div', { className: 'hint', textContent: 'Choose the .zip or .crx file from the extension maker\u2019s own download page. Adding a newer file updates an extension. Not every Chrome extension works in Sultan.' })), add), note);
+  body.append(rows, el('div', { className: 'row' }, el('div', { className: 'label' }, emptyHelp), add), note);
 }
 
 function safeUrl(view) {

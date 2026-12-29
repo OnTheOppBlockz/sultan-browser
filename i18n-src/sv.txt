@@ -300,7 +300,7 @@
 300|Avslöja förklädda spårare
 301|Vissa webbplatser gömmer en spårare bakom en egen adress. Sultan kollar vart den egentligen går (via krypterad DNS) och blockerar den, precis som Brave.
 302|Netflix, Disney+ och annan skyddad strömning
-303|Använder Googles Widevine-modul, som Sultan hämtar en gång och håller uppdaterad. Gäller efter omstart.
+303|Använder Googles Widevine för skyddad strömning. Ändringar kräver omstart.
 304|Stoppa omdirigeringar till andra webbplatser
 305|Sidor kan bara skicka dig till en annan webbplats om du klickade på en länk där. Hindrar annonser från att kapa fliken. Alt+O öppnar en stoppad adress.
 306|Blockera riskabla nedladdningar
@@ -309,7 +309,7 @@
 309|Vissa spelare behöver dem; stäng av om en video inte läses in.
 310|Språk och skrivande
 311|Kontrollera stavning medan jag skriver
-312|Röda understrykningar och förslag (högerklicka på ordet) på ditt språk och engelska. Ordlistorna laddas ned en gång från Google; det du skriver lämnar aldrig datorn.
+312|Stavningen kontrolleras på din dator. Ordlistor kan hämtas från Google.
 313|Erbjud att översätta sidor
 314|På sidor på ett annat språk visas en översättningsknapp i adressfältet. Först när du klickar skickas sidans text till Google Översätt.
 315|Fyll i adresser och kort
@@ -431,8 +431,8 @@
 431|månader gammal
 432|· Chromium
 433|· Electron
-434|Den här motorn får inte längre säkerhetsrättningar. En Sultan-uppdatering med nyare motor löser det och installeras av sig själv när den publiceras.
-435|Säkerhetsrättningar kommer med Sultan-uppdateringar, som installeras av sig själva.
+434|Den här motorn kan sakna säkerhetsfixar. Leta efter en Sultan-uppdatering med nyare motor.
+435|Säkerhetsfixar kommer med nyare Sultan-versioner.
 436|Skyddad strömning (Widevine):
 437|, version
 438|ställs in…
@@ -548,7 +548,7 @@
 548|på låsskärmen medan du var borta (senast
 549|OK
 550|Dina sparade favoriter och inloggningar kunde inte öppnas (filen är skadad). Sultan lät den vara och skriver inte över den. Lås och lås upp igen; om det kvarstår sparas inget nytt förrän det är löst.
-551|är klar. Starta om för att använda den (annars installeras den nästa gång du stänger Sultan). Du låser upp med ditt vanliga lösenord.
+551| är klar. Starta om eller avsluta normalt för att installera.
 552|Läsläget fungerar för artiklar på webbplatser
 553|Ingen artikel hittades på sidan för läsläget
 554|Visa original
@@ -766,7 +766,7 @@
 766|Webbplatser kan känna igen en dator utan kakor genom att läsa av hur den ritar bilder och spelar ljud. Sultan ändrar värdena lite för varje webbplats, som Brave.
 767|Pausar videor när hörlurarna kopplas ur eller Bluetooth-hörlurar kopplas från, så att inget spelas i högtalarna. Fungerar när Windows visar hörlurarna som en egen enhet.
 768|Privat från början
-769|Annonser, spårare, förklädda spårare och fingeravtryck blockeras från början, och varje anslutning använder HTTPS när webbplatsen erbjuder det.
+769|Blockering och fingeravtrycksskydd är på från början. Sultan provar HTTPS först.
 770|din plats
 771|ditt urklipp
 772|MIDI-enheter
@@ -1010,7 +1010,7 @@
 1010|Sök efter uppdateringar
 1011|Du har den senaste versionen.
 1012|En ny version laddas ned.
-1013|Det gick inte att söka efter uppdateringar. Kontrollera internetanslutningen och försök igen.
+1013|Kunde inte söka efter uppdateringar. Försök igen senare.
 1014|Egna inloggningar
 1015|Detta loggar ut dig från alla webbplatser i den här arbetsytan.
 1016|Egna inloggningar: kakor och webbplatsdata hålls åtskilda i den arbetsytan, så att du kan använda ett andra konto där. Favoriter, sparade inloggningar och historik delas. Tillägg körs inte där.
@@ -1024,3 +1024,27 @@
 1024|Sultan öppnade en tidigare kopia av dina data eftersom den senaste var skadad. Dina senaste ändringar kan saknas.
 1025|Sultan kan inte läsa sin lösenordsfil just nu. Inget har raderats. Starta om datorn och öppna Sultan igen.
 1026|Inte importerade: {count}. Behåll filen tills du har lagt till dem själv.
+1027|Uppdateringar kan använda en annan källa om den första misslyckas.
+1028|Sultan kan återställa en äldre datakopia och meddelar dig om det.
+1029|Oavslutade nedladdningar visas inte längre som klara.
+1030|Startsidan reagerar på din pekare.
+1031|Kontroller passar bättre i smala fönster.
+1032|Nyheter i Sultan {version}
+1033|Nyheter
+1034|Sultan {version} är installerad.
+1035|Ingen säkerhetskopia på datorn ännu
+1036|Senaste kopia: {date}
+1037|Spara en ny säkerhetskopia.
+1038|Kunde inte spara datumet för säkerhetskopian på datorn.
+1039|Importerade {new}, fanns redan {same}, oläsliga {invalid}.
+1040|Söker efter uppdateringar…
+1041|Ingen nyare version rapporterades.
+1042|Sultan avvisade en uppdatering som inte kunde verifieras.
+1043|Vissa uppdateringskällor kunde inte kontrolleras.
+1044|Senaste kontroll:
+1045|Kunde inte öppna.
+1046|Kunde inte läsa låsinställningarna. Försök igen eller stäng.
+1047|Fönstret öppnades inte. Läs in låset igen eller stäng.
+1048|Väntar fortfarande på låset. Stäng eller vänta tills begäran avslutas.
+1049|Kunde inte läsa låsets svar. Försök igen eller stäng.
+1050|Begäran är klar. Läs in låset igen eller stäng.

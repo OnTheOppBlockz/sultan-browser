@@ -300,7 +300,7 @@
 300|Demaskuoti užmaskuotus sekiklius
 301|Kai kurios svetainės paslepia sekiklį už savo adreso. Sultan patikrina, kur jis iš tikrųjų veda (per užšifruotą DNS), ir jį blokuoja, kaip „Brave“.
 302|„Netflix“, „Disney+“ ir kitas apsaugotas srautinis perdavimas
-303|Naudoja „Google“ „Widevine“ modulį, kurį Sultan atsisiunčia vieną kartą ir nuolat atnaujina. Įsigalioja paleidus iš naujo.
+303|Naudoja Google Widevine apsaugotam srautui. Pakeitimams reikia paleisti iš naujo.
 304|Stabdyti peradresavimus į kitas svetaines
 305|Puslapiai gali jus nusiųsti į kitą svetainę tik tada, jei ten spustelėjote nuorodą. Neleidžia reklamoms užgrobti skirtuko. Alt+O atidaro sustabdytą adresą.
 306|Blokuoti rizikingus atsisiuntimus
@@ -309,7 +309,7 @@
 309|Kai kuriems leistuvams jų reikia; išjunkite, jei vaizdo įrašas neįsikelia.
 310|Kalba ir rašymas
 311|Tikrinti rašybą rašant
-312|Raudoni pabraukimai ir pasiūlymai (dešiniuoju pelės mygtuku spustelėkite žodį) jūsų kalba ir anglų kalba. Žodynai atsisiunčiami iš „Google“ vieną kartą; tai, ką rašote, niekada nepalieka jūsų kompiuterio.
+312|Rašyba tikrinama jūsų kompiuteryje. Žodynai gali būti atsisiųsti iš Google.
 313|Siūlyti versti puslapius
 314|Kitos kalbos puslapiuose adreso juostoje atsiranda vertimo mygtukas. Tik jį spustelėjus puslapio tekstas siunčiamas į „Google“ vertėją.
 315|Įvesti adresus ir korteles
@@ -431,8 +431,8 @@
 431|mėn. senumo
 432|· Chromium
 433|· Electron
-434|Šis variklis nebegauna saugos pataisų. Sultan naujinys su naujesniu varikliu tai išsprendžia ir įsidiegia pats, kai tik išleidžiamas.
-435|Saugos pataisos ateina su Sultan naujiniais, kurie įsidiegia patys.
+434|Šiam varikliui gali trūkti saugos pataisų. Ieškokite Sultan naujinimo su naujesniu varikliu.
+435|Saugos pataisos pateikiamos su naujesnėmis Sultan versijomis.
 436|Apsaugotas srautinis perdavimas („Widevine“):
 437|, versija
 438|nustatoma…
@@ -548,7 +548,7 @@
 548|užrakinimo ekrane, kol jūsų nebuvo (paskutinį kartą
 549|Gerai
 550|Išsaugoto adresyno ir prisijungimų atidaryti nepavyko (failas sugadintas). Sultan jo nelietė ir neperrašys. Užrakinkite ir vėl atrakinkite; jei taip išliks, nieko naujo nebus išsaugota, kol tai nebus išspręsta.
-551|paruoštas. Paleiskite iš naujo, kad jį naudotumėte (arba jis įsidiegs kitą kartą uždarius Sultan). Atrakinsite įprastu slaptažodžiu.
+551| paruošta. Įdiegti paleiskite iš naujo arba įprastai užverkite.
 552|Skaitymo režimas veikia su straipsniais svetainėse
 553|Šiame puslapyje nerasta straipsnio skaitymo režimui
 554|Rodyti originalą
@@ -766,7 +766,7 @@
 766|Svetainės gali atpažinti kompiuterį be slapukų, nuskaitydamos, kaip jis piešia vaizdus ir groja garsą. Sultan kiekvienai svetainei šias reikšmes šiek tiek pakeičia, kaip „Brave“.
 767|Pristabdo vaizdo įrašus, kai ausinės ištraukiamos arba „Bluetooth“ ausinės atsijungia, kad niekas negrotų per garsiakalbius. Veikia, kai „Windows“ rodo ausines kaip atskirą įrenginį.
 768|Privatu nuo pat pradžių
-769|Reklamos, sekikliai, užmaskuoti sekikliai ir skaitmeniniai pirštų atspaudai blokuojami nuo pat pradžių, o kiekvienas ryšys naudoja HTTPS, kai svetainė jį siūlo.
+769|Blokavimas ir atspaudų apsauga pradžioje įjungti. Sultan pirmiausia bando HTTPS.
 770|jūsų vietovę
 771|jūsų iškarpinę
 772|MIDI įrenginius
@@ -1010,7 +1010,7 @@
 1010|Ieškoti naujinimų
 1011|Turite naujausią versiją.
 1012|Atsisiunčiama nauja versija.
-1013|Nepavyko ieškoti naujinimų. Patikrinkite interneto ryšį ir bandykite dar kartą.
+1013|Nepavyko patikrinti naujinimų. Bandykite vėliau.
 1014|Atskiri prisijungimai
 1015|Taip būsite atjungti nuo visų šios darbo srities svetainių.
 1016|Atskiri prisijungimai: slapukai ir svetainių duomenys toje darbo srityje laikomi atskirai, todėl ten galite naudoti antrą paskyrą. Mėgstami puslapiai, išsaugoti prisijungimai ir istorija yra bendri. Plėtiniai ten neveikia.
@@ -1024,3 +1024,27 @@
 1024|Sultan atidarė ankstesnę tavo duomenų kopiją, nes naujausia buvo sugadinta. Paskutinių pakeitimų gali trūkti.
 1025|Sultan šiuo metu negali perskaityti slaptažodžio failo. Niekas neištrinta. Paleisk kompiuterį iš naujo ir vėl atidaryk Sultan.
 1026|Neimportuota: {count}. Pasilik failą, kol juos pridėsi pats.
+1027|Naujinimai gali naudoti kitą šaltinį, jei pirmasis neveikia.
+1028|Sultan gali atkurti ankstesnę duomenų kopiją ir apie tai pranešti.
+1029|Nebaigti atsisiuntimai nebebus rodomi kaip baigti.
+1030|Pradžios puslapis reaguoja į žymeklį.
+1031|Valdikliai geriau telpa siauruose languose.
+1032|Kas naujo Sultan {version}
+1033|Kas naujo
+1034|Sultan {version} įdiegta.
+1035|Šiame kompiuteryje dar nėra kopijos
+1036|Paskutinė kopija: {date}
+1037|Išsaugokite naują kopiją.
+1038|Nepavyko išsaugoti kopijos datos šiame kompiuteryje.
+1039|Importuota {new}, jau buvo {same}, neperskaityta {invalid}.
+1040|Tikrinami naujinimai…
+1041|Apie naujesnę versiją nepranešta.
+1042|Sultan atmetė naujinimą, kurio nepavyko patikrinti.
+1043|Kai kurių naujinimo šaltinių nepavyko patikrinti.
+1044|Paskutinė patikra:
+1045|Nepavyko atidaryti.
+1046|Nepavyko perskaityti užrakto nuostatų. Bandykite iš naujo arba užverkite.
+1047|Langas neatsidarė. Įkelkite užraktą iš naujo arba užverkite.
+1048|Dar laukiama užrakto. Užverkite arba palaukite užklausos pabaigos.
+1049|Nepavyko perskaityti užrakto atsakymo. Bandykite iš naujo arba užverkite.
+1050|Užklausa baigta. Įkelkite užraktą iš naujo arba užverkite.

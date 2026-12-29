@@ -295,7 +295,7 @@
 300|Fichua vifuatiliaji vilivyojificha
 301|Tovuti zingine huficha kifuatiliaji nyuma ya anwani yao wenyewe. Sultan huangalia kinakoelekea kweli (kupitia DNS iliyosimbwa) na kukizuia, kama Brave.
 302|Netflix, Disney+ na utiririshaji mwingine uliolindwa
-303|Hutumia moduli ya Widevine ya Google, ambayo Sultan huipakua mara moja na kuiweka ikiwa ya kisasa. Hufanya kazi baada ya kuzima na kuwasha.
+303|Hutumia Widevine ya Google kwa utiririshaji uliolindwa. Mabadiliko yanahitaji kuwasha upya.
 304|Zuia uelekezaji kwenye tovuti zingine
 305|Kurasa zinaweza kukupeleka kwenye tovuti nyingine tu ikiwa ulibofya kiungo hapo. Huzuia matangazo kuteka kichupo. Alt+O hufungua anwani iliyozuiwa.
 306|Zuia vipakuliwa hatari
@@ -304,7 +304,7 @@
 309|Baadhi ya vichezaji vinavihitaji; zima ikiwa video haipakii.
 310|Lugha na uandishi
 311|Kagua tahajia ninapoandika
-312|Mistari myekundu na mapendekezo (bofya kulia neno) kwa lugha yako na Kiingereza. Kamusi hupakuliwa mara moja kutoka Google; unachoandika hakitoki kamwe kwenye kompyuta yako.
+312|Tahajia hukaguliwa kwenye kompyuta yako. Kamusi zinaweza kupakuliwa kutoka Google.
 313|Jitolee kutafsiri kurasa
 314|Kwenye kurasa za lugha nyingine, kitufe cha kutafsiri huonekana kwenye upau wa anwani. Ukikibofya tu, maandishi ya ukurasa hutumwa kwa Google Tafsiri.
 315|Jaza anwani na kadi
@@ -422,8 +422,8 @@
 431|miezi
 432|· Chromium
 433|· Electron
-434|Injini hii haipati tena marekebisho ya usalama. Sasisho la Sultan lenye injini mpya hurekebisha hili, na hujisakinisha lenyewe mara linapotolewa.
-435|Marekebisho ya usalama huja na masasisho ya Sultan, yanayojisakinisha yenyewe.
+434|Injini hii huenda haina marekebisho ya usalama. Tafuta sasisho la Sultan lenye injini mpya zaidi.
+435|Marekebisho ya usalama huja na matoleo mapya ya Sultan.
 436|Utiririshaji uliolindwa (Widevine):
 437|, toleo
 438|inawekwa…
@@ -536,7 +536,7 @@
 548|kwenye skrini ya kufunga ulipokuwa haupo (mwisho
 549|Sawa
 550|Alamisho na kumbukumbu za kuingia zilizohifadhiwa haziwezi kufunguliwa (faili imeharibika). Sultan haijaigusa na haitaiandikia juu. Funga na ufungue tena; ikiendelea hivyo, hakuna kipya kitakachohifadhiwa hadi itatuliwe.
-551|iko tayari. Zima na uwashe ili kuitumia (au itasakinishwa utakapofunga Sultan wakati ujao). Utafungua kwa nenosiri lako la kawaida.
+551| liko tayari. Washa upya au funga kawaida ili kulisakinisha.
 552|Hali ya kusoma hufanya kazi na makala kwenye tovuti
 553|Hakuna makala iliyopatikana kwenye ukurasa huu kwa hali ya kusoma
 554|Onyesha asili
@@ -754,7 +754,7 @@
 766|Tovuti zinaweza kutambua kompyuta bila vidakuzi kwa kusoma jinsi inavyochora picha na kucheza sauti. Sultan hubadilisha thamani hizi kidogo kwa kila tovuti, kama Brave.
 767|Husitisha video vipokea sauti vinapochomolewa au vipokea sauti vya Bluetooth vinapotenganishwa, ili kisichezwe chochote kupitia spika. Hufanya kazi Windows inapoonyesha vipokea sauti kama kifaa chake.
 768|Faragha tangu mwanzo
-769|Matangazo, vifuatiliaji, vifuatiliaji vilivyojificha na alama za vidole huzuiwa tangu mwanzo, na kila muunganisho hutumia HTTPS tovuti inapoutoa.
+769|Uzuiaji na ulinzi wa alama ya kidijitali huwashwa mwanzoni. Sultan hujaribu HTTPS kwanza.
 770|mahali ulipo
 771|ubao wako wa kunakili
 772|vifaa vya MIDI
@@ -998,7 +998,7 @@
 1010|Tafuta masasisho
 1011|Una toleo jipya zaidi.
 1012|Toleo jipya linapakuliwa.
-1013|Imeshindwa kutafuta masasisho. Angalia muunganisho wa intaneti kisha ujaribu tena.
+1013|Haikuwezekana kukagua masasisho. Jaribu tena baadaye.
 1014|Uingiaji wa pekee
 1015|Hii inakutoa kwenye tovuti zote katika nafasi hii ya kazi.
 1016|Uingiaji wa pekee: vidakuzi na data ya tovuti hukaa kando katika nafasi hiyo ya kazi, kwa hivyo unaweza kutumia akaunti ya pili humo. Vipendwa, maelezo ya kuingia yaliyohifadhiwa na historia hushirikiwa. Viendelezi havifanyi kazi humo.
@@ -1012,3 +1012,27 @@
 1024|Sultan ilifungua nakala ya awali ya data yako kwa sababu ya karibuni ilikuwa imeharibika. Mabadiliko yako ya mwisho huenda yasiwepo.
 1025|Sultan haiwezi kusoma faili yake ya nenosiri kwa sasa. Hakuna kilichofutwa. Washa upya kompyuta na ufungue Sultan tena.
 1026|Hazikuingizwa: {count}. Weka faili hadi uziongeze mwenyewe.
+1027|Masasisho yanaweza kutumia chanzo kingine cha kwanza kikishindwa.
+1028|Sultan inaweza kurejesha nakala ya awali ya data na kukujulisha.
+1029|Vipakuliwa visivyokamilika havionyeshwi tena kama vimekamilika.
+1030|Ukurasa wa mwanzo huitikia kielekezi chako.
+1031|Vidhibiti vinatoshea zaidi kwenye madirisha membamba.
+1032|Mapya katika Sultan {version}
+1033|Mapya
+1034|Sultan {version} imesakinishwa.
+1035|Hakuna nakala rudufu kwenye kompyuta hii bado
+1036|Nakala ya mwisho: {date}
+1037|Hifadhi nakala rudufu mpya.
+1038|Haikuwezekana kuhifadhi tarehe ya nakala kwenye kompyuta hii.
+1039|Vilivyoletwa {new}, vilivyopo {same}, visivyosomwa {invalid}.
+1040|Inakagua masasisho…
+1041|Hakuna toleo jipya zaidi lililoripotiwa.
+1042|Sultan ilikataa sasisho ambalo haikuweza kuthibitisha.
+1043|Baadhi ya vyanzo vya masasisho havikuweza kukaguliwa.
+1044|Ukaguzi wa mwisho:
+1045|Haikufunguka.
+1046|Mipangilio ya kufunga haikusomeka. Jaribu tena au funga.
+1047|Dirisha halikufunguka. Pakia kufuli tena au funga.
+1048|Bado inasubiri kufuli. Funga au subiri ombi limalizike.
+1049|Jibu la kufuli halikusomeka. Jaribu tena au funga.
+1050|Ombi limekamilika. Pakia kufuli tena au funga.

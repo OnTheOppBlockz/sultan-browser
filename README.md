@@ -38,8 +38,9 @@ This picture shows an earlier layout. Now open [Downloads](docs/downloads.md) at
 
 ## What’s new
 
-**Version 2.8** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
+**Version 3.3.1** in short. The [Releases page](https://github.com/OnTheOppBlockz/sultan-browser/releases) has the full list.
 
+- **3.3.1** reports when an earlier vault copy was opened, handles unreadable password and settings files more carefully, checks backups, reports logins left out of imports, and improves download status and update reliability.
 - **3.3.0** lets a workspace have its own sign-ins, so you can use two accounts on the same site at once.
 - **3.2.0** adds the Trace look in white, closes a gap in the fingerprint protection, stops embedded players when headphones are unplugged, copies saved passwords without showing them, and prints whole articles from the reader.
 - **3.1.9** takes you to videos on other sites with one click, gives pages back their scrolling after a hidden cookie window, clears just the last hour of your history, and tells you when something could not be saved.
@@ -119,7 +120,7 @@ You don't need to do anything.
 - **Link tabs open next to their page, as tab islands:** a link that opens a new tab opens it behind the page you're reading, right after that page's tab and in the order you clicked. A coloured line under them shows which tabs belong together. Right-click one > *Fold tab island into one tab* tidies them away; the *+N* badge unfolds them again.
 - **Search in open tabs:** Ctrl+Space or the magnifier next to the + opens a search box over your open tabs: type part of a title or address, arrow keys, Enter.
 - **Tab previews:** hover a tab to see a small picture of its page (how it looked when you last had it in front), its title and site. Pictures stay in memory only. Switch: Quick setup > *Tab previews when you hover*.
-- **CPU limiter**: in Sultan Control. While Sultan keeps using more of the processor than you allow, the busiest tab in the background goes to sleep (never the one you're watching or one playing sound). Next to it are the RAM and network limiters.
+- **CPU limiter**: in Sultan Control, off by default. When you enable it and Sultan keeps using more of the processor than you allow, the busiest tab in the background goes to sleep (never the one you're watching or one playing sound). Next to it are the RAM and network limiters. Automatic tab sleep also starts off.
 - **Cleaner**: at the bottom of Sultan Control, tick what to clear (cache, cookies and sign-ins, site storage, history, recently closed tabs) and click *Clean*. Favorites, saved logins and private videos are never touched.
 - **Hot tabs:** Sultan Control (gauge icon) lists every tab with its CPU and memory, hungriest first, highlighted when it's hot, with *Sleep* and *Close*.
 - **Translucent panels:** side panels let the page show through, softly blurred.
@@ -174,7 +175,7 @@ Change the panic and boss keys in **Settings > Shortcuts**. Test them with anoth
 
 ## 5. If something goes wrong
 
-- **A site won't play a video or log in:** click the **shield** in the address bar and choose to pause blocking for that site, then reload.
+- **A site won't play a video or log in:** if you trust the site, click the **shield** and choose **Try this site without blocking**. Sultan reloads the page. Choose **Turn blocking back on here** in the same menu afterwards.
 - **"Sign in with Google" says the browser isn't secure** ("Couldn't sign you in"): close the sign-in window and try once more. If it keeps happening, open **Settings > Privacy and blocking > Google sign-in shows Sultan as**, switch it (Google Chrome / Firefox), and try again. As a last resort, sign in to that site with email and password.
 - **A pop-up you wanted was blocked:** press **Alt+O**.
 - **An empty gap where an ad was:** most are folded away automatically. If one stays, it does no harm; send a screenshot of the site so it can be added.
@@ -185,7 +186,7 @@ Change the panic and boss keys in **Settings > Shortcuts**. Test them with anoth
 - If **sound is missing**, check the speaker on the tab. For videos, check **Volume limit**. For browser controls, check **Settings > Look and feel > Interface sounds** and **Sound volume**.
 - **A site has no secure connection** — Sultan couldn't establish HTTPS for this visit. Check the address and try again later. Avoid entering passwords or payment details on HTTP pages.
 - **A site can't use your camera or microphone:** you may have clicked Block. Reset it in **Settings > Privacy and blocking > Site permissions**.
-- **A site looks wrong or a captcha keeps failing:** fingerprinting protection very rarely confuses a site. Pause blocking for that site with the shield, or switch off **Settings > Privacy and blocking > Block fingerprinting**.
+- **A site looks wrong or a captcha keeps failing:** filtering can affect some sites. If you trust the site, try **Try this site without blocking** in the shield menu and restore blocking afterwards. The separate **Block fingerprinting** setting is under **Settings > Privacy and blocking** and affects browsing more broadly.
 - **Signed out after locking?** Check **Settings > Privacy and blocking** > **Stay signed in to sites**. Sultan keeps cookies, simple site storage and Firebase sign-ins; a few sites, such as WhatsApp Web, tie you to a database that can't be kept. Sites can expire a session or require a new sign-in. Fresh start clears site data.
 - **Your saved favorites and logins couldn't be opened** — Sultan tries a previous copy when available. Keep your existing files and encrypted backups while you investigate the problem.
 - **This page isn't responding** — choose Wait to give it more time or Reload page to try again. Reloading can lose unsaved changes.
@@ -202,7 +203,7 @@ Uninstalling normally leaves the profile in `%APPDATA%\Sultan`. It includes encr
 
 Open **Settings** with the sliders in the sidebar. Click **Look and feel** under the search box, or type the name of a setting. Changes are saved automatically.
 
-Sultan's own look is called **Trace**: everything is black, and a thin violet line lights up corners and edges. A light runs round the address bar while a page loads, and the glow behind the sidebar and the top bar follows your mouse. It rests when nothing happens, and **Animations** switches the movement off. Under **Settings > Look and feel > Colours**, select **Trace**, **Dark** or **Light**. Dark and Light change the browser interface rather than forcing every website into that colour scheme; Quick setup changes the accent colour.
+Sultan's own look is called **Trace**: everything is black, and a thin violet line lights up corners and edges. A light runs round the address bar while a page loads, and the glow behind the sidebar and the top bar follows your mouse. It rests when nothing happens, and **Animations** switches the movement off. Under **Settings > Look and feel > Colours**, select **Trace**, **Trace · Light**, **Dark** or **Light**. Dark and Light change the browser interface rather than forcing every website into that colour scheme; Quick setup changes the accent colour.
 
 | Setting | What it changes |
 | --- | --- |
@@ -299,7 +300,7 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 - Sultan looks for signs that the login succeeded, including the password field disappearing. A site may skip the prompt or trigger one too early. Check the account before saving.
 - Sultan encrypts saved logins in the vault and leaves them out of the decoy browser.
 - Open the key icon in the sidebar to search, show, add or delete logins. Turn the feature off in Settings.
-- **Import your logins** from Chrome, Edge, Opera GX or Brave: export your passwords there (Settings > Passwords > Export), then choose **Import from a CSV file…** in **Saved logins** (the key icon). Afterwards Sultan offers to delete that file, since it holds your passwords in plain text.
+- **Import your logins** from Chrome, Edge or Brave: export passwords there, then choose **Import from a CSV file…** in **Saved logins** (the key icon). Check the imported and not-imported counts. If anything was left out, keep the CSV securely until you have added or verified those records. Sultan offers **Delete the file** only when nothing was left out; the CSV contains passwords in plain text.
 - Automatic filling requires HTTPS and the same origin (scheme, host and port) as the saved login. Some forms need manual entry.
 
 **Quick hide**
@@ -320,7 +321,7 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 - If the destination itself matches a blocking rule, Sultan can show **Sultan stopped an ad page**. Choose **Go back** if you did not intend to visit it.
 - Sultan tries to collapse empty ad boxes. Some gaps may remain.
 - The number on the shield shows how many ads and trackers were stopped on the page you're looking at.
-- The shield button opens a small menu: switch blocking off everywhere, or **pause it on just this site** when a player won't work. Paused sites are remembered encrypted ("Forget" in Settings clears them).
+- The shield button opens a small menu: **Block ads and trackers everywhere**, **Try this site without blocking**, or **Turn blocking back on here** when paused. Paused sites are remembered in the encrypted vault ("Forget" in Settings clears them).
 - If Sultan blocks a pop-up you expected, check the address in the notice. **Alt+O** opens the last available blocked address.
 - Supported sign-in windows stay linked to the requesting site and close when Sultan locks. The sign-in provider can still refuse a request.
 - For Google sign-in problems, check **Settings > Privacy and blocking > Google sign-in shows Sultan as**.
@@ -402,7 +403,7 @@ Sultan generates interface cues locally. The browser suppresses them when it los
 - The ad blocker stops ads loading, hides the boxes the filter lists know about, and folds away the empty space a blocked ad frame or picture leaves behind. A site that builds ads in an unusual way can still leave a gap now and then.
 - Theater mode enlarges the site's whole player, keeping its own buttons, including players embedded from another site. Press Esc or Alt+T to leave. A very unusual player may still not fit perfectly.
 - The blurred cover and screenshot protection deter casual snooping; they don't stop someone watching your screen in person.
-- Sultan uses the castLabs build of Electron. Check **Settings > About** to see your installed engine version.
+- Sultan uses the castLabs build of Electron. Check **Settings > About** to see your installed engine version, and choose **Open-source licenses** to read the bundled notices offline.
 - Pause on unplug depends on Windows reporting a separate audio device disconnecting. Headphones that share a device with the speakers may not trigger it.
 - The lock protects access to your vault. Websites can still see your public IP address and recognise accounts you use. Files saved outside Sultan have their own access controls.
 - Sultan’s interface translations were machine-assisted. Native speakers are welcome to suggest corrections.

@@ -81,7 +81,7 @@ function fixture(data = initial()) {
       ctx.applyWsVisibility();
     },
     ipcMain: { on(channel, fn) { assert.equal(channel, 'tabs:report'); ctx.reportHandler = fn; } },
-    TABS_KEPT: cap, mode: 'real', fromUI: () => true, isWebUrl: url => /^https?:/.test(url),
+    TABS_KEPT: cap, reducedStart: false, mode: 'real', fromUI: () => true, isWebUrl: url => /^https?:/.test(url),
     settings: { restoreTabs: false }, tabSaveTimer: null, openTabs: [],
   };
   const sandbox = vm.createContext(ctx);

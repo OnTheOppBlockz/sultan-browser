@@ -295,7 +295,7 @@
 300|Ilantad ang mga nakatagong tracker
 301|Itinatago ng ilang site ang tracker sa likod ng sarili nilang address. Tinitingnan ng Sultan kung saan talaga ito papunta (sa pamamagitan ng encrypted DNS) at bina-block ito, gaya ng Brave.
 302|Netflix, Disney+ at iba pang protektadong streaming
-303|Gumagamit ng Widevine module ng Google, na dina-download ng Sultan nang isang beses at pinananatiling updated. Umeepekto pagkatapos mag-restart.
+303|Gumagamit ng Widevine ng Google para sa protektadong streaming. Kailangang mag-restart para sa pagbabago.
 304|Pigilan ang mga redirect sa ibang site
 305|Maipapadala ka lang ng page sa ibang site kung nag-click ka ng link doon. Pinipigilan ang mga ad na agawin ang tab. Binubuksan ng Alt+O ang pinigilang address.
 306|I-block ang mapanganib na download
@@ -304,7 +304,7 @@
 309|Kailangan ito ng ilang player; i-off kung hindi naglo-load ang video.
 310|Wika at pagsusulat
 311|Suriin ang spelling habang nagta-type
-312|Pulang salungguhit at mungkahi (i-right-click ang salita) sa iyong wika at sa Ingles. Isang beses dina-download ang mga diksiyonaryo mula sa Google; hindi kailanman umaalis sa iyong PC ang tina-type mo.
+312|Sa iyong PC sinusuri ang baybay. Maaaring mag-download ng diksyunaryo mula sa Google.
 313|Mag-alok na isalin ang mga page
 314|Sa mga page na nasa ibang wika, may lalabas na button ng pagsasalin sa address bar. Kapag na-click mo lang ito ipinapadala ang text ng page sa Google Translate.
 315|Punan ang mga address at card
@@ -422,8 +422,8 @@
 431|buwan na
 432|· Chromium
 433|· Electron
-434|Hindi na nakakatanggap ng security fix ang engine na ito. Inaayos ito ng update ng Sultan na may mas bagong engine, at kusa itong nag-i-install kapag inilabas na.
-435|Dumarating ang mga security fix kasama ng mga update ng Sultan, na kusang nag-i-install.
+434|Maaaring kulang sa security fix ang engine na ito. Maghanap ng update ng Sultan na may mas bagong engine.
+435|Dumarating ang security fix sa mas bagong bersyon ng Sultan.
 436|Protektadong streaming (Widevine):
 437|, bersyon
 438|sine-set up…
@@ -536,7 +536,7 @@
 548|sa lock screen habang wala ka (huli noong
 549|OK
 550|Hindi mabuksan ang naka-save na mga bookmark at login (sira ang file). Hindi ito ginalaw ng Sultan at hindi ito o-overwrite-in. I-lock at i-unlock muli; kung ganoon pa rin, walang bagong mase-save hanggang maayos ito.
-551|ay handa na. I-restart para gamitin ito (o mag-i-install ito sa susunod mong pagsara ng Sultan). Mag-a-unlock ka gamit ang karaniwang password.
+551| handa na. Mag-restart o lumabas nang normal para i-install ito.
 552|Gumagana ang reader mode sa mga artikulo sa mga website
 553|Walang nakitang artikulo sa page na ito para sa reader mode
 554|Ipakita ang orihinal
@@ -754,7 +754,7 @@
 766|Makikilala ng mga site ang PC kahit walang cookies sa pagbasa kung paano ito gumuguhit ng larawan at nagpapatugtog ng tunog. Bahagyang binabago ng Sultan ang mga ito para sa bawat site, gaya ng Brave.
 767|Pino-pause ang mga video kapag tinanggal ang headphones o nadiskonekta ang Bluetooth headphones, para walang tumunog sa speaker. Gumagana kapag ipinapakita ng Windows ang headphones bilang sariling device.
 768|Pribado mula sa simula
-769|Bina-block mula sa simula ang mga ad, tracker, nakatagong tracker at fingerprinting, at gumagamit ng HTTPS ang bawat koneksyon kapag inaalok ito ng site.
+769|Naka-on sa simula ang pag-block at proteksyon sa fingerprint. Inuuna ng Sultan ang HTTPS.
 770|ang iyong lokasyon
 771|ang iyong clipboard
 772|mga MIDI device
@@ -998,7 +998,7 @@
 1010|Tingnan kung may update
 1011|Nasa iyo ang pinakabagong bersyon.
 1012|Dina-download ang bagong bersyon.
-1013|Hindi matingnan kung may update. Suriin ang koneksyon sa internet at subukang muli.
+1013|Hindi nasuri ang mga update. Subukan muli mamaya.
 1014|Sariling mga pag-sign in
 1015|Isa-sign out ka nito sa lahat ng site sa workspace na ito.
 1016|Sariling mga pag-sign in: nananatiling hiwalay ang cookies at data ng site sa workspace na iyon, kaya makakagamit ka roon ng pangalawang account. Pinagsasaluhan ang mga paborito, naka-save na login at history. Hindi tumatakbo roon ang mga extension.
@@ -1012,3 +1012,27 @@
 1024|Binuksan ng Sultan ang mas naunang kopya ng data mo dahil sira ang pinakabago. Maaaring wala ang mga huling pagbabago mo.
 1025|Hindi mabasa ng Sultan ang password file nito ngayon. Walang binura. I-restart ang PC at buksan ulit ang Sultan.
 1026|Hindi na-import: {count}. Itago ang file hanggang maidagdag mo ang mga ito.
+1027|Maaaring gumamit ng ibang source ng update kung bigo ang una.
+1028|Maaaring ibalik ng Sultan ang naunang kopya ng data at sasabihin ito sa iyo.
+1029|Hindi na ipinapakitang tapos ang mga di-kumpletong download.
+1030|Tumutugon ang start page sa iyong pointer.
+1031|Mas kasya ang mga kontrol sa makikitid na window.
+1032|Ano ang bago sa Sultan {version}
+1033|Ano ang bago
+1034|Naka-install ang Sultan {version}.
+1035|Wala pang backup sa PC na ito
+1036|Huling backup: {date}
+1037|Mag-save ng bagong backup.
+1038|Hindi na-save ang petsa ng backup sa PC na ito.
+1039|Na-import {new}, naroon na {same}, di mabasa {invalid}.
+1040|Sinusuri ang mga update…
+1041|Walang naiulat na mas bagong bersyon.
+1042|Tinanggihan ng Sultan ang update na hindi nito ma-verify.
+1043|Hindi nasuri ang ilang source ng update.
+1044|Huling sinuri:
+1045|Hindi mabuksan.
+1046|Hindi mabasa ang lock settings. Subukan muli o isara.
+1047|Hindi bumukas ang window. I-load muli ang lock o isara.
+1048|Naghihintay pa sa lock. Isara o hintaying matapos ang kahilingan.
+1049|Hindi mabasa ang tugon ng lock. Subukan muli o isara.
+1050|Tapos na ang kahilingan. I-load muli ang lock o isara.

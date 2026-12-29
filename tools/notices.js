@@ -41,12 +41,42 @@ const html = `<!DOCTYPE html>
   summary { padding: 9px 0; cursor: pointer; }
   summary:focus-visible { outline: 2px solid #c4b5fd; }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 Consolas, monospace; color: #c9c4d6; }
+  h1 { font-size: 1.5rem; margin: 0 0 10px; }
+  h2 { font-size: 1.15rem; margin: 20px 0 6px; }
+  li { margin: 4px 0; overflow-wrap: anywhere; }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; }
+    body { background: #fff; color: #24202b; }
+    details { border-color: #b7adbf; }
+    pre { color: #433c4d; }
+    summary:focus-visible { outline-color: #56379b; }
+  }
 </style>
 </head>
 <body>
-<p>Sultan is made with the open-source software below. Thank you to everyone who works on it.</p>
-<p>The engine is Electron in castLabs' version, with Chromium. The notices for the engine are in LICENSE.electron.txt and LICENSES.chromium.html in the folder Sultan is installed in.</p>
-<p>Parts under the Mozilla Public License 2.0 are used unchanged. Their source code is at the address shown with each part, and the license is at https://www.mozilla.org/MPL/2.0/.</p>
+<h1>Open-source credits</h1>
+<p>Thank you to the people who make Sultan's browser engine, libraries and protection lists.</p>
+<h2>Browser engine</h2>
+<ul>
+<li>Electron: https://github.com/electron/electron; castLabs builds: https://github.com/castlabs/electron-releases</li>
+<li>Chromium: https://chromium.googlesource.com/chromium/src; Node.js: https://github.com/nodejs/node; FFmpeg: https://ffmpeg.org/</li>
+</ul>
+<p>Read LICENSE.electron.txt and LICENSES.chromium.html in the installed application folder for the engine notices. Google Widevine is a separate proprietary component.</p>
+<h2>Protection lists</h2>
+<ul>
+<li>EasyList, EasyPrivacy and regional EasyList contributors: https://easylist.to/</li>
+<li>uBlock Origin and uAssets contributors: https://github.com/uBlockOrigin/uAssets</li>
+<li>Peter Lowe: https://pgl.yoyo.org/adservers/; Fanboy: https://secure.fanboy.co.nz/</li>
+<li>AdGuard and regional list maintainers: https://github.com/AdguardTeam/AdguardFilters</li>
+<li>HaGeZi: https://github.com/hagezi/dns-blocklists</li>
+</ul>
+<p>Each list has its own authors and license; see the original list headers and project notices. The list sources are also recorded in Sultan's filter-lists.js and site-lists.js.</p>
+<h2>Library licenses and source</h2>
+<p>Expand the packages below for their copyright and license texts. For MPL 2.0 packages, the following package-version addresses and the upstream addresses in the notices help locate source. The MPL license is at https://www.mozilla.org/MPL/2.0/. Package links are not a guarantee of corresponding source availability.</p>
+<details><summary>Package versions under MPL 2.0</summary><ul>
+${packages.filter((p) => p.license === 'MPL-2.0').map((p) => `<li>${esc(p.name)} ${esc(p.version)}: https://www.npmjs.com/package/${esc(p.name)}/v/${esc(p.version)}</li>`).join('\n')}
+</ul></details>
+<h2>Full license notices</h2>
 ${packages.map((p) => `<details><summary>${esc(p.name)} ${esc(p.version)} (${esc(p.license)})</summary><pre>${esc([p.author, p.repo, ...p.texts].filter(Boolean).join('\n\n'))}</pre></details>`).join('\n')}
 </body>
 </html>

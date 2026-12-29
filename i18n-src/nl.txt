@@ -300,7 +300,7 @@
 300|Vermomde trackers ontmaskeren
 301|Sommige sites verstoppen een tracker achter een eigen adres. Sultan kijkt waar het echt naartoe gaat (via versleutelde DNS) en blokkeert het, zoals Brave.
 302|Netflix, Disney+ en andere beveiligde streaming
-303|Gebruikt Googles Widevine-module, die Sultan één keer ophaalt en bijwerkt. Werkt na opnieuw starten.
+303|Gebruikt Googles Widevine voor beveiligde streaming. Wijzigingen vereisen een herstart.
 304|Omleidingen naar andere sites stoppen
 305|Pagina’s kunnen je alleen naar een andere site sturen als je daar op een link klikte. Voorkomt dat advertenties het tabblad kapen. Alt+O opent een gestopt adres.
 306|Riskante downloads blokkeren
@@ -309,7 +309,7 @@
 309|Sommige spelers hebben ze nodig; zet dit uit als een video niet laadt.
 310|Taal en schrijven
 311|Spelling controleren tijdens het typen
-312|Rode onderstrepingen en suggesties (rechtsklik op het woord) in je taal en Engels. De woordenboeken worden één keer van Google gedownload; wat je typt verlaat je pc nooit.
+312|Spelling wordt op je pc gecontroleerd. Woordenboeken kunnen van Google worden gedownload.
 313|Aanbieden om pagina’s te vertalen
 314|Op pagina’s in een andere taal verschijnt een vertaalknop in de adresbalk. Pas als je erop klikt, wordt de tekst van de pagina naar Google Translate gestuurd.
 315|Adressen en kaarten invullen
@@ -431,8 +431,8 @@
 431|maanden oud
 432|· Chromium
 433|· Electron
-434|Deze engine krijgt geen beveiligingsupdates meer. Een Sultan-update met een nieuwere engine lost dit op en installeert zichzelf zodra hij verschijnt.
-435|Beveiligingsupdates komen met Sultan-updates, die zichzelf installeren.
+434|Deze engine mist mogelijk beveiligingsfixes. Zoek een Sultan-update met een nieuwere engine.
+435|Beveiligingsfixes komen met nieuwere Sultan-versies.
 436|Beveiligde streaming (Widevine):
 437|, versie
 438|wordt ingesteld…
@@ -548,7 +548,7 @@
 548|op het vergrendelscherm ingevoerd terwijl je weg was (laatst
 549|OK
 550|Je opgeslagen favorieten en logins konden niet worden geopend (het bestand is beschadigd). Sultan heeft het ongemoeid gelaten en schrijft er niet overheen. Vergrendel en ontgrendel opnieuw; blijft dit zo, dan wordt er niets nieuws opgeslagen tot het is opgelost.
-551|staat klaar. Start opnieuw om hem te gebruiken (of hij wordt geïnstalleerd als je Sultan de volgende keer sluit). Je ontgrendelt met je gewone wachtwoord.
+551| is klaar. Start opnieuw of sluit normaal af om te installeren.
 552|Leesmodus werkt bij artikelen op websites
 553|Geen artikel gevonden op deze pagina voor de leesmodus
 554|Origineel tonen
@@ -766,7 +766,7 @@
 766|Sites kunnen een pc zonder cookies herkennen door uit te lezen hoe die afbeeldingen tekent en geluid afspeelt. Sultan verandert deze waarden per site een beetje, zoals Brave.
 767|Pauzeert video’s als je koptelefoon wordt losgekoppeld of een bluetooth-koptelefoon de verbinding verbreekt, zodat er niets via de speakers speelt. Werkt als Windows de koptelefoon als eigen apparaat toont.
 768|Standaard privé
-769|Advertenties, trackers, vermomde trackers en fingerprinting worden vanaf het begin geblokkeerd, en elke verbinding gebruikt HTTPS als de site dat aanbiedt.
+769|Blokkering en vingerafdrukbescherming staan eerst aan. Sultan probeert eerst HTTPS.
 770|je locatie
 771|je klembord
 772|MIDI-apparaten
@@ -1010,7 +1010,7 @@
 1010|Zoeken naar updates
 1011|Je hebt de nieuwste versie.
 1012|Er wordt een nieuwe versie gedownload.
-1013|Zoeken naar updates is niet gelukt. Controleer de internetverbinding en probeer het opnieuw.
+1013|Kon niet controleren op updates. Probeer het later opnieuw.
 1014|Eigen aanmeldingen
 1015|Hiermee word je afgemeld bij alle sites in deze werkruimte.
 1016|Eigen aanmeldingen: cookies en sitegegevens blijven in die werkruimte gescheiden, zodat je daar een tweede account kunt gebruiken. Favorieten, opgeslagen logins en geschiedenis worden gedeeld. Extensies werken daar niet.
@@ -1024,3 +1024,27 @@
 1024|Sultan heeft een eerdere kopie van je gegevens geopend, omdat de nieuwste beschadigd was. Je laatste wijzigingen kunnen ontbreken.
 1025|Sultan kan zijn wachtwoordbestand nu niet lezen. Er is niets verwijderd. Start de pc opnieuw op en open Sultan opnieuw.
 1026|Niet geïmporteerd: {count}. Bewaar het bestand tot je deze zelf hebt toegevoegd.
+1027|Updates kunnen een andere bron gebruiken als de eerste mislukt.
+1028|Sultan kan een eerdere gegevenskopie herstellen en meldt dit.
+1029|Onvolledige downloads worden niet meer als voltooid getoond.
+1030|De startpagina reageert op je aanwijzer.
+1031|Bediening past beter in smalle vensters.
+1032|Nieuw in Sultan {version}
+1033|Wat is nieuw
+1034|Sultan {version} is geïnstalleerd.
+1035|Nog geen back-up opgeslagen op deze pc
+1036|Laatste back-up: {date}
+1037|Sla een nieuwe back-up op.
+1038|Kon de back-updatum op deze pc niet opslaan.
+1039|Geïmporteerd {new}, bestond al {same}, onleesbaar {invalid}.
+1040|Controleren op updates…
+1041|Geen nieuwere versie gemeld.
+1042|Sultan weigerde een update die het niet kon verifiëren.
+1043|Sommige updatebronnen konden niet worden gecontroleerd.
+1044|Laatste controle:
+1045|Kon niet openen.
+1046|Kon de vergrendelingsinstellingen niet lezen. Probeer opnieuw of sluit.
+1047|Het venster opende niet. Laad de vergrendeling opnieuw of sluit.
+1048|Wacht nog op vergrendeling. Sluit of wacht tot het verzoek klaar is.
+1049|Kon het antwoord van de vergrendeling niet lezen. Probeer opnieuw of sluit.
+1050|Verzoek voltooid. Laad de vergrendeling opnieuw of sluit.

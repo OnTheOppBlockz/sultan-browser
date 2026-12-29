@@ -117,7 +117,7 @@ test('oversize by one byte fails before opening a file or replacing a readable o
   f.ctx.favorites = [{ url: url + 'retry', title: 'Retry' }];
   assert.equal((await run.export()).ok, true);
   assert.equal(openBackup(PW, fs.readFileSync(f.file)).favorites[0].title, 'Retry');
-  assert.deepEqual(fs.readdirSync(f.root), [path.basename(f.file)]);
+  assert.deepEqual(fs.readdirSync(f.root).sort(), ['backup-status.bin', path.basename(f.file)].sort());
 });
 
 test('exact encrypted size limit saves and restores; a larger prior file explains refusal without changing it', async t => {
@@ -160,5 +160,5 @@ test('disk full opening, partially writing or flushing a temp file, or replacing
   const restored = ctxOf(f.root);
   assert.equal((await f.bind(restored).import()).ok, true);
   assert.equal(restored.favorites[0].title, 'Updated');
-  assert.deepEqual(fs.readdirSync(f.root), [path.basename(f.file)]);
+  assert.deepEqual(fs.readdirSync(f.root).sort(), ['backup-status.bin', path.basename(f.file)].sort());
 });

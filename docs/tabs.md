@@ -63,6 +63,6 @@ Choose **Sleep** to unload a background page. Reopening it reloads the address, 
 
 ## Memory of tabs you left
 
-Soon after you leave a tab, it gives back memory it only keeps in case, such as pictures of pages you opened there before. The tab does not go to sleep: nothing reloads, and it is there at once when you return. A tab that plays something is left alone.
+Soon after you leave a tab, it gives back memory it only keeps in case, such as pictures of pages you opened there before. With **Tab sleep**, the RAM limiter and CPU limiter off (the defaults), this memory cleanup does not force the tab to reload. A tab you deliberately put to sleep reloads when you reopen it. A tab that plays something is left alone.
 
 [Back to the guide](../README.md)

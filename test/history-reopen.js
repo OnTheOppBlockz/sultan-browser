@@ -19,7 +19,7 @@ function fixture() {
   const doc = {activeElement:null};
   function el(tag, props={}, ...children) {
     const n = {tag, value:tag==='select'?'all':'', textContent:'', children:[], hidden:false, disabled:false, parent:null,
-      classList:{add(){},remove(){}},
+      classList:{add(){},remove(){},toggle(){}},
       setAttribute(k,v){this[k]=v;}, removeAttribute(k){delete this[k];},
       append(...nodes){for(const x of nodes){ if(x.tag==='fragment'){this.append(...x.children);continue;} x.parent=this;this.children.push(x);}},
       replaceChildren(...nodes){for(const x of this.children)x.parent=null;this.children=[];this.append(...nodes);},

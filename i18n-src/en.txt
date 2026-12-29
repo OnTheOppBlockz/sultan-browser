@@ -300,7 +300,7 @@ Uses EasyList, EasyPrivacy and uBlock lists, refreshed daily.
 Unmask disguised trackers
 Some sites hide a tracker behind an address of their own. Sultan looks up where it really goes (over encrypted DNS) and blocks it, like Brave.
 Netflix, Disney+ and other protected streaming
-Uses Google’s Widevine module, which Sultan fetches once and keeps up to date. Takes effect after a restart.
+Uses Google’s Widevine for protected streaming. Changes need a restart.
 Stop redirects to other sites
 Pages can only send you to another site when you clicked a link there. Stops ads hijacking the tab. Alt+O opens a stopped address.
 Block risky downloads
@@ -309,7 +309,7 @@ Block third-party cookies
 Some players need these; turn off if a video won’t load.
 Language and writing
 Check spelling while I type
-Red underlines and suggestions (right-click the word) in your language and English. The dictionaries are downloaded once from Google; what you type never leaves your PC.
+Spelling is checked on your PC. Dictionaries may download from Google.
 Offer to translate pages
 A translate button appears in the address bar on pages in another language. Only when you click it, the page’s text is sent to Google Translate.
 Fill in addresses and cards
@@ -431,8 +431,8 @@ up to date
  months old
  · Chromium 
  · Electron 
-This engine no longer gets security fixes. A Sultan update with a newer engine fixes this, and installs by itself once it is published.
-Security fixes arrive with Sultan updates, which install by themselves.
+This engine may lack security fixes. Check for a Sultan update with a newer engine.
+Security fixes arrive with newer Sultan versions.
 Protected streaming (Widevine): 
 , version 
 being set up…
@@ -548,7 +548,7 @@ Stopped this page sending you to
  typed on the lock screen while you were away (last 
 OK
 Your saved favorites and logins couldn’t be opened (the file is damaged). Sultan left it untouched and won’t save over it. Lock and unlock again; if this stays, nothing new is saved until it’s sorted.
- is ready. Restart to use it (or it installs next time you close Sultan). You’ll unlock with your usual password.
+ is ready. Restart or quit normally to install it.
 Reader mode works on articles on websites
 No article found on this page for reader mode
 Show original
@@ -766,7 +766,7 @@ Block fingerprinting
 Sites can recognise a PC without cookies by reading how it draws pictures and plays sound. Sultan changes these readouts slightly for every site, as Brave does.
 Pauses videos when your headphones are unplugged or Bluetooth headphones disconnect, so nothing plays through the speakers. Works when Windows lists the headphones as their own device.
 Private by default
-Ads, trackers, disguised trackers and fingerprinting are blocked from the start, and every connection uses HTTPS when the site offers it.
+Blocking and fingerprint protection start on. Sultan tries HTTPS first.
 your location
 your clipboard
 MIDI devices
@@ -1010,7 +1010,7 @@ Import your bookmarks and saved logins from another browser.
 Check for updates
 You have the newest version.
 A new version is downloading.
-Couldn’t check for updates. Check the internet connection and try again.
+Couldn’t check for updates. Try again later.
 Own sign-ins
 This signs you out of every site in this workspace.
 Own sign-ins: cookies and site data stay separate in that workspace, so you can use a second account there. Favorites, saved logins and history are shared. Extensions don’t run there.
@@ -1024,3 +1024,27 @@ Start a new download
 Sultan opened an earlier copy of your data, because the newest one was damaged. Your latest changes may be missing.
 Sultan can’t read its password file at the moment. Nothing was deleted. Restart the PC and open Sultan again.
 Not imported: {count}. Keep the file until you have added these yourself.
+Updates can use another source when the first one fails.
+Sultan can recover an earlier data copy and tells you when it does.
+Incomplete downloads are no longer shown as finished.
+The start page responds to your pointer.
+Controls fit better in narrow windows.
+What’s new in Sultan {version}
+What’s new
+Sultan {version} is installed.
+No backup saved yet on this PC
+Last backup: {date}
+Save a fresh backup.
+Could not save the backup date on this PC.
+Imported {new}, already there {same}, could not be read {invalid}.
+Checking for updates…
+No newer version was reported.
+Sultan refused an update it could not verify.
+Some update sources could not be checked.
+Last checked:
+Could not open.
+Could not read the lock settings. Try again or close.
+The window did not open. Try loading the lock again or close.
+Still waiting for the lock. Close or wait for the request to finish.
+Could not read the lock response. Try again or close.
+The request finished. Try loading the lock again or close.

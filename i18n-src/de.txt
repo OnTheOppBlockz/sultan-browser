@@ -300,7 +300,7 @@
 300|Getarnte Tracker enttarnen
 301|Manche Seiten verstecken einen Tracker hinter einer eigenen Adresse. Sultan schaut nach, wohin sie wirklich führt (über verschlüsseltes DNS), und blockiert sie, wie Brave.
 302|Netflix, Disney+ und anderes geschütztes Streaming
-303|Nutzt Googles Widevine-Modul, das Sultan einmal holt und aktuell hält. Wirkt nach einem Neustart.
+303|Nutzt Googles Widevine für geschütztes Streaming. Änderungen erfordern einen Neustart.
 304|Weiterleitungen auf andere Seiten stoppen
 305|Seiten können dich nur auf eine andere Seite schicken, wenn du dort auf einen Link geklickt hast. Verhindert, dass Werbung den Tab kapert. Alt+O öffnet eine gestoppte Adresse.
 306|Riskante Downloads blockieren
@@ -309,7 +309,7 @@
 309|Manche Player brauchen sie; schalte das aus, wenn ein Video nicht lädt.
 310|Sprache und Schreiben
 311|Rechtschreibung beim Tippen prüfen
-312|Rote Unterstreichungen und Vorschläge (Rechtsklick auf das Wort) in deiner Sprache und Englisch. Die Wörterbücher werden einmal von Google geladen; was du tippst, verlässt nie deinen PC.
+312|Prüft die Rechtschreibung auf deinem PC. Wörterbücher können von Google geladen werden.
 313|Übersetzung von Seiten anbieten
 314|Auf Seiten in einer anderen Sprache erscheint eine Übersetzen-Schaltfläche in der Adressleiste. Erst wenn du darauf klickst, wird der Text der Seite an Google Übersetzer gesendet.
 315|Adressen und Karten ausfüllen
@@ -431,8 +431,8 @@
 431|Monate alt
 432|· Chromium
 433|· Electron
-434|Diese Engine bekommt keine Sicherheitsupdates mehr. Ein Sultan-Update mit neuerer Engine behebt das und installiert sich von selbst, sobald es veröffentlicht ist.
-435|Sicherheitsupdates kommen mit Sultan-Updates, die sich von selbst installieren.
+434|Dieser Engine fehlen möglicherweise Sicherheitsupdates. Suche nach einem Sultan-Update mit neuerer Engine.
+435|Sicherheitsupdates kommen mit neueren Sultan-Versionen.
 436|Geschütztes Streaming (Widevine):
 437|, Version
 438|wird eingerichtet…
@@ -548,7 +548,7 @@
 548|auf dem Sperrbildschirm eingegeben, während du weg warst (zuletzt
 549|OK
 550|Deine gespeicherten Favoriten und Logins konnten nicht geöffnet werden (die Datei ist beschädigt). Sultan hat sie unberührt gelassen und speichert nicht darüber. Sperr und entsperr nochmal; bleibt das so, wird nichts Neues gespeichert, bis es geklärt ist.
-551|ist bereit. Starte neu, um es zu nutzen (oder es wird beim nächsten Schließen von Sultan installiert). Du entsperrst mit deinem gewohnten Passwort.
+551| ist bereit. Starte neu oder beende Sultan normal, um es zu installieren.
 552|Der Lesemodus funktioniert bei Artikeln auf Websites
 553|Kein Artikel für den Lesemodus auf dieser Seite gefunden
 554|Original anzeigen
@@ -766,7 +766,7 @@
 766|Websites können einen PC ohne Cookies erkennen, indem sie auslesen, wie er Bilder zeichnet und Töne abspielt. Sultan verändert diese Werte für jede Website leicht, wie Brave.
 767|Hält Videos an, wenn die Kopfhörer abgezogen werden oder Bluetooth-Kopfhörer sich trennen, damit nichts über die Lautsprecher läuft. Funktioniert, wenn Windows die Kopfhörer als eigenes Gerät führt.
 768|Von Anfang an privat
-769|Werbung, Tracker, getarnte Tracker und Fingerprinting werden von Anfang an blockiert, und jede Verbindung nutzt HTTPS, wenn die Website es anbietet.
+769|Blockierung und Fingerabdruckschutz sind anfangs aktiv. Sultan versucht zuerst HTTPS.
 770|deinen Standort
 771|deine Zwischenablage
 772|MIDI-Geräte
@@ -1010,7 +1010,7 @@
 1010|Nach Updates suchen
 1011|Du hast die neueste Version.
 1012|Eine neue Version wird heruntergeladen.
-1013|Die Suche nach Updates hat nicht geklappt. Prüfe die Internetverbindung und versuche es noch einmal.
+1013|Updates konnten nicht geprüft werden. Versuche es später erneut.
 1014|Eigene Anmeldungen
 1015|Damit wirst du in diesem Arbeitsbereich überall abgemeldet.
 1016|Eigene Anmeldungen: Cookies und Websitedaten bleiben in diesem Arbeitsbereich getrennt, damit du dort ein zweites Konto nutzen kannst. Favoriten, gespeicherte Logins und Verlauf sind gemeinsam. Erweiterungen laufen dort nicht.
@@ -1024,3 +1024,27 @@
 1024|Sultan hat eine frühere Kopie deiner Daten geöffnet, weil die neueste beschädigt war. Deine letzten Änderungen fehlen vielleicht.
 1025|Sultan kann seine Passwortdatei gerade nicht lesen. Es wurde nichts gelöscht. Starte den PC neu und öffne Sultan noch einmal.
 1026|Nicht importiert: {count}. Behalte die Datei, bis du diese selbst hinzugefügt hast.
+1027|Updates können eine andere Quelle nutzen, wenn die erste ausfällt.
+1028|Sultan kann eine frühere Datenkopie wiederherstellen und meldet das.
+1029|Unvollständige Downloads werden nicht mehr als fertig angezeigt.
+1030|Die Startseite reagiert auf deinen Zeiger.
+1031|Bedienelemente passen besser in schmale Fenster.
+1032|Neues in Sultan {version}
+1033|Was ist neu?
+1034|Sultan {version} ist installiert.
+1035|Noch kein Backup auf diesem PC gespeichert
+1036|Letztes Backup: {date}
+1037|Speichere ein neues Backup.
+1038|Das Backup-Datum konnte auf diesem PC nicht gespeichert werden.
+1039|Importiert: {new}, schon vorhanden: {same}, unlesbar: {invalid}.
+1040|Suche nach Updates…
+1041|Keine neuere Version gemeldet.
+1042|Sultan hat ein nicht überprüfbares Update abgelehnt.
+1043|Einige Update-Quellen konnten nicht geprüft werden.
+1044|Zuletzt geprüft:
+1045|Öffnen fehlgeschlagen.
+1046|Sperreinstellungen unlesbar. Erneut versuchen oder schließen.
+1047|Das Fenster öffnete sich nicht. Sperre neu laden oder schließen.
+1048|Die Sperre wartet noch. Schließen oder auf das Ende der Anfrage warten.
+1049|Antwort der Sperre unlesbar. Erneut versuchen oder schließen.
+1050|Anfrage beendet. Sperre neu laden oder schließen.

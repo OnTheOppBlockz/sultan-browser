@@ -300,7 +300,7 @@
 300|Razkrinkaj prikrite sledilnike
 301|Nekatera spletna mesta skrijejo sledilnik za svoj naslov. Sultan preveri, kam v resnici vodi (prek šifriranega DNS), in ga blokira, kot Brave.
 302|Netflix, Disney+ in drugo zaščiteno pretakanje
-303|Uporablja modul Widevine podjetja Google, ki ga Sultan enkrat prenese in posodablja. Začne delovati po ponovnem zagonu.
+303|Uporablja Google Widevine za zaščiteno pretakanje. Spremembe zahtevajo ponovni zagon.
 304|Ustavi preusmeritve na druga spletna mesta
 305|Strani vas lahko pošljejo na drugo spletno mesto le, če ste tam kliknili povezavo. Preprečuje, da bi oglasi ugrabili zavihek. Alt+O odpre ustavljeni naslov.
 306|Blokiraj tvegane prenose
@@ -309,7 +309,7 @@
 309|Nekateri predvajalniki jih potrebujejo; izklopite, če se videoposnetek ne naloži.
 310|Jezik in pisanje
 311|Preverjaj črkovanje med tipkanjem
-312|Rdeče podčrtaje in predloge (desni klik na besedo) v vašem jeziku in angleščini. Slovarji se enkrat prenesejo od podjetja Google; kar tipkate, nikoli ne zapusti vašega računalnika.
+312|Črkovanje se preverja v vašem računalniku. Slovarji se lahko prenesejo iz Google.
 313|Ponudi prevajanje strani
 314|Na straneh v drugem jeziku se v naslovni vrstici pojavi gumb za prevod. Šele ko ga kliknete, se besedilo strani pošlje Google Prevajalniku.
 315|Izpolnjuj naslove in kartice
@@ -431,8 +431,8 @@
 431|mesecev star
 432|· Chromium
 433|· Electron
-434|Ta pogon ne prejema več varnostnih popravkov. Posodobitev Sultana z novejšim pogonom to odpravi in se namesti sama, ko izide.
-435|Varnostni popravki prihajajo s posodobitvami Sultana, ki se namestijo same.
+434|Temu pogonu morda manjkajo varnostni popravki. Poiščite posodobitev Sultan z novejšim pogonom.
+435|Varnostni popravki prihajajo z novejšimi različicami Sultan.
 436|Zaščiteno pretakanje (Widevine):
 437|, različica
 438|nastavljanje …
@@ -548,7 +548,7 @@
 548|vnesenih na zaklenjenem zaslonu, medtem ko vas ni bilo (zadnjič
 549|V redu
 550|Shranjenih priljubljenih in prijav ni bilo mogoče odpreti (datoteka je poškodovana). Sultan je ni spreminjal in je ne bo prepisal. Zaklenite in znova odklenite; če težava ostane, se nič novega ne bo shranilo, dokler ni odpravljena.
-551|je pripravljen. Znova zaženite, da ga uporabite (ali pa se namesti ob naslednjem zaprtju Sultana). Odklenete z običajnim geslom.
+551| je pripravljena. Za namestitev ponovno zaženite ali običajno zaprite.
 552|Bralni način deluje pri člankih na spletnih mestih
 553|Na tej strani ni bilo najdenega članka za bralni način
 554|Pokaži izvirnik
@@ -766,7 +766,7 @@
 766|Spletna mesta lahko prepoznajo računalnik brez piškotkov, tako da preberejo, kako riše slike in predvaja zvok. Sultan te vrednosti za vsako mesto rahlo spremeni, kot Brave.
 767|Zaustavi videe, ko izklopite slušalke ali se slušalke Bluetooth odklopijo, da nič ne igra skozi zvočnike. Deluje, ko Windows prikaže slušalke kot samostojno napravo.
 768|Zasebno od začetka
-769|Oglasi, sledilniki, prikriti sledilniki in prstni odtisi so blokirani od začetka, vsaka povezava pa uporablja HTTPS, če ga mesto ponuja.
+769|Blokiranje in zaščita pred prstnimi odtisi sta sprva vklopljena. Sultan najprej poskusi HTTPS.
 770|vašo lokacijo
 771|vaše odložišče
 772|naprave MIDI
@@ -1010,7 +1010,7 @@
 1010|Preveri posodobitve
 1011|Imate najnovejšo različico.
 1012|Prenaša se nova različica.
-1013|Posodobitev ni bilo mogoče preveriti. Preverite internetno povezavo in poskusite znova.
+1013|Posodobitev ni bilo mogoče preveriti. Poskusite pozneje.
 1014|Lastne prijave
 1015|S tem se odjavite z vseh spletnih mest v tem delovnem prostoru.
 1016|Lastne prijave: piškotki in podatki spletnih mest ostanejo v tem delovnem prostoru ločeni, zato lahko tam uporabljate drugi račun. Priljubljene, shranjene prijave in zgodovina so skupne. Razširitve tam ne delujejo.
@@ -1024,3 +1024,27 @@
 1024|Sultan je odprl starejšo kopijo tvojih podatkov, ker je bila najnovejša poškodovana. Zadnje spremembe morda manjkajo.
 1025|Sultan trenutno ne more prebrati datoteke z geslom. Nič ni bilo izbrisano. Znova zaženi računalnik in odpri Sultan.
 1026|Ni uvoženo: {count}. Datoteko obdrži, dokler jih ne dodaš ročno.
+1027|Posodobitve lahko uporabijo drug vir, če prvi ne deluje.
+1028|Sultan lahko obnovi prejšnjo kopijo podatkov in vas obvesti.
+1029|Nedokončani prenosi niso več prikazani kot dokončani.
+1030|Začetna stran se odziva na kazalec.
+1031|Kontrolniki se bolje prilegajo ozkim oknom.
+1032|Novosti v Sultan {version}
+1033|Novosti
+1034|Sultan {version} je nameščen.
+1035|V tem računalniku še ni varnostne kopije
+1036|Zadnja kopija: {date}
+1037|Shranite novo kopijo.
+1038|Datuma kopije ni bilo mogoče shraniti v tem računalniku.
+1039|Uvoženo {new}, že obstaja {same}, neberljivo {invalid}.
+1040|Preverjanje posodobitev…
+1041|Novejša različica ni bila sporočena.
+1042|Sultan je zavrnil posodobitev, ki je ni mogel preveriti.
+1043|Nekaterih virov posodobitev ni bilo mogoče preveriti.
+1044|Zadnje preverjanje:
+1045|Odpiranje ni uspelo.
+1046|Nastavitev zaklepa ni bilo mogoče prebrati. Poskusite znova ali zaprite.
+1047|Okno se ni odprlo. Znova naložite zaklep ali zaprite.
+1048|Čakanje na zaklep. Zaprite ali počakajte na konec zahteve.
+1049|Odgovora zaklepa ni bilo mogoče prebrati. Poskusite znova ali zaprite.
+1050|Zahteva je končana. Znova naložite zaklep ali zaprite.

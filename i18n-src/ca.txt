@@ -300,7 +300,7 @@
 300|Desemmascara els rastrejadors disfressats
 301|Alguns llocs amaguen un rastrejador darrere d'una adreça pròpia. Sultan comprova on porta realment (per DNS xifrat) i el bloqueja, com Brave.
 302|Netflix, Disney+ i altres transmissions protegides
-303|Fa servir el mòdul Widevine de Google, que Sultan baixa una vegada i manté al dia. S'aplica després de reiniciar.
+303|Fa servir Widevine de Google per a reproducció protegida. Cal reiniciar per aplicar els canvis.
 304|Atura les redireccions a altres llocs
 305|Les pàgines només et poden enviar a un altre lloc si hi has fet clic en un enllaç. Evita que els anuncis segrestin la pestanya. Alt+O obre una adreça aturada.
 306|Bloqueja les baixades perilloses
@@ -309,7 +309,7 @@
 309|Alguns reproductors les necessiten; desactiva-ho si un vídeo no carrega.
 310|Idioma i escriptura
 311|Revisa l'ortografia mentre escric
-312|Subratllats vermells i suggeriments (clic dret a la paraula) en el teu idioma i en anglès. Els diccionaris es baixen una vegada de Google; el que escrius no surt mai del teu PC.
+312|Comprova l’ortografia al teu PC. Els diccionaris es poden baixar de Google.
 313|Ofereix traduir les pàgines
 314|A les pàgines en un altre idioma apareix un botó de traducció a la barra d'adreces. Només quan hi fas clic, el text de la pàgina s'envia a Google Traductor.
 315|Emplena adreces i targetes
@@ -431,8 +431,8 @@
 431|mesos d'antiguitat
 432|· Chromium
 433|· Electron
-434|Aquest motor ja no rep correccions de seguretat. Una actualització de Sultan amb un motor més nou ho soluciona, i s'instal·la sola en quant es publica.
-435|Les correccions de seguretat arriben amb les actualitzacions de Sultan, que s'instal·len soles.
+434|Aquest motor pot no tenir correccions de seguretat. Cerca una actualització de Sultan amb un motor més nou.
+435|Les correccions de seguretat arriben amb versions més noves de Sultan.
 436|Transmissió protegida (Widevine):
 437|, versió
 438|s'està configurant…
@@ -548,7 +548,7 @@
 548|a la pantalla de bloqueig mentre no hi eres (l'última
 549|D'acord
 550|No s'han pogut obrir els preferits i inicis de sessió desats (el fitxer està malmès). Sultan no l'ha tocat i no hi escriurà a sobre. Bloqueja i torna a desbloquejar; si continua així, no es desarà res de nou fins que es resolgui.
-551|està a punt. Reinicia per fer-lo servir (o s'instal·larà el pròxim cop que tanquis Sultan). Desbloquejaràs amb la contrasenya de sempre.
+551| està a punt. Reinicia o surt normalment per instal·lar-la.
 552|El mode de lectura funciona amb articles de llocs web
 553|No s'ha trobat cap article en aquesta pàgina per al mode de lectura
 554|Mostra l'original
@@ -766,7 +766,7 @@
 766|Els llocs poden reconèixer un PC sense galetes llegint com dibuixa imatges i reprodueix so. Sultan canvia lleugerament aquests valors per a cada lloc, com Brave.
 767|Posa en pausa els vídeos quan desconnectes els auriculars o es desconnecten els Bluetooth, perquè no soni res pels altaveus. Funciona quan Windows mostra els auriculars com a dispositiu propi.
 768|Privat des del principi
-769|Els anuncis, rastrejadors, rastrejadors disfressats i l'empremta digital es bloquegen des del principi, i cada connexió fa servir HTTPS quan el lloc l'ofereix.
+769|El bloqueig i la protecció d’empremta comencen activats. Sultan prova primer HTTPS.
 770|la teva ubicació
 771|el teu porta-retalls
 772|els dispositius MIDI
@@ -1010,7 +1010,7 @@
 1010|Cerca actualitzacions
 1011|Tens la versió més recent.
 1012|S’està baixant una versió nova.
-1013|No s’han pogut cercar actualitzacions. Comprova la connexió a internet i torna-ho a provar.
+1013|No s’han pogut comprovar actualitzacions. Prova-ho més tard.
 1014|Inicis de sessió propis
 1015|Això et tanca la sessió de tots els llocs d’aquest espai de treball.
 1016|Inicis de sessió propis: les galetes i les dades dels llocs es mantenen separades en aquell espai de treball, i així hi pots fer servir un segon compte. Els preferits, els inicis de sessió desats i l’historial es comparteixen. Les extensions no hi funcionen.
@@ -1024,3 +1024,27 @@
 1024|Sultan ha obert una còpia anterior de les teves dades perquè la més nova estava malmesa. És possible que hi faltin els últims canvis.
 1025|Ara mateix Sultan no pot llegir el fitxer de la contrasenya. No s'ha esborrat res. Reinicia el PC i torna a obrir Sultan.
 1026|No importats: {count}. Conserva el fitxer fins que els hagis afegit tu mateix.
+1027|Les actualitzacions poden usar una altra font si falla la primera.
+1028|Sultan pot recuperar una còpia anterior de les dades i t’avisa si ho fa.
+1029|Les baixades incompletes ja no es mostren com a acabades.
+1030|La pàgina d’inici respon al punter.
+1031|Els controls encaixen millor en finestres estretes.
+1032|Novetats de Sultan {version}
+1033|Novetats
+1034|Sultan {version} està instal·lat.
+1035|Encara no hi ha cap còpia en aquest PC
+1036|Última còpia: {date}
+1037|Desa una còpia nova.
+1038|No s’ha pogut desar la data de la còpia en aquest PC.
+1039|Importats {new}, ja existents {same}, il·legibles {invalid}.
+1040|Comprovant actualitzacions…
+1041|No s’ha notificat cap versió més nova.
+1042|Sultan ha rebutjat una actualització que no ha pogut verificar.
+1043|No s’han pogut comprovar algunes fonts d’actualització.
+1044|Última comprovació:
+1045|No s’ha pogut obrir.
+1046|No s’han pogut llegir els ajustos de bloqueig. Torna-ho a provar o tanca.
+1047|La finestra no s’ha obert. Recarrega el bloqueig o tanca.
+1048|Esperant el bloqueig. Tanca o espera que acabi la sol·licitud.
+1049|No s’ha pogut llegir la resposta del bloqueig. Torna-ho a provar o tanca.
+1050|La sol·licitud ha acabat. Recarrega el bloqueig o tanca.

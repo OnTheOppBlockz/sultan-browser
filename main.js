@@ -511,7 +511,7 @@ function wipeEverything() {
   awayDownloads.clear();
   exportSession = null; unlocked = null;
   unfinished.clean();
-  for (const f of [START_NOTE, 'why-sultan-stopped.txt', 'auth.json', 'auth.copy.json', 'auth.copy.json.tmp', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
+  for (const f of [START_NOTE, 'why-sultan-stopped.txt', 'auth.json', 'auth.copy.json', 'auth.copy.json.tmp', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'backup-status.bin', 'backup-status.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   // the previous vault copy, any damaged copies and the prepared ad lists (they name your own lists) go too
@@ -1141,35 +1141,66 @@ function clearSultanClipboard() {
   });
 }
 
-function flushVideoPrefs() {
-  if (videoPrefsTimer) { clearTimeout(videoPrefsTimer); videoPrefsTimer = null; saveVault(); }
-  if (positionTimer) { clearTimeout(positionTimer); positionTimer = null; saveVault(); } // private video positions
+function flushVideoPrefs(write = true) {
+  let dirty = false;
+  if (videoPrefsTimer) { clearTimeout(videoPrefsTimer); videoPrefsTimer = null; dirty = true; if (write) saveVault(); }
+  if (positionTimer) { clearTimeout(positionTimer); positionTimer = null; dirty = true; if (write) saveVault(); } // private video positions
+  return dirty;
 }
 
 // Remembers your tabs for next time (only with the switch on; the panic key never does)
-function rememberTabs(panic) {
+function rememberTabs(panic, write = true) {
   if (mode !== 'real' || !vaultKey || (reducedStart && !panic)) return;
   const next = !panic && settings.restoreTabs ? openTabs.slice(0, TABS_KEPT) : [];
   if (!unsaved && JSON.stringify(next) === JSON.stringify(lastTabs)) return;
   lastTabs = next;
-  saveVault();
+  if (write) saveVault();
+  return true;
 }
 
-async function lockNow(opts = {}) {
+let lockGathering = false, lockPanic = false;
+let locking = null; // a second lock waits for the first: "Erase everything" must not be followed by a last save
+function lockNow(opts = {}) {
+  if (!lockGathering) return locking = lockOnce(opts).catch((e) => { lockGathering = false; throw e; }); // (the next lock must work again)
+  // An overlapping panic request must still hide immediately and forget tabs.
+  if (opts.panic) {
+    lockPanic = true;
+    if (mainWin && !mainWin.isDestroyed()) { try { mainWin.hide(); } catch { /* closing */ } }
+  }
+  return locking;
+}
+async function lockOnce(opts) {
+  lockGathering = true; lockPanic = !!opts.panic;
   if (mode === 'real') for (const [id, d] of downloads) if (d.cancel) awayDownloads.set(id, d); // (a finished one has nothing to cancel)
   unlocked = null;
   exportSession = null; // Stop exports before the first await, including during sign-in persistence.
   // the panic key hides Sultan at once, before anything else happens
   if (opts.panic && mainWin && !mainWin.isDestroyed()) { try { mainWin.hide(); } catch { /* closing */ } }
   closeSignInWindows();
-  spaces.cancelSoon(); spaces.flushStorage();
-  await Promise.race([spaces.keep().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]); // before the key is forgotten and the session wiped (never holds up a panic lock)
+  const collection = spaces.beginLockCollection();
+  let dirty = flushVideoPrefs(false);
+  if (dialSaveTimer) { clearTimeout(dialSaveTimer); dialSaveTimer = null; dirty = true; }
+  // Clear the tab timer before waiting; tab state is captured once below.
+  clearTimeout(tabSaveTimer); tabSaveTimer = null;
+  let cookieDeadline;
+  try {
+    await Promise.race([spaces.keep(collection).catch(() => {}), new Promise((r) => { cookieDeadline = setTimeout(r, 2000); })]);
+  } finally { clearTimeout(cookieDeadline); }
+  dirty = spaces.finishLockCollection(collection) || dirty; // late cookie replies cannot commit
+
   strictBypass.clear(); strictBlocked.clear(); asks.forget(); trail.forget(); keptPrograms.clear(); refusedPrograms.clear();
   httpAllowed.clear(); certAllowed.clear(); certSeen.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   forgetAsks();
   clearTimeout(tabSaveTimer); tabSaveTimer = null;
   // Saving can fail (a full disk). Whatever happens here, the key must go and the window must close.
-  for (const last of [flushVideoPrefs, () => rememberTabs(!!opts.panic)]) try { last(); } catch (e) { console.error('Not saved while locking:', e.message); }
+  // All pending changes are already in memory. Persist them together with the
+  // same encrypted atomic write and warning; no mutation acknowledges a deferred save.
+  dirty = flushVideoPrefs(false) || dirty;
+  if (dialSaveTimer) { clearTimeout(dialSaveTimer); dialSaveTimer = null; dirty = true; }
+  try { dirty = rememberTabs(lockPanic, false) || dirty; } catch (e) { console.error('Not saved while locking:', e.message); }
+  try { if (dirty || unsaved) saveVault(); } catch (e) { console.error('Not saved while locking:', e.message); }
+  lockGathering = false;
+
   openTabs = [];
   try { app.clearRecentDocuments(); } catch { /* not on this system */ } // Windows jump list: no recent files
   clearSultanClipboard();

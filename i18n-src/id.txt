@@ -300,7 +300,7 @@
 300|Bongkar pelacak yang disamarkan
 301|Beberapa situs menyembunyikan pelacak di balik alamat mereka sendiri. Sultan memeriksa ke mana sebenarnya mengarah (melalui DNS terenkripsi) dan memblokirnya, seperti Brave.
 302|Netflix, Disney+, dan streaming terlindungi lainnya
-303|Menggunakan modul Widevine milik Google, yang diunduh Sultan sekali dan selalu diperbarui. Berlaku setelah mulai ulang.
+303|Memakai Widevine dari Google untuk streaming terlindungi. Perubahan perlu mulai ulang.
 304|Hentikan pengalihan ke situs lain
 305|Halaman hanya bisa membawa Anda ke situs lain jika Anda mengklik tautan di sana. Mencegah iklan membajak tab. Alt+O membuka alamat yang dihentikan.
 306|Blokir unduhan berisiko
@@ -309,7 +309,7 @@
 309|Beberapa pemutar memerlukannya; matikan jika video tidak dimuat.
 310|Bahasa dan penulisan
 311|Periksa ejaan saat saya mengetik
-312|Garis bawah merah dan saran (klik kanan kata) dalam bahasa Anda dan bahasa Inggris. Kamus diunduh sekali dari Google; yang Anda ketik tidak pernah keluar dari PC Anda.
+312|Ejaan diperiksa di PC Anda. Kamus dapat diunduh dari Google.
 313|Tawarkan untuk menerjemahkan halaman
 314|Di halaman berbahasa lain, tombol terjemahan muncul di bilah alamat. Hanya saat Anda mengkliknya, teks halaman dikirim ke Google Terjemahan.
 315|Isi alamat dan kartu
@@ -431,8 +431,8 @@
 431|bulan
 432|· Chromium
 433|· Electron
-434|Mesin ini tidak lagi mendapat perbaikan keamanan. Pembaruan Sultan dengan mesin yang lebih baru memperbaikinya, dan terpasang sendiri begitu dirilis.
-435|Perbaikan keamanan datang bersama pembaruan Sultan, yang terpasang sendiri.
+434|Mesin ini mungkin kekurangan perbaikan keamanan. Cari pembaruan Sultan dengan mesin lebih baru.
+435|Perbaikan keamanan hadir pada versi Sultan yang lebih baru.
 436|Streaming terlindungi (Widevine):
 437|, versi
 438|sedang disiapkan…
@@ -548,7 +548,7 @@
 548|di layar kunci saat Anda tidak ada (terakhir
 549|OK
 550|Bookmark dan info login tersimpan tidak dapat dibuka (file rusak). Sultan tidak menyentuhnya dan tidak akan menimpanya. Kunci dan buka kunci lagi; jika tetap begitu, tidak ada yang baru disimpan sampai masalah ini diatasi.
-551|siap. Mulai ulang untuk menggunakannya (atau terpasang saat Anda menutup Sultan berikutnya). Anda membuka kunci dengan sandi biasa.
+551| siap. Mulai ulang atau keluar secara normal untuk memasangnya.
 552|Mode baca berfungsi pada artikel di situs web
 553|Tidak ditemukan artikel di halaman ini untuk mode baca
 554|Tampilkan asli
@@ -766,7 +766,7 @@
 766|Situs dapat mengenali PC tanpa cookie dengan membaca cara PC menggambar dan memutar suara. Sultan sedikit mengubah nilai ini untuk setiap situs, seperti Brave.
 767|Menjeda video saat headphone dicabut atau headphone Bluetooth terputus, agar tidak ada yang terdengar dari speaker. Berfungsi saat Windows menampilkan headphone sebagai perangkat tersendiri.
 768|Privat sejak awal
-769|Iklan, pelacak, pelacak yang disamarkan, dan fingerprinting diblokir sejak awal, dan setiap koneksi menggunakan HTTPS jika situs menyediakannya.
+769|Pemblokiran dan perlindungan sidik jari aktif sejak awal. Sultan mencoba HTTPS dulu.
 770|lokasi Anda
 771|clipboard Anda
 772|perangkat MIDI
@@ -1010,7 +1010,7 @@
 1010|Periksa pembaruan
 1011|Anda memiliki versi terbaru.
 1012|Versi baru sedang diunduh.
-1013|Tidak dapat memeriksa pembaruan. Periksa koneksi internet, lalu coba lagi.
+1013|Pembaruan tidak dapat diperiksa. Coba lagi nanti.
 1014|Login tersendiri
 1015|Ini mengeluarkan Anda dari semua situs di ruang kerja ini.
 1016|Login tersendiri: cookie dan data situs tetap terpisah di ruang kerja itu, sehingga Anda bisa memakai akun kedua di sana. Favorit, login tersimpan, dan riwayat dipakai bersama. Ekstensi tidak berjalan di sana.
@@ -1024,3 +1024,27 @@
 1024|Sultan membuka salinan data Anda yang lebih lama karena yang terbaru rusak. Perubahan terakhir Anda mungkin hilang.
 1025|Sultan tidak dapat membaca file kata sandinya saat ini. Tidak ada yang dihapus. Mulai ulang PC dan buka Sultan lagi.
 1026|Tidak diimpor: {count}. Simpan file itu sampai Anda menambahkannya sendiri.
+1027|Pembaruan dapat menggunakan sumber lain jika yang pertama gagal.
+1028|Sultan dapat memulihkan salinan data lama dan memberi tahu Anda.
+1029|Unduhan belum selesai tidak lagi ditampilkan sebagai selesai.
+1030|Halaman awal merespons penunjuk Anda.
+1031|Kontrol lebih pas di jendela sempit.
+1032|Yang baru di Sultan {version}
+1033|Yang baru
+1034|Sultan {version} terpasang.
+1035|Belum ada cadangan di PC ini
+1036|Cadangan terakhir: {date}
+1037|Simpan cadangan baru.
+1038|Tanggal cadangan tidak dapat disimpan di PC ini.
+1039|Diimpor {new}, sudah ada {same}, tak terbaca {invalid}.
+1040|Memeriksa pembaruan…
+1041|Tidak ada versi lebih baru yang dilaporkan.
+1042|Sultan menolak pembaruan yang tak bisa diverifikasi.
+1043|Beberapa sumber pembaruan tidak dapat diperiksa.
+1044|Terakhir diperiksa:
+1045|Tidak dapat membuka.
+1046|Pengaturan kunci tidak terbaca. Coba lagi atau tutup.
+1047|Jendela tidak terbuka. Muat ulang layar kunci atau tutup.
+1048|Masih menunggu kunci. Tutup atau tunggu permintaan selesai.
+1049|Respons kunci tidak terbaca. Coba lagi atau tutup.
+1050|Permintaan selesai. Muat ulang layar kunci atau tutup.

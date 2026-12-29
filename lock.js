@@ -61,8 +61,8 @@ function showSetup(message, keepTyped = false) {
   go.before(document.getElementById('caps'));
   unlockParts.forEach((el) => { el.hidden = false; });
   // Said before it is too late: nobody expects it
-  const rules = [T('Use at least 10 characters.'), T('Remember it well: 5 wrong passwords in a row erase everything in Sultan.')];
-  warn.replaceChildren(rules[0], document.createElement('br'), rules[1]);
+  const rules = [T('Use at least 10 characters.'), T('Remember it well: 5 wrong passwords in a row erase everything in Sultan.'), T('After unlocking, make a recovery key.')];
+  warn.replaceChildren(rules[0], document.createElement('br'), rules[1], document.createElement('br'), rules[2]);
   warn.hidden = false;
   announceLock('warn-live', rules.join(' '));
   if (message) error.textContent = message;
@@ -179,6 +179,7 @@ less?.addEventListener('click', async () => {
   showLess(false);
   loadActions.hidden = false;
   retryLoad.disabled = true;
+  subtitle.textContent = sayLock('Loading…'); error.textContent = ''; // (it asked for the password)
   let timer;
   try {
     const ok = await Promise.race([
