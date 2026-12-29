@@ -1,7 +1,7 @@
 'use strict';
 // The heavy work of a list refresh: turning megabytes of text into the ad blocker's and the site check's finished form.
 // It runs in a process of its own that ends right after, so the browser never stutters and gets all the memory back.
-const siteLists = require('./site-lists'), filterLists = require('./filter-lists'), urlSkip = require('./url-skip'), popupAds = require('./popup-ads');
+const siteLists = require('./site-lists'), filterLists = require('./filter-lists'), urlSkip = require('./url-skip'), popupAds = require('./popup-ads'), aimed = require('./aimed-rules');
 
 // Players and pages that wait for one of these get uBlock's quiet copy wherever the lists stop the real one (redirect-rule
 // never stops anything by itself). Without it a film may never start.
@@ -13,11 +13,15 @@ const jobs = {
   ads({ texts, resources, refresh }) {
     const decision = refresh && filterLists.refreshDecision({ ...refresh, texts });
     if (decision?.hold) return { decision };
-    const { FiltersEngine } = require('@ghostery/adblocker');
-    const clean = texts.map(([url, text]) => filterLists.clean(text, url));
-    const engine = FiltersEngine.parse([...clean, ...(resources ? QUIET : [])].join('\n'), { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
+    const { FiltersEngine, NetworkFilter } = require('@ghostery/adblocker');
+    const left = texts.map(() => []), clean = texts.map(([url, text], i) => filterLists.clean(text, url, left[i]));
+    const forEngine = clean.map((text) => text.split('\n').filter((l) => !l.includes('to=') || !aimed.misread(l)).join('\n'));
+    const unread = new Set(left.flat());
+    const readable = (line) => { try { return !unread.has(line) && !aimed.misread(line) && !!NetworkFilter.parse(line); } catch { return false; } };
+    const aims = texts.map(([url], i) => [[...left[i], ...clean[i].split('\n').filter((l) => l.includes('to='))], url.startsWith('https://ublockorigin.github.io/uAssets/'), url.includes('/badware')]);
+    const engine = FiltersEngine.parse([...forEngine, ...(resources ? QUIET : [])].join('\n'), { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
     if (resources) engine.updateResources(resources, '' + resources.length);
-    return { decision, engine: engine.serialize(), popups: { ...popupAds.parse(clean), skip: urlSkip.parse(texts.map((t) => t[1])) } }; // (clean leaves those rules out: the engine would misread them)
+    return { decision, engine: engine.serialize(), popups: { ...popupAds.parse(clean), aimed: aimed.parse(aims, readable), skip: urlSkip.parse(texts.map((t) => t[1])) } }; // (clean leaves those rules out: the engine would misread them)
   },
   sites: siteLists.build,
 };

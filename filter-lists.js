@@ -317,7 +317,8 @@ function hidingAliases(line) {
   const translated = walk();
   return translated === null ? line : m[1] + '#' + m[2] + '#' + translated;
 }
-const clean = (text, url = '') => {
+// left: gets the rules the engine must not see (aimed-rules.js can use some of them)
+const clean = (text, url = '', left = null) => {
   const lines = String(text).split(/\r?\n/);
   const trusted = url.startsWith(UBO), selected = CORE.includes(url) && trusted ? desktopRules(lines) : lines;
   const kept = [];
@@ -327,7 +328,7 @@ const clean = (text, url = '') => {
     if (line.includes('?#')) line = plainHiding(line);
     if (line.includes(':-abp-') || line.includes(':contains(')) line = hidingAliases(line);
     line = wholeSite(line);
-    if (/#@?#|#@?\$?\?#/.test(line) ? trusted || !STRONG.test(line) : !UNKNOWN.test(line.trimEnd())) kept.push(line);
+    if (/#@?#|#@?\$?\?#/.test(line) ? trusted || !STRONG.test(line) : !UNKNOWN.test(line.trimEnd())) kept.push(line); else left?.push(line);
   }
   return kept.join('\n');
 };

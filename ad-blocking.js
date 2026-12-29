@@ -38,6 +38,7 @@ function isThirdParty(details) {
 }
 
 const urlSkip = require('./url-skip');
+const aimed = require('./aimed-rules');
 const ownPage = require('./own-page');
 
 // Who asks for something. The engine knows the origin, from the first request of a page on and for its workers too. The referrer
@@ -62,8 +63,9 @@ const requestOf = (details) => require('@ghostery/adblocker').Request.fromRawDet
 // What the lists say about a request: { cancel }, { redirectURL } or null
 function judge(details) {
   if (details.resourceType === 'mainFrame') return null;
-  const { redirect, match } = ctx.blocker.match(requestOf(details));
-  return redirect ? { redirectURL: quiet(redirect) } : match ? { cancel: true } : null;
+  const request = requestOf(details), { redirect, match } = ctx.blocker.match(request);
+  if (redirect) return { redirectURL: quiet(redirect) };
+  return match || aimedAt.look({ url: details.url, source: askedBy(details), top: ctx.pageOf(details), type: request.type, method: details.method }) ? { cancel: true } : null;
 }
 const extraPolicy = (details) => (/^(main|sub)Frame$/.test(details.resourceType) && ctx.blocker.getCSPDirectives(requestOf(details))) || '';
 
@@ -237,10 +239,12 @@ async function initBlocker() {
 // (popup-ads.js; read from the lists in list-work.js)
 let popupKindOf = () => '';
 let popupRulesLoaded = false;
+let aimedAt = aimed.matcher([]); // rules with a destination (aimed-rules.js)
 let skipRules = urlSkip.load([]); // ways around links that only count your click (url-skip.js)
 function usePopupRules(d) {
   popupKindOf = popupAds.matcher(d, ctx.sameSite);
   skipRules = urlSkip.load(d.skip);
+  aimedAt = aimed.matcher(d.aimed, (request) => { try { return [...(ctx.blocker?.matchAll(request) || [])].some((f) => f.isException()); } catch { return true; } });
   popupRulesLoaded = true;
 }
 function loadPopupRules() {
@@ -397,7 +401,7 @@ const cameFrom = new Map(); // tab id -> the page that started the current page 
 const tabOpeners = new Map(); // address of a new tab -> the page that opened it
 function harmful(details, u) {
   if (ctx.settings.blockHarmful === false) return '';
-  const kind = siteKind(details.url);
+  const kind = siteKind(details.url) || (details.resourceType === 'mainFrame' && !ctx.isSignInHost(u.hostname) && aimedAt.page(details.url) === 'scam' ? 'scam' : '');
   if (!kind || openedAnyway(details, u)) return '';
   if (kind === 'scam') return kind;
   if (details.resourceType === 'mainFrame') return adultAd(cameFrom.get(details.webContentsId) || '', details.url) ? kind : '';
@@ -417,6 +421,7 @@ function strictAdPage(details) {
   try { u = new URL(details.url); } catch { return false; }
   if (!/^https?:$/.test(u.protocol) || openedAnyway(details, u)) return false;
   try {
+    if (!ctx.isSignInHost(u.hostname) && aimedAt.page(details.url) === 'ad') return true;
     const { Request } = require('@ghostery/adblocker');
     // Judged as the site itself (first-party, like uBlock's strict blocking): rules meant only for a site
     // when it's embedded elsewhere ($third-party) or only for certain kinds of files never block the page.

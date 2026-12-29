@@ -28,6 +28,7 @@
       "main.js",
       "ad-blocking.js",
       "popup-ads.js",
+      "aimed-rules.js",
       "web-session.js",
       "ad-hiding.js",
       "private-videos.js",
