@@ -20,6 +20,7 @@ const EXTRA = [
   UBO + 'filters/annoyances-others.txt',
   UBO + 'thirdparties/easylist-newsletters.txt',
   UBO + 'thirdparties/easylist-annoyances.txt',
+  UBO + 'filters/privacy-removeparam.txt', // takes tracking tags off links
 ];
 // The lists uBlock Origin offers for sites in these languages
 const GH = 'https://raw.githubusercontent.com/', ADG = 'https://filters.adtidy.org/extension/ublock/filters/', EL = 'https://easylist-downloads.adblockplus.org/';

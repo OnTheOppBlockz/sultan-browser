@@ -63,4 +63,15 @@ function target(rules, url, blocked) {
   }
   return '';
 }
-module.exports = { parse, load, target };
+// The same address without the tags a list takes off (`short`: what the engine made of it). Everything else stays letter for
+// letter: a site may have signed its address. '' when nothing is left to take off
+function untagged(url, short) {
+  try {
+    const at = url.indexOf('?'), hash = url.indexOf('#', at);
+    if (at < 0 || !short) return '';
+    const keep = new Set(new URL(short).searchParams.keys()), name = (p) => [...new URLSearchParams(p).keys()][0];
+    const query = url.slice(at + 1, hash < 0 ? undefined : hash), left = query.split('&').filter((p) => !p || keep.has(name(p))).join('&');
+    return left === query ? '' : url.slice(0, at) + (left ? '?' + left : '') + (hash < 0 ? '' : url.slice(hash));
+  } catch { return ''; }
+}
+module.exports = { untagged, parse, load, target };

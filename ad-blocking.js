@@ -63,9 +63,11 @@ const requestOf = (details) => require('@ghostery/adblocker').Request.fromRawDet
 // What the lists say about a request: { cancel }, { redirectURL } or null
 function judge(details) {
   if (details.resourceType === 'mainFrame') return null;
-  const request = requestOf(details), { redirect, match } = ctx.blocker.match(request);
+  const request = requestOf(details), { redirect, match, rewrite } = ctx.blocker.match(request);
   if (redirect) return { redirectURL: quiet(redirect) };
-  return match || aimedAt.look({ url: details.url, source: askedBy(details), top: ctx.pageOf(details), type: request.type, method: details.method }) ? { cancel: true } : null;
+  if (match || aimedAt.look({ url: details.url, source: askedBy(details), top: ctx.pageOf(details), type: request.type, method: details.method })) return { cancel: true };
+  const short = rewrite && details.method === 'GET' && urlSkip.untagged(details.url, rewrite.url); // tracking tags the lists take off
+  return short ? { redirectURL: short } : null;
 }
 const extraPolicy = (details) => (/^(main|sub)Frame$/.test(details.resourceType) && ctx.blocker.getCSPDirectives(requestOf(details))) || '';
 
@@ -409,10 +411,18 @@ function harmful(details, u) {
   return /^https?:/.test(page) && !ctx.trail.adultPlace(page) ? kind : '';
 }
 
+const untaggedAt = new Map(); // tab id -> the last address its tags were taken off
 // Where a link was really going, or '' when it isn't one of those that only count your click
 function skipsTo(details, u) {
   if (details.resourceType !== 'mainFrame' || details.method !== 'GET' || ctx.isSignInHost(u.hostname) || openedAnyway(details, u)) return '';
-  return urlSkip.target(skipRules, u, () => strictAdPage(details));
+  const { Request } = require('@ghostery/adblocker');
+  const real = urlSkip.target(skipRules, u, () => strictAdPage(details));
+  if (real || !ctx.blocker) return real;
+  const short = urlSkip.untagged(details.url, ctx.blocker.match(Request.fromRawDetails({ url: details.url, sourceUrl: details.url, type: 'main_frame' })).rewrite?.url);
+  const last = untaggedAt.get(details.webContentsId);
+  if (!short || (last?.short === short && Date.now() - last.at < 5000)) return ''; // a site that puts its tag back would go round in circles
+  untaggedAt.set(details.webContentsId, { short, at: Date.now() });
+  return short;
 }
 
 function strictAdPage(details) {
@@ -423,6 +433,8 @@ function strictAdPage(details) {
   try {
     if (!ctx.isSignInHost(u.hostname) && aimedAt.page(details.url) === 'ad') return true;
     const { Request } = require('@ghostery/adblocker');
+    // Rules for whole pages ($doc): fake download sites and the like
+    if (!ctx.isSignInHost(u.hostname) && ctx.blocker.match(Request.fromRawDetails({ url: details.url, sourceUrl: details.url, type: 'main_frame' })).match) return true;
     // Judged as the site itself (first-party, like uBlock's strict blocking): rules meant only for a site
     // when it's embedded elsewhere ($third-party) or only for certain kinds of files never block the page.
     const hit = (type) => {

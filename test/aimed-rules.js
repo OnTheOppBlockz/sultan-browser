@@ -35,3 +35,11 @@ test('the engine never gets a rule it would misread, and the others get here', (
   assert(misread('/a.js$script,to=com') && misread('/a.js$to=~x.com|net,3p') && !misread('/a.js$script,to=~a.com|~b.com') && !misread('a.test##.x[data-to="$to=com"]'));
   const left = []; clean('/a.js$script,method=post\n/b.js$script', '', left); assert.deepEqual(left, ['/a.js$script,method=post']);
 });
+test('tracking tags go, the rest of the address stays letter for letter', () => {
+  const { untagged } = require('../url-skip'), { FiltersEngine, Request } = require('@ghostery/adblocker');
+  const e = FiltersEngine.parse('$removeparam=tag\n||shop.test^$removeparam=from\n||copy.test^$doc');
+  const ask = (url) => e.match(Request.fromRawDetails({ url, sourceUrl: url, type: 'main_frame' })), go = (url) => untagged(url, ask(url).rewrite?.url);
+  assert.equal(go('https://shop.test/p?tag=1&sig=a%2Fb%3D+c&from=x&y#top'), 'https://shop.test/p?sig=a%2Fb%3D+c&y#top'); assert.equal(go('https://a.test/?tag=1'), 'https://a.test/');
+  for (const same of ['https://a.test/?tagged=1&b=%20', 'https://a.test/?from=x', 'https://a.test/', 'https://a.test/#?tag=1']) assert.equal(go(same), '', same);
+  assert(ask('https://copy.test/x').match && !ask('https://shop.test/').match, 'rules for whole pages answer for whole pages');
+});
