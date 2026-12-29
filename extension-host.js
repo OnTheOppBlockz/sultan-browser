@@ -3,7 +3,7 @@
 const { app, BrowserWindow, ipcMain, session, dialog } = require('electron');
 
 module.exports = (ctx) => {
-function startExtensions() {
+function startExtensions(withoutExtensions = false) {
   const createExtensions = require('./extensions.js');
   const partition = 'persist:sultan-extensions';
   const host = createExtensions({ app, ipcMain, BrowserWindow, dialog, partition, session: () => session.fromPartition(ctx.PARTITION), win: () => ctx.mainWin, real: () => ctx.mode === 'real' && !!ctx.vaultKey, T: ctx.T, notify: ctx.notify, icon: ctx.iconNow,
@@ -16,7 +16,7 @@ function startExtensions() {
     protect: (w) => { try { w.setContentProtection(!!ctx.settings.captureProtection); w.removeMenu(); w.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch { /* closing */ } },
     sameSite: ctx.sameSite, isInternal: (url) => !/^(https?|chrome-extension):/.test(url) });
   host.cleanDisk(); // also after they were switched off
-  if (!ctx.settings.extensions) return;
+  if (withoutExtensions || !ctx.settings.extensions) return;
   ctx.PARTITION = partition;
   ctx.extensions = host;
 }
