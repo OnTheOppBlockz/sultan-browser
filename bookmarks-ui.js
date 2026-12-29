@@ -399,10 +399,16 @@ const SultanBookmarks = (() => {
         toast(message === T('That file couldn’t be read.') ? message + ' · ' + formats : message);
         return;
       }
-      if (!result.added) { toast(T('Nothing new to import')); return; }
+      const summary = result.summary;
+      toast(T('Imported {new}, already there {same}, could not be read {invalid}.')
+        .replace(/\{(new|same|invalid)\}/g, (_, key) => ({
+          new: summary.added + summary.foldersAdded,
+          same: summary.same + summary.different,
+          invalid: summary.invalid
+        })[key]));
+      if (!result.added && !summary.foldersAdded) return;
       favorites = result.favorites;
       refreshStartPage();
-      toast(T('Imported') + ' · ' + result.added);
       query = '';
       show(result.root);
     }

@@ -57,6 +57,8 @@ ipcMain.handle('bookmarks:export', async (e) => {
 ipcMain.handle('bookmarks:sources', (e) => (ctx.fromUI(e) && ctx.mode === 'real' ? bookmarkSources().map(([name]) => name) : []));
 ipcMain.handle('bookmarks:import', async (e, from) => {
   if (!canManageBookmarks(e)) return { error: ctx.T('Not available.') };
+  const session = ctx.unlocked;
+  const current = () => canManageBookmarks(e) && ctx.unlocked === session;
   let file;
   if (from === 'file') {
     if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
@@ -71,14 +73,15 @@ ipcMain.handle('bookmarks:import', async (e, from) => {
     file = src[1];
   }
   try {
-    if (!canManageBookmarks(e)) return { cancelled: true };
+    if (!current()) return { cancelled: true };
     const stat = await fs.promises.stat(file);
     if (!stat.isFile() || stat.size > 64 * 1024 * 1024) return { error: ctx.T('That file couldn’t be read.') };
     const text = await fs.promises.readFile(file, 'utf8');
-    if (!canManageBookmarks(e)) return { cancelled: true };
+    if (!current()) return { cancelled: true };
     const result = bookmarks.merge(ctx.favorites, bookmarks.read(text), ctx.T('Imported'));
-    if (!result.added) return { ok: true, added: 0, favorites: ctx.favorites };
-    return { ...storeBookmarks(result.items), added: result.added, root: result.root };
+    const { summary, added, root } = result;
+    if (!added && !summary.foldersAdded) return { ok: true, added, summary, favorites: ctx.favorites };
+    return { ...storeBookmarks(result.items), added, summary, root };
   } catch (error) {
     if (error instanceof bookmarks.ImportError) {
       return { error: error.code === 'format' ? ctx.T("That isn't a bookmarks file.") : ctx.T('That file is damaged.') };
@@ -255,6 +258,7 @@ ipcMain.handle('logins:import', async (e) => {
   if (!ctx.loginsAllowed(e)) return { error: 'Not available.' };
   if (ctx.vaultBroken) return { error: 'Could not save' };
   const session = ctx.unlocked;
+  lastImportedCsv = null; // a new attempt supersedes the earlier deletion offer
   let file;
   if (process.env.SULTAN_DIALOG_PATH) file = process.env.SULTAN_DIALOG_PATH;
   else {
@@ -264,7 +268,7 @@ ipcMain.handle('logins:import', async (e) => {
   }
   let rows;
   try { rows = await readLoginCsvFile(file); } catch { return { error: 'That file couldn’t be read.' }; }
-  if (!session || ctx.unlocked !== session) return { error: 'Not available.' }; // locked meanwhile
+  if (!session || ctx.unlocked !== session || !ctx.loginsAllowed(e)) return { error: 'Not available.' }; // locked meanwhile
   const head = (rows.shift() || []).map((h) => h.trim().toLowerCase());
   const col = (...names) => head.findIndex((h) => names.includes(h));
   const iUrl = col('url', 'login_uri', 'website', 'origin');
@@ -273,14 +277,18 @@ ipcMain.handle('logins:import', async (e) => {
   if (iUrl < 0 || iUser < 0 || iPass < 0) return { error: 'That doesn’t look like a passwords file (it needs url, username and password columns).' };
   let added = 0, left = rows.skipped || 0; // left: in the file, but not in Sultan afterwards. Then nobody may be told to delete the file
   const next = ctx.logins.slice();
+  const byKey = new Map(next.map(l => [JSON.stringify([l.origin, l.username]), l]));
   for (const r of rows) {
     const origin = originOf(r[iUrl]);
     const username = String(r[iUser] || ''), password = String(r[iPass] || '');
-    if (!r.some((v) => String(v).trim())) continue; // an empty line
-    const same = next.find((l) => l.origin === origin && l.username === username);
-    if (!origin || !password || username.length > 200 || password.length > 500 || (same && same.password !== password)) { left++; continue; }
+    const key = JSON.stringify([origin, username]);
+    const same = byKey.get(key);
+    if (!origin || origin.length > 300 || !password || username.length > 200 || password.length > 500 || (same && same.password !== password)) { left++; continue; }
+    if (r.hasExtra) left++; // unsupported fields remain only in the file; count the row once
     if (same) continue;
-    next.push({ origin, username, password, updated: Date.now() });
+    const login = { origin, username, password, updated: Date.now() };
+    next.push(login);
+    byKey.set(key, login);
     added++;
   }
   // Not saved (a full disk): then nothing was imported, and nobody may be told to delete the file

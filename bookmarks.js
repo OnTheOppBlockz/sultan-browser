@@ -87,7 +87,7 @@ class ImportError extends Error {
 // tags using an inert parser. No browser, resource loads or script execution.
 function htmlTree(text) {
   const { parseFragment } = require('parse5');
-  let brokenRow = false, hasList = false, hasLink = false;
+  let brokenRows = 0, hasList = false, hasLink = false;
   // A missing closing quote can swallow the following row, even with HTML
   // error recovery. Drop an unfinished opening tag at the next markup boundary.
   const source = text.replace(/<a(?=\s)[^<]*/gi, (part, offset) => {
@@ -99,7 +99,7 @@ function htmlTree(text) {
       else if (c === '>') return part;
     }
     if (offset + part.length === text.length) throw new ImportError('damaged');
-    brokenRow = true;
+    brokenRows++;
     return '';
   });
   const links = [];
@@ -109,17 +109,17 @@ function htmlTree(text) {
   // only, but still visit all following links and folders. Avoid recursive
   // traversal of arbitrarily deep markup.
   function label(node) {
-    let value = '';
+    const value = [];
     const stack = [...(node.childNodes || [])].reverse();
-    while (stack.length && value.length < 1024) {
+    while (stack.length) {
       const n = stack.pop();
       if (block.has(n.tagName)) break;
-      if (n.nodeName === '#text') value += n.value.slice(0, 1024);
+      if (n.nodeName === '#text') value.push(n.value);
       else if (!skip.has(n.tagName)) {
         for (let i = n.childNodes?.length - 1; i >= 0; i--) stack.push(n.childNodes[i]);
       }
     }
-    return value;
+    return value.join('');
   }
   // parse5 normally repairs a cut-off file. Require complete lists, while
   // allowing omitted row end tags and recoverable errors between links.
@@ -154,15 +154,16 @@ function htmlTree(text) {
       if (url) {
         hasLink = true;
         list.push({ type: 'url', name: label(node), url });
-      } else brokenRow = true;
+      } else brokenRows++;
     }
     for (let i = node.childNodes?.length - 1; i >= 0; i--)
       stack.push({ node: node.childNodes[i], list });
   }
-  if (!hasLink && brokenRow) throw new ImportError('damaged');
+  if (!hasLink && brokenRows) throw new ImportError('damaged');
   if (!hasList && !hasLink) {
     throw new ImportError(/<!doctype\s+netscape-bookmark|<dt\b/i.test(text) ? 'damaged' : 'format');
   }
+  Object.defineProperty(links, 'brokenRows', { value: brokenRows });
   return links;
 }
 
@@ -219,27 +220,43 @@ function merge(items, nodes, importedName) {
   if (importedName && !emptyRootImports.has(items) && !items.some(f => f.importToRoot)) {
     root = items.find(f => folder(f) && f.imported && !parent(f))?.id || ensure('', importedName, true);
   }
-  let added = 0;
+  let added = 0, foldersAdded = 0;
+  const summary = { added: 0, foldersAdded: 0, same: 0, different: 0, invalid: nodes.brokenRows || 0 };
+  const existingLinks = new Map(items.filter(f => !folder(f)).map(f => [address(f.url), f]));
+  const importTitle = value => String(value || '').replace(/\s+/g, ' ').trim();
   function walk(children, folderId, depth) {
     if (depth > 256) throw new Error('Folders nested too deeply');
     for (const child of children) {
-      if (!child || typeof child !== 'object') continue;
+      if (!child || typeof child !== 'object') { summary.invalid++; continue; }
       if (child.type === 'folder' && Array.isArray(child.children)) {
-        const name = clean(child.name);
-        walk(child.children, name ? ensure(folderId, name, !importedName && child.imported) : folderId, depth + 1);
+        const name = importedName ? importTitle(child.name) : clean(child.name);
+        if (!name || name.length > 200) { summary.invalid++; walk(child.children, folderId, depth + 1); continue; }
+        const count = result.length;
+        const id = ensure(folderId, name, !importedName && child.imported);
+        if (result.length > count) foldersAdded++; else summary.same++;
+        walk(child.children, id, depth + 1);
       } else if (child.type === 'url') {
         const url = address(child.url);
-        if (!url || urls.has(url)) continue;
+        if (!url) { summary.invalid++; continue; }
+        const title = (importedName ? importTitle(child.name) : clean(child.name)) || url;
+        if (importedName && title.length > 200) { summary.invalid++; continue; }
+        if (urls.has(url)) {
+          const old = existingLinks.get(url);
+          summary[old && old.title === title && parent(old) === folderId ? 'same' : 'different']++;
+          continue;
+        }
         urls.add(url);
-        result.push({ title: clean(child.name) || url, url, folderId });
+        const item = { title, url, folderId };
+        result.push(item); existingLinks.set(url,item);
         added++;
-      }
+      } else summary.invalid++;
     }
   }
   walk(nodes, root, 0);
-  if (importedName && !added) return { items, added, root: items.some(f => f.id === root) ? root : '' };
+  summary.added = added; summary.foldersAdded = foldersAdded;
+  if (importedName && !added && !foldersAdded) return { items, added, root: items.some(f => f.id === root) ? root : '', summary };
   if (emptyRootImports.has(items)) keepRootImports(result);
-  return { items: result, added, root };
+  return { items: result, added, root, summary };
 }
 
 function tree(items) {

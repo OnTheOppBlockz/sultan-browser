@@ -82,7 +82,13 @@ function columns(head) {
   // Keep the canonical username column even if the source omitted it entirely.
   if(indexes[0].length!==1 || indexes[2].length!==1 || indexes[1].length>1)return null;
   const type=proton||names.includes('login_uri')?names.indexOf('type'):-1;
-  return {indexes:indexes.map(a=>a[0]??-1),type,email};
+  // Keep unsupported user data on disk. Labels and timestamps are metadata;
+  // notes, OTP secrets, custom fields, other identifiers and unknown fields
+  // are not representable in Sultan's three-field login.
+  const metadata = new Set(['name','title','folder','group','grouping','vault','favorite','fav','icon','guid','timecreated','timelastused','timepasswordchanged','createtime','modifytime','created','last_modified','formactionorigin','reprompt']);
+  const chosen = indexes.flat().concat(type,email);
+  const extra = names.flatMap((name,i)=>!chosen.includes(i) && !metadata.has(name) ? [{ i, flag: /^archived(?:_status)?$/.test(name) }] : []);
+  return {indexes:indexes.map(a=>a[0]??-1),type,email,extra};
 }
 function parseCsv(input) {
   let text=decode(input);
@@ -102,7 +108,10 @@ function parseCsv(input) {
     if(row.length!==width)invalid();
     if(selected.type>=0 && normal(row[selected.type])!=='login'){skipped++;continue;}
     const entry=selected.indexes.map(i=>i<0?'':row[i]);
+    const hasExtra=selected.extra.some(({i,flag})=>row[i]!=='' && !(flag && ['0','false'].includes(normal(row[i])))) ||
+      (selected.email>=0 && entry[1] && row[selected.email] && entry[1]!==row[selected.email]);
     if(selected.email>=0 && entry[1]==='')entry[1]=row[selected.email];
+    Object.defineProperty(entry,'hasExtra',{value:!!hasExtra});
     result.push(entry);
   }
   Object.defineProperty(result,'skipped',{value:skipped});
