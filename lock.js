@@ -24,6 +24,9 @@ let stateGeneration = 0;
 const retryLoad = document.getElementById('retry-load');
 const closeLock = document.getElementById('close-lock');
 const loadActions = document.getElementById('load-actions');
+const less = document.getElementById('start-with-less');
+let lessOffered = false;
+function showLess(on) { if (less) less.hidden = !on; }
 const clearCredentials = () => {
   for (const field of [pw, pw2, rkey, rpw, rpw2]) field.value = '';
 };
@@ -47,6 +50,7 @@ function showRemaining(remaining) {
 }
 
 function showSetup(message, keepTyped = false) {
+  showLess(lessOffered);
   setupMode = true;
   subtitle.textContent = 'Create a password to protect Sultan.';
   go.textContent = 'Create password';
@@ -68,6 +72,7 @@ function showSetup(message, keepTyped = false) {
 }
 
 function showUnlock() {
+  showLess(lessOffered);
   setupMode = false;
   document.getElementById('strength').hidden = true;
   announceLock('strength-live', '');
@@ -84,6 +89,7 @@ function showUnlock() {
 }
 
 function showRecover() {
+  showLess(false);
   document.getElementById('strength').hidden = true;
   announceLock('strength-live', '');
   subtitle.textContent = 'Enter your recovery key and choose a new password.';
@@ -99,6 +105,7 @@ function showRecover() {
 // State reads can be repeated; credential submissions never are.
 function unavailable(message, canRetry = true) {
   authReady = false;
+  showLess(false);
   setupMode = false;
   setBusy(false);
   go.disabled = rgo.disabled = true;
@@ -122,6 +129,7 @@ async function loadAuthState() {
   if (pendingCredential || retryLoad.disabled) return;
   const generation = ++stateGeneration;
   authReady = false;
+  showLess(false);
   setBusy(true);
   go.disabled = rgo.disabled = true;
   for (const field of [pw, pw2, rkey, rpw, rpw2]) field.readOnly = false;
@@ -147,6 +155,7 @@ async function loadAuthState() {
       return;
     }
     hasRecovery = state.recovery === true;
+    lessOffered = state.startWithLess === true;
     authReady = true;
     setBusy(false);
     loadActions.hidden = true;
@@ -161,11 +170,36 @@ async function loadAuthState() {
 retryLoad.addEventListener('click', () => { if (!pendingCredential) loadAuthState(); });
 closeLock.addEventListener('click', () => { clearCredentials(); hideAllPasswords(); window.close(); });
 
+less?.addEventListener('click', async () => {
+  if (!authReady || busy || pendingCredential || !lessOffered || less.hidden) return;
+  clearCredentials();
+  hideAllPasswords();
+  setBusy(true);
+  pendingCredential = true;
+  showLess(false);
+  loadActions.hidden = false;
+  retryLoad.disabled = true;
+  let timer;
+  try {
+    const ok = await Promise.race([
+      Promise.resolve().then(() => window.sultan.restart()),
+      new Promise(resolve => { timer = setTimeout(() => resolve(false), 12000); })
+    ]);
+    if (ok === true) {
+      setTimeout(() => { pendingCredential = false; unavailable('Could not restart. Try again or close.'); }, 25000);
+      return;
+    }
+  } catch { /* offer retry or close */ }
+  finally { clearTimeout(timer); }
+  pendingCredential = false;
+  unavailable('Could not restart. Try again or close.');
+});
+
 let failureShake;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 reducedMotion.addEventListener('change', (event) => { if (event.matches) failureShake?.cancel(); });
 function handleFailure(res) {
-  if (res.wiped) { hasRecovery = false; showSetup(res.error); return; }
+  if (res.wiped) { lessOffered = false; hasRecovery = false; showSetup(res.error); return; }
   error.textContent = res.error;
   failureShake?.cancel();
   if (typeof SultanGlow !== 'undefined' && SultanGlow.lively()) {
@@ -181,6 +215,7 @@ function handleFailure(res) {
 
 function setBusy(on) {
   busy = on;
+  if (less) less.disabled = on || !authReady;
   go.disabled = rgo.disabled = on || !authReady;
   for (const link of [forgot, back]) link.setAttribute('aria-disabled', String(on));
   for (const field of [pw, pw2, rkey, rpw, rpw2]) field.readOnly = on;
@@ -188,6 +223,7 @@ function setBusy(on) {
   announceLock('operation-status', on ? sayLock('Loading…') : '');
 }
 function showOpening(message) {
+  showLess(false);
   subtitle.hidden = true;
   error.textContent = '';
   loadActions.hidden = false;

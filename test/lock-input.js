@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const source = fs.readFileSync(process.env.LOCK_SOURCE || path.join(__dirname, '../lock.js'), 'utf8');
-async function lock(verify = async () => ({ ok: false, error: 'Test failure' }), authState = async () => ({ hasPassword: true, recovery: true })) {
+async function lock(verify = async () => ({ ok: false, error: 'Test failure' }), authState = async () => ({ hasPassword: true, recovery: true }), restart = async () => false) {
   const elements = {}, document = { documentElement: { dataset: {} }, activeElement: null };
   function emitter(obj = {}) {
     const listeners = {};
@@ -28,7 +28,7 @@ async function lock(verify = async () => ({ ok: false, error: 'Test failure' }),
   document.createElement = (tag) => ({ tag });
   document.body = node('body');
   const calls = [], setupCalls = [];
-  const window = emitter({ sultan: { authState,
+  const window = emitter({ sultan: { authState, restart,
     verifyPassword: value => { calls.push(value); return verify(value); },
     setupPassword: async value => { setupCalls.push(value); return { ok: true }; } } });
   vm.runInNewContext(source, { document, window, localStorage: { getItem: () => null }, SultanTheme: { traceLook: () => true }, SultanGlow: { lively: () => false }, T: s => s, matchMedia: () => ({ matches: false, addEventListener() {} }), setTimeout: () => 1, clearTimeout() {} });
@@ -121,3 +121,20 @@ test('repeated wrong responses use only returned remaining / wiped state, then c
   assert.equal(calls.length,5);
 });
 
+
+test('generic recovery offer is opt-in and a declined restart returns to retry/close', async () => {
+  let restarts = 0;
+  const { node, calls } = await lock(undefined, async () => ({hasPassword:true,recovery:true,startWithLess:true}), async () => { restarts++; return false; });
+  assert.equal(node('start-with-less').hidden, false);
+  node('pw').value = 'synthetic-only';
+  await node('start-with-less').fire('click');
+  assert.equal(restarts, 1);
+  assert.equal(calls.length, 0);
+  assert.equal(node('pw').value, '');
+  assert.equal(node('start-with-less').hidden, true);
+  assert.equal(node('load-actions').hidden, false);
+  assert.equal(node('retry-load').disabled,false);
+  await node('retry-load').fire('click');
+  await new Promise(setImmediate);
+  assert.equal(node('start-with-less').hidden,false);
+});

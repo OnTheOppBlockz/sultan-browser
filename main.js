@@ -175,6 +175,33 @@ const awayDownloads = new Map(); // those that go on while Sultan is locked: lis
 let downloadSeq = 0;
 
 const userFile = (name) => path.join(app.getPath('userData'), name);
+
+// A generic, non-profile startup marker; the recovery choice lasts one process.
+const START_NOTE = 'startup-pending', LESS_ARG = '--sultan-start-with-less';
+let startOffer = false, reducedStart = false, startupTracked = false;
+let startupTimer = null, startupFailed = false, restartForRecovery = false;
+function beginStartup() {
+  const previous = fs.existsSync(userFile(START_NOTE));
+  reducedStart = previous && process.argv.includes(LESS_ARG);
+  for (let i = process.argv.length - 1; i > 0; i--) if (process.argv[i] === LESS_ARG) process.argv.splice(i, 1);
+  startOffer = previous && !reducedStart;
+  startupTracked = true;
+  try { fs.writeFileSync(userFile(START_NOTE), 'pending\n', { mode: 0o600 }); } catch { /* recovery is best effort */ }
+}
+function stopStartupTimer() { clearTimeout(startupTimer); startupTimer = null; }
+function clearStartup() {
+  stopStartupTimer();
+  if (!startupTracked) return;
+  try { fs.unlinkSync(userFile(START_NOTE)); } catch { /* already gone or unavailable */ }
+}
+function readyStartup(win) {
+  if (!startupTracked || startupTimer || !fs.existsSync(userFile(START_NOTE))) return;
+  startupFailed = false;
+  startupTimer = setTimeout(() => {
+    startupTimer = null;
+    if (mainWin === win && !win.isDestroyed() && windowReady && !startupFailed) clearStartup();
+  }, 20000);
+}
 const unfinished = require('./unfinished')(() => userFile('unfinished.json'));
 const stopNote = require('./stop-notes')(() => userFile('why-sultan-stopped.txt'), app.getVersion());
 
@@ -484,7 +511,7 @@ function wipeEverything() {
   awayDownloads.clear();
   exportSession = null; unlocked = null;
   unfinished.clean();
-  for (const f of ['why-sultan-stopped.txt', 'auth.json', 'auth.copy.json', 'auth.copy.json.tmp', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
+  for (const f of [START_NOTE, 'why-sultan-stopped.txt', 'auth.json', 'auth.copy.json', 'auth.copy.json.tmp', 'vault.bin', 'settings.json', 'lockout.json', 'auth.json.tmp', 'vault.bin.tmp', 'settings.json.tmp', 'lockout.json.tmp']) {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   // the previous vault copy, any damaged copies and the prepared ad lists (they name your own lists) go too
@@ -987,6 +1014,7 @@ function createMainWindow() {
   // and the lock screen comes back so you can carry on
   mainWin.webContents.on('render-process-gone', (_e, details) => {
     if (details && details.reason === 'clean-exit') return;
+    stopStartupTimer(); startupFailed = true;
     console.error('Sultan window stopped (' + (details && details.reason) + '): locking');
     stopNote('Sultan\'s window stopped, so it locked', (details && details.reason + ' ' + details.exitCode) || '');
     setImmediate(() => { lockNow({ crashed: true }).catch(() => {}); });
@@ -1032,7 +1060,7 @@ function createMainWindow() {
   // No page may ever run in a session that did not go through Sultan's own set-up: there it would have no protection at all
   mainWin.webContents.on('did-attach-webview', (_e, wc) => { if (spaces.idOf(wc.session) < 0) { console.error('A page without a known session was closed'); wc.close(); } });
 
-  mainWin.on('closed', () => { mainWin = null; windowReady = false; });
+  mainWin.on('closed', () => { stopStartupTimer(); mainWin = null; windowReady = false; });
 }
 
 async function openAfterAuth() {
@@ -1055,6 +1083,7 @@ async function openAfterAuth() {
     exportSession = mode === 'real' && vaultKey ? Symbol() : null;
     unlocked = exportSession && Symbol();
     createMainWindow();
+    startOffer = false;
     remindIfEngineOld();
     tellUpdateReady();
     tellKeysTaken();
@@ -1119,7 +1148,7 @@ function flushVideoPrefs() {
 
 // Remembers your tabs for next time (only with the switch on; the panic key never does)
 function rememberTabs(panic) {
-  if (mode !== 'real' || !vaultKey) return;
+  if (mode !== 'real' || !vaultKey || (reducedStart && !panic)) return;
   const next = !panic && settings.restoreTabs ? openTabs.slice(0, TABS_KEPT) : [];
   if (!unsaved && JSON.stringify(next) === JSON.stringify(lastTabs)) return;
   lastTabs = next;
@@ -1241,7 +1270,7 @@ const loginsAllowed = (e) => fromUI(e) && mode === 'real' && !!vaultKey && !!unl
 ipcMain.handle('auth:state', (e) => {
   if (!fromLock(e)) return { hasPassword: true };
   const auth = readAuth();
-  return { hasPassword: !!auth, unreadable: !auth && keyFile.blocked(userFile('auth.json')), recovery: !!(auth && auth.recovery), remaining: attemptsLeft(), panicKey: validKey(settings.panicKey) ? settings.panicKey : LOCK_KEY };
+  return { hasPassword: !!auth, startWithLess: startOffer, unreadable: !auth && keyFile.blocked(userFile('auth.json')), recovery: !!(auth && auth.recovery), remaining: attemptsLeft(), panicKey: validKey(settings.panicKey) ? settings.panicKey : LOCK_KEY };
 });
 
 const KEY_BLOCKED = 'Sultan can’t read its password file at the moment. Nothing was deleted. Restart the PC and open Sultan again.';
@@ -1357,19 +1386,22 @@ ipcMain.handle('recovery:remove', (e) => {
 
 // The decoy browser gets a fresh Sultan's settings: your own search engine or toolbar would show that there is another one
 const DECOY_KEEPS = ['language', 'langV', 'animations', 'captureProtection', 'blurOnFocusLoss', 'volumeCap', 'panicKey', 'bossKey', 'adblock', 'idleMinutes'];
-const shownSettings = () => (mode === 'real' ? settings : { ...DEFAULT_SETTINGS, ...Object.fromEntries(DECOY_KEEPS.map((k) => [k, settings[k]])) });
+const shownSettings = () => {
+  const ordinary = mode === 'real' ? settings : { ...DEFAULT_SETTINGS, ...Object.fromEntries(DECOY_KEEPS.map((k) => [k, settings[k]])) };
+  return reducedStart ? { ...ordinary, wallpaper: 'none', startPage: 'sultan' } : ordinary;
+};
 ipcMain.handle('init', (e) => {
   if (!fromUI(e)) return null;
   const auth = readAuth();
-  const restoreTabs = mode === 'real' && settings.restoreTabs ? lastTabs.filter((t) => !t.pinned) : [];
-  const pinned = mode === 'real' ? pinnedTabs : [];
+  const restoreTabs = !reducedStart && mode === 'real' && settings.restoreTabs ? lastTabs.filter((t) => !t.pinned) : [];
+  const pinned = !reducedStart && mode === 'real' ? pinnedTabs : [];
   const panels = mode === 'real' ? sidePanels : [];
   const keptHist = mode === 'real' && settings.keepHistory ? keptHistory : [];
   const intrusion = mode === 'real' ? intrusionNote : null;
   intrusionNote = null; // shown once
   if (mode === 'real') downloadsBack();
   const skipTour = !!process.env.SULTAN_SKIP_TOUR; // automated tests only
-  return { mode, version: app.getVersion(), partition: PARTITION, extensionsOn: !!extensions && mode === 'real', settings: shownSettings(), favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, vaultOlder: mode === 'real' && vaultOlder, intrusion, skipTour, duressSet: mode === 'real' && !!(auth && auth.duress), recoverySet: mode === 'real' && !!(auth && auth.recovery) };
+  return { mode, reducedStart, version: app.getVersion(), partition: PARTITION, extensionsOn: !!extensions && mode === 'real', settings: shownSettings(), favorites, restoreTabs, pinned, panels, workspaces: mode === 'real' ? workspaceList : [], wallpaper: !reducedStart && mode === 'real' ? myWallpaper : '', history: keptHist, vaultProblem: mode === 'real' && vaultBroken, vaultOlder: mode === 'real' && vaultOlder, intrusion, skipTour, duressSet: mode === 'real' && !!(auth && auth.duress), recoverySet: mode === 'real' && !!(auth && auth.recovery) };
 });
 
 ipcMain.handle('settings:set', (e, patch) => {
@@ -1392,7 +1424,7 @@ ipcMain.handle('settings:set', (e, patch) => {
   }
   // Speed-dial pictures turned off: the stored pictures are deleted too
   if (!settings.dialPictures && vaultKey && favorites.some((f) => f.pic)) { for (const f of favorites) delete f.pic; dialPicTaken.clear(); try { saveVault(); } catch { /* next save */ } }
-  return settings;
+  return shownSettings();
 });
 
 ipcMain.handle('duress:set', (e, password) => {
@@ -1438,7 +1470,7 @@ require('./saved-tabs')(ctx);
 
 /* ---- open tabs (for "Reopen my tabs") ---- */
 ipcMain.on('tabs:report', (e, list) => {
-  if (!fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
+  if (reducedStart || !fromUI(e) || mode !== 'real' || !Array.isArray(list)) return;
   // Pins reopen separately. Reserve the final slot for a later active tab.
   const regular = list.filter(t => t && !t.pinned && isWebUrl(String(t.url)));
   const selected = regular.findIndex(t => t.active);
@@ -1494,7 +1526,7 @@ ipcMain.handle('start:pictures', (e) => {
 });
 ipcMain.handle('start:wallpaper', (e) => {
   try {
-    if (e.sender.getType() !== 'webview' || mode !== 'real' || settings.wallpaper !== 'mine') return '';
+    if (reducedStart || e.sender.getType() !== 'webview' || mode !== 'real' || settings.wallpaper !== 'mine') return '';
     if (ownPage(e.sender.getURL()) !== 'start.html') return '';
   } catch { return ''; }
   return myWallpaper;
@@ -1511,7 +1543,7 @@ ipcMain.handle('panels:set', (e, list) => {
 });
 // Pinned tabs: kept with your vault (the decoy browser never keeps any)
 ipcMain.handle('pins:set', (e, list) => {
-  if (!fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
+  if (reducedStart || !fromUI(e) || mode !== 'real' || !vaultKey || !Array.isArray(list)) return false;
   const next = list.filter((t) => t && isWebUrl(String(t.url))).slice(0, 20)
     .map((t) => ({ url: String(t.url), title: String(t.title || '').slice(0, 140), ...(Number.isInteger(t.ws) && t.ws > 0 ? { ws: t.ws } : {}) }));
   if (!unsaved && JSON.stringify(next) === JSON.stringify(pinnedTabs)) return true;
@@ -1892,6 +1924,15 @@ const languages = require('./languages')(ctx);
 const { refreshTranslator, buildMenu } = languages;
 const T = (text) => languages.T(text);
 ipcMain.handle('app:restart', (e) => {
+  // The lock can request only this one startup choice, never an unlock.
+  if (fromLock(e) && startOffer && !opening && !mainWin && !restartForRecovery) {
+    restartForRecovery = true;
+    try {
+      app.relaunch({ args: [...process.argv.slice(1), LESS_ARG] });
+      setTimeout(() => app.quit(), 50);
+      return true;
+    } catch { restartForRecovery = false; return false; }
+  }
   if (!fromUI(e) || mode !== 'real') return false;
   app.relaunch();
   setTimeout(() => app.quit(), 50);
@@ -1937,7 +1978,7 @@ function openFromOutside(url) {
   if (windowReady && mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('open-tab', url); else outsideLinks = [...outsideLinks, url].slice(-10);
 }
 openFromOutside(defaultBrowser.linkIn(process.argv));
-ipcMain.handle('links:waiting', (e) => { if (!fromUI(e)) return []; windowReady = true; const list = outsideLinks; outsideLinks = []; return list; });
+ipcMain.handle('links:waiting', (e) => { if (!fromUI(e)) return []; windowReady = true; readyStartup(mainWin); const list = outsideLinks; outsideLinks = []; return list; });
 ipcMain.handle('default:set', async (e) => {
   if (!fromUI(e) || process.platform !== 'win32' || !app.isPackaged) return false;
   try { await defaultBrowser.register(process.execPath); await shell.openExternal('ms-settings:defaultapps?registeredAppUser=Sultan'); return true; } catch { return false; }
@@ -1955,11 +1996,12 @@ if (!gotLock) {
 
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
+    beginStartup();
 
     loadSettings();
     // Windows only shows messages from sites if it knows whose they are. They carry the name Sultan, so not when disguised.
     if (process.platform === 'win32' && app.isPackaged && !settings.disguise) app.setAppUserModelId(APP_ID);
-    startExtensions();
+    startExtensions(reducedStart);
     applyDns(); // before anything goes online
     refreshTranslator();
     loadBlocklist();
@@ -2014,7 +2056,7 @@ app.on('before-quit', (ev) => {
   if (!quitKept && mode === 'real' && vaultKey && settings.keepSignedIn) { ev.preventDefault(); quitKept = true; Promise.race([spaces.keep(), new Promise((r) => setTimeout(r, 3000))]).catch(() => {}).finally(() => app.quit()); return; }
   quitting = true;
   flushVideoPrefs(); rememberTabs(false); wipeSession(); try { app.clearRecentDocuments(); } catch { /* not on this system */ } });
-app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('will-quit', () => { if (!startupFailed && !restartForRecovery) clearStartup(); globalShortcut.unregisterAll(); });
 app.on('quit', () => { if (extensions) extensions.cleanDisk(true); }); // what sites had stored is emptied when you lock, but can still be read in the files until they go
 app.on('window-all-closed', () => {
   if (!lockWin && !mainWin) app.quit();
