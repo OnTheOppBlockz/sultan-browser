@@ -16,7 +16,7 @@ ipcMain.on('sultan:perm-blocked', (e) => {
   e.returnValue = Object.keys(PERM_KINDS).filter((k) => ctx.mode !== 'real' || sitePerm(from, k) === 'block');
 });
 const PERM_KINDS = { camera: 1, microphone: 1, geolocation: 1, notifications: 1, 'clipboard-read': 1, midi: 1 };
-const pendingPerms = new Map(); // id -> { cb, timer }
+const pendingPerms = new Map(); // id -> one question, possibly several callbacks from that same document
 let permSeq = 0;
 function permKinds(permission, details) {
   if (permission !== 'media') return [permission];
@@ -50,8 +50,12 @@ function finishQuestion(id, allow, remember = false, notify = false) {
   const p = pendingPerms.get(id);
   if (!p) return;
   pendingPerms.delete(id); clearTimeout(p.timer);
-  if (remember) for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block');
-  try { p.cb(!!allow); } catch { /* gone */ }
+  if (!p.session || p.session !== ctx.unlocked || ctx.mode !== 'real' || p.wc.isDestroyed()) { allow = false; remember = false; }
+  if (remember) {
+    try { for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block'); }
+    catch { allow = false; } // still settle every callback if saving fails
+  }
+  for (const cb of p.callbacks) { try { cb(!!allow); } catch { /* gone */ } }
   if (notify && ctx.mainWin && !ctx.mainWin.isDestroyed()) {
     try { ctx.mainWin.webContents.send('perm-over', id); } catch { /* window gone */ }
   }
@@ -75,11 +79,20 @@ function asksTooOften(wc) {
   asked.set(wc, recent);
   return false;
 }
-function enqueueQuestion(wc, cb, host, site, kinds, file) {
+function enqueueQuestion(wc, cb, host, site, kinds, file, key = null) {
+  const session = ctx.unlocked;
+  if (!session) { cb(false); return; }
+  // Only identical top-level document requests share an answer; never files or ambiguous frames.
+  if (key) for (const p of pendingPerms.values()) {
+    if (p.wc === wc && p.key === key && p.session === session && p.window === ctx.mainWin) {
+      if (p.callbacks.length >= 6) cb(false); else p.callbacks.push(cb);
+      return;
+    }
+  }
   if (asksTooOften(wc)) { cb(false); return; }
   const id = ++permSeq;
   const timer = setTimeout(() => finishQuestion(id, false, false, true), 120000);
-  pendingPerms.set(id, { cb, timer, host, kinds, wc });
+  pendingPerms.set(id, { callbacks: [cb], timer, host, kinds, wc, key, session, window: ctx.mainWin });
   watchMoves(wc);
   try { ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host: site, kinds, ...(file ? { file } : {}) }); }
   catch { finishQuestion(id, false); }
@@ -98,7 +111,15 @@ function permissionRequest(wc, permission, cb, details = {}) {
   if (answers.every((a) => a === 'allow')) return cb(true);
   if (answers.some((a) => a === 'block')) return cb(false);
   if (!ctx.mainWin || ctx.mainWin.isDestroyed()) return cb(false);
-  enqueueQuestion(wc, cb, host, site, kinds);
+  let key = null;
+  // A URL is insufficient to identify an iframe. Only a positively identified main frame may coalesce.
+  if (details.isMainFrame === true && details.requestingUrl) {
+    try {
+      const requested = new URL(details.requestingUrl), top = new URL(wc.getURL());
+      if (requested.href === top.href) key = JSON.stringify([requested.href, permission, kinds]);
+    } catch { /* no shared question */ }
+  }
+  enqueueQuestion(wc, cb, host, site, kinds, undefined, key);
 }
 // Files you give a page (photo and text editors): reading one you picked or dropped is fine, changing it is asked once per
 // file. The engine doesn't wait for an answer here, so the page ctx.asks through guest-preload.js and then tries again.

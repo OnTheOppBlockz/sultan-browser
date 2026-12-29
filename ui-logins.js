@@ -5,14 +5,23 @@ const savebarText = document.getElementById('savebar-text');
 const savebarSave = document.getElementById('savebar-save');
 let pendingLogin = null;
 let savebarTimer;
+// Only identities are kept here, never passwords. A new unlocked window starts with an empty set.
+const dismissedLogins = new Set();
+const loginIdentity = login => JSON.stringify([login.origin, login.username]);
+let offerSeq = 0;
 
 const hostOf = (origin) => { try { return new URL(origin).hostname; } catch { return origin; } };
 
-function hideSavebar() { savebar.hidden = true; pendingLogin = null; pendingAutofill = null; clearTimeout(savebarTimer); }
+function hideSavebar() { offerSeq++; savebar.hidden = true; pendingLogin = null; pendingAutofill = null; clearTimeout(savebarTimer); }
 let pendingAutofill = null;
 
-async function offerSave(login) {
-  const existing = await window.sultan.loginsFor(login.origin);
+async function offerSave(login, view) {
+  const key = loginIdentity(login);
+  if (dismissedLogins.has(key) || mode !== 'real' || !settings.saveLogins) return;
+  const seq = ++offerSeq;
+  const existing = await window.sultan.loginsFor(login.origin).catch(() => null);
+  if (!existing) return;
+  if (seq !== offerSeq || dismissedLogins.has(key) || mode !== 'real' || !settings.saveLogins || (view && current()?.view !== view)) return;
   const same = existing.find((c) => c.username === login.username);
   if (same && same.password === login.password) return; // already saved
   pendingAutofill = null;
@@ -45,7 +54,14 @@ savebarSave.addEventListener('click', async () => {
   } catch { if (same()) toast(T('Could not save')); }
   finally { savebarSave.disabled = false; }
 });
-document.getElementById('savebar-no').addEventListener('click', hideSavebar);
+document.getElementById('savebar-no').addEventListener('click', () => {
+  if (pendingLogin) {
+    const key = loginIdentity(pendingLogin);
+    dismissedLogins.add(key);
+    if (pendingCapture && loginIdentity(pendingCapture.login) === key) pendingCapture = null;
+  }
+  hideSavebar();
+});
 
 // Two-step sign-ins: remember the email/username typed on step one (memory only, 5 minutes)
 const usernameHints = new Map();
@@ -150,14 +166,14 @@ async function handleGuestMessage(view, e) {
         if (yours.length === 1) login.username = yours[0].username;
       }
     }
-    if (login.username) holdCapture({ login, view });
+    if (login.username && !dismissedLogins.has(loginIdentity(login)) && mode === 'real' && settings.saveLogins) holdCapture({ login, view });
 
   } else if (e.channel === 'logins-state') {
     // 0 password boxes after a sign-in attempt means it went through; otherwise it probably failed
     if (pendingCapture && pendingCapture.view === view && e.args[0] === 0) {
       const { login } = pendingCapture;
       pendingCapture = null;
-      if (view === (current() && current().view)) offerSave(login);
+      if (view === (current() && current().view)) offerSave(login, view);
     }
   }
 }

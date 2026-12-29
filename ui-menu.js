@@ -345,6 +345,31 @@ window.sultan.onToast(toast);
 
 // Popups to other sites are blocked; Alt+O opens the most recent one if it was something you wanted
 let lastBlockedPopup = '';
+const recentStoppedNotices = new Map();
+function showStoppedNotice(url, words, meta, withSound = false) {
+  lastBlockedPopup = url; // even a suppressed repeat is the most recent stopped address
+  let key = null;
+  if (meta?.repeatable === true && typeof meta.source === 'string') {
+    try {
+      const from = new URL(meta.source), to = new URL(url);
+      if (/^https?:$/.test(from.protocol) && /^https?:$/.test(to.protocol)) key = JSON.stringify([from.origin, to.href]);
+    } catch { /* no trustworthy source; keep showing the notice */ }
+  }
+  const now = Date.now();
+  for (const [k, at] of recentStoppedNotices) if (now - at >= 60000) recentStoppedNotices.delete(k);
+  if (key && recentStoppedNotices.has(key)) {
+    if (notice && notice.url !== url) closeNotice(); // never leave an action labelled for a different destination
+    return;
+  }
+  if (key) {
+    if (recentStoppedNotices.size >= 128) recentStoppedNotices.delete(recentStoppedNotices.keys().next().value);
+    recentStoppedNotices.set(key, now);
+  }
+  if (withSound) sound('blocked');
+  let host = url;
+  try { host = new URL(url).hostname; } catch { /* keep raw */ }
+  stoppedNotice(url, host, words);
+}
 /* ---------- frozen pages: offer to wait or reload ---------- */
 const hangBar = document.getElementById('hangbar');
 function updateHangBar() {
@@ -393,21 +418,14 @@ window.sultan.onAdPageBlocked((wcId, url, code) => {
   go(t.view, page.href);
 });
 
-window.sultan.onPopupBlocked((url, wcId) => {
+window.sultan.onPopupBlocked((url, wcId, meta) => {
   // A pop-up that turned into another site on the way: its empty tab goes too
   const empty = wcId && tabs.find((t) => guestId(t) === wcId);
   if (empty && tabs.length > 1) closeTab(empty.id);
-  sound('blocked');
-  lastBlockedPopup = url;
-  let host = url;
-  try { host = new URL(url).hostname; } catch { /* keep raw */ }
-  stoppedNotice(url, host, 'Blocked a popup to ');
+  showStoppedNotice(url, 'Blocked a popup to ', meta, true);
 });
-window.sultan.onRedirectBlocked((url) => {
-  lastBlockedPopup = url;
-  let host = url;
-  try { host = new URL(url).hostname; } catch { /* keep raw */ }
-  stoppedNotice(url, host, 'Stopped this page sending you to ');
+window.sultan.onRedirectBlocked((url, _wcId, meta) => {
+  showStoppedNotice(url, 'Stopped this page sending you to ', meta);
 });
 
 

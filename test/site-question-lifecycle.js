@@ -254,7 +254,7 @@ test('permission questions wait beside the page questions, name the full site an
     require: id => id === 'electron' ? { ipcMain: f.ipcMain, BrowserWindow: {} } : require(id),
     module: mod, URL, setTimeout, clearTimeout
   });
-  const ctx = { asks: f.prompts, mainWin: f.window, mode: 'real', signInWins: new Set(), videoPrefs: {},
+  const ctx = { asks: f.prompts, mainWin: f.window, mode: 'real', unlocked: Symbol(), signInWins: new Set(), videoPrefs: {},
     siteKey: host => host, saveVault() {}, localAddress: () => false, fromUI: e => e.sender === f.window.webContents };
   const perms = mod.exports(ctx);
   const a = f.tab(32,'https://docs.example:8443/path');
@@ -274,3 +274,4 @@ test('permission questions wait beside the page questions, name the full site an
     assert.equal(answers.filter(Boolean).length, 1);
   } finally { perms.forgetAsks(); f.prompts.forget(); }
 });
+
