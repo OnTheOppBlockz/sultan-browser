@@ -93,6 +93,56 @@
   }
   body { overflow-x: clip; }
   .actions button[hidden] { display: none; }
+  /* A quiet, anchored card. Keep the error explanation and action order
+     intact; decoy and forced-colour presentation are deliberately separate. */
+  @media (forced-colors: none) {
+    :root:not([data-plain]) {
+      --error-panel: #17121f;
+      --error-edge: #51455f;
+      --error-ink: color-mix(in srgb, var(--accent) 40%, white);
+    }
+    :root[data-look=dark]:not([data-plain]) { --error-panel: #16131c; --error-edge: #514a60; }
+    :root[data-look~=trace]:not([data-plain]) { --error-panel: #080808; --error-edge: #484848; }
+    :root[data-look~=light]:not([data-plain]) { --error-panel: #fff; --error-edge: #a4abba; --error-ink: var(--light-accent); }
+    :root[data-look="trace light"]:not([data-plain]) { --error-panel: #fff; --error-edge: #938b9e; }
+    :root:not([data-plain]) main {
+      position: relative;
+      width: min(38rem, 100%);
+      padding: clamp(18px, 4vw, 36px);
+      background: var(--error-panel);
+      border: 1px solid var(--error-edge);
+      border-radius: 12px 0;
+      corner-shape: bevel;
+    }
+    :root[data-look~=trace]:not([data-plain]) main { border-radius: 0; corner-shape: round; }
+    :root:not([data-plain]) main::before {
+      content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 12px;
+      width: 52px; height: 2px; pointer-events: none;
+      background: var(--error-ink);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent);
+    }
+    :root:not([data-plain]) .icon { margin-block-end: 22px; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent); }
+    :root:not([data-plain]) h1 { font-size: clamp(1.35rem, 3vw, 1.8rem); max-inline-size: 30ch; }
+    :root:not([data-plain]) p { max-inline-size: 58ch; }
+    :root:not([data-plain]) .url { margin-block-start: 20px; padding-block-start: 12px; border-block-start: 1px solid var(--error-edge); }
+    :root:not([data-plain]) .url:empty, :root:not([data-plain]) .code:empty { display: none; }
+    :root:not([data-plain]) .actions { margin-block-start: 24px; }
+    :root:not([data-plain]) button { position: relative; min-block-size: 44px; }
+    :root:not([data-plain]) button:hover::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--error-ink), transparent) 10px 100% / 28px 2px no-repeat;
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      :root:not([data-plain],[data-calm],[data-motion-hidden]) button:hover::after {
+        background-image: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 15%, transparent), transparent 70%),
+          linear-gradient(90deg, var(--error-ink), transparent);
+        background-size: 100% 100%, 28px 2px;
+        background-position: center, 10px 100%;
+        background-repeat: no-repeat;
+      }
+    }
+  }
 </style>
 </head>
 <body>
