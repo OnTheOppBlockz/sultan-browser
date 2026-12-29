@@ -1079,3 +1079,6 @@
 1079|Sağ tık menüsüne öğe ekleme
 1080|İleti gösterme
 1081|Uzantı yeniden başlar. Açık sayfaları yenile. Kapattığın şey olmadan içinde bir şey çalışmayabilir.
+1082|Her uzantının sitelerini ve izinlerini seç.
+1083|Daha çok reklam ve sahte site durdurulur.
+1084|Bağlantılardan daha çok izleme etiketi kaldırılır.

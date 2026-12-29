@@ -776,17 +776,16 @@ document.getElementById('btn-settings').addEventListener('click', () => { if (mo
 // Shown once after the first unlock, and again from Settings > Help. The essentials, nothing else.
 // Exact, bundled release notes. Do not fetch a changelog from the network.
 const WHATS_NEW = {
-  '3.3.1': [
-    'Updates can use another source when the first one fails.',
-    'Try this site without blocking',
-    'Sultan can recover an earlier data copy and tells you when it does.',
-    'Incomplete downloads are no longer shown as finished.',
-  ],
   '3.4.0': [
     'The start page responds to your pointer.',
     'Controls fit better in narrow windows.',
     'Find commands and more of your history with Ctrl+K.',
     'Fewer repeated questions while browsing.',
+  ],
+  '3.4.1': [
+    'Choose the sites and permissions of each extension.',
+    'More ads and fake websites are stopped.',
+    'Links lose more tracking tags.',
   ],
 };
 let releaseNotesVersion = '';

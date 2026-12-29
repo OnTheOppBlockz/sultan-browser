@@ -1079,3 +1079,6 @@
 1079|Legge til valg i høyreklikkmenyen
 1080|Vise meldinger
 1081|Utvidelsen starter på nytt. Last inn åpne sider på nytt. Noe i den virker kanskje ikke uten det du slår av.
+1082|Velg nettsteder og tillatelser for hver utvidelse.
+1083|Flere annonser og falske nettsteder stoppes.
+1084|Lenker mister flere sporingsmerker.

@@ -1079,3 +1079,6 @@
 1079|Tilføje punkter til højrekliksmenuen
 1080|Vise beskeder
 1081|Udvidelsen starter igen. Genindlæs åbne sider. Noget i den virker måske ikke uden det, du slår fra.
+1082|Vælg websteder og tilladelser for hver udvidelse.
+1083|Flere annoncer og falske websteder stoppes.
+1084|Links mister flere sporingsmærker.

@@ -1079,3 +1079,6 @@
 1079|Elemek hozzáadása a jobb gombos menühöz
 1080|Üzenetek megjelenítése
 1081|A bővítmény újraindul. Töltsd újra a nyitott oldalakat. Lehet, hogy valami nem működik benne anélkül, amit kikapcsolsz.
+1082|Válaszd ki az egyes bővítmények webhelyeit és engedélyeit.
+1083|Több hirdetés és hamis webhely lesz leállítva.
+1084|Több követési címke kerül le a hivatkozásokról.

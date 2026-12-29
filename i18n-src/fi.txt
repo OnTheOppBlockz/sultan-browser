@@ -1079,3 +1079,6 @@
 1079|Lisätä kohtia hiiren oikean painikkeen valikkoon
 1080|Näyttää viestejä
 1081|Laajennus käynnistyy uudelleen. Lataa avoimet sivut uudelleen. Jokin siinä ei ehkä toimi ilman sitä, minkä poistat käytöstä.
+1082|Valitse kunkin laajennuksen sivustot ja käyttöoikeudet.
+1083|Useampia mainoksia ja väärennettyjä sivustoja estetään.
+1084|Linkeistä poistetaan enemmän seurantatunnisteita.

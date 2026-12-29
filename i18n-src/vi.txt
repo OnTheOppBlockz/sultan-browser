@@ -1079,3 +1079,6 @@
 1079|Thêm mục vào menu chuột phải
 1080|Hiển thị thông báo
 1081|Tiện ích khởi động lại. Hãy tải lại các trang đang mở. Một số phần của nó có thể không hoạt động nếu thiếu những gì bạn tắt.
+1082|Chọn trang web và quyền của từng tiện ích.
+1083|Chặn được nhiều quảng cáo và trang giả mạo hơn.
+1084|Xóa nhiều thẻ theo dõi hơn khỏi liên kết.

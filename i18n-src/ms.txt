@@ -1079,3 +1079,6 @@
 1079|Menambah entri pada menu klik kanan
 1080|Menunjukkan mesej
 1081|Sambungan bermula semula. Muat semula halaman yang terbuka. Sesuatu di dalamnya mungkin tidak berfungsi tanpa apa yang anda matikan.
+1082|Pilih laman dan kebenaran setiap sambungan.
+1083|Lebih banyak iklan dan laman palsu dihentikan.
+1084|Lebih banyak tag penjejakan dibuang daripada pautan.

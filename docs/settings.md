@@ -30,6 +30,8 @@ In **Tabs and interface > My search shortcuts**, choose **Add**. Give the site a
 
 ## Manage extension access
 
+Each extension has a **Permissions** button. Choose whether it may work on every site it asks for or only on sites you list, and turn off single abilities such as reading cookies. The browser engine itself gets the smaller permissions. Save, then reload open pages. Blocking rules of an ad-blocking extension keep working on all sites.
+
 **Chrome extensions** starts off. Change it in **Tabs and interface > Extensions** and restart Sultan. Enabling extensions uses a disk-backed browsing session. Extension data can persist between sessions.
 
 If an extension requests supported optional permissions, Sultan shows its name and the access it wants. Choose **Allow** only if you trust it. **Block** refuses the request and prevents repeated prompts from that running extension.

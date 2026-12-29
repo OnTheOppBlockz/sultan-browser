@@ -1079,3 +1079,6 @@
 1079|Pievienot vienumus labā klikšķa izvēlnei
 1080|Rādīt ziņojumus
 1081|Paplašinājums sākas no jauna. Pārlādē atvērtās lapas. Kaut kas tajā var nedarboties bez tā, ko izslēdz.
+1082|Izvēlies katra paplašinājuma vietnes un atļaujas.
+1083|Tiek apturēts vairāk reklāmu un viltotu vietņu.
+1084|No saitēm tiek noņemts vairāk izsekošanas tagu.

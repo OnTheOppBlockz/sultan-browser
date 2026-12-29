@@ -1079,3 +1079,6 @@
 1079|Dodajanje vnosov v meni desnega klika
 1080|Prikaz sporočil
 1081|Razširitev se znova zažene. Znova naloži odprte strani. Brez tega, kar izklopiš, morda kaj v njej ne bo delovalo.
+1082|Izberi spletna mesta in dovoljenja vsake razširitve.
+1083|Ustavljenih je več oglasov in lažnih spletnih mest.
+1084|S povezav se odstrani več sledilnih oznak.

@@ -1079,3 +1079,6 @@
 1079|Aggiungere voci al menu del clic destro
 1080|Mostrare messaggi
 1081|L'estensione riparte. Ricarica le pagine aperte. Qualcosa potrebbe non funzionare senza ciò che disattivi.
+1082|Scegli i siti e le autorizzazioni di ogni estensione.
+1083|Vengono fermati più annunci e siti falsi.
+1084|I link perdono più tag di tracciamento.

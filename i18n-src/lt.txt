@@ -1079,3 +1079,6 @@
 1079|Pridėti punktų į dešiniojo spustelėjimo meniu
 1080|Rodyti pranešimus
 1081|Plėtinys paleidžiamas iš naujo. Įkelk atvirus puslapius iš naujo. Kai kas jame gali neveikti be to, ką išjungsi.
+1082|Pasirink kiekvieno plėtinio svetaines ir leidimus.
+1083|Sustabdoma daugiau reklamų ir netikrų svetainių.
+1084|Iš nuorodų pašalinama daugiau sekimo žymų.

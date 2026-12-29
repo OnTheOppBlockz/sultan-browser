@@ -1079,3 +1079,6 @@
 1079|Items toevoegen aan het rechtsklikmenu
 1080|Berichten tonen
 1081|De extensie start opnieuw. Laad open pagina's opnieuw. Misschien werkt er iets niet zonder wat je uitzet.
+1082|Kies de sites en machtigingen van elke extensie.
+1083|Meer advertenties en nepwebsites worden tegengehouden.
+1084|Links verliezen meer trackinglabels.

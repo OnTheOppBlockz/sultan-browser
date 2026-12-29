@@ -1079,3 +1079,6 @@
 1079|Menambahkan entri ke menu klik kanan
 1080|Menampilkan pesan
 1081|Ekstensi dimulai lagi. Muat ulang halaman yang terbuka. Sesuatu di dalamnya mungkin tidak berfungsi tanpa yang Anda matikan.
+1082|Pilih situs dan izin setiap ekstensi.
+1083|Lebih banyak iklan dan situs palsu dihentikan.
+1084|Lebih banyak tag pelacak dihapus dari tautan.

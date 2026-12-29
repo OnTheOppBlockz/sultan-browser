@@ -1079,3 +1079,6 @@
 1079|Adaugă opțiuni în meniul de clic dreapta
 1080|Afișează mesaje
 1081|Extensia pornește din nou. Reîncarcă paginile deschise. Este posibil ca ceva din ea să nu funcționeze fără ce dezactivezi.
+1082|Alege site-urile și permisiunile fiecărei extensii.
+1083|Sunt oprite mai multe reclame și site-uri false.
+1084|Linkurile pierd mai multe etichete de urmărire.

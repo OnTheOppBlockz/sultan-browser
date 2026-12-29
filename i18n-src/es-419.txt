@@ -1079,3 +1079,6 @@
 1079|Agregar opciones al menú del clic derecho
 1080|Mostrar mensajes
 1081|La extensión se inicia de nuevo. Vuelve a cargar las páginas abiertas. Es posible que algo no funcione sin lo que desactives.
+1082|Elige los sitios y permisos de cada extensión.
+1083|Se detienen más anuncios y sitios web falsos.
+1084|Los enlaces pierden más etiquetas de rastreo.

@@ -1079,3 +1079,6 @@ Read what you copied
 Add entries to the right-click menu
 Show messages
 The extension starts again. Reload open pages. Something in it may stop working without what you turn off.
+Choose the sites and permissions of each extension.
+More ads and fake websites are stopped.
+Links lose more tracking tags.

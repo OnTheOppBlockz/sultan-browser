@@ -1079,3 +1079,6 @@
 1079|Dodawanie pozycji do menu prawego przycisku
 1080|Pokazywanie komunikatów
 1081|Rozszerzenie uruchamia się ponownie. Odśwież otwarte strony. Bez tego, co wyłączysz, coś w nim może nie działać.
+1082|Wybierz strony i uprawnienia każdego rozszerzenia.
+1083|Zatrzymywanych jest więcej reklam i fałszywych stron.
+1084|Z linków znika więcej znaczników śledzących.

@@ -1079,3 +1079,6 @@
 1079|Přidávat položky do nabídky pravého tlačítka
 1080|Zobrazovat zprávy
 1081|Rozšíření se spustí znovu. Znovu načti otevřené stránky. Bez toho, co vypneš, v něm nemusí něco fungovat.
+1082|Vyber weby a oprávnění každého rozšíření.
+1083|Zastaví se víc reklam a falešných webů.
+1084|Odkazy ztratí víc sledovacích značek.

@@ -1079,3 +1079,6 @@
 1079|Dodavati stavke u izbornik desnog klika
 1080|Prikazivati poruke
 1081|Proširenje se ponovno pokreće. Ponovno učitaj otvorene stranice. Nešto u njemu možda neće raditi bez onoga što isključiš.
+1082|Odaberi stranice i dopuštenja svakog proširenja.
+1083|Zaustavlja se više oglasa i lažnih stranica.
+1084|S poveznica se uklanja više oznaka za praćenje.

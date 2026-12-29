@@ -1067,3 +1067,6 @@
 1079|Voeg inskrywings by die regskliek-kieslys
 1080|Wys boodskappe
 1081|Die uitbreiding begin weer. Herlaai oop bladsye. Iets daarin werk dalk nie sonder wat jy afskakel nie.
+1082|Kies die werwe en toestemmings van elke uitbreiding.
+1083|Meer advertensies en vals webwerwe word gekeer.
+1084|Skakels verloor meer opsporingsmerkers.

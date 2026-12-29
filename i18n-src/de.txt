@@ -1079,3 +1079,6 @@
 1079|Einträge ins Rechtsklickmenü setzen
 1080|Meldungen anzeigen
 1081|Die Erweiterung startet neu. Lade offene Seiten neu. Ohne das, was du ausschaltest, funktioniert darin vielleicht etwas nicht mehr.
+1082|Wähle Websites und Berechtigungen jeder Erweiterung.
+1083|Mehr Werbung und gefälschte Websites werden gestoppt.
+1084|Links verlieren mehr Tracking-Anhängsel.

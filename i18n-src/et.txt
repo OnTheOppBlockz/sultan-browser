@@ -1079,3 +1079,6 @@
 1079|Lisab kirjeid paremklõpsu menüüsse
 1080|Kuvab teateid
 1081|Laiendus käivitub uuesti. Laadi avatud lehed uuesti. Ilma selleta, mille välja lülitad, ei pruugi midagi selles töötada.
+1082|Vali iga laienduse saidid ja load.
+1083|Peatatakse rohkem reklaame ja võltssaite.
+1084|Linkidelt eemaldatakse rohkem jälgimissilte.

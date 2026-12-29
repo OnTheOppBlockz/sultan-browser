@@ -1079,3 +1079,6 @@
 1079|Afegir entrades al menú del botó dret
 1080|Mostrar missatges
 1081|L'extensió torna a començar. Recarrega les pàgines obertes. Pot ser que alguna cosa no funcioni sense el que desactivis.
+1082|Tria els llocs i els permisos de cada extensió.
+1083|S'aturen més anuncis i llocs web falsos.
+1084|Els enllaços perden més etiquetes de seguiment.

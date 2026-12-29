@@ -1067,3 +1067,6 @@
 1079|Kuongeza vipengele kwenye menyu ya kubofya kulia
 1080|Kuonyesha ujumbe
 1081|Kiendelezi kinaanza tena. Pakia upya kurasa zilizo wazi. Huenda kitu ndani yake kisifanye kazi bila unachozima.
+1082|Chagua tovuti na ruhusa za kila kiendelezi.
+1083|Matangazo na tovuti bandia zaidi huzuiwa.
+1084|Viungo huondolewa lebo zaidi za ufuatiliaji.

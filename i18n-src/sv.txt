@@ -1079,3 +1079,6 @@
 1079|Lägga till val i högerklicksmenyn
 1080|Visa meddelanden
 1081|Tillägget startar om. Ladda om öppna sidor. Något i det kanske inte fungerar utan det du stänger av.
+1082|Välj webbplatser och behörigheter för varje tillägg.
+1083|Fler annonser och falska webbplatser stoppas.
+1084|Länkar förlorar fler spårningstaggar.
