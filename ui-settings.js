@@ -745,10 +745,8 @@ function openTour() {
       return c;
     };
     const kbd = (k) => el('kbd', { className: 'tour-key', textContent: prettyKey(k) });
-    const I = (d) => '<svg viewBox="0 0 24 24">' + d + '</svg>';
-    body.append(el('div', { className: 'hint tour-intro', textContent: mode === 'real'
-      ? 'Things worth knowing. You can open this again any time from Settings > Help.'
-      : 'Five things worth knowing. You can open this again any time from Settings > Help.' }));
+    const I = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg>';
+    body.append(el('div', { className: 'hint tour-intro', textContent: T('Open this again: Settings > About > Help.') }));
     const rec = el('button', { className: 'btn', textContent: recoverySet ? 'Recovery key: done' : 'Create recovery key' });
     rec.disabled = !!recoverySet;
     rec.addEventListener('click', () => {
@@ -758,7 +756,7 @@ function openTour() {
     });
     body.append(card(I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>'),
       'Make a recovery key',
-      'It is the only way back in if you forget your password. Write it on paper and keep it away from this PC.', el('div', { className: 'tour-action' }, rec)));
+      T('Resets a forgotten password, not lost data. It is not a backup. Keep the key on paper away from this PC.'), el('div', { className: 'tour-action' }, rec)));
     body.append(card(I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'),
       el('span', {}, 'Panic key: ', kbd(settings.panicKey || 'CommandOrControl+Shift+X')),
       'Locks Sultan instantly and wipes the session, from any app, even when Sultan is in the background.'));
@@ -769,8 +767,8 @@ function openTour() {
       'Private by default',
       'Ads, trackers, disguised trackers and fingerprinting are blocked from the start, and every connection uses HTTPS when the site offers it.'));
     body.append(card(I('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
-      'Updates install themselves',
-      'When a new version is ready you\u2019ll see \u201cSultan x.y.z is ready\u201d. Click Restart now, or it installs next time you close Sultan.'));
+      T('Automatic updates'),
+      T('If automatic updates are on in an installed copy, restart when an update is ready.')));
     if (mode === 'real') {
       // The guide uses the same native import entry points as Bookmarks and Saved logins.
       // No new file parser, permission or persistent state.
@@ -813,7 +811,7 @@ function openTour() {
       body.append(card(I('<path d="M3 5h18v14H3zM7 12h10M13 8l4 4-4 4"/>'),
         'Bring your things along', 'Import your bookmarks and saved logins from another browser.', actions));
     }
-    const go = el('button', { className: 'btn', textContent: 'Got it' });
+    const go = el('button', { className: 'btn', textContent: T('Start browsing') });
     go.addEventListener('click', closeModal);
     body.append(el('div', { className: 'row tour-end' }, el('div', { className: 'label' }), go));
   });
