@@ -683,14 +683,46 @@ function renderSettings(root) {
     about.classList.toggle('warn', !!a.old);
   });
   const checked = el('div', { className: 'label', role: 'status' });
+  const lastChecked = el('div', { className: 'hint' });
   const check = el('button', { className: 'btn ghost', textContent: 'Check for updates' });
+  const updateWords = {
+    checking: 'Checking for updates…', found: 'A new version is downloading.',
+    newest: 'No newer version was reported.', ready: 'An update is ready to install.',
+    refused: 'Sultan refused an update it could not verify.', partial: 'Some update sources could not be checked.',
+    failed: 'Couldn’t check for updates. Try again later.',
+  };
+  let updateRead = 0;
+  function displayUpdate(snapshot) {
+    const state = typeof snapshot === 'string' ? snapshot : snapshot?.state;
+    checked.textContent = Object.hasOwn(updateWords, state) ? T(updateWords[state]) : '';
+    const time = snapshot?.checkedAt;
+    lastChecked.textContent = Number.isFinite(time) && time > 0 && time <= Date.now() ? T('Last checked:') + ' ' + new Date(time).toLocaleString() : '';
+  }
+  async function readUpdate(generation, fallback) {
+    try {
+      const status = await window.sultan.updateStatus();
+      if (generation !== updateRead || !checked.isConnected) return;
+      displayUpdate(status || fallback);
+      if (status?.state === 'checking' || status?.state === 'found') {
+        const final = await window.sultan.updateStatus(true);
+        if (generation === updateRead && checked.isConnected) displayUpdate(final || fallback);
+      }
+    } catch { if (generation === updateRead && checked.isConnected) displayUpdate(fallback); }
+  }
   check.addEventListener('click', async () => {
+    if (check.disabled) return;
+    const generation = ++updateRead;
     check.disabled = true;
-    const state = await window.sultan.updateCheck().catch(() => 'failed');
+    checked.textContent = T(updateWords.checking);
+    let state;
+    try { state = await window.sultan.updateCheck(); } catch { state = 'failed'; }
+    if (generation !== updateRead || !checked.isConnected) return;
     check.disabled = false;
-    checked.textContent = T({ newest: 'You have the newest version.', found: 'A new version is downloading.', failed: 'Couldn\u2019t check for updates. Check the internet connection and try again.' }[state] || '');
+    await readUpdate(generation, state === 'ready' || state === 'found' ? state : 'failed');
   });
-  pages.about.append(el('div', { className: 'row' }, checked, check));
+  pages.about.append(el('div', { className: 'row' }, el('div', {}, checked, lastChecked), check));
+  // The Settings window is attached once layout.finish() has run; no check is started on open.
+  Promise.resolve().then(() => readUpdate(++updateRead));
   // The licenses of the parts Sultan is made of have to come with it (notices.html, made by tools/notices.js)
   const parts = el('button', { className: 'btn ghost', textContent: 'Open-source licenses' });
   parts.addEventListener('click', () => openModal('Open-source licenses', (body) => body.append(el('iframe', { className: 'notices', src: 'notices.html', title: 'Open-source licenses' }))));
@@ -863,3 +895,4 @@ function onSettings() {
   applyAudio();
   for (const t of tabs) if (t.view) injectCap(t.view);
 }
+
