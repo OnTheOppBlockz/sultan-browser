@@ -5,17 +5,18 @@ const source=fs.readFileSync(path.join(dir,'lock.js'),'utf8'), html=fs.readFileS
 let count=0; const check=(v,m)=>{assert.ok(v,m);count++;};
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject};}
 async function fixture(initial={hasPassword:true,recovery:true,remaining:1}) {
- const nodes={}, mainCalls=[], classes=new Set(), listeners={}, timers=[];let focus=null, next=deferred();
+ const nodes={}, mainCalls=[], classes=new Set(), listeners={}, timers=[];let focus=null, next=deferred(), timerId=0;
+ let currentState=initial;
  function el(id){const e={id,hidden:false,disabled:false,readOnly:false,type:'password',textContent:'',value:'',dataset:{},attrs:{},events:{},classList:{add(){},remove(){},toggle(){}},addEventListener(k,f){(this.events[k]??=[]).push(f)},setAttribute(k,v){this.attrs[k]=v},before(a){a.next=this.id},select(){this.selected=true},focus(){focus=this},querySelector(sel){return nodes[id+sel]??=el(id+sel)},replaceChildren(...args){this.textContent=args.map(a=>typeof a==='string'?a:' ').join('')}};return e;}
- const ids=['pw','pw2','go','subtitle','error','warn','forgot','recover','rkey','rpw','rpw2','rgo','back','caps','strength','warn-live','caps-live','strength-live','operation-status','pw2-wrap'];for(const id of ids)nodes[id]=el(id);
+ const ids=['pw','pw2','go','subtitle','error','warn','forgot','recover','rkey','rpw','rpw2','rgo','back','caps','strength','warn-live','caps-live','strength-live','operation-status','pw2-wrap','load-actions','retry-load','close-lock'];for(const id of ids)nodes[id]=el(id);
  for(const field of ['pw','pw2','rpw','rpw2']) nodes[field].parentElement=el(field+'wrap');
- const book={authState:async()=>initial,setupPassword:(...a)=>{mainCalls.push(['setup',...a]);return next.promise},verifyPassword:(...a)=>{mainCalls.push(['verify',...a]);return next.promise},recoverPassword:(...a)=>{mainCalls.push(['recover',...a]);return next.promise}};
+ const book={authState:async()=>currentState,setupPassword:(...a)=>{mainCalls.push(['setup',...a]);return next.promise},verifyPassword:(...a)=>{mainCalls.push(['verify',...a]);return next.promise},recoverPassword:(...a)=>{mainCalls.push(['recover',...a]);return next.promise}};
  const doc={documentElement:{dataset:{}},body:{classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),toggle:(k,on)=>on?classes.add(k):classes.delete(k)}},getElementById:id=>nodes[id],createElement:id=>el(id),querySelector:()=>el('card'),get activeElement(){return focus},addEventListener(k,f){(listeners[k]??=[]).push(f)}};
- const w={sultan:book,addEventListener(){}};
- const ctx=vm.createContext({document:doc,window:w,T:x=>x,SultanTheme:{traceLook:()=>false},SultanGlow:{lively:()=>false},localStorage:{getItem:()=>null},matchMedia:()=>({addEventListener(){}}),setTimeout:(fn, delay)=>{timers.push({fn,delay});return timers.length;}});
- vm.runInContext(source,ctx);await Promise.resolve();await Promise.resolve();
+ const w={sultan:book,addEventListener(){},close(){this.closed=true}};
+ const ctx=vm.createContext({document:doc,window:w,T:x=>x,SultanTheme:{traceLook:()=>false},SultanGlow:{lively:()=>false},localStorage:{getItem:()=>null},matchMedia:()=>({addEventListener(){}}),setTimeout:(fn, delay)=>{const id=++timerId;timers.push({fn,delay,id});return id;},clearTimeout:id=>{const i=timers.findIndex(x=>x.id===id);if(i>=0)timers.splice(i,1);}});
+ vm.runInContext(source,ctx);await new Promise(setImmediate);
  const invoke=s=>vm.runInContext(s,ctx); const click=id=>nodes[id].events.click.forEach(fn=>fn({preventDefault(){}}));
- return {nodes,mainCalls,invoke,click,classes,deferred:()=>next,renew:()=>{next=deferred()},listeners,timers};
+ return {nodes,mainCalls,invoke,click,classes,deferred:()=>next,renew:()=>{next=deferred()},listeners,timers,w,setState:state=>{currentState=state}};
 }
 (async()=>{
 const f=await fixture(); const {nodes:n,invoke,mainCalls:c}=f;
@@ -37,16 +38,17 @@ f.deferred().resolve({ok:false,error:'format invalid'});await pending;
 check(n.warn.textContent.startsWith('Last attempt.')&&!n.warn.hidden,'format error does not clear authoritative warning');
 check(n.error.textContent==='format invalid'&&!n.rgo.disabled,'format error visible and recover can retry');
 f.renew();pending=invoke('recover()');f.deferred().reject(new Error('synthetic IPC failure'));await pending;
-check(n.error.textContent==='Try again'&&!n.rgo.disabled&&n['operation-status'].textContent==='','IPC rejection restores actionable state');
-f.click('back');check(n.recover.hidden&&n.back.hidden&&n.caps.next==='go','back restores layout');
+check(n.error.textContent.includes('lock response')&&n.rgo.disabled&&!n['retry-load'].disabled&&n['operation-status'].textContent==='','IPC rejection offers read-only recovery');
+f.click('retry-load');await new Promise(setImmediate);check(n.recover.hidden&&n.back.hidden&&n.caps.next==='go','retry reloads authoritative state and restores appropriate layout');
 f.renew();pending=invoke('submit()');f.deferred().resolve({ok:true});await pending;
 check(n['operation-status'].textContent==='Opening…'&&n.subtitle.hidden&&n.go.disabled&&n.pw.readOnly,'success keeps visible pending status until window closes');
 let before=c.length;await invoke('submit()');check(c.length===before,'success does not duplicate request');
 check(f.timers.length===1&&f.timers[0].delay===25000,'opening retry deadline stays at 25 seconds');
 check(n.error.textContent===''&&n.subtitle.hidden,'no premature retry message');
 f.timers.shift().fn();
-check(!n.subtitle.hidden&&n.subtitle.textContent==='Enter your password to continue.','unlock prompt restored on timeout');
-check(n.error.textContent==='Try again'&&!n.go.disabled&&!n.pw.readOnly&&!f.classes.has('opening')&&n['operation-status'].textContent==='','retry message and normal controls restored');
+check(!n.subtitle.hidden&&n.subtitle.textContent==='Could not open.','opening timeout presents recovery');
+check(n.error.textContent.includes('window did not open')&&n.go.disabled&&!n['retry-load'].disabled&&!f.classes.has('opening')&&n['operation-status'].textContent==='','retry state, not another credential attempt');
+f.click('retry-load');await new Promise(setImmediate);check(n.subtitle.textContent==='Enter your password to continue.'&&!n.go.disabled,'read-only retry restores unlock state');
 check(c.length===before,'timeout does not initiate another authentication request');
 const s=await fixture({hasPassword:false,recovery:false,remaining:null});s.nodes.pw.value='a';s.nodes.pw2.value='b';await s.invoke('submit()');check(s.mainCalls.length===0&&s.nodes.error.textContent.includes('match'),'mismatched setup remains local');
 const w=await fixture();w.nodes.pw.value='synthetic';pending=w.invoke('submit()');w.deferred().resolve({ok:false,wiped:true,error:'Reset'});await pending;
@@ -55,11 +57,26 @@ const r=await fixture();r.click('forgot');r.nodes.rkey.value='fake-key';r.nodes.
 check(r.nodes['operation-status'].textContent==='Password changed. Opening…'&&r.nodes.rgo.disabled&&r.nodes.subtitle.hidden,'recovery success remains busy');
 before=r.mainCalls.length;await r.invoke('recover()');check(r.mainCalls.length===before,'recovery success does not duplicate request');
 check(r.timers.length===1&&r.timers[0].delay===25000,'recovery retry deadline');r.timers.shift().fn();
-check(!r.nodes.subtitle.hidden&&r.nodes.subtitle.textContent==='Enter your recovery key and choose a new password.'&&r.nodes.error.textContent==='Try again'&&!r.nodes.rgo.disabled,'recovery prompt and controls restored on timeout');
+check(!r.nodes.subtitle.hidden&&r.nodes.subtitle.textContent==='Could not open.'&&r.nodes.rgo.disabled&&!r.nodes['retry-load'].disabled,'recovery opening timeout offers state reload');
 check(r.mainCalls.length===before,'recovery timeout does not retry automatically');
 const setup=await fixture({hasPassword:false,recovery:false,remaining:null});setup.nodes.pw.value=setup.nodes.pw2.value='synthetic-new';pending=setup.invoke('submit()');setup.deferred().resolve({ok:true});await pending;
 check(setup.timers.length===1&&setup.timers[0].delay===25000,'setup retry deadline');setup.timers.shift().fn();
-check(!setup.nodes.subtitle.hidden&&setup.nodes.subtitle.textContent==='Create a password to protect Sultan.'&&setup.nodes.error.textContent==='Try again'&&!setup.nodes.go.disabled,'setup prompt and controls restored on timeout');
+check(!setup.nodes.subtitle.hidden&&setup.nodes.subtitle.textContent==='Could not open.'&&setup.nodes.go.disabled&&!setup.nodes['retry-load'].disabled,'setup opening timeout offers state reload');
+const delayed=deferred(), read=await fixture(delayed.promise);
+check(read.nodes.go.disabled&&!read.nodes['load-actions'].hidden,'state pending offers close and disables credential submit');
+check(read.timers.length===1&&read.timers[0].delay===12000,'bounded state read');read.timers.shift().fn();await new Promise(setImmediate);
+check(read.nodes.go.disabled&&!read.nodes['retry-load'].disabled&&read.nodes.error.textContent.includes('lock settings'),'state timeout offers recovery');
+delayed.resolve({hasPassword:false});await new Promise(setImmediate);check(read.nodes.go.disabled,'late state response cannot replace recovery screen');
+read.setState({hasPassword:true});read.click('retry-load');await new Promise(setImmediate);check(!read.nodes.go.disabled,'new state read restores ordinary unlock');
+const unread=await fixture({hasPassword:false,unreadable:true,recovery:false});
+check(unread.nodes.error.textContent.includes('password file')&&unread.nodes.go.disabled&&unread.nodes['pw2-wrap'].hidden,'unreadable state does not present setup');
+unread.setState({hasPassword:true,recovery:false});unread.click('retry-load');await new Promise(setImmediate);
+check(unread.nodes.go.textContent==='Unlock'&&!unread.nodes.go.disabled,'read-only retry uses new main state');
+const late=await fixture();late.nodes.pw.value='synthetic';pending=late.invoke('submit()');late.timers.shift().fn();
+check(late.nodes.go.disabled&&late.nodes['retry-load'].disabled&&!late.nodes['load-actions'].hidden&&late.nodes.pw.value==='','pending credential response exposes close, not another request');
+late.click('retry-load');check(late.mainCalls.length===1,'retry cannot start another credential request while pending');
+late.deferred().resolve({ok:false,error:'Test failure'});await pending;check(!late.nodes['retry-load'].disabled&&late.nodes.go.disabled,'settled request permits read-only retry');
+late.click('close-lock');check(late.w.closed,'close action requests ordinary window close');
 const no=await fixture({hasPassword:true,recovery:false,remaining:null});check(no.nodes.warn.hidden&&no.nodes.forgot.hidden,'no warning or recovery link if unavailable');
 const refused=await fixture();refused.nodes.pw.value='synthetic';pending=refused.invoke('submit()');refused.deferred().resolve({ok:false,error:'Other failure',remaining:null});await pending;check(refused.nodes.warn.hidden,'authoritative null removes warning');
 check(html.indexOf('id="warn"')<html.indexOf('id="pw"')&&html.indexOf('id="error"')>html.indexOf('id="rgo"'),'warning precedes choices and error follows both forms');
@@ -67,3 +84,4 @@ check(/id="operation-status" role="status" aria-atomic="true"/.test(html),'persi
 check(html.includes('#error:empty, #operation-status:empty'),'empty status does not reserve blank space');
 console.log(`PASS ${count} executed renderer model checks; no real authentication, wipe, layout rendering or Windows claim`);
 })().catch(err=>{console.error(err);process.exitCode=1;});
+
