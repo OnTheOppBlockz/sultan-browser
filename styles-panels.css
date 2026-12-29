@@ -195,3 +195,20 @@ html[data-shell-theme] body:not(.plain) #toast[data-popup-action]:not(:empty) {
 .sidesetup .ws-ask .label { min-inline-size: 0; overflow-wrap: anywhere; }
 .sidesetup .ws-ask button { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
 .sidesetup .ws-ask [hidden] { display: none; }
+
+/* JOBS-351: narrow viewport only; leave wide layout unchanged. */
+@media (width < 1100px) {
+/* List controls and long translations wrap rather than silently losing text. */
+body:not(.plain) :is(.drawer, .quick) { container: narrow-panel / inline-size; }
+@container narrow-panel (width < 330px) {
+  .drawer-head { padding-inline: 10px; }
+  .drawer-body { padding-inline: 10px; }
+  .drawer-body :is(.row, .hist-day) { flex-wrap: wrap; }
+  .drawer-body .row > :is(.label,.hint) { min-inline-size: 0; flex: 1 1 100%; }
+  .drawer-body :is(.row, .hist-day) > :is(.btn,select,.field) { max-inline-size: 100%; overflow-wrap: anywhere; white-space: normal; }
+  .drawer-body .history-controls > * { min-inline-size: 0; max-inline-size: 100%; }
+  .drawer-body .dl .acts { flex-wrap: wrap; }
+  .drawer-body .dl .acts > .btn { max-inline-size: 100%; }
+  .drawer-body .fav .open .txt :is(span,small), .drawer-body .hist .open .txt :is(span,small) { white-space: normal; overflow-wrap: anywhere; }
+}
+}
