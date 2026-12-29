@@ -1066,3 +1066,16 @@
 1066|Nenhuma exceção de certificado informada
 1067|Encontre comandos e mais do seu histórico com Ctrl+K.
 1068|Menos perguntas repetidas durante a navegação.
+1069|Permissões
+1070|Sites
+1071|Em todos os sites que ela pede
+1072|Somente nos sites que eu escolher
+1073|Um site por linha. Os endereços abaixo dele também contam. Uma lista vazia significa nenhum site.
+1074|Ler e alterar os cookies que mantêm você conectado
+1075|Ver os endereços de todas as abas abertas
+1076|Ver quais páginas você abre
+1077|Ver a página aberta quando você pressiona o botão dela
+1078|Ler o que você copiou
+1079|Adicionar itens ao menu do botão direito
+1080|Mostrar mensagens
+1081|A extensão é iniciada novamente. Recarregue as páginas abertas. Algo nela pode não funcionar sem o que você desativar.

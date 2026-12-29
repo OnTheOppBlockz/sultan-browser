@@ -1066,3 +1066,16 @@
 1066|Nav ziņots par sertifikāta izņēmumu
 1067|Atrodi komandas un vairāk no savas vēstures ar Ctrl+K.
 1068|Mazāk atkārtotu jautājumu pārlūkojot.
+1069|Atļaujas
+1070|Vietnes
+1071|Visās vietnēs, ko tas prasa
+1072|Tikai vietnēs, ko izvēlos
+1073|Viena vietne katrā rindā. Tiek ieskaitītas arī adreses zem tās. Tukšs saraksts nozīmē nevienu vietni.
+1074|Lasīt un mainīt sīkfailus, kas uztur tevi pieteiktu
+1075|Redzēt visu atvērto ciļņu adreses
+1076|Redzēt, kuras lapas atver
+1077|Redzēt atvērto lapu, kad nospied tā pogu
+1078|Lasīt to, ko nokopēji
+1079|Pievienot vienumus labā klikšķa izvēlnei
+1080|Rādīt ziņojumus
+1081|Paplašinājums sākas no jauna. Pārlādē atvērtās lapas. Kaut kas tajā var nedarboties bez tā, ko izslēdz.

@@ -1066,3 +1066,16 @@ Certificate exception for this site
 No certificate exception reported
 Find commands and more of your history with Ctrl+K.
 Fewer repeated questions while browsing.
+Permissions
+Websites
+On every site it asks for
+Only on sites I choose
+One site per line. Addresses under it count too. An empty list means no site at all.
+Read and change cookies, which keep you signed in
+See the addresses of all open tabs
+See which pages you open
+See the open page when you press its button
+Read what you copied
+Add entries to the right-click menu
+Show messages
+The extension starts again. Reload open pages. Something in it may stop working without what you turn off.

@@ -36,6 +36,9 @@
 #ext-buttons .badge { position: absolute; inset-inline-end: 1px; bottom: 2px; padding: 0 3px; font: 600 9px/12px var(--font, sans-serif); color: #fff; background: #555; border-radius: 3px; pointer-events: none; }
 .ext-row { gap: 10px; }
 .ext-row img { width: 24px; height: 24px; }
+.ext-row { flex-wrap: wrap; }
+.ext-access { display: grid; gap: 6px; padding: 6px 0 12px 14px; border-inline-start: 2px solid var(--accent); padding-inline-start: 14px; }
+.ext-access textarea { width: 100%; resize: vertical; }
 .passkey-choice { display: block; width: 100%; margin-top: 8px; text-align: start; }
 .ask-buttons { display: flex; gap: var(--panel-control-gap); margin-top: 14px; }
 /* Page alert/confirm/prompt and the three download/form questions. Keep other

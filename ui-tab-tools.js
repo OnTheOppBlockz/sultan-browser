@@ -25,6 +25,46 @@ function drawExtensionButtons(list) {
   if (focused) box.querySelector('[data-ext="' + focused + '"]')?.focus();
 }
 window.sultan.onExtActions(drawExtensionButtons);
+// What one extension may do, in plain words, and the switches to give it less
+const EXTENSION_CAN = {
+  cookies: 'Read and change cookies, which keep you signed in',
+  tabs: 'See the addresses of all open tabs',
+  webNavigation: 'See which pages you open',
+  activeTab: 'See the open page when you press its button',
+  clipboardRead: 'Read what you copied',
+  contextMenus: 'Add entries to the right-click menu',
+  notifications: 'Show messages',
+};
+function extensionAccess(x, draw) {
+  const some = !!x.limits?.sites, asks = x.reach === 'all' || x.reach.length;
+  const where = el('select', { className: 'field' }, el('option', { value: 'all', textContent: 'On every site it asks for' }), el('option', { value: 'some', textContent: 'Only on sites I choose' }));
+  where.value = some ? 'some' : 'all';
+  where.setAttribute('aria-label', T('Websites'));
+  const sites = el('textarea', { className: 'field', rows: 4, spellcheck: false, placeholder: 'example.com', value: some ? x.limits.sites.join('\n') : '' });
+  sites.setAttribute('aria-label', T('Only on sites I choose'));
+  const hint = el('div', { className: 'hint', textContent: 'One site per line. Addresses under it count too. An empty list means no site at all.' });
+  const show = () => { sites.hidden = hint.hidden = where.value !== 'some'; };
+  where.addEventListener('change', () => { show(); if (!sites.hidden) sites.focus(); });
+  show();
+  const switches = x.can.map((name) => {
+    const box = el('input', { type: 'checkbox', className: 'sw', checked: !x.limits?.off.includes(name) });
+    box.dataset.can = name;
+    box.setAttribute('aria-label', T(EXTENSION_CAN[name]));
+    return el('div', { className: 'row' }, el('div', { className: 'label', textContent: EXTENSION_CAN[name] }), box);
+  });
+  const save = el('button', { className: 'btn small', textContent: 'Save' });
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    const list = await window.sultan.extSet(x.dir, { sites: asks && where.value === 'some' ? sites.value.split(/[\s,]+/).filter(Boolean) : null, off: switches.map((r) => r.lastChild).filter((b) => !b.checked).map((b) => b.dataset.can) });
+    save.disabled = false;
+    draw(list);
+  });
+  return el('div', { className: 'ext-access' },
+    ...(asks ? [el('div', { className: 'row' }, el('div', { className: 'label' }, 'Websites', ...(x.reach === 'all' ? [] : [el('div', { className: 'hint', translate: false, textContent: x.reach.join(', ') })])), where), sites, hint]
+      : [el('div', { className: 'hint', textContent: 'It does not ask for access to websites.' })]),
+    ...switches,
+    ...(asks || switches.length ? [el('div', { className: 'row' }, el('div', { className: 'label hint', textContent: 'The extension starts again. Reload open pages. Something in it may stop working without what you turn off.' }), save)] : []));
+}
 function renderExtensions(body) {
   body.append(el('div', { className: 'section-title', textContent: 'Extensions' }));
   const box = el('input', { type: 'checkbox', className: 'sw', checked: !!settings.extensions });
@@ -38,9 +78,18 @@ function renderExtensions(body) {
   const emptyHelp = el('div', { className: 'hint', textContent: 'Choose the .zip or .crx file from the extension maker\u2019s own download page. Adding a newer file updates an extension. Not every Chrome extension works in Sultan.' });
   const draw = (list) => { if (!Array.isArray(list)) return; rows.replaceChildren(...list.map((x) => {
     const act = (text, action) => { const b = el('button', { className: 'btn ghost small', textContent: text }); b.addEventListener('click', async () => draw(await window.sultan.extSet(x.dir, action))); return b; };
-    const sites = x.reach === 'all' ? el('div', { className: 'hint', textContent: 'Can read and change every website' }) : el('div', { className: 'hint', translate: false, textContent: x.reach.slice(0, 6).join(', ') });
-    return el('div', { className: 'row ext-row' }, x.icon ? el('img', { src: x.icon, alt: '' }) : '', el('div', { className: 'label' }, el('span', { translate: false, textContent: x.name + ' ' + x.version }), sites),
+    const only = x.limits?.sites;
+    const sites = only ? el('div', { className: 'hint' }, T('Only on sites I choose') + ': ', el('span', { translate: false, textContent: only.join(', ') || '–' })) : x.reach === 'all' ? el('div', { className: 'hint', textContent: 'Can read and change every website' }) : el('div', { className: 'hint', translate: false, textContent: x.reach.slice(0, 6).join(', ') });
+    const may = el('button', { className: 'btn ghost small', textContent: 'Permissions' });
+    may.setAttribute('aria-expanded', 'false');
+    const row = el('div', { className: 'row ext-row' }, x.icon ? el('img', { src: x.icon, alt: '' }) : '', el('div', { className: 'label' }, el('span', { translate: false, textContent: x.name + ' ' + x.version }), sites), ...(x.version ? [may] : []),
       ...(x.options ? [act('Options', 'options')] : []), act(x.on ? 'Turn off' : 'Turn on', x.on ? 'off' : 'on'), act('Remove', 'remove'));
+    let open = null;
+    may.addEventListener('click', () => {
+      if (open) { open.remove(); open = null; } else row.after(open = extensionAccess(x, draw));
+      may.setAttribute('aria-expanded', String(!!open));
+    });
+    return row;
   })); for (const c of ['quiet-empty', 'quiet-empty--extensions']) emptyHelp.classList.toggle(c, mode === 'real' && !list.length); };
   const add = el('button', { className: 'btn', textContent: 'Add extension\u2026' });
   add.addEventListener('click', async () => {

@@ -1066,3 +1066,16 @@
 1066|Inget certifikatundantag rapporterat
 1067|Hitta kommandon och mer av din historik med Ctrl+K.
 1068|Färre upprepade frågor när du surfar.
+1069|Behörigheter
+1070|Webbplatser
+1071|På alla webbplatser det ber om
+1072|Bara på webbplatser jag väljer
+1073|En webbplats per rad. Adresser under den räknas också. En tom lista betyder ingen webbplats alls.
+1074|Läsa och ändra kakor, som håller dig inloggad
+1075|Se adresserna till alla öppna flikar
+1076|Se vilka sidor du öppnar
+1077|Se den öppna sidan när du trycker på dess knapp
+1078|Läsa det du har kopierat
+1079|Lägga till val i högerklicksmenyn
+1080|Visa meddelanden
+1081|Tillägget startar om. Ladda om öppna sidor. Något i det kanske inte fungerar utan det du stänger av.

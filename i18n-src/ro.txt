@@ -1066,3 +1066,16 @@
 1066|Nicio excepție de certificat raportată
 1067|Găsește comenzi și mai mult din istoric cu Ctrl+K.
 1068|Mai puține întrebări repetate în timpul navigării.
+1069|Permisiuni
+1070|Site-uri
+1071|Pe fiecare site pe care îl cere
+1072|Doar pe site-urile alese de mine
+1073|Câte un site pe rând. Contează și adresele de sub el. O listă goală înseamnă niciun site.
+1074|Citește și modifică modulele cookie care te țin conectat
+1075|Vede adresele tuturor filelor deschise
+1076|Vede ce pagini deschizi
+1077|Vede pagina deschisă când apeși butonul ei
+1078|Citește ce ai copiat
+1079|Adaugă opțiuni în meniul de clic dreapta
+1080|Afișează mesaje
+1081|Extensia pornește din nou. Reîncarcă paginile deschise. Este posibil ca ceva din ea să nu funcționeze fără ce dezactivezi.

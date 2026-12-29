@@ -335,6 +335,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
       if (details.resourceType === 'mainFrame') from = '';
       const answer = rules.decide(x.rules, { url: details.url, type: details.resourceType, method: details.method, from, page, tab: details.webContentsId }, sameSite, 'chrome-extension://' + x.ext.id);
       if (answer && answer.cancel) return answer;
+      if (answer && x.limited && !files.allowsHost(x.m, details.url)) continue; // blocking needs no access to a site, sending it elsewhere does
       const own = 'chrome-extension://' + x.ext.id + '/';
       if (answer && answer.redirectURL.startsWith(own)) { const stand = standIn(x, answer.redirectURL.slice(own.length)); if (!stand) return { cancel: true }; answer.redirectURL = stand; }
       redirect = redirect || answer;
@@ -440,9 +441,11 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     if (unavailable.has(dir) || (previous?.version && previous.version !== m.version && previous.installToken === entry.installToken)) throw new Error('Extension recovery incomplete');
     let ext;
     try {
+      next.limits = files.cleanLimits(next.limits) || undefined;
+      files.limitManifest(root, next.limits);
       ext = await ses.extensions.loadExtension(root);
       if (generation !== ticket) throw new Error('Extension session ended');
-      const x = { dir, root, ext, m, listens: new Set(), waiting: [], standIns: new Map(), worker: null, granted: null, tabAction: new Map(),
+      const x = { dir, root, ext, m: files.narrow(m, next.limits, true), limited: !!next.limits?.sites, listens: new Set(), waiting: [], standIns: new Map(), worker: null, granted: null, tabAction: new Map(),
         action: { title: (m.action && typeof m.action.default_title === 'string' && !m.action.default_title.startsWith('__MSG_') && m.action.default_title) || '', popup: (m.action && m.action.default_popup) || '', icon: picture(root, (m.action && m.action.default_icon) || m.icons) || picture(root, m.icons), badge: '', color: '', enabled: true } };
       if (was !== m.version) delete next.rulesets;
       next.version = m.version; next.id = ext.id;
@@ -531,8 +534,9 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     return Object.keys(list).map((dir) => {
       const root = path.join(home, dir);
       let m;
-      try { m = files.readManifest(root); } catch { return { dir, name: dir, version: '', on: false, icon: '', reach: [], options: false }; }
-      return { dir, name: m.name.slice(0, 80), version: m.version, on: !!byDir(dir), icon: picture(root, m.icons), reach: files.reach(m), options: !!(byDir(dir) && ((m.options_ui && m.options_ui.page) || m.options_page)) };
+      try { m = files.readManifest(root); } catch { return { dir, name: dir, version: '', on: false, icon: '', reach: [], limits: null, can: [], options: false }; }
+      return { dir, name: m.name.slice(0, 80), version: m.version, on: !!byDir(dir), icon: picture(root, m.icons), reach: files.reach(m), limits: files.cleanLimits(list[dir].limits),
+        can: files.SWITCHES.filter((p) => (m.permissions || []).includes(p) || ((m.optional_permissions || []).includes(p) && (list[dir].allowed || []).includes(p))), options: !!(byDir(dir) && ((m.options_ui && m.options_ui.page) || m.options_page)) };
     });
   }
   async function set(dir, action, ticket) {
@@ -568,6 +572,16 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
           unavailable.delete(dir);
           for (const leftover of moved ? [removed] : [root, removed]) try { removeTree(leftover); } catch { /* retry on next start */ }
         }
+      }
+      else if (action && typeof action === 'object') { // what it may do: it starts again with that
+        const off = Array.isArray(action.off) ? action.off : [], needs = files.readManifest(path.join(home, dir)).permissions || [];
+        // Access it only got later simply ends: it may ask for that again
+        const next = { ...entry, limits: files.cleanLimits({ sites: action.sites, off: off.filter((p) => needs.includes(p)) }) || undefined,
+          allowed: (Array.isArray(entry.allowed) ? entry.allowed : []).filter((p) => !off.includes(p)) };
+        if (x) {
+          unload(x);
+          try { await load(dir, next); } catch (e) { if (ticket === generation) await load(dir, entry); throw e; }
+        } else { list[dir] = next; try { saveList(); } catch (e) { list[dir] = entry; throw e; } }
       }
     } catch (e) { notify(String(e.message).slice(0, 200)); }
     return overview();

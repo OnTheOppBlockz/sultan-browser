@@ -2,10 +2,13 @@
 // Reads extension packages (.zip and .crx) and answers questions about their manifest. No Electron in here.
 const fs = require('node:fs');
 const path = require('node:path');
+const replaceFile = require('./replace-file');
 const zlib = require('node:zlib');
 
 const MAX_BYTES = 400 * 1024 * 1024, MAX_FILES = 30000;
 const MAX_METADATA = 16 * 1024 * 1024; // manifest and locale JSON, not extension assets
+// The maker's own manifest, while manifest.json holds the smaller one you chose. Never taken from a package.
+const ORIGINAL = 'sultan-manifest.json';
 class PackageError extends Error {}
 const bad = () => { throw new PackageError('That isn\u2019t an extension Sultan can read.'); };
 
@@ -63,6 +66,7 @@ function unpack(buf, target) {
   const root = manifest.slice(0, -'manifest.json'.length);
   for (const [name, data] of files) {
     if (!name.startsWith(root) || name.startsWith(root + '_metadata/')) continue; // Chrome's own signature files
+    if (name.slice(root.length).toLowerCase() === ORIGINAL) continue;
     const file = path.join(target, name.slice(root.length));
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, data, { flag: 'wx' });
@@ -85,9 +89,10 @@ function readJson(file) {
     return JSON.parse(data.subarray(0, at).toString('utf8').replace(/^\ufeff/, ''));
   } finally { fs.closeSync(fd); }
 }
+const original = (dir) => (fs.existsSync(path.join(dir, ORIGINAL)) ? ORIGINAL : 'manifest.json');
 function readManifest(dir) {
   let m;
-  try { m = readJson(path.join(dir, 'manifest.json')); } catch { bad(); }
+  try { m = readJson(path.join(dir, original(dir))); } catch { bad(); }
   if (!m || typeof m !== 'object' || typeof m.name !== 'string' || typeof m.version !== 'string') bad();
   for (const key of ['permissions', 'optional_permissions', 'host_permissions', 'optional_host_permissions']) if (m[key] !== undefined && (!Array.isArray(m[key]) || m[key].some(p => typeof p !== 'string'))) bad();
   if (m.manifest_version !== 3) throw new PackageError('This extension uses an old format that Chrome no longer supports either. Look for a newer version.');
@@ -146,4 +151,56 @@ function reach(m) {
   if (all.some(p => siteScope(p)?.host === '*')) return 'all';
   return [...new Set(all.map(p => siteScope(p)?.host ?? p))];
 }
-module.exports = { unpack, unzip, readManifest, hostPatterns, allowsHost, matches, coversSites, reach, PackageError };
+
+/* ---- less than it asks for: only some sites, and without single permissions ---- */
+const SWITCHES = ['cookies', 'tabs', 'webNavigation', 'activeTab', 'clipboardRead', 'contextMenus', 'notifications'];
+// Without these the engine would leave out a whole function and the extension may not even start.
+// Sultan answers them itself, so extension-calls.js refuses them instead.
+const ANSWERED = ['cookies', 'webNavigation', 'contextMenus', 'notifications'];
+// "https://www.Example.com/page" -> "example.com"; '' when it is no site
+function siteName(text) {
+  const s = String(text).trim();
+  if (!s || s.length > 300 || /[\s*]/.test(s)) return '';
+  try { const u = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(s) ? s : 'https://' + s); return /^https?:$/.test(u.protocol) ? u.hostname.replace(/^www\.(?=.*\.)/, '').replace(/\.$/, '') : ''; } catch { return ''; }
+}
+// What you chose, or null for everything it asks for. sites: null = every site it asks for
+function cleanLimits(l) {
+  if (!l || typeof l !== 'object') return null;
+  const sites = Array.isArray(l.sites) ? [...new Set(l.sites.slice(0, 200).map(siteName).filter(Boolean))] : null;
+  const off = SWITCHES.filter((p) => Array.isArray(l.off) && l.off.includes(p));
+  return sites || off.length ? { sites, off } : null;
+}
+// The part of a pattern that lies on the chosen sites and the addresses under them
+function onSites(pattern, sites) {
+  const scope = siteScope(pattern);
+  if (!scope) return []; // file: and the like
+  return sites.flatMap((site) => {
+    const under = /^[\d.]+$|^\[/.test(site) ? site : '*.' + site;
+    if (coversHost(under, scope.host)) return [pattern];
+    if (!coversHost(scope.host, under)) return [];
+    const p = pattern === '<all_urls>' ? ['', '*', '/*'] : /^(\*|https?):\/\/[^/]+(\/.*)$/.exec(pattern);
+    return [p[1] + '://' + under + p[2]];
+  });
+}
+// The smaller manifest. `own` is for Sultan's own checks, the other one for the engine.
+function narrow(m, limits, own = false) {
+  if (!limits) return m;
+  const out = { ...m };
+  const gone = limits.off.filter((p) => own || !ANSWERED.includes(p));
+  if (m.permissions) out.permissions = list(m.permissions).filter((p) => !gone.includes(p) && !(limits.sites && siteScope(p)));
+  if (limits.sites) {
+    const cut = (patterns) => [...new Set(list(patterns).flatMap((p) => onSites(p, limits.sites)))];
+    out.host_permissions = cut(hostPatterns(m));
+    delete out.optional_host_permissions;
+    if (Array.isArray(m.content_scripts)) out.content_scripts = m.content_scripts.map((c) => ({ ...c, matches: cut(c && c.matches) })).filter((c) => c.matches.length);
+  }
+  return out;
+}
+// The engine reads manifest.json: write it anew before every start of the extension
+function limitManifest(dir, limits) {
+  const kept = path.join(dir, ORIGINAL), used = path.join(dir, 'manifest.json');
+  const put = (file, text) => { fs.writeFileSync(file + '.tmp', text, { flush: true }); replaceFile(file + '.tmp', file); };
+  if (!fs.existsSync(kept)) { if (!limits) return; put(kept, fs.readFileSync(used)); }
+  put(used, limits ? JSON.stringify(narrow(readJson(kept), limits)) : fs.readFileSync(kept));
+}
+module.exports = { SWITCHES, cleanLimits, narrow, limitManifest, unpack, unzip, readManifest, hostPatterns, allowsHost, matches, coversSites, reach, PackageError };

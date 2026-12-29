@@ -1066,3 +1066,16 @@
 1066|Nema prijavljene iznimke certifikata
 1067|Pronađi naredbe i više iz svoje povijesti pomoću Ctrl+K.
 1068|Manje ponovljenih pitanja tijekom pregledavanja.
+1069|Dopuštenja
+1070|Web-stranice
+1071|Na svakoj stranici koju traži
+1072|Samo na stranicama koje odaberem
+1073|Jedna stranica po retku. Računaju se i adrese ispod nje. Prazan popis znači nijedna stranica.
+1074|Čitati i mijenjati kolačiće koji te drže prijavljenim
+1075|Vidjeti adrese svih otvorenih kartica
+1076|Vidjeti koje stranice otvaraš
+1077|Vidjeti otvorenu stranicu kad pritisneš njegov gumb
+1078|Čitati ono što si kopirao
+1079|Dodavati stavke u izbornik desnog klika
+1080|Prikazivati poruke
+1081|Proširenje se ponovno pokreće. Ponovno učitaj otvorene stranice. Nešto u njemu možda neće raditi bez onoga što isključiš.

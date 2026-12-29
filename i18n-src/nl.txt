@@ -1066,3 +1066,16 @@
 1066|Geen certificaatuitzondering gemeld
 1067|Vind opdrachten en meer van je geschiedenis met Ctrl+K.
 1068|Minder herhaalde vragen tijdens het browsen.
+1069|Machtigingen
+1070|Websites
+1071|Op elke site waar hij om vraagt
+1072|Alleen op sites die ik kies
+1073|Eén site per regel. Adressen daaronder tellen ook mee. Een lege lijst betekent helemaal geen site.
+1074|Cookies lezen en wijzigen die je aangemeld houden
+1075|De adressen van alle open tabbladen zien
+1076|Zien welke pagina's je opent
+1077|De open pagina zien als je op zijn knop drukt
+1078|Lezen wat je hebt gekopieerd
+1079|Items toevoegen aan het rechtsklikmenu
+1080|Berichten tonen
+1081|De extensie start opnieuw. Laad open pagina's opnieuw. Misschien werkt er iets niet zonder wat je uitzet.

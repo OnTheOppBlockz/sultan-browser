@@ -1066,3 +1066,16 @@
 1066|Ingen certifikatundtagelse rapporteret
 1067|Find kommandoer og mere af din historik med Ctrl+K.
 1068|Færre gentagne spørgsmål, mens du browser.
+1069|Tilladelser
+1070|Websteder
+1071|På alle websteder, den beder om
+1072|Kun på websteder, jeg vælger
+1073|Ét websted pr. linje. Adresser under det tæller også med. En tom liste betyder slet ingen websteder.
+1074|Læse og ændre cookies, som holder dig logget ind
+1075|Se adresserne på alle åbne faner
+1076|Se, hvilke sider du åbner
+1077|Se den åbne side, når du trykker på dens knap
+1078|Læse det, du har kopieret
+1079|Tilføje punkter til højrekliksmenuen
+1080|Vise beskeder
+1081|Udvidelsen starter igen. Genindlæs åbne sider. Noget i den virker måske ikke uden det, du slår fra.

@@ -1066,3 +1066,16 @@
 1066|Bildirilen sertifika istisnası yok
 1067|Ctrl+K ile komutları ve geçmişinin daha fazlasını bul.
 1068|Gezinirken daha az yinelenen soru.
+1069|İzinler
+1070|Web siteleri
+1071|İstediği her sitede
+1072|Yalnızca seçtiğim sitelerde
+1073|Her satıra bir site. Altındaki adresler de sayılır. Boş liste hiçbir site demektir.
+1074|Oturumunu açık tutan çerezleri okuma ve değiştirme
+1075|Tüm açık sekmelerin adreslerini görme
+1076|Hangi sayfaları açtığını görme
+1077|Düğmesine bastığında açık sayfayı görme
+1078|Kopyaladığını okuma
+1079|Sağ tık menüsüne öğe ekleme
+1080|İleti gösterme
+1081|Uzantı yeniden başlar. Açık sayfaları yenile. Kapattığın şey olmadan içinde bir şey çalışmayabilir.

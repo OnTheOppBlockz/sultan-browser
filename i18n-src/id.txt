@@ -1066,3 +1066,16 @@
 1066|Tidak ada pengecualian sertifikat yang dilaporkan
 1067|Temukan perintah dan lebih banyak riwayat Anda dengan Ctrl+K.
 1068|Lebih sedikit pertanyaan berulang saat menjelajah.
+1069|Izin
+1070|Situs web
+1071|Di setiap situs yang dimintanya
+1072|Hanya di situs yang saya pilih
+1073|Satu situs per baris. Alamat di bawahnya juga termasuk. Daftar kosong berarti tidak di situs mana pun.
+1074|Membaca dan mengubah cookie yang membuat Anda tetap masuk
+1075|Melihat alamat semua tab yang terbuka
+1076|Melihat halaman mana yang Anda buka
+1077|Melihat halaman yang terbuka saat Anda menekan tombolnya
+1078|Membaca yang Anda salin
+1079|Menambahkan entri ke menu klik kanan
+1080|Menampilkan pesan
+1081|Ekstensi dimulai lagi. Muat ulang halaman yang terbuka. Sesuatu di dalamnya mungkin tidak berfungsi tanpa yang Anda matikan.

@@ -1066,3 +1066,16 @@
 1066|Nie zgłoszono wyjątku certyfikatu
 1067|Znajduj polecenia i więcej historii za pomocą Ctrl+K.
 1068|Mniej powtarzających się pytań podczas przeglądania.
+1069|Uprawnienia
+1070|Strony internetowe
+1071|Na każdej stronie, o którą prosi
+1072|Tylko na stronach, które wybiorę
+1073|Jedna strona w wierszu. Liczą się też adresy pod nią. Pusta lista oznacza żadną stronę.
+1074|Odczytywanie i zmienianie plików cookie, dzięki którym jesteś zalogowany
+1075|Widzenie adresów wszystkich otwartych kart
+1076|Widzenie, które strony otwierasz
+1077|Widzenie otwartej strony po naciśnięciu jego przycisku
+1078|Odczytywanie tego, co skopiowano
+1079|Dodawanie pozycji do menu prawego przycisku
+1080|Pokazywanie komunikatów
+1081|Rozszerzenie uruchamia się ponownie. Odśwież otwarte strony. Bez tego, co wyłączysz, coś w nim może nie działać.

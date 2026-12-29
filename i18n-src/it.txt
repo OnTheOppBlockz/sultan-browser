@@ -1066,3 +1066,16 @@
 1066|Nessuna eccezione del certificato segnalata
 1067|Trova comandi e più voci della cronologia con Ctrl+K.
 1068|Meno domande ripetute durante la navigazione.
+1069|Autorizzazioni
+1070|Siti web
+1071|Su ogni sito che chiede
+1072|Solo sui siti che scelgo
+1073|Un sito per riga. Contano anche gli indirizzi al suo interno. Un elenco vuoto significa nessun sito.
+1074|Leggere e modificare i cookie che ti tengono connesso
+1075|Vedere gli indirizzi di tutte le schede aperte
+1076|Vedere quali pagine apri
+1077|Vedere la pagina aperta quando premi il suo pulsante
+1078|Leggere ciò che hai copiato
+1079|Aggiungere voci al menu del clic destro
+1080|Mostrare messaggi
+1081|L'estensione riparte. Ricarica le pagine aperte. Qualcosa potrebbe non funzionare senza ciò che disattivi.

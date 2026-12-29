@@ -150,6 +150,21 @@ const server = http.createServer((req, res) => {
   });
   ok(more === 'refused,false,false,false,false,true,works,true,true,refused', 'optional access waits until you allow it (' + more + ')');
 
+  // Less than it asks for: the engine itself has to follow, so its script stays away
+  const dir = res.list[0].dir, limit = (l) => main.evaluate((d, x) => window.sultan.extSet(d, x), dir, l);
+  const less = (await limit({ sites: ['other.test'], off: ['cookies'] }))[0];
+  ok(less.on && less.limits.sites.join() === 'other.test' && less.limits.off.join() === 'cookies' && less.reach.join() === 'localhost', 'you can give it less than it asks for');
+  await visit(main, '/page');
+  ok(await inTab(main, 'document.documentElement.dataset.ext === undefined'), 'its script no longer runs on a site you did not choose');
+  await main.evaluate(() => document.querySelector('#ext-buttons button').click());
+  popup = await until(() => page('popup.html'));
+  const now = await popup.evaluate(() => window.ask());
+  ok(now.query === 'hidden' && /^ERR.*permission/.test(now.cookie) && now.message !== 'done', 'and it sees neither the address, nor cookies, nor the page (' + JSON.stringify(now) + ')');
+  await limit({ sites: ['localhost'], off: [] }); await visit(main, '/page');
+  ok(await inTab(main, 'document.documentElement.dataset.ext') === 'yes', 'a chosen site works');
+  await limit({ sites: null, off: [] }); await visit(main, '/page');
+  ok(await inTab(main, 'document.documentElement.dataset.ext') === 'yes', 'and everything comes back');
+
   await inTab(main, 'localStorage.setItem("WEBSITE_TRACE", "1"); 0');
   await main.evaluate(() => window.sultan.lock()); await sleep(3000);
   ok(!(await page('popup.html')) && !(await page('options.html')), 'locking closes the extension\'s windows');

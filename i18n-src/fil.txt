@@ -1054,3 +1054,16 @@
 1066|Walang naiulat na certificate exception
 1067|Maghanap ng mga command at higit pa sa history mo gamit ang Ctrl+K.
 1068|Mas kaunting paulit-ulit na tanong habang nagba-browse.
+1069|Mga pahintulot
+1070|Mga website
+1071|Sa bawat site na hinihingi nito
+1072|Sa mga site lang na pipiliin ko
+1073|Isang site bawat linya. Kasama rin ang mga address sa ilalim nito. Ang walang lamang listahan ay nangangahulugang walang site.
+1074|Basahin at baguhin ang cookies na nagpapanatili sa iyong naka-sign in
+1075|Makita ang mga address ng lahat ng bukas na tab
+1076|Makita kung anong mga page ang binubuksan mo
+1077|Makita ang bukas na page kapag pinindot mo ang button nito
+1078|Basahin ang kinopya mo
+1079|Magdagdag ng mga opsyon sa right-click menu
+1080|Magpakita ng mga mensahe
+1081|Magsisimula ulit ang extension. I-reload ang mga bukas na page. Maaaring may hindi gumana rito kung wala ang ino-off mo.

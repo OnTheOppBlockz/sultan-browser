@@ -1066,3 +1066,16 @@
 1066|No s'ha notificat cap excepció de certificat
 1067|Troba ordres i més del teu historial amb Ctrl+K.
 1068|Menys preguntes repetides mentre navegues.
+1069|Permisos
+1070|Llocs web
+1071|A tots els llocs que demana
+1072|Només als llocs que triï
+1073|Un lloc per línia. Les adreces que en depenen també compten. Una llista buida vol dir cap lloc.
+1074|Llegir i canviar les galetes que mantenen la sessió iniciada
+1075|Veure les adreces de totes les pestanyes obertes
+1076|Veure quines pàgines obres
+1077|Veure la pàgina oberta quan prems el seu botó
+1078|Llegir el que has copiat
+1079|Afegir entrades al menú del botó dret
+1080|Mostrar missatges
+1081|L'extensió torna a començar. Recarrega les pàgines obertes. Pot ser que alguna cosa no funcioni sense el que desactivis.

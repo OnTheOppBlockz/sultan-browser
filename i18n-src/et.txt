@@ -1066,3 +1066,16 @@
 1066|Sertifikaadi erandist pole teatatud
 1067|Leia käske ja rohkem oma ajaloost klahvidega Ctrl+K.
 1068|Vähem korduvaid küsimusi sirvimisel.
+1069|Load
+1070|Veebisaidid
+1071|Igal saidil, mida see küsib
+1072|Ainult minu valitud saitidel
+1073|Üks sait rea kohta. Arvesse lähevad ka selle all olevad aadressid. Tühi loend tähendab, et mitte ühelgi saidil.
+1074|Loeb ja muudab küpsiseid, mis hoiavad sind sisselogituna
+1075|Näeb kõigi avatud kaartide aadresse
+1076|Näeb, milliseid lehti sa avad
+1077|Näeb avatud lehte, kui vajutad selle nuppu
+1078|Loeb seda, mille kopeerisid
+1079|Lisab kirjeid paremklõpsu menüüsse
+1080|Kuvab teateid
+1081|Laiendus käivitub uuesti. Laadi avatud lehed uuesti. Ilma selleta, mille välja lülitad, ei pruugi midagi selles töötada.

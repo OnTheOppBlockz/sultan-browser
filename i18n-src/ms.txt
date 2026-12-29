@@ -1066,3 +1066,16 @@
 1066|Tiada pengecualian sijil dilaporkan
 1067|Cari perintah dan lebih banyak sejarah anda dengan Ctrl+K.
 1068|Kurang soalan berulang semasa menyemak imbas.
+1069|Kebenaran
+1070|Laman web
+1071|Di setiap laman yang dimintanya
+1072|Hanya di laman yang saya pilih
+1073|Satu laman setiap baris. Alamat di bawahnya juga dikira. Senarai kosong bermaksud tiada laman langsung.
+1074|Membaca dan mengubah kuki yang mengekalkan log masuk anda
+1075|Melihat alamat semua tab yang terbuka
+1076|Melihat halaman yang anda buka
+1077|Melihat halaman terbuka apabila anda menekan butangnya
+1078|Membaca apa yang anda salin
+1079|Menambah entri pada menu klik kanan
+1080|Menunjukkan mesej
+1081|Sambungan bermula semula. Muat semula halaman yang terbuka. Sesuatu di dalamnya mungkin tidak berfungsi tanpa apa yang anda matikan.

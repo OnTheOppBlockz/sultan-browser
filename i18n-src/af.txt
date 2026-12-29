@@ -1054,3 +1054,16 @@
 1066|Geen sertifikaatuitsondering gerapporteer nie
 1067|Vind opdragte en meer van jou geskiedenis met Ctrl+K.
 1068|Minder herhaalde vrae terwyl jy blaai.
+1069|Toestemmings
+1070|Webwerwe
+1071|Op elke werf waarvoor dit vra
+1072|Slegs op werwe wat ek kies
+1073|Een werf per reël. Adresse daaronder tel ook. 'n Leë lys beteken geen werf nie.
+1074|Lees en verander koekies, wat jou aangemeld hou
+1075|Sien die adresse van alle oop oortjies
+1076|Sien watter bladsye jy oopmaak
+1077|Sien die oop bladsy wanneer jy sy knoppie druk
+1078|Lees wat jy gekopieer het
+1079|Voeg inskrywings by die regskliek-kieslys
+1080|Wys boodskappe
+1081|Die uitbreiding begin weer. Herlaai oop bladsye. Iets daarin werk dalk nie sonder wat jy afskakel nie.

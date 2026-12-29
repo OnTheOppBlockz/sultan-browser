@@ -1054,3 +1054,16 @@
 1066|Hakuna msamaha wa cheti ulioripotiwa
 1067|Pata amri na historia yako zaidi kwa Ctrl+K.
 1068|Maswali machache yanayojirudia unapovinjari.
+1069|Ruhusa
+1070|Tovuti
+1071|Kwenye kila tovuti kinachoomba
+1072|Kwenye tovuti ninazochagua tu
+1073|Tovuti moja kwa kila mstari. Anwani zilizo chini yake pia zinahesabiwa. Orodha tupu inamaanisha hakuna tovuti yoyote.
+1074|Kusoma na kubadilisha vidakuzi vinavyokuweka umeingia
+1075|Kuona anwani za vichupo vyote vilivyo wazi
+1076|Kuona kurasa unazofungua
+1077|Kuona ukurasa ulio wazi unapobonyeza kitufe chake
+1078|Kusoma ulichonakili
+1079|Kuongeza vipengele kwenye menyu ya kubofya kulia
+1080|Kuonyesha ujumbe
+1081|Kiendelezi kinaanza tena. Pakia upya kurasa zilizo wazi. Huenda kitu ndani yake kisifanye kazi bila unachozima.

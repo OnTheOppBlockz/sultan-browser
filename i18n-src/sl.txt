@@ -1066,3 +1066,16 @@
 1066|Ni sporočene izjeme potrdila
 1067|Najdi ukaze in več svoje zgodovine s Ctrl+K.
 1068|Manj ponavljajočih se vprašanj med brskanjem.
+1069|Dovoljenja
+1070|Spletna mesta
+1071|Na vsakem spletnem mestu, ki ga zahteva
+1072|Samo na spletnih mestih, ki jih izberem
+1073|Eno spletno mesto na vrstico. Štejejo tudi naslovi pod njim. Prazen seznam pomeni nobeno spletno mesto.
+1074|Branje in spreminjanje piškotkov, ki te ohranjajo prijavljenega
+1075|Ogled naslovov vseh odprtih zavihkov
+1076|Ogled, katere strani odpiraš
+1077|Ogled odprte strani, ko pritisneš njen gumb
+1078|Branje tega, kar si kopiral
+1079|Dodajanje vnosov v meni desnega klika
+1080|Prikaz sporočil
+1081|Razširitev se znova zažene. Znova naloži odprte strani. Brez tega, kar izklopiš, morda kaj v njej ne bo delovalo.

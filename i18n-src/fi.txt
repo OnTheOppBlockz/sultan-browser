@@ -1066,3 +1066,16 @@
 1066|Varmennepoikkeuksia ei ilmoitettu
 1067|Löydä komentoja ja enemmän historiastasi näppäimillä Ctrl+K.
 1068|Vähemmän toistuvia kysymyksiä selatessasi.
+1069|Käyttöoikeudet
+1070|Sivustot
+1071|Kaikilla sivustoilla, joita se pyytää
+1072|Vain valitsemillani sivustoilla
+1073|Yksi sivusto riviä kohden. Myös sen alla olevat osoitteet lasketaan. Tyhjä luettelo tarkoittaa, ettei millään sivustolla.
+1074|Lukea ja muuttaa evästeitä, jotka pitävät sinut kirjautuneena
+1075|Nähdä kaikkien avoimien välilehtien osoitteet
+1076|Nähdä, mitä sivuja avaat
+1077|Nähdä avoin sivu, kun painat sen painiketta
+1078|Lukea, mitä kopioit
+1079|Lisätä kohtia hiiren oikean painikkeen valikkoon
+1080|Näyttää viestejä
+1081|Laajennus käynnistyy uudelleen. Lataa avoimet sivut uudelleen. Jokin siinä ei ehkä toimi ilman sitä, minkä poistat käytöstä.

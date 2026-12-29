@@ -1066,3 +1066,16 @@
 1066|Keine Zertifikatsausnahme gemeldet
 1067|Finde Befehle und mehr aus deinem Verlauf mit Strg+K.
 1068|Weniger wiederholte Fragen beim Surfen.
+1069|Berechtigungen
+1070|Websites
+1071|Auf jeder Website, die sie verlangt
+1072|Nur auf Websites, die ich auswähle
+1073|Eine Website pro Zeile. Adressen darunter zählen mit. Eine leere Liste heißt: auf gar keiner Website.
+1074|Cookies lesen und ändern, mit denen du angemeldet bleibst
+1075|Die Adressen aller offenen Tabs sehen
+1076|Sehen, welche Seiten du öffnest
+1077|Die offene Seite sehen, wenn du auf ihren Knopf drückst
+1078|Lesen, was du kopiert hast
+1079|Einträge ins Rechtsklickmenü setzen
+1080|Meldungen anzeigen
+1081|Die Erweiterung startet neu. Lade offene Seiten neu. Ohne das, was du ausschaltest, funktioniert darin vielleicht etwas nicht mehr.

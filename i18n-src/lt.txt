@@ -1066,3 +1066,16 @@
 1066|Apie sertifikato išimtį nepranešta
 1067|Rask komandas ir daugiau savo istorijos su Ctrl+K.
 1068|Mažiau pasikartojančių klausimų naršant.
+1069|Leidimai
+1070|Svetainės
+1071|Visose svetainėse, kurių prašo
+1072|Tik mano pasirinktose svetainėse
+1073|Po vieną svetainę eilutėje. Skaičiuojami ir jai priklausantys adresai. Tuščias sąrašas reiškia nė vienos svetainės.
+1074|Skaityti ir keisti slapukus, kurie palaiko tave prisijungusį
+1075|Matyti visų atvirų kortelių adresus
+1076|Matyti, kuriuos puslapius atidarai
+1077|Matyti atvirą puslapį, kai paspaudi jo mygtuką
+1078|Skaityti, ką nukopijavai
+1079|Pridėti punktų į dešiniojo spustelėjimo meniu
+1080|Rodyti pranešimus
+1081|Plėtinys paleidžiamas iš naujo. Įkelk atvirus puslapius iš naujo. Kai kas jame gali neveikti be to, ką išjungsi.

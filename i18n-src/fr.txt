@@ -1066,3 +1066,16 @@
 1066|Aucune exception de certificat signalée
 1067|Trouvez des commandes et davantage de votre historique avec Ctrl+K.
 1068|Moins de questions répétées pendant la navigation.
+1069|Autorisations
+1070|Sites web
+1071|Sur tous les sites qu’elle demande
+1072|Seulement sur les sites que je choisis
+1073|Un site par ligne. Les adresses qui en dépendent comptent aussi. Une liste vide signifie aucun site.
+1074|Lire et modifier les cookies, qui vous gardent connecté
+1075|Voir les adresses de tous les onglets ouverts
+1076|Voir quelles pages vous ouvrez
+1077|Voir la page ouverte quand vous appuyez sur son bouton
+1078|Lire ce que vous avez copié
+1079|Ajouter des entrées au menu du clic droit
+1080|Afficher des messages
+1081|L’extension redémarre. Rechargez les pages ouvertes. Il se peut que quelque chose ne fonctionne plus sans ce que vous désactivez.

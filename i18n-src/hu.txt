@@ -1066,3 +1066,16 @@
 1066|Nincs jelentett tanúsítványkivétel
 1067|Parancsok és több előzmény keresése: Ctrl+K.
 1068|Kevesebb ismétlődő kérdés böngészés közben.
+1069|Engedélyek
+1070|Webhelyek
+1071|Minden webhelyen, amelyet kér
+1072|Csak az általam választott webhelyeken
+1073|Soronként egy webhely. Az alatta lévő címek is számítanak. Az üres lista azt jelenti: egyetlen webhelyen sem.
+1074|A bejelentkezésedet megőrző sütik olvasása és módosítása
+1075|Az összes nyitott lap címének megtekintése
+1076|Annak megtekintése, mely oldalakat nyitod meg
+1077|A nyitott oldal megtekintése, amikor megnyomod a gombját
+1078|A vágólapra másolt tartalom olvasása
+1079|Elemek hozzáadása a jobb gombos menühöz
+1080|Üzenetek megjelenítése
+1081|A bővítmény újraindul. Töltsd újra a nyitott oldalakat. Lehet, hogy valami nem működik benne anélkül, amit kikapcsolsz.

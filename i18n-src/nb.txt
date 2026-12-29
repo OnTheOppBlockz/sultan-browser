@@ -1066,3 +1066,16 @@
 1066|Ingen sertifikatunntak rapportert
 1067|Finn kommandoer og mer av historikken din med Ctrl+K.
 1068|Færre gjentatte spørsmål mens du surfer.
+1069|Tillatelser
+1070|Nettsteder
+1071|På alle nettsteder den ber om
+1072|Bare på nettsteder jeg velger
+1073|Ett nettsted per linje. Adresser under det teller også. En tom liste betyr ingen nettsteder.
+1074|Lese og endre informasjonskapsler, som holder deg pålogget
+1075|Se adressene til alle åpne faner
+1076|Se hvilke sider du åpner
+1077|Se den åpne siden når du trykker på knappen dens
+1078|Lese det du har kopiert
+1079|Legge til valg i høyreklikkmenyen
+1080|Vise meldinger
+1081|Utvidelsen starter på nytt. Last inn åpne sider på nytt. Noe i den virker kanskje ikke uten det du slår av.

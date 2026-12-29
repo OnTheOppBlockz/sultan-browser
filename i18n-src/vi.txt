@@ -1066,3 +1066,16 @@
 1066|Không có ngoại lệ chứng chỉ nào được báo cáo
 1067|Tìm lệnh và nhiều mục lịch sử hơn bằng Ctrl+K.
 1068|Ít câu hỏi lặp lại hơn khi duyệt web.
+1069|Quyền
+1070|Trang web
+1071|Trên mọi trang mà nó yêu cầu
+1072|Chỉ trên các trang tôi chọn
+1073|Mỗi dòng một trang. Các địa chỉ bên dưới trang đó cũng được tính. Danh sách trống nghĩa là không có trang nào.
+1074|Đọc và thay đổi cookie giúp bạn luôn đăng nhập
+1075|Xem địa chỉ của mọi thẻ đang mở
+1076|Xem bạn mở những trang nào
+1077|Xem trang đang mở khi bạn nhấn nút của nó
+1078|Đọc nội dung bạn đã sao chép
+1079|Thêm mục vào menu chuột phải
+1080|Hiển thị thông báo
+1081|Tiện ích khởi động lại. Hãy tải lại các trang đang mở. Một số phần của nó có thể không hoạt động nếu thiếu những gì bạn tắt.

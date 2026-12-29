@@ -1066,3 +1066,16 @@
 1066|Žádná výjimka certifikátu nebyla hlášena
 1067|Najdi příkazy a víc ze své historie pomocí Ctrl+K.
 1068|Méně opakovaných dotazů při prohlížení.
+1069|Oprávnění
+1070|Weby
+1071|Na každém webu, o který žádá
+1072|Jen na webech, které vyberu
+1073|Jeden web na řádek. Počítají se i adresy pod ním. Prázdný seznam znamená žádný web.
+1074|Číst a měnit cookies, díky kterým zůstáváš přihlášen
+1075|Vidět adresy všech otevřených karet
+1076|Vidět, které stránky otevíráš
+1077|Vidět otevřenou stránku, když stiskneš jeho tlačítko
+1078|Číst, co jsi zkopíroval
+1079|Přidávat položky do nabídky pravého tlačítka
+1080|Zobrazovat zprávy
+1081|Rozšíření se spustí znovu. Znovu načti otevřené stránky. Bez toho, co vypneš, v něm nemusí něco fungovat.
