@@ -422,5 +422,54 @@ html[data-shell-theme="trace light"] body:not(.plain) .crest .logo path { fill: 
   html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) .side-btn.wp-btn.live::after,
   html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) :is(.gm-item:hover, .limiter.on, .miniplayer:not(.paused) .mp-title span)::before {
     background: var(--accent-text);
+/* JOBS-352: only the hovered item gets a decorative layer. CSS is the
+   centered fallback; the shell owner can supply local pointer coordinates.
+   Existing hover backgrounds, selected/focus states and motion survive. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html[data-shell-theme] body:not(.plain,.boss,.covered) {
+    --row-edge-x: 10px;
+    --row-edge-angle: 90deg;
+  }
+  html[dir=rtl][data-shell-theme] body:not(.plain,.boss,.covered) {
+    --row-edge-x: calc(100% - 10px);
+    --row-edge-angle: 270deg;
+  }
+  html[data-shell-theme] body:not(.plain,.boss,.covered) :is(
+    #drawer-body :is(.fav,.hist,.dl,.login-row),
+    #modal-body :is(.fav,.hist,.login-row,.dl,.tour-card,.wn-card),
+    .settings-results :is(.row,.wp,.shader), .settings-nav button,
+    #quick-body :is(.row,.wp,.shader),
+    #command-results [role=option], .gxmenu .gm-item
+  ):hover:not(:disabled) {
+    position: relative;
+  }
+  html[data-shell-theme] body:not(.plain,.boss,.covered) :is(
+    #drawer-body :is(.fav,.hist,.dl,.login-row),
+    #modal-body :is(.fav,.hist,.login-row,.dl,.tour-card,.wn-card),
+    .settings-results :is(.row,.wp,.shader), .settings-nav button,
+    #quick-body :is(.row,.wp,.shader),
+    #command-results [role=option], .gxmenu .gm-item
+  ):hover:not(:disabled)::after,
+  html[data-shell-theme] body:not(.plain,.boss,.covered) :is(#quick-body,.settings-results) .swatch:hover:not(:disabled)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    /* Less motion still gets an edge, not a moving glow. */
+    background: var(--row-light-layer, none) center / 100% 100% no-repeat,
+      linear-gradient(var(--row-edge-angle), var(--accent-text), transparent) var(--row-edge-x) 100% / 28px 2px no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-shell-theme][data-motion=full]:not([data-light="0"]) body:not(.plain,.boss,.covered) :is(
+      #drawer-body :is(.fav,.hist,.dl,.login-row),
+      #modal-body :is(.fav,.hist,.login-row,.dl,.tour-card,.wn-card),
+      .settings-results :is(.row,.wp,.shader), .settings-nav button,
+      #quick-body :is(.row,.wp,.shader,.swatch), .settings-results .swatch,
+      #command-results [role=option], .gxmenu .gm-item
+    ):hover:not(:disabled) {
+      --row-light-layer: radial-gradient(ellipse 115px 48px at var(--row-light-x, 50%) var(--row-light-y, 50%),
+        color-mix(in srgb, var(--accent) 12%, transparent), transparent 100%);
+    }
   }
 }
