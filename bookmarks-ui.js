@@ -376,7 +376,7 @@ const SultanBookmarks = (() => {
       }
       if (!fragment.childElementCount) fragment.append(!q && !favorites.length
         ? panelEmpty('favorites', T('No favorites yet. Press Ctrl+D on any page to add it.'))
-        : el('div', { className: 'empty', textContent: q ? T('No matches.') : T('No favorites yet. Press Ctrl+D on any page to add it.') }));
+        : el('div', { className: q ? 'empty quiet-empty quiet-empty--search' : 'empty', textContent: q ? T('No matches.') : T('No favorites yet. Press Ctrl+D on any page to add it.') }));
       previousRows = nextRows;
       list.replaceChildren(fragment);
     }
