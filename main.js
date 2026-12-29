@@ -515,7 +515,7 @@ function wipeEverything() {
     try { fs.unlinkSync(userFile(f)); } catch { /* wasn't there */ }
   }
   // the previous vault copy, any damaged copies and the prepared ad lists (they name your own lists) go too
-  try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^vault\.damaged-\d+\.bin$|^adblock-[\w-]+\.(json|bin)(\.tmp)?$|^sites-\w+\.bin(\.tmp)?$|^\.updaterId$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
+  try { for (const f of fs.readdirSync(app.getPath('userData'))) if (f === 'vault.prev.bin' || /^(vault|auth|auth\.copy|settings)\.damaged(-\d+)?\.(bin|json)$|^adblock-[\w-]+\.(json|bin)(\.tmp)?$|^sites-\w+\.bin(\.tmp)?$|^\.updaterId$/.test(f)) fs.unlinkSync(userFile(f)); } catch { /* nothing there */ }
   vaultBroken = false;
   settings = { ...DEFAULT_SETTINGS };
   vaultKey = null; unsaved = false; syncData = null; favorites = []; logins = []; watchLater = []; videoPrefs = {}; ownRules = []; lastTabs = []; pinnedTabs = []; sidePanels = []; myWallpaper = ''; workspaceList = []; savedTabs = []; siteCookies = []; keptHistory = []; siteStorage = {}; openTabs = []; privateVideos = []; autofillData = { addresses: [], cards: [] };
