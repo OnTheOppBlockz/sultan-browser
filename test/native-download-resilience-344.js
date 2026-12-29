@@ -1,3 +1,4 @@
+// NATIVE NOT RUN: loopback fixture checks are not native download acceptance.
 // PART=1..5 node test/native-download-resilience-344.js. 57 s per independent process.
 // Test data only. Uses real automatic folder controller, never SULTAN_DOWNLOAD_DIR.
 // --fixtures-only validates HTTP statuses, headers and exact byte bodies; no Electron.
@@ -6,7 +7,7 @@ const assert=require('node:assert/strict'),http=require('node:http'),fs=require(
 const payload=n=>Buffer.from(('synthetic '+n+'\n').repeat(32768));
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 async function site(){
- let phase='cut',port;const hits=[];const first=payload('A'),second=payload('B');
+ let phase='cut',port;const hits=[],started=new Set();const first=payload('A'),second=payload('B');
  const server=http.createServer((q,r)=>{
   const u=new URL(q.url,'http://127.0.0.1'),p=u.pathname;
   if(p==='/list'){r.setHeader('content-type','text/plain');return r.end('! local only\n');}
@@ -18,11 +19,11 @@ async function site(){
   if(match&&resume){const from=Number(match[1]);if(from>=body.length){r.writeHead(416);return r.end()}r.writeHead(206,{'Content-Range':'bytes '+from+'-'+(body.length-1)+'/'+body.length,'Content-Length':body.length-from});return r.end(body.subarray(from));}
   r.writeHead(200,{'Content-Length':body.length+(p==='/wrong'?128:0)});
   if((phase==='cut'&&['/resume','/changed','/no-range'].includes(p))||p==='/wrong'){r.write(body.subarray(0,body.length/2));return setTimeout(()=>r.destroy(),200);}
-  if(p==='/slow'||p.startsWith('/same')){r.write(body.subarray(0,8192));return setTimeout(()=>r.end(body.subarray(8192)),p==='/slow'?3000:1000);}
+  if(p==='/slow'||p.startsWith('/same')){r.write(body.subarray(0,8192));started.add(p);return setTimeout(()=>r.end(body.subarray(8192)),p==='/slow'?3000:1000);}
   return r.end(body);
  });
  await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',ok)});port=server.address().port;
- return {base:'http://127.0.0.1:'+port,first,second,hits,set:x=>phase=x,close(){server.closeAllConnections();server.close()}};
+ return {base:'http://127.0.0.1:'+port,first,second,hits,started,set:x=>phase=x,close(){server.closeAllConnections();server.close()}};
 }
 async function selfcheck(){
  const f=await site();try{
@@ -31,7 +32,7 @@ async function selfcheck(){
   f.set('changed');const c=await fetch(f.base+'/changed',{headers:{Range:'bytes=1024-','If-Range':'"A"'}});assert.equal(c.status,200);assert.deepEqual(Buffer.from(await c.arrayBuffer()),f.second);
   const nr=await fetch(f.base+'/no-range',{headers:{Range:'bytes=1024-'}});assert.equal(nr.status,200);assert.deepEqual(Buffer.from(await nr.arrayBuffer()),f.first);
   assert.equal((await(await fetch(f.base+'/zero')).arrayBuffer()).byteLength,0);
-  const all=await Promise.all(Array.from({length:20},async(_,i)=>hash(Buffer.from(await(await fetch(f.base+'/same'+i)).arrayBuffer()))));assert.equal(new Set(all).size,20);
+  const all=await Promise.all(Array.from({length:20},async(_,i)=>hash(Buffer.from(await(await fetch(f.base+'/same'+i)).arrayBuffer()))));assert.equal(new Set(all).size,20);assert.equal(f.started.size,20);
   console.log('PASS cut/wrong-size, range/changed/no-range, zero and 20 distinct local fixture payloads; native not run');
  }finally{f.close()}
 }
@@ -61,7 +62,7 @@ async function native(){
   if(part===1)await recover('resume','normal',f.first);
   if(part===2){await recover('changed','changed',f.second);await recover('no-range','normal',f.first);}
   if(part===3){f.set('normal');await click('wrong');const d=await wait(async()=>{const a=await rows(),r=a.findLast(x=>x.name==='wrong.bin');return r&&(terminal(r)||r.paused)?r:null});if(d.state==='completed')assert.equal(hash(fs.readFileSync(path.join(folder,d.path))),hash(f.first),'only a whole file may say Done');if(d.paused)await m.evaluate(id=>window.sultan.downloadAction(id,'cancel'),d.id);await click('zero');await complete('zero.bin',Buffer.alloc(0));}
-  if(part===4){f.set('normal');fs.writeFileSync(path.join(folder,'same.bin'),'existing');for(let i=0;i<20;i++){await click('same'+i);await sleep(700);} // (a click cancels one before it that has no answer yet, as in Chrome)
+  if(part===4){f.set('normal');fs.writeFileSync(path.join(folder,'same.bin'),'existing');for(let i=0;i<20;i++){const seen=new Set((await rows()).map(d=>d.id));await click('same'+i);await wait(async()=>f.started.has('/same'+i)&&(await rows()).some(d=>d.name==='same.bin'&&!seen.has(d.id)),2000);} // (a click cancels one before it that has no answer yet, as in Chrome)
    await wait(async()=>{const a=await rows();return a.filter(x=>x.name==='same.bin'&&x.state==='completed').length===20},20000);
    const names=fs.readdirSync(folder);assert.equal(names.length,21);assert.equal(fs.readFileSync(path.join(folder,'same.bin'),'utf8'),'existing');
    assert.deepEqual(names.filter(n=>n!=='same.bin').map(n=>hash(fs.readFileSync(path.join(folder,n)))).sort(),Array.from({length:20},(_,i)=>hash(payload('/same'+i))).sort());
