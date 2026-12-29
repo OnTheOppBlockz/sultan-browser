@@ -711,6 +711,7 @@ function renderSettings(root) {
              : 'Security fixes arrive with Sultan updates, which install by themselves.');
     about.classList.toggle('warn', !!a.old);
   });
+  appendWhatsNewAbout(pages.about);
   const checked = el('div', { className: 'label', role: 'status' });
   const lastChecked = el('div', { className: 'hint' });
   const check = el('button', { className: 'btn ghost', textContent: 'Check for updates' });
@@ -773,26 +774,41 @@ document.getElementById('btn-settings').addEventListener('click', () => { if (mo
 // "CommandOrControl+Shift+X" -> "Ctrl+Shift+X"
 /* ====================== welcome guide ====================== */
 // Shown once after the first unlock, and again from Settings > Help. The essentials, nothing else.
+// Exact, bundled release notes. Do not fetch a changelog from the network.
 const WHATS_NEW = {
-  2: [
-    ['Workspaces', 'Separate sets of tabs, switched at the top of the sidebar. Add one in the sidebar\u2019s \u2026 menu.'],
-    ['Sultan menu', 'Click the sidebar logo to see everything in one place.'],
-    ['Sultan Control', 'Live graphs, and a switch on every limiter.'],
-    ['Mini player', 'Music from a sidebar site gets play/pause in the toolbar.'],
-    ['Your own wallpaper', 'Quick setup > Your picture\u2026 (kept encrypted).'],
-    ['Page shaders', 'Quick setup > Page shader: Night, Mono, Vivid or Retro over web pages.'],
-    ['New look', 'Sharper edges on panels, menus and cards.'],
+  '3.3.1': [
+    'Updates can use another source when the first one fails.',
+    'Use the shield to try one site without blocking.',
+    'Sultan can recover an earlier data copy and tells you when it does.',
+    'Incomplete downloads are no longer shown as finished.',
+  ],
+  '3.4.0': [
+    'The start page responds to your pointer.',
+    'Controls fit better in narrow windows.',
   ],
 };
+let releaseNotesVersion = '';
+function hasWhatsNew(version) {
+  return typeof version === 'string' && Object.hasOwn(WHATS_NEW, version);
+}
 function openWhatsNew(version) {
-  openModal('Sultan ' + version.split('.').slice(0, 2).join('.'), (body) => {
-    body.append(el('div', { className: 'hint', textContent: 'What\u2019s new in this update. Everything you had is still here.' }));
+  if (mode !== 'real' || bossOn || document.body.matches('.boss, .plain, .covered') || !hasWhatsNew(version)) return false;
+  openModal(T('What’s new in Sultan {version}').replace('{version}', version), (body) => {
     const grid = el('div', { className: 'whatsnew' });
-    for (const [title, text] of WHATS_NEW[version.split('.')[0]] || []) grid.append(el('div', { className: 'wn-card' }, el('b', { textContent: title }), el('span', { textContent: text })));
-    const go = el('button', { className: 'btn', textContent: 'Let\u2019s go' });
+    for (const text of WHATS_NEW[version]) grid.append(el('div', { className: 'wn-card' },
+      el('span', { textContent: T(text) })));
+    const go = el('button', { className: 'btn', textContent: T('Close') });
     go.addEventListener('click', closeModal);
     body.append(grid, el('div', { className: 'wn-foot' }, go));
   });
+  return true;
+}
+function appendWhatsNewAbout(body) {
+  if (mode !== 'real' || !hasWhatsNew(releaseNotesVersion)) return;
+  const go = el('button', { className: 'btn ghost', textContent: T('What’s new') });
+  go.addEventListener('click', () => openWhatsNew(releaseNotesVersion));
+  body.append(el('div', { className: 'row' }, el('div', { className: 'label',
+    textContent: T('What’s new in Sultan {version}').replace('{version}', releaseNotesVersion) }), go));
 }
 function openTour() {
   saveSetting({ tourDone: true });
