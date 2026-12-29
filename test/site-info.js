@@ -36,6 +36,7 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
           { site: 'alpha.test', perms: { camera: 'allow' } },
         ];
         window.sultan.permSet = async (...values) => { writes.push(values); return true; };
+        window.sultan.ownCertificate = async () => false;
         window.sultan.adblockSiteGet = async () => false;
         window.sultan.adblockSite = async (...args) => { writes.push(args); return true; };
         current().view.reload = () => { window.reloaded = true; };
@@ -50,16 +51,16 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
         urlEl.value = 'https://elsewhere.test/';
       });
       await open();
-      assert.equal(await text('.site-head h3'), 'www.alpha.test');
-      assert.equal(await text('.site-state'), t('Secure connection'));
+      assert.equal(await text('.site-head h3'), 'https://www.alpha.test');
+      await page.waitForFunction(expected => document.querySelector('#site-info .site-state').textContent === expected, {}, t('HTTPS connection'));
       await close();
       await page.evaluate(() => { window.sultan.ownCertificate = async () => true; });
       await open();
-      assert.equal(await text('.site-state'), t('Encrypted, but not verified'));
+      await page.waitForFunction(expected => document.querySelector('#site-info .site-state').textContent === expected, {}, t('Encrypted, but not verified'));
       await close();
       await page.evaluate(() => { window.sultan.ownCertificate = async () => false; });
       await open();
-      assert.equal(await text('.site-state'), t('Secure connection'));
+      await page.waitForFunction(expected => document.querySelector('#site-info .site-state').textContent === expected, {}, t('HTTPS connection'));
       assert.equal(await page.$eval('#site-info strong', e => e.parentNode.hidden), true);
       await page.evaluate(() => testEvents.onBlockedCounts({ 1: 17, 7: 6 }));
       assert.equal(await text('strong'), '17');
@@ -68,7 +69,8 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
       assert.equal(await page.$eval('[data-permission=camera]', e => e.value), 'allow');
       await page.select('[data-permission=camera]', 'block');
       await page.select('[data-permission=camera]', '');
-      await page.click('#site-info .sw');
+      assert.equal(await text('.site-blocking'),t('Try this site without blocking'));
+      await page.click('#site-info .site-blocking');
       await page.waitForFunction(() => window.reloaded);
       assert.deepEqual(await page.evaluate(() => writes), [
         ['alpha.test', 'camera', 'block'], ['alpha.test', 'camera', ''], ['www.alpha.test', true],
@@ -84,7 +86,7 @@ async function run(browser, languages = ['en-US', 'de', 'ar'], inspect) {
       await page.evaluate(() => { mode = 'decoy'; });
       await open();
       assert.equal(await page.$('#site-info select'), null);
-      assert.equal(await page.$('#site-info .sw'), null);
+      assert.equal(await page.$('#site-info .site-blocking'), null);
       assert.deepEqual(errors, []);
       console.log('PASS  site info', lang);
     } finally { await page.close(); }
