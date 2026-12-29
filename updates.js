@@ -40,11 +40,24 @@ function steady(found) {
   })]).finally(() => { clearInterval(watch); updater.removeListener('download-progress', alive); });
 }
 let looking = null; // one search at a time, its download included
-// 'found' (it is being downloaded), 'newest' or 'failed' (nobody answered)
+let completion = null; // status readers may wait; never starts a search
+let checkStatus = { state: 'idle', checkedAt: null };
+let updateAttempt = null; // status observation for this search only
+const statusNow = () => ({ ...checkStatus, state: updateReady && !completion ? 'ready' : checkStatus.state });
+function showCheck(state, finished = false) {
+  checkStatus = { state, checkedAt: finished ? Date.now() : checkStatus.checkedAt };
+}
+// Keep the existing early 'found' reply for callers, and retain the actual
+// final outcome separately. A failed transfer is not proof of no newer version.
 function lookForUpdate() {
-  return looking ||= new Promise((tell) => {
+  if (looking) return looking;
+  showCheck('checking');
+  const attempt = updateAttempt = { refused: false };
+  let settled;
+  completion = new Promise((resolve) => { settled = resolve; });
+  looking = new Promise((tell) => {
     (async () => {
-      let answered = false;
+      let answered = false, missing = false, offered = false;
       for (const source of SOURCES) {
         try {
           updater.checkForUpdatesPromise = null; // one that never got its answer would be handed out again
@@ -52,15 +65,25 @@ function lookForUpdate() {
           const found = await Promise.race([updater.checkForUpdates(), silence(30000)]);
           answered = true;
           if (!found?.isUpdateAvailable) continue;
+          offered = true;
+          showCheck('found');
           tell('found');
           genuineOne = null;
           await steady(found);
-          if (await genuineOne) return; // (one that lay there already comes here unchecked)
-        } catch { /* the next one */ }
+          if (await genuineOne) { showCheck('ready', true); return; } // unchanged verification gate
+          missing = true;
+        } catch { missing = true; /* the next one */ }
       }
-      tell(answered ? 'newest' : 'failed');
-    })().finally(() => { looking = null; });
+      showCheck(attempt.refused ? 'refused' : answered && !missing && !offered ? 'newest' : answered ? 'partial' : 'failed', true);
+      tell(answered ? 'newest' : 'failed'); // keep the previous return contract for existing callers
+    })().catch(() => { showCheck(attempt.refused ? 'refused' : 'failed', true); tell('failed'); }).finally(() => {
+      looking = null;
+      completion = null;
+      if (updateAttempt === attempt) updateAttempt = null;
+      settled();
+    });
   });
+  return looking;
 }
 let updater = null;
 let updateReady = null; // version waiting to be installed
@@ -77,8 +100,18 @@ function setupUpdater() {
   updater.allowDowngrade = false;
   updater.logger = null;
   const genuine = require('./update-check').guard(updater, require('./package.json').updateKeys);
+  // Observe the existing guard's decision, without changing its inputs, return,
+  // installation gate or error handling. Network errors alone are not refusals.
+  const verify = updater.verifySignature;
+  if (typeof verify === 'function') updater.verifySignature = async function (...args) {
+    const attempt = updateAttempt;
+    const result = await verify.apply(this, args);
+    if (result && attempt) attempt.refused = true;
+    return result;
+  };
   updater.on('update-downloaded', (info) => {
-    genuineOne = genuine(info).then((yes) => { if (yes) { updateReady = info.version; tellUpdateReady(); } return yes; });
+    const attempt = updateAttempt;
+    genuineOne = genuine(info).then((yes) => { if (yes) { updateReady = info.version; tellUpdateReady(); } else if (attempt) attempt.refused = true; return yes; });
   });
   updater.on('error', () => { /* offline, or a place doesn't answer: the next one, or later */ });
   const check = () => { if (ctx.settings.autoUpdate && !updateReady) lookForUpdate(); };
@@ -90,11 +123,18 @@ function tellUpdateReady() {
   if (updateReady && ctx.mode === 'real' && ctx.vaultKey && ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('update-ready', updateReady);
 }
 ipcMain.handle('update:state', (e) => (ctx.fromUI(e) && ctx.mode === 'real' && ctx.vaultKey ? updateReady : null));
+// Read-only status, optionally await the current attempt's final result. No polling or network request.
+ipcMain.handle('update:status', async (e, wait) => {
+  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return null;
+  if (wait === true && completion) await completion;
+  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return null;
+  return statusNow();
+});
 // Asked for in Settings > About, also with automatic updates off
 ipcMain.handle('update:check', async (e) => {
   if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return null;
   if (updateReady) { tellUpdateReady(); return 'ready'; }
-  if (!updater) return 'failed';
+  if (!updater) { showCheck('failed'); return 'failed'; }
   return lookForUpdate();
 });
 ipcMain.handle('update:install', (e) => {
@@ -116,3 +156,4 @@ function remindIfEngineOld() {
 
 return { setupUpdater, tellUpdateReady, remindIfEngineOld, engineAgeDays };
 };
+

@@ -107,6 +107,7 @@ contextBridge.exposeInMainWorld('sultan', {
   installUpdate: () => ipcRenderer.invoke('update:install'),
   updateState: () => ipcRenderer.invoke('update:state'),
   updateCheck: () => ipcRenderer.invoke('update:check'),
+  updateStatus: (wait = false) => ipcRenderer.invoke('update:status', wait === true),
   onBlockedCounts: (fn) => on('blocked-counts', fn),
   laterList: () => ipcRenderer.invoke('later:list'),
   about: () => ipcRenderer.invoke('app:about'),
@@ -157,3 +158,4 @@ contextBridge.exposeInMainWorld('sultan', {
   onRedirectBlocked: (fn) => on('redirect-blocked', fn),
   onDownload: (fn) => on('download', fn),
 });
+
