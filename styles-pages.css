@@ -202,7 +202,7 @@ body { user-select: none; }
    The rail stays scrollable; its controls are not removed. */
 @media (max-width: 1050px) {
   html[data-rail=wide] {
-    --rail: min(var(--tab-column, 220px), max(56px, calc(100vw / var(--shell-scale) / 3 - var(--sidebar))));
+    --rail: min(var(--tab-column, 220px), max(56px, calc(40vw / var(--shell-scale) - var(--sidebar))));
   }
 }
 }

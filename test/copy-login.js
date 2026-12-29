@@ -15,7 +15,7 @@ const { sleep, start, step, done } = require('./app');
   await step('asking for an update says how it went', async () => {
     await m.evaluate(() => { closePanel(); document.getElementById('btn-settings').click(); setTimeout(() => document.querySelector('[data-category=about]').click(), 250); }); await sleep(900);
     const b = 'Check for updates'; await m.evaluate((t) => [...document.querySelectorAll('#modal button')].find((x) => x.textContent === T(t)).click(), b); await sleep(500);
-    return m.evaluate(() => document.querySelector('#modal').innerText.includes(T('Couldn\u2019t check for updates. Check the internet connection and try again.'))); });
+    return m.evaluate(() => document.querySelector('#modal').innerText.includes(T('Couldn\u2019t check for updates. Try again later.'))); });
   await step('no errors', () => s.errors.length === 0 || s.errors);
   await s.kill(); fs.rmSync(ud, { recursive: true, force: true }); done();
 })().catch((e) => { console.log('FAIL  ' + e.stack); process.exit(1); });

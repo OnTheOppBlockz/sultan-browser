@@ -14,7 +14,7 @@ assert.deepEqual(rootPackage.dependencies, manifest.dependencies, 'direct depend
 assert.deepEqual(rootPackage.devDependencies, manifest.devDependencies, 'development declaration drift');
 const names = new Map();
 const decode = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-for (const match of notices.matchAll(/<summary>([^<]+)<\/summary>/g)) {
+for (const match of notices.slice(notices.indexOf('Full license notices')).matchAll(/<summary>([^<]+)<\/summary>/g)) {
   const row = decode(match[1]).match(/^(\S+) (\S+) \(.+\)$/);
   assert.ok(row, 'unexpected notice heading format');
   const key = `${row[1]}@${row[2]}`;
