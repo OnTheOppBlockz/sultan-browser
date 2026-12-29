@@ -32,25 +32,53 @@ function positionSiteInfo() {
   sitePanel.style.maxHeight = (window.innerHeight - top - 8) / scale + 'px';
 }
 
+// Show the committed web origin, including scheme and non-default port.
+// Paths and queries are not needed to identify the site.
+function siteOrigin(url) {
+  try {
+    const u = new URL(url);
+    return /^https?:$/.test(u.protocol) ? { origin: u.origin, host: u.hostname, https: u.protocol === 'https:' } : null;
+  } catch { return null; }
+}
+
 function renderSiteInfo() {
   const tab = current();
   const view = tab?.view;
   const url = safeUrl(view);
   const ctx = siteContext = { tab, view };
-  const host = tab && hostOfTab(tab);
-  const secure = !!host && /^https:/i.test(url), unreached = !!failedPage(url);
-  const message = unreached ? 'Can’t reach this page' : host ? (secure ? 'Secure connection' : 'This site has no secure connection') : 'Local page';
-  const heading = el('h3', { className: 'notranslate', dir: 'ltr', textContent: host || T('Site information') });
-  const state = el('div', { className: 'site-state ' + (host && !unreached ? secure ? 'https' : 'http' : ''), textContent: T(message) });
+  const unreached = !!failedPage(url);
+  const site = !unreached && !tab?.sleeping ? siteOrigin(url) : null;
+  const host = site?.host || '';
+  const secure = !!site?.https;
+  const message = unreached ? 'Can’t reach this page' : host ? (secure ? 'Checking connection…' : 'This site has no secure connection') : 'Local page';
+  const heading = el('h3', { className: 'notranslate', dir: 'ltr', textContent: site?.origin || T('Site information') });
+  heading.style.overflowWrap = 'anywhere';
+  const state = el('div', { className: 'site-state ' + (host && !secure ? 'http' : ''), textContent: T(message) });
   const close = el('button', { type: 'button', className: 'nav-btn', title: T('Close (Esc)'), autofocus: true });
   close.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   close.onclick = () => { closeSiteInfo(); siteButton.focus(); };
   sitePanel.replaceChildren(el('div', { className: 'site-head' }, heading, close), state);
   positionSiteInfo();
   if (!host) return;
-  if (secure && window.sultan.ownCertificate) window.sultan.ownCertificate(url).then((own) => {
-    if (own && ctx === siteContext) { state.className = 'site-state http'; state.textContent = T('Encrypted, but not verified'); }
-  }, () => {});
+  const sameView = () => ctx === siteContext && current() === tab && view === tab.view &&
+    !tab.sleeping && siteOrigin(safeUrl(view))?.origin === site.origin;
+  const reason = el('div', { className: 'hint', textContent: T(secure ? 'HTTPS' : 'HTTP — not encrypted') });
+  sitePanel.append(reason);
+  if (secure) {
+    const unknown = () => { if (sameView()) state.textContent = T('Connection status unavailable'); };
+    if (typeof window.sultan.ownCertificate !== 'function') unknown();
+    else Promise.resolve().then(() => window.sultan.ownCertificate(url)).then(own => {
+      if (!sameView()) return;
+      if (typeof own !== 'boolean') { unknown(); return; }
+      state.className = 'site-state ' + (own ? 'http' : 'https');
+      state.textContent = T(own ? 'Encrypted, but not verified' : 'HTTPS connection');
+      reason.textContent = T(own ? 'Certificate exception for this site' : 'No certificate exception reported');
+    }, unknown);
+  }
+  if (mode === 'real') {
+    const own = workspaces.some(w => w.id === tab.ws && w.own === true);
+    sitePanel.append(el('div', { className: 'hint', textContent: T(own ? 'Own sign-ins' : 'Shared sign-ins') }));
+  }
 
   addSiteZoom(ctx);
   ctx.counter = el('div', { className: 'row' }, el('span', { textContent: T('Ads and trackers blocked') }), el('strong'));
@@ -58,9 +86,10 @@ function renderSiteInfo() {
   updateSiteCounter();
   // This is the existing key used by both permission and blocking bridges.
   const key = host.toLowerCase().replace(/^www\./, '');
+  const blocking = el('div', { className: 'hint site-blocking-status', textContent: T(settings.adblock ? 'Ad & tracker blocker: on' : 'Ad & tracker blocker: off') });
+  sitePanel.append(blocking);
   if (mode !== 'real' || !key || key.length > 120) return;
-  const valid = () => ctx === siteContext && current() === tab && view === tab.view &&
-    !tab.sleeping && hostOfTab(tab) === host && mode === 'real';
+  const valid = () => sameView() && hostOfTab(tab) === host && mode === 'real';
   const status = el('div', { className: 'hint' });
   status.setAttribute('role', 'status');
   const controls = el('div');
@@ -68,18 +97,21 @@ function renderSiteInfo() {
   const failed = () => { if (valid()) status.textContent = T('Could not save'); };
 
   if (settings.adblock) {
-    const pause = el('input', { type: 'checkbox', className: 'sw', disabled: true });
-    const text = T('Pause blocking on this site');
-    pause.setAttribute('aria-label', text);
-    controls.append(el('label', { className: 'row' }, el('span', { textContent: text }), pause));
+    let paused;
+    const pause = el('button', { type: 'button', className: 'btn small ghost site-blocking', disabled: true, textContent: T('Try this site without blocking') });
+    blocking.textContent = T('Loading…');
+    controls.append(el('div', { className: 'row' }, pause));
     window.sultan.adblockSiteGet(host).then(value => {
       if (!valid()) return;
-      pause.checked = !!value;
+      if (typeof value !== 'boolean') throw new Error('Unavailable');
+      paused = value;
+      blocking.textContent = paused ? T('Ad & tracker blocker: paused on ') + host : T('Ad & tracker blocker: on');
+      pause.textContent = T(paused ? 'Turn blocking back on here' : 'Try this site without blocking');
       pause.disabled = false;
-    }).catch(() => { if (valid()) status.textContent = T('Failed'); });
-    pause.onchange = async () => {
-      if (!valid()) return;
-      const desired = pause.checked;
+    }).catch(() => { if (valid()) blocking.textContent = status.textContent = T('Failed'); });
+    pause.onclick = async () => {
+      if (!valid() || pause.disabled || typeof paused !== 'boolean') return;
+      const desired = !paused;
       pause.disabled = true;
       status.textContent = '';
       try {
@@ -91,7 +123,6 @@ function renderSiteInfo() {
           view.reload();
         }
       } catch {
-        pause.checked = !desired;
         failed();
       } finally { pause.disabled = false; }
     };
