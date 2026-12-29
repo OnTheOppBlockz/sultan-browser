@@ -201,6 +201,7 @@ jobs:
           node test/saved-tabs.js || (echo "retrying once"; node test/saved-tabs.js)
           node test/safe-answers.js || (echo "retrying once"; node test/safe-answers.js)
           node test/popup-ads.js || (echo "retrying once"; node test/popup-ads.js)
+          node test/aimed-native.js || (echo "retrying once"; node test/aimed-native.js)
           for k in 1 2 3 4 5; do PART=$k node test/native-ads-day.js --quick || (echo "retrying once"; PART=$k node test/native-ads-day.js --quick) || exit 1; done
           node test/native-video-day.js || (echo "retrying once"; node test/native-video-day.js)
           for k in move lock restart; do PART=$k node test/native-groups-100.js || (echo "retrying once"; PART=$k node test/native-groups-100.js) || exit 1; done

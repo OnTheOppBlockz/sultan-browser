@@ -418,7 +418,7 @@ function skipsTo(details, u) {
   const { Request } = require('@ghostery/adblocker');
   const real = urlSkip.target(skipRules, u, () => strictAdPage(details));
   if (real || !ctx.blocker) return real;
-  const short = urlSkip.untagged(details.url, ctx.blocker.match(Request.fromRawDetails({ url: details.url, sourceUrl: details.url, type: 'main_frame' })).rewrite?.url);
+  const short = urlSkip.untagged(details.url, ctx.blocker.match(Request.fromRawDetails({ url: details.url.split('#')[0], sourceUrl: details.url, type: 'main_frame' })).rewrite?.url);
   const last = untaggedAt.get(details.webContentsId);
   if (!short || (last?.short === short && Date.now() - last.at < 5000)) return ''; // a site that puts its tag back would go round in circles
   untaggedAt.set(details.webContentsId, { short, at: Date.now() });
