@@ -1,5 +1,6 @@
-document.documentElement.dataset.look = SultanTheme.traceLook() ? (localStorage.getItem('sultan-shellTheme') === 'white' ? 'trace light' : 'trace') : localStorage.getItem('sultan-shellTheme') === 'dark' ? 'dark' : 'light';
+try { document.documentElement.dataset.look = SultanTheme.traceLook() ? (localStorage.getItem('sultan-shellTheme') === 'white' ? 'trace light' : 'trace') : localStorage.getItem('sultan-shellTheme') === 'dark' ? 'dark' : 'light'; } catch { /* appearance must not prevent the lock from loading */ }
 try { document.documentElement.dataset.motion = localStorage.getItem('sultan-motion') || 'full'; } catch { /* follows Windows */ }
+const sayLock = text => typeof T === 'function' ? T(text) : text;
 const pw = document.getElementById('pw');
 const pw2 = document.getElementById('pw2');
 const go = document.getElementById('go');
@@ -17,7 +18,16 @@ const unlockParts = [pw.parentElement, go];
 let setupMode = false;
 let hasRecovery = false;
 let authReady = false;
-go.disabled = true;
+let busy = false;
+let pendingCredential = false;
+let stateGeneration = 0;
+const retryLoad = document.getElementById('retry-load');
+const closeLock = document.getElementById('close-lock');
+const loadActions = document.getElementById('load-actions');
+const clearCredentials = () => {
+  for (const field of [pw, pw2, rkey, rpw, rpw2]) field.value = '';
+};
+go.disabled = rgo.disabled = true;
 
 // A persistent live region announces a changed state once, even when the
 // visible hint was previously hidden. Never put password/key values here.
@@ -86,15 +96,70 @@ function showRecover() {
   rkey.focus();
 }
 
-(async () => {
-  const state = await window.sultan.authState();
-  if (state.unreadable) { showUnlock(); unlockParts.forEach((el) => { el.hidden = true; }); error.textContent = T('Sultan can’t read its password file at the moment. Nothing was deleted. Restart the PC and open Sultan again.'); return; }
-  hasRecovery = !!state.recovery;
-  if (!state.hasPassword) { showSetup(undefined, true); rateStrength(); } else { showUnlock(); showRemaining(state.remaining); }
-  if (state.panicKey) document.getElementById('foot').textContent = state.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
-  authReady = true;
-  go.disabled = false;
-})().catch(() => { error.textContent = 'Something went wrong while loading the page.'; });
+// State reads can be repeated; credential submissions never are.
+function unavailable(message, canRetry = true) {
+  authReady = false;
+  setupMode = false;
+  setBusy(false);
+  go.disabled = rgo.disabled = true;
+  subtitle.hidden = false;
+  subtitle.textContent = sayLock('Could not open.');
+  clearCredentials();
+  hideAllPasswords();
+  unlockParts.forEach(el => { el.hidden = true; });
+  document.getElementById('pw2-wrap').hidden = true;
+  document.getElementById('strength').hidden = true;
+  announceLock('strength-live', '');
+  warn.hidden = true;
+  announceLock('warn-live', '');
+  recoverBox.hidden = forgot.hidden = back.hidden = true;
+  loadActions.hidden = false;
+  retryLoad.disabled = !canRetry;
+  error.textContent = sayLock(message);
+  (canRetry ? retryLoad : closeLock).focus();
+}
+async function loadAuthState() {
+  if (pendingCredential || retryLoad.disabled) return;
+  const generation = ++stateGeneration;
+  authReady = false;
+  setBusy(true);
+  go.disabled = rgo.disabled = true;
+  for (const field of [pw, pw2, rkey, rpw, rpw2]) field.readOnly = false;
+  subtitle.hidden = false;
+  subtitle.textContent = sayLock('Loading…');
+  error.textContent = '';
+  retryLoad.disabled = true;
+  loadActions.hidden = false;
+  let timer;
+  try {
+    const state = await Promise.race([
+      Promise.resolve().then(() => window.sultan.authState()),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 12000); })
+    ]);
+    if (generation !== stateGeneration) return;
+    // Main's 3.3.1 auth state distinguishes an unreadable password file from a new profile.
+    if (state?.unreadable === true) {
+      unavailable('Sultan can’t read its password file at the moment. Nothing was deleted. Restart the PC and open Sultan again.');
+      return;
+    }
+    if (!state || typeof state.hasPassword !== 'boolean') {
+      unavailable('Could not read the lock settings. Try again or close.');
+      return;
+    }
+    hasRecovery = state.recovery === true;
+    authReady = true;
+    setBusy(false);
+    loadActions.hidden = true;
+    retryLoad.disabled = false;
+    if (state.hasPassword) { showUnlock(); showRemaining(state.remaining); }
+    else { showSetup(undefined, true); rateStrength(); }
+    if (typeof state.panicKey === 'string') document.getElementById('foot').textContent = state.panicKey.replace(/CommandOrControl|Control/g, 'Ctrl') + ' locks Sultan from any app';
+  } catch {
+    if (generation === stateGeneration) unavailable('Could not read the lock settings. Try again or close.');
+  } finally { clearTimeout(timer); }
+}
+retryLoad.addEventListener('click', () => { if (!pendingCredential) loadAuthState(); });
+closeLock.addEventListener('click', () => { clearCredentials(); hideAllPasswords(); window.close(); });
 
 let failureShake;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -103,7 +168,7 @@ function handleFailure(res) {
   if (res.wiped) { hasRecovery = false; showSetup(res.error); return; }
   error.textContent = res.error;
   failureShake?.cancel();
-  if (SultanGlow.lively()) {
+  if (typeof SultanGlow !== 'undefined' && SultanGlow.lively()) {
     const animation = document.querySelector('.card').animate({ transform: [0, -9, 8, -5, 3, 0].map((n) => 'translateX(' + n + 'px)') }, { duration: 340, easing: 'ease-out' });
     failureShake = animation;
     const clear = () => { if (failureShake === animation) failureShake = null; };
@@ -114,53 +179,75 @@ function handleFailure(res) {
   if (res.remaining !== undefined) showRemaining(res.remaining);
 }
 
-let busy = false;
 function setBusy(on) {
   busy = on;
-  go.disabled = rgo.disabled = on;
+  go.disabled = rgo.disabled = on || !authReady;
   for (const link of [forgot, back]) link.setAttribute('aria-disabled', String(on));
   for (const field of [pw, pw2, rkey, rpw, rpw2]) field.readOnly = on;
   document.body.classList.toggle('opening', on);
-  announceLock('operation-status', on ? T('Loading…') : '');
+  announceLock('operation-status', on ? sayLock('Loading…') : '');
 }
 function showOpening(message) {
   subtitle.hidden = true;
-  announceLock('operation-status', T(message));
-  // Busy until this window closes. Should Sultan's window not appear, you can try again.
+  error.textContent = '';
+  loadActions.hidden = false;
+  retryLoad.disabled = true;
+  announceLock('operation-status', sayLock(message));
+  clearCredentials();
+  hideAllPasswords();
+  // The credential has already been accepted. Do not retry it on a timer.
   setTimeout(() => {
-    subtitle.hidden = false;
-    setBusy(false);
-    error.textContent = T('Try again');
+    unavailable('The window did not open. Try loading the lock again or close.');
   }, 25000);
 }
+async function submitCredential(operation, onFailure, message) {
+  setBusy(true);
+  pendingCredential = true;
+  let timedOut = false;
+  let opening = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    unavailable('Still waiting for the lock. Close or wait for the request to finish.', false);
+  }, 25000);
+  try {
+    const res = await operation();
+    if (!res || typeof res.ok !== 'boolean') {
+      unavailable('Could not read the lock response. Try again or close.');
+      return;
+    }
+    if (res.ok) {
+      opening = true;
+      showOpening(message);
+    } else if (timedOut) {
+      // Re-read state on an explicit Retry. Do not submit a password again.
+      unavailable('The request finished. Try loading the lock again or close.');
+    } else onFailure(res);
+  } catch {
+    unavailable('Could not read the lock response. Try again or close.');
+  } finally {
+    pendingCredential = false;
+    clearTimeout(timer);
+    if (!opening && authReady) setBusy(false);
+    if (!opening && !loadActions.hidden) retryLoad.disabled = false;
+  }
+}
 async function submit() {
-  if (!authReady || busy) return;
+  if (!authReady || busy || pendingCredential) return;
   error.textContent = '';
   if (setupMode && pw.value !== pw2.value) { error.textContent = 'Passwords don’t match.'; return; }
-  setBusy(true);
-  let opening = false;
-  try {
-    const res = setupMode ? await window.sultan.setupPassword(pw.value) : await window.sultan.verifyPassword(pw.value);
-    if (!res.ok) {
-      if (setupMode) error.textContent = res.error;
+  const settingUp = setupMode;
+  await submitCredential(() => settingUp ? window.sultan.setupPassword(pw.value) : window.sultan.verifyPassword(pw.value),
+    res => {
+      if (settingUp) error.textContent = res.error || sayLock('Try again');
       else { handleFailure(res); pw.select(); }
-    } else { opening = true; showOpening('Opening…'); }
-  } catch { error.textContent = T('Try again'); }
-  finally { if (!opening) setBusy(false); }
+    }, 'Opening…');
 }
 
 async function recover() {
-  if (!authReady || busy) return;
+  if (!authReady || busy || pendingCredential) return;
   error.textContent = '';
   if (rpw.value !== rpw2.value) { error.textContent = 'The new passwords don’t match.'; return; }
-  setBusy(true);
-  let opening = false;
-  try {
-    const res = await window.sultan.recoverPassword(rkey.value, rpw.value);
-    if (res.ok) { opening = true; showOpening('Password changed. Opening…'); }
-    else handleFailure(res);
-  } catch { error.textContent = T('Try again'); }
-  finally { if (!opening) setBusy(false); }
+  await submitCredential(() => window.sultan.recoverPassword(rkey.value, rpw.value), handleFailure, 'Password changed. Opening…');
 }
 
 const isSubmitKey = e => e.key === 'Enter' && !e.repeat && !e.isComposing && !e.defaultPrevented;
@@ -171,8 +258,8 @@ pw.addEventListener('keydown', (e) => {
   else submit();
 });
 pw2.addEventListener('keydown', (e) => { if (isSubmitKey(e)) submit(); });
-forgot.addEventListener('click', (e) => { e.preventDefault(); if (!busy) showRecover(); });
-back.addEventListener('click', (e) => { e.preventDefault(); if (!busy) showUnlock(); });
+forgot.addEventListener('click', (e) => { e.preventDefault(); if (authReady && !busy) showRecover(); });
+back.addEventListener('click', (e) => { e.preventDefault(); if (authReady && !busy) showUnlock(); });
 rgo.addEventListener('click', recover);
 [rkey, rpw].forEach((el, i) => el.addEventListener('keydown', (e) => { if (isSubmitKey(e)) [rpw, rpw2][i].focus(); }));
 rpw2.addEventListener('keydown', (e) => { if (isSubmitKey(e)) recover(); });
@@ -241,3 +328,5 @@ function rateStrength() {
   announceLock('strength-live', T('Password strength: ') + T(word));
 }
 pw.addEventListener('input', rateStrength);
+
+loadAuthState();
