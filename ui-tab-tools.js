@@ -37,7 +37,7 @@ const EXTENSION_CAN = {
 };
 function extensionAccess(x, draw) {
   const some = !!x.limits?.sites, asks = x.reach === 'all' || x.reach.length;
-  const where = el('select', { className: 'field' }, el('option', { value: 'all', textContent: 'On every site it asks for' }), el('option', { value: 'some', textContent: 'Only on sites I choose' }));
+  const where = el('select', {}, el('option', { value: 'all', textContent: 'On every site it asks for' }), el('option', { value: 'some', textContent: 'Only on sites I choose' }));
   where.value = some ? 'some' : 'all';
   where.setAttribute('aria-label', T('Websites'));
   const sites = el('textarea', { className: 'field', rows: 4, spellcheck: false, placeholder: 'example.com', value: some ? x.limits.sites.join('\n') : '' });
