@@ -118,6 +118,8 @@ function drawHistory(body) {
     remove.textContent = T('Delete') + ' (' + count.format(shown.length) + ')';
     status.textContent = shown.length ? T('History') + ' · ' + count.format(shown.length) :
       history.length ? T('No matches.') : T('History') + ' · 0';
+    status.classList.toggle('quiet-empty', mode === 'real' && history.length > 0 && !shown.length);
+    status.classList.toggle('quiet-empty--search', mode === 'real' && history.length > 0 && !shown.length);
     const fragment = document.createDocumentFragment();
     let day;
     // A sorted run of visits on the same local calendar day needs one date label.
