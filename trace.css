@@ -394,3 +394,33 @@ html[data-shell-theme="trace light"] body:not(.plain) .crest .logo path { fill: 
   html[data-shell-theme="trace light"] body:not(.plain) .tab.pinned.sleeping .ph { opacity: 1; }
   html[data-shell-theme="trace light"] body:not(.plain) .download-page .dl::before { border-color: var(--accent-text); }
 }
+
+/* Accent colour is decoration at full strength; a readable edge is a
+   separate semantic colour. Keep the white checked thumb in both Trace looks. */
+@media (forced-colors: none) {
+  html[data-shell-theme~=trace] body:not(.plain) input.sw:checked::after {
+    background: #fff; box-shadow: 0 0 0 1px #000b;
+  }
+  html[data-shell-theme="trace light"] body:not(.plain) input.sw:checked {
+    background: var(--accent-text);
+  }
+  /* Pale colours remain full-strength in the glow, but not as the only
+     visible boundary of an icon or the crest against white. */
+  html:is([data-shell-theme=light], [data-shell-theme="trace light"]) {
+    --accent-icon: var(--accent-text);
+    --accent-icon: oklch(from var(--accent) min(l, .61) c h);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) .crest .logo polygon {
+    stroke: var(--accent-icon);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) .tour-icon svg {
+    stroke: var(--accent-icon);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) :is(.side-btn, .nav-btn) svg .fill {
+    fill: var(--accent-icon);
+  }
+  html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) .side-btn.wp-btn.live::after,
+  html:is([data-shell-theme=light], [data-shell-theme="trace light"]) body:not(.plain) :is(.gm-item:hover, .limiter.on, .miniplayer:not(.paused) .mp-title span)::before {
+    background: var(--accent-text);
+  }
+}
