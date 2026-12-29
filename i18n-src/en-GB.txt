@@ -171,3 +171,4 @@
 1024|Sultan opened an earlier copy of your data, because the newest one was damaged. Your latest changes may be missing.
 1025|Sultan can’t read its password file at the moment. Nothing was deleted. Restart the PC and open Sultan again.
 1026|Not imported: {count}. Keep the file until you have added these yourself.
+1056|Add a favourite here, or press Ctrl+D when visiting a site.

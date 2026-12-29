@@ -41,7 +41,7 @@ function setup(source, name, width, height, initiallyFocused = true) {
   const canvas = makeCanvas();
   const classList = { toggle() {} };
   const pattern = ['orbit','weave','dunes'].includes(name) ? name : '';
-  const root = { dataset: { look: 'dark', pattern }, classList };
+  const root = { toggleAttribute() {}, dataset: { look: 'dark', pattern }, classList };
   let focused = initiallyFocused;
   const document = { ...events(), hidden: false, hasFocus: () => focused,
     documentElement: root, body: { classList }, getElementById: () => canvas,

@@ -47,7 +47,7 @@ async function geometry(executablePath) {
       assert(result.menuLeft>=-1 && result.menuRight<=width+1,JSON.stringify(result));
       assert(scale>1 || result.stageHeight>=60,JSON.stringify(result)); // (with forty buttons in the smallest window; at 150% the bars need it all)
       if(result.stageWidth<439) assert(Math.abs(result.viewWidth-result.stageWidth)<=1,JSON.stringify(result));
-      if(result.toolbarLogical<680) assert.equal(result.toolsWrap,'nowrap');
+      if(result.toolbarLogical<680) assert.equal(result.toolsWrap,'wrap'); // (two rows that scroll)
       if(result.logicalCard<410) assert.equal(result.navDirection,'row');
     }
     console.log('PASS 12 viewport/scale/sidebar combinations in real CSS fixture.');

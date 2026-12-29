@@ -1048,3 +1048,21 @@
 1048|Die Sperre wartet noch. Schließen oder auf das Ende der Anfrage warten.
 1049|Antwort der Sperre unlesbar. Erneut versuchen oder schließen.
 1050|Anfrage beendet. Sperre neu laden oder schließen.
+1051|Öffne das wieder unter Einstellungen > Über > Hilfe.
+1052|Setzt ein vergessenes Passwort zurück, stellt aber keine verlorenen Daten wieder her. Es ist kein Backup. Bewahre den Schlüssel auf Papier und getrennt von diesem PC auf.
+1053|Automatische Updates
+1054|Wenn automatische Updates in einer installierten Kopie eingeschaltet sind, starte neu, sobald ein Update bereit ist.
+1055|Lossurfen
+1056|Füge hier einen Favoriten hinzu oder drücke auf einer Website Strg+D.
+1057|Erstelle nach dem Entsperren einen Wiederherstellungsschlüssel.
+1058|Ohne Erweiterungen und Tabs starten
+1059|Neustart fehlgeschlagen. Versuche es noch einmal oder schließe.
+1060|Ohne Erweiterungen und Tabs gestartet. Starte neu, um deine gespeicherten Tabs zu öffnen.
+1061|Verbindung wird geprüft…
+1062|Verbindungsstatus nicht verfügbar
+1063|HTTPS-Verbindung
+1064|HTTP – nicht verschlüsselt
+1065|Zertifikatsausnahme für diese Website
+1066|Keine Zertifikatsausnahme gemeldet
+1067|Finde Befehle und mehr aus deinem Verlauf mit Strg+K.
+1068|Weniger wiederholte Fragen beim Surfen.

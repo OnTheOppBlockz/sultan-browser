@@ -61,7 +61,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(),'sultan-save-333-'));
   const source=fs.readFileSync(path.join(__dirname,'../ui-logins.js'),'utf8').split('// Two-step sign-ins:')[0];
   const elements={}, messages=[];
   let rejected=true; const login={origin:'https://a.test',username:'fixture',password:'test'};
-  const sandbox={document:{getElementById:id=>elements[id]??=( {hidden:true,disabled:false,addEventListener:(event,fn)=>{elements[id][event]=fn;}} )},
+  const sandbox={mode:'real',settings:{saveLogins:true},document:{getElementById:id=>elements[id]??=( {hidden:true,disabled:false,addEventListener:(event,fn)=>{elements[id][event]=fn;}} )},
     window:{sultan:{loginsFor:async()=>[],loginsSave:async()=>{if(rejected)throw Error('ENOSPC');return [{origin:login.origin,username:login.username}];}}},
     toast:s=>messages.push(s),T:s=>s,URL,setTimeout:()=>0,clearTimeout:()=>{}};
   vm.createContext(sandbox);vm.runInContext(source,sandbox);

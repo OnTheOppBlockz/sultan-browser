@@ -1048,3 +1048,21 @@ The window did not open. Try loading the lock again or close.
 Still waiting for the lock. Close or wait for the request to finish.
 Could not read the lock response. Try again or close.
 The request finished. Try loading the lock again or close.
+Open this again: Settings > About > Help.
+Resets a forgotten password, not lost data. It is not a backup. Keep the key on paper away from this PC.
+Automatic updates
+If automatic updates are on in an installed copy, restart when an update is ready.
+Start browsing
+Add a favorite here, or press Ctrl+D when visiting a site.
+After unlocking, make a recovery key.
+Start without extensions and tabs
+Could not restart. Try again or close.
+Started without extensions and tabs. Restart to open your saved tabs.
+Checking connection…
+Connection status unavailable
+HTTPS connection
+HTTP — not encrypted
+Certificate exception for this site
+No certificate exception reported
+Find commands and more of your history with Ctrl+K.
+Fewer repeated questions while browsing.

@@ -1048,3 +1048,21 @@
 1048|Se așteaptă blocarea. Închide sau așteaptă finalizarea cererii.
 1049|Răspunsul blocării nu a putut fi citit. Reîncearcă sau închide.
 1050|Cererea s-a încheiat. Reîncarcă blocarea sau închide.
+1051|Deschide din nou: Setări > Despre > Ajutor.
+1052|Resetează o parolă uitată, nu recuperează date pierdute. Nu este o copie de rezervă. Păstrează cheia pe hârtie, departe de acest PC.
+1053|Actualizări automate
+1054|Dacă actualizările automate sunt activate într-o copie instalată, repornește când o actualizare este gata.
+1055|Începe navigarea
+1056|Adaugă aici un favorit sau apasă Ctrl+D când ești pe un site.
+1057|După deblocare, creează o cheie de recuperare.
+1058|Pornește fără extensii și file
+1059|Repornirea nu a reușit. Încearcă din nou sau închide.
+1060|Pornit fără extensii și file. Repornește pentru a deschide filele salvate.
+1061|Se verifică conexiunea…
+1062|Starea conexiunii nu este disponibilă
+1063|Conexiune HTTPS
+1064|HTTP – necriptată
+1065|Excepție de certificat pentru acest site
+1066|Nicio excepție de certificat raportată
+1067|Găsește comenzi și mai mult din istoric cu Ctrl+K.
+1068|Mai puține întrebări repetate în timpul navigării.

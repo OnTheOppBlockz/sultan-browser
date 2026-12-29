@@ -1036,3 +1036,21 @@
 1048|Naghihintay pa sa lock. Isara o hintaying matapos ang kahilingan.
 1049|Hindi mabasa ang tugon ng lock. Subukan muli o isara.
 1050|Tapos na ang kahilingan. I-load muli ang lock o isara.
+1051|Buksan itong muli: Mga Setting > Tungkol > Tulong.
+1052|Nire-reset ang nakalimutang password, hindi ang nawalang data. Hindi ito backup. Itago ang key sa papel na malayo sa PC na ito.
+1053|Mga awtomatikong update
+1054|Kung naka-on ang awtomatikong update sa naka-install na kopya, mag-restart kapag handa na ang update.
+1055|Magsimulang mag-browse
+1056|Magdagdag ng paborito rito, o pindutin ang Ctrl+D habang nasa isang site.
+1057|Pagka-unlock, gumawa ng recovery key.
+1058|Magsimula nang walang extension at tab
+1059|Hindi ma-restart. Subukan ulit o isara.
+1060|Nagsimula nang walang extension at tab. Mag-restart para buksan ang mga naka-save mong tab.
+1061|Tinitingnan ang koneksyon…
+1062|Hindi available ang status ng koneksyon
+1063|HTTPS na koneksyon
+1064|HTTP — hindi naka-encrypt
+1065|Certificate exception para sa site na ito
+1066|Walang naiulat na certificate exception
+1067|Maghanap ng mga command at higit pa sa history mo gamit ang Ctrl+K.
+1068|Mas kaunting paulit-ulit na tanong habang nagba-browse.

@@ -1048,3 +1048,21 @@
 1048|Joprojām gaida bloķēšanu. Aizveriet vai gaidiet pieprasījuma beigas.
 1049|Neizdevās nolasīt bloķēšanas atbildi. Mēģiniet vēlreiz vai aizveriet.
 1050|Pieprasījums pabeigts. Pārlādējiet bloķēšanu vai aizveriet.
+1051|Atvērt šo vēlreiz: Iestatījumi > Par > Palīdzība.
+1052|Atiestata aizmirstu paroli, nevis zaudētus datus. Tā nav dublējumkopija. Glabā atslēgu uz papīra, tālāk no šī datora.
+1053|Automātiskie atjauninājumi
+1054|Ja instalētajā kopijā ir ieslēgti automātiskie atjauninājumi, restartē, kad atjauninājums ir gatavs.
+1055|Sākt pārlūkot
+1056|Pievieno izlasi šeit vai vietnē nospied Ctrl+D.
+1057|Pēc atbloķēšanas izveido atkopšanas atslēgu.
+1058|Sākt bez paplašinājumiem un cilnēm
+1059|Neizdevās restartēt. Mēģini vēlreiz vai aizver.
+1060|Startēts bez paplašinājumiem un cilnēm. Restartē, lai atvērtu saglabātās cilnes.
+1061|Pārbauda savienojumu…
+1062|Savienojuma statuss nav pieejams
+1063|HTTPS savienojums
+1064|HTTP — nav šifrēts
+1065|Sertifikāta izņēmums šai vietnei
+1066|Nav ziņots par sertifikāta izņēmumu
+1067|Atrodi komandas un vairāk no savas vēstures ar Ctrl+K.
+1068|Mazāk atkārtotu jautājumu pārlūkojot.

@@ -1048,3 +1048,21 @@
 1048|Oczekiwanie na blokadę. Zamknij lub poczekaj na zakończenie żądania.
 1049|Nie można odczytać odpowiedzi blokady. Spróbuj ponownie lub zamknij.
 1050|Żądanie zakończone. Wczytaj blokadę ponownie lub zamknij.
+1051|Otwórz to ponownie: Ustawienia > Informacje > Pomoc.
+1052|Resetuje zapomniane hasło, nie odzyskuje utraconych danych. To nie jest kopia zapasowa. Trzymaj klucz na papierze, z dala od tego komputera.
+1053|Automatyczne aktualizacje
+1054|Jeśli w zainstalowanej kopii włączone są automatyczne aktualizacje, uruchom ponownie, gdy aktualizacja będzie gotowa.
+1055|Zacznij przeglądać
+1056|Dodaj tu ulubioną stronę lub naciśnij Ctrl+D, gdy jesteś na stronie.
+1057|Po odblokowaniu utwórz klucz odzyskiwania.
+1058|Uruchom bez rozszerzeń i kart
+1059|Nie udało się uruchomić ponownie. Spróbuj jeszcze raz lub zamknij.
+1060|Uruchomiono bez rozszerzeń i kart. Uruchom ponownie, aby otworzyć zapisane karty.
+1061|Sprawdzanie połączenia…
+1062|Stan połączenia niedostępny
+1063|Połączenie HTTPS
+1064|HTTP – nieszyfrowane
+1065|Wyjątek certyfikatu dla tej strony
+1066|Nie zgłoszono wyjątku certyfikatu
+1067|Znajduj polecenia i więcej historii za pomocą Ctrl+K.
+1068|Mniej powtarzających się pytań podczas przeglądania.

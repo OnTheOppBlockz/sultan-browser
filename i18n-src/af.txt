@@ -1036,3 +1036,21 @@
 1048|Wag nog vir die slot. Sluit of wag tot die versoek klaar is.
 1049|Kon nie die slot se antwoord lees nie. Probeer weer of sluit.
 1050|Die versoek is klaar. Laai die slot weer of sluit.
+1051|Maak dit weer oop: Instellings > Meer oor > Hulp.
+1052|Herstel 'n vergete wagwoord, nie verlore data nie. Dit is nie 'n rugsteun nie. Hou die sleutel op papier, weg van hierdie rekenaar.
+1053|Outomatiese opdaterings
+1054|As outomatiese opdaterings in 'n geïnstalleerde kopie aan is, herbegin wanneer 'n opdatering gereed is.
+1055|Begin blaai
+1056|Voeg hier 'n gunsteling by, of druk Ctrl+D op 'n werf.
+1057|Maak ná ontsluiting 'n herstelsleutel.
+1058|Begin sonder uitbreidings en oortjies
+1059|Kon nie herbegin nie. Probeer weer of maak toe.
+1060|Begin sonder uitbreidings en oortjies. Herbegin om jou gestoorde oortjies oop te maak.
+1061|Kontroleer verbinding…
+1062|Verbindingstatus onbeskikbaar
+1063|HTTPS-verbinding
+1064|HTTP – nie geënkripteer nie
+1065|Sertifikaatuitsondering vir hierdie werf
+1066|Geen sertifikaatuitsondering gerapporteer nie
+1067|Vind opdragte en meer van jou geskiedenis met Ctrl+K.
+1068|Minder herhaalde vrae terwyl jy blaai.

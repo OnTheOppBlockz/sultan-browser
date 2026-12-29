@@ -1048,3 +1048,21 @@
 1048|Masih menunggu kunci. Tutup atau tunggu permintaan selesai.
 1049|Respons kunci tidak dapat dibaca. Cuba lagi atau tutup.
 1050|Permintaan selesai. Muat semula kunci atau tutup.
+1051|Buka ini semula: Tetapan > Perihal > Bantuan.
+1052|Menetapkan semula kata laluan yang dilupakan, bukan data yang hilang. Ini bukan sandaran. Simpan kunci di atas kertas, jauh daripada PC ini.
+1053|Kemas kini automatik
+1054|Jika kemas kini automatik dihidupkan dalam salinan yang dipasang, mulakan semula apabila kemas kini sedia.
+1055|Mula menyemak imbas
+1056|Tambah kegemaran di sini, atau tekan Ctrl+D semasa melawat laman.
+1057|Selepas membuka kunci, buat kunci pemulihan.
+1058|Mula tanpa sambungan dan tab
+1059|Tidak dapat dimulakan semula. Cuba lagi atau tutup.
+1060|Dimulakan tanpa sambungan dan tab. Mulakan semula untuk membuka tab tersimpan anda.
+1061|Menyemak sambungan…
+1062|Status sambungan tidak tersedia
+1063|Sambungan HTTPS
+1064|HTTP — tidak disulitkan
+1065|Pengecualian sijil untuk laman ini
+1066|Tiada pengecualian sijil dilaporkan
+1067|Cari perintah dan lebih banyak sejarah anda dengan Ctrl+K.
+1068|Kurang soalan berulang semasa menyemak imbas.

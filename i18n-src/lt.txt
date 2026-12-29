@@ -1048,3 +1048,21 @@
 1048|Dar laukiama užrakto. Užverkite arba palaukite užklausos pabaigos.
 1049|Nepavyko perskaityti užrakto atsakymo. Bandykite iš naujo arba užverkite.
 1050|Užklausa baigta. Įkelkite užraktą iš naujo arba užverkite.
+1051|Atidaryti vėl: Nustatymai > Apie > Pagalba.
+1052|Atkuria pamirštą slaptažodį, o ne prarastus duomenis. Tai nėra atsarginė kopija. Laikyk raktą popieriuje, toliau nuo šio kompiuterio.
+1053|Automatiniai naujinimai
+1054|Jei įdiegtoje kopijoje automatiniai naujinimai įjungti, paleisk iš naujo, kai naujinimas paruoštas.
+1055|Pradėti naršyti
+1056|Pridėk mėgstamą puslapį čia arba svetainėje paspausk Ctrl+D.
+1057|Atrakinęs sukurk atkūrimo raktą.
+1058|Paleisti be plėtinių ir kortelių
+1059|Nepavyko paleisti iš naujo. Bandyk dar kartą arba uždaryk.
+1060|Paleista be plėtinių ir kortelių. Paleisk iš naujo, kad atidarytum išsaugotas korteles.
+1061|Tikrinamas ryšys…
+1062|Ryšio būsena nepasiekiama
+1063|HTTPS ryšys
+1064|HTTP – nešifruota
+1065|Sertifikato išimtis šiai svetainei
+1066|Apie sertifikato išimtį nepranešta
+1067|Rask komandas ir daugiau savo istorijos su Ctrl+K.
+1068|Mažiau pasikartojančių klausimų naršant.

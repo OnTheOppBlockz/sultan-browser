@@ -1048,3 +1048,21 @@
 1048|Odotetaan lukitusta. Sulje tai odota pyynnön päättymistä.
 1049|Lukituksen vastausta ei voitu lukea. Yritä uudelleen tai sulje.
 1050|Pyyntö päättyi. Lataa lukitus uudelleen tai sulje.
+1051|Avaa tämä uudelleen: Asetukset > Tietoja > Ohje.
+1052|Palauttaa unohtuneen salasanan, ei kadonneita tietoja. Se ei ole varmuuskopio. Säilytä avain paperilla erillään tästä tietokoneesta.
+1053|Automaattiset päivitykset
+1054|Jos automaattiset päivitykset ovat käytössä asennetussa versiossa, käynnistä uudelleen, kun päivitys on valmis.
+1055|Aloita selaaminen
+1056|Lisää suosikki tähän tai paina Ctrl+D, kun olet sivustolla.
+1057|Tee palautusavain, kun olet avannut lukituksen.
+1058|Käynnistä ilman laajennuksia ja välilehtiä
+1059|Uudelleenkäynnistys epäonnistui. Yritä uudelleen tai sulje.
+1060|Käynnistetty ilman laajennuksia ja välilehtiä. Avaa tallennetut välilehdet käynnistämällä uudelleen.
+1061|Tarkistetaan yhteyttä…
+1062|Yhteyden tila ei ole saatavilla
+1063|HTTPS-yhteys
+1064|HTTP – ei salattu
+1065|Varmennepoikkeus tälle sivustolle
+1066|Varmennepoikkeuksia ei ilmoitettu
+1067|Löydä komentoja ja enemmän historiastasi näppäimillä Ctrl+K.
+1068|Vähemmän toistuvia kysymyksiä selatessasi.

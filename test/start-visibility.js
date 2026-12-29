@@ -12,7 +12,7 @@ function page() {
   const painter = () => new Proxy({}, {get:(_, key) => key.startsWith('create') ? ()=>grad : ()=>{drawCalls++;}, set:()=>true});
   const makeCanvas = () => ({width:300,height:150,getContext:painter});
   const canvas = makeCanvas(), date = {}, clock = {set textContent(v){ticks++; this.value=v;}};
-  const doc = {hidden:false,documentElement:{lang:'en-US',dataset:{},classList:{toggle(){}}},body:{classList:{toggle(){}}},
+  const doc = {hidden:false,documentElement:{lang:'en-US',dataset:{},toggleAttribute(){},classList:{toggle(){}}},body:{classList:{toggle(){}}},
     querySelector:()=>({addEventListener(){}}),getElementById:n=>n==='clock'?clock:n==='date'?date:canvas,
     createElement:()=>makeCanvas(),addEventListener:(name, fn)=>docEvents[name]=fn};
   const win = {innerWidth:800,innerHeight:600,devicePixelRatio:1.5,matchMedia:()=>({matches:false,addEventListener(){}}),

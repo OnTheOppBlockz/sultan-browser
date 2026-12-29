@@ -1048,3 +1048,21 @@
 1048|Ainda aguardando o bloqueio. Feche ou aguarde a solicitação terminar.
 1049|Não foi possível ler a resposta do bloqueio. Tente de novo ou feche.
 1050|A solicitação terminou. Recarregue o bloqueio ou feche.
+1051|Abra isto novamente: Configurações > Sobre > Ajuda.
+1052|Redefine uma senha esquecida, não recupera dados perdidos. Não é um backup. Guarde a chave em papel, longe deste PC.
+1053|Atualizações automáticas
+1054|Se as atualizações automáticas estiverem ativadas em uma cópia instalada, reinicie quando uma atualização estiver pronta.
+1055|Começar a navegar
+1056|Adicione um favorito aqui ou pressione Ctrl+D ao visitar um site.
+1057|Depois de desbloquear, crie uma chave de recuperação.
+1058|Iniciar sem extensões e abas
+1059|Não foi possível reiniciar. Tente novamente ou feche.
+1060|Iniciado sem extensões e abas. Reinicie para abrir suas abas salvas.
+1061|Verificando a conexão…
+1062|Status da conexão indisponível
+1063|Conexão HTTPS
+1064|HTTP: não criptografada
+1065|Exceção de certificado para este site
+1066|Nenhuma exceção de certificado informada
+1067|Encontre comandos e mais do seu histórico com Ctrl+K.
+1068|Menos perguntas repetidas durante a navegação.

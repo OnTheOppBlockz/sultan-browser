@@ -1048,3 +1048,21 @@
 1048|Väntar fortfarande på låset. Stäng eller vänta tills begäran avslutas.
 1049|Kunde inte läsa låsets svar. Försök igen eller stäng.
 1050|Begäran är klar. Läs in låset igen eller stäng.
+1051|Öppna detta igen: Inställningar > Om > Hjälp.
+1052|Återställer ett glömt lösenord, inte förlorade data. Det är ingen säkerhetskopia. Förvara nyckeln på papper, inte vid den här datorn.
+1053|Automatiska uppdateringar
+1054|Om automatiska uppdateringar är på i en installerad kopia, starta om när en uppdatering är klar.
+1055|Börja surfa
+1056|Lägg till en favorit här, eller tryck på Ctrl+D när du besöker en webbplats.
+1057|Skapa en återställningsnyckel när du har låst upp.
+1058|Starta utan tillägg och flikar
+1059|Det gick inte att starta om. Försök igen eller stäng.
+1060|Startad utan tillägg och flikar. Starta om för att öppna dina sparade flikar.
+1061|Kontrollerar anslutningen…
+1062|Anslutningens status är inte tillgänglig
+1063|HTTPS-anslutning
+1064|HTTP – inte krypterad
+1065|Certifikatundantag för den här webbplatsen
+1066|Inget certifikatundantag rapporterat
+1067|Hitta kommandon och mer av din historik med Ctrl+K.
+1068|Färre upprepade frågor när du surfar.

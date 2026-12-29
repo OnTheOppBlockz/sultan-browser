@@ -1048,3 +1048,21 @@
 1048|Esperant el bloqueig. Tanca o espera que acabi la sol·licitud.
 1049|No s’ha pogut llegir la resposta del bloqueig. Torna-ho a provar o tanca.
 1050|La sol·licitud ha acabat. Recarrega el bloqueig o tanca.
+1051|Torna a obrir això: Configuració > Quant a > Ajuda.
+1052|Restableix una contrasenya oblidada, no dades perdudes. No és una còpia de seguretat. Guarda la clau en paper, lluny d'aquest PC.
+1053|Actualitzacions automàtiques
+1054|Si les actualitzacions automàtiques estan activades en una còpia instal·lada, reinicia quan n'hi hagi una a punt.
+1055|Comença a navegar
+1056|Afegeix un preferit aquí o prem Ctrl+D quan visitis un lloc.
+1057|Després de desbloquejar, crea una clau de recuperació.
+1058|Inicia sense extensions ni pestanyes
+1059|No s'ha pogut reiniciar. Torna-ho a provar o tanca.
+1060|Iniciat sense extensions ni pestanyes. Reinicia per obrir les pestanyes desades.
+1061|S'està comprovant la connexió…
+1062|Estat de la connexió no disponible
+1063|Connexió HTTPS
+1064|HTTP: sense xifrar
+1065|Excepció de certificat per a aquest lloc
+1066|No s'ha notificat cap excepció de certificat
+1067|Troba ordres i més del teu historial amb Ctrl+K.
+1068|Menys preguntes repetides mentre navegues.

@@ -224,17 +224,19 @@ function merge(items, nodes, importedName) {
   const summary = { added: 0, foldersAdded: 0, same: 0, different: 0, invalid: nodes.brokenRows || 0 };
   const existingLinks = new Map(items.filter(f => !folder(f)).map(f => [address(f.url), f]));
   const importTitle = value => String(value || '').replace(/\s+/g, ' ').trim();
+  const fresh = new Set(), needed = new Set(); // new folders, and those that hold something new or are empty in the file too
   function walk(children, folderId, depth) {
+    let useful = !children.length;
     if (depth > 256) throw new Error('Folders nested too deeply');
     for (const child of children) {
       if (!child || typeof child !== 'object') { summary.invalid++; continue; }
       if (child.type === 'folder' && Array.isArray(child.children)) {
         const name = importedName ? importTitle(child.name) : clean(child.name);
-        if (!name || name.length > 200) { summary.invalid++; walk(child.children, folderId, depth + 1); continue; }
+        if (!name || name.length > 200) { summary.invalid++; if (walk(child.children, folderId, depth + 1) && child.children.length) useful = true; continue; }
         const count = result.length;
         const id = ensure(folderId, name, !importedName && child.imported);
-        if (result.length > count) foldersAdded++; else summary.same++;
-        walk(child.children, id, depth + 1);
+        if (result.length > count) { foldersAdded++; fresh.add(id); } else summary.same++;
+        if (walk(child.children, id, depth + 1)) { needed.add(id); useful = true; }
       } else if (child.type === 'url') {
         const url = address(child.url);
         if (!url) { summary.invalid++; continue; }
@@ -248,11 +250,16 @@ function merge(items, nodes, importedName) {
         urls.add(url);
         const item = { title, url, folderId };
         result.push(item); existingLinks.set(url,item);
-        added++;
+        added++; useful = true;
       } else summary.invalid++;
     }
+    return useful;
   }
   walk(nodes, root, 0);
+  // Every link of it is somewhere else already: no empty copy of the folder
+  if (importedName) for (let i = result.length - 1; i >= 0; i--) {
+    if (fresh.has(result[i].id) && !needed.has(result[i].id)) { result.splice(i, 1); foldersAdded--; }
+  }
   summary.added = added; summary.foldersAdded = foldersAdded;
   if (importedName && !added && !foldersAdded) return { items, added, root: items.some(f => f.id === root) ? root : '', summary };
   if (emptyRootImports.has(items)) keepRootImports(result);

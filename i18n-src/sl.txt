@@ -1048,3 +1048,21 @@
 1048|Čakanje na zaklep. Zaprite ali počakajte na konec zahteve.
 1049|Odgovora zaklepa ni bilo mogoče prebrati. Poskusite znova ali zaprite.
 1050|Zahteva je končana. Znova naložite zaklep ali zaprite.
+1051|Znova odpri: Nastavitve > O programu > Pomoč.
+1052|Ponastavi pozabljeno geslo, ne izgubljenih podatkov. To ni varnostna kopija. Ključ hrani na papirju, stran od tega računalnika.
+1053|Samodejne posodobitve
+1054|Če so v nameščeni kopiji vklopljene samodejne posodobitve, znova zaženi, ko je posodobitev pripravljena.
+1055|Začni brskati
+1056|Tukaj dodaj priljubljeno ali na strani pritisni Ctrl+D.
+1057|Po odklepanju ustvari obnovitveni ključ.
+1058|Zaženi brez razširitev in zavihkov
+1059|Ponovni zagon ni uspel. Poskusi znova ali zapri.
+1060|Zagnano brez razširitev in zavihkov. Znova zaženi, da odpreš shranjene zavihke.
+1061|Preverjanje povezave…
+1062|Stanje povezave ni na voljo
+1063|Povezava HTTPS
+1064|HTTP – ni šifrirano
+1065|Izjema potrdila za to stran
+1066|Ni sporočene izjeme potrdila
+1067|Najdi ukaze in več svoje zgodovine s Ctrl+K.
+1068|Manj ponavljajočih se vprašanj med brskanjem.

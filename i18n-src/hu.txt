@@ -1048,3 +1048,21 @@
 1048|Várakozás a zárolásra. Zárd be vagy várd meg a kérés végét.
 1049|Nem olvasható a zárolás válasza. Próbáld újra vagy zárd be.
 1050|A kérés befejeződött. Töltsd újra a zárolást vagy zárd be.
+1051|Megnyitás újra: Beállítások > Névjegy > Súgó.
+1052|Elfelejtett jelszót állít vissza, nem elveszett adatokat. Nem biztonsági mentés. Tartsd a kulcsot papíron, ettől a géptől távol.
+1053|Automatikus frissítések
+1054|Ha a telepített példányban be vannak kapcsolva az automatikus frissítések, indíts újra, amikor egy frissítés elkészült.
+1055|Böngészés indítása
+1056|Adj hozzá itt egy kedvencet, vagy nyomj Ctrl+D-t egy webhelyen.
+1057|Feloldás után készíts helyreállítási kulcsot.
+1058|Indítás bővítmények és lapok nélkül
+1059|Az újraindítás nem sikerült. Próbáld újra, vagy zárd be.
+1060|Bővítmények és lapok nélkül indult. A mentett lapok megnyitásához indítsd újra.
+1061|Kapcsolat ellenőrzése…
+1062|A kapcsolat állapota nem érhető el
+1063|HTTPS-kapcsolat
+1064|HTTP – nem titkosított
+1065|Tanúsítványkivétel ehhez a webhelyhez
+1066|Nincs jelentett tanúsítványkivétel
+1067|Parancsok és több előzmény keresése: Ctrl+K.
+1068|Kevesebb ismétlődő kérdés böngészés közben.

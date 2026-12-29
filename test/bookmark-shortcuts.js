@@ -23,15 +23,14 @@ const settingsSource=read('ui-settings.js');
 const TOGGLES=vm.runInNewContext(settingsSource.slice(settingsSource.indexOf('const TOGGLES'),settingsSource.indexOf('async function saveSetting'))+'\nTOGGLES',{T:s=>s});
 const state={bookmarksBar:false},writes=[];
 const ctx=vm.createContext({mode:'real',T:s=>s,TOGGLES,QUICK_SWITCHES:[TOGGLES.find(t=>t[0]==='bookmarksBar')],
-  settings:state,toolbarEditor:{open(){}},SETTINGS_PAGES:{bookmarks:'Bookmarks'},SIDEBAR_ITEMS:[],tabs:[],favorites:[],history:[],
+  settings:state,toolbarEditor:{open(){}},SETTINGS_PAGES:{bookmarks:'Bookmarks'},SIDEBAR_ITEMS:[],tabs:[],current:()=>null,favorites:[],history:[],
   menuEntries(cb){cb('Favorites','Ctrl+D',()=>{});},saveSetting:async patch=>{writes.push({...patch});Object.assign(state,patch);return true;},sound(){}});
-vm.runInContext(palette.replace('return { open, close };','return { open, close, commands, score };')+'\nthis.api=commandPaletteImpl;',ctx);
+vm.runInContext(palette.replace('return { open, close };','return { open, close, commands, rankEntries };')+'\nthis.api=commandPaletteImpl;',ctx);
 (async()=>{
  const items=ctx.api.commands(),find=()=>items.filter(x=>x.id==='toggle:bookmarksBar');
  assert.equal(find().length,1,'no duplicate toggle even if present in quick switches');
  for(const q of ['bookmarks bar','show bookmarks bar','hide bookmarks bar','toggle bookmarks bar','favorites bar']){
-   const ranked=items.map(x=>{const label=ctx.api.score(x.label,q);return {x,rank:label<=2?label:Math.min(label,2+ctx.api.score(x.extra,q))};}).sort((a,b)=>a.rank-b.rank);
-   assert.equal(ranked[0].x.id,'toggle:bookmarksBar',q+' must select the toggle first');
+   assert.equal(ctx.api.rankEntries(items,q)[0]?.id,'toggle:bookmarksBar',q+' must select the toggle first');
  }
  const item=find()[0];assert.equal(item.checked(),false);assert.equal(await item.run(),true);assert.equal(item.checked(),true);
  assert.equal(await item.run(),true);assert.equal(item.checked(),false);

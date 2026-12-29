@@ -1048,3 +1048,21 @@
 1048|Wacht nog op vergrendeling. Sluit of wacht tot het verzoek klaar is.
 1049|Kon het antwoord van de vergrendeling niet lezen. Probeer opnieuw of sluit.
 1050|Verzoek voltooid. Laad de vergrendeling opnieuw of sluit.
+1051|Open dit opnieuw: Instellingen > Over > Help.
+1052|Herstelt een vergeten wachtwoord, geen verloren gegevens. Het is geen back-up. Bewaar de sleutel op papier, uit de buurt van deze pc.
+1053|Automatische updates
+1054|Als automatische updates aanstaan in een geïnstalleerde versie, start dan opnieuw wanneer een update klaar is.
+1055|Begin met browsen
+1056|Voeg hier een favoriet toe of druk op Ctrl+D als je op een site bent.
+1057|Maak na het ontgrendelen een herstelsleutel.
+1058|Starten zonder extensies en tabbladen
+1059|Kon niet opnieuw starten. Probeer het opnieuw of sluit.
+1060|Gestart zonder extensies en tabbladen. Start opnieuw om je opgeslagen tabbladen te openen.
+1061|Verbinding controleren…
+1062|Verbindingsstatus niet beschikbaar
+1063|HTTPS-verbinding
+1064|HTTP – niet versleuteld
+1065|Certificaatuitzondering voor deze site
+1066|Geen certificaatuitzondering gemeld
+1067|Vind opdrachten en meer van je geschiedenis met Ctrl+K.
+1068|Minder herhaalde vragen tijdens het browsen.

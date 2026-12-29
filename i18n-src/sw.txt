@@ -1036,3 +1036,21 @@
 1048|Bado inasubiri kufuli. Funga au subiri ombi limalizike.
 1049|Jibu la kufuli halikusomeka. Jaribu tena au funga.
 1050|Ombi limekamilika. Pakia kufuli tena au funga.
+1051|Fungua hii tena: Mipangilio > Kuhusu > Usaidizi.
+1052|Huweka upya nenosiri lililosahaulika, si data iliyopotea. Si nakala rudufu. Weka ufunguo kwenye karatasi mbali na kompyuta hii.
+1053|Masasisho ya kiotomatiki
+1054|Ikiwa masasisho ya kiotomatiki yamewashwa kwenye nakala iliyosakinishwa, washa upya sasisho likiwa tayari.
+1055|Anza kuvinjari
+1056|Ongeza kipendwa hapa, au bonyeza Ctrl+D ukiwa kwenye tovuti.
+1057|Baada ya kufungua, tengeneza ufunguo wa urejeshi.
+1058|Anza bila viendelezi na vichupo
+1059|Imeshindwa kuwasha upya. Jaribu tena au funga.
+1060|Imeanza bila viendelezi na vichupo. Washa upya ili kufungua vichupo vyako vilivyohifadhiwa.
+1061|Inakagua muunganisho…
+1062|Hali ya muunganisho haipatikani
+1063|Muunganisho wa HTTPS
+1064|HTTP — haijasimbwa
+1065|Msamaha wa cheti kwa tovuti hii
+1066|Hakuna msamaha wa cheti ulioripotiwa
+1067|Pata amri na historia yako zaidi kwa Ctrl+K.
+1068|Maswali machache yanayojirudia unapovinjari.

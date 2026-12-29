@@ -20,14 +20,14 @@ function eventTarget() {
 }
 function motionEnv(reduced) {
   const root = { toggleAttribute() {}, dataset: {}, style: { setProperty() {} }, classList: { toggle() {} } };
-  const main = eventTarget();
+  const main = Object.assign(eventTarget(), { querySelector: () => null });
   const preference = { ...eventTarget(), matches: reduced };
   return {
     root, main, preference,
     document: { addEventListener() {}, documentElement: root, querySelector: name => name === 'main' ? main : null },
     window: { addEventListener() {}, matchMedia: () => preference },
     hasEntry: () => Object.hasOwn(root.dataset, 'entryMotion'),
-    finish() { main.emit('animationend', { target: main, animationName: 'page-arrive' }); },
+    finish() { main.emit('animationend', { target: main, animationName: 'page-arrive' }); main.emit('animationend', { target: { parentElement: main }, animationName: 'page-arrive' }); },
     changeOS(matches) { preference.matches = matches; preference.emit('change', { matches }); }
   };
 }
@@ -131,7 +131,7 @@ for (const calm of [false, true]) {
 // need the native renderer; these checks catch reintroducing the fixed/physical properties.
 for (const source of [startHtml, errorHtml]) {
   assert.match(source, /@media \(prefers-reduced-motion: no-preference\)/);
-  assert.match(source, /\[data-entry-motion\][^\n]* main \{ animation: page-arrive 200ms ease-out; \}/);
+  assert.match(source, /\[data-entry-motion\][^\n]* main(?: > :is\([^)]*\))? \{ animation: page-arrive 200ms ease-out; \}/);
   const keyframes = source.match(/@keyframes page-arrive \{[^\n]+/)[0];
   assert.match(keyframes, /opacity: \.86; transform: translateY\(6px\)/);
   assert(/data-look~=trace\][^\n]*animation: breathe [^;\n]*infinite alternate/.test(source), 'the violet light keeps breathing in Trace');

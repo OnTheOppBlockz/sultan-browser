@@ -1048,3 +1048,21 @@
 1048|Stále sa čaká na zámok. Zatvorte alebo počkajte na koniec požiadavky.
 1049|Odpoveď zámku sa nedá prečítať. Skúste znova alebo zatvorte.
 1050|Požiadavka skončila. Načítajte zámok znova alebo zatvorte.
+1051|Znova to otvoríš v Nastavenia > O aplikácii > Pomoc.
+1052|Obnoví zabudnuté heslo, nie stratené údaje. Nie je to záloha. Kľúč maj na papieri, mimo tohto počítača.
+1053|Automatické aktualizácie
+1054|Ak sú v nainštalovanej kópii zapnuté automatické aktualizácie, reštartuj, keď bude aktualizácia pripravená.
+1055|Začať prehliadať
+1056|Pridaj obľúbenú stránku sem alebo na stránke stlač Ctrl+D.
+1057|Po odomknutí si vytvor obnovovací kľúč.
+1058|Spustiť bez rozšírení a kariet
+1059|Reštart sa nepodaril. Skús to znova alebo zatvor.
+1060|Spustené bez rozšírení a kariet. Uložené karty otvoríš reštartom.
+1061|Kontrola pripojenia…
+1062|Stav pripojenia nie je k dispozícii
+1063|Pripojenie HTTPS
+1064|HTTP – nešifrované
+1065|Výnimka certifikátu pre túto stránku
+1066|Žiadna výnimka certifikátu nebola hlásená
+1067|Nájdi príkazy a viac zo svojej histórie cez Ctrl+K.
+1068|Menej opakovaných otázok pri prehliadaní.

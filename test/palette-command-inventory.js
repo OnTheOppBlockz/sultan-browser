@@ -11,11 +11,11 @@ const ctx={URL,mode:'real',T:x=>x,settings:{},TOGGLES:[['keepHistory','Keep hist
  favorites:[{title:'Same as open tab',url:'https://example.test/'},{title:'Favorite',url:'https://favorite.test'}],
  history:[{title:'Duplicate favorite',url:'https://favorite.test/',at:2},{title:'Older visit',url:'https://visited.test',at:1}],
  toolbarEditor:{open(){}},inWs:()=>true,tabUrl:t=>t.url,knownTabUrl:t=>t.url,
- limiterLast:{},newTab:()=>{},activate:()=>{},saveSetting:async()=>true,sound(){},
+ limiterLast:{},current:()=>null,newTab:()=>{},activate:()=>{},saveSetting:async()=>true,sound(){},
  menuEntries:fn=>['New tab','Reopen closed tab','Command palette','Page snapshot','History','Favorites','Settings','Saved logins'].forEach(label=>fn(label,'',()=>{})),
  document:{getElementById:()=>({click(){ctx.opened=true}}),querySelector:selector=>({click(){ctx.chosen=selector}})}
 };
-vm.runInNewContext(source.replace('return { open, close };','return { open, close, commands, score, fold, remember:typeof remember==="undefined"?null:remember, recentRank:typeof recentRank==="undefined"?null:recentRank };')+'\nthis.palette=commandPaletteImpl;',ctx);
+vm.runInNewContext(source.replace('return { open, close };','return { open, close, commands, rankEntries, fold, remember:typeof remember==="undefined"?null:remember, recentRank:typeof recentRank==="undefined"?null:recentRank };')+'\nthis.palette=commandPaletteImpl;',ctx);
 const p=ctx.palette,items=p.commands();
 assert.equal(items.filter(x=>x.title==='Block ads').length,1);
 assert.equal(items.filter(x=>x.title==='Command palette').length,0);
@@ -24,9 +24,8 @@ assert.equal(items.filter(x=>x.group==='Search in open tabs').length,2,'distinct
 assert.equal(items.filter(x=>x.savedUrl).length,3,'saved links deduplicate within and across sources; switching a tab is a distinct action');
 assert.ok(items.some(x=>x.savedUrl==='https://favorite.test/'));
 assert.ok(!items.some(x=>x.title==='Duplicate favorite'));
-const rank=(item,q)=>{const label=p.score(item.label,q);return label<=2?label:Math.min(label,2+p.score(item.extra,q));};
 for(const [query,id] of [['screenshot','menu:Page snapshot'],['undo','menu:Reopen closed tab'],['trackers','toggle:adblock'],['theme','settings-page:look'],['passwords','menu:Saved logins']]){
- const row=items.find(x=>x.id===id);assert(row,id);assert(Number.isFinite(rank(row,query)),query);
+ const row=items.find(x=>x.id===id);assert(row,id);assert(p.rankEntries(items,query).includes(row),query);
 }
 for(const id of Object.keys(ctx.SETTINGS_PAGES)) assert(items.some(x=>x.id==='settings-page:'+id),id);
 items.find(x=>x.id==='settings-page:look').run();assert(ctx.opened);assert.equal(ctx.chosen,'.settings-nav [data-category="look"]');

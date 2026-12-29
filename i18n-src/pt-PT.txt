@@ -1048,3 +1048,21 @@
 1048|Ainda a aguardar o bloqueio. Feche ou aguarde o fim do pedido.
 1049|Não foi possível ler a resposta do bloqueio. Tente novamente ou feche.
 1050|O pedido terminou. Volte a carregar o bloqueio ou feche.
+1051|Volte a abrir isto: Definições > Acerca de > Ajuda.
+1052|Repõe uma palavra-passe esquecida, não recupera dados perdidos. Não é uma cópia de segurança. Guarde a chave em papel, longe deste PC.
+1053|Atualizações automáticas
+1054|Se as atualizações automáticas estiverem ativas numa cópia instalada, reinicie quando uma atualização estiver pronta.
+1055|Começar a navegar
+1056|Adicione um favorito aqui ou prima Ctrl+D ao visitar um site.
+1057|Depois de desbloquear, crie uma chave de recuperação.
+1058|Iniciar sem extensões e separadores
+1059|Não foi possível reiniciar. Tente novamente ou feche.
+1060|Iniciado sem extensões e separadores. Reinicie para abrir os separadores guardados.
+1061|A verificar a ligação…
+1062|Estado da ligação indisponível
+1063|Ligação HTTPS
+1064|HTTP: não encriptada
+1065|Exceção de certificado para este site
+1066|Nenhuma exceção de certificado comunicada
+1067|Encontre comandos e mais do seu histórico com Ctrl+K.
+1068|Menos perguntas repetidas durante a navegação.

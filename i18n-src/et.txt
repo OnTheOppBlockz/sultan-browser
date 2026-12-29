@@ -1048,3 +1048,21 @@
 1048|Luku ootel. Sulge või oota päringu lõppu.
 1049|Luku vastust ei saanud lugeda. Proovi uuesti või sulge.
 1050|Päring lõppes. Laadi lukk uuesti või sulge.
+1051|Ava see uuesti: Seaded > Teave > Abi.
+1052|Lähtestab unustatud parooli, mitte kadunud andmeid. See ei ole varukoopia. Hoia võtit paberil, sellest arvutist eemal.
+1053|Automaatsed uuendused
+1054|Kui paigaldatud koopias on automaatsed uuendused sees, taaskäivita, kui uuendus on valmis.
+1055|Alusta sirvimist
+1056|Lisa siia lemmik või vajuta saidil olles Ctrl+D.
+1057|Pärast avamist loo taastevõti.
+1058|Käivita ilma laiendusteta ja kaartideta
+1059|Taaskäivitamine ebaõnnestus. Proovi uuesti või sulge.
+1060|Käivitatud ilma laiendusteta ja kaartideta. Salvestatud kaartide avamiseks taaskäivita.
+1061|Ühenduse kontrollimine…
+1062|Ühenduse olek pole saadaval
+1063|HTTPS-ühendus
+1064|HTTP – krüptimata
+1065|Sertifikaadi erand sellele saidile
+1066|Sertifikaadi erandist pole teatatud
+1067|Leia käske ja rohkem oma ajaloost klahvidega Ctrl+K.
+1068|Vähem korduvaid küsimusi sirvimisel.

@@ -1048,3 +1048,21 @@
 1048|Još se čeka zaključavanje. Zatvorite ili pričekajte kraj zahtjeva.
 1049|Odgovor zaključavanja nije čitljiv. Pokušajte opet ili zatvorite.
 1050|Zahtjev je završen. Ponovno učitajte zaključavanje ili zatvorite.
+1051|Ponovno otvori ovo: Postavke > O programu > Pomoć.
+1052|Poništava zaboravljenu lozinku, ne vraća izgubljene podatke. Nije sigurnosna kopija. Čuvaj ključ na papiru, podalje od ovog računala.
+1053|Automatska ažuriranja
+1054|Ako su u instaliranoj kopiji uključena automatska ažuriranja, ponovno pokreni kad je ažuriranje spremno.
+1055|Počni pregledavati
+1056|Dodaj favorit ovdje ili pritisni Ctrl+D dok si na stranici.
+1057|Nakon otključavanja izradi ključ za oporavak.
+1058|Pokreni bez proširenja i kartica
+1059|Ponovno pokretanje nije uspjelo. Pokušaj ponovno ili zatvori.
+1060|Pokrenuto bez proširenja i kartica. Ponovno pokreni za otvaranje spremljenih kartica.
+1061|Provjera veze…
+1062|Status veze nije dostupan
+1063|HTTPS veza
+1064|HTTP – nije šifrirano
+1065|Iznimka certifikata za ovu stranicu
+1066|Nema prijavljene iznimke certifikata
+1067|Pronađi naredbe i više iz svoje povijesti pomoću Ctrl+K.
+1068|Manje ponovljenih pitanja tijekom pregledavanja.

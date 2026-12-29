@@ -1048,3 +1048,21 @@
 1048|Masih menunggu kunci. Tutup atau tunggu permintaan selesai.
 1049|Respons kunci tidak terbaca. Coba lagi atau tutup.
 1050|Permintaan selesai. Muat ulang layar kunci atau tutup.
+1051|Buka ini lagi: Pengaturan > Tentang > Bantuan.
+1052|Mengatur ulang kata sandi yang lupa, bukan data yang hilang. Ini bukan cadangan. Simpan kunci di kertas, jauh dari PC ini.
+1053|Pembaruan otomatis
+1054|Jika pembaruan otomatis aktif pada salinan terpasang, mulai ulang saat pembaruan siap.
+1055|Mulai menjelajah
+1056|Tambahkan favorit di sini, atau tekan Ctrl+D saat mengunjungi situs.
+1057|Setelah membuka kunci, buat kunci pemulihan.
+1058|Mulai tanpa ekstensi dan tab
+1059|Tidak dapat memulai ulang. Coba lagi atau tutup.
+1060|Dimulai tanpa ekstensi dan tab. Mulai ulang untuk membuka tab tersimpan Anda.
+1061|Memeriksa koneksi…
+1062|Status koneksi tidak tersedia
+1063|Koneksi HTTPS
+1064|HTTP — tidak dienkripsi
+1065|Pengecualian sertifikat untuk situs ini
+1066|Tidak ada pengecualian sertifikat yang dilaporkan
+1067|Temukan perintah dan lebih banyak riwayat Anda dengan Ctrl+K.
+1068|Lebih sedikit pertanyaan berulang saat menjelajah.

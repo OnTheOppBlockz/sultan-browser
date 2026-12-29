@@ -1048,3 +1048,21 @@
 1048|Venter stadig på låsen. Luk eller vent på, at anmodningen afsluttes.
 1049|Kunne ikke læse låsens svar. Prøv igen eller luk.
 1050|Anmodningen er færdig. Indlæs låsen igen eller luk.
+1051|Åbn dette igen: Indstillinger > Om > Hjælp.
+1052|Nulstiller en glemt adgangskode, ikke tabte data. Det er ikke en sikkerhedskopi. Opbevar nøglen på papir væk fra denne pc.
+1053|Automatiske opdateringer
+1054|Hvis automatiske opdateringer er slået til i en installeret kopi, så genstart, når en opdatering er klar.
+1055|Begynd at browse
+1056|Tilføj en favorit her, eller tryk på Ctrl+D, når du besøger et websted.
+1057|Lav en gendannelsesnøgle, når du har låst op.
+1058|Start uden udvidelser og faner
+1059|Kunne ikke genstarte. Prøv igen eller luk.
+1060|Startet uden udvidelser og faner. Genstart for at åbne dine gemte faner.
+1061|Kontrollerer forbindelsen…
+1062|Forbindelsesstatus er ikke tilgængelig
+1063|HTTPS-forbindelse
+1064|HTTP – ikke krypteret
+1065|Certifikatundtagelse for dette websted
+1066|Ingen certifikatundtagelse rapporteret
+1067|Find kommandoer og mere af din historik med Ctrl+K.
+1068|Færre gentagne spørgsmål, mens du browser.

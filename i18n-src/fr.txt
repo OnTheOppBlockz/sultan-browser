@@ -1048,3 +1048,21 @@
 1048|Verrouillage en attente. Fermez ou attendez la fin de la demande.
 1049|Impossible de lire la réponse du verrouillage. Réessayez ou fermez.
 1050|Demande terminée. Rechargez le verrouillage ou fermez.
+1051|Rouvrez ceci dans Paramètres > À propos > Aide.
+1052|Réinitialise un mot de passe oublié, pas des données perdues. Ce n’est pas une sauvegarde. Conservez la clé sur papier, loin de ce PC.
+1053|Mises à jour automatiques
+1054|Si les mises à jour automatiques sont activées dans une copie installée, redémarrez quand une mise à jour est prête.
+1055|Commencer à naviguer
+1056|Ajoutez un favori ici, ou appuyez sur Ctrl+D lorsque vous visitez un site.
+1057|Après le déverrouillage, créez une clé de récupération.
+1058|Démarrer sans extensions ni onglets
+1059|Redémarrage impossible. Réessayez ou fermez.
+1060|Démarré sans extensions ni onglets. Redémarrez pour ouvrir vos onglets enregistrés.
+1061|Vérification de la connexion…
+1062|État de la connexion indisponible
+1063|Connexion HTTPS
+1064|HTTP : non chiffré
+1065|Exception de certificat pour ce site
+1066|Aucune exception de certificat signalée
+1067|Trouvez des commandes et davantage de votre historique avec Ctrl+K.
+1068|Moins de questions répétées pendant la navigation.

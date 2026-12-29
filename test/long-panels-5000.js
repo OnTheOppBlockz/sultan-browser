@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),cycles=Number(process.argv[2]||200),N=5000;
 const doc={};
 class Node {
- constructor(tag,props={},...children){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.listeners={};this.classList={add(){},remove(){}};this.style={};this.value='';this.scrollTop=0;Object.assign(this,props);this.append(...children)}
+ constructor(tag,props={},...children){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.listeners={};this.classList={add(){},remove(){},toggle(){}};this.style={};this.value='';this.scrollTop=0;Object.assign(this,props);this.append(...children)}
  get firstElementChild(){return this.children[0]||null}
  get nextElementSibling(){return this.parent?.children[this.parent.children.indexOf(this)+1]||null}
  get selectedOptions(){return [this.children.find(o=>o.value===this.value)||this.children[0]]}

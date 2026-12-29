@@ -1048,3 +1048,21 @@
 1048|In attesa del blocco. Chiudi o attendi la fine della richiesta.
 1049|Impossibile leggere la risposta del blocco. Riprova o chiudi.
 1050|Richiesta terminata. Ricarica il blocco o chiudi.
+1051|Riapri questa guida: Impostazioni > Informazioni > Aiuto.
+1052|Reimposta una password dimenticata, non recupera dati persi. Non è un backup. Conserva la chiave su carta, lontano da questo PC.
+1053|Aggiornamenti automatici
+1054|Se gli aggiornamenti automatici sono attivi in una copia installata, riavvia quando un aggiornamento è pronto.
+1055|Inizia a navigare
+1056|Aggiungi qui un preferito, o premi Ctrl+D mentre visiti un sito.
+1057|Dopo lo sblocco, crea una chiave di recupero.
+1058|Avvia senza estensioni e schede
+1059|Riavvio non riuscito. Riprova o chiudi.
+1060|Avviato senza estensioni e schede. Riavvia per aprire le schede salvate.
+1061|Controllo della connessione…
+1062|Stato della connessione non disponibile
+1063|Connessione HTTPS
+1064|HTTP: non crittografata
+1065|Eccezione del certificato per questo sito
+1066|Nessuna eccezione del certificato segnalata
+1067|Trova comandi e più voci della cronologia con Ctrl+K.
+1068|Meno domande ripetute durante la navigazione.

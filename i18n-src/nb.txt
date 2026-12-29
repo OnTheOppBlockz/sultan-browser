@@ -1048,3 +1048,21 @@
 1048|Venter fortsatt på låsen. Lukk eller vent til forespørselen er ferdig.
 1049|Kunne ikke lese svaret fra låsen. Prøv igjen eller lukk.
 1050|Forespørselen er ferdig. Last låsen på nytt eller lukk.
+1051|Åpne dette igjen: Innstillinger > Om > Hjelp.
+1052|Tilbakestiller et glemt passord, ikke tapte data. Det er ikke en sikkerhetskopi. Oppbevar nøkkelen på papir, unna denne PC-en.
+1053|Automatiske oppdateringer
+1054|Hvis automatiske oppdateringer er på i en installert kopi, start på nytt når en oppdatering er klar.
+1055|Begynn å surfe
+1056|Legg til en favoritt her, eller trykk Ctrl+D når du er på et nettsted.
+1057|Lag en gjenopprettingsnøkkel etter at du har låst opp.
+1058|Start uten utvidelser og faner
+1059|Kunne ikke starte på nytt. Prøv igjen eller lukk.
+1060|Startet uten utvidelser og faner. Start på nytt for å åpne de lagrede fanene dine.
+1061|Kontrollerer tilkoblingen…
+1062|Tilkoblingsstatus er ikke tilgjengelig
+1063|HTTPS-tilkobling
+1064|HTTP – ikke kryptert
+1065|Sertifikatunntak for dette nettstedet
+1066|Ingen sertifikatunntak rapportert
+1067|Finn kommandoer og mer av historikken din med Ctrl+K.
+1068|Færre gjentatte spørsmål mens du surfer.

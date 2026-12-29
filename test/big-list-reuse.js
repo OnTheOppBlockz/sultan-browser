@@ -19,7 +19,7 @@ function fixture() {
       this.attributes = {};
       this.dataset = {};
       this.listeners = {};
-      this.classList = { add() {}, remove() {} };
+      this.classList = { add() {}, remove() {}, toggle() {} };
       this.textContent = '';
       this.value = '';
       Object.assign(this, props);
@@ -151,9 +151,9 @@ const results = {};
   const list=f.find(f.doc.body,n=>n.id==='command-results');
   const input=f.find(f.doc.body,n=>n.role==='combobox');
   const set=q=>{input.value=q;input.oninput();};
-  assert.equal(list.children.length,5105); // 1 browser, 1 toolbar, 3 limiters, 5000 bookmarks, 100 recent visits
+  assert.equal(list.children.length,80); // (the best 80 at most)
   const broad=f.measure(()=>set('bookmark'));
-  assert.equal(list.children.length,5000);
+  assert.equal(list.children.length,80);
   const first=list.children[0];
   const same=f.measure(()=>set('Bookmark'));
   if (!baseline) assert.ok(list.children[0]===first, 'palette row is reused');

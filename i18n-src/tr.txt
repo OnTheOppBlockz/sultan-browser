@@ -1048,3 +1048,21 @@
 1048|Kilit hâlâ bekleniyor. Kapat veya isteğin bitmesini bekle.
 1049|Kilit yanıtı okunamadı. Tekrar dene veya kapat.
 1050|İstek tamamlandı. Kilidi yeniden yükle veya kapat.
+1051|Bunu yeniden aç: Ayarlar > Hakkında > Yardım.
+1052|Unutulan şifreyi sıfırlar, kaybolan verileri geri getirmez. Yedek değildir. Anahtarı kağıtta, bu bilgisayardan uzakta sakla.
+1053|Otomatik güncellemeler
+1054|Kurulu bir kopyada otomatik güncellemeler açıksa, güncelleme hazır olduğunda yeniden başlat.
+1055|Gezinmeye başla
+1056|Buraya bir favori ekle ya da bir sitedeyken Ctrl+D’ye bas.
+1057|Kilidi açtıktan sonra bir kurtarma anahtarı oluştur.
+1058|Uzantılar ve sekmeler olmadan başlat
+1059|Yeniden başlatılamadı. Tekrar dene ya da kapat.
+1060|Uzantılar ve sekmeler olmadan başlatıldı. Kayıtlı sekmelerini açmak için yeniden başlat.
+1061|Bağlantı denetleniyor…
+1062|Bağlantı durumu kullanılamıyor
+1063|HTTPS bağlantısı
+1064|HTTP – şifrelenmemiş
+1065|Bu site için sertifika istisnası
+1066|Bildirilen sertifika istisnası yok
+1067|Ctrl+K ile komutları ve geçmişinin daha fazlasını bul.
+1068|Gezinirken daha az yinelenen soru.

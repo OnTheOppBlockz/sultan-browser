@@ -1048,3 +1048,21 @@
 1048|Đang chờ khóa. Đóng hoặc đợi yêu cầu kết thúc.
 1049|Không đọc được phản hồi khóa. Thử lại hoặc đóng.
 1050|Yêu cầu đã xong. Tải lại màn hình khóa hoặc đóng.
+1051|Mở lại mục này: Cài đặt > Giới thiệu > Trợ giúp.
+1052|Đặt lại mật khẩu đã quên, không khôi phục dữ liệu đã mất. Đây không phải bản sao lưu. Hãy giữ khóa trên giấy, cách xa máy tính này.
+1053|Cập nhật tự động
+1054|Nếu bật cập nhật tự động trong bản đã cài đặt, hãy khởi động lại khi bản cập nhật sẵn sàng.
+1055|Bắt đầu duyệt web
+1056|Thêm mục yêu thích tại đây hoặc nhấn Ctrl+D khi đang xem một trang.
+1057|Sau khi mở khóa, hãy tạo khóa khôi phục.
+1058|Khởi động không có tiện ích và thẻ
+1059|Không thể khởi động lại. Hãy thử lại hoặc đóng.
+1060|Đã khởi động không có tiện ích và thẻ. Khởi động lại để mở các thẻ đã lưu.
+1061|Đang kiểm tra kết nối…
+1062|Không có trạng thái kết nối
+1063|Kết nối HTTPS
+1064|HTTP — không mã hóa
+1065|Ngoại lệ chứng chỉ cho trang này
+1066|Không có ngoại lệ chứng chỉ nào được báo cáo
+1067|Tìm lệnh và nhiều mục lịch sử hơn bằng Ctrl+K.
+1068|Ít câu hỏi lặp lại hơn khi duyệt web.

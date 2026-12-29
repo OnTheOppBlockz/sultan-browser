@@ -11,7 +11,7 @@ const check = (name, f) => { f(); console.log('PASS', name); checks++; };
 class Node {
   constructor(tag, props = {}, ...kids) {
     this.tag = tag; this.children = []; this.parent = null; this.attrs = {}; this.events = {};
-    this.dataset = {}; this.value = ''; this.disabled = false; this.hidden = false; this._text = '';
+    this.dataset = {}; this.value = ''; this.disabled = false; this.hidden = false; this._text = ''; this.classList = { toggle() {} };
     Object.assign(this, props); this.append(...kids);
   }
   set textContent(s) { this.replaceChildren(); this._text = s; }
@@ -31,7 +31,7 @@ let rows = Array.from({length:100}, (_, i) => ({name: i === 99 ? 'العربية
 const data = {savedTabsList: async () => { calls++; return [...rows]; },
   savedTabsRemove: async n => { removal++; rows = rows.filter(r => r.name !== n); return true; },
   savedTabsSave: () => { saveCalls++; return new Promise(r => resolveSave = r); }};
-const context = vm.createContext({el: (...args) => new Node(...args), Intl, SULTAN_LANG:'ar', T: s=>s === 'Tabs' ? 'علامات تبويب' : s, setTimeout: () => 1,
+const context = vm.createContext({mode:'real',el: (...args) => new Node(...args), Intl, SULTAN_LANG:'ar', T: s=>s === 'Tabs' ? 'علامات تبويب' : s, setTimeout: () => 1,
   tabs: [{id:1,title:'Example',url:'https://example.invalid'}], activeId:1, inWs:()=>true, tabUrl:t=>t.url, START_PAGE:'start',
   window: {sultan:data}, toast:()=>{}, closeModal:()=>rootNode.replaceChildren(), closePicked:()=>{}});
 vm.runInContext(helper + '\n' + source, context);
