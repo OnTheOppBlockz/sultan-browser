@@ -36,7 +36,7 @@ const commandPaletteImpl = (() => {
     'Close Sultan': 'quit exit',
   };
   const sectionAliases = {
-    look:'appearance theme colors wallpaper dark', privacy:'cookies adblock tracking passwords history',
+    look:'appearance theme colors wallpaper dark theme dark mode light theme', privacy:'cookies adblock tracking passwords history',
     lock:'password recovery backup erase', hiding:'hide blur screenshot', tabs:'tab bar sidebar',
     shortcuts:'keyboard hotkeys', language:'translate spellcheck', video:'audio sound volume',
     downloads:'files folder',bookmarks:'favorites saved links',about:'version updates help',
@@ -51,40 +51,74 @@ const commandPaletteImpl = (() => {
   // One changed, missing or extra character in a word. Avoid noisy short queries.
   function near(word, query) {
     if (Math.abs(word.length - query.length) > 1) return false;
+    if (word.length === query.length) {
+      let i = 0;
+      while (i < word.length && word[i] === query[i]) i++;
+      if (word[i] === query[i + 1] && word[i + 1] === query[i] &&
+          word.slice(i + 2) === query.slice(i + 2)) return true;
+    }
     let i = 0;
     while (i < word.length && word[i] === query[i]) i++;
     return word.slice(i + Number(word.length >= query.length)) ===
       query.slice(i + Number(query.length >= word.length));
   }
   const fold = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
-  function score(text, query) {
-    const start = text.indexOf(query);
-    if (start >= 0) return start === 0 ? 0 : 1 + start / text.length;
-    if (query.length >= 4) {
-      const compact = text.replace(/\s+/g, '');
-      if (compact.includes(query)) return 2;
-      if (text.split(/[^\p{L}\p{N}]+/u).some(word => near(word, query))) return 2.5;
+  const MAX_RESULTS = 80;
+  const filler = new Set(['that', 'the', 'from', 'yesterday', 'today', 'a', 'an', 'my']);
+  function rankEntries(entries, input, now = Date.now()) {
+    const query = fold(input.trim()).replace(/^ctrl\s*\+\s*([1-9])$/, 'ctrl+$1');
+    const words = query.split(/\s+/).filter(Boolean);
+    const useful = words.filter(word => !filler.has(word));
+    const tokens = useful.length ? useful : words;
+    const phrase = tokens.join(' ');
+    const day = useful.length && words.length > 1 ? (words.includes('yesterday') ? -1 : words.includes('today') ? 0 : null) : null;
+    const date = new Date(now);
+    date.setHours(0, 0, 0, 0);
+    if (day === -1) date.setDate(date.getDate() - 1);
+    const since = +date;
+    date.setDate(date.getDate() + 1);
+    const until = +date;
+    const found = [];
+    for (const item of entries) {
+      if (!query) {
+        if (item.id || found.length < MAX_RESULTS) found.push({ item, rank: item.id ? recentRank(item) : 20 });
+        continue;
+      }
+      if (day !== null && (!item.at || item.at < since || item.at >= until)) continue;
+      const label = item.label, extra = item.extra;
+      let rank = Infinity;
+      if (label === query) rank = item.id ? 0 : 1;
+      else if (label.startsWith(query)) rank = item.id ? 2 : 3;
+      else if (label.includes(phrase)) rank = item.id ? 4 : 5;
+      else if (item.id && extra.split(' ').includes(query)) rank = 3;
+      else if (extra.includes(phrase)) rank = item.id ? 6 : 7;
+      else if (tokens.length > 1 && tokens.every(word => label.includes(word) || extra.includes(word))) rank = 8;
+      // Only a small fixed command list gets typo matching. No fuzzy scan of history.
+      else if (item.id && query.length >= 4 && tokens.length === 1) {
+        if (label.replace(/\s+/g, '').includes(query)) rank = 9;
+        else if (item.words.some(word => near(word, query))) rank = 10;
+      }
+      if (Number.isFinite(rank)) found.push({ item, rank });
     }
-    let pos = 0, first = -1;
-    for (const letter of query) {
-      const match = text.indexOf(letter, pos);
-      if (match < 0) return Infinity;
-      if (first < 0) first = match;
-      pos = match + letter.length;
-    }
-    return 3 + pos - first + first / text.length;
+    found.sort((a, b) => a.rank - b.rank ||
+      (a.item.id ? recentRank(a.item) : 20) - (b.item.id ? recentRank(b.item) : 20));
+    return found.slice(0, MAX_RESULTS).map(match => match.item);
   }
 
   function commands() {
     const real = mode === 'real';
     if (recentMode !== mode) { recent.length = 0; recentMode = mode; }
     const items = [];
-    const ids = new Set(), destinations = new Set();
-    function add(group, title, detail, run, checked, savedUrl, id, keywords = '') {
+    const ids = new Set(), destinations = new Map(), groups = new Map();
+    function add(group, title, detail, run, checked, savedUrl, id, keywords = '', kind = 'tab', at = 0) {
       if (id && ids.has(id)) return;
       if (id) ids.add(id);
-      items.push({ group: T(group), title, detail, run, checked, savedUrl, id,
-        label: fold(title), extra: fold(detail + ' ' + T(group) + ' ' + keywords) });
+      const label = fold(title), extra = fold(keywords ? detail + ' ' + keywords : detail);
+      if (!groups.has(group)) groups.set(group, T(group));
+      const item = { group: groups.get(group), title, detail, run, checked, savedUrl, id, kind, at,
+        label, extra, words: id ? (label + ' ' + extra).split(/[^\p{L}\p{N}]+/u) : null };
+      items.push(item);
+      return item;
     }
     const webKey = url => {
       try { const u = new URL(url); return /^https?:$/.test(u.protocol) && !u.username && !u.password ? u.href : null; }
@@ -93,7 +127,7 @@ const commandPaletteImpl = (() => {
     menuEntries((label, keys, fn) => {
       if (!real && ['Favorites','History','Quick setup (look and colour)','Settings'].includes(label)) return;
       if (label === 'Command palette') return; // already open
-      add('Browser', T(label), keys, fn, null, null, 'menu:' + label, aliases[label] || '');
+      add('Browser', T(label), keys, fn, null, null, 'menu:' + label, label + ' ' + (aliases[label] || ''));
     });
     if (real) {
       add('Settings', T('Customise toolbar'), '', toolbarEditor.open, null, null, 'toolbar', 'customize buttons drag reorder');
@@ -101,7 +135,7 @@ const commandPaletteImpl = (() => {
         add('Settings', T(label), '', () => {
           document.getElementById('btn-settings').click();
           document.querySelector('.settings-nav [data-category="' + id + '"]')?.click();
-        }, null, null, 'settings-page:' + id, sectionAliases[id] || '');
+        }, null, null, 'settings-page:' + id, label + ' ' + (sectionAliases[id] || ''));
       }
       const seen = new Set();
       for (const entry of [...TOGGLES, ...QUICK_SWITCHES]) {
@@ -113,7 +147,7 @@ const commandPaletteImpl = (() => {
           const ok = await saveSetting({ [key]: !settings[key] });
           if (ok) sound('toggle');
           return ok;
-        }, () => !!settings[key], null, 'toggle:' + key, key.replace(/([a-z])([A-Z])/g, '$1 $2') + ' ' + (hint || '') + (key === 'bookmarksBar' ? ' show bookmarks bar hide bookmarks bar toggle bookmarks bar favorites bar' : ''));
+        }, () => !!settings[key], null, 'toggle:' + key, label + ' ' + key.replace(/([a-z])([A-Z])/g, '$1 $2') + ' ' + (hint || '') + (key === 'bookmarksBar' ? ' show bookmarks bar hide bookmarks bar toggle bookmarks bar favorites bar' : ''));
       }
       for (const [key, label, fallback] of [
         ['ramLimitMB', 'RAM limiter', 2048], ['cpuLimit', 'CPU limiter', 50],
@@ -133,6 +167,16 @@ const commandPaletteImpl = (() => {
         }, shown, null, 'sidebar:' + key, 'show hide sidebar button');
       }
     }
+    const active = current();
+    if (active) {
+      const wasMuted = !!active.tabMuted, label = wasMuted ? 'Unmute tab' : 'Mute tab';
+      add('Browser', T(label), '', () => {
+        if (current() !== active || !tabs.includes(active) || !!active.tabMuted !== wasMuted) return false;
+        const button = active.tab.querySelector('.audio');
+        if (!button) return false;
+        button.click();
+      }, null, null, 'mute-tab', label + ' sound audio');
+    }
     const visibleTabs = tabs.filter(t => inWs(t));
     for (const tab of tabs) {
       const index = visibleTabs.indexOf(tab);
@@ -148,12 +192,17 @@ const commandPaletteImpl = (() => {
         } });
     }
     if (real) {
-      for (const [group, list] of [['Favorites', favorites], ['History', [...history].sort((a,b) => (b.at || 0) - (a.at || 0)).slice(0,100)]]) {
-        for (const { title, url } of list) {
+      for (const [group, list] of [['Favorites', favorites], ['History', [...history].sort((a,b) => (b.at || 0) - (a.at || 0))]]) {
+        for (const { title, url, at } of list) {
           const address = webKey(url);
-          if (!address || destinations.has(address)) continue;
-          destinations.add(address);
-          add(group, title || address, address, () => newTab(address), null, address);
+          if (!address) continue;
+          const previous = destinations.get(address);
+          if (previous) {
+            if (group === 'History') previous.at = Math.max(previous.at, at || 0);
+            continue;
+          }
+          destinations.set(address, add(group, title || address, address, () => newTab(address),
+            null, address, null, '', group === 'History' ? 'history' : 'favorite', group === 'History' ? at || 0 : 0));
         }
       }
     }
@@ -224,14 +273,7 @@ const commandPaletteImpl = (() => {
       } finally { busy = false; }
     }
     function render(index = 0, keep = null) {
-      const query = fold(input.value.trim()).replace(/^ctrl\s*\+\s*([1-9])$/, 'ctrl+$1');
-      // Recent fixed commands come first for empty search and break equal-rank ties.
-      // Extra text cannot beat a label rank of two or better (its minimum rank is two).
-      matches = !query ? [...entries].sort((a,b) => recentRank(a)-recentRank(b)) : entries.map(item => {
-        const label = score(item.label, query);
-        return { item, rank: label <= 2 ? label : Math.min(label, 2 + score(item.extra, query)) };
-      })
-        .filter(m => Number.isFinite(m.rank)).sort((a,b) => a.rank-b.rank || recentRank(a.item)-recentRank(b.item)).map(m => m.item);
+      matches = rankEntries(entries, input.value);
       status.textContent = matches.length ? '' : T('No matches');
       const fragment = document.createDocumentFragment(), nextRows = new Map();
       matches.forEach((item, i) => {
