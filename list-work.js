@@ -15,10 +15,22 @@ const jobs = {
     if (decision?.hold) return { decision };
     const { FiltersEngine, NetworkFilter } = require('@ghostery/adblocker');
     const left = texts.map(() => []), clean = texts.map(([url, text], i) => filterLists.clean(text, url, left[i]));
-    const forEngine = clean.map((text) => text.split('\n').filter((l) => !l.includes('to=') || !aimed.misread(l)).join('\n'));
+    const forEngine = [], aims = [];
+    // Most list text has no destination option at all. Keep that string
+    // byte-identical; for the rest collect destination rules in the same
+    // traversal that excludes engine-misread rules.
+    for (let i = 0; i < clean.length; i++) {
+      const text = clean[i], url = texts[i][0], destinations = [];
+      if (!text.includes('to=')) forEngine.push(text);
+      else forEngine.push(text.split('\n').filter(line => {
+        if (!line.includes('to=')) return true;
+        destinations.push(line);
+        return !aimed.misread(line);
+      }).join('\n'));
+      aims.push([[...left[i], ...destinations], url.startsWith('https://ublockorigin.github.io/uAssets/'), url.includes('/badware')]);
+    }
     const unread = new Set(left.flat());
     const readable = (line) => { try { return !unread.has(line) && !aimed.misread(line) && !!NetworkFilter.parse(line); } catch { return false; } };
-    const aims = texts.map(([url], i) => [[...left[i], ...clean[i].split('\n').filter((l) => l.includes('to='))], url.startsWith('https://ublockorigin.github.io/uAssets/'), url.includes('/badware')]);
     const engine = FiltersEngine.parse([...forEngine, ...(resources ? QUIET : [])].join('\n'), { loadExtendedSelectors: true, loadCosmeticFilters: true, loadNetworkFilters: true });
     if (resources) engine.updateResources(resources, '' + resources.length);
     return { decision, engine: engine.serialize(), popups: { ...popupAds.parse(clean), aimed: aimed.parse(aims, readable), skip: urlSkip.parse(texts.map((t) => t[1])) } }; // (clean leaves those rules out: the engine would misread them)
