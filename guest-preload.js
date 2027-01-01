@@ -275,16 +275,26 @@ if (/^(https?|blob):$/.test(location.protocol) || location.href === 'about:srcdo
   if (!fp) return;
   const farble = (seed, cores) => {
     const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const wrapped = new WeakSet();
     const wrap = (obj, name, make) => {
       if (!obj) return;
       const orig = obj[name];
-      if (typeof orig !== 'function') return;
-      try { Object.defineProperty(obj, name, { value: new Proxy(orig, { apply: make(orig) }), configurable: true, writable: true }); } catch (e) { /* leave it */ }
+      if (typeof orig !== 'function' || wrapped.has(orig)) return;
+      try {
+        const replacement = new Proxy(orig, { apply: make(orig) });
+        Object.defineProperty(obj, name, { value: replacement, configurable: true, writable: true });
+        wrapped.add(replacement);
+      } catch (e) { /* leave it */ }
     };
     // a few pixels change by one shade: invisible, but the picture's "signature" differs per site
     const shake = (data, w, h) => {
       const n = w * h;
-      if (!n || n > 16e6) return;
+      // A color sample can also be floating point, or use a different memory layout.
+      // The one-bit change below is only defined for a complete packed 8-bit RGBA image.
+      if (!Number.isSafeInteger(w) || !Number.isSafeInteger(h) || w <= 0 || h <= 0 || n > 16e6 ||
+          !ArrayBuffer.isView(data) || data.BYTES_PER_ELEMENT !== 1 ||
+          !['[object Uint8Array]', '[object Uint8ClampedArray]'].includes(Object.prototype.toString.call(data)) ||
+          data.length !== n * 4) return;
       const r = rng(seed ^ (w * 73856093) ^ (h * 19349663));
       const count = Math.min(400, Math.max(4, Math.floor(n / 50)));
       for (let i = 0; i < count; i++) {
@@ -324,10 +334,25 @@ if (/^(https?|blob):$/.test(location.protocol) || location.href === 'about:srcdo
     const GPU = { 37445: 'Google Inc. (Intel)', 37446: 'ANGLE (Intel, Intel(R) UHD Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)' };
     for (const G of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
       if (!G) continue;
-      wrap(G.prototype, 'getParameter', (orig) => (t, self, args) => (args[0] in GPU ? GPU[args[0]] : Reflect.apply(orig, self, args)));
+      wrap(G.prototype, 'getParameter', (orig) => (t, self, args) => {
+        const value = Reflect.apply(orig, self, args);
+        // Keep native errors and unavailable capabilities as they are.
+        return typeof value === 'string' && Object.hasOwn(GPU, args[0]) ? GPU[args[0]] : value;
+      });
       wrap(G.prototype, 'readPixels', (orig) => (t, self, args) => {
         const out = Reflect.apply(orig, self, args);
-        try { const d = args[6]; if (d && d.length && args[2] > 0 && args[3] > 0) shake(d, args[2], args[3]); } catch (e) { /* unchanged */ }
+        try {
+          const [, , w, h, format, type, data, offset] = args;
+          // Do not write into adjacent bytes, PBOs, other formats, offset or padded pixel layouts.
+          if (format !== self.RGBA || type !== self.UNSIGNED_BYTE || (offset !== undefined && offset !== 0) ||
+              !data || data.length !== w * h * 4 || self.isContextLost()) return out;
+          const alignment = self.getParameter(self.PACK_ALIGNMENT);
+          if (![1, 2, 4, 8].includes(alignment) || (w * 4) % alignment) return out;
+          for (const name of ['PACK_ROW_LENGTH', 'PACK_SKIP_ROWS', 'PACK_SKIP_PIXELS']) {
+            if (typeof self[name] === 'number' && self.getParameter(self[name]) !== 0) return out;
+          }
+          shake(data, w, h);
+        } catch (e) { /* preserve native result */ }
         return out;
       });
     }
@@ -353,11 +378,17 @@ if (/^(https?|blob):$/.test(location.protocol) || location.href === 'about:srcdo
     });
     // Processor count and memory: common values instead of your PC's exact ones
     const N = Navigator.prototype;
-    const pick = Math.max(2, Math.min(cores, [4, 6, 8][seed % 3]));
+    const pick = Math.max(1, Math.min(cores, [4, 6, 8][seed % 3]));
     for (const [k, v] of [['hardwareConcurrency', pick], ['deviceMemory', 8]]) {
       const d = Object.getOwnPropertyDescriptor(N, k);
       if (!d || !d.get) continue;
-      try { Object.defineProperty(N, k, { get: new Proxy(d.get, { apply: () => v }), configurable: true, enumerable: d.enumerable }); } catch (e) { /* leave it */ }
+      try {
+        Object.defineProperty(N, k, { get: new Proxy(d.get, { apply: (original, receiver, args) => {
+          const native = Reflect.apply(original, receiver, args);
+          // Keep the accessor contract; never promise a page more logical cores than the engine exposes.
+          return k === 'hardwareConcurrency' && Number.isSafeInteger(native) && native > 0 ? Math.min(native, v) : v;
+        } }), configurable: true, enumerable: d.enumerable });
+      } catch (e) { /* leave it */ }
     }
   };
   try { contextBridge.executeInMainWorld({ func: farble, args: [fp.seed >>> 0, fp.cores || 4] }); } catch { /* page left as it is */ }
