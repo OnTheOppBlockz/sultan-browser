@@ -30,3 +30,15 @@ html[data-light="0"] #aura { visibility: hidden; }
   :root[data-motion=full] #aura .across { animation: dust-across 96s steps(480) infinite; }
   :root[data-motion=full] #aura .down { animation: dust-down 48s steps(240) infinite; }
 }
+
+/* Shared by shell, lock and start surfaces; pause even infinite and delayed effects.
+   No visible-state change to colour or motion preference. */
+:root[data-motion-hidden],
+:root[data-motion-hidden] *,
+:root[data-motion-hidden] *::before,
+:root[data-motion-hidden] *::after,
+:root[data-motion-hidden]::before,
+:root[data-motion-hidden]::after {
+  animation-play-state: paused !important;
+  transition: none !important;
+}

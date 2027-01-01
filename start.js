@@ -608,7 +608,9 @@ function kick() {
   request = requestAnimationFrame(frame);
 }
 function syncWallpaper() {
-  document.documentElement.toggleAttribute('data-start-visible', pageVisible());
+  const visible = pageVisible();
+  document.documentElement.toggleAttribute('data-start-visible', visible);
+  document.documentElement.toggleAttribute('data-motion-hidden', !visible);
   if (!pageVisible() || still) clearStartPointer();
   syncClock();
   if (!canAnimate()) stopWallpaper();

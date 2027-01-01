@@ -116,6 +116,10 @@
   }
 
   window.SultanTheme = { appearance, ACCENTS, PLAIN, apply, saved, save, clamp, setCustom, CUSTOM_INDEX, traceLook };
+  // The shared motion stylesheet stops clocks even when the OS merely hides the window.
+  const syncMotionVisibility = () => document.documentElement.toggleAttribute('data-motion-hidden', document.hidden);
+  document.addEventListener('visibilitychange', syncMotionVisibility);
+  syncMotionVisibility();
   moveToTrace();
   apply(ACCENTS[saved()]);
 })();
