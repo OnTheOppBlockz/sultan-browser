@@ -43,8 +43,10 @@ const { ipcRenderer, contextBridge } = require('electron');
 
     // navigator.userAgentData: the brand list of Google Chrome
     const major = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || '0';
-    const brands = [{ brand: 'Chromium', version: major }, { brand: 'Google Chrome', version: major }, { brand: 'Not_A Brand', version: '24' }];
-    const full = brands.map((b) => ({ brand: b.brand, version: b.brand === 'Not_A Brand' ? '24.0.0.0' : major + '.0.0.0' }));
+    const n = Number(major), signs = ' (:-./);=?_', brands = []; // the made-up third name and the order change with every version (as in web-session.js)
+    const order = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]][n % 6];
+    [{ brand: 'Not' + signs[n % 11] + 'A' + signs[(n + 1) % 11] + 'Brand', version: ['8', '99', '24'][n % 3] }, { brand: 'Chromium', version: major }, { brand: 'Google Chrome', version: major }].forEach((b, i) => { brands[order[i]] = b; });
+    const full = brands.map((b) => ({ brand: b.brand, version: b.version + '.0.0.0' }));
     if (typeof NavigatorUAData !== 'undefined') {
       const U = NavigatorUAData.prototype;
       try { Object.defineProperty(U, 'brands', { get: nat(function brands_() { return brands.map((b) => ({ ...b })); }, 'get brands'), configurable: true }); } catch (e) { /* ignore */ }

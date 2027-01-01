@@ -144,9 +144,12 @@ function firefoxUserAgent(now = Date.now()) {
 const GOOGLE_SIGNIN_HOSTS = new Set(['accounts.google.com', 'accounts.youtube.com']);
 const CHROME_MAJOR = (process.versions.chrome || '0').split('.')[0];
 const CHROME_PLATFORM = process.platform === 'win32' ? '"Windows"' : process.platform === 'darwin' ? '"macOS"' : '"Linux"';
-function chromeBrandHeader(full) {
-  const v = (n) => (full ? n + '.0.0.0' : n);
-  return `"Chromium";v="${v(CHROME_MAJOR)}", "Google Chrome";v="${v(CHROME_MAJOR)}", "Not_A Brand";v="${v('24')}"`;
+// Chrome adds a made-up name to its list, and that name and the order follow from the version. One that doesn't fit gives a false Chrome away
+function chromeBrandHeader(full, major = CHROME_MAJOR) {
+  const n = Number(major), signs = ' (:-./);=?_', names = [];
+  const order = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]][n % 6];
+  [['Not' + signs[n % 11] + 'A' + signs[(n + 1) % 11] + 'Brand', ['8', '99', '24'][n % 3]], ['Chromium', major], ['Google Chrome', major]].forEach(([name, v], i) => { names[order[i]] = `"${name}";v="${v}${full ? '.0.0.0' : ''}"`; });
+  return names.join(', ');
 }
 // The page preloads ask which identity to show (answered synchronously, before the page's own scripts run)
 ipcMain.on('sultan:identity', (e, ...args) => { e.returnValue = args.length ? {} : { google: ctx.settings.googleIdentity === 'firefox' ? 'firefox' : 'chrome' }; });

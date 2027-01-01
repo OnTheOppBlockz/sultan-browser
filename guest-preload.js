@@ -50,8 +50,10 @@ const dress = (root, css) => { const sheet = new CSSStyleSheet(); sheet.replaceS
 
     // navigator.userAgentData: the brand list of Google Chrome
     const major = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || '0';
-    const brands = [{ brand: 'Chromium', version: major }, { brand: 'Google Chrome', version: major }, { brand: 'Not_A Brand', version: '24' }];
-    const full = brands.map((b) => ({ brand: b.brand, version: b.brand === 'Not_A Brand' ? '24.0.0.0' : major + '.0.0.0' }));
+    const n = Number(major), signs = ' (:-./);=?_', brands = []; // the made-up third name and the order change with every version (as in web-session.js)
+    const order = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]][n % 6];
+    [{ brand: 'Not' + signs[n % 11] + 'A' + signs[(n + 1) % 11] + 'Brand', version: ['8', '99', '24'][n % 3] }, { brand: 'Chromium', version: major }, { brand: 'Google Chrome', version: major }].forEach((b, i) => { brands[order[i]] = b; });
+    const full = brands.map((b) => ({ brand: b.brand, version: b.version + '.0.0.0' }));
     if (typeof NavigatorUAData !== 'undefined') {
       const U = NavigatorUAData.prototype;
       try { Object.defineProperty(U, 'brands', { get: nat(function brands_() { return brands.map((b) => ({ ...b })); }, 'get brands'), configurable: true }); } catch (e) { /* ignore */ }
@@ -376,6 +378,11 @@ if (/^(https?|blob):$/.test(location.protocol) || location.href === 'about:srcdo
       try { const d = args[0], r = rng(seed); for (let i = 0; i < d.length; i++) d[i] += (r() - 0.5) * 1e-4; } catch (e) { /* unchanged */ }
       return out;
     });
+    // The battery of a laptop: always full and plugged in, as with every PC without one
+    for (const [k, v] of [['level', 1], ['charging', true], ['chargingTime', 0], ['dischargingTime', Infinity]]) {
+      const d = window.BatteryManager && Object.getOwnPropertyDescriptor(BatteryManager.prototype, k);
+      if (d && d.get) try { Object.defineProperty(BatteryManager.prototype, k, { ...d, get: new Proxy(d.get, { apply: (original, receiver, args) => { Reflect.apply(original, receiver, args); return v; } }) }); } catch (e) { /* leave it */ }
+    }
     // Processor count and memory: common values instead of your PC's exact ones
     const N = Navigator.prototype;
     const pick = Math.max(1, Math.min(cores, [4, 6, 8][seed % 3]));
@@ -401,7 +408,8 @@ if (/^(https?|blob):$/.test(location.protocol) || location.href === 'about:srcdo
   if ((!/^(https?|blob):$/.test(location.protocol) && location.href !== 'about:srcdoc') || /^accounts\.(google|youtube)\.com$/.test(location.hostname)) return;
   const cover = () => {
     const SAME = { Navigator: ['hardwareConcurrency', 'deviceMemory'], NavigatorUAData: ['brands', 'getHighEntropyValues', 'toJSON'], Function: ['toString'],
-      CanvasRenderingContext2D: ['getImageData'], HTMLCanvasElement: ['toDataURL', 'toBlob'], AudioBuffer: ['getChannelData'], AnalyserNode: ['getFloatFrequencyData'] };
+      CanvasRenderingContext2D: ['getImageData'], HTMLCanvasElement: ['toDataURL', 'toBlob'], AudioBuffer: ['getChannelData'], AnalyserNode: ['getFloatFrequencyData'],
+      BatteryManager: ['level', 'charging', 'chargingTime', 'dischargingTime'] };
     // Very large in every frame that has them, so a frame gets these two only once it asks for 3D graphics
     const LARGE = { WebGLRenderingContext: ['getParameter', 'readPixels'], WebGL2RenderingContext: ['getParameter', 'readPixels'] };
     const own = (type, name) => window[type] && Object.getOwnPropertyDescriptor(window[type].prototype, name);
