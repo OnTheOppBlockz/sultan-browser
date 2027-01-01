@@ -9,6 +9,7 @@ const { MIN_PASSWORD, matches, passwordRecord } = require('./password');
 const { readLoginCsvFile } = require('./login-import');
 const replaceFile = require('./replace-file');
 const { inspect, identity, same } = require('./unfinished');
+const { saveError } = require('./replace-file');
 
 module.exports = (ctx) => {
 /* ---- import bookmarks from another browser ---- */
@@ -35,7 +36,7 @@ function keepList(key, next) {
 }
 function storeBookmarks(next) {
   try { keepList('favorites', next); }
-  catch { return { error: ctx.T('Could not save') }; }
+  catch (err) { return { error: ctx.T(saveError(err, 'Could not save')) }; }
   return { ok: true, favorites: ctx.favorites };
 }
 ipcMain.handle('bookmarks:change', (e, action) => {
@@ -76,7 +77,7 @@ ipcMain.handle('bookmarks:export', async (e) => {
       try { if (owned()) { fs.unlinkSync(tmp); ctx.unfinished.end(tmp); } } catch { /* journal retries cleanup at next start */ }
     }
     return { ok: true };
-  } catch { return { error: ctx.T('Could not save') }; }
+  } catch (err) { return { error: ctx.T(saveError(err, 'Could not save', true)) }; }
 });
 ipcMain.handle('bookmarks:sources', (e) => (ctx.fromUI(e) && ctx.mode === 'real' ? bookmarkSources().map(([name]) => name) : []));
 ipcMain.handle('bookmarks:import', async (e, from) => {
@@ -317,7 +318,7 @@ ipcMain.handle('logins:import', async (e) => {
   }
   // Not saved (a full disk): then nothing was imported, and nobody may be told to delete the file
   if (ctx.vaultBroken) return { error: 'Could not save' };
-  if (added) try { keepList('logins', next); } catch { return { error: 'Could not save' }; }
+  if (added) try { keepList('logins', next); } catch (err) { return { error: saveError(err, 'Could not save') }; }
   lastImportedCsv = left ? null : { file, session };
   return { ok: true, added, left, list: loginSummary() };
 });

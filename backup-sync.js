@@ -92,9 +92,9 @@ function saveState(draft, session) {
     useState(before);
     if (settingsSaved) {
       try { ctx.writeFileSafe(ctx.userFile('settings.json'), oldSettings); }
-      catch { throw failure('Could not save'); }
+      catch (restoreErr) { throw Object.assign(failure('Could not save'), { code: restoreErr.code, storageLocal: true }); }
     }
-    throw failure(err.message === 'Not available.' ? err.message : 'Could not save');
+    throw Object.assign(failure(err.message === 'Not available.' ? err.message : 'Could not save'), { code: err.code, storageLocal: true });
   }
   if (filtersChanged || !equal(before.ownRules, draft.ownRules)) {
     // These are now persistent. A failed runtime refresh must not undo the saved data.
@@ -344,7 +344,7 @@ ipcMain.handle('backup:export', async (e, password) => {
   if (!current(session)) return { ok: false, error: 'Not available.' }; // locked meanwhile: there is nothing to save, and an older backup must stay
   try {
     writeBackup(file, sealBackup(String(password), { app: 'Sultan', version: 1, created: Date.now(), favorites: ctx.favorites, logins: ctx.logins, watchLater: ctx.watchLater, videoPrefs: ctx.videoPrefs, ownRules: ctx.ownRules, ownLists: filterLists.addresses(ctx.settings.filterLists), autofill: ctx.autofillData, sidePanels: ctx.sidePanels, pinnedTabs: ctx.pinnedTabs.filter(t => t.ws === undefined || t.ws === 0), workspacePins: ctx.pinnedTabs.filter(t => t.ws !== undefined && t.ws !== 0), workspaces: ctx.workspaceList, savedTabs: ctx.savedTabs }));
-  } catch (err) { return { ok: false, error: err.message === 'backup-size' ? TOO_LARGE : 'The backup couldn\u2019t be saved there. Try another folder.' }; }
+  } catch (err) { return { ok: false, error: err.message === 'backup-size' ? TOO_LARGE : replaceFile.saveError(err, 'The backup couldn\u2019t be saved there. Try another folder.', true) }; }
   // A verified, published backup is successful even if the local reminder
   // cannot be saved (for example, the profile disk is full).
   let statusSaved = true;
@@ -371,7 +371,7 @@ ipcMain.handle('backup:import', async (e, password) => {
     try { if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('later-changed', ctx.watchLater); } catch { /* saved; window closed */ }
     const skippedCount = Object.values(skipped).reduce((a,b) => a+b, 0);
     return { ok: true, added, skipped, skippedCount, summary, favorites: ctx.favorites, panels: ctx.sidePanels, pinned: ctx.pinnedTabs, workspaces: ctx.workspaceList };
-  } catch (err) { return { ok: false, error: err.message === 'Not available.' ? err.message : 'Could not save' }; }
+  } catch (err) { return { ok: false, error: err.message === 'Not available.' ? err.message : replaceFile.saveError(err, 'Could not save') }; }
 });
 
 /* extension-host.js: Chrome extensions (off by default) */

@@ -190,7 +190,12 @@ ipcMain.handle('videos:position', (e, p) => {
   if (!v || !Number.isFinite(t) || t < 0) return;
   v.pos = t;
   clearTimeout(ctx.positionTimer);
-  ctx.positionTimer = setTimeout(ctx.saveVault, 3000);
+  const opened = ctx.unlocked;
+  ctx.positionTimer = setTimeout(() => {
+    ctx.positionTimer = null;
+    if (!opened || ctx.unlocked !== opened || ctx.mode !== 'real') return;
+    try { ctx.saveVault(); } catch { /* saveVault already reports the failure and keeps the unsaved flag; the next position change retries */ }
+  }, 3000);
 });
 // Add a video file from your PC (it's copied in encrypted; the original stays where it is)
 const IMPORTABLE = ['.mp4', '.m4v', '.webm', '.mov'];

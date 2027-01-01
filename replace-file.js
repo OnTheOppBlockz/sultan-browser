@@ -27,3 +27,12 @@ module.exports = function replaceFile(from, to, { rename = fs.renameSync, tries 
 };
 
 module.exports.flushDirectory = flushDirectory;
+// Keep disk errors useful without leaking paths or OS exception text into UI.
+module.exports.saveError = (err, fallback, external = false) => {
+  if (['ENOSPC', 'EDQUOT'].includes(err?.code)) return 'There isn\u2019t enough free space.';
+  if (['EACCES', 'EPERM', 'EROFS', 'ENOTDIR', 'ENOENT'].includes(err?.code)) {
+    return external ? 'Sultan can\u2019t save there. Choose another folder or name.'
+      : 'Sultan can\u2019t save its data here. Check the folder permissions and try again.';
+  }
+  return fallback;
+};

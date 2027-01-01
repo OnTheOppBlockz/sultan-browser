@@ -216,9 +216,10 @@ async function commitStages(items, opened) {
 }
 
 function fileError(err, exporting) {
-  const full = ['ENOSPC', 'EDQUOT'], place = ['EACCES', 'EPERM', 'EROFS', 'ENOTDIR', 'EEXIST', 'DESTINATION_CHANGED', 'DESTINATION_UNAVAILABLE'];
-  const error = err.code === 'SESSION_ENDED' ? 'Not available.' : full.includes(err.code) ? 'There isn\u2019t enough free space.'
+  const place = ['EEXIST', 'DESTINATION_CHANGED', 'DESTINATION_UNAVAILABLE'];
+  const fallback = err.code === 'SESSION_ENDED' ? 'Not available.'
     : exporting && place.includes(err.code) ? 'Sultan can\u2019t save there. Choose another folder or name.' : exporting ? 'The video couldn\u2019t be exported.' : 'Could not save';
+  const error = replaceFile.saveError(err, fallback, exporting);
   return { error: err.recovery?.length ? ctx.T(error) + ' ' + ctx.T('The original file is here:') + ' ' + err.recovery.join('; ') : error };
 }
 

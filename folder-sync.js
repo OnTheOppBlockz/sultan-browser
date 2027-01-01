@@ -145,8 +145,9 @@ async function syncNow(starting = null, joiningExisting = false) {
     recordSync(s, refused ? 'The sync folder can\u2019t be reached right now. Sultan tries again every minute.' : '');
     return { ok: true, status: syncStatus() };
   } catch (err) {
-    const error = ['Not available.', 'Could not save'].includes(err.message)
+    const fallback = ['Not available.', 'Could not save'].includes(err.message)
       ? err.message : 'The sync folder can’t be reached right now. Sultan tries again every minute.';
+    const error = replaceFile.saveError(err, fallback, !err.storageLocal);
     recordSync(s, error);
     // A fully saved local start remains enabled even if publishing fails.
     return starting && persisted ? { ok: true, status: syncStatus() } : { ok: false, error };
@@ -176,7 +177,7 @@ ipcMain.handle('sync:stop', async (e) => {
   if (!ctx.fromUI(e) || !syncReady()) return { ok: false, error: 'Not available.' };
   const file = syncOwnFile(ctx.syncData);
   try { saveState({ ...capture(), syncData: null }, ctx.unlocked); }
-  catch (err) { return { ok: false, error: err.message }; }
+  catch (err) { return { ok: false, error: replaceFile.saveError(err, err.message) }; }
   try { await fs.promises.rm(file, { force: true }); }
   catch { /* the folder is gone: so is the file, for this PC */ return { ok: true }; }
   return { ok: true };
