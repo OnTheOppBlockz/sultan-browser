@@ -622,11 +622,21 @@ function newTab(url = START_PAGE, opts = {}) {
     if (opener.group && opener.ws === t.ws) t.group = opener.group;
     let after = opener.pinned ? [...tabsEl.children].filter((x) => x.classList.contains('pinned')).pop() : opener.tab;
     // Skip everything already opened from this page, also what those tabs opened themselves, so the order stays the order of your clicks
-    const fromOpener = (x) => { for (let n = 0; x && x.openedBy && n < 50; n++) { if (x.openedBy === opener.id) return true; x = tabs.find((y) => y.id === x.openedBy); } return false; };
-    for (let n; (n = tabs.find((x) => x.tab === after?.nextElementSibling)) && fromOpener(n) && (n.group || null) === (t.group || null);) after = n.tab;
+    const byId = new Map(tabs.map(x => [x.id, x]));
+    const byElement = new Map(tabs.map(x => [x.tab, x]));
+    const fromOpener = x => {
+      const seen = new Set();
+      while (x?.openedBy && !seen.has(x.id)) {
+        if (x.openedBy === opener.id) return true;
+        seen.add(x.id);
+        x = byId.get(x.openedBy);
+      }
+      return false;
+    };
+    for (let n; (n = byElement.get(after?.nextElementSibling)) && fromOpener(n) && (n.group || null) === (t.group || null);) after = n.tab;
     tabsEl.insertBefore(tab, after ? after.nextElementSibling : tabsEl.firstElementChild);
-    const order = [...tabsEl.children];
-    tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+    const order = new Map(Array.from(tabsEl.children, (node, i) => [node, i]));
+    tabs.sort((a, b) => order.get(a.tab) - order.get(b.tab));
   } else tabsEl.appendChild(tab);
   tab.classList.toggle('ws-hidden', !inWs(t));
   if (interfaceReady) playEntrance(tab, 'arriving');
@@ -880,10 +890,19 @@ function showLinkHint(url) {
   else linkHintTimer = setTimeout(() => linkHint.classList.remove('on'), 140);
 }
 function activate(id) {
+  // A queued action can refer to a tab that has since been closed.
+  // Never deselect the live page or carry its address input to another tab.
+  const target = tabs.find((x) => x.id === id);
+  if (!target) return;
+  if (activeId !== id) {
+    hideSuggest();
+    urlEl.dataset.edited = '0';
+    urlEl.dataset.fresh = '0';
+  }
   linkHint.classList.remove('on');
   if (activeId !== id) announceTab('Switch to tab');
   if (activeId !== id) closeSiteInfo();
-  { const target = tabs.find((x) => x.id === id); if (target && !inWs(target)) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); } }
+  if (!inWs(target)) { currentWs = target.ws || 0; applyWsVisibility(); drawWorkspaces(); }
   if (typeof hidePreview === 'function') hidePreview();
   if (activeId !== id) pageFind.close(false);
   if (activeId !== id) pageSnapshot.cancel();

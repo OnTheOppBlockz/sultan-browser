@@ -251,6 +251,7 @@ const KIND_LABEL = { math: '', search: '', go: '', tab: 'Switch to tab', fav: 'F
 function drawSuggest() {
   urlEl.removeAttribute('aria-activedescendant');
   suggestEl.replaceChildren();
+  const owner = current();
   suggestions.forEach((sg, i) => {
     const b = el('button', { type: 'button', className: 'sg' + (i === suggestSel ? ' sel' : ''), role: 'option' });
     b.id = 'sg-option-' + i;
@@ -261,7 +262,11 @@ function drawSuggest() {
     b.append(el('span', { className: 't', textContent: sg.label }), el('span', { className: 'u', textContent: sg.detail }), el('span', { className: 'k', textContent: KIND_LABEL[sg.kind] }));
     b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the address bar focused
     const saved = ['fav', 'hist', 'later'].includes(sg.kind);
-    bindSavedLink(b, saved && sg.url, () => { hideSuggest(); urlEl.dataset.edited = '0'; openSuggestion(sg); });
+    bindSavedLink(b, saved && sg.url, () => {
+      // A late pointer action on another tab's results must not navigate this page.
+      if (current() !== owner || !suggestions.includes(sg)) return;
+      hideSuggest(); urlEl.dataset.edited = '0'; openSuggestion(sg);
+    }, () => current() === owner && suggestions.includes(sg));
     suggestEl.append(b);
   });
   suggestEl.hidden = suggestions.length === 0;
@@ -277,7 +282,12 @@ function openSuggestion(sg) {
     urlEl.select();
     return;
   }
-  if (sg.kind === 'tab' && tabs.some((t) => t.id === sg.tabId)) { activate(sg.tabId); focusPage(); return; }
+  if (sg.kind === 'tab') {
+    // Switching to a result is not a request to navigate the current tab.
+    if (tabs.some((t) => t.id === sg.tabId)) { activate(sg.tabId); focusPage(); }
+    else { showUrl(safeUrl(current()?.view)); toast('Not available.'); }
+    return;
+  }
   const t = current();
   if (t) { go(t.view, sg.url); t.view.focus(); }
 }

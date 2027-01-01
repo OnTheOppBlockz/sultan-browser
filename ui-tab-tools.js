@@ -164,10 +164,28 @@ function showUrl(url) {
 
 /* ---------- tab islands (like Opera GX): a page and the tabs opened from its links share a coloured line ---------- */
 const collapsedIslands = new Set(); // ids of island roots folded into one tab
+// Follow the full opener chain. A fixed depth of 20 splits a long island
+// even though each tab is still open; guard malformed cycles without a tab cap.
+function tabRoot(byId) {
+  const roots = new Map();
+  return t => {
+    const chain = [], seen = new Set();
+    let r = t;
+    while (!roots.has(r) && !seen.has(r)) {
+      seen.add(r); chain.push(r);
+      if (!r.openedBy || !byId.has(r.openedBy)) break;
+      r = byId.get(r.openedBy);
+    }
+    const root = roots.get(r) || (seen.has(r) && chain.at(-1) !== r
+      ? chain.slice(chain.indexOf(r)).reduce((a, b) => a.id < b.id ? a : b) : r);
+    for (const x of chain) roots.set(x, root);
+    return root;
+  };
+}
 function islandOf(t) {
   if (t.group) return null;
   const byId = new Map(tabs.map((x) => [x.id, x]));
-  const rootOf = (x) => { let r = x, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
+  const rootOf = tabRoot(byId);
   const root = rootOf(t);
   const members = tabs.filter((x) => rootOf(x) === root && !x.pinned && !x.group);
   return members.length >= 2 ? { root, members } : null;
@@ -176,7 +194,7 @@ function refreshIslands() {
   updateStrip();
   refreshGroups();
   const byId = new Map(tabs.map((t) => [t.id, t]));
-  const rootOf = (t) => { let r = t, n = 0; while (r.openedBy && byId.has(r.openedBy) && n++ < 20) r = byId.get(r.openedBy); return r; };
+  const rootOf = tabRoot(byId);
   const byElement = new Map(tabs.map(t => [t.tab, t]));
   const order = [...tabsEl.children].map(el => byElement.get(el)).filter(Boolean);
   let i = 0;
