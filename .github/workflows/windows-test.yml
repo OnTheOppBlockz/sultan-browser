@@ -207,7 +207,7 @@ jobs:
           node test/native-video-day.js || (echo "retrying once"; node test/native-video-day.js)
           for k in 1 2 3 4; do PART=$k node test/native-film-346.js || (echo "retrying once"; PART=$k node test/native-film-346.js) || exit 1; done
           for k in 1 2 3; do PART=$k node test/native-keyboard-343.js || (echo "retrying once"; PART=$k node test/native-keyboard-343.js) || exit 1; done
-          for t in many-tabs native-tab-limit-urgent blocking-questions-350; do node test/$t.js || (echo "retrying once"; node test/$t.js) || exit 1; done
+          for t in many-tabs native-tab-limit-urgent blocking-questions-350 ad-places; do node test/$t.js || (echo "retrying once"; node test/$t.js) || exit 1; done
           for k in move lock restart; do PART=$k node test/native-groups-100.js || (echo "retrying once"; PART=$k node test/native-groups-100.js) || exit 1; done
           node test/sign-in-forms.js || (echo "retrying once"; node test/sign-in-forms.js)
           node test/sign-in-forms-2.js || (echo "retrying once"; node test/sign-in-forms-2.js)

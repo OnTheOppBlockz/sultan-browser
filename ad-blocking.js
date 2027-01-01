@@ -261,12 +261,61 @@ function notify(message) {
   if (ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('toast', message);
 }
 
+// What is left of an ad place: a box with nothing in it but its label ("Advertisement"), or one that only held a blocked ad.
+// Only boxes without any content of the site's own. If the page puts something in later, the box comes back.
+/* global MutationObserver, document, getComputedStyle, innerHeight, innerWidth, performance -- this one runs in the page, in Sultan's own world */
+function foldPlaces(addresses) {
+  if (!document.body || document.fullscreenElement) return;
+  const blocked = new Set(addresses), state = globalThis.__sultanPlaces ||= { folded: new Map(), urls: new Set() };
+  for (const url of blocked) state.urls.add(url);
+  if (performance.now() - state.at < 900) return; // pages that ask for ads all the time; a later look is already on its way
+  state.at = performance.now();
+  const LABEL = /^[\s\-\u2013\u2014*:|.\u00d7\u2715x]*(?:(?:advertisement|advertising|advert|ads?|sponsored|sponsored content|continue reading below|report (?:this )?ad|close(?: ad)?|remove ads|ad ?choices|anzeigen?|werbung|publicit\u00e9|annonce|publicidad|anuncio|publicidade|an\u00fancio|pubblicit\u00e0|annuncio|advertentie|reclame|reklama?|\u0440\u0435\u043a\u043b\u0430\u043c\u0430|mainos|reklame)[\s\-\u2013\u2014*:|.\u00d7\u2715x]*)?$/i;
+  const CONTENT = 'img,picture,video,audio,canvas,svg,iframe,object,embed,input,select,textarea,form,h1,h2,h3,[contenteditable],[role=tab],[role=dialog],[aria-live]';
+  const shown = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const isAd = (e) => e.hasAttribute('data-sultan-blocked') || (e.localName === 'script' && state.urls.has(e.src)) || e.matches('ins.adsbygoogle, [data-ad-slot], [id^="div-gpt-ad"], [id^="google_ads_iframe"]');
+  // Nothing of the site's own in it: every text a label, no picture, no field, no link but one with a label
+  const empty = (e) => {
+    if (e.matches(CONTENT) || [...e.querySelectorAll(CONTENT)].some((c) => shown(c) && !(c.localName === 'svg' && c.closest('button')))) return false;
+    for (let w = document.createTreeWalker(e, 4), n = w.nextNode(); n; n = w.nextNode()) if (n.data.trim() && !/^(script|style|noscript|template)$/.test(n.parentElement.localName) && shown(n.parentElement) && !LABEL.test(n.data)) return false;
+    return !/url\(/.test(getComputedStyle(e).backgroundImage);
+  };
+  const STOP = 'body,html,main,article,nav,header,footer,form,label,button,a,td,tr,table,[role=tablist]';
+  const fold = (e) => {
+    if (state.folded.has(e)) return;
+    state.folded.set(e, [e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]);
+    e.style.setProperty('display', 'none', 'important');
+  };
+  const look = (start, ad) => {
+    let best = null, r;
+    for (let e = start, i = 0; e && i < 5 && !e.matches(STOP) && empty(e); e = e.parentElement, i++) {
+      const size = e.getBoundingClientRect(), page = size.height > innerHeight * 0.6 && size.width > innerWidth * 0.5; // that large: the place of a whole page
+      if (shown(e) && size.height >= 2 && !page) { best = e; r = size; }
+    }
+    if (!best) return;
+    const text = best.innerText.trim(), spare = r.height - (text ? 24 * text.split('\n').length : 0), bar = /^(fixed|sticky)$/.test(getComputedStyle(best).position);
+    if (ad || best.querySelector('[data-sultan-blocked]') || (text && !bar && spare >= 60)) fold(best);
+  };
+  for (const e of document.querySelectorAll('[data-sultan-blocked], script[src], ins.adsbygoogle, [data-ad-slot], [id^="div-gpt-ad"]')) if (isAd(e)) look(e.localName === 'script' || !shown(e) ? e.parentElement : e, true);
+  for (let w = document.createTreeWalker(document.body, 4), n = w.nextNode(), i = 0; n && i < 20000; n = w.nextNode(), i++) if (n.data.length < 40 && n.data.trim().length > 1 && LABEL.test(n.data) && shown(n.parentElement)) look(n.parentElement, false);
+  if (!state.folded.size || state.observer) return;
+  state.observer = new MutationObserver((list) => {
+    for (const e of new Set(list.map((m) => (m.target.nodeType === 1 ? m.target : m.target.parentElement)))) for (const [box, [value, priority]] of state.folded) {
+      if (!box.contains(e)) continue;
+      // Hidden things have no size, so it is shown for the look; nothing is drawn in between
+      box.style.removeProperty('display'); if (value) box.style.setProperty('display', value, priority);
+      if (empty(box)) box.style.setProperty('display', 'none', 'important'); else state.folded.delete(box);
+    }
+  });
+  state.observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
 // How many ads and trackers were stopped on each tab's current page (shown on the shield)
 const blockedCount = new Map(); // tab id -> count
 let blockedTimer = null;
 // When an ad frame, picture or player is blocked, the empty space it would have filled is folded away too
 // (the element, and wrappers around it that held nothing else). Runs in an isolated world the page can't see.
-const COLLAPSE_TYPES = new Set(['subFrame', 'image', 'media', 'object']);
+const COLLAPSE_TYPES = new Set(['subFrame', 'image', 'media', 'object', 'script']);
 const collapseQueue = new Map(); // webContents id -> Set of blocked addresses
 let collapseTimer = null;
 const COLLAPSE_JS = (urls) => `(() => {
@@ -292,7 +341,8 @@ const COLLAPSE_JS = (urls) => `(() => {
       fold(up);
     }
   }
-})();`;
+})();
+(${foldPlaces.toString()})(${JSON.stringify(urls)})`;
 function queueCollapse(details) {
   if (!COLLAPSE_TYPES.has(details.resourceType) || !details.webContentsId) return;
   let set = collapseQueue.get(details.webContentsId);
@@ -310,6 +360,7 @@ function runCollapse() {
     const run = () => { try { if (!wc.isDestroyed()) wc.executeJavaScriptInIsolatedWorld(1999, [{ code: js }]).catch(() => {}); } catch { /* gone */ } };
     run();
     setTimeout(run, 1200); // again once late layouts have settled
+    setTimeout(run, 4000); // and what waited for its ad until now
   }
   collapseQueue.clear();
 }
