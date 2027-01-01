@@ -94,12 +94,12 @@ const TRACKING_PARAMS = new Set(['__hsfp', '__hssc', '__hstc', '__s', '_hsenc', 
   'oly_anon_id', 'oly_enc_id', 'rb_clickid', 's_cid', 'ss_email_id', 'twclid', 'vero_conv', 'vero_id', 'wbraid', 'wickedid', 'yclid']);
 
 // Unlock never waits for the daily list refresh: the saved lists are used straight away
-// and fresh ones are downloaded in the background. Only the very first run waits for a download.
+// and fresh ones are downloaded in the background, including the first run.
 // Checked at the start and every six hours; after a failure again in 1, 5, 15 and then every 60 minutes
 let listTry = 0, listTimer = null;
 function refreshLists() {
   siteLists.refresh().then((ok) => { if (!ok) retryLists(); });
-  return initBlocker();
+  return initBlocker(true);
 }
 function retryLists(wait) {
   if (listTimer) return;
@@ -157,7 +157,7 @@ function takeFilters(rules, lists) {
 const RULE_FORMAT = 2; // raise it when Sultan reads the lists differently: an update then fetches them once, right away
 const keyOf = (lists) => JSON.stringify([RULE_FORMAT, ...lists]);
 let refreshing = null;
-async function initBlocker() {
+async function initBlocker(background = false) {
   if (!ctx.ElectronBlocker) return;
   const cache = ctx.userFile('adblock-engine-3.bin'); // -3: more lists, anti-ad scripts and extended hiding rules (refetched once)
   let age = Infinity;
@@ -175,7 +175,7 @@ async function initBlocker() {
   const next = Number(previous.next) || 0, wait = next - Date.now(); // some lists did not come last time: when to ask again
   let sameLists = false;
   try { sameLists = fs.readFileSync(ctx.userFile('adblock-lists.json'), 'utf8') === listKey; } catch { /* not noted yet */ }
-  if (refreshing) { if (!ctx.blocker) await refreshing; return; }
+  if (refreshing) { if (!ctx.blocker && !background) await refreshing; return; }
   if (ctx.blocker && popupRulesLoaded && sameLists) {
     if (next && wait > 0 && wait <= 12 * 3600000) { retryLists(wait); return; }
     if (!next && age <= LIST_MAX_AGE) return;
@@ -234,7 +234,7 @@ async function initBlocker() {
     refreshing = null;
     if (keyOf(wantedLists()) !== listKey) initBlocker();
   });
-  if (!ctx.blocker) await refreshing;
+  if (!ctx.blocker && !background) await refreshing;
 }
 
 /* ---------- pop-up ad rules, as uBlock Origin and Brave use them ---------- */
