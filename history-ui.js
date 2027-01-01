@@ -9,6 +9,21 @@ function visibleHistoryBounds(range, now = new Date()) {
   return [now.getTime() - hours * 3600000, end];
 }
 
+// English uses the default Unicode case mapping. Avoid ICU locale resolution
+// for every row in the two English interfaces; keep all other locales exact.
+function historySearchText(visit, readable, locale) {
+  const text = visit.title + ' ' + visit.url + ' ' + readable(visit.url);
+  return locale === 'en-US' || locale === 'en-GB' ? text.toLowerCase() : text.toLocaleLowerCase(locale);
+}
+
+// Keep the original shared array and order, including visits arriving while a
+// save is pending. Repeated splice shifts the surviving tail for every target.
+function compactHistoryVisits(visits, targets) {
+  let write = 0;
+  for (const visit of visits) if (!targets.has(visit)) visits[write++] = visit;
+  visits.length = write;
+}
+
 function drawHistory(body) {
   drawer.classList.add('history-page');
   const filter = el('input', { className: 'field', type: 'search', placeholder: T('Search history') });
@@ -89,7 +104,7 @@ function drawHistory(body) {
         if (!saved) throw Error();
       }
       // A new visit to the same URL is a different object. Keep it.
-      for (let i = history.length - 1; i >= 0; i--) if (targets.has(history[i])) history.splice(i, 1);
+      compactHistoryVisits(history, targets);
       if (bar.isConnected) { dismiss(); draw(); filter.focus(); }
       else refreshOpenHistory?.();
     } catch {
@@ -113,7 +128,7 @@ function drawHistory(body) {
     const [start, end] = visibleHistoryBounds(ranges.value);
     const query = filter.value.trim().toLocaleLowerCase(SULTAN_LANG);
     shown = history.filter(h => h.at >= start && h.at < end && Number.isFinite(new Date(h.at).getTime()) &&
-      (!query || (h.title + ' ' + h.url + ' ' + readable(h.url)).toLocaleLowerCase(SULTAN_LANG).includes(query))).sort((a, b) => b.at - a.at);
+      (!query || historySearchText(h, readable, SULTAN_LANG).includes(query))).sort((a, b) => b.at - a.at);
     remove.disabled = !shown.length;
     remove.textContent = T('Delete') + ' (' + count.format(shown.length) + ')';
     status.textContent = shown.length ? T('History') + ' · ' + count.format(shown.length) :
