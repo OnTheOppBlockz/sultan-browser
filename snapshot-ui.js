@@ -3,6 +3,39 @@ const pageSnapshotImpl = (() => {
   // Wait for cancelled captures to finish restoring scroll before a new one starts.
   const captureTails = new WeakMap();
   const canvas = (width, height) => el('canvas', { width, height });
+  // DOM client coordinates and DOMRect use the same CSS units, even when
+  // the monitor or page zoom changes. Map to the actual captured pixels once.
+  function snapshotPoint(rect, x, y, width, height) {
+    if (![rect.left,rect.top,rect.width,rect.height,x,y,width,height].every(Number.isFinite) ||
+        rect.width <= 0 || rect.height <= 0 || width <= 0 || height <= 0) return null;
+    const clamp = n => Math.max(0, Math.min(1, n));
+    return [Math.round(clamp((x-rect.left)/rect.width)*width),
+      Math.round(clamp((y-rect.top)/rect.height)*height)];
+  }
+  function fullGeometry(page, tile) {
+    if (![page.width,page.height,page.total,page.y,tile.width,tile.height].every(Number.isFinite) ||
+        page.width <= 0 || page.height <= 0 || page.total <= 0 || tile.width <= 0 || tile.height <= 0) throw Error();
+    const width = Math.min(tile.width, 2000);
+    const scale = width / tile.width * tile.height / page.height;
+    const rawHeight = Math.round(scale * Math.min(20000, page.total));
+    const height = Math.min(rawHeight, 20000);
+    if (!height || width * height > 40000000) throw Error();
+    return { width, height, scale, capped: rawHeight > 20000 || page.total > 20000 };
+  }
+  function sameViewport(a, b, y) {
+    return !!b && a.width === b.width && a.height === b.height && a.total === b.total && Number.isFinite(b.y) && Math.abs(b.y-y) <= 1;
+  }
+  function tileSlice(geometry, page, tile, y, covered) {
+    const top = Math.round(y * geometry.scale), bottom = Math.round((y + page.height) * geometry.scale);
+    if (top > covered || bottom <= top) throw Error();
+    const from = Math.max(top, covered), to = Math.min(bottom, geometry.height);
+    if (to <= from) return null;
+    // A clamped last scroll can overlap the previous tile. Keep already
+    // captured rows; crop the source tile to only its uncovered interval.
+    const sourceTop = (from-top)*tile.height/(bottom-top);
+    const sourceHeight = (to-from)*tile.height/(bottom-top);
+    return { sourceTop, sourceHeight, from, height: to-from, end:to };
+  }
   function dropCard() {
     card?.remove();
     clearTimeout(cardTimer);
@@ -25,8 +58,9 @@ const pageSnapshotImpl = (() => {
   function cancel() {
     dropCard();
     if (!session) return;
-    const { dialog, view, navigate, capturing } = session;
+    const { dialog, view, navigate, capturing, stopGeometry } = session;
     session = null;
+    stopGeometry?.();
     if (!capturing) view.removeEventListener('did-start-navigation', navigate);
     dialog.close();
     dialog.remove();
@@ -52,6 +86,15 @@ const pageSnapshotImpl = (() => {
     view.addEventListener('did-start-navigation', navigate);
     dialog.oncancel = event => { event.preventDefault(); cancel(); };
     const state = session = { dialog, view, navigate, capturing: false, navigated: false };
+    const checkGeometry = () => {
+      if (session !== state || !state.frame) return;
+      const now = view.getBoundingClientRect(), old = state.frame;
+      if (['left','top','width','height'].some(k => Math.abs(now[k]-old[k]) > .5)) cancel();
+    };
+    const observer = new ResizeObserver(checkGeometry);
+    observer.observe(view);
+    window.addEventListener('resize', checkGeometry);
+    state.stopGeometry = () => { observer.disconnect(); window.removeEventListener('resize', checkGeometry); };
     const valid = () => state === session && current()?.view === view && !bossOn && mode === 'real';
     function action(label, fn) {
       const b = el('button', { type: 'button', className: 'btn ghost', textContent: T(label) });
@@ -121,36 +164,43 @@ const pageSnapshotImpl = (() => {
           if (!valid()) return;
           const full = label === 'Full page';
           const page = full && await call('measure');
-          if (full && (!(page.height > 0) || !(page.total > 0))) throw Error();
-          let image, capped = false;
+          if (full && (!(page?.width > 0) || !(page.height > 0) || !(page.total > 0) || !Number.isFinite(page.y))) throw Error();
+          let image, geometry, covered = 0, capped = false;
           try {
             let y = 0;
             do {
               if (full) {
                 if (Math.abs(await call('scroll', y) - y) > 1) throw Error();
                 await new Promise(resolve => setTimeout(resolve, 90));
+                if (!sameViewport(page, await call('measure'), y)) throw Error();
               }
               const tile = new Image();
               tile.src = await call('tile');
               await tile.decode();
               if (!valid() || !tile.width || !tile.height) throw Error();
               if (!image) {
-                const width = full ? Math.min(tile.width, 2000) : tile.width;
-                const h = full ? Math.round(width / tile.width * tile.height * Math.min(20000, page.total) / page.height) : tile.height;
-                if (!h || width * Math.min(h, 20000) > 40000000) throw Error();
-                capped = h > 20000 || page.total > 20000;
-                image = canvas(width, Math.min(h, 20000));
+                if (full) {
+                  geometry = fullGeometry(page, tile);
+                  image = canvas(geometry.width, geometry.height);
+                  capped = geometry.capped;
+                } else image = canvas(tile.width, tile.height);
               }
-              const height = image.width * tile.height / tile.width;
-              const top = full ? Math.round(y * height / page.height) : 0;
-              // Adjacent scaled tiles must round their shared edge identically.
-              const bottom = full ? Math.round((y + page.height) * height / page.height) : image.height;
-              image.getContext('2d').drawImage(tile, 0, top, image.width, bottom - top);
-              if (!full || bottom >= image.height) break;
+              if (!full) {
+                image.getContext('2d').drawImage(tile, 0, 0);
+                break;
+              }
+              if (!sameViewport(page, await call('measure'), y)) throw Error();
+              const piece = tileSlice(geometry, page, tile, y, covered);
+              if (!piece) throw Error();
+              image.getContext('2d').drawImage(tile, 0,piece.sourceTop,tile.width,piece.sourceHeight,
+                0,piece.from,image.width,piece.height);
+              covered = piece.end;
+              if (covered >= image.height) break;
               const next = Math.min(y + page.height, page.total - page.height);
               if (next <= y) break;
               y = next;
             } while (valid());
+            if (full && valid() && covered !== image?.height) throw Error();
           } finally {
             if (full && !state.navigated && view.isConnected && safeUrl(view) === state.url) {
               await window.sultan.snapshot(id, 'scroll', page.y);
@@ -180,6 +230,7 @@ const pageSnapshotImpl = (() => {
     // Selecting happens right on top of the page, everything else in a normal dialog
     function place(onPage) {
       const box = onPage && view.getBoundingClientRect();
+      state.frame = box || null;
       dialog.className = onPage ? 'snapshot snip' : 'snapshot';
       dialog.style = onPage ? `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px` : '';
       bar.setAttribute('style', onPage ? 'flex-wrap:wrap;justify-content:center;max-height:calc(100% - 24px);overflow:auto' : '');
@@ -239,21 +290,20 @@ const pageSnapshotImpl = (() => {
       }
       paint();
       function point(e) {
-        const r = surface.getBoundingClientRect();
-        const unit = n => Math.max(0, Math.min(1, n));
-        return [Math.round(unit((e.clientX-r.left)/r.width)*base.width),
-          Math.round(unit((e.clientY-r.top)/r.height)*base.height)];
+        return snapshotPoint(surface.getBoundingClientRect(), e.clientX,e.clientY,base.width,base.height);
       }
       surface.onpointerdown = e => {
         if (!valid() || regionCommitted || stroke || !e.isPrimary || e.button !== 0) return;
+        const start = point(e); if (!start) return;
         surface.setPointerCapture(e.pointerId);
-        stroke = { pointerId: e.pointerId, type: tool, points: [point(e)] };
+        stroke = { pointerId: e.pointerId, type: tool, points: [start] };
         marks.push(stroke);
       };
       surface.onpointermove = e => {
         if (!stroke || e.pointerId !== stroke.pointerId) return;
-        if (crop || stroke.type === 'Arrow') stroke.points[1] = point(e);
-        else stroke.points.push(point(e));
+        const next = point(e); if (!next) return;
+        if (crop || stroke.type === 'Arrow') stroke.points[1] = next;
+        else stroke.points.push(next);
         paint();
       };
       function discardStroke(e) {
@@ -266,6 +316,7 @@ const pageSnapshotImpl = (() => {
       surface.onlostpointercapture = discardStroke;
       surface.onpointerup = e => {
         if (!stroke || e.pointerId !== stroke.pointerId) return;
+        if (!point(e)) { discardStroke(e); return; }
         surface.onpointermove(e);
         const [x,y] = stroke.points[0], [a,b] = stroke.points.at(-1);
         stroke = null;

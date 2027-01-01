@@ -19,7 +19,7 @@ function install({ ipcMain, dialog, nativeImage, window, allowed, tabContents })
         if (action === 'scroll' && !Number.isFinite(data)) return null;
         const code = action === 'scroll'
           ? 'window.scrollTo({top:' + data + ',behavior:"instant"}); window.scrollY'
-          : '({ y:scrollY, height:innerHeight, total:document.scrollingElement.scrollHeight })';
+          : '({ y:scrollY, width:innerWidth, height:innerHeight, total:document.scrollingElement.scrollHeight })';
         const result = await wc.executeJavaScriptInIsolatedWorld(991, [{ code }]);
         return valid() ? result : null;
       }
