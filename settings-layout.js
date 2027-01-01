@@ -219,11 +219,11 @@ function settingsLayout(root) {
   let displayed = '';
   let lastQuery = '';
   for (const [id, label] of Object.entries(SETTINGS_PAGES)) {
-    const title = el('h3', { textContent: T(label), id: 'category-' + id });
+    const title = el('h3', { textContent: T(label), id: 'category-' + id, dir: 'auto' });
     const panel = el('section', { id: 'settings-' + id }, title);
     panel.setAttribute('aria-labelledby', title.id);
     pages[id] = panel;
-    const button = el('button', { type: 'button', textContent: T(label) });
+    const button = el('button', { type: 'button', textContent: T(label), dir: 'auto' });
     button.append(el('span', { className: 'match-count', translate: false }));
     button.dataset.category = id;
     button.setAttribute('aria-controls', panel.id);

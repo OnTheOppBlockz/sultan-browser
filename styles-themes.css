@@ -345,6 +345,13 @@ html[data-sidebar=right] body:not(.plain) .gxmenu {
 :root[data-sidebar=right] body:not(.plain) .gxmenu::before { background: linear-gradient(270deg, var(--accent), transparent); }
 body:not(.plain) .gxmenu .gm-item { flex-wrap: wrap; text-align: start; }
 body:not(.plain) .gxmenu .gm-item kbd { min-inline-size: 0; overflow-wrap: anywhere; }
+body:not(.plain) .gxmenu .gm-item > span {
+  flex: 1 1 12ch; min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; text-align: start;
+}
+body:not(.plain) .gxmenu .gm-item kbd { flex: 0 1 auto; max-inline-size: 100%; }
+body:not(.plain) .gxmenu .gm-vrow { grid-template-columns: minmax(0, 1fr); }
+body:not(.plain) .gxmenu .gm-vbtn { min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+
 
 /* Use the modal's effective (zoomed) content width rather than window
    width: at 150% the same window needs the one-column layout sooner. */
@@ -366,6 +373,15 @@ body:not(.plain) .gxmenu .gm-item kbd { min-inline-size: 0; overflow-wrap: anywh
     max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
   }
   .settings-layout .settings-results { padding-inline: 4px; min-height: 0; }
+  /* A translated category may use several lines; keep the results reachable
+     even when the effective height is reduced by the shell scale. */
+  .settings-layout .settings-nav {
+    max-block-size: calc(27vh / var(--shell-scale, 1)); overflow: auto;
+  }
+  #modal-body.settings-layout .settings-results .row > :is(.field,select) {
+    flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0;
+  }
+
 }
 
 /* Keep variable extension/optional tools on one scrollable row instead of
@@ -417,6 +433,15 @@ body:not(.plain) .ws-btn:focus-visible { outline: 2px solid var(--accent-text); 
     min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start; padding: 6px;
   }
   .settings-layout .settings-results { padding-inline: 4px; min-height: 0; }
+  /* A translated category may use several lines; keep the results reachable
+     even when the effective height is reduced by the shell scale. */
+  .settings-layout .settings-nav {
+    max-block-size: calc(27vh / var(--shell-scale, 1)); overflow: auto;
+  }
+  #modal-body.settings-layout .settings-results .row > :is(.field,select) {
+    flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0;
+  }
+
   #modal-body.settings-layout .settings-results .row > :is(.label, .hint) { min-inline-size: 0; flex: 1 1 100%; }
   #modal-body.settings-layout .settings-results .row > :is(.btn, select, .field) {
     max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
@@ -466,4 +491,19 @@ body:not(.plain) .url-wrap:dir(rtl) .url-lock { left: auto; right: 4px; }
 body:not(.plain) .url-wrap:dir(rtl) .url-frame > .url-act { right: auto; left: 8px; }
 body:not(.plain) .url-wrap:dir(rtl) #url { padding-left: 14px; padding-right: 37px; }
 body:not(.plain) .url-wrap:dir(rtl):has(.url-frame > .url-act:not([hidden])) #url { padding-left: 40px; }
+}
+
+/* Compact dialogs and 150% shell zoom: do not squeeze translated actions
+   beside each other or cut a word at the card's edge. */
+@media (max-width: 760px) {
+  body:not(.plain) #modal-body :is(.ask-buttons,.page-dialog-actions,.toolbar-actions,.bm-actions) { flex-wrap: wrap; min-inline-size: 0; }
+  body:not(.plain) #modal-body :is(.ask-buttons,.page-dialog-actions,.toolbar-actions,.bm-actions) > button {
+    min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+  }
+  body:not(.plain) #modal-body :is(.row,.tour-card,.wn-card) { min-inline-size: 0; overflow-wrap: anywhere; }
+  body:not(.plain) #modal-body :is(.row,.appearance-choice) > :is(.field,select,textarea) {
+    min-inline-size: 0; max-inline-size: 100%;
+  }
+  body:not(.plain) #modal .card { overflow-wrap: anywhere; }
+  body:not(.plain) #modal .card-head { gap: 8px; }
 }

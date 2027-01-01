@@ -20,6 +20,7 @@ function openModal(title, build) {
   if (modalEl.hidden) modalOpener = document.activeElement;
   if (modalCleanup) { modalCleanup(); modalCleanup = null; }
   modalTitle.textContent = title;
+  modalTitle.dir = 'auto';
   modalBody.replaceChildren();
   build(modalBody);
   modalEl.hidden = false;

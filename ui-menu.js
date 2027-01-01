@@ -251,14 +251,14 @@ function menuEntries(collect) {
   const real = mode === 'real';
   const item = (label, keys, fn, opts = {}) => {
     if (collect) collect(label, keys, fn);
-    const b = el('button', { className: 'gm-item' + (opts.danger ? ' danger' : ''), type: 'button' }, el('span', { textContent: label }), el('kbd', { textContent: keys || '' }));
+    const b = el('button', { className: 'gm-item' + (opts.danger ? ' danger' : ''), type: 'button' }, el('span', { textContent: label, dir: 'auto' }), el('kbd', { textContent: keys || '', dir: 'ltr' }));
     b.addEventListener('click', () => { closeGxMenu(); fn(); });
     return b;
   };
   const sep = () => el('div', { className: 'gm-sep' });
   const vbtn = (label, keys, fn) => {
     if (collect) collect(label, keys, fn);
-    const b = el('button', { className: 'gm-vbtn', type: 'button', textContent: label, title: label + ' (' + keys + ')' }); b.addEventListener('click', () => { closeGxMenu(); fn(); }); return b; };
+    const b = el('button', { className: 'gm-vbtn', type: 'button', textContent: label, dir: 'auto', title: label + ' (' + keys + ')' }); b.addEventListener('click', () => { closeGxMenu(); fn(); }); return b; };
   return [
     el('div', { className: 'gm-head' }, el('b', { textContent: 'SULTAN' }), el('span', { textContent: real ? T('Private by default') : T('Browser') })),
     item('New tab', 'Ctrl+T', () => newTab()),
