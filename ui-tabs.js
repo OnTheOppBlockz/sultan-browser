@@ -72,16 +72,50 @@ const setTabColumn = (width) => {
     cover.addEventListener('pointercancel', up);
   });
 })();
+// A full strip scrolls, and nothing may look lost then: the tabs get narrower first, the button says how many are out of sight
+const tabsAway = document.getElementById('tabs-away');
+function outOfSight(tab, bounds = tabsEl.getBoundingClientRect()) {
+  const r = tab.getBoundingClientRect(), middle = (r.left + r.right) / 2;
+  return middle < bounds.left || middle > bounds.right;
+}
+function countAway() {
+  const bounds = tabsEl.getBoundingClientRect(), away = overflowBtn.hidden ? 0 : tabs.filter((t) => t.tab.offsetWidth && outOfSight(t.tab, bounds)).length;
+  if (tabsAway.textContent !== (away ? String(away) : '')) tabsAway.textContent = away || '';
+  tabsEl.classList.toggle('more-before', !overflowBtn.hidden && tabsEl.scrollLeft > 4);
+  tabsEl.classList.toggle('more-after', !overflowBtn.hidden && tabsEl.scrollLeft < tabsEl.scrollWidth - tabsEl.clientWidth - 4);
+}
+tabsEl.addEventListener('scroll', () => requestAnimationFrame(countAway), { passive: true });
+// A link opened a tab behind this one: bring it into sight, unless that would push away the tab you are on
+function revealTab(tab) {
+  requestAnimationFrame(() => {
+    if (!tab.isConnected || !tab.offsetWidth) return;
+    updateStrip();
+    const from = tabsEl.scrollLeft;
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const front = current()?.tab;
+    if (front && !tabRail() && outOfSight(front)) tabsEl.scrollLeft = from;
+    countAway();
+    if (!overflowBtn.hidden) playEntrance(overflowBtn, 'grew');
+  });
+}
+function crowded() {
+  if (tabRail() || tabsEl.classList.contains('compact')) return false;
+  const top = tabsEl.parentElement, style = getComputedStyle(top);
+  const room = top.clientWidth - parseFloat(style.paddingRight) - parseFloat(style.paddingLeft) - [...top.children].reduce((sum, x) => sum + (x === tabsEl || x === overflowBtn ? 0 : x.offsetWidth), 0);
+  return tabs.reduce((sum, t) => sum + (!t.tab.offsetWidth ? 0 : t.pinned ? t.tab.offsetWidth : 130), 30) > room;
+}
 let stripFrame = 0;
 function updateStrip() {
   if (stripFrame) return;
   stripFrame = requestAnimationFrame(() => {
     stripFrame = 0;
+    tabsEl.classList.toggle('crowded', crowded());
     const hidden = tabRail() || tabsEl.scrollWidth <= tabsEl.clientWidth + overflowBtn.offsetWidth;
     if (overflowBtn.hidden !== hidden) {
       if (hidden && document.activeElement === overflowBtn) document.getElementById('btn-tabsearch').focus();
       overflowBtn.hidden = hidden;
     }
+    countAway();
     const selected = current()?.tab;
     if (!selected || !selected.offsetWidth) return;
     const bounds = tabsEl.getBoundingClientRect();
@@ -640,6 +674,7 @@ function newTab(url = START_PAGE, opts = {}) {
   } else tabsEl.appendChild(tab);
   tab.classList.toggle('ws-hidden', !inWs(t));
   if (interfaceReady) playEntrance(tab, 'arriving');
+  updateStrip();
   tabObserver.observe(tab);
   // Refresh open search results after a background or restored tab joins the strip.
   // The queued refresh preserves the displayed selection by identity.
@@ -649,6 +684,7 @@ function newTab(url = START_PAGE, opts = {}) {
   if (opts.background && current()) {
     selector.setAttribute('aria-pressed', 'false');
     applyAudio();
+    revealTab(tab);
     return t;
   }
   if (!opts.quiet) announceTab('New tab');
@@ -756,7 +792,7 @@ function attachTabView(t, url) {
     page.search = new URLSearchParams({ c: 0, d: 'HTTP ' + code, u: url, ...errorTheme() }).toString();
     go(view, page.href);
   });
-  view.addEventListener('did-stop-loading', () => { t.knownUrl = ''; tab.classList.remove('loading'); if (activeId === id) updateNav(); else restSoon(t); });
+  view.addEventListener('did-stop-loading', () => { t.knownUrl = ''; tab.classList.remove('loading'); if (activeId === id) { refreshCommittedAddress(t, view); updateNav(); } else restSoon(t); });
   view.addEventListener('did-fail-load', async (e) => {
     if (!e.isMainFrame || e.errorCode === -3) return; // -3 = cancelled (e.g. a download or a newer click)
     let code = e.errorCode;
@@ -796,7 +832,7 @@ function attachTabView(t, url) {
     if (t.theater) setTheaterChrome(t, false); // a new page starts without theater mode
     if (t.pinned) savePins(); // a pinned tab remembers where it is
     remember(safeUrl(view), t.title);
-    if (activeId === id) { showUrl(safeUrl(view)); updateShield(); updateNav(); }
+    if (activeId === id) { refreshCommittedAddress(t, view); updateShield(); updateNav(); }
     // A new site: drop the old site's icon until the new one arrives (some sites have none)
     let navHost = ''; try { const u = new URL(safeUrl(view)); if (/^https?:$/.test(u.protocol)) navHost = u.hostname; } catch { /* not a web page */ }
     if (!navHost || navHost !== t.iconHost) favEl.hidden = true;
@@ -804,7 +840,7 @@ function attachTabView(t, url) {
     setBadge();
     injectCap(view);
   });
-  view.addEventListener('did-navigate-in-page', () => { t.knownUrl = ''; if (activeId === id) { showUrl(safeUrl(view)); updateNav(); } });
+  view.addEventListener('did-navigate-in-page', (e) => { if (!e.isMainFrame) return; t.knownUrl = ''; if (activeId === id) { refreshCommittedAddress(t, view); updateNav(); } });
 
   viewsEl.appendChild(view);
 }
@@ -894,6 +930,7 @@ function activate(id) {
   // Never deselect the live page or carry its address input to another tab.
   const target = tabs.find((x) => x.id === id);
   if (!target) return;
+  const addressTabChanged = activeId !== id;
   if (activeId !== id) {
     hideSuggest();
     urlEl.dataset.edited = '0';
@@ -928,7 +965,7 @@ function activate(id) {
     t.view.classList.toggle('split-right', !!pair && t.id === pair[1]);
     t.view.classList.toggle('split-focus', !!pair && on);
     t.tab.classList.toggle('split', !!splitPair && splitPair.includes(t.id));
-    if (on) showUrl(safeUrl(t.view));
+    if (on) refreshCommittedAddress(t, t.view, addressTabChanged);
   }
   applyAudio();
   updateNav();

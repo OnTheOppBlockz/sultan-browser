@@ -24,14 +24,13 @@ const runtime = vm.createContext({ URL, urlEl: field, document: doc, location: {
 });
 const helpers = address.includes('function formatCommittedAddress(') ? between(address, 'function formatCommittedAddress(', '// File names, not sites') : '';
 vm.runInContext(between(tools, 'function safeUrl(', '// For checks that run every second') + '\n' + between(tools, 'const readable =', '/* ---------- tab islands') + '\n' + helpers + '\n' + between(address, 'let selectOnMouseUp =', "document.getElementById('url-form')"), runtime);
-// An ordinary abandoned search edit should not stay visible after focus has left the bar.
-// This behavioral regression fails on the unchanged original, before any new-helper assertions.
+// Words you typed stay when you click elsewhere, as in every browser; Esc brings the address back.
 active = { id: 0, view: guest('https://example.invalid/article') };
 vm.runInContext('showUrl(safeUrl(current().view))', runtime);
 doc.activeElement = field; field.value = 'unfinished search'; for (const fn of events.get('input')) fn();
 doc.activeElement = null; for (const fn of events.get('blur')) fn();
-assert.equal(field.value, 'https://example.invalid/article', 'Abandoned input is replaced by the current page address');
-console.log('PASS abandoned input restores current page on blur');
+assert.equal(field.value, 'unfinished search', 'typed words stay');
+console.log('PASS typed words stay on blur');
 assert.ok(helpers, 'Job 2 adds committed-address formatter');
 
 const api = vm.runInContext('({ formatCommittedAddress, refreshCommittedAddress })', runtime);
@@ -48,7 +47,7 @@ run('new guest pending first load remains blank', () => { active = { id: 3, view
 run('redirect commit, same-document update and back', () => { active = a; for (const u of ['https://second.invalid/result', 'https://second.invalid/result#details', 'https://first.invalid/old']) { a.view.committed = u; api.refreshCommittedAddress(); check(u); } });
 run('committed error shows its failed destination', () => { a.view.committed = 'file:///sultan/error.html?u=' + encodeURIComponent('https://offline.invalid/path') + '&c=-106'; api.refreshCommittedAddress(); check('https://offline.invalid/path'); });
 run('local home clears the bar', () => { a.view.committed = 'file:///sultan/start.html#local'; api.refreshCommittedAddress(); check(''); assert.equal(field.dir, 'auto'); });
-run('edits remain intact until blur', () => { a.view.committed = 'https://first.invalid/committed'; api.refreshCommittedAddress(); doc.activeElement = field; field.value = 'query words'; for (const fn of events.get('input')) fn(); assert.equal(field.dir, 'auto'); a.view.committed = 'https://first.invalid/new'; api.refreshCommittedAddress(); assert.equal(field.value, 'query words'); doc.activeElement = null; for (const fn of events.get('blur')) fn(); check('https://first.invalid/new'); });
+run('edits remain intact, also after blur', () => { a.view.committed = 'https://first.invalid/committed'; api.refreshCommittedAddress(); doc.activeElement = field; field.value = 'query words'; for (const fn of events.get('input')) fn(); assert.equal(field.dir, 'auto'); a.view.committed = 'https://first.invalid/new'; api.refreshCommittedAddress(); assert.equal(field.value, 'query words'); doc.activeElement = null; for (const fn of events.get('blur')) fn(); assert.equal(field.value, 'query words'); api.refreshCommittedAddress(); check('https://first.invalid/new'); });
 run('split focus or changed tab resets previous edit', () => { doc.activeElement = field; field.value = 'draft words'; field.dataset.edited = '1'; const before = hidden; active = b; api.refreshCommittedAddress(b, b.view, true); check('https://other.invalid/start'); assert.equal(field.dataset.edited, '0'); assert.equal(hidden, before + 1); doc.activeElement = null; });
 run('background and obsolete views are ignored', () => { const before = reads; api.refreshCommittedAddress(a, a.view); const old = b.view; b.view = guest('https://other.invalid/current'); api.refreshCommittedAddress(b, old); assert.equal(reads, before); check('https://other.invalid/start'); api.refreshCommittedAddress(); check('https://other.invalid/current'); });
 run('full copy returns exact committed address', () => { b.view.committed = 'https://caf%C3%A9.invalid/K%C3%B6ln'; api.refreshCommittedAddress(); check(new URL('https://caf%C3%A9.invalid/').href + 'Köln', b.view.committed); field.select(); let got; events.get('copy')[0]({ preventDefault() {}, clipboardData: { setData(type, value) { assert.equal(type, 'text/plain'); got = value; } } }); assert.equal(got, b.view.committed); });

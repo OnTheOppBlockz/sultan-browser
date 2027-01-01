@@ -37,7 +37,7 @@ for(const monitorScale of [1,1.25,1.5,2])for(const zoom of [1.5,2]){
     assert.equal(covered,geom.height);
     assert.equal(sameViewport(page,{...page,y:0},0),true);
     assert.equal(sameViewport(page,{...page,height:page.height+1},page.y),false);
-    assert.equal(sameViewport(page,{...page,total:page.total+1},page.y),false);
+    assert.equal(sameViewport(page,{...page,total:page.total+1},page.y),true); // pages that load more while you scroll
     assert.equal(sameViewport(page,{...page,y:3},0),false);
     stitches++;
   }

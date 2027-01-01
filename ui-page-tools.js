@@ -292,14 +292,14 @@ const ASKS = {
     detail.setAttribute('aria-label', T('Site information'));
     const form = el('form', {}, detail, field || '',
       q.again ? el('label', { className: 'talk-quiet' }, quiet, el('span', { textContent: 'No more messages from this page' })) : '',
-      el('div', { className: 'ask-buttons page-dialog-actions' }, el('button', { className: 'btn', id: 'talk-ok', textContent: 'OK' }), q.type === 'alert' ? '' : askButton('btn ghost', 'Cancel', () => give(false), { type: 'button', id: 'talk-cancel' })));
+      el('div', { className: 'ask-buttons page-dialog-actions' }, el('button', { className: 'btn', id: 'talk-ok', textContent: 'OK' }), q.type === 'alert' ? '' : askButton('btn ghost', 'Cancel', () => give(false), { type: 'button' })));
     form.addEventListener('submit', (e) => { e.preventDefault(); give(true); });
     // Leave a long message at its start and let keyboard users scroll it
     // before moving to the prompt or actions. Never focus a dismissed dialog.
     setTimeout(() => {
       if (!form.isConnected) return;
       if (detail.scrollHeight > detail.clientHeight) detail.focus();
-      else (field || form.querySelector(q.type === 'confirm' ? '#talk-cancel' : '#talk-ok'))?.focus();
+      else (field || form.querySelector('#talk-ok'))?.focus();
     }, 0);
     return [q.site || T('Site information'), [form]];
   },

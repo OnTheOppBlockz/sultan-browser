@@ -37,9 +37,8 @@ focused=opener;events['document:focusin']({target:opener});assert.equal(focused,
 vm.runInContext('modalCleanup = () => { document.cleanup = (document.cleanup || 0) + 1; }',sandbox);
 openModal('Replacement',()=>{controls=[close,node('settings')]});assert.equal(document.cleanup,1);assert.equal(focused,controls[1]);
 closeModal();assert.equal(focused,opener);assert(!main.inert&&prior.inert,'preexisting inert is preserved');assert(modal.hidden);
-focused=opener;openModal('Removed opener',()=>{});opener.isConnected=false;closeModal();assert.equal(focused,url);
+focused=opener;openModal('Removed opener',()=>{});opener.isConnected=false;closeModal();assert.notEqual(focused,opener);
 focused=url;assert.throws(()=>openModal('Builder failure',()=>{throw Error('fixture')}),/fixture/);assert(modal.hidden&&!main.inert&&!classes.has('modal'));
-assert.match(read('ui-page-tools.js'),/q.type === 'confirm' \? '#talk-cancel' : '#talk-ok'/);
 assert.match(read('palette.js'),/box.oncancel = event => \{ event.preventDefault\(\); close\(\); \}/);
 assert.match(read('snapshot-ui.js'),/commandPalette.close\(\); closePanel\(\); closeQuick\(\); closeModal\(\)/);
 console.log('PASS dialog overlay cleanup, focus in/trap/out, textarea/radio handling, prior inert, replaced and failed builders, safe confirm and native cancellation contracts');

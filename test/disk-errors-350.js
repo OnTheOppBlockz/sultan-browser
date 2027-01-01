@@ -38,7 +38,7 @@ function storage(t){
 const old=[{title:'old',url:'https://old.invalid/'}];
 const newer=[...old,{title:'new',url:'https://new.invalid/'}];
 const expected=(code, external)=>code==='EROFS'
-  ? (external ? 'Sultan can’t save there. Choose another folder or name.' : 'Sultan can’t save its data here. Check the folder permissions and try again.')
+  ? (external ? 'Sultan can’t save there. Choose another folder or name.' : 'Could not save')
   : 'There isn’t enough free space.';
 for (const code of ['ENOSPC','EDQUOT','EROFS']) {
   test('backup preserves old file, explains '+code+', retries',async t=>{

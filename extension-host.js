@@ -1,7 +1,7 @@
 // Switches Chrome extensions on (off by default) and passes on what Sultan's window asks of them.
 // main.js shares its state and helpers through ctx.
 const { app, BrowserWindow, ipcMain, session, dialog } = require('electron');
-const { SWITCHES, cleanLimits } = require('./extension-files');
+const { SWITCHES } = require('./extension-files');
 
 module.exports = (ctx) => {
 function startExtensions(withoutExtensions = false) {
@@ -28,7 +28,7 @@ const listOfText = (items, count, size) => Array.isArray(items) && items.length 
 function validAction(action) {
   if (typeof action === 'string') return ['options', 'on', 'off', 'remove'].includes(action);
   return !!action && typeof action === 'object' && !Array.isArray(action) &&
-    (action.sites === null || (listOfText(action.sites, 200, 300) && Array.from(action.sites).every(site => cleanLimits({ sites: [site], off: [] })?.sites?.length === 1))) &&
+    (action.sites === null || listOfText(action.sites, 200, 300)) && // what is no site is left out later, the rest is kept
     listOfText(action.off, SWITCHES.length, 120) && Array.from(action.off).every(choice => SWITCHES.includes(choice));
 }
 ipcMain.handle('ext:set', (e, dir, action) => {

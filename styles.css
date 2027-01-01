@@ -168,6 +168,18 @@ body.plain .tab .ph.home { background: hsl(220 12% 34%); color: #fff; corner-sha
 .tab.narrow:not(.pinned) { gap: 4px; padding: 0 15px 0 9px; }
 /* Tabs stop shrinking while their name is still readable; after that the strip scrolls */
 .tab:where(.active, :has(.audio:not([hidden]), .isl-count)) { min-width: 154px; }
+/* Many tabs: narrower, but the name keeps its room, because the cross only comes with the mouse, the keyboard or the front tab */
+.tabs.crowded .tab:where(:not(.pinned)) { min-width: 100px; }
+.tabs.crowded .tab:where(.active, :has(.audio:not([hidden]), .isl-count)):not(.pinned) { min-width: 130px; }
+.tabs.crowded .tab:not(.pinned, :hover, :focus-within, .active) .close { display: none; }
+.tabs.more-before { mask-image: linear-gradient(90deg, #0003, #000 26px); }
+.tabs.more-after { mask-image: linear-gradient(270deg, #0003, #000 26px); }
+.tabs.more-before.more-after { mask-image: linear-gradient(90deg, #0003, #000 26px calc(100% - 26px), #0003); }
+#btn-overflow:has(#tabs-away:not(:empty)) { width: auto; padding-inline: 6px 8px; display: flex; align-items: center; gap: 3px; color: var(--accent-text); }
+#btn-overflow[hidden] { display: none; }
+#tabs-away { font: 600 12px/1 var(--ui); }
+#btn-overflow.grew { animation: tabs-grew .5s ease-out; }
+@keyframes tabs-grew { 35% { scale: 1.25; } }
 /* Keep room for the close action even before hover, avoiding layout shifts.
    The selector remains labelled by its full title in the accessibility tree. */
 .tabs.compact .tab:not(.pinned) {

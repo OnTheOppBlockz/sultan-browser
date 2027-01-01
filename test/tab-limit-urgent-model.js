@@ -22,7 +22,7 @@ function fixture() {
   let active;
   const sb={tabs,tabsEl,urlEl,START_PAGE:'https://test.invalid/start',interfaceReady:false,nextId:1,currentWs:0,
     document:{createElement:()=>new Element()},T:x=>x,el:()=>new Element(),sound(){},spaceOf:()=>0,inWs:()=>true,
-    updateTabAudio(){},enableTabDrag(){},enableTabPreview(){},safeUrl:v=>v?.url||'',hueOf:()=>0,tabObserver:{observe(){}},
+    updateTabAudio(){},enableTabDrag(){},enableTabPreview(){},safeUrl:v=>v?.url||'',hueOf:()=>0,tabObserver:{observe(){}},updateStrip(){},revealTab(){},
     scheduleTabSearchRefresh(){},attachTabView(t,url){t.view={url,getWebContentsId:()=>t.id};},current:()=>active,applyAudio(){},
     announceTab(){},activate(id){active=tabs.find(t=>t.id===id);},focusPage(){},URL,Date,window:{sultan:{onOpenTabBehind(fn){sb.route=fn;}}}};
   vm.createContext(sb);

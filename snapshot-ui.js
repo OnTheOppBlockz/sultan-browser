@@ -23,7 +23,8 @@ const pageSnapshotImpl = (() => {
     return { width, height, scale, capped: rawHeight > 20000 || page.total > 20000 };
   }
   function sameViewport(a, b, y) {
-    return !!b && a.width === b.width && a.height === b.height && a.total === b.total && Number.isFinite(b.y) && Math.abs(b.y-y) <= 1;
+    // The page may grow meanwhile: many load more while you scroll
+    return !!b && a.width === b.width && a.height === b.height && Number.isFinite(b.y) && Math.abs(b.y-y) <= 1;
   }
   function tileSlice(geometry, page, tile, y, covered) {
     const top = Math.round(y * geometry.scale), bottom = Math.round((y + page.height) * geometry.scale);

@@ -144,7 +144,7 @@ window.addEventListener('online', () => {
 const readable = (url) => url.replace(/(?:%[89a-f][0-9a-f])+/gi, (m) => { try { const s = decodeURIComponent(m); return /^[\p{L}\p{M}\p{N}]+$/u.test(s) ? s : m; } catch { return m; } });
 urlEl.addEventListener('copy', (e) => {
   const exact = urlEl.dataset.exact || '';
-  if (urlEl.dataset.edited === '1' || !exact || urlEl.selectionStart !== 0 || urlEl.selectionEnd !== urlEl.value.length || urlEl.value !== readable(exact)) return;
+  if (urlEl.dataset.edited === '1' || !exact || urlEl.selectionStart !== 0 || urlEl.selectionEnd !== urlEl.value.length || urlEl.value !== formatCommittedAddress(exact)) return;
   e.preventDefault(); e.clipboardData.setData('text/plain', exact);
 });
 // Writes the page address into the address bar, without trampling on what you're typing
@@ -155,7 +155,8 @@ function showUrl(url) {
   const focused = document.activeElement === urlEl;
   if (focused && urlEl.dataset.edited === '1') return; // you're typing: leave it alone
   urlEl.dataset.exact = text;
-  text = readable(text);
+  text = formatCommittedAddress(text);
+  urlEl.dir = /^(?:view-source:)?https?:\/\//i.test(text) ? 'ltr' : 'auto';
   const allSelected = focused && urlEl.value.length > 0 && urlEl.selectionStart === 0 && urlEl.selectionEnd === urlEl.value.length;
   if (urlEl.value !== text) urlEl.value = text;
   updateTranslateBtn();

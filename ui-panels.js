@@ -36,11 +36,11 @@ function initialModalFocus() {
 modalEl.tabIndex = -1;
 modalEl.addEventListener('keydown', e => { if (e.key === 'Tab') cycleFocus(e, modalEl); });
 document.addEventListener('focusin', e => {
-  if (!modalEl.hidden && !modalEl.contains(e.target)) initialModalFocus();
+  if (!modalEl.hidden && !modalEl.contains(e.target) && !e.target.closest('#toast')) initialModalFocus();
 });
 function modalBackground(inert) {
   if (inert) {
-    for (const part of document.querySelectorAll('body > :is(.sidebar, .main, #gxmenu, #tabsearch, #site-info, #toast, .shot-card)')) {
+    for (const part of document.querySelectorAll('body > :is(.sidebar, .main, #gxmenu, #tabsearch, #site-info, .shot-card)')) {
       if (!modalInert.has(part)) modalInert.set(part, part.inert);
       part.inert = true;
     }
@@ -88,10 +88,6 @@ function closeModal() {
     const opener = modalOpener; modalOpener = null;
     if (!document.body.matches('.boss,.covered')) {
       if (opener !== document.body && visibleFocus(opener)) opener.focus({ preventScroll: true });
-      const fallback = document.getElementById('url');
-      if ((!opener || document.activeElement !== opener || opener === document.body) && visibleFocus(fallback)) {
-        fallback.focus({ preventScroll: true });
-      }
     }
   }
 }

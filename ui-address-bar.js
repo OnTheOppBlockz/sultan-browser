@@ -135,7 +135,7 @@ async function pasteAndGo() {
 let selectOnMouseUp = false;
 urlEl.addEventListener('input', () => { urlEl.dataset.edited = '1'; urlEl.dataset.fresh = '0'; urlEl.dir = 'auto'; });
 urlEl.addEventListener('mousedown', () => { urlEl.dataset.fresh = '0'; });
-urlEl.addEventListener('blur', () => { urlEl.dataset.edited = '0'; refreshCommittedAddress(); });
+urlEl.addEventListener('blur', () => { urlEl.dataset.edited = '0'; });
 urlEl.addEventListener('mousedown', () => { selectOnMouseUp = document.activeElement !== urlEl; });
 urlEl.addEventListener('focus', () => urlEl.select());
 urlEl.addEventListener('mouseup', (e) => { if (selectOnMouseUp) { e.preventDefault(); selectOnMouseUp = false; } });

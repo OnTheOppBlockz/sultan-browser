@@ -92,7 +92,7 @@ function shell() {
     inWs:t=>t.ws===runtime.currentWs || t.pinned && t.space===(runtime.currentWs===9?9:0),
     el:(tag,props,...children)=>{const n=new Node(tag); Object.assign(n,props); n.append(...children);return n},
     tabSilent:()=>false, T:s=>s, sound:noop, announceTab:noop, closeSiteInfo:noop,
-    enableTabDrag:noop, enableTabPreview:noop, hueOf:()=>0, playEntrance:noop,
+    enableTabDrag:noop, enableTabPreview:noop, hueOf:()=>0, playEntrance:noop, updateStrip:noop, revealTab:noop,
     scheduleTabSearchRefresh:noop, applyAudio:noop, updateNav:noop, updateShield:noop, refreshIslands:noop,
     refreshGroups:noop, applyWsVisibility:noop, drawWorkspaces:noop, clearPicked:noop, restSoon:noop,
     showPermbar:noop, hidePreview:noop, closeModal:noop, reportActiveTab:noop,
