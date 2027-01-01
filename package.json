@@ -115,6 +115,8 @@
       "ui-panels.js",
       "ui-control.js",
       "ui-settings.js",
+      "ui-settings-guide.js",
+      "ui-settings-refresh.js",
       "ui-sidebar.js",
       "ui-look.js",
       "ui-menu.js",
