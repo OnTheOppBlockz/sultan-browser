@@ -26,6 +26,7 @@
     },
     "files": [
       "main.js",
+      "main-hotkeys.js",
       "ad-blocking.js",
       "popup-ads.js",
       "aimed-rules.js",
