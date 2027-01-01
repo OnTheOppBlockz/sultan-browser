@@ -2,6 +2,7 @@
 // main.js shares its state and helpers through ctx.
 const { BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const { frameOwner, frameCurrent, permissionFrame } = require('./page-asks');
 
 module.exports = (ctx) => {
 /* ---------- site permissions: camera, microphone, location, notifications ---------- */
@@ -50,7 +51,7 @@ function finishQuestion(id, allow, remember = false, notify = false) {
   const p = pendingPerms.get(id);
   if (!p) return;
   pendingPerms.delete(id); clearTimeout(p.timer);
-  if (!p.session || p.session !== ctx.unlocked || ctx.mode !== 'real' || p.wc.isDestroyed()) { allow = false; remember = false; }
+  if (!p.session || p.session !== ctx.unlocked || ctx.mode !== 'real' || p.window !== ctx.mainWin || !p.window || p.window.isDestroyed() || !frameCurrent(p.wc, p.binding)) { allow = false; remember = false; }
   if (remember) {
     try { for (const k of p.kinds) setSitePerm(p.host, k, allow ? 'allow' : 'block'); }
     catch { allow = false; } // still settle every callback if saving fails
@@ -66,7 +67,14 @@ function watchMoves(wc) {
   const departed = () => {
     for (const [id, p] of pendingPerms) if (p.wc === wc) finishQuestion(id, false, false, true);
   };
-  wc.on('did-start-navigation', (e) => { if (e.isMainFrame && !e.isSameDocument) departed(); });
+  const childDeparted = () => {
+    for (const [id, p] of pendingPerms) if (p.wc === wc && !p.binding.top) finishQuestion(id, false, false, true);
+  };
+  wc.on('did-start-navigation', (e) => {
+    if (e.isSameDocument) return;
+    if (e.isMainFrame) departed(); else childDeparted();
+  });
+  wc.on('did-frame-navigate', (e) => { if (e.isMainFrame === false) childDeparted(); });
   wc.on('did-navigate', departed);
   wc.on('render-process-gone', departed);
   wc.once('destroyed', departed);
@@ -79,12 +87,12 @@ function asksTooOften(wc) {
   asked.set(wc, recent);
   return false;
 }
-function enqueueQuestion(wc, cb, host, site, kinds, file, key = null) {
+function enqueueQuestion(wc, cb, host, site, kinds, file, binding, key = null) {
   const session = ctx.unlocked;
-  if (!session) { cb(false); return; }
+  if (!session || !frameCurrent(wc, binding)) { cb(false); return; }
   // Only identical top-level document requests share an answer; never files or ambiguous frames.
   if (key) for (const p of pendingPerms.values()) {
-    if (p.wc === wc && p.key === key && p.session === session && p.window === ctx.mainWin) {
+    if (p.wc === wc && p.key === key && p.binding.frame === binding.frame && p.session === session && p.window === ctx.mainWin) {
       if (p.callbacks.length >= 6) cb(false); else p.callbacks.push(cb);
       return;
     }
@@ -92,18 +100,27 @@ function enqueueQuestion(wc, cb, host, site, kinds, file, key = null) {
   if (asksTooOften(wc)) { cb(false); return; }
   const id = ++permSeq;
   const timer = setTimeout(() => finishQuestion(id, false, false, true), 120000);
-  pendingPerms.set(id, { callbacks: [cb], timer, host, kinds, wc, key, session, window: ctx.mainWin });
+  pendingPerms.set(id, { callbacks: [cb], timer, host, kinds, wc, key, binding, session, window: ctx.mainWin });
   watchMoves(wc);
   try { ctx.mainWin.webContents.send('perm-ask', { id, wcId: wc.id, host: site, kinds, ...(file ? { file } : {}) }); }
   catch { finishQuestion(id, false); }
 }
 function permissionRequest(wc, permission, cb, details = {}) {
   // An email address or a link for another app: Sultan ctx.asks and opens it itself
-  if (permission === 'openExternal') { cb(false); if (wc && !wc.isDestroyed() && details.externalURL) ctx.asks.external(wc, details.externalURL); return; }
+  if (permission === 'openExternal') {
+    cb(false);
+    if (ctx.mode === 'real' && wc && !wc.isDestroyed() && wc.getType() === 'webview' && details.externalURL) {
+      const binding = permissionFrame(wc, details);
+      if (binding) ctx.asks.external(wc, details.externalURL, binding);
+    }
+    return;
+  }
   if (ALWAYS[permission]) return cb(permission !== 'fullscreen' || !popUp(wc));
   if (permission === 'display-capture') return cb(!!wc && !wc.isDestroyed() && ctx.mode === 'real'); // the picker is the question (page-asks.js)
   if (!ASKABLE[permission] || ctx.mode !== 'real' || !wc || wc.isDestroyed() || wc.getType() !== 'webview') return cb(false);
-  const origin = details.requestingUrl || wc.getURL();
+  const binding = permissionFrame(wc, details);
+  if (!binding) return cb(false);
+  const origin = binding.site;
   let host = '', site = '';
   try { const u = new URL(origin); if (u.protocol !== 'https:' && !ctx.localAddress(u.hostname)) return cb(false); host = u.hostname; site = u.origin === 'null' ? host : u.origin; } catch { return cb(false); }
   const kinds = permKinds(permission, details);
@@ -119,7 +136,7 @@ function permissionRequest(wc, permission, cb, details = {}) {
       if (requested.href === top.href) key = JSON.stringify([requested.href, permission, kinds]);
     } catch { /* no shared question */ }
   }
-  enqueueQuestion(wc, cb, host, site, kinds, undefined, key);
+  enqueueQuestion(wc, cb, host, site, kinds, undefined, binding, key);
 }
 // Files you give a page (photo and text editors): reading one you picked or dropped is fine, changing it is asked once per
 // file. The engine doesn't wait for an answer here, so the page ctx.asks through guest-preload.js and then tries again.
@@ -133,13 +150,15 @@ function fileCheck(origin, { fileAccessType, filePath }) {
   return false;
 }
 ipcMain.handle('sultan:file-ask', (e) => {
-  const wc = e.sender, origin = ctx.originOf(e.senderFrame ? e.senderFrame.url : ''), file = wantsChange.get(origin);
+  const wc = e.sender, binding = frameOwner(wc, e.senderFrame);
+  if (!binding) return false;
+  const origin = ctx.originOf(binding.site), file = wantsChange.get(origin);
   if (!origin || !file || ctx.mode !== 'real' || wc.getType() !== 'webview' || !ctx.recentGesture(wc) || !ctx.mainWin || ctx.mainWin.isDestroyed()) return false;
   wantsChange.delete(origin);
   return new Promise((resolve) => {
     const host = new URL(origin).hostname;
     const cb = (yes) => { if (yes) mayChange.add(origin + file); resolve(!!yes); };
-    enqueueQuestion(wc, cb, host, origin, [], path.basename(file));
+    enqueueQuestion(wc, cb, host, binding.site, [], path.basename(file), binding);
   });
 });
 function permissionCheck(wc, permission, requestingOrigin, details = {}) {

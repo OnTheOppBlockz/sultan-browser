@@ -7,24 +7,62 @@ const crypto = require('node:crypto');
 // Windows can be tricked through these, so no page may ever open them (the same idea as Chrome's own list)
 const NEVER = /^(https?|file|data|blob|javascript|vbscript|about|chrome|chrome-extension|view-source|ws|wss|ftp|res|shell|disk|disks|afp|hcp|mk|nntp|ie\.http|ms-help|ms-msdt|ms-officecmd|ms-appinstaller|ms-cxh|ms-cxh-full|search|search-ms|vnd\.ms\.radio|sultan.*):/i;
 
+// Use engine-owned frame information, never the displayed address as a substitute for the requester.
+function siteLabel(value) {
+  try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.origin : ''; }
+  catch { return ''; }
+}
+function frameOwner(contents, frame) {
+  try {
+    if (!contents || contents.isDestroyed() || !frame || frame.detached || frame.isDestroyed?.()) return null;
+    const top = contents.mainFrame;
+    if (frame !== top && !top.framesInSubtree.includes(frame)) return null;
+    const site = siteLabel(frame.url);
+    return site && frame.origin === site ? { frame, site, top: frame === top } : null;
+  } catch { return null; }
+}
+function frameCurrent(contents, binding) {
+  const now = binding && frameOwner(contents, binding.frame);
+  return !!now && now.site === binding.site && now.top === binding.top;
+}
+function permissionFrame(contents, details) {
+  try {
+    if (typeof details.isMainFrame !== 'boolean' || !details.requestingUrl) return null;
+    const href = new URL(details.requestingUrl).href;
+    const top = contents.mainFrame;
+    const frames = details.isMainFrame ? [top] : top.framesInSubtree.filter(f => f !== top);
+    const matches = frames.filter(f => { try { return new URL(f.url).href === href; } catch { return false; } });
+    return matches.length === 1 ? frameOwner(contents, matches[0]) : null;
+  } catch { return null; }
+}
+
 module.exports = function createPageAsks({ app, win, fromUI, recentGesture, lastLink, sameSite, isLocal, T, notify }) {
   const waiting = new Map(); // id -> { resolve, owner }
   const generations = new WeakMap(); // each page has a new token when it leaves
   const watched = new WeakSet();
   let session = {};
-  function siteLabel(value) {
-    try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.origin : ''; }
-    catch { return ''; }
-  }
-  function ownerOf(contents) {
+  // The download event names a tab but not a frame. Child navigation invalidates that owner too.
+  const childGenerations = new WeakMap();
+  function ownerOf(contents, binding = null, watchChildren = false) {
     if (contents?.on && !watched.has(contents)) watchTab(contents);
     if (contents && !generations.has(contents)) generations.set(contents, {});
-    return { contents, page: contents && generations.get(contents), session, window: win() };
+    if (contents && !childGenerations.has(contents)) childGenerations.set(contents, {});
+    const children = !!contents && (watchChildren || (binding && !binding.top));
+    return { contents, binding, children, childPage: children && childGenerations.get(contents),
+      page: contents && generations.get(contents), session, window: win() };
   }
   function current(owner) {
-    const { contents, page, window } = owner;
+    const { contents, page, window, binding, children, childPage } = owner;
     return owner.session === session && !!window && !window.isDestroyed() && win() === window &&
-      (!contents || (!contents.isDestroyed?.() && generations.get(contents) === page));
+      (!contents || (!contents.isDestroyed?.() && generations.get(contents) === page &&
+        (!binding || frameCurrent(contents, binding)) &&
+        (!children || childGenerations.get(contents) === childPage)));
+  }
+  function cancelChildren(contents) {
+    childGenerations.set(contents, {});
+    for (const [id, pending] of waiting) if (pending.owner.contents === contents && pending.owner.children) {
+      waiting.delete(id); pending.resolve(null);
+    }
   }
   function cancel(contents) {
     generations.set(contents, {});
@@ -68,12 +106,13 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
 
   /* ---- email programs and other apps ---- */
-  async function external(contents, url) {
+  async function external(contents, url, binding) {
     if (NEVER.test(url) || !/^[a-z][a-z0-9+.-]*:/i.test(url) || url.length > 2048 || !recentGesture(contents)) return;
-    const owner = ownerOf(contents);
+    if (!binding || !frameCurrent(contents, binding)) return;
+    const owner = ownerOf(contents, binding);
     if (!current(owner)) return;
     if (!/^(mailto|tel):/i.test(url)) {
-      const site = siteLabel(contents.getURL());
+      const site = binding.site;
       const name = app.getApplicationNameForProtocol(url) || url.split(':')[0];
       if (!(await ask('app', { site, name: name.slice(0, 80) }, owner))) return;
     }
@@ -83,7 +122,11 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
 
   // A download that is a program
-  const keepProgram = (page, name, contents) => ask('program', { site: siteLabel(page), name: name.slice(0, 120) }, ownerOf(contents));
+  const keepProgram = (url, name, contents) => {
+    const site = siteLabel(url);
+    if (!site || !contents || contents.isDestroyed() || !siteLabel(contents.getURL())) return Promise.resolve(null);
+    return ask('program', { site, name: name.slice(0, 120) }, ownerOf(contents, null, true));
+  };
 
   /* ---- login boxes (routers, company sites, proxies) ---- */
   const goingTo = new Map(); // tab id -> address of the page being opened
@@ -103,7 +146,10 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     const frame = request.frame;
     const contents = frame && webContents.fromFrame(frame);
     if (!contents || contents.isDestroyed() || !recentGesture(contents) || !/^https:|^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(contents.getURL())) return callback(null);
-    const owner = ownerOf(contents);
+    const binding = frameOwner(contents, frame);
+    if (!binding || (request.securityOrigin && request.securityOrigin !== binding.site) ||
+        (!binding.site.startsWith('https:') && !isLocal(new URL(binding.site).hostname))) return callback(null);
+    const owner = ownerOf(contents, binding);
     // Asked for separately, so a window that can't be captured never hides the screens
     const get = (type) => {
       let timer;
@@ -115,7 +161,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     const sources = [...screens, ...await get('window')];
     if (!current(owner)) return callback(null);
     const shown = sources.slice(0, 40).map((s) => ({ id: s.id, name: s.name.slice(0, 80), picture: s.thumbnail.isEmpty() ? '' : s.thumbnail.toDataURL() }));
-    const id = await ask('share', { site: siteLabel(contents.getURL()), sources: shown }, owner);
+    const id = await ask('share', { site: binding.site, sources: shown }, owner);
     const source = current(owner) && sources.find((s) => s.id === id);
     callback(source ? { video: source } : null);
   }
@@ -126,13 +172,14 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     const contents = e.sender, w = win();
     if (contents.getType() !== 'webview' || !w || w.isDestroyed()) { e.returnValue = 'native'; return; }
     // Frames from other sites get none, as in Chrome
-    let own = false; try { own = !!e.senderFrame && e.senderFrame.origin === contents.mainFrame.origin; } catch { /* gone */ }
+    const binding = frameOwner(contents, e.senderFrame);
+    const own = !!binding && binding.site === siteLabel(contents.getURL());
     const talk = talks.get(contents.id) || { count: 0, quiet: false, open: 0 };
     talks.set(contents.id, talk);
     if (!own || talk.quiet || !['alert', 'confirm', 'prompt'].includes(kind)) { e.returnValue = null; return; }
-    const owner = ownerOf(contents);
+    const owner = ownerOf(contents, binding);
     talk.open++; talk.count++;
-    const site = siteLabel(contents.getURL());
+    const site = binding.site;
     ask('talk', { wcId: contents.id, site, type: kind, text: String(text), value: String(value), again: talk.count > 1 }, owner).then((a) => {
       talk.open--; if (!current(owner)) a = null;
       if (a && a.quiet) talk.quiet = true;
@@ -173,7 +220,9 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     contents.on('will-prevent-unload', (e) => onUnload(contents, e));
     contents.on('did-start-navigation', (e) => {
       if (e.isMainFrame && !e.isSameDocument) { departed(); goingTo.set(contents.id, e.url); }
+      else if (!e.isSameDocument) cancelChildren(contents);
     });
+    contents.on('did-frame-navigate', (e) => { if (e.isMainFrame === false) cancelChildren(contents); });
     contents.on('did-navigate', () => { departed(); goingTo.delete(contents.id); mayLeave.delete(contents.id); });
     function gone() { departed(); goingTo.delete(contents.id); mayLeave.delete(contents.id); }
     contents.on('render-process-gone', gone);
@@ -191,3 +240,5 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     },
   };
 };
+
+Object.assign(module.exports, { frameOwner, frameCurrent, permissionFrame });

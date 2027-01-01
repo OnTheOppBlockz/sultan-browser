@@ -312,10 +312,10 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
     if (ctx.settings.downloadGuard && ctx.RISKY_EXT.has(path.extname(name).toLowerCase()) && !ctx.keptPrograms.has(url)) {
       item.cancel();
       // You decide. After a no, the same tab only gets to ask again when you click something.
-      if (from && !from.isDestroyed() && ctx.mode === 'real' && (ctx.recentGesture(from) || !ctx.refusedPrograms.has(from.id))) {
+      if (from && !empty && !from.isDestroyed() && ctx.mode === 'real' && (ctx.recentGesture(from) || !ctx.refusedPrograms.has(from.id))) {
         ctx.refusedPrograms.add(from.id);
         const id = from.id;
-        ctx.asks.keepProgram(page, name).then((yes) => { if (!yes) return; ctx.refusedPrograms.delete(id); ctx.keptPrograms.add(url); ctx.downloadFrom(from, url, page, ses); });
+        ctx.asks.keepProgram(url, name, from).then((yes) => { if (!yes || from.isDestroyed() || ctx.mode !== 'real') return; ctx.refusedPrograms.delete(id); ctx.keptPrograms.add(url); ctx.downloadFrom(from, url, page, ses); });
       } else ctx.notify('Blocked risky download: ' + name);
       return;
     }
