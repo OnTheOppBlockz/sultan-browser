@@ -104,7 +104,8 @@ async function cloakedTracker(details, url) {
   return false;
 }
 
-ipcMain.handle('adblock:why', (e, wcId, url) => (ctx.fromUI(e) && ctx.strictBlocked.get(Number(wcId))?.url === url ? ctx.strictBlocked.get(Number(wcId)).code : 0));
+ipcMain.handle('adblock:why', (e, wcId, url) => (ctx.fromUI(e) && Number.isSafeInteger(wcId) && wcId > 0 && wcId <= 0x7fffffff &&
+  typeof url === 'string' && url.length > 0 && url.length <= 2 * 1024 * 1024 && ctx.strictBlocked.get(wcId)?.url === url ? ctx.strictBlocked.get(wcId).code : 0));
 
 // The page a request belongs to. The first requests of a new page come before the tab knows its address: it would still name the
 // page before, and pause blocking there or not. The page's own requests carry its origin; one in a frame has the page above it.
@@ -148,7 +149,7 @@ function chromeBrandHeader(full) {
   return `"Chromium";v="${v(CHROME_MAJOR)}", "Google Chrome";v="${v(CHROME_MAJOR)}", "Not_A Brand";v="${v('24')}"`;
 }
 // The page preloads ask which identity to show (answered synchronously, before the page's own scripts run)
-ipcMain.on('sultan:identity', (e) => { e.returnValue = { google: ctx.settings.googleIdentity === 'firefox' ? 'firefox' : 'chrome' }; });
+ipcMain.on('sultan:identity', (e, ...args) => { e.returnValue = args.length ? {} : { google: ctx.settings.googleIdentity === 'firefox' ? 'firefox' : 'chrome' }; });
 function isGoogleSignIn(u) {
   try { const x = new URL(u); return x.protocol === 'https:' && GOOGLE_SIGNIN_HOSTS.has(x.hostname.toLowerCase()); } catch { return false; }
 }

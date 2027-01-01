@@ -1,6 +1,8 @@
 // Every function the window can call gets nonsense. Sultan must stay up, keep what is saved and report no internal error.
 // node test/nonsense.js (needs a screen)
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('node:assert/strict');
+// Run the isolated argument-contract checks before opening the desktop test app.
+require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, 'nonsense-contract-350.js')], { stdio: 'inherit' });
 const { start, sleep } = require('./app');
 // These close, lock or erase on purpose, or open a window of Windows itself
 const SKIP = /^(on[A-Z]|restart|quit|lock$|wipeNow|eraseAll|erase|installUpdate|setupPassword|exportPage|print|snapshot|capture|importBookmarks|exportBookmarks|backupImport|backupExport|loginsImport|loginsDeleteCsv|videosImport|videosExport|extInstall|wallpaper|devtools|setDuress|changePassword|recoveryCreate|recoveryRemove|syncStart|syncCode|syncStop|openExternal|comeForward|panic|boss|minimi|maximi|close|widevine|savedTabsRemove|loginsRemove|laterRemove|vaultRemove)/i;

@@ -78,11 +78,19 @@ function redirectBlocked({ from, to, intended, enabled }) {
   return !ctx.sameSite(from, to);
 }
 
+const boundedAddress = (url) => typeof url === 'string' && url.length > 0 && url.length <= 2 * 1024 * 1024;
+const validContentsId = (id) => Number.isSafeInteger(id) && id > 0 && id <= 0x7fffffff;
 // The page script reports clicks and form submits synchronously, so they always arrive before the navigation
 ipcMain.on('nav-intent', (e, url, link) => {
   // The page waits for this answer, so it must always be sent, whatever happens
-  try { if (e.sender.getType() === 'webview' && typeof url === 'string') { addIntent(e.sender, url); if (link) lastLinks.set(e.sender.id, { url, at: Date.now() }); } } catch { /* ignore */ }
-  e.returnValue = true;
+  e.returnValue = false;
+  try {
+    if (e.sender.getType() !== 'webview' || !boundedAddress(url) || typeof link !== 'boolean') return;
+    if (!['http:', 'https:'].includes(new URL(url).protocol)) return;
+    addIntent(e.sender, url);
+    if (link) lastLinks.set(e.sender.id, { url, at: Date.now() });
+    e.returnValue = true;
+  } catch { /* closing or invalid address */ }
 });
 
 // One click or key press lets a page open one pop-up, for a few seconds (as in Chrome). Sultan's page script
@@ -90,8 +98,12 @@ ipcMain.on('nav-intent', (e, url, link) => {
 const GESTURE_MS = 5000;
 const gestures = new Map(); // tab id -> { at, used }
 ipcMain.on('nav-gesture', (e, picture, button) => {
-  try { if (!e.sender.isDestroyed()) gestures.set(e.sender.id, { at: Date.now(), used: false, picture: picture === true, button: button === true }); } catch { /* closing */ }
-  e.returnValue = true;
+  e.returnValue = false;
+  try {
+    if (e.sender.isDestroyed() || typeof picture !== 'boolean' || typeof button !== 'boolean') return;
+    gestures.set(e.sender.id, { at: Date.now(), used: false, picture, button });
+    e.returnValue = true;
+  } catch { /* closing */ }
 });
 const lastLink = (wc) => { const l = lastLinks.get(wc.id); return l && Date.now() - l.at < 2000 ? l.url : ''; };
 const lastLinks = new Map(); // tab id -> the link you clicked last
@@ -110,7 +122,7 @@ function noteForm({ webContentsId: id, method, url, uploadData }) {
   sentForms.set(id, { url, data, type: '' });
 }
 ipcMain.handle('tab:form-reload', async (e, wcId) => { // true: this page came from a form, and the question has been put
-  const wc = ctx.fromUI(e) && webContents.fromId(Number(wcId)), form = wc && shownForms.get(wc.id);
+  const wc = ctx.fromUI(e) && validContentsId(wcId) && webContents.fromId(wcId), form = wc && shownForms.get(wc.id);
   if (!form) return false;
   if (await asks.sendAgain(wc) && !wc.isDestroyed() && shownForms.get(wc.id) === form) wc.loadURL(form.url, { postData: form.data, extraHeaders: form.type ? 'Content-Type: ' + form.type : '' }).catch(() => {});
   return true;
@@ -118,7 +130,8 @@ ipcMain.handle('tab:form-reload', async (e, wcId) => { // true: this page came f
 // A form that answers in a new tab (invoices, tickets): what was filled in is sent once that tab exists
 const formPosts = new Map();
 ipcMain.on('tab:send-form', (e, form, wcId) => {
-  const wc = ctx.fromUI(e) && webContents.fromId(Number(wcId)), post = formPosts.get(form);
+  if (!ctx.fromUI(e) || !validContentsId(wcId) || typeof form !== 'string' || form.length !== 36) return;
+  const wc = webContents.fromId(wcId), post = formPosts.get(form);
   if (!wc || !post || wc.getType() !== 'webview') return;
   formPosts.delete(form);
   const { contentType, boundary, data } = post.postBody;
@@ -147,7 +160,7 @@ const asks = require('./page-asks.js')({ app, win: () => ctx.mainWin, fromUI: (e
 // What was stopped last, and on which page: if you open it after all, Sultan has learned something about that page
 let lastStop = null;
 const stopped = (from, to) => { lastStop = { from, to }; };
-ipcMain.on('guard:opened', (e, url) => { if (ctx.fromUI(e) && lastStop && lastStop.to === url && ctx.siteKind(url) !== 'scam') { trail.learn(lastStop.from, url); lastStop = null; } });
+ipcMain.on('guard:opened', (e, url) => { if (ctx.fromUI(e) && boundedAddress(url) && lastStop && lastStop.to === url && ctx.siteKind(url) !== 'scam') { trail.learn(lastStop.from, url); lastStop = null; } });
 const plainPages = new WeakSet(); // their pages are protected like those in tabs
 const isPage = (wc) => wc.getType() === 'webview' || plainPages.has(wc);
 let plainWindow = false; // the window being created now is an ordinary one, not a sign-in

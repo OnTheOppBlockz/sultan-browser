@@ -12,7 +12,8 @@ const ASKABLE = { media: 1, geolocation: 1, notifications: 1, 'clipboard-read': 
 const ALWAYS = { fullscreen: 1, 'clipboard-sanitized-write': 1, pointerLock: 1, 'screen-wake-lock': 1, mediaKeySystem: 1 };
 // The engine only knows yes and no, so a site nobody has answered yet would read "blocked" and never ask (Meet, WhatsApp).
 // Pages learn from here what you really blocked; the rest reads "not asked yet" (guest-preload.js).
-ipcMain.on('sultan:perm-blocked', (e) => {
+ipcMain.on('sultan:perm-blocked', (e, ...args) => {
+  if (args.length) { e.returnValue = Object.keys(PERM_KINDS); return; }
   const from = e.senderFrame ? e.senderFrame.url : '';
   e.returnValue = Object.keys(PERM_KINDS).filter((k) => ctx.mode !== 'real' || sitePerm(from, k) === 'block');
 });
@@ -149,7 +150,8 @@ function fileCheck(origin, { fileAccessType, filePath }) {
   wantsChange.set(ctx.originOf(origin), filePath);
   return false;
 }
-ipcMain.handle('sultan:file-ask', (e) => {
+ipcMain.handle('sultan:file-ask', (e, ...args) => {
+  if (args.length) return false;
   const wc = e.sender, binding = frameOwner(wc, e.senderFrame);
   if (!binding) return false;
   const origin = ctx.originOf(binding.site), file = wantsChange.get(origin);
@@ -170,17 +172,20 @@ function permissionCheck(wc, permission, requestingOrigin, details = {}) {
   return (one ? [one] : permKinds(permission)).some((k) => sitePerm(requestingOrigin, k) === 'allow');
 }
 ipcMain.on('perm:answer', (e, id, allow, remember) => {
-  if (!ctx.fromUI(e)) return;
-  finishQuestion(Number(id), !!allow, !!remember);
+  if (!ctx.fromUI(e) || !Number.isSafeInteger(id) || id <= 0) return;
+  if (typeof allow !== 'boolean' || typeof remember !== 'boolean') return finishQuestion(id, false, false);
+  finishQuestion(id, allow, remember);
 });
-ipcMain.handle('perm:list', (e) => {
-  if (!ctx.fromUI(e)) return [];
+ipcMain.handle('perm:list', (e, ...args) => {
+  if (!ctx.fromUI(e) || args.length) return [];
   return Object.entries(ctx.videoPrefs).filter(([, v]) => v && v.perms && Object.keys(v.perms).length)
     .map(([site, v]) => ({ site, perms: { ...v.perms } })).sort((a, b) => a.site.localeCompare(b.site));
 });
 ipcMain.handle('perm:set', (e, site, kind, value) => {
-  if (!ctx.fromUI(e) || typeof site !== 'string' || !['camera', 'microphone', 'geolocation', 'notifications', 'clipboard-read', 'midi'].includes(kind)) return false;
-  setSitePerm(site, kind, value === 'allow' || value === 'block' ? value : '');
+  if (!ctx.fromUI(e) || typeof site !== 'string' || !site || site.length > 120 || /\s/.test(site) ||
+      !['camera', 'microphone', 'geolocation', 'notifications', 'clipboard-read', 'midi'].includes(kind) ||
+      !['allow', 'block', ''].includes(value)) return false;
+  setSitePerm(site, kind, value);
   return true;
 });
 // Locking: nobody is asked any more, and what files a page may change is forgotten

@@ -361,6 +361,9 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   // tabs.create must resolve the guest returned by the shell, not infer an
   // identity from the strip. Keep all other API calls on the existing dispatcher.
   async function answer(x, name, args, from) {
+    // All dispatchers receive a method name and an argument array, without coercion.
+    if (typeof name !== 'string' || !name || name.length > 160 || !Array.isArray(args) || args.length > 64)
+      return { error: 'Not available.' };
     if (name !== 'tabs.create') return otherAnswer(x, name, args, from);
     try {
       if (!x || !real()) fail('Not supported in Sultan: ' + name);
@@ -387,12 +390,13 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
         const listens = new Set();
         sw.ipc.handle('ext:call', (_e, name, args) => answer(running.get(id), name, args));
         sw.ipc.on('ext:listen', (_e, name) => {
+          if (typeof name !== 'string' || !name || name.length > 160) return;
           const x = running.get(id);
-          listens.add(String(name));
+          listens.add(name);
           if (!x) return;
           x.worker = { versionId, sw, listens };
           if (!x.started) { x.started = true; setTimeout(() => { x.waiting = x.waiting.filter((w) => x.listens.has(w[0])); }, 1000); }
-          x.listens.add(String(name));
+          x.listens.add(name);
           // Other listeners for the same event are usually added right after the first
           setTimeout(() => { if (running.get(id) !== x || !x.worker || x.worker.versionId !== versionId) return; const ready = x.waiting.filter((w) => w[0] === name); x.waiting = x.waiting.filter((w) => w[0] !== name); for (const [n, a] of ready) { try { sw.send('ext:event', n, a); } catch { /* stopped again */ } } }, 20);
         });

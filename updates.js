@@ -14,7 +14,7 @@ function engineAgeDays(chromeVersion, now = Date.now()) {
   return Math.max(0, Math.floor((now - released) / 86400000));
 }
 const ENGINE_OLD_DAYS = 150; // Electron supports only its 3 newest versions (about 24 weeks)
-ipcMain.handle('app:about', (e) => (ctx.fromUI(e) ? {
+ipcMain.handle('app:about', (e, ...args) => (ctx.fromUI(e) && !args.length ? {
   version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome,
   ageDays: engineAgeDays(process.versions.chrome), old: engineAgeDays(process.versions.chrome) > ENGINE_OLD_DAYS,
 } : null));
@@ -122,23 +122,23 @@ function setupUpdater() {
 function tellUpdateReady() {
   if (updateReady && ctx.mode === 'real' && ctx.vaultKey && ctx.mainWin && !ctx.mainWin.isDestroyed()) ctx.mainWin.webContents.send('update-ready', updateReady);
 }
-ipcMain.handle('update:state', (e) => (ctx.fromUI(e) && ctx.mode === 'real' && ctx.vaultKey ? updateReady : null));
+ipcMain.handle('update:state', (e, ...args) => (ctx.fromUI(e) && !args.length && ctx.mode === 'real' && ctx.vaultKey ? updateReady : null));
 // Read-only status, optionally await the current attempt's final result. No polling or network request.
 ipcMain.handle('update:status', async (e, wait) => {
-  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return null;
+  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey || (wait !== undefined && typeof wait !== 'boolean')) return null;
   if (wait === true && completion) await completion;
   if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return null;
   return statusNow();
 });
 // Asked for in Settings > About, also with automatic updates off
-ipcMain.handle('update:check', async (e) => {
-  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey) return null;
+ipcMain.handle('update:check', async (e, ...args) => {
+  if (!ctx.fromUI(e) || ctx.mode !== 'real' || !ctx.vaultKey || args.length) return null;
   if (updateReady) { tellUpdateReady(); return 'ready'; }
   if (!updater) { showCheck('failed'); return 'failed'; }
   return lookForUpdate();
 });
-ipcMain.handle('update:install', (e) => {
-  if (!ctx.fromUI(e) || !updater || !updateReady) return false;
+ipcMain.handle('update:install', (e, ...args) => {
+  if (!ctx.fromUI(e) || !updater || !updateReady || args.length) return false;
   const install = () => setImmediate(() => { try { updater.quitAndInstall(true, true); } catch { /* ignore */ } });
   if (!ctx.downloadsRunning(install)) install();
   return true;

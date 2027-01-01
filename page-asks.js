@@ -37,7 +37,24 @@ function permissionFrame(contents, details) {
 }
 
 module.exports = function createPageAsks({ app, win, fromUI, recentGesture, lastLink, sameSite, isLocal, T, notify }) {
-  const waiting = new Map(); // id -> { resolve, owner }
+  const waiting = new Map(); // id -> { resolve, owner, kind }
+  const shortText = (value, limit) => typeof value === 'string' && value.length <= limit;
+  function checkedAnswer(kind, answer) {
+    if (answer === null || answer === undefined) return null;
+    if (kind === 'talk') {
+      if (!answer || typeof answer !== 'object' || Array.isArray(answer) ||
+          typeof answer.yes !== 'boolean' || typeof answer.quiet !== 'boolean' ||
+          !(answer.value === null || shortText(answer.value, 65536))) return null;
+      return { yes: answer.yes, quiet: answer.quiet, value: answer.value };
+    }
+    if (kind === 'login') {
+      if (!answer || typeof answer !== 'object' || Array.isArray(answer) ||
+          !shortText(answer.user, 65536) || !shortText(answer.password, 65536)) return null;
+      return { user: answer.user, password: answer.password };
+    }
+    if (kind === 'share' || kind === 'passkey') return shortText(answer, 65536) && answer ? answer : null;
+    return ['leave', 'again', 'close', 'program', 'app'].includes(kind) && answer === true ? true : null;
+  }
   const generations = new WeakMap(); // each page has a new token when it leaves
   const watched = new WeakSet();
   let session = {};
@@ -74,15 +91,15 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     if (!current(owner)) return Promise.resolve(null);
     const id = crypto.randomUUID();
     return new Promise((resolve) => {
-      waiting.set(id, { resolve, owner });
+      waiting.set(id, { resolve, owner, kind });
       try { owner.window.webContents.send('ask', { id, kind, ...data, ...(owner.contents ? { wcId: owner.contents.id } : {}) }); }
       catch { waiting.delete(id); resolve(null); }
     }).then((answer) => current(owner) ? answer : null);
   }
   ipcMain.on('ask-answer', (e, id, answer) => {
-    if (!fromUI(e) || !waiting.has(id)) return;
+    if (!fromUI(e) || typeof id !== 'string' || id.length !== 36 || !waiting.has(id)) return;
     const pending = waiting.get(id); waiting.delete(id);
-    pending.resolve(current(pending.owner) ? answer ?? null : null);
+    pending.resolve(current(pending.owner) ? checkedAnswer(pending.kind, answer) : null);
   });
 
   /* ---- "Leave this page?" ---- */
@@ -171,6 +188,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   ipcMain.on('sultan:dialog', (e, kind, text, value) => {
     const contents = e.sender, w = win();
     if (contents.getType() !== 'webview' || !w || w.isDestroyed()) { e.returnValue = 'native'; return; }
+    if (!['alert', 'confirm', 'prompt'].includes(kind) || !shortText(text, 5000) || !shortText(value, 2000)) { e.returnValue = null; return; }
     // Frames from other sites get none, as in Chrome
     const binding = frameOwner(contents, e.senderFrame);
     const own = !!binding && binding.site === siteLabel(contents.getURL());
