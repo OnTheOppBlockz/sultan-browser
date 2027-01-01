@@ -191,7 +191,12 @@ async function renderLogins(body) {
   const warningOf = l => [l.short && T('Short password, easy to guess'), l.sites > 1 && T('Same password on {n} sites').replace('{n}', l.sites)].filter(Boolean).join(' · ');
   let indexed = [];
   function index() {
-    indexed = list.map(l => ({ l, key: keyOf(l), host: hostOf(l.origin), warn: warningOf(l), search: normalize([l.origin, l.username, warningOf(l)].join(' ')) }))
+    const previous = new Map(indexed.map(item => [item.key, item]));
+    indexed = list.map(l => {
+      const key = keyOf(l), warn = warningOf(l), cached = previous.get(key);
+      if (cached && cached.warn === warn) return { ...cached, l };
+      return { l, key, host: hostOf(l.origin), warn, search: normalize([l.origin, l.username, warn].join(' ')) };
+    })
       .sort((a, b) => collator.compare(a.host, b.host) || collator.compare(a.l.origin, b.l.origin) ||
         collator.compare(a.l.username, b.l.username) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   }
