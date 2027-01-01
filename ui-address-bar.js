@@ -4,6 +4,32 @@ function siteShortcut(text) {
   return mode === 'real' ? SultanSearch.shortcut(settings, text) : undefined;
 }
 
+// Only a committed webview address is presented as the page address. Keep the
+// authority in WHATWG URL's ASCII spelling; preserve the existing readable path.
+function formatCommittedAddress(address) {
+  const prefix = /^view-source:(?=https?:\/\/)/i.test(address) ? 'view-source:' : '';
+  const target = prefix ? address.slice(prefix.length) : address;
+  if (!/^https?:\/\//i.test(target)) return readable(address);
+  try {
+    const serialized = new URL(target).href;
+    const authority = serialized.match(/^https?:\/\/[^/?#]+/i)?.[0];
+    if (!authority) return address;
+    return prefix + authority + readable(serialized.slice(authority.length));
+  } catch { return address; }
+}
+
+// Read from the current guest, not a pending target or a cached tab address.
+// A background or replaced view must not update this shared control.
+function refreshCommittedAddress(tab = current(), view = tab?.view, changedTab = false) {
+  if (tab !== current() || (tab && tab.view !== view)) return;
+  if (changedTab) {
+    urlEl.dataset.edited = '0';
+    urlEl.dataset.fresh = '0';
+    hideSuggest();
+  }
+  showUrl(safeUrl(view));
+}
+
 // File names, not sites
 const BARE_DOMAIN = /^[^\s/?#:@]+\.(?:xn--[a-z0-9-]+|\p{L}[\p{L}\p{M}]+)\.?(?::\d+)?(?:[/?#]|$)/iu;
 const LOCAL_ADDRESS = /^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[\da-f:.]+\])(:\d+)?([/?#]|$)/i;
@@ -107,9 +133,9 @@ async function pasteAndGo() {
 
 // Like other browsers: clicking the address bar selects it all, so typing replaces the address
 let selectOnMouseUp = false;
-urlEl.addEventListener('input', () => { urlEl.dataset.edited = '1'; urlEl.dataset.fresh = '0'; });
+urlEl.addEventListener('input', () => { urlEl.dataset.edited = '1'; urlEl.dataset.fresh = '0'; urlEl.dir = 'auto'; });
 urlEl.addEventListener('mousedown', () => { urlEl.dataset.fresh = '0'; });
-urlEl.addEventListener('blur', () => { urlEl.dataset.edited = '0'; });
+urlEl.addEventListener('blur', () => { urlEl.dataset.edited = '0'; refreshCommittedAddress(); });
 urlEl.addEventListener('mousedown', () => { selectOnMouseUp = document.activeElement !== urlEl; });
 urlEl.addEventListener('focus', () => urlEl.select());
 urlEl.addEventListener('mouseup', (e) => { if (selectOnMouseUp) { e.preventDefault(); selectOnMouseUp = false; } });
@@ -296,7 +322,7 @@ urlEl.addEventListener('input', () => { suggestions = buildSuggestions(urlEl.val
 urlEl.addEventListener('keydown', (e) => {
   if (suggestEl.hidden) {
     // Esc puts the page's own address back and returns to the page
-    if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); urlEl.dataset.edited = '0'; urlEl.blur(); showUrl(tabUrl(current())); focusPage(); }
+    if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); urlEl.dataset.edited = '0'; urlEl.blur(); refreshCommittedAddress(); focusPage(); }
     return;
   }
   if (e.isComposing) return;
