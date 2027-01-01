@@ -43,6 +43,7 @@ const RISKY_EXT = new Set([
   '.exe', '.msi', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh',
   '.ps1', '.jar', '.apk', '.dll', '.hta', '.lnk', '.reg', '.cpl', '.msp', '.appx', '.msix', '.appxbundle', '.msixbundle', '.appinstaller', '.application',
   '.iso', '.img', '.vhd', '.vhdx', '.msc', '.chm', '.url', '.scf', '.wsc', '.sct', '.xll', '.diagcab', // disc images and Windows files that can start programs
+  '.library-ms', '.search-ms', '.settingcontent-ms', '.theme', '.themepack', '.desktopthemepackfile', '.job', '.msh', '.rdp', '.website', '.gadget', '.hlp', '.ade', '.adp', '.accde', '.mde', '.inf', '.contact', '.ocx', '.sys', '.mst',
 ]);
 
 const toolbar = require('./toolbar');
