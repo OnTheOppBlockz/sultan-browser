@@ -95,21 +95,66 @@ class VaultSink extends FileSink {
   }
 }
 
-// The commit phase has no await: all stages are complete and flushed before
-// any selected path changes. Old files are kept in exclusive recovery folders
-// until every destination succeeds. Never clean those folders automatically.
-function commitStages(items, opened) {
+// Keep the previous destination in place until the new, flushed stage is
+// committed. A recovery hard link is cheap; a removable volume without links
+// gets an asynchronous exclusive copy instead. No selected name is removed
+// while preparing recovery.
+const noLinks = new Set(['ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EXDEV', 'EPERM', 'EACCES']);
+const stillOld = (file, before) => {
+  const now = snapshot(file);
+  return !!now && same(before.id, now.id) && before.size === now.size && before.modified === now.modified;
+};
+async function prepareRecovery(state, opened) {
+  const { sink, before } = state;
+  if (!before) return;
+  if (!unchanged(sink.file, before)) throw failure('DESTINATION_CHANGED');
+  state.dir = fs.mkdtempSync(path.join(path.dirname(sink.file), '.sultan-recovery-'));
+  const backup = path.join(state.dir, path.basename(sink.file));
+  try {
+    try {
+      fs.linkSync(sink.file, backup);
+      state.backup = backup;
+      state.backupId = snapshot(backup).id;
+      // The hard link changes ctime by itself.
+      if (!stillOld(sink.file, before) || !same(before.id, state.backupId)) throw failure('DESTINATION_CHANGED');
+    } catch (err) {
+      if (state.backup || !noLinks.has(err.code)) throw err;
+      if (!unchanged(sink.file, before)) throw failure('DESTINATION_CHANGED');
+      await fs.promises.copyFile(sink.file, backup, fs.constants.COPYFILE_EXCL);
+      state.backup = backup;
+      state.backupId = snapshot(backup).id;
+      const fd = await fs.promises.open(backup, 'r+');
+      try { await fd.sync(); } finally { await fd.close(); }
+      if (!unchanged(sink.file, before) || snapshot(backup).size !== before.size) throw failure('DESTINATION_CHANGED');
+    }
+    requireCurrent(opened);
+    state.currentBefore = snapshot(sink.file);
+    replaceFile.flushDirectory(state.dir);
+    replaceFile.flushDirectory(path.dirname(state.dir));
+  } catch (err) {
+    // Only delete a recovery artifact we identified. The destination itself
+    // has not changed yet. On an uncertain copy keep it in the recovery dir.
+    throw err;
+  }
+}
+
+// All stages and recovery files are complete before publication. Publication
+// itself has no await. A new name is installed via an exclusive hard link
+// where supported; preserve the existing no-clobber reservation fallback.
+async function commitStages(items, opened) {
   const states = items.map(({ sink, before }) => ({ sink, before }));
   const restore = () => {
     const recovery = [];
     for (const state of [...states].reverse()) {
-      const { sink, backup, dir, reserved, installed } = state;
+      const { sink, backup, backupId, dir, reserved, installed } = state;
       try {
         const stat = inspect(sink.file);
         if (stat && (installed || reserved) && !owned(sink.file, installed || reserved)) throw failure('DESTINATION_CHANGED');
         if (backup) {
-          if (!owned(backup, state.before.id) || (stat && !(installed || reserved))) throw failure('DESTINATION_CHANGED');
-          replaceFile(backup, sink.file);
+          if (!owned(backup, backupId)) throw failure('DESTINATION_CHANGED');
+          if (installed || reserved) replaceFile(backup, sink.file);
+          else if (stat && owned(sink.file, state.before.id)) fs.unlinkSync(backup);
+          else throw failure('DESTINATION_CHANGED');
         } else if (stat && (installed || reserved)) {
           fs.unlinkSync(sink.file);
         }
@@ -126,22 +171,29 @@ function commitStages(items, opened) {
     for (const { sink, before } of states) {
       if (!owned(sink.tmp, sink.identity) || !unchanged(sink.file, before)) throw failure('DESTINATION_CHANGED');
     }
+    for (const state of states) await prepareRecovery(state, opened);
+    requireCurrent(opened);
     for (const state of states) {
       const { sink, before } = state;
-      if (!unchanged(sink.file, before)) throw failure('DESTINATION_CHANGED');
+      if (!unchanged(sink.file, state.currentBefore || before) || !owned(sink.tmp, sink.identity)) throw failure('DESTINATION_CHANGED');
       if (before) {
-        state.dir = fs.mkdtempSync(path.join(path.dirname(sink.file), '.sultan-recovery-'));
-        const backup = path.join(state.dir, path.basename(sink.file));
-        replaceFile(sink.file, backup);
-        state.backup = backup;
+        replaceFile(sink.tmp, sink.file);
+        state.installed = sink.identity;
+      } else {
+        try {
+          fs.linkSync(sink.tmp, sink.file);
+          state.installed = sink.identity;
+          replaceFile.flushDirectory(path.dirname(sink.file));
+          fs.unlinkSync(sink.tmp);
+        } catch (err) {
+          if (state.installed || !noLinks.has(err.code)) throw err;
+          const fd = fs.openSync(sink.file, 'wx', 0o600);
+          try { state.reserved = identity(fs.fstatSync(fd, { bigint: true })); } finally { fs.closeSync(fd); }
+          if (!owned(sink.file, state.reserved) || !owned(sink.tmp, sink.identity)) throw failure('DESTINATION_CHANGED');
+          replaceFile(sink.tmp, sink.file);
+          state.installed = sink.identity;
+        }
       }
-      // Reserve a new destination exclusively; even on removable volumes
-      // (where hard links may not work), an existing file is never truncated.
-      const fd = fs.openSync(sink.file, 'wx', 0o600);
-      try { state.reserved = identity(fs.fstatSync(fd, { bigint: true })); } finally { fs.closeSync(fd); }
-      if (!owned(sink.file, state.reserved) || !owned(sink.tmp, sink.identity)) throw failure('DESTINATION_CHANGED');
-      replaceFile(sink.tmp, sink.file);
-      state.installed = sink.identity;
       ctx.unfinished.end(sink.tmp);
     }
   } catch (err) {
@@ -155,7 +207,7 @@ function commitStages(items, opened) {
       // Failure to remove an old copy is not failure to save the new one.
       for (const state of states) {
         try {
-          if (state.backup && owned(state.backup, state.before.id)) fs.unlinkSync(state.backup);
+          if (state.backup && owned(state.backup, state.backupId)) fs.unlinkSync(state.backup);
           if (state.dir) fs.rmdirSync(state.dir);
         } catch { /* retain the old copy for manual recovery */ }
       }

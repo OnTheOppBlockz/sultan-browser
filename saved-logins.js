@@ -7,6 +7,8 @@ const fs = require('fs');
 const os = require('os');
 const { MIN_PASSWORD, matches, passwordRecord } = require('./password');
 const { readLoginCsvFile } = require('./login-import');
+const replaceFile = require('./replace-file');
+const { inspect, identity, same } = require('./unfinished');
 
 module.exports = (ctx) => {
 /* ---- import bookmarks from another browser ---- */
@@ -43,14 +45,36 @@ ipcMain.handle('bookmarks:change', (e, action) => {
 });
 ipcMain.handle('bookmarks:export', async (e) => {
   if (!canManageBookmarks(e)) return { error: ctx.T('Not available.') };
+  const session = ctx.unlocked;
   try {
     const result = await dialog.showSaveDialog(ctx.mainWin, {
       title: ctx.T('Export bookmarks'), defaultPath: 'bookmarks.html',
       filters: [{ name: ctx.T('Bookmarks'), extensions: ['html', 'htm'] }],
     });
-    if (result.canceled || !result.filePath || !canManageBookmarks(e)) return { cancelled: true };
+    if (result.canceled || !result.filePath || !canManageBookmarks(e) || ctx.unlocked !== session) return { cancelled: true };
     if (!/\.html?$/i.test(result.filePath)) return { error: ctx.T('Could not save') };
-    await fs.promises.writeFile(result.filePath, bookmarks.html(ctx.favorites, ctx.T('Bookmarks')), 'utf8');
+    const bytes = bookmarks.html(ctx.favorites, ctx.T('Bookmarks'));
+    // Keep the previous export until the complete new file has been flushed.
+    const tmp = path.join(path.dirname(result.filePath), '.sultan-part-' + crypto.randomBytes(16).toString('hex'));
+    const fd = await fs.promises.open(tmp, 'wx', 0o600);
+    let id;
+    const owned = () => { const stat = inspect(tmp); return !!stat && !!id && same(id, identity(stat)); };
+    try {
+      try {
+        id = identity(await fd.stat({ bigint: true }));
+        if (!owned()) throw Error('Could not save');
+        if (!canManageBookmarks(e) || ctx.unlocked !== session) return { cancelled: true };
+        ctx.unfinished.begin(tmp); // record the file before writing readable data
+        await fd.writeFile(bytes, 'utf8');
+        await fd.sync();
+      } finally { await fd.close(); }
+      if (!canManageBookmarks(e) || ctx.unlocked !== session) return { cancelled: true };
+      if (!owned()) throw Error('Could not save');
+      replaceFile(tmp, result.filePath);
+      ctx.unfinished.end(tmp);
+    } finally {
+      try { if (owned()) { fs.unlinkSync(tmp); ctx.unfinished.end(tmp); } } catch { /* journal retries cleanup at next start */ }
+    }
     return { ok: true };
   } catch { return { error: ctx.T('Could not save') }; }
 });

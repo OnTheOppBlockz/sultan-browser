@@ -236,7 +236,7 @@ ipcMain.handle('videos:import', async (e) => {
     }
     if (!entries.length) return { error: 'Only MP4, M4V, WebM and MOV videos can be added (those are the ones Sultan can play).' };
     requireCurrent(opened);
-    tx = commitStages(stages.map((sink) => ({ sink, before: null })), opened);
+    tx = await commitStages(stages.map((sink) => ({ sink, before: null })), opened);
     addPrivateVideos(entries, opened);
     tx.finish();
     notifyVideos();
@@ -334,7 +334,7 @@ ipcMain.handle('videos:export', async (e, id) => {
       }
     }
     requireCurrent(opened);
-    const tx = commitStages(stages, opened);
+    const tx = await commitStages(stages, opened);
     tx.finish();
     return { ok: true, name: targets.map((out) => path.basename(out)).join(' + ') };
   } catch (err) { return fileError(err, true); }
