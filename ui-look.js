@@ -222,6 +222,10 @@ function setFullScreen(full) {
   if (full && document.activeElement === urlEl) urlEl.blur(); // or the bars would stay for typing
 }
 window.sultan.onFullScreen(setFullScreen);
+// A question ends the full screen of a page. Only when that is over can the question have the keyboard
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && !modalEl.hidden && !modalEl.contains(document.activeElement)) initialModalFocus();
+});
 // A site that fills the whole screen could draw a false lock screen and ask for your password. So Sultan says which site it is
 const fullNote = el('div', { id: 'full-note', popover: 'manual', role: 'status', translate: false }); // (a popover: only those lie above a page that fills the screen)
 document.body.append(fullNote);

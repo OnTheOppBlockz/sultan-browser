@@ -30,7 +30,7 @@ function cycleFocus(event, container) {
   }
 }
 function initialModalFocus() {
-  const target = modalBody.querySelector('.settings-filter') || document.getElementById('modal-close');
+  const target = modalBody.querySelector('.settings-filter, #talk-field') || modalBody.querySelector('#talk-ok') || document.getElementById('modal-close');
   (visibleFocus(target) ? target : modalStops(modalEl)[0] || modalEl).focus({ preventScroll: true });
 }
 modalEl.tabIndex = -1;
