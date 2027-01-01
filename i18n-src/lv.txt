@@ -1082,3 +1082,6 @@
 1082|Izvēlies katra paplašinājuma vietnes un atļaujas.
 1083|Tiek apturēts vairāk reklāmu un viltotu vietņu.
 1084|No saitēm tiek noņemts vairāk izsekošanas tagu.
+1085|Ietilpst vairāk ciļņu, un skaitlis rāda, cik no tām nav redzamas.
+1086|Jautājumos ir norādīta vietne, kas tiešām jautā.
+1087|Tavi dati tiek saglabāti drošāk.

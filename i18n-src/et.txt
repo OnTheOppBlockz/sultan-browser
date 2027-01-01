@@ -1082,3 +1082,6 @@
 1082|Vali iga laienduse saidid ja load.
 1083|Peatatakse rohkem reklaame ja võltssaite.
 1084|Linkidelt eemaldatakse rohkem jälgimissilte.
+1085|Mahub rohkem kaarte ja arv näitab, mitu neist pole näha.
+1086|Küsimused nimetavad saiti, mis tegelikult küsib.
+1087|Sinu andmed salvestatakse turvalisemalt.

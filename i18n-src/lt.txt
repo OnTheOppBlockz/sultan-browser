@@ -1082,3 +1082,6 @@
 1082|Pasirink kiekvieno plėtinio svetaines ir leidimus.
 1083|Sustabdoma daugiau reklamų ir netikrų svetainių.
 1084|Iš nuorodų pašalinama daugiau sekimo žymų.
+1085|Telpa daugiau kortelių, o skaičius rodo, kiek jų nematyti.
+1086|Klausimuose nurodoma svetainė, kuri iš tikrųjų klausia.
+1087|Tavo duomenys įrašomi saugiau.

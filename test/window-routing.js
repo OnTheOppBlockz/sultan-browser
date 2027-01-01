@@ -32,7 +32,7 @@ function shell() {
       id: guests.size + 1, url, loads: [], getType: () => 'webview', getURL: () => wc.url, getTitle: () => '',
       isDestroyed: () => !!wc.closed, setWebRTCIPHandlingPolicy() {}, session: { resolveProxy: async () => 'DIRECT' },
       setWindowOpenHandler(f) { wc.open = (url, opts = {}) => f({ url, ...opts }); },
-      loadURL: async (...args) => { wc.loads.push(args); }, gesture: () => ipcMain.emit('nav-gesture', { sender: wc }),
+      loadURL: async (...args) => { wc.loads.push(args); }, gesture: () => ipcMain.emit('nav-gesture', { sender: wc }, false, false),
       intent: u => ipcMain.emit('nav-intent', { sender: wc }, u, true),
     });
     guests.set(wc.id, wc);

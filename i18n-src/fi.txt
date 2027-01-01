@@ -1082,3 +1082,6 @@
 1082|Valitse kunkin laajennuksen sivustot ja käyttöoikeudet.
 1083|Useampia mainoksia ja väärennettyjä sivustoja estetään.
 1084|Linkeistä poistetaan enemmän seurantatunnisteita.
+1085|Useampi välilehti mahtuu, ja luku kertoo, montako ei näy.
+1086|Kysymykset nimeävät sivuston, joka todella kysyy.
+1087|Tietosi tallennetaan turvallisemmin.

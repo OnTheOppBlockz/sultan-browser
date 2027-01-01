@@ -1082,3 +1082,6 @@
 1082|Elige los sitios y permisos de cada extensión.
 1083|Se detienen más anuncios y sitios web falsos.
 1084|Los enlaces pierden más etiquetas de rastreo.
+1085|Caben más pestañas y un número muestra cuántas no se ven.
+1086|Las preguntas indican el sitio que realmente pregunta.
+1087|Tus datos se guardan de forma más segura.

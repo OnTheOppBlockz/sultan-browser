@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync(process.env.TOUR_SOURCE || require('node:path').join(__dirname, '../ui-settings.js'), 'utf8');
+const source = fs.readFileSync(process.env.TOUR_SOURCE || require('node:path').join(__dirname, '../ui-settings-guide.js'), 'utf8');
 const body = source.slice(source.indexOf('function openTour()'), source.indexOf('function prettyKey('));
 class Element {
   constructor(tag, props={}, children=[]) {

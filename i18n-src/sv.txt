@@ -1082,3 +1082,6 @@
 1082|Välj webbplatser och behörigheter för varje tillägg.
 1083|Fler annonser och falska webbplatser stoppas.
 1084|Länkar förlorar fler spårningstaggar.
+1085|Fler flikar får plats, och en siffra visar hur många som inte syns.
+1086|Frågor anger webbplatsen som verkligen frågar.
+1087|Dina data sparas säkrare.

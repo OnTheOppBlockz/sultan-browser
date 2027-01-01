@@ -13,7 +13,7 @@ function lum(s){return rgb(s).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1
 function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
 const shell=read('styles.css'),themes=read('styles-themes.css'),trace=read('trace.css'),look=read('styles-look.css'),lock=read('lock.html'),start=read('start.html'),error=read('error.html');
 const dark=rule(shell,':root'),light=rule(themes,'html[data-shell-theme~=light]'),tr=rule(trace,'html[data-shell-theme~=trace]');
-const props=new Map(),storage=new Map(),ctx={window:{},document:{documentElement:{style:{setProperty:(k,v)=>props.set(k,v)}}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
+const props=new Map(),storage=new Map(),ctx={window:{},document:{hidden:false,addEventListener(){},documentElement:{toggleAttribute(){},style:{setProperty:(k,v)=>props.set(k,v)}}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
 vm.runInNewContext(read('theme.js'),ctx);const theme=ctx.window.SultanTheme;
 assert.equal(theme.ACCENTS.length,14);let failures=[],checks=0,worst=Infinity;
 function check(name,fg,bg){let r=ratio(fg,bg);checks++;worst=Math.min(worst,r);if(r<3)failures.push(name+' '+fg+' against '+bg+': '+r.toFixed(2));}

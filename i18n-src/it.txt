@@ -1082,3 +1082,6 @@
 1082|Scegli i siti e le autorizzazioni di ogni estensione.
 1083|Vengono fermati più annunci e siti falsi.
 1084|I link perdono più tag di tracciamento.
+1085|Ci stanno più schede e un numero mostra quante non si vedono.
+1086|Le domande indicano il sito che chiede davvero.
+1087|I tuoi dati vengono salvati in modo più sicuro.

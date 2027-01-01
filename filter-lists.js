@@ -155,21 +155,25 @@ const environment = new Map([
   ['env_mv3', false], ['ext_ubol', false], ['ext_devbuild', false], ['cap_html_filtering', false], ['cap_ipaddress', false],
 ]);
 function desktopRules(lines) {
-  // Use the same platform interpretation as include handling. Unknown
-  // conditions must not activate either branch. If the structure is broken,
-  // preserve only the unambiguous prefix outside any conditional.
-  const selected = knownDesktop(lines);
-  if (selected) return selected;
-  const prefix = [];
-  let depth = 0;
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (line.startsWith('!#if ')) { depth++; continue; }
-    if (line === '!#else') { if (!depth) break; continue; }
-    if (line === '!#endif') { if (!depth) break; depth--; continue; }
-    if (!depth) prefix.push(raw);
+  const stack = [];
+  let active = true;
+  const kept = [];
+  for (const line of lines) {
+    if (!line.startsWith('!#')) { if (active) kept.push(line); continue; }
+    const token = line.trim();
+    if (token.startsWith('!#if ')) {
+      const name = token.slice(5).trim(), key = name.replace(/^!/, '');
+      const match = environment.has(key) ? environment.get(key) !== name.startsWith('!') : null;
+      stack.push({ parent: active, match });
+      active = active && match !== false;
+    } else if (token === '!#else' && stack.length) {
+      const { parent, match } = stack.at(-1);
+      active = parent && match !== true;
+    } else if (token === '!#endif' && stack.length) active = stack.pop().parent;
+    else if (active) kept.push(line);
   }
-  return prefix;
+  if (stack.length) return lines; // a condition without its end: one broken list must not stop all the others from updating
+  return kept;
 }
 
 // Includes are available only for Sultan's configured lists, not user-supplied

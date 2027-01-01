@@ -1082,3 +1082,6 @@
 1082|Tria els llocs i els permisos de cada extensió.
 1083|S'aturen més anuncis i llocs web falsos.
 1084|Els enllaços perden més etiquetes de seguiment.
+1085|Hi caben més pestanyes, i un número mostra quantes no es veuen.
+1086|Les preguntes indiquen el lloc que realment pregunta.
+1087|Les teves dades es desen de manera més segura.

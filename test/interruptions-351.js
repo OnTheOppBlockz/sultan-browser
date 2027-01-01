@@ -10,10 +10,10 @@ async function main(){
  const handlers=new Map(), sent=[], callbacks=[], timers=new Map();let seq=0, saves=0;
  const ipcMain={on:(n,f)=>handlers.set(n,f),handle:(n,f)=>handlers.set(n,f)};
  const ctx={mode:'real',unlocked:Symbol(),videoPrefs:{},signInWins:new Set(),siteKey:x=>x,saveVault:()=>saves++,fromUI:()=>true,localAddress:()=>false,mainWin:{isDestroyed:()=>false,webContents:{send:(...a)=>sent.push(a)}}};
- const sandbox={module:{exports:{}},require:n=>n==='electron'?{BrowserWindow:{},ipcMain}:require(n),setTimeout:f=>{timers.set(++seq,f);return seq},clearTimeout:n=>timers.delete(n),URL,Date};
+ const sandbox={module:{exports:{}},require:n=>n==='electron'?{BrowserWindow:{},ipcMain}:require(n.replace(/^\.\//,'../')),setTimeout:f=>{timers.set(++seq,f);return seq},clearTimeout:n=>timers.delete(n),URL,Date};
  vm.runInNewContext(read('site-permissions.js'),sandbox);
  const p=sandbox.module.exports(ctx);
- const mk=(url='https://example.test/a')=>Object.assign(new EventEmitter(),{id:++seq,getURL:()=>url,getType:()=> 'webview',isDestroyed:()=>false});
+ const mk=(url='https://example.test/a')=>Object.assign(new EventEmitter(),{id:++seq,mainFrame:{url,origin:new URL(url).origin,get framesInSubtree(){return [this,...(this.kids||[])]}},getURL:()=>url,getType:()=> 'webview',isDestroyed:()=>false});
  const request=(w,tag,kind='geolocation',more={})=>p.permissionRequest(w,kind,y=>callbacks.push([tag,y]),{isMainFrame:true,requestingUrl:w.getURL(),...more});
  const asks=()=>sent.filter(x=>x[0]==='perm-ask').map(x=>x[1]);
  const answer=(q,yes=true,remember=false)=>handlers.get('perm:answer')({},q.id,yes,remember);
@@ -27,7 +27,7 @@ async function main(){
  ok('navigation denies both questions',()=>assert.deepEqual(callbacks.slice(-2),[['camera',false],['microphone',false]]));
  prev=asks().length;const a=mk(),b=mk();request(a,'tab A');request(b,'tab B');
  ok('separate tabs are separate questions',()=>assert.equal(asks().length-prev,2));p.forgetAsks();
- prev=asks().length;w=mk();request(w,'frame1','geolocation',{isMainFrame:false});request(w,'frame2','geolocation',{isMainFrame:false});
+ prev=asks().length;w=mk();w.mainFrame.kids=[{url:w.getURL(),origin:w.mainFrame.origin}];request(w,'frame1','geolocation',{isMainFrame:false});request(w,'frame2','geolocation',{isMainFrame:false});
  ok('ambiguous/subframe requests do not merge',()=>assert.equal(asks().length-prev,2));p.forgetAsks();
  w=mk();request(w,'old');ctx.unlocked=null;answer(asks().at(-1),true,true);
  ok('lock invalidates answer and remember',()=>{assert.deepEqual(callbacks.at(-1),['old',false]);assert.equal(saves,0)});ctx.unlocked=Symbol();

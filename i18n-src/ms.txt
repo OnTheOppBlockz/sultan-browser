@@ -1082,3 +1082,6 @@
 1082|Pilih laman dan kebenaran setiap sambungan.
 1083|Lebih banyak iklan dan laman palsu dihentikan.
 1084|Lebih banyak tag penjejakan dibuang daripada pautan.
+1085|Lebih banyak tab muat, dan nombor menunjukkan berapa banyak yang tidak kelihatan.
+1086|Soalan menamakan tapak yang sebenarnya bertanya.
+1087|Data anda disimpan dengan lebih selamat.

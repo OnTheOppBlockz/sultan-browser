@@ -1082,3 +1082,6 @@
 1082|Odaberi stranice i dopuštenja svakog proširenja.
 1083|Zaustavlja se više oglasa i lažnih stranica.
 1084|S poveznica se uklanja više oznaka za praćenje.
+1085|Stane više kartica, a broj pokazuje koliko ih se ne vidi.
+1086|Pitanja navode web-lokaciju koja stvarno pita.
+1087|Tvoji se podaci spremaju sigurnije.

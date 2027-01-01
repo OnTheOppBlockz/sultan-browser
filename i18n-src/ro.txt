@@ -1082,3 +1082,6 @@
 1082|Alege site-urile și permisiunile fiecărei extensii.
 1083|Sunt oprite mai multe reclame și site-uri false.
 1084|Linkurile pierd mai multe etichete de urmărire.
+1085|Încap mai multe file, iar un număr arată câte nu se văd.
+1086|Întrebările numesc site-ul care întreabă cu adevărat.
+1087|Datele tale sunt salvate mai sigur.

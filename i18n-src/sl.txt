@@ -1082,3 +1082,6 @@
 1082|Izberi spletna mesta in dovoljenja vsake razširitve.
 1083|Ustavljenih je več oglasov in lažnih spletnih mest.
 1084|S povezav se odstrani več sledilnih oznak.
+1085|Prostora je za več zavihkov, število pa pokaže, koliko jih ni vidnih.
+1086|Vprašanja navedejo spletno mesto, ki res sprašuje.
+1087|Tvoji podatki se shranjujejo varneje.

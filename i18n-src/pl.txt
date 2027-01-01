@@ -1082,3 +1082,6 @@
 1082|Wybierz strony i uprawnienia każdego rozszerzenia.
 1083|Zatrzymywanych jest więcej reklam i fałszywych stron.
 1084|Z linków znika więcej znaczników śledzących.
+1085|Mieści się więcej kart, a liczba pokazuje, ilu nie widać.
+1086|Pytania podają witrynę, która naprawdę pyta.
+1087|Twoje dane są zapisywane bezpieczniej.

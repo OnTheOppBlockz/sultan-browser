@@ -4,7 +4,7 @@
 // separately by accent-matrix-349.js.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'..'),theme=fs.readFileSync(path.join(root,'theme.js'),'utf8');
-const vars={},store=new Map(),window={};vm.runInNewContext(theme,{window,document:{documentElement:{style:{setProperty:(k,v)=>vars[k]=v}}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},matchMedia:()=>({matches:false})});
+const vars={},store=new Map(),window={};vm.runInNewContext(theme,{window,document:{hidden:false,addEventListener(){},documentElement:{toggleAttribute(){},style:{setProperty:(k,v)=>vars[k]=v}}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},matchMedia:()=>({matches:false})});
 const names=window.SultanTheme.ACCENTS.map(a=>a.name);
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;

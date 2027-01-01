@@ -64,11 +64,11 @@ function fixture(t) {
         if (request === './extension-host') return () => ({ startExtensions() {} });
         if (parent?.filename.endsWith(path.sep + 'backup-sync.js')) {
           if (request === 'fs') return faults;
-          if (request === './replace-file') return (a, b) => {
+          if (request === './replace-file') return Object.assign((a, b) => {
             control.replacements++;
             if (control.fault === 'replace') throw noSpace();
             return replaceFile(a, b);
-          };
+          }, replaceFile);
         }
         return original.call(this, request, parent, ...args);
       };

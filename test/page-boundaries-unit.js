@@ -59,7 +59,7 @@ function harness() {
     adultAd: () => false, blockingPausedFor: () => false, watchMedia() {}, matchUserAgent() {} };
   const guard = load('page-guard.js')(ctx);
   const event = { trusted: true };
-  const wc = { id: 21, getType: () => 'webview', isDestroyed: () => false, getURL: () => 'https://one.example.test/' };
+  const wc = { id: 21, mainFrame: { url: 'https://one.example.test/', origin: 'https://one.example.test', get framesInSubtree() { return [this]; } }, getType: () => 'webview', isDestroyed: () => false, getURL: () => 'https://one.example.test/' };
   const ipc = (name, ...args) => ipcMain.emit(name, ...args);
   const answer = (id, value, trusted = true) => ipc('ask-answer', { trusted }, id, value);
   function makeTab(id, url) {
@@ -70,7 +70,7 @@ function harness() {
     return tab;
   }
   function open(tab, url, linked = false) {
-    ipc('nav-gesture', { sender: tab }, false);
+    ipc('nav-gesture', { sender: tab }, false, false);
     if (linked) ipc('nav-intent', { sender: tab }, url, true);
     return tab.popup({ url, disposition: 'new-tab' });
   }
@@ -111,7 +111,7 @@ test('intent storage stays bounded and old intent records are pruned on new inpu
 test('gesture is time-limited', () => {
   const f = harness();
   assert.equal(f.guard.recentGesture(f.wc), false);
-  f.ipc('nav-gesture', { sender: f.wc }, false);
+  f.ipc('nav-gesture', { sender: f.wc }, false, false);
   assert.equal(f.guard.recentGesture(f.wc), true);
   f.advance(5001);
   assert.equal(f.guard.recentGesture(f.wc), false);
@@ -157,8 +157,8 @@ test('external action without a gesture does not call native open', async () => 
 });
 test('canceling an external application question does not call native open', async () => {
   const f = harness();
-  f.ipc('nav-gesture', { sender: f.wc }, false);
-  const pending = f.guard.asks.external(f.wc, 'fixture-app:details');
+  f.ipc('nav-gesture', { sender: f.wc }, false, false);
+  const pending = f.guard.asks.external(f.wc, 'fixture-app:details', { frame: f.wc.mainFrame, site: 'https://one.example.test', top: true });
   assert.equal(f.sent.at(-1)[1].kind, 'app');
   f.answer(f.sent.at(-1)[1].id, false);
   await pending;

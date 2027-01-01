@@ -1070,3 +1070,6 @@
 1082|Piliin ang mga site at pahintulot ng bawat extension.
 1083|Mas maraming ad at pekeng website ang napipigilan.
 1084|Mas maraming tracking tag ang inaalis sa mga link.
+1085|Mas maraming tab ang kasya, at ipinapakita ng numero kung ilan ang hindi nakikita.
+1086|Binabanggit ng mga tanong ang site na talagang nagtatanong.
+1087|Mas ligtas na nase-save ang iyong data.

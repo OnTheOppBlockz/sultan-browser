@@ -71,7 +71,7 @@ for (const [label,selector,bg] of [
   ['Error Light ghost',':root[data-look~=light] button.ghost','#edf1f8']
 ]) check(label,value(rule(error,selector),'box-shadow').match(/#[\da-f]{6}/i)[0],bg,3);
 const props=new Map(), storage=new Map();
-const ctx={window:{},document:{documentElement:{style:{setProperty:(k,v)=>props.set(k,v)}}},
+const ctx={window:{},document:{hidden:false,addEventListener(){},documentElement:{toggleAttribute(){},style:{setProperty:(k,v)=>props.set(k,v)}}},
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
 vm.runInNewContext(read('theme.js'),ctx);
 const theme=ctx.window.SultanTheme;

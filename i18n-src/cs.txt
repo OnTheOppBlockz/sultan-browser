@@ -1082,3 +1082,6 @@
 1082|Vyber weby a oprávnění každého rozšíření.
 1083|Zastaví se víc reklam a falešných webů.
 1084|Odkazy ztratí víc sledovacích značek.
+1085|Vejde se více karet a číslo ukazuje, kolik jich není vidět.
+1086|Dotazy uvádějí web, který se opravdu ptá.
+1087|Tvá data se ukládají bezpečněji.

@@ -1082,3 +1082,6 @@
 1082|Kies de sites en machtigingen van elke extensie.
 1083|Meer advertenties en nepwebsites worden tegengehouden.
 1084|Links verliezen meer trackinglabels.
+1085|Er passen meer tabbladen in, en een getal toont hoeveel er niet te zien zijn.
+1086|Vragen noemen de site die echt vraagt.
+1087|Je gegevens worden veiliger opgeslagen.

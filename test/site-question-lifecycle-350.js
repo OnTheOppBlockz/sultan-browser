@@ -107,9 +107,9 @@ async function run() {
   }
   {
     const wc = tab();
-    const promise = asks.keepProgram('https://files.invalid/setup.example', 'setup.example', wc);
+    const promise = asks.keepProgram('https://files.invalid/page', 'setup.example', wc);
     const q = last('ask'); assert.equal(q.kind, 'program'); assert.equal(q.site, 'https://files.invalid'); assert.equal(q.wcId, wc.id);
-    askAnswer(q, true); assert.equal(await promise, true); passed('download source and originating tab');
+    askAnswer(q, true); assert.equal(await promise, true); passed('program question names the page and its tab');
   }
   {
     const wc = tab(), promise = asks.keepProgram('https://workspace.invalid/setup.example', 'setup.example', wc);
@@ -126,7 +126,7 @@ async function run() {
     const wc = tab(), ses = new EventEmitter(), result = [];
     ses.setDisplayMediaRequestHandler = fn => { ses.share = fn; };
     asks.watchSession(ses);
-    ses.share({ frame: wc.child, securityOrigin: wc.child.origin }, x => result.push(x));
+    ses.share({ frame: wc.child, securityOrigin: wc.child.origin + '/' }, x => result.push(x));
     await tick(); const q = last('ask');
     assert.equal(q.kind, 'share'); assert.equal(q.site, wc.child.origin);
     askAnswer(q, 'screen:0'); await tick(); assert.equal(result.length, 1); assert.equal(result[0].video.id, 'screen:0');

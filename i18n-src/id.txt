@@ -1082,3 +1082,6 @@
 1082|Pilih situs dan izin setiap ekstensi.
 1083|Lebih banyak iklan dan situs palsu dihentikan.
 1084|Lebih banyak tag pelacak dihapus dari tautan.
+1085|Lebih banyak tab muat, dan angka menunjukkan berapa yang tidak terlihat.
+1086|Pertanyaan menyebut situs yang benar-benar bertanya.
+1087|Data Anda disimpan dengan lebih aman.

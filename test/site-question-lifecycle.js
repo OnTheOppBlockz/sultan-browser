@@ -23,7 +23,7 @@ function setup() {
   prompts.watchSession(ses);
   function tab(id, url) {
     const wc = Object.assign(new EventEmitter(), { id, getURL: () => url, getType: () => 'webview',
-      mainFrame: { origin: new URL(url).origin }, isDestroyed: () => false });
+      mainFrame: { url, origin: new URL(url).origin, get framesInSubtree() { return [this]; } }, isDestroyed: () => false });
     frames.set(wc.mainFrame, wc);
     prompts.watchTab(wc);
     return wc;
@@ -33,7 +33,7 @@ function setup() {
     ipcMain.emit('sultan:dialog', e, 'prompt', 'Example', '');
     return e;
   }
-  const answer = (n, value) => ipcMain.emit('ask-answer', { sender: window.webContents }, calls[n].id, { value });
+  const answer = (n, value) => ipcMain.emit('ask-answer', { sender: window.webContents }, calls[n].id, { yes: true, quiet: false, value });
   return { tab, ask, answer, calls, prompts, app, ses, opened, window, ipcMain, advance: ms => { clock += ms; }, sources: fn => { getSources = fn; }, reply: (n, value) => ipcMain.emit('ask-answer', { sender: window.webContents }, calls[n].id, value) };
 }
 
@@ -76,7 +76,7 @@ test('a navigation starts a fresh page dialog state', async () => {
   const wc = tab(4, 'https://first.example/page');
   ask(wc);
   wc.getURL = () => 'https://second.example/';
-  wc.mainFrame = { origin: 'https://second.example' };
+  wc.mainFrame = { url: 'https://second.example/', origin: 'https://second.example', framesInSubtree: [] };
   wc.emit('did-navigate');
   assert.equal(prompts.talking(wc), false);
   const second = ask(wc);
@@ -173,7 +173,7 @@ test('client certificate dialog cancels on main-frame navigation', async () => {
 
 test('external question approval does not carry over to another document', async () => {
   const { tab, prompts, reply, opened, calls } = setup(), a = tab(18, 'https://one.example/');
-  const pending = prompts.external(a, 'fixture-app:dummy');
+  const pending = prompts.external(a, 'fixture-app:dummy', { frame: a.mainFrame, site: 'https://one.example', top: true });
   assert.equal(calls[0].wcId, 18);
   reply(0, true);
   a.emit('did-navigate');
@@ -229,18 +229,18 @@ test('renderer failure settles old questions without affecting other tabs', asyn
   a.emit('render-process-gone');
   await settle();
   assert.equal(first.returnValue, null);
-  reply(1, { value: 'new' });
+  reply(1, { yes: true, quiet: false, value: 'new' });
   await settle();
   assert.equal(second.returnValue, 'new');
 });
 
 test('questions of a busy page are all put, two downloads at once included', async () => {
-  const { tab, ask, answer, calls, prompts } = setup();
+  const { tab, ask, answer, reply, calls, prompts } = setup();
   const a = tab(30, 'https://docs.example:8443/path');
   for (let i = 0; i < 10; i++) { const m = ask(a); answer(i, 'yes ' + i); await settle(); assert.equal(m.returnValue, 'yes ' + i); }
   assert.equal(calls[0].site, 'https://docs.example:8443');
   const two = [prompts.keepProgram('https://docs.example/', 'one.exe', a), prompts.keepProgram('https://docs.example/', 'two.exe', a)];
-  answer(10, true); answer(11, true);
+  reply(10, true); reply(11, true);
   assert.equal((await Promise.all(two)).filter(Boolean).length, 2);
 });
 
@@ -251,16 +251,17 @@ test('permission questions wait beside the page questions, name the full site an
   const send = f.window.webContents.send;
   f.window.webContents.send = (name, msg) => { events.push([name,msg]); send(name,msg); };
   vm.runInNewContext(fs.readFileSync(require.resolve('../site-permissions'), 'utf8'), {
-    require: id => id === 'electron' ? { ipcMain: f.ipcMain, BrowserWindow: {} } : require(id),
+    require: id => id === 'electron' ? { ipcMain: f.ipcMain, BrowserWindow: {} } : require(id.replace(/^\.\//, '../')),
     module: mod, URL, setTimeout, clearTimeout
   });
   const ctx = { asks: f.prompts, mainWin: f.window, mode: 'real', unlocked: Symbol(), signInWins: new Set(), videoPrefs: {},
     siteKey: host => host, saveVault() {}, localAddress: () => false, fromUI: e => e.sender === f.window.webContents };
   const perms = mod.exports(ctx);
   const a = f.tab(32,'https://docs.example:8443/path');
+  a.mainFrame = { ...a.mainFrame, framesInSubtree: [{ url: a.getURL(), origin: a.mainFrame.origin }] };
   try {
     const modal = f.ask(a);
-    for (let i = 0; i < 7; i++) perms.permissionRequest(a, i % 2 ? 'geolocation' : 'notifications', v => answers.push(v));
+    for (let i = 0; i < 7; i++) perms.permissionRequest(a, i % 2 ? 'geolocation' : 'notifications', v => answers.push(v), { isMainFrame: false, requestingUrl: a.getURL() });
     const put = events.filter(e => e[0] === 'perm-ask');
     assert.equal(put.length, 6);
     assert.equal(put[0][1].host, 'https://docs.example:8443');

@@ -1082,3 +1082,6 @@
 1082|Choisissez les sites et les autorisations de chaque extension.
 1083|Davantage de publicités et de faux sites sont bloqués.
 1084|Les liens perdent davantage de balises de suivi.
+1085|Plus d'onglets tiennent, et un nombre indique combien ne sont pas visibles.
+1086|Les questions nomment le site qui demande vraiment.
+1087|Vos données sont enregistrées de façon plus sûre.

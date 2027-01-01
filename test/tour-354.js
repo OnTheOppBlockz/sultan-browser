@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { test } = require('node:test');
-const src = fs.readFileSync(require('node:path').join(__dirname, '../ui-settings.js'),'utf8');
+const src = ['ui-settings', 'ui-settings-guide', 'ui-settings-refresh'].map((f) => fs.readFileSync(require('node:path').join(__dirname, '../' + f + '.js'), 'utf8')).join('\n');
 const tour = src.slice(src.indexOf('function openTour()'),src.indexOf('function prettyKey'));
 test('real and decoy reopening paths resolve to existing About Help', () => {
   assert.equal((tour.match(/Settings > About > Help\./g)||[]).length,1);

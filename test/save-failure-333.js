@@ -46,7 +46,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(),'sultan-save-333-'));
   const csv=path.join(temp,'logins.csv');
   fs.writeFileSync(csv,'url,username,password\nhttps://c.test,fixture,fixture-password\n');
   process.env.SULTAN_DIALOG_PATH=csv;
-  fail=true;const before=snapshot();assert.equal((await call('logins:import')).error,'Could not save');
+  fail=true;const before=snapshot();assert.equal((await call('logins:import')).error,'There isn’t enough free space.');
   assert.deepEqual(snapshot(),before);assert.equal(call('logins:delete-csv'),false);assert(fs.existsSync(csv));
   fail=false;assert.equal((await call('logins:import')).added,1);assert.deepEqual(disk,snapshot());
   console.log('PASS CSV retry and deletion safeguard');

@@ -1082,3 +1082,6 @@
 1082|Válaszd ki az egyes bővítmények webhelyeit és engedélyeit.
 1083|Több hirdetés és hamis webhely lesz leállítva.
 1084|Több követési címke kerül le a hivatkozásokról.
+1085|Több lap fér el, és egy szám mutatja, hány nem látszik.
+1086|A kérdések megnevezik azt a webhelyet, amelyik valóban kérdez.
+1087|Az adataid mentése biztonságosabb.

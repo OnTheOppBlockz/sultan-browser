@@ -1082,3 +1082,6 @@
 1082|Her uzantının sitelerini ve izinlerini seç.
 1083|Daha çok reklam ve sahte site durdurulur.
 1084|Bağlantılardan daha çok izleme etiketi kaldırılır.
+1085|Daha çok sekme sığar ve bir sayı kaç tanesinin görünmediğini gösterir.
+1086|Sorular gerçekten soran siteyi belirtir.
+1087|Verilerin daha güvenli kaydedilir.

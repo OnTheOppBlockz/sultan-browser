@@ -1070,3 +1070,6 @@
 1082|Chagua tovuti na ruhusa za kila kiendelezi.
 1083|Matangazo na tovuti bandia zaidi huzuiwa.
 1084|Viungo huondolewa lebo zaidi za ufuatiliaji.
+1085|Vichupo zaidi vinatosha, na nambari inaonyesha ni vingapi havionekani.
+1086|Maswali yanataja tovuti inayouliza kweli.
+1087|Data yako inahifadhiwa kwa usalama zaidi.

@@ -1082,3 +1082,6 @@
 1082|Vælg websteder og tilladelser for hver udvidelse.
 1083|Flere annoncer og falske websteder stoppes.
 1084|Links mister flere sporingsmærker.
+1085|Der er plads til flere faner, og et tal viser, hvor mange der ikke kan ses.
+1086|Spørgsmål nævner det websted, der faktisk spørger.
+1087|Dine data gemmes mere sikkert.

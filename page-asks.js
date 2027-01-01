@@ -53,7 +53,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
       return { user: answer.user, password: answer.password };
     }
     if (kind === 'share' || kind === 'passkey') return shortText(answer, 65536) && answer ? answer : null;
-    return ['leave', 'again', 'close', 'program', 'app'].includes(kind) && answer === true ? true : null;
+    return ['leave', 'again', 'close', 'program', 'app'].includes(kind) && typeof answer === 'boolean' ? answer : null;
   }
   const generations = new WeakMap(); // each page has a new token when it leaves
   const watched = new WeakSet();
@@ -139,11 +139,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
   }
 
   // A download that is a program
-  const keepProgram = (url, name, contents) => {
-    const site = siteLabel(url);
-    if (!site || !contents || contents.isDestroyed() || !siteLabel(contents.getURL())) return Promise.resolve(null);
-    return ask('program', { site, name: name.slice(0, 120) }, ownerOf(contents, null, true));
-  };
+  const keepProgram = (page, name, contents) => ask('program', { site: siteLabel(page), name: name.slice(0, 120) }, ownerOf(contents));
 
   /* ---- login boxes (routers, company sites, proxies) ---- */
   const goingTo = new Map(); // tab id -> address of the page being opened
@@ -164,7 +160,7 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     const contents = frame && webContents.fromFrame(frame);
     if (!contents || contents.isDestroyed() || !recentGesture(contents) || !/^https:|^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(contents.getURL())) return callback(null);
     const binding = frameOwner(contents, frame);
-    if (!binding || (request.securityOrigin && request.securityOrigin !== binding.site) ||
+    if (!binding || (request.securityOrigin && siteLabel(request.securityOrigin) !== binding.site) ||
         (!binding.site.startsWith('https:') && !isLocal(new URL(binding.site).hostname))) return callback(null);
     const owner = ownerOf(contents, binding);
     // Asked for separately, so a window that can't be captured never hides the screens
@@ -191,13 +187,15 @@ module.exports = function createPageAsks({ app, win, fromUI, recentGesture, last
     if (!['alert', 'confirm', 'prompt'].includes(kind) || !shortText(text, 5000) || !shortText(value, 2000)) { e.returnValue = null; return; }
     // Frames from other sites get none, as in Chrome
     const binding = frameOwner(contents, e.senderFrame);
-    const own = !!binding && binding.site === siteLabel(contents.getURL());
+    const here = siteLabel(contents.getURL());
+    let own = !!binding && binding.site === here;
+    if (!binding && !here) try { own = !!e.senderFrame && e.senderFrame.origin === contents.mainFrame.origin; } catch { /* gone */ } // a saved page
     const talk = talks.get(contents.id) || { count: 0, quiet: false, open: 0 };
     talks.set(contents.id, talk);
     if (!own || talk.quiet || !['alert', 'confirm', 'prompt'].includes(kind)) { e.returnValue = null; return; }
     const owner = ownerOf(contents, binding);
     talk.open++; talk.count++;
-    const site = binding.site;
+    const site = here;
     ask('talk', { wcId: contents.id, site, type: kind, text: String(text), value: String(value), again: talk.count > 1 }, owner).then((a) => {
       talk.open--; if (!current(owner)) a = null;
       if (a && a.quiet) talk.quiet = true;

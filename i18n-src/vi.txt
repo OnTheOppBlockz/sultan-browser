@@ -1082,3 +1082,6 @@
 1082|Chọn trang web và quyền của từng tiện ích.
 1083|Chặn được nhiều quảng cáo và trang giả mạo hơn.
 1084|Xóa nhiều thẻ theo dõi hơn khỏi liên kết.
+1085|Chứa được nhiều thẻ hơn, và một con số cho biết bao nhiêu thẻ không hiện ra.
+1086|Câu hỏi nêu tên trang web thực sự đang hỏi.
+1087|Dữ liệu của bạn được lưu an toàn hơn.
