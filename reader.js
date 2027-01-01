@@ -26,12 +26,13 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     return { closed: true };
   }
   const copy = document.cloneNode(true);
-  // Readability sees inline styles, but not a stylesheet's mobile/desktop
-  // variants. Match the two static lists before pruning anything in the copy.
-  const blocks = ':is(main,article,[role="main"]) :is(div,section,p)[class]';
+  // Readability sees inline styles but not computed mobile/desktop variants.
+  // Compare static source/clone lists before removing anything, including
+  // ID-based and classless hidden lists, headings, captions and tables.
+  const blocks = 'body :is(main,article,[role="main"],div,section,aside,p,h1,h2,h3,h4,h5,h6,ul,ol,dl,table,figure,figcaption,blockquote,pre)';
   const originals = document.querySelectorAll(blocks);
   copy.querySelectorAll(blocks).forEach((node, i) => {
-    if (originals[i] && getComputedStyle(originals[i]).display === 'none') node.remove();
+    if (node.isConnected && originals[i] && getComputedStyle(originals[i]).display === 'none') node.remove();
   });
   copy.querySelectorAll(':is(div,aside,ins)[data-ad-slot],ins.adsbygoogle').forEach(node => node.remove());
   const art = new Readability(copy, { charThreshold: 300, serializer: (el) => el }).parse();
@@ -64,7 +65,8 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     h1 { font-size:1.9em; line-height:1.25; margin:.2em 0 .3em }
     .by { font:14px system-ui,sans-serif; margin-bottom:2em }
     img,video,figure { max-width:100%; height:auto } a { color:inherit }
-    pre { white-space:pre-wrap } table { max-width:100%; overflow:auto; display:block }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere } table { max-width:100%; overflow:auto; display:block }
+    figure { margin-inline:min(40px,4vw) } figcaption { overflow-wrap:anywhere }
     .wrap[data-theme=trace] .bar { border-bottom-color:#8b5cf6 }
     .wrap[data-theme=trace] :is(button,select,a) { color:#c4b5fd }
     .wrap[data-theme=trace] :focus-visible { outline-color:#c4b5fd }
@@ -100,6 +102,10 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
       a { color:#000 !important }
       h1, h2, h3, h4 { break-after:avoid }
       img, figure, blockquote, tr { break-inside:avoid }
+      .body table { display:table; width:100%; table-layout:fixed; overflow:visible }
+      .body :is(th,td,pre,code) { overflow-wrap:anywhere; word-break:break-word }
+      .body pre { white-space:pre-wrap; overflow:visible }
+
     }`);
   root.adoptedStyleSheets = [sheet];
   const paper = new CSSStyleSheet(); // the page behind stays off the paper
@@ -197,6 +203,7 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
   smaller.onclick = () => { prefs.size = Math.max(14, prefs.size - 2); changedStyle(); };
   bigger.onclick = () => { prefs.size = Math.min(34, prefs.size + 2); changedStyle(); };
   const previous = document.activeElement;
+  const background = document.body, wasInert = background?.inert;
   const overflow = document.documentElement.style.overflow;
   // A finite opacity-only fade. The host still covers the page until teardown;
   // no timer, layout animation or animation that can keep running in the background.
@@ -212,6 +219,7 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
     host.remove();
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== paper);
     document.documentElement.style.overflow = overflow;
+    if (background) background.inert = wasInert;
     removeEventListener('keydown', onKey, true);
     removeEventListener('pagehide', finishClose);
     document.removeEventListener('visibilitychange', refreshMotion);
@@ -241,7 +249,7 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
   const onKey = e => {
     if (e.isComposing || e.defaultPrevented) return;
     if (closing) { e.preventDefault(); e.stopPropagation(); return; }
-    if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
     const edge = e.shiftKey ? stops.find(canFocus) : stops.findLast(canFocus);
     if (root.activeElement && root.activeElement !== edge) return;
@@ -275,6 +283,7 @@ async function showReader({ id, url, lang, labels, prefs, fonts, widths, spacing
   document.documentElement.style.overflow = 'hidden';
   paint();
   document.documentElement.appendChild(host);
+  if (background) background.inert = true;
   observer.observe(document.documentElement, { childList: true });
   root.querySelector('main').focus();
   if (mayFade()) {
