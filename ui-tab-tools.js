@@ -623,3 +623,20 @@ function cycleTab(step) {
   activate(list[(i + step + list.length) % list.length].id);
   focusPage();
 }
+
+// The end of a site's name says whose it is. In "accounts.bank.example.….other.example" it must not lie out of sight
+const urlRuler = document.createElement('canvas').getContext('2d');
+function showSiteEnd() {
+  if (document.activeElement === urlEl) return;
+  const site = urlEl.value.match(/^(?:view-source:)?https?:\/\/[^/?#]+/i)?.[0];
+  let at = 0;
+  if (site) {
+    const style = getComputedStyle(urlEl);
+    urlRuler.font = style.font;
+    urlRuler.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+    at = Math.max(0, Math.ceil(urlRuler.measureText(site).width) + 6 - (urlEl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)));
+  }
+  urlEl.scrollLeft = at;
+}
+new ResizeObserver(showSiteEnd).observe(urlEl);
+urlEl.addEventListener('blur', () => requestAnimationFrame(showSiteEnd));

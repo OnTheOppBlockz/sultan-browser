@@ -39,13 +39,6 @@ const BOSS_KEY = 'CommandOrControl+Shift+B';
 
 const filterLists = require('./filter-lists');
 
-const RISKY_EXT = new Set([
-  '.exe', '.msi', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh',
-  '.ps1', '.jar', '.apk', '.dll', '.hta', '.lnk', '.reg', '.cpl', '.msp', '.appx', '.msix', '.appxbundle', '.msixbundle', '.appinstaller', '.application',
-  '.iso', '.img', '.vhd', '.vhdx', '.msc', '.chm', '.url', '.scf', '.wsc', '.sct', '.xll', '.diagcab', // disc images and Windows files that can start programs
-  '.library-ms', '.search-ms', '.settingcontent-ms', '.theme', '.themepack', '.desktopthemepackfile', '.job', '.msh', '.rdp', '.website', '.gadget', '.hlp', '.ade', '.adp', '.accde', '.mde', '.inf', '.contact', '.ocx', '.sys', '.mst',
-]);
-
 const toolbar = require('./toolbar');
 const { KDF_N, MIN_PASSWORD, stretchAhead, makeRecord, matches, deriveVaultKey, wrapKey, unwrapKey, passwordRecord, normalizeRecoveryKey, recoveryKek, newRecovery, sealBackup, openBackup } = require('./password');
 const DEFAULT_SETTINGS = {
@@ -275,7 +268,7 @@ const ctx = {
   get readAuth() { return readAuth; },
   get recentGesture() { return recentGesture; },
   get refusedPrograms() { return refusedPrograms; },
-  get RISKY_EXT() { return RISKY_EXT; },
+  get RISKY_EXT() { return downloadActions.RISKY_EXT; },
   get sameSite() { return sameSite; },
   get saveSettings() { return saveSettings; },
   get saveVault() { return saveVault; },

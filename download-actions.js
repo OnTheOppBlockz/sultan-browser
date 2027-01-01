@@ -237,3 +237,12 @@ async function openCompletedImage(item, state, current, open) {
   if (await open(file)) throw Error('Open failed');
 }
 Object.assign(module.exports, { eligibleImage, requestOpen, openCompletedImage, requested:item => openRequests.has(item) });
+
+// Programs, and files that can start one: asked about before they are kept
+const RISKY_EXT = new Set([
+  '.exe', '.msi', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh',
+  '.ps1', '.jar', '.apk', '.dll', '.hta', '.lnk', '.reg', '.cpl', '.msp', '.appx', '.msix', '.appxbundle', '.msixbundle', '.appinstaller', '.application',
+  '.iso', '.img', '.vhd', '.vhdx', '.msc', '.chm', '.url', '.scf', '.wsc', '.sct', '.xll', '.diagcab', // disc images and Windows files that can start programs
+  '.library-ms', '.search-ms', '.settingcontent-ms', '.theme', '.themepack', '.desktopthemepackfile', '.job', '.msh', '.rdp', '.website', '.gadget', '.hlp', '.ade', '.adp', '.accde', '.mde', '.inf', '.contact', '.ocx', '.sys', '.mst',
+]);
+module.exports.RISKY_EXT = RISKY_EXT;

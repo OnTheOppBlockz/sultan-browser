@@ -16,10 +16,10 @@ const field = { value: '', dataset: { edited: '0', fresh: '0' }, dir: 'auto', se
   addEventListener(name, fn) { if (!events.has(name)) events.set(name, []); events.get(name).push(fn); },
   select() { this.selectionStart = 0; this.selectionEnd = this.value.length; },
 };
-const doc = { activeElement: null, createElement: () => ({ getContext: () => ({ measureText: () => ({ width: 0 }) }) }) };
+const doc = { activeElement: null };
 let active, reads = 0, hidden = 0, updates = 0;
 function guest(url, next = '') { return { committed: url, src: next, getURL() { reads++; return this.committed; }, addEventListener(name, fn) { tabEvents.set(name, fn); } }; }
-const runtime = vm.createContext({ URL, ResizeObserver: class { observe() {} }, requestAnimationFrame() {}, getComputedStyle: () => ({ paddingLeft: '0', paddingRight: '0', letterSpacing: 'normal' }), urlEl: field, document: doc, location: { href: 'file:///sultan/index.html' },
+const runtime = vm.createContext({ URL, showSiteEnd() {}, urlEl: field, document: doc, location: { href: 'file:///sultan/index.html' },
   current: () => active, updateTranslateBtn: () => { updates++; }, hideSuggest: () => { hidden++; },
 });
 const helpers = address.includes('function formatCommittedAddress(') ? between(address, 'function formatCommittedAddress(', '// File names, not sites') : '';
