@@ -2,43 +2,98 @@
 
 let modalCleanup = null;
 let modalOpener;
-const interactive = 'button:enabled, input:enabled, select:enabled, a[href], [tabindex="0"]';
+const modalInert = new Map();
+const interactive = 'button:enabled,input:enabled:not([type=hidden]),select:enabled,textarea:enabled,a[href],area[href],iframe,[tabindex],[contenteditable]:not([contenteditable=false]),summary,audio[controls],video[controls]';
+function visibleFocus(node) {
+  return !!(node?.isConnected && !node.disabled && !node.closest('[hidden],[inert]') &&
+    node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
+}
+function modalStops(container) {
+  const elements = [...container.querySelectorAll(interactive)].filter(x => x.tabIndex >= 0 && visibleFocus(x));
+  // Match native radio tab order (one stop per named group) and positive
+  // tabindex order. Unnamed radios are independent controls.
+  const stops = elements.filter(x => {
+    if (x.type !== 'radio' || !x.name) return true;
+    const group = elements.filter(y => y.type === 'radio' && y.name === x.name && y.form === x.form && y.getRootNode() === x.getRootNode());
+    return x === (group.find(y => y.checked) || group[0]);
+  });
+  return stops.sort((a,b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
+}
 function cycleFocus(event, container) {
-  const elements = [...container.querySelectorAll(interactive)].filter(x => x.tabIndex >= 0 && x.getClientRects().length);
-  if (!elements.length) return;
-  const first = elements[0], last = elements.at(-1);
-  if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+  if (event.defaultPrevented || event.isComposing) return;
+  const elements = modalStops(container);
+  if (!elements.length) { event.preventDefault(); container.focus(); return; }
+  const first = elements[0], last = elements.at(-1), active = document.activeElement;
+  if (!elements.includes(active) || (event.shiftKey ? active === first : active === last)) {
     event.preventDefault();
     (event.shiftKey ? last : first).focus();
   }
 }
+function initialModalFocus() {
+  const target = modalBody.querySelector('.settings-filter') || document.getElementById('modal-close');
+  (visibleFocus(target) ? target : modalStops(modalEl)[0] || modalEl).focus({ preventScroll: true });
+}
+modalEl.tabIndex = -1;
 modalEl.addEventListener('keydown', e => { if (e.key === 'Tab') cycleFocus(e, modalEl); });
+document.addEventListener('focusin', e => {
+  if (!modalEl.hidden && !modalEl.contains(e.target)) initialModalFocus();
+});
 function modalBackground(inert) {
-  for (const part of document.querySelectorAll('body > :is(.sidebar, .main, #gxmenu, #tabsearch)')) part.inert = inert;
+  if (inert) {
+    for (const part of document.querySelectorAll('body > :is(.sidebar, .main, #gxmenu, #tabsearch, #site-info, #toast, .shot-card)')) {
+      if (!modalInert.has(part)) modalInert.set(part, part.inert);
+      part.inert = true;
+    }
+  } else {
+    for (const [part, prior] of modalInert) part.inert = prior;
+    modalInert.clear();
+  }
 }
 function openModal(title, build) {
+  // Close/cancel the actual owners, including pending lazy loads. Removing
+  // their dialog nodes directly would skip snapshot restoration or cleanup.
+  commandPalette.close(); pageSnapshot.cancel();
+  closeGxMenu(); closeTabSearch();
+  for (const popover of document.querySelectorAll(':popover-open')) popover.hidePopover();
   if (modalEl.hidden) modalOpener = document.activeElement;
-  if (modalCleanup) { modalCleanup(); modalCleanup = null; }
-  modalTitle.textContent = title;
-  modalTitle.dir = 'auto';
-  modalBody.replaceChildren();
-  build(modalBody);
-  modalEl.hidden = false;
-  document.body.classList.add('modal');
-  modalBackground(true);
-  modalEl.querySelector('.card').scrollTop = 0;
-  (modalBody.querySelector('.settings-filter') || document.getElementById('modal-close')).focus({ preventScroll: true });
+  try {
+    if (modalCleanup) { const clean = modalCleanup; modalCleanup = null; clean(); }
+    modalTitle.textContent = title;
+    modalTitle.dir = 'auto';
+    modalBody.replaceChildren();
+    build(modalBody);
+    modalEl.hidden = false;
+    document.body.classList.add('modal');
+    modalBackground(true);
+    modalEl.querySelector('.card').scrollTop = 0;
+    initialModalFocus();
+  } catch (error) {
+    // A failed builder must not leave the previous dialog or its inert
+    // background stranded. The normal cleanup still runs.
+    modalEl.hidden = false;
+    closeModal();
+    throw error;
+  }
 }
 
 function closeModal() {
   if (modalEl.hidden) return;
-  if (modalCleanup) { modalCleanup(); modalCleanup = null; }
-  modalEl.hidden = true;
-  modalBody.replaceChildren();
-  document.body.classList.remove('modal');
-  modalBackground(false);
-  if (modalOpener?.isConnected) modalOpener.focus();
-  modalOpener = null;
+  const clean = modalCleanup; modalCleanup = null;
+  try { if (clean) clean(); }
+  finally {
+    modalEl.hidden = true;
+    modalBody.replaceChildren();
+    document.body.classList.remove('modal');
+    modalBackground(false);
+    const opener = modalOpener; modalOpener = null;
+    if (!document.body.matches('.boss,.covered')) {
+      if (opener !== document.body && visibleFocus(opener)) opener.focus({ preventScroll: true });
+      const fallback = document.getElementById('url');
+      if ((!opener || document.activeElement !== opener || opener === document.body) && visibleFocus(fallback)) {
+        fallback.focus({ preventScroll: true });
+      }
+    }
+  }
 }
 
 document.getElementById('modal-close').addEventListener('click', closeModal);

@@ -37,7 +37,7 @@ const pageSnapshotImpl = (() => {
     if (session || mode !== 'real' || bossOn || !view) return;
     if (!/^https?:\/\//i.test(safeUrl(view))) return toast(T('Snapshot failed'));
     dropCard();
-    closePanel(); closeQuick(); closeModal(); closeGxMenu();
+    commandPalette.close(); closePanel(); closeQuick(); closeModal(); closeGxMenu(); closeTabSearch();
     const dialog = el('dialog', { className: 'snapshot' });
     dialog.setAttribute('aria-label', T('Page snapshot'));
     const actions = el('div', { className: 'shot-actions' });
@@ -50,7 +50,7 @@ const pageSnapshotImpl = (() => {
       if (session === state) cancel();
     };
     view.addEventListener('did-start-navigation', navigate);
-    dialog.oncancel = cancel;
+    dialog.oncancel = event => { event.preventDefault(); cancel(); };
     const state = session = { dialog, view, navigate, capturing: false, navigated: false };
     const valid = () => state === session && current()?.view === view && !bossOn && mode === 'real';
     function action(label, fn) {

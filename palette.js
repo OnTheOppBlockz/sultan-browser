@@ -224,7 +224,7 @@ const commandPaletteImpl = (() => {
     input.setAttribute('aria-expanded', 'true');
     input.setAttribute('aria-autocomplete', 'list');
     box.append(input, list, status);
-    box.oncancel = close;
+    box.oncancel = event => { event.preventDefault(); close(); };
     box.addEventListener('click', e => {
       const r = box.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
