@@ -27,6 +27,15 @@ function completionState(item, state) {
   const total = item.getTotalBytes?.(), received = item.getReceivedBytes?.();
   if (Number.isSafeInteger(total) && total > 0 &&
       Number.isSafeInteger(received) && received !== total) return 'interrupted';
+  // Native completion must also correspond to a real whole ordinary file.
+  // Absent native counters means this is a non-native/test record; retain
+  // the existing contract for that record. Do not follow a replacement link.
+  if (!item.private && !item.stream && Number.isSafeInteger(received) && received >= 0) {
+    try {
+      const file = item.getSavePath(), stat = require('node:fs').lstatSync(file);
+      if (!stat.isFile() || stat.size !== received) return 'interrupted';
+    } catch { return 'interrupted'; }
+  }
   return state;
 }
 

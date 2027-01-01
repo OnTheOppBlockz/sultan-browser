@@ -248,7 +248,7 @@ function drawDownloads(container) {
       name,
       el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' || d.check === 'threat' || d.check === 'kept' ? ' bad' : ''), textContent: '' }),
       d.state === 'progressing' ? el('div', { className: 'prog', role: 'progressbar' }, el('i')) : '', acts);
-    if (['completed', 'interrupted'].includes(d.state) && !d.private && d.path && !['checking', 'threat'].includes(d.check)) {
+    if (d.state === 'completed' && !d.private && d.path && !['checking', 'threat'].includes(d.check)) {
       name.draggable = true;
       name.addEventListener('dragstart', event => {
         event.preventDefault();
