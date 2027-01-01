@@ -29,7 +29,7 @@ function shell() {
   const guard = mod.exports(ctx);
   function guest(url = 'https://store.example/cart', attach = true) {
     const wc = Object.assign(new EventEmitter(), {
-      id: guests.size + 1, url, loads: [], getType: () => 'webview', getURL: () => wc.url, getTitle: () => '',
+      id: guests.size + 1, url, loads: [], getType: () => 'webview', getURL: () => wc.url, getTitle: () => wc.title || '', mainFrame: { get origin() { return wc.writtenBy || new URL(wc.url).origin; } },
       isDestroyed: () => !!wc.closed, setWebRTCIPHandlingPolicy() {}, session: { resolveProxy: async () => 'DIRECT' },
       setWindowOpenHandler(f) { wc.open = (url, opts = {}) => f({ url, ...opts }); },
       loadURL: async (...args) => { wc.loads.push(args); }, gesture: () => ipcMain.emit('nav-gesture', { sender: wc }, false, false),
@@ -41,7 +41,7 @@ function shell() {
   }
   function child(parent, url) {
     const wc = guest(url, false);
-    const win = Object.assign(new EventEmitter(), { webContents: wc, setTitle() {}, removeMenu() {}, setContentProtection() {},
+    const win = Object.assign(new EventEmitter(), { webContents: wc, setTitle(text) { win.title = text; }, removeMenu() {}, setContentProtection() {},
       isDestroyed: wc.isDestroyed, destroy() { wc.closed = true; win.emit('closed'); wc.emit('destroyed'); } });
     parent.emit('did-create-window', win);
     return win;
@@ -62,6 +62,16 @@ test('identity, card confirmation and linked payment windows keep their opener',
   assert.equal(guard.signInWins.size, 5);
   guard.closeSignInWindows();
   assert.equal(guard.signInWins.size, 0);
+});
+
+test('the title names the site that is really in the window, also when its opener wrote the page', () => {
+  const { guest, child } = shell(), wc = guest('https://shop.example/');
+  wc.gesture(); wc.open('https://accounts.google.com/o/oauth2');
+  const win = child(wc, 'https://accounts.google.com/o/oauth2');
+  assert.equal(win.title, 'accounts.google.com');
+  win.webContents.writtenBy = 'https://shop.example'; win.webContents.title = 'Google - accounts.google.com';
+  win.emit('page-title-updated', { preventDefault() {} });
+  assert.equal(win.title, 'shop.example \u2013 Google - accounts.google.com');
 });
 
 test('one click opens one ordinary print or download window, including a blob', () => {

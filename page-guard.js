@@ -164,6 +164,16 @@ ipcMain.on('guard:opened', (e, url) => { if (ctx.fromUI(e) && boundedAddress(url
 const plainPages = new WeakSet(); // their pages are protected like those in tabs
 const isPage = (wc) => wc.getType() === 'webview' || plainPages.has(wc);
 let plainWindow = false; // the window being created now is an ordinary one, not a sign-in
+// There is no address bar in these windows, so the title says which site it is. Asked of the page that is really there: whoever
+// opened the window can write into it, whatever address it was opened for
+function nameSite(win, opener) {
+  const wc = win.webContents, hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
+  const name = () => { if (!win.isDestroyed()) win.setTitle([hostOf(wc.mainFrame.origin) || hostOf(opener), wc.getTitle()].filter(Boolean).join(' \u2013 ')); };
+  win.on('page-title-updated', (e) => { e.preventDefault(); name(); });
+  for (const event of ['did-navigate', 'dom-ready']) wc.on(event, name);
+  name();
+}
+
 function watchPlainWindow(win, opener) {
   signInWins.add(win);
   plainPages.add(win.webContents);
@@ -172,10 +182,7 @@ function watchPlainWindow(win, opener) {
   const wc = win.webContents;
   callConnections(wc);
   asks.watchTab(wc);
-  // There is no address bar here, so the title says which site it is
-  const name = () => { let host = ''; try { host = new URL(wc.getURL()).hostname; } catch { /* a page written by its opener */ } win.setTitle([host || (() => { try { return new URL(opener).hostname; } catch { return ''; } })(), wc.getTitle()].filter(Boolean).join(' \u2013 ')); };
-  win.on('page-title-updated', (e) => { e.preventDefault(); name(); });
-  wc.on('did-navigate', name);
+  nameSite(win, opener);
   wc.on('context-menu', (_e, params) => ctx.showPageMenu(wc, params));
   wc.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && (input.control || input.meta) && input.key.toLowerCase() === 'w') { e.preventDefault(); win.close(); } });
   // The usual trick is to open an empty window and send it to an ad: such a window may not leave the site by itself
@@ -333,6 +340,7 @@ app.on('web-contents-created', (_e, contents) => {
     try { win.setContentProtection(!!ctx.settings.captureProtection); } catch { /* ignore */ }
     try { win.removeMenu(); } catch { /* ignore */ }
     const wc = win.webContents;
+    nameSite(win, contents.getURL());
     callConnections(wc);
     ctx.matchUserAgent(wc, wc.getURL());
     wc.on('did-start-navigation', (ev) => { if (ev && ev.isMainFrame) ctx.matchUserAgent(wc, ev.url); });
