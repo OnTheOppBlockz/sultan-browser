@@ -101,6 +101,56 @@ function shrink(count,events,msg) {
   let n=2;while(events.length>0){const step=Math.ceil(events.length/n);let changed=false;for(let i=0;i<events.length;i+=step){const next=events.slice(0,i).concat(events.slice(i+step));if(failure(count,next)===msg){events=next;n=Math.max(2,n-1);changed=true;break;}}if(!changed){if(n>=events.length)break;n=Math.min(events.length,n*2);}}
   return events;
 }
+// Three enrolled PCs; two-hour clock skew, a month disconnected, delayed
+// old/conflicted copies and a torn transfer. Compare actual content, not
+// merely peer convergence (all three could otherwise lose the same item).
+function monthScenario(){
+  const hour=3600000, day=24*hour, t0=Date.now()-40*day;
+  const empty=()=>({favorites:[],logins:[],watchLater:[],savedTabs:[],ownRules:[],ownLists:[]});
+  const pcs=[-2*hour,0,2*hour].map(clock=>({clock,lists:empty(),state:{}}));
+  const [a,b,c]=pcs;
+  function stamp(p,t){p.state=sync.stamp(p.state,p.lists,t+p.clock)}
+  function rejoin(p,files,t){
+    stamp(p,t);
+    const peers=[];let rejected=0;
+    for(const bytes of files){try{peers.push(sync.open(key,bytes))}catch{rejected++}}
+    p.state=sync.mergePeers(p.state,peers,false);p.lists=sync.apply(p.state,p.lists);return rejected;
+  }
+  function settle(t,all=pcs){
+    for(let i=0;i<3;i++){for(const p of all)stamp(p,t+i);
+      const snapshots=all.map(p=>sync.seal(key,p.state));
+      all.forEach((p,j)=>rejoin(p,snapshots.filter((_,k)=>k!==j),t+i));
+    }
+  }
+  a.lists.favorites=[value(0,90,1,t0),value(0,91,1,t0)];
+  a.lists.logins=[value(1,90,1,t0)];
+  a.lists.savedTabs=[value(3,90,1,t0)];
+  settle(t0);
+  const old=sync.seal(key,c.state);
+  assert.equal(c.lists.favorites.length,2);
+  // C stays offline for a month. A and B make independent changes; the
+  // offline PC also creates local items, with no view of those changes.
+  a.lists.favorites=a.lists.favorites.filter(x=>x.url!==url(90));
+  a.lists.logins=[value(1,90,2,t0+day+a.clock)];
+  a.lists.savedTabs=[];
+  b.lists.watchLater=[value(2,91,1,t0+day)];
+  c.lists.favorites.push(value(0,92,1,t0+15*day));
+  c.lists.logins.push(value(1,92,1,t0+15*day+c.clock));
+  settle(t0+day,[a,b]);
+  const current=sync.seal(key,a.state), torn=current.subarray(0,Math.floor(current.length/2));
+  assert.equal(rejoin(c,[old,torn],t0+31*day),1,'half-copy must be refused');
+  // Outdated conflicted copies remain present when all full snapshots arrive.
+  for(const p of pcs)rejoin(p,[old,current],t0+31*day);
+  settle(t0+31*day);
+  for(const p of pcs){
+    assert.deepEqual(p.lists.favorites.map(x=>x.url).sort(),[url(91),url(92)].sort());
+    assert.deepEqual(p.lists.logins.map(x=>x.password).sort(),['synthetic-90-2','synthetic-92-1'].sort());
+    assert.deepEqual(p.lists.watchLater.map(x=>x.url),[url(91)]);
+    assert.deepEqual(p.lists.savedTabs,[]);
+  }
+  console.log('PASS three-PC month, ±2h clock skew, stale/conflicted and half-copied snapshots');
+}
+monthScenario();
 const start=performance.now();let pass=0,fail=0,torn=0,delivered=0,first; const coverage=Array(9).fill(0),typeCoverage=Array(6).fill(0);
 for(let i=0;i<runs;i++){
   const seed=(seed0+i)>>>0,{count,events}=make(seed);

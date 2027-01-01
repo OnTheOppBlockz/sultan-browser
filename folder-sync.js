@@ -11,7 +11,9 @@ module.exports = (ctx, { LIMIT, failure, current, json, equal, capture, mergeLis
 const sync = require('./sync.js');
 // Cloud clients can append a copy/conflict suffix after the extension.
 // Only these bounded forms are accepted; staged .tmp files stay excluded.
-const SYNC_FILE = /\.sultansync(?: \(\d{1,6}\)|-[\w-]{1,64} conflict)?$/i;
+// Cloud clients also append a bounded "conflicted copy" suffix after
+// the extension; those snapshots are legitimate peers, not stages.
+const SYNC_FILE = /\.sultansync(?: \(\d{1,6}\)|-[\w-]{1,64} conflict| \((?:conflicted copy|conflict copy)(?: [\w-]{1,64})?\))?$/i;
 let syncTimer = null;
 let syncRunning = false;
 let syncNote = null; // in-memory last result, scoped to this PC's sync enrollment
