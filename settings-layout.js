@@ -42,7 +42,7 @@ const SETTINGS_SEARCH_ALIASES = {
 
 // What people type when they don't know Sultan's own word for it
 const EVERYDAY_WORDS = [
-  [/^Colours|dark design/, 'color night mode'], [/^Size of buttons/, 'bigger larger'], [/^Animations/, 'motion moving effects'],
+  [/^Colours|dark design/, 'color night mode'], [/^Size of buttons/, 'bigger larger'], [/^Animations/, 'motion movement moving effects'],
   [/^Wallpaper|wallpaper/, 'background picture image'], [/^Address lookups/, 'dns'], [/Defender|virus/i, 'antivirus malware scanner'],
   [/^Change password|^New password/, 'master password main password'], [/^Lock .*(minutes|idle|away)|^Lock after|^Lock when idle/i, 'timeout inactivity automatic'],
   [/^Decoy password/, 'fake second password'], [/^Tab position/, 'vertical tabs side'], [/^Shortcuts|shortcut/i, 'hotkey keyboard'],

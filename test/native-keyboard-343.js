@@ -20,9 +20,9 @@ fs.writeFileSync(library,JSON.stringify({scriptlets:[],redirects:[]}));
 fs.writeFileSync(path.join(dir,'settings.json'),JSON.stringify({idleMinutes:0,animations:'off'}));
 const server=http.createServer((q,r)=>{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end('<title>Local keyboard fixture</title><p>needle needle</p><form><label>User <input autocomplete="username"></label><label>Password <input type="password" autocomplete="current-password"></label><button>Submit</button></form>');});
 let app,page,keys=0,typed=0;
-const {pressChord}=require('./native-keyboard-chord-350');
-async function key(k){await pressChord(page.keyboard,k);keys++;}
-async function type(t){await page.keyboard.type(t);typed+=t.length;}
+const real=require('./real-keys');
+async function key(k){await real.press(k);keys++;}
+async function type(t){await real.type(t);typed+=t.length;}
 async function focused(selector){return page.evaluate(s=>document.activeElement?.matches(s),selector);}
 async function tabTo(selector,max=120){
   for(let i=0;i<max;i++){if(await focused(selector))return;await key('Tab');}
@@ -91,7 +91,7 @@ async function address(url){
         await menuItem('QR code');await page.waitForSelector('#page-qr',{visible:true,timeout:4000});
         await key('Enter');await page.waitForSelector('#modal',{hidden:true,timeout:4000});assert(await focused('#crest'),'Safe Enter closes and restores focus');
       });
-      await task('Reach look settings and change animation',async()=>{await key('Control+l');await tabTo('#btn-settings');await key('Enter');await page.waitForSelector('.settings-layout',{visible:true,timeout:4000});await tabTo('.settings-filter');await type('Animations');await page.waitForSelector('.settings-results select',{visible:true,timeout:4000});await tabTo('.settings-results select');await key('Home');await key('Enter');await page.waitForFunction(()=>settings.animations==='full',{timeout:4000});await key('Escape');await page.waitForSelector('#modal',{hidden:true,timeout:4000});assert(await focused('#btn-settings'),'Settings restores opener');});
+      await task('Reach look settings and change animation',async()=>{await key('Control+l');await tabTo('#btn-settings');await key('Enter');await page.waitForSelector('.settings-layout',{visible:true,timeout:4000});await tabTo('.settings-filter');await type('Animations');await page.waitForSelector('#look-animations',{visible:true,timeout:4000});await tabTo('#look-animations');await key('Home');await page.waitForFunction(()=>settings.animations==='full',{timeout:4000});await key('Escape');await page.waitForSelector('#modal',{hidden:true,timeout:4000});assert(await focused('#btn-settings'),'Settings restores opener');});
     }
     if(part===3){
       await task('Lock and unlock with keyboard',async()=>{await key('Control+Shift+x');page=await app.find('lock.html');await sleep(900);await tabTo('#pw',20);await type(pw);await key('Enter');page=await app.find('index.html');await page.waitForFunction(()=>typeof tabs!=='undefined'&&tabs.length>0,{timeout:6000});});
