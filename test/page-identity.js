@@ -25,6 +25,19 @@ const server = http.createServer(answer), second = http.createServer(answer);
     }
     return true;
   });
+  await step('a name before the @ is not shown as the site', async () => {
+    await open(site.replace('localhost', 'bank.example@localhost') + '/x');
+    const x = await m.evaluate(() => urlEl.value); return x === site + '/x' || x;
+  });
+  await step('the end of a very long site name is in sight', async () => {
+    const x = await m.evaluate(async () => {
+      const t = current(), host = 'https://accounts.bank.example.' + 'sign-in-and-confirm.'.repeat(12) + 'other.example';
+      urlEl.blur(); document.body.style.width = '900px'; showUrl(host + '/a/long/path?with=more'); await new Promise((r) => setTimeout(r, 300));
+      const end = Math.ceil(urlRuler.measureText(host).width), style = getComputedStyle(urlEl), room = urlEl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const seen = [end > room, urlEl.scrollLeft > 0, end - urlEl.scrollLeft <= room]; document.body.style.width = ''; showUrl(safeUrl(t.view)); await new Promise((r) => setTimeout(r, 200));
+      return [...seen, urlEl.scrollLeft === 0]; });
+    return x.every(Boolean) || x;
+  });
   await step('Sultan\'s own error page still shows the address you wanted', async () => {
     await open('http://localhost:1/gone');
     const x = await m.evaluate(() => { renderSiteInfo(); return { exact: urlEl.dataset.exact, state: document.querySelector('#site-info .site-state').textContent, own: safeUrl(current().view).startsWith('file:') }; });

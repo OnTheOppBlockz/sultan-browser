@@ -159,6 +159,7 @@ function showUrl(url) {
   urlEl.dir = /^(?:view-source:)?https?:\/\//i.test(text) ? 'ltr' : 'auto';
   const allSelected = focused && urlEl.value.length > 0 && urlEl.selectionStart === 0 && urlEl.selectionEnd === urlEl.value.length;
   if (urlEl.value !== text) urlEl.value = text;
+  showSiteEnd();
   updateTranslateBtn();
   if ((allSelected || (focused && urlEl.dataset.fresh === '1')) && text) urlEl.select(); // keep "type to replace" working while a page loads
 }

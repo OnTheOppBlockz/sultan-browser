@@ -11,12 +11,30 @@ function formatCommittedAddress(address) {
   const target = prefix ? address.slice(prefix.length) : address;
   if (!/^https?:\/\//i.test(target)) return readable(address);
   try {
-    const serialized = new URL(target).href;
+    const parsed = new URL(target);
+    parsed.username = parsed.password = ''; // "bank.example@other.example" is other.example
+    const serialized = parsed.href;
     const authority = serialized.match(/^https?:\/\/[^/?#]+/i)?.[0];
     if (!authority) return address;
     return prefix + authority + readable(serialized.slice(authority.length));
   } catch { return address; }
 }
+
+// The end of a site's name says whose it is. In "accounts.bank.example.….other.example" it must not lie out of sight
+const urlRuler = document.createElement('canvas').getContext('2d');
+function showSiteEnd() {
+  if (document.activeElement === urlEl) return;
+  const site = urlEl.value.match(/^(?:view-source:)?https?:\/\/[^/?#]+/i)?.[0];
+  let at = 0;
+  if (site) {
+    const style = getComputedStyle(urlEl);
+    urlRuler.font = style.font;
+    urlRuler.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+    at = Math.max(0, Math.ceil(urlRuler.measureText(site).width) + 6 - (urlEl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)));
+  }
+  urlEl.scrollLeft = at;
+}
+new ResizeObserver(showSiteEnd).observe(urlEl);
 
 // Read from the current guest, not a pending target or a cached tab address.
 // A background or replaced view must not update this shared control.
@@ -135,7 +153,7 @@ async function pasteAndGo() {
 let selectOnMouseUp = false;
 urlEl.addEventListener('input', () => { urlEl.dataset.edited = '1'; urlEl.dataset.fresh = '0'; urlEl.dir = 'auto'; });
 urlEl.addEventListener('mousedown', () => { urlEl.dataset.fresh = '0'; });
-urlEl.addEventListener('blur', () => { urlEl.dataset.edited = '0'; });
+urlEl.addEventListener('blur', () => { urlEl.dataset.edited = '0'; requestAnimationFrame(showSiteEnd); });
 urlEl.addEventListener('mousedown', () => { selectOnMouseUp = document.activeElement !== urlEl; });
 urlEl.addEventListener('focus', () => urlEl.select());
 urlEl.addEventListener('mouseup', (e) => { if (selectOnMouseUp) { e.preventDefault(); selectOnMouseUp = false; } });
