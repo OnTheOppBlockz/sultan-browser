@@ -1,7 +1,7 @@
 'use strict';
 // Exact pure helpers plus actual IPC measure handler; no physical displays.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'../snapshot-ui.js'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'../snapshot-ui.js'),'utf8').replace(/\r\n/g,'\n');
 const sandbox={};
 vm.createContext(sandbox);
 vm.runInContext(src.slice(src.indexOf('  function snapshotPoint'),src.indexOf('  function dropCard'))+'\nthis.helpers={snapshotPoint,fullGeometry,sameViewport,tileSlice};',sandbox);

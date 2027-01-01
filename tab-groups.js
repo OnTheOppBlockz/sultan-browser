@@ -152,7 +152,12 @@ function groupDrop(t, x, y) {
   const other = tabs.find(v => v !== t && inWs(v) && !!v.pinned === !!t.pinned && hit(v.tab));
   if (!other) {
     if (t.group && !hit(t.tab)) return { node: tabsEl, apply: () => moveToGroup(t, null) };
-    return null;
+    // Let go beyond the last tab: it becomes the last one
+    const end = t.pinned ? null : tabs.findLast(v => inWs(v) && v.tab.offsetWidth);
+    if (!end || end === t || end.pinned) return null;
+    const e = end.tab.getBoundingClientRect();
+    const beyond = side ? y >= e.bottom : getComputedStyle(tabsEl).direction === 'rtl' ? x < e.left : x >= e.right;
+    return beyond ? { node: end.tab, before: false, apply: () => placeTab(t, end, false) } : null;
   }
   const r = other.tab.getBoundingClientRect();
   // in a column only the pinned icons still stand side by side

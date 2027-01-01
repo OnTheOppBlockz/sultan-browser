@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
-const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
 const main = read('main.js');
 assert.ok(main.includes("const { hotkeyHandler, pageKeyHandler } = require('./main-hotkeys')(ctx);"), 'Load the extracted module at its original boundary');
 assert.ok(main.length < 116000, 'Leave useful room in main.js');

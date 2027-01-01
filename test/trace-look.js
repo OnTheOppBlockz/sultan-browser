@@ -9,7 +9,7 @@ function load(stored) {
   const store = new Map(Object.entries(stored));
   const window = {};
   vm.runInNewContext(read('theme.js'), {
-    window, document: { documentElement: { style: { setProperty() {} }, dataset: {} } },
+    window, document: { hidden: false, addEventListener() {}, documentElement: { toggleAttribute() {}, style: { setProperty() {} }, dataset: {} } },
     localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
   });
   const t = window.SultanTheme;

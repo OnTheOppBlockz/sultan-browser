@@ -2,9 +2,9 @@
 // Actual renderer functions evaluated with modeled elements; not Electron.
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '../ui-tabs.js'), 'utf8');
-const tools = fs.readFileSync(path.join(__dirname, '../ui-tab-tools.js'), 'utf8');
-const menu = fs.readFileSync(path.join(__dirname, '../ui-menu.js'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../ui-tabs.js'), 'utf8').replace(/\r\n/g, '\n');
+const tools = fs.readFileSync(path.join(__dirname, '../ui-tab-tools.js'), 'utf8').replace(/\r\n/g, '\n');
+const menu = fs.readFileSync(path.join(__dirname, '../ui-menu.js'), 'utf8').replace(/\r\n/g, '\n');
 const extract = (source, name) => source.match(new RegExp('function '+name+'\\([^\\n]*\\) \\{[\\s\\S]*?\\n\\}\\n'))?.[0] || '';
 function fixture() {
   class Element {

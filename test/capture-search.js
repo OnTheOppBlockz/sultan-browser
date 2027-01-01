@@ -39,8 +39,8 @@ async function run(browser, output) {
         ctx.fillRect(50,60,650,160);
         const png = tile.toDataURL();
         window.sultan.snapshot = async (_,op,y) => {
-          if (op === 'measure') return {height:800, total:3200, y:0};
-          if (op === 'scroll') return y;
+          if (op === 'measure') return {width:1200, height:800, total:3200, y:window.shotAt||0};
+          if (op === 'scroll') return window.shotAt = y;
           if (op === 'tile') return png;
           throw Error('Unexpected export');
         };

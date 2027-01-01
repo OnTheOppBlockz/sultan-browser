@@ -27,7 +27,7 @@ assert(!/(?:^|[;{]\s*)(?:animation|transition|transform|filter):/.test(section),
 assert(!/#aura/.test(section), 'no change to Trace-only aura');
 // Real theme helper must provide usable contrast even for black/white custom accents.
 const vars = {};
-const sandbox = { document: { documentElement: { style: { setProperty: (k,v) => { vars[k] = v; }}}},
+const sandbox = { document: { hidden: false, addEventListener() {}, documentElement: { toggleAttribute() {}, style: { setProperty: (k,v) => { vars[k] = v; }}}},
   localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, window: {} };
 vm.runInNewContext(read('theme.js'), sandbox);
 const theme = sandbox.window.SultanTheme;

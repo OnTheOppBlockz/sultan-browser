@@ -66,7 +66,7 @@ async function run(browser) {
     window.offset = 15;
     window.total = 250;
     window.sultan.snapshot = async (_, op, value) => {
-      if (op === 'measure') return { height: total >= 19999 ? 5000 : 100, total, y: offset };
+      if (op === 'measure') return { width: 200, height: total >= 19999 ? 5000 : 100, total, y: offset };
       if (op === 'scroll') return (window.offset = value);
       if (op === 'save') { exportsCount++; window.saved = [...value.slice(0,4)]; return true; }
       const tile = el('canvas', { width: tileWidth, height: total >= 19999 ? 5000 : 100 });
@@ -172,7 +172,7 @@ async function run(browser) {
     await guest.setViewport({ width:200,height:100 });
     await guest.setContent('<style>body{margin:0;height:300px}header{position:sticky;top:0;background:red;height:10px}</style><header></header>');
     await page.exposeFunction('guestCapture', async (op,value) => {
-      if (op === 'measure') return guest.evaluate(() => ({ y:scrollY,height:innerHeight,total:document.scrollingElement.scrollHeight }));
+      if (op === 'measure') return guest.evaluate(() => ({ y:scrollY,width:innerWidth,height:innerHeight,total:document.scrollingElement.scrollHeight }));
       if (op === 'scroll') return guest.evaluate(y => { scrollTo(0,y); return scrollY; },value);
       assert.equal(op,'tile');
       return 'data:image/png;base64,' + await guest.screenshot({encoding:'base64'});

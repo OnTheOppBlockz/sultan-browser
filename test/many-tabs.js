@@ -19,7 +19,7 @@ const ok = (name, yes, seen) => { console.log((yes ? 'PASS  ' : 'FAIL  ') + name
   const many = await see();
   ok('every tab was opened', many.n === few.n + 24, many);
   ok('the strip says how many are out of sight', many.button && many.away > 0 && many.says === many.away, many);
-  ok('the front tab is in sight and no tab is narrower than 100', many.front && many.narrow >= 100, many);
+  ok('the front tab is in sight and names keep their room', many.front && many.narrow >= 110, many);
   await m.evaluate(() => { const t = current(); newTab('about:blank', { background: true, opener: t }); });
   await sleep(1000);
   const behind = await see();

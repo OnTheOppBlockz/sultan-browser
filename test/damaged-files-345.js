@@ -47,7 +47,7 @@ async function run(){
   {const dir=makeDir('video'),ctx={userFile:n=>path.join(dir,n),vaultKey:crypto.randomBytes(32),unlocked:{},mode:'real'};
    ctx.unfinished=req('unfinished.js')(()=>ctx.userFile('unfinished.json'));const api=req('private-video-files.js')(ctx);
    const id=crypto.randomBytes(12).toString('hex'),plain=Buffer.from('synthetic bytes, not a real video');
-   const sink=new api.VaultSink(id);sink.append(plain);await sink.close();api.commitStages([{sink,before:null}],ctx.unlocked);
+   const sink=new api.VaultSink(id);sink.append(plain);await sink.close();await api.commitStages([{sink,before:null}],ctx.unlocked);
    const file=api.videoFile(id),good=fs.readFileSync(file),entry={id,size:plain.length};
    const c={...api,Buffer,crypto};vm.createContext(c);vm.runInContext(segment(get('private-videos.js'),'async function readVideoRange(','// A request without'),c);
    const read=async()=>{let fd;try{fd=await fs.promises.open(file,'r');return await c.readVideoRange(entry,0,plain.length-1,fd,api.videoKey(id));}finally{await fd?.close();}};
