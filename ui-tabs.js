@@ -108,8 +108,8 @@ function setPinned(t, on) {
   const lastPinned = tabs.filter((x) => x.pinned && x !== t).pop();
   if (t.pinned) tabsEl.insertBefore(t.tab, lastPinned ? lastPinned.tab.nextElementSibling : tabsEl.firstElementChild);
   else { const firstLoose = tabs.find((x) => !x.pinned && x !== t); if (firstLoose) tabsEl.insertBefore(t.tab, firstLoose.tab); else tabsEl.appendChild(t.tab); }
-  const order = [...tabsEl.children];
-  tabs.sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+  const order = new Map([...tabsEl.children].map((node, i) => [node, i]));
+  tabs.sort((a, b) => (order.get(a.tab) ?? -1) - (order.get(b.tab) ?? -1));
   refreshIslands();
   t.tab.title = t.pinned ? t.title : '';
   savePins();
@@ -139,7 +139,7 @@ function tabSearchMatches() {
     try { return fold(decodeURI(url)).includes(q); }
     catch { return false; } // malformed escape, already searched as written
   };
-  const open = (stripSearch ? tabs.filter(inWs) : tabs).map((t) => ({ t, url: tabUrl(t) }))
+  const open = (stripSearch ? tabs.filter(inWs) : tabs).map((t) => ({ t, url: knownTabUrl(t) }))
     .filter(({ t, url }) => hit(t.title, url));
   if (stripSearch) return open; // preserve the order of this workspace, including folded tabs
   open.sort((a, b) => (b.t.lastActive || 0) - (a.t.lastActive || 0)); // most recently used first
