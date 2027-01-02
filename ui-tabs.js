@@ -774,7 +774,7 @@ function attachTabView(t, url) {
     const source = miniSources.find(item => item.view === view);
     if (source) { source.title = t.title; drawMini(); }
     setBadge();
-    const h = history.find((x) => x.url === safeUrl(view));
+    const at = safeUrl(view), h = history.find((x) => x.url === at); // (asked once: it is a question to the main process)
     if (h) { h.title = t.title; keepHistorySoon(); }
   });
   view.addEventListener('did-start-loading', () => tab.classList.add('loading'));

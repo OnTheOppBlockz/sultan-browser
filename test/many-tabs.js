@@ -24,6 +24,15 @@ const ok = (name, yes, seen) => { console.log((yes ? 'PASS  ' : 'FAIL  ') + name
   await sleep(1000);
   const behind = await see();
   ok('a tab opened behind the page is there, in sight, and the front stays', behind.n === many.n + 1 && behind.last && behind.front && behind.frontId === many.frontId, behind);
+  // Each question to the main process holds up the whole window: one per visit in the history once took most of a second
+  const asked = await m.evaluate(async () => {
+    const now = Date.now(); for (let i = 0; i < 2000; i++) history.push({ url: 'https://h' + i + '.test/', title: 'H' + i, at: now - i });
+    const view = current().view, real = view.getURL; let n = 0, heard = 0; view.getURL = function () { n++; return real.call(this); };
+    view.addEventListener('page-title-updated', () => heard++);
+    for (let i = 0; i < 5; i++) { await view.executeJavaScript('document.title="(' + i + ') new"'); await new Promise((r) => setTimeout(r, 120)); }
+    delete view.getURL; history.length = 0; return [heard, n];
+  });
+  ok('a page that keeps changing its title is no work, however long the history', asked[0] >= 5 && asked[1] < 60, asked);
   await m.evaluate(() => { for (const t of tabs.slice(3)) closeTab(t.id); });
   await sleep(1200);
   const again = await see();
