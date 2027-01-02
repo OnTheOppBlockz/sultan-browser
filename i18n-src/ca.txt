@@ -1087,3 +1087,4 @@
 1087|Les teves dades es desen de manera més segura.
 1088|Forma lliure
 1089|Arrossega sobre la part que vols
+1090|Tornen on les vas deixar. El so, les trucades, les baixades, les pestanyes fixades, el text a mig escriure i les deu últimes pestanyes usades continuen despertes.

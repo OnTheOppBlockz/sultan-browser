@@ -52,7 +52,7 @@ With many tabs, they shrink down to their icon so that about 50 stay in sight; t
 
 Hover over the tab or focus it and press **Down**. Press **Esc** to dismiss the card. The memory reading comes from the tab’s renderer process. Tabs sharing a process can show the same number. If no reading is available, the card omits it.
 
-Choose **Sleep** to unload a background page. Reopening it reloads the address, so save any work first. Playing media and split views are protected from this action. Previewing a sleeping tab leaves it asleep.
+Choose **Sleep** to unload a background page. When you open it again, it comes back at the same place, with its way back and usually with what you typed. Playing media and split views are protected from this action. Previewing a sleeping tab leaves it asleep.
 
 ## Several tabs at once
 
@@ -63,6 +63,14 @@ Choose **Sleep** to unload a background page. Reopening it reloads the address, 
 
 ## Memory of tabs you left
 
-Soon after you leave a tab, it gives back memory it only keeps in case, such as pictures of pages you opened there before. With **Tab sleep**, the RAM limiter and CPU limiter off (the defaults), this memory cleanup does not force the tab to reload. A tab you deliberately put to sleep reloads when you reopen it. A tab that plays something is left alone.
+Soon after you leave a tab, it gives back memory it only keeps in case, such as pictures of pages you opened there before. A tab that plays something is left alone.
+
+## Tabs that sleep
+
+With many tabs open, those you haven't looked at for 30 minutes go to sleep. They stay in the strip, but their page gives back all its memory. Click one and it comes back where you left it. If your PC runs low on memory, Sultan does this sooner.
+
+These stay awake: the ten tabs you used last, pinned tabs, split screen, sound, calls, running downloads, half-written text, a film you began, the answer to a form, and sites you allowed to send you messages. Only when memory runs low may a begun film go; its page then starts the film where the site thinks it should.
+
+Change the time or choose **Never** in **Sultan Control > Tab sleep**. Where a page was and what you typed are kept in memory only, and forgotten when you lock.
 
 [Back to the guide](../README.md)

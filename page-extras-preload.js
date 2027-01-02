@@ -181,3 +181,16 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   const startExtras = () => { showPictures(); showWallpaper(); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', startExtras, { once: true }); else startExtras();
 }
+
+/* ---------- may this page sleep? (tab-sleep.js) ---------- */
+// Not with text you typed that is still there, and not with a film you began and didn't finish
+{
+  const typed = new Set();
+  window.addEventListener('input', (e) => { if (e.isTrusted) typed.add(e.composedPath()[0]); }, true);
+  const written = (el) => el.isConnected && el.type !== 'search' && !el.closest('[role=search]') && !!String(el.value ?? el.textContent).trim();
+  const begun = (v) => v.duration > 120 && v.duration < Infinity && v.currentTime > 15 && v.currentTime < v.duration - 30;
+  ipcRenderer.on('busy?', (_e, id) => {
+    for (const el of typed) if (!el.isConnected) typed.delete(el);
+    ipcRenderer.send('sultan:busy', id, [...typed].some(written) ? 'text' : [...document.querySelectorAll('video')].some(begun) ? 'film' : '');
+  });
+}

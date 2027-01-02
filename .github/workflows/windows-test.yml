@@ -224,6 +224,7 @@ jobs:
           node test/notices.js || (echo "retrying once"; node test/notices.js)
           node test/login-fill.js || (echo "retrying once"; node test/login-fill.js)
           node test/form-tricks.js || (echo "retrying once"; node test/form-tricks.js)
+          node test/tab-sleep.js || (echo "retrying once"; node test/tab-sleep.js)
           node test/restore-tabs.js || (echo "retrying once"; node test/restore-tabs.js)
           node test/redirects.js || (echo "retrying once"; node test/redirects.js)
           node test/taken-over.js || (echo "retrying once"; node test/taken-over.js)

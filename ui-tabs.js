@@ -833,19 +833,25 @@ function remember(url, title) {
   keepHistorySoon();
 }
 
-const SLEEP_PAGE = new URL('sleep.html', location.href).href;
-
-// Hot-tab killer: an inactive tab is unloaded to free memory, and reloads when you click it
+// An inactive tab gives back all its memory, and comes back as it was when you click it (tab-sleep.js)
 function sleepTab(t) {
   if (t.sleeping || t.id === activeId || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId))) return false;
   const url = safeUrl(t.view);
   if (!/^https?:/.test(url)) return false;
+  const id = t.view.getWebContentsId();
+  window.sultan.tabSleep(id, t.id); // keeps its place and its way back
+  dropAsks(id);
+  clearTimeout(t.restTimer);
   t.sleeping = true;
   t.sleepUrl = url;
   t.knownUrl = '';
-  t.previewData = null;
+  t.previewData = t.extra = null; // (a form that opened this tab must not be sent again)
+  t.playing = t.heard = false;
+  updateTabAudio(t);
   t.tab.classList.add('sleeping');
-  go(t.view, SLEEP_PAGE);
+  t.tab.classList.remove('loading');
+  t.view.remove();
+  t.view = null;
   return true;
 }
 function wakeTab(t) {
@@ -853,8 +859,8 @@ function wakeTab(t) {
   t.sleeping = false;
   t.knownUrl = '';
   t.tab.classList.remove('sleeping');
-  if (!t.view) attachTabView(t, t.sleepUrl);
-  else go(t.view, t.sleepUrl);
+  window.sultan.tabWake(t.id, t.sleepUrl);
+  attachTabView(t, t.sleepUrl);
 }
 
 // Speaker on the tab: sound on, or crossed out for muted tabs

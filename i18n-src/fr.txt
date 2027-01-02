@@ -1087,3 +1087,4 @@
 1087|Vos données sont enregistrées de façon plus sûre.
 1088|Forme libre
 1089|Faites glisser sur la partie voulue
+1090|Ils reviennent là où vous étiez. Le son, les appels, les téléchargements, les onglets épinglés, le texte inachevé et les dix derniers onglets utilisés restent actifs.

@@ -1087,3 +1087,4 @@
 1087|Deine Daten werden sicherer gespeichert.
 1088|Freie Form
 1089|Ziehe über den Bereich, den du möchtest
+1090|Sie kommen dort zurück, wo du warst. Ton, Anrufe, Downloads, angeheftete Tabs, angefangener Text und die zehn zuletzt benutzten Tabs bleiben wach.

@@ -1087,3 +1087,4 @@
 1087|Tvoji podatki se shranjujejo varneje.
 1088|Prosta oblika
 1089|Povlecite čez želeni del
+1090|Vrnejo se tja, kjer ste končali. Zvok, klici, prenosi, pripeti zavihki, nedokončano besedilo in deset nazadnje uporabljenih zavihkov ostane budnih.

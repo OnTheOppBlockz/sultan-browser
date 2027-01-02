@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const root = path.resolve(process.env.SULTAN_TEST_ROOT || path.join(__dirname, '..'));
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const modules = ['renderer-tabs.js', 'renderer-media.js', 'renderer-panels.js'];
-const names = ['attachTabView','wakeTab','closeTab','safeUrl','isOwnPage','failedPage','tabUrl','inWs','audioHost','tabSilent','markSeen','applyAudio',
+const names = ['attachTabView','wakeTab','closeTab','dropAsks','safeUrl','isOwnPage','failedPage','tabUrl','inWs','audioHost','tabSilent','markSeen','applyAudio',
   'openPanel','closePanel','releaseDrawerBody','lazyPanel','lazyDrawer'];
 function code() {
   if (modules.every(name => fs.existsSync(path.join(root, name)))) return modules.map(read).join('\n');
@@ -61,7 +61,7 @@ function fixture(count) {
     })),
     guestPartition:'sultan-private', activeId:1, currentWs:0, splitPair:null, previewFor:null,
     viewsEl:{appendChild(v) { assert(!views.has(v)); views.add(v); }},
-    permQueue:[], askQueue:[], window:{sultan:{permAnswer(){}}},
+    permQueue:[], askQueue:[], window:{sultan:{permAnswer(){},tabWake(){},tabForget(){},tabSleep(){}}},
     tabObserver:{unobserve(){}}, closeQuick(){}, closeWebPanel(){},
     closeSiteInfo(){}, sound(){}, announceTab(){}, scheduleTabSearchRefresh(){}, refreshIslands(){}, reportActiveTab(){},
     rememberClosed(){}, hidePreview(){}, fadeTab(){}, current(){return ctx.tabs.find(t=>t.id===ctx.activeId);},

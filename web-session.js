@@ -170,7 +170,7 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
 
   // Camera, mic, location and notifications: you're asked once per site, and your answer is kept
   // (encrypted, per site). Everything else that could identify or track you stays off.
-  ses.setPermissionRequestHandler(ctx.permissionRequest);
+  ses.setPermissionRequestHandler((wc, what, cb, details) => ctx.permissionRequest(wc, what, (yes) => { if (yes && wc && /^(media|display-capture)$/.test(what)) ctx.tabSleep.inCall(wc); cb(yes); }, details));
   ses.setPermissionCheckHandler(ctx.permissionCheck);
   ses.setDevicePermissionHandler(() => false);
   ctx.asks.watchSession(ses);

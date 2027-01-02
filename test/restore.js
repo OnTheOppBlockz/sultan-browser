@@ -87,7 +87,7 @@ async function run(browser) {
       assert.equal(result.restoredUrl, 'https://example.test/1');
       assert(result.slept && result.woke);
       assert.equal(result.selected, 1);
-      assert.equal(result.views, 3, 'two used tabs and one fresh start');
+      assert.equal(result.views, 4, 'two used tabs, one of them woken again, and one fresh start');
       assert.equal(result.remaining, 1);
       assert.equal(result.tabNodes, 1);
     });

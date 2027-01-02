@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..');
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8');
 const strip = html => html.replace(/<style>[\s\S]*?<\/style>/, '<style></style>');
 function sourceCheck(oldDir) {
-  for (const file of ['lock.html', 'sleep.html']) {
+  for (const file of ['lock.html']) {
     const before = read(oldDir, file), after = read(root, file);
     assert.equal(strip(after), strip(before), file + ': all non-style bytes unchanged');
     const css = after.match(/<style>([\s\S]*?)<\/style>/)[1];
@@ -71,11 +71,8 @@ async function native(chrome) {
         await page.waitForSelector('#rkey', { visible: true });
         assert(await layout(), lang + ' ' + look + ' recovery');
         assert.equal(await page.$eval('#rkey', e => getComputedStyle(e).direction), 'ltr');
-        await page.goto(url('sleep.html'));
-        await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; });
-        assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
         assert.deepEqual(errors, [], lang + ' ' + look);
-        console.log('PASS native DOM lock/sleep',lang,look);
+        console.log('PASS native DOM lock',lang,look);
       } finally { await page.close(); }
     }
   } finally { await browser.close(); }

@@ -1087,3 +1087,4 @@
 1087|Data Anda disimpan dengan lebih aman.
 1088|Bentuk bebas
 1089|Seret di atas bagian yang Anda inginkan
+1090|Tab kembali ke tempat terakhir Anda. Suara, panggilan, unduhan, tab yang disematkan, teks yang belum selesai, dan sepuluh tab terakhir tetap aktif.

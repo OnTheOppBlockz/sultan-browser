@@ -194,5 +194,5 @@ function forgetAsks() {
   for (const id of pendingPerms.keys()) finishQuestion(id, false, false, true);
 }
 
-return { permissionRequest, permissionCheck, forgetAsks };
+return { permissionRequest, permissionCheck, forgetAsks, sitePerm };
 };

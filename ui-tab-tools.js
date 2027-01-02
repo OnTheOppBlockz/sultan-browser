@@ -405,6 +405,11 @@ function rememberClosed(entries) {
   updateStartLists({ closed: recentList() });
 }
 
+// Questions of a page that is gone are answered with no
+function dropAsks(wcGone) {
+  for (let k = askQueue.length - 1; k >= 0; k--) if (askQueue[k].kind === 'talk' && askQueue[k].wcId === wcGone) window.sultan.askAnswer(askQueue.splice(k, 1)[0].id, null);
+  for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
+}
 function closeTab(id, batch = null) {
   const i = tabs.findIndex((t) => t.id === id);
   if (i === -1) return;
@@ -426,8 +431,8 @@ function closeTab(id, batch = null) {
   }
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
   let wcGone = -1; try { if (t.view) wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
-  for (let k = askQueue.length - 1; k >= 0; k--) if (askQueue[k].kind === 'talk' && askQueue[k].wcId === wcGone) window.sultan.askAnswer(askQueue.splice(k, 1)[0].id, null);
-  for (let k = permQueue.length - 1; k >= 0; k--) if (permQueue[k].wcId === wcGone) { window.sultan.permAnswer(permQueue[k].id, false, false); permQueue.splice(k, 1); }
+  dropAsks(wcGone);
+  if (t.sleeping) window.sultan.tabForget(t.id);
   const restoreFocus = t.tab.contains(document.activeElement);
   tabObserver.unobserve(t.tab);
   t.view?.remove();

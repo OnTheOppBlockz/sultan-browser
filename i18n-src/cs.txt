@@ -1087,3 +1087,4 @@
 1087|Tvá data se ukládají bezpečněji.
 1088|Volný tvar
 1089|Táhněte přes část, kterou chcete
+1090|Vrátí se tam, kde jste skončili. Zvuk, hovory, stahování, připnuté karty, rozepsaný text a deset naposledy použitých karet zůstávají vzhůru.

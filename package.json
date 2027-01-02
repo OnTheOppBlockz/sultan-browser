@@ -61,6 +61,7 @@
       "local-math.js",
       "local-qr.js",
       "tab-restore.js",
+      "tab-sleep.js",
       "saved-tabs.js",
       "saved-tabs-ui.js",
       "find-page.js",

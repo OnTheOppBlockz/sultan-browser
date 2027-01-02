@@ -1087,3 +1087,4 @@
 1087|Sinu andmed salvestatakse turvalisemalt.
 1088|Vaba kuju
 1089|Lohista üle soovitud osa
+1090|Need tulevad tagasi sealt, kus pooleli jäid. Heli, kõned, allalaadimised, kinnitatud kaardid, pooleli tekst ja kümme viimati kasutatud kaarti jäävad ärkvele.

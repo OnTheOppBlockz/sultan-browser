@@ -1087,3 +1087,4 @@
 1087|Tavi dati tiek saglabāti drošāk.
 1088|Brīva forma
 1089|Velciet pāri vajadzīgajai daļai
+1090|Tās atgriežas tur, kur beidzāt. Skaņa, zvani, lejupielādes, piespraustās cilnes, nepabeigts teksts un desmit pēdējās lietotās cilnes paliek nomodā.

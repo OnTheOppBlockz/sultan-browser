@@ -105,7 +105,8 @@ async function run(browser) {
     if (!t.playing || miniSrc?.id !== t.id) throw Error('A second player is still active');
     await pause(false);
     if (t.playing || !miniEl.hidden) throw Error('Controls remained after the final player paused');
-    const candidate = sleepCandidate() === t;
+    const candidate = sleepOrder(0)[0] === t;
+    window.sultan.tabBusy = async () => '';
     await cpuCheck();
     await cpuCheck();
     scanMini();

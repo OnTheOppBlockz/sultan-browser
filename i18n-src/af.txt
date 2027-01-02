@@ -1075,3 +1075,4 @@
 1087|Jou data word veiliger gestoor.
 1088|Vrye vorm
 1089|Sleep oor die deel wat jy wil hê
+1090|Hulle kom terug waar jy was. Klank, oproepe, aflaaie, vasgespelde oortjies, halfgeskrewe teks en die tien oortjies wat jy laas gebruik het, bly wakker.

@@ -62,7 +62,7 @@ const DEFAULT_SETTINGS = {
   cpuLimit: 0,            // % of the processor; 0 = off; otherwise the busiest background tab sleeps when Sultan keeps using more
   panelWidth: 420,        // width of a sidebar site's panel (drag its edge)
   panelPinned: false,     // the panel sits beside the page instead of over it
-  autoSleepMinutes: 0,    // 0 = off
+  autoSleepMinutes: 30,   // 0 = off
   wipeOnFailures: true,   // erase everything after 5 wrong passwords or recovery keys
   redirectGuard: true,    // stop pages sending you to another site unless you clicked a link there
   lockOnSleep: true,      // lock when the PC sleeps or Windows locks
@@ -222,7 +222,7 @@ const ctx = {
   get AF_ADDRESS() { return AF_ADDRESS; },
   get applyPageFilter() { return applyPageFilter; },
   get applyUserHides() { return applyUserHides; },
-  get asks() { return asks; },
+  get asks() { return asks; }, get tabSleep() { return tabSleep; }, get sitePerm() { return sitePerm; },
   get autofillData() { return autofillData; },
   get blockedCount() { return blockedCount; },
   get blockingPausedFor() { return blockingPausedFor; },
@@ -340,6 +340,8 @@ function loadSettings() {
     const old = ['awsAccessKey', 'awsSecretKey', 'awsRegion'].filter((k) => k in settings);
     if (old.length) { for (const k of old) delete settings[k]; saveSettings(); }
     // English is the default since 2.4.1: installs that were only following Windows switch to English once
+    // Tabs sleep by themselves since 3.4.3, which was off until then: installs that kept the old default get it once
+    if (!saved.sleepV) { settings.autoSleepMinutes ||= 30; settings.sleepV = 1; saveSettings(); }
     if (!saved.langV) { if (!saved.language || saved.language === 'auto') settings.language = 'en-US'; settings.langV = 1; saveSettings(); }
   } catch (e) {
     // (damaged, or held by another program: the next save would write over it)
@@ -709,7 +711,8 @@ function downloadFrom(contents, url, shown = contents.getURL(), ses = null) {
 const keptPrograms = new Set(), refusedPrograms = new Set(); // addresses of programs you chose to keep; tabs you said no to
 
 /* site-permissions.js: camera, microphone, location, messages and files */
-const { permissionRequest, permissionCheck, forgetAsks } = require('./site-permissions')(ctx);
+const { permissionRequest, permissionCheck, forgetAsks, sitePerm } = require('./site-permissions')(ctx);
+const tabSleep = require('./tab-sleep')(ctx);
 
 /* ad-blocking.js: ad and tracker blocking: the filter lists, fingerprint protection, pop-up rules, ad pages and scam sites */
 const { isThirdParty, askedBy, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, popupKind, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
@@ -961,10 +964,11 @@ function createMainWindow() {
     webPreferences.webviewTag = false;
     webPreferences.transparent = false; // pages without a background of their own are white, as in every browser
     webPreferences.partition = params.partition = spaces.partitionFor(params.partition); // (the engine reads the first one)
-    if (!params.partition) e.preventDefault(); // its workspace is gone
+    if (!params.partition) return e.preventDefault(); // its workspace is gone
+    tabSleep.attaching(params);
   });
   // No page may ever run in a session that did not go through Sultan's own set-up: there it would have no protection at all
-  mainWin.webContents.on('did-attach-webview', (_e, wc) => { if (spaces.idOf(wc.session) < 0) { console.error('A page without a known session was closed'); wc.close(); } });
+  mainWin.webContents.on('did-attach-webview', (_e, wc) => { if (spaces.idOf(wc.session) < 0) { console.error('A page without a known session was closed'); wc.close(); } else tabSleep.attached(wc); });
 
   mainWin.on('closed', () => { stopStartupTimer(); mainWin = null; windowReady = false; });
 }
@@ -1094,7 +1098,7 @@ async function lockOnce(opts) {
   } finally { clearTimeout(cookieDeadline); }
   dirty = spaces.finishLockCollection(collection) || dirty; // late cookie replies cannot commit
 
-  strictBypass.clear(); strictBlocked.clear(); asks.forget(); trail.forget(); keptPrograms.clear(); refusedPrograms.clear();
+  strictBypass.clear(); strictBlocked.clear(); asks.forget(); tabSleep.forget(); trail.forget(); keptPrograms.clear(); refusedPrograms.clear();
   httpAllowed.clear(); certAllowed.clear(); certSeen.clear(); httpsUpgraded.clear(); fpSecret = crypto.randomBytes(32);
   forgetAsks();
   clearTimeout(tabSaveTimer); tabSaveTimer = null;

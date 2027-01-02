@@ -1087,3 +1087,4 @@
 1087|Seus dados são salvos com mais segurança.
 1088|Forma livre
 1089|Arraste sobre a parte que você quer
+1090|Elas voltam de onde você parou. Som, chamadas, downloads, guias fixadas, texto pela metade e as dez últimas guias usadas continuam ativas.

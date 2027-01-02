@@ -1087,3 +1087,4 @@
 1087|Az adataid mentése biztonságosabb.
 1088|Szabad alakzat
 1089|Húzza az egeret a kívánt rész fölött
+1090|Ott folytatódnak, ahol abbahagyta. A hang, a hívások, a letöltések, a rögzített lapok, a félbehagyott szöveg és az utoljára használt tíz lap ébren marad.

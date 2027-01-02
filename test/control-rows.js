@@ -31,13 +31,13 @@ stats={cpu:90,cores:4,memMB:2048,totalMemMB:8192,tabs:tabs.map(t=>({id:t.id,cpu:
 const settings={ramLimitMB:0,cpuLimit:0};
 const c=vm.createContext({el,document:doc,tabs,panelCleanup:null,activeId:0,splitPair:[0,1],settings,T:x=>x,sound(){},toast(){},
  gauge:()=>({node:el('div'),v:el('div'),u:el('div'),set(){}}),limiter:()=>el('div'),
- clearRecentlyClosed(){},clearFinishedDownloads(){},history:[1],keepHistorySoon(){},safeUrl:()=> 'https://example.test/',
+ clearRecentlyClosed(){},clearFinishedDownloads(){},history:[1],keepHistorySoon(){},safeUrl:()=> 'https://example.test/',knownTabUrl:()=> 'https://example.test/',
  sleepTab(){sleeps++;return true;},closeTab(){},window:{sultan:{controlStats:()=>resolveStats?new Promise(r=>resolveStats=r):Promise.resolve(stats),cleanerRun:async()=>{cleanCalls++;return false;}}},
  setInterval:(fn,period)=>{if(period===1500)refreshed=fn;return 0;},clearInterval(){},
 });
 vm.runInContext(slice('const fmtMB','document.getElementById(\'btn-control\')')+
-slice('function sleepCandidate','// Auto-sleep:')+slice('async function ramCheck','setInterval(controlCheckOnce(ramCheck)')+slice('let cpuOver = 0','setInterval(controlCheckOnce(cpuCheck)')+
-'\nthis.draw=renderControl;this.ram=ramCheck;this.cpu=cpuCheck;this.candidate=sleepCandidate;this.cleanup=()=>panelCleanup();',c);
+slice('const inSplit','// Tab sleep: after')+slice('async function ramCheck','setInterval(controlCheckOnce(ramCheck)')+slice('let cpuOver = 0','setInterval(controlCheckOnce(cpuCheck)')+
+'\nthis.draw=renderControl;this.ram=ramCheck;this.cpu=cpuCheck;this.candidate=()=>sleepOrder(0)[0];this.cleanup=()=>panelCleanup();',c);
 const turn=()=>new Promise(r=>setImmediate(r));
 const find=(n,p)=>p(n)?n:n.children.map(x=>find(x,p)).find(Boolean);
 (async()=>{

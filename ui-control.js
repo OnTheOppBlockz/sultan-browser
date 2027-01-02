@@ -122,7 +122,7 @@ function renderControl(body) {
       [[0, 'Off'], [25, '25%'], [50, '50%'], [75, '75%']], 'cpuLimit'),
     limiter('Network limiter', 'Caps download and upload speed for every tab.',
       [[0, 'Off'], [1, '1 Mbit/s'], [5, '5 Mbit/s'], [10, '10 Mbit/s'], [25, '25 Mbit/s']], 'netLimit'),
-    limiter('Tab sleep', 'Tabs you haven’t looked at for this long are unloaded to save memory.',
+    limiter('Tab sleep', 'Tabs you haven’t looked at for this long are unloaded to save memory. They come back where you left them. Sound, calls, downloads, pinned tabs, half-written text and the ten tabs you used last stay awake.',
       [[0, 'Never'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes']], 'autoSleepMinutes'),
     cleanerSection(),
   );
@@ -209,29 +209,32 @@ function renderControl(body) {
 
 document.getElementById('btn-control').addEventListener('click', () => togglePanel('control', 'Sultan Control', renderControl));
 
-// The tab that's been out of sight longest, which isn't playing sound
-function sleepCandidate() {
-  let pick = null;
-  for (const t of tabs) {
-    if (t.sleeping || t.id === activeId || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId)) || !/^https?:/.test(safeUrl(t.view))) continue;
-    let audible = false;
-    try { audible = t.view.isCurrentlyAudible(); } catch { /* ignore */ }
-    if (!audible && (!pick || t.lastActive < pick.lastActive)) pick = t;
-  }
-  return pick;
+const inSplit = (t) => !!splitPair && splitPair.includes(t.id) && splitPair.includes(activeId);
+const maySleep = (t) => !t.sleeping && !!t.view && !t.pinned && !t.playing && t.id !== activeId && !inSplit(t) && /^https?:/.test(knownTabUrl(t));
+// Asks the page first: sound, a call, a download, half-written text or a film you began keep it awake. When the PC is out of
+// memory, a film may go: its page comes back, only the film starts where the site thinks it should.
+async function sleepGently(t, urgent = false) {
+  const { view, lastActive } = t;
+  const why = await window.sultan.tabBusy(view.getWebContentsId()).catch(() => 'gone');
+  if ((why && !(urgent && why === 'film')) || !tabs.includes(t) || t.view !== view || t.lastActive !== lastActive || !maySleep(t)) return false;
+  return sleepTab(t);
 }
+// Longest out of sight first. The tabs you used last are not among them
+const sleepOrder = (keep) => tabs.filter((t) => !t.sleeping && t.view).sort((a, b) => b.lastActive - a.lastActive).slice(keep).reverse().filter(maySleep);
 
-// Auto-sleep: unload tabs that have been idle for the chosen time
-setInterval(() => {
+// Tab sleep: after the chosen time, or sooner when the PC runs out of memory. It then needs room before Windows starts to swap
+const memoryLow = (m) => !!m && m.freeMB < Math.min(1500, m.totalMB * 0.1);
+async function sleepCheck() {
   const minutes = settings.autoSleepMinutes;
   if (!minutes) return;
-  for (const t of tabs) {
-    if (t.sleeping || t.id === activeId || Date.now() - t.lastActive < minutes * 60000) continue;
-    let audible = false;
-    try { audible = t.view.isCurrentlyAudible(); } catch { /* ignore */ }
-    if (!audible) sleepTab(t);
+  const low = memoryLow(await window.sultan.tabMemory());
+  let slept = 0;
+  for (const t of sleepOrder(low ? 3 : 10)) {
+    if (Date.now() - t.lastActive < (low ? 1 : minutes) * 60000) continue;
+    if (await sleepGently(t, low) && low && ++slept >= 3) break; // look again how much that gave
   }
-}, 30000);
+}
+setInterval(controlCheckOnce(sleepCheck), 20000);
 
 // RAM limiter: one tab at a time goes to sleep while Sultan is over the limit
 async function ramCheck() {
@@ -239,8 +242,7 @@ async function ramCheck() {
   if (!limit) return;
   const stats = await controlStatsOnce();
   if (!stats || settings.ramLimitMB !== limit || stats.memMB <= limit) return;
-  const t = sleepCandidate();
-  if (t && sleepTab(t)) toast('RAM limiter put “' + (t.title || 'a tab') + '” to sleep');
+  for (const t of sleepOrder(0)) if (await sleepGently(t, true)) { toast('RAM limiter put “' + (t.title || 'a tab') + '” to sleep'); return; }
 }
 setInterval(controlCheckOnce(ramCheck), 15000);
 
@@ -258,14 +260,8 @@ async function cpuCheck() {
   if (++cpuOver < 2) return; // over the limit twice in a row, not just a spike
   cpuOver = 0;
   const byId = new Map(stats.tabs.map((x) => [x.id, x.cpu]));
-  let pick = null, most = 0;
-  for (const t of tabs) {
-    if (t.sleeping || t.id === activeId || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId)) || !/^https?:/.test(safeUrl(t.view))) continue;
-    let audible = false, id = -1;
-    try { audible = t.view.isCurrentlyAudible(); id = t.view.getWebContentsId(); } catch { /* ignore */ }
-    const c = byId.get(id) || 0;
-    if (!audible && c > most) { most = c; pick = t; }
-  }
-  if (pick && most >= 5 && sleepTab(pick)) toast('CPU limiter put \u201c' + (pick.title || 'a tab') + '\u201d to sleep');
+  const load = (t) => byId.get(t.view.getWebContentsId()) || 0;
+  for (const t of sleepOrder(0).filter((x) => load(x) >= 5).sort((a, b) => load(b) - load(a)))
+    if (await sleepGently(t)) { toast('CPU limiter put \u201c' + (t.title || 'a tab') + '\u201d to sleep'); return; }
 }
 setInterval(controlCheckOnce(cpuCheck), 10000);

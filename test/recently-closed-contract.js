@@ -18,7 +18,7 @@ function fixture() {
   let focused = 0, selected = null, refresh = 0;
   const input={value:''}, workspaces=[{id:0},{id:2}];
   const context = vm.createContext({closedTabs,tabs,workspaces,tabSearchInput:input,
-    stripSearch:false,START_PAGE:'file:///start.html',T:x=>x,
+    START_PAGE:'file:///start.html',T:x=>x,
     inWs:t=>t.ws===0,safeUrl:view=>view.url,tabUrl:t=>t.sleeping?t.sleepUrl:t.view.url, knownTabUrl: t=>t.sleeping?t.sleepUrl:t.view.url,hostOf:url=>new URL(url).hostname,
     reopenGroupLabel:entry=>'Reopen group ('+entry.members.length+')',
     drawTabSearch:()=>refresh++, closeTabSearch:()=>calls.push('close'),
@@ -44,13 +44,12 @@ test('stale selected closed item cannot reopen after it has disappeared',()=>{
   const selected=f.context.tabSearchMatches()[0];f.closedTabs.pop();
   f.context.pickTabSearch(selected);assert.equal(f.refresh,1);assert.equal(f.tabs.length,0);assert.deepEqual(f.calls,[]);
 });
-test('overflow is workspace scoped, while global search finds closed groups by member and restores the selected tab',()=>{
+test('the search finds closed groups by member and restores the selected tab',()=>{
   const f=fixture();f.tabs.push({id:1,ws:0,title:'Fixture local',view:{url:'https://local.test'},group:{id:5}},
     {id:2,ws:2,title:'Fixture external',view:{url:'https://other.test'}});
   f.closedTabs.push({id:3,title:'Fixture team',url:'https://first.test/',ws:2,color:'red',selected:1,
     members:[{title:'First',url:'https://first.test/'},{title:'Second',url:'https://second.test/',tabMuted:true}]});
-  f.context.stripSearch=true;f.input.value='Fixture';assert.deepEqual(Array.from(f.context.tabSearchMatches(),r=>r.t.id),[1]);
-  f.context.stripSearch=false;f.input.value='Second';const result=f.context.tabSearchMatches();assert.equal(result.length,1);
+  f.input.value='Second';const result=f.context.tabSearchMatches();assert.equal(result.length,1);
   f.context.pickTabSearch(result[0]);assert.equal(f.selected.view.url,'https://second.test/');
   assert.equal(f.selected.opts.ws,2);assert.equal(f.selected.opts.tabMuted,true);assert.equal(f.selected.group.id,6);
   assert.equal(f.tabs[2].group,f.tabs[3].group);assert.equal(f.closedTabs.length,0);

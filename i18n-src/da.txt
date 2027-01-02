@@ -1087,3 +1087,4 @@
 1087|Dine data gemmes mere sikkert.
 1088|Fri form
 1089|Træk hen over den del, du vil have
+1090|De vender tilbage, hvor du slap. Lyd, opkald, downloads, fastgjorte faner, halvskrevet tekst og de ti senest brugte faner forbliver vågne.

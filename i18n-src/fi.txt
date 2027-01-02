@@ -1087,3 +1087,4 @@
 1087|Tietosi tallennetaan turvallisemmin.
 1088|Vapaa muoto
 1089|Vedä haluamasi alueen yli
+1090|Ne palaavat siihen, mihin jäit. Ääni, puhelut, lataukset, kiinnitetyt välilehdet, keskeneräinen teksti ja kymmenen viimeksi käytettyä välilehteä pysyvät hereillä.

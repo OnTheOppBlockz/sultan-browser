@@ -1087,3 +1087,4 @@
 1087|Twoje dane są zapisywane bezpieczniej.
 1088|Dowolny kształt
 1089|Przeciągnij po wybranym fragmencie
+1090|Wracają tam, gdzie były. Dźwięk, rozmowy, pobieranie, przypięte karty, niedokończony tekst i dziesięć ostatnio używanych kart pozostają aktywne.

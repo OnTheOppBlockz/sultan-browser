@@ -1087,3 +1087,4 @@
 1087|Datele tale sunt salvate mai sigur.
 1088|Formă liberă
 1089|Trage peste partea dorită
+1090|Revin de unde ai rămas. Sunetul, apelurile, descărcările, filele fixate, textul neterminat și ultimele zece file folosite rămân active.

@@ -1087,3 +1087,4 @@
 1087|Os teus dados são guardados com mais segurança.
 1088|Forma livre
 1089|Arraste sobre a parte que pretende
+1090|Voltam ao ponto onde ficou. Som, chamadas, transferências, separadores afixados, texto por acabar e os dez últimos separadores usados continuam ativos.

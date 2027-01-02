@@ -31,7 +31,7 @@ async function run(browser) {
       const t = tabs[1], url = t.view.src;
       sleepTab(t);
       tabAction(t, 'duplicate');
-      return t.sleeping && t.view.src === SLEEP_PAGE && current().view.src === url;
+      return t.sleeping && !t.view && current().view.src === url;
     }));
     assert(await page.evaluate(() => {
       const source = current();

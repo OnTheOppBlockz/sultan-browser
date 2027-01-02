@@ -1087,3 +1087,4 @@
 1087|I tuoi dati vengono salvati in modo più sicuro.
 1088|Forma libera
 1089|Trascina sulla parte che vuoi
+1090|Tornano dove le avevi lasciate. Audio, chiamate, download, schede bloccate, testo lasciato a metà e le ultime dieci schede usate restano attive.

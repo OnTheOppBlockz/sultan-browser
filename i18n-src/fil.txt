@@ -1075,3 +1075,4 @@
 1087|Mas ligtas na nase-save ang iyong data.
 1088|Malayang hugis
 1089|I-drag sa bahaging gusto mo
+1090|Bumabalik ang mga ito kung saan mo iniwan. Nananatiling gising ang may tunog, tawag, download, naka-pin na tab, hindi tapos na teksto at ang huling sampung tab na ginamit mo.

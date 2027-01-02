@@ -1087,3 +1087,4 @@
 1087|Tavo duomenys įrašomi saugiau.
 1088|Laisva forma
 1089|Vilkite per norimą dalį
+1090|Jie grįžta ten, kur baigėte. Garsas, skambučiai, atsisiuntimai, prisegtos kortelės, nebaigtas tekstas ir dešimt paskutinių naudotų kortelių lieka aktyvūs.

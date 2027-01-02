@@ -31,7 +31,7 @@ const unescapeJs = (s) => s.replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, h) => String.f
   .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
   .replace(/\\n/g, ' ').replace(/\\(['"`\\])/g, '$1');
 
-for (const f of ['index.html', 'lock.html', 'start.html', 'error.html', 'start-decoy.html', 'sleep.html']) {
+for (const f of ['index.html', 'lock.html', 'start.html', 'error.html', 'start-decoy.html']) {
   let s = fs.readFileSync(path.join(ROOT, f), 'utf8');
   s = s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, '');
   for (const m of s.matchAll(/>([^<>]+)</g)) add(decodeHtml(m[1]));
