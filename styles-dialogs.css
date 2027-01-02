@@ -59,8 +59,9 @@ html[data-shell-theme~=light] .login-row .who .risk { --warn-text: #774500; }
 .limiter .top-line { display: flex; align-items: center; gap: 10px; }
 .limiter .name { flex: 1; font: 600 12.5px var(--hud); letter-spacing: .1em; text-transform: uppercase; }
 .limiter .hint { margin-top: 4px; }
-.ctl-tab { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--edge); }
+.ctl-tab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--edge); }
 .ctl-tab:last-child { border-bottom: 0; }
+.ctl-tab > .nav-btn { flex: none; margin-inline: -4px -6px; }
 .ctl-tab .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctl-tab .name.current { color: var(--accent-text); }
 .ctl-tab .num { color: var(--muted); font-size: 12px; min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; }

@@ -268,7 +268,7 @@
 268|El limitador de CPU durmió «
 269|Las descargas de esta sesión. La lista se olvida al bloquear; los archivos se quedan donde los guardaste (los vídeos privados se quedan en Vídeos privados).
 270|Aún no hay descargas.
-271|Quitar descargas finalizadas de la lista
+271|Quitar finalizadas
 272|En pausa ·
 273|Finalizada ·
 274|Cancelada

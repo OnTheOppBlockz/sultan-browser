@@ -171,7 +171,8 @@ function renderControl(body) {
         if (!view) {
           const sleepBtn = el('button', { className: 'btn ghost small' });
           sleepBtn.addEventListener('click', () => { if (!tabs.includes(t)) return; sleepTab(t); refresh(); });
-          const closeBtn = el('button', { className: 'btn ghost small', textContent: 'Close' });
+          const closeBtn = el('button', { className: 'nav-btn', title: T('Close') });
+          closeBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
           closeBtn.addEventListener('click', () => { if (!tabs.includes(t)) return; closeTab(t.id); refresh(); });
           const name = el('div', { className: 'name', translate: false }), num = el('div', { className: 'num' });
           const row = el('div', { className: 'ctl-tab', tabIndex: -1 }, el('div', { className: 'info' }, name, num), sleepBtn, closeBtn);

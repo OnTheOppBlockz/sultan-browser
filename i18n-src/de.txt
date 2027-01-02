@@ -258,7 +258,7 @@
 258|10 Minuten
 259|30 Minuten
 260|Im Ruhemodus
-261|In den Ruhemodus versetzen
+261|Schlafen legen
 262|Schließen
 263|% CPU ·
 264|Sultan Control
@@ -268,7 +268,7 @@
 268|CPU-Begrenzer hat „
 269|Die Downloads dieser Sitzung. Die Liste wird beim Sperren vergessen; die Dateien bleiben, wo du sie gespeichert hast (private Videos bleiben in Private Videos).
 270|Noch keine Downloads.
-271|Abgeschlossene Downloads aus der Liste entfernen
+271|Fertige entfernen
 272|Pausiert ·
 273|Fertig ·
 274|Abgebrochen

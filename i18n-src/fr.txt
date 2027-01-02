@@ -268,7 +268,7 @@
 268|Le limiteur de processeur a mis «
 269|Téléchargements de cette session. La liste est oubliée au verrouillage ; les fichiers restent là où vous les avez enregistrés (les vidéos privées restent dans Vidéos privées).
 270|Pas encore de téléchargements.
-271|Retirer les téléchargements terminés de la liste
+271|Retirer les terminés
 272|En pause ·
 273|Terminé ·
 274|Annulé

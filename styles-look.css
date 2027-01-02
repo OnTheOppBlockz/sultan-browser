@@ -150,7 +150,9 @@ body #toast:empty { clip-path: inset(50%) !important; background: none; }
 }
 #toast { pointer-events: none; overflow-wrap: anywhere; }
 .wp > span { background: rgba(8,6,14,.86); padding: 2px 4px; border-radius: 3px; }
-.wp, .swatch, .shader, .btn { overflow-wrap: anywhere; white-space: normal; }
+.wp, .swatch, .shader, .btn { overflow-wrap: break-word; white-space: normal; } /* (not "anywhere": a button would shrink until its word breaks) */
+/* Words of other languages are longer than the tiles */
+html:not([lang^=en]) :is(.wp, .shader, .swatch) { letter-spacing: 0; font-size: 9.5px; }
 .wallpapers, .swatches, .shaders { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .wp, .swatch, .shader { min-width: 0; height: auto; min-height: 58px; }
 .shader { min-height: 38px; }
@@ -234,6 +236,7 @@ body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
 }
 /* "Clear finished" shares a line with the date */
 .download-list { display: flow-root; }
+.download-list > .section-title { overflow-wrap: break-word; } /* beside a long button the date goes below it whole */
 .download-list > .row.end { float: inline-end; border: 0; padding: 0; margin-top: 12px; }
 .download-page .dl { padding-inline-start: 44px; position: relative; }
 .download-page .dl::before {
@@ -299,7 +302,7 @@ html:is([data-motion=reduced], [data-motion=off]) .shot-card { animation: none; 
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25%) minmax(0, 26%);
   padding: 11px; gap: 12px; border-radius: min(var(--radius, 0px), 8px); align-items: center; cursor: pointer;
 }
-#command-results [role=option] > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#command-results [role=option] > * { overflow: hidden; overflow-wrap: break-word; }
 #command-results [role=option] > :is(small, kbd) { white-space: normal; overflow-wrap: anywhere; }
 #command-results [role=option] > :last-child { text-align: end; }
 #command-results kbd { justify-self: end; }
