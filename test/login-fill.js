@@ -13,6 +13,7 @@ const PAGES = {
   'away-pseudo': '<style>.c{position:relative}.c::after{content:"Nothing";position:absolute;inset:0;background:#fff;pointer-events:none}</style><div class="c">' + FORM.replace('METHOD', '') + '</div>',
   // Designs of honest sites that look a little like it
   outline: '<div style="position:relative;filter:drop-shadow(0 0 3px #000)">' + FORM.replace('METHOD', '') + '<fieldset style="position:absolute;inset:0;pointer-events:none;border:1px solid red;background:rgba(90,0,255,.1)"></fieldset></div>',
+  hint: '<form style="margin:60px;width:300px"><input name="u" type="email" style="width:280px"><div style="position:relative;width:280px"><input name="p" type="password" style="width:280px;height:30px"><div style="position:absolute;left:4px;top:4px;width:190px;height:20px;background:#fff;pointer-events:none">Type the password of your account</div></div></form>',
   elsewhere: FORM.replace('METHOD', 'action="https://other.example/take"'),
   open: FORM.replace('METHOD', 'action="http://shop.example/take"'),
   change: '<form style="margin:60px"><input name="u" type="email"><input name="p" type="password" autocomplete="new-password"></form>',
@@ -40,6 +41,7 @@ const PAGES = {
   for (const p of Object.keys(PAGES).filter((k) => k.startsWith('away-'))) await step('a form painted away gets nothing (' + p.slice(5) + ')', async () => {
     await rest(); await open(p); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(450); await m.mouse.click(...await at('[name=p]')); await sleep(300); return is(await state(), ''); });
   await step('an outline, a shadow or a tint over the form is fine', async () => { await rest(); await open('outline'); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(300); return is(await state(), 'secret-1', 'jo@a.test'); });
+  await step('nor does a hint of the site over a part of the field matter', async () => { await rest(); await open('hint'); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(300); return is(await state(), 'secret-1', 'jo@a.test'); });
   await step('a form that sends to another site waits for a click in its field', async () => {
     await rest(); await open('elsewhere'); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(200); const before = await state(); if (before.pass) return before; await m.mouse.click(...await at('[name=p]')); await sleep(300); return is(await state(), 'secret-1', 'jo@a.test'); });
   await step('another account you typed doesn\'t get this password', async () => { await rest(); await open('plain'); await js('document.querySelector("[name=u]").value="else@a.test";0'); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(300); return is(await state(), '', 'else@a.test'); });

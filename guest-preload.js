@@ -487,10 +487,11 @@ function disguised(input) {
   const paints = (s) => s.visibility === 'visible' && Number(s.opacity) > 0.5 && (s.backgroundImage !== 'none' || !/^transparent$|, 0(\.[0-4]\d*)?\)$|\/ 0(\.[0-4]\d*)?\)$/.test(s.backgroundColor));
   root.adoptedStyleSheets.push(LET_THROUGH);
   try {
-    const stack = root.elementsFromPoint((Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2, (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2);
-    return stack.slice(0, Math.max(stack.indexOf(input), 0)).some((el) => !own.some((l) => l.contains(el)) && (el.contains(input)
+    const from = Math.max(r.left, 0), wide = Math.min(r.right, innerWidth) - from, y = (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2;
+    // All along the field: a hint of the site may stand over a part of it
+    return [0.2, 0.5, 0.85].map((part) => root.elementsFromPoint(from + wide * part, y)).every((stack) => stack.slice(0, Math.max(stack.indexOf(input), 0)).some((el) => !own.some((l) => l.contains(el)) && (el.contains(input)
       ? ['::before', '::after'].some((part) => { const s = getComputedStyle(el, part); return s.content !== 'none' && paints(s); })
-      : el.matches('img, video, canvas, iframe') || paints(getComputedStyle(el))));
+      : el.matches('img, video, canvas, iframe') || paints(getComputedStyle(el)))));
   } finally { root.adoptedStyleSheets = [...root.adoptedStyleSheets].filter((s) => s !== LET_THROUGH); }
 }
 // Where the form sends what is in it: 'here', 'elsewhere' (another site) or 'open' (readable for everyone on the way)

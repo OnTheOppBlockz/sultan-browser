@@ -8,14 +8,11 @@ function go(view, url) {
 }
 
 
-// marks tabs as "narrow" when the strip gets crowded, so the name gets the room of the close button
+// marks tabs as "narrow" when the strip gets crowded, so the name gets the room of the close button, and as "tiny" when only the icon fits
 const tabObserver = new ResizeObserver((entries) => {
-  requestAnimationFrame(() => { for (const en of entries) en.target.classList.toggle('narrow', en.borderBoxSize[0].inlineSize < 160); });
+  requestAnimationFrame(() => { for (const en of entries) { const wide = en.borderBoxSize[0].inlineSize; en.target.classList.toggle('narrow', wide < 160); en.target.classList.toggle('tiny', wide < 64 && !tabRail()); } });
 });
 
-// Include the button's own width in the available space so it disappears
-// at the same threshold in both directions. Keep a single update per frame.
-const overflowBtn = document.getElementById('btn-overflow');
 // Tabs in a column beside the page. Full screen keeps the strip that slides down from the top.
 const tabRail = () => !!document.documentElement.dataset.rail;
 function applyTabPosition() {
@@ -72,19 +69,16 @@ const setTabColumn = (width) => {
     cover.addEventListener('pointercancel', up);
   });
 })();
-// A full strip scrolls, and nothing may look lost then: the tabs get narrower first, the button says how many are out of sight
-const tabsAway = document.getElementById('tabs-away');
+// Many tabs get narrower, down to their icon, so that all stay in sight. Only with still more does the strip scroll, and its ends fade
 function outOfSight(tab, bounds = tabsEl.getBoundingClientRect()) {
   const r = tab.getBoundingClientRect(), middle = (r.left + r.right) / 2;
   return middle < bounds.left || middle > bounds.right;
 }
-function countAway() {
-  const bounds = tabsEl.getBoundingClientRect(), away = overflowBtn.hidden ? 0 : tabs.filter((t) => t.tab.offsetWidth && outOfSight(t.tab, bounds)).length;
-  if (tabsAway.textContent !== (away ? String(away) : '')) tabsAway.textContent = away || '';
-  tabsEl.classList.toggle('more-before', !overflowBtn.hidden && tabsEl.scrollLeft > 4);
-  tabsEl.classList.toggle('more-after', !overflowBtn.hidden && tabsEl.scrollLeft < tabsEl.scrollWidth - tabsEl.clientWidth - 4);
+function fadeEnds() {
+  tabsEl.classList.toggle('more-before', !tabRail() && tabsEl.scrollLeft > 4);
+  tabsEl.classList.toggle('more-after', !tabRail() && tabsEl.scrollLeft < tabsEl.scrollWidth - tabsEl.clientWidth - 4);
 }
-tabsEl.addEventListener('scroll', () => requestAnimationFrame(countAway), { passive: true });
+tabsEl.addEventListener('scroll', () => requestAnimationFrame(fadeEnds), { passive: true });
 // A link opened a tab behind this one: bring it into sight, unless that would push away the tab you are on
 function revealTab(tab) {
   requestAnimationFrame(() => {
@@ -94,14 +88,13 @@ function revealTab(tab) {
     tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const front = current()?.tab;
     if (front && !tabRail() && outOfSight(front)) tabsEl.scrollLeft = from;
-    countAway();
-    if (!overflowBtn.hidden) playEntrance(overflowBtn, 'grew');
+    fadeEnds();
   });
 }
 function crowded() {
   if (tabRail() || tabsEl.classList.contains('compact')) return false;
   const top = tabsEl.parentElement, style = getComputedStyle(top);
-  const room = top.clientWidth - parseFloat(style.paddingRight) - parseFloat(style.paddingLeft) - [...top.children].reduce((sum, x) => sum + (x === tabsEl || x === overflowBtn ? 0 : x.offsetWidth), 0);
+  const room = top.clientWidth - parseFloat(style.paddingRight) - parseFloat(style.paddingLeft) - [...top.children].reduce((sum, x) => sum + (x === tabsEl ? 0 : x.offsetWidth), 0);
   return tabs.reduce((sum, t) => sum + (!t.tab.offsetWidth ? 0 : t.pinned ? t.tab.offsetWidth : 130), 30) > room;
 }
 let stripFrame = 0;
@@ -110,12 +103,7 @@ function updateStrip() {
   stripFrame = requestAnimationFrame(() => {
     stripFrame = 0;
     tabsEl.classList.toggle('crowded', crowded());
-    const hidden = tabRail() || tabsEl.scrollWidth <= tabsEl.clientWidth + overflowBtn.offsetWidth;
-    if (overflowBtn.hidden !== hidden) {
-      if (hidden && document.activeElement === overflowBtn) document.getElementById('btn-tabsearch').focus();
-      overflowBtn.hidden = hidden;
-    }
-    countAway();
+    fadeEnds();
     const selected = current()?.tab;
     if (!selected || !selected.offsetWidth) return;
     const bounds = tabsEl.getBoundingClientRect();
@@ -160,7 +148,6 @@ const tabSearchInput = document.getElementById('tabsearch-input');
 const tabSearchList = document.getElementById('tabsearch-list');
 let tabSearchSel = 0;
 let tabSearchOpener = null;
-let stripSearch = false;
 // Keyboard and pointer selection must refer to the same visible results.
 let tabSearchItems = [];
 function tabSearchMatches() {
@@ -173,9 +160,8 @@ function tabSearchMatches() {
     try { return fold(decodeURI(url)).includes(q); }
     catch { return false; } // malformed escape, already searched as written
   };
-  const open = (stripSearch ? tabs.filter(inWs) : tabs).map((t) => ({ t, url: knownTabUrl(t) }))
+  const open = tabs.map((t) => ({ t, url: knownTabUrl(t) }))
     .filter(({ t, url }) => hit(t.title, url));
-  if (stripSearch) return open; // preserve the order of this workspace, including folded tabs
   open.sort((a, b) => (b.t.lastActive || 0) - (a.t.lastActive || 0)); // most recently used first
   // then the tabs you closed recently (newest first), to bring one back
   const closed = closedTabs.slice().reverse()
@@ -185,7 +171,7 @@ function tabSearchMatches() {
 }
 function pickTabSearch(it) {
   if (!it) return;
-  const valid = it.closed ? closedTabs.includes(it.closed) : tabs.includes(it.t) && (!stripSearch || inWs(it.t));
+  const valid = it.closed ? closedTabs.includes(it.closed) : tabs.includes(it.t);
   if (!valid) {
     drawTabSearch();
     return;
@@ -243,17 +229,15 @@ function drawTabSearch(previous) {
   } else tabSearchInput.removeAttribute('aria-activedescendant');
   if (!items.length) tabSearchList.append(el('div', { className: 'ts-empty', textContent: 'No open tab matches' }));
 }
-function openTabSearch(fromStrip = false) {
+function openTabSearch() {
   closePanel(); closeQuick(); hidePreview();
   if (tabSearch.hidden || !tabSearch.contains(document.activeElement)) tabSearchOpener = document.activeElement;
   tabSearchInput.value = '';
-  stripSearch = fromStrip === true;
-  tabSearchSel = stripSearch ? tabs.filter(inWs).indexOf(current()) : 0;
+  tabSearchSel = 0;
   tabSearch.hidden = false;
   drawTabSearch();
   tabSearchInput.setAttribute('aria-expanded', 'true');
-  overflowBtn.setAttribute('aria-expanded', String(stripSearch));
-  document.getElementById('btn-tabsearch').setAttribute('aria-expanded', String(!stripSearch));
+  document.getElementById('btn-tabsearch').setAttribute('aria-expanded', 'true');
   tabSearchInput.focus();
 }
 function closeTabSearch() {
@@ -261,8 +245,6 @@ function closeTabSearch() {
   tabSearch.hidden = true;
   tabSearchInput.setAttribute('aria-expanded', 'false');
   tabSearchInput.removeAttribute('aria-activedescendant');
-  stripSearch = false;
-  overflowBtn.setAttribute('aria-expanded', 'false');
   const button = document.getElementById('btn-tabsearch');
   button.setAttribute('aria-expanded', 'false');
   if (restore) {
@@ -274,11 +256,8 @@ function closeTabSearch() {
   tabSearchInput.value = '';
   tabSearchList.replaceChildren();
 }
-overflowBtn.addEventListener('click', () => {
-  if (tabSearch.hidden || !stripSearch) openTabSearch(true); else closeTabSearch();
-});
 document.getElementById('btn-tabsearch').addEventListener('click', () => {
-  if (tabSearch.hidden || stripSearch) openTabSearch(); else closeTabSearch();
+  if (tabSearch.hidden) openTabSearch(); else closeTabSearch();
 });
 tabSearchInput.addEventListener('input', () => { tabSearchSel = 0; drawTabSearch(); });
 tabSearchInput.addEventListener('keydown', (e) => {

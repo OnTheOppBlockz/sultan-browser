@@ -168,18 +168,17 @@ body.plain .tab .ph.home { background: hsl(220 12% 34%); color: #fff; corner-sha
 .tab.narrow:not(.pinned) { gap: 4px; padding: 0 15px 0 9px; }
 /* Tabs stop shrinking while their name is still readable; after that the strip scrolls */
 .tab:where(.active, :has(.audio:not([hidden]), .isl-count)) { min-width: 154px; }
-/* Many tabs: narrower, but the name keeps its room, because the cross only comes with the mouse, the keyboard or the front tab */
-.tabs.crowded .tab:where(:not(.pinned)) { min-width: 110px; }
-.tabs.crowded .tab:where(.active, :has(.audio:not([hidden]), .isl-count)):not(.pinned) { min-width: 134px; }
+/* Many tabs: narrower, and in the end only the icon, so that all of them stay in sight. The front tab keeps its name */
+.tabs.crowded .tab:where(:not(.pinned)) { min-width: 20px; }
+.tabs.crowded .tab:where(:has(.audio:not([hidden]), .isl-count)):not(.pinned) { min-width: 46px; }
+.tabs.crowded .tab.active:not(.pinned) { min-width: 112px; }
+html body .tabs:not(.compact) .tab.tiny:not(.pinned, .active) { padding: 0; margin-right: 0; gap: 2px; justify-content: center; clip-path: none; }
+.tab.tiny:not(.pinned, .active) :is(.title, .close) { display: none; }
+.tab.tiny::before { right: 0; transform: none; }
 .tabs.crowded .tab:not(.pinned, :hover, :focus-within, .active) .close { display: none; }
 .tabs.more-before { mask-image: linear-gradient(90deg, #0003, #000 26px); }
 .tabs.more-after { mask-image: linear-gradient(270deg, #0003, #000 26px); }
 .tabs.more-before.more-after { mask-image: linear-gradient(90deg, #0003, #000 26px calc(100% - 26px), #0003); }
-#btn-overflow { width: auto; padding-inline: 6px 8px; display: flex; align-items: center; gap: 3px; color: var(--accent-text); }
-#btn-overflow[hidden] { display: none; }
-#tabs-away { min-width: 2.2em; font: 600 12px/1 var(--ui); font-variant-numeric: tabular-nums; text-align: start; } /* always as wide: a strip that changes size jumps back to the front tab */
-#btn-overflow.grew { animation: tabs-grew .5s ease-out; }
-@keyframes tabs-grew { 35% { scale: 1.25; } }
 /* Keep room for the close action even before hover, avoiding layout shifts.
    The selector remains labelled by its full title in the accessibility tree. */
 .tabs.compact .tab:not(.pinned) {
@@ -190,8 +189,6 @@ body.plain .tab .ph.home { background: hsl(220 12% 34%); color: #fff; corner-sha
 .tabs.compact .tab:not(.pinned) .close { width: 24px; height: 24px; }
 .tabs.compact .tab:not(.pinned) .title { display: none; }
 .tabs.compact .tab:not(.pinned):not(:hover):not(:focus-within):not(.active) .close { display: none; }
-#btn-overflow { margin-left: 0; color: var(--accent-text); }
-#btn-overflow[aria-expanded=true] { background: var(--tint); }
 .tab.narrow:not(.active):not(:hover) .close { display: none; }
 .tab-plus {
   -webkit-app-region: no-drag; flex: none; width: 30px; height: 28px; margin: 0 0 2px 12px;
