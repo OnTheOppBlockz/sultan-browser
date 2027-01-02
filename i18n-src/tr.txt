@@ -1085,3 +1085,5 @@
 1085|Daha çok sekme sığar ve bir sayı kaç tanesinin görünmediğini gösterir.
 1086|Sorular gerçekten soran siteyi belirtir.
 1087|Verilerin daha güvenli kaydedilir.
+1088|Serbest şekil
+1089|İstediğiniz bölümün üzerinde sürükleyin

@@ -1085,3 +1085,5 @@
 1085|Cabem mais separadores e um número mostra quantos não se veem.
 1086|As perguntas indicam o site que está realmente a perguntar.
 1087|Os teus dados são guardados com mais segurança.
+1088|Forma livre
+1089|Arraste sobre a parte que pretende

@@ -1085,3 +1085,5 @@
 1085|Fler flikar får plats, och en siffra visar hur många som inte syns.
 1086|Frågor anger webbplatsen som verkligen frågar.
 1087|Dina data sparas säkrare.
+1088|Fri form
+1089|Dra över den del du vill ha

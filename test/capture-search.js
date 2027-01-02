@@ -83,7 +83,7 @@ async function run(browser, output) {
       await page.keyboard.press('Escape');
       await page.evaluate(() => testEvents.onHotkey('snapshot'));
       await page.waitForSelector(area);
-      await action(2);
+      await action(4);
       await page.waitForFunction(() => document.querySelector('.shot-stage canvas')?.height === 3200 && document.querySelector('dialog').className === 'snapshot');
       const scroll = await page.$eval('.shot-stage', s => {
         s.scrollTop = s.scrollHeight;

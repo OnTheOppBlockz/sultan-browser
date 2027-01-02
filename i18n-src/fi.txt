@@ -1085,3 +1085,5 @@
 1085|Useampi välilehti mahtuu, ja luku kertoo, montako ei näy.
 1086|Kysymykset nimeävät sivuston, joka todella kysyy.
 1087|Tietosi tallennetaan turvallisemmin.
+1088|Vapaa muoto
+1089|Vedä haluamasi alueen yli

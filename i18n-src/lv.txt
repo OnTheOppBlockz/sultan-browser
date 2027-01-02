@@ -1085,3 +1085,5 @@
 1085|Ietilpst vairāk ciļņu, un skaitlis rāda, cik no tām nav redzamas.
 1086|Jautājumos ir norādīta vietne, kas tiešām jautā.
 1087|Tavi dati tiek saglabāti drošāk.
+1088|Brīva forma
+1089|Velciet pāri vajadzīgajai daļai

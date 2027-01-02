@@ -1073,3 +1073,5 @@
 1085|Vichupo zaidi vinatosha, na nambari inaonyesha ni vingapi havionekani.
 1086|Maswali yanataja tovuti inayouliza kweli.
 1087|Data yako inahifadhiwa kwa usalama zaidi.
+1088|Umbo huru
+1089|Buruta juu ya sehemu unayotaka

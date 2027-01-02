@@ -25,9 +25,10 @@ async function run(browser, languages = ['en-US', 'ar', 'he']) {
         while (tabs.length < n) newTab('https://example.test/' + tabs.length, { restored: { title }, quiet: true });
         updateStrip();
         await settle();
-        checks['overflow ' + n] = overflowBtn.hidden === (tabsEl.scrollWidth <= tabsEl.clientWidth + overflowBtn.offsetWidth);
+        const at = current().tab.getBoundingClientRect(), strip = tabsEl.getBoundingClientRect();
+        checks['front in sight ' + n] = at.left >= strip.left - 1 && at.right <= strip.right + 1;
       }
-      checks.crowded = !overflowBtn.hidden;
+      checks.crowded = tabsEl.scrollWidth > tabsEl.clientWidth;
       const [first, second, third] = tabs;
       const close = first.tab.querySelector('.close').getBoundingClientRect();
       checks.compact = close.width >= 24 && close.height >= 24;
@@ -49,16 +50,17 @@ async function run(browser, languages = ['en-US', 'ar', 'he']) {
       moveToGroup(second, group);
       checks.boundary = !first.group && tabs[0] === first;
       checks.group = groupLabels.get(group)?.textContent === group.name;
-      openTabSearch(true);
-      checks.duplicates = tabSearchItems.length === 100 && tabSearchList.querySelectorAll('.ts-title')[1].textContent === title;
+      openTabSearch();
+      const openOnes = () => tabSearchItems.filter(x => !x.closed).length;
+      checks.duplicates = openOnes() === 100 && tabSearchList.querySelectorAll('.ts-title')[1].textContent === title;
       tabSearchSel = tabSearchItems.findIndex(x => x.t === third);
       drawTabSearch();
       closeTab(second.id);
       await settle();
-      checks.preserve = tabSearchItems[tabSearchSel]?.t === third && tabSearchItems.length === tabs.length;
+      checks.preserve = tabSearchItems[tabSearchSel]?.t === third && openOnes() === tabs.length;
       closeTab(third.id);
       await settle();
-      checks.selection = tabSearchItems.length === tabs.length && tabSearchItems[tabSearchSel]?.t !== third &&
+      checks.selection = openOnes() === tabs.length && tabSearchItems[tabSearchSel]?.t !== third &&
         document.getElementById(tabSearchInput.getAttribute('aria-activedescendant'))?.getAttribute('aria-selected') === 'true';
       closeTabSearch();
       rememberClosed([{ id: -1, url: '', title: 'Archived', color: 2, ws: 0, selected: 1,

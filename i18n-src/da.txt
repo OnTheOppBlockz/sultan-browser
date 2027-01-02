@@ -1085,3 +1085,5 @@
 1085|Der er plads til flere faner, og et tal viser, hvor mange der ikke kan ses.
 1086|Spørgsmål nævner det websted, der faktisk spørger.
 1087|Dine data gemmes mere sikkert.
+1088|Fri form
+1089|Træk hen over den del, du vil have

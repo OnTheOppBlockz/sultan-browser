@@ -270,7 +270,7 @@ body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
 .shot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
 .shot-coordinate { display: flex; align-items: center; gap: 4px; font-size: 12px; }
 .shot-coordinate .field { width: 5.5rem; min-width: 0; }
-.shot-actions [aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+html body .snapshot .shot-actions .btn[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
 .shot-stage { max-height: 52vh; overflow: auto; margin-top: 12px; }
 .shot-stage canvas { display: block; max-width: 100%; margin: auto; touch-action: none; cursor: crosshair; }
 .shot-stage:empty { display: none; }
@@ -280,8 +280,10 @@ body .stage #drawer.download-page:dir(rtl) { left: 0; right: auto; }
 .snapshot.sending { opacity: 0; }
 .snip .shot-stage { position: absolute; inset: 0; margin: 0; max-height: none; overflow: hidden; }
 .snip .shot-stage canvas { width: 100%; height: 100%; outline: none; }
-.snip .shot-bar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 7px 7px 7px 14px;
+.snip .shot-bar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 7px;
   background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 8px 30px #0008; }
+.shot-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; padding: 22px 30px; max-width: 80%; text-align: center;
+  font: 600 17px/1.35 var(--ui); color: #fff; background: #0a0912b8; border: 2px dashed var(--accent); border-radius: 14px; box-shadow: 0 0 34px rgba(var(--accent-rgb), .45); }
 .snip .shot-bar, .snip .shot-actions { display: flex; align-items: center; gap: 8px; margin-block: 0; }
 .shot-card { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: grid; gap: 6px; padding: 8px; font: inherit; color: var(--text); cursor: pointer;
   background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 10px 34px #0009; animation: toast-in .17s ease-out; }

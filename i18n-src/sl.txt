@@ -1085,3 +1085,5 @@
 1085|Prostora je za več zavihkov, število pa pokaže, koliko jih ni vidnih.
 1086|Vprašanja navedejo spletno mesto, ki res sprašuje.
 1087|Tvoji podatki se shranjujejo varneje.
+1088|Prosta oblika
+1089|Povlecite čez želeni del

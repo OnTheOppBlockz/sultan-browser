@@ -89,7 +89,7 @@ async function run(browser) {
   // Every capture is copied at once; the small picture opens it for drawing
   const card = async () => { await page.waitForSelector('.shot-card'); await page.waitForSelector('.snapshot',{ hidden:true }); };
   const edit = async () => { await card(); await page.click('.shot-card'); await page.waitForSelector(area); };
-  await page.waitForSelector('.snip canvas'); await click(2); await edit();
+  await page.waitForSelector('.snip canvas'); await click(4); await edit();
   assert.equal(await page.evaluate(() => exportsCount),1); await page.evaluate(() => { exportsCount = 0; copied = 0; });
   assert.deepEqual(await info(), [200,250,15,150]);
   const drag = async () => {
@@ -125,8 +125,8 @@ async function run(browser) {
     await page.evaluate(() => pageSnapshot.cancel());
     await page.click('#btn-snapshot'); await page.waitForSelector('.snip canvas');
   };
-  // 1: visible area, 2: full page
-  const start = async n => { await snip(); await click(n); await edit(); };
+  // after the two shapes: 1 visible area, 2 full page
+  const start = async n => { await snip(); await click(n + 2); await edit(); };
   await snip();
   const scale = await page.$eval(area, c => c.width / c.getBoundingClientRect().width);
   await page.keyboard.press('Escape');
@@ -134,6 +134,11 @@ async function run(browser) {
   assert.equal(await page.$('.shot-card'),null);
   await snip(); await drag(); await edit();
   assert(Math.abs((await info())[0] - 70*scale) <= 1);
+  // the free shape: what lies around it stays see-through
+  await snip(); await click(2);
+  { const { x,y } = await (await page.$(area)).boundingBox(); await page.mouse.move(x+20,y+5); await page.mouse.down();
+    for (const [a,b] of [[75,45],[20,85],[5,45]]) await page.mouse.move(x+a,y+b,{ steps:4 }); await page.mouse.up(); await edit(); }
+  assert.deepEqual(await page.$eval(area, c => { const at = (x,y) => c.getContext('2d').getImageData(Math.floor(c.width*x),Math.floor(c.height*y),1,1).data[3]; return [at(.98,.02),at(.5,.5)]; }),[0,255]);
   await start(1);
   assert.deepEqual((await info()).slice(0,2),[200,100]);
   // keyboard: middle of the page, moved, resized, copied; Enter alone copies the visible area
@@ -145,7 +150,7 @@ async function run(browser) {
   await snip(); await page.keyboard.press('Enter'); await edit();
   assert.deepEqual((await info()).slice(0,2),[200,100]);
   // another tab in front: the small picture goes too
-  await snip(); await click(1); await card();
+  await snip(); await click(3); await card();
   await page.evaluate(() => { const id = activeId; newTab(); activate(id); });
   assert.equal(await page.$('.shot-card'),null);
   await snip();

@@ -1085,3 +1085,5 @@
 1085|Plus d'onglets tiennent, et un nombre indique combien ne sont pas visibles.
 1086|Les questions nomment le site qui demande vraiment.
 1087|Vos données sont enregistrées de façon plus sûre.
+1088|Forme libre
+1089|Faites glisser sur la partie voulue

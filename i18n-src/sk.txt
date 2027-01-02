@@ -1085,3 +1085,5 @@
 1085|Zmestí sa viac kariet a číslo ukazuje, koľko ich nevidno.
 1086|Otázky uvádzajú web, ktorý sa naozaj pýta.
 1087|Tvoje údaje sa ukladajú bezpečnejšie.
+1088|Voľný tvar
+1089|Potiahnite cez časť, ktorú chcete

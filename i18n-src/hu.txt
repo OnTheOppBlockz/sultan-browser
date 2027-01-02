@@ -1085,3 +1085,5 @@
 1085|Több lap fér el, és egy szám mutatja, hány nem látszik.
 1086|A kérdések megnevezik azt a webhelyet, amelyik valóban kérdez.
 1087|Az adataid mentése biztonságosabb.
+1088|Szabad alakzat
+1089|Húzza az egeret a kívánt rész fölött

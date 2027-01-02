@@ -1085,3 +1085,5 @@
 1085|Ci stanno più schede e un numero mostra quante non si vedono.
 1086|Le domande indicano il sito che chiede davvero.
 1087|I tuoi dati vengono salvati in modo più sicuro.
+1088|Forma libera
+1089|Trascina sulla parte che vuoi

@@ -1085,3 +1085,5 @@
 1085|Cabem mais abas, e um número mostra quantas não aparecem.
 1086|As perguntas indicam o site que realmente está perguntando.
 1087|Seus dados são salvos com mais segurança.
+1088|Forma livre
+1089|Arraste sobre a parte que você quer

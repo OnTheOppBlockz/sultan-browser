@@ -1085,3 +1085,5 @@
 1085|Mehr Tabs passen hinein, und eine Zahl zeigt, wie viele gerade nicht zu sehen sind.
 1086|Fragen nennen die Website, die wirklich fragt.
 1087|Deine Daten werden sicherer gespeichert.
+1088|Freie Form
+1089|Ziehe über den Bereich, den du möchtest

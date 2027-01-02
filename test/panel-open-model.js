@@ -9,7 +9,7 @@ const specs=[['History',5000,'history-ui.js','drawHistory(drawerBody)','.hist'],
 const sources=Object.fromEntries(specs.map(([, ,file])=>[file,fs.readFileSync(path.join(root,file),'utf8')]));
 const between=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert(i>=0&&j>i);return s.slice(i,j)};
 sources['ui-panels.js']=between(sources['ui-panels.js'],'const listQuery =','/* ====================== favorites')+'\n'+between(sources['ui-panels.js'],'const dayWords =','document.getElementById(\'btn-later\')');
-sources['ui-tabs.js']=between(sources['ui-tabs.js'],'const tabSearch =','overflowBtn.addEventListener');
+sources['ui-tabs.js']=between(sources['ui-tabs.js'],'const tabSearch =','document.getElementById(\'btn-tabsearch\').addEventListener');
 function fixture(name,count){
  let created=0, doc={};
  class Node {

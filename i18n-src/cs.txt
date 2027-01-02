@@ -1085,3 +1085,5 @@
 1085|Vejde se více karet a číslo ukazuje, kolik jich není vidět.
 1086|Dotazy uvádějí web, který se opravdu ptá.
 1087|Tvá data se ukládají bezpečněji.
+1088|Volný tvar
+1089|Táhněte přes část, kterou chcete

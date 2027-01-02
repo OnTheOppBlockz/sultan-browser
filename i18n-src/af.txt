@@ -1073,3 +1073,5 @@
 1085|Meer oortjies pas, en 'n getal wys hoeveel buite sig is.
 1086|Vrae noem die werf wat regtig vra.
 1087|Jou data word veiliger gestoor.
+1088|Vrye vorm
+1089|Sleep oor die deel wat jy wil hê

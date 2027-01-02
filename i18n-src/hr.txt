@@ -1085,3 +1085,5 @@
 1085|Stane više kartica, a broj pokazuje koliko ih se ne vidi.
 1086|Pitanja navode web-lokaciju koja stvarno pita.
 1087|Tvoji se podaci spremaju sigurnije.
+1088|Slobodan oblik
+1089|Povucite preko dijela koji želite

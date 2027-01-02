@@ -1085,3 +1085,5 @@
 1085|Lebih banyak tab muat, dan angka menunjukkan berapa yang tidak terlihat.
 1086|Pertanyaan menyebut situs yang benar-benar bertanya.
 1087|Data Anda disimpan dengan lebih aman.
+1088|Bentuk bebas
+1089|Seret di atas bagian yang Anda inginkan

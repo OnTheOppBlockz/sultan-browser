@@ -1085,3 +1085,5 @@
 1085|Er passen meer tabbladen in, en een getal toont hoeveel er niet te zien zijn.
 1086|Vragen noemen de site die echt vraagt.
 1087|Je gegevens worden veiliger opgeslagen.
+1088|Vrije vorm
+1089|Sleep over het deel dat je wilt

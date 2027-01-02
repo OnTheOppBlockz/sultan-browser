@@ -70,7 +70,7 @@ const pageSnapshotImpl = (() => {
   function open(start = 'Select region', picture) {
     const view = current()?.view;
     if (session || mode !== 'real' || bossOn || !view) return;
-    if (!/^https?:\/\//i.test(safeUrl(view))) return toast(T('Snapshot failed'));
+    if (!/^https?:\/\/|^file:.*\/(start|error)\.html/i.test(safeUrl(view))) return toast(T('Snapshot failed'));
     dropCard();
     commandPalette.close(); closePanel(); closeQuick(); closeModal(); closeGxMenu(); closeTabSearch();
     const dialog = el('dialog', { className: 'snapshot' });
@@ -233,6 +233,7 @@ const pageSnapshotImpl = (() => {
       const box = onPage && view.getBoundingClientRect();
       state.frame = box || null;
       dialog.className = onPage ? 'snapshot snip' : 'snapshot';
+      status.hidden = onPage; // the buttons say it
       dialog.style = onPage ? `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px` : '';
       bar.setAttribute('style', onPage ? 'flex-wrap:wrap;justify-content:center;max-height:calc(100% - 24px);overflow:auto' : '');
     }
@@ -248,7 +249,10 @@ const pageSnapshotImpl = (() => {
       const ctx = surface.getContext('2d');
       stage.replaceChildren(surface);
       surface.setAttribute('aria-label', T(crop ? 'Select region' : 'Page snapshot'));
-      let tool = 'Pen', stroke, region, regionCommitted = false;
+      let tool = crop ? 'Box' : 'Pen', stroke, region, regionCommitted = false;
+      // Until you begin: what to do, in the middle of the page
+      const hint = el('div', { className: 'shot-hint', textContent: T('Drag over the part you want') });
+      if (crop) stage.append(hint);
       const marks = [];
       const colour = getComputedStyle(document.body).getPropertyValue('--accent').trim();
       function paint() {
@@ -259,7 +263,9 @@ const pageSnapshotImpl = (() => {
           const picked = stroke ? [...stroke.points[0], ...stroke.points.at(-1)] : region;
           ctx.fillStyle = 'rgba(8, 8, 18, .5)';
           ctx.fillRect(0, 0, surface.width, surface.height);
-          if (picked) {
+          const around = stroke?.type === 'Free' && outline(stroke.points);
+          if (around) { ctx.save(); ctx.clip(around); ctx.drawImage(base, 0, 0); ctx.restore(); }
+          else if (picked) {
             const [x, y] = [Math.min(picked[0], picked[2]), Math.min(picked[1], picked[3])];
             const [w, h] = [Math.abs(picked[2] - picked[0]), Math.abs(picked[3] - picked[1])];
             if (w && h) ctx.drawImage(base, x, y, w, h, x, y, w, h);
@@ -274,7 +280,8 @@ const pageSnapshotImpl = (() => {
         }
         for (const { points, type } of marks) {
           const [x,y] = points[0], [a,b] = points.at(-1);
-          if (crop) { ctx.strokeRect(x, y, a-x, b-y); continue; }
+          if (crop && type === 'Free') { ctx.stroke(outline(points)); continue; }
+          if (crop) { ctx.strokeRect(x, y, a-x, b-y); size(x, y, a, b); continue; }
           ctx.beginPath();
           ctx.moveTo(x,y);
           if (type === 'Pen') for (const p of points) ctx.lineTo(...p);
@@ -289,6 +296,21 @@ const pageSnapshotImpl = (() => {
           ctx.stroke();
         }
       }
+      function outline(points) {
+        const path = new Path2D();
+        points.forEach((p, i) => (i ? path.lineTo(...p) : path.moveTo(...p)));
+        path.closePath();
+        return path;
+      }
+      // How big the picture will be, beside the selection
+      function size(x, y, a, b) {
+        const text = Math.abs(a-x) + ' \u00d7 ' + Math.abs(b-y), k = surface.width / (surface.clientWidth || surface.width);
+        ctx.font = `600 ${13*k}px sans-serif`;
+        const w = ctx.measureText(text).width + 14*k, h = 22*k, left = Math.min(Math.min(x,a), surface.width - w);
+        const top = Math.min(y,b) > h + 6*k ? Math.min(y,b) - h - 6*k : Math.min(y,b) + 6*k;
+        ctx.fillStyle = 'rgba(8, 8, 18, .85)'; ctx.fillRect(left, top, w, h);
+        ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(text, left + 7*k, top + h/2);
+      }
       paint();
       function point(e) {
         return snapshotPoint(surface.getBoundingClientRect(), e.clientX,e.clientY,base.width,base.height);
@@ -297,13 +319,14 @@ const pageSnapshotImpl = (() => {
         if (!valid() || regionCommitted || stroke || !e.isPrimary || e.button !== 0) return;
         const start = point(e); if (!start) return;
         surface.setPointerCapture(e.pointerId);
+        hint.remove();
         stroke = { pointerId: e.pointerId, type: tool, points: [start] };
         marks.push(stroke);
       };
       surface.onpointermove = e => {
         if (!stroke || e.pointerId !== stroke.pointerId) return;
         const next = point(e); if (!next) return;
-        if (crop || stroke.type === 'Arrow') stroke.points[1] = next;
+        if (stroke.type === 'Box' || stroke.type === 'Arrow') stroke.points[1] = next;
         else stroke.points.push(next);
         paint();
       };
@@ -319,24 +342,31 @@ const pageSnapshotImpl = (() => {
         if (!stroke || e.pointerId !== stroke.pointerId) return;
         if (!point(e)) { discardStroke(e); return; }
         surface.onpointermove(e);
-        const [x,y] = stroke.points[0], [a,b] = stroke.points.at(-1);
+        const points = stroke.type === 'Free' && stroke.points, of = (i, pick) => pick(...points.map((p) => p[i]));
+        const [x,y] = points ? [of(0, Math.min), of(1, Math.min)] : stroke.points[0], [a,b] = points ? [of(0, Math.max), of(1, Math.max)] : stroke.points.at(-1);
         stroke = null;
         if (!crop) {
           undo.disabled = false;
           return;
         }
         if (a === x || b === y) { marks.pop(); paint(); return; }
-        return commitRegion(x,y,a,b);
+        return commitRegion(x,y,a,b, points && outline(points));
       };
-      function commitRegion(x,y,a,b) {
+      function commitRegion(x,y,a,b, shape) {
         if (!valid() || regionCommitted || stroke || a === x || b === y) return;
         regionCommitted = true;
         const part = canvas(Math.abs(a-x), Math.abs(b-y));
-        part.getContext('2d').drawImage(base, -Math.min(x,a), -Math.min(y,b));
+        const to = part.getContext('2d');
+        to.translate(-Math.min(x,a), -Math.min(y,b));
+        if (shape) to.clip(shape); // around it the picture stays see-through
+        to.drawImage(base, 0, 0);
         actions.replaceChildren();
         return deliver(part);
       }
       if (crop) {
+        const shapes = [['Select region', 'Box'], ['Free shape', 'Free']].map(([label, type]) => action(label, () => { tool = type; mark(); surface.focus(); }));
+        const mark = () => shapes.forEach((b, i) => b.setAttribute('aria-pressed', String((tool === 'Free') === (i === 1))));
+        mark();
         action('Visible area', () => commitRegion(0, 0, base.width, base.height));
         action('Full page', () => { if (!regionCommitted && !stroke) { choosing = true; return captures['Full page'](); } });
         // Without a mouse: the arrow keys move a selection, with Shift they resize it, with Ctrl in single pixels. Enter copies it.
@@ -351,6 +381,7 @@ const pageSnapshotImpl = (() => {
           const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
           if (!way) return;
           e.preventDefault();
+          hint.remove();
           if (!region) region = [base.width, base.height, base.width, base.height].map((n, i) =>
             i < 2 ? Math.floor(n / 4) : Math.max(1, Math.floor(3 * n / 4)));
           else {

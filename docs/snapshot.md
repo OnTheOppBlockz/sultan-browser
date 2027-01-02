@@ -1,8 +1,9 @@
 # Capture a page
 
-In your unlocked browser, open an HTTP or HTTPS page, then press **Ctrl+Shift+S** or select **Page snapshot** on the toolbar. Sultan shows a darkened still image of the visible page.
+In your unlocked browser, open a page, then press **Ctrl+Shift+S** or select **Page snapshot** on the toolbar. Sultan shows a darkened still image of the visible page.
 
 - **Drag** over the part you want. Sultan tries to copy the selection as soon as you let go. Paste with **Ctrl+V** in an app that accepts images. If you see **Copy failed**, the editor stays open so you can retry **Copy** or choose **Save**.
+- **Free shape** lets you draw around something instead. What lies around it stays transparent.
 - **Visible area** copies everything you see of the page. **Full page** scrolls through the page and joins the pictures, up to the limits below.
 - Before confirming a selection, press **Esc** or choose **Close** to cancel.
 

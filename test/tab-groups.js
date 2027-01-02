@@ -43,11 +43,11 @@ async function run(browser) {
       const samples = [];
       for (let frame = 0; frame < 8; frame++) {
         await new Promise(requestAnimationFrame);
-        samples.push([tabsEl.clientWidth, tabsEl.scrollWidth, overflowBtn.hidden]);
+        samples.push([tabsEl.clientWidth, tabsEl.scrollWidth]);
       }
       return samples;
     });
-    assert(widths.every(([width, scroll, hidden]) => width === widths[0][0] && scroll === width && hidden),
+    assert(widths.every(([width, scroll]) => width === widths[0][0] && scroll === width),
       JSON.stringify(widths));
     const drag = async (from, to) => {
       const [a, b] = await page.evaluate((i, j) => [i,j].map(n => {

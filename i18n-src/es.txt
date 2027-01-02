@@ -1085,3 +1085,5 @@
 1085|Caben más pestañas y un número muestra cuántas no se ven.
 1086|Las preguntas indican el sitio que realmente pregunta.
 1087|Tus datos se guardan de forma más segura.
+1088|Forma libre
+1089|Arrastra sobre la parte que quieras

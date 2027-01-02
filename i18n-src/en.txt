@@ -1085,3 +1085,5 @@ Links lose more tracking tags.
 More tabs fit, and a number shows how many are out of sight.
 Questions name the site that is really asking.
 Your data is saved more safely.
+Free shape
+Drag over the part you want

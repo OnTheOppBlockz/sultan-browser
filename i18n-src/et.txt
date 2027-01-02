@@ -1085,3 +1085,5 @@
 1085|Mahub rohkem kaarte ja arv näitab, mitu neist pole näha.
 1086|Küsimused nimetavad saiti, mis tegelikult küsib.
 1087|Sinu andmed salvestatakse turvalisemalt.
+1088|Vaba kuju
+1089|Lohista üle soovitud osa

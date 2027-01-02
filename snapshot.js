@@ -1,5 +1,8 @@
 'use strict';
 const fs = require('node:fs/promises');
+const ownPage = require('./own-page');
+// Websites, and Sultan's own start and error page. Never private videos or files
+const mayPicture = (url) => /^https?:\/\//i.test(url) || ['start.html', 'error.html'].includes(ownPage(url));
 
 // The trusted shell chooses the active guest. Never capture the host window.
 function install({ ipcMain, dialog, nativeImage, window, allowed, tabContents }) {
@@ -7,7 +10,7 @@ function install({ ipcMain, dialog, nativeImage, window, allowed, tabContents })
   ipcMain.handle('page:snapshot', async (e, id, action, data) => {
     if (!allowed(e) || !Number.isSafeInteger(id)) return null;
     const wc = tabContents(e, id);
-    if (!wc || wc.getType() !== 'webview' || !/^https?:\/\//i.test(wc.getURL())) return null;
+    if (!wc || wc.getType() !== 'webview' || !mayPicture(wc.getURL())) return null;
     const url = wc.getURL();
     const valid = () => allowed(e) && !wc.isDestroyed() && tabContents(e, id) === wc && wc.getURL() === url;
     try {
@@ -29,7 +32,7 @@ function install({ ipcMain, dialog, nativeImage, window, allowed, tabContents })
           bytes.readUInt32BE(16) * bytes.readUInt32BE(20) > 40000000) return null;
       const image = nativeImage.createFromBuffer(bytes);
       if (image.isEmpty()) return null;
-      const host = new URL(url).hostname.replace(/[^a-z0-9.-]/gi, '_').slice(0, 100);
+      const host = (new URL(url).hostname || 'Sultan').replace(/[^a-z0-9.-]/gi, '_').slice(0, 100);
       saving = true;
       try {
         const result = await dialog.showSaveDialog(window(), {

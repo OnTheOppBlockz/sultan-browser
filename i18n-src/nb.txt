@@ -1085,3 +1085,5 @@
 1085|Det er plass til flere faner, og et tall viser hvor mange som ikke synes.
 1086|Spørsmål nevner nettstedet som faktisk spør.
 1087|Dataene dine lagres tryggere.
+1088|Fri form
+1089|Dra over delen du vil ha

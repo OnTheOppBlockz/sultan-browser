@@ -1085,3 +1085,5 @@
 1085|Încap mai multe file, iar un număr arată câte nu se văd.
 1086|Întrebările numesc site-ul care întreabă cu adevărat.
 1087|Datele tale sunt salvate mai sigur.
+1088|Formă liberă
+1089|Trage peste partea dorită

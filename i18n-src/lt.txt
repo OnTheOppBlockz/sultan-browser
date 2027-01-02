@@ -1085,3 +1085,5 @@
 1085|Telpa daugiau kortelių, o skaičius rodo, kiek jų nematyti.
 1086|Klausimuose nurodoma svetainė, kuri iš tikrųjų klausia.
 1087|Tavo duomenys įrašomi saugiau.
+1088|Laisva forma
+1089|Vilkite per norimą dalį

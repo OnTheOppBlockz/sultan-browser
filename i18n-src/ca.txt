@@ -1085,3 +1085,5 @@
 1085|Hi caben més pestanyes, i un número mostra quantes no es veuen.
 1086|Les preguntes indiquen el lloc que realment pregunta.
 1087|Les teves dades es desen de manera més segura.
+1088|Forma lliure
+1089|Arrossega sobre la part que vols
