@@ -4,6 +4,9 @@ const { start, sleep } = require('./app');
 let failed = 0;
 const ok = (name, yes, seen) => { console.log((yes ? 'PASS  ' : 'FAIL  ') + name + (yes ? '' : ' ' + JSON.stringify(seen))); if (!yes) failed++; };
 (async () => {
+  // Pages of its own: 50 times Google at once is answered with a question for robots, which never finishes loading
+  const server = require('http').createServer((q, r) => { r.setHeader('Content-Type', 'text/html'); r.end('<title>Page ' + q.url + '</title>text'); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r)); const site = 'http://localhost:' + server.address().port + '/';
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'many-tabs-'));
   fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify({ idleMinutes: 0, windowBounds: { x: 0, y: 0, width: 1280, height: 720 } }));
   const s = await start(ud), m = await s.unlock('correct horse 1', true);
@@ -13,7 +16,7 @@ const ok = (name, yes, seen) => { console.log((yes ? 'PASS  ' : 'FAIL  ') + name
       front: inside(current()), frontId: current().id, last: inside(tabs.at(-1)), narrow: Math.min(...tabs.map((t) => t.tab.offsetWidth)) };
   });
   const few = await see();
-  for (let i = 0; i < 50; i++) { await m.evaluate(() => { newTab(); }); await sleep(120); }
+  for (let i = 0; i < 50; i++) { await m.evaluate((u) => { newTab(u); }, site + i); await sleep(120); }
   await sleep(800);
   const many = await see();
   ok('every tab was opened', many.n === few.n + 50, many);
