@@ -15,6 +15,7 @@ function startExtensions(withoutExtensions = false) {
     },
     adopt: (w) => { ctx.signInWins.add(w); w.once('closed', () => ctx.signInWins.delete(w)); },
     protect: (w) => { try { w.setContentProtection(!!ctx.settings.captureProtection); w.removeMenu(); w.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch { /* closing */ } },
+    save: (url, name, tell) => ctx.saveFor(session.fromPartition(partition), url, name, tell),
     sameSite: ctx.sameSite, isInternal: (url) => !/^(https?|chrome-extension):/.test(url) });
   host.cleanDisk(); // also after they were switched off
   if (withoutExtensions || !ctx.settings.extensions) return;

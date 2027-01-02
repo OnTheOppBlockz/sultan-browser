@@ -153,10 +153,10 @@ function reach(m) {
 }
 
 /* ---- less than it asks for: only some sites, and without single permissions ---- */
-const SWITCHES = ['cookies', 'tabs', 'webNavigation', 'activeTab', 'clipboardRead', 'contextMenus', 'notifications'];
+const SWITCHES = ['cookies', 'tabs', 'webNavigation', 'activeTab', 'clipboardRead', 'contextMenus', 'notifications', 'downloads'];
 // Without these the engine would leave out a whole function and the extension may not even start.
 // Sultan answers them itself, so extension-calls.js refuses them instead.
-const ANSWERED = ['cookies', 'webNavigation', 'contextMenus', 'notifications'];
+const ANSWERED = ['cookies', 'webNavigation', 'contextMenus', 'notifications', 'downloads'];
 // "https://www.Example.com/page" -> "example.com"; '' when it is no site
 function siteName(text) {
   const s = String(text).trim();

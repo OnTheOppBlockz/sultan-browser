@@ -97,6 +97,22 @@ if (process.type === 'service-worker' || location.protocol === 'chrome-extension
       put('webNavigation', ['getFrame', 'getAllFrames'], ['onBeforeNavigate', 'onCommitted', 'onDOMContentLoaded', 'onCompleted', 'onErrorOccurred',
         'onHistoryStateUpdated', 'onReferenceFragmentUpdated', 'onCreatedNavigationTarget', 'onTabReplaced']);
     }
+    if (may.has('downloads')) {
+      put('downloads', ['search', 'cancel', 'erase'], ['onCreated', 'onChanged'], {
+        // A file made in the extension itself has an address only the extension can read
+        download(options, callback) {
+          return run((async () => {
+            const o = { ...options };
+            if (/^blob:/.test(o.url)) {
+              const file = await (await fetch(o.url)).blob();
+              if (file.size > 64 * 1024 * 1024) throw new Error('The file is too large.');
+              o.url = await new Promise((done, no) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = () => no(r.error); r.readAsDataURL(file); });
+            }
+            return send('downloads.download', [o]);
+          })(), callback);
+        },
+      });
+    }
     if (may.has('notifications')) put('notifications', ['create', 'update', 'clear', 'getAll', 'getPermissionLevel'], ['onClicked', 'onClosed', 'onButtonClicked', 'onPermissionLevelChanged']);
 
     if (may.has('contextMenus')) {

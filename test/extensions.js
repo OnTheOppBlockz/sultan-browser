@@ -29,7 +29,7 @@ function zip(files, front = Buffer.alloc(0)) {
   return Buffer.concat([...parts, dir, end]);
 }
 const FILES = {
-  'manifest.json': JSON.stringify({ manifest_version: 3, name: '__MSG_name__', default_locale: 'en', version: '1.0', optional_permissions: ['notifications', 'bookmarks'], permissions: ['storage', 'scripting', 'cookies', 'webNavigation', 'contextMenus', 'declarativeNetRequest'],
+  'manifest.json': JSON.stringify({ manifest_version: 3, name: '__MSG_name__', default_locale: 'en', version: '1.0', optional_permissions: ['notifications', 'bookmarks'], permissions: ['storage', 'scripting', 'cookies', 'webNavigation', 'contextMenus', 'declarativeNetRequest', 'downloads'],
     host_permissions: [SITE + '/*'], background: { service_worker: 'worker.js' }, commands: { go: { suggested_key: { default: 'Alt+Shift+Y' }, description: 'Go' }, own: { suggested_key: { default: 'Ctrl+T' }, description: 'Own' } }, action: { default_popup: 'popup.html', default_title: 'Test button' }, options_page: 'options.html',
     content_scripts: [{ matches: [SITE + '/*'], js: ['content.js'] }], declarative_net_request: { rule_resources: [{ id: 'list', enabled: true, path: 'rules.json' }] } }),
   '_locales/en/messages.json': JSON.stringify({ name: { message: 'Test extension' } }),
@@ -88,7 +88,8 @@ const server = http.createServer((req, res) => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'sultan-ext-'));
   const file = path.join(ud, 'test-extension.zip');
   fs.writeFileSync(file, zip(FILES));
-  fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify({ extensions: true, idleMinutes: 0 }));
+  fs.writeFileSync(path.join(ud, 'settings.json'), JSON.stringify({ extensions: true, idleMinutes: 0, downloadFolder: path.join(ud, 'saved'), downloadAsk: false, virusCheck: false }));
+  fs.mkdirSync(path.join(ud, 'saved'));
   let app, browser, log = '';
   const start = async () => {
     app = spawn(require(path.join(ROOT, 'node_modules', 'electron')), [ROOT, '--disable-gpu', '--remote-debugging-port=' + DEBUG, '--user-data-dir=' + ud], {
@@ -113,6 +114,12 @@ const server = http.createServer((req, res) => {
   };
   const inTab = (main, code) => main.evaluate((c) => tabs[0].view.executeJavaScript(c), code);
   const visit = async (main, where) => { await main.evaluate((u) => tabs[0].view.loadURL(u).catch(() => {}), SITE + where); await sleep(1500); };
+  // A file from a site, one the extension made, a program, an address nobody may read, and what it can see of its files
+  const options0 = (popup) => popup.evaluate(async (site) => {
+    const get = async (o) => { try { const id = await chrome.downloads.download(o); for (let i = 0; i < 40; i++) { const [f] = await chrome.downloads.search({ id }); if (f.state !== 'in_progress') return f.filename + ' ' + f.state; await new Promise((r) => setTimeout(r, 100)); } return 'never done'; } catch (e) { return 'ERR ' + e.message; } };
+    const out = [await get({ url: site + '/page', filename: 'some/folder/page.txt' }), await get({ url: URL.createObjectURL(new Blob(['from the extension'])), filename: 'made here.txt' }), await get({ url: site + '/page', filename: 'tool.exe' }), await get({ url: 'file:///etc/passwd' })];
+    const all = await chrome.downloads.search({}); return [...out, all.length, all.at(-1).filename];
+  }, SITE);
   const names = (main) => main.evaluate(() => [...document.querySelectorAll('#ext-buttons button')].map((b) => b.title).join());
 
   await start();
@@ -145,6 +152,9 @@ const server = http.createServer((req, res) => {
   ok(got.message === 'done' && got.sameNames && await inTab(main, 'document.title') === 'by extension', 'it can run a script in the tab');
   const seen = await popup.evaluate(() => window.log());
   ok(/installed:install/.test(seen) && seen.includes('committed:' + SITE + '/page') && seen.includes('updated:' + SITE + '/page'), 'events arrive (' + seen + ')');
+  const saving = await options0(popup);
+  ok(saving.join('|') === 'page.txt complete|made here.txt complete|ERR USER_CANCELED|ERR Invalid URL.|2|page.txt' && fs.readFileSync(path.join(ud, 'saved', 'made here.txt'), 'utf8') === 'from the extension' && fs.readdirSync(path.join(ud, 'saved')).length === 2
+    && await main.evaluate(() => [...downloadsList.values()].filter((d) => d.state === 'completed').length) === 2, 'it can save files, by the same rules as every download (' + saving.join('|') + ')');
   await main.evaluate((dir) => window.sultan.extSet(dir, 'options'), res.list[0].dir);
   const options = await until(() => page('options.html'));
   ok(options, 'its options page opens');
@@ -158,8 +168,8 @@ const server = http.createServer((req, res) => {
 
   // Less than it asks for: the engine itself has to follow, so its script stays away
   const dir = res.list[0].dir, limit = (l) => main.evaluate((d, x) => window.sultan.extSet(d, x), dir, l);
-  const less = (await limit({ sites: ['other.test'], off: ['cookies'] }))[0];
-  ok(less.on && less.limits.sites.join() === 'other.test' && less.limits.off.join() === 'cookies' && less.reach.join() === 'localhost', 'you can give it less than it asks for');
+  const less = (await limit({ sites: ['other.test'], off: ['cookies', 'downloads'] }))[0];
+  ok(less.on && less.limits.sites.join() === 'other.test' && less.limits.off.join() === 'cookies,downloads' && less.reach.join() === 'localhost', 'you can give it less than it asks for');
   await visit(main, '/page');
   ok(await inTab(main, 'document.documentElement.dataset.ext === undefined'), 'its script no longer runs on a site you did not choose');
   await main.evaluate(() => document.querySelector('#ext-buttons button').click());

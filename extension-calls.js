@@ -76,8 +76,9 @@ module.exports = function extensionCalls(h) {
   const allow = (x, next) => { const entry = h.list[x.dir], was = entry.allowed; entry.allowed = next; try { saveList(); } catch (e) { entry.allowed = was; throw e; } };
   const mayAsk = (x, name) => Object.values(NEEDS).includes(name) && (x.m.optional_permissions || []).includes(name);
   const names = (p, key) => (p && Array.isArray(p[key]) ? p[key].map(String) : []);
-  const NEEDS = { cookies: 'cookies', webNavigation: 'webNavigation', contextMenus: 'contextMenus', notifications: 'notifications' };
+  const NEEDS = { cookies: 'cookies', webNavigation: 'webNavigation', contextMenus: 'contextMenus', notifications: 'notifications', downloads: 'downloads' };
   const calls = {
+    ...require('./extension-downloads')({ save: h.save, emit, fail, has }),
     'tabs.query': async (x, q) => {
       q = q || {};
       const patterns = q.url ? [].concat(q.url) : null;

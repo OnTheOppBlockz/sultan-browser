@@ -308,7 +308,8 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
 
   // Download guard: block programs and scripts (the usual "update your player" malware)
   ses.on('will-download', (_e, item, from) => {
-    const name = item.getFilename(), url = item.getURL();
+    const url = item.getURL(), at = wanted.findIndex((w) => w.ses === ses && !from && (w.url === url || (w.url.startsWith('data:') && /^(data:|$)/.test(url)))), by = at < 0 ? null : wanted.splice(at, 1)[0];
+    const name = by?.name || item.getFilename();
     // A download link that opened a new tab: nothing will ever show there, so the tab goes again
     const own = from && !from.isDestroyed() ? from.getURL() : '', empty = !own || own === 'about:blank';
     const page = empty && from ? ctx.cameFrom.get(from.id) || '' : own;
@@ -321,6 +322,7 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
         const id = from.id;
         ctx.asks.keepProgram(page, name).then((yes) => { if (!yes || ctx.mode !== 'real') return; ctx.refusedPrograms.delete(id); ctx.keptPrograms.add(url); ctx.downloadFrom(from, url, page, ses); });
       } else ctx.notify('Blocked risky download: ' + name);
+      by?.tell({ refused: true });
       return;
     }
     // Tests set SULTAN_DOWNLOAD_DIR to skip the Save dialog (it can't be driven automatically)
@@ -331,7 +333,8 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
     ctx.spaces.noteDownload(id, ses);
     const started = Date.now();
     let told = {};
-    const send = (more) => { told = { ...told, ...more }; if (ctx.mainWin && !ctx.mainWin.isDestroyed() && ctx.downloads.has(id)) ctx.mainWin.webContents.send('download', told); };
+    by?.tell({ id, name, cancel: () => item.cancel() });
+    const send = (more) => { told = { ...told, ...more }; by?.tell(told); if (ctx.mainWin && !ctx.mainWin.isDestroyed() && ctx.downloads.has(id)) ctx.mainWin.webContents.send('download', told); };
     downloadNews.set(id, () => send());
     const report = (state, result) => {
       if (!ctx.downloads.has(id) && !ctx.awayDownloads.has(id)) return;
@@ -340,7 +343,7 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
         canOpenAfter: !result && ctx.mode === 'real' && downloadActions.eligibleImage(item),
         openAfter: !result && downloadActions.requested(item),
         id, started, retryable: !!result?.retry, speed: item.getCurrentBytesPerSecond(),
-        name: item.getFilename(), state: result ? state : 'progressing', paused: result ? false : downloadActions.progressPaused(item, state), // (also when the connection broke and it can go on)
+        name: by ? name : item.getFilename(), state: result ? state : 'progressing', paused: result ? false : downloadActions.progressPaused(item, state), // (also when the connection broke and it can go on)
         received: item.getReceivedBytes(), total: item.getTotalBytes(), path: item.getSavePath() ? path.basename(item.getSavePath()) : '',
       });
     };
@@ -374,6 +377,13 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
   });
 }
 
+// A file an extension saves (extension-downloads.js): the same way as every other download, under the name it gave
+const wanted = []; // { ses, url, name, tell }
+function saveFor(ses, url, name, tell) {
+  wanted.push({ ses, url, name, tell });
+  ses.downloadURL(url);
+}
+
 // You are back: what went on while Sultan was locked is in the list again, finished or not
 const downloadNews = new Map(); // id -> tells the window how that download stands
 function downloadsBack() {
@@ -389,5 +399,5 @@ function taskbarProgress() {
   try { ctx.mainWin.setProgressBar(all ? Math.min(1, got / all) : -1); } catch { /* no taskbar right now */ }
 }
 
-return { pageOf, dnsLookup, applyDns, download, downloadsBack, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession };
+return { pageOf, dnsLookup, applyDns, download, downloadsBack, saveFor, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession };
 };

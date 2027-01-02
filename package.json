@@ -99,6 +99,7 @@
       "sync.js",
       "extensions.js",
       "extension-calls.js",
+      "extension-downloads.js",
       "extension-files.js",
       "extension-keys.js",
       "extension-rules.js",

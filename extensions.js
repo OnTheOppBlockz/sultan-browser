@@ -15,7 +15,7 @@ const PAGE = /^chrome-extension:\/\/([a-p]{32})\//;
 // What an extension saves for itself. Everything else in the session folder came from websites and is erased.
 const KEEP = /^(Local Extension Settings|Sync Extension Settings|Extension State|Extension Rules|Extension Scripts|DNR Extension Rules|Preferences|Local State|Secure Preferences)$/;
 
-module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog, partition, session, win, real, T, openTab, notify, adopt, protect, icon, isInternal, sameSite }) {
+module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog, partition, session, win, real, T, openTab, notify, adopt, protect, icon, isInternal, sameSite, save }) {
   const home = path.join(app.getPath('userData'), 'extensions');
   const listFile = path.join(home, 'list.json');
   const sessionDir = path.join(app.getPath('userData'), 'Partitions', partition.replace('persist:', ''));
@@ -370,7 +370,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
   /* ---- the calls (extension-calls.js) ---- */
   const { answer: otherAnswer, has } = require('./extension-calls')({ allTabs, oneTab, fail, target, guest, go, main, openTab, windowOut, openPage, options, change, picture, look, color, compileRules,
     enabledLists, statics, saveList, emit, menusOf, cleanMenu, findCookie, cookieOut, cookieUrl, needHost, frameOut, real,
-    running, dialog, win, T, notify, pages, WINDOW,
+    running, dialog, win, T, notify, pages, WINDOW, save,
     get list() { return list; }, get active() { return active; }, get ses() { return ses; } });
   // tabs.create must resolve the guest returned by the shell, not infer an
   // identity from the strip. Keep all other API calls on the existing dispatcher.

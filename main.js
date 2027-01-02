@@ -308,7 +308,7 @@ const ctx = {
   get blocker() { return blocker; }, set blocker(v) { blocker = v; },
   get originOf() { return originOf; }, get lockWin() { return lockWin; }, get downloadsRunning() { return downloadsRunning; },
   get dnsInUse() { return dnsInUse; }, set dnsInUse(v) { dnsInUse = v; },
-  get downloadSeq() { return downloadSeq; }, set downloadSeq(v) { downloadSeq = v; },
+  get saveFor() { return saveFor; }, get downloadSeq() { return downloadSeq; }, set downloadSeq(v) { downloadSeq = v; },
   get extensions() { return extensions; }, set extensions(v) { extensions = v; },
   get favorites() { return favorites; }, set favorites(v) { favorites = v; },
   get logins() { return logins; }, set logins(v) { logins = v; },
@@ -715,7 +715,7 @@ const { permissionRequest, permissionCheck, forgetAsks } = require('./site-permi
 const { isThirdParty, askedBy, intrudes, judge, extraPolicy, sendQuiet, skipsTo, TRACKING_PARAMS, refreshLists, applyOwnRules, takeFilters, initBlocker, isPopupAd, popupKind, notify, blockedCount, countBlocked, sendBlocked, strictBlocked, strictBypass, stopPage, siteKind, adultAd, cameFrom, tabOpeners, harmful, strictAdPage } = require('./ad-blocking')(ctx);
 
 /* web-session.js: the session web pages run in: address lookups, what each request may do, and downloads */
-const { pageOf, dnsLookup, applyDns, download, downloadsBack, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);
+const { pageOf, dnsLookup, applyDns, download, downloadsBack, saveFor, blockingPausedFor, firefoxUserAgent, isGoogleSignIn, matchUserAgent, setupSession } = require('./web-session')(ctx);
 
 /* ---------- staying signed in (all sites), kept encrypted in your vault ---------- */
 // The browsing session itself lives only in memory. So you don't have to sign in again after every

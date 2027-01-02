@@ -34,6 +34,7 @@ const EXTENSION_CAN = {
   clipboardRead: 'Read what you copied',
   contextMenus: 'Add entries to the right-click menu',
   notifications: 'Show messages',
+  downloads: 'Downloads',
 };
 function extensionAccess(x, draw) {
   const some = !!x.limits?.sites, asks = x.reach === 'all' || x.reach.length;
