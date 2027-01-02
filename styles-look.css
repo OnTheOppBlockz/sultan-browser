@@ -150,7 +150,8 @@ body #toast:empty { clip-path: inset(50%) !important; background: none; }
 }
 #toast { pointer-events: none; overflow-wrap: anywhere; }
 .wp > span { background: rgba(8,6,14,.86); padding: 2px 4px; border-radius: 3px; }
-.wp, .swatch, .shader, .btn { overflow-wrap: break-word; white-space: normal; } /* (not "anywhere": a button would shrink until its word breaks) */
+.wp, .swatch, .shader { overflow-wrap: anywhere; white-space: normal; }
+.btn { overflow-wrap: break-word; white-space: normal; } /* (not "anywhere": it would shrink until its word breaks) */
 /* Words of other languages are longer than the tiles */
 html:not([lang^=en]) :is(.wp, .shader, .swatch) { letter-spacing: 0; font-size: 9.5px; }
 .wallpapers, .swatches, .shaders { grid-template-columns: repeat(3, minmax(0, 1fr)); }

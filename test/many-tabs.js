@@ -17,7 +17,9 @@ const ok = (name, yes, seen) => { console.log((yes ? 'PASS  ' : 'FAIL  ') + name
   await sleep(800);
   const many = await see();
   ok('every tab was opened', many.n === few.n + 50, many);
-  ok('all of them are in sight, the front tab too', many.away <= 4 && many.front && many.narrow >= 20, many);
+  // On a small screen the strip scrolls once the icons lie side by side
+  const fit = await m.evaluate(() => Math.floor((tabsEl.clientWidth - 112) / 20));
+  ok('all of them are in sight, or as many as there is room for, the front tab too', many.away <= Math.max(0, many.n - 1 - fit) + 1 && many.front && many.narrow >= 20, { ...many, fit });
   ok('each one still works', await m.evaluate(async () => (await Promise.all(tabs.map((t) => Promise.race([t.view.executeJavaScript('1').catch(() => 0), new Promise((r) => setTimeout(r, 9000, 0))])))).every((x) => x === 1)));
   await m.evaluate(() => { const t = current(); newTab('about:blank', { background: true, opener: t }); });
   await sleep(1000);

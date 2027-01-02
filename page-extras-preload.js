@@ -3,6 +3,53 @@
 // their speed, their volume and (private ones) the place where you stopped.
 const { contextBridge, ipcRenderer } = require('electron');
 
+/* ---------- staying signed in on sites that keep it in their own storage (e.g. Discord) ---------- */
+// Sultan's sessions live in memory, so a site's localStorage would be gone after every lock. With
+// "Stay signed in" on, it's handed to Sultan's encrypted vault now and then, and given back here at the
+// next visit, before the site's own code runs. Top-level secure pages only.
+if (location.protocol === 'https:' && window.top === window) {
+  // Many sites sign you in with Google's Firebase, which keeps that in a small database of its own. Its records travel with the rest.
+  const FIREBASE = 'sultan:firebase', DB = 'firebaseLocalStorageDb', STORE = 'firebaseLocalStorage';
+  let firebase = '';
+  const readFirebase = async () => {
+    if (document.visibilityState !== 'visible' || !(await indexedDB.databases()).some((d) => d.name === DB && d.version === 1)) return;
+    const db = await new Promise((yes, no) => { const q = indexedDB.open(DB, 1); q.onsuccess = () => yes(q.result); q.onerror = no; q.onupgradeneeded = () => q.transaction.abort(); });
+    try {
+      const all = await new Promise((yes, no) => { const q = db.transaction(STORE).objectStore(STORE).getAll(); q.onsuccess = () => yes(q.result); q.onerror = no; });
+      firebase = all.length ? JSON.stringify(all) : '';
+      if (firebase.length > 500000) firebase = '';
+    } finally { db.close(); }
+  };
+  try {
+    const { [FIREBASE]: records, ...items } = ipcRenderer.sendSync('sultan:storage-get') || {};
+    if (localStorage.length === 0) for (const [k, v] of Object.entries(items)) { try { localStorage.setItem(k, v); } catch { break; } }
+    if (records) {
+      // asked for before the site's own code runs, so the site waits until the records are in; an existing database is left alone
+      const q = indexedDB.open(DB, 1);
+      q.onupgradeneeded = () => { const store = q.result.createObjectStore(STORE, { keyPath: 'fbase_key' }); for (const x of JSON.parse(records)) store.put(x); };
+      q.onsuccess = () => q.result.close();
+      firebase = records;
+    }
+  } catch { /* storage blocked on this page */ }
+  let last = '';
+  const keep = () => {
+    try {
+      const out = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); }
+      if (firebase) out[FIREBASE] = firebase;
+      const sig = JSON.stringify(out);
+      if (sig === last) return;
+      last = sig;
+      ipcRenderer.send('sultan:storage-keep', out);
+    } catch { /* storage blocked */ }
+  };
+  const look = () => readFirebase().catch(() => {}).then(keep);
+  addEventListener('load', () => setTimeout(look, 3000));
+  addEventListener('pagehide', keep);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keep(); });
+  setInterval(look, 20000);
+}
+
 /* ---------- two fingers on a touchpad ---------- */
 // A pinch arrives as small wheel movements with Ctrl (a mouse wheel moves in big steps and is handled by the engine).
 // Pages that use it themselves, like maps, keep it.
@@ -67,29 +114,6 @@ window.addEventListener('wheel', (e) => {
   const soon = () => { if (!timer) timer = setTimeout(() => { timer = null; scan(); }, 150); };
   const start = () => { scan(); new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();
-})();
-
-/* ---------- play, pause and skip on the keyboard or headphones (main.js, mediaKeys) ---------- */
-(function sultanMediaKeys() {
-  let toPage = null;
-  ipcRenderer.on('media-key', (_e, action) => { if (toPage) try { toPage(action); } catch { /* the page is changing */ } });
-  const patch = (connect) => {
-    const handlers = new Map(); // what a music site offers for skipping
-    const S = window.MediaSession && MediaSession.prototype;
-    if (S) S.setActionHandler = new Proxy(S.setActionHandler, { apply(fn, self, args) { const r = Reflect.apply(fn, self, args); if (args[1]) handlers.set(args[0], args[1]); else handlers.delete(args[0]); return r; } });
-    let paused = [];
-    connect((action) => {
-      if (action === 'nexttrack' || action === 'previoustrack') { const h = handlers.get(action); if (h) h({ action }); return; }
-      const all = [], find = (root) => { all.push(...root.querySelectorAll('video, audio')); for (const e of root.querySelectorAll('*')) if (e.shadowRoot) find(e.shadowRoot); }; // also in players built as page components
-      find(document);
-      const playing = all.filter((m) => !m.paused && !m.ended && !(m.muted && m.loop));
-      // Players without an element on the page only know their own handlers
-      if (!all.length) { const s = navigator.mediaSession && navigator.mediaSession.playbackState, h = handlers.get(s === 'playing' ? 'pause' : 'play'); if (h && s !== 'none') h({ action: s === 'playing' ? 'pause' : 'play' }); return; }
-      if (playing.length) { paused = playing; for (const m of playing) m.pause(); }
-      else if (action === 'playpause') { for (const m of paused.length ? paused : all.filter((m) => m.currentTime > 0).slice(0, 1)) m.play().catch(() => {}); }
-    });
-  };
-  try { contextBridge.executeInMainWorld({ func: patch, args: [(fn) => { toPage = fn; }] }); } catch { /* no keys here */ }
 })();
 
 /* ---------- remember speed and volume per site ---------- */

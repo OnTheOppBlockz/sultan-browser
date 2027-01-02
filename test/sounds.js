@@ -92,7 +92,7 @@ async function silentLock(reason) {
   const noop = () => {};
   let lock, task, panic;
   const host = {
-    exportSession: Symbol(), extensions: null, vaultKey: null, cleanMemory: noop, trail: { forget() {} }, asks: { forget: noop }, tabSaveTimer: null, dialSaveTimer: null, unsaved: false,
+    exportSession: Symbol(), extensions: null, vaultKey: null, cleanMemory: noop, trail: { forget() {} }, asks: { forget: noop }, tabSleep: { forget: noop }, tabSaveTimer: null, dialSaveTimer: null, unsaved: false,
     settings: { idleMinutes: 1 }, webContents: { getAllWebContents: () => [] },
     powerMonitor: { getSystemIdleTime: () => 61 },
     globalShortcut: { unregisterAll: noop, register: (k, cb) => keys.set(k, cb) },
