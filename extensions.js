@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const replaceFile = require('./replace-file');
 const crypto = require('node:crypto');
+const shortcutKeys = require('./extension-keys');
 const files = require('./extension-files');
 const rules = require('./extension-rules');
 
@@ -259,6 +260,19 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     if (a.enabled === false) return;
     if (a.popup) openPage(x, new URL(a.popup, 'chrome-extension://' + x.ext.id + '/').href, { popup: true, at });
     else { const tab = await oneTab(x, active); emit('action.onClicked', () => [tab], x); }
+  }
+  // A key no one else wanted: true when it is the shortcut of an extension
+  function key(input) {
+    const wanted = running.size && real() ? shortcutKeys.pressed(input) : '';
+    if (!wanted) return false;
+    for (const x of running.values()) {
+      const name = shortcutKeys.shortcuts(x.m).find(([, keys]) => keys === wanted)?.[0];
+      if (!name) continue;
+      if (/^_execute_(browser_)?action$/.test(name)) press(x).catch(() => {});
+      else { if (guest(active)) grant(x, active); (guest(active) ? oneTab(x, active) : Promise.resolve()).then((tab) => emit('commands.onCommand', () => [name, tab], x), () => {}); }
+      return true;
+    }
+    return false;
   }
   const color = (c) => (Array.isArray(c) ? 'rgb(' + c.slice(0, 3).map((n) => Number(n) || 0).join() + ')' : /^#[\da-f]{3,8}$|^[a-z]{3,20}$/i.test(String(c)) ? String(c) : '');
 
@@ -623,6 +637,7 @@ module.exports = function createExtensions({ app, ipcMain, BrowserWindow, dialog
     stop() { generation++; for (const x of [...running.values()]) try { unload(x); } catch { console.error('Extension could not be unloaded'); } active = null; },
     activated(id) { active = guest(id) ? id : null; draw(); if (active !== null) emit('tabs.onActivated', () => [{ tabId: id, windowId: WINDOW }]); },
     press(id, at) { const x = running.get(id); if (x) press(x, at); },
+    key,
     // "Erase everything": the extensions, their settings and the session folder (what is still open goes at the next start)
     erase() { this.stop(); list = {}; fs.rmSync(home, { recursive: true, force: true }); for (const kind of ['Local Extension Settings', 'Sync Extension Settings', 'IndexedDB']) try { fs.rmSync(path.join(sessionDir, kind), { recursive: true, force: true }); } catch { /* in use */ } },
   };

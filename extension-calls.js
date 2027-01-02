@@ -3,6 +3,7 @@
 // helpers; `h` also gives the current list, tab and session, because those change.
 const crypto = require('node:crypto');
 const files = require('./extension-files');
+const { shortcuts } = require('./extension-keys');
 
 // Standard CSS named colors; only explicit, finite color values are accepted.
 const CSS_COLORS = Object.freeze({
@@ -142,7 +143,7 @@ module.exports = function extensionCalls(h) {
       const open = [...pages].filter(([, p]) => p.id === x.ext.id && !p.win.isDestroyed()).map(([id, p]) => ({ ...base, contextType: p.popup ? 'POPUP' : 'TAB', contextId: String(id), documentUrl: p.win.webContents.getURL(), tabId: p.popup ? -1 : id, windowId: WINDOW }));
       return x.worker ? [...open, { ...base, contextType: 'BACKGROUND', contextId: 'worker', tabId: -1, windowId: -1, frameId: -1 }] : open;
     },
-    'commands.getAll': async (x) => Object.entries(x.m.commands || {}).map(([name, c]) => ({ name, description: String((c && c.description) || ''), shortcut: '' })),
+    'commands.getAll': async (x) => shortcuts(x.m).map(([name, shortcut]) => ({ name, description: String(x.m.commands[name]?.description || ''), shortcut })),
 
     'action.setBadgeText': async (x, d) => change(x, d.tabId, { badge: String(d.text ?? '').slice(0, 6) }),
     'action.setBadgeBackgroundColor': async (x, d) => {

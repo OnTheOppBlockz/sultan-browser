@@ -68,7 +68,7 @@ function hotkeyHandler(event, input) {
   if (name && ctx.mainWin && !ctx.mainWin.isDestroyed()) {
     event.preventDefault();
     ctx.mainWin.webContents.send('hotkey', name);
-  }
+  } else if (!name && ctx.extensions?.key(input)) event.preventDefault();
 }
 
 // Inside a page, the page comes first, as in every browser: Ctrl+K is "search" in many apps, Ctrl+S saves in web editors.

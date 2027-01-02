@@ -30,7 +30,7 @@ function zip(files, front = Buffer.alloc(0)) {
 }
 const FILES = {
   'manifest.json': JSON.stringify({ manifest_version: 3, name: '__MSG_name__', default_locale: 'en', version: '1.0', optional_permissions: ['notifications', 'bookmarks'], permissions: ['storage', 'scripting', 'cookies', 'webNavigation', 'contextMenus', 'declarativeNetRequest'],
-    host_permissions: [SITE + '/*'], background: { service_worker: 'worker.js' }, action: { default_popup: 'popup.html', default_title: 'Test button' }, options_page: 'options.html',
+    host_permissions: [SITE + '/*'], background: { service_worker: 'worker.js' }, commands: { go: { suggested_key: { default: 'Alt+Shift+Y' }, description: 'Go' }, own: { suggested_key: { default: 'Ctrl+T' }, description: 'Own' } }, action: { default_popup: 'popup.html', default_title: 'Test button' }, options_page: 'options.html',
     content_scripts: [{ matches: [SITE + '/*'], js: ['content.js'] }], declarative_net_request: { rule_resources: [{ id: 'list', enabled: true, path: 'rules.json' }] } }),
   '_locales/en/messages.json': JSON.stringify({ name: { message: 'Test extension' } }),
   'rules.json': JSON.stringify([{ id: 1, action: { type: 'block' }, condition: { urlFilter: '/blocked', resourceTypes: ['xmlhttprequest'] } },
@@ -45,6 +45,7 @@ const FILES = {
     chrome.tabs.onUpdated.addListener((id, info, tab) => { if (info.status === 'complete') note('updated:' + (tab.url || 'hidden')); });
     chrome.webNavigation.onCommitted.addListener((d) => note('committed:' + d.url), { url: [{ hostEquals: 'localhost' }] });
     chrome.action.setBadgeText({ text: '7' });
+    chrome.commands.onCommand.addListener((name, tab) => chrome.action.setBadgeText({ text: name + (tab && /localhost/.test(tab.url) ? '+' : '') }));
     const run = async () => {
       const out = {}, t = async (name, fn) => { try { out[name] = await fn(); } catch (e) { out[name] = 'ERR ' + e.message; } };
       await t('query', async () => (await chrome.tabs.query({ active: true, currentWindow: true })).map((x) => x.url || 'hidden').join());
@@ -122,6 +123,11 @@ const server = http.createServer((req, res) => {
   await visit(main, '/page');
   ok(await inTab(main, 'document.documentElement.dataset.ext') === 'yes', 'its script runs on the sites it asked for');
   ok(await until(() => main.evaluate(() => document.querySelector('#ext-buttons button .badge').textContent === '7')), 'its button and badge are in the toolbar');
+  const badge = () => main.evaluate(() => document.querySelector('#ext-buttons button .badge').textContent);
+  const keys = require('./real-keys'); await main.bringToFront(); await main.evaluate(() => focusPage()); await sleep(300); await keys.press('Alt+Shift+y');
+  ok(await until(async () => (await badge()).startsWith('go'), 20), 'its keyboard shortcut reaches it -> ' + await badge());
+  const before = await main.evaluate(() => tabs.length); await keys.press('Control+t'); await sleep(900);
+  ok(await main.evaluate(() => tabs.length) === before + 1 && (await badge()).startsWith('go'), 'a shortcut of Sultan stays with Sultan'); await main.evaluate((n) => { if (tabs.length > n) closeTab(tabs.at(-1).id); activate(tabs[0].id); }, before);
   const web = await inTab(main, `new Promise((done) => { const got = {}; const s = document.createElement('script'); s.src = '/tracker.js'; s.onload = s.onerror = async () => {
     got.stand = window.standIn === 1 && !window.real;
     got.blocked = await fetch('/blocked').then(() => false, () => true); got.fine = await fetch('/fine').then(() => true, () => false);
