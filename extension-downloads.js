@@ -1,5 +1,6 @@
 // Files an extension saves ("downloads" permission). They go through Sultan's own downloads: your folder, the list, the
 // question about programs and the virus check. An extension sees only its own files, and never where they lie.
+const { allowsHost } = require('./extension-files');
 const LIMIT = 64 * 1024 * 1024, AT_ONCE = 20;
 // "pictures/2027/cat.jpg" -> "cat.jpg": the folder is yours to choose
 const cleanName = (name) => String(name || '').split(/[\\/]/).pop().replace(/[<>:"|?*\x00-\x1f]/g, '_').trim().slice(0, 200);
@@ -14,10 +15,12 @@ module.exports = function extensionDownloads({ save, emit, fail, has }) {
       allowed(x);
       const url = options && typeof options.url === 'string' ? options.url : '';
       if (url.length > LIMIT * 1.4 || !/^(https?:\/\/|data:)/i.test(url)) fail('Invalid URL.');
+      // An address can carry data away, so "only on sites I choose" counts here too
+      if (x.limited && !/^data:/i.test(url) && !allowsHost(x.m, url)) fail('The extension has no permission for this site.');
       if (options.method && options.method !== 'GET') fail('Not supported in Sultan: ' + String(options.method).slice(0, 10));
       if ([...mine(x).values()].filter((f) => f.state === 'in_progress').length >= AT_ONCE) fail('Too many downloads at once.');
       return new Promise((done, no) => {
-        const timer = setTimeout(() => no(new Error('The download did not start.')), 15000);
+        const timer = setTimeout(() => no(new Error('The download did not start.')), 15000); timer.unref?.();
         save(url, cleanName(options.filename), (news) => {
           clearTimeout(timer);
           if (news.refused) return no(new Error('USER_CANCELED'));

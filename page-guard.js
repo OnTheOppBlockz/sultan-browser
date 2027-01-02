@@ -168,7 +168,7 @@ let plainWindow = false; // the window being created now is an ordinary one, not
 // opened the window can write into it, whatever address it was opened for
 function nameSite(win, opener) {
   const wc = win.webContents, hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
-  const name = () => { if (!win.isDestroyed()) win.setTitle([hostOf(wc.mainFrame.origin) || hostOf(opener), wc.getTitle()].filter(Boolean).join(' \u2013 ')); };
+  const name = () => { let origin = ''; try { origin = wc.mainFrame.origin; } catch { return; /* closing */ } if (!win.isDestroyed()) win.setTitle([hostOf(origin) || hostOf(opener), wc.getTitle()].filter(Boolean).join(' \u2013 ')); };
   win.on('page-title-updated', (e) => { e.preventDefault(); name(); });
   for (const event of ['did-navigate', 'dom-ready']) wc.on(event, name);
   name();

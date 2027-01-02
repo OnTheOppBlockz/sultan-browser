@@ -280,26 +280,14 @@ function foldPlaces(addresses) {
     for (let w = document.createTreeWalker(e, 4), n = w.nextNode(); n; n = w.nextNode()) if (n.data.trim() && !/^(script|style|noscript|template)$/.test(n.parentElement.localName) && shown(n.parentElement) && !LABEL.test(n.data)) return false;
     return !/url\(/.test(getComputedStyle(e).backgroundImage);
   };
-  const STOP = 'body,html,main,article,nav,header,footer,form,label,button,a,td,tr,table,[role=tablist]';
-  const fold = (e) => {
-    if (state.folded.has(e)) return;
-    state.folded.set(e, [e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]);
-    e.style.setProperty('display', 'none', 'important');
-  };
-  const look = (start, ad) => {
-    let best = null, r;
-    for (let e = start, i = 0; e && i < 5 && !e.matches(STOP) && empty(e); e = e.parentElement, i++) {
-      const size = e.getBoundingClientRect(), page = size.height > innerHeight * 0.6 && size.width > innerWidth * 0.5; // that large: the place of a whole page
-      if (shown(e) && size.height >= 2 && !page) { best = e; r = size; }
-    }
-    if (!best) return;
-    const text = best.innerText.trim(), spare = r.height - (text ? 24 * text.split('\n').length : 0), bar = /^(fixed|sticky)$/.test(getComputedStyle(best).position);
-    if (ad || best.querySelector('[data-sultan-blocked]') || (text && !bar && spare >= 60)) fold(best);
-  };
-  for (const e of document.querySelectorAll('[data-sultan-blocked], script[src], ins.adsbygoogle, [data-ad-slot], [id^="div-gpt-ad"]')) if (isAd(e)) look(e.localName === 'script' || !shown(e) ? e.parentElement : e, true);
-  for (let w = document.createTreeWalker(document.body, 4), n = w.nextNode(), i = 0; n && i < 20000; n = w.nextNode(), i++) if (n.data.length < 40 && n.data.trim().length > 1 && LABEL.test(n.data) && shown(n.parentElement)) look(n.parentElement, false);
-  if (!state.folded.size || state.observer) return;
-  state.observer = new MutationObserver((list) => {
+  // Without a blocked ad in it only the label speaks for an ad place. "Ads" or "Anzeigen" may as well be a tile of the site:
+  // so it has to be the full word, nothing to click, and no picture drawn by a style
+  const SURE = /^[\s\-\u2013\u2014*:|.]*(?:advertisement|anzeige|werbung|publicit\u00e9|publicidad|publicidade|pubblicit\u00e0|advertentie|reklama|\u0440\u0435\u043a\u043b\u0430\u043c\u0430|mainos|reklame)[\s\-\u2013\u2014*:|.]*$/i;
+  const plain = (e) => [e, ...[...e.querySelectorAll('*')].slice(0, 40)].every((c) => {
+    const s = getComputedStyle(c);
+    return s.cursor !== 'pointer' && !/url\(/.test(s.backgroundImage) && ['::before', '::after'].every((part) => { const x = getComputedStyle(c, part).content; return /^(none|normal|""|'')$/.test(x) || SURE.test(x.replace(/["']/g, '')); });
+  });
+  state.observer ||= new MutationObserver((list) => {
     for (const e of new Set(list.map((m) => (m.target.nodeType === 1 ? m.target : m.target.parentElement)))) for (const [box, [value, priority]] of state.folded) {
       if (!box.contains(e)) continue;
       // Hidden things have no size, so it is shown for the look; nothing is drawn in between
@@ -307,7 +295,25 @@ function foldPlaces(addresses) {
       if (empty(box)) box.style.setProperty('display', 'none', 'important'); else state.folded.delete(box);
     }
   });
-  state.observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  const STOP = 'body,html,main,article,nav,header,footer,form,label,button,a,td,tr,table,[role=tablist]';
+  const fold = (e) => {
+    if (state.folded.has(e)) return;
+    state.folded.set(e, [e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]);
+    e.style.setProperty('display', 'none', 'important');
+    state.observer.observe(e, { childList: true, subtree: true, characterData: true }); // only these boxes, so a busy page costs nothing
+  };
+  const look = (start, ad, script) => {
+    let best = null, r;
+    for (let e = start, i = 0; e && i < 5 && !e.matches(STOP) && empty(e); e = e.parentElement, i++) {
+      const size = e.getBoundingClientRect(), page = size.height > innerHeight * 0.6 && size.width > innerWidth * 0.5; // that large: the place of a whole page
+      if (shown(e) && size.height >= 2 && !page) { best = e; r = size; }
+    }
+    if (!best || (script && !plain(best))) return;
+    const text = best.innerText.trim(), spare = r.height - (text ? 24 * text.split('\n').length : 0), bar = /^(fixed|sticky)$/.test(getComputedStyle(best).position);
+    if (ad || best.querySelector('[data-sultan-blocked]') || (!bar && spare >= 60 && SURE.test(text) && plain(best))) fold(best);
+  };
+  for (const e of document.querySelectorAll('[data-sultan-blocked], script[src], ins.adsbygoogle, [data-ad-slot], [id^="div-gpt-ad"]')) if (isAd(e)) look(e.localName === 'script' || !shown(e) ? e.parentElement : e, true, e.localName === 'script');
+  for (let w = document.createTreeWalker(document.body, 4), n = w.nextNode(), i = 0; n && i < 20000; n = w.nextNode(), i++) if (n.data.length < 40 && n.data.trim().length > 1 && LABEL.test(n.data) && shown(n.parentElement)) look(n.parentElement, false);
 }
 
 // How many ads and trackers were stopped on each tab's current page (shown on the shield)

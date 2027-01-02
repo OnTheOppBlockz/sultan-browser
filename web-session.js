@@ -380,7 +380,9 @@ function setupSession(ses = session.fromPartition(ctx.PARTITION)) { // every spa
 // A file an extension saves (extension-downloads.js): the same way as every other download, under the name it gave
 const wanted = []; // { ses, url, name, tell }
 function saveFor(ses, url, name, tell) {
-  wanted.push({ ses, url, name, tell });
+  const entry = { ses, url, name, tell };
+  wanted.push(entry);
+  setTimeout(() => { const at = wanted.indexOf(entry); if (at >= 0) wanted.splice(at, 1); }, 15000);
   ses.downloadURL(url);
 }
 
