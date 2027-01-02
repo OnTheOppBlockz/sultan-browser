@@ -97,12 +97,36 @@ function crowded() {
   const room = top.clientWidth - parseFloat(style.paddingRight) - parseFloat(style.paddingLeft) - [...top.children].reduce((sum, x) => sum + (x === tabsEl ? 0 : x.offsetWidth), 0);
   return tabs.reduce((sum, t) => sum + (!t.tab.offsetWidth ? 0 : t.pinned ? t.tab.offsetWidth : 130), 30) > room;
 }
+// Closing one tab after the other with the mouse: until it leaves the strip every tab keeps its width and the next one
+// takes the place of the closed one, so that its cross comes to lie under the mouse
+let held = false;
+function closeUnderMouse(t) {
+  const next = tabs.slice(tabs.indexOf(t) + 1).find((x) => x.tab.offsetWidth && !x.pinned);
+  if (!next || t.pinned || tabRail()) { releaseStrip(); return closeTab(t.id); }
+  const sizes = tabs.filter((x) => !x.pinned && x.tab.offsetWidth).map((x) => [x, getComputedStyle(x.tab).width]); // (to the fraction of a pixel)
+  const wideOf = (tab) => sizes.find(([x]) => x === tab)[1], wide = wideOf(t), front = t.id === activeId;
+  // A scrolled strip would slide back by what goes
+  if (tabsEl.scrollLeft > 0) tabsEl.style.paddingRight = (parseFloat(getComputedStyle(tabsEl).paddingRight) || 0) + parseFloat(front ? wideOf(next) : wide) + 'px';
+  held = false; // going to the next tab must not let go of them
+  for (const [x, width] of sizes) Object.assign(x.tab.style, { flex: 'none', width });
+  if (front) { activate(next.id); next.tab.style.width = wide; }
+  held = true;
+  closeTab(t.id);
+}
+function releaseStrip() {
+  if (!held) return;
+  held = false;
+  for (const x of tabs) x.tab.style.flex = x.tab.style.width = '';
+  tabsEl.style.paddingRight = '';
+  updateStrip();
+}
+tabsEl.parentElement.addEventListener('pointerleave', releaseStrip);
 let stripFrame = 0;
 function updateStrip() {
   if (stripFrame) return;
   stripFrame = requestAnimationFrame(() => {
     stripFrame = 0;
-    tabsEl.classList.toggle('crowded', crowded());
+    if (!held) tabsEl.classList.toggle('crowded', crowded());
     fadeEnds();
     const selected = current()?.tab;
     if (!selected || !selected.offsetWidth) return;
@@ -572,7 +596,7 @@ function newTab(url = START_PAGE, opts = {}) {
   tab.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) { pickTab(t, e.shiftKey); return; } clearPicked(); if (activeId !== id) sound('tab'); activate(id); if (e.detail) focusPage(); });
   tab.querySelector('.close').setAttribute('aria-label', T('Close tab'));
   updateTabAudio(t);
-  tab.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); closeTab(id); if (e.detail && document.activeElement !== urlEl) focusPage(); });
+  tab.querySelector('.close').addEventListener('click', (e) => { e.stopPropagation(); if (e.detail) closeUnderMouse(t); else closeTab(id); if (e.detail && document.activeElement !== urlEl) focusPage(); });
   enableTabDrag(tab, t);
   enableTabPreview(tab, t);
   tab.querySelector('.audio').addEventListener('click', e => {
@@ -919,6 +943,7 @@ function activate(id) {
   // Never deselect the live page or carry its address input to another tab.
   const target = tabs.find((x) => x.id === id);
   if (!target) return;
+  releaseStrip();
   const addressTabChanged = activeId !== id;
   if (activeId !== id) {
     hideSuggest();

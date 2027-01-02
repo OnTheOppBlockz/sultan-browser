@@ -32,6 +32,14 @@ const ok = (name, yes, seen) => { console.log((yes ? 'PASS  ' : 'FAIL  ') + name
     delete view.getURL; history.length = 0; return [heard, n];
   });
   ok('a page that keeps changing its title is no work, however long the history', asked[0] >= 5 && asked[1] < 60, asked);
+  // Six clicks without moving the mouse close six tabs, and once it leaves the strip the others spread out
+  await m.evaluate(() => activate(tabs[12].id)); await sleep(500);
+  const cross = await m.evaluate(() => { const r = current().tab.querySelector('.close').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  const open = await m.evaluate(() => tabs.length); await m.mouse.move(cross[0] - 2, cross[1]);
+  for (let i = 0; i < 6; i++) { await m.mouse.click(...cross); await sleep(220); }
+  const closed = open - await m.evaluate(() => tabs.length); await m.mouse.move(600, 60, { steps: 3 }); await sleep(400);
+  const loose = await m.evaluate(() => tabs.every((t) => !t.tab.style.width));
+  ok('clicking the cross again and again closes one tab after the other', closed === 6 && loose, [closed, loose]);
   await m.evaluate(() => { for (const t of tabs.slice(3)) closeTab(t.id); });
   await sleep(1200);
   const again = await see();
