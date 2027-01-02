@@ -466,7 +466,7 @@ function renderVideos(body) {
   if (!shown.length) list.append(el('div', { className: 'empty', textContent: 'No matches.' }));
   for (const v of shown) {
     const open = el('button', { className: 'open', title: 'Play' }, letterTile(v.title, 'https://' + v.id),
-      el('span', { className: 'txt' }, el('span', { textContent: v.title }), el('small', { textContent: fmtMB(v.size / 1048576) + '  ·  ' + laterAge(v.added || Date.now()) + (v.pos ? '  ·  stopped at ' + clock(v.pos) : '') }), v.people && v.people.length ? el('small', { className: 'people', textContent: 'with ' + v.people.join(', ') }) : ''));
+      el('span', { className: 'txt' }, el('span', { textContent: v.title }), el('small', { textContent: fmtMB(v.size / 1048576) + '  ·  ' + laterAge(v.added || Date.now()) + (v.pos ? '  ' + T(' · stopped at ') + clock(v.pos) : '') }), v.people && v.people.length ? el('small', { className: 'people', textContent: v.people.join(', ') }) : ''));
     open.addEventListener('click', () => { newTab(videoUrl(v)); closePanel(); });
     const icon = (title, svg) => { const b = el('button', { className: 'nav-btn', title }); b.innerHTML = svg; return b; };
     const ren = icon('Rename', '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>');
@@ -506,9 +506,11 @@ window.sultan.onVideosChanged((list) => { privateVideos = list; if (panelName ==
 /* ====================== watch later (encrypted vault) ====================== */
 
 let watchLater = [];
+// "today", "yesterday", "5 days ago" in your language, by the calendar
+const dayWords = new Intl.RelativeTimeFormat(SULTAN_LANG, { numeric: 'auto' });
 function laterAge(t) {
-  const d = Math.floor((Date.now() - t) / 86400000);
-  return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago';
+  const day = (at) => new Date(at).setHours(0, 0, 0, 0);
+  return dayWords.format(Math.min(0, Math.round((day(t) - day(Date.now())) / 86400000)), 'day');
 }
 function renderLater(body) {
   body.replaceChildren();

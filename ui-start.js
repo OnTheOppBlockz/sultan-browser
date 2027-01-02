@@ -118,10 +118,10 @@ function wireUpdateBar(init) {
   // Someone typed wrong passwords while you were away: say so once
   if (init.intrusion && init.intrusion.count) {
     const when = new Date(init.intrusion.last);
-    const day = when.toDateString() === new Date().toDateString() ? 'today' : when.toLocaleDateString([], { day: 'numeric', month: 'short' });
+    const day = when.toDateString() === new Date().toDateString() ? laterAge(when) : when.toLocaleDateString([], { day: 'numeric', month: 'short' });
     const bar = document.getElementById('nagbar');
     bar.querySelector('#nagbar-text').textContent = init.intrusion.count + (init.intrusion.count === 1 ? ' wrong password was' : ' wrong passwords were') +
-      ' typed on the lock screen while you were away (last ' + day + ' at ' + when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ').';
+      ' typed on the lock screen while you were away (last ' + day + ' ' + when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ').';
     bar.classList.add('alert');
     bar.querySelector('#nagbar-go').hidden = true;
     bar.querySelector('#nagbar-never').hidden = true;
