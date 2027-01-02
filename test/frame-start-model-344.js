@@ -10,7 +10,7 @@ function make(dir,legacy,mode,fp,allowed=true){
  const disguise=part(legacy?"ipcMain.on('sultan:fp'":'function disguiseFor','function isThirdParty');
  const scripts=part('const readable =','/* ---------- whole ad pages');
  const callbacks=new Map(),paused=mode==='paused'?['localhost']:[];
- const ctx={settings:{adblock:mode!=='off',fingerprintGuard:fp},fpSecret:Buffer.alloc(32,44),isPage:()=>allowed,spaces:{idOf:ses=>ses.space},siteOf:u=>new URL(u).hostname,blockingPausedFor:d=>paused.includes(new URL(d.url).hostname),blocker:{getCosmeticsFilters:({hostname})=>({scripts:['window.fixture='+JSON.stringify(hostname)]})}};
+ const ctx={tabSleep:{sessionOf(){}},settings:{adblock:mode!=='off',fingerprintGuard:fp},fpSecret:Buffer.alloc(32,44),isPage:()=>allowed,spaces:{idOf:ses=>ses.space},siteOf:u=>new URL(u).hostname,blockingPausedFor:d=>paused.includes(new URL(d.url).hostname),blocker:{getCosmeticsFilters:({hostname})=>({scripts:['window.fixture='+JSON.stringify(hostname)]})}};
  vm.runInNewContext(disguise+'\n'+scripts,{ctx,crypto,os,vm,URL,ipcMain:{on:(n,f)=>callbacks.set(n,f)}});
  return (url,top,space)=>{
   const e={sender:{session:{space},getURL:()=>top},senderFrame:{top:{url:top}}};
