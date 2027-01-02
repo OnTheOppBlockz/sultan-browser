@@ -381,7 +381,7 @@ function buildShortcuts(page, editable) {
     ['Move list item', 'Ctrl+Shift+↑', 'Ctrl+Shift+↓'],
   ]);
   const browser = [
-    ['Address bar', 'Ctrl+L', 'F6'], ['Back', 'Alt+←'], ['Forward', 'Alt+→'], ['Reload', 'F5', 'Ctrl+R', 'Ctrl+F5', 'Ctrl+Shift+R'],
+    ['Address bar', 'Ctrl+L', 'F6'], ['Open link in new tab', 'Alt+Enter'], ['Back', 'Alt+←'], ['Forward', 'Alt+→'], ['Reload', 'F5', 'Ctrl+R', 'Ctrl+F5', 'Ctrl+Shift+R'],
     ['Full screen', 'F11'], ['Find in page', 'Ctrl+F'], ['Print…', 'Ctrl+P'],
     ['Add page to favorites', 'Ctrl+D'], ['Zoom in / out / reset', 'Ctrl++', 'Ctrl+=', 'Ctrl+−', 'Ctrl+0'],
     ['Open the last blocked popup or redirect', 'Alt+O'], ['Close Sultan', 'Alt+F4'],

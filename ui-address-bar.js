@@ -48,8 +48,15 @@ function checkedWebAddress(target) {
     return target;
   } catch { return null; }
 }
+// A link copied with what stood around it: <https://...>, "https://..." or with signs nobody can see. As a search it would
+// only tell the search engine where you wanted to go
+function bareLink(input) {
+  const text = input.replace(/[\u200b\u2060\ufeff]/g, '').trim();
+  const inner = /^(?:<(.+)>|"(.+)"|'(.+)'|\u201e(.+)[\u201c\u201d]|\u201c(.+)\u201d|\u00ab(.+)\u00bb)$/.exec(text)?.slice(1).find(Boolean).trim();
+  return inner && /^https?:\/\/\S+$/i.test(inner) ? inner : text;
+}
 function toUrl(input) {
-  const text = input.trim();
+  const text = bareLink(input);
   if (!text) return START_PAGE;
   const match = siteShortcut(text);
   if (match !== undefined) return match ? SultanSearch.url(match.provider, match.query) : null;
@@ -142,16 +149,35 @@ urlEl.addEventListener('mousedown', () => { selectOnMouseUp = document.activeEle
 urlEl.addEventListener('focus', () => urlEl.select());
 urlEl.addEventListener('mouseup', (e) => { if (selectOnMouseUp) { e.preventDefault(); selectOnMouseUp = false; } });
 
-document.getElementById('url-form').addEventListener('submit', (e) => {
-  e.preventDefault();
+document.getElementById('url-form').addEventListener('submit', (e) => { e.preventDefault(); openAddress(); });
+function openAddress(inNewTab = false) {
   const pick = suggestions[suggestSel] || calculationRow(urlEl.value);
   hideSuggest();
   urlEl.dataset.edited = '0';
-  if (pick) { openSuggestion(pick); return; }
+  if (pick && !(inNewTab && pick.url)) { openSuggestion(pick); return; }
   const t = current();
-  const target = toUrl(urlEl.value);
+  const target = pick ? pick.url : toUrl(urlEl.value);
   if (!target) { toast('Not available.'); return; }
+  if (inNewTab) { refreshCommittedAddress(); newTab(target); focusPage(); return; }
   if (t) { go(t.view, target); t.view.focus(); }
+}
+// A link that a letter or a chat broke over several lines is one link again
+urlEl.addEventListener('paste', (e) => {
+  const text = e.clipboardData.getData('text/plain'), link = /[\r\n]/.test(text) ? bareLink(text.replace(/\s*[\r\n]+\s*/g, '')) : '';
+  if (!/^https?:\/\/\S+$/i.test(link) || /https?:\/\//i.test(link.slice(8))) return; // (several links stay as they are)
+  e.preventDefault();
+  document.execCommand('insertText', false, link);
+});
+// As in other browsers: Alt+Enter opens it in a new tab, Ctrl+Enter makes "example" www.example.com
+urlEl.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing || e.shiftKey || e.metaKey || e.altKey === e.ctrlKey) return;
+  const name = urlEl.value.trim();
+  if (e.ctrlKey && !/^[a-z\d](?:[a-z\d-]*[a-z\d])?$/i.test(name)) return;
+  e.preventDefault();
+  if (e.altKey) return openAddress(true);
+  hideSuggest();
+  urlEl.value = 'www.' + name + '.com';
+  openAddress();
 });
 
 /* ---------- address suggestions: open tabs, favorites, this session's history, Google search ---------- */

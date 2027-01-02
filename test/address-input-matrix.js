@@ -20,7 +20,7 @@ const calc = (input,expected) => cases.push(['calculator',input,()=>assert.equal
 const paste = (input,expected) => cases.push(['paste',input,()=>assert.deepEqual(ctx.preview(input) && JSON.parse(JSON.stringify(ctx.preview(input))),expected)]);
 const web = (href, host, isSearch=false) => ({href,host,search:isSearch});
 [
- ['','start.html'],['  ','start.html'],['example.com','https://example.com'],[' EXAMPLE.COM ','https://EXAMPLE.COM'],
+ ['','start.html'],['  ','start.html'],['<https://example.com/a>','https://example.com/a'],['"https://example.com/a"','https://example.com/a'],['\u201ehttps://example.com/a\u201c','https://example.com/a'],['\u200bhttps://example.com/a\ufeff','https://example.com/a'],['example.com','https://example.com'],[' EXAMPLE.COM ','https://EXAMPLE.COM'],
  ['www.example.com','https://www.example.com'],['example.com/path','https://example.com/path'],
  ['example.com:8443/x','https://example.com:8443/x'],['example.com?x=1','https://example.com?x=1'],['example.com#part','https://example.com#part'],
  ['example.com/index.html','https://example.com/index.html'],['münchen.de','https://münchen.de'],['фото.рф','https://фото.рф'],
