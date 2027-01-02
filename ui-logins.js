@@ -219,23 +219,26 @@ async function renderLogins(body) {
         const secret = el('code', { hidden: true });
         const risk = el('small', { className: 'risk', hidden: true });
         const who = el('div', { className: 'who' }, el('b', { textContent: host, title: l.origin }), el('small', { textContent: l.username || '—' }), risk, secret);
-        const show = el('button', { className: 'btn ghost', textContent: T('Show') });
+        const show = el('button', { className: 'nav-btn login-show', title: T('Show') });
+        show.innerHTML = '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6z"/><path class="slash" d="M4.5 4.5l15 15"/></svg>';
+        show.setAttribute('aria-pressed', 'false');
         let generation = 0;
         const hide = () => {
           generation++;
-          if (!secret.hidden || secret.textContent) { secret.hidden = true; secret.textContent = ''; show.textContent = T('Show'); }
+          if (!secret.hidden || secret.textContent) { secret.hidden = true; secret.textContent = ''; show.title = T('Show'); show.setAttribute('aria-pressed', 'false'); }
         };
         show.addEventListener('click', async () => {
           if (!secret.hidden) { hide(); return; }
           const request = ++generation;
           const password = await window.sultan.loginsReveal(l);
           if (request !== generation || !secret.isConnected) return;
-          secret.textContent = password; secret.hidden = false; show.textContent = T('Hide');
+          secret.textContent = password; secret.hidden = false; show.title = T('Hide'); show.setAttribute('aria-pressed', 'true');
         });
         const copy = el('button', { className: 'nav-btn', title: T('Copy') });
         copy.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>';
         copy.addEventListener('click', async () => toast(await window.sultan.loginsCopy(l).catch(() => false) ? 'Copied' : 'Copy failed'));
-        const edit = el('button', { className: 'btn ghost', textContent: T('Edit') });
+        const edit = el('button', { className: 'nav-btn', title: T('Edit') });
+        edit.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
         edit.addEventListener('click', () => beginEdit(l));
         const del = el('button', { className: 'nav-btn', title: T('Delete') });
         del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';

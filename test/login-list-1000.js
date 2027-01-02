@@ -80,7 +80,7 @@ test('editing selects exact account, leaves other origin alone, and requires a n
   f.search('site2.test');
   const https=f.rows().find(n=>n.querySelector('b').title==='https://site2.test');
   assert(https,'exact origin available in site tooltip');
-  const edit=https.querySelectorAll('button').find(n=>n.textContent==='Edit');assert(edit);edit.listeners.click();
+  const edit=https.querySelectorAll('button').find(n=>n.title==='Edit');assert(edit);edit.listeners.click();
   assert.equal(site.value,'https://site2.test');assert.equal(user.value,'demo-2');assert.equal(pass.value,'');
   assert.equal(site.readOnly,true);assert.equal(user.readOnly,true);assert.equal(f.doc.activeElement,pass);
   await f.byText('Update').listeners.click();assert.equal(f.calls.length,0);
@@ -91,7 +91,7 @@ test('editing selects exact account, leaves other origin alone, and requires a n
 });
 test('cancel password edit clears form without saving',async()=>{
   const f=fixture();await f.draw();f.search('site1.test');
-  const edit=f.rows()[0].querySelectorAll('button').find(n=>n.textContent==='Edit');assert(edit);edit.listeners.click();
+  const edit=f.rows()[0].querySelectorAll('button').find(n=>n.title==='Edit');assert(edit);edit.listeners.click();
   f.input('Password').value='dummy';f.byText('Cancel').listeners.click();
   assert.equal(f.input('Password').value,'');assert.equal(f.input('Username or email').readOnly,false);assert.equal(f.calls.length,0);
 });
@@ -104,7 +104,7 @@ test('password-only entries can be added and edited independently of named accou
   const blank=f.rows().find(n=>n.querySelector('b').title==='https://site2.test'&&n.querySelector('small').textContent==='—');
   assert(blank);
   assert(f.rows().some(n=>n.querySelector('b').title==='https://site2.test'&&n.querySelector('small').textContent==='demo-2'));
-  blank.querySelectorAll('button').find(n=>n.textContent==='Edit').listeners.click();
+  blank.querySelectorAll('button').find(n=>n.title==='Edit').listeners.click();
   assert.equal(user.value,'');assert.equal(user.readOnly,true);
   await f.byText('Update').listeners.click();assert.equal(f.calls.length,0);
   pass.value='dummy replacement';await f.byText('Update').listeners.click();

@@ -70,6 +70,11 @@ html[data-shell-theme~=light] .login-row .who .risk { --warn-text: #774500; }
 .dl .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dl .meta { color: var(--muted); font-size: 12px; margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
 .dl .meta.bad { color: var(--danger); }
+.dl { position: relative; }
+.dl:has(> .dl-forget) .name { padding-inline-end: 34px; }
+.dl > .dl-forget { position: absolute; top: 6px; inset-inline-end: 0; }
+.login-row > .nav-btn { flex: none; margin-inline-start: -4px; }
+.login-show[aria-pressed=false] .slash { display: none; }
 .prog { height: 4px; background: #2c2638; margin-bottom: 8px; overflow: hidden; }
 .prog i { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 .dl .acts { display: flex; gap: 6px; }

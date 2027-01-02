@@ -29,7 +29,7 @@ function bindDownloadAction(button, key, run) {
       node.disabled = busy;
     }
     node.setAttribute('aria-busy', String(busy));
-    node.textContent = busy ? T('Loading…') : node.dataset.label;
+    if (!node.dataset.icon) node.textContent = busy ? T('Loading…') : node.dataset.label;
   }
   refresh(button);
   button.addEventListener('click', async () => {
@@ -205,6 +205,7 @@ function drawDownloads(container) {
         }
       });
       acts.append(b);
+      return b;
     };
     if (d.state === 'progressing') { act(d.paused ? 'Resume' : 'Pause', d.paused ? 'resume' : 'pause'); act('Cancel', 'cancel'); }
     if (d.state === 'progressing' && d.canOpenAfter && !d.private) {
@@ -242,12 +243,17 @@ function drawDownloads(container) {
     }
     if (d.retryable && !d.private && !d.stream && ['cancelled', 'failed', 'interrupted'].includes(d.state))
       act('Try again', 'retry', false);
-    if (d.state !== 'progressing') act('Remove from list', 'forget');
+    let forget = '';
+    if (d.state !== 'progressing') {
+      forget = act('Remove from list', 'forget');
+      forget.className = 'nav-btn dl-forget'; forget.dataset.icon = 'true'; forget.title = forget.textContent;
+      forget.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    }
     const name = el('div', { className: 'name', id: 'download-name-' + d.id, textContent: d.name, dir: 'auto', translate: false });
     const row = el('div', { className: 'dl', role: 'group', tabIndex: -1 },
       name,
       el('div', { className: 'meta' + (d.state === 'interrupted' || d.state === 'cancelled' || d.check === 'threat' || d.check === 'kept' ? ' bad' : ''), textContent: '' }),
-      d.state === 'progressing' ? el('div', { className: 'prog', role: 'progressbar' }, el('i')) : '', acts);
+      d.state === 'progressing' ? el('div', { className: 'prog', role: 'progressbar' }, el('i')) : '', acts, forget);
     if (d.state === 'completed' && !d.private && d.path && !['checking', 'threat'].includes(d.check)) {
       name.draggable = true;
       name.addEventListener('dragstart', event => {
