@@ -7,6 +7,12 @@ const PAGES = {
   plain: FORM.replace('METHOD', ''),
   hidden: '<p>An ordinary page</p>' + ['opacity:0', 'position:absolute;left:-900px;top:0', 'position:absolute;left:0;top:0;width:3px;height:3px;overflow:hidden'].map((s) => `<div style="${s}">${FORM.replace('METHOD', '')}</div>`).join(''),
   covered: '<div style="position:relative">' + FORM.replace('METHOD', '') + '<div style="position:absolute;inset:0;background:#fff">Nothing to see</div></div>',
+  // Painted away, or under something that lets the mouse through
+  ...Object.fromEntries(Object.entries({ filter: 'filter:opacity(0)', svg: 'filter:url(#f)', mask: 'mask-image:linear-gradient(transparent,transparent)', blend: 'mix-blend-mode:darken' }).map(([k, s]) => ['away-' + k, `<svg width="0" height="0" style="position:absolute"><filter id="f"><feFlood flood-opacity="0"/></filter></svg><div style="${s}">${FORM.replace('METHOD', '')}</div>`])),
+  'away-layer': '<div style="position:relative">' + FORM.replace('METHOD', '') + '<div style="position:absolute;inset:0;background:#fff;pointer-events:none">Nothing to see</div></div>',
+  'away-pseudo': '<style>.c{position:relative}.c::after{content:"Nothing";position:absolute;inset:0;background:#fff;pointer-events:none}</style><div class="c">' + FORM.replace('METHOD', '') + '</div>',
+  // Designs of honest sites that look a little like it
+  outline: '<div style="position:relative;filter:drop-shadow(0 0 3px #000)">' + FORM.replace('METHOD', '') + '<fieldset style="position:absolute;inset:0;pointer-events:none;border:1px solid red;background:rgba(90,0,255,.1)"></fieldset></div>',
   elsewhere: FORM.replace('METHOD', 'action="https://other.example/take"'),
   open: FORM.replace('METHOD', 'action="http://shop.example/take"'),
   change: '<form style="margin:60px"><input name="u" type="email"><input name="p" type="password" autocomplete="new-password"></form>',
@@ -31,6 +37,9 @@ const PAGES = {
   await step('a script can\'t pretend to be you', async () => { await rest(); await open('plain'); await js('for(const t of ["pointerdown","pointermove","keydown","click"])document.querySelector("[type=password]").dispatchEvent(new Event(t,{bubbles:true}));document.querySelector("[type=password]").focus();0'); await sleep(300); return is(await state(), ''); });
   for (const [p, what] of [['hidden', 'forms you can\'t see get nothing, even when you click and type'], ['covered', 'nor does one that is covered'], ['open', 'nor one that would send it unprotected'], ['change', 'nor the box for a new password']]) await step(what, async () => {
     await rest(); await open(p); const [x, y] = await box(); await m.mouse.click(x + 90, y + 80); await m.mouse.click(x + 30, y + 10); await m.keyboard.press('a'); await sleep(300); const got = await state(); return (!got.pass.replaceAll(',', '') && !got.seen) || got; });
+  for (const p of Object.keys(PAGES).filter((k) => k.startsWith('away-'))) await step('a form painted away gets nothing (' + p.slice(5) + ')', async () => {
+    await rest(); await open(p); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(450); await m.mouse.click(...await at('[name=p]')); await sleep(300); return is(await state(), ''); });
+  await step('an outline, a shadow or a tint over the form is fine', async () => { await rest(); await open('outline'); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(300); return is(await state(), 'secret-1', 'jo@a.test'); });
   await step('a form that sends to another site waits for a click in its field', async () => {
     await rest(); await open('elsewhere'); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(200); const before = await state(); if (before.pass) return before; await m.mouse.click(...await at('[name=p]')); await sleep(300); return is(await state(), 'secret-1', 'jo@a.test'); });
   await step('another account you typed doesn\'t get this password', async () => { await rest(); await open('plain'); await js('document.querySelector("[name=u]").value="else@a.test";0'); await m.mouse.move(...await at('[name=p]'), { steps: 3 }); await sleep(300); return is(await state(), '', 'else@a.test'); });

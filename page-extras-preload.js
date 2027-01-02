@@ -1,7 +1,7 @@
 'use strict';
 // Small things in every page, in Sultan's isolated world: a pinch zooms, Google's sites don't push Chrome, and videos keep
 // their speed, their volume and (private ones) the place where you stopped.
-const { ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer } = require('electron');
 
 /* ---------- two fingers on a touchpad ---------- */
 // A pinch arrives as small wheel movements with Ctrl (a mouse wheel moves in big steps and is handled by the engine).
@@ -67,6 +67,29 @@ window.addEventListener('wheel', (e) => {
   const soon = () => { if (!timer) timer = setTimeout(() => { timer = null; scan(); }, 150); };
   const start = () => { scan(); new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true }); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, { once: true }); else start();
+})();
+
+/* ---------- play, pause and skip on the keyboard or headphones (main.js, mediaKeys) ---------- */
+(function sultanMediaKeys() {
+  let toPage = null;
+  ipcRenderer.on('media-key', (_e, action) => { if (toPage) try { toPage(action); } catch { /* the page is changing */ } });
+  const patch = (connect) => {
+    const handlers = new Map(); // what a music site offers for skipping
+    const S = window.MediaSession && MediaSession.prototype;
+    if (S) S.setActionHandler = new Proxy(S.setActionHandler, { apply(fn, self, args) { const r = Reflect.apply(fn, self, args); if (args[1]) handlers.set(args[0], args[1]); else handlers.delete(args[0]); return r; } });
+    let paused = [];
+    connect((action) => {
+      if (action === 'nexttrack' || action === 'previoustrack') { const h = handlers.get(action); if (h) h({ action }); return; }
+      const all = [], find = (root) => { all.push(...root.querySelectorAll('video, audio')); for (const e of root.querySelectorAll('*')) if (e.shadowRoot) find(e.shadowRoot); }; // also in players built as page components
+      find(document);
+      const playing = all.filter((m) => !m.paused && !m.ended && !(m.muted && m.loop));
+      // Players without an element on the page only know their own handlers
+      if (!all.length) { const s = navigator.mediaSession && navigator.mediaSession.playbackState, h = handlers.get(s === 'playing' ? 'pause' : 'play'); if (h && s !== 'none') h({ action: s === 'playing' ? 'pause' : 'play' }); return; }
+      if (playing.length) { paused = playing; for (const m of playing) m.pause(); }
+      else if (action === 'playpause') { for (const m of paused.length ? paused : all.filter((m) => m.currentTime > 0).slice(0, 1)) m.play().catch(() => {}); }
+    });
+  };
+  try { contextBridge.executeInMainWorld({ func: patch, args: [(fn) => { toPage = fn; }] }); } catch { /* no keys here */ }
 })();
 
 /* ---------- remember speed and volume per site ---------- */

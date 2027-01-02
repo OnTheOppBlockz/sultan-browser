@@ -103,29 +103,6 @@ const dress = (root, css) => { const sheet = new CSSStyleSheet(); sheet.replaceS
 })();
 /* IDENTITY-END */
 
-/* ---------- play, pause and skip on the keyboard or headphones (main.js, mediaKeys) ---------- */
-(function sultanMediaKeys() {
-  let toPage = null;
-  ipcRenderer.on('media-key', (_e, action) => { if (toPage) try { toPage(action); } catch { /* the page is changing */ } });
-  const patch = (connect) => {
-    const handlers = new Map(); // what a music site offers for skipping
-    const S = window.MediaSession && MediaSession.prototype;
-    if (S) S.setActionHandler = new Proxy(S.setActionHandler, { apply(fn, self, args) { const r = Reflect.apply(fn, self, args); if (args[1]) handlers.set(args[0], args[1]); else handlers.delete(args[0]); return r; } });
-    let paused = [];
-    connect((action) => {
-      if (action === 'nexttrack' || action === 'previoustrack') { const h = handlers.get(action); if (h) h({ action }); return; }
-      const all = [], find = (root) => { all.push(...root.querySelectorAll('video, audio')); for (const e of root.querySelectorAll('*')) if (e.shadowRoot) find(e.shadowRoot); }; // also in players built as page components
-      find(document);
-      const playing = all.filter((m) => !m.paused && !m.ended && !(m.muted && m.loop));
-      // Players without an element on the page only know their own handlers
-      if (!all.length) { const s = navigator.mediaSession && navigator.mediaSession.playbackState, h = handlers.get(s === 'playing' ? 'pause' : 'play'); if (h && s !== 'none') h({ action: s === 'playing' ? 'pause' : 'play' }); return; }
-      if (playing.length) { paused = playing; for (const m of playing) m.pause(); }
-      else if (action === 'playpause') { for (const m of paused.length ? paused : all.filter((m) => m.currentTime > 0).slice(0, 1)) m.play().catch(() => {}); }
-    });
-  };
-  try { contextBridge.executeInMainWorld({ func: patch, args: [(fn) => { toPage = fn; }] }); } catch { /* no keys here */ }
-})();
-
 /* ---------- alert, confirm, prompt ---------- */
 // Drawn by Sultan (page-asks.js): the engine's own ones cover the whole window, can be repeated without end, and it has
 // no prompt() at all. The page waits for the answer, as it expects.
@@ -519,6 +496,7 @@ function scan() {
 // The login waits here until you do something: scripts on the page (trackers, or something smuggled in) can read a password
 // the moment it is in a field, so it only goes in when you move onto the form, click or type, and only where you can see it.
 let waiting = null; // your accounts for this site, the one saved last first
+let refused = -400; // when a painted-away field was last looked at
 let filled = null;  // { user, password, value, logins } what Sultan put in, so that another name of yours brings its own password
 ipcRenderer.on('logins-fill', (_e, creds, origin) => {
   if (origin !== location.origin || !isTop() || !secureContext() || !creds || !creds.length) return;
@@ -536,6 +514,24 @@ function reallyVisible(input) {
   if (r.width < 20 || r.height < 8 || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) return false;
   const root = input.getRootNode(), at = (root.elementFromPoint ? root : document).elementFromPoint(x, y);
   return !!at && (at === input || !!input.labels && [...input.labels].some((l) => l.contains(at))); // (its label may lie over it)
+}
+// A field that is there but painted away: by a filter, a mask or a blend, or under something that lets the mouse through.
+// Only asked right before a password goes in, as it makes the page work out its styles again.
+const LET_THROUGH = new CSSStyleSheet(); LET_THROUGH.replaceSync('*, ::before, ::after { pointer-events: auto !important }');
+function disguised(input) {
+  for (let el = input; el; el = el.parentElement || el.getRootNode().host) {
+    const s = getComputedStyle(el);
+    if (/opacity\(|url\(/.test(s.filter) || s.maskImage !== 'none' || s.mixBlendMode !== 'normal') return true;
+  }
+  const r = input.getBoundingClientRect(), root = input.getRootNode(), own = [...input.labels || []];
+  const paints = (s) => s.visibility === 'visible' && Number(s.opacity) > 0.5 && (s.backgroundImage !== 'none' || !/^transparent$|, 0(\.[0-4]\d*)?\)$|\/ 0(\.[0-4]\d*)?\)$/.test(s.backgroundColor));
+  root.adoptedStyleSheets.push(LET_THROUGH);
+  try {
+    const stack = root.elementsFromPoint((Math.max(r.left, 0) + Math.min(r.right, innerWidth)) / 2, (Math.max(r.top, 0) + Math.min(r.bottom, innerHeight)) / 2);
+    return stack.slice(0, Math.max(stack.indexOf(input), 0)).some((el) => !own.some((l) => l.contains(el)) && (el.contains(input)
+      ? ['::before', '::after'].some((part) => { const s = getComputedStyle(el, part); return s.content !== 'none' && paints(s); })
+      : el.matches('img, video, canvas, iframe') || paints(getComputedStyle(el))));
+  } finally { root.adoptedStyleSheets = [...root.adoptedStyleSheets].filter((s) => s !== LET_THROUGH); }
 }
 // Where the form sends what is in it: 'here', 'elsewhere' (another site) or 'open' (readable for everyone on the way)
 function sentTo(form) {
@@ -559,6 +555,8 @@ function fillWaiting(e) {
   if (to === 'elsewhere' && !(e.type === 'pointerdown' && (at === password || at === user))) return; // only when you ask for it by clicking the field
   const logins = waiting, login = accountFor(logins, user);
   if (!login) return; // you typed a name Sultan doesn't know (yet)
+  if (e.timeStamp - refused < 400) return;
+  if (disguised(password)) { refused = e.timeStamp; return; }
   waiting = null;
   if (user && !user.value) setValue(user, login.username);
   setValue(password, login.password);
