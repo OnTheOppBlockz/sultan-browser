@@ -191,6 +191,9 @@ if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
   const begun = (v) => v.duration > 120 && v.duration < Infinity && v.currentTime > 15 && v.currentTime < v.duration - 30;
   ipcRenderer.on('busy?', (_e, id) => {
     for (const el of typed) if (!el.isConnected) typed.delete(el);
-    ipcRenderer.send('sultan:busy', id, [...typed].some(written) ? 'text' : [...document.querySelectorAll('video')].some(begun) ? 'film' : '');
+    let items = null, size = 0;
+    try { for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i), v = sessionStorage.getItem(k); size += k.length + v.length; (items ||= {})[k] = v; } } catch { /* none on this page */ }
+    if (size > 2000000) items = null;
+    ipcRenderer.send('sultan:busy', id, [...typed].some(written) ? 'text' : size > 2000000 ? 'storage' : [...document.querySelectorAll('video')].some(begun) ? 'film' : '', items);
   });
 }

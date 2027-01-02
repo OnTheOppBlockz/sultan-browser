@@ -420,7 +420,7 @@ function scriptsFor(pageUrl) {
   return code;
 }
 // Every frame waits for this one answer before its page starts (guest-preload.js)
-ipcMain.on('sultan:begin', (e, pageUrl) => { e.returnValue = ctx.isPage(e.sender) ? { fp: disguiseFor(e), code: scriptsFor(pageUrl) } : {}; });
+ipcMain.on('sultan:begin', (e, pageUrl) => { e.returnValue = ctx.isPage(e.sender) ? { fp: disguiseFor(e), code: scriptsFor(pageUrl), session: ctx.tabSleep.sessionOf(e) } : {}; });
 
 /* ---------- whole ad pages ("strict blocking", like uBlock and Brave) ---------- */
 // If a click, redirect or script sends the tab to an address that the lists block as a whole site

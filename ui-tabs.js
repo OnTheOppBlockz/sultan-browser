@@ -838,8 +838,7 @@ function sleepTab(t) {
   if (t.sleeping || t.id === activeId || (splitPair && splitPair.includes(t.id) && splitPair.includes(activeId))) return false;
   const url = safeUrl(t.view);
   if (!/^https?:/.test(url)) return false;
-  const id = t.view.getWebContentsId();
-  window.sultan.tabSleep(id, t.id); // keeps its place and its way back
+  const { view } = t, id = view.getWebContentsId();
   dropAsks(id);
   clearTimeout(t.restTimer);
   t.sleeping = true;
@@ -850,8 +849,12 @@ function sleepTab(t) {
   updateTabAudio(t);
   t.tab.classList.add('sleeping');
   t.tab.classList.remove('loading');
-  t.view.remove();
-  t.view = null;
+  // Its place, its way back and what its sites keep for the tab are taken down first. Woken meanwhile, it simply stays
+  window.sultan.tabSleep(id, t.id).catch(() => {}).then(() => {
+    if (!tabs.includes(t) || !t.sleeping || t.view !== view) return window.sultan.tabForget(t.id);
+    view.remove();
+    t.view = null;
+  });
   return true;
 }
 function wakeTab(t) {
@@ -859,6 +862,7 @@ function wakeTab(t) {
   t.sleeping = false;
   t.knownUrl = '';
   t.tab.classList.remove('sleeping');
+  if (t.view) return; // it was only just falling asleep
   window.sultan.tabWake(t.id, t.sleepUrl);
   attachTabView(t, t.sleepUrl);
 }

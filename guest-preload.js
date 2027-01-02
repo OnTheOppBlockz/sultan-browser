@@ -207,6 +207,8 @@ if (location.protocol === 'https:' && window.top === window) {
 // One question per frame, for this part and for the anti-ad scripts below. (blob and srcdoc: frames whose page is part of the page around them)
 let begin = {};
 if (/^(https?|blob):$/.test(location.protocol) || location.href === 'about:srcdoc') try { begin = ipcRenderer.sendSync('sultan:begin', location.href) || {}; } catch { /* closing */ }
+// A tab that slept gets back what its site kept for it
+if (begin.session) try { if (!sessionStorage.length) for (const [k, v] of Object.entries(begin.session)) sessionStorage.setItem(k, v); } catch { /* full or blocked */ }
 (function sultanFingerprint() {
   const { fp } = begin;
   if (!fp) return;
