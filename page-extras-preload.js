@@ -134,3 +134,50 @@ if (window.top === window && location.protocol === 'sultan-video:') {
   document.addEventListener('ended', (e) => { if (e.target.tagName === 'VIDEO') send(e.target, true); }, true);
   window.addEventListener('pagehide', () => send(document.querySelector('video'), true));
 }
+
+/* ---------- Sultan's own pages (start page, error page) in your language ---------- */
+if (location.protocol === 'file:') {
+  try { contextBridge.exposeInMainWorld('sultanPage', { i18n: () => ipcRenderer.sendSync('sultan:i18n'), allowHttp: (u) => ipcRenderer.sendSync('sultan:allow-http', String(u)), cert: (u, allow) => ipcRenderer.sendSync('sultan:cert', String(u), !!allow) }); } catch { /* English */ }
+}
+
+/* ---------- Sultan's own start page: the "Add a site" tile asks the Sultan window to open its form ---------- */
+if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
+  addEventListener('message', e => {
+    if (e.source !== window || !e.data) return;
+    const { sultanStart: action, value } = e.data;
+    if (['add-site', 'edit', 'remove', 'order', 'reopen', 'background'].includes(action)) {
+      ipcRenderer.sendToHost('start-action', action, value);
+    }
+    if (action === 'search' && typeof value === 'string' && value.trim()) {
+      ipcRenderer.sendToHost('start-action', action, value);
+    }
+  });
+  ipcRenderer.on('start-list', (_, detail) => {
+    window.dispatchEvent(new CustomEvent('sultan-start-list', { detail }));
+    if (detail.dials && !detail.initial) showPictures();
+  });
+  // Speed-dial pictures (like Opera GX): Sultan hands them over from your encrypted vault
+  const showPictures = async () => {
+    let pics = [];
+    try { pics = await ipcRenderer.invoke('start:pictures'); } catch { return; }
+    if (!Array.isArray(pics) || !pics.length) return;
+    for (const tile of document.querySelectorAll('a.tile')) {
+      const p = pics.find((x) => x.url === tile.href);
+      const card = tile.querySelector('.card');
+      if (!p || !card || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.pic)) continue;
+      card.style.backgroundImage = 'url("' + p.pic + '")';
+      tile.classList.add('pic');
+    }
+  };
+  const showWallpaper = async () => {
+    if (!document.body || !document.body.classList.contains('my-wallpaper')) return;
+    let pic = '';
+    try { pic = await ipcRenderer.invoke('start:wallpaper'); } catch { return; }
+    const box = document.getElementById('mywp');
+    if (!box || typeof pic !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(pic)) return;
+    box.style.backgroundImage = 'url("' + pic + '")';
+    box.classList.add('on');
+  };
+  const startExtras = () => { showPictures(); showWallpaper(); };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', startExtras, { once: true }); else startExtras();
+}

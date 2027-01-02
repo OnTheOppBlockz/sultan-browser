@@ -200,48 +200,6 @@ if (location.protocol === 'https:' && window.top === window) {
   setInterval(look, 20000);
 }
 
-/* ---------- Sultan's own start page: the "Add a site" tile asks the Sultan window to open its form ---------- */
-if (location.protocol === 'file:' && /\/start\.html$/.test(location.pathname)) {
-  addEventListener('message', e => {
-    if (e.source !== window || !e.data) return;
-    const { sultanStart: action, value } = e.data;
-    if (['add-site', 'edit', 'remove', 'order', 'reopen', 'background'].includes(action)) {
-      ipcRenderer.sendToHost('start-action', action, value);
-    }
-    if (action === 'search' && typeof value === 'string' && value.trim()) {
-      ipcRenderer.sendToHost('start-action', action, value);
-    }
-  });
-  ipcRenderer.on('start-list', (_, detail) => {
-    window.dispatchEvent(new CustomEvent('sultan-start-list', { detail }));
-    if (detail.dials && !detail.initial) showPictures();
-  });
-  // Speed-dial pictures (like Opera GX): Sultan hands them over from your encrypted vault
-  const showPictures = async () => {
-    let pics = [];
-    try { pics = await ipcRenderer.invoke('start:pictures'); } catch { return; }
-    if (!Array.isArray(pics) || !pics.length) return;
-    for (const tile of document.querySelectorAll('a.tile')) {
-      const p = pics.find((x) => x.url === tile.href);
-      const card = tile.querySelector('.card');
-      if (!p || !card || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.pic)) continue;
-      card.style.backgroundImage = 'url("' + p.pic + '")';
-      tile.classList.add('pic');
-    }
-  };
-  const showWallpaper = async () => {
-    if (!document.body || !document.body.classList.contains('my-wallpaper')) return;
-    let pic = '';
-    try { pic = await ipcRenderer.invoke('start:wallpaper'); } catch { return; }
-    const box = document.getElementById('mywp');
-    if (!box || typeof pic !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(pic)) return;
-    box.style.backgroundImage = 'url("' + pic + '")';
-    box.classList.add('on');
-  };
-  const startExtras = () => { showPictures(); showWallpaper(); };
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', startExtras, { once: true }); else startExtras();
-}
-
 /* ---------- fingerprinting protection (as in Brave) ---------- */
 // Canvas pictures, WebGL graphics details, audio processing and the processor count are what sites read to
 // recognise a PC without cookies. Each site gets slightly changed values (the same on that site until Sultan
@@ -522,6 +480,8 @@ function disguised(input) {
   for (let el = input; el; el = el.parentElement || el.getRootNode().host) {
     const s = getComputedStyle(el);
     if (/opacity\(|url\(/.test(s.filter) || s.maskImage !== 'none' || s.mixBlendMode !== 'normal') return true;
+    const b = s.overflow !== 'visible' && s.display !== 'inline' && el.getBoundingClientRect(); // squeezed into next to nothing
+    if (b && el !== document.body && el !== document.documentElement && (b.width < 20 || b.height < 8)) return true;
   }
   const r = input.getBoundingClientRect(), root = input.getRootNode(), own = [...input.labels || []];
   const paints = (s) => s.visibility === 'visible' && Number(s.opacity) > 0.5 && (s.backgroundImage !== 'none' || !/^transparent$|, 0(\.[0-4]\d*)?\)$|\/ 0(\.[0-4]\d*)?\)$/.test(s.backgroundColor));
@@ -692,11 +652,6 @@ if (isTop() && /^https?:$/.test(location.protocol)) {
   head.observe(document, { childList: true, subtree: true });
 }
 
-/* ---------- Sultan's own pages (start page, error page) in your language ---------- */
-if (location.protocol === 'file:') {
-  try { contextBridge.exposeInMainWorld('sultanPage', { i18n: () => ipcRenderer.sendSync('sultan:i18n'), allowHttp: (u) => ipcRenderer.sendSync('sultan:allow-http', String(u)), cert: (u, allow) => ipcRenderer.sendSync('sultan:cert', String(u), !!allow) }); } catch { /* English */ }
-}
-
 /* ---------- autofill: your saved addresses and cards, offered under form fields ---------- */
 if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:' && /^(localhost|127\.0\.0\.1|.+\.localhost)$/.test(location.hostname)))) {
   const AC = {
@@ -747,6 +702,8 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
     for (const [k, re] of GUESS) if (re.test(hint)) return k === 'skip' ? null : k;
     return null;
   };
+  // Further down the page is fine; what you could never see is not. (Sites draw their own lists over a real, clear one.)
+  const findable = (el) => { const b = el.getBoundingClientRect(); return el.tagName === 'SELECT' || (b.width >= 20 && b.height >= 8 && b.right + scrollX > 0 && b.bottom + scrollY > 0 && !seeThrough(el) && !disguised(el)); };
   const scopeOf = (el) => el.form || el.closest('form') || document;
   const fieldsIn = (scope) => [...scope.querySelectorAll('input, select')].map((el) => ({ el, kind: fieldKind(el) })).filter((f) => f.kind && visible(f.el));
   const kindFor = (el) => {
@@ -777,7 +734,7 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
   const partOf = (el) => (el.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/).filter((t) => /^section-|^(shipping|billing)$/.test(t)).join(' ');
   const fill = (kind, rec, scope, target) => {
     const parts = String(rec.name || '').trim().split(/\s+/), part = partOf(target);
-    const fields = fieldsIn(scope).filter(({ el }) => !partOf(el) || partOf(el) === part);
+    const fields = fieldsIn(scope).filter(({ el }) => (!partOf(el) || partOf(el) === part) && findable(el));
     // The house number has a box of its own on some pages: "Main Street 42" or "42 Main Street"
     let street = rec.street, house = '';
     if (fields.some((f) => f.kind === 'house')) {
@@ -802,11 +759,15 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
   };
 
   // the little list under the field (in a closed shadow root the page can't read or restyle)
-  let host = null, box = null, forEl = null, hideTimer = 0, labels = null;
-  const hide = () => { if (host) host.style.display = 'none'; forEl = null; };
+  let host = null, box = null, forEl = null, hideTimer = 0, labels = null, watch = 0, since = 0;
+  const hide = () => { clearInterval(watch); if (host) host.style.display = 'none'; forEl = null; };
+  // A page can't look into the list, but it could hide it and have you click where it stands. So it is looked after while it
+  // is open, and only counts once it has been there to see for a moment.
+  const inSight = () => { const b = host.getBoundingClientRect(); return host.isConnected && b.width >= 200 && b.height >= 30 && visible(host) && !seeThrough(host) && !disguised(host); };
   const show = (el, kind, items) => {
     if (!host) {
       host = document.createElement('div');
+      host.popover = 'manual'; // above everything of the page
       host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;left:0;top:0;';
       const root = host.attachShadow({ mode: 'closed' });
       dress(root, '.b{min-width:240px;max-width:360px;background:#0a0a0a;color:#f5f5f5;border:1px solid #6d4bd1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.45);font:13px system-ui,"Segoe UI",sans-serif;padding:4px;overflow:hidden}'
@@ -816,8 +777,9 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
       root.lastChild.className = 'b';
       box = root.querySelector('.b');
       box.addEventListener('mousedown', (e) => e.preventDefault()); // keep the focus in the field
-      document.documentElement.appendChild(host);
     }
+    const home = el.closest('dialog:modal') || document.documentElement; // (outside an open dialog nothing can be clicked)
+    if (host.parentNode !== home) home.append(host);
     if (!labels) { try { labels = ipcRenderer.sendSync('sultan:autofill-labels') || {}; } catch { labels = {}; } }
     box.replaceChildren();
     for (const it of items) {
@@ -827,8 +789,10 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
       const s = document.createElement('span'); s.className = 's'; s.textContent = it.sub || '';
       b.append(s);
       b.addEventListener('click', async () => {
-        const target = forEl;
+        if (performance.now() - since < 350) return;
+        const target = inSight() && forEl;
         hide();
+        if (!target) return;
         let rec = null;
         try { rec = await ipcRenderer.invoke('sultan:autofill-get', kind, it.id); } catch { rec = null; }
         if (rec && target) fill(kind, rec, scopeOf(target), target);
@@ -844,6 +808,9 @@ if (isTop() && (location.protocol === 'https:' || (location.protocol === 'http:'
     host.style.left = Math.max(4, Math.min(r.left, innerWidth - 260)) + 'px';
     host.style.top = (r.bottom + 4 + 220 > innerHeight && r.top > 230 ? r.top - 4 - box.offsetHeight : r.bottom + 4) + 'px';
     forEl = el;
+    try { host.hidePopover(); host.showPopover(); } catch { /* the page is changing */ }
+    since = performance.now(); clearInterval(watch);
+    watch = setInterval(() => { if (!inSight()) hide(); }, 200);
   };
   document.addEventListener('focusin', async (e) => {
     const el = e.target;
