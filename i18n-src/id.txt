@@ -1088,3 +1088,6 @@
 1088|Bentuk bebas
 1089|Seret di atas bagian yang Anda inginkan
 1090|Tab kembali ke tempat terakhir Anda. Suara, panggilan, unduhan, tab yang disematkan, teks yang belum selesai, dan sepuluh tab terakhir tetap aktif.
+1091|Lebih banyak tab tetap terlihat, dan yang tidak dipakai tidur untuk menghemat memori.
+1092|Ambil gambar bagian mana pun dari halaman, juga dengan bentuk bebas.
+1093|Perlindungan lebih baik dari jendela masuk palsu dan pencurian data kartu.

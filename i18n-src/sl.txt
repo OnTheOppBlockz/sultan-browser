@@ -1088,3 +1088,6 @@
 1088|Prosta oblika
 1089|Povlecite čez želeni del
 1090|Vrnejo se tja, kjer ste končali. Zvok, klici, prenosi, pripeti zavihki, nedokončano besedilo in deset nazadnje uporabljenih zavihkov ostane budnih.
+1091|Več zavihkov ostane na očeh, neuporabljeni pa spijo, da varčujejo s pomnilnikom.
+1092|Posnemite kateri koli del strani, tudi v prosti obliki.
+1093|Boljša zaščita pred lažnimi prijavnimi okni in krajo podatkov o kartici.

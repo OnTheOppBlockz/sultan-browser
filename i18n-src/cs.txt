@@ -1088,3 +1088,6 @@
 1088|Volný tvar
 1089|Táhněte přes část, kterou chcete
 1090|Vrátí se tam, kde jste skončili. Zvuk, hovory, stahování, připnuté karty, rozepsaný text a deset naposledy použitých karet zůstávají vzhůru.
+1091|Více karet zůstává na očích a nepoužívané spí, aby šetřily paměť.
+1092|Vyfoťte libovolnou část stránky, i ve volném tvaru.
+1093|Lepší ochrana před falešnými přihlašovacími okny a krádeží údajů o kartě.

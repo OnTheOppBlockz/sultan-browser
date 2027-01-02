@@ -1088,3 +1088,6 @@
 1088|Laisva forma
 1089|Vilkite per norimą dalį
 1090|Jie grįžta ten, kur baigėte. Garsas, skambučiai, atsisiuntimai, prisegtos kortelės, nebaigtas tekstas ir dešimt paskutinių naudotų kortelių lieka aktyvūs.
+1091|Daugiau kortelių lieka matomos, o nenaudojamos miega, kad taupytų atmintį.
+1092|Nufotografuokite bet kurią puslapio dalį, ir laisva forma.
+1093|Geresnė apsauga nuo netikrų prisijungimo langų ir kortelių duomenų vagystės.

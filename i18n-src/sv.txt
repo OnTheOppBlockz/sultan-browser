@@ -1088,3 +1088,6 @@
 1088|Fri form
 1089|Dra över den del du vill ha
 1090|De kommer tillbaka där du var. Ljud, samtal, nedladdningar, fästa flikar, halvskriven text och de tio senast använda flikarna håller sig vakna.
+1091|Fler flikar förblir synliga, och de du inte använder sover för att spara minne.
+1092|Ta en bild av vilken del av sidan som helst, även i fri form.
+1093|Bättre skydd mot falska inloggningsfönster och stulna kortuppgifter.

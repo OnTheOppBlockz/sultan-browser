@@ -1088,3 +1088,6 @@
 1088|Freie Form
 1089|Ziehe über den Bereich, den du möchtest
 1090|Sie kommen dort zurück, wo du warst. Ton, Anrufe, Downloads, angeheftete Tabs, angefangener Text und die zehn zuletzt benutzten Tabs bleiben wach.
+1091|Mehr Tabs bleiben sichtbar, und unbenutzte schlafen, um Speicher zu sparen.
+1092|Fotografiere jeden Teil einer Seite, auch in freier Form.
+1093|Besserer Schutz vor gefälschten Anmeldefenstern und gestohlenen Kartendaten.

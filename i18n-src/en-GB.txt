@@ -175,3 +175,6 @@
 1088|Free shape
 1089|Drag over the part you want
 1090|They come back where you left them. Sound, calls, downloads, pinned tabs, half-written text and the ten tabs you used last stay awake.
+1091|More tabs stay in sight, and those you don’t use sleep to save memory.
+1092|Take a picture of any part of a page, also in a free shape.
+1093|Better protection against fake sign-in windows and stolen card details.

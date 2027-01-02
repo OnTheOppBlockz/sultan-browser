@@ -1088,3 +1088,6 @@
 1088|Szabad alakzat
 1089|Húzza az egeret a kívánt rész fölött
 1090|Ott folytatódnak, ahol abbahagyta. A hang, a hívások, a letöltések, a rögzített lapok, a félbehagyott szöveg és az utoljára használt tíz lap ébren marad.
+1091|Több lap marad szem előtt, a nem használtak pedig alszanak, hogy memóriát takarítsanak meg.
+1092|Készítsen képet az oldal bármely részéről, szabad alakban is.
+1093|Jobb védelem a hamis bejelentkezési ablakok és a kártyaadatok ellopása ellen.

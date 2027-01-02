@@ -1088,3 +1088,6 @@
 1088|Serbest şekil
 1089|İstediğiniz bölümün üzerinde sürükleyin
 1090|Bıraktığınız yerden geri gelirler. Ses, aramalar, indirmeler, sabitlenmiş sekmeler, yarım kalan yazılar ve son kullandığınız on sekme uyanık kalır.
+1091|Daha çok sekme göz önünde kalır, kullanmadıklarınız bellek tasarrufu için uyur.
+1092|Sayfanın istediğiniz bölümünü, serbest şekilde de yakalayın.
+1093|Sahte oturum açma pencerelerine ve kart verisi hırsızlığına karşı daha iyi koruma.

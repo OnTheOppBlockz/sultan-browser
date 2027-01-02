@@ -1076,3 +1076,6 @@
 1088|Umbo huru
 1089|Buruta juu ya sehemu unayotaka
 1090|Hurudi pale ulipoachia. Sauti, simu, vipakuliwa, vichupo vilivyobandikwa, maandishi ambayo hayajakamilika na vichupo kumi vya mwisho hubaki macho.
+1091|Vichupo vingi zaidi huonekana, na usivyotumia hulala ili kuokoa kumbukumbu.
+1092|Piga picha ya sehemu yoyote ya ukurasa, hata kwa umbo huru.
+1093|Ulinzi bora dhidi ya madirisha bandia ya kuingia na wizi wa data ya kadi.

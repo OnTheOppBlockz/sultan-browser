@@ -1088,3 +1088,6 @@
 1088|Vrije vorm
 1089|Sleep over het deel dat je wilt
 1090|Ze komen terug waar je was. Geluid, gesprekken, downloads, vastgezette tabs, half geschreven tekst en de tien laatst gebruikte tabs blijven wakker.
+1091|Meer tabs blijven in zicht, en ongebruikte slapen om geheugen te besparen.
+1092|Maak een foto van elk deel van een pagina, ook in vrije vorm.
+1093|Betere bescherming tegen valse aanmeldvensters en gestolen kaartgegevens.

@@ -19,7 +19,7 @@ for (const name of ['renderSettings','saveSetting','openTour','hasWhatsNew','ope
   assert.equal(vm.runInContext('typeof ' + name, sandbox), 'function', name + ' stays global');
 }
 assert.equal(vm.runInContext("prettyKey('CommandOrControl+Shift+X')", sandbox), 'Ctrl+Shift+X');
-assert.equal(vm.runInContext("hasWhatsNew('3.4.1')", sandbox), true);
+assert.equal(vm.runInContext("hasWhatsNew('3.4.3')", sandbox), true);
 assert.equal(vm.runInContext("hasWhatsNew('0.0.0')", sandbox), false);
 assert.equal(vm.runInContext('releaseNotesVersion', sandbox), '');
 assert.equal(vm.runInContext('lastLook', sandbox), '');

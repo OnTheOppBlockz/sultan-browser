@@ -1088,3 +1088,6 @@
 1088|Forma libera
 1089|Trascina sulla parte che vuoi
 1090|Tornano dove le avevi lasciate. Audio, chiamate, download, schede bloccate, testo lasciato a metà e le ultime dieci schede usate restano attive.
+1091|Più schede restano visibili, e quelle che non usi dormono per risparmiare memoria.
+1092|Cattura qualsiasi parte di una pagina, anche in forma libera.
+1093|Migliore protezione da finestre di accesso false e furto dei dati della carta.

@@ -3,15 +3,15 @@
 // Shown once after the first unlock, and again from Settings > Help. The essentials, nothing else.
 // Exact, bundled release notes. Do not fetch a changelog from the network.
 const WHATS_NEW = {
-  '3.4.1': [
-    'Choose the sites and permissions of each extension.',
-    'More ads and fake websites are stopped.',
-    'Links lose more tracking tags.',
-  ],
   '3.4.2': [
     'More tabs fit, and a number shows how many are out of sight.',
     'Questions name the site that is really asking.',
     'Your data is saved more safely.',
+  ],
+  '3.4.3': [
+    'More tabs stay in sight, and those you don’t use sleep to save memory.',
+    'Take a picture of any part of a page, also in a free shape.',
+    'Better protection against fake sign-in windows and stolen card details.',
   ],
 };
 let releaseNotesVersion = '';

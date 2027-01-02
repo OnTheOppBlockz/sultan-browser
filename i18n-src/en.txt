@@ -1088,3 +1088,6 @@ Your data is saved more safely.
 Free shape
 Drag over the part you want
 They come back where you left them. Sound, calls, downloads, pinned tabs, half-written text and the ten tabs you used last stay awake.
+More tabs stay in sight, and those you don’t use sleep to save memory.
+Take a picture of any part of a page, also in a free shape.
+Better protection against fake sign-in windows and stolen card details.

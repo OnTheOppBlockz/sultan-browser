@@ -1076,3 +1076,6 @@
 1088|Vrye vorm
 1089|Sleep oor die deel wat jy wil hê
 1090|Hulle kom terug waar jy was. Klank, oproepe, aflaaie, vasgespelde oortjies, halfgeskrewe teks en die tien oortjies wat jy laas gebruik het, bly wakker.
+1091|Meer oortjies bly in sig, en dié wat jy nie gebruik nie slaap om geheue te spaar.
+1092|Neem 'n prent van enige deel van 'n bladsy, ook in 'n vrye vorm.
+1093|Beter beskerming teen vals aanmeldvensters en gesteelde kaartdata.

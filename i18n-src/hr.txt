@@ -1088,3 +1088,6 @@
 1088|Slobodan oblik
 1089|Povucite preko dijela koji želite
 1090|Vraćaju se ondje gdje ste stali. Zvuk, pozivi, preuzimanja, prikvačene kartice, nedovršen tekst i deset zadnje korištenih kartica ostaju budni.
+1091|Više kartica ostaje na vidiku, a nekorištene spavaju radi uštede memorije.
+1092|Snimite bilo koji dio stranice, i u slobodnom obliku.
+1093|Bolja zaštita od lažnih prozora za prijavu i krađe podataka o kartici.

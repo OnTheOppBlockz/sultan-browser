@@ -1088,3 +1088,6 @@
 1088|Forma livre
 1089|Arraste sobre a parte que pretende
 1090|Voltam ao ponto onde ficou. Som, chamadas, transferências, separadores afixados, texto por acabar e os dez últimos separadores usados continuam ativos.
+1091|Mais separadores ficam à vista, e os que não usa dormem para poupar memória.
+1092|Capture qualquer parte de uma página, também em forma livre.
+1093|Melhor proteção contra janelas de início de sessão falsas e roubo de dados de cartões.

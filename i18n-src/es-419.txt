@@ -1088,3 +1088,6 @@
 1088|Forma libre
 1089|Arrastra sobre la parte que quieras
 1090|Vuelven donde las dejaste. El sonido, las llamadas, las descargas, las pestañas fijadas, el texto a medio escribir y las diez últimas pestañas usadas siguen activas.
+1091|Más pestañas quedan a la vista, y las que no usas duermen para ahorrar memoria.
+1092|Captura cualquier parte de una página, también con forma libre.
+1093|Mejor protección contra ventanas de inicio de sesión falsas y robo de datos de tarjetas.

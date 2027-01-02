@@ -1088,3 +1088,6 @@
 1088|Forma livre
 1089|Arraste sobre a parte que você quer
 1090|Elas voltam de onde você parou. Som, chamadas, downloads, guias fixadas, texto pela metade e as dez últimas guias usadas continuam ativas.
+1091|Mais guias ficam à vista, e as que você não usa dormem para economizar memória.
+1092|Capture qualquer parte de uma página, também em forma livre.
+1093|Melhor proteção contra janelas de login falsas e roubo de dados de cartão.

@@ -1088,3 +1088,6 @@
 1088|Hình tự do
 1089|Kéo qua phần bạn muốn
 1090|Thẻ trở lại đúng chỗ bạn đã dừng. Âm thanh, cuộc gọi, tệp đang tải, thẻ đã ghim, văn bản viết dở và mười thẻ dùng gần nhất vẫn thức.
+1091|Nhiều thẻ hơn luôn trong tầm mắt, thẻ không dùng sẽ ngủ để tiết kiệm bộ nhớ.
+1092|Chụp bất kỳ phần nào của trang, cả theo hình tự do.
+1093|Bảo vệ tốt hơn trước cửa sổ đăng nhập giả và đánh cắp dữ liệu thẻ.

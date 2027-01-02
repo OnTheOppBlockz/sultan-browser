@@ -1088,3 +1088,6 @@
 1088|Brīva forma
 1089|Velciet pāri vajadzīgajai daļai
 1090|Tās atgriežas tur, kur beidzāt. Skaņa, zvani, lejupielādes, piespraustās cilnes, nepabeigts teksts un desmit pēdējās lietotās cilnes paliek nomodā.
+1091|Vairāk ciļņu paliek redzamas, un neizmantotās guļ, lai taupītu atmiņu.
+1092|Uzņemiet jebkuru lapas daļu, arī brīvā formā.
+1093|Labāka aizsardzība pret viltotiem pieteikšanās logiem un karšu datu zādzību.

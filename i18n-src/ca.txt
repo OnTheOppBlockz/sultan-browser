@@ -1088,3 +1088,6 @@
 1088|Forma lliure
 1089|Arrossega sobre la part que vols
 1090|Tornen on les vas deixar. El so, les trucades, les baixades, les pestanyes fixades, el text a mig escriure i les deu últimes pestanyes usades continuen despertes.
+1091|Hi ha més pestanyes a la vista, i les que no uses dormen per estalviar memòria.
+1092|Captura qualsevol part d'una pàgina, també amb forma lliure.
+1093|Més protecció contra finestres d'inici de sessió falses i robatori de dades de targetes.

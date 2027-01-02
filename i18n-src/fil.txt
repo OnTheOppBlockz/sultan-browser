@@ -1076,3 +1076,6 @@
 1088|Malayang hugis
 1089|I-drag sa bahaging gusto mo
 1090|Bumabalik ang mga ito kung saan mo iniwan. Nananatiling gising ang may tunog, tawag, download, naka-pin na tab, hindi tapos na teksto at ang huling sampung tab na ginamit mo.
+1091|Mas maraming tab ang nakikita, at natutulog ang mga hindi mo ginagamit para makatipid ng memory.
+1092|Kunan ng larawan ang anumang bahagi ng page, pati sa malayang hugis.
+1093|Mas mahusay na proteksiyon laban sa pekeng sign-in window at ninakaw na card data.

@@ -1088,3 +1088,6 @@
 1088|Vapaa muoto
 1089|Vedä haluamasi alueen yli
 1090|Ne palaavat siihen, mihin jäit. Ääni, puhelut, lataukset, kiinnitetyt välilehdet, keskeneräinen teksti ja kymmenen viimeksi käytettyä välilehteä pysyvät hereillä.
+1091|Useampi välilehti pysyy näkyvissä, ja käyttämättömät nukkuvat säästääkseen muistia.
+1092|Ota kuva mistä tahansa sivun osasta, myös vapaassa muodossa.
+1093|Parempi suoja väärennettyjä kirjautumisikkunoita ja korttitietojen varastamista vastaan.

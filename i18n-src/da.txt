@@ -1088,3 +1088,6 @@
 1088|Fri form
 1089|Træk hen over den del, du vil have
 1090|De vender tilbage, hvor du slap. Lyd, opkald, downloads, fastgjorte faner, halvskrevet tekst og de ti senest brugte faner forbliver vågne.
+1091|Flere faner forbliver synlige, og dem, du ikke bruger, sover for at spare hukommelse.
+1092|Tag et billede af en hvilken som helst del af siden, også i fri form.
+1093|Bedre beskyttelse mod falske loginvinduer og stjålne kortdata.

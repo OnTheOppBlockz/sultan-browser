@@ -1088,3 +1088,6 @@
 1088|Forme libre
 1089|Faites glisser sur la partie voulue
 1090|Ils reviennent là où vous étiez. Le son, les appels, les téléchargements, les onglets épinglés, le texte inachevé et les dix derniers onglets utilisés restent actifs.
+1091|Plus d'onglets restent visibles, et ceux que vous n'utilisez pas dorment pour économiser la mémoire.
+1092|Capturez n'importe quelle partie d'une page, aussi en forme libre.
+1093|Meilleure protection contre les fausses fenêtres de connexion et le vol de données de carte.

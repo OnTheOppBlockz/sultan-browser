@@ -1088,3 +1088,6 @@
 1088|Formă liberă
 1089|Trage peste partea dorită
 1090|Revin de unde ai rămas. Sunetul, apelurile, descărcările, filele fixate, textul neterminat și ultimele zece file folosite rămân active.
+1091|Mai multe file rămân la vedere, iar cele nefolosite dorm ca să economisească memorie.
+1092|Fotografiază orice parte a unei pagini, și în formă liberă.
+1093|Protecție mai bună împotriva ferestrelor de conectare false și a furtului de date ale cardului.
