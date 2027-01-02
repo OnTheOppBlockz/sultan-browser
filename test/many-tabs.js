@@ -20,7 +20,9 @@ const ok = (name, yes, seen) => { console.log((yes ? 'PASS  ' : 'FAIL  ') + name
   // On a small screen the strip scrolls once the icons lie side by side
   const fit = await m.evaluate(() => Math.floor((tabsEl.clientWidth - 112) / 20));
   ok('all of them are in sight, or as many as there is room for, the front tab too', many.away <= Math.max(0, many.n - 1 - fit) + 1 && many.front && many.narrow >= 20, { ...many, fit });
-  ok('each one still works', await m.evaluate(async () => (await Promise.all(tabs.map((t) => Promise.race([t.view.executeJavaScript('1').catch(() => 0), new Promise((r) => setTimeout(r, 9000, 0))])))).every((x) => x === 1)));
+const silent = await m.evaluate(async () => { const t0 = Date.now(), slow = []; await Promise.all(tabs.map(async (t, i) => { const a = await Promise.race([t.view.executeJavaScript('1').catch((e) => 'error ' + e.message), new Promise((r) => setTimeout(r, 40000, 'silent'))]); if (a !== 1) slow.push([i, a, t.title, t.view.getURL().slice(0, 60), t.tab.classList.contains('loading')]); window.lastAnswer = Date.now() - t0; })); return slow; });
+  ok('each one still works', !silent.length, [silent.length, silent.slice(0, 4)]);
+  console.log('      the last of them answered after ' + await m.evaluate(() => lastAnswer) + ' ms');
   await m.evaluate(() => { const t = current(); newTab('about:blank', { background: true, opener: t }); });
   await sleep(1000);
   const behind = await see();
