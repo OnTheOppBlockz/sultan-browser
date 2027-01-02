@@ -26,6 +26,6 @@ for (const f of files) for (const m of read(f).matchAll(/webPreferences: \{([^}]
   assert.match(m[1], /sandbox: true/, f); assert.match(m[1], /contextIsolation: true/, f); assert.match(m[1], /nodeIntegration: false/, f);
 }
 // What a website can see of Sultan: nothing by name. Only Sultan's own start and error pages get "sultanPage"
-const guest = read('guest-preload.js'), shown = [...guest.matchAll(/exposeInMainWorld\('(\w+)'/g)].map((m) => m[1]);
+const guest = fs.readdirSync(path.join(__dirname, '..')).filter((f) => /preload\.js$/.test(f) && f !== 'preload.js' && f !== 'extension-preload.js').map(read).join('\n'), shown = [...guest.matchAll(/exposeInMainWorld\('(\w+)'/g)].map((m) => m[1]);
 assert.deepEqual(shown, ['sultanPage']);
 console.log('PASS ' + found.length + ' channels check who is asking; every page is sandboxed and isolated');
