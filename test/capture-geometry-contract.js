@@ -27,19 +27,19 @@ function fixture(scale, lang='en-US') {
       getBoundingClientRect(){return {left:13.375,top:21.625,width:this.width*0.63*scale,height:this.height*0.63*scale};},
       toBlob(fn){fn({synthetic:true});}};
     const ctx={};
-    for(const method of ['clearRect','fillRect','drawImage','strokeRect','beginPath','moveTo','lineTo','stroke'])
+    for(const method of ['clearRect','fillRect','drawImage','strokeRect','beginPath','moveTo','lineTo','stroke','measureText','fillText'])
       ctx[method]=(...args)=>operations.push([method,...args]);
     n.getContext=()=>ctx;
     return n;
   }
   const document={body:el('body'),get activeElement(){return active;}};
   const sandbox={el,document,T,current:()=>({view}),safeUrl:()=> 'https://example.test/fixture',clearTimeout(){},mode:'real',bossOn:false,
-    closePanel(){},closeQuick(){},closeModal(){},closeGxMenu(){},toast(msg){throw Error(msg);},
+    closePanel(){},closeQuick(){},closeModal(){},closeGxMenu(){},closeTabSearch(){},commandPalette:{close(){}},ResizeObserver:class{observe(){}disconnect(){}},toast(msg){throw Error(msg);},
     getComputedStyle:()=>({getPropertyValue:()=> '#7867ab'}),setTimeout:fn=>fn(),
     Image:class {constructor(){this.width=width;this.height=height;}async decode(){}},
     ClipboardItem:class {constructor(payload){this.payload=payload;}},
     navigator:{clipboard:{write:async()=>{copied++;throw Error('Synthetic denial');}}},
-    window:{sultan:{snapshot:async(id,op,value)=>{assert.equal(id,7);calls.push([op,value]);
+    window:{addEventListener(){},removeEventListener(){},sultan:{snapshot:async(id,op,value)=>{assert.equal(id,7);calls.push([op,value]);
       if(op==='measure')return {height,total:3200,y:37}; if(op==='scroll')return value; if(op==='tile')return 'data:image/png;base64,fixture';
       throw Error('Unexpected snapshot action '+op);}}}};
   const implementation=vm.runInNewContext(source+'\npageSnapshotImpl',sandbox);

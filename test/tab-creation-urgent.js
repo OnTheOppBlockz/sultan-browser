@@ -109,6 +109,7 @@ function shell() {
     parts(tabSource,'function newTab(', 'function openSavedBackground('),
     parts(tabSource,'function openSavedBackground(', 'function attachTabView('),
     parts(tabSource,'function attachTabView(', 'function remember('),
+    'function releaseStrip() {}',
     parts(tabSource,'function wakeTab(', '// Speaker on the tab'),
     parts(tabSource,'function updateTabAudio(', '// A close may select'),
     parts(tabSource,'function activate('),

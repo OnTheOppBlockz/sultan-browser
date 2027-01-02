@@ -60,6 +60,12 @@ const PAGES = { film: '<video id="v" src="/film.wav" muted preload="auto"></vide
     return r.pinned && r.last && r.front && r.after < r.before && r.after >= 10 || r; });
   await step('with "Never" nothing sleeps', async () => { await m.evaluate(() => saveSetting({ autoSleepMinutes: 0 })); const r = await m.evaluate(async () => { const n = tabs.filter((t) => !t.sleeping).length; for (const t of tabs) t.lastActive = 0; await sleepCheck(); return n === tabs.filter((t) => !t.sleeping).length; }); return r; });
   await step('closing a sleeping tab and opening it again works', async () => { const id = await open('closed'); await away(); await sleep(300); await m.evaluate((i) => { sleepTab(tabs.find((t) => t.id === i)); closeTab(i); }, id); await sleep(300); await m.evaluate(() => { reopenClosed(closedTabs.at(-1).id); }); await sleep(1500); const u = await m.evaluate(() => current().view?.getURL()); return u === at + 'closed' || u; });
+  await step('a closed tab comes back with its place and its way back, once; after clearing the list only its address is left', async () => {
+    const shut = () => m.evaluate(() => { closeTab(current().id); return closedTabs.at(-1).id; }), again = async (i) => { await m.evaluate((x) => { reopenClosed(x); }, i); await sleep(1500); return [await js('scrollY'), await m.evaluate(() => current().view.canGoBack()), await m.evaluate(() => current().view.getURL()), await m.evaluate(() => current().tab.querySelector('.title').textContent)]; };
+    await open('c1'); await m.evaluate((u) => current().view.loadURL(u), at + 'c2'); await sleep(500); await js('scrollTo(0,1200)'); await sleep(2500); const a = await again(await shut());
+    await sleep(300); const i = await shut(); const gone = await m.evaluate((x, u) => { const e = closedTabs.find((c) => c.id === x); clearRecentlyClosed(); closedTabs.push(e); return !!e; }, i); const b = await again(i);
+    return Math.abs(a[0] - 1200) < 3 && a[1] && a[2] === at + 'c2' && a[3] === 'c2' && gone && b[2] === at + 'c2' && !b[1] || { a, b }; });
+  await step('a closed answer to a form is not sent again', async () => { const n = posts; await open('form'); await js('document.getElementById("b").click();0'); await sleep(900); const i = await m.evaluate(() => { closeTab(current().id); return closedTabs.at(-1).id; }); await m.evaluate((x) => { reopenClosed(x); }, i); await sleep(1300); return posts === n + 1 || [n, posts]; });
   await step('no errors', () => s.errors.length === 0 || s.errors.slice(0, 3));
   await s.kill(); server.close();
   // "Never", once chosen, stays

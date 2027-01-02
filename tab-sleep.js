@@ -1,4 +1,4 @@
-// Tabs that sleep: the page goes completely, and comes back where it was: same place on the page, same way back, and what
+// Tabs that sleep, and closed ones you open again: the page goes completely, and comes back where it was: same place on the page, same way back, and what
 // you had typed. All of it stays in memory and is forgotten when you lock. When a tab may sleep: ui-control.js.
 // main.js shares its state and helpers through ctx.
 const { ipcMain, webContents } = require('electron');
@@ -57,10 +57,21 @@ module.exports = (ctx) => {
     if (wc.isDestroyed()) return;
     try { pages.set(tab, { session, url: wc.getURL(), entries: wc.navigationHistory.getAllEntries(), index: wc.navigationHistory.getActiveIndex() }); } catch { /* it starts again from its address */ }
   });
+  // A closed tab can be opened again with its way back. The last 30 are kept; the answer to a form is not, it would be sent again
+  const closed = [];
+  const dropClosed = (left) => { while (closed.length > left) pages.delete(closed.shift()); };
+  ipcMain.on('tab:closing', (e, wcId, tab) => {
+    if (!ctx.fromUI(e) || !Number.isSafeInteger(tab)) return;
+    const wc = tabOf(e, wcId); // none: it was asleep, and is kept already
+    if (wc && !ctx.shownForms.has(wc.id)) try { pages.set(tab, { session: new Map(), url: wc.getURL(), entries: wc.navigationHistory.getAllEntries(), index: wc.navigationHistory.getActiveIndex() }); } catch { /* its address is enough */ }
+    if (pages.has(tab)) { closed.push(tab); dropClosed(30); }
+  });
+  ipcMain.on('tab:forget-closed', (e) => { if (ctx.fromUI(e)) dropClosed(0); });
   ipcMain.on('tab:wake', (e, tab, url) => {
     if (!ctx.fromUI(e)) return;
     const page = pages.get(tab);
     pages.delete(tab);
+    if (closed.includes(tab)) closed.splice(closed.indexOf(tab), 1);
     waking = page && page.url === url ? page : null;
   });
   ipcMain.on('tab:forget', (e, tab) => { if (ctx.fromUI(e)) pages.delete(tab); });
@@ -80,6 +91,6 @@ module.exports = (ctx) => {
     inCall: (wc) => { if (calls.has(wc.id)) return; const { id } = wc, over = () => calls.delete(id); calls.add(id); wc.once('did-navigate', over); wc.once('destroyed', over); },
     // Asked for at the start of every frame, before the site's own code runs (ad-blocking.js, sultan:begin)
     sessionOf: (e) => { const all = given.get(e.sender.id), origin = all && e.senderFrame?.origin, items = all?.get(origin); if (items) all.delete(origin); return items; },
-    forget: () => { pages.clear(); given.clear(); waking = null; },
+    forget: () => { pages.clear(); closed.length = 0; given.clear(); waking = null; },
   };
 };

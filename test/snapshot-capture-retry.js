@@ -36,13 +36,13 @@ function fixture() {
   const document = { body: el('body') };
   const ctx = {
     el, document, T: s => s, current: () => ({ view: activeView }), safeUrl: () => 'https://example.test/',
-    clearTimeout() {}, mode: 'real', bossOn: false, closePanel() {}, closeQuick() {}, closeModal() {}, closeGxMenu() {},
+    clearTimeout() {}, mode: 'real', bossOn: false, closePanel() {}, closeQuick() {}, closeModal() {}, closeGxMenu() {}, closeTabSearch() {}, commandPalette: { close() {} }, ResizeObserver: class { observe() {} disconnect() {} }, toast() {},
     getComputedStyle: () => ({ getPropertyValue: () => '#123456' }),
     setTimeout: fn => fn(),
     Image: class { width = 300; height = 200; async decode() {} },
-    window: { sultan: { snapshot: async (_, op, value) => {
+    window: { addEventListener() {}, removeEventListener() {}, sultan: { snapshot: async (_, op, value) => {
       calls.push(op === 'scroll' ? 'scroll:' + value : op);
-      if (op === 'measure') return { height: 200, total: 400, y: 37 };
+      if (op === 'measure') return { width: 300, height: 200, total: 400, y: 37 };
       if (op === 'scroll') return value === 37 ? restore.promise : value;
       if (op === 'tile') {
         if (firstTile) { firstTile = false; return tile.promise; }

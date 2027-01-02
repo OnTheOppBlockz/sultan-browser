@@ -55,7 +55,7 @@ function fixture(data = initial()) {
     refreshIslands() { stats.refreshes++; ctx.refreshGroups(); },
     applyWsVisibility() { for (const t of ctx.tabs) t.tab.classList.toggle('ws-hidden', !ctx.inWs(t)); ctx.refreshIslands(); },
     drawWorkspaces() {}, savePins() {}, wsName: () => 'Main', sound() {}, applyAudio() {},
-    window: { addEventListener: (k, fn) => { events[k] = fn; }, sultan: { tabsMenu: async () => menu, tabForget() {} } },
+    window: { addEventListener: (k, fn) => { events[k] = fn; }, sultan: { tabsMenu: async () => menu, tabForget() {}, tabWake() {}, tabClosing() {}, tabForgetClosed() {} } },
     modalEl: { hidden: true }, drawer: { hidden: true }, quickEl: { hidden: true },
     tabUrl: t => t.url, knownTabUrl: t => t.url,
     isLocalStart: () => false, hostOf: url => new URL(url).hostname,

@@ -23,12 +23,12 @@ function fixture(){
   }
   const document={body:el('body'),get activeElement(){return active;}};
   const context={el,document,T:s=>s,current:()=>({view}),safeUrl:()=> 'https://example.test/fixture',clearTimeout(){},mode:'real',bossOn:false,
-    closePanel(){},closeQuick(){},closeModal(){},closeGxMenu(){},toast(){throw Error('unexpected toast')},
+    closePanel(){},closeQuick(){},closeModal(){},closeGxMenu(){},closeTabSearch(){},commandPalette:{close(){}},ResizeObserver:class{observe(){}disconnect(){}},toast(){throw Error('unexpected toast')},
     getComputedStyle:()=>({getPropertyValue:()=> '#7867ab'}),setTimeout:fn=>fn(),
     Image:class {constructor(){this.width=100;this.height=80;}async decode(){}},
     ClipboardItem:class {constructor(payload){this.payload=payload;}},
     navigator:{clipboard:{write:()=>{writes++;return clipboard.promise;}}},
-    window:{sultan:{snapshot:async(id,op)=>{assert.equal(id,7);if(op==='tile')return 'data:image/png;base64,fixture';if(op==='save'){saves++;return save.promise;}throw Error(op);}}}};
+    window:{addEventListener(){},removeEventListener(){},sultan:{snapshot:async(id,op)=>{assert.equal(id,7);if(op==='tile')return 'data:image/png;base64,fixture';if(op==='save'){saves++;return save.promise;}throw Error(op);}}}};
   const impl=vm.runInNewContext(src+'\npageSnapshotImpl',context);
   async function open(){impl.open('',{width:100,height:80});}
   const find=name=>dialog.children[1].children[1].children.find(n=>n.textContent===name);

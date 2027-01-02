@@ -357,9 +357,8 @@ const pageSnapshotImpl = (() => {
         regionCommitted = true;
         const part = canvas(Math.abs(a-x), Math.abs(b-y));
         const to = part.getContext('2d');
-        to.translate(-Math.min(x,a), -Math.min(y,b));
-        if (shape) to.clip(shape); // around it the picture stays see-through
-        to.drawImage(base, 0, 0);
+        if (shape) { to.translate(-Math.min(x,a), -Math.min(y,b)); to.clip(shape); to.resetTransform(); } // around it the picture stays see-through
+        to.drawImage(base, -Math.min(x,a), -Math.min(y,b));
         actions.replaceChildren();
         return deliver(part);
       }

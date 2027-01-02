@@ -17,12 +17,12 @@ function fixture() {
   const closedTabs = [], tabs = [], calls = [], notices = [];
   let focused = 0, selected = null, refresh = 0;
   const input={value:''}, workspaces=[{id:0},{id:2}];
-  const context = vm.createContext({closedTabs,tabs,workspaces,tabSearchInput:input,
+  const context = vm.createContext({window:{sultan:{tabWake(){}}},closedTabs,tabs,workspaces,tabSearchInput:input,
     START_PAGE:'file:///start.html',T:x=>x,
     inWs:t=>t.ws===0,safeUrl:view=>view.url,tabUrl:t=>t.sleeping?t.sleepUrl:t.view.url, knownTabUrl: t=>t.sleeping?t.sleepUrl:t.view.url,hostOf:url=>new URL(url).hostname,
     reopenGroupLabel:entry=>'Reopen group ('+entry.members.length+')',
     drawTabSearch:()=>refresh++, closeTabSearch:()=>calls.push('close'),
-    newTab:(url,opts={})=> {const t={id:100+tabs.length,view:{url},opts,tab:{querySelector:()=>({focus:()=>focused++})}};tabs.push(t); selected=t;return t;},
+    newTab:(url,opts={})=> {const t={id:100+tabs.length,view:{url},opts,title:'',tab:{querySelector:()=>({focus:()=>focused++,textContent:''})}};tabs.push(t); selected=t;return t;},
     activate:id=>{selected=tabs.find(t=>t.id===id);},current:()=>selected,
     updateStartLists:detail=>notices.push(JSON.parse(JSON.stringify(detail))),
     tabSearch:{hidden:false}});

@@ -432,7 +432,7 @@ function closeTab(id, batch = null) {
   // a site still asking for the camera etc. gets "no" once its tab is gone (nothing is remembered)
   let wcGone = -1; try { if (t.view) wcGone = t.view.getWebContentsId(); } catch { /* never loaded */ }
   dropAsks(wcGone);
-  if (t.sleeping) window.sultan.tabForget(t.id);
+  if (/^https?:/.test(lastUrl) && mode === 'real') window.sultan.tabClosing(wcGone, t.id); else if (t.sleeping) window.sultan.tabForget(t.id);
   const restoreFocus = t.tab.contains(document.activeElement);
   tabObserver.unobserve(t.tab);
   t.view?.remove();
@@ -455,6 +455,7 @@ const closedTabs = []; // in memory only; gone when you lock
 const reopenGroupLabel = entry => T('Reopen group') + ' (' + entry.members.length + ')';
 function clearRecentlyClosed() {
   closedTabs.length = 0;
+  window.sultan.tabForgetClosed();
   if (!tabSearch.hidden) closeTabSearch();
   updateStartLists({ closed: [] });
 }
@@ -465,7 +466,13 @@ function reopenClosed(id) {
   const [entry] = closedTabs.splice(index, 1);
   updateStartLists({ closed: recentList() });
   const ws = workspaces.some(w => w.id === entry.ws) ? entry.ws : 0;
-  if (!entry.members) return newTab(entry.url, { ws });
+  if (!entry.members) { // with its way back (tab-sleep.js). The engine doesn't tell the name of a page it knows already
+    window.sultan.tabWake(entry.id, entry.url);
+    const t = newTab(entry.url, { ws });
+    t.title = entry.title;
+    t.tab.querySelector('.title').textContent = entry.title;
+    return t;
+  }
 
   // Allocate a fresh group identity in case its old id has since been reused.
   const group = { id: 1 + Math.max(0, ...tabs.map(t => t.group?.id || 0)),

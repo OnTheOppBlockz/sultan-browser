@@ -14,7 +14,7 @@ function fixture() {
   const view = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 200 }), getWebContentsId: () => 1, addEventListener() {}, removeEventListener() {} };
   function el(tag, props = {}, ...children) {
     const ops = [];
-    const ctx = Object.fromEntries(['clearRect','fillRect','drawImage','strokeRect','beginPath','moveTo','lineTo','stroke']
+    const ctx = Object.fromEntries(['clearRect','fillRect','drawImage','strokeRect','beginPath','moveTo','lineTo','stroke','measureText','fillText']
       .map(name => [name, (...args) => ops.push([name, ...args])]));
     return {
       tag, ...props, ops, children, disabled: false,
@@ -30,10 +30,10 @@ function fixture() {
   const document = { body: el('body'), get activeElement() { return active; } };
   const ctx = {
     el, document, T: s => s, current: () => ({ view }), safeUrl: () => 'https://example.test/',
-    clearTimeout() {}, mode: 'real', bossOn: false, closePanel() {}, closeQuick() {}, closeModal() {}, closeGxMenu() {},
+    clearTimeout() {}, mode: 'real', bossOn: false, closePanel() {}, closeQuick() {}, closeModal() {}, closeGxMenu() {}, closeTabSearch() {}, commandPalette: { close() {} }, ResizeObserver: class { observe() {} disconnect() {} }, toast() {},
     getComputedStyle: () => ({ getPropertyValue: () => '#123456' }),
     Image: class { width = 300; height = 200; async decode() {} },
-    window: { sultan: { snapshot: async () => 'fixture' } }
+    window: { addEventListener() {}, removeEventListener() {}, sultan: { snapshot: async () => 'fixture' } }
   };
   const implementation = vm.runInNewContext(source + '\npageSnapshotImpl', ctx);
   const buttons = () => dialog.children[1].children[1].children;

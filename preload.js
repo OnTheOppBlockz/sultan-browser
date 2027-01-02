@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('sultan', {
   tabMemory: () => ipcRenderer.invoke('tab:memory'),
   tabSleep: (id, tab) => ipcRenderer.invoke('tab:sleep', id, tab),
   tabWake: (tab, url) => ipcRenderer.send('tab:wake', tab, url),
+  tabClosing: (id, tab) => ipcRenderer.send('tab:closing', id, tab),
+  tabForgetClosed: () => ipcRenderer.send('tab:forget-closed'),
   tabForget: (tab) => ipcRenderer.send('tab:forget', tab),
   tabsMenu: (info) => ipcRenderer.invoke('tabs-menu', info),
   tabMenu: (info) => ipcRenderer.invoke('tab-menu', info),

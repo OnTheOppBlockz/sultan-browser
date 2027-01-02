@@ -15,7 +15,7 @@ function fixture(direction='ltr') {
   function node(id){return {id,hidden:false,scrollIntoView(){},before(n){insert(n,this,false);},after(n){insert(n,this,true);},
     getBoundingClientRect(){const i=nodes.indexOf(this);if(this.hidden||i<0)return {left:0,right:0,width:0};const left=direction==='rtl'?(nodes.length-i-1)*80:i*80;return {left,right:left+80,width:80};}};}
   const tabs=['p0','p1','a','b','c'].map((id,i)=>{const tab=node(id);nodes.push(tab);return {id,tab,pinned:i<2,group:null,view:Object.freeze({synthetic:id})};});
-  const globals={tabs,tabsEl,refreshIslands:()=>refresh++,savePins:()=>saves++,getComputedStyle:()=>({direction})};
+  const globals={tabs,tabsEl,inWs:()=>true,tabRail:()=>false,refreshIslands:()=>refresh++,savePins:()=>saves++,getComputedStyle:()=>({direction})};
   const real=vm.runInNewContext(source+'\n({groupDrop,groupLabels})',globals);
   const get=id=>tabs.find(t=>t.id===id);
   function label(name,first,{hidden=false}={}){const group={id:1,name,color:2,folded:true};const n=node('group-label');n.hidden=hidden;nodes.splice(nodes.indexOf(first.tab),0,n);real.groupLabels.set(group,n);first.group=group;return {n,group};}

@@ -59,7 +59,7 @@ Choose **Sleep** to unload a background page. When you open it again, it comes b
 - **Ctrl+click** adds a tab to the one you are on, or takes it away again. **Shift+click** takes every tab in between. With the keyboard, move to a tab and press **Shift** with the arrow keys.
 - Right-click one of the selected tabs to reload, mute, pin, group, save, move to another workspace, put to sleep or close all of them.
 - Drag one of them and the others come along, in the same order.
-- A normal click or **Esc** ends the selection. Closed tabs come back with **Ctrl+Shift+T**.
+- A normal click or **Esc** ends the selection. Closed tabs come back with **Ctrl+Shift+T**, at the same place on the page and with their way back.
 
 ## Memory of tabs you left
 
