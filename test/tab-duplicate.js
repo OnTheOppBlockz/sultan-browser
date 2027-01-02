@@ -27,9 +27,10 @@ async function run(browser) {
       return sleeping.sleeping && !sleeping.view && current().view.src === sleeping.sleepUrl &&
         current().group === sleeping.group && current() === tabs[4];
     }));
-    assert(await page.evaluate(() => {
+    assert(await page.evaluate(async () => {
       const t = tabs[1], url = t.view.src;
       sleepTab(t);
+      await new Promise(r => setTimeout(r, 50));
       tabAction(t, 'duplicate');
       return t.sleeping && !t.view && current().view.src === url;
     }));

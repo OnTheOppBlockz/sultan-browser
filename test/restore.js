@@ -76,6 +76,7 @@ async function run(browser) {
         const selected = document.querySelectorAll('#views webview.active').length;
         first.previewData = 'old preview';
         const slept = sleepTab(first) && !first.previewData;
+        await new Promise(r => setTimeout(r, 50)); // the page goes once its place is taken down
         activate(first.id);
         const woke = !first.sleeping && first.view.src === 'https://example.test/0';
         closeTab(third.id);
